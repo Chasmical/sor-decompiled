@@ -205,7 +205,7 @@ public class ObjectMultObject : ObjectMultPlayfield
 	public void PlayObjectSpriteEffect(string effectType)
 	{
 		int num = 0;
-		if (effectType == "FlashingRepeatedly")
+		if (effectType != null && effectType == "FlashingRepeatedly")
 		{
 			num = 0;
 		}
@@ -302,81 +302,84 @@ public class ObjectMultObject : ObjectMultPlayfield
 
 	public int convertDirectionToInt(string myType)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
-		if (num <= 1778557231U)
+		if (myType != null)
 		{
-			if (num <= 937851900U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+			if (num <= 1778557231U)
 			{
-				if (num != 702965234U)
+				if (num <= 937851900U)
 				{
-					if (num == 937851900U)
+					if (num != 702965234U)
 					{
-						if (myType == "NE")
+						if (num == 937851900U)
 						{
-							return 5;
+							if (myType == "NE")
+							{
+								return 5;
+							}
+						}
+					}
+					else if (myType == "NW")
+					{
+						return 6;
+					}
+				}
+				else if (num != 1543670565U)
+				{
+					if (num == 1778557231U)
+					{
+						if (myType == "SW")
+						{
+							return 8;
 						}
 					}
 				}
-				else if (myType == "NW")
+				else if (myType == "SE")
 				{
-					return 6;
+					return 7;
 				}
 			}
-			else if (num != 1543670565U)
+			else if (num <= 3222007936U)
 			{
-				if (num == 1778557231U)
+				if (num != 2166136261U)
 				{
-					if (myType == "SW")
+					if (num == 3222007936U)
 					{
-						return 8;
+						if (myType == "E")
+						{
+							return 3;
+						}
+					}
+				}
+				else if (myType != null)
+				{
+					if (myType.Length == 0)
+					{
+						return 0;
 					}
 				}
 			}
-			else if (myType == "SE")
+			else if (num != 3406561745U)
 			{
-				return 7;
-			}
-		}
-		else if (num <= 3222007936U)
-		{
-			if (num != 2166136261U)
-			{
-				if (num == 3222007936U)
+				if (num != 3524005078U)
 				{
-					if (myType == "E")
+					if (num == 3591115554U)
 					{
-						return 3;
+						if (myType == "S")
+						{
+							return 2;
+						}
 					}
 				}
-			}
-			else if (myType != null)
-			{
-				if (myType.Length == 0)
+				else if (myType == "W")
 				{
-					return 0;
+					return 4;
 				}
 			}
-		}
-		else if (num != 3406561745U)
-		{
-			if (num != 3524005078U)
+			else if (myType == "N")
 			{
-				if (num == 3591115554U)
-				{
-					if (myType == "S")
-					{
-						return 2;
-					}
-				}
+				return 1;
 			}
-			else if (myType == "W")
-			{
-				return 4;
-			}
-		}
-		else if (myType == "N")
-		{
-			return 1;
 		}
 		return 0;
 	}

@@ -983,7 +983,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					{
 						this.toolbarNumTextGo.SetActive(true);
 						int num = this.agent.determineMoneyCostSelling(this.item, this.item.itemValue, "PortableSellOMatic");
-						this.toolbarNumText.text = "$" + num;
+						this.toolbarNumText.text = "$" + num.ToString();
 						this.toolbarArrowImageGo.SetActive(false);
 					}
 					else if (this.slotType == "Player" && this.invInterface.draggedInvItem.invItemName == "BombMaker")
@@ -1077,7 +1077,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					{
 						this.toolbarNumTextGo.SetActive(true);
 						int num3 = this.agent.determineMoneyCostSelling(this.item, this.item.itemValue, "PortableSellOMatic");
-						this.toolbarNumText.text = "$" + num3;
+						this.toolbarNumText.text = "$" + num3.ToString();
 					}
 					else if (this.mainGUI.targetItem.invItemName == "BombMaker" && this.slotType != "NPCChest" && this.slotType != "Chest")
 					{
@@ -1320,7 +1320,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
 					this.toolbarNumTextGo.SetActive(true);
-					this.toolbarNumText.text = string.Concat(this.slotNumber - 19);
+					this.toolbarNumText.text = (this.slotNumber - 19).ToString() ?? "";
 				}
 				else
 				{
@@ -2291,7 +2291,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
+							this.itemText.text = (this.item.rechargeAmount - 1).ToString() ?? "";
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2338,7 +2338,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
+							this.itemText.text = (this.item.rechargeAmount - 1).ToString() ?? "";
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2403,11 +2403,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text);
 					if (num != this.previousPrice)
 					{
-						this.toolbarNumText.text = "$" + num;
+						this.toolbarNumText.text = "$" + num.ToString();
 					}
 					if (num == 0)
 					{
-						this.toolbarNumText.text = "$" + num;
+						this.toolbarNumText.text = "$" + num.ToString();
 					}
 					this.previousPrice = num;
 				}
@@ -2422,11 +2422,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 						}
 						if (num2 != this.previousPrice)
 						{
-							this.toolbarNumText.text = "$" + num2;
+							this.toolbarNumText.text = "$" + num2.ToString();
 						}
 						if (num2 == 0)
 						{
-							this.toolbarNumText.text = "$" + num2;
+							this.toolbarNumText.text = "$" + num2.ToString();
 						}
 						this.previousPrice = num2;
 					}
@@ -2442,11 +2442,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 							int num3 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "ATMMachine");
 							if (num3 != this.previousPrice)
 							{
-								this.toolbarNumText.text = "$" + num3;
+								this.toolbarNumText.text = "$" + num3.ToString();
 							}
 							if (num3 == 0)
 							{
-								this.toolbarNumText.text = "$" + num3;
+								this.toolbarNumText.text = "$" + num3.ToString();
 							}
 							this.previousPrice = num3;
 						}
@@ -2458,7 +2458,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
+							this.itemText.text = (this.item.rechargeAmount - 1).ToString() ?? "";
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)
@@ -2618,7 +2618,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 						int num5 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "CloneMachineItem");
 						if (this.previousPrice != num5)
 						{
-							this.toolbarNumText.text = "$" + num5;
+							this.toolbarNumText.text = "$" + num5.ToString();
 						}
 						this.previousPrice = num5;
 					}
@@ -2641,7 +2641,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 						}
 						if (this.previousPrice != num7)
 						{
-							this.toolbarNumText.text = "$" + num7;
+							this.toolbarNumText.text = "$" + num7.ToString();
 						}
 						this.previousPrice = num7;
 					}
@@ -2659,7 +2659,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 						}
 						if (this.previousPrice != num8)
 						{
-							this.toolbarNumText.text = "$" + num8;
+							this.toolbarNumText.text = "$" + num8.ToString();
 						}
 						this.previousPrice = num8;
 					}
@@ -2668,7 +2668,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 						int num9 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCostSelling(this.item, this.item.itemValue, "ATMMachine");
 						if (this.previousPrice != num9)
 						{
-							this.toolbarNumText.text = "$" + num9;
+							this.toolbarNumText.text = "$" + num9.ToString();
 						}
 						this.previousPrice = num9;
 					}
@@ -2687,7 +2687,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IEventSystemHandler, 
 					{
 						if (this.item.invItemCount == this.item.rechargeAmount)
 						{
-							this.itemText.text = string.Concat(this.item.rechargeAmount - 1);
+							this.itemText.text = (this.item.rechargeAmount - 1).ToString() ?? "";
 							this.itemText.color = Color.red;
 						}
 						else if (this.item.invItemCount != 1)

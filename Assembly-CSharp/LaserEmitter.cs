@@ -307,7 +307,7 @@ public class LaserEmitter : ObjectReal
 			if (!this.startedFlashing && base.functional && this.emittingLaser)
 			{
 				this.buttons.Add("UseWrenchToDeactivate");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount.ToString() + ") -30");
 				return;
 			}
 		}
@@ -320,23 +320,26 @@ public class LaserEmitter : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "Deactivate")
+		if (buttonText != null)
 		{
-			this.MakeNonFunctional(this.interactingAgent);
-			return;
+			if (buttonText == "Deactivate")
+			{
+				this.MakeNonFunctional(this.interactingAgent);
+				return;
+			}
+			if (buttonText == "UseWrenchToDeactivate")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+				return;
+			}
 		}
-		if (!(buttonText == "UseWrenchToDeactivate"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "UseWrenchToDeactivate"))
 			{
@@ -356,7 +359,7 @@ public class LaserEmitter : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName == "Wrench")
+		if (invItemName != null && invItemName == "Wrench")
 		{
 			this.UseWrenchToDeactivate();
 			base.StopInteraction();
@@ -560,7 +563,7 @@ public class LaserEmitter : ObjectReal
 					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 				}
 				ObjectReal component = gameObject2.GetComponent<ObjectReal>();
-				gameObject2.name = "LaserEmitter (" + component.UID + ")";
+				gameObject2.name = "LaserEmitter (" + component.UID.ToString() + ")";
 				component.objectName = "LaserEmitter";
 				component.owner = base.owner;
 				component.startingChunk = base.startingChunk;
@@ -663,7 +666,7 @@ public class LaserEmitter : ObjectReal
 				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, this.laserPosition, Quaternion.Euler(0f, 0f, 0f));
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
-			gameObject2.name = "Laser (" + component.UID + ")";
+			gameObject2.name = "Laser (" + component.UID.ToString() + ")";
 			component.objectName = "Laser";
 			component.owner = base.owner;
 			component.startingChunk = base.startingChunk;

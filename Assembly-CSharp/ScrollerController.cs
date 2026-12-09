@@ -35,151 +35,156 @@ public class ScrollerController : MonoBehaviour, IEnhancedScrollerDelegate
 			return;
 		}
 		string text = this.menuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1510512515U)
+		if (text != null)
 		{
-			if (num != 1410078509U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1510512515U)
 			{
-				if (num != 1429762865U)
+				if (num != 1410078509U)
 				{
-					if (num != 1510512515U)
+					if (num != 1429762865U)
+					{
+						if (num != 1510512515U)
+						{
+							return;
+						}
+						if (!(text == "ScrollingMenu"))
+						{
+							return;
+						}
+						this.myScroller.ReloadData(1f - this.scrollingMenu.scrollBar.value);
+						return;
+					}
+					else
+					{
+						if (!(text == "BigQuest"))
+						{
+							return;
+						}
+						this.myScroller.ReloadData(1f - this.characterCreation.scrollBarBigQuests.value);
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "Abilities"))
 					{
 						return;
 					}
-					if (!(text == "ScrollingMenu"))
+					this.myScroller.ReloadData(1f - this.characterCreation.scrollBarAbilities.value);
+					return;
+				}
+			}
+			else if (num <= 3505326888U)
+			{
+				if (num != 1756340745U)
+				{
+					if (num != 3505326888U)
 					{
 						return;
 					}
-					this.myScroller.ReloadData(1f - this.scrollingMenu.scrollBar.value);
+					if (!(text == "Traits"))
+					{
+						return;
+					}
+					this.myScroller.ReloadData(1f - this.characterCreation.scrollBarTraits.value);
 					return;
 				}
 				else
 				{
-					if (!(text == "BigQuest"))
+					if (!(text == "Load"))
 					{
 						return;
 					}
-					this.myScroller.ReloadData(1f - this.characterCreation.scrollBarBigQuests.value);
+					this.myScroller.ReloadData(1f - this.characterCreation.scrollBarLoad.value);
 					return;
 				}
+			}
+			else if (num != 3761649711U)
+			{
+				if (num != 3872033292U)
+				{
+					return;
+				}
+				if (!(text == "LevelEditorLoad"))
+				{
+					return;
+				}
+				this.myScroller.ReloadData(1f - this.gc.levelEditor.scrollBarLoad.value);
 			}
 			else
 			{
-				if (!(text == "Abilities"))
+				if (!(text == "Items"))
 				{
 					return;
 				}
-				this.myScroller.ReloadData(1f - this.characterCreation.scrollBarAbilities.value);
+				this.myScroller.ReloadData(1f - this.characterCreation.scrollBarItems.value);
 				return;
 			}
-		}
-		else if (num <= 3505326888U)
-		{
-			if (num != 1756340745U)
-			{
-				if (num != 3505326888U)
-				{
-					return;
-				}
-				if (!(text == "Traits"))
-				{
-					return;
-				}
-				this.myScroller.ReloadData(1f - this.characterCreation.scrollBarTraits.value);
-				return;
-			}
-			else
-			{
-				if (!(text == "Load"))
-				{
-					return;
-				}
-				this.myScroller.ReloadData(1f - this.characterCreation.scrollBarLoad.value);
-				return;
-			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num != 3872033292U)
-			{
-				return;
-			}
-			if (!(text == "LevelEditorLoad"))
-			{
-				return;
-			}
-			this.myScroller.ReloadData(1f - this.gc.levelEditor.scrollBarLoad.value);
-			return;
-		}
-		else
-		{
-			if (!(text == "Items"))
-			{
-				return;
-			}
-			this.myScroller.ReloadData(1f - this.characterCreation.scrollBarItems.value);
-			return;
 		}
 	}
 
 	public int GetNumberOfCells(EnhancedScroller scroller)
 	{
 		string text = this.menuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1510512515U)
+		if (text != null)
 		{
-			if (num != 1410078509U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1510512515U)
 			{
-				if (num != 1429762865U)
+				if (num != 1410078509U)
 				{
-					if (num == 1510512515U)
+					if (num != 1429762865U)
 					{
-						if (text == "ScrollingMenu")
+						if (num == 1510512515U)
 						{
-							return this.scrollingMenu.buttonsData.Count;
+							if (text == "ScrollingMenu")
+							{
+								return this.scrollingMenu.buttonsData.Count;
+							}
+						}
+					}
+					else if (text == "BigQuest")
+					{
+						return this.characterCreation.buttonsDataBigQuests.Count;
+					}
+				}
+				else if (text == "Abilities")
+				{
+					return this.characterCreation.buttonsDataAbilities.Count;
+				}
+			}
+			else if (num <= 3505326888U)
+			{
+				if (num != 1756340745U)
+				{
+					if (num == 3505326888U)
+					{
+						if (text == "Traits")
+						{
+							return this.characterCreation.buttonsDataTraits.Count;
 						}
 					}
 				}
-				else if (text == "BigQuest")
+				else if (text == "Load")
 				{
-					return this.characterCreation.buttonsDataBigQuests.Count;
+					return this.characterCreation.buttonsDataLoad.Count;
 				}
 			}
-			else if (text == "Abilities")
+			else if (num != 3761649711U)
 			{
-				return this.characterCreation.buttonsDataAbilities.Count;
-			}
-		}
-		else if (num <= 3505326888U)
-		{
-			if (num != 1756340745U)
-			{
-				if (num == 3505326888U)
+				if (num == 3872033292U)
 				{
-					if (text == "Traits")
+					if (text == "LevelEditorLoad")
 					{
-						return this.characterCreation.buttonsDataTraits.Count;
+						return this.gc.levelEditor.buttonsDataLoad.Count;
 					}
 				}
 			}
-			else if (text == "Load")
+			else if (text == "Items")
 			{
-				return this.characterCreation.buttonsDataLoad.Count;
+				return this.characterCreation.buttonsDataItems.Count;
 			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num == 3872033292U)
-			{
-				if (text == "LevelEditorLoad")
-				{
-					return this.gc.levelEditor.buttonsDataLoad.Count;
-				}
-			}
-		}
-		else if (text == "Items")
-		{
-			return this.characterCreation.buttonsDataItems.Count;
 		}
 		return 0;
 	}
@@ -193,61 +198,64 @@ public class ScrollerController : MonoBehaviour, IEnhancedScrollerDelegate
 	{
 		ButtonHelper buttonHelper = scroller.GetCellView(this.scrollingMenuButtonPrefab) as ButtonHelper;
 		string text = this.menuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1510512515U)
+		if (text != null)
 		{
-			if (num != 1410078509U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1510512515U)
 			{
-				if (num != 1429762865U)
+				if (num != 1410078509U)
 				{
-					if (num == 1510512515U)
+					if (num != 1429762865U)
 					{
-						if (text == "ScrollingMenu")
+						if (num == 1510512515U)
 						{
-							buttonHelper.RefreshContent(this.scrollingMenu.buttonsData[dataIndex]);
+							if (text == "ScrollingMenu")
+							{
+								buttonHelper.RefreshContent(this.scrollingMenu.buttonsData[dataIndex]);
+							}
+						}
+					}
+					else if (text == "BigQuest")
+					{
+						buttonHelper.RefreshContent(this.characterCreation.buttonsDataBigQuests[dataIndex]);
+					}
+				}
+				else if (text == "Abilities")
+				{
+					buttonHelper.RefreshContent(this.characterCreation.buttonsDataAbilities[dataIndex]);
+				}
+			}
+			else if (num <= 3505326888U)
+			{
+				if (num != 1756340745U)
+				{
+					if (num == 3505326888U)
+					{
+						if (text == "Traits")
+						{
+							buttonHelper.RefreshContent(this.characterCreation.buttonsDataTraits[dataIndex]);
 						}
 					}
 				}
-				else if (text == "BigQuest")
+				else if (text == "Load")
 				{
-					buttonHelper.RefreshContent(this.characterCreation.buttonsDataBigQuests[dataIndex]);
+					buttonHelper.RefreshContent(this.characterCreation.buttonsDataLoad[dataIndex]);
 				}
 			}
-			else if (text == "Abilities")
+			else if (num != 3761649711U)
 			{
-				buttonHelper.RefreshContent(this.characterCreation.buttonsDataAbilities[dataIndex]);
-			}
-		}
-		else if (num <= 3505326888U)
-		{
-			if (num != 1756340745U)
-			{
-				if (num == 3505326888U)
+				if (num == 3872033292U)
 				{
-					if (text == "Traits")
+					if (text == "LevelEditorLoad")
 					{
-						buttonHelper.RefreshContent(this.characterCreation.buttonsDataTraits[dataIndex]);
+						buttonHelper.RefreshContent(this.gc.levelEditor.buttonsDataLoad[dataIndex]);
 					}
 				}
 			}
-			else if (text == "Load")
+			else if (text == "Items")
 			{
-				buttonHelper.RefreshContent(this.characterCreation.buttonsDataLoad[dataIndex]);
+				buttonHelper.RefreshContent(this.characterCreation.buttonsDataItems[dataIndex]);
 			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num == 3872033292U)
-			{
-				if (text == "LevelEditorLoad")
-				{
-					buttonHelper.RefreshContent(this.gc.levelEditor.buttonsDataLoad[dataIndex]);
-				}
-			}
-		}
-		else if (text == "Items")
-		{
-			buttonHelper.RefreshContent(this.characterCreation.buttonsDataItems[dataIndex]);
 		}
 		return buttonHelper;
 	}

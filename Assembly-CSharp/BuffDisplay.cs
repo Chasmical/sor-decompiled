@@ -148,18 +148,21 @@ public class BuffDisplay : MonoBehaviour
 	{
 		Vector2 vector = new Vector2(100f, 100f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.equippedItemSlotPrefab, vector, base.transform.rotation);
-		if (!(armorType == "Armor"))
+		if (armorType != null)
 		{
-			if (armorType == "ArmorHead")
+			if (!(armorType == "Armor"))
 			{
-				gameObject.name = "ArmorHeadSlot";
-				this.myArmorHeadSlot = gameObject;
+				if (armorType == "ArmorHead")
+				{
+					gameObject.name = "ArmorHeadSlot";
+					this.myArmorHeadSlot = gameObject;
+				}
 			}
-		}
-		else
-		{
-			gameObject.name = "ArmorSlot";
-			this.myArmorSlot = gameObject;
+			else
+			{
+				gameObject.name = "ArmorSlot";
+				this.myArmorSlot = gameObject;
+			}
 		}
 		this.myArmors.Add(gameObject.GetComponent<EquippedItemSlot>());
 		gameObject.transform.SetParent(base.transform);
@@ -170,23 +173,26 @@ public class BuffDisplay : MonoBehaviour
 
 	public void RemoveArmor(string armorType)
 	{
-		if (!(armorType == "Armor"))
+		if (armorType != null)
 		{
-			if (armorType == "ArmorHead")
+			if (!(armorType == "Armor"))
 			{
-				if (this.myArmorHeadSlot != null)
+				if (armorType == "ArmorHead")
 				{
-					this.myBuffs.Remove(this.myArmorHeadSlot);
-					this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
-					global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
+					if (this.myArmorHeadSlot != null)
+					{
+						this.myBuffs.Remove(this.myArmorHeadSlot);
+						this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
+						global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
+					}
 				}
 			}
-		}
-		else if (this.myArmorSlot != null)
-		{
-			this.myBuffs.Remove(this.myArmorSlot);
-			this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
-			global::UnityEngine.Object.Destroy(this.myArmorSlot);
+			else if (this.myArmorSlot != null)
+			{
+				this.myBuffs.Remove(this.myArmorSlot);
+				this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
+				global::UnityEngine.Object.Destroy(this.myArmorSlot);
+			}
 		}
 		this.slotsFilled++;
 	}

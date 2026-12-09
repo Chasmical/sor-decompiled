@@ -124,30 +124,33 @@ public class EquippedItemSlot : MonoBehaviour
 			return;
 		}
 		string text = this.slotType;
-		if (!(text == "WeaponSlot"))
+		if (text != null)
 		{
-			if (!(text == "ArmorSlot"))
+			if (!(text == "WeaponSlot"))
 			{
-				if (!(text == "ArmorHeadSlot"))
+				if (!(text == "ArmorSlot"))
 				{
-					if (text == "SpecialAbilitySlot")
+					if (!(text == "ArmorHeadSlot"))
 					{
-						this.item = this.database.equippedSpecialAbility;
+						if (text == "SpecialAbilitySlot")
+						{
+							this.item = this.database.equippedSpecialAbility;
+						}
+					}
+					else
+					{
+						this.item = this.database.equippedArmorHead;
 					}
 				}
 				else
 				{
-					this.item = this.database.equippedArmorHead;
+					this.item = this.database.equippedArmor;
 				}
 			}
 			else
 			{
-				this.item = this.database.equippedArmor;
+				this.item = this.database.equippedWeapon;
 			}
-		}
-		else
-		{
-			this.item = this.database.equippedWeapon;
 		}
 		if (this.item == null)
 		{
@@ -190,7 +193,7 @@ public class EquippedItemSlot : MonoBehaviour
 					{
 						int num = int.Parse(this.countText.text);
 						num--;
-						this.countText.text = string.Concat(num);
+						this.countText.text = num.ToString() ?? "";
 					}
 				}
 				else if (this.countText.enabled)

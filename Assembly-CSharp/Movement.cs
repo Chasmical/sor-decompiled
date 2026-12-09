@@ -519,7 +519,12 @@ public class Movement : MonoBehaviour
 		{
 			Agent agent = activeBrainAgentList[i];
 			relStatus relCode = agent.relationships.GetRelCode(this.agent);
-			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.oma.hidden && !agent.butlerBot && !agent.mechEmpty && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
+			bool flag2 = false;
+			if (agent.oma.hidden && !agent.objectAgent && !agent.agentColliderNormal.enabled)
+			{
+				flag2 = true;
+			}
+			if (agent != this.agent && agent.brain.active && !agent.dead && !flag2 && !agent.butlerBot && !agent.mechEmpty && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
 				if (num3 < num2)
@@ -660,7 +665,7 @@ public class Movement : MonoBehaviour
 			float num13 = 10000f;
 			float num14 = 10000f;
 			float num15 = 10000f;
-			bool flag2 = false;
+			bool flag3 = false;
 			PlayfieldObject playfieldObject = null;
 			for (int num16 = 0; num16 < list.Count; num16++)
 			{
@@ -688,14 +693,14 @@ public class Movement : MonoBehaviour
 						{
 							num14 = agent4.aimAtAngle;
 							playfieldObject = agent4;
-							flag2 = false;
+							flag3 = false;
 						}
 					}
-					else if (relStatus2 != relStatus.Hostile && relStatus != relStatus.Hostile && !flag2 && playfieldObject2.aimAtAngle < num15)
+					else if (relStatus2 != relStatus.Hostile && relStatus != relStatus.Hostile && !flag3 && playfieldObject2.aimAtAngle < num15)
 					{
 						num15 = agent4.aimAtAngle;
 						playfieldObject = agent4;
-						flag2 = false;
+						flag3 = false;
 					}
 				}
 				else if (playfieldObject2.CompareTag("ObjectReal"))
@@ -705,7 +710,7 @@ public class Movement : MonoBehaviour
 					{
 						num13 = playfieldObject2.aimAtAngle;
 						playfieldObject = playfieldObject2;
-						flag2 = true;
+						flag3 = true;
 					}
 				}
 			}
@@ -1049,28 +1054,29 @@ public class Movement : MonoBehaviour
 		{
 			if (this.agent.testingNewClientLerps)
 			{
-				Debug.LogError(string.Concat(new object[]
-				{
-					rot,
-					" - ",
-					rot.x,
-					", ",
-					rot.y,
-					", ",
-					rot.z,
-					" - ",
-					strength,
-					" - ",
-					offset.ToString(),
-					" - ",
-					knockerObject,
-					" - ",
-					this.tr.position,
-					" - ",
-					this.agent.dead.ToString(),
-					" - ",
-					this.agent.objectMult.clientHasControl.ToString()
-				}));
+				string[] array = new string[19];
+				int num = 0;
+				Quaternion quaternion = rot;
+				array[num] = quaternion.ToString();
+				array[1] = " - ";
+				array[2] = rot.x.ToString();
+				array[3] = ", ";
+				array[4] = rot.y.ToString();
+				array[5] = ", ";
+				array[6] = rot.z.ToString();
+				array[7] = " - ";
+				array[8] = strength.ToString();
+				array[9] = " - ";
+				array[10] = offset.ToString();
+				array[11] = " - ";
+				array[12] = ((knockerObject != null) ? knockerObject.ToString() : null);
+				array[13] = " - ";
+				array[14] = this.tr.position.ToString();
+				array[15] = " - ";
+				array[16] = this.agent.dead.ToString();
+				array[17] = " - ";
+				array[18] = this.agent.objectMult.clientHasControl.ToString();
+				Debug.LogError(string.Concat(array));
 			}
 			else if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.dead && this.agent.objectMult.clientHasControl)
 			{
@@ -1087,16 +1093,16 @@ public class Movement : MonoBehaviour
 		strength = this.FindKnockBackStrength(strength);
 		Quaternion rotation = this.tr.rotation;
 		this.tr.rotation = rot;
-		float num;
+		float num2;
 		if (!offset)
 		{
-			num = this.tr.eulerAngles.z;
+			num2 = this.tr.eulerAngles.z;
 		}
 		else
 		{
-			num = this.tr.eulerAngles.z - 90f;
+			num2 = this.tr.eulerAngles.z - 90f;
 		}
-		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		Vector2 vector = (Quaternion.AngleAxis(num2, Vector3.forward) * Vector3.up).normalized;
 		if (this.isAgent)
 		{
 			this.SetPhysics("Normal");
@@ -1112,17 +1118,17 @@ public class Movement : MonoBehaviour
 		}
 		if (this.isAgent && this.agent.testingNewClientLerps)
 		{
-			Debug.LogError(string.Concat(new object[]
+			Debug.LogError(string.Concat(new string[]
 			{
-				strength,
+				strength.ToString(),
 				" - ",
-				num,
+				num2.ToString(),
 				" - ",
-				vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f),
+				(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f)).ToString(),
 				" - ",
-				this.agent.rb.velocity,
+				this.agent.rb.velocity.ToString(),
 				" - ",
-				Time.timeSinceLevelLoad
+				Time.timeSinceLevelLoad.ToString()
 			}));
 		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
@@ -1385,19 +1391,45 @@ public class Movement : MonoBehaviour
 	public void SetPhysics(string physicsType)
 	{
 		this.curPhysicsType = physicsType;
-		if (!(physicsType == "ReallyNormal"))
+		if (physicsType != null)
 		{
-			if (!(physicsType == "Normal"))
+			if (!(physicsType == "ReallyNormal"))
 			{
-				if (!(physicsType == "Bouncy"))
+				if (!(physicsType == "Normal"))
 				{
-					if (!(physicsType == "Lunge"))
+					if (!(physicsType == "Bouncy"))
 					{
-						if (!(physicsType == "Ice"))
+						if (!(physicsType == "Lunge"))
 						{
-							return;
+							if (!(physicsType == "Ice"))
+							{
+								return;
+							}
+							if (this.playfieldObject.playfieldObjectAgent != null)
+							{
+								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+								{
+									this.rb.mass = 0.75f;
+									this.rb.drag = 1.75f;
+									return;
+								}
+								if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+								{
+									this.rb.mass = 0.75f;
+									this.rb.drag = 1.25f;
+									return;
+								}
+								this.rb.mass = 2.5f;
+								this.rb.drag = 0.7f;
+								return;
+							}
+							else if (this.playfieldObject.playfieldObjectItem != null)
+							{
+								this.rb.mass = 5f;
+								this.rb.drag = 0.35f;
+							}
 						}
-						if (this.playfieldObject.playfieldObjectAgent != null)
+						else
 						{
 							if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 							{
@@ -1411,14 +1443,9 @@ public class Movement : MonoBehaviour
 								this.rb.drag = 1.25f;
 								return;
 							}
-							this.rb.mass = 2.5f;
-							this.rb.drag = 0.7f;
+							this.rb.mass = 1.25f;
+							this.rb.drag = 3.75f;
 							return;
-						}
-						else if (this.playfieldObject.playfieldObjectItem != null)
-						{
-							this.rb.mass = 5f;
-							this.rb.drag = 0.35f;
 						}
 					}
 					else
@@ -1440,63 +1467,45 @@ public class Movement : MonoBehaviour
 						return;
 					}
 				}
-				else
+				else if (this.playfieldObject.playfieldObjectAgent != null)
 				{
-					if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+					if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 					{
 						this.rb.mass = 0.75f;
 						this.rb.drag = 1.75f;
 						return;
 					}
-					if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+					if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
 					{
 						this.rb.mass = 0.75f;
 						this.rb.drag = 1.25f;
 						return;
 					}
-					this.rb.mass = 1.25f;
-					this.rb.drag = 3.75f;
+					this.rb.mass = 0.5f;
+					this.rb.drag = 10f;
 					return;
 				}
-			}
-			else if (this.playfieldObject.playfieldObjectAgent != null)
-			{
-				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!(this.agent.agentName == "Courier") || !this.agent.oma.superSpecialAbility) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+				else if (this.playfieldObject.playfieldObjectItem != null)
 				{
-					this.rb.mass = 0.75f;
-					this.rb.drag = 1.75f;
+					this.rb.mass = 1f;
+					this.rb.drag = 5f;
 					return;
 				}
-				if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater && !this.playfieldObject.playfieldObjectAgent.fellInHole && (!this.playfieldObject.playfieldObjectAgent.dead || this.playfieldObject.playfieldObjectAgent.teleporting))
+			}
+			else
+			{
+				if (this.playfieldObject.playfieldObjectAgent != null)
 				{
-					this.rb.mass = 0.75f;
-					this.rb.drag = 1.25f;
+					this.rb.mass = 0.5f;
+					this.rb.drag = 10f;
 					return;
 				}
-				this.rb.mass = 0.5f;
-				this.rb.drag = 10f;
-				return;
-			}
-			else if (this.playfieldObject.playfieldObjectItem != null)
-			{
-				this.rb.mass = 1f;
-				this.rb.drag = 5f;
-				return;
-			}
-		}
-		else
-		{
-			if (this.playfieldObject.playfieldObjectAgent != null)
-			{
-				this.rb.mass = 0.5f;
-				this.rb.drag = 10f;
-				return;
-			}
-			if (this.playfieldObject.playfieldObjectItem != null)
-			{
-				this.rb.mass = 1f;
-				this.rb.drag = 5f;
-				return;
+				if (this.playfieldObject.playfieldObjectItem != null)
+				{
+					this.rb.mass = 1f;
+					this.rb.drag = 5f;
+					return;
+				}
 			}
 		}
 	}
@@ -2001,71 +2010,74 @@ public class Movement : MonoBehaviour
 		{
 			int num = 0;
 			string playerDir = this.agent.playerDir;
-			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(playerDir);
-			if (num2 <= 1778557231U)
+			if (playerDir != null)
 			{
-				if (num2 <= 937851900U)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(playerDir);
+				if (num2 <= 1778557231U)
 				{
-					if (num2 != 702965234U)
+					if (num2 <= 937851900U)
 					{
-						if (num2 == 937851900U)
+						if (num2 != 702965234U)
 						{
-							if (playerDir == "NE")
+							if (num2 == 937851900U)
 							{
-								num = 45;
+								if (playerDir == "NE")
+								{
+									num = 45;
+								}
+							}
+						}
+						else if (playerDir == "NW")
+						{
+							num = 135;
+						}
+					}
+					else if (num2 != 1543670565U)
+					{
+						if (num2 == 1778557231U)
+						{
+							if (playerDir == "SW")
+							{
+								num = 225;
 							}
 						}
 					}
-					else if (playerDir == "NW")
+					else if (playerDir == "SE")
 					{
-						num = 135;
+						num = 315;
 					}
 				}
-				else if (num2 != 1543670565U)
+				else if (num2 <= 3406561745U)
 				{
-					if (num2 == 1778557231U)
+					if (num2 != 3222007936U)
 					{
-						if (playerDir == "SW")
+						if (num2 == 3406561745U)
 						{
-							num = 225;
+							if (playerDir == "N")
+							{
+								num = 90;
+							}
+						}
+					}
+					else if (playerDir == "E")
+					{
+						num = 0;
+					}
+				}
+				else if (num2 != 3524005078U)
+				{
+					if (num2 == 3591115554U)
+					{
+						if (playerDir == "S")
+						{
+							num = 270;
 						}
 					}
 				}
-				else if (playerDir == "SE")
+				else if (playerDir == "W")
 				{
-					num = 315;
+					num = 180;
 				}
-			}
-			else if (num2 <= 3406561745U)
-			{
-				if (num2 != 3222007936U)
-				{
-					if (num2 == 3406561745U)
-					{
-						if (playerDir == "N")
-						{
-							num = 90;
-						}
-					}
-				}
-				else if (playerDir == "E")
-				{
-					num = 0;
-				}
-			}
-			else if (num2 != 3524005078U)
-			{
-				if (num2 == 3591115554U)
-				{
-					if (playerDir == "S")
-					{
-						num = 270;
-					}
-				}
-			}
-			else if (playerDir == "W")
-			{
-				num = 180;
 			}
 			this.agent.rb.rotation = (float)num;
 		}
@@ -2529,71 +2541,74 @@ public class Movement : MonoBehaviour
 	public byte FindByteFromPlayerDir(string playerDir)
 	{
 		byte b = 0;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(playerDir);
-		if (num <= 1778557231U)
+		if (playerDir != null)
 		{
-			if (num <= 937851900U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(playerDir);
+			if (num <= 1778557231U)
 			{
-				if (num != 702965234U)
+				if (num <= 937851900U)
 				{
-					if (num == 937851900U)
+					if (num != 702965234U)
 					{
-						if (playerDir == "NE")
+						if (num == 937851900U)
 						{
-							b = 2;
+							if (playerDir == "NE")
+							{
+								b = 2;
+							}
+						}
+					}
+					else if (playerDir == "NW")
+					{
+						b = 8;
+					}
+				}
+				else if (num != 1543670565U)
+				{
+					if (num == 1778557231U)
+					{
+						if (playerDir == "SW")
+						{
+							b = 6;
 						}
 					}
 				}
-				else if (playerDir == "NW")
+				else if (playerDir == "SE")
 				{
-					b = 8;
+					b = 4;
 				}
 			}
-			else if (num != 1543670565U)
+			else if (num <= 3406561745U)
 			{
-				if (num == 1778557231U)
+				if (num != 3222007936U)
 				{
-					if (playerDir == "SW")
+					if (num == 3406561745U)
 					{
-						b = 6;
+						if (playerDir == "N")
+						{
+							b = 1;
+						}
+					}
+				}
+				else if (playerDir == "E")
+				{
+					b = 3;
+				}
+			}
+			else if (num != 3524005078U)
+			{
+				if (num == 3591115554U)
+				{
+					if (playerDir == "S")
+					{
+						b = 5;
 					}
 				}
 			}
-			else if (playerDir == "SE")
+			else if (playerDir == "W")
 			{
-				b = 4;
+				b = 7;
 			}
-		}
-		else if (num <= 3406561745U)
-		{
-			if (num != 3222007936U)
-			{
-				if (num == 3406561745U)
-				{
-					if (playerDir == "N")
-					{
-						b = 1;
-					}
-				}
-			}
-			else if (playerDir == "E")
-			{
-				b = 3;
-			}
-		}
-		else if (num != 3524005078U)
-		{
-			if (num == 3591115554U)
-			{
-				if (playerDir == "S")
-				{
-					b = 5;
-				}
-			}
-		}
-		else if (playerDir == "W")
-		{
-			b = 7;
 		}
 		return b;
 	}
@@ -2601,71 +2616,74 @@ public class Movement : MonoBehaviour
 	public float FindAngleFromDirReverse(string myDir)
 	{
 		float num = 0f;
-		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(myDir);
-		if (num2 <= 1778557231U)
+		if (myDir != null)
 		{
-			if (num2 <= 937851900U)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(myDir);
+			if (num2 <= 1778557231U)
 			{
-				if (num2 != 702965234U)
+				if (num2 <= 937851900U)
 				{
-					if (num2 == 937851900U)
+					if (num2 != 702965234U)
 					{
-						if (myDir == "NE")
+						if (num2 == 937851900U)
 						{
-							num = 45f;
+							if (myDir == "NE")
+							{
+								num = 45f;
+							}
+						}
+					}
+					else if (myDir == "NW")
+					{
+						num = 135f;
+					}
+				}
+				else if (num2 != 1543670565U)
+				{
+					if (num2 == 1778557231U)
+					{
+						if (myDir == "SW")
+						{
+							num = 225f;
 						}
 					}
 				}
-				else if (myDir == "NW")
+				else if (myDir == "SE")
 				{
-					num = 135f;
+					num = 315f;
 				}
 			}
-			else if (num2 != 1543670565U)
+			else if (num2 <= 3406561745U)
 			{
-				if (num2 == 1778557231U)
+				if (num2 != 3222007936U)
 				{
-					if (myDir == "SW")
+					if (num2 == 3406561745U)
 					{
-						num = 225f;
+						if (myDir == "N")
+						{
+							num = 90f;
+						}
+					}
+				}
+				else if (myDir == "E")
+				{
+					num = 0f;
+				}
+			}
+			else if (num2 != 3524005078U)
+			{
+				if (num2 == 3591115554U)
+				{
+					if (myDir == "S")
+					{
+						num = 270f;
 					}
 				}
 			}
-			else if (myDir == "SE")
+			else if (myDir == "W")
 			{
-				num = 315f;
+				num = 180f;
 			}
-		}
-		else if (num2 <= 3406561745U)
-		{
-			if (num2 != 3222007936U)
-			{
-				if (num2 == 3406561745U)
-				{
-					if (myDir == "N")
-					{
-						num = 90f;
-					}
-				}
-			}
-			else if (myDir == "E")
-			{
-				num = 0f;
-			}
-		}
-		else if (num2 != 3524005078U)
-		{
-			if (num2 == 3591115554U)
-			{
-				if (myDir == "S")
-				{
-					num = 270f;
-				}
-			}
-		}
-		else if (myDir == "W")
-		{
-			num = 180f;
 		}
 		return num;
 	}

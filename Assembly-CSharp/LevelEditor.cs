@@ -849,7 +849,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 					text.text = this.gc.nameDB.GetName(text.text, "Interface");
 				}
 			}
-			this.staticChunkDifficultyText.text = this.gc.nameDB.GetName("Difficulty", "Interface") + ": " + this.gc.staticChunkDifficulty;
+			this.staticChunkDifficultyText.text = this.gc.nameDB.GetName("Difficulty", "Interface") + ": " + this.gc.staticChunkDifficulty.ToString();
 			this.lightingButtonText.text = this.gc.nameDB.GetName("Lighting", "Interface") + ": ";
 			Text text2 = this.lightingButtonText;
 			text2.text += this.gc.nameDB.GetName("Full", "Interface");
@@ -999,105 +999,108 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 				LevelEditorTile levelEditorTile = new LevelEditorTile();
 				this.levelEditorTiles.Add(levelEditorTile);
 				string text = tileLayerName;
-				uint num7 = <PrivateImplementationDetails>.ComputeStringHash(tileLayerName);
-				if (num7 <= 3130396144U)
+				if (tileLayerName != null)
 				{
-					if (num7 <= 327693362U)
+					uint num7 = <PrivateImplementationDetails>.ComputeStringHash(tileLayerName);
+					if (num7 <= 3130396144U)
 					{
-						if (num7 != 136869387U)
+						if (num7 <= 327693362U)
 						{
-							if (num7 == 327693362U)
+							if (num7 != 136869387U)
 							{
-								if (tileLayerName == "Walls")
+								if (num7 == 327693362U)
 								{
-									this.wallTiles.Add(levelEditorTile);
-									levelEditorTile.tileMap = this.tilemapWall;
-									levelEditorTile.spriteCollectionData = this.wallSprites;
+									if (tileLayerName == "Walls")
+									{
+										this.wallTiles.Add(levelEditorTile);
+										levelEditorTile.tileMap = this.tilemapWall;
+										levelEditorTile.spriteCollectionData = this.wallSprites;
+									}
+								}
+							}
+							else if (tileLayerName == "Objects")
+							{
+								this.objectTiles.Add(levelEditorTile);
+								levelEditorTile.tileMap = this.tilemapObject;
+								levelEditorTile.spriteCollectionData = this.objectSprites;
+							}
+						}
+						else if (num7 != 1096112509U)
+						{
+							if (num7 != 1176342516U)
+							{
+								if (num7 == 3130396144U)
+								{
+									if (tileLayerName == "PatrolPoints")
+									{
+										this.patrolPointTiles.Add(levelEditorTile);
+										levelEditorTile.tileMap = this.tilemapPatrolPoint;
+										levelEditorTile.spriteCollectionData = this.interfaceSprites;
+									}
+								}
+							}
+							else if (tileLayerName == "Lights")
+							{
+								this.lightTiles.Add(levelEditorTile);
+								levelEditorTile.tileMap = this.tilemapLight;
+								levelEditorTile.spriteCollectionData = this.interfaceSprites;
+							}
+						}
+						else if (tileLayerName == "Level")
+						{
+							this.chunkTiles.Add(levelEditorTile);
+						}
+					}
+					else if (num7 <= 3761649711U)
+					{
+						if (num7 != 3393614922U)
+						{
+							if (num7 == 3761649711U)
+							{
+								if (tileLayerName == "Items")
+								{
+									this.itemTiles.Add(levelEditorTile);
+									levelEditorTile.tileMap = this.tilemapItem;
+									levelEditorTile.spriteCollectionData = this.itemSprites;
 								}
 							}
 						}
-						else if (tileLayerName == "Objects")
+						else if (tileLayerName == "Floors")
 						{
-							this.objectTiles.Add(levelEditorTile);
-							levelEditorTile.tileMap = this.tilemapObject;
-							levelEditorTile.spriteCollectionData = this.objectSprites;
+							this.floorTiles.Add(levelEditorTile);
+							levelEditorTile.tileMap = this.tilemapFloor;
+							levelEditorTile.spriteCollectionData = this.floorSprites;
 						}
 					}
-					else if (num7 != 1096112509U)
+					else if (num7 != 3840497896U)
 					{
-						if (num7 != 1176342516U)
+						if (num7 != 3857275515U)
 						{
-							if (num7 == 3130396144U)
+							if (num7 == 3887043951U)
 							{
-								if (tileLayerName == "PatrolPoints")
+								if (tileLayerName == "Agents")
 								{
-									this.patrolPointTiles.Add(levelEditorTile);
-									levelEditorTile.tileMap = this.tilemapPatrolPoint;
-									levelEditorTile.spriteCollectionData = this.interfaceSprites;
+									this.agentTiles.Add(levelEditorTile);
+									levelEditorTile.tileMap = this.tilemapAgent;
+									levelEditorTile.spriteCollectionData = this.agentSprites;
 								}
 							}
 						}
-						else if (tileLayerName == "Lights")
+						else if (tileLayerName == "Floors3")
 						{
-							this.lightTiles.Add(levelEditorTile);
-							levelEditorTile.tileMap = this.tilemapLight;
-							levelEditorTile.spriteCollectionData = this.interfaceSprites;
+							this.floorTiles3.Add(levelEditorTile);
+							levelEditorTile.tileMap = this.tilemapFloor3;
+							levelEditorTile.spriteCollectionData = this.floorSprites;
+							text = "Floors";
 						}
 					}
-					else if (tileLayerName == "Level")
+					else if (tileLayerName == "Floors2")
 					{
-						this.chunkTiles.Add(levelEditorTile);
-					}
-				}
-				else if (num7 <= 3761649711U)
-				{
-					if (num7 != 3393614922U)
-					{
-						if (num7 == 3761649711U)
-						{
-							if (tileLayerName == "Items")
-							{
-								this.itemTiles.Add(levelEditorTile);
-								levelEditorTile.tileMap = this.tilemapItem;
-								levelEditorTile.spriteCollectionData = this.itemSprites;
-							}
-						}
-					}
-					else if (tileLayerName == "Floors")
-					{
-						this.floorTiles.Add(levelEditorTile);
-						levelEditorTile.tileMap = this.tilemapFloor;
-						levelEditorTile.spriteCollectionData = this.floorSprites;
-					}
-				}
-				else if (num7 != 3840497896U)
-				{
-					if (num7 != 3857275515U)
-					{
-						if (num7 == 3887043951U)
-						{
-							if (tileLayerName == "Agents")
-							{
-								this.agentTiles.Add(levelEditorTile);
-								levelEditorTile.tileMap = this.tilemapAgent;
-								levelEditorTile.spriteCollectionData = this.agentSprites;
-							}
-						}
-					}
-					else if (tileLayerName == "Floors3")
-					{
-						this.floorTiles3.Add(levelEditorTile);
-						levelEditorTile.tileMap = this.tilemapFloor3;
+						this.floorTiles2.Add(levelEditorTile);
+						levelEditorTile.tileMap = this.tilemapFloor2;
 						levelEditorTile.spriteCollectionData = this.floorSprites;
 						text = "Floors";
 					}
-				}
-				else if (tileLayerName == "Floors2")
-				{
-					this.floorTiles2.Add(levelEditorTile);
-					levelEditorTile.tileMap = this.tilemapFloor2;
-					levelEditorTile.spriteCollectionData = this.floorSprites;
-					text = "Floors";
 				}
 				levelEditorTile.tileType = text;
 				levelEditorTile.tileTypeSpecific = tileLayerName;
@@ -2503,7 +2506,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 					{
 						if (chunkData2.chunkName == levelEditorTile.tileName && levelEditorTile.chunkMainTile)
 						{
-							Debug.Log(string.Concat(new object[] { "REFRESHED: ", chunkData2.chunkName, " - ", levelEditorTile.posX, " - ", levelEditorTile.posY }));
+							Debug.Log(string.Concat(new string[]
+							{
+								"REFRESHED: ",
+								chunkData2.chunkName,
+								" - ",
+								levelEditorTile.posX.ToString(),
+								" - ",
+								levelEditorTile.posY.ToString()
+							}));
 							this.LoadChunkData(chunkData2, (int)levelEditorTile.posX, (int)levelEditorTile.posY, false, levelEditorTile);
 						}
 					}
@@ -3407,7 +3418,6 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		string text42 = "";
 		this.tilemapSelectionBox.Build();
 		string text43;
-		uint num23;
 		if (this.selectedTiles.Count == 0)
 		{
 			if (!setDefaults)
@@ -3415,132 +3425,135 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 				return;
 			}
 			text43 = this.currentInterface;
-			num23 = <PrivateImplementationDetails>.ComputeStringHash(text43);
-			if (num23 <= 1176342516U)
+			if (text43 != null)
 			{
-				if (num23 <= 327693362U)
+				uint num23 = <PrivateImplementationDetails>.ComputeStringHash(text43);
+				if (num23 <= 1176342516U)
 				{
-					if (num23 != 136869387U)
+					if (num23 <= 327693362U)
 					{
-						if (num23 == 327693362U)
+						if (num23 != 136869387U)
 						{
-							if (text43 == "Walls")
+							if (num23 == 327693362U)
+							{
+								if (text43 == "Walls")
+								{
+									text12 = "";
+									text13 = "100";
+									text16 = "0";
+									text18 = "0";
+									text24 = "0";
+								}
+							}
+						}
+						else if (text43 == "Objects")
+						{
+							text12 = "";
+							text13 = "100";
+							text23 = "0";
+							text16 = "0";
+							text18 = "0";
+							text19 = "";
+							text20 = "";
+							text21 = "";
+							text31 = "";
+							text32 = "";
+						}
+					}
+					else if (num23 != 1096112509U)
+					{
+						if (num23 == 1176342516U)
+						{
+							if (text43 == "Lights")
 							{
 								text12 = "";
 								text13 = "100";
-								text16 = "0";
-								text18 = "0";
-								text24 = "0";
+								text34 = "2";
+								text35 = "0";
+								text36 = "0";
+								text37 = "0";
+								text38 = "0";
 							}
 						}
 					}
-					else if (text43 == "Objects")
+					else if (text43 == "Level")
+					{
+						text12 = "";
+						text39 = "0";
+						text40 = "0";
+						text41 = "0";
+						text42 = "";
+					}
+				}
+				else if (num23 <= 3393614922U)
+				{
+					if (num23 != 3130396144U)
+					{
+						if (num23 == 3393614922U)
+						{
+							if (text43 == "Floors")
+							{
+								text12 = "";
+								text13 = "100";
+								text16 = "1";
+								text18 = "0";
+								text24 = "0";
+								text25 = "0";
+								if (this.currentLayer == "Floors2")
+								{
+									text26 = "1";
+								}
+								else if (this.currentLayer == "Floors3")
+								{
+									text26 = "2";
+								}
+								else
+								{
+									text26 = "0";
+								}
+								text32 = "";
+							}
+						}
+					}
+					else if (text43 == "PatrolPoints")
 					{
 						text12 = "";
 						text13 = "100";
-						text23 = "0";
-						text16 = "0";
-						text18 = "0";
-						text19 = "";
-						text20 = "";
-						text21 = "";
-						text31 = "";
-						text32 = "";
+						text28 = "1";
+						text29 = "1";
 					}
 				}
-				else if (num23 != 1096112509U)
+				else if (num23 != 3761649711U)
 				{
-					if (num23 == 1176342516U)
+					if (num23 == 3887043951U)
 					{
-						if (text43 == "Lights")
+						if (text43 == "Agents")
 						{
 							text12 = "";
 							text13 = "100";
-							text34 = "2";
-							text35 = "0";
-							text36 = "0";
-							text37 = "0";
-							text38 = "0";
-						}
-					}
-				}
-				else if (text43 == "Level")
-				{
-					text12 = "";
-					text39 = "0";
-					text40 = "0";
-					text41 = "0";
-					text42 = "";
-				}
-			}
-			else if (num23 <= 3393614922U)
-			{
-				if (num23 != 3130396144U)
-				{
-					if (num23 == 3393614922U)
-					{
-						if (text43 == "Floors")
-						{
-							text12 = "";
-							text13 = "100";
-							text16 = "1";
+							text14 = "0";
+							text15 = "0";
+							text23 = "0";
+							text17 = "0";
 							text18 = "0";
-							text24 = "0";
-							text25 = "0";
-							if (this.currentLayer == "Floors2")
-							{
-								text26 = "1";
-							}
-							else if (this.currentLayer == "Floors3")
-							{
-								text26 = "2";
-							}
-							else
-							{
-								text26 = "0";
-							}
+							text19 = "";
+							text20 = "";
+							text21 = "";
+							text22 = "";
+							text33 = "";
+							text27 = "0";
+							text28 = "0";
 							text32 = "";
 						}
 					}
 				}
-				else if (text43 == "PatrolPoints")
+				else if (text43 == "Items")
 				{
 					text12 = "";
 					text13 = "100";
-					text28 = "1";
-					text29 = "1";
+					text16 = "0";
+					text30 = "1";
 				}
-			}
-			else if (num23 != 3761649711U)
-			{
-				if (num23 == 3887043951U)
-				{
-					if (text43 == "Agents")
-					{
-						text12 = "";
-						text13 = "100";
-						text14 = "0";
-						text15 = "0";
-						text23 = "0";
-						text17 = "0";
-						text18 = "0";
-						text19 = "";
-						text20 = "";
-						text21 = "";
-						text22 = "";
-						text33 = "";
-						text27 = "0";
-						text28 = "0";
-						text32 = "";
-					}
-				}
-			}
-			else if (text43 == "Items")
-			{
-				text12 = "";
-				text13 = "100";
-				text16 = "0";
-				text30 = "1";
 			}
 		}
 		else
@@ -3582,141 +3595,144 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 					num22 = levelEditorTile.directionY;
 					text11 = levelEditorTile.specificQuest;
 					text43 = this.currentInterface;
-					num23 = <PrivateImplementationDetails>.ComputeStringHash(text43);
-					if (num23 <= 1176342516U)
+					if (text43 != null)
 					{
-						if (num23 <= 327693362U)
+						uint num23 = <PrivateImplementationDetails>.ComputeStringHash(text43);
+						if (num23 <= 1176342516U)
 						{
-							if (num23 != 136869387U)
+							if (num23 <= 327693362U)
 							{
-								if (num23 == 327693362U)
+								if (num23 != 136869387U)
 								{
-									if (text43 == "Walls")
+									if (num23 == 327693362U)
+									{
+										if (text43 == "Walls")
+										{
+											text12 = text;
+											text13 = num.ToString();
+											text16 = num5.ToString();
+											text18 = num7.ToString();
+											text24 = num8.ToString();
+										}
+									}
+								}
+								else if (text43 == "Objects")
+								{
+									text12 = text;
+									text13 = num.ToString();
+									text23 = num4.ToString();
+									text16 = num5.ToString();
+									text18 = num7.ToString();
+									try
+									{
+										text19 = text2.ToString();
+										text20 = text3.ToString();
+										text21 = text4.ToString();
+									}
+									catch
+									{
+									}
+									text31 = text6;
+									text32 = text7;
+								}
+							}
+							else if (num23 != 1096112509U)
+							{
+								if (num23 == 1176342516U)
+								{
+									if (text43 == "Lights")
+									{
+										text12 = text;
+										text13 = num.ToString();
+										text34 = num15.ToString();
+										if (text34 == "0")
+										{
+											text34 = "2";
+										}
+										text35 = num16.ToString();
+										text36 = num17.ToString();
+										text37 = num18.ToString();
+										text38 = num19.ToString();
+									}
+								}
+							}
+							else if (text43 == "Level")
+							{
+								text12 = text;
+								text39 = num20.ToString();
+								text40 = num21.ToString();
+								text41 = num22.ToString();
+								text42 = text11;
+							}
+						}
+						else if (num23 <= 3393614922U)
+						{
+							if (num23 != 3130396144U)
+							{
+								if (num23 == 3393614922U)
+								{
+									if (text43 == "Floors")
 									{
 										text12 = text;
 										text13 = num.ToString();
 										text16 = num5.ToString();
+										if (text16 == "0")
+										{
+											text16 = "1";
+										}
 										text18 = num7.ToString();
 										text24 = num8.ToString();
+										text25 = num9.ToString();
+										text26 = num10.ToString();
+										text32 = text7;
 									}
 								}
 							}
-							else if (text43 == "Objects")
+							else if (text43 == "PatrolPoints")
 							{
 								text12 = text;
 								text13 = num.ToString();
-								text23 = num4.ToString();
-								text16 = num5.ToString();
-								text18 = num7.ToString();
-								try
-								{
-									text19 = text2.ToString();
-									text20 = text3.ToString();
-									text21 = text4.ToString();
-								}
-								catch
-								{
-								}
-								text31 = text6;
-								text32 = text7;
+								text28 = num12.ToString();
+								text29 = num13.ToString();
 							}
 						}
-						else if (num23 != 1096112509U)
+						else if (num23 != 3761649711U)
 						{
-							if (num23 == 1176342516U)
+							if (num23 == 3887043951U)
 							{
-								if (text43 == "Lights")
+								if (text43 == "Agents")
 								{
 									text12 = text;
 									text13 = num.ToString();
-									text34 = num15.ToString();
-									if (text34 == "0")
-									{
-										text34 = "2";
-									}
-									text35 = num16.ToString();
-									text36 = num17.ToString();
-									text37 = num18.ToString();
-									text38 = num19.ToString();
-								}
-							}
-						}
-						else if (text43 == "Level")
-						{
-							text12 = text;
-							text39 = num20.ToString();
-							text40 = num21.ToString();
-							text41 = num22.ToString();
-							text42 = text11;
-						}
-					}
-					else if (num23 <= 3393614922U)
-					{
-						if (num23 != 3130396144U)
-						{
-							if (num23 == 3393614922U)
-							{
-								if (text43 == "Floors")
-								{
-									text12 = text;
-									text13 = num.ToString();
-									text16 = num5.ToString();
-									if (text16 == "0")
-									{
-										text16 = "1";
-									}
+									text14 = num2.ToString();
+									text15 = num3.ToString();
+									text23 = num4.ToString();
+									text17 = num6.ToString();
 									text18 = num7.ToString();
-									text24 = num8.ToString();
-									text25 = num9.ToString();
-									text26 = num10.ToString();
+									try
+									{
+										text19 = text2.ToString();
+										text20 = text3.ToString();
+										text21 = text4.ToString();
+										text22 = text5.ToString();
+									}
+									catch
+									{
+									}
+									text33 = text8;
+									text27 = num11.ToString();
+									text28 = num12.ToString();
 									text32 = text7;
 								}
 							}
 						}
-						else if (text43 == "PatrolPoints")
+						else if (text43 == "Items")
 						{
 							text12 = text;
 							text13 = num.ToString();
-							text28 = num12.ToString();
-							text29 = num13.ToString();
+							text16 = num5.ToString();
+							text30 = num14.ToString();
 						}
-					}
-					else if (num23 != 3761649711U)
-					{
-						if (num23 == 3887043951U)
-						{
-							if (text43 == "Agents")
-							{
-								text12 = text;
-								text13 = num.ToString();
-								text14 = num2.ToString();
-								text15 = num3.ToString();
-								text23 = num4.ToString();
-								text17 = num6.ToString();
-								text18 = num7.ToString();
-								try
-								{
-									text19 = text2.ToString();
-									text20 = text3.ToString();
-									text21 = text4.ToString();
-									text22 = text5.ToString();
-								}
-								catch
-								{
-								}
-								text33 = text8;
-								text27 = num11.ToString();
-								text28 = num12.ToString();
-								text32 = text7;
-							}
-						}
-					}
-					else if (text43 == "Items")
-					{
-						text12 = text;
-						text13 = num.ToString();
-						text16 = num5.ToString();
-						text30 = num14.ToString();
 					}
 				}
 				else
@@ -3851,353 +3867,355 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			}
 		}
 		text43 = this.currentInterface;
-		num23 = <PrivateImplementationDetails>.ComputeStringHash(text43);
-		if (num23 <= 1176342516U)
+		if (text43 != null)
 		{
-			if (num23 <= 327693362U)
+			uint num23 = <PrivateImplementationDetails>.ComputeStringHash(text43);
+			if (num23 <= 1176342516U)
 			{
-				if (num23 != 136869387U)
+				if (num23 <= 327693362U)
 				{
-					if (num23 != 327693362U)
+					if (num23 != 136869387U)
+					{
+						if (num23 != 327693362U)
+						{
+							return;
+						}
+						if (!(text43 == "Walls"))
+						{
+							return;
+						}
+						this.tileNameWall.text = text12;
+						this.SetNameText(this.tileNameWall, text12, "Object");
+						this.spawnChanceWall.text = text13;
+						this.ownedByIDWall.text = text16;
+						this.extraVarWall.text = text18;
+						this.SetCheckbox(this.extraVarWall, text18);
+						this.multipleInChunkWall.text = text24;
+						return;
+					}
+					else
+					{
+						if (!(text43 == "Objects"))
+						{
+							return;
+						}
+						this.tileNameObject.text = text12;
+						this.SetNameText(this.tileNameObject, text12, "Object");
+						this.spawnChanceObject.text = text13;
+						this.importantObject.text = text23;
+						this.SetCheckbox(this.importantObject, text23);
+						this.ownedByIDObject.text = text16;
+						this.extraVarObject.text = text18;
+						if (text12 == "Door" || text12 == "FlameGrate" || text12 == "LaserEmitter" || text12 == "Elevator")
+						{
+							this.extraVarObject.gameObject.SetActive(true);
+							this.SetNameText(this.extraVarObject, text18, "Interface");
+							this.extraVarStringObject.gameObject.SetActive(false);
+							this.extraVarString2Object.gameObject.SetActive(false);
+							this.extraVarString3Object.gameObject.SetActive(false);
+						}
+						else if (text12 == "ChestBasic" || text12 == "Safe")
+						{
+							this.extraVarObject.gameObject.SetActive(false);
+							this.extraVarStringObject.gameObject.SetActive(true);
+							this.extraVarString2Object.gameObject.SetActive(true);
+							this.extraVarString3Object.gameObject.SetActive(true);
+							this.SetNameText(this.extraVarStringObject, text19, "Item");
+							this.SetNameText(this.extraVarString2Object, text20, "Item");
+							this.SetNameText(this.extraVarString3Object, text21, "Item");
+						}
+						else if (text12 == "Sign")
+						{
+							this.extraVarObject.gameObject.SetActive(false);
+							this.extraVarStringObject.gameObject.SetActive(true);
+							this.extraVarStringObject.text = text2;
+							this.curLongDescriptionText = text19;
+							if (text19 == "")
+							{
+								this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = "";
+							}
+							else
+							{
+								this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
+							}
+							this.extraVarString2Object.gameObject.SetActive(false);
+							this.extraVarString3Object.gameObject.SetActive(false);
+						}
+						else
+						{
+							this.extraVarObject.gameObject.SetActive(false);
+							this.extraVarStringObject.gameObject.SetActive(false);
+							this.extraVarString2Object.gameObject.SetActive(false);
+							this.extraVarString3Object.gameObject.SetActive(false);
+						}
+						this.oneOfEachSceneObject.text = text31;
+						this.directionObject.text = text32;
+						this.SetNameText(this.directionObject, text32, "Interface");
+						return;
+					}
+				}
+				else if (num23 != 1096112509U)
+				{
+					if (num23 != 1176342516U)
 					{
 						return;
 					}
-					if (!(text43 == "Walls"))
+					if (!(text43 == "Lights"))
 					{
 						return;
 					}
-					this.tileNameWall.text = text12;
-					this.SetNameText(this.tileNameWall, text12, "Object");
-					this.spawnChanceWall.text = text13;
-					this.ownedByIDWall.text = text16;
-					this.extraVarWall.text = text18;
-					this.SetCheckbox(this.extraVarWall, text18);
-					this.multipleInChunkWall.text = text24;
+					this.tileNameLight.text = text12;
+					this.SetNameText(this.tileNameLight, text12, "Object");
+					this.spawnChanceLight.text = text13;
+					this.lightSizeLight.text = text34;
+					this.lightSizeMedXLight.text = text35;
+					this.lightSizeMedYLight.text = text36;
+					this.onlyFullLight.text = text37;
+					this.SetCheckbox(this.onlyFullLight, text37);
+					this.onlyMedLight.text = text38;
+					this.SetCheckbox(this.onlyMedLight, text38);
 					return;
 				}
 				else
 				{
-					if (!(text43 == "Objects"))
+					if (!(text43 == "Level"))
 					{
 						return;
 					}
-					this.tileNameObject.text = text12;
-					this.SetNameText(this.tileNameObject, text12, "Object");
-					this.spawnChanceObject.text = text13;
-					this.importantObject.text = text23;
-					this.SetCheckbox(this.importantObject, text23);
-					this.ownedByIDObject.text = text16;
-					this.extraVarObject.text = text18;
-					if (text12 == "Door" || text12 == "FlameGrate" || text12 == "LaserEmitter" || text12 == "Elevator")
+					ChunkData chunkData = null;
+					for (int i = 0; i < this.chunkDataLevelList.Count; i++)
 					{
-						this.extraVarObject.gameObject.SetActive(true);
-						this.SetNameText(this.extraVarObject, text18, "Interface");
-						this.extraVarStringObject.gameObject.SetActive(false);
-						this.extraVarString2Object.gameObject.SetActive(false);
-						this.extraVarString3Object.gameObject.SetActive(false);
-					}
-					else if (text12 == "ChestBasic" || text12 == "Safe")
-					{
-						this.extraVarObject.gameObject.SetActive(false);
-						this.extraVarStringObject.gameObject.SetActive(true);
-						this.extraVarString2Object.gameObject.SetActive(true);
-						this.extraVarString3Object.gameObject.SetActive(true);
-						this.SetNameText(this.extraVarStringObject, text19, "Item");
-						this.SetNameText(this.extraVarString2Object, text20, "Item");
-						this.SetNameText(this.extraVarString3Object, text21, "Item");
-					}
-					else if (text12 == "Sign")
-					{
-						this.extraVarObject.gameObject.SetActive(false);
-						this.extraVarStringObject.gameObject.SetActive(true);
-						this.extraVarStringObject.text = text2;
-						this.curLongDescriptionText = text19;
-						if (text19 == "")
+						if (this.chunkDataLevelList[i].chunkName == this.selectedTiles[0].tileName)
 						{
-							this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = "";
+							chunkData = this.chunkDataLevelList[i];
 						}
-						else
+					}
+					if (chunkData == null)
+					{
+						this.tileNameChunkSelect.text = "";
+						this.specificQuestChunk.text = "None";
+						this.SetNameText(this.specificQuestChunk, "None", "Interface");
+						string text44 = "";
+						if (text12 != "" && text12 != null)
 						{
-							this.extraVarStringObject.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
+							text44 = this.gc.nameDB.GetName(text12, "Object");
 						}
-						this.extraVarString2Object.gameObject.SetActive(false);
-						this.extraVarString3Object.gameObject.SetActive(false);
+						if (text44.Contains("E_"))
+						{
+							text44 = text12;
+						}
+						this.SetNameText(this.tileNameChunkSelect, text44, "Interface");
+						this.tileNameChunk.text = text12;
+						this.SetNameText(this.tileNameChunk, text12, "Interface");
+						this.rotationChunk.text = text39;
+						this.SetCheckbox(this.rotationChunk, text39);
+						this.directionXChunk.text = text40;
+						this.SetCheckbox(this.directionXChunk, text40);
+						this.directionYChunk.text = text41;
+						this.SetCheckbox(this.directionYChunk, text41);
+						if (text11 == "")
+						{
+							text42 = "None";
+						}
+						this.specificQuestChunk.text = text42;
+						this.SetNameText(this.specificQuestChunk, text42, "Interface");
+						return;
 					}
-					else
+					bool flag2 = false;
+					for (int j = 0; j < this.chunkLoadBasic.chunkListBasic.Count; j++)
 					{
-						this.extraVarObject.gameObject.SetActive(false);
-						this.extraVarStringObject.gameObject.SetActive(false);
-						this.extraVarString2Object.gameObject.SetActive(false);
-						this.extraVarString3Object.gameObject.SetActive(false);
-					}
-					this.oneOfEachSceneObject.text = text31;
-					this.directionObject.text = text32;
-					this.SetNameText(this.directionObject, text32, "Interface");
-					return;
-				}
-			}
-			else if (num23 != 1096112509U)
-			{
-				if (num23 != 1176342516U)
-				{
-					return;
-				}
-				if (!(text43 == "Lights"))
-				{
-					return;
-				}
-				this.tileNameLight.text = text12;
-				this.SetNameText(this.tileNameLight, text12, "Object");
-				this.spawnChanceLight.text = text13;
-				this.lightSizeLight.text = text34;
-				this.lightSizeMedXLight.text = text35;
-				this.lightSizeMedYLight.text = text36;
-				this.onlyFullLight.text = text37;
-				this.SetCheckbox(this.onlyFullLight, text37);
-				this.onlyMedLight.text = text38;
-				this.SetCheckbox(this.onlyMedLight, text38);
-				return;
-			}
-			else
-			{
-				if (!(text43 == "Level"))
-				{
-					return;
-				}
-				ChunkData chunkData = null;
-				for (int i = 0; i < this.chunkDataLevelList.Count; i++)
-				{
-					if (this.chunkDataLevelList[i].chunkName == this.selectedTiles[0].tileName)
-					{
-						chunkData = this.chunkDataLevelList[i];
-					}
-				}
-				if (chunkData == null)
-				{
-					this.tileNameChunkSelect.text = "";
-					this.specificQuestChunk.text = "None";
-					this.SetNameText(this.specificQuestChunk, "None", "Interface");
-					string text44 = "";
-					if (text12 != "" && text12 != null)
-					{
-						text44 = this.gc.nameDB.GetName(text12, "Object");
-					}
-					if (text44.Contains("E_"))
-					{
-						text44 = text12;
-					}
-					this.SetNameText(this.tileNameChunkSelect, text44, "Interface");
-					this.tileNameChunk.text = text12;
-					this.SetNameText(this.tileNameChunk, text12, "Interface");
-					this.rotationChunk.text = text39;
-					this.SetCheckbox(this.rotationChunk, text39);
-					this.directionXChunk.text = text40;
-					this.SetCheckbox(this.directionXChunk, text40);
-					this.directionYChunk.text = text41;
-					this.SetCheckbox(this.directionYChunk, text41);
-					if (text11 == "")
-					{
-						text42 = "None";
-					}
-					this.specificQuestChunk.text = text42;
-					this.SetNameText(this.specificQuestChunk, text42, "Interface");
-					return;
-				}
-				bool flag2 = false;
-				for (int j = 0; j < this.chunkLoadBasic.chunkListBasic.Count; j++)
-				{
-					if (this.chunkLoadBasic.chunkListBasic[j].chunkName == chunkData.chunkName)
-					{
-						flag2 = true;
-						break;
-					}
-				}
-				if (!flag2)
-				{
-					for (int k = 0; k < this.chunkLoadBasic.chunkListBasic2.Count; k++)
-					{
-						if (this.chunkLoadBasic.chunkListBasic2[k].chunkName == chunkData.chunkName)
+						if (this.chunkLoadBasic.chunkListBasic[j].chunkName == chunkData.chunkName)
 						{
 							flag2 = true;
 							break;
 						}
 					}
-				}
-				if (!flag2)
-				{
-					this.SetNameText(this.tileNameChunkSelect, chunkData.chunkName, "Interface");
-				}
-				else
-				{
-					int num24 = 0;
-					List<ChunkData> list = new List<ChunkData>();
-					for (int l = 0; l < this.chunkLoadBasic.chunkListBasic.Count; l++)
+					if (!flag2)
 					{
-						list.Add(this.chunkLoadBasic.chunkListBasic[l]);
-					}
-					for (int m = 0; m < this.chunkLoadBasic.chunkListBasic2.Count; m++)
-					{
-						list.Add(this.chunkLoadBasic.chunkListBasic2[m]);
-					}
-					for (int n = 0; n < list.Count; n++)
-					{
-						if (list[n].description == chunkData.description && list[n].shape == chunkData.shape)
+						for (int k = 0; k < this.chunkLoadBasic.chunkListBasic2.Count; k++)
 						{
-							num24++;
-							if (list[n].chunkName == chunkData.chunkName)
+							if (this.chunkLoadBasic.chunkListBasic2[k].chunkName == chunkData.chunkName)
 							{
+								flag2 = true;
 								break;
 							}
 						}
 					}
-					string text45 = this.gc.nameDB.GetName(chunkData.description, "Object") + "_";
-					if (chunkData.shape != 5 && chunkData.shape != 6)
+					if (!flag2)
 					{
-						if (chunkData.shape > 0)
+						this.SetNameText(this.tileNameChunkSelect, chunkData.chunkName, "Interface");
+					}
+					else
+					{
+						int num24 = 0;
+						List<ChunkData> list = new List<ChunkData>();
+						for (int l = 0; l < this.chunkLoadBasic.chunkListBasic.Count; l++)
 						{
-							text45 = text45 + "1x1 (" + this.gc.nameDB.GetName("ChunkType" + chunkData.shape, "Interface") + ")_";
+							list.Add(this.chunkLoadBasic.chunkListBasic[l]);
 						}
-						else
+						for (int m = 0; m < this.chunkLoadBasic.chunkListBasic2.Count; m++)
 						{
-							text45 += "1x1_";
+							list.Add(this.chunkLoadBasic.chunkListBasic2[m]);
 						}
+						for (int n = 0; n < list.Count; n++)
+						{
+							if (list[n].description == chunkData.description && list[n].shape == chunkData.shape)
+							{
+								num24++;
+								if (list[n].chunkName == chunkData.chunkName)
+								{
+									break;
+								}
+							}
+						}
+						string text45 = this.gc.nameDB.GetName(chunkData.description, "Object") + "_";
+						if (chunkData.shape != 5 && chunkData.shape != 6)
+						{
+							if (chunkData.shape > 0)
+							{
+								text45 = text45 + "1x1 (" + this.gc.nameDB.GetName("ChunkType" + chunkData.shape.ToString(), "Interface") + ")_";
+							}
+							else
+							{
+								text45 += "1x1_";
+							}
+						}
+						else if (chunkData.shape == 5)
+						{
+							text45 += "1x2_";
+						}
+						else if (chunkData.shape == 6)
+						{
+							text45 += "2x2_";
+						}
+						text45 += num24.ToString();
+						if (chunkData.shape == 10)
+						{
+							text45 = this.gc.nameDB.GetName("LevelStart", "Interface");
+						}
+						else if (chunkData.shape == 11)
+						{
+							text45 = this.gc.nameDB.GetName("LevelEnd", "Interface");
+						}
+						this.tileNameChunkSelect.text = this.selectedTiles[0].tileName;
+						this.SetNameText(this.tileNameChunkSelect, text45, "Interface");
 					}
-					else if (chunkData.shape == 5)
+					this.specificQuestChunk.text = this.selectedTiles[0].specificQuest;
+					string text46 = this.selectedTiles[0].specificQuest;
+					if (text46 == "")
 					{
-						text45 += "1x2_";
+						text46 = "None";
 					}
-					else if (chunkData.shape == 6)
-					{
-						text45 += "2x2_";
-					}
-					text45 += num24;
-					if (chunkData.shape == 10)
-					{
-						text45 = this.gc.nameDB.GetName("LevelStart", "Interface");
-					}
-					else if (chunkData.shape == 11)
-					{
-						text45 = this.gc.nameDB.GetName("LevelEnd", "Interface");
-					}
-					this.tileNameChunkSelect.text = this.selectedTiles[0].tileName;
-					this.SetNameText(this.tileNameChunkSelect, text45, "Interface");
+					this.SetNameText(this.specificQuestChunk, text46, "Interface");
 				}
-				this.specificQuestChunk.text = this.selectedTiles[0].specificQuest;
-				string text46 = this.selectedTiles[0].specificQuest;
-				if (text46 == "")
-				{
-					text46 = "None";
-				}
-				this.SetNameText(this.specificQuestChunk, text46, "Interface");
-				return;
 			}
-		}
-		else if (num23 <= 3393614922U)
-		{
-			if (num23 != 3130396144U)
+			else if (num23 <= 3393614922U)
 			{
-				if (num23 != 3393614922U)
+				if (num23 != 3130396144U)
 				{
-					return;
-				}
-				if (!(text43 == "Floors"))
-				{
-					return;
-				}
-				this.tileNameFloor.text = text12;
-				this.SetNameText(this.tileNameFloor, text12, "Object");
-				this.spawnChanceFloor.text = text13;
-				this.ownedByIDFloor.text = text16;
-				this.extraVarFloor.text = text18;
-				this.multipleInChunkFloor.text = text24;
-				this.prisonFloor.text = text25;
-				this.layerFloor.text = text26;
-				this.directionFloor.text = text32;
-				this.SetNameText(this.directionFloor, text32, "Interface");
-				if (text12 == "ConveyorBelt")
-				{
-					this.directionFloor.gameObject.SetActive(true);
+					if (num23 != 3393614922U)
+					{
+						return;
+					}
+					if (!(text43 == "Floors"))
+					{
+						return;
+					}
+					this.tileNameFloor.text = text12;
+					this.SetNameText(this.tileNameFloor, text12, "Object");
+					this.spawnChanceFloor.text = text13;
+					this.ownedByIDFloor.text = text16;
+					this.extraVarFloor.text = text18;
+					this.multipleInChunkFloor.text = text24;
+					this.prisonFloor.text = text25;
+					this.layerFloor.text = text26;
+					this.directionFloor.text = text32;
 					this.SetNameText(this.directionFloor, text32, "Interface");
+					if (text12 == "ConveyorBelt")
+					{
+						this.directionFloor.gameObject.SetActive(true);
+						this.SetNameText(this.directionFloor, text32, "Interface");
+						return;
+					}
+					this.directionFloor.gameObject.SetActive(false);
 					return;
 				}
-				this.directionFloor.gameObject.SetActive(false);
+				else
+				{
+					if (!(text43 == "PatrolPoints"))
+					{
+						return;
+					}
+					this.tileNamePatrolPoint.text = text12;
+					this.spawnChancePatrolPoint.text = text13;
+					this.patrolNumPatrolPoint.text = text28;
+					this.pointNumPatrolPoint.text = text29;
+					return;
+				}
+			}
+			else if (num23 != 3761649711U)
+			{
+				if (num23 != 3887043951U)
+				{
+					return;
+				}
+				if (!(text43 == "Agents"))
+				{
+					return;
+				}
+				this.tileNameAgent.text = text12;
+				this.SetNameText(this.tileNameAgent, text12, "Agent");
+				this.spawnChanceAgent.text = text13;
+				this.spawnChance2Agent.text = text14;
+				this.spawnChance3Agent.text = text15;
+				this.importantAgent.text = text23;
+				this.SetCheckbox(this.importantAgent, text23);
+				this.ownerIDAgent.text = text17;
+				this.extraVarAgent.text = text18;
+				this.extraVarStringAgent.text = text2;
+				this.extraVarString2Agent.text = text3;
+				this.extraVarString3Agent.text = text4;
+				this.extraVarString4Agent.text = text5;
+				this.SetNameText(this.extraVarStringAgent, text19, "Item");
+				this.SetNameText(this.extraVarString2Agent, text20, "Item");
+				this.SetNameText(this.extraVarString3Agent, text21, "Item");
+				try
+				{
+					this.curLongDescriptionText = text22;
+					if (text22 == "")
+					{
+						this.extraVarString4Agent.transform.Find("NameText").GetComponent<Text>().text = "";
+					}
+					else
+					{
+						this.extraVarString4Agent.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
+					}
+				}
+				catch
+				{
+				}
+				this.defaultGoalAgent.text = text33;
+				this.SetNameText(this.defaultGoalAgent, text33, "Interface");
+				this.protectsPropertyAgent.text = text27;
+				this.SetNameText(this.protectsPropertyAgent, text27, "Interface");
+				this.patrolNumAgent.text = text28;
+				this.directionAgent.text = text32;
+				this.SetNameText(this.directionAgent, text32, "Interface");
 				return;
 			}
 			else
 			{
-				if (!(text43 == "PatrolPoints"))
+				if (!(text43 == "Items"))
 				{
 					return;
 				}
-				this.tileNamePatrolPoint.text = text12;
-				this.spawnChancePatrolPoint.text = text13;
-				this.patrolNumPatrolPoint.text = text28;
-				this.pointNumPatrolPoint.text = text29;
+				this.tileNameItem.text = text12;
+				this.SetNameText(this.tileNameItem, text12, "Item");
+				this.spawnChanceItem.text = text13;
+				this.ownedByIDItem.text = text16;
+				this.objectCountItem.text = text30;
 				return;
 			}
-		}
-		else if (num23 != 3761649711U)
-		{
-			if (num23 != 3887043951U)
-			{
-				return;
-			}
-			if (!(text43 == "Agents"))
-			{
-				return;
-			}
-			this.tileNameAgent.text = text12;
-			this.SetNameText(this.tileNameAgent, text12, "Agent");
-			this.spawnChanceAgent.text = text13;
-			this.spawnChance2Agent.text = text14;
-			this.spawnChance3Agent.text = text15;
-			this.importantAgent.text = text23;
-			this.SetCheckbox(this.importantAgent, text23);
-			this.ownerIDAgent.text = text17;
-			this.extraVarAgent.text = text18;
-			this.extraVarStringAgent.text = text2;
-			this.extraVarString2Agent.text = text3;
-			this.extraVarString3Agent.text = text4;
-			this.extraVarString4Agent.text = text5;
-			this.SetNameText(this.extraVarStringAgent, text19, "Item");
-			this.SetNameText(this.extraVarString2Agent, text20, "Item");
-			this.SetNameText(this.extraVarString3Agent, text21, "Item");
-			try
-			{
-				this.curLongDescriptionText = text22;
-				if (text22 == "")
-				{
-					this.extraVarString4Agent.transform.Find("NameText").GetComponent<Text>().text = "";
-				}
-				else
-				{
-					this.extraVarString4Agent.transform.Find("NameText").GetComponent<Text>().text = this.gc.nameDB.GetName("HasText", "Interface");
-				}
-			}
-			catch
-			{
-			}
-			this.defaultGoalAgent.text = text33;
-			this.SetNameText(this.defaultGoalAgent, text33, "Interface");
-			this.protectsPropertyAgent.text = text27;
-			this.SetNameText(this.protectsPropertyAgent, text27, "Interface");
-			this.patrolNumAgent.text = text28;
-			this.directionAgent.text = text32;
-			this.SetNameText(this.directionAgent, text32, "Interface");
-			return;
-		}
-		else
-		{
-			if (!(text43 == "Items"))
-			{
-				return;
-			}
-			this.tileNameItem.text = text12;
-			this.SetNameText(this.tileNameItem, text12, "Item");
-			this.spawnChanceItem.text = text13;
-			this.ownedByIDItem.text = text16;
-			this.objectCountItem.text = text30;
-			return;
 		}
 	}
 
@@ -4208,71 +4226,74 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			return;
 		}
 		InputField inputField = null;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(checkboxType);
-		if (num <= 2230410838U)
+		if (checkboxType != null)
 		{
-			if (num <= 107415674U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(checkboxType);
+			if (num <= 2230410838U)
 			{
-				if (num != 36861823U)
+				if (num <= 107415674U)
 				{
-					if (num == 107415674U)
+					if (num != 36861823U)
 					{
-						if (checkboxType == "ExtraVarWall")
+						if (num == 107415674U)
 						{
-							inputField = this.extraVarWall;
+							if (checkboxType == "ExtraVarWall")
+							{
+								inputField = this.extraVarWall;
+							}
+						}
+					}
+					else if (checkboxType == "Rotation")
+					{
+						inputField = this.rotationChunk;
+					}
+				}
+				else if (num != 2085105033U)
+				{
+					if (num == 2230410838U)
+					{
+						if (checkboxType == "OnlyFullLight")
+						{
+							inputField = this.onlyFullLight;
 						}
 					}
 				}
-				else if (checkboxType == "Rotation")
+				else if (checkboxType == "OnlyMedLight")
 				{
-					inputField = this.rotationChunk;
+					inputField = this.onlyMedLight;
 				}
 			}
-			else if (num != 2085105033U)
+			else if (num <= 2540123817U)
 			{
-				if (num == 2230410838U)
+				if (num != 2523346198U)
 				{
-					if (checkboxType == "OnlyFullLight")
+					if (num == 2540123817U)
 					{
-						inputField = this.onlyFullLight;
+						if (checkboxType == "DirectionY")
+						{
+							inputField = this.directionYChunk;
+						}
+					}
+				}
+				else if (checkboxType == "DirectionX")
+				{
+					inputField = this.directionXChunk;
+				}
+			}
+			else if (num != 3322213958U)
+			{
+				if (num == 3970852058U)
+				{
+					if (checkboxType == "ImportantObject")
+					{
+						inputField = this.importantObject;
 					}
 				}
 			}
-			else if (checkboxType == "OnlyMedLight")
+			else if (checkboxType == "ImportantAgent")
 			{
-				inputField = this.onlyMedLight;
+				inputField = this.importantAgent;
 			}
-		}
-		else if (num <= 2540123817U)
-		{
-			if (num != 2523346198U)
-			{
-				if (num == 2540123817U)
-				{
-					if (checkboxType == "DirectionY")
-					{
-						inputField = this.directionYChunk;
-					}
-				}
-			}
-			else if (checkboxType == "DirectionX")
-			{
-				inputField = this.directionXChunk;
-			}
-		}
-		else if (num != 3322213958U)
-		{
-			if (num == 3970852058U)
-			{
-				if (checkboxType == "ImportantObject")
-				{
-					inputField = this.importantObject;
-				}
-			}
-		}
-		else if (checkboxType == "ImportantAgent")
-		{
-			inputField = this.importantAgent;
 		}
 		Toggle component = inputField.transform.Find("Checkbox").GetComponent<Toggle>();
 		if (component.isOn)
@@ -4316,74 +4337,65 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		string text = this.gc.nameDB.GetName(tileNameText, textType);
 		if (originalField.name == "ProtectsPropertyAgent")
 		{
-			if (!(tileNameText == "0"))
+			if (tileNameText != null)
 			{
-				if (!(tileNameText == "1"))
+				if (tileNameText == "0")
 				{
-					if (!(tileNameText == "2"))
-					{
-						text = "";
-					}
-					else
-					{
-						text = this.gc.nameDB.GetName("Annoyed", "Interface");
-					}
+					text = this.gc.nameDB.GetName("NoButton", "Interface");
+					goto IL_0795;
 				}
-				else
+				if (tileNameText == "1")
 				{
 					text = this.gc.nameDB.GetName("Hateful", "Interface");
+					goto IL_0795;
+				}
+				if (tileNameText == "2")
+				{
+					text = this.gc.nameDB.GetName("Annoyed", "Interface");
+					goto IL_0795;
 				}
 			}
-			else
-			{
-				text = this.gc.nameDB.GetName("NoButton", "Interface");
-			}
+			text = "";
 		}
 		else if (originalField.name == "DirectionAgent" || originalField.name == "DirectionObject" || originalField.name == "DirectionFloor")
 		{
-			if (!(tileNameText == "N"))
+			if (tileNameText != null)
 			{
-				if (!(tileNameText == "S"))
+				if (tileNameText == "N")
 				{
-					if (!(tileNameText == "E"))
-					{
-						if (!(tileNameText == "W"))
-						{
-							if (!(tileNameText == "None"))
-							{
-								text = this.gc.nameDB.GetName("None", "Interface");
-								if (this.selectedTiles.Count > 1)
-								{
-									text = "";
-								}
-							}
-							else
-							{
-								text = this.gc.nameDB.GetName("None", "Interface");
-								if (this.selectedTiles.Count > 1)
-								{
-									text = "";
-								}
-							}
-						}
-						else
-						{
-							text = this.gc.nameDB.GetName("West", "Interface");
-						}
-					}
-					else
-					{
-						text = this.gc.nameDB.GetName("East", "Interface");
-					}
+					text = this.gc.nameDB.GetName("North", "Interface");
+					goto IL_0795;
 				}
-				else
+				if (tileNameText == "S")
 				{
 					text = this.gc.nameDB.GetName("South", "Interface");
+					goto IL_0795;
+				}
+				if (tileNameText == "E")
+				{
+					text = this.gc.nameDB.GetName("East", "Interface");
+					goto IL_0795;
+				}
+				if (tileNameText == "W")
+				{
+					text = this.gc.nameDB.GetName("West", "Interface");
+					goto IL_0795;
+				}
+				if (tileNameText == "None")
+				{
+					text = this.gc.nameDB.GetName("None", "Interface");
+					if (this.selectedTiles.Count > 1)
+					{
+						text = "";
+						goto IL_0795;
+					}
+					goto IL_0795;
 				}
 			}
-			else
+			text = this.gc.nameDB.GetName("None", "Interface");
+			if (this.selectedTiles.Count > 1)
 			{
-				text = this.gc.nameDB.GetName("North", "Interface");
+				text = "";
 			}
 		}
 		else if (originalField.name == "TileNameChunk" || originalField.name == "TileNameChunkSelect")
@@ -4404,173 +4416,178 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		else if (originalField.name == "ExtraVarObject")
 		{
 			string text2 = this.tileNameObject.text;
-			if (!(text2 == "Door"))
+			if (text2 != null)
 			{
-				if (!(text2 == "FlameGrate"))
+				if (!(text2 == "Door"))
 				{
-					if (!(text2 == "LaserEmitter"))
+					if (!(text2 == "FlameGrate"))
 					{
-						if (text2 == "Elevator")
+						if (!(text2 == "LaserEmitter"))
 						{
-							if (!(tileNameText == "0"))
+							if (text2 == "Elevator")
 							{
-								if (!(tileNameText == "1"))
+								if (tileNameText != null)
 								{
-									text = "-";
+									if (tileNameText == "0")
+									{
+										text = this.gc.nameDB.GetName("LevelStart", "Interface");
+										goto IL_0795;
+									}
+									if (tileNameText == "1")
+									{
+										text = this.gc.nameDB.GetName("LevelEnd", "Interface");
+										goto IL_0795;
+									}
 								}
-								else
-								{
-									text = this.gc.nameDB.GetName("LevelEnd", "Interface");
-								}
-							}
-							else
-							{
-								text = this.gc.nameDB.GetName("LevelStart", "Interface");
-							}
-						}
-					}
-					else if (!(tileNameText == "0"))
-					{
-						if (!(tileNameText == "1"))
-						{
-							if (!(tileNameText == "2"))
-							{
-								if (!(tileNameText == "3"))
-								{
-									text = "-";
-								}
-								else
-								{
-									text = this.gc.nameDB.GetName("Alarm", "Interface");
-								}
-							}
-							else
-							{
-								text = this.gc.nameDB.GetName("Explosive", "Interface");
+								text = "-";
 							}
 						}
 						else
 						{
-							text = this.gc.nameDB.GetName("WeaponDetector", "Interface");
+							if (tileNameText != null)
+							{
+								if (tileNameText == "0")
+								{
+									text = this.gc.nameDB.GetName("Normal", "Interface");
+									goto IL_0795;
+								}
+								if (tileNameText == "1")
+								{
+									text = this.gc.nameDB.GetName("WeaponDetector", "Interface");
+									goto IL_0795;
+								}
+								if (tileNameText == "2")
+								{
+									text = this.gc.nameDB.GetName("Explosive", "Interface");
+									goto IL_0795;
+								}
+								if (tileNameText == "3")
+								{
+									text = this.gc.nameDB.GetName("Alarm", "Interface");
+									goto IL_0795;
+								}
+							}
+							text = "-";
 						}
 					}
 					else
 					{
-						text = this.gc.nameDB.GetName("Normal", "Interface");
-					}
-				}
-				else if (!(tileNameText == "0"))
-				{
-					if (!(tileNameText == "1"))
-					{
+						if (tileNameText != null)
+						{
+							if (tileNameText == "0")
+							{
+								text = this.gc.nameDB.GetName("Intermittent", "Interface");
+								goto IL_0795;
+							}
+							if (tileNameText == "1")
+							{
+								text = this.gc.nameDB.GetName("Constant", "Interface");
+								goto IL_0795;
+							}
+						}
 						text = "-";
-					}
-					else
-					{
-						text = this.gc.nameDB.GetName("Constant", "Interface");
 					}
 				}
 				else
 				{
-					text = this.gc.nameDB.GetName("Intermittent", "Interface");
-				}
-			}
-			else
-			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(tileNameText);
-				if (num <= 873244444U)
-				{
-					if (num <= 806133968U)
+					if (tileNameText != null)
 					{
-						if (num != 468396612U)
+						uint num = <PrivateImplementationDetails>.ComputeStringHash(tileNameText);
+						if (num <= 873244444U)
 						{
-							if (num == 806133968U)
+							if (num <= 806133968U)
 							{
-								if (tileNameText == "5")
+								if (num != 468396612U)
 								{
-									text = this.gc.nameDB.GetName("LockDetonator", "Interface");
-									goto IL_0771;
+									if (num == 806133968U)
+									{
+										if (tileNameText == "5")
+										{
+											text = this.gc.nameDB.GetName("LockDetonator", "Interface");
+											goto IL_0795;
+										}
+									}
+								}
+								else if (tileNameText == "10")
+								{
+									text = this.gc.nameDB.GetName("PanicRoom", "Interface");
+									goto IL_0795;
 								}
 							}
-						}
-						else if (tileNameText == "10")
-						{
-							text = this.gc.nameDB.GetName("PanicRoom", "Interface");
-							goto IL_0771;
-						}
-					}
-					else if (num != 822911587U)
-					{
-						if (num != 839689206U)
-						{
-							if (num == 873244444U)
+							else if (num != 822911587U)
 							{
-								if (tileNameText == "1")
+								if (num != 839689206U)
 								{
-									text = this.gc.nameDB.GetName("LockedMaterialRandom", "Interface");
-									goto IL_0771;
+									if (num == 873244444U)
+									{
+										if (tileNameText == "1")
+										{
+											text = this.gc.nameDB.GetName("LockedMaterialRandom", "Interface");
+											goto IL_0795;
+										}
+									}
+								}
+								else if (tileNameText == "7")
+								{
+									text = this.gc.nameDB.GetName("LockedSteel", "Interface");
+									goto IL_0795;
 								}
 							}
-						}
-						else if (tileNameText == "7")
-						{
-							text = this.gc.nameDB.GetName("LockedSteel", "Interface");
-							goto IL_0771;
-						}
-					}
-					else if (tileNameText == "4")
-					{
-						text = this.gc.nameDB.GetName("DetonatorRandom", "Interface");
-						goto IL_0771;
-					}
-				}
-				else if (num <= 906799682U)
-				{
-					if (num != 890022063U)
-					{
-						if (num == 906799682U)
-						{
-							if (tileNameText == "3")
+							else if (tileNameText == "4")
 							{
-								text = this.gc.nameDB.GetName("LockDetonatorNoRandom", "Interface");
-								goto IL_0771;
+								text = this.gc.nameDB.GetName("DetonatorRandom", "Interface");
+								goto IL_0795;
 							}
 						}
-					}
-					else if (tileNameText == "0")
-					{
-						text = this.gc.nameDB.GetName("Normal", "Interface");
-						goto IL_0771;
-					}
-				}
-				else if (num != 923577301U)
-				{
-					if (num != 1007465396U)
-					{
-						if (num == 1024243015U)
+						else if (num <= 906799682U)
 						{
-							if (tileNameText == "8")
+							if (num != 890022063U)
 							{
-								text = this.gc.nameDB.GetName("LockedNormal", "Interface");
-								goto IL_0771;
+								if (num == 906799682U)
+								{
+									if (tileNameText == "3")
+									{
+										text = this.gc.nameDB.GetName("LockDetonatorNoRandom", "Interface");
+										goto IL_0795;
+									}
+								}
+							}
+							else if (tileNameText == "0")
+							{
+								text = this.gc.nameDB.GetName("Normal", "Interface");
+								goto IL_0795;
 							}
 						}
+						else if (num != 923577301U)
+						{
+							if (num != 1007465396U)
+							{
+								if (num == 1024243015U)
+								{
+									if (tileNameText == "8")
+									{
+										text = this.gc.nameDB.GetName("LockedNormal", "Interface");
+										goto IL_0795;
+									}
+								}
+							}
+							else if (tileNameText == "9")
+							{
+								text = this.gc.nameDB.GetName("Arena", "Interface");
+								goto IL_0795;
+							}
+						}
+						else if (tileNameText == "2")
+						{
+							text = this.gc.nameDB.GetName("DoorNoEntry", "Interface");
+							goto IL_0795;
+						}
 					}
-					else if (tileNameText == "9")
-					{
-						text = this.gc.nameDB.GetName("Arena", "Interface");
-						goto IL_0771;
-					}
+					text = "-";
 				}
-				else if (tileNameText == "2")
-				{
-					text = this.gc.nameDB.GetName("DoorNoEntry", "Interface");
-					goto IL_0771;
-				}
-				text = "-";
 			}
 		}
-		IL_0771:
+		IL_0795:
 		if (text.Contains("E_"))
 		{
 			text = tileNameText;
@@ -4597,71 +4614,74 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-		if (num <= 1176342516U)
+		if (text2 != null)
 		{
-			if (num <= 327693362U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num <= 1176342516U)
 			{
-				if (num != 136869387U)
+				if (num <= 327693362U)
 				{
-					if (num == 327693362U)
+					if (num != 136869387U)
 					{
-						if (text2 == "Walls")
+						if (num == 327693362U)
 						{
-							text = this.tileNameWall.text;
+							if (text2 == "Walls")
+							{
+								text = this.tileNameWall.text;
+							}
+						}
+					}
+					else if (text2 == "Objects")
+					{
+						text = this.tileNameObject.text;
+					}
+				}
+				else if (num != 1096112509U)
+				{
+					if (num == 1176342516U)
+					{
+						if (text2 == "Lights")
+						{
+							text = this.tileNameLight.text;
 						}
 					}
 				}
-				else if (text2 == "Objects")
+				else if (text2 == "Level")
 				{
-					text = this.tileNameObject.text;
+					text = this.tileNameChunkSelect.text;
 				}
 			}
-			else if (num != 1096112509U)
+			else if (num <= 3393614922U)
 			{
-				if (num == 1176342516U)
+				if (num != 3130396144U)
 				{
-					if (text2 == "Lights")
+					if (num == 3393614922U)
 					{
-						text = this.tileNameLight.text;
+						if (text2 == "Floors")
+						{
+							text = this.tileNameFloor.text;
+						}
+					}
+				}
+				else if (text2 == "PatrolPoints")
+				{
+					text = this.tileNamePatrolPoint.text;
+				}
+			}
+			else if (num != 3761649711U)
+			{
+				if (num == 3887043951U)
+				{
+					if (text2 == "Agents")
+					{
+						text = this.tileNameAgent.text;
 					}
 				}
 			}
-			else if (text2 == "Level")
+			else if (text2 == "Items")
 			{
-				text = this.tileNameChunkSelect.text;
+				text = this.tileNameItem.text;
 			}
-		}
-		else if (num <= 3393614922U)
-		{
-			if (num != 3130396144U)
-			{
-				if (num == 3393614922U)
-				{
-					if (text2 == "Floors")
-					{
-						text = this.tileNameFloor.text;
-					}
-				}
-			}
-			else if (text2 == "PatrolPoints")
-			{
-				text = this.tileNamePatrolPoint.text;
-			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num == 3887043951U)
-			{
-				if (text2 == "Agents")
-				{
-					text = this.tileNameAgent.text;
-				}
-			}
-		}
-		else if (text2 == "Items")
-		{
-			text = this.tileNameItem.text;
 		}
 		return text;
 	}
@@ -4692,68 +4712,71 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		string text = "";
 		InputField inputField = null;
 		string text2 = this.currentInterface;
-		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-		if (num2 <= 1176342516U)
+		if (text2 != null)
 		{
-			if (num2 != 136869387U)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num2 <= 1176342516U)
 			{
-				if (num2 != 327693362U)
+				if (num2 != 136869387U)
 				{
-					if (num2 == 1176342516U)
+					if (num2 != 327693362U)
 					{
-						if (text2 == "Lights")
+						if (num2 == 1176342516U)
 						{
-							inputField = this.spawnChanceLight;
-							text = this.spawnChanceLight.text;
+							if (text2 == "Lights")
+							{
+								inputField = this.spawnChanceLight;
+								text = this.spawnChanceLight.text;
+							}
+						}
+					}
+					else if (text2 == "Walls")
+					{
+						inputField = this.spawnChanceWall;
+						text = this.spawnChanceWall.text;
+					}
+				}
+				else if (text2 == "Objects")
+				{
+					inputField = this.spawnChanceObject;
+					text = this.spawnChanceObject.text;
+				}
+			}
+			else if (num2 <= 3393614922U)
+			{
+				if (num2 != 3130396144U)
+				{
+					if (num2 == 3393614922U)
+					{
+						if (text2 == "Floors")
+						{
+							inputField = this.spawnChanceFloor;
+							text = this.spawnChanceFloor.text;
 						}
 					}
 				}
-				else if (text2 == "Walls")
+				else if (text2 == "PatrolPoints")
 				{
-					inputField = this.spawnChanceWall;
-					text = this.spawnChanceWall.text;
+					inputField = this.spawnChancePatrolPoint;
+					text = this.spawnChancePatrolPoint.text;
 				}
 			}
-			else if (text2 == "Objects")
+			else if (num2 != 3761649711U)
 			{
-				inputField = this.spawnChanceObject;
-				text = this.spawnChanceObject.text;
-			}
-		}
-		else if (num2 <= 3393614922U)
-		{
-			if (num2 != 3130396144U)
-			{
-				if (num2 == 3393614922U)
+				if (num2 == 3887043951U)
 				{
-					if (text2 == "Floors")
+					if (text2 == "Agents")
 					{
-						inputField = this.spawnChanceFloor;
-						text = this.spawnChanceFloor.text;
+						inputField = this.spawnChanceAgent;
+						text = this.spawnChanceAgent.text;
 					}
 				}
 			}
-			else if (text2 == "PatrolPoints")
+			else if (text2 == "Items")
 			{
-				inputField = this.spawnChancePatrolPoint;
-				text = this.spawnChancePatrolPoint.text;
+				inputField = this.spawnChanceItem;
+				text = this.spawnChanceItem.text;
 			}
-		}
-		else if (num2 != 3761649711U)
-		{
-			if (num2 == 3887043951U)
-			{
-				if (text2 == "Agents")
-				{
-					inputField = this.spawnChanceAgent;
-					text = this.spawnChanceAgent.text;
-				}
-			}
-		}
-		else if (text2 == "Items")
-		{
-			inputField = this.spawnChanceItem;
-			text = this.spawnChanceItem.text;
 		}
 		if (text != "")
 		{
@@ -4786,7 +4809,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.spawnChance2Agent.text;
 		}
@@ -4821,7 +4844,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.spawnChance3Agent.text;
 		}
@@ -4857,34 +4880,37 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		string text = "";
 		InputField inputField = null;
 		string text2 = this.currentInterface;
-		if (!(text2 == "Walls"))
+		if (text2 != null)
 		{
-			if (!(text2 == "Floors"))
+			if (!(text2 == "Walls"))
 			{
-				if (!(text2 == "Objects"))
+				if (!(text2 == "Floors"))
 				{
-					if (text2 == "Items")
+					if (!(text2 == "Objects"))
 					{
-						inputField = this.ownedByIDItem;
-						text = this.ownedByIDItem.text;
+						if (text2 == "Items")
+						{
+							inputField = this.ownedByIDItem;
+							text = this.ownedByIDItem.text;
+						}
+					}
+					else
+					{
+						inputField = this.ownedByIDObject;
+						text = this.ownedByIDObject.text;
 					}
 				}
 				else
 				{
-					inputField = this.ownedByIDObject;
-					text = this.ownedByIDObject.text;
+					inputField = this.ownedByIDFloor;
+					text = this.ownedByIDFloor.text;
 				}
 			}
 			else
 			{
-				inputField = this.ownedByIDFloor;
-				text = this.ownedByIDFloor.text;
+				inputField = this.ownedByIDWall;
+				text = this.ownedByIDWall.text;
 			}
-		}
-		else
-		{
-			inputField = this.ownedByIDWall;
-			text = this.ownedByIDWall.text;
 		}
 		if (text != "")
 		{
@@ -4920,7 +4946,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.ownerIDAgent.text;
 		}
@@ -4950,30 +4976,33 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (!(text2 == "Walls"))
+		if (text2 != null)
 		{
-			if (!(text2 == "Floors"))
+			if (!(text2 == "Walls"))
 			{
-				if (!(text2 == "Objects"))
+				if (!(text2 == "Floors"))
 				{
-					if (text2 == "Agents")
+					if (!(text2 == "Objects"))
 					{
-						text = this.extraVarAgent.text;
+						if (text2 == "Agents")
+						{
+							text = this.extraVarAgent.text;
+						}
+					}
+					else
+					{
+						text = this.extraVarObject.text;
 					}
 				}
 				else
 				{
-					text = this.extraVarObject.text;
+					text = this.extraVarFloor.text;
 				}
 			}
 			else
 			{
-				text = this.extraVarFloor.text;
+				text = this.extraVarWall.text;
 			}
-		}
-		else
-		{
-			text = this.extraVarWall.text;
 		}
 		if (text != "")
 		{
@@ -5003,16 +5032,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			text = "";
 		}
 		string text2 = this.currentInterface;
-		if (!(text2 == "Objects"))
+		if (text2 != null)
 		{
-			if (text2 == "Agents")
+			if (!(text2 == "Objects"))
 			{
-				text = this.extraVarStringAgent.text;
+				if (text2 == "Agents")
+				{
+					text = this.extraVarStringAgent.text;
+				}
 			}
-		}
-		else
-		{
-			text = this.extraVarStringObject.text;
+			else
+			{
+				text = this.extraVarStringObject.text;
+			}
 		}
 		string text3 = text;
 		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
@@ -5033,16 +5065,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			text = "";
 		}
 		string text2 = this.currentInterface;
-		if (!(text2 == "Objects"))
+		if (text2 != null)
 		{
-			if (text2 == "Agents")
+			if (!(text2 == "Objects"))
 			{
-				text = this.extraVarString2Agent.text;
+				if (text2 == "Agents")
+				{
+					text = this.extraVarString2Agent.text;
+				}
 			}
-		}
-		else
-		{
-			text = this.extraVarString2Object.text;
+			else
+			{
+				text = this.extraVarString2Object.text;
+			}
 		}
 		string text3 = text;
 		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
@@ -5063,16 +5098,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			text = "";
 		}
 		string text2 = this.currentInterface;
-		if (!(text2 == "Objects"))
+		if (text2 != null)
 		{
-			if (text2 == "Agents")
+			if (!(text2 == "Objects"))
 			{
-				text = this.extraVarString3Agent.text;
+				if (text2 == "Agents")
+				{
+					text = this.extraVarString3Agent.text;
+				}
 			}
-		}
-		else
-		{
-			text = this.extraVarString3Object.text;
+			else
+			{
+				text = this.extraVarString3Object.text;
+			}
 		}
 		string text3 = text;
 		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
@@ -5089,7 +5127,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			text = "";
 		}
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.extraVarString4Agent.text;
 		}
@@ -5104,16 +5142,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (!(text2 == "Objects"))
+		if (text2 != null)
 		{
-			if (text2 == "Agents")
+			if (!(text2 == "Objects"))
 			{
-				text = this.importantAgent.text;
+				if (text2 == "Agents")
+				{
+					text = this.importantAgent.text;
+				}
 			}
-		}
-		else
-		{
-			text = this.importantObject.text;
+			else
+			{
+				text = this.importantObject.text;
+			}
 		}
 		if (text != "")
 		{
@@ -5129,23 +5170,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (!(text2 == "Objects"))
+		if (text2 != null)
 		{
-			if (!(text2 == "Agents"))
+			if (!(text2 == "Objects"))
 			{
-				if (text2 == "Floors")
+				if (!(text2 == "Agents"))
 				{
-					text = this.directionFloor.text;
+					if (text2 == "Floors")
+					{
+						text = this.directionFloor.text;
+					}
+				}
+				else
+				{
+					text = this.directionAgent.text;
 				}
 			}
 			else
 			{
-				text = this.directionAgent.text;
+				text = this.directionObject.text;
 			}
-		}
-		else
-		{
-			text = this.directionObject.text;
 		}
 		if (text != "")
 		{
@@ -5168,7 +5212,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Objects")
+		if (text2 != null && text2 == "Objects")
 		{
 			text = this.oneOfEachSceneObject.text;
 		}
@@ -5188,18 +5232,21 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		string text = "";
 		InputField inputField = null;
 		string text2 = this.currentInterface;
-		if (!(text2 == "Walls"))
+		if (text2 != null)
 		{
-			if (text2 == "Floors")
+			if (!(text2 == "Walls"))
 			{
-				inputField = this.multipleInChunkFloor;
-				text = this.multipleInChunkFloor.text;
+				if (text2 == "Floors")
+				{
+					inputField = this.multipleInChunkFloor;
+					text = this.multipleInChunkFloor.text;
+				}
 			}
-		}
-		else
-		{
-			inputField = this.multipleInChunkWall;
-			text = this.multipleInChunkWall.text;
+			else
+			{
+				inputField = this.multipleInChunkWall;
+				text = this.multipleInChunkWall.text;
+			}
 		}
 		if (text != "")
 		{
@@ -5227,7 +5274,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Floors")
+		if (text2 != null && text2 == "Floors")
 		{
 			text = this.prisonFloor.text;
 		}
@@ -5257,7 +5304,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Floors")
+		if (text2 != null && text2 == "Floors")
 		{
 			text = this.layerFloor.text;
 		}
@@ -5293,18 +5340,21 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		string text = "";
 		InputField inputField = null;
 		string text2 = this.currentInterface;
-		if (!(text2 == "PatrolPoints"))
+		if (text2 != null)
 		{
-			if (text2 == "Agents")
+			if (!(text2 == "PatrolPoints"))
 			{
-				inputField = this.patrolNumAgent;
-				text = this.patrolNumAgent.text;
+				if (text2 == "Agents")
+				{
+					inputField = this.patrolNumAgent;
+					text = this.patrolNumAgent.text;
+				}
 			}
-		}
-		else
-		{
-			inputField = this.patrolNumPatrolPoint;
-			text = this.patrolNumPatrolPoint.text;
+			else
+			{
+				inputField = this.patrolNumPatrolPoint;
+				text = this.patrolNumPatrolPoint.text;
+			}
 		}
 		if (text != "")
 		{
@@ -5340,7 +5390,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "PatrolPoints")
+		if (text2 != null && text2 == "PatrolPoints")
 		{
 			text = this.pointNumPatrolPoint.text;
 		}
@@ -5370,7 +5420,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Items")
+		if (text2 != null && text2 == "Items")
 		{
 			text = this.objectCountItem.text;
 		}
@@ -5399,7 +5449,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.defaultGoalAgent.text;
 		}
@@ -5417,7 +5467,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.protectsPropertyAgent.text;
 		}
@@ -5436,7 +5486,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Lights")
+		if (text2 != null && text2 == "Lights")
 		{
 			text = this.lightSizeLight.text;
 		}
@@ -5466,7 +5516,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Lights")
+		if (text2 != null && text2 == "Lights")
 		{
 			text = this.lightSizeMedXLight.text;
 		}
@@ -5496,7 +5546,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		int num = 0;
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Lights")
+		if (text2 != null && text2 == "Lights")
 		{
 			text = this.lightSizeMedYLight.text;
 		}
@@ -5525,7 +5575,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Lights")
+		if (text2 != null && text2 == "Lights")
 		{
 			text = this.onlyFullLight.text;
 		}
@@ -5543,7 +5593,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Lights")
+		if (text2 != null && text2 == "Lights")
 		{
 			text = this.onlyMedLight.text;
 		}
@@ -5561,7 +5611,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.scenarioChunkAgent.text;
 		}
@@ -5579,7 +5629,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		string text = "";
 		string text2 = this.currentInterface;
-		if (text2 == "Agents")
+		if (text2 != null && text2 == "Agents")
 		{
 			text = this.scenarioChoiceAgent.text;
 		}
@@ -6014,14 +6064,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		{
 			if (this.chunkTiles[j].tileFilled)
 			{
-				Debug.Log(string.Concat(new object[]
+				Debug.Log(string.Concat(new string[]
 				{
 					"SAVE FILLED: ",
-					this.chunkTiles[j].posX,
+					this.chunkTiles[j].posX.ToString(),
 					" - ",
-					this.chunkTiles[j].posY,
+					this.chunkTiles[j].posY.ToString(),
 					" - ",
-					this.chunkTiles[j].directionX
+					this.chunkTiles[j].directionX.ToString()
 				}));
 			}
 		}
@@ -6493,61 +6543,64 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			mySpawner.onlyMed = false;
 		}
 		string tileType = myTile.tileType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(tileType);
-		if (num <= 1176342516U)
+		if (tileType != null)
 		{
-			if (num != 136869387U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(tileType);
+			if (num <= 1176342516U)
 			{
-				if (num != 327693362U)
+				if (num != 136869387U)
 				{
-					if (num == 1176342516U)
+					if (num != 327693362U)
 					{
-						if (tileType == "Lights")
+						if (num == 1176342516U)
 						{
-							mySpawner.spawnerType = "Light";
+							if (tileType == "Lights")
+							{
+								mySpawner.spawnerType = "Light";
+							}
+						}
+					}
+					else if (tileType == "Walls")
+					{
+						mySpawner.spawnerType = "Wall";
+					}
+				}
+				else if (tileType == "Objects")
+				{
+					mySpawner.spawnerType = "Object";
+				}
+			}
+			else if (num <= 3393614922U)
+			{
+				if (num != 3130396144U)
+				{
+					if (num == 3393614922U)
+					{
+						if (tileType == "Floors")
+						{
+							mySpawner.spawnerType = "Floor";
 						}
 					}
 				}
-				else if (tileType == "Walls")
+				else if (tileType == "PatrolPoints")
 				{
-					mySpawner.spawnerType = "Wall";
+					mySpawner.spawnerType = "PatrolPoint";
 				}
 			}
-			else if (tileType == "Objects")
+			else if (num != 3761649711U)
 			{
-				mySpawner.spawnerType = "Object";
-			}
-		}
-		else if (num <= 3393614922U)
-		{
-			if (num != 3130396144U)
-			{
-				if (num == 3393614922U)
+				if (num == 3887043951U)
 				{
-					if (tileType == "Floors")
+					if (tileType == "Agents")
 					{
-						mySpawner.spawnerType = "Floor";
+						mySpawner.spawnerType = "Agent";
 					}
 				}
 			}
-			else if (tileType == "PatrolPoints")
+			else if (tileType == "Items")
 			{
-				mySpawner.spawnerType = "PatrolPoint";
+				mySpawner.spawnerType = "Item";
 			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num == 3887043951U)
-			{
-				if (tileType == "Agents")
-				{
-					mySpawner.spawnerType = "Agent";
-				}
-			}
-		}
-		else if (tileType == "Items")
-		{
-			mySpawner.spawnerType = "Item";
 		}
 		return mySpawner;
 	}
@@ -6853,130 +6906,148 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	public void PressedLoadExtraVarList()
 	{
 		string text = this.tileNameObject.text;
-		if (text == "Door")
+		if (text != null)
 		{
-			this.scrollingMenuType = "LoadExtraVarsDoor";
-			this.CreateExtraVarsDoorList();
-			return;
+			if (text == "Door")
+			{
+				this.scrollingMenuType = "LoadExtraVarsDoor";
+				this.CreateExtraVarsDoorList();
+				return;
+			}
+			if (text == "FlameGrate")
+			{
+				this.scrollingMenuType = "LoadExtraVarsFlameGrate";
+				this.CreateExtraVarsFlameGrateList();
+				return;
+			}
+			if (text == "LaserEmitter")
+			{
+				this.scrollingMenuType = "LoadExtraVarsLaserEmitter";
+				this.CreateExtraVarsLaserEmitterList();
+				return;
+			}
+			if (!(text == "Elevator"))
+			{
+				return;
+			}
+			this.scrollingMenuType = "LoadExtraVarsElevator";
+			this.CreateExtraVarsElevatorList();
 		}
-		if (text == "FlameGrate")
-		{
-			this.scrollingMenuType = "LoadExtraVarsFlameGrate";
-			this.CreateExtraVarsFlameGrateList();
-			return;
-		}
-		if (text == "LaserEmitter")
-		{
-			this.scrollingMenuType = "LoadExtraVarsLaserEmitter";
-			this.CreateExtraVarsLaserEmitterList();
-			return;
-		}
-		if (!(text == "Elevator"))
-		{
-			return;
-		}
-		this.scrollingMenuType = "LoadExtraVarsElevator";
-		this.CreateExtraVarsElevatorList();
 	}
 
 	public void PressedLoadExtraVarStringList()
 	{
 		string text = this.currentInterface;
-		if (!(text == "Objects"))
+		if (text != null)
 		{
-			if (!(text == "Agents"))
+			if (!(text == "Objects"))
 			{
-				return;
-			}
-			this.scrollingMenuType = "LoadExtraVarsStringAgentItems";
-			this.CreateExtraVarsStringChestList();
-			return;
-		}
-		else
-		{
-			text = this.tileNameObject.text;
-			if (text == "ChestBasic")
-			{
-				this.scrollingMenuType = "LoadExtraVarsStringChest";
+				if (!(text == "Agents"))
+				{
+					return;
+				}
+				this.scrollingMenuType = "LoadExtraVarsStringAgentItems";
 				this.CreateExtraVarsStringChestList();
-				return;
 			}
-			if (text == "Safe")
+			else
 			{
-				this.scrollingMenuType = "LoadExtraVarsStringChest";
-				this.CreateExtraVarsStringChestList();
-				return;
+				string text2 = this.tileNameObject.text;
+				if (text2 != null)
+				{
+					if (text2 == "ChestBasic")
+					{
+						this.scrollingMenuType = "LoadExtraVarsStringChest";
+						this.CreateExtraVarsStringChestList();
+						return;
+					}
+					if (text2 == "Safe")
+					{
+						this.scrollingMenuType = "LoadExtraVarsStringChest";
+						this.CreateExtraVarsStringChestList();
+						return;
+					}
+					if (!(text2 == "Sign"))
+					{
+						return;
+					}
+					this.OpenLongDescription("Sign");
+					return;
+				}
 			}
-			if (!(text == "Sign"))
-			{
-				return;
-			}
-			this.OpenLongDescription("Sign");
-			return;
 		}
 	}
 
 	public void PressedLoadExtraVarString2List()
 	{
 		string text = this.currentInterface;
-		if (!(text == "Objects"))
+		if (text != null)
 		{
-			if (!(text == "Agents"))
+			if (!(text == "Objects"))
 			{
-				return;
-			}
-			this.scrollingMenuType = "LoadExtraVarsStringAgentItems2";
-			this.CreateExtraVarsStringChestList();
-			return;
-		}
-		else
-		{
-			text = this.tileNameObject.text;
-			if (text == "ChestBasic")
-			{
-				this.scrollingMenuType = "LoadExtraVarsString2Chest";
+				if (!(text == "Agents"))
+				{
+					return;
+				}
+				this.scrollingMenuType = "LoadExtraVarsStringAgentItems2";
 				this.CreateExtraVarsStringChestList();
-				return;
 			}
-			if (!(text == "Safe"))
+			else
 			{
-				return;
+				string text2 = this.tileNameObject.text;
+				if (text2 != null)
+				{
+					if (text2 == "ChestBasic")
+					{
+						this.scrollingMenuType = "LoadExtraVarsString2Chest";
+						this.CreateExtraVarsStringChestList();
+						return;
+					}
+					if (!(text2 == "Safe"))
+					{
+						return;
+					}
+					this.scrollingMenuType = "LoadExtraVarsString2Chest";
+					this.CreateExtraVarsStringChestList();
+					return;
+				}
 			}
-			this.scrollingMenuType = "LoadExtraVarsString2Chest";
-			this.CreateExtraVarsStringChestList();
-			return;
 		}
 	}
 
 	public void PressedLoadExtraVarString3List()
 	{
 		string text = this.currentInterface;
-		if (!(text == "Objects"))
+		if (text != null)
 		{
-			if (!(text == "Agents"))
+			if (!(text == "Objects"))
 			{
-				return;
-			}
-			this.scrollingMenuType = "LoadExtraVarsStringAgentItems3";
-			this.CreateExtraVarsStringChestList();
-			return;
-		}
-		else
-		{
-			text = this.tileNameObject.text;
-			if (text == "ChestBasic")
-			{
-				this.scrollingMenuType = "LoadExtraVarsString3Chest";
+				if (!(text == "Agents"))
+				{
+					return;
+				}
+				this.scrollingMenuType = "LoadExtraVarsStringAgentItems3";
 				this.CreateExtraVarsStringChestList();
-				return;
 			}
-			if (!(text == "Safe"))
+			else
 			{
-				return;
+				string text2 = this.tileNameObject.text;
+				if (text2 != null)
+				{
+					if (text2 == "ChestBasic")
+					{
+						this.scrollingMenuType = "LoadExtraVarsString3Chest";
+						this.CreateExtraVarsStringChestList();
+						return;
+					}
+					if (!(text2 == "Safe"))
+					{
+						return;
+					}
+					this.scrollingMenuType = "LoadExtraVarsString3Chest";
+					this.CreateExtraVarsStringChestList();
+					return;
+				}
 			}
-			this.scrollingMenuType = "LoadExtraVarsString3Chest";
-			this.CreateExtraVarsStringChestList();
-			return;
 		}
 	}
 
@@ -7027,18 +7098,54 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	public void PressedExtraLoad()
 	{
 		string text = this.scrollingMenuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 2709745652U)
+		if (text != null)
 		{
-			if (num <= 2345670191U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 2709745652U)
 			{
-				if (num != 1231018285U)
+				if (num <= 2345670191U)
 				{
-					if (num != 2345670191U)
+					if (num != 1231018285U)
+					{
+						if (num != 2345670191U)
+						{
+							return;
+						}
+						if (!(text == "LoadFile"))
+						{
+							return;
+						}
+						this.PressedNewButton();
+						return;
+					}
+					else
+					{
+						if (!(text == "LoadChunkPackChunks"))
+						{
+							return;
+						}
+						this.curChunkPackList.Clear();
+						foreach (ButtonData buttonData in this.buttonsDataLoad)
+						{
+							buttonData.scrollingHighlighted = false;
+						}
+						foreach (ButtonData buttonData2 in this.buttonsDataLoad)
+						{
+							buttonData2.scrollingHighlighted = true;
+							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+							this.curChunkPackList.Add(buttonData2.chunkData);
+						}
+						this.scrollerControllerLoad.RefreshMenuData(true);
+						this.scrollerControllerLoad.myScroller.RefreshActiveCellViews();
+					}
+				}
+				else if (num != 2603988992U)
+				{
+					if (num != 2709745652U)
 					{
 						return;
 					}
-					if (!(text == "LoadFile"))
+					if (!(text == "LoadCampaigns"))
 					{
 						return;
 					}
@@ -7047,62 +7154,90 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 				}
 				else
 				{
-					if (!(text == "LoadChunkPackChunks"))
+					if (!(text == "LoadMusic"))
 					{
 						return;
 					}
-					this.curChunkPackList.Clear();
-					foreach (ButtonData buttonData in this.buttonsDataLoad)
+					if (this.curLevelMusic != "None")
 					{
-						buttonData.scrollingHighlighted = false;
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic[this.curLevelMusic];
+						this.gc.audioHandler.MusicPlay();
+						return;
 					}
-					foreach (ButtonData buttonData2 in this.buttonsDataLoad)
+				}
+			}
+			else if (num <= 3100712664U)
+			{
+				if (num != 2744137406U)
+				{
+					if (num != 3100712664U)
 					{
-						buttonData2.scrollingHighlighted = true;
-						buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-						this.curChunkPackList.Add(buttonData2.chunkData);
+						return;
+					}
+					if (!(text == "LoadCampaignDownloads"))
+					{
+						return;
+					}
+					this.PressedNewButton();
+					return;
+				}
+				else
+				{
+					if (!(text == "LoadLevelFeatures"))
+					{
+						return;
+					}
+					List<string> list = new List<string>();
+					switch (this.curLevelTheme)
+					{
+					case 0:
+						list = this.CreateLevelFeatureListSlums();
+						break;
+					case 1:
+						list = this.CreateLevelFeatureListIndustrial();
+						break;
+					case 2:
+						list = this.CreateLevelFeatureListPark();
+						break;
+					case 3:
+						list = this.CreateLevelFeatureListDowntown();
+						break;
+					case 4:
+						list = this.CreateLevelFeatureListUptown();
+						break;
+					case 5:
+						list = this.CreateLevelFeatureListMayorVillage();
+						break;
+					}
+					this.curLevelFeatures.Clear();
+					foreach (ButtonData buttonData3 in this.buttonsDataLoad)
+					{
+						buttonData3.scrollingHighlighted = false;
+					}
+					foreach (ButtonData buttonData4 in this.buttonsDataLoad)
+					{
+						foreach (string text2 in list)
+						{
+							if (buttonData4.scrollingButtonType == text2)
+							{
+								buttonData4.scrollingHighlighted = true;
+								buttonData4.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+								this.curLevelFeatures.Add(text2);
+							}
+						}
 					}
 					this.scrollerControllerLoad.RefreshMenuData(true);
 					this.scrollerControllerLoad.myScroller.RefreshActiveCellViews();
-				}
-			}
-			else if (num != 2603988992U)
-			{
-				if (num != 2709745652U)
-				{
-					return;
-				}
-				if (!(text == "LoadCampaigns"))
-				{
-					return;
-				}
-				this.PressedNewButton();
-				return;
-			}
-			else
-			{
-				if (!(text == "LoadMusic"))
-				{
-					return;
-				}
-				if (this.curLevelMusic != "None")
-				{
-					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic[this.curLevelMusic];
-					this.gc.audioHandler.MusicPlay();
 					return;
 				}
 			}
-			return;
-		}
-		if (num <= 3100712664U)
-		{
-			if (num != 2744137406U)
+			else if (num != 3509714934U)
 			{
-				if (num != 3100712664U)
+				if (num != 3898148871U)
 				{
 					return;
 				}
-				if (!(text == "LoadCampaignDownloads"))
+				if (!(text == "LoadPrefab"))
 				{
 					return;
 				}
@@ -7111,75 +7246,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			}
 			else
 			{
-				if (!(text == "LoadLevelFeatures"))
+				if (!(text == "LoadLevels"))
 				{
 					return;
 				}
-				List<string> list = new List<string>();
-				switch (this.curLevelTheme)
-				{
-				case 0:
-					list = this.CreateLevelFeatureListSlums();
-					break;
-				case 1:
-					list = this.CreateLevelFeatureListIndustrial();
-					break;
-				case 2:
-					list = this.CreateLevelFeatureListPark();
-					break;
-				case 3:
-					list = this.CreateLevelFeatureListDowntown();
-					break;
-				case 4:
-					list = this.CreateLevelFeatureListUptown();
-					break;
-				case 5:
-					list = this.CreateLevelFeatureListMayorVillage();
-					break;
-				}
-				this.curLevelFeatures.Clear();
-				foreach (ButtonData buttonData3 in this.buttonsDataLoad)
-				{
-					buttonData3.scrollingHighlighted = false;
-				}
-				foreach (ButtonData buttonData4 in this.buttonsDataLoad)
-				{
-					foreach (string text2 in list)
-					{
-						if (buttonData4.scrollingButtonType == text2)
-						{
-							buttonData4.scrollingHighlighted = true;
-							buttonData4.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-							this.curLevelFeatures.Add(text2);
-						}
-					}
-				}
-				this.scrollerControllerLoad.RefreshMenuData(true);
-				this.scrollerControllerLoad.myScroller.RefreshActiveCellViews();
+				this.PressedNewButton();
 				return;
 			}
-		}
-		else if (num != 3509714934U)
-		{
-			if (num != 3898148871U)
-			{
-				return;
-			}
-			if (!(text == "LoadPrefab"))
-			{
-				return;
-			}
-			this.PressedNewButton();
-			return;
-		}
-		else
-		{
-			if (!(text == "LoadLevels"))
-			{
-				return;
-			}
-			this.PressedNewButton();
-			return;
 		}
 	}
 
@@ -7190,1299 +7263,1281 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			return;
 		}
 		string text = this.scrollingMenuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 2709745652U)
+		if (text != null)
 		{
-			if (num <= 1460572761U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 2709745652U)
 			{
-				if (num <= 913426882U)
+				if (num <= 1460572761U)
 				{
-					if (num <= 240440605U)
+					if (num <= 913426882U)
 					{
-						if (num != 91262178U)
+						if (num <= 240440605U)
 						{
-							if (num != 223554399U)
+							if (num != 91262178U)
 							{
-								if (num == 240440605U)
+								if (num != 223554399U)
 								{
-									if (text == "LoadExtraVarsFlameGrate")
+									if (num == 240440605U)
 									{
-										text = myButtonHelper.scrollingButtonType;
-										if (!(text == "Intermittent"))
+										if (text == "LoadExtraVarsFlameGrate")
 										{
-											if (!(text == "Constant"))
+											string text2 = myButtonHelper.scrollingButtonType;
+											if (text2 != null)
 											{
-												this.extraVarObject.text = "0";
+												if (text2 == "Intermittent")
+												{
+													this.extraVarObject.text = "0";
+													goto IL_12A2;
+												}
+												if (text2 == "Constant")
+												{
+													this.extraVarObject.text = "1";
+													goto IL_12A2;
+												}
+											}
+											this.extraVarObject.text = "0";
+											IL_12A2:
+											this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
+											this.DeactivateLoadMenu();
+										}
+									}
+								}
+								else if (text == "LoadLevelThemes")
+								{
+									string text2 = myButtonHelper.scrollingButtonType;
+									if (text2 != null)
+									{
+										if (!(text2 == "Slums"))
+										{
+											if (!(text2 == "Industrial"))
+											{
+												if (!(text2 == "Park"))
+												{
+													if (!(text2 == "Downtown"))
+													{
+														if (!(text2 == "Uptown"))
+														{
+															if (text2 == "MayorVillage")
+															{
+																this.curLevelTheme = 5;
+															}
+														}
+														else
+														{
+															this.curLevelTheme = 4;
+														}
+													}
+													else
+													{
+														this.curLevelTheme = 3;
+													}
+												}
+												else
+												{
+													this.curLevelTheme = 2;
+												}
 											}
 											else
 											{
-												this.extraVarObject.text = "1";
+												this.curLevelTheme = 1;
 											}
 										}
 										else
 										{
-											this.extraVarObject.text = "0";
+											this.curLevelTheme = 0;
 										}
-										this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
+									}
+									this.DeactivateLoadMenu();
+								}
+							}
+							else if (text == "LoadItem")
+							{
+								this.tileNameItem.text = myButtonHelper.scrollingButtonType;
+								this.SetNameText(this.tileNameItem, myButtonHelper.scrollingButtonType, "Item");
+								this.DeactivateLoadMenu();
+							}
+						}
+						else if (num != 266717091U)
+						{
+							if (num != 506169550U)
+							{
+								if (num == 913426882U)
+								{
+									if (text == "LoadAgent")
+									{
+										this.tileNameAgent.text = myButtonHelper.scrollingButtonType;
+										this.SetNameText(this.tileNameAgent, myButtonHelper.scrollingButtonType, "Agent");
 										this.DeactivateLoadMenu();
 									}
 								}
 							}
-							else if (text == "LoadLevelThemes")
+							else if (text == "LoadDirection")
 							{
-								text = myButtonHelper.scrollingButtonType;
-								if (!(text == "Slums"))
+								if (this.currentInterface == "Objects")
 								{
-									if (!(text == "Industrial"))
+									string text2 = myButtonHelper.scrollingButtonType;
+									if (text2 != null)
 									{
-										if (!(text == "Park"))
+										if (text2 == "North")
 										{
-											if (!(text == "Downtown"))
-											{
-												if (!(text == "Uptown"))
-												{
-													if (text == "MayorVillage")
-													{
-														this.curLevelTheme = 5;
-													}
-												}
-												else
-												{
-													this.curLevelTheme = 4;
-												}
-											}
-											else
-											{
-												this.curLevelTheme = 3;
-											}
+											this.directionObject.text = "N";
+											goto IL_0D7A;
 										}
-										else
+										if (text2 == "South")
 										{
-											this.curLevelTheme = 2;
+											this.directionObject.text = "S";
+											goto IL_0D7A;
 										}
-									}
-									else
-									{
-										this.curLevelTheme = 1;
-									}
-								}
-								else
-								{
-									this.curLevelTheme = 0;
-								}
-								this.DeactivateLoadMenu();
-							}
-						}
-						else if (text == "LoadItem")
-						{
-							this.tileNameItem.text = myButtonHelper.scrollingButtonType;
-							this.SetNameText(this.tileNameItem, myButtonHelper.scrollingButtonType, "Item");
-							this.DeactivateLoadMenu();
-						}
-					}
-					else if (num != 266717091U)
-					{
-						if (num != 506169550U)
-						{
-							if (num == 913426882U)
-							{
-								if (text == "LoadAgent")
-								{
-									this.tileNameAgent.text = myButtonHelper.scrollingButtonType;
-									this.SetNameText(this.tileNameAgent, myButtonHelper.scrollingButtonType, "Agent");
-									this.DeactivateLoadMenu();
-								}
-							}
-						}
-						else if (text == "LoadDirection")
-						{
-							if (this.currentInterface == "Objects")
-							{
-								text = myButtonHelper.scrollingButtonType;
-								if (!(text == "North"))
-								{
-									if (!(text == "South"))
-									{
-										if (!(text == "East"))
-										{
-											if (!(text == "West"))
-											{
-												if (text == null || text.Length != 0)
-												{
-													if (!(text == "None"))
-													{
-														this.directionObject.text = "";
-													}
-													else
-													{
-														this.directionObject.text = "None";
-													}
-												}
-												else
-												{
-													this.directionObject.text = "None";
-												}
-											}
-											else
-											{
-												this.directionObject.text = "W";
-											}
-										}
-										else
+										if (text2 == "East")
 										{
 											this.directionObject.text = "E";
+											goto IL_0D7A;
 										}
-									}
-									else
-									{
-										this.directionObject.text = "S";
-									}
-								}
-								else
-								{
-									this.directionObject.text = "N";
-								}
-								this.SetNameText(this.directionObject, this.directionObject.text, "Interface");
-								this.DeactivateLoadMenu();
-							}
-							else if (this.currentInterface == "Floors")
-							{
-								text = myButtonHelper.scrollingButtonType;
-								if (!(text == "North"))
-								{
-									if (!(text == "South"))
-									{
-										if (!(text == "East"))
+										if (text2 == "West")
 										{
-											if (!(text == "West"))
-											{
-												if (text == null || text.Length != 0)
-												{
-													if (!(text == "None"))
-													{
-														this.directionFloor.text = "";
-													}
-													else
-													{
-														this.directionFloor.text = "None";
-													}
-												}
-												else
-												{
-													this.directionFloor.text = "None";
-												}
-											}
-											else
-											{
-												this.directionFloor.text = "W";
-											}
+											this.directionObject.text = "W";
+											goto IL_0D7A;
 										}
-										else
+										if (text2 != null && text2.Length == 0)
+										{
+											this.directionObject.text = "None";
+											goto IL_0D7A;
+										}
+										if (text2 == "None")
+										{
+											this.directionObject.text = "None";
+											goto IL_0D7A;
+										}
+									}
+									this.directionObject.text = "";
+									IL_0D7A:
+									this.SetNameText(this.directionObject, this.directionObject.text, "Interface");
+									this.DeactivateLoadMenu();
+								}
+								else if (this.currentInterface == "Floors")
+								{
+									string text2 = myButtonHelper.scrollingButtonType;
+									if (text2 != null)
+									{
+										if (text2 == "North")
+										{
+											this.directionFloor.text = "N";
+											goto IL_0E96;
+										}
+										if (text2 == "South")
+										{
+											this.directionFloor.text = "S";
+											goto IL_0E96;
+										}
+										if (text2 == "East")
 										{
 											this.directionFloor.text = "E";
+											goto IL_0E96;
+										}
+										if (text2 == "West")
+										{
+											this.directionFloor.text = "W";
+											goto IL_0E96;
+										}
+										if (text2 != null && text2.Length == 0)
+										{
+											this.directionFloor.text = "None";
+											goto IL_0E96;
+										}
+										if (text2 == "None")
+										{
+											this.directionFloor.text = "None";
+											goto IL_0E96;
 										}
 									}
-									else
-									{
-										this.directionFloor.text = "S";
-									}
+									this.directionFloor.text = "";
+									IL_0E96:
+									this.SetNameText(this.directionFloor, this.directionFloor.text, "Interface");
+									this.DeactivateLoadMenu();
 								}
 								else
 								{
-									this.directionFloor.text = "N";
-								}
-								this.SetNameText(this.directionFloor, this.directionFloor.text, "Interface");
-								this.DeactivateLoadMenu();
-							}
-							else
-							{
-								text = myButtonHelper.scrollingButtonType;
-								if (!(text == "North"))
-								{
-									if (!(text == "South"))
+									string text2 = myButtonHelper.scrollingButtonType;
+									if (text2 != null)
 									{
-										if (!(text == "East"))
+										if (text2 == "North")
 										{
-											if (!(text == "West"))
-											{
-												if (text == null || text.Length != 0)
-												{
-													if (!(text == "None"))
-													{
-														this.directionAgent.text = "";
-													}
-													else
-													{
-														this.directionAgent.text = "None";
-													}
-												}
-												else
-												{
-													this.directionAgent.text = "None";
-												}
-											}
-											else
-											{
-												this.directionAgent.text = "W";
-											}
+											this.directionAgent.text = "N";
+											goto IL_0F9D;
+										}
+										if (text2 == "South")
+										{
+											this.directionAgent.text = "S";
+											goto IL_0F9D;
+										}
+										if (text2 == "East")
+										{
+											this.directionAgent.text = "E";
+											goto IL_0F9D;
+										}
+										if (text2 == "West")
+										{
+											this.directionAgent.text = "W";
+											goto IL_0F9D;
+										}
+										if (text2 != null && text2.Length == 0)
+										{
+											this.directionAgent.text = "None";
+											goto IL_0F9D;
+										}
+										if (text2 == "None")
+										{
+											this.directionAgent.text = "None";
+											goto IL_0F9D;
+										}
+									}
+									this.directionAgent.text = "";
+									IL_0F9D:
+									this.SetNameText(this.directionAgent, this.directionAgent.text, "Interface");
+									this.DeactivateLoadMenu();
+								}
+							}
+						}
+						else if (text == "LoadCharactersTesting")
+						{
+							this.testingCharacter = myButtonHelper.scrollingButtonType;
+							this.testingCustomCharacterData = null;
+							for (int i = 0; i < this.customCharacterList.Count; i++)
+							{
+								if (this.customCharacterList[i].characterName == this.testingCharacter)
+								{
+									this.testingCustomCharacterData = this.customCharacterList[i];
+								}
+							}
+							this.DeactivateLoadMenu();
+						}
+					}
+					else if (num <= 1205583219U)
+					{
+						if (num != 1083798068U)
+						{
+							if (num != 1127427638U)
+							{
+								if (num == 1205583219U)
+								{
+									if (text == "LoadRandomizeQuests")
+									{
+										if (myButtonHelper.scrollingButtonType == "YesButton")
+										{
+											this.curRandomizeQuests = true;
 										}
 										else
 										{
-											this.directionAgent.text = "E";
+											this.curRandomizeQuests = false;
 										}
-									}
-									else
-									{
-										this.directionAgent.text = "S";
+										this.DeactivateLoadMenu();
 									}
 								}
-								else
-								{
-									this.directionAgent.text = "N";
-								}
-								this.SetNameText(this.directionAgent, this.directionAgent.text, "Interface");
+							}
+							else if (text == "LoadQuests")
+							{
+								this.specificQuestChunk.text = myButtonHelper.scrollingButtonType;
+								this.SetNameText(this.specificQuestChunk, myButtonHelper.scrollingButtonType, "Interface");
 								this.DeactivateLoadMenu();
 							}
 						}
-					}
-					else if (text == "LoadCharactersTesting")
-					{
-						this.testingCharacter = myButtonHelper.scrollingButtonType;
-						this.testingCustomCharacterData = null;
-						for (int i = 0; i < this.customCharacterList.Count; i++)
+						else if (text == "LoadDifficulty")
 						{
-							if (this.customCharacterList[i].characterName == this.testingCharacter)
+							if (myButtonHelper.scrollingButtonType.Contains("Difficulty"))
 							{
-								this.testingCustomCharacterData = this.customCharacterList[i];
-							}
-						}
-						this.DeactivateLoadMenu();
-					}
-				}
-				else if (num <= 1205583219U)
-				{
-					if (num != 1083798068U)
-					{
-						if (num != 1127427638U)
-						{
-							if (num == 1205583219U)
-							{
-								if (text == "LoadRandomizeQuests")
-								{
-									if (myButtonHelper.scrollingButtonType == "YesButton")
-									{
-										this.curRandomizeQuests = true;
-									}
-									else
-									{
-										this.curRandomizeQuests = false;
-									}
-									this.DeactivateLoadMenu();
-								}
-							}
-						}
-						else if (text == "LoadQuests")
-						{
-							this.specificQuestChunk.text = myButtonHelper.scrollingButtonType;
-							this.SetNameText(this.specificQuestChunk, myButtonHelper.scrollingButtonType, "Interface");
-							this.DeactivateLoadMenu();
-						}
-					}
-					else if (text == "LoadDifficulty")
-					{
-						if (myButtonHelper.scrollingButtonType.Contains("Difficulty"))
-						{
-							string text2 = myButtonHelper.scrollingButtonType.Replace("Difficulty", "");
-							this.curLevelDifficulty = int.Parse(text2);
-						}
-						else
-						{
-							this.curLevelDifficulty = 0;
-						}
-						this.DeactivateLoadMenu();
-					}
-				}
-				else if (num <= 1435194243U)
-				{
-					if (num != 1231018285U)
-					{
-						if (num == 1435194243U)
-						{
-							if (text == "LoadChunkPacksToCampaign")
-							{
-								if (!myButtonHelper.scrollingHighlighted)
-								{
-									myButtonHelper.scrollingHighlighted = true;
-									SpriteState spriteState = default(SpriteState);
-									spriteState.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-									myButtonHelper.button.spriteState = spriteState;
-									ChunkPackData chunkPackData = this.gc.menuGUI.LoadFileChunkPack(myButtonHelper.scrollingButtonType, false);
-									this.LoadChunkPack(chunkPackData.chunkPackName, true);
-									ButtonData buttonData = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-									buttonData.scrollingHighlighted = true;
-									buttonData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-								}
-								else
-								{
-									myButtonHelper.scrollingHighlighted = false;
-									SpriteState spriteState2 = default(SpriteState);
-									spriteState2.highlightedSprite = myButtonHelper.solidObjectButton;
-									myButtonHelper.button.spriteState = spriteState2;
-									for (int j = 0; j < this.curChunkPackToCampaignList.Count; j++)
-									{
-										if (this.curChunkPackToCampaignList[j].chunkPackName == myButtonHelper.scrollingButtonType)
-										{
-											this.curChunkPackToCampaignList.Remove(this.curChunkPackToCampaignList[j]);
-											break;
-										}
-									}
-									this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
-								}
-							}
-						}
-					}
-					else if (text == "LoadChunkPackChunks")
-					{
-						if (!myButtonHelper.scrollingHighlighted)
-						{
-							myButtonHelper.scrollingHighlighted = true;
-							SpriteState spriteState3 = default(SpriteState);
-							spriteState3.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-							myButtonHelper.button.spriteState = spriteState3;
-							this.curChunkPackList.Add(myButtonHelper.chunkData);
-							ButtonData buttonData2 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-							buttonData2.scrollingHighlighted = true;
-							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-						}
-						else
-						{
-							myButtonHelper.scrollingHighlighted = false;
-							SpriteState spriteState4 = default(SpriteState);
-							spriteState4.highlightedSprite = myButtonHelper.solidObjectButton;
-							myButtonHelper.button.spriteState = spriteState4;
-							for (int k = 0; k < this.curChunkPackList.Count; k++)
-							{
-								if (this.curChunkPackList[k].chunkName == myButtonHelper.chunkData.chunkName)
-								{
-									this.curChunkPackList.Remove(this.curChunkPackList[k]);
-									break;
-								}
-							}
-							this.curChunkPackList.Remove(myButtonHelper.chunkData);
-							this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
-						}
-					}
-				}
-				else if (num != 1447371269U)
-				{
-					if (num == 1460572761U)
-					{
-						if (text == "LoadFloor")
-						{
-							this.tileNameFloor.text = myButtonHelper.scrollingButtonType;
-							this.SetNameText(this.tileNameFloor, myButtonHelper.scrollingButtonType, "Object");
-							this.DeactivateLoadMenu();
-							if (myButtonHelper.scrollingButtonType == "ConveyorBelt")
-							{
-								this.directionFloor.gameObject.SetActive(true);
-								this.directionFloor.text = "";
-								this.SetNameText(this.directionFloor, this.directionFloor.text, "Interface");
+								string text3 = myButtonHelper.scrollingButtonType.Replace("Difficulty", "");
+								this.curLevelDifficulty = int.Parse(text3);
 							}
 							else
 							{
-								this.directionFloor.gameObject.SetActive(false);
+								this.curLevelDifficulty = 0;
 							}
+							this.DeactivateLoadMenu();
 						}
 					}
-				}
-				else if (text == "LoadExtraVarsElevator")
-				{
-					text = myButtonHelper.scrollingButtonType;
-					if (!(text == "LevelStart"))
+					else if (num <= 1435194243U)
 					{
-						if (!(text == "LevelEnd"))
+						if (num != 1231018285U)
 						{
-							this.extraVarObject.text = "0";
-						}
-						else
-						{
-							this.extraVarObject.text = "1";
-						}
-					}
-					else
-					{
-						this.extraVarObject.text = "0";
-					}
-					this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
-					this.DeactivateLoadMenu();
-				}
-			}
-			else if (num <= 1903810016U)
-			{
-				if (num <= 1743691795U)
-				{
-					if (num != 1553712224U)
-					{
-						if (num != 1600381704U)
-						{
-							if (num == 1743691795U)
+							if (num == 1435194243U)
 							{
-								if (text == "LoadLight")
+								if (text == "LoadChunkPacksToCampaign")
 								{
-									this.tileNameLight.text = myButtonHelper.scrollingButtonType;
-									this.SetNameText(this.tileNameLight, myButtonHelper.scrollingButtonType, "Object");
-									this.DeactivateLoadMenu();
+									if (!myButtonHelper.scrollingHighlighted)
+									{
+										myButtonHelper.scrollingHighlighted = true;
+										SpriteState spriteState = default(SpriteState);
+										spriteState.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+										myButtonHelper.button.spriteState = spriteState;
+										ChunkPackData chunkPackData = this.gc.menuGUI.LoadFileChunkPack(myButtonHelper.scrollingButtonType, false);
+										this.LoadChunkPack(chunkPackData.chunkPackName, true);
+										ButtonData buttonData = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+										buttonData.scrollingHighlighted = true;
+										buttonData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+									}
+									else
+									{
+										myButtonHelper.scrollingHighlighted = false;
+										SpriteState spriteState2 = default(SpriteState);
+										spriteState2.highlightedSprite = myButtonHelper.solidObjectButton;
+										myButtonHelper.button.spriteState = spriteState2;
+										for (int j = 0; j < this.curChunkPackToCampaignList.Count; j++)
+										{
+											if (this.curChunkPackToCampaignList[j].chunkPackName == myButtonHelper.scrollingButtonType)
+											{
+												this.curChunkPackToCampaignList.Remove(this.curChunkPackToCampaignList[j]);
+												break;
+											}
+										}
+										this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
+									}
 								}
 							}
 						}
-						else if (text == "LoadMutatorsLevel")
+						else if (text == "LoadChunkPackChunks")
 						{
 							if (!myButtonHelper.scrollingHighlighted)
 							{
 								myButtonHelper.scrollingHighlighted = true;
-								SpriteState spriteState5 = default(SpriteState);
-								spriteState5.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-								myButtonHelper.button.spriteState = spriteState5;
-								this.curLevelMutators.Add(myButtonHelper.scrollingButtonType);
-								ButtonData buttonData3 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-								buttonData3.scrollingHighlighted = true;
-								buttonData3.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+								SpriteState spriteState3 = default(SpriteState);
+								spriteState3.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+								myButtonHelper.button.spriteState = spriteState3;
+								this.curChunkPackList.Add(myButtonHelper.chunkData);
+								ButtonData buttonData2 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+								buttonData2.scrollingHighlighted = true;
+								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 							}
 							else
 							{
 								myButtonHelper.scrollingHighlighted = false;
-								SpriteState spriteState6 = default(SpriteState);
-								spriteState6.highlightedSprite = myButtonHelper.solidObjectButton;
-								myButtonHelper.button.spriteState = spriteState6;
-								this.curLevelMutators.Remove(myButtonHelper.scrollingButtonType);
+								SpriteState spriteState4 = default(SpriteState);
+								spriteState4.highlightedSprite = myButtonHelper.solidObjectButton;
+								myButtonHelper.button.spriteState = spriteState4;
+								for (int k = 0; k < this.curChunkPackList.Count; k++)
+								{
+									if (this.curChunkPackList[k].chunkName == myButtonHelper.chunkData.chunkName)
+									{
+										this.curChunkPackList.Remove(this.curChunkPackList[k]);
+										break;
+									}
+								}
+								this.curChunkPackList.Remove(myButtonHelper.chunkData);
 								this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
 							}
 						}
 					}
-					else if (text == "LoadExtraVarsLaserEmitter")
+					else if (num != 1447371269U)
 					{
-						text = myButtonHelper.scrollingButtonType;
-						if (!(text == "Normal"))
+						if (num == 1460572761U)
 						{
-							if (!(text == "WeaponDetector"))
+							if (text == "LoadFloor")
 							{
-								if (!(text == "Explosive"))
+								this.tileNameFloor.text = myButtonHelper.scrollingButtonType;
+								this.SetNameText(this.tileNameFloor, myButtonHelper.scrollingButtonType, "Object");
+								this.DeactivateLoadMenu();
+								if (myButtonHelper.scrollingButtonType == "ConveyorBelt")
 								{
-									if (!(text == "Alarm"))
-									{
-										this.extraVarObject.text = "0";
-									}
-									else
-									{
-										this.extraVarObject.text = "3";
-									}
+									this.directionFloor.gameObject.SetActive(true);
+									this.directionFloor.text = "";
+									this.SetNameText(this.directionFloor, this.directionFloor.text, "Interface");
 								}
 								else
 								{
-									this.extraVarObject.text = "2";
+									this.directionFloor.gameObject.SetActive(false);
 								}
 							}
-							else
+						}
+					}
+					else if (text == "LoadExtraVarsElevator")
+					{
+						string text2 = myButtonHelper.scrollingButtonType;
+						if (text2 != null)
+						{
+							if (text2 == "LevelStart")
+							{
+								this.extraVarObject.text = "0";
+								goto IL_13EF;
+							}
+							if (text2 == "LevelEnd")
 							{
 								this.extraVarObject.text = "1";
+								goto IL_13EF;
 							}
 						}
-						else
-						{
-							this.extraVarObject.text = "0";
-						}
+						this.extraVarObject.text = "0";
+						IL_13EF:
 						this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
 						this.DeactivateLoadMenu();
 					}
 				}
-				else if (num != 1776173043U)
+				else if (num <= 1903810016U)
 				{
-					if (num != 1801687413U)
+					if (num <= 1743691795U)
 					{
-						if (num == 1903810016U)
+						if (num != 1553712224U)
 						{
-							if (text == "LoadChunkPackDownloads")
+							if (num != 1600381704U)
 							{
-								this.OpenYesNoSelection("LoadChunkPackDownloads", myButtonHelper);
+								if (num == 1743691795U)
+								{
+									if (text == "LoadLight")
+									{
+										this.tileNameLight.text = myButtonHelper.scrollingButtonType;
+										this.SetNameText(this.tileNameLight, myButtonHelper.scrollingButtonType, "Object");
+										this.DeactivateLoadMenu();
+									}
+								}
+							}
+							else if (text == "LoadMutatorsLevel")
+							{
+								if (!myButtonHelper.scrollingHighlighted)
+								{
+									myButtonHelper.scrollingHighlighted = true;
+									SpriteState spriteState5 = default(SpriteState);
+									spriteState5.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+									myButtonHelper.button.spriteState = spriteState5;
+									this.curLevelMutators.Add(myButtonHelper.scrollingButtonType);
+									ButtonData buttonData3 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+									buttonData3.scrollingHighlighted = true;
+									buttonData3.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+								}
+								else
+								{
+									myButtonHelper.scrollingHighlighted = false;
+									SpriteState spriteState6 = default(SpriteState);
+									spriteState6.highlightedSprite = myButtonHelper.solidObjectButton;
+									myButtonHelper.button.spriteState = spriteState6;
+									this.curLevelMutators.Remove(myButtonHelper.scrollingButtonType);
+									this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
+								}
 							}
 						}
-					}
-					else if (text == "LoadChunkSpecialType")
-					{
-						int num2 = 0;
-						if (myButtonHelper.scrollingButtonType != "None")
+						else if (text == "LoadExtraVarsLaserEmitter")
 						{
-							num2 = int.Parse(myButtonHelper.scrollingButtonType.Replace("ChunkType", ""));
-						}
-						this.chunkShape = num2;
-						this.chunkSpecialTypeField.text = this.chunkShape.ToString();
-						this.SetNameText(this.chunkSpecialTypeField, this.chunkShape.ToString(), "Interface");
-						this.DeactivateLoadMenu();
-					}
-				}
-				else if (text == "LoadDisasters")
-				{
-					this.curLevelDisaster = myButtonHelper.scrollingButtonType;
-					this.DeactivateLoadMenu();
-				}
-			}
-			else if (num <= 2318836513U)
-			{
-				if (num != 2155580233U)
-				{
-					if (num != 2296218470U)
-					{
-						if (num == 2318836513U)
-						{
-							if (text == "LoadWall")
+							string text2 = myButtonHelper.scrollingButtonType;
+							if (text2 != null)
 							{
-								this.tileNameWall.text = myButtonHelper.scrollingButtonType;
-								this.SetNameText(this.tileNameWall, myButtonHelper.scrollingButtonType, "Object");
-								this.DeactivateLoadMenu();
+								if (text2 == "Normal")
+								{
+									this.extraVarObject.text = "0";
+									goto IL_136A;
+								}
+								if (text2 == "WeaponDetector")
+								{
+									this.extraVarObject.text = "1";
+									goto IL_136A;
+								}
+								if (text2 == "Explosive")
+								{
+									this.extraVarObject.text = "2";
+									goto IL_136A;
+								}
+								if (text2 == "Alarm")
+								{
+									this.extraVarObject.text = "3";
+									goto IL_136A;
+								}
 							}
-						}
-					}
-					else if (text == "LoadObject")
-					{
-						this.tileNameObject.text = myButtonHelper.scrollingButtonType;
-						this.SetNameText(this.tileNameObject, myButtonHelper.scrollingButtonType, "Object");
-						this.extraVarObject.text = "0";
-						if (myButtonHelper.scrollingButtonType != "Sign")
-						{
-							this.extraVarStringObject.text = "";
-						}
-						this.extraVarString2Object.text = "";
-						this.extraVarString3Object.text = "";
-						if (myButtonHelper.scrollingButtonType == "Door" || myButtonHelper.scrollingButtonType == "FlameGrate" || myButtonHelper.scrollingButtonType == "LaserEmitter" || myButtonHelper.scrollingButtonType == "Elevator")
-						{
-							this.extraVarObject.gameObject.SetActive(true);
+							this.extraVarObject.text = "0";
+							IL_136A:
 							this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
-							this.extraVarStringObject.gameObject.SetActive(false);
-							this.extraVarString2Object.gameObject.SetActive(false);
-							this.extraVarString3Object.gameObject.SetActive(false);
-						}
-						else if (myButtonHelper.scrollingButtonType == "ChestBasic" || myButtonHelper.scrollingButtonType == "Safe")
-						{
-							this.extraVarObject.gameObject.SetActive(false);
-							this.extraVarStringObject.gameObject.SetActive(true);
-							this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Item");
-							this.extraVarString2Object.gameObject.SetActive(true);
-							this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Item");
-							this.extraVarString3Object.gameObject.SetActive(true);
-							this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Item");
-						}
-						else if (myButtonHelper.scrollingButtonType == "Sign")
-						{
-							this.extraVarObject.gameObject.SetActive(false);
-							this.extraVarStringObject.gameObject.SetActive(true);
-							this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
-							this.extraVarString2Object.gameObject.SetActive(false);
-							this.extraVarString3Object.gameObject.SetActive(false);
-						}
-						else
-						{
-							this.extraVarObject.gameObject.SetActive(false);
-							this.extraVarStringObject.gameObject.SetActive(false);
-							this.extraVarString2Object.gameObject.SetActive(false);
-							this.extraVarString3Object.gameObject.SetActive(false);
-						}
-						this.DeactivateLoadMenu();
-					}
-				}
-				else if (text == "LoadExtraVarsStringAgentItems")
-				{
-					string text3 = myButtonHelper.scrollingButtonType;
-					if (text3 == "Randomized")
-					{
-						text3 = "";
-					}
-					this.extraVarStringAgent.text = text3;
-					this.SetNameText(this.extraVarStringAgent, this.extraVarStringAgent.text, "Item");
-					this.DeactivateLoadMenu();
-				}
-			}
-			else if (num <= 2432124066U)
-			{
-				if (num != 2345670191U)
-				{
-					if (num == 2432124066U)
-					{
-						if (text == "LoadGoal")
-						{
-							this.defaultGoalAgent.text = myButtonHelper.scrollingButtonType;
-							this.SetNameText(this.defaultGoalAgent, myButtonHelper.scrollingButtonType, "Interface");
 							this.DeactivateLoadMenu();
 						}
 					}
-				}
-				else if (text == "LoadFile")
-				{
-					this.PressedChunkButton(myButtonHelper);
-				}
-			}
-			else if (num != 2603988992U)
-			{
-				if (num == 2709745652U)
-				{
-					if (text == "LoadCampaigns")
+					else if (num != 1776173043U)
 					{
-						this.OpenYesNoSelection("LoadCampaigns", myButtonHelper);
+						if (num != 1801687413U)
+						{
+							if (num == 1903810016U)
+							{
+								if (text == "LoadChunkPackDownloads")
+								{
+									this.OpenYesNoSelection("LoadChunkPackDownloads", myButtonHelper);
+								}
+							}
+						}
+						else if (text == "LoadChunkSpecialType")
+						{
+							int num2 = 0;
+							if (myButtonHelper.scrollingButtonType != "None")
+							{
+								num2 = int.Parse(myButtonHelper.scrollingButtonType.Replace("ChunkType", ""));
+							}
+							this.chunkShape = num2;
+							this.chunkSpecialTypeField.text = this.chunkShape.ToString();
+							this.SetNameText(this.chunkSpecialTypeField, this.chunkShape.ToString(), "Interface");
+							this.DeactivateLoadMenu();
+						}
+					}
+					else if (text == "LoadDisasters")
+					{
+						this.curLevelDisaster = myButtonHelper.scrollingButtonType;
+						this.DeactivateLoadMenu();
 					}
 				}
-			}
-			else if (text == "LoadMusic")
-			{
-				if (!myButtonHelper.scrollingHighlighted)
+				else if (num <= 2318836513U)
 				{
-					myButtonHelper.scrollingHighlighted = true;
-					SpriteState spriteState7 = default(SpriteState);
-					spriteState7.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-					myButtonHelper.button.spriteState = spriteState7;
-					ButtonData buttonData4 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-					buttonData4.scrollingHighlighted = true;
-					buttonData4.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-					this.curLevelMusic = myButtonHelper.scrollingButtonType;
-					this.DeactivateLoadMenu();
-					this.CreateMusicList();
-				}
-				else
-				{
-					myButtonHelper.scrollingHighlighted = false;
-					SpriteState spriteState8 = default(SpriteState);
-					spriteState8.highlightedSprite = myButtonHelper.solidObjectButton;
-					myButtonHelper.button.spriteState = spriteState8;
-					this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
-					this.curLevelMusic = "None";
-					this.gc.audioHandler.MusicStop();
-				}
-			}
-		}
-		else if (num <= 3458603520U)
-		{
-			if (num <= 3162280206U)
-			{
-				if (num <= 2908750723U)
-				{
-					if (num != 2744137406U)
+					if (num != 2155580233U)
 					{
-						if (num != 2905516321U)
+						if (num != 2296218470U)
 						{
-							if (num == 2908750723U)
+							if (num == 2318836513U)
 							{
-								if (text == "LoadUseOnlyChunkPacks")
+								if (text == "LoadWall")
 								{
-									if (myButtonHelper.scrollingButtonType == "YesButton")
-									{
-										this.curUseOnlyChunkPacks = true;
-									}
-									else
-									{
-										this.curUseOnlyChunkPacks = false;
-									}
+									this.tileNameWall.text = myButtonHelper.scrollingButtonType;
+									this.SetNameText(this.tileNameWall, myButtonHelper.scrollingButtonType, "Object");
 									this.DeactivateLoadMenu();
 								}
 							}
 						}
-						else if (text == "LoadChunksPrefab")
+						else if (text == "LoadObject")
 						{
-							this.tileNameChunk.text = myButtonHelper.scrollingButtonType;
-							this.SetNameText(this.tileNameChunk, myButtonHelper.myText.text, "Interface");
-							List<ChunkData> list = new List<ChunkData>();
-							foreach (ChunkData chunkData in this.chunkLoadBasic.chunkListBasic)
+							this.tileNameObject.text = myButtonHelper.scrollingButtonType;
+							this.SetNameText(this.tileNameObject, myButtonHelper.scrollingButtonType, "Object");
+							this.extraVarObject.text = "0";
+							if (myButtonHelper.scrollingButtonType != "Sign")
 							{
-								list.Add(chunkData);
+								this.extraVarStringObject.text = "";
 							}
-							foreach (ChunkData chunkData2 in this.chunkLoadBasic.chunkListBasic2)
+							this.extraVarString2Object.text = "";
+							this.extraVarString3Object.text = "";
+							if (myButtonHelper.scrollingButtonType == "Door" || myButtonHelper.scrollingButtonType == "FlameGrate" || myButtonHelper.scrollingButtonType == "LaserEmitter" || myButtonHelper.scrollingButtonType == "Elevator")
 							{
-								list.Add(chunkData2);
+								this.extraVarObject.gameObject.SetActive(true);
+								this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
+								this.extraVarStringObject.gameObject.SetActive(false);
+								this.extraVarString2Object.gameObject.SetActive(false);
+								this.extraVarString3Object.gameObject.SetActive(false);
 							}
-							foreach (ChunkData chunkData3 in this.chunkLoadBasic.chunkListBasicTemp)
+							else if (myButtonHelper.scrollingButtonType == "ChestBasic" || myButtonHelper.scrollingButtonType == "Safe")
 							{
-								list.Add(chunkData3);
+								this.extraVarObject.gameObject.SetActive(false);
+								this.extraVarStringObject.gameObject.SetActive(true);
+								this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Item");
+								this.extraVarString2Object.gameObject.SetActive(true);
+								this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Item");
+								this.extraVarString3Object.gameObject.SetActive(true);
+								this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Item");
 							}
-							if (this.tileNameChunk.text == "Empty11" || this.tileNameChunk.text == "Randomized11")
+							else if (myButtonHelper.scrollingButtonType == "Sign")
 							{
-								this.chunkShapelevelMode = 0;
-								this.loadedChunkData = null;
-								this.chunkPreviewImageEditor.gameObject.SetActive(false);
-							}
-							else if (this.tileNameChunk.text == "Empty12" || this.tileNameChunk.text == "Randomized12")
-							{
-								this.chunkShapelevelMode = 5;
-								this.loadedChunkData = null;
-								this.chunkPreviewImageEditor.gameObject.SetActive(false);
-							}
-							else if (this.tileNameChunk.text == "Empty22" || this.tileNameChunk.text == "Randomized22")
-							{
-								this.chunkShapelevelMode = 6;
-								this.loadedChunkData = null;
-								this.chunkPreviewImageEditor.gameObject.SetActive(false);
+								this.extraVarObject.gameObject.SetActive(false);
+								this.extraVarStringObject.gameObject.SetActive(true);
+								this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Interface");
+								this.extraVarString2Object.gameObject.SetActive(false);
+								this.extraVarString3Object.gameObject.SetActive(false);
 							}
 							else
 							{
-								int l = 0;
-								while (l < list.Count)
-								{
-									if (list[l].chunkName == myButtonHelper.scrollingButtonType)
-									{
-										this.chunkShapelevelMode = list[l].shape;
-										this.loadedChunkData = list[l];
-										if (this.levelMode)
-										{
-											this.FillChunkPreviewWindow(list[l], true);
-											break;
-										}
-										break;
-									}
-									else
-									{
-										l++;
-									}
-								}
-								this.chunkPreviewImageEditor.gameObject.SetActive(true);
+								this.extraVarObject.gameObject.SetActive(false);
+								this.extraVarStringObject.gameObject.SetActive(false);
+								this.extraVarString2Object.gameObject.SetActive(false);
+								this.extraVarString3Object.gameObject.SetActive(false);
 							}
 							this.DeactivateLoadMenu();
 						}
 					}
-					else if (text == "LoadLevelFeatures")
+					else if (text == "LoadExtraVarsStringAgentItems")
 					{
-						if (!myButtonHelper.scrollingHighlighted)
+						string text4 = myButtonHelper.scrollingButtonType;
+						if (text4 == "Randomized")
 						{
-							myButtonHelper.scrollingHighlighted = true;
-							SpriteState spriteState9 = default(SpriteState);
-							spriteState9.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-							myButtonHelper.button.spriteState = spriteState9;
-							this.curLevelFeatures.Add(myButtonHelper.scrollingButtonType);
-							ButtonData buttonData5 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-							buttonData5.scrollingHighlighted = true;
-							buttonData5.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+							text4 = "";
 						}
-						else
-						{
-							myButtonHelper.scrollingHighlighted = false;
-							SpriteState spriteState10 = default(SpriteState);
-							spriteState10.highlightedSprite = myButtonHelper.solidObjectButton;
-							myButtonHelper.button.spriteState = spriteState10;
-							this.curLevelFeatures.Remove(myButtonHelper.scrollingButtonType);
-							this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
-						}
+						this.extraVarStringAgent.text = text4;
+						this.SetNameText(this.extraVarStringAgent, this.extraVarStringAgent.text, "Item");
+						this.DeactivateLoadMenu();
 					}
 				}
-				else if (num != 3100712664U)
+				else if (num <= 2432124066U)
 				{
-					if (num != 3157206981U)
+					if (num != 2345670191U)
 					{
-						if (num == 3162280206U)
+						if (num == 2432124066U)
 						{
-							if (text == "LoadExtraVarsStringAgentItems3")
+							if (text == "LoadGoal")
 							{
-								string text3 = myButtonHelper.scrollingButtonType;
-								if (text3 == "Randomized")
-								{
-									text3 = "";
-								}
-								this.extraVarString3Agent.text = text3;
-								this.SetNameText(this.extraVarString3Agent, this.extraVarString3Agent.text, "Item");
+								this.defaultGoalAgent.text = myButtonHelper.scrollingButtonType;
+								this.SetNameText(this.defaultGoalAgent, myButtonHelper.scrollingButtonType, "Interface");
 								this.DeactivateLoadMenu();
 							}
 						}
 					}
-					else if (text == "LoadExtraVarsString2Chest")
+					else if (text == "LoadFile")
 					{
-						string text3 = myButtonHelper.scrollingButtonType;
-						if (text3 == "None")
-						{
-							text3 = "";
-						}
-						this.extraVarString2Object.text = text3;
-						this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Item");
-						this.DeactivateLoadMenu();
+						this.PressedChunkButton(myButtonHelper);
 					}
 				}
-				else if (text == "LoadCampaignDownloads")
+				else if (num != 2603988992U)
 				{
-					this.OpenYesNoSelection("LoadCampaignDownloads", myButtonHelper);
-				}
-			}
-			else if (num <= 3292499051U)
-			{
-				if (num != 3179057825U)
-				{
-					if (num != 3257979569U)
+					if (num == 2709745652U)
 					{
-						if (num == 3292499051U)
+						if (text == "LoadCampaigns")
 						{
-							if (text == "LoadExtraVarsStringChest")
-							{
-								string text3 = myButtonHelper.scrollingButtonType;
-								if (text3 == "None")
-								{
-									text3 = "";
-								}
-								this.extraVarStringObject.text = text3;
-								this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Item");
-								this.DeactivateLoadMenu();
-							}
-						}
-					}
-					else if (text == "LoadAllowTeleport")
-					{
-						if (myButtonHelper.scrollingButtonType == "YesButton")
-						{
-							this.curAllowTeleport = false;
-						}
-						else
-						{
-							this.curAllowTeleport = true;
-						}
-						this.DeactivateLoadMenu();
-					}
-				}
-				else if (text == "LoadExtraVarsStringAgentItems2")
-				{
-					string text3 = myButtonHelper.scrollingButtonType;
-					if (text3 == "Randomized")
-					{
-						text3 = "";
-					}
-					this.extraVarString2Agent.text = text3;
-					this.SetNameText(this.extraVarString2Agent, this.extraVarString2Agent.text, "Item");
-					this.DeactivateLoadMenu();
-				}
-			}
-			else if (num <= 3429533291U)
-			{
-				if (num != 3381876856U)
-				{
-					if (num == 3429533291U)
-					{
-						if (text == "LoadLevelListCampaign")
-						{
-							if (myButtonHelper.scrollingButtonType == "None" || (myButtonHelper.scrollingButtonType != this.curLevelNameList[this.curStackNum] && this.curLevelNameList[this.curStackNum] != "None"))
-							{
-								int num3 = 0;
-								using (List<string>.Enumerator enumerator2 = this.curLevelNameList.GetEnumerator())
-								{
-									while (enumerator2.MoveNext())
-									{
-										if (enumerator2.Current == this.curLevelNameList[this.curStackNum])
-										{
-											num3++;
-										}
-									}
-								}
-								if (num3 <= 1)
-								{
-									foreach (LevelData levelData in this.curLevelList)
-									{
-										if (levelData.levelName == this.curLevelNameList[this.curStackNum])
-										{
-											this.curLevelList.Remove(levelData);
-											break;
-										}
-									}
-								}
-							}
-							if (myButtonHelper.scrollingButtonType != "None" && myButtonHelper.scrollingButtonType != "Random")
-							{
-								LevelData levelData2 = this.LoadFileLevel(myButtonHelper.scrollingButtonType);
-								this.LoadLevelData(levelData2.levelName, true);
-							}
-							this.curLevelNameList[this.curStackNum] = myButtonHelper.scrollingButtonType;
-							this.scrollingMenuType = "LoadCampaignStack";
-							this.CreateCampaignStack();
+							this.OpenYesNoSelection("LoadCampaigns", myButtonHelper);
 						}
 					}
 				}
-				else if (text == "LoadMutatorsCampaign")
+				else if (text == "LoadMusic")
 				{
 					if (!myButtonHelper.scrollingHighlighted)
 					{
 						myButtonHelper.scrollingHighlighted = true;
-						SpriteState spriteState11 = default(SpriteState);
-						spriteState11.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-						myButtonHelper.button.spriteState = spriteState11;
-						this.curCampaignMutatorList.Add(myButtonHelper.scrollingButtonType);
-						ButtonData buttonData6 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
-						buttonData6.scrollingHighlighted = true;
-						buttonData6.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+						SpriteState spriteState7 = default(SpriteState);
+						spriteState7.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+						myButtonHelper.button.spriteState = spriteState7;
+						ButtonData buttonData4 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+						buttonData4.scrollingHighlighted = true;
+						buttonData4.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+						this.curLevelMusic = myButtonHelper.scrollingButtonType;
+						this.DeactivateLoadMenu();
+						this.CreateMusicList();
 					}
 					else
 					{
 						myButtonHelper.scrollingHighlighted = false;
-						SpriteState spriteState12 = default(SpriteState);
-						spriteState12.highlightedSprite = myButtonHelper.solidObjectButton;
-						myButtonHelper.button.spriteState = spriteState12;
-						this.curCampaignMutatorList.Remove(myButtonHelper.scrollingButtonType);
+						SpriteState spriteState8 = default(SpriteState);
+						spriteState8.highlightedSprite = myButtonHelper.solidObjectButton;
+						myButtonHelper.button.spriteState = spriteState8;
 						this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
+						this.curLevelMusic = "None";
+						this.gc.audioHandler.MusicStop();
 					}
 				}
 			}
-			else if (num != 3447401193U)
+			else if (num <= 3458603520U)
 			{
-				if (num == 3458603520U)
+				if (num <= 3162280206U)
 				{
-					if (text == "LoadChunkDescription")
+					if (num <= 2908750723U)
 					{
-						this.chunkDescriptionField.text = myButtonHelper.scrollingButtonType;
-						if (myButtonHelper.scrollingButtonType == "None")
+						if (num != 2744137406U)
 						{
-							this.SetNameText(this.chunkDescriptionField, myButtonHelper.scrollingButtonType, "Interface");
-						}
-						else
-						{
-							this.SetNameText(this.chunkDescriptionField, myButtonHelper.scrollingButtonType, "Object");
-						}
-						this.DeactivateLoadMenu();
-					}
-				}
-			}
-			else if (text == "LoadChunksFile")
-			{
-				this.tileNameChunk.text = myButtonHelper.scrollingButtonType;
-				this.SetNameText(this.tileNameChunk, myButtonHelper.myText.text, "Interface");
-				string text4 = Application.persistentDataPath;
-				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
-				{
-					text4 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
-				}
-				if (!File.Exists(text4 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
-				{
-					text4 = text4.Replace("_", " ");
-					if (!File.Exists(text4 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
-					{
-						text4 = text4.Replace(" ", "_");
-					}
-				}
-				if (File.Exists(text4 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
-				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(text4 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat", FileMode.Open);
-					ChunkData chunkData4 = (ChunkData)binaryFormatter.Deserialize(fileStream);
-					this.chunkShapelevelMode = chunkData4.shape;
-					this.loadedChunkData = chunkData4;
-					if (this.levelMode)
-					{
-						this.FillChunkPreviewWindow(chunkData4, true);
-					}
-					fileStream.Close();
-				}
-				this.DeactivateLoadMenu();
-			}
-		}
-		else if (num <= 3736342412U)
-		{
-			if (num <= 3705160865U)
-			{
-				if (num != 3472979487U)
-				{
-					if (num != 3509714934U)
-					{
-						if (num == 3705160865U)
-						{
-							if (text == "LoadCampaignStack")
+							if (num != 2905516321U)
 							{
-								this.scrollingMenuType = "LoadLevelListCampaign";
-								this.curStackNum = myButtonHelper.scrollingButtonNum;
-								this.OpenLoadLevel();
-							}
-						}
-					}
-					else if (text == "LoadLevels")
-					{
-						this.OpenYesNoSelection("LoadLevels", myButtonHelper);
-					}
-				}
-				else if (text == "LoadExtraVarsDoor")
-				{
-					text = myButtonHelper.scrollingButtonType;
-					num = <PrivateImplementationDetails>.ComputeStringHash(text);
-					if (num <= 2098332764U)
-					{
-						if (num <= 1187619572U)
-						{
-							if (num != 900465542U)
-							{
-								if (num == 1187619572U)
+								if (num == 2908750723U)
 								{
-									if (text == "DetonatorRandom")
+									if (text == "LoadUseOnlyChunkPacks")
 									{
-										this.extraVarObject.text = "4";
-										goto IL_114A;
+										if (myButtonHelper.scrollingButtonType == "YesButton")
+										{
+											this.curUseOnlyChunkPacks = true;
+										}
+										else
+										{
+											this.curUseOnlyChunkPacks = false;
+										}
+										this.DeactivateLoadMenu();
 									}
 								}
 							}
-							else if (text == "DoorNoEntry")
+							else if (text == "LoadChunksPrefab")
 							{
-								this.extraVarObject.text = "2";
-								goto IL_114A;
-							}
-						}
-						else if (num != 1490954098U)
-						{
-							if (num != 1706761391U)
-							{
-								if (num == 2098332764U)
+								this.tileNameChunk.text = myButtonHelper.scrollingButtonType;
+								this.SetNameText(this.tileNameChunk, myButtonHelper.myText.text, "Interface");
+								List<ChunkData> list = new List<ChunkData>();
+								foreach (ChunkData chunkData in this.chunkLoadBasic.chunkListBasic)
 								{
-									if (text == "LockedNormal")
-									{
-										this.extraVarObject.text = "8";
-										goto IL_114A;
-									}
+									list.Add(chunkData);
 								}
-							}
-							else if (text == "PanicRoom")
-							{
-								this.extraVarObject.text = "10";
-								goto IL_114A;
-							}
-						}
-						else if (text == "Normal")
-						{
-							this.extraVarObject.text = "0";
-							goto IL_114A;
-						}
-					}
-					else if (num <= 2490472293U)
-					{
-						if (num != 2277974234U)
-						{
-							if (num == 2490472293U)
-							{
-								if (text == "LockedMaterialRandom")
+								foreach (ChunkData chunkData2 in this.chunkLoadBasic.chunkListBasic2)
 								{
-									this.extraVarObject.text = "1";
-									goto IL_114A;
+									list.Add(chunkData2);
 								}
-							}
-						}
-						else if (text == "LockDetonator")
-						{
-							this.extraVarObject.text = "5";
-							goto IL_114A;
-						}
-					}
-					else if (num != 2911543682U)
-					{
-						if (num != 3457612054U)
-						{
-							if (num == 4062864008U)
-							{
-								if (text == "Arena")
+								foreach (ChunkData chunkData3 in this.chunkLoadBasic.chunkListBasicTemp)
 								{
-									this.extraVarObject.text = "9";
-									goto IL_114A;
+									list.Add(chunkData3);
 								}
-							}
-						}
-						else if (text == "LockDetonatorNoRandom")
-						{
-							this.extraVarObject.text = "3";
-							goto IL_114A;
-						}
-					}
-					else if (text == "LockedSteel")
-					{
-						this.extraVarObject.text = "7";
-						goto IL_114A;
-					}
-					this.extraVarObject.text = "0";
-					IL_114A:
-					this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
-					this.DeactivateLoadMenu();
-				}
-			}
-			else if (num != 3710201928U)
-			{
-				if (num != 3718711867U)
-				{
-					if (num == 3736342412U)
-					{
-						if (text == "LoadProtectsProperty")
-						{
-							text = myButtonHelper.scrollingButtonType;
-							if (!(text == "None"))
-							{
-								if (!(text == "Hostile"))
+								if (this.tileNameChunk.text == "Empty11" || this.tileNameChunk.text == "Randomized11")
 								{
-									if (!(text == "Annoyed"))
-									{
-										this.protectsPropertyAgent.text = "0";
-									}
-									else
-									{
-										this.protectsPropertyAgent.text = "2";
-									}
+									this.chunkShapelevelMode = 0;
+									this.loadedChunkData = null;
+									this.chunkPreviewImageEditor.gameObject.SetActive(false);
+								}
+								else if (this.tileNameChunk.text == "Empty12" || this.tileNameChunk.text == "Randomized12")
+								{
+									this.chunkShapelevelMode = 5;
+									this.loadedChunkData = null;
+									this.chunkPreviewImageEditor.gameObject.SetActive(false);
+								}
+								else if (this.tileNameChunk.text == "Empty22" || this.tileNameChunk.text == "Randomized22")
+								{
+									this.chunkShapelevelMode = 6;
+									this.loadedChunkData = null;
+									this.chunkPreviewImageEditor.gameObject.SetActive(false);
 								}
 								else
 								{
-									this.protectsPropertyAgent.text = "1";
+									int l = 0;
+									while (l < list.Count)
+									{
+										if (list[l].chunkName == myButtonHelper.scrollingButtonType)
+										{
+											this.chunkShapelevelMode = list[l].shape;
+											this.loadedChunkData = list[l];
+											if (this.levelMode)
+											{
+												this.FillChunkPreviewWindow(list[l], true);
+												break;
+											}
+											break;
+										}
+										else
+										{
+											l++;
+										}
+									}
+									this.chunkPreviewImageEditor.gameObject.SetActive(true);
 								}
+								this.DeactivateLoadMenu();
+							}
+						}
+						else if (text == "LoadLevelFeatures")
+						{
+							if (!myButtonHelper.scrollingHighlighted)
+							{
+								myButtonHelper.scrollingHighlighted = true;
+								SpriteState spriteState9 = default(SpriteState);
+								spriteState9.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+								myButtonHelper.button.spriteState = spriteState9;
+								this.curLevelFeatures.Add(myButtonHelper.scrollingButtonType);
+								ButtonData buttonData5 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+								buttonData5.scrollingHighlighted = true;
+								buttonData5.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 							}
 							else
 							{
-								this.protectsPropertyAgent.text = "0";
+								myButtonHelper.scrollingHighlighted = false;
+								SpriteState spriteState10 = default(SpriteState);
+								spriteState10.highlightedSprite = myButtonHelper.solidObjectButton;
+								myButtonHelper.button.spriteState = spriteState10;
+								this.curLevelFeatures.Remove(myButtonHelper.scrollingButtonType);
+								this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
 							}
-							this.SetNameText(this.protectsPropertyAgent, this.protectsPropertyAgent.text, "Interface");
+						}
+					}
+					else if (num != 3100712664U)
+					{
+						if (num != 3157206981U)
+						{
+							if (num == 3162280206U)
+							{
+								if (text == "LoadExtraVarsStringAgentItems3")
+								{
+									string text4 = myButtonHelper.scrollingButtonType;
+									if (text4 == "Randomized")
+									{
+										text4 = "";
+									}
+									this.extraVarString3Agent.text = text4;
+									this.SetNameText(this.extraVarString3Agent, this.extraVarString3Agent.text, "Item");
+									this.DeactivateLoadMenu();
+								}
+							}
+						}
+						else if (text == "LoadExtraVarsString2Chest")
+						{
+							string text4 = myButtonHelper.scrollingButtonType;
+							if (text4 == "None")
+							{
+								text4 = "";
+							}
+							this.extraVarString2Object.text = text4;
+							this.SetNameText(this.extraVarString2Object, this.extraVarString2Object.text, "Item");
 							this.DeactivateLoadMenu();
 						}
 					}
-				}
-				else if (text == "LoadCharactersCampaign")
-				{
-					this.curCampaignCharacter = myButtonHelper.scrollingButtonType;
-					this.curCustomCharacterData = null;
-					for (int m = 0; m < this.customCharacterList.Count; m++)
+					else if (text == "LoadCampaignDownloads")
 					{
-						if (this.customCharacterList[m].characterName == this.curCampaignCharacter)
-						{
-							this.curCustomCharacterData = this.customCharacterList[m];
-						}
+						this.OpenYesNoSelection("LoadCampaignDownloads", myButtonHelper);
 					}
-					this.DeactivateLoadMenu();
 				}
-			}
-			else if (text == "LoadExtraVarsString3Chest")
-			{
-				string text3 = myButtonHelper.scrollingButtonType;
-				if (text3 == "None")
+				else if (num <= 3292499051U)
 				{
-					text3 = "";
-				}
-				this.extraVarString3Object.text = text3;
-				this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Item");
-				this.DeactivateLoadMenu();
-			}
-		}
-		else if (num <= 4077940055U)
-		{
-			if (num != 3809308164U)
-			{
-				if (num != 3898148871U)
-				{
-					if (num == 4077940055U)
+					if (num != 3179057825U)
 					{
-						if (text == "LoadRandomizeLevelContent")
+						if (num != 3257979569U)
+						{
+							if (num == 3292499051U)
+							{
+								if (text == "LoadExtraVarsStringChest")
+								{
+									string text4 = myButtonHelper.scrollingButtonType;
+									if (text4 == "None")
+									{
+										text4 = "";
+									}
+									this.extraVarStringObject.text = text4;
+									this.SetNameText(this.extraVarStringObject, this.extraVarStringObject.text, "Item");
+									this.DeactivateLoadMenu();
+								}
+							}
+						}
+						else if (text == "LoadAllowTeleport")
 						{
 							if (myButtonHelper.scrollingButtonType == "YesButton")
 							{
-								this.curRandomizeLevelContent = true;
+								this.curAllowTeleport = false;
 							}
 							else
 							{
-								this.curRandomizeLevelContent = false;
+								this.curAllowTeleport = true;
+							}
+							this.DeactivateLoadMenu();
+						}
+					}
+					else if (text == "LoadExtraVarsStringAgentItems2")
+					{
+						string text4 = myButtonHelper.scrollingButtonType;
+						if (text4 == "Randomized")
+						{
+							text4 = "";
+						}
+						this.extraVarString2Agent.text = text4;
+						this.SetNameText(this.extraVarString2Agent, this.extraVarString2Agent.text, "Item");
+						this.DeactivateLoadMenu();
+					}
+				}
+				else if (num <= 3429533291U)
+				{
+					if (num != 3381876856U)
+					{
+						if (num == 3429533291U)
+						{
+							if (text == "LoadLevelListCampaign")
+							{
+								if (myButtonHelper.scrollingButtonType == "None" || (myButtonHelper.scrollingButtonType != this.curLevelNameList[this.curStackNum] && this.curLevelNameList[this.curStackNum] != "None"))
+								{
+									int num3 = 0;
+									using (List<string>.Enumerator enumerator2 = this.curLevelNameList.GetEnumerator())
+									{
+										while (enumerator2.MoveNext())
+										{
+											if (enumerator2.Current == this.curLevelNameList[this.curStackNum])
+											{
+												num3++;
+											}
+										}
+									}
+									if (num3 <= 1)
+									{
+										foreach (LevelData levelData in this.curLevelList)
+										{
+											if (levelData.levelName == this.curLevelNameList[this.curStackNum])
+											{
+												this.curLevelList.Remove(levelData);
+												break;
+											}
+										}
+									}
+								}
+								if (myButtonHelper.scrollingButtonType != "None" && myButtonHelper.scrollingButtonType != "Random")
+								{
+									LevelData levelData2 = this.LoadFileLevel(myButtonHelper.scrollingButtonType);
+									this.LoadLevelData(levelData2.levelName, true);
+								}
+								this.curLevelNameList[this.curStackNum] = myButtonHelper.scrollingButtonType;
+								this.scrollingMenuType = "LoadCampaignStack";
+								this.CreateCampaignStack();
+							}
+						}
+					}
+					else if (text == "LoadMutatorsCampaign")
+					{
+						if (!myButtonHelper.scrollingHighlighted)
+						{
+							myButtonHelper.scrollingHighlighted = true;
+							SpriteState spriteState11 = default(SpriteState);
+							spriteState11.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+							myButtonHelper.button.spriteState = spriteState11;
+							this.curCampaignMutatorList.Add(myButtonHelper.scrollingButtonType);
+							ButtonData buttonData6 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+							buttonData6.scrollingHighlighted = true;
+							buttonData6.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+						}
+						else
+						{
+							myButtonHelper.scrollingHighlighted = false;
+							SpriteState spriteState12 = default(SpriteState);
+							spriteState12.highlightedSprite = myButtonHelper.solidObjectButton;
+							myButtonHelper.button.spriteState = spriteState12;
+							this.curCampaignMutatorList.Remove(myButtonHelper.scrollingButtonType);
+							this.buttonsDataLoad[myButtonHelper.scrollingButtonNum].scrollingHighlighted = false;
+						}
+					}
+				}
+				else if (num != 3447401193U)
+				{
+					if (num == 3458603520U)
+					{
+						if (text == "LoadChunkDescription")
+						{
+							this.chunkDescriptionField.text = myButtonHelper.scrollingButtonType;
+							if (myButtonHelper.scrollingButtonType == "None")
+							{
+								this.SetNameText(this.chunkDescriptionField, myButtonHelper.scrollingButtonType, "Interface");
+							}
+							else
+							{
+								this.SetNameText(this.chunkDescriptionField, myButtonHelper.scrollingButtonType, "Object");
 							}
 							this.DeactivateLoadMenu();
 						}
 					}
 				}
-				else if (text == "LoadPrefab")
+				else if (text == "LoadChunksFile")
 				{
-					this.PressedChunkButton(myButtonHelper);
+					this.tileNameChunk.text = myButtonHelper.scrollingButtonType;
+					this.SetNameText(this.tileNameChunk, myButtonHelper.myText.text, "Interface");
+					string text5 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP)
+					{
+						text5 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+					}
+					if (!File.Exists(text5 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+					{
+						text5 = text5.Replace("_", " ");
+						if (!File.Exists(text5 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+						{
+							text5 = text5.Replace(" ", "_");
+						}
+					}
+					if (File.Exists(text5 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(text5 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat", FileMode.Open);
+						ChunkData chunkData4 = (ChunkData)binaryFormatter.Deserialize(fileStream);
+						this.chunkShapelevelMode = chunkData4.shape;
+						this.loadedChunkData = chunkData4;
+						if (this.levelMode)
+						{
+							this.FillChunkPreviewWindow(chunkData4, true);
+						}
+						fileStream.Close();
+					}
+					this.DeactivateLoadMenu();
 				}
 			}
-			else if (text == "LoadLevelThemesChunk")
+			else if (num <= 3736342412U)
 			{
-				text = myButtonHelper.scrollingButtonType;
-				if (!(text == "Slums"))
+				if (num <= 3705160865U)
 				{
-					if (!(text == "Industrial"))
+					if (num != 3472979487U)
 					{
-						if (!(text == "Park"))
+						if (num != 3509714934U)
 						{
-							if (!(text == "Downtown"))
+							if (num == 3705160865U)
 							{
-								if (!(text == "Uptown"))
+								if (text == "LoadCampaignStack")
 								{
-									if (text == "MayorVillage")
+									this.scrollingMenuType = "LoadLevelListCampaign";
+									this.curStackNum = myButtonHelper.scrollingButtonNum;
+									this.OpenLoadLevel();
+								}
+							}
+						}
+						else if (text == "LoadLevels")
+						{
+							this.OpenYesNoSelection("LoadLevels", myButtonHelper);
+						}
+					}
+					else if (text == "LoadExtraVarsDoor")
+					{
+						string text2 = myButtonHelper.scrollingButtonType;
+						if (text2 != null)
+						{
+							num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+							if (num <= 2098332764U)
+							{
+								if (num <= 1187619572U)
+								{
+									if (num != 900465542U)
 									{
-										this.curLevelTheme = 5;
+										if (num == 1187619572U)
+										{
+											if (text2 == "DetonatorRandom")
+											{
+												this.extraVarObject.text = "4";
+												goto IL_121D;
+											}
+										}
+									}
+									else if (text2 == "DoorNoEntry")
+									{
+										this.extraVarObject.text = "2";
+										goto IL_121D;
+									}
+								}
+								else if (num != 1490954098U)
+								{
+									if (num != 1706761391U)
+									{
+										if (num == 2098332764U)
+										{
+											if (text2 == "LockedNormal")
+											{
+												this.extraVarObject.text = "8";
+												goto IL_121D;
+											}
+										}
+									}
+									else if (text2 == "PanicRoom")
+									{
+										this.extraVarObject.text = "10";
+										goto IL_121D;
+									}
+								}
+								else if (text2 == "Normal")
+								{
+									this.extraVarObject.text = "0";
+									goto IL_121D;
+								}
+							}
+							else if (num <= 2490472293U)
+							{
+								if (num != 2277974234U)
+								{
+									if (num == 2490472293U)
+									{
+										if (text2 == "LockedMaterialRandom")
+										{
+											this.extraVarObject.text = "1";
+											goto IL_121D;
+										}
+									}
+								}
+								else if (text2 == "LockDetonator")
+								{
+									this.extraVarObject.text = "5";
+									goto IL_121D;
+								}
+							}
+							else if (num != 2911543682U)
+							{
+								if (num != 3457612054U)
+								{
+									if (num == 4062864008U)
+									{
+										if (text2 == "Arena")
+										{
+											this.extraVarObject.text = "9";
+											goto IL_121D;
+										}
+									}
+								}
+								else if (text2 == "LockDetonatorNoRandom")
+								{
+									this.extraVarObject.text = "3";
+									goto IL_121D;
+								}
+							}
+							else if (text2 == "LockedSteel")
+							{
+								this.extraVarObject.text = "7";
+								goto IL_121D;
+							}
+						}
+						this.extraVarObject.text = "0";
+						IL_121D:
+						this.SetNameText(this.extraVarObject, this.extraVarObject.text, "Interface");
+						this.DeactivateLoadMenu();
+					}
+				}
+				else if (num != 3710201928U)
+				{
+					if (num != 3718711867U)
+					{
+						if (num == 3736342412U)
+						{
+							if (text == "LoadProtectsProperty")
+							{
+								string text2 = myButtonHelper.scrollingButtonType;
+								if (text2 != null)
+								{
+									if (text2 == "None")
+									{
+										this.protectsPropertyAgent.text = "0";
+										goto IL_1662;
+									}
+									if (text2 == "Hostile")
+									{
+										this.protectsPropertyAgent.text = "1";
+										goto IL_1662;
+									}
+									if (text2 == "Annoyed")
+									{
+										this.protectsPropertyAgent.text = "2";
+										goto IL_1662;
+									}
+								}
+								this.protectsPropertyAgent.text = "0";
+								IL_1662:
+								this.SetNameText(this.protectsPropertyAgent, this.protectsPropertyAgent.text, "Interface");
+								this.DeactivateLoadMenu();
+							}
+						}
+					}
+					else if (text == "LoadCharactersCampaign")
+					{
+						this.curCampaignCharacter = myButtonHelper.scrollingButtonType;
+						this.curCustomCharacterData = null;
+						for (int m = 0; m < this.customCharacterList.Count; m++)
+						{
+							if (this.customCharacterList[m].characterName == this.curCampaignCharacter)
+							{
+								this.curCustomCharacterData = this.customCharacterList[m];
+							}
+						}
+						this.DeactivateLoadMenu();
+					}
+				}
+				else if (text == "LoadExtraVarsString3Chest")
+				{
+					string text4 = myButtonHelper.scrollingButtonType;
+					if (text4 == "None")
+					{
+						text4 = "";
+					}
+					this.extraVarString3Object.text = text4;
+					this.SetNameText(this.extraVarString3Object, this.extraVarString3Object.text, "Item");
+					this.DeactivateLoadMenu();
+				}
+			}
+			else if (num <= 4077940055U)
+			{
+				if (num != 3809308164U)
+				{
+					if (num != 3898148871U)
+					{
+						if (num == 4077940055U)
+						{
+							if (text == "LoadRandomizeLevelContent")
+							{
+								if (myButtonHelper.scrollingButtonType == "YesButton")
+								{
+									this.curRandomizeLevelContent = true;
+								}
+								else
+								{
+									this.curRandomizeLevelContent = false;
+								}
+								this.DeactivateLoadMenu();
+							}
+						}
+					}
+					else if (text == "LoadPrefab")
+					{
+						this.PressedChunkButton(myButtonHelper);
+					}
+				}
+				else if (text == "LoadLevelThemesChunk")
+				{
+					string text2 = myButtonHelper.scrollingButtonType;
+					if (text2 != null)
+					{
+						if (!(text2 == "Slums"))
+						{
+							if (!(text2 == "Industrial"))
+							{
+								if (!(text2 == "Park"))
+								{
+									if (!(text2 == "Downtown"))
+									{
+										if (!(text2 == "Uptown"))
+										{
+											if (text2 == "MayorVillage")
+											{
+												this.curLevelTheme = 5;
+											}
+										}
+										else
+										{
+											this.curLevelTheme = 4;
+										}
+									}
+									else
+									{
+										this.curLevelTheme = 3;
 									}
 								}
 								else
 								{
-									this.curLevelTheme = 4;
+									this.curLevelTheme = 2;
 								}
 							}
 							else
 							{
-								this.curLevelTheme = 3;
+								this.curLevelTheme = 1;
 							}
 						}
 						else
 						{
-							this.curLevelTheme = 2;
+							this.curLevelTheme = 0;
 						}
 					}
-					else
+					this.DeactivateLoadMenu();
+				}
+			}
+			else if (num <= 4143238187U)
+			{
+				if (num != 4126460568U)
+				{
+					if (num == 4143238187U)
 					{
-						this.curLevelTheme = 1;
+						if (text == "LoadCharactersCampaign2")
+						{
+							this.curCampaignCharacter2 = myButtonHelper.scrollingButtonType;
+							this.curCustomCharacterData2 = null;
+							for (int n = 0; n < this.customCharacterList.Count; n++)
+							{
+								if (this.customCharacterList[n].characterName == this.curCampaignCharacter2)
+								{
+									this.curCustomCharacterData2 = this.customCharacterList[n];
+								}
+							}
+							this.DeactivateLoadMenu();
+						}
 					}
 				}
-				else
+				else if (text == "LoadCharactersCampaign3")
 				{
-					this.curLevelTheme = 0;
-				}
-				this.DeactivateLoadMenu();
-			}
-		}
-		else if (num <= 4143238187U)
-		{
-			if (num != 4126460568U)
-			{
-				if (num == 4143238187U)
-				{
-					if (text == "LoadCharactersCampaign2")
+					this.curCampaignCharacter3 = myButtonHelper.scrollingButtonType;
+					this.curCustomCharacterData3 = null;
+					for (int num4 = 0; num4 < this.customCharacterList.Count; num4++)
 					{
-						this.curCampaignCharacter2 = myButtonHelper.scrollingButtonType;
-						this.curCustomCharacterData2 = null;
-						for (int n = 0; n < this.customCharacterList.Count; n++)
+						if (this.customCharacterList[num4].characterName == this.curCampaignCharacter3)
 						{
-							if (this.customCharacterList[n].characterName == this.curCampaignCharacter2)
+							this.curCustomCharacterData3 = this.customCharacterList[num4];
+						}
+					}
+					this.DeactivateLoadMenu();
+				}
+			}
+			else if (num != 4193566876U)
+			{
+				if (num == 4243903901U)
+				{
+					if (text == "LoadCharactersCampaign4")
+					{
+						this.curCampaignCharacter4 = myButtonHelper.scrollingButtonType;
+						this.curCustomCharacterData4 = null;
+						for (int num5 = 0; num5 < this.customCharacterList.Count; num5++)
+						{
+							if (this.customCharacterList[num5].characterName == this.curCampaignCharacter4)
 							{
-								this.curCustomCharacterData2 = this.customCharacterList[n];
+								this.curCustomCharacterData4 = this.customCharacterList[num5];
 							}
 						}
 						this.DeactivateLoadMenu();
 					}
 				}
 			}
-			else if (text == "LoadCharactersCampaign3")
+			else if (text == "LoadChunkPacks")
 			{
-				this.curCampaignCharacter3 = myButtonHelper.scrollingButtonType;
-				this.curCustomCharacterData3 = null;
-				for (int num4 = 0; num4 < this.customCharacterList.Count; num4++)
-				{
-					if (this.customCharacterList[num4].characterName == this.curCampaignCharacter3)
-					{
-						this.curCustomCharacterData3 = this.customCharacterList[num4];
-					}
-				}
-				this.DeactivateLoadMenu();
+				this.OpenYesNoSelection("LoadChunkPacks", myButtonHelper);
 			}
-		}
-		else if (num != 4193566876U)
-		{
-			if (num == 4243903901U)
-			{
-				if (text == "LoadCharactersCampaign4")
-				{
-					this.curCampaignCharacter4 = myButtonHelper.scrollingButtonType;
-					this.curCustomCharacterData4 = null;
-					for (int num5 = 0; num5 < this.customCharacterList.Count; num5++)
-					{
-						if (this.customCharacterList[num5].characterName == this.curCampaignCharacter4)
-						{
-							this.curCustomCharacterData4 = this.customCharacterList[num5];
-						}
-					}
-					this.DeactivateLoadMenu();
-				}
-			}
-		}
-		else if (text == "LoadChunkPacks")
-		{
-			this.OpenYesNoSelection("LoadChunkPacks", myButtonHelper);
 		}
 		this.scrollerControllerLoad.myScroller.RefreshActiveCellViews();
 	}
@@ -8499,98 +8554,236 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			return;
 		}
 		string text = this.scrollingMenuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 2603988992U)
+		if (text != null)
 		{
-			if (num > 1447371269U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 2603988992U)
 			{
-				if (num <= 1801687413U)
+				if (num > 1447371269U)
 				{
-					if (num <= 1600381704U)
+					if (num <= 1801687413U)
 					{
-						if (num != 1460572761U)
+						if (num <= 1600381704U)
 						{
-							if (num != 1553712224U)
+							if (num != 1460572761U)
 							{
-								if (num != 1600381704U)
+								if (num != 1553712224U)
+								{
+									if (num != 1600381704U)
+									{
+										return;
+									}
+									if (!(text == "LoadMutatorsLevel"))
+									{
+										return;
+									}
+									this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+									this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("D_" + myButtonHelper.scrollingButtonType, "Unlock");
+									return;
+								}
+								else
+								{
+									if (!(text == "LoadExtraVarsLaserEmitter"))
+									{
+										return;
+									}
+									this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+									this.detailsTextDescriptionLoad.text = "";
+									return;
+								}
+							}
+							else if (!(text == "LoadFloor"))
+							{
+								return;
+							}
+						}
+						else if (num != 1743691795U)
+						{
+							if (num != 1776173043U)
+							{
+								if (num != 1801687413U)
 								{
 									return;
 								}
-								if (!(text == "LoadMutatorsLevel"))
+								if (!(text == "LoadChunkSpecialType"))
 								{
 									return;
 								}
 								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-								this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("D_" + myButtonHelper.scrollingButtonType, "Unlock");
 								return;
 							}
 							else
 							{
-								if (!(text == "LoadExtraVarsLaserEmitter"))
+								if (!(text == "LoadDisasters"))
 								{
 									return;
 								}
 								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-								this.detailsTextDescriptionLoad.text = "";
+								if (myButtonHelper.scrollingButtonType == "None")
+								{
+									this.detailsTextDescriptionLoad.text = "";
+									return;
+								}
+								this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("LevelFeeling" + myButtonHelper.scrollingButtonType + "_Desc", "Description");
 								return;
 							}
 						}
-						else if (!(text == "LoadFloor"))
+						else
 						{
-							return;
-						}
-					}
-					else if (num != 1743691795U)
-					{
-						if (num != 1776173043U)
-						{
-							if (num != 1801687413U)
+							if (!(text == "LoadLight"))
 							{
 								return;
 							}
-							if (!(text == "LoadChunkSpecialType"))
+							goto IL_1899;
+						}
+					}
+					else if (num <= 2296218470U)
+					{
+						if (num != 1903810016U)
+						{
+							if (num != 2155580233U)
+							{
+								if (num != 2296218470U)
+								{
+									return;
+								}
+								if (!(text == "LoadObject"))
+								{
+									return;
+								}
+								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+								try
+								{
+									if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count > 0)
+									{
+										this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+										this.detailsTextImageLoad.enabled = false;
+										this.detailsTextImageColor.enabled = false;
+										this.chunkPreviewImage.SetActive(false);
+										this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
+										try
+										{
+											foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
+											{
+												string text2 = this.gc.nameDB.GetName(randomElement.rName, "Object");
+												if (text2.Contains("E_"))
+												{
+													text2 = randomElement.rName;
+												}
+												Text text3 = this.detailsTextDescriptionLoad;
+												text3.text = text3.text + text2 + "\n";
+											}
+										}
+										catch
+										{
+											this.detailsTextDescriptionLoad.text = "";
+										}
+									}
+									return;
+								}
+								catch
+								{
+									this.detailsTextDescriptionLoad.text = "";
+									try
+									{
+										this.detailsTextImageLoad.enabled = true;
+										this.detailsTextImageLoad.sprite = this.gc.gameResources.objectDic[myButtonHelper.scrollingButtonType];
+									}
+									catch
+									{
+										this.detailsTextImageLoad.enabled = false;
+									}
+									return;
+								}
+								goto IL_10EE;
+							}
+							else
+							{
+								if (!(text == "LoadExtraVarsStringAgentItems"))
+								{
+									return;
+								}
+								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+								this.detailsTextImageLoad.enabled = true;
+								try
+								{
+									this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+								}
+								catch
+								{
+									this.detailsTextImageLoad.enabled = false;
+								}
+								this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+								if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+								{
+									this.detailsTextDescriptionLoad.text = "";
+									return;
+								}
+								return;
+							}
+						}
+						else
+						{
+							if (!(text == "LoadChunkPackDownloads"))
 							{
 								return;
 							}
 							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextDescriptionLoad.text = "";
+							return;
+						}
+					}
+					else if (num <= 2345670191U)
+					{
+						if (num != 2318836513U)
+						{
+							if (num != 2345670191U)
+							{
+								return;
+							}
+							if (!(text == "LoadFile"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(true);
+							string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
+							if (text4.Contains("E_"))
+							{
+								text4 = myButtonHelper.chunkData.description;
+							}
+							this.detailsTextDescriptionLoad.text = text4 + "\n";
+							if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
+							{
+								if (myButtonHelper.chunkData.shape > 0)
+								{
+									Text text5 = this.detailsTextDescriptionLoad;
+									text5.text = text5.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape.ToString(), "Interface");
+								}
+								else
+								{
+									Text text6 = this.detailsTextDescriptionLoad;
+									text6.text += "1x1";
+								}
+							}
+							else if (myButtonHelper.chunkData.shape == 5)
+							{
+								Text text7 = this.detailsTextDescriptionLoad;
+								text7.text += "1x2";
+							}
+							else if (myButtonHelper.chunkData.shape == 6)
+							{
+								Text text8 = this.detailsTextDescriptionLoad;
+								text8.text += "2x2";
+							}
+							this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
 							return;
 						}
 						else
 						{
-							if (!(text == "LoadDisasters"))
-							{
-								return;
-							}
-							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-							if (myButtonHelper.scrollingButtonType == "None")
-							{
-								this.detailsTextDescriptionLoad.text = "";
-								return;
-							}
-							this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("LevelFeeling" + myButtonHelper.scrollingButtonType + "_Desc", "Description");
-							return;
-						}
-					}
-					else
-					{
-						if (!(text == "LoadLight"))
-						{
-							return;
-						}
-						goto IL_1893;
-					}
-				}
-				else if (num <= 2296218470U)
-				{
-					if (num != 1903810016U)
-					{
-						if (num != 2155580233U)
-						{
-							if (num != 2296218470U)
-							{
-								return;
-							}
-							if (!(text == "LoadObject"))
+							if (!(text == "LoadWall"))
 							{
 								return;
 							}
@@ -8606,15 +8799,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 									this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
 									try
 									{
-										foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
+										foreach (RandomElement randomElement2 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
 										{
-											string text2 = this.gc.nameDB.GetName(randomElement.rName, "Object");
-											if (text2.Contains("E_"))
+											string text9 = this.gc.nameDB.GetName(randomElement2.rName, "Object");
+											if (text9.Contains("E_"))
 											{
-												text2 = randomElement.rName;
+												text9 = randomElement2.rName;
 											}
-											Text text3 = this.detailsTextDescriptionLoad;
-											text3.text = text3.text + text2 + "\n";
+											Text text10 = this.detailsTextDescriptionLoad;
+											text10.text = text10.text + text9 + "\n";
 										}
 									}
 									catch
@@ -8630,19 +8823,547 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 								try
 								{
 									this.detailsTextImageLoad.enabled = true;
-									this.detailsTextImageLoad.sprite = this.gc.gameResources.objectDic[myButtonHelper.scrollingButtonType];
+									this.detailsTextImageLoad.sprite = this.gc.gameResources.wallDic[myButtonHelper.scrollingButtonType];
 								}
 								catch
 								{
-									this.detailsTextImageLoad.enabled = false;
+									try
+									{
+										this.detailsTextImageLoad.enabled = true;
+										this.detailsTextImageLoad.sprite = this.gc.gameResources.objectDic[myButtonHelper.scrollingButtonType];
+									}
+									catch
+									{
+										this.detailsTextImageLoad.enabled = false;
+									}
 								}
 								return;
 							}
-							goto IL_10E8;
+						}
+					}
+					else if (num != 2432124066U)
+					{
+						if (num != 2603988992U)
+						{
+							return;
+						}
+						if (!(text == "LoadMusic"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						this.tempLevelMusic = myButtonHelper.scrollingButtonType;
+						return;
+					}
+					else
+					{
+						if (!(text == "LoadGoal"))
+						{
+							return;
+						}
+						goto IL_1A7D;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					try
+					{
+						if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count > 0)
+						{
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
+							this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
+							try
+							{
+								foreach (RandomElement randomElement3 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
+								{
+									string text11 = this.gc.nameDB.GetName(randomElement3.rName, "Object");
+									if (text11.Contains("E_"))
+									{
+										text11 = randomElement3.rName;
+									}
+									Text text12 = this.detailsTextDescriptionLoad;
+									text12.text = text12.text + text11 + "\n";
+								}
+							}
+							catch
+							{
+								this.detailsTextDescriptionLoad.text = "";
+							}
+						}
+						return;
+					}
+					catch
+					{
+						this.detailsTextDescriptionLoad.text = "";
+						try
+						{
+							this.detailsTextImageLoad.enabled = true;
+							this.detailsTextImageLoad.sprite = this.gc.gameResources.floorDic[myButtonHelper.scrollingButtonType];
+						}
+						catch
+						{
+							try
+							{
+								this.detailsTextImageLoad.enabled = true;
+								this.detailsTextImageLoad.sprite = this.gc.gameResources.objectDic[myButtonHelper.scrollingButtonType];
+							}
+							catch
+							{
+								this.detailsTextImageLoad.enabled = false;
+							}
+						}
+						return;
+					}
+					IL_1899:
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					try
+					{
+						if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count > 0)
+						{
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
+							this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
+							try
+							{
+								foreach (RandomElement randomElement4 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
+								{
+									string text13 = this.gc.nameDB.GetName(randomElement4.rName, "Object");
+									if (text13.Contains("E_"))
+									{
+										text13 = randomElement4.rName;
+									}
+									Text text14 = this.detailsTextDescriptionLoad;
+									text14.text = text14.text + text13 + "\n";
+								}
+							}
+							catch
+							{
+								this.detailsTextDescriptionLoad.text = "";
+							}
+						}
+						return;
+					}
+					catch
+					{
+						this.detailsTextDescriptionLoad.text = "";
+						try
+						{
+							this.detailsTextImageLoad.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
+							this.detailsTextImageColor.enabled = true;
+							this.detailsTextImageColor.color = this.gc.spawnerMain.GetLightColor(myButtonHelper.scrollingButtonType);
+						}
+						catch
+						{
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
+						}
+						return;
+					}
+					IL_1A7D:
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					this.detailsTextDescriptionLoad.text = "";
+					return;
+				}
+				if (num <= 913426882U)
+				{
+					if (num <= 240440605U)
+					{
+						if (num != 91262178U)
+						{
+							if (num != 223554399U)
+							{
+								if (num != 240440605U)
+								{
+									return;
+								}
+								if (!(text == "LoadExtraVarsFlameGrate"))
+								{
+									return;
+								}
+								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+								this.detailsTextDescriptionLoad.text = "";
+								return;
+							}
+							else
+							{
+								if (!(text == "LoadLevelThemes"))
+								{
+									return;
+								}
+								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+								return;
+							}
 						}
 						else
 						{
-							if (!(text == "LoadExtraVarsStringAgentItems"))
+							if (!(text == "LoadItem"))
+							{
+								return;
+							}
+							goto IL_140F;
+						}
+					}
+					else if (num != 266717091U)
+					{
+						if (num != 506169550U)
+						{
+							if (num != 913426882U)
+							{
+								return;
+							}
+							if (!(text == "LoadAgent"))
+							{
+								return;
+							}
+						}
+						else
+						{
+							if (!(text == "LoadDirection"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextDescriptionLoad.text = "";
+							return;
+						}
+					}
+					else
+					{
+						if (!(text == "LoadCharactersTesting"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						return;
+					}
+				}
+				else if (num <= 1205583219U)
+				{
+					if (num != 1083798068U)
+					{
+						if (num != 1127427638U)
+						{
+							if (num != 1205583219U)
+							{
+								return;
+							}
+							if (!(text == "LoadRandomizeQuests"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							return;
+						}
+						else
+						{
+							if (!(text == "LoadQuests"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							return;
+						}
+					}
+					else
+					{
+						if (!(text == "LoadDifficulty"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						return;
+					}
+				}
+				else if (num != 1231018285U)
+				{
+					if (num != 1435194243U)
+					{
+						if (num != 1447371269U)
+						{
+							return;
+						}
+						if (!(text == "LoadExtraVarsElevator"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						this.detailsTextDescriptionLoad.text = "";
+						return;
+					}
+					else
+					{
+						if (!(text == "LoadChunkPacksToCampaign"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						this.detailsTextDescriptionLoad.text = "";
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "LoadChunkPackChunks"))
+					{
+						return;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					this.detailsTextImageLoad.enabled = false;
+					this.detailsTextImageColor.enabled = false;
+					this.chunkPreviewImage.SetActive(true);
+					string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
+					if (text4.Contains("E_"))
+					{
+						text4 = myButtonHelper.chunkData.description;
+					}
+					this.detailsTextDescriptionLoad.text = text4 + "\n";
+					if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
+					{
+						if (myButtonHelper.chunkData.shape > 0)
+						{
+							Text text15 = this.detailsTextDescriptionLoad;
+							text15.text = text15.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape.ToString(), "Interface");
+						}
+						else
+						{
+							Text text16 = this.detailsTextDescriptionLoad;
+							text16.text += "1x1";
+						}
+					}
+					else if (myButtonHelper.chunkData.shape == 5)
+					{
+						Text text17 = this.detailsTextDescriptionLoad;
+						text17.text += "1x2";
+					}
+					else if (myButtonHelper.chunkData.shape == 6)
+					{
+						Text text18 = this.detailsTextDescriptionLoad;
+						text18.text += "2x2";
+					}
+					this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
+					return;
+				}
+				IL_10EE:
+				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+				try
+				{
+					bool flag = true;
+					int num2 = 0;
+					while (num2 < this.buttonsDataLoad.Count && !(this.buttonsDataLoad[num2].scrollingButtonType == myButtonHelper.scrollingButtonType))
+					{
+						if (this.buttonsDataLoad[num2].scrollingButtonType == "------------------------")
+						{
+							flag = false;
+							break;
+						}
+						num2++;
+					}
+					if (flag)
+					{
+						if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count <= 0)
+						{
+							goto IL_13A7;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						this.detailsTextImageLoad.enabled = false;
+						this.detailsTextImageColor.enabled = false;
+						this.chunkPreviewImage.SetActive(false);
+						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
+						try
+						{
+							foreach (RandomElement randomElement5 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
+							{
+								string text19 = this.gc.nameDB.GetName(randomElement5.rName, "Agent");
+								if (text19.Contains("E_"))
+								{
+									text19 = randomElement5.rName;
+								}
+								Text text20 = this.detailsTextDescriptionLoad;
+								text20.text = text20.text + text19 + "\n";
+							}
+							goto IL_13A7;
+						}
+						catch
+						{
+							this.detailsTextDescriptionLoad.text = "";
+							goto IL_13A7;
+						}
+					}
+					this.detailsTextDescriptionLoad.text = "";
+					try
+					{
+						this.detailsTextImageLoad.enabled = true;
+						this.detailsTextImageLoad.sprite = this.gc.gameResources.bodyDic[myButtonHelper.scrollingButtonType + "S"];
+					}
+					catch
+					{
+						try
+						{
+							bool flag2 = false;
+							for (int i = 0; i < this.customCharacterList.Count; i++)
+							{
+								if (this.customCharacterList[i].characterName == myButtonHelper.scrollingButtonType)
+								{
+									this.detailsTextImageLoad.sprite = this.gc.gameResources.bodyDic[this.customCharacterList[i].bodyType + "S"];
+									flag2 = true;
+									break;
+								}
+							}
+							if (!flag2)
+							{
+								this.detailsTextImageLoad.enabled = false;
+							}
+						}
+						catch
+						{
+							this.detailsTextImageLoad.enabled = false;
+						}
+					}
+					IL_13A7:
+					return;
+				}
+				catch
+				{
+					this.detailsTextDescriptionLoad.text = "";
+					try
+					{
+						this.detailsTextImageLoad.enabled = true;
+						this.detailsTextImageLoad.sprite = this.gc.gameResources.bodyDic[myButtonHelper.scrollingButtonType + "S"];
+					}
+					catch
+					{
+						this.detailsTextImageLoad.enabled = false;
+					}
+					return;
+				}
+				IL_140F:
+				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+				this.detailsTextImageLoad.enabled = true;
+				try
+				{
+					this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+				}
+				catch
+				{
+					this.detailsTextImageLoad.enabled = false;
+				}
+				this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+				if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+				{
+					this.detailsTextDescriptionLoad.text = "";
+					return;
+				}
+			}
+			else if (num <= 3447401193U)
+			{
+				if (num <= 3157206981U)
+				{
+					if (num <= 2905516321U)
+					{
+						if (num != 2709745652U)
+						{
+							if (num != 2744137406U)
+							{
+								if (num != 2905516321U)
+								{
+									return;
+								}
+								if (!(text == "LoadChunksPrefab"))
+								{
+									return;
+								}
+								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+								this.detailsTextImageLoad.enabled = false;
+								this.detailsTextImageColor.enabled = false;
+								this.chunkPreviewImage.SetActive(true);
+								if (myButtonHelper.scrollingButtonType.Contains("Empty"))
+								{
+									this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Help_Empty", "Interface");
+								}
+								else if (myButtonHelper.scrollingButtonType.Contains("Randomized"))
+								{
+									this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Help_Randomized", "Interface");
+								}
+								else
+								{
+									try
+									{
+										string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
+										if (text4.Contains("E_"))
+										{
+											text4 = myButtonHelper.chunkData.description;
+										}
+										this.detailsTextDescriptionLoad.text = text4 + "\n";
+										if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
+										{
+											if (myButtonHelper.chunkData.shape > 0)
+											{
+												Text text21 = this.detailsTextDescriptionLoad;
+												text21.text = text21.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape.ToString(), "Interface");
+											}
+											else
+											{
+												Text text22 = this.detailsTextDescriptionLoad;
+												text22.text += "1x1";
+											}
+										}
+										else if (myButtonHelper.chunkData.shape == 5)
+										{
+											Text text23 = this.detailsTextDescriptionLoad;
+											text23.text += "1x2";
+										}
+										else if (myButtonHelper.chunkData.shape == 6)
+										{
+											Text text24 = this.detailsTextDescriptionLoad;
+											text24.text += "2x2";
+										}
+									}
+									catch
+									{
+										this.detailsTextDescriptionLoad.text = "";
+									}
+								}
+								this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
+								return;
+							}
+							else
+							{
+								if (!(text == "LoadLevelFeatures"))
+								{
+									return;
+								}
+								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+								return;
+							}
+						}
+						else
+						{
+							if (!(text == "LoadCampaigns"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextDescriptionLoad.text = "";
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
+							return;
+						}
+					}
+					else if (num != 2908750723U)
+					{
+						if (num != 3100712664U)
+						{
+							if (num != 3157206981U)
+							{
+								return;
+							}
+							if (!(text == "LoadExtraVarsString2Chest"))
 							{
 								return;
 							}
@@ -8662,715 +9383,75 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 								this.detailsTextDescriptionLoad.text = "";
 								return;
 							}
+						}
+						else
+						{
+							if (!(text == "LoadCampaignDownloads"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextDescriptionLoad.text = "";
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
 							return;
 						}
 					}
 					else
 					{
-						if (!(text == "LoadChunkPackDownloads"))
+						if (!(text == "LoadUseOnlyChunkPacks"))
 						{
 							return;
 						}
 						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextDescriptionLoad.text = "";
 						return;
 					}
 				}
-				else if (num <= 2345670191U)
+				else if (num <= 3257979569U)
 				{
-					if (num != 2318836513U)
+					if (num != 3162280206U)
 					{
-						if (num != 2345670191U)
+						if (num != 3179057825U)
 						{
-							return;
-						}
-						if (!(text == "LoadFile"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(true);
-						string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
-						if (text4.Contains("E_"))
-						{
-							text4 = myButtonHelper.chunkData.description;
-						}
-						this.detailsTextDescriptionLoad.text = text4 + "\n";
-						if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
-						{
-							if (myButtonHelper.chunkData.shape > 0)
+							if (num != 3257979569U)
 							{
-								Text text5 = this.detailsTextDescriptionLoad;
-								text5.text = text5.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape, "Interface");
+								return;
 							}
-							else
+							if (!(text == "LoadAllowTeleport"))
 							{
-								Text text6 = this.detailsTextDescriptionLoad;
-								text6.text += "1x1";
+								return;
 							}
-						}
-						else if (myButtonHelper.chunkData.shape == 5)
-						{
-							Text text7 = this.detailsTextDescriptionLoad;
-							text7.text += "1x2";
-						}
-						else if (myButtonHelper.chunkData.shape == 6)
-						{
-							Text text8 = this.detailsTextDescriptionLoad;
-							text8.text += "2x2";
-						}
-						this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
-						return;
-					}
-					else
-					{
-						if (!(text == "LoadWall"))
-						{
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
 							return;
 						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						try
+						else
 						{
-							if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count > 0)
+							if (!(text == "LoadExtraVarsStringAgentItems2"))
 							{
-								this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-								this.detailsTextImageLoad.enabled = false;
-								this.detailsTextImageColor.enabled = false;
-								this.chunkPreviewImage.SetActive(false);
-								this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
-								try
-								{
-									foreach (RandomElement randomElement2 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
-									{
-										string text9 = this.gc.nameDB.GetName(randomElement2.rName, "Object");
-										if (text9.Contains("E_"))
-										{
-											text9 = randomElement2.rName;
-										}
-										Text text10 = this.detailsTextDescriptionLoad;
-										text10.text = text10.text + text9 + "\n";
-									}
-								}
-								catch
-								{
-									this.detailsTextDescriptionLoad.text = "";
-								}
+								return;
 							}
-							return;
-						}
-						catch
-						{
-							this.detailsTextDescriptionLoad.text = "";
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextImageLoad.enabled = true;
 							try
 							{
-								this.detailsTextImageLoad.enabled = true;
-								this.detailsTextImageLoad.sprite = this.gc.gameResources.wallDic[myButtonHelper.scrollingButtonType];
+								this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
 							}
 							catch
 							{
-								try
-								{
-									this.detailsTextImageLoad.enabled = true;
-									this.detailsTextImageLoad.sprite = this.gc.gameResources.objectDic[myButtonHelper.scrollingButtonType];
-								}
-								catch
-								{
-									this.detailsTextImageLoad.enabled = false;
-								}
+								this.detailsTextImageLoad.enabled = false;
 							}
-							return;
-						}
-					}
-				}
-				else if (num != 2432124066U)
-				{
-					if (num != 2603988992U)
-					{
-						return;
-					}
-					if (!(text == "LoadMusic"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.tempLevelMusic = myButtonHelper.scrollingButtonType;
-					return;
-				}
-				else
-				{
-					if (!(text == "LoadGoal"))
-					{
-						return;
-					}
-					goto IL_1A77;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				try
-				{
-					if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count > 0)
-					{
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
-						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
-						try
-						{
-							foreach (RandomElement randomElement3 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
+							this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+							if (this.detailsTextDescriptionLoad.text.Contains("E_"))
 							{
-								string text11 = this.gc.nameDB.GetName(randomElement3.rName, "Object");
-								if (text11.Contains("E_"))
-								{
-									text11 = randomElement3.rName;
-								}
-								Text text12 = this.detailsTextDescriptionLoad;
-								text12.text = text12.text + text11 + "\n";
-							}
-						}
-						catch
-						{
-							this.detailsTextDescriptionLoad.text = "";
-						}
-					}
-					return;
-				}
-				catch
-				{
-					this.detailsTextDescriptionLoad.text = "";
-					try
-					{
-						this.detailsTextImageLoad.enabled = true;
-						this.detailsTextImageLoad.sprite = this.gc.gameResources.floorDic[myButtonHelper.scrollingButtonType];
-					}
-					catch
-					{
-						try
-						{
-							this.detailsTextImageLoad.enabled = true;
-							this.detailsTextImageLoad.sprite = this.gc.gameResources.objectDic[myButtonHelper.scrollingButtonType];
-						}
-						catch
-						{
-							this.detailsTextImageLoad.enabled = false;
-						}
-					}
-					return;
-				}
-				IL_1893:
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				try
-				{
-					if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count > 0)
-					{
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
-						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
-						try
-						{
-							foreach (RandomElement randomElement4 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
-							{
-								string text13 = this.gc.nameDB.GetName(randomElement4.rName, "Object");
-								if (text13.Contains("E_"))
-								{
-									text13 = randomElement4.rName;
-								}
-								Text text14 = this.detailsTextDescriptionLoad;
-								text14.text = text14.text + text13 + "\n";
-							}
-						}
-						catch
-						{
-							this.detailsTextDescriptionLoad.text = "";
-						}
-					}
-					return;
-				}
-				catch
-				{
-					this.detailsTextDescriptionLoad.text = "";
-					try
-					{
-						this.detailsTextImageLoad.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
-						this.detailsTextImageColor.enabled = true;
-						this.detailsTextImageColor.color = this.gc.spawnerMain.GetLightColor(myButtonHelper.scrollingButtonType);
-					}
-					catch
-					{
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
-					}
-					return;
-				}
-				IL_1A77:
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				this.detailsTextDescriptionLoad.text = "";
-				return;
-			}
-			if (num <= 913426882U)
-			{
-				if (num <= 240440605U)
-				{
-					if (num != 91262178U)
-					{
-						if (num != 223554399U)
-						{
-							if (num != 240440605U)
-							{
+								this.detailsTextDescriptionLoad.text = "";
 								return;
 							}
-							if (!(text == "LoadExtraVarsFlameGrate"))
-							{
-								return;
-							}
-							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-							this.detailsTextDescriptionLoad.text = "";
-							return;
-						}
-						else
-						{
-							if (!(text == "LoadLevelThemes"))
-							{
-								return;
-							}
-							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-							return;
 						}
 					}
 					else
 					{
-						if (!(text == "LoadItem"))
-						{
-							return;
-						}
-						goto IL_1409;
-					}
-				}
-				else if (num != 266717091U)
-				{
-					if (num != 506169550U)
-					{
-						if (num != 913426882U)
-						{
-							return;
-						}
-						if (!(text == "LoadAgent"))
-						{
-							return;
-						}
-					}
-					else
-					{
-						if (!(text == "LoadDirection"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextDescriptionLoad.text = "";
-						return;
-					}
-				}
-				else
-				{
-					if (!(text == "LoadCharactersTesting"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					return;
-				}
-			}
-			else if (num <= 1205583219U)
-			{
-				if (num != 1083798068U)
-				{
-					if (num != 1127427638U)
-					{
-						if (num != 1205583219U)
-						{
-							return;
-						}
-						if (!(text == "LoadRandomizeQuests"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						return;
-					}
-					else
-					{
-						if (!(text == "LoadQuests"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						return;
-					}
-				}
-				else
-				{
-					if (!(text == "LoadDifficulty"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					return;
-				}
-			}
-			else if (num != 1231018285U)
-			{
-				if (num != 1435194243U)
-				{
-					if (num != 1447371269U)
-					{
-						return;
-					}
-					if (!(text == "LoadExtraVarsElevator"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.detailsTextDescriptionLoad.text = "";
-					return;
-				}
-				else
-				{
-					if (!(text == "LoadChunkPacksToCampaign"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.detailsTextDescriptionLoad.text = "";
-					return;
-				}
-			}
-			else
-			{
-				if (!(text == "LoadChunkPackChunks"))
-				{
-					return;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				this.detailsTextImageLoad.enabled = false;
-				this.detailsTextImageColor.enabled = false;
-				this.chunkPreviewImage.SetActive(true);
-				string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
-				if (text4.Contains("E_"))
-				{
-					text4 = myButtonHelper.chunkData.description;
-				}
-				this.detailsTextDescriptionLoad.text = text4 + "\n";
-				if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
-				{
-					if (myButtonHelper.chunkData.shape > 0)
-					{
-						Text text15 = this.detailsTextDescriptionLoad;
-						text15.text = text15.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape, "Interface");
-					}
-					else
-					{
-						Text text16 = this.detailsTextDescriptionLoad;
-						text16.text += "1x1";
-					}
-				}
-				else if (myButtonHelper.chunkData.shape == 5)
-				{
-					Text text17 = this.detailsTextDescriptionLoad;
-					text17.text += "1x2";
-				}
-				else if (myButtonHelper.chunkData.shape == 6)
-				{
-					Text text18 = this.detailsTextDescriptionLoad;
-					text18.text += "2x2";
-				}
-				this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
-				return;
-			}
-			IL_10E8:
-			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-			try
-			{
-				bool flag = true;
-				int num2 = 0;
-				while (num2 < this.buttonsDataLoad.Count && !(this.buttonsDataLoad[num2].scrollingButtonType == myButtonHelper.scrollingButtonType))
-				{
-					if (this.buttonsDataLoad[num2].scrollingButtonType == "------------------------")
-					{
-						flag = false;
-						break;
-					}
-					num2++;
-				}
-				if (flag)
-				{
-					if (this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList.Count <= 0)
-					{
-						goto IL_13A1;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.detailsTextImageLoad.enabled = false;
-					this.detailsTextImageColor.enabled = false;
-					this.chunkPreviewImage.SetActive(false);
-					this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Randomizes", "Interface") + ": \n";
-					try
-					{
-						foreach (RandomElement randomElement5 in this.gc.rnd.randomListTableStatic[myButtonHelper.scrollingButtonType].elementList)
-						{
-							string text19 = this.gc.nameDB.GetName(randomElement5.rName, "Agent");
-							if (text19.Contains("E_"))
-							{
-								text19 = randomElement5.rName;
-							}
-							Text text20 = this.detailsTextDescriptionLoad;
-							text20.text = text20.text + text19 + "\n";
-						}
-						goto IL_13A1;
-					}
-					catch
-					{
-						this.detailsTextDescriptionLoad.text = "";
-						goto IL_13A1;
-					}
-				}
-				this.detailsTextDescriptionLoad.text = "";
-				try
-				{
-					this.detailsTextImageLoad.enabled = true;
-					this.detailsTextImageLoad.sprite = this.gc.gameResources.bodyDic[myButtonHelper.scrollingButtonType + "S"];
-				}
-				catch
-				{
-					try
-					{
-						bool flag2 = false;
-						for (int i = 0; i < this.customCharacterList.Count; i++)
-						{
-							if (this.customCharacterList[i].characterName == myButtonHelper.scrollingButtonType)
-							{
-								this.detailsTextImageLoad.sprite = this.gc.gameResources.bodyDic[this.customCharacterList[i].bodyType + "S"];
-								flag2 = true;
-								break;
-							}
-						}
-						if (!flag2)
-						{
-							this.detailsTextImageLoad.enabled = false;
-						}
-					}
-					catch
-					{
-						this.detailsTextImageLoad.enabled = false;
-					}
-				}
-				IL_13A1:
-				return;
-			}
-			catch
-			{
-				this.detailsTextDescriptionLoad.text = "";
-				try
-				{
-					this.detailsTextImageLoad.enabled = true;
-					this.detailsTextImageLoad.sprite = this.gc.gameResources.bodyDic[myButtonHelper.scrollingButtonType + "S"];
-				}
-				catch
-				{
-					this.detailsTextImageLoad.enabled = false;
-				}
-				return;
-			}
-			IL_1409:
-			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-			this.detailsTextImageLoad.enabled = true;
-			try
-			{
-				this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
-			}
-			catch
-			{
-				this.detailsTextImageLoad.enabled = false;
-			}
-			this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
-			if (this.detailsTextDescriptionLoad.text.Contains("E_"))
-			{
-				this.detailsTextDescriptionLoad.text = "";
-				return;
-			}
-		}
-		else if (num <= 3447401193U)
-		{
-			if (num <= 3157206981U)
-			{
-				if (num <= 2905516321U)
-				{
-					if (num != 2709745652U)
-					{
-						if (num != 2744137406U)
-						{
-							if (num != 2905516321U)
-							{
-								return;
-							}
-							if (!(text == "LoadChunksPrefab"))
-							{
-								return;
-							}
-							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-							this.detailsTextImageLoad.enabled = false;
-							this.detailsTextImageColor.enabled = false;
-							this.chunkPreviewImage.SetActive(true);
-							if (myButtonHelper.scrollingButtonType.Contains("Empty"))
-							{
-								this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Help_Empty", "Interface");
-							}
-							else if (myButtonHelper.scrollingButtonType.Contains("Randomized"))
-							{
-								this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("Help_Randomized", "Interface");
-							}
-							else
-							{
-								try
-								{
-									string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
-									if (text4.Contains("E_"))
-									{
-										text4 = myButtonHelper.chunkData.description;
-									}
-									this.detailsTextDescriptionLoad.text = text4 + "\n";
-									if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
-									{
-										if (myButtonHelper.chunkData.shape > 0)
-										{
-											Text text21 = this.detailsTextDescriptionLoad;
-											text21.text = text21.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape, "Interface");
-										}
-										else
-										{
-											Text text22 = this.detailsTextDescriptionLoad;
-											text22.text += "1x1";
-										}
-									}
-									else if (myButtonHelper.chunkData.shape == 5)
-									{
-										Text text23 = this.detailsTextDescriptionLoad;
-										text23.text += "1x2";
-									}
-									else if (myButtonHelper.chunkData.shape == 6)
-									{
-										Text text24 = this.detailsTextDescriptionLoad;
-										text24.text += "2x2";
-									}
-								}
-								catch
-								{
-									this.detailsTextDescriptionLoad.text = "";
-								}
-							}
-							this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
-							return;
-						}
-						else
-						{
-							if (!(text == "LoadLevelFeatures"))
-							{
-								return;
-							}
-							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-							return;
-						}
-					}
-					else
-					{
-						if (!(text == "LoadCampaigns"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextDescriptionLoad.text = "";
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
-						return;
-					}
-				}
-				else if (num != 2908750723U)
-				{
-					if (num != 3100712664U)
-					{
-						if (num != 3157206981U)
-						{
-							return;
-						}
-						if (!(text == "LoadExtraVarsString2Chest"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextImageLoad.enabled = true;
-						try
-						{
-							this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
-						}
-						catch
-						{
-							this.detailsTextImageLoad.enabled = false;
-						}
-						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
-						if (this.detailsTextDescriptionLoad.text.Contains("E_"))
-						{
-							this.detailsTextDescriptionLoad.text = "";
-							return;
-						}
-					}
-					else
-					{
-						if (!(text == "LoadCampaignDownloads"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextDescriptionLoad.text = "";
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
-						return;
-					}
-				}
-				else
-				{
-					if (!(text == "LoadUseOnlyChunkPacks"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					return;
-				}
-			}
-			else if (num <= 3257979569U)
-			{
-				if (num != 3162280206U)
-				{
-					if (num != 3179057825U)
-					{
-						if (num != 3257979569U)
-						{
-							return;
-						}
-						if (!(text == "LoadAllowTeleport"))
-						{
-							return;
-						}
-						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						return;
-					}
-					else
-					{
-						if (!(text == "LoadExtraVarsStringAgentItems2"))
+						if (!(text == "LoadExtraVarsStringAgentItems3"))
 						{
 							return;
 						}
@@ -9392,249 +9473,58 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 						}
 					}
 				}
-				else
+				else if (num <= 3381876856U)
 				{
-					if (!(text == "LoadExtraVarsStringAgentItems3"))
+					if (num != 3292499051U)
 					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.detailsTextImageLoad.enabled = true;
-					try
-					{
-						this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
-					}
-					catch
-					{
-						this.detailsTextImageLoad.enabled = false;
-					}
-					this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
-					if (this.detailsTextDescriptionLoad.text.Contains("E_"))
-					{
-						this.detailsTextDescriptionLoad.text = "";
-						return;
-					}
-				}
-			}
-			else if (num <= 3381876856U)
-			{
-				if (num != 3292499051U)
-				{
-					if (num != 3381876856U)
-					{
-						return;
-					}
-					if (!(text == "LoadMutatorsCampaign"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					if (myButtonHelper.scrollingButtonType.Contains("NoD_"))
-					{
-						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("NoDisasterDescription", "Unlock");
-						return;
-					}
-					this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("D_" + myButtonHelper.scrollingButtonType, "Unlock");
-					return;
-				}
-				else
-				{
-					if (!(text == "LoadExtraVarsStringChest"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.detailsTextImageLoad.enabled = true;
-					try
-					{
-						this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
-					}
-					catch
-					{
-						this.detailsTextImageLoad.enabled = false;
-					}
-					this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
-					if (this.detailsTextDescriptionLoad.text.Contains("E_"))
-					{
-						this.detailsTextDescriptionLoad.text = "";
-						return;
-					}
-				}
-			}
-			else if (num != 3429533291U)
-			{
-				if (num != 3447401193U)
-				{
-					return;
-				}
-				if (!(text == "LoadChunksFile"))
-				{
-					return;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				this.detailsTextImageLoad.enabled = false;
-				this.detailsTextImageColor.enabled = false;
-				this.chunkPreviewImage.SetActive(true);
-				string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
-				if (text4.Contains("E_"))
-				{
-					text4 = myButtonHelper.chunkData.description;
-				}
-				this.detailsTextDescriptionLoad.text = text4 + "\n";
-				if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
-				{
-					if (myButtonHelper.chunkData.shape > 0)
-					{
-						Text text25 = this.detailsTextDescriptionLoad;
-						text25.text = text25.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape, "Interface");
-					}
-					else
-					{
-						Text text26 = this.detailsTextDescriptionLoad;
-						text26.text += "1x1";
-					}
-				}
-				else if (myButtonHelper.chunkData.shape == 5)
-				{
-					Text text27 = this.detailsTextDescriptionLoad;
-					text27.text += "1x2";
-				}
-				else if (myButtonHelper.chunkData.shape == 6)
-				{
-					Text text28 = this.detailsTextDescriptionLoad;
-					text28.text += "2x2";
-				}
-				this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
-				return;
-			}
-			else
-			{
-				if (!(text == "LoadLevelListCampaign"))
-				{
-					return;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				this.detailsTextDescriptionLoad.text = "";
-				this.detailsTextImageLoad.enabled = false;
-				this.detailsTextImageColor.enabled = false;
-				this.chunkPreviewImage.SetActive(false);
-				return;
-			}
-		}
-		else if (num <= 3736342412U)
-		{
-			if (num <= 3509714934U)
-			{
-				if (num != 3458603520U)
-				{
-					if (num != 3472979487U)
-					{
-						if (num != 3509714934U)
+						if (num != 3381876856U)
 						{
 							return;
 						}
-						if (!(text == "LoadLevels"))
+						if (!(text == "LoadMutatorsCampaign"))
 						{
 							return;
 						}
 						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextDescriptionLoad.text = "";
-						this.detailsTextImageLoad.enabled = false;
-						this.detailsTextImageColor.enabled = false;
-						this.chunkPreviewImage.SetActive(false);
+						if (myButtonHelper.scrollingButtonType.Contains("NoD_"))
+						{
+							this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("NoDisasterDescription", "Unlock");
+							return;
+						}
+						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName("D_" + myButtonHelper.scrollingButtonType, "Unlock");
 						return;
 					}
 					else
 					{
-						if (!(text == "LoadExtraVarsDoor"))
+						if (!(text == "LoadExtraVarsStringChest"))
 						{
 							return;
 						}
 						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-						this.detailsTextDescriptionLoad.text = "";
-						return;
+						this.detailsTextImageLoad.enabled = true;
+						try
+						{
+							this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+						}
+						catch
+						{
+							this.detailsTextImageLoad.enabled = false;
+						}
+						this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+						if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+						{
+							this.detailsTextDescriptionLoad.text = "";
+							return;
+						}
 					}
 				}
-				else
+				else if (num != 3429533291U)
 				{
-					if (!(text == "LoadChunkDescription"))
+					if (num != 3447401193U)
 					{
 						return;
 					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					return;
-				}
-			}
-			else if (num != 3710201928U)
-			{
-				if (num != 3718711867U)
-				{
-					if (num != 3736342412U)
-					{
-						return;
-					}
-					if (!(text == "LoadProtectsProperty"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					this.detailsTextDescriptionLoad.text = "";
-					return;
-				}
-				else
-				{
-					if (!(text == "LoadCharactersCampaign"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					return;
-				}
-			}
-			else
-			{
-				if (!(text == "LoadExtraVarsString3Chest"))
-				{
-					return;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				this.detailsTextImageLoad.enabled = true;
-				try
-				{
-					this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
-				}
-				catch
-				{
-					this.detailsTextImageLoad.enabled = false;
-				}
-				this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
-				if (this.detailsTextDescriptionLoad.text.Contains("E_"))
-				{
-					this.detailsTextDescriptionLoad.text = "";
-					return;
-				}
-			}
-		}
-		else if (num <= 4077940055U)
-		{
-			if (num != 3809308164U)
-			{
-				if (num != 3898148871U)
-				{
-					if (num != 4077940055U)
-					{
-						return;
-					}
-					if (!(text == "LoadRandomizeLevelContent"))
-					{
-						return;
-					}
-					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-					return;
-				}
-				else
-				{
-					if (!(text == "LoadPrefab"))
+					if (!(text == "LoadChunksFile"))
 					{
 						return;
 					}
@@ -9652,86 +9542,254 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 					{
 						if (myButtonHelper.chunkData.shape > 0)
 						{
-							Text text29 = this.detailsTextDescriptionLoad;
-							text29.text = text29.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape, "Interface");
+							Text text25 = this.detailsTextDescriptionLoad;
+							text25.text = text25.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape.ToString(), "Interface");
 						}
 						else
 						{
-							Text text30 = this.detailsTextDescriptionLoad;
-							text30.text += "1x1";
+							Text text26 = this.detailsTextDescriptionLoad;
+							text26.text += "1x1";
 						}
 					}
 					else if (myButtonHelper.chunkData.shape == 5)
 					{
-						Text text31 = this.detailsTextDescriptionLoad;
-						text31.text += "1x2";
+						Text text27 = this.detailsTextDescriptionLoad;
+						text27.text += "1x2";
 					}
 					else if (myButtonHelper.chunkData.shape == 6)
 					{
-						Text text32 = this.detailsTextDescriptionLoad;
-						text32.text += "2x2";
+						Text text28 = this.detailsTextDescriptionLoad;
+						text28.text += "2x2";
 					}
 					this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
 					return;
 				}
+				else
+				{
+					if (!(text == "LoadLevelListCampaign"))
+					{
+						return;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					this.detailsTextDescriptionLoad.text = "";
+					this.detailsTextImageLoad.enabled = false;
+					this.detailsTextImageColor.enabled = false;
+					this.chunkPreviewImage.SetActive(false);
+					return;
+				}
+			}
+			else if (num <= 3736342412U)
+			{
+				if (num <= 3509714934U)
+				{
+					if (num != 3458603520U)
+					{
+						if (num != 3472979487U)
+						{
+							if (num != 3509714934U)
+							{
+								return;
+							}
+							if (!(text == "LoadLevels"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextDescriptionLoad.text = "";
+							this.detailsTextImageLoad.enabled = false;
+							this.detailsTextImageColor.enabled = false;
+							this.chunkPreviewImage.SetActive(false);
+							return;
+						}
+						else
+						{
+							if (!(text == "LoadExtraVarsDoor"))
+							{
+								return;
+							}
+							this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+							this.detailsTextDescriptionLoad.text = "";
+							return;
+						}
+					}
+					else
+					{
+						if (!(text == "LoadChunkDescription"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						return;
+					}
+				}
+				else if (num != 3710201928U)
+				{
+					if (num != 3718711867U)
+					{
+						if (num != 3736342412U)
+						{
+							return;
+						}
+						if (!(text == "LoadProtectsProperty"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						this.detailsTextDescriptionLoad.text = "";
+						return;
+					}
+					else
+					{
+						if (!(text == "LoadCharactersCampaign"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "LoadExtraVarsString3Chest"))
+					{
+						return;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					this.detailsTextImageLoad.enabled = true;
+					try
+					{
+						this.detailsTextImageLoad.sprite = this.gc.gameResources.itemDic[myButtonHelper.scrollingButtonType];
+					}
+					catch
+					{
+						this.detailsTextImageLoad.enabled = false;
+					}
+					this.detailsTextDescriptionLoad.text = this.gc.nameDB.GetName(myButtonHelper.scrollingButtonType, "Description");
+					if (this.detailsTextDescriptionLoad.text.Contains("E_"))
+					{
+						this.detailsTextDescriptionLoad.text = "";
+						return;
+					}
+				}
+			}
+			else if (num <= 4077940055U)
+			{
+				if (num != 3809308164U)
+				{
+					if (num != 3898148871U)
+					{
+						if (num != 4077940055U)
+						{
+							return;
+						}
+						if (!(text == "LoadRandomizeLevelContent"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						return;
+					}
+					else
+					{
+						if (!(text == "LoadPrefab"))
+						{
+							return;
+						}
+						this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+						this.detailsTextImageLoad.enabled = false;
+						this.detailsTextImageColor.enabled = false;
+						this.chunkPreviewImage.SetActive(true);
+						string text4 = this.gc.nameDB.GetName(myButtonHelper.chunkData.description, "Object");
+						if (text4.Contains("E_"))
+						{
+							text4 = myButtonHelper.chunkData.description;
+						}
+						this.detailsTextDescriptionLoad.text = text4 + "\n";
+						if (myButtonHelper.chunkData.shape != 5 && myButtonHelper.chunkData.shape != 6)
+						{
+							if (myButtonHelper.chunkData.shape > 0)
+							{
+								Text text29 = this.detailsTextDescriptionLoad;
+								text29.text = text29.text + "1x1\n" + this.gc.nameDB.GetName("ChunkType" + myButtonHelper.chunkData.shape.ToString(), "Interface");
+							}
+							else
+							{
+								Text text30 = this.detailsTextDescriptionLoad;
+								text30.text += "1x1";
+							}
+						}
+						else if (myButtonHelper.chunkData.shape == 5)
+						{
+							Text text31 = this.detailsTextDescriptionLoad;
+							text31.text += "1x2";
+						}
+						else if (myButtonHelper.chunkData.shape == 6)
+						{
+							Text text32 = this.detailsTextDescriptionLoad;
+							text32.text += "2x2";
+						}
+						this.FillChunkPreviewWindow(myButtonHelper.chunkData, false);
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "LoadLevelThemesChunk"))
+					{
+						return;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					return;
+				}
+			}
+			else if (num <= 4143238187U)
+			{
+				if (num != 4126460568U)
+				{
+					if (num != 4143238187U)
+					{
+						return;
+					}
+					if (!(text == "LoadCharactersCampaign2"))
+					{
+						return;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					return;
+				}
+				else
+				{
+					if (!(text == "LoadCharactersCampaign3"))
+					{
+						return;
+					}
+					this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+					return;
+				}
+			}
+			else if (num != 4193566876U)
+			{
+				if (num != 4243903901U)
+				{
+					return;
+				}
+				if (!(text == "LoadCharactersCampaign4"))
+				{
+					return;
+				}
+				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+				return;
 			}
 			else
 			{
-				if (!(text == "LoadLevelThemesChunk"))
+				if (!(text == "LoadChunkPacks"))
 				{
 					return;
 				}
 				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+				this.detailsTextDescriptionLoad.text = "";
 				return;
 			}
-		}
-		else if (num <= 4143238187U)
-		{
-			if (num != 4126460568U)
-			{
-				if (num != 4143238187U)
-				{
-					return;
-				}
-				if (!(text == "LoadCharactersCampaign2"))
-				{
-					return;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				return;
-			}
-			else
-			{
-				if (!(text == "LoadCharactersCampaign3"))
-				{
-					return;
-				}
-				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-				return;
-			}
-		}
-		else if (num != 4193566876U)
-		{
-			if (num != 4243903901U)
-			{
-				return;
-			}
-			if (!(text == "LoadCharactersCampaign4"))
-			{
-				return;
-			}
-			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-			return;
-		}
-		else
-		{
-			if (!(text == "LoadChunkPacks"))
-			{
-				return;
-			}
-			this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
-			this.detailsTextDescriptionLoad.text = "";
-			return;
 		}
 	}
 
@@ -9878,427 +9936,430 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		int num = -1;
 		string text = this.scrollingMenuType;
-		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num2 <= 2709745652U)
+		if (text != null)
 		{
-			if (num2 <= 1460572761U)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num2 <= 2709745652U)
 			{
-				if (num2 <= 913426882U)
+				if (num2 <= 1460572761U)
 				{
-					if (num2 <= 240440605U)
+					if (num2 <= 913426882U)
 					{
-						if (num2 != 91262178U)
+						if (num2 <= 240440605U)
 						{
-							if (num2 != 223554399U)
+							if (num2 != 91262178U)
 							{
-								if (num2 == 240440605U)
+								if (num2 != 223554399U)
 								{
-									if (text == "LoadExtraVarsFlameGrate")
+									if (num2 == 240440605U)
 									{
-										num = 39;
+										if (text == "LoadExtraVarsFlameGrate")
+										{
+											num = 39;
+										}
+									}
+								}
+								else if (text == "LoadLevelThemes")
+								{
+									num = 14;
+								}
+							}
+							else if (text == "LoadItem")
+							{
+								num = 51;
+							}
+						}
+						else if (num2 != 266717091U)
+						{
+							if (num2 != 506169550U)
+							{
+								if (num2 == 913426882U)
+								{
+									if (text == "LoadAgent")
+									{
+										num = 5;
 									}
 								}
 							}
-							else if (text == "LoadLevelThemes")
+							else if (text == "LoadDirection")
 							{
-								num = 14;
+								num = 28;
 							}
 						}
-						else if (text == "LoadItem")
+						else if (text == "LoadCharactersTesting")
 						{
-							num = 51;
+							num = 26;
 						}
 					}
-					else if (num2 != 266717091U)
+					else if (num2 <= 1205583219U)
 					{
-						if (num2 != 506169550U)
+						if (num2 != 1083798068U)
 						{
-							if (num2 == 913426882U)
+							if (num2 != 1127427638U)
 							{
-								if (text == "LoadAgent")
+								if (num2 == 1205583219U)
 								{
-									num = 5;
+									if (text == "LoadRandomizeQuests")
+									{
+										num = 35;
+									}
+								}
+							}
+							else if (text == "LoadQuests")
+							{
+								num = 32;
+							}
+						}
+						else if (text == "LoadDifficulty")
+						{
+							num = 18;
+						}
+					}
+					else if (num2 <= 1435194243U)
+					{
+						if (num2 != 1231018285U)
+						{
+							if (num2 == 1435194243U)
+							{
+								if (text == "LoadChunkPacksToCampaign")
+								{
+									num = 49;
 								}
 							}
 						}
-						else if (text == "LoadDirection")
+						else if (text == "LoadChunkPackChunks")
 						{
-							num = 28;
+							num = 34;
 						}
 					}
-					else if (text == "LoadCharactersTesting")
+					else if (num2 != 1447371269U)
 					{
-						num = 26;
+						if (num2 == 1460572761U)
+						{
+							if (text == "LoadFloor")
+							{
+								num = 7;
+							}
+						}
+					}
+					else if (text == "LoadExtraVarsElevator")
+					{
+						num = 41;
 					}
 				}
-				else if (num2 <= 1205583219U)
+				else if (num2 <= 1903810016U)
 				{
-					if (num2 != 1083798068U)
+					if (num2 <= 1743691795U)
 					{
-						if (num2 != 1127427638U)
+						if (num2 != 1553712224U)
 						{
-							if (num2 == 1205583219U)
+							if (num2 != 1600381704U)
 							{
-								if (text == "LoadRandomizeQuests")
+								if (num2 == 1743691795U)
 								{
-									num = 35;
+									if (text == "LoadLight")
+									{
+										num = 8;
+									}
+								}
+							}
+							else if (text == "LoadMutatorsLevel")
+							{
+								num = 20;
+							}
+						}
+						else if (text == "LoadExtraVarsLaserEmitter")
+						{
+							num = 40;
+						}
+					}
+					else if (num2 != 1776173043U)
+					{
+						if (num2 != 1801687413U)
+						{
+							if (num2 == 1903810016U)
+							{
+								if (text == "LoadChunkPackDownloads")
+								{
+									num = 37;
 								}
 							}
 						}
-						else if (text == "LoadQuests")
+						else if (text == "LoadChunkSpecialType")
 						{
-							num = 32;
+							num = 31;
 						}
 					}
-					else if (text == "LoadDifficulty")
+					else if (text == "LoadDisasters")
 					{
-						num = 18;
+						num = 16;
 					}
 				}
-				else if (num2 <= 1435194243U)
+				else if (num2 <= 2318836513U)
 				{
-					if (num2 != 1231018285U)
+					if (num2 != 2155580233U)
 					{
-						if (num2 == 1435194243U)
+						if (num2 != 2296218470U)
 						{
-							if (text == "LoadChunkPacksToCampaign")
+							if (num2 == 2318836513U)
 							{
-								num = 49;
-							}
-						}
-					}
-					else if (text == "LoadChunkPackChunks")
-					{
-						num = 34;
-					}
-				}
-				else if (num2 != 1447371269U)
-				{
-					if (num2 == 1460572761U)
-					{
-						if (text == "LoadFloor")
-						{
-							num = 7;
-						}
-					}
-				}
-				else if (text == "LoadExtraVarsElevator")
-				{
-					num = 41;
-				}
-			}
-			else if (num2 <= 1903810016U)
-			{
-				if (num2 <= 1743691795U)
-				{
-					if (num2 != 1553712224U)
-					{
-						if (num2 != 1600381704U)
-						{
-							if (num2 == 1743691795U)
-							{
-								if (text == "LoadLight")
+								if (text == "LoadWall")
 								{
-									num = 8;
+									num = 6;
 								}
 							}
 						}
-						else if (text == "LoadMutatorsLevel")
+						else if (text == "LoadObject")
 						{
-							num = 20;
+							num = 4;
 						}
 					}
-					else if (text == "LoadExtraVarsLaserEmitter")
+					else if (text == "LoadExtraVarsStringAgentItems")
 					{
-						num = 40;
+						num = 46;
 					}
 				}
-				else if (num2 != 1776173043U)
+				else if (num2 <= 2432124066U)
 				{
-					if (num2 != 1801687413U)
+					if (num2 != 2345670191U)
 					{
-						if (num2 == 1903810016U)
+						if (num2 == 2432124066U)
 						{
-							if (text == "LoadChunkPackDownloads")
+							if (text == "LoadGoal")
 							{
-								num = 37;
+								num = 27;
 							}
 						}
 					}
-					else if (text == "LoadChunkSpecialType")
+					else if (text == "LoadFile")
 					{
-						num = 31;
+						num = 2;
 					}
 				}
-				else if (text == "LoadDisasters")
+				else if (num2 != 2603988992U)
 				{
-					num = 16;
-				}
-			}
-			else if (num2 <= 2318836513U)
-			{
-				if (num2 != 2155580233U)
-				{
-					if (num2 != 2296218470U)
+					if (num2 == 2709745652U)
 					{
-						if (num2 == 2318836513U)
+						if (text == "LoadCampaigns")
 						{
-							if (text == "LoadWall")
-							{
-								num = 6;
-							}
-						}
-					}
-					else if (text == "LoadObject")
-					{
-						num = 4;
-					}
-				}
-				else if (text == "LoadExtraVarsStringAgentItems")
-				{
-					num = 46;
-				}
-			}
-			else if (num2 <= 2432124066U)
-			{
-				if (num2 != 2345670191U)
-				{
-					if (num2 == 2432124066U)
-					{
-						if (text == "LoadGoal")
-						{
-							num = 27;
+							num = 0;
 						}
 					}
 				}
-				else if (text == "LoadFile")
+				else if (text == "LoadMusic")
 				{
-					num = 2;
+					num = 17;
 				}
 			}
-			else if (num2 != 2603988992U)
+			else if (num2 <= 3458603520U)
 			{
-				if (num2 == 2709745652U)
+				if (num2 <= 3162280206U)
 				{
-					if (text == "LoadCampaigns")
+					if (num2 <= 2908750723U)
 					{
-						num = 0;
-					}
-				}
-			}
-			else if (text == "LoadMusic")
-			{
-				num = 17;
-			}
-		}
-		else if (num2 <= 3458603520U)
-		{
-			if (num2 <= 3162280206U)
-			{
-				if (num2 <= 2908750723U)
-				{
-					if (num2 != 2744137406U)
-					{
-						if (num2 != 2905516321U)
+						if (num2 != 2744137406U)
 						{
-							if (num2 == 2908750723U)
+							if (num2 != 2905516321U)
 							{
-								if (text == "LoadUseOnlyChunkPacks")
+								if (num2 == 2908750723U)
 								{
-									num = 50;
+									if (text == "LoadUseOnlyChunkPacks")
+									{
+										num = 50;
+									}
+								}
+							}
+							else if (text == "LoadChunksPrefab")
+							{
+								num = 9;
+							}
+						}
+						else if (text == "LoadLevelFeatures")
+						{
+							num = 13;
+						}
+					}
+					else if (num2 != 3100712664U)
+					{
+						if (num2 != 3157206981U)
+						{
+							if (num2 == 3162280206U)
+							{
+								if (text == "LoadExtraVarsStringAgentItems3")
+								{
+									num = 48;
 								}
 							}
 						}
-						else if (text == "LoadChunksPrefab")
+						else if (text == "LoadExtraVarsString2Chest")
 						{
-							num = 9;
+							num = 44;
 						}
 					}
-					else if (text == "LoadLevelFeatures")
+					else if (text == "LoadCampaignDownloads")
 					{
-						num = 13;
+						num = 36;
 					}
 				}
-				else if (num2 != 3100712664U)
+				else if (num2 <= 3292499051U)
 				{
-					if (num2 != 3157206981U)
+					if (num2 != 3179057825U)
 					{
-						if (num2 == 3162280206U)
+						if (num2 != 3257979569U)
 						{
-							if (text == "LoadExtraVarsStringAgentItems3")
+							if (num2 == 3292499051U)
 							{
-								num = 48;
+								if (text == "LoadExtraVarsStringChest")
+								{
+									num = 43;
+								}
+							}
+						}
+						else if (text == "LoadAllowTeleport")
+						{
+							num = 42;
+						}
+					}
+					else if (text == "LoadExtraVarsStringAgentItems2")
+					{
+						num = 47;
+					}
+				}
+				else if (num2 <= 3429533291U)
+				{
+					if (num2 != 3381876856U)
+					{
+						if (num2 == 3429533291U)
+						{
+							if (text == "LoadLevelListCampaign")
+							{
+								num = 12;
 							}
 						}
 					}
-					else if (text == "LoadExtraVarsString2Chest")
+					else if (text == "LoadMutatorsCampaign")
 					{
-						num = 44;
+						num = 21;
 					}
 				}
-				else if (text == "LoadCampaignDownloads")
+				else if (num2 != 3447401193U)
 				{
-					num = 36;
+					if (num2 == 3458603520U)
+					{
+						if (text == "LoadChunkDescription")
+						{
+							num = 30;
+						}
+					}
+				}
+				else if (text == "LoadChunksFile")
+				{
+					num = 10;
 				}
 			}
-			else if (num2 <= 3292499051U)
+			else if (num2 <= 3736342412U)
 			{
-				if (num2 != 3179057825U)
+				if (num2 <= 3705160865U)
 				{
-					if (num2 != 3257979569U)
+					if (num2 != 3472979487U)
 					{
-						if (num2 == 3292499051U)
+						if (num2 != 3509714934U)
 						{
-							if (text == "LoadExtraVarsStringChest")
+							if (num2 == 3705160865U)
 							{
-								num = 43;
+								if (text == "LoadCampaignStack")
+								{
+									num = 11;
+								}
+							}
+						}
+						else if (text == "LoadLevels")
+						{
+							num = 1;
+						}
+					}
+					else if (text == "LoadExtraVarsDoor")
+					{
+						num = 38;
+					}
+				}
+				else if (num2 != 3710201928U)
+				{
+					if (num2 != 3718711867U)
+					{
+						if (num2 == 3736342412U)
+						{
+							if (text == "LoadProtectsProperty")
+							{
+								num = 29;
 							}
 						}
 					}
-					else if (text == "LoadAllowTeleport")
+					else if (text == "LoadCharactersCampaign")
 					{
-						num = 42;
+						num = 22;
 					}
 				}
-				else if (text == "LoadExtraVarsStringAgentItems2")
+				else if (text == "LoadExtraVarsString3Chest")
 				{
-					num = 47;
+					num = 45;
 				}
 			}
-			else if (num2 <= 3429533291U)
+			else if (num2 <= 4077940055U)
 			{
-				if (num2 != 3381876856U)
+				if (num2 != 3809308164U)
 				{
-					if (num2 == 3429533291U)
+					if (num2 != 3898148871U)
 					{
-						if (text == "LoadLevelListCampaign")
+						if (num2 == 4077940055U)
 						{
-							num = 12;
-						}
-					}
-				}
-				else if (text == "LoadMutatorsCampaign")
-				{
-					num = 21;
-				}
-			}
-			else if (num2 != 3447401193U)
-			{
-				if (num2 == 3458603520U)
-				{
-					if (text == "LoadChunkDescription")
-					{
-						num = 30;
-					}
-				}
-			}
-			else if (text == "LoadChunksFile")
-			{
-				num = 10;
-			}
-		}
-		else if (num2 <= 3736342412U)
-		{
-			if (num2 <= 3705160865U)
-			{
-				if (num2 != 3472979487U)
-				{
-					if (num2 != 3509714934U)
-					{
-						if (num2 == 3705160865U)
-						{
-							if (text == "LoadCampaignStack")
+							if (text == "LoadRandomizeLevelContent")
 							{
-								num = 11;
+								num = 19;
 							}
 						}
 					}
-					else if (text == "LoadLevels")
+					else if (text == "LoadPrefab")
 					{
-						num = 1;
+						num = 3;
 					}
 				}
-				else if (text == "LoadExtraVarsDoor")
+				else if (text == "LoadLevelThemesChunk")
 				{
-					num = 38;
+					num = 15;
 				}
 			}
-			else if (num2 != 3710201928U)
+			else if (num2 <= 4143238187U)
 			{
-				if (num2 != 3718711867U)
+				if (num2 != 4126460568U)
 				{
-					if (num2 == 3736342412U)
+					if (num2 == 4143238187U)
 					{
-						if (text == "LoadProtectsProperty")
+						if (text == "LoadCharactersCampaign2")
 						{
-							num = 29;
+							num = 23;
 						}
 					}
 				}
-				else if (text == "LoadCharactersCampaign")
+				else if (text == "LoadCharactersCampaign3")
 				{
-					num = 22;
+					num = 24;
 				}
 			}
-			else if (text == "LoadExtraVarsString3Chest")
+			else if (num2 != 4193566876U)
 			{
-				num = 45;
-			}
-		}
-		else if (num2 <= 4077940055U)
-		{
-			if (num2 != 3809308164U)
-			{
-				if (num2 != 3898148871U)
+				if (num2 == 4243903901U)
 				{
-					if (num2 == 4077940055U)
+					if (text == "LoadCharactersCampaign4")
 					{
-						if (text == "LoadRandomizeLevelContent")
-						{
-							num = 19;
-						}
-					}
-				}
-				else if (text == "LoadPrefab")
-				{
-					num = 3;
-				}
-			}
-			else if (text == "LoadLevelThemesChunk")
-			{
-				num = 15;
-			}
-		}
-		else if (num2 <= 4143238187U)
-		{
-			if (num2 != 4126460568U)
-			{
-				if (num2 == 4143238187U)
-				{
-					if (text == "LoadCharactersCampaign2")
-					{
-						num = 23;
+						num = 25;
 					}
 				}
 			}
-			else if (text == "LoadCharactersCampaign3")
+			else if (text == "LoadChunkPacks")
 			{
-				num = 24;
+				num = 33;
 			}
-		}
-		else if (num2 != 4193566876U)
-		{
-			if (num2 == 4243903901U)
-			{
-				if (text == "LoadCharactersCampaign4")
-				{
-					num = 25;
-				}
-			}
-		}
-		else if (text == "LoadChunkPacks")
-		{
-			num = 33;
 		}
 		return num;
 	}
@@ -10550,7 +10611,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 					if (buttonData2.chunkData.shape > 0)
 					{
 						ButtonData buttonData3 = buttonData2;
-						buttonData3.buttonText = buttonData3.buttonText + "1x1 (" + this.gc.nameDB.GetName("ChunkType" + buttonData2.chunkData.shape, "Interface") + ")_";
+						buttonData3.buttonText = buttonData3.buttonText + "1x1 (" + this.gc.nameDB.GetName("ChunkType" + buttonData2.chunkData.shape.ToString(), "Interface") + ")_";
 					}
 					else
 					{
@@ -10577,7 +10638,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 					}
 				}
 				ButtonData buttonData7 = buttonData2;
-				buttonData7.buttonText += num3;
+				buttonData7.buttonText += num3.ToString();
 				if (buttonData2.chunkData.shape == 10)
 				{
 					buttonData2.buttonText = this.gc.nameDB.GetName("LevelStart", "Interface");
@@ -11029,7 +11090,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 				{
 					if (levelEditorTile2.tileName == "Empty11" || levelEditorTile2.tileName == "Randomized11" || levelEditorTile2.tileName == "Empty12" || levelEditorTile2.tileName == "Randomized12" || levelEditorTile2.tileName == "Empty22" || levelEditorTile2.tileName == "Randomized22")
 					{
-						Debug.Log(string.Concat(new object[] { "LOAD: ", levelEditorTile2.tileName, " - ", levelEditorTile2.posX, " - ", levelEditorTile2.posY }));
+						Debug.Log(string.Concat(new string[]
+						{
+							"LOAD: ",
+							levelEditorTile2.tileName,
+							" - ",
+							levelEditorTile2.posX.ToString(),
+							" - ",
+							levelEditorTile2.posY.ToString()
+						}));
 						this.CreateRandomizedChunk(levelEditorTile2.tileName, levelEditorTile2.chunkShape, (int)levelEditorTile2.posX, (int)levelEditorTile2.posY, false);
 					}
 					else
@@ -11082,7 +11151,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 							{
 								if (chunkData.chunkName == levelEditorTile2.tileName && levelEditorTile2.chunkMainTile)
 								{
-									Debug.Log(string.Concat(new object[] { "LOAD: ", chunkData.chunkName, " - ", levelEditorTile2.posX, " - ", levelEditorTile2.posY }));
+									Debug.Log(string.Concat(new string[]
+									{
+										"LOAD: ",
+										chunkData.chunkName,
+										" - ",
+										levelEditorTile2.posX.ToString(),
+										" - ",
+										levelEditorTile2.posY.ToString()
+									}));
 									this.chunkShapelevelMode = 0;
 									this.loadedChunkData = null;
 									this.tileNameChunk.text = "";
@@ -11100,7 +11177,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 						this.chunkIDCount = levelEditorTile3.chunkID;
 					}
 				}
-				Debug.Log("CHUNKIDCOUNT: " + this.chunkIDCount);
+				Debug.Log("CHUNKIDCOUNT: " + this.chunkIDCount.ToString());
 				this.BuildAllTiles();
 			}
 		}
@@ -11589,72 +11666,75 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			SpawnerBasic spawnerBasic3 = data.spawnerList[k];
 			List<LevelEditorTile> list2 = new List<LevelEditorTile>();
 			string spawnerType = spawnerBasic3.spawnerType;
-			uint num4 = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
-			if (num4 <= 701293109U)
+			if (spawnerType != null)
 			{
-				if (num4 != 47067171U)
+				uint num4 = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
+				if (num4 <= 701293109U)
 				{
-					if (num4 != 526680070U)
+					if (num4 != 47067171U)
 					{
-						if (num4 == 701293109U)
+						if (num4 != 526680070U)
 						{
-							if (spawnerType == "Wall")
+							if (num4 == 701293109U)
 							{
-								list2 = this.wallTiles;
+								if (spawnerType == "Wall")
+								{
+									list2 = this.wallTiles;
+								}
+							}
+						}
+						else if (spawnerType == "Item")
+						{
+							list2 = this.itemTiles;
+						}
+					}
+					else if (spawnerType == "PatrolPoint")
+					{
+						list2 = this.patrolPointTiles;
+					}
+				}
+				else if (num4 <= 2329082063U)
+				{
+					if (num4 != 1587810493U)
+					{
+						if (num4 == 2329082063U)
+						{
+							if (spawnerType == "Light")
+							{
+								list2 = this.lightTiles;
 							}
 						}
 					}
-					else if (spawnerType == "Item")
+					else if (spawnerType == "Floor")
 					{
-						list2 = this.itemTiles;
-					}
-				}
-				else if (spawnerType == "PatrolPoint")
-				{
-					list2 = this.patrolPointTiles;
-				}
-			}
-			else if (num4 <= 2329082063U)
-			{
-				if (num4 != 1587810493U)
-				{
-					if (num4 == 2329082063U)
-					{
-						if (spawnerType == "Light")
+						if (spawnerBasic3.floorLayer == 0)
 						{
-							list2 = this.lightTiles;
+							list2 = this.floorTiles;
+						}
+						if (list.Count > 0 && spawnerBasic3.floorLayer == list[0])
+						{
+							list2 = this.floorTiles2;
+						}
+						if (list.Count > 1 && spawnerBasic3.floorLayer != 0 && spawnerBasic3.floorLayer != list[0])
+						{
+							list2 = this.floorTiles3;
 						}
 					}
 				}
-				else if (spawnerType == "Floor")
+				else if (num4 != 3851314394U)
 				{
-					if (spawnerBasic3.floorLayer == 0)
+					if (num4 == 4121228870U)
 					{
-						list2 = this.floorTiles;
-					}
-					if (list.Count > 0 && spawnerBasic3.floorLayer == list[0])
-					{
-						list2 = this.floorTiles2;
-					}
-					if (list.Count > 1 && spawnerBasic3.floorLayer != 0 && spawnerBasic3.floorLayer != list[0])
-					{
-						list2 = this.floorTiles3;
+						if (spawnerType == "Agent")
+						{
+							list2 = this.agentTiles;
+						}
 					}
 				}
-			}
-			else if (num4 != 3851314394U)
-			{
-				if (num4 == 4121228870U)
+				else if (spawnerType == "Object")
 				{
-					if (spawnerType == "Agent")
-					{
-						list2 = this.agentTiles;
-					}
+					list2 = this.objectTiles;
 				}
-			}
-			else if (spawnerType == "Object")
-			{
-				list2 = this.objectTiles;
 			}
 			int num5 = 480;
 			int num6 = 15;
@@ -12171,61 +12251,64 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			myTile.scenarioChoice = mySpawner.scenarioChoice;
 		}
 		string spawnerType = mySpawner.spawnerType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
-		if (num <= 1176342516U)
+		if (spawnerType != null)
 		{
-			if (num != 136869387U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnerType);
+			if (num <= 1176342516U)
 			{
-				if (num != 327693362U)
+				if (num != 136869387U)
 				{
-					if (num == 1176342516U)
+					if (num != 327693362U)
 					{
-						if (spawnerType == "Lights")
+						if (num == 1176342516U)
 						{
-							myTile.tileType = "Light";
+							if (spawnerType == "Lights")
+							{
+								myTile.tileType = "Light";
+							}
+						}
+					}
+					else if (spawnerType == "Walls")
+					{
+						myTile.tileType = "Wall";
+					}
+				}
+				else if (spawnerType == "Objects")
+				{
+					myTile.tileType = "Object";
+				}
+			}
+			else if (num <= 3393614922U)
+			{
+				if (num != 3130396144U)
+				{
+					if (num == 3393614922U)
+					{
+						if (spawnerType == "Floors")
+						{
+							myTile.tileType = "Floor";
 						}
 					}
 				}
-				else if (spawnerType == "Walls")
+				else if (spawnerType == "PatrolPoints")
 				{
-					myTile.tileType = "Wall";
+					myTile.tileType = "PatrolPoint";
 				}
 			}
-			else if (spawnerType == "Objects")
+			else if (num != 3761649711U)
 			{
-				myTile.tileType = "Object";
-			}
-		}
-		else if (num <= 3393614922U)
-		{
-			if (num != 3130396144U)
-			{
-				if (num == 3393614922U)
+				if (num == 3887043951U)
 				{
-					if (spawnerType == "Floors")
+					if (spawnerType == "Agents")
 					{
-						myTile.tileType = "Floor";
+						myTile.tileType = "Agent";
 					}
 				}
 			}
-			else if (spawnerType == "PatrolPoints")
+			else if (spawnerType == "Items")
 			{
-				myTile.tileType = "PatrolPoint";
+				myTile.tileType = "Item";
 			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num == 3887043951U)
-			{
-				if (spawnerType == "Agents")
-				{
-					myTile.tileType = "Agent";
-				}
-			}
-		}
-		else if (spawnerType == "Items")
-		{
-			myTile.tileType = "Item";
 		}
 		myTile.tileFilled = true;
 		this.SetTileImage(myTile);
@@ -12582,165 +12665,73 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		else
 		{
 			string text13 = this.currentInterface;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text13);
-			if (num <= 1176342516U)
+			if (text13 != null)
 			{
-				if (num != 136869387U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(text13);
+				if (num <= 1176342516U)
 				{
-					if (num != 327693362U)
+					if (num != 136869387U)
 					{
-						if (num == 1176342516U)
+						if (num != 327693362U)
 						{
-							if (text13 == "Lights")
+							if (num == 1176342516U)
 							{
-								this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Lights", "Interface") + "</color>";
-								Text text = this.helpScreenText;
-								text.text = string.Concat(new string[]
+								if (text13 == "Lights")
 								{
-									text.text,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("SpawnChance", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-								});
-								text = this.helpScreenText;
-								text.text = string.Concat(new string[]
-								{
-									text.text,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("LightSize", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_LightSize", "Interface")
-								});
-								text = this.helpScreenText;
-								text.text = string.Concat(new string[]
-								{
-									text.text,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("LightSizeMedX", "Interface"),
-									", ",
-									this.gc.nameDB.GetName("LightSizeMedY", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_LightSizeXY", "Interface")
-								});
-								text = this.helpScreenText;
-								text.text = string.Concat(new string[]
-								{
-									text.text,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("OnlyFull", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_OnlyFull", "Interface")
-								});
-								text = this.helpScreenText;
-								text.text = string.Concat(new string[]
-								{
-									text.text,
-									"\n\n<color=yellow>",
-									this.gc.nameDB.GetName("OnlyMed", "Interface"),
-									":</color> ",
-									this.gc.nameDB.GetName("Help_OnlyMed", "Interface")
-								});
+									this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Lights", "Interface") + "</color>";
+									Text text = this.helpScreenText;
+									text.text = string.Concat(new string[]
+									{
+										text.text,
+										"\n\n<color=yellow>",
+										this.gc.nameDB.GetName("SpawnChance", "Interface"),
+										":</color> ",
+										this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+									});
+									text = this.helpScreenText;
+									text.text = string.Concat(new string[]
+									{
+										text.text,
+										"\n\n<color=yellow>",
+										this.gc.nameDB.GetName("LightSize", "Interface"),
+										":</color> ",
+										this.gc.nameDB.GetName("Help_LightSize", "Interface")
+									});
+									text = this.helpScreenText;
+									text.text = string.Concat(new string[]
+									{
+										text.text,
+										"\n\n<color=yellow>",
+										this.gc.nameDB.GetName("LightSizeMedX", "Interface"),
+										", ",
+										this.gc.nameDB.GetName("LightSizeMedY", "Interface"),
+										":</color> ",
+										this.gc.nameDB.GetName("Help_LightSizeXY", "Interface")
+									});
+									text = this.helpScreenText;
+									text.text = string.Concat(new string[]
+									{
+										text.text,
+										"\n\n<color=yellow>",
+										this.gc.nameDB.GetName("OnlyFull", "Interface"),
+										":</color> ",
+										this.gc.nameDB.GetName("Help_OnlyFull", "Interface")
+									});
+									text = this.helpScreenText;
+									text.text = string.Concat(new string[]
+									{
+										text.text,
+										"\n\n<color=yellow>",
+										this.gc.nameDB.GetName("OnlyMed", "Interface"),
+										":</color> ",
+										this.gc.nameDB.GetName("Help_OnlyMed", "Interface")
+									});
+								}
 							}
 						}
-					}
-					else if (text13 == "Walls")
-					{
-						this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Walls", "Interface") + "</color>";
-						Text text = this.helpScreenText;
-						text.text = string.Concat(new string[]
+						else if (text13 == "Walls")
 						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("SpawnChance", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-						});
-						text = this.helpScreenText;
-						text.text = string.Concat(new string[]
-						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("OwnedByID", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
-						});
-						text = this.helpScreenText;
-						text.text = string.Concat(new string[]
-						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("WallSpawnSometimes", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_WallSpawnSometimes", "Interface")
-						});
-						text = this.helpScreenText;
-						text.text = string.Concat(new string[]
-						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
-						});
-					}
-				}
-				else if (text13 == "Objects")
-				{
-					this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Objects", "Interface") + "</color>";
-					Text text = this.helpScreenText;
-					text.text = string.Concat(new string[]
-					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("SpawnChance", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-					});
-					text = this.helpScreenText;
-					text.text = string.Concat(new string[]
-					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("Important", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_Important", "Interface")
-					});
-					text = this.helpScreenText;
-					text.text = string.Concat(new string[]
-					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("OwnedByID", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
-					});
-					text = this.helpScreenText;
-					text.text = string.Concat(new string[]
-					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("Direction", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_Direction", "Interface")
-					});
-					Text text14 = this.helpScreenText;
-					text14.text = text14.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
-					Text text15 = this.helpScreenText;
-					text15.text = text15.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip1", "Interface");
-					Text text16 = this.helpScreenText;
-					text16.text = text16.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip2", "Interface");
-				}
-			}
-			else if (num <= 3393614922U)
-			{
-				if (num != 3130396144U)
-				{
-					if (num == 3393614922U)
-					{
-						if (text13 == "Floors")
-						{
-							this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Floors", "Interface") + "</color>";
+							this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Walls", "Interface") + "</color>";
 							Text text = this.helpScreenText;
 							text.text = string.Concat(new string[]
 							{
@@ -12764,76 +12755,24 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 							{
 								text.text,
 								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("WallSpawnSometimes", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_WallSpawnSometimes", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
 								this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
 								":</color> ",
 								this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
 							});
-							text = this.helpScreenText;
-							text.text = string.Concat(new string[]
-							{
-								text.text,
-								"\n\n<color=yellow>",
-								this.gc.nameDB.GetName("PrisonID", "Interface"),
-								":</color> ",
-								this.gc.nameDB.GetName("Help_PrisonID", "Interface")
-							});
-							text = this.helpScreenText;
-							text.text = string.Concat(new string[]
-							{
-								text.text,
-								"\n\n<color=yellow>",
-								this.gc.nameDB.GetName("Layer", "Interface"),
-								":</color> ",
-								this.gc.nameDB.GetName("Help_Layer", "Interface")
-							});
-							Text text17 = this.helpScreenText;
-							text17.text = text17.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
-							Text text18 = this.helpScreenText;
-							text18.text = text18.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip1", "Interface");
-							Text text19 = this.helpScreenText;
-							text19.text = text19.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip2", "Interface");
 						}
 					}
-				}
-				else if (text13 == "PatrolPoints")
-				{
-					this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("PatrolPoints", "Interface") + "</color>";
-					Text text = this.helpScreenText;
-					text.text = string.Concat(new string[]
+					else if (text13 == "Objects")
 					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("SpawnChance", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-					});
-					text = this.helpScreenText;
-					text.text = string.Concat(new string[]
-					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("PatrolNum", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_PatrolID2", "Interface")
-					});
-					text = this.helpScreenText;
-					text.text = string.Concat(new string[]
-					{
-						text.text,
-						"\n\n<color=yellow>",
-						this.gc.nameDB.GetName("PointNum", "Interface"),
-						":</color> ",
-						this.gc.nameDB.GetName("Help_PatrolPoint", "Interface")
-					});
-				}
-			}
-			else if (num != 3761649711U)
-			{
-				if (num == 3887043951U)
-				{
-					if (text13 == "Agents")
-					{
-						this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("NPCs", "Interface") + "</color>";
+						this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Objects", "Interface") + "</color>";
 						Text text = this.helpScreenText;
 						text.text = string.Concat(new string[]
 						{
@@ -12841,7 +12780,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 							"\n\n<color=yellow>",
 							this.gc.nameDB.GetName("SpawnChance", "Interface"),
 							":</color> ",
-							this.gc.nameDB.GetName("Help_SpawnChanceAgent", "Interface")
+							this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
 						});
 						text = this.helpScreenText;
 						text.text = string.Concat(new string[]
@@ -12857,36 +12796,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 						{
 							text.text,
 							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("OwnerID", "Interface"),
+							this.gc.nameDB.GetName("OwnedByID", "Interface"),
 							":</color> ",
-							this.gc.nameDB.GetName("Help_OwnerID", "Interface")
-						});
-						text = this.helpScreenText;
-						text.text = string.Concat(new string[]
-						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("DefaultGoal", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_DefaultGoal", "Interface")
-						});
-						text = this.helpScreenText;
-						text.text = string.Concat(new string[]
-						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("ProtectsProperty", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_ProtectsProperty", "Interface")
-						});
-						text = this.helpScreenText;
-						text.text = string.Concat(new string[]
-						{
-							text.text,
-							"\n\n<color=yellow>",
-							this.gc.nameDB.GetName("TalkAgent", "Interface"),
-							":</color> ",
-							this.gc.nameDB.GetName("Help_TalkAgent", "Interface")
+							this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
 						});
 						text = this.helpScreenText;
 						text.text = string.Concat(new string[]
@@ -12897,39 +12809,213 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 							":</color> ",
 							this.gc.nameDB.GetName("Help_Direction", "Interface")
 						});
+						Text text14 = this.helpScreenText;
+						text14.text = text14.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
+						Text text15 = this.helpScreenText;
+						text15.text = text15.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip1", "Interface");
+						Text text16 = this.helpScreenText;
+						text16.text = text16.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip2", "Interface");
 					}
 				}
-			}
-			else if (text13 == "Items")
-			{
-				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Items", "Interface") + "</color>";
-				Text text = this.helpScreenText;
-				text.text = string.Concat(new string[]
+				else if (num <= 3393614922U)
 				{
-					text.text,
-					"\n\n<color=yellow>",
-					this.gc.nameDB.GetName("SpawnChance", "Interface"),
-					":</color> ",
-					this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
-				});
-				text = this.helpScreenText;
-				text.text = string.Concat(new string[]
+					if (num != 3130396144U)
+					{
+						if (num == 3393614922U)
+						{
+							if (text13 == "Floors")
+							{
+								this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Floors", "Interface") + "</color>";
+								Text text = this.helpScreenText;
+								text.text = string.Concat(new string[]
+								{
+									text.text,
+									"\n\n<color=yellow>",
+									this.gc.nameDB.GetName("SpawnChance", "Interface"),
+									":</color> ",
+									this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+								});
+								text = this.helpScreenText;
+								text.text = string.Concat(new string[]
+								{
+									text.text,
+									"\n\n<color=yellow>",
+									this.gc.nameDB.GetName("OwnedByID", "Interface"),
+									":</color> ",
+									this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
+								});
+								text = this.helpScreenText;
+								text.text = string.Concat(new string[]
+								{
+									text.text,
+									"\n\n<color=yellow>",
+									this.gc.nameDB.GetName("MultipleInChunk", "Interface"),
+									":</color> ",
+									this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
+								});
+								text = this.helpScreenText;
+								text.text = string.Concat(new string[]
+								{
+									text.text,
+									"\n\n<color=yellow>",
+									this.gc.nameDB.GetName("PrisonID", "Interface"),
+									":</color> ",
+									this.gc.nameDB.GetName("Help_PrisonID", "Interface")
+								});
+								text = this.helpScreenText;
+								text.text = string.Concat(new string[]
+								{
+									text.text,
+									"\n\n<color=yellow>",
+									this.gc.nameDB.GetName("Layer", "Interface"),
+									":</color> ",
+									this.gc.nameDB.GetName("Help_Layer", "Interface")
+								});
+								Text text17 = this.helpScreenText;
+								text17.text = text17.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
+								Text text18 = this.helpScreenText;
+								text18.text = text18.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip1", "Interface");
+								Text text19 = this.helpScreenText;
+								text19.text = text19.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip2", "Interface");
+							}
+						}
+					}
+					else if (text13 == "PatrolPoints")
+					{
+						this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("PatrolPoints", "Interface") + "</color>";
+						Text text = this.helpScreenText;
+						text.text = string.Concat(new string[]
+						{
+							text.text,
+							"\n\n<color=yellow>",
+							this.gc.nameDB.GetName("SpawnChance", "Interface"),
+							":</color> ",
+							this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+						});
+						text = this.helpScreenText;
+						text.text = string.Concat(new string[]
+						{
+							text.text,
+							"\n\n<color=yellow>",
+							this.gc.nameDB.GetName("PatrolNum", "Interface"),
+							":</color> ",
+							this.gc.nameDB.GetName("Help_PatrolID2", "Interface")
+						});
+						text = this.helpScreenText;
+						text.text = string.Concat(new string[]
+						{
+							text.text,
+							"\n\n<color=yellow>",
+							this.gc.nameDB.GetName("PointNum", "Interface"),
+							":</color> ",
+							this.gc.nameDB.GetName("Help_PatrolPoint", "Interface")
+						});
+					}
+				}
+				else if (num != 3761649711U)
 				{
-					text.text,
-					"\n\n<color=yellow>",
-					this.gc.nameDB.GetName("OwnedByID", "Interface"),
-					":</color> ",
-					this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
-				});
-				text = this.helpScreenText;
-				text.text = string.Concat(new string[]
+					if (num == 3887043951U)
+					{
+						if (text13 == "Agents")
+						{
+							this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("NPCs", "Interface") + "</color>";
+							Text text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("SpawnChance", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_SpawnChanceAgent", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("Important", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_Important", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("OwnerID", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_OwnerID", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("DefaultGoal", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_DefaultGoal", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("ProtectsProperty", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_ProtectsProperty", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("TalkAgent", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_TalkAgent", "Interface")
+							});
+							text = this.helpScreenText;
+							text.text = string.Concat(new string[]
+							{
+								text.text,
+								"\n\n<color=yellow>",
+								this.gc.nameDB.GetName("Direction", "Interface"),
+								":</color> ",
+								this.gc.nameDB.GetName("Help_Direction", "Interface")
+							});
+						}
+					}
+				}
+				else if (text13 == "Items")
 				{
-					text.text,
-					"\n\n<color=yellow>",
-					this.gc.nameDB.GetName("ItemCount", "Interface"),
-					":</color> ",
-					this.gc.nameDB.GetName("Help_ItemCount", "Interface")
-				});
+					this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Items", "Interface") + "</color>";
+					Text text = this.helpScreenText;
+					text.text = string.Concat(new string[]
+					{
+						text.text,
+						"\n\n<color=yellow>",
+						this.gc.nameDB.GetName("SpawnChance", "Interface"),
+						":</color> ",
+						this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
+					});
+					text = this.helpScreenText;
+					text.text = string.Concat(new string[]
+					{
+						text.text,
+						"\n\n<color=yellow>",
+						this.gc.nameDB.GetName("OwnedByID", "Interface"),
+						":</color> ",
+						this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
+					});
+					text = this.helpScreenText;
+					text.text = string.Concat(new string[]
+					{
+						text.text,
+						"\n\n<color=yellow>",
+						this.gc.nameDB.GetName("ItemCount", "Interface"),
+						":</color> ",
+						this.gc.nameDB.GetName("Help_ItemCount", "Interface")
+					});
+				}
 			}
 		}
 		this.scrollBarHelp.value = 1f;
@@ -12997,122 +13083,125 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		this.notification.SetActive(true);
 		this.notificationText.text = this.gc.nameDB.GetName(notificationType, "Interface");
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(notificationType);
-		if (num <= 2160507167U)
+		if (notificationType != null)
 		{
-			if (num <= 332862270U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(notificationType);
+			if (num <= 2160507167U)
 			{
-				if (num != 14939121U)
+				if (num <= 332862270U)
 				{
-					if (num != 71488944U)
+					if (num != 14939121U)
 					{
-						if (num == 332862270U)
+						if (num != 71488944U)
 						{
-							if (notificationType == "RefreshedChunkPacksInCampaigns")
+							if (num == 332862270U)
 							{
-								Text text = this.notificationText;
-								text.text += myInfo;
+								if (notificationType == "RefreshedChunkPacksInCampaigns")
+								{
+									Text text = this.notificationText;
+									text.text += myInfo;
+								}
+							}
+						}
+						else if (notificationType == "RefreshedLevelsInCampaigns")
+						{
+							Text text2 = this.notificationText;
+							text2.text += myInfo;
+						}
+					}
+					else if (notificationType == "RefreshedChunksInChunkPacks")
+					{
+						Text text3 = this.notificationText;
+						text3.text += myInfo;
+					}
+				}
+				else if (num != 1448015424U)
+				{
+					if (num != 1989287491U)
+					{
+						if (num == 2160507167U)
+						{
+							if (notificationType == "NeedElevator")
+							{
+								Text text4 = this.notificationText;
+								text4.text = text4.text + " " + this.gc.nameDB.GetName("LevelStart", "Interface");
 							}
 						}
 					}
-					else if (notificationType == "RefreshedLevelsInCampaigns")
+					else if (notificationType == "RefreshedChunks")
 					{
-						Text text2 = this.notificationText;
-						text2.text += myInfo;
+						Text text5 = this.notificationText;
+						text5.text += myInfo;
 					}
 				}
-				else if (notificationType == "RefreshedChunksInChunkPacks")
+				else if (notificationType == "ExtractedCustomCharacters")
 				{
-					Text text3 = this.notificationText;
-					text3.text += myInfo;
+					Text text6 = this.notificationText;
+					text6.text += myInfo;
 				}
 			}
-			else if (num != 1448015424U)
+			else if (num <= 3541593226U)
 			{
-				if (num != 1989287491U)
+				if (num != 2310175560U)
 				{
-					if (num == 2160507167U)
+					if (num != 3009469695U)
 					{
-						if (notificationType == "NeedElevator")
+						if (num == 3541593226U)
 						{
-							Text text4 = this.notificationText;
-							text4.text = text4.text + " " + this.gc.nameDB.GetName("LevelStart", "Interface");
+							if (notificationType == "RefreshedLevels")
+							{
+								Text text7 = this.notificationText;
+								text7.text += myInfo;
+							}
+						}
+					}
+					else if (notificationType == "RefreshedChunksInLevels")
+					{
+						Text text8 = this.notificationText;
+						text8.text += myInfo;
+					}
+				}
+				else if (notificationType == "RefreshedChunkPacks")
+				{
+					Text text9 = this.notificationText;
+					text9.text += myInfo;
+				}
+			}
+			else if (num <= 3891922020U)
+			{
+				if (num != 3744904491U)
+				{
+					if (num == 3891922020U)
+					{
+						if (notificationType == "ExtractedLevels")
+						{
+							Text text10 = this.notificationText;
+							text10.text += myInfo;
 						}
 					}
 				}
-				else if (notificationType == "RefreshedChunks")
+				else if (notificationType == "RefreshedChunksInCampaigns")
 				{
-					Text text5 = this.notificationText;
-					text5.text += myInfo;
+					Text text11 = this.notificationText;
+					text11.text += myInfo;
 				}
 			}
-			else if (notificationType == "ExtractedCustomCharacters")
+			else if (num != 4152925694U)
 			{
-				Text text6 = this.notificationText;
-				text6.text += myInfo;
-			}
-		}
-		else if (num <= 3541593226U)
-		{
-			if (num != 2310175560U)
-			{
-				if (num != 3009469695U)
+				if (num == 4281294101U)
 				{
-					if (num == 3541593226U)
+					if (notificationType == "ExtractedChunks")
 					{
-						if (notificationType == "RefreshedLevels")
-						{
-							Text text7 = this.notificationText;
-							text7.text += myInfo;
-						}
-					}
-				}
-				else if (notificationType == "RefreshedChunksInLevels")
-				{
-					Text text8 = this.notificationText;
-					text8.text += myInfo;
-				}
-			}
-			else if (notificationType == "RefreshedChunkPacks")
-			{
-				Text text9 = this.notificationText;
-				text9.text += myInfo;
-			}
-		}
-		else if (num <= 3891922020U)
-		{
-			if (num != 3744904491U)
-			{
-				if (num == 3891922020U)
-				{
-					if (notificationType == "ExtractedLevels")
-					{
-						Text text10 = this.notificationText;
-						text10.text += myInfo;
+						Text text12 = this.notificationText;
+						text12.text += myInfo;
 					}
 				}
 			}
-			else if (notificationType == "RefreshedChunksInCampaigns")
+			else if (notificationType == "RefreshedCustomCharacters")
 			{
-				Text text11 = this.notificationText;
-				text11.text += myInfo;
+				Text text13 = this.notificationText;
+				text13.text += myInfo;
 			}
-		}
-		else if (num != 4152925694U)
-		{
-			if (num == 4281294101U)
-			{
-				if (notificationType == "ExtractedChunks")
-				{
-					Text text12 = this.notificationText;
-					text12.text += myInfo;
-				}
-			}
-		}
-		else if (notificationType == "RefreshedCustomCharacters")
-		{
-			Text text13 = this.notificationText;
-			text13.text += myInfo;
 		}
 		this.curNotificationType = notificationType;
 		this.HideTopMenus();
@@ -13302,294 +13391,297 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	public void PressedYesButton()
 	{
 		string text = this.yesNoType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1903810016U)
+		if (text != null)
 		{
-			if (num <= 976797497U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1903810016U)
 			{
-				if (num <= 459542067U)
+				if (num <= 976797497U)
 				{
-					if (num <= 257393823U)
+					if (num <= 459542067U)
 					{
-						if (num != 173517543U)
+						if (num <= 257393823U)
 						{
-							if (num == 257393823U)
+							if (num != 173517543U)
 							{
-								if (text == "NewChunkPack")
+								if (num == 257393823U)
 								{
-									this.PressedChunkPacksButton2();
-									this.DeactivateLoadMenu();
+									if (text == "NewChunkPack")
+									{
+										this.PressedChunkPacksButton2();
+										this.DeactivateLoadMenu();
+									}
+								}
+							}
+							else if (text == "ExtractLevelsYesNo")
+							{
+								this.ExtractLevels();
+							}
+						}
+						else if (num != 377292744U)
+						{
+							if (num == 459542067U)
+							{
+								if (text == "ExtractCustomCharactersYesNo")
+								{
+									this.ExtractCustomCharacters();
 								}
 							}
 						}
-						else if (text == "ExtractLevelsYesNo")
+						else if (text == "ChunkPacks")
 						{
-							this.ExtractLevels();
+							this.PressedChunkPacksButton2();
 						}
 					}
-					else if (num != 377292744U)
+					else if (num <= 883953916U)
 					{
-						if (num == 459542067U)
+						if (num != 605300385U)
 						{
-							if (text == "ExtractCustomCharactersYesNo")
+							if (num == 883953916U)
 							{
-								this.ExtractCustomCharacters();
+								if (text == "RefreshChunksInCampaignsYesNo")
+								{
+									this.RefreshChunksInCampaigns();
+								}
+							}
+						}
+						else if (text == "RefreshCustomCharactersYesNo")
+						{
+							this.RefreshCustomCharacters();
+						}
+					}
+					else if (num != 942485156U)
+					{
+						if (num == 976797497U)
+						{
+							if (text == "NewLevel")
+							{
+								this.PressedLevelsButton2();
+								this.DeactivateLoadMenu();
 							}
 						}
 					}
-					else if (text == "ChunkPacks")
+					else if (text == "RefreshChunksInChunkPacksYesNo")
 					{
-						this.PressedChunkPacksButton2();
+						this.RefreshChunksInChunkPacks();
 					}
 				}
-				else if (num <= 883953916U)
+				else if (num <= 1435194243U)
 				{
-					if (num != 605300385U)
+					if (num <= 1119265465U)
 					{
-						if (num == 883953916U)
+						if (num != 1053332417U)
 						{
-							if (text == "RefreshChunksInCampaignsYesNo")
+							if (num == 1119265465U)
 							{
-								this.RefreshChunksInCampaigns();
+								if (text == "SubmitWorkshopContent")
+								{
+									this.SubmitWorkshopContent();
+								}
+							}
+						}
+						else if (text == "ExtractChunkPacksYesNo")
+						{
+							this.ExtractChunkPacks();
+						}
+					}
+					else if (num != 1294818664U)
+					{
+						if (num == 1435194243U)
+						{
+							if (text == "LoadChunkPacksToCampaign")
+							{
+								this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
 							}
 						}
 					}
-					else if (text == "RefreshCustomCharactersYesNo")
+					else if (text == "Save")
 					{
-						this.RefreshCustomCharacters();
+						this.PressedSave2();
 					}
 				}
-				else if (num != 942485156U)
+				else if (num <= 1495791840U)
 				{
-					if (num == 976797497U)
+					if (num != 1437038200U)
 					{
-						if (text == "NewLevel")
+						if (num == 1495791840U)
+						{
+							if (text == "Campaigns")
+							{
+								this.PressedCampaignsButton2();
+							}
+						}
+					}
+					else if (text == "ExtractChunksYesNo")
+					{
+						this.ExtractChunks();
+					}
+				}
+				else if (num != 1618596358U)
+				{
+					if (num != 1653697791U)
+					{
+						if (num == 1903810016U)
+						{
+							if (text == "LoadChunkPackDownloads")
+							{
+								this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
+							}
+						}
+					}
+					else if (text == "RefreshChunkPacksInCampaignsYesNo")
+					{
+						this.RefreshChunkPacksInCampaigns();
+					}
+				}
+				else if (text == "NewChunk")
+				{
+					this.initialSelection.SetActive(true);
+					this.DeactivateLoadMenu();
+				}
+			}
+			else if (num <= 2958517023U)
+			{
+				if (num <= 2593254709U)
+				{
+					if (num <= 2416514990U)
+					{
+						if (num != 2329207491U)
+						{
+							if (num == 2416514990U)
+							{
+								if (text == "RefreshChunksInLevelsYesNo")
+								{
+									this.RefreshChunksInLevels();
+								}
+							}
+						}
+						else if (text == "Chunks")
+						{
+							this.PressedChunksButton2();
+							this.initialSelection.SetActive(true);
+						}
+					}
+					else if (num != 2569092148U)
+					{
+						if (num == 2593254709U)
+						{
+							if (text == "RefreshLevelsInCampaignsYesNo")
+							{
+								this.RefreshLevelsInCampaigns();
+							}
+						}
+					}
+					else if (text == "OverwriteFile")
+					{
+						this.extraBackground.SetActive(true);
+					}
+				}
+				else if (num <= 2669881033U)
+				{
+					if (num != 2647504915U)
+					{
+						if (num == 2669881033U)
+						{
+							if (text == "RefreshChunksPackYesNo")
+							{
+								this.RefreshChunksPack();
+							}
+						}
+					}
+					else if (text == "ExtractChunksPackYesNo")
+					{
+						this.ExtractChunksPack();
+					}
+				}
+				else if (num != 2709745652U)
+				{
+					if (num == 2958517023U)
+					{
+						if (text == "RefreshChunkPacksYesNo")
+						{
+							this.RefreshChunkPacks();
+						}
+					}
+				}
+				else if (text == "LoadCampaigns")
+				{
+					this.PressedLoadCampaignButton(this.yesNoButtonHelper);
+				}
+			}
+			else if (num <= 3512965464U)
+			{
+				if (num <= 3100712664U)
+				{
+					if (num != 3045685468U)
+					{
+						if (num == 3100712664U)
+						{
+							if (text == "LoadCampaignDownloads")
+							{
+								this.PressedLoadCampaignButton(this.yesNoButtonHelper);
+							}
+						}
+					}
+					else if (text == "LoadChunkFromFile")
+					{
+						this.LoadChunkFromFile(this.yesNoInfo, this.yesNoButtonHelper);
+					}
+				}
+				else if (num != 3509714934U)
+				{
+					if (num == 3512965464U)
+					{
+						if (text == "LoadChunkFromPrefab")
+						{
+							this.LoadChunkFromPrefab(this.yesNoInfo, this.yesNoButtonHelper);
+						}
+					}
+				}
+				else if (text == "LoadLevels")
+				{
+					this.PressedLoadLevelButton(this.yesNoButtonHelper);
+				}
+			}
+			else if (num <= 3881513226U)
+			{
+				if (num != 3696954462U)
+				{
+					if (num == 3881513226U)
+					{
+						if (text == "Levels")
 						{
 							this.PressedLevelsButton2();
+						}
+					}
+				}
+				else if (text == "RefreshChunksYesNo")
+				{
+					this.RefreshChunks();
+				}
+			}
+			else if (num != 3895213197U)
+			{
+				if (num != 4193566876U)
+				{
+					if (num == 4261451079U)
+					{
+						if (text == "NewCampaign")
+						{
+							this.PressedCampaignsButton2();
 							this.DeactivateLoadMenu();
 						}
 					}
 				}
-				else if (text == "RefreshChunksInChunkPacksYesNo")
+				else if (text == "LoadChunkPacks")
 				{
-					this.RefreshChunksInChunkPacks();
+					this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
 				}
 			}
-			else if (num <= 1435194243U)
+			else if (text == "RefreshLevelsYesNo")
 			{
-				if (num <= 1119265465U)
-				{
-					if (num != 1053332417U)
-					{
-						if (num == 1119265465U)
-						{
-							if (text == "SubmitWorkshopContent")
-							{
-								this.SubmitWorkshopContent();
-							}
-						}
-					}
-					else if (text == "ExtractChunkPacksYesNo")
-					{
-						this.ExtractChunkPacks();
-					}
-				}
-				else if (num != 1294818664U)
-				{
-					if (num == 1435194243U)
-					{
-						if (text == "LoadChunkPacksToCampaign")
-						{
-							this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
-						}
-					}
-				}
-				else if (text == "Save")
-				{
-					this.PressedSave2();
-				}
+				this.RefreshLevels();
 			}
-			else if (num <= 1495791840U)
-			{
-				if (num != 1437038200U)
-				{
-					if (num == 1495791840U)
-					{
-						if (text == "Campaigns")
-						{
-							this.PressedCampaignsButton2();
-						}
-					}
-				}
-				else if (text == "ExtractChunksYesNo")
-				{
-					this.ExtractChunks();
-				}
-			}
-			else if (num != 1618596358U)
-			{
-				if (num != 1653697791U)
-				{
-					if (num == 1903810016U)
-					{
-						if (text == "LoadChunkPackDownloads")
-						{
-							this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
-						}
-					}
-				}
-				else if (text == "RefreshChunkPacksInCampaignsYesNo")
-				{
-					this.RefreshChunkPacksInCampaigns();
-				}
-			}
-			else if (text == "NewChunk")
-			{
-				this.initialSelection.SetActive(true);
-				this.DeactivateLoadMenu();
-			}
-		}
-		else if (num <= 2958517023U)
-		{
-			if (num <= 2593254709U)
-			{
-				if (num <= 2416514990U)
-				{
-					if (num != 2329207491U)
-					{
-						if (num == 2416514990U)
-						{
-							if (text == "RefreshChunksInLevelsYesNo")
-							{
-								this.RefreshChunksInLevels();
-							}
-						}
-					}
-					else if (text == "Chunks")
-					{
-						this.PressedChunksButton2();
-						this.initialSelection.SetActive(true);
-					}
-				}
-				else if (num != 2569092148U)
-				{
-					if (num == 2593254709U)
-					{
-						if (text == "RefreshLevelsInCampaignsYesNo")
-						{
-							this.RefreshLevelsInCampaigns();
-						}
-					}
-				}
-				else if (text == "OverwriteFile")
-				{
-					this.extraBackground.SetActive(true);
-				}
-			}
-			else if (num <= 2669881033U)
-			{
-				if (num != 2647504915U)
-				{
-					if (num == 2669881033U)
-					{
-						if (text == "RefreshChunksPackYesNo")
-						{
-							this.RefreshChunksPack();
-						}
-					}
-				}
-				else if (text == "ExtractChunksPackYesNo")
-				{
-					this.ExtractChunksPack();
-				}
-			}
-			else if (num != 2709745652U)
-			{
-				if (num == 2958517023U)
-				{
-					if (text == "RefreshChunkPacksYesNo")
-					{
-						this.RefreshChunkPacks();
-					}
-				}
-			}
-			else if (text == "LoadCampaigns")
-			{
-				this.PressedLoadCampaignButton(this.yesNoButtonHelper);
-			}
-		}
-		else if (num <= 3512965464U)
-		{
-			if (num <= 3100712664U)
-			{
-				if (num != 3045685468U)
-				{
-					if (num == 3100712664U)
-					{
-						if (text == "LoadCampaignDownloads")
-						{
-							this.PressedLoadCampaignButton(this.yesNoButtonHelper);
-						}
-					}
-				}
-				else if (text == "LoadChunkFromFile")
-				{
-					this.LoadChunkFromFile(this.yesNoInfo, this.yesNoButtonHelper);
-				}
-			}
-			else if (num != 3509714934U)
-			{
-				if (num == 3512965464U)
-				{
-					if (text == "LoadChunkFromPrefab")
-					{
-						this.LoadChunkFromPrefab(this.yesNoInfo, this.yesNoButtonHelper);
-					}
-				}
-			}
-			else if (text == "LoadLevels")
-			{
-				this.PressedLoadLevelButton(this.yesNoButtonHelper);
-			}
-		}
-		else if (num <= 3881513226U)
-		{
-			if (num != 3696954462U)
-			{
-				if (num == 3881513226U)
-				{
-					if (text == "Levels")
-					{
-						this.PressedLevelsButton2();
-					}
-				}
-			}
-			else if (text == "RefreshChunksYesNo")
-			{
-				this.RefreshChunks();
-			}
-		}
-		else if (num != 3895213197U)
-		{
-			if (num != 4193566876U)
-			{
-				if (num == 4261451079U)
-				{
-					if (text == "NewCampaign")
-					{
-						this.PressedCampaignsButton2();
-						this.DeactivateLoadMenu();
-					}
-				}
-			}
-			else if (text == "LoadChunkPacks")
-			{
-				this.PressedLoadChunkPackButton(this.yesNoButtonHelper);
-			}
-		}
-		else if (text == "RefreshLevelsYesNo")
-		{
-			this.RefreshLevels();
 		}
 		this.recentYesNoChoice = true;
 		this.yesNoSelection.SetActive(false);
@@ -13598,7 +13690,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	public void PressedNoButton()
 	{
 		string text = this.yesNoType;
-		if (text == "OverwriteFile")
+		if (text != null && text == "OverwriteFile")
 		{
 			this.extraBackground.SetActive(true);
 		}
@@ -13636,85 +13728,88 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	{
 		List<LevelEditorTile> list = null;
 		string text = this.currentLayer;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 3130396144U)
+		if (text != null)
 		{
-			if (num <= 327693362U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 3130396144U)
 			{
-				if (num != 136869387U)
+				if (num <= 327693362U)
 				{
-					if (num == 327693362U)
+					if (num != 136869387U)
 					{
-						if (text == "Walls")
+						if (num == 327693362U)
 						{
-							list = this.wallTiles;
+							if (text == "Walls")
+							{
+								list = this.wallTiles;
+							}
+						}
+					}
+					else if (text == "Objects")
+					{
+						list = this.objectTiles;
+					}
+				}
+				else if (num != 1096112509U)
+				{
+					if (num != 1176342516U)
+					{
+						if (num == 3130396144U)
+						{
+							if (text == "PatrolPoints")
+							{
+								list = this.patrolPointTiles;
+							}
+						}
+					}
+					else if (text == "Lights")
+					{
+						list = this.lightTiles;
+					}
+				}
+				else if (text == "Level")
+				{
+					list = this.chunkTiles;
+				}
+			}
+			else if (num <= 3761649711U)
+			{
+				if (num != 3393614922U)
+				{
+					if (num == 3761649711U)
+					{
+						if (text == "Items")
+						{
+							list = this.itemTiles;
 						}
 					}
 				}
-				else if (text == "Objects")
+				else if (text == "Floors")
 				{
-					list = this.objectTiles;
+					list = this.floorTiles;
 				}
 			}
-			else if (num != 1096112509U)
+			else if (num != 3840497896U)
 			{
-				if (num != 1176342516U)
+				if (num != 3857275515U)
 				{
-					if (num == 3130396144U)
+					if (num == 3887043951U)
 					{
-						if (text == "PatrolPoints")
+						if (text == "Agents")
 						{
-							list = this.patrolPointTiles;
+							list = this.agentTiles;
 						}
 					}
 				}
-				else if (text == "Lights")
+				else if (text == "Floors3")
 				{
-					list = this.lightTiles;
+					list = this.floorTiles3;
 				}
 			}
-			else if (text == "Level")
+			else if (text == "Floors2")
 			{
-				list = this.chunkTiles;
+				list = this.floorTiles2;
 			}
-		}
-		else if (num <= 3761649711U)
-		{
-			if (num != 3393614922U)
-			{
-				if (num == 3761649711U)
-				{
-					if (text == "Items")
-					{
-						list = this.itemTiles;
-					}
-				}
-			}
-			else if (text == "Floors")
-			{
-				list = this.floorTiles;
-			}
-		}
-		else if (num != 3840497896U)
-		{
-			if (num != 3857275515U)
-			{
-				if (num == 3887043951U)
-				{
-					if (text == "Agents")
-					{
-						list = this.agentTiles;
-					}
-				}
-			}
-			else if (text == "Floors3")
-			{
-				list = this.floorTiles3;
-			}
-		}
-		else if (text == "Floors2")
-		{
-			list = this.floorTiles2;
 		}
 		foreach (LevelEditorTile levelEditorTile in list)
 		{
@@ -13746,115 +13841,117 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		this.tilemapObjectRenderData.SetActive(false);
 		this.tilemapAgentRenderData.SetActive(false);
 		string text = this.currentLayer;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 3130396144U)
+		if (text != null)
 		{
-			if (num <= 327693362U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 3130396144U)
 			{
-				if (num != 136869387U)
+				if (num <= 327693362U)
 				{
-					if (num != 327693362U)
+					if (num != 136869387U)
+					{
+						if (num != 327693362U)
+						{
+							return;
+						}
+						if (!(text == "Walls"))
+						{
+							return;
+						}
+						this.tilemapWallRenderData.SetActive(true);
+						return;
+					}
+					else
+					{
+						if (!(text == "Objects"))
+						{
+							return;
+						}
+						this.tilemapObjectRenderData.SetActive(true);
+						return;
+					}
+				}
+				else if (num != 1176342516U)
+				{
+					if (num != 3130396144U)
 					{
 						return;
 					}
-					if (!(text == "Walls"))
+					if (!(text == "PatrolPoints"))
 					{
 						return;
 					}
-					this.tilemapWallRenderData.SetActive(true);
+					this.tilemapPatrolPointRenderData.SetActive(true);
 					return;
 				}
 				else
 				{
-					if (!(text == "Objects"))
+					if (!(text == "Lights"))
 					{
 						return;
 					}
-					this.tilemapObjectRenderData.SetActive(true);
+					this.tilemapLightRenderData.SetActive(true);
 					return;
 				}
 			}
-			else if (num != 1176342516U)
+			else if (num <= 3761649711U)
 			{
-				if (num != 3130396144U)
+				if (num != 3393614922U)
 				{
+					if (num != 3761649711U)
+					{
+						return;
+					}
+					if (!(text == "Items"))
+					{
+						return;
+					}
+					this.tilemapItemRenderData.SetActive(true);
+				}
+				else
+				{
+					if (!(text == "Floors"))
+					{
+						return;
+					}
+					this.tilemapFloorRenderData.SetActive(true);
 					return;
 				}
-				if (!(text == "PatrolPoints"))
+			}
+			else if (num != 3840497896U)
+			{
+				if (num != 3857275515U)
 				{
+					if (num != 3887043951U)
+					{
+						return;
+					}
+					if (!(text == "Agents"))
+					{
+						return;
+					}
+					this.tilemapAgentRenderData.SetActive(true);
 					return;
 				}
-				this.tilemapPatrolPointRenderData.SetActive(true);
-				return;
+				else
+				{
+					if (!(text == "Floors3"))
+					{
+						return;
+					}
+					this.tilemapFloor3RenderData.SetActive(true);
+					return;
+				}
 			}
 			else
 			{
-				if (!(text == "Lights"))
+				if (!(text == "Floors2"))
 				{
 					return;
 				}
-				this.tilemapLightRenderData.SetActive(true);
+				this.tilemapFloor2RenderData.SetActive(true);
 				return;
 			}
-		}
-		else if (num <= 3761649711U)
-		{
-			if (num != 3393614922U)
-			{
-				if (num != 3761649711U)
-				{
-					return;
-				}
-				if (!(text == "Items"))
-				{
-					return;
-				}
-				this.tilemapItemRenderData.SetActive(true);
-				return;
-			}
-			else
-			{
-				if (!(text == "Floors"))
-				{
-					return;
-				}
-				this.tilemapFloorRenderData.SetActive(true);
-				return;
-			}
-		}
-		else if (num != 3840497896U)
-		{
-			if (num != 3857275515U)
-			{
-				if (num != 3887043951U)
-				{
-					return;
-				}
-				if (!(text == "Agents"))
-				{
-					return;
-				}
-				this.tilemapAgentRenderData.SetActive(true);
-				return;
-			}
-			else
-			{
-				if (!(text == "Floors3"))
-				{
-					return;
-				}
-				this.tilemapFloor3RenderData.SetActive(true);
-				return;
-			}
-		}
-		else
-		{
-			if (!(text == "Floors2"))
-			{
-				return;
-			}
-			this.tilemapFloor2RenderData.SetActive(true);
-			return;
 		}
 	}
 
@@ -14168,7 +14265,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		{
 			this.gc.staticChunkDifficulty = 1;
 		}
-		this.staticChunkDifficultyText.text = this.gc.nameDB.GetName("Difficulty", "Interface") + ": " + this.gc.staticChunkDifficulty;
+		this.staticChunkDifficultyText.text = this.gc.nameDB.GetName("Difficulty", "Interface") + ": " + this.gc.staticChunkDifficulty.ToString();
 	}
 
 	public void PressedMouseButton(int buttonNum)
@@ -14371,78 +14468,81 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			this.usingSquare = true;
 			tk2dTileMap tk2dTileMap = null;
 			string text = this.currentLayer;
-			uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num5 <= 3130396144U)
+			if (text != null)
 			{
-				if (num5 <= 327693362U)
+				uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
+				if (num5 <= 3130396144U)
 				{
-					if (num5 != 136869387U)
+					if (num5 <= 327693362U)
 					{
-						if (num5 == 327693362U)
+						if (num5 != 136869387U)
 						{
-							if (text == "Walls")
+							if (num5 == 327693362U)
 							{
-								tk2dTileMap = this.tilemapWall;
+								if (text == "Walls")
+								{
+									tk2dTileMap = this.tilemapWall;
+								}
+							}
+						}
+						else if (text == "Objects")
+						{
+							tk2dTileMap = this.tilemapObject;
+						}
+					}
+					else if (num5 != 1176342516U)
+					{
+						if (num5 == 3130396144U)
+						{
+							if (text == "PatrolPoints")
+							{
+								tk2dTileMap = this.tilemapPatrolPoint;
 							}
 						}
 					}
-					else if (text == "Objects")
+					else if (text == "Lights")
 					{
-						tk2dTileMap = this.tilemapObject;
+						tk2dTileMap = this.tilemapLight;
 					}
 				}
-				else if (num5 != 1176342516U)
+				else if (num5 <= 3761649711U)
 				{
-					if (num5 == 3130396144U)
+					if (num5 != 3393614922U)
 					{
-						if (text == "PatrolPoints")
+						if (num5 == 3761649711U)
 						{
-							tk2dTileMap = this.tilemapPatrolPoint;
+							if (text == "Items")
+							{
+								tk2dTileMap = this.tilemapItem;
+							}
 						}
 					}
-				}
-				else if (text == "Lights")
-				{
-					tk2dTileMap = this.tilemapLight;
-				}
-			}
-			else if (num5 <= 3761649711U)
-			{
-				if (num5 != 3393614922U)
-				{
-					if (num5 == 3761649711U)
+					else if (text == "Floors")
 					{
-						if (text == "Items")
-						{
-							tk2dTileMap = this.tilemapItem;
-						}
+						tk2dTileMap = this.tilemapFloor;
 					}
 				}
-				else if (text == "Floors")
+				else if (num5 != 3840497896U)
 				{
-					tk2dTileMap = this.tilemapFloor;
-				}
-			}
-			else if (num5 != 3840497896U)
-			{
-				if (num5 != 3857275515U)
-				{
-					if (num5 == 3887043951U)
+					if (num5 != 3857275515U)
 					{
-						if (text == "Agents")
+						if (num5 == 3887043951U)
 						{
-							tk2dTileMap = this.tilemapAgent;
+							if (text == "Agents")
+							{
+								tk2dTileMap = this.tilemapAgent;
+							}
 						}
 					}
+					else if (text == "Floors3")
+					{
+						tk2dTileMap = this.tilemapFloor3;
+					}
 				}
-				else if (text == "Floors3")
+				else if (text == "Floors2")
 				{
-					tk2dTileMap = this.tilemapFloor3;
+					tk2dTileMap = this.tilemapFloor2;
 				}
-			}
-			else if (text == "Floors2")
-			{
-				tk2dTileMap = this.tilemapFloor2;
 			}
 			for (int k = 0; k < list2.Count; k++)
 			{
@@ -14706,85 +14806,88 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		}
 		List<LevelEditorTile> list = new List<LevelEditorTile>();
 		string text = this.currentLayer;
-		uint num7 = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num7 <= 3130396144U)
+		if (text != null)
 		{
-			if (num7 <= 327693362U)
+			uint num7 = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num7 <= 3130396144U)
 			{
-				if (num7 != 136869387U)
+				if (num7 <= 327693362U)
 				{
-					if (num7 == 327693362U)
+					if (num7 != 136869387U)
 					{
-						if (text == "Walls")
+						if (num7 == 327693362U)
 						{
-							list = this.wallTiles;
+							if (text == "Walls")
+							{
+								list = this.wallTiles;
+							}
+						}
+					}
+					else if (text == "Objects")
+					{
+						list = this.objectTiles;
+					}
+				}
+				else if (num7 != 1096112509U)
+				{
+					if (num7 != 1176342516U)
+					{
+						if (num7 == 3130396144U)
+						{
+							if (text == "PatrolPoints")
+							{
+								list = this.patrolPointTiles;
+							}
+						}
+					}
+					else if (text == "Lights")
+					{
+						list = this.lightTiles;
+					}
+				}
+				else if (text == "Level")
+				{
+					list = this.chunkTiles;
+				}
+			}
+			else if (num7 <= 3761649711U)
+			{
+				if (num7 != 3393614922U)
+				{
+					if (num7 == 3761649711U)
+					{
+						if (text == "Items")
+						{
+							list = this.itemTiles;
 						}
 					}
 				}
-				else if (text == "Objects")
+				else if (text == "Floors")
 				{
-					list = this.objectTiles;
+					list = this.floorTiles;
 				}
 			}
-			else if (num7 != 1096112509U)
+			else if (num7 != 3840497896U)
 			{
-				if (num7 != 1176342516U)
+				if (num7 != 3857275515U)
 				{
-					if (num7 == 3130396144U)
+					if (num7 == 3887043951U)
 					{
-						if (text == "PatrolPoints")
+						if (text == "Agents")
 						{
-							list = this.patrolPointTiles;
+							list = this.agentTiles;
 						}
 					}
 				}
-				else if (text == "Lights")
+				else if (text == "Floors3")
 				{
-					list = this.lightTiles;
+					list = this.floorTiles3;
 				}
 			}
-			else if (text == "Level")
+			else if (text == "Floors2")
 			{
-				list = this.chunkTiles;
+				list = this.floorTiles2;
 			}
-		}
-		else if (num7 <= 3761649711U)
-		{
-			if (num7 != 3393614922U)
-			{
-				if (num7 == 3761649711U)
-				{
-					if (text == "Items")
-					{
-						list = this.itemTiles;
-					}
-				}
-			}
-			else if (text == "Floors")
-			{
-				list = this.floorTiles;
-			}
-		}
-		else if (num7 != 3840497896U)
-		{
-			if (num7 != 3857275515U)
-			{
-				if (num7 == 3887043951U)
-				{
-					if (text == "Agents")
-					{
-						list = this.agentTiles;
-					}
-				}
-			}
-			else if (text == "Floors3")
-			{
-				list = this.floorTiles3;
-			}
-		}
-		else if (text == "Floors2")
-		{
-			list = this.floorTiles2;
 		}
 		for (int i = 0; i < list.Count; i++)
 		{
@@ -14865,13 +14968,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 											{
 												list2.Add(this.chunkTiles[i].chunkID);
 											}
-											Debug.Log(string.Concat(new object[]
-											{
-												"FILL: ",
-												this.chunkTiles[i].posX,
-												", ",
-												this.chunkTiles[i].posY
-											}));
+											Debug.Log("FILL: " + this.chunkTiles[i].posX.ToString() + ", " + this.chunkTiles[i].posY.ToString());
 										}
 									}
 								}
@@ -14886,13 +14983,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 											{
 												list2.Add(this.chunkTiles[j].chunkID);
 											}
-											Debug.Log(string.Concat(new object[]
-											{
-												"FILL: ",
-												this.chunkTiles[j].posX,
-												", ",
-												this.chunkTiles[j].posY
-											}));
+											Debug.Log("FILL: " + this.chunkTiles[j].posX.ToString() + ", " + this.chunkTiles[j].posY.ToString());
 										}
 									}
 								}
@@ -14908,13 +14999,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 										{
 											list2.Add(this.chunkTiles[k].chunkID);
 										}
-										Debug.Log(string.Concat(new object[]
-										{
-											"FILL: ",
-											this.chunkTiles[k].posX,
-											", ",
-											this.chunkTiles[k].posY
-										}));
+										Debug.Log("FILL: " + this.chunkTiles[k].posX.ToString() + ", " + this.chunkTiles[k].posY.ToString());
 									}
 								}
 							}
@@ -14926,25 +15011,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 									{
 										this.chunkTiles[l].chunkMainTile = false;
 										this.ClearTileRanges((int)this.chunkTiles[l].posX, (int)this.chunkTiles[l].posY, this.chunkTiles[l].chunkShape, this.chunkTiles[l].rotation, true);
-										Debug.Log(string.Concat(new object[]
+										Debug.Log(string.Concat(new string[]
 										{
 											"CLEAR MAIN: ",
-											this.chunkTiles[l].posX,
+											this.chunkTiles[l].posX.ToString(),
 											", ",
-											this.chunkTiles[l].posY,
+											this.chunkTiles[l].posY.ToString(),
 											" - Rotation: ",
-											this.chunkTiles[l].rotation
+											this.chunkTiles[l].rotation.ToString()
 										}));
 									}
 									else
 									{
-										Debug.Log(string.Concat(new object[]
-										{
-											"CLEAR EXTRA: ",
-											this.chunkTiles[l].posX,
-											", ",
-											this.chunkTiles[l].posY
-										}));
+										Debug.Log("CLEAR EXTRA: " + this.chunkTiles[l].posX.ToString() + ", " + this.chunkTiles[l].posY.ToString());
 									}
 									this.chunkTiles[l].chunkID = 0;
 									this.chunkTiles[l].chunkShape = 0;
@@ -14998,16 +15077,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 								list[num5].directionX = num2;
 								list[num5].directionY = num3;
 								this.ClearQuest(list[num5]);
-								Debug.Log(string.Concat(new object[]
-								{
-									"FILLED: ",
-									list[num5].posX,
-									" - ",
-									list[num5].posY
-								}));
+								Debug.Log("FILLED: " + list[num5].posX.ToString() + " - " + list[num5].posY.ToString());
 							}
 							bool flag4 = true;
-							Debug.Log(string.Concat(new object[] { "Placing at: ", myTile.posX, ", ", myTile.posY }));
+							Debug.Log("Placing at: " + myTile.posX.ToString() + ", " + myTile.posY.ToString());
 							if (this.tileNameChunk.text == "Randomized11" || this.tileNameChunk.text == "Empty11" || this.tileNameChunk.text == "Randomized12" || this.tileNameChunk.text == "Empty12" || this.tileNameChunk.text == "Randomized22" || this.tileNameChunk.text == "Empty22")
 							{
 								Debug.Log("PLACING: " + this.tileNameChunk.text);
@@ -15122,7 +15195,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 
 	public void ClearTileLevelMode(LevelEditorTile myTile)
 	{
-		Debug.Log("RIGHT-CLICK  TILE: " + myTile.chunkID);
+		Debug.Log("RIGHT-CLICK  TILE: " + myTile.chunkID.ToString());
 		int chunkID = myTile.chunkID;
 		string tileName = myTile.tileName;
 		bool flag = false;
@@ -15134,25 +15207,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 				{
 					this.chunkTiles[i].chunkMainTile = false;
 					this.ClearTileRanges((int)this.chunkTiles[i].posX, (int)this.chunkTiles[i].posY, this.chunkTiles[i].chunkShape, this.chunkTiles[i].rotation, true);
-					Debug.Log(string.Concat(new object[]
+					Debug.Log(string.Concat(new string[]
 					{
 						"CLEAR MAIN: ",
-						this.chunkTiles[i].posX,
+						this.chunkTiles[i].posX.ToString(),
 						", ",
-						this.chunkTiles[i].posY,
+						this.chunkTiles[i].posY.ToString(),
 						" - Rotation: ",
-						this.chunkTiles[i].rotation
+						this.chunkTiles[i].rotation.ToString()
 					}));
 				}
 				else
 				{
-					Debug.Log(string.Concat(new object[]
-					{
-						"CLEAR EXTRA: ",
-						this.chunkTiles[i].posX,
-						", ",
-						this.chunkTiles[i].posY
-					}));
+					Debug.Log("CLEAR EXTRA: " + this.chunkTiles[i].posX.ToString() + ", " + this.chunkTiles[i].posY.ToString());
 				}
 				this.chunkTiles[i].chunkID = 0;
 				this.chunkTiles[i].chunkShape = 0;
@@ -15252,763 +15319,779 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 	public void SetTileImage(LevelEditorTile myTile)
 	{
 		string text = "";
-		string text2 = myTile.tileType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-		if (num <= 1176342516U)
+		string tileType = myTile.tileType;
+		if (tileType != null)
 		{
-			if (num <= 327693362U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(tileType);
+			if (num <= 1176342516U)
 			{
-				if (num != 136869387U)
+				if (num <= 327693362U)
 				{
-					if (num != 327693362U)
+					if (num != 136869387U)
 					{
-						return;
-					}
-					if (!(text2 == "Walls"))
-					{
-						return;
-					}
-					tk2dSpriteCollectionData tk2dSpriteCollectionData = this.wallSprites;
-					text2 = myTile.tileName;
-					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-					if (num <= 1875419527U)
-					{
-						if (num <= 243905110U)
+						if (num != 327693362U)
 						{
-							if (num <= 90943048U)
+							return;
+						}
+						if (!(tileType == "Walls"))
+						{
+							return;
+						}
+						tk2dSpriteCollectionData tk2dSpriteCollectionData = this.wallSprites;
+						string text2 = myTile.tileName;
+						if (text2 != null)
+						{
+							num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+							if (num <= 1875419527U)
 							{
-								if (num != 81868168U)
+								if (num <= 243905110U)
 								{
-									if (num == 90943048U)
+									if (num <= 90943048U)
 									{
-										if (text2 == "WallsBorder")
+										if (num != 81868168U)
+										{
+											if (num == 90943048U)
+											{
+												if (text2 == "WallsBorder")
+												{
+													text = "NewWallsBorder/1";
+													goto IL_0F78;
+												}
+											}
+										}
+										else if (text2 == "Wood")
+										{
+											text = "NewWallsWood/1";
+											goto IL_0F78;
+										}
+									}
+									else if (num != 104588086U)
+									{
+										if (num != 212692823U)
+										{
+											if (num == 243905110U)
+											{
+												if (text2 == "WallsGlass")
+												{
+													text = "WallsGlass/1";
+													goto IL_0F78;
+												}
+											}
+										}
+										else if (text2 == "Border")
 										{
 											text = "NewWallsBorder/1";
-											goto IL_0F51;
+											goto IL_0F78;
 										}
 									}
-								}
-								else if (text2 == "Wood")
-								{
-									text = "NewWallsWood/1";
-									goto IL_0F51;
-								}
-							}
-							else if (num != 104588086U)
-							{
-								if (num != 212692823U)
-								{
-									if (num == 243905110U)
+									else if (text2 == "WallsHideout")
 									{
-										if (text2 == "WallsGlass")
+										text = "Extras/2";
+										goto IL_0F78;
+									}
+								}
+								else if (num <= 1267934388U)
+								{
+									if (num != 392055416U)
+									{
+										if (num != 995443393U)
 										{
-											text = "WallsGlass/1";
-											goto IL_0F51;
+											if (num == 1267934388U)
+											{
+												if (text2 == "WallSteel")
+												{
+													text = "WallTilesSteel/1";
+													goto IL_0F78;
+												}
+											}
 										}
-									}
-								}
-								else if (text2 == "Border")
-								{
-									text = "NewWallsBorder/1";
-									goto IL_0F51;
-								}
-							}
-							else if (text2 == "WallsHideout")
-							{
-								text = "Extras/2";
-								goto IL_0F51;
-							}
-						}
-						else if (num <= 1267934388U)
-						{
-							if (num != 392055416U)
-							{
-								if (num != 995443393U)
-								{
-									if (num == 1267934388U)
-									{
-										if (text2 == "WallSteel")
+										else if (text2 == "WallsNormal")
 										{
-											text = "WallTilesSteel/1";
-											goto IL_0F51;
+											text = "Extras/2";
+											goto IL_0F78;
+										}
+									}
+									else if (text2 == "Cave")
+									{
+										text = "WallsCave/1";
+										goto IL_0F78;
+									}
+								}
+								else if (num != 1490954098U)
+								{
+									if (num != 1843578904U)
+									{
+										if (num == 1875419527U)
+										{
+											if (text2 == "WallBorder")
+											{
+												text = "NewWallsBorder/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "WallWood")
+									{
+										text = "NewWallsWood/1";
+										goto IL_0F78;
+									}
+								}
+								else if (text2 == "Normal")
+								{
+									text = "WallTileMap1-Alt-Large-Desat/1";
+									goto IL_0F78;
+								}
+							}
+							else if (num <= 2545987019U)
+							{
+								if (num <= 2096932994U)
+								{
+									if (num != 1924768331U)
+									{
+										if (num == 2096932994U)
+										{
+											if (text2 == "WallNormal")
+											{
+												text = "WallTileMap1-Alt-Large-Desat/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "WallsWood")
+									{
+										text = "NewWallsWood/1";
+										goto IL_0F78;
+									}
+								}
+								else if (num != 2295761426U)
+								{
+									if (num != 2444222789U)
+									{
+										if (num == 2545987019U)
+										{
+											if (text2 == "Glass")
+											{
+												text = "WallsGlass/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "WallsStrong")
+									{
+										text = "Extras/4";
+										goto IL_0F78;
+									}
+								}
+								else if (text2 == "Hedge")
+								{
+									text = "WallsHedge/1";
+									goto IL_0F78;
+								}
+							}
+							else if (num <= 3040313252U)
+							{
+								if (num != 2625760539U)
+								{
+									if (num != 2998535019U)
+									{
+										if (num == 3040313252U)
+										{
+											if (text2 == "Steel")
+											{
+												text = "WallTilesSteel/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "Bars")
+									{
+										text = "Extras/1";
+										goto IL_0F78;
+									}
+								}
+								else if (text2 == "WallGlass")
+								{
+									text = "WallsGlass/1";
+									goto IL_0F78;
+								}
+							}
+							else if (num != 3478960194U)
+							{
+								if (num != 3586721737U)
+								{
+									if (num == 3890724716U)
+									{
+										if (text2 == "BarbedWire")
+										{
+											text = "Extras/0";
+											goto IL_0F78;
 										}
 									}
 								}
-								else if (text2 == "WallsNormal")
+								else if (text2 == "WallsSteel")
 								{
-									text = "Extras/2";
-									goto IL_0F51;
+									text = "WallTilesSteel/1";
+									goto IL_0F78;
 								}
 							}
-							else if (text2 == "Cave")
+							else if (text2 == "WallsWeak")
 							{
-								text = "WallsCave/1";
-								goto IL_0F51;
+								text = "Extras/3";
+								goto IL_0F78;
 							}
 						}
-						else if (num != 1490954098U)
+						text = "WallsNormalDowntown/0";
+					}
+					else
+					{
+						if (!(tileType == "Objects"))
 						{
-							if (num != 1843578904U)
+							return;
+						}
+						tk2dSpriteCollectionData tk2dSpriteCollectionData2 = this.objectSprites;
+						text = myTile.tileName;
+						string text2 = myTile.tileName;
+						if (text2 != null)
+						{
+							num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+							if (num <= 2998535019U)
 							{
-								if (num == 1875419527U)
+								if (num <= 673713699U)
 								{
-									if (text2 == "WallBorder")
+									if (num != 33088609U)
 									{
-										text = "NewWallsBorder/1";
-										goto IL_0F51;
+										if (num == 673713699U)
+										{
+											if (text2 == "MovieScreen")
+											{
+												text = "MovieScreenEW";
+											}
+										}
+									}
+									else if (text2 == "SwitchFloor")
+									{
+										text = "SwitchFloorEditor";
+									}
+								}
+								else if (num != 1480537457U)
+								{
+									if (num == 2998535019U)
+									{
+										if (text2 == "Bars")
+										{
+											text = "BarsEW";
+										}
+									}
+								}
+								else if (text2 == "EventTriggerFloor")
+								{
+									text = "SwitchFloorEditor";
+								}
+							}
+							else if (num <= 3884331517U)
+							{
+								if (num != 3515270362U)
+								{
+									if (num == 3884331517U)
+									{
+										if (text2 == "Window")
+										{
+											text = "Window2";
+										}
+									}
+								}
+								else if (text2 == "LaserEmitter")
+								{
+									text = "LaserEmitterS";
+								}
+							}
+							else if (num != 3890724716U)
+							{
+								if (num == 4228854723U)
+								{
+									if (text2 == "Counter")
+									{
+										text = "CounterEW";
 									}
 								}
 							}
-							else if (text2 == "WallWood")
+							else if (text2 == "BarbedWire")
 							{
-								text = "NewWallsWood/1";
-								goto IL_0F51;
+								text = "BarbedWireEW";
 							}
 						}
-						else if (text2 == "Normal")
+						if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0 && text != "Safe")
 						{
-							text = "WallTileMap1-Alt-Large-Desat/1";
-							goto IL_0F51;
+							text = "TrashCan-Old";
 						}
 					}
-					else if (num <= 2545987019U)
-					{
-						if (num <= 2096932994U)
-						{
-							if (num != 1924768331U)
-							{
-								if (num == 2096932994U)
-								{
-									if (text2 == "WallNormal")
-									{
-										text = "WallTileMap1-Alt-Large-Desat/1";
-										goto IL_0F51;
-									}
-								}
-							}
-							else if (text2 == "WallsWood")
-							{
-								text = "NewWallsWood/1";
-								goto IL_0F51;
-							}
-						}
-						else if (num != 2295761426U)
-						{
-							if (num != 2444222789U)
-							{
-								if (num == 2545987019U)
-								{
-									if (text2 == "Glass")
-									{
-										text = "WallsGlass/1";
-										goto IL_0F51;
-									}
-								}
-							}
-							else if (text2 == "WallsStrong")
-							{
-								text = "Extras/4";
-								goto IL_0F51;
-							}
-						}
-						else if (text2 == "Hedge")
-						{
-							text = "WallsHedge/1";
-							goto IL_0F51;
-						}
-					}
-					else if (num <= 3040313252U)
-					{
-						if (num != 2625760539U)
-						{
-							if (num != 2998535019U)
-							{
-								if (num == 3040313252U)
-								{
-									if (text2 == "Steel")
-									{
-										text = "WallTilesSteel/1";
-										goto IL_0F51;
-									}
-								}
-							}
-							else if (text2 == "Bars")
-							{
-								text = "Extras/1";
-								goto IL_0F51;
-							}
-						}
-						else if (text2 == "WallGlass")
-						{
-							text = "WallsGlass/1";
-							goto IL_0F51;
-						}
-					}
-					else if (num != 3478960194U)
-					{
-						if (num != 3586721737U)
-						{
-							if (num == 3890724716U)
-							{
-								if (text2 == "BarbedWire")
-								{
-									text = "Extras/0";
-									goto IL_0F51;
-								}
-							}
-						}
-						else if (text2 == "WallsSteel")
-						{
-							text = "WallTilesSteel/1";
-							goto IL_0F51;
-						}
-					}
-					else if (text2 == "WallsWeak")
-					{
-						text = "Extras/3";
-						goto IL_0F51;
-					}
-					text = "WallsNormalDowntown/0";
 				}
 				else
 				{
-					if (!(text2 == "Objects"))
+					if (num == 1096112509U)
+					{
+						tileType == "Level";
+						return;
+					}
+					if (num != 1176342516U)
 					{
 						return;
 					}
-					tk2dSpriteCollectionData tk2dSpriteCollectionData2 = this.objectSprites;
-					text = myTile.tileName;
-					text2 = myTile.tileName;
-					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-					if (num <= 2998535019U)
+					if (!(tileType == "Lights"))
 					{
-						if (num <= 673713699U)
+						return;
+					}
+					tk2dSpriteCollectionData tk2dSpriteCollectionData3 = this.interfaceSprites;
+					text = "PlayerPosition4";
+				}
+			}
+			else if (num <= 3393614922U)
+			{
+				if (num != 3130396144U)
+				{
+					if (num != 3393614922U)
+					{
+						return;
+					}
+					if (!(tileType == "Floors"))
+					{
+						return;
+					}
+					tk2dSpriteCollectionData tk2dSpriteCollectionData4 = this.floorSprites;
+					string text2 = myTile.tileName;
+					if (text2 != null)
+					{
+						num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+						if (num <= 2166136261U)
 						{
-							if (num != 33088609U)
+							if (num <= 897951752U)
 							{
-								if (num == 673713699U)
+								if (num <= 402416612U)
 								{
-									if (text2 == "MovieScreen")
+									if (num != 165498750U)
 									{
-										text = "MovieScreenEW";
+										if (num != 218253403U)
+										{
+											if (num == 402416612U)
+											{
+												if (text2 == "CasinoFloor")
+												{
+													text = "T_OfficeFloor/1";
+													goto IL_0F78;
+												}
+											}
+										}
+										else if (text2 == "HideoutFloor")
+										{
+											text = "T_HideoutFloor/1";
+											goto IL_0F78;
+										}
+									}
+									else if (text2 == "ArenaFloor")
+									{
+										text = "Extras/2";
+										goto IL_0F78;
 									}
 								}
-							}
-							else if (text2 == "SwitchFloor")
-							{
-								text = "SwitchFloorEditor";
-							}
-						}
-						else if (num != 1480537457U)
-						{
-							if (num == 2998535019U)
-							{
-								if (text2 == "Bars")
+								else if (num != 513043802U)
 								{
-									text = "BarsEW";
-								}
-							}
-						}
-						else if (text2 == "EventTriggerFloor")
-						{
-							text = "SwitchFloorEditor";
-						}
-					}
-					else if (num <= 3884331517U)
-					{
-						if (num != 3515270362U)
-						{
-							if (num == 3884331517U)
-							{
-								if (text2 == "Window")
-								{
-									text = "Window2";
-								}
-							}
-						}
-						else if (text2 == "LaserEmitter")
-						{
-							text = "LaserEmitterS";
-						}
-					}
-					else if (num != 3890724716U)
-					{
-						if (num == 4228854723U)
-						{
-							if (text2 == "Counter")
-							{
-								text = "CounterEW";
-							}
-						}
-					}
-					else if (text2 == "BarbedWire")
-					{
-						text = "BarbedWireEW";
-					}
-					if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0 && text != "Safe")
-					{
-						text = "TrashCan-Old";
-					}
-				}
-			}
-			else
-			{
-				if (num == 1096112509U)
-				{
-					text2 == "Level";
-					return;
-				}
-				if (num != 1176342516U)
-				{
-					return;
-				}
-				if (!(text2 == "Lights"))
-				{
-					return;
-				}
-				tk2dSpriteCollectionData tk2dSpriteCollectionData3 = this.interfaceSprites;
-				text = "PlayerPosition4";
-			}
-		}
-		else if (num <= 3393614922U)
-		{
-			if (num != 3130396144U)
-			{
-				if (num != 3393614922U)
-				{
-					return;
-				}
-				if (!(text2 == "Floors"))
-				{
-					return;
-				}
-				tk2dSpriteCollectionData tk2dSpriteCollectionData4 = this.floorSprites;
-				text2 = myTile.tileName;
-				num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num <= 2166136261U)
-				{
-					if (num <= 897951752U)
-					{
-						if (num <= 402416612U)
-						{
-							if (num != 165498750U)
-							{
-								if (num != 218253403U)
-								{
-									if (num == 402416612U)
+									if (num != 787650411U)
 									{
-										if (text2 == "CasinoFloor")
+										if (num == 897951752U)
 										{
-											text = "T_OfficeFloor/1";
-											goto IL_0F51;
+											if (text2 == "DrugDenFloor")
+											{
+												text = "T_DrugDen_Floor/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "Hole")
+									{
+										text = "T_Hole1/2";
+										goto IL_0F78;
+									}
+								}
+								else if (text2 == "ClearFloor2")
+								{
+									text = "Extras/2";
+									goto IL_0F78;
+								}
+							}
+							else if (num <= 1460109857U)
+							{
+								if (num != 901913932U)
+								{
+									if (num != 972091741U)
+									{
+										if (num == 1460109857U)
+										{
+											if (text2 == "OfficeFloor")
+											{
+												text = "T_OfficeFloor2/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "FlamePit")
+									{
+										text = "T_Industrial/2";
+										goto IL_0F78;
+									}
+								}
+								else if (text2 == "ClearFloor")
+								{
+									text = "Extras/2";
+									goto IL_0F78;
+								}
+							}
+							else if (num <= 1771158778U)
+							{
+								if (num != 1490954098U)
+								{
+									if (num == 1771158778U)
+									{
+										if (text2 == "MetalFloor")
+										{
+											text = "T_MetalFloor/1";
+											goto IL_0F78;
 										}
 									}
 								}
-								else if (text2 == "HideoutFloor")
+								else if (text2 == "Normal")
 								{
-									text = "T_HideoutFloor/1";
-									goto IL_0F51;
+									text = "T_WoodFloor/1";
+									goto IL_0F78;
 								}
 							}
-							else if (text2 == "ArenaFloor")
+							else if (num != 2139095816U)
 							{
-								text = "Extras/2";
-								goto IL_0F51;
-							}
-						}
-						else if (num != 513043802U)
-						{
-							if (num != 787650411U)
-							{
-								if (num == 897951752U)
+								if (num == 2166136261U)
 								{
-									if (text2 == "DrugDenFloor")
+									if (text2 != null)
 									{
-										text = "T_DrugDen_Floor/1";
-										goto IL_0F51;
+										if (text2.Length == 0)
+										{
+											text = "GreyTile/1";
+											goto IL_0F78;
+										}
 									}
 								}
 							}
-							else if (text2 == "Hole")
+							else if (text2 == "PrisonFloor")
 							{
-								text = "T_Hole1/2";
-								goto IL_0F51;
+								text = "T_Prison_Floor/1";
+								goto IL_0F78;
 							}
 						}
-						else if (text2 == "ClearFloor2")
+						else if (num <= 3017304195U)
 						{
-							text = "Extras/2";
-							goto IL_0F51;
-						}
-					}
-					else if (num <= 1460109857U)
-					{
-						if (num != 901913932U)
-						{
-							if (num != 972091741U)
+							if (num <= 2261389733U)
 							{
-								if (num == 1460109857U)
+								if (num != 2177518981U)
 								{
-									if (text2 == "OfficeFloor")
+									if (num != 2253904741U)
 									{
-										text = "T_OfficeFloor2/1";
-										goto IL_0F51;
+										if (num == 2261389733U)
+										{
+											if (text2 == "FactoryFloor")
+											{
+												text = "T_Factory_Floor/1";
+												goto IL_0F78;
+											}
+										}
+									}
+									else if (text2 == "Rug")
+									{
+										text = "Extras/0";
+										goto IL_0F78;
+									}
+								}
+								else if (text2 == "ConveyorBelt")
+								{
+									text = "T_ConveyorBelt/1";
+									goto IL_0F78;
+								}
+							}
+							else if (num <= 2831163851U)
+							{
+								if (num != 2377549183U)
+								{
+									if (num == 2831163851U)
+									{
+										if (text2 == "ArmoryFloor")
+										{
+											text = "T_HideoutFloor/1";
+											goto IL_0F78;
+										}
+									}
+								}
+								else if (text2 == "HospitalFloor")
+								{
+									text = "T_Hospital_Floor/1";
+									goto IL_0F78;
+								}
+							}
+							else if (num != 2891495042U)
+							{
+								if (num == 3017304195U)
+								{
+									if (text2 == "SpawnerFloor")
+									{
+										text = "T_WoodFloor/1";
+										goto IL_0F78;
 									}
 								}
 							}
-							else if (text2 == "FlamePit")
+							else if (text2 == "GreyTile")
 							{
-								text = "T_Industrial/2";
-								goto IL_0F51;
+								goto IL_0F78;
 							}
 						}
-						else if (text2 == "ClearFloor")
+						else if (num <= 3580699424U)
 						{
-							text = "Extras/2";
-							goto IL_0F51;
-						}
-					}
-					else if (num <= 1771158778U)
-					{
-						if (num != 1490954098U)
-						{
-							if (num == 1771158778U)
+							if (num != 3141381387U)
 							{
-								if (text2 == "MetalFloor")
+								if (num != 3361298074U)
 								{
-									text = "T_MetalFloor/1";
-									goto IL_0F51;
-								}
-							}
-						}
-						else if (text2 == "Normal")
-						{
-							text = "T_WoodFloor/1";
-							goto IL_0F51;
-						}
-					}
-					else if (num != 2139095816U)
-					{
-						if (num == 2166136261U)
-						{
-							if (text2 != null)
-							{
-								if (text2.Length == 0)
-								{
-									text = "GreyTile/1";
-									goto IL_0F51;
-								}
-							}
-						}
-					}
-					else if (text2 == "PrisonFloor")
-					{
-						text = "T_Prison_Floor/1";
-						goto IL_0F51;
-					}
-				}
-				else if (num <= 3017304195U)
-				{
-					if (num <= 2261389733U)
-					{
-						if (num != 2177518981U)
-						{
-							if (num != 2253904741U)
-							{
-								if (num == 2261389733U)
-								{
-									if (text2 == "FactoryFloor")
+									if (num == 3580699424U)
 									{
-										text = "T_Factory_Floor/1";
-										goto IL_0F51;
+										if (text2 == "Ice")
+										{
+											text = "T_IceLake/15";
+											goto IL_0F78;
+										}
+									}
+								}
+								else if (text2 == "Disposal")
+								{
+									text = "Extras/1";
+									goto IL_0F78;
+								}
+							}
+							else if (text2 == "BankFloor")
+							{
+								text = "T_HideoutFloor/1";
+								goto IL_0F78;
+							}
+						}
+						else if (num <= 3625141040U)
+						{
+							if (num != 3593819824U)
+							{
+								if (num == 3625141040U)
+								{
+									if (text2 == "Bridge")
+									{
+										goto IL_0F78;
 									}
 								}
 							}
-							else if (text2 == "Rug")
+							else if (text2 == "Water")
 							{
-								text = "Extras/0";
-								goto IL_0F51;
+								text = "T_Lake/16";
+								goto IL_0F78;
 							}
 						}
-						else if (text2 == "ConveyorBelt")
+						else if (num != 3811379713U)
 						{
-							text = "T_ConveyorBelt/1";
-							goto IL_0F51;
-						}
-					}
-					else if (num <= 2831163851U)
-					{
-						if (num != 2377549183U)
-						{
-							if (num == 2831163851U)
+							if (num == 4198897059U)
 							{
-								if (text2 == "ArmoryFloor")
+								if (text2 == "WoodSlats")
 								{
-									text = "T_HideoutFloor/1";
-									goto IL_0F51;
+									text = "WoodSlats/1";
+									goto IL_0F78;
 								}
 							}
 						}
-						else if (text2 == "HospitalFloor")
+						else if (text2 == "PoliceStationFloor")
 						{
-							text = "T_Hospital_Floor/1";
-							goto IL_0F51;
+							text = "T_HideoutFloor/1";
+							goto IL_0F78;
 						}
 					}
-					else if (num != 2891495042U)
+					text = "T_" + myTile.tileName + "/1";
+					if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0)
 					{
-						if (num == 3017304195U)
-						{
-							if (text2 == "SpawnerFloor")
-							{
-								text = "T_WoodFloor/1";
-								goto IL_0F51;
-							}
-						}
-					}
-					else if (text2 == "GreyTile")
-					{
-						goto IL_0F51;
+						text = "GreyTile/1";
 					}
 				}
-				else if (num <= 3580699424U)
+				else
 				{
-					if (num != 3141381387U)
+					if (!(tileType == "PatrolPoints"))
 					{
-						if (num != 3361298074U)
-						{
-							if (num == 3580699424U)
-							{
-								if (text2 == "Ice")
-								{
-									text = "T_IceLake/15";
-									goto IL_0F51;
-								}
-							}
-						}
-						else if (text2 == "Disposal")
-						{
-							text = "Extras/1";
-							goto IL_0F51;
-						}
+						return;
 					}
-					else if (text2 == "BankFloor")
-					{
-						text = "T_HideoutFloor/1";
-						goto IL_0F51;
-					}
-				}
-				else if (num <= 3625141040U)
-				{
-					if (num != 3593819824U)
-					{
-						if (num == 3625141040U)
-						{
-							if (text2 == "Bridge")
-							{
-								goto IL_0F51;
-							}
-						}
-					}
-					else if (text2 == "Water")
-					{
-						text = "T_Lake/16";
-						goto IL_0F51;
-					}
-				}
-				else if (num != 3811379713U)
-				{
-					if (num == 4198897059U)
-					{
-						if (text2 == "WoodSlats")
-						{
-							text = "WoodSlats/1";
-							goto IL_0F51;
-						}
-					}
-				}
-				else if (text2 == "PoliceStationFloor")
-				{
-					text = "T_HideoutFloor/1";
-					goto IL_0F51;
-				}
-				text = "T_" + myTile.tileName + "/1";
-				if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0)
-				{
-					text = "GreyTile/1";
+					tk2dSpriteCollectionData tk2dSpriteCollectionData5 = this.interfaceSprites;
+					text = "PlayerIdentifier1";
 				}
 			}
-			else
+			else if (num != 3761649711U)
 			{
-				if (!(text2 == "PatrolPoints"))
+				if (num != 3887043951U)
 				{
 					return;
 				}
-				tk2dSpriteCollectionData tk2dSpriteCollectionData5 = this.interfaceSprites;
-				text = "PlayerIdentifier1";
-			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num != 3887043951U)
-			{
-				return;
-			}
-			if (!(text2 == "Agents"))
-			{
-				return;
-			}
-			tk2dSpriteCollectionData tk2dSpriteCollectionData6 = this.agentSprites;
-			text = myTile.tileName + "S";
-			if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0)
-			{
-				text = "G_ResistanceLeaderS";
-				for (int i = 0; i < this.customCharacterList.Count; i++)
+				if (!(tileType == "Agents"))
 				{
-					if (this.customCharacterList[i].characterName == myTile.tileName)
+					return;
+				}
+				tk2dSpriteCollectionData tk2dSpriteCollectionData6 = this.agentSprites;
+				text = myTile.tileName + "S";
+				if (myTile.spriteCollectionData.GetSpriteIdByName(text) == 0)
+				{
+					text = "G_ResistanceLeaderS";
+					for (int i = 0; i < this.customCharacterList.Count; i++)
 					{
-						text = this.customCharacterList[i].bodyType + "S";
-						break;
+						if (this.customCharacterList[i].characterName == myTile.tileName)
+						{
+							text = this.customCharacterList[i].bodyType + "S";
+							break;
+						}
 					}
 				}
-			}
-			text2 = myTile.tileName;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 1753116847U)
-			{
-				if (num <= 803362306U)
+				string text2 = myTile.tileName;
+				if (text2 != null)
 				{
-					if (num != 54158495U)
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 1753116847U)
 					{
-						if (num != 640617991U)
+						if (num <= 803362306U)
 						{
-							if (num == 803362306U)
+							if (num != 54158495U)
 							{
-								if (text2 == "SlumsAgent")
+								if (num != 640617991U)
+								{
+									if (num == 803362306U)
+									{
+										if (text2 == "SlumsAgent")
+										{
+											text = "HoboS";
+										}
+									}
+								}
+								else if (text2 == "IndustrialAgent")
 								{
 									text = "HoboS";
 								}
 							}
-						}
-						else if (text2 == "IndustrialAgent")
-						{
-							text = "HoboS";
-						}
-					}
-					else if (text2 == "ParkHomeAgent")
-					{
-						text = "HoboS";
-					}
-				}
-				else if (num <= 1363246838U)
-				{
-					if (num != 1107232091U)
-					{
-						if (num == 1363246838U)
-						{
-							if (text2 == "DowntownAgent")
+							else if (text2 == "ParkHomeAgent")
 							{
 								text = "HoboS";
 							}
 						}
-					}
-					else if (text2 == "LabSpecimens")
-					{
-						text = "GorillaS";
-					}
-				}
-				else if (num != 1658111777U)
-				{
-					if (num == 1753116847U)
-					{
-						if (text2 == "Kidnapped")
+						else if (num <= 1363246838U)
 						{
-							text = "HackerS";
-						}
-					}
-				}
-				else if (text2 == "HooligansNoGangbangers")
-				{
-					text = "ThiefS";
-				}
-			}
-			else if (num <= 2425322005U)
-			{
-				if (num <= 2065336341U)
-				{
-					if (num != 2033776737U)
-					{
-						if (num == 2065336341U)
-						{
-							if (text2 == "UptownAgent")
+							if (num != 1107232091U)
 							{
-								text = "HoboS";
+								if (num == 1363246838U)
+								{
+									if (text2 == "DowntownAgent")
+									{
+										text = "HoboS";
+									}
+								}
+							}
+							else if (text2 == "LabSpecimens")
+							{
+								text = "GorillaS";
 							}
 						}
-					}
-					else if (text2 == "Hooligans")
-					{
-						text = "GangbangerS";
-					}
-				}
-				else if (num != 2116343634U)
-				{
-					if (num == 2425322005U)
-					{
-						if (text2 == "CopB")
+						else if (num != 1658111777U)
 						{
-							text = "Cop2";
+							if (num == 1753116847U)
+							{
+								if (text2 == "Kidnapped")
+								{
+									text = "HackerS";
+								}
+							}
 						}
-					}
-				}
-				else if (text2 == "ParkAgent")
-				{
-					text = "HoboS";
-				}
-			}
-			else if (num <= 3241156844U)
-			{
-				if (num != 3097142264U)
-				{
-					if (num == 3241156844U)
-					{
-						if (text2 == "HideoutAgent")
+						else if (text2 == "HooligansNoGangbangers")
 						{
 							text = "ThiefS";
 						}
 					}
-				}
-				else if (text2 == "UptownHomeAgent")
-				{
-					text = "UpperCrusterS";
-				}
-			}
-			else if (num != 4180221561U)
-			{
-				if (num == 4193902798U)
-				{
-					if (text2 == "GuardType")
+					else if (num <= 2425322005U)
 					{
-						text = "GuardS";
+						if (num <= 2065336341U)
+						{
+							if (num != 2033776737U)
+							{
+								if (num == 2065336341U)
+								{
+									if (text2 == "UptownAgent")
+									{
+										text = "HoboS";
+									}
+								}
+							}
+							else if (text2 == "Hooligans")
+							{
+								text = "GangbangerS";
+							}
+						}
+						else if (num != 2116343634U)
+						{
+							if (num == 2425322005U)
+							{
+								if (text2 == "CopB")
+								{
+									text = "Cop2";
+								}
+							}
+						}
+						else if (text2 == "ParkAgent")
+						{
+							text = "HoboS";
+						}
+					}
+					else if (num <= 3241156844U)
+					{
+						if (num != 3097142264U)
+						{
+							if (num == 3241156844U)
+							{
+								if (text2 == "HideoutAgent")
+								{
+									text = "ThiefS";
+								}
+							}
+						}
+						else if (text2 == "UptownHomeAgent")
+						{
+							text = "UpperCrusterS";
+						}
+					}
+					else if (num != 4180221561U)
+					{
+						if (num == 4193902798U)
+						{
+							if (text2 == "GuardType")
+							{
+								text = "GuardS";
+							}
+						}
+					}
+					else if (text2 == "CaveAgent")
+					{
+						text = "GorillaS";
 					}
 				}
 			}
-			else if (text2 == "CaveAgent")
+			else
 			{
-				text = "GorillaS";
+				if (!(tileType == "Items"))
+				{
+					return;
+				}
+				tk2dSpriteCollectionData tk2dSpriteCollectionData7 = this.itemSprites;
+				text = myTile.tileName;
 			}
+			IL_0F78:
+			myTile.tileMap.SetTile((int)myTile.posX, (int)myTile.posY, 0, myTile.spriteCollectionData.GetSpriteIdByName(text));
+			return;
 		}
-		else
-		{
-			if (!(text2 == "Items"))
-			{
-				return;
-			}
-			tk2dSpriteCollectionData tk2dSpriteCollectionData7 = this.itemSprites;
-			text = myTile.tileName;
-		}
-		IL_0F51:
-		myTile.tileMap.SetTile((int)myTile.posX, (int)myTile.posY, 0, myTile.spriteCollectionData.GetSpriteIdByName(text));
 	}
 
 	private void FixedUpdate()
@@ -16458,271 +16541,274 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
 		string text2 = this.scrollingMenuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-		if (num <= 2905516321U)
+		if (text2 != null)
 		{
-			if (num <= 1600381704U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+			if (num <= 2905516321U)
 			{
-				if (num <= 1127427638U)
+				if (num <= 1600381704U)
 				{
-					if (num != 223554399U)
+					if (num <= 1127427638U)
 					{
-						if (num != 1083798068U)
+						if (num != 223554399U)
 						{
-							if (num == 1127427638U)
+							if (num != 1083798068U)
 							{
-								if (text2 == "LoadQuests")
+								if (num == 1127427638U)
 								{
-									this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadQuests", "Interface");
+									if (text2 == "LoadQuests")
+									{
+										this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadQuests", "Interface");
+									}
+								}
+							}
+							else if (text2 == "LoadDifficulty")
+							{
+								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadDifficulty", "Interface");
+							}
+						}
+						else if (text2 == "LoadLevelThemes")
+						{
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadLevelThemes", "Interface");
+						}
+					}
+					else if (num <= 1231018285U)
+					{
+						if (num != 1205583219U)
+						{
+							if (num == 1231018285U)
+							{
+								if (text2 == "LoadChunkPackChunks")
+								{
+									this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkPackChunks", "Interface");
 								}
 							}
 						}
-						else if (text2 == "LoadDifficulty")
+						else if (text2 == "LoadRandomizeQuests")
 						{
-							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadDifficulty", "Interface");
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_RandomizeQuests", "Interface");
 						}
 					}
-					else if (text2 == "LoadLevelThemes")
+					else if (num != 1435194243U)
 					{
-						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadLevelThemes", "Interface");
-					}
-				}
-				else if (num <= 1231018285U)
-				{
-					if (num != 1205583219U)
-					{
-						if (num == 1231018285U)
+						if (num == 1600381704U)
 						{
-							if (text2 == "LoadChunkPackChunks")
+							if (text2 == "LoadMutatorsLevel")
 							{
-								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkPackChunks", "Interface");
+								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadMutatorsLevel", "Interface");
 							}
 						}
 					}
-					else if (text2 == "LoadRandomizeQuests")
-					{
-						this.loadInstructions.text = this.gc.nameDB.GetName("Help_RandomizeQuests", "Interface");
-					}
-				}
-				else if (num != 1435194243U)
-				{
-					if (num == 1600381704U)
-					{
-						if (text2 == "LoadMutatorsLevel")
-						{
-							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadMutatorsLevel", "Interface");
-						}
-					}
-				}
-				else if (text2 == "LoadChunkPacksToCampaign")
-				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
-					Text text3 = this.loadInstructions;
-					text3.text = text3.text + "\n" + text + "/ChunkPacks/";
-				}
-			}
-			else if (num <= 2345670191U)
-			{
-				if (num <= 1801687413U)
-				{
-					if (num != 1776173043U)
-					{
-						if (num == 1801687413U)
-						{
-							if (text2 == "LoadChunkSpecialType")
-							{
-								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkSpecialType", "Interface");
-							}
-						}
-					}
-					else if (text2 == "LoadDisasters")
-					{
-						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadDisasters", "Interface");
-					}
-				}
-				else if (num != 1903810016U)
-				{
-					if (num == 2345670191U)
-					{
-						if (text2 == "LoadFile")
-						{
-							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
-							Text text4 = this.loadInstructions;
-							text4.text = text4.text + "\n" + text + "/Chunks/";
-						}
-					}
-				}
-				else if (text2 == "LoadChunkPackDownloads")
-				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFileDownloads", "Interface");
-					Text text5 = this.loadInstructions;
-					text5.text = text5.text + "\n" + text + "/ChunkPackDownloads/";
-				}
-			}
-			else if (num <= 2709745652U)
-			{
-				if (num != 2603988992U)
-				{
-					if (num == 2709745652U)
-					{
-						if (text2 == "LoadCampaigns")
-						{
-							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
-							Text text6 = this.loadInstructions;
-							text6.text = text6.text + "\n" + text + "/Campaigns/";
-						}
-					}
-				}
-				else if (text2 == "LoadMusic")
-				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadMusic", "Interface");
-				}
-			}
-			else if (num != 2744137406U)
-			{
-				if (num == 2905516321U)
-				{
-					if (text2 == "LoadChunksPrefab")
-					{
-						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadPrefab", "Interface");
-					}
-				}
-			}
-			else if (text2 == "LoadLevelFeatures")
-			{
-				this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadLevelFeatures", "Interface");
-			}
-		}
-		else if (num <= 3509714934U)
-		{
-			if (num <= 3257979569U)
-			{
-				if (num != 2908750723U)
-				{
-					if (num != 3100712664U)
-					{
-						if (num == 3257979569U)
-						{
-							if (text2 == "LoadAllowTeleport")
-							{
-								this.loadInstructions.text = this.gc.nameDB.GetName("Help_AllowTeleport", "Interface");
-							}
-						}
-					}
-					else if (text2 == "LoadCampaignDownloads")
-					{
-						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFileDownloads", "Interface");
-						Text text7 = this.loadInstructions;
-						text7.text = text7.text + "\n" + text + "/CampaignDownloads/";
-					}
-				}
-				else if (text2 == "LoadUseOnlyChunkPacks")
-				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_UseOnlyChunkPacks", "Interface");
-				}
-			}
-			else if (num <= 3447401193U)
-			{
-				if (num != 3381876856U)
-				{
-					if (num == 3447401193U)
-					{
-						if (text2 == "LoadChunksFile")
-						{
-							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
-							Text text8 = this.loadInstructions;
-							text8.text = text8.text + "\n" + text + "/Chunks/";
-						}
-					}
-				}
-				else if (text2 == "LoadMutatorsCampaign")
-				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadMutatorsCampaign", "Interface");
-				}
-			}
-			else if (num != 3458603520U)
-			{
-				if (num == 3509714934U)
-				{
-					if (text2 == "LoadLevels")
+					else if (text2 == "LoadChunkPacksToCampaign")
 					{
 						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
-						Text text9 = this.loadInstructions;
-						text9.text = text9.text + "\n" + text + "/Levels/";
+						Text text3 = this.loadInstructions;
+						text3.text = text3.text + "\n" + text + "/ChunkPacks/";
 					}
 				}
-			}
-			else if (text2 == "LoadChunkDescription")
-			{
-				this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkDescription", "Interface");
-			}
-		}
-		else if (num <= 4077940055U)
-		{
-			if (num <= 3718711867U)
-			{
-				if (num != 3705160865U)
+				else if (num <= 2345670191U)
 				{
-					if (num == 3718711867U)
+					if (num <= 1801687413U)
 					{
-						if (text2 == "LoadCharactersCampaign")
+						if (num != 1776173043U)
+						{
+							if (num == 1801687413U)
+							{
+								if (text2 == "LoadChunkSpecialType")
+								{
+									this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkSpecialType", "Interface");
+								}
+							}
+						}
+						else if (text2 == "LoadDisasters")
+						{
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadDisasters", "Interface");
+						}
+					}
+					else if (num != 1903810016U)
+					{
+						if (num == 2345670191U)
+						{
+							if (text2 == "LoadFile")
+							{
+								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
+								Text text4 = this.loadInstructions;
+								text4.text = text4.text + "\n" + text + "/Chunks/";
+							}
+						}
+					}
+					else if (text2 == "LoadChunkPackDownloads")
+					{
+						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFileDownloads", "Interface");
+						Text text5 = this.loadInstructions;
+						text5.text = text5.text + "\n" + text + "/ChunkPackDownloads/";
+					}
+				}
+				else if (num <= 2709745652U)
+				{
+					if (num != 2603988992U)
+					{
+						if (num == 2709745652U)
+						{
+							if (text2 == "LoadCampaigns")
+							{
+								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
+								Text text6 = this.loadInstructions;
+								text6.text = text6.text + "\n" + text + "/Campaigns/";
+							}
+						}
+					}
+					else if (text2 == "LoadMusic")
+					{
+						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadMusic", "Interface");
+					}
+				}
+				else if (num != 2744137406U)
+				{
+					if (num == 2905516321U)
+					{
+						if (text2 == "LoadChunksPrefab")
+						{
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadPrefab", "Interface");
+						}
+					}
+				}
+				else if (text2 == "LoadLevelFeatures")
+				{
+					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadLevelFeatures", "Interface");
+				}
+			}
+			else if (num <= 3509714934U)
+			{
+				if (num <= 3257979569U)
+				{
+					if (num != 2908750723U)
+					{
+						if (num != 3100712664U)
+						{
+							if (num == 3257979569U)
+							{
+								if (text2 == "LoadAllowTeleport")
+								{
+									this.loadInstructions.text = this.gc.nameDB.GetName("Help_AllowTeleport", "Interface");
+								}
+							}
+						}
+						else if (text2 == "LoadCampaignDownloads")
+						{
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFileDownloads", "Interface");
+							Text text7 = this.loadInstructions;
+							text7.text = text7.text + "\n" + text + "/CampaignDownloads/";
+						}
+					}
+					else if (text2 == "LoadUseOnlyChunkPacks")
+					{
+						this.loadInstructions.text = this.gc.nameDB.GetName("Help_UseOnlyChunkPacks", "Interface");
+					}
+				}
+				else if (num <= 3447401193U)
+				{
+					if (num != 3381876856U)
+					{
+						if (num == 3447401193U)
+						{
+							if (text2 == "LoadChunksFile")
+							{
+								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
+								Text text8 = this.loadInstructions;
+								text8.text = text8.text + "\n" + text + "/Chunks/";
+							}
+						}
+					}
+					else if (text2 == "LoadMutatorsCampaign")
+					{
+						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadMutatorsCampaign", "Interface");
+					}
+				}
+				else if (num != 3458603520U)
+				{
+					if (num == 3509714934U)
+					{
+						if (text2 == "LoadLevels")
+						{
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
+							Text text9 = this.loadInstructions;
+							text9.text = text9.text + "\n" + text + "/Levels/";
+						}
+					}
+				}
+				else if (text2 == "LoadChunkDescription")
+				{
+					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadChunkDescription", "Interface");
+				}
+			}
+			else if (num <= 4077940055U)
+			{
+				if (num <= 3718711867U)
+				{
+					if (num != 3705160865U)
+					{
+						if (num == 3718711867U)
+						{
+							if (text2 == "LoadCharactersCampaign")
+							{
+								this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCharactersCampaign", "Interface");
+							}
+						}
+					}
+					else if (text2 == "LoadCampaignStack")
+					{
+						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCampaignStack", "Interface");
+					}
+				}
+				else if (num != 3898148871U)
+				{
+					if (num == 4077940055U)
+					{
+						if (text2 == "LoadRandomizeLevelContent")
+						{
+							this.loadInstructions.text = this.gc.nameDB.GetName("Help_RandomizeLevelContent", "Interface");
+						}
+					}
+				}
+				else if (text2 == "LoadPrefab")
+				{
+					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadPrefab", "Interface");
+				}
+			}
+			else if (num <= 4143238187U)
+			{
+				if (num != 4126460568U)
+				{
+					if (num == 4143238187U)
+					{
+						if (text2 == "LoadCharactersCampaign2")
 						{
 							this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCharactersCampaign", "Interface");
 						}
 					}
 				}
-				else if (text2 == "LoadCampaignStack")
+				else if (text2 == "LoadCharactersCampaign3")
 				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCampaignStack", "Interface");
+					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCharactersCampaign", "Interface");
 				}
 			}
-			else if (num != 3898148871U)
+			else if (num != 4193566876U)
 			{
-				if (num == 4077940055U)
+				if (num == 4243903901U)
 				{
-					if (text2 == "LoadRandomizeLevelContent")
-					{
-						this.loadInstructions.text = this.gc.nameDB.GetName("Help_RandomizeLevelContent", "Interface");
-					}
-				}
-			}
-			else if (text2 == "LoadPrefab")
-			{
-				this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadPrefab", "Interface");
-			}
-		}
-		else if (num <= 4143238187U)
-		{
-			if (num != 4126460568U)
-			{
-				if (num == 4143238187U)
-				{
-					if (text2 == "LoadCharactersCampaign2")
+					if (text2 == "LoadCharactersCampaign4")
 					{
 						this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCharactersCampaign", "Interface");
 					}
 				}
 			}
-			else if (text2 == "LoadCharactersCampaign3")
+			else if (text2 == "LoadChunkPacks")
 			{
-				this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCharactersCampaign", "Interface");
+				this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
+				Text text10 = this.loadInstructions;
+				text10.text = text10.text + "\n" + text + "/ChunkPacks/";
 			}
-		}
-		else if (num != 4193566876U)
-		{
-			if (num == 4243903901U)
-			{
-				if (text2 == "LoadCharactersCampaign4")
-				{
-					this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadCharactersCampaign", "Interface");
-				}
-			}
-		}
-		else if (text2 == "LoadChunkPacks")
-		{
-			this.loadInstructions.text = this.gc.nameDB.GetName("Help_LoadFile", "Interface");
-			Text text10 = this.loadInstructions;
-			text10.text = text10.text + "\n" + text + "/ChunkPacks/";
 		}
 		this.loadMenu.gameObject.SetActive(true);
 	}
@@ -16811,383 +16897,263 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			buttonData2.interactable = true;
 			buttonData2.scrollingHighlighted = false;
 			string text2 = this.scrollingMenuType;
-			uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num3 <= 2318836513U)
+			if (text2 != null)
 			{
-				if (num3 <= 1205583219U)
+				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+				if (num3 <= 2318836513U)
 				{
-					if (num3 <= 266717091U)
+					if (num3 <= 1205583219U)
 					{
-						if (num3 <= 223554399U)
+						if (num3 <= 266717091U)
 						{
-							if (num3 != 91262178U)
+							if (num3 <= 223554399U)
 							{
-								if (num3 == 223554399U)
+								if (num3 != 91262178U)
 								{
-									if (text2 == "LoadLevelThemes")
+									if (num3 == 223554399U)
 									{
-										string text3 = "";
-										int num4 = 0;
-										text2 = buttonData2.scrollingButtonType;
-										if (!(text2 == "Slums"))
+										if (text2 == "LoadLevelThemes")
 										{
-											if (!(text2 == "Industrial"))
+											string text3 = "";
+											int num4 = 0;
+											string text4 = buttonData2.scrollingButtonType;
+											if (text4 != null)
 											{
-												if (!(text2 == "Park"))
+												if (!(text4 == "Slums"))
 												{
-													if (!(text2 == "Downtown"))
+													if (!(text4 == "Industrial"))
 													{
-														if (!(text2 == "Uptown"))
+														if (!(text4 == "Park"))
 														{
-															if (text2 == "MayorVillage")
+															if (!(text4 == "Downtown"))
 															{
-																text3 = this.gc.nameDB.GetName("Floor6Name", "Interface");
-																num4 = 5;
+																if (!(text4 == "Uptown"))
+																{
+																	if (text4 == "MayorVillage")
+																	{
+																		text3 = this.gc.nameDB.GetName("Floor6Name", "Interface");
+																		num4 = 5;
+																	}
+																}
+																else
+																{
+																	text3 = this.gc.nameDB.GetName("Floor5Name", "Interface");
+																	num4 = 4;
+																}
+															}
+															else
+															{
+																text3 = this.gc.nameDB.GetName("Floor4Name", "Interface");
+																num4 = 3;
 															}
 														}
 														else
 														{
-															text3 = this.gc.nameDB.GetName("Floor5Name", "Interface");
-															num4 = 4;
+															text3 = this.gc.nameDB.GetName("Floor3Name", "Interface");
+															num4 = 2;
 														}
 													}
 													else
 													{
-														text3 = this.gc.nameDB.GetName("Floor4Name", "Interface");
-														num4 = 3;
+														text3 = this.gc.nameDB.GetName("Floor2Name", "Interface");
+														num4 = 1;
 													}
 												}
 												else
 												{
-													text3 = this.gc.nameDB.GetName("Floor3Name", "Interface");
-													num4 = 2;
+													text3 = this.gc.nameDB.GetName("Floor1Name", "Interface");
+													num4 = 0;
 												}
 											}
-											else
+											if (this.curLevelTheme == num4)
 											{
-												text3 = this.gc.nameDB.GetName("Floor2Name", "Interface");
-												num4 = 1;
+												buttonData2.scrollingHighlighted = true;
+												buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 											}
+											buttonData2.buttonText = text3;
 										}
-										else
+									}
+								}
+								else if (text2 == "LoadItem")
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+									if (buttonData2.buttonText.Contains("E_"))
+									{
+										buttonData2.buttonText = buttonData2.scrollingButtonType;
+									}
+								}
+							}
+							else if (num3 != 240440605U)
+							{
+								if (num3 == 266717091U)
+								{
+									if (text2 == "LoadCharactersTesting")
+									{
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
+										if (buttonData2.buttonText.Contains("E_"))
 										{
-											text3 = this.gc.nameDB.GetName("Floor1Name", "Interface");
-											num4 = 0;
+											buttonData2.buttonText = buttonData2.scrollingButtonType;
 										}
-										if (this.curLevelTheme == num4)
+										if (this.testingCharacter == buttonData2.scrollingButtonType || (this.testingCharacter == "" && buttonData2.scrollingButtonType == "None"))
 										{
 											buttonData2.scrollingHighlighted = true;
 											buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 										}
-										buttonData2.buttonText = text3;
 									}
 								}
 							}
-							else if (text2 == "LoadItem")
+							else if (text2 == "LoadExtraVarsFlameGrate")
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
 								if (buttonData2.buttonText.Contains("E_"))
 								{
 									buttonData2.buttonText = buttonData2.scrollingButtonType;
 								}
 							}
 						}
-						else if (num3 != 240440605U)
+						else if (num3 <= 913426882U)
 						{
-							if (num3 == 266717091U)
+							if (num3 != 506169550U)
 							{
-								if (text2 == "LoadCharactersTesting")
+								if (num3 == 913426882U)
 								{
-									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
-									if (buttonData2.buttonText.Contains("E_"))
+									if (text2 == "LoadAgent")
 									{
-										buttonData2.buttonText = buttonData2.scrollingButtonType;
-									}
-									if (this.testingCharacter == buttonData2.scrollingButtonType || (this.testingCharacter == "" && buttonData2.scrollingButtonType == "None"))
-									{
-										buttonData2.scrollingHighlighted = true;
-										buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
+										if (buttonData2.buttonText.Contains("E_"))
+										{
+											buttonData2.buttonText = buttonData2.scrollingButtonType;
+										}
 									}
 								}
 							}
+							else if (text2 == "LoadDirection")
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								if (buttonData2.buttonText.Contains("E_"))
+								{
+									buttonData2.buttonText = buttonData2.scrollingButtonType;
+								}
+							}
 						}
-						else if (text2 == "LoadExtraVarsFlameGrate")
+						else if (num3 != 1083798068U)
+						{
+							if (num3 != 1127427638U)
+							{
+								if (num3 == 1205583219U)
+								{
+									if (text2 == "LoadRandomizeQuests")
+									{
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+										if ((this.curRandomizeQuests && buttonData2.scrollingButtonType == "YesButton") || (!this.curRandomizeQuests && buttonData2.scrollingButtonType == "NoButton"))
+										{
+											buttonData2.scrollingHighlighted = true;
+											buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+										}
+									}
+								}
+							}
+							else if (text2 == "LoadQuests")
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								if (buttonData2.buttonText.Contains("E_"))
+								{
+									buttonData2.buttonText = buttonData2.scrollingButtonType;
+								}
+							}
+						}
+						else if (text2 == "LoadDifficulty")
 						{
 							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if (buttonData2.buttonText.Contains("E_"))
+							int num5 = 0;
+							if (buttonData2.scrollingButtonType != "Automatic")
 							{
-								buttonData2.buttonText = buttonData2.scrollingButtonType;
+								num5 = int.Parse(buttonData2.scrollingButtonType.Replace("Difficulty", ""));
+								buttonData2.buttonText = this.gc.nameDB.GetName("Difficulty", "Interface") + " " + num5.ToString();
 							}
-						}
-					}
-					else if (num3 <= 913426882U)
-					{
-						if (num3 != 506169550U)
-						{
-							if (num3 == 913426882U)
-							{
-								if (text2 == "LoadAgent")
-								{
-									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
-									if (buttonData2.buttonText.Contains("E_"))
-									{
-										buttonData2.buttonText = buttonData2.scrollingButtonType;
-									}
-								}
-							}
-						}
-						else if (text2 == "LoadDirection")
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if (buttonData2.buttonText.Contains("E_"))
-							{
-								buttonData2.buttonText = buttonData2.scrollingButtonType;
-							}
-						}
-					}
-					else if (num3 != 1083798068U)
-					{
-						if (num3 != 1127427638U)
-						{
-							if (num3 == 1205583219U)
-							{
-								if (text2 == "LoadRandomizeQuests")
-								{
-									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-									if ((this.curRandomizeQuests && buttonData2.scrollingButtonType == "YesButton") || (!this.curRandomizeQuests && buttonData2.scrollingButtonType == "NoButton"))
-									{
-										buttonData2.scrollingHighlighted = true;
-										buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-									}
-								}
-							}
-						}
-						else if (text2 == "LoadQuests")
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if (buttonData2.buttonText.Contains("E_"))
-							{
-								buttonData2.buttonText = buttonData2.scrollingButtonType;
-							}
-						}
-					}
-					else if (text2 == "LoadDifficulty")
-					{
-						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-						int num5 = 0;
-						if (buttonData2.scrollingButtonType != "Automatic")
-						{
-							num5 = int.Parse(buttonData2.scrollingButtonType.Replace("Difficulty", ""));
-							buttonData2.buttonText = this.gc.nameDB.GetName("Difficulty", "Interface") + " " + num5;
-						}
-						if (this.curLevelDifficulty == num5 || (this.curLevelDifficulty == 0 && buttonData2.scrollingButtonType == "Automatic"))
-						{
-							buttonData2.scrollingHighlighted = true;
-							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-						}
-					}
-				}
-				else if (num3 <= 1743691795U)
-				{
-					if (num3 <= 1460572761U)
-					{
-						if (num3 != 1447371269U)
-						{
-							if (num3 == 1460572761U)
-							{
-								if (text2 == "LoadFloor")
-								{
-									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
-									if (buttonData2.buttonText.Contains("E_"))
-									{
-										buttonData2.buttonText = buttonData2.scrollingButtonType;
-									}
-								}
-							}
-						}
-						else if (text2 == "LoadExtraVarsElevator")
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if (buttonData2.buttonText.Contains("E_"))
-							{
-								buttonData2.buttonText = buttonData2.scrollingButtonType;
-							}
-						}
-					}
-					else if (num3 != 1553712224U)
-					{
-						if (num3 != 1600381704U)
-						{
-							if (num3 == 1743691795U)
-							{
-								if (text2 == "LoadLight")
-								{
-									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
-									if (buttonData2.buttonText.Contains("E_"))
-									{
-										buttonData2.buttonText = buttonData2.scrollingButtonType;
-									}
-								}
-							}
-						}
-						else if (text2 == "LoadMutatorsLevel")
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Unlock");
-							if (this.curLevelMutators.Contains(buttonData2.scrollingButtonType))
+							if (this.curLevelDifficulty == num5 || (this.curLevelDifficulty == 0 && buttonData2.scrollingButtonType == "Automatic"))
 							{
 								buttonData2.scrollingHighlighted = true;
 								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 							}
 						}
 					}
-					else if (text2 == "LoadExtraVarsLaserEmitter")
+					else if (num3 <= 1743691795U)
 					{
-						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-						if (buttonData2.buttonText.Contains("E_"))
+						if (num3 <= 1460572761U)
 						{
-							buttonData2.buttonText = buttonData2.scrollingButtonType;
-						}
-					}
-				}
-				else if (num3 <= 1801687413U)
-				{
-					if (num3 != 1776173043U)
-					{
-						if (num3 == 1801687413U)
-						{
-							if (text2 == "LoadChunkSpecialType")
+							if (num3 != 1447371269U)
+							{
+								if (num3 == 1460572761U)
+								{
+									if (text2 == "LoadFloor")
+									{
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
+										if (buttonData2.buttonText.Contains("E_"))
+										{
+											buttonData2.buttonText = buttonData2.scrollingButtonType;
+										}
+									}
+								}
+							}
+							else if (text2 == "LoadExtraVarsElevator")
 							{
 								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
 								if (buttonData2.buttonText.Contains("E_"))
 								{
 									buttonData2.buttonText = buttonData2.scrollingButtonType;
 								}
-								if ("ChunkType" + this.chunkSpecialTypeField.text == buttonData2.scrollingButtonType || (this.chunkSpecialTypeField.text == "0" && buttonData2.scrollingButtonType == "None"))
+							}
+						}
+						else if (num3 != 1553712224U)
+						{
+							if (num3 != 1600381704U)
+							{
+								if (num3 == 1743691795U)
+								{
+									if (text2 == "LoadLight")
+									{
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
+										if (buttonData2.buttonText.Contains("E_"))
+										{
+											buttonData2.buttonText = buttonData2.scrollingButtonType;
+										}
+									}
+								}
+							}
+							else if (text2 == "LoadMutatorsLevel")
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Unlock");
+								if (this.curLevelMutators.Contains(buttonData2.scrollingButtonType))
 								{
 									buttonData2.scrollingHighlighted = true;
 									buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 								}
 							}
 						}
-					}
-					else if (text2 == "LoadDisasters")
-					{
-						if (buttonData2.scrollingButtonType == "None")
+						else if (text2 == "LoadExtraVarsLaserEmitter")
 						{
 							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-						}
-						else
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName("LevelFeeling" + buttonData2.scrollingButtonType + "_Name", "Interface");
-						}
-						if (this.curLevelDisaster == buttonData2.scrollingButtonType || (this.curLevelDisaster == "" && buttonData2.scrollingButtonType == "None"))
-						{
-							buttonData2.scrollingHighlighted = true;
-							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-						}
-					}
-				}
-				else if (num3 != 2155580233U)
-				{
-					if (num3 != 2296218470U)
-					{
-						if (num3 == 2318836513U)
-						{
-							if (text2 == "LoadWall")
+							if (buttonData2.buttonText.Contains("E_"))
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
-								if (buttonData2.buttonText.Contains("E_"))
-								{
-									buttonData2.buttonText = buttonData2.scrollingButtonType;
-								}
+								buttonData2.buttonText = buttonData2.scrollingButtonType;
 							}
 						}
 					}
-					else if (text2 == "LoadObject")
+					else if (num3 <= 1801687413U)
 					{
-						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
-						if (buttonData2.buttonText.Contains("E_"))
+						if (num3 != 1776173043U)
 						{
-							buttonData2.buttonText = buttonData2.scrollingButtonType;
-						}
-					}
-				}
-				else if (text2 == "LoadExtraVarsStringAgentItems")
-				{
-					buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
-					if (buttonData2.buttonText.Contains("E_"))
-					{
-						buttonData2.buttonText = buttonData2.scrollingButtonType;
-					}
-				}
-			}
-			else if (num3 <= 3381876856U)
-			{
-				if (num3 <= 3157206981U)
-				{
-					if (num3 <= 2603988992U)
-					{
-						if (num3 != 2432124066U)
-						{
-							if (num3 == 2603988992U)
+							if (num3 == 1801687413U)
 							{
-								if (text2 == "LoadMusic")
+								if (text2 == "LoadChunkSpecialType")
 								{
-									switch (i)
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+									if (buttonData2.buttonText.Contains("E_"))
 									{
-									case 0:
-										buttonData2.buttonText = this.gc.nameDB.GetName("HomeBase", "Interface");
-										break;
-									case 1:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor1Name", "Interface") + " 1";
-										break;
-									case 2:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor1Name", "Interface") + " 2";
-										break;
-									case 3:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor1Name", "Interface") + " 3";
-										break;
-									case 4:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor2Name", "Interface") + " 1";
-										break;
-									case 5:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor2Name", "Interface") + " 2";
-										break;
-									case 6:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor2Name", "Interface") + " 3";
-										break;
-									case 7:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor3Name", "Interface") + " 1";
-										break;
-									case 8:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor3Name", "Interface") + " 2";
-										break;
-									case 9:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor3Name", "Interface") + " 3";
-										break;
-									case 10:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor4Name", "Interface") + " 1";
-										break;
-									case 11:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor4Name", "Interface") + " 2";
-										break;
-									case 12:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor4Name", "Interface") + " 3";
-										break;
-									case 13:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor5Name", "Interface") + " 1";
-										break;
-									case 14:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor5Name", "Interface") + " 2";
-										break;
-									case 15:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor5Name", "Interface") + " 3";
-										break;
-									case 16:
-										buttonData2.buttonText = this.gc.nameDB.GetName("Floor6Name", "Interface");
-										break;
+										buttonData2.buttonText = buttonData2.scrollingButtonType;
 									}
-									if (this.curLevelMusic == buttonData2.scrollingButtonType || (this.curLevelMusic == "" && buttonData2.scrollingButtonType == "None"))
+									if ("ChunkType" + this.chunkSpecialTypeField.text == buttonData2.scrollingButtonType || (this.chunkSpecialTypeField.text == "0" && buttonData2.scrollingButtonType == "None"))
 									{
 										buttonData2.scrollingHighlighted = true;
 										buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
@@ -17195,29 +17161,202 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 								}
 							}
 						}
-						else if (text2 == "LoadGoal")
+						else if (text2 == "LoadDisasters")
 						{
 							if (buttonData2.scrollingButtonType == "None")
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName("GameChooses", "Interface");
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
 							}
 							else
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								buttonData2.buttonText = this.gc.nameDB.GetName("LevelFeeling" + buttonData2.scrollingButtonType + "_Name", "Interface");
 							}
+							if (this.curLevelDisaster == buttonData2.scrollingButtonType || (this.curLevelDisaster == "" && buttonData2.scrollingButtonType == "None"))
+							{
+								buttonData2.scrollingHighlighted = true;
+								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+							}
+						}
+					}
+					else if (num3 != 2155580233U)
+					{
+						if (num3 != 2296218470U)
+						{
+							if (num3 == 2318836513U)
+							{
+								if (text2 == "LoadWall")
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
+									if (buttonData2.buttonText.Contains("E_"))
+									{
+										buttonData2.buttonText = buttonData2.scrollingButtonType;
+									}
+								}
+							}
+						}
+						else if (text2 == "LoadObject")
+						{
+							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
 							if (buttonData2.buttonText.Contains("E_"))
 							{
 								buttonData2.buttonText = buttonData2.scrollingButtonType;
 							}
 						}
 					}
-					else if (num3 != 2744137406U)
+					else if (text2 == "LoadExtraVarsStringAgentItems")
 					{
-						if (num3 != 2908750723U)
+						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+						if (buttonData2.buttonText.Contains("E_"))
 						{
-							if (num3 == 3157206981U)
+							buttonData2.buttonText = buttonData2.scrollingButtonType;
+						}
+					}
+				}
+				else if (num3 <= 3381876856U)
+				{
+					if (num3 <= 3157206981U)
+					{
+						if (num3 <= 2603988992U)
+						{
+							if (num3 != 2432124066U)
 							{
-								if (text2 == "LoadExtraVarsString2Chest")
+								if (num3 == 2603988992U)
+								{
+									if (text2 == "LoadMusic")
+									{
+										switch (i)
+										{
+										case 0:
+											buttonData2.buttonText = this.gc.nameDB.GetName("HomeBase", "Interface");
+											break;
+										case 1:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor1Name", "Interface") + " 1";
+											break;
+										case 2:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor1Name", "Interface") + " 2";
+											break;
+										case 3:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor1Name", "Interface") + " 3";
+											break;
+										case 4:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor2Name", "Interface") + " 1";
+											break;
+										case 5:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor2Name", "Interface") + " 2";
+											break;
+										case 6:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor2Name", "Interface") + " 3";
+											break;
+										case 7:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor3Name", "Interface") + " 1";
+											break;
+										case 8:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor3Name", "Interface") + " 2";
+											break;
+										case 9:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor3Name", "Interface") + " 3";
+											break;
+										case 10:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor4Name", "Interface") + " 1";
+											break;
+										case 11:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor4Name", "Interface") + " 2";
+											break;
+										case 12:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor4Name", "Interface") + " 3";
+											break;
+										case 13:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor5Name", "Interface") + " 1";
+											break;
+										case 14:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor5Name", "Interface") + " 2";
+											break;
+										case 15:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor5Name", "Interface") + " 3";
+											break;
+										case 16:
+											buttonData2.buttonText = this.gc.nameDB.GetName("Floor6Name", "Interface");
+											break;
+										}
+										if (this.curLevelMusic == buttonData2.scrollingButtonType || (this.curLevelMusic == "" && buttonData2.scrollingButtonType == "None"))
+										{
+											buttonData2.scrollingHighlighted = true;
+											buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+										}
+									}
+								}
+							}
+							else if (text2 == "LoadGoal")
+							{
+								if (buttonData2.scrollingButtonType == "None")
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName("GameChooses", "Interface");
+								}
+								else
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								}
+								if (buttonData2.buttonText.Contains("E_"))
+								{
+									buttonData2.buttonText = buttonData2.scrollingButtonType;
+								}
+							}
+						}
+						else if (num3 != 2744137406U)
+						{
+							if (num3 != 2908750723U)
+							{
+								if (num3 == 3157206981U)
+								{
+									if (text2 == "LoadExtraVarsString2Chest")
+									{
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+										if (buttonData2.buttonText.Contains("E_"))
+										{
+											buttonData2.buttonText = buttonData2.scrollingButtonType;
+										}
+									}
+								}
+							}
+							else if (text2 == "LoadUseOnlyChunkPacks")
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								if ((this.curUseOnlyChunkPacks && buttonData2.scrollingButtonType == "YesButton") || (!this.curUseOnlyChunkPacks && buttonData2.scrollingButtonType == "NoButton"))
+								{
+									buttonData2.scrollingHighlighted = true;
+									buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+								}
+							}
+						}
+						else if (text2 == "LoadLevelFeatures")
+						{
+							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
+							if (buttonData2.buttonText.Contains("E_"))
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
+								if (buttonData2.buttonText.Contains("E_"))
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+									if (buttonData2.buttonText.Contains("E_"))
+									{
+										buttonData2.buttonText = buttonData2.scrollingButtonType;
+									}
+								}
+							}
+							if (this.curLevelFeatures.Contains(buttonData2.scrollingButtonType))
+							{
+								buttonData2.scrollingHighlighted = true;
+								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+							}
+						}
+					}
+					else if (num3 <= 3179057825U)
+					{
+						if (num3 != 3162280206U)
+						{
+							if (num3 == 3179057825U)
+							{
+								if (text2 == "LoadExtraVarsStringAgentItems2")
 								{
 									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
 									if (buttonData2.buttonText.Contains("E_"))
@@ -17227,47 +17366,83 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 								}
 							}
 						}
-						else if (text2 == "LoadUseOnlyChunkPacks")
+						else if (text2 == "LoadExtraVarsStringAgentItems3")
 						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if ((this.curUseOnlyChunkPacks && buttonData2.scrollingButtonType == "YesButton") || (!this.curUseOnlyChunkPacks && buttonData2.scrollingButtonType == "NoButton"))
+							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+							if (buttonData2.buttonText.Contains("E_"))
 							{
-								buttonData2.scrollingHighlighted = true;
-								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+								buttonData2.buttonText = buttonData2.scrollingButtonType;
 							}
 						}
 					}
-					else if (text2 == "LoadLevelFeatures")
+					else if (num3 != 3257979569U)
 					{
-						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
-						if (buttonData2.buttonText.Contains("E_"))
+						if (num3 != 3292499051U)
 						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
-							if (buttonData2.buttonText.Contains("E_"))
+							if (num3 == 3381876856U)
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
-								if (buttonData2.buttonText.Contains("E_"))
+								if (text2 == "LoadMutatorsCampaign")
 								{
-									buttonData2.buttonText = buttonData2.scrollingButtonType;
+									if (buttonData2.scrollingButtonType.Contains("NoD_"))
+									{
+										string text5 = Regex.Replace(buttonData2.scrollingButtonType, "NoD_", "");
+										buttonData2.buttonText = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text5 + "_Name", "Interface");
+									}
+									else
+									{
+										buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Unlock");
+									}
+									if (this.curCampaignMutatorList.Contains(buttonData2.scrollingButtonType))
+									{
+										buttonData2.scrollingHighlighted = true;
+										buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+									}
 								}
 							}
 						}
-						if (this.curLevelFeatures.Contains(buttonData2.scrollingButtonType))
+						else if (text2 == "LoadExtraVarsStringChest")
+						{
+							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+							if (buttonData2.buttonText.Contains("E_"))
+							{
+								buttonData2.buttonText = buttonData2.scrollingButtonType;
+							}
+						}
+					}
+					else if (text2 == "LoadAllowTeleport")
+					{
+						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+						if ((!this.curAllowTeleport && buttonData2.scrollingButtonType == "YesButton") || (this.curAllowTeleport && buttonData2.scrollingButtonType == "NoButton"))
 						{
 							buttonData2.scrollingHighlighted = true;
 							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 						}
 					}
 				}
-				else if (num3 <= 3179057825U)
+				else if (num3 <= 3736342412U)
 				{
-					if (num3 != 3162280206U)
+					if (num3 <= 3472979487U)
 					{
-						if (num3 == 3179057825U)
+						if (num3 != 3458603520U)
 						{
-							if (text2 == "LoadExtraVarsStringAgentItems2")
+							if (num3 == 3472979487U)
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
+								if (text2 == "LoadExtraVarsDoor")
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+									if (buttonData2.buttonText.Contains("E_"))
+									{
+										buttonData2.buttonText = buttonData2.scrollingButtonType;
+									}
+								}
+							}
+						}
+						else if (text2 == "LoadChunkDescription")
+						{
+							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
+							if (buttonData2.buttonText.Contains("E_"))
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
 								if (buttonData2.buttonText.Contains("E_"))
 								{
 									buttonData2.buttonText = buttonData2.scrollingButtonType;
@@ -17275,7 +17450,37 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 							}
 						}
 					}
-					else if (text2 == "LoadExtraVarsStringAgentItems3")
+					else if (num3 != 3710201928U)
+					{
+						if (num3 != 3718711867U)
+						{
+							if (num3 == 3736342412U)
+							{
+								if (text2 == "LoadProtectsProperty")
+								{
+									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+									if (buttonData2.buttonText.Contains("E_"))
+									{
+										buttonData2.buttonText = buttonData2.scrollingButtonType;
+									}
+								}
+							}
+						}
+						else if (text2 == "LoadCharactersCampaign")
+						{
+							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
+							if (buttonData2.buttonText.Contains("E_"))
+							{
+								buttonData2.buttonText = buttonData2.scrollingButtonType;
+							}
+							if (this.curCampaignCharacter == buttonData2.scrollingButtonType || (this.curCampaignCharacter == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
+							{
+								buttonData2.scrollingHighlighted = true;
+								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+							}
+						}
+					}
+					else if (text2 == "LoadExtraVarsString3Chest")
 					{
 						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
 						if (buttonData2.buttonText.Contains("E_"))
@@ -17284,24 +17489,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 						}
 					}
 				}
-				else if (num3 != 3257979569U)
+				else if (num3 <= 4077940055U)
 				{
-					if (num3 != 3292499051U)
+					if (num3 != 3809308164U)
 					{
-						if (num3 == 3381876856U)
+						if (num3 == 4077940055U)
 						{
-							if (text2 == "LoadMutatorsCampaign")
+							if (text2 == "LoadRandomizeLevelContent")
 							{
-								if (buttonData2.scrollingButtonType.Contains("NoD_"))
-								{
-									string text4 = Regex.Replace(buttonData2.scrollingButtonType, "NoD_", "");
-									buttonData2.buttonText = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text4 + "_Name", "Interface");
-								}
-								else
-								{
-									buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Unlock");
-								}
-								if (this.curCampaignMutatorList.Contains(buttonData2.scrollingButtonType))
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								if ((this.curRandomizeLevelContent && buttonData2.scrollingButtonType == "YesButton") || (!this.curRandomizeLevelContent && buttonData2.scrollingButtonType == "NoButton"))
 								{
 									buttonData2.scrollingHighlighted = true;
 									buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
@@ -17309,216 +17506,114 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 							}
 						}
 					}
-					else if (text2 == "LoadExtraVarsStringChest")
+					else if (text2 == "LoadLevelThemesChunk")
 					{
-						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
-						if (buttonData2.buttonText.Contains("E_"))
+						string text3 = "";
+						int num4 = 0;
+						string text4 = buttonData2.scrollingButtonType;
+						if (text4 != null)
 						{
-							buttonData2.buttonText = buttonData2.scrollingButtonType;
-						}
-					}
-				}
-				else if (text2 == "LoadAllowTeleport")
-				{
-					buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-					if ((!this.curAllowTeleport && buttonData2.scrollingButtonType == "YesButton") || (this.curAllowTeleport && buttonData2.scrollingButtonType == "NoButton"))
-					{
-						buttonData2.scrollingHighlighted = true;
-						buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-					}
-				}
-			}
-			else if (num3 <= 3736342412U)
-			{
-				if (num3 <= 3472979487U)
-				{
-					if (num3 != 3458603520U)
-					{
-						if (num3 == 3472979487U)
-						{
-							if (text2 == "LoadExtraVarsDoor")
+							if (!(text4 == "Slums"))
 							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
+								if (!(text4 == "Industrial"))
+								{
+									if (!(text4 == "Park"))
+									{
+										if (!(text4 == "Downtown"))
+										{
+											if (!(text4 == "Uptown"))
+											{
+												if (text4 == "MayorVillage")
+												{
+													text3 = this.gc.nameDB.GetName("Floor6Name", "Interface");
+													num4 = 5;
+												}
+											}
+											else
+											{
+												text3 = this.gc.nameDB.GetName("Floor5Name", "Interface");
+												num4 = 4;
+											}
+										}
+										else
+										{
+											text3 = this.gc.nameDB.GetName("Floor4Name", "Interface");
+											num4 = 3;
+										}
+									}
+									else
+									{
+										text3 = this.gc.nameDB.GetName("Floor3Name", "Interface");
+										num4 = 2;
+									}
+								}
+								else
+								{
+									text3 = this.gc.nameDB.GetName("Floor2Name", "Interface");
+									num4 = 1;
+								}
+							}
+							else
+							{
+								text3 = this.gc.nameDB.GetName("Floor1Name", "Interface");
+								num4 = 0;
+							}
+						}
+						if (this.curLevelTheme == num4)
+						{
+							buttonData2.scrollingHighlighted = true;
+							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+						}
+						buttonData2.buttonText = text3;
+					}
+				}
+				else if (num3 != 4126460568U)
+				{
+					if (num3 != 4143238187U)
+					{
+						if (num3 == 4243903901U)
+						{
+							if (text2 == "LoadCharactersCampaign4")
+							{
+								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
 								if (buttonData2.buttonText.Contains("E_"))
 								{
 									buttonData2.buttonText = buttonData2.scrollingButtonType;
 								}
-							}
-						}
-					}
-					else if (text2 == "LoadChunkDescription")
-					{
-						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Object");
-						if (buttonData2.buttonText.Contains("E_"))
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if (buttonData2.buttonText.Contains("E_"))
-							{
-								buttonData2.buttonText = buttonData2.scrollingButtonType;
-							}
-						}
-					}
-				}
-				else if (num3 != 3710201928U)
-				{
-					if (num3 != 3718711867U)
-					{
-						if (num3 == 3736342412U)
-						{
-							if (text2 == "LoadProtectsProperty")
-							{
-								buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-								if (buttonData2.buttonText.Contains("E_"))
+								if (this.curCampaignCharacter4 == buttonData2.scrollingButtonType || (this.curCampaignCharacter4 == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
 								{
-									buttonData2.buttonText = buttonData2.scrollingButtonType;
+									buttonData2.scrollingHighlighted = true;
+									buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 								}
 							}
 						}
 					}
-					else if (text2 == "LoadCharactersCampaign")
+					else if (text2 == "LoadCharactersCampaign2")
 					{
 						buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
 						if (buttonData2.buttonText.Contains("E_"))
 						{
 							buttonData2.buttonText = buttonData2.scrollingButtonType;
 						}
-						if (this.curCampaignCharacter == buttonData2.scrollingButtonType || (this.curCampaignCharacter == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
+						if (this.curCampaignCharacter2 == buttonData2.scrollingButtonType || (this.curCampaignCharacter2 == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
 						{
 							buttonData2.scrollingHighlighted = true;
 							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 						}
 					}
 				}
-				else if (text2 == "LoadExtraVarsString3Chest")
-				{
-					buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Item");
-					if (buttonData2.buttonText.Contains("E_"))
-					{
-						buttonData2.buttonText = buttonData2.scrollingButtonType;
-					}
-				}
-			}
-			else if (num3 <= 4077940055U)
-			{
-				if (num3 != 3809308164U)
-				{
-					if (num3 == 4077940055U)
-					{
-						if (text2 == "LoadRandomizeLevelContent")
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Interface");
-							if ((this.curRandomizeLevelContent && buttonData2.scrollingButtonType == "YesButton") || (!this.curRandomizeLevelContent && buttonData2.scrollingButtonType == "NoButton"))
-							{
-								buttonData2.scrollingHighlighted = true;
-								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-							}
-						}
-					}
-				}
-				else if (text2 == "LoadLevelThemesChunk")
-				{
-					string text3 = "";
-					int num4 = 0;
-					text2 = buttonData2.scrollingButtonType;
-					if (!(text2 == "Slums"))
-					{
-						if (!(text2 == "Industrial"))
-						{
-							if (!(text2 == "Park"))
-							{
-								if (!(text2 == "Downtown"))
-								{
-									if (!(text2 == "Uptown"))
-									{
-										if (text2 == "MayorVillage")
-										{
-											text3 = this.gc.nameDB.GetName("Floor6Name", "Interface");
-											num4 = 5;
-										}
-									}
-									else
-									{
-										text3 = this.gc.nameDB.GetName("Floor5Name", "Interface");
-										num4 = 4;
-									}
-								}
-								else
-								{
-									text3 = this.gc.nameDB.GetName("Floor4Name", "Interface");
-									num4 = 3;
-								}
-							}
-							else
-							{
-								text3 = this.gc.nameDB.GetName("Floor3Name", "Interface");
-								num4 = 2;
-							}
-						}
-						else
-						{
-							text3 = this.gc.nameDB.GetName("Floor2Name", "Interface");
-							num4 = 1;
-						}
-					}
-					else
-					{
-						text3 = this.gc.nameDB.GetName("Floor1Name", "Interface");
-						num4 = 0;
-					}
-					if (this.curLevelTheme == num4)
-					{
-						buttonData2.scrollingHighlighted = true;
-						buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-					}
-					buttonData2.buttonText = text3;
-				}
-			}
-			else if (num3 != 4126460568U)
-			{
-				if (num3 != 4143238187U)
-				{
-					if (num3 == 4243903901U)
-					{
-						if (text2 == "LoadCharactersCampaign4")
-						{
-							buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
-							if (buttonData2.buttonText.Contains("E_"))
-							{
-								buttonData2.buttonText = buttonData2.scrollingButtonType;
-							}
-							if (this.curCampaignCharacter4 == buttonData2.scrollingButtonType || (this.curCampaignCharacter4 == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
-							{
-								buttonData2.scrollingHighlighted = true;
-								buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
-							}
-						}
-					}
-				}
-				else if (text2 == "LoadCharactersCampaign2")
+				else if (text2 == "LoadCharactersCampaign3")
 				{
 					buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
 					if (buttonData2.buttonText.Contains("E_"))
 					{
 						buttonData2.buttonText = buttonData2.scrollingButtonType;
 					}
-					if (this.curCampaignCharacter2 == buttonData2.scrollingButtonType || (this.curCampaignCharacter2 == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
+					if (this.curCampaignCharacter3 == buttonData2.scrollingButtonType || (this.curCampaignCharacter3 == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
 					{
 						buttonData2.scrollingHighlighted = true;
 						buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 					}
-				}
-			}
-			else if (text2 == "LoadCharactersCampaign3")
-			{
-				buttonData2.buttonText = this.gc.nameDB.GetName(buttonData2.scrollingButtonType, "Agent");
-				if (buttonData2.buttonText.Contains("E_"))
-				{
-					buttonData2.buttonText = buttonData2.scrollingButtonType;
-				}
-				if (this.curCampaignCharacter3 == buttonData2.scrollingButtonType || (this.curCampaignCharacter3 == "" && buttonData2.scrollingButtonType == "PlayerChooses"))
-				{
-					buttonData2.scrollingHighlighted = true;
-					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
 				}
 			}
 		}

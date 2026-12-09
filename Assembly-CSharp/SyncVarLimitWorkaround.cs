@@ -98,7 +98,9 @@ public class SyncVarLimitWorkaround : NetworkBehaviour
 				}
 				else
 				{
-					Debug.LogError("Unsupported [SyncVar_] type: " + fieldInfo);
+					string text = "Unsupported [SyncVar_] type: ";
+					FieldInfo fieldInfo2 = fieldInfo;
+					Debug.LogError(text + ((fieldInfo2 != null) ? fieldInfo2.ToString() : null));
 				}
 			}
 		}

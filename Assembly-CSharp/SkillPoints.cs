@@ -73,255 +73,413 @@ public class SkillPoints : MonoBehaviour
 		}
 		int num = 0;
 		bool flag = false;
-		string text = pointsType;
-		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num2 <= 2224851757U)
+		if (pointsType != null)
 		{
-			if (num2 <= 1034297126U)
+			string text = pointsType;
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num2 <= 2224851757U)
 			{
-				if (num2 <= 391521901U)
+				if (num2 <= 1034297126U)
 				{
-					if (num2 <= 233136222U)
+					if (num2 <= 391521901U)
 					{
-						if (num2 != 20055918U)
+						if (num2 <= 233136222U)
 						{
-							if (num2 != 226905239U)
+							if (num2 != 20055918U)
 							{
-								if (num2 == 233136222U)
+								if (num2 != 226905239U)
 								{
-									if (text == "OnlyFists")
+									if (num2 == 233136222U)
 									{
-										num = 200;
+										if (text == "OnlyFists")
+										{
+											num = 200;
+										}
+									}
+								}
+								else if (text == "HackPoints")
+								{
+									num = 20;
+								}
+							}
+							else if (text == "DestructionPoints2")
+							{
+								num = 2;
+								flag = true;
+							}
+						}
+						else if (num2 <= 302309030U)
+						{
+							if (num2 != 266265444U)
+							{
+								if (num2 == 302309030U)
+								{
+									if (text == "RemoveWindowPoints")
+									{
+										num = 20;
 									}
 								}
 							}
-							else if (text == "HackPoints")
+							else if (text == "CompleteMission")
 							{
-								num = 20;
+								if (extraNum == 1)
+								{
+									num = 300;
+								}
+								else if (extraNum == 2)
+								{
+									num = 300;
+								}
+								else if (extraNum == 3)
+								{
+									num = 300;
+								}
+								else if (extraNum == 4)
+								{
+									num = 300;
+								}
+								else if (extraNum == 5)
+								{
+									num = 300;
+								}
 							}
 						}
-						else if (text == "DestructionPoints2")
+						else if (num2 != 390746297U)
 						{
-							num = 2;
-							flag = true;
+							if (num2 == 391521901U)
+							{
+								if (text == "BigQuestBonusUptown")
+								{
+									num = 500;
+								}
+							}
+						}
+						else if (text == "FreedPrisoner")
+						{
+							num = 20 * extraNum;
+							if (extraNum > 1)
+							{
+								pointsType = "FreedPrisoners";
+							}
 						}
 					}
-					else if (num2 <= 302309030U)
+					else if (num2 <= 798101160U)
 					{
-						if (num2 != 266265444U)
+						if (num2 <= 687721318U)
 						{
-							if (num2 == 302309030U)
+							if (num2 != 539589288U)
 							{
-								if (text == "RemoveWindowPoints")
+								if (num2 == 687721318U)
+								{
+									if (text == "Joke")
+									{
+										num = 30 * extraNum;
+									}
+								}
+							}
+							else if (text == "KilledRobot")
+							{
+								num = 1000;
+							}
+						}
+						else if (num2 != 735541396U)
+						{
+							if (num2 == 798101160U)
+							{
+								if (text == "TamperLaserEmitterPoints")
 								{
 									num = 20;
 								}
 							}
 						}
-						else if (text == "CompleteMission")
+						else if (text == "CompleteMissionFindBombs")
 						{
-							if (extraNum == 1)
-							{
-								num = 300;
-							}
-							else if (extraNum == 2)
-							{
-								num = 300;
-							}
-							else if (extraNum == 3)
-							{
-								num = 300;
-							}
-							else if (extraNum == 4)
-							{
-								num = 300;
-							}
-							else if (extraNum == 5)
-							{
-								num = 300;
-							}
+							num = 700;
 						}
 					}
-					else if (num2 != 390746297U)
+					else if (num2 <= 821443424U)
 					{
-						if (num2 == 391521901U)
+						if (num2 != 809781728U)
 						{
-							if (text == "BigQuestBonusUptown")
+							if (num2 == 821443424U)
 							{
-								num = 500;
-							}
-						}
-					}
-					else if (text == "FreedPrisoner")
-					{
-						num = 20 * extraNum;
-						if (extraNum > 1)
-						{
-							pointsType = "FreedPrisoners";
-						}
-					}
-				}
-				else if (num2 <= 798101160U)
-				{
-					if (num2 <= 687721318U)
-					{
-						if (num2 != 539589288U)
-						{
-							if (num2 == 687721318U)
-							{
-								if (text == "Joke")
+								if (text == "PoisonAirPoints")
 								{
-									num = 30 * extraNum;
+									num = 20;
 								}
 							}
 						}
-						else if (text == "KilledRobot")
+						else if (text == "KillPointsInnocent")
 						{
-							num = 1000;
-						}
-					}
-					else if (num2 != 735541396U)
-					{
-						if (num2 == 798101160U)
-						{
-							if (text == "TamperLaserEmitterPoints")
+							if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 							{
-								num = 20;
+								num = -20;
+							}
+							else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+							{
+								num = 0;
+							}
+							else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
+							{
+								num = -40;
+							}
+							else
+							{
+								num = 10;
 							}
 						}
 					}
-					else if (text == "CompleteMissionFindBombs")
+					else if (num2 != 919928931U)
 					{
-						num = 700;
-					}
-				}
-				else if (num2 <= 821443424U)
-				{
-					if (num2 != 809781728U)
-					{
-						if (num2 == 821443424U)
+						if (num2 == 1034297126U)
 						{
-							if (text == "PoisonAirPoints")
+							if (text == "ShakedownPoints")
 							{
-								num = 20;
+								num = 100;
 							}
 						}
 					}
-					else if (text == "KillPointsInnocent")
+					else if (text == "Destruction")
 					{
-						if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
-						{
-							num = -20;
-						}
-						else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
-						{
-							num = 0;
-						}
-						else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
-						{
-							num = -40;
-						}
-						else
-						{
-							num = 10;
-						}
+						num = 200;
 					}
 				}
-				else if (num2 != 919928931U)
+				else if (num2 <= 1767895336U)
 				{
-					if (num2 == 1034297126U)
+					if (num2 <= 1517304539U)
 					{
-						if (text == "ShakedownPoints")
+						if (num2 <= 1347139496U)
+						{
+							if (num2 != 1172715948U)
+							{
+								if (num2 == 1347139496U)
+								{
+									if (text == "DestructionPoints")
+									{
+										num = 1;
+										flag = true;
+									}
+								}
+							}
+							else if (text == "Massacre")
+							{
+								num = 100;
+							}
+						}
+						else if (num2 != 1364928961U)
+						{
+							if (num2 == 1517304539U)
+							{
+								if (text == "BigQuestBonusIndustrial")
+								{
+									num = 500;
+								}
+							}
+						}
+						else if (text == "NoKillBonus")
 						{
 							num = 100;
 						}
 					}
-				}
-				else if (text == "Destruction")
-				{
-					num = 200;
-				}
-			}
-			else if (num2 <= 1767895336U)
-			{
-				if (num2 <= 1517304539U)
-				{
-					if (num2 <= 1347139496U)
+					else if (num2 <= 1620634872U)
 					{
-						if (num2 != 1172715948U)
+						if (num2 != 1600609228U)
 						{
-							if (num2 == 1347139496U)
+							if (num2 == 1620634872U)
 							{
-								if (text == "DestructionPoints")
+								if (text == "BigQuestBonusPark")
 								{
-									num = 1;
-									flag = true;
+									num = 500;
 								}
 							}
 						}
-						else if (text == "Massacre")
+						else if (text == "IndirectlyKillRival")
 						{
-							num = 100;
+							num = 90;
 						}
 					}
-					else if (num2 != 1364928961U)
+					else if (num2 != 1639911384U)
 					{
-						if (num2 == 1517304539U)
+						if (num2 == 1767895336U)
 						{
-							if (text == "BigQuestBonusIndustrial")
+							if (text == "StoleLots")
 							{
-								num = 500;
+								num = 200;
 							}
 						}
 					}
-					else if (text == "NoKillBonus")
+					else if (text == "NotAlertedBonus")
 					{
 						num = 100;
 					}
 				}
-				else if (num2 <= 1620634872U)
+				else if (num2 <= 1993835770U)
 				{
-					if (num2 != 1600609228U)
+					if (num2 <= 1783188031U)
 					{
-						if (num2 == 1620634872U)
+						if (num2 != 1770780398U)
 						{
-							if (text == "BigQuestBonusPark")
+							if (num2 == 1783188031U)
 							{
-								num = 500;
+								if (text == "StealPoints")
+								{
+									if (extraNum == 1)
+									{
+										num = 10;
+									}
+									else if (extraNum == 2)
+									{
+										num = 20;
+									}
+									else if (extraNum == 3)
+									{
+										num = 30;
+									}
+								}
+							}
+						}
+						else if (text == "RemoveSlaveHelmetPoints")
+						{
+							num = 20;
+						}
+					}
+					else if (num2 != 1821840546U)
+					{
+						if (num2 == 1993835770U)
+						{
+							if (text == "KillPointsRival")
+							{
+								num = 150;
 							}
 						}
 					}
-					else if (text == "IndirectlyKillRival")
+					else if (text == "BigQuestBonusGame")
 					{
-						num = 90;
+						num = 1000;
 					}
 				}
-				else if (num2 != 1639911384U)
+				else if (num2 <= 2099748578U)
 				{
-					if (num2 == 1767895336U)
+					if (num2 != 2025477822U)
 					{
-						if (text == "StoleLots")
+						if (num2 == 2099748578U)
 						{
-							num = 200;
+							if (text == "CompleteMissionReduced")
+							{
+								if (extraNum == 1)
+								{
+									num = 150;
+								}
+								else if (extraNum == 2)
+								{
+									num = 150;
+								}
+								else if (extraNum == 3)
+								{
+									num = 150;
+								}
+								else if (extraNum == 4)
+								{
+									num = 150;
+								}
+								else if (extraNum == 5)
+								{
+									num = 150;
+								}
+							}
+						}
+					}
+					else if (text == "ShakedownFailPoints")
+					{
+						num = -100;
+					}
+				}
+				else if (num2 != 2164831119U)
+				{
+					if (num2 == 2224851757U)
+					{
+						if (text == "ElectabilityBonus")
+						{
+							num = 100;
 						}
 					}
 				}
-				else if (text == "NotAlertedBonus")
+				else if (text == "FindTreasure")
 				{
 					num = 100;
+					this.gc.stats.AddToStat(this.agent, "TreasuresFound", 1);
 				}
 			}
-			else if (num2 <= 1993835770U)
+			else if (num2 <= 3206261214U)
 			{
-				if (num2 <= 1783188031U)
+				if (num2 <= 2505558647U)
 				{
-					if (num2 != 1770780398U)
+					if (num2 <= 2430227880U)
 					{
-						if (num2 == 1783188031U)
+						if (num2 <= 2324378584U)
 						{
-							if (text == "StealPoints")
+							if (num2 != 2318162936U)
 							{
-								if (extraNum == 1)
+								if (num2 == 2324378584U)
+								{
+									if (text == "KnockOutPointsInnocent")
+									{
+										if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+										{
+											num = -20;
+										}
+										else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+										{
+											num = 0;
+										}
+										else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
+										{
+											num = -40;
+										}
+										else
+										{
+											num = 10;
+										}
+									}
+								}
+							}
+							else if (text == "StealPointsNegative")
+							{
+								if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+								{
+									if (extraNum == 1)
+									{
+										num = -5;
+									}
+									else if (extraNum == 2)
+									{
+										num = -10;
+									}
+									else if (extraNum == 3)
+									{
+										num = -15;
+									}
+								}
+								else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+								{
+									num = 0;
+								}
+								else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+								{
+									if (extraNum == 1)
+									{
+										num = -10;
+									}
+									else if (extraNum == 2)
+									{
+										num = -20;
+									}
+									else if (extraNum == 3)
+									{
+										num = -30;
+									}
+								}
+								else if (extraNum == 1)
 								{
 									num = 10;
 								}
@@ -335,96 +493,66 @@ public class SkillPoints : MonoBehaviour
 								}
 							}
 						}
-					}
-					else if (text == "RemoveSlaveHelmetPoints")
-					{
-						num = 20;
-					}
-				}
-				else if (num2 != 1821840546U)
-				{
-					if (num2 == 1993835770U)
-					{
-						if (text == "KillPointsRival")
+						else if (num2 != 2418341435U)
 						{
-							num = 150;
+							if (num2 == 2430227880U)
+							{
+								if (text == "BigQuestBonusDowntown")
+								{
+									num = 500;
+								}
+							}
+						}
+						else if (text == "TwoPlayerWinner2")
+						{
+							num = 200;
 						}
 					}
-				}
-				else if (text == "BigQuestBonusGame")
-				{
-					num = 1000;
-				}
-			}
-			else if (num2 <= 2099748578U)
-			{
-				if (num2 != 2025477822U)
-				{
-					if (num2 == 2099748578U)
+					else if (num2 <= 2439000657U)
 					{
-						if (text == "CompleteMissionReduced")
+						if (num2 != 2435119054U)
 						{
-							if (extraNum == 1)
+							if (num2 == 2439000657U)
 							{
-								num = 150;
+								if (text == "NoAngerLevel")
+								{
+									num = 100;
+								}
 							}
-							else if (extraNum == 2)
+						}
+						else if (text == "TwoPlayerWinner1")
+						{
+							num = 200;
+						}
+					}
+					else if (num2 != 2492055211U)
+					{
+						if (num2 == 2505558647U)
+						{
+							if (text == "UnlockSafePoints")
 							{
-								num = 150;
-							}
-							else if (extraNum == 3)
-							{
-								num = 150;
-							}
-							else if (extraNum == 4)
-							{
-								num = 150;
-							}
-							else if (extraNum == 5)
-							{
-								num = 150;
+								num = 20;
 							}
 						}
 					}
-				}
-				else if (text == "ShakedownFailPoints")
-				{
-					num = -100;
-				}
-			}
-			else if (num2 != 2164831119U)
-			{
-				if (num2 == 2224851757U)
-				{
-					if (text == "ElectabilityBonus")
+					else if (text == "TimeBonus")
 					{
 						num = 100;
 					}
 				}
-			}
-			else if (text == "FindTreasure")
-			{
-				num = 100;
-				this.gc.stats.AddToStat(this.agent, "TreasuresFound", 1);
-			}
-		}
-		else if (num2 <= 3206261214U)
-		{
-			if (num2 <= 2505558647U)
-			{
-				if (num2 <= 2430227880U)
+				else if (num2 <= 2656012214U)
 				{
-					if (num2 <= 2324378584U)
+					if (num2 <= 2588928258U)
 					{
-						if (num2 != 2318162936U)
+						if (num2 != 2552502738U)
 						{
-							if (num2 == 2324378584U)
+							if (num2 == 2588928258U)
 							{
-								if (text == "KnockOutPointsInnocent")
+								if (text == "IndirectlyKillInnocent")
 								{
 									if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 									{
-										num = -20;
+										num = -15;
 									}
 									else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 									{
@@ -432,7 +560,7 @@ public class SkillPoints : MonoBehaviour
 									}
 									else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 									{
-										num = -40;
+										num = -30;
 									}
 									else
 									{
@@ -441,116 +569,38 @@ public class SkillPoints : MonoBehaviour
 								}
 							}
 						}
-						else if (text == "StealPointsNegative")
+						else if (text == "FireExtinguishPoints")
 						{
-							if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+							num = 5;
+							flag = true;
+						}
+					}
+					else if (num2 != 2652623994U)
+					{
+						if (num2 == 2656012214U)
+						{
+							if (text == "BigQuestBonusFloor")
 							{
-								if (extraNum == 1)
-								{
-									num = -5;
-								}
-								else if (extraNum == 2)
-								{
-									num = -10;
-								}
-								else if (extraNum == 3)
-								{
-									num = -15;
-								}
-							}
-							else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
-							{
-								num = 0;
-							}
-							else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
-							{
-								if (extraNum == 1)
-								{
-									num = -10;
-								}
-								else if (extraNum == 2)
-								{
-									num = -20;
-								}
-								else if (extraNum == 3)
-								{
-									num = -30;
-								}
-							}
-							else if (extraNum == 1)
-							{
-								num = 10;
-							}
-							else if (extraNum == 2)
-							{
-								num = 20;
-							}
-							else if (extraNum == 3)
-							{
-								num = 30;
+								num = 300;
 							}
 						}
 					}
-					else if (num2 != 2418341435U)
+					else if (text == "KnockOutPoints")
 					{
-						if (num2 == 2430227880U)
-						{
-							if (text == "BigQuestBonusDowntown")
-							{
-								num = 500;
-							}
-						}
-					}
-					else if (text == "TwoPlayerWinner2")
-					{
-						num = 200;
+						num = 75;
 					}
 				}
-				else if (num2 <= 2439000657U)
+				else if (num2 <= 2770989888U)
 				{
-					if (num2 != 2435119054U)
+					if (num2 != 2674112991U)
 					{
-						if (num2 == 2439000657U)
+						if (num2 == 2770989888U)
 						{
-							if (text == "NoAngerLevel")
-							{
-								num = 100;
-							}
-						}
-					}
-					else if (text == "TwoPlayerWinner1")
-					{
-						num = 200;
-					}
-				}
-				else if (num2 != 2492055211U)
-				{
-					if (num2 == 2505558647U)
-					{
-						if (text == "UnlockSafePoints")
-						{
-							num = 20;
-						}
-					}
-				}
-				else if (text == "TimeBonus")
-				{
-					num = 100;
-				}
-			}
-			else if (num2 <= 2656012214U)
-			{
-				if (num2 <= 2588928258U)
-				{
-					if (num2 != 2552502738U)
-					{
-						if (num2 == 2588928258U)
-						{
-							if (text == "IndirectlyKillInnocent")
+							if (text == "ArrestedPointsInnocent")
 							{
 								if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 								{
-									num = -15;
+									num = -40;
 								}
 								else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 								{
@@ -558,7 +608,7 @@ public class SkillPoints : MonoBehaviour
 								}
 								else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 								{
-									num = -30;
+									num = -80;
 								}
 								else
 								{
@@ -567,225 +617,178 @@ public class SkillPoints : MonoBehaviour
 							}
 						}
 					}
-					else if (text == "FireExtinguishPoints")
+					else if (text == "WonElectionPoints")
 					{
-						num = 5;
-						flag = true;
+						num = 1000;
 					}
 				}
-				else if (num2 != 2652623994U)
+				else if (num2 != 2971833368U)
 				{
-					if (num2 == 2656012214U)
+					if (num2 == 3206261214U)
 					{
-						if (text == "BigQuestBonusFloor")
+						if (text == "TamperGeneratorPoints")
 						{
-							num = 300;
+							num = 20;
 						}
 					}
 				}
-				else if (text == "KnockOutPoints")
+				else if (text == "LockpickPoints")
 				{
-					num = 75;
+					num = 20;
 				}
 			}
-			else if (num2 <= 2770989888U)
+			else if (num2 <= 3770943899U)
 			{
-				if (num2 != 2674112991U)
+				if (num2 <= 3686881786U)
 				{
-					if (num2 == 2770989888U)
+					if (num2 <= 3370779816U)
 					{
-						if (text == "ArrestedPointsInnocent")
+						if (num2 != 3217470354U)
 						{
-							if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+							if (num2 == 3370779816U)
 							{
-								num = -40;
+								if (text == "FreedSlave")
+								{
+									num = 50 * extraNum;
+									if (extraNum > 1)
+									{
+										pointsType = "FreedSlaves";
+									}
+								}
 							}
-							else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+						}
+						else if (text == "KnockOutPointsRival")
+						{
+							num = 150;
+						}
+					}
+					else if (num2 != 3610073037U)
+					{
+						if (num2 == 3686881786U)
+						{
+							if (text == "TamperSatelliteDishPoints")
 							{
-								num = 0;
-							}
-							else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
-							{
-								num = -80;
-							}
-							else
-							{
-								num = 10;
+								num = 20;
 							}
 						}
 					}
+					else if (text == "PickpocketPoints")
+					{
+						if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+						{
+							num = -10;
+						}
+						else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+						{
+							num = 0;
+						}
+						else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+						{
+							num = -15;
+						}
+						else
+						{
+							num = 15;
+						}
+					}
 				}
-				else if (text == "WonElectionPoints")
+				else if (num2 <= 3747458254U)
 				{
-					num = 1000;
+					if (num2 != 3724831570U)
+					{
+						if (num2 == 3747458254U)
+						{
+							if (text == "NoDestruction")
+							{
+								num = 200;
+							}
+						}
+					}
+					else if (text == "ArrestedPoints")
+					{
+						num = 100;
+					}
+				}
+				else if (num2 != 3753804526U)
+				{
+					if (num2 == 3770943899U)
+					{
+						if (text == "ManySleeping")
+						{
+							num = 100;
+						}
+					}
+				}
+				else if (text == "BigQuestBonusSlums")
+				{
+					num = 500;
 				}
 			}
-			else if (num2 != 2971833368U)
+			else if (num2 <= 3926444664U)
 			{
-				if (num2 == 3206261214U)
+				if (num2 <= 3873726616U)
 				{
-					if (text == "TamperGeneratorPoints")
+					if (num2 != 3872790834U)
+					{
+						if (num2 == 3873726616U)
+						{
+							if (text == "TamperPoliceBoxPoints")
+							{
+								num = 20;
+							}
+						}
+					}
+					else if (text == "KillPoints")
+					{
+						num = 50;
+					}
+				}
+				else if (num2 != 3889511020U)
+				{
+					if (num2 == 3926444664U)
+					{
+						if (text == "IndirectlyKill")
+						{
+							num = 30;
+						}
+					}
+				}
+				else if (text == "NoKillLevel")
+				{
+					num = 100;
+				}
+			}
+			else if (num2 <= 4071455214U)
+			{
+				if (num2 != 3980654401U)
+				{
+					if (num2 == 4071455214U)
+					{
+						if (text == "NoDamageTaken")
+						{
+							num = 100;
+						}
+					}
+				}
+				else if (text == "NoGuns")
+				{
+					num = 200;
+				}
+			}
+			else if (num2 != 4183465247U)
+			{
+				if (num2 == 4230560354U)
+				{
+					if (text == "DisarmDetonatorPoints")
 					{
 						num = 20;
 					}
 				}
 			}
-			else if (text == "LockpickPoints")
+			else if (text == "Enslaved")
 			{
-				num = 20;
+				num = 30;
 			}
-		}
-		else if (num2 <= 3770943899U)
-		{
-			if (num2 <= 3686881786U)
-			{
-				if (num2 <= 3370779816U)
-				{
-					if (num2 != 3217470354U)
-					{
-						if (num2 == 3370779816U)
-						{
-							if (text == "FreedSlave")
-							{
-								num = 50 * extraNum;
-								if (extraNum > 1)
-								{
-									pointsType = "FreedSlaves";
-								}
-							}
-						}
-					}
-					else if (text == "KnockOutPointsRival")
-					{
-						num = 150;
-					}
-				}
-				else if (num2 != 3610073037U)
-				{
-					if (num2 == 3686881786U)
-					{
-						if (text == "TamperSatelliteDishPoints")
-						{
-							num = 20;
-						}
-					}
-				}
-				else if (text == "PickpocketPoints")
-				{
-					if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
-					{
-						num = -10;
-					}
-					else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
-					{
-						num = 0;
-					}
-					else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
-					{
-						num = -15;
-					}
-					else
-					{
-						num = 15;
-					}
-				}
-			}
-			else if (num2 <= 3747458254U)
-			{
-				if (num2 != 3724831570U)
-				{
-					if (num2 == 3747458254U)
-					{
-						if (text == "NoDestruction")
-						{
-							num = 200;
-						}
-					}
-				}
-				else if (text == "ArrestedPoints")
-				{
-					num = 100;
-				}
-			}
-			else if (num2 != 3753804526U)
-			{
-				if (num2 == 3770943899U)
-				{
-					if (text == "ManySleeping")
-					{
-						num = 100;
-					}
-				}
-			}
-			else if (text == "BigQuestBonusSlums")
-			{
-				num = 500;
-			}
-		}
-		else if (num2 <= 3926444664U)
-		{
-			if (num2 <= 3873726616U)
-			{
-				if (num2 != 3872790834U)
-				{
-					if (num2 == 3873726616U)
-					{
-						if (text == "TamperPoliceBoxPoints")
-						{
-							num = 20;
-						}
-					}
-				}
-				else if (text == "KillPoints")
-				{
-					num = 50;
-				}
-			}
-			else if (num2 != 3889511020U)
-			{
-				if (num2 == 3926444664U)
-				{
-					if (text == "IndirectlyKill")
-					{
-						num = 30;
-					}
-				}
-			}
-			else if (text == "NoKillLevel")
-			{
-				num = 100;
-			}
-		}
-		else if (num2 <= 4071455214U)
-		{
-			if (num2 != 3980654401U)
-			{
-				if (num2 == 4071455214U)
-				{
-					if (text == "NoDamageTaken")
-					{
-						num = 100;
-					}
-				}
-			}
-			else if (text == "NoGuns")
-			{
-				num = 200;
-			}
-		}
-		else if (num2 != 4183465247U)
-		{
-			if (num2 == 4230560354U)
-			{
-				if (text == "DisarmDetonatorPoints")
-				{
-					num = 20;
-				}
-			}
-		}
-		else if (text == "Enslaved")
-		{
-			num = 30;
 		}
 		if (num != 0)
 		{
@@ -926,34 +929,37 @@ public class SkillPoints : MonoBehaviour
 							}
 						}
 						while (!flag2);
-						if (!(text2 == "Strength"))
+						if (text2 != null)
 						{
-							if (!(text2 == "Endurance"))
+							if (!(text2 == "Strength"))
 							{
-								if (!(text2 == "Accuracy"))
+								if (!(text2 == "Endurance"))
 								{
-									if (text2 == "Speed")
+									if (!(text2 == "Accuracy"))
 									{
-										agent.SetSpeed(agent.speedStatMod + 1, true);
-										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", "");
+										if (text2 == "Speed")
+										{
+											agent.SetSpeed(agent.speedStatMod + 1, true);
+											this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Speed", "BuffSpecial", "");
+										}
+									}
+									else
+									{
+										agent.SetAccuracy(agent.accuracyStatMod + 1, true);
+										this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", "");
 									}
 								}
 								else
 								{
-									agent.SetAccuracy(agent.accuracyStatMod + 1, true);
-									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Accuracy", "BuffSpecial", "");
+									agent.SetEndurance(agent.enduranceStatMod + 1, true);
+									this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", "");
 								}
 							}
 							else
 							{
-								agent.SetEndurance(agent.enduranceStatMod + 1, true);
-								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Endurance", "BuffSpecial", "");
+								agent.SetStrength(agent.strengthStatMod + 1, true);
+								this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", "");
 							}
-						}
-						else
-						{
-							agent.SetStrength(agent.strengthStatMod + 1, true);
-							this.gc.spawnerMain.SpawnStatusText(this.agent, "BuffSpecial", "Strength", "BuffSpecial", "");
 						}
 					}
 				}
@@ -1071,12 +1077,12 @@ public class SkillPoints : MonoBehaviour
 		string text = this.gc.nameDB.GetName(pointsType, "Interface");
 		if (myPoints >= 0)
 		{
-			text = text + " +" + myPoints;
+			text = text + " +" + myPoints.ToString();
 			this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsUp", pointsType, "SkillPointsUp", myPoints.ToString());
 			Debug.Log(text);
 			return;
 		}
-		text = text + " " + myPoints;
+		text = text + " " + myPoints.ToString();
 		this.gc.spawnerMain.SpawnStatusText(this.agent, "SkillPointsDown", pointsType, "SkillPointsDown", myPoints.ToString());
 	}
 

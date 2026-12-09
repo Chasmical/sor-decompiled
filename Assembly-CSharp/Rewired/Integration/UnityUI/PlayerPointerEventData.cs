@@ -30,12 +30,16 @@ namespace Rewired.Integration.UnityUI
 		public override string ToString()
 		{
 			StringBuilder stringBuilder = new StringBuilder();
-			stringBuilder.AppendLine("<b>Player Id</b>: " + this.playerId);
-			stringBuilder.AppendLine("<b>Mouse Source</b>: " + this.mouseSource);
-			stringBuilder.AppendLine("<b>Input Source Index</b>: " + this.inputSourceIndex);
-			stringBuilder.AppendLine("<b>Touch Source/b>: " + this.touchSource);
-			stringBuilder.AppendLine("<b>Source Type</b>: " + this.sourceType);
-			stringBuilder.AppendLine("<b>Button Index</b>: " + this.buttonIndex);
+			stringBuilder.AppendLine("<b>Player Id</b>: " + this.playerId.ToString());
+			string text = "<b>Mouse Source</b>: ";
+			IMouseInputSource mouseSource = this.mouseSource;
+			stringBuilder.AppendLine(text + ((mouseSource != null) ? mouseSource.ToString() : null));
+			stringBuilder.AppendLine("<b>Input Source Index</b>: " + this.inputSourceIndex.ToString());
+			string text2 = "<b>Touch Source/b>: ";
+			ITouchInputSource touchSource = this.touchSource;
+			stringBuilder.AppendLine(text2 + ((touchSource != null) ? touchSource.ToString() : null));
+			stringBuilder.AppendLine("<b>Source Type</b>: " + this.sourceType.ToString());
+			stringBuilder.AppendLine("<b>Button Index</b>: " + this.buttonIndex.ToString());
 			stringBuilder.Append(base.ToString());
 			return stringBuilder.ToString();
 		}

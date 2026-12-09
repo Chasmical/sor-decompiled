@@ -54,7 +54,7 @@ public class GoalDetails : MonoBehaviour
 		{
 			this.gc.audioHandler.Play(this.agent, "AgentJoke");
 			int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4, 5 });
-			this.agent.SayDialogue(true, "Joke_" + num);
+			this.agent.SayDialogue(true, "Joke_" + num.ToString());
 			this.goalTimer = 2.5f;
 			this.goalTimer2 = 9999f;
 		}
@@ -66,8 +66,7 @@ public class GoalDetails : MonoBehaviour
 				Agent agent = this.gc.agentList[i];
 				if (agent.defaultGoalCode == goalType.ListenToJokeNPC && agent.startingChunk == this.agent.startingChunk && agent.pathing == 0 && agent.isPlayer == 0 && !agent.dizzy && !agent.frozen && agent.brain.active && !agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
-					int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-					agent.SayDialogue("Laugh_" + num2);
+					agent.SayDialogue("Laugh_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString());
 					if (!flag)
 					{
 						this.gc.audioHandler.Play(agent, "AgentLaugh");
@@ -126,7 +125,6 @@ public class GoalDetails : MonoBehaviour
 					this.agent.SetEmployer(null);
 					this.agent.SetTraversable("");
 					this.agent.SetFollowing(null);
-					this.agent.oma.cantDoMoreTasks = false;
 				}
 				else
 				{
@@ -261,41 +259,53 @@ public class GoalDetails : MonoBehaviour
 				playfieldObject = this.agent.assignedObject;
 			}
 			string text = this.agent.job;
-			if (!(text == "UseToilet"))
+			if (text != null)
 			{
-				if (!(text == "UseATM"))
+				if (!(text == "UseToilet"))
 				{
-					if (!(text == "GetSupplies"))
+					if (!(text == "UseATM"))
 					{
-						if (!(text == "GetDrugs"))
+						if (!(text == "GetSupplies"))
 						{
-							if (text == "GetDrink")
+							if (!(text == "GetDrugs"))
 							{
-								if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
+								if (text == "GetDrink")
 								{
-									this.agent.SayDialogue("BodyguardedCompleteGetDrink");
-									this.gc.audioHandler.Play(this.agent, "UseDrink");
-									this.goalTimer = 2f;
-									this.goalTimer2 = 9999f;
-									this.agent.ResetBodyguarded();
-									this.gotDesire = true;
+									if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
+									{
+										this.agent.SayDialogue("BodyguardedCompleteGetDrink");
+										this.gc.audioHandler.Play(this.agent, "UseDrink");
+										this.goalTimer = 2f;
+										this.goalTimer2 = 9999f;
+										this.agent.ResetBodyguarded();
+										this.gotDesire = true;
+									}
 								}
+							}
+							else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
+							{
+								this.agent.SayDialogue("BodyguardedCompleteGetDrugs");
+								this.gc.audioHandler.Play(this.agent, "UseSyringe");
+								this.goalTimer = 2f;
+								this.goalTimer2 = 9999f;
+								this.agent.ResetBodyguarded();
+								this.gotDesire = true;
 							}
 						}
 						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
 						{
-							this.agent.SayDialogue("BodyguardedCompleteGetDrugs");
-							this.gc.audioHandler.Play(this.agent, "UseSyringe");
+							this.agent.SayDialogue("BodyguardedCompleteGetSupplies");
+							this.gc.audioHandler.Play(this.agent, "SelectItem");
 							this.goalTimer = 2f;
 							this.goalTimer2 = 9999f;
 							this.agent.ResetBodyguarded();
 							this.gotDesire = true;
 						}
 					}
-					else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
+					else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
 					{
-						this.agent.SayDialogue("BodyguardedCompleteGetSupplies");
-						this.gc.audioHandler.Play(this.agent, "SelectItem");
+						this.agent.gc.audioHandler.Play(this.agent, "Operating");
+						this.agent.isOperating = true;
 						this.goalTimer = 2f;
 						this.goalTimer2 = 9999f;
 						this.agent.ResetBodyguarded();
@@ -304,22 +314,13 @@ public class GoalDetails : MonoBehaviour
 				}
 				else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
 				{
-					this.agent.gc.audioHandler.Play(this.agent, "Operating");
-					this.agent.isOperating = true;
+					this.agent.SayDialogue("BodyguardedCompleteUseToilet");
+					this.gc.audioHandler.Play(this.agent, "PourOil");
 					this.goalTimer = 2f;
 					this.goalTimer2 = 9999f;
 					this.agent.ResetBodyguarded();
 					this.gotDesire = true;
 				}
-			}
-			else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
-			{
-				this.agent.SayDialogue("BodyguardedCompleteUseToilet");
-				this.gc.audioHandler.Play(this.agent, "PourOil");
-				this.goalTimer = 2f;
-				this.goalTimer2 = 9999f;
-				this.agent.ResetBodyguarded();
-				this.gotDesire = true;
 			}
 		}
 		if (this.goalTimer <= 0f)
@@ -334,30 +335,33 @@ public class GoalDetails : MonoBehaviour
 			if (this.agent.bodyguardedDisobey != 2 && this.gotDesire)
 			{
 				string text = this.agent.job;
-				if (!(text == "UseATM"))
+				if (text != null)
 				{
-					if (!(text == "GetSupplies"))
+					if (!(text == "UseATM"))
 					{
-						if (!(text == "GetDrugs"))
+						if (!(text == "GetSupplies"))
 						{
-							if (text == "GetDrink")
+							if (!(text == "GetDrugs"))
 							{
-								this.agent.bodyguardedReward = 4;
+								if (text == "GetDrink")
+								{
+									this.agent.bodyguardedReward = 4;
+								}
+							}
+							else
+							{
+								this.agent.bodyguardedReward = 3;
 							}
 						}
 						else
 						{
-							this.agent.bodyguardedReward = 3;
+							this.agent.bodyguardedReward = 2;
 						}
 					}
 					else
 					{
-						this.agent.bodyguardedReward = 2;
+						this.agent.bodyguardedReward = 1;
 					}
-				}
-				else
-				{
-					this.agent.bodyguardedReward = 1;
 				}
 			}
 			this.agent.bodyguardedDisobey = 0;

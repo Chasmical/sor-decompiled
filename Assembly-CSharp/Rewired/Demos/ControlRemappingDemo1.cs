@@ -796,11 +796,11 @@ namespace Rewired.Demos
 				GUILayout.Label("Raw Value: " + axisRawById.ToString(), Array.Empty<GUILayoutOption>());
 				int axisIndexById = calibration.joystick.GetAxisIndexById(calibration.selectedElementIdentifierId);
 				AxisCalibration axis = calibration.calibrationMap.GetAxis(axisIndexById);
-				GUILayout.Label("Calibrated Value: " + calibration.joystick.GetAxisById(calibration.selectedElementIdentifierId), Array.Empty<GUILayoutOption>());
-				GUILayout.Label("Zero: " + axis.calibratedZero, Array.Empty<GUILayoutOption>());
-				GUILayout.Label("Min: " + axis.calibratedMin, Array.Empty<GUILayoutOption>());
-				GUILayout.Label("Max: " + axis.calibratedMax, Array.Empty<GUILayoutOption>());
-				GUILayout.Label("Dead Zone: " + axis.deadZone, Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Calibrated Value: " + calibration.joystick.GetAxisById(calibration.selectedElementIdentifierId).ToString(), Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Zero: " + axis.calibratedZero.ToString(), Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Min: " + axis.calibratedMin.ToString(), Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Max: " + axis.calibratedMax.ToString(), Array.Empty<GUILayoutOption>());
+				GUILayout.Label("Dead Zone: " + axis.deadZone.ToString(), Array.Empty<GUILayoutOption>());
 				GUILayout.Space(15f);
 				bool flag3 = GUILayout.Toggle(axis.enabled, "Enabled", "Button", new GUILayoutOption[] { GUILayout.ExpandWidth(false) });
 				if (axis.enabled != flag3)

@@ -141,24 +141,27 @@ public class PowerBox : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "ShutDownPowerBox")
+		if (buttonText != null)
 		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "ShuttingDown"));
-			return;
+			if (buttonText == "ShutDownPowerBox")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "ShuttingDown"));
+				return;
+			}
+			if (buttonText == "HackPowerBox")
+			{
+				this.ShutDown();
+				base.StopInteraction();
+				return;
+			}
 		}
-		if (!(buttonText == "HackPowerBox"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.ShutDown();
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "ShutDown")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "ShutDown")
 		{
 			this.ShutDown();
 		}

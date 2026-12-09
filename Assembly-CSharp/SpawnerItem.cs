@@ -41,7 +41,7 @@ public class SpawnerItem : Spawner
 		}
 		Item component = gameObject.GetComponent<Item>();
 		tk2dSprite component2 = gameObject.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
-		gameObject.name = string.Concat(new object[] { itemName, " (", component.UID, ")" });
+		gameObject.name = itemName + " (" + component.UID.ToString() + ")";
 		InvItem invItem = new InvItem();
 		invItem.invItemName = itemName;
 		invItem.invItemCount = this.itemCount;

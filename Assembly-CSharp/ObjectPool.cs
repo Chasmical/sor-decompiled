@@ -583,7 +583,9 @@ public sealed class ObjectPool : MonoBehaviour
 			}
 			if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
 			{
-				Debug.LogError("Spawn Object: " + gameObject);
+				string text = "Spawn Object: ";
+				GameObject gameObject2 = gameObject;
+				Debug.LogError(text + ((gameObject2 != null) ? gameObject2.ToString() : null));
 			}
 			return gameObject;
 		}
@@ -634,7 +636,7 @@ public sealed class ObjectPool : MonoBehaviour
 		}
 		if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
 		{
-			Debug.LogError("Destroy Object: " + obj);
+			Debug.LogError("Destroy Object: " + ((obj != null) ? obj.ToString() : null));
 		}
 		global::UnityEngine.Object.Destroy(obj);
 	}
@@ -795,7 +797,7 @@ public sealed class ObjectPool : MonoBehaviour
 		{
 			if (ObjectPool.gc.debugMode && ObjectPool.gc.serverPlayer)
 			{
-				Debug.LogError("Destroy Object: " + obj);
+				Debug.LogError("Destroy Object: " + ((obj != null) ? obj.ToString() : null));
 			}
 			global::UnityEngine.Object.Destroy(obj);
 		}

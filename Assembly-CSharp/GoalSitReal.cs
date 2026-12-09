@@ -12,39 +12,42 @@ public class GoalSitReal : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		if (Vector2.Distance(this.agent.originalLocation, this.agent.tr.position) >= 0.64f)
+		if (Vector2.Distance(this.agent.originalLocation, this.agent.tr.position) < 0.64f)
 		{
-			if (!this.agent.dead)
+			this.agent.needsCurAngle = true;
+			this.agent.curAngle = this.agent.tr.eulerAngles.z;
+			this.agent.tr.position = this.agent.startingPosition;
+			this.agent.rb.velocity = Vector2.zero;
+			string startingDir = this.agent.startingDir;
+			if (startingDir != null)
 			{
-				this.agent.oma.sittingDir = 0;
+				if (startingDir == "N")
+				{
+					this.agent.oma.sittingDir = 1;
+					return;
+				}
+				if (startingDir == "S")
+				{
+					this.agent.oma.sittingDir = 2;
+					return;
+				}
+				if (startingDir == "E")
+				{
+					this.agent.oma.sittingDir = 3;
+					return;
+				}
+				if (!(startingDir == "W"))
+				{
+					return;
+				}
+				this.agent.oma.sittingDir = 4;
+				return;
 			}
-			return;
 		}
-		this.agent.needsCurAngle = true;
-		this.agent.curAngle = this.agent.tr.eulerAngles.z;
-		this.agent.tr.position = this.agent.startingPosition;
-		this.agent.rb.velocity = Vector2.zero;
-		string startingDir = this.agent.startingDir;
-		if (startingDir == "N")
+		else if (!this.agent.dead)
 		{
-			this.agent.oma.sittingDir = 1;
-			return;
+			this.agent.oma.sittingDir = 0;
 		}
-		if (startingDir == "S")
-		{
-			this.agent.oma.sittingDir = 2;
-			return;
-		}
-		if (startingDir == "E")
-		{
-			this.agent.oma.sittingDir = 3;
-			return;
-		}
-		if (!(startingDir == "W"))
-		{
-			return;
-		}
-		this.agent.oma.sittingDir = 4;
 	}
 
 	public override void Process()

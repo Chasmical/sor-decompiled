@@ -143,8 +143,8 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 			}
 		}
 		OnScreenLog.Add("Saving Game... " + savedGameSlotParams.title);
-		OnScreenLog.Add(" level: " + gameData.level);
-		OnScreenLog.Add(" score: " + gameData.score);
+		OnScreenLog.Add(" level: " + gameData.level.ToString());
+		OnScreenLog.Add(" score: " + gameData.score.ToString());
 		OnScreenLog.Add(" icon: " + savedGameSlotParams.iconPath);
 		OnScreenLog.Add(" Directory: " + savedGameSlotParams.dirName);
 		OnScreenLog.Add(" Search Path: " + savedGameSlotParams.searchPath);
@@ -289,8 +289,8 @@ public class SonyPS4SavedGames : MonoBehaviour, IScreen
 		{
 			SonyPS4SavedGames.GameData gameData = new SonyPS4SavedGames.GameData();
 			gameData.ReadFromBuffer(loadedGame);
-			OnScreenLog.Add(" level: " + gameData.level);
-			OnScreenLog.Add(" score: " + gameData.score);
+			OnScreenLog.Add(" level: " + gameData.level.ToString());
+			OnScreenLog.Add(" score: " + gameData.score.ToString());
 			return;
 		}
 		OnScreenLog.Add(" ERROR: No data");

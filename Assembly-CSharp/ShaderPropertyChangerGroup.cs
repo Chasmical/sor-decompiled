@@ -29,7 +29,10 @@ public class ShaderPropertyChangerGroup : MonoBehaviour
 		for (int i = 0; i < obj.transform.childCount; i++)
 		{
 			GameObject gameObject = obj.transform.GetChild(i).gameObject;
-			MonoBehaviour.print(string.Concat(new object[] { "Changing ", property, " Property of Game Object ", gameObject }));
+			string text = "Changing ";
+			string text2 = " Property of Game Object ";
+			GameObject gameObject2 = gameObject;
+			MonoBehaviour.print(text + property + text2 + ((gameObject2 != null) ? gameObject2.ToString() : null));
 			gameObject.GetComponent<Renderer>().material.SetTexture(property, tex);
 		}
 	}

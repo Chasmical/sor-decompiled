@@ -115,71 +115,74 @@ public class NameDB : MonoBehaviour
 			Debug.Log("Couldn't find file " + csvFileName + ".csv");
 		}
 		Dictionary<string, string> dictionary = null;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(csvFileName);
-		if (num <= 764479577U)
+		if (csvFileName != null)
 		{
-			if (num <= 158515510U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(csvFileName);
+			if (num <= 764479577U)
 			{
-				if (num != 97274654U)
+				if (num <= 158515510U)
 				{
-					if (num == 158515510U)
+					if (num != 97274654U)
 					{
-						if (csvFileName == "SOR Names - ItemNameDB")
+						if (num == 158515510U)
 						{
-							dictionary = NameDB.fanItem;
+							if (csvFileName == "SOR Names - ItemNameDB")
+							{
+								dictionary = NameDB.fanItem;
+							}
+						}
+					}
+					else if (csvFileName == "SOR Names - ObjectNameDB")
+					{
+						dictionary = NameDB.fanObject;
+					}
+				}
+				else if (num != 427840394U)
+				{
+					if (num == 764479577U)
+					{
+						if (csvFileName == "SOR Names - UnlockNameDB")
+						{
+							dictionary = NameDB.fanUnlock;
 						}
 					}
 				}
-				else if (csvFileName == "SOR Names - ObjectNameDB")
+				else if (csvFileName == "SOR Names - InterfaceNameDB")
 				{
-					dictionary = NameDB.fanObject;
+					dictionary = NameDB.fanInterface;
 				}
 			}
-			else if (num != 427840394U)
+			else if (num <= 2079843107U)
 			{
-				if (num == 764479577U)
+				if (num != 1931173296U)
 				{
-					if (csvFileName == "SOR Names - UnlockNameDB")
+					if (num == 2079843107U)
 					{
-						dictionary = NameDB.fanUnlock;
+						if (csvFileName == "SOR Names - DialogueNameDB")
+						{
+							dictionary = NameDB.fanDialogue;
+						}
+					}
+				}
+				else if (csvFileName == "SOR Names - AgentNameDB")
+				{
+					dictionary = NameDB.fanAgent;
+				}
+			}
+			else if (num != 3689078038U)
+			{
+				if (num == 3790524079U)
+				{
+					if (csvFileName == "SOR Names - DescriptionNameDB")
+					{
+						dictionary = NameDB.fanDescription;
 					}
 				}
 			}
-			else if (csvFileName == "SOR Names - InterfaceNameDB")
+			else if (csvFileName == "SOR Names - StatusEffectNameDB")
 			{
-				dictionary = NameDB.fanInterface;
+				dictionary = NameDB.fanStatusEffect;
 			}
-		}
-		else if (num <= 2079843107U)
-		{
-			if (num != 1931173296U)
-			{
-				if (num == 2079843107U)
-				{
-					if (csvFileName == "SOR Names - DialogueNameDB")
-					{
-						dictionary = NameDB.fanDialogue;
-					}
-				}
-			}
-			else if (csvFileName == "SOR Names - AgentNameDB")
-			{
-				dictionary = NameDB.fanAgent;
-			}
-		}
-		else if (num != 3689078038U)
-		{
-			if (num == 3790524079U)
-			{
-				if (csvFileName == "SOR Names - DescriptionNameDB")
-				{
-					dictionary = NameDB.fanDescription;
-				}
-			}
-		}
-		else if (csvFileName == "SOR Names - StatusEffectNameDB")
-		{
-			dictionary = NameDB.fanStatusEffect;
 		}
 		if (dictionary != null)
 		{
@@ -250,793 +253,820 @@ public class NameDB : MonoBehaviour
 
 	public string GetName(string myName, string type)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(type);
-		if (num <= 2097155536U)
+		if (type != null)
 		{
-			if (num <= 1716769139U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(type);
+			if (num <= 2097155536U)
 			{
-				if (num != 526680070U)
+				if (num <= 1716769139U)
 				{
-					if (num != 1716769139U)
+					if (num != 526680070U)
 					{
-						goto IL_1198;
+						if (num != 1716769139U)
+						{
+							goto IL_11CE;
+						}
+						if (!(type == "Dialogue"))
+						{
+							goto IL_11CE;
+						}
+						goto IL_0BBB;
 					}
-					if (!(type == "Dialogue"))
+					else if (!(type == "Item"))
 					{
-						goto IL_1198;
+						goto IL_11CE;
 					}
-					goto IL_0B97;
 				}
-				else if (!(type == "Item"))
+				else if (num != 1725856265U)
 				{
-					goto IL_1198;
+					if (num != 2097155536U)
+					{
+						goto IL_11CE;
+					}
+					if (!(type == "Interface"))
+					{
+						goto IL_11CE;
+					}
+					goto IL_099C;
+				}
+				else
+				{
+					if (!(type == "Description"))
+					{
+						goto IL_11CE;
+					}
+					goto IL_0DBB;
 				}
 			}
-			else if (num != 1725856265U)
+			else if (num <= 3598348650U)
 			{
-				if (num != 2097155536U)
+				if (num != 2625214837U)
 				{
-					goto IL_1198;
+					if (num != 3598348650U)
+					{
+						goto IL_11CE;
+					}
+					if (!(type == "StatusEffect"))
+					{
+						goto IL_11CE;
+					}
+					goto IL_077D;
 				}
-				if (!(type == "Interface"))
+				else
 				{
-					goto IL_1198;
+					if (!(type == "Unlock"))
+					{
+						goto IL_11CE;
+					}
+					goto IL_0FDA;
 				}
-				goto IL_097E;
+			}
+			else if (num != 3851314394U)
+			{
+				if (num != 4121228870U)
+				{
+					goto IL_11CE;
+				}
+				if (!(type == "Agent"))
+				{
+					goto IL_11CE;
+				}
+				try
+				{
+					if (this.gc.sessionDataBig.fanTranslationsOn)
+					{
+						return NameDB.fanAgent[myName];
+					}
+					string text = "";
+					string text2 = this.language;
+					if (text2 != null)
+					{
+						num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+						if (num <= 2499415067U)
+						{
+							if (num <= 505713757U)
+							{
+								if (num != 380651494U)
+								{
+									if (num == 505713757U)
+									{
+										if (text2 == "brazilian")
+										{
+											text = this.GetRowAgent(myName)._Brazilian;
+										}
+									}
+								}
+								else if (text2 == "russian")
+								{
+									text = this.GetRowAgent(myName)._Russian;
+								}
+							}
+							else if (num != 599131013U)
+							{
+								if (num == 2499415067U)
+								{
+									if (text2 == "english")
+									{
+										return this.GetRowAgent(myName)._English;
+									}
+								}
+							}
+							else if (text2 == "french")
+							{
+								text = this.GetRowAgent(myName)._French;
+							}
+						}
+						else if (num <= 3210859552U)
+						{
+							if (num != 2805355685U)
+							{
+								if (num == 3210859552U)
+								{
+									if (text2 == "koreana")
+									{
+										text = this.GetRowAgent(myName)._Korean;
+									}
+								}
+							}
+							else if (text2 == "schinese")
+							{
+								if (this.gc.chineseVersion)
+								{
+									myName = this.ChineseOnlyAgent(myName);
+								}
+								text = this.GetRowAgent(myName)._Chinese;
+							}
+						}
+						else if (num != 3405445907U)
+						{
+							if (num == 3719199419U)
+							{
+								if (text2 == "spanish")
+								{
+									text = this.GetRowAgent(myName)._Spanish;
+								}
+							}
+						}
+						else if (text2 == "german")
+						{
+							text = this.GetRowAgent(myName)._German;
+						}
+					}
+					if (text == "")
+					{
+						text = this.GetRowAgent(myName)._English;
+					}
+					return text;
+				}
+				catch
+				{
+					goto IL_11CE;
+				}
 			}
 			else
 			{
-				if (!(type == "Description"))
+				if (!(type == "Object"))
 				{
-					goto IL_1198;
+					goto IL_11CE;
 				}
-				goto IL_0D91;
-			}
-		}
-		else if (num <= 3598348650U)
-		{
-			if (num != 2625214837U)
-			{
-				if (num != 3598348650U)
-				{
-					goto IL_1198;
-				}
-				if (!(type == "StatusEffect"))
-				{
-					goto IL_1198;
-				}
-				goto IL_0765;
-			}
-			else
-			{
-				if (!(type == "Unlock"))
-				{
-					goto IL_1198;
-				}
-				goto IL_0FAA;
-			}
-		}
-		else if (num != 3851314394U)
-		{
-			if (num != 4121228870U)
-			{
-				goto IL_1198;
-			}
-			if (!(type == "Agent"))
-			{
-				goto IL_1198;
+				goto IL_055E;
 			}
 			try
 			{
 				if (this.gc.sessionDataBig.fanTranslationsOn)
 				{
-					return NameDB.fanAgent[myName];
+					return NameDB.fanItem[myName];
 				}
-				string text = "";
+				string text3 = "";
 				string text2 = this.language;
-				num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-				if (num <= 2499415067U)
+				if (text2 != null)
 				{
-					if (num <= 505713757U)
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (num != 380651494U)
+						if (num <= 505713757U)
 						{
-							if (num == 505713757U)
+							if (num != 380651494U)
 							{
-								if (text2 == "brazilian")
+								if (num == 505713757U)
 								{
-									text = this.GetRowAgent(myName)._Brazilian;
+									if (text2 == "brazilian")
+									{
+										text3 = this.GetRowItem(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text3 = this.GetRowItem(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowItem(myName)._English;
 								}
 							}
 						}
-						else if (text2 == "russian")
+						else if (text2 == "french")
 						{
-							text = this.GetRowAgent(myName)._Russian;
+							text3 = this.GetRowItem(myName)._French;
 						}
 					}
-					else if (num != 599131013U)
+					else if (num <= 3210859552U)
 					{
-						if (num == 2499415067U)
+						if (num != 2805355685U)
 						{
-							if (text2 == "english")
+							if (num == 3210859552U)
 							{
-								return this.GetRowAgent(myName)._English;
+								if (text2 == "koreana")
+								{
+									text3 = this.GetRowItem(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyItem(myName);
+							}
+							text3 = this.GetRowItem(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text3 = this.GetRowItem(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "french")
+					else if (text2 == "german")
 					{
-						text = this.GetRowAgent(myName)._French;
+						text3 = this.GetRowItem(myName)._German;
 					}
 				}
-				else if (num <= 3210859552U)
+				if (text3 == "")
 				{
-					if (num != 2805355685U)
-					{
-						if (num == 3210859552U)
-						{
-							if (text2 == "koreana")
-							{
-								text = this.GetRowAgent(myName)._Korean;
-							}
-						}
-					}
-					else if (text2 == "schinese")
-					{
-						if (this.gc.chineseVersion)
-						{
-							myName = this.ChineseOnlyAgent(myName);
-						}
-						text = this.GetRowAgent(myName)._Chinese;
-					}
+					text3 = this.GetRowItem(myName)._English;
 				}
-				else if (num != 3405445907U)
-				{
-					if (num == 3719199419U)
-					{
-						if (text2 == "spanish")
-						{
-							text = this.GetRowAgent(myName)._Spanish;
-						}
-					}
-				}
-				else if (text2 == "german")
-				{
-					text = this.GetRowAgent(myName)._German;
-				}
-				if (text == "")
-				{
-					text = this.GetRowAgent(myName)._English;
-				}
-				return text;
+				return text3;
 			}
 			catch
 			{
-				goto IL_1198;
+				goto IL_11CE;
 			}
-		}
-		else
-		{
-			if (!(type == "Object"))
+			IL_055E:
+			try
 			{
-				goto IL_1198;
-			}
-			goto IL_054C;
-		}
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanItem[myName];
-			}
-			string text3 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
+				if (this.gc.sessionDataBig.fanTranslationsOn)
 				{
-					if (num != 380651494U)
+					return NameDB.fanObject[myName];
+				}
+				string text4 = "";
+				string text2 = this.language;
+				if (text2 != null)
+				{
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (num == 505713757U)
+						if (num <= 505713757U)
 						{
-							if (text2 == "brazilian")
+							if (num != 380651494U)
 							{
-								text3 = this.GetRowItem(myName)._Brazilian;
+								if (num == 505713757U)
+								{
+									if (text2 == "brazilian")
+									{
+										text4 = this.GetRowObject(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text4 = this.GetRowObject(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowObject(myName)._English;
+								}
+							}
+						}
+						else if (text2 == "french")
+						{
+							text4 = this.GetRowObject(myName)._French;
+						}
+					}
+					else if (num <= 3210859552U)
+					{
+						if (num != 2805355685U)
+						{
+							if (num == 3210859552U)
+							{
+								if (text2 == "koreana")
+								{
+									text4 = this.GetRowObject(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyObject(myName);
+							}
+							text4 = this.GetRowObject(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text4 = this.GetRowObject(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "russian")
+					else if (text2 == "german")
 					{
-						text3 = this.GetRowItem(myName)._Russian;
+						text4 = this.GetRowObject(myName)._German;
 					}
 				}
-				else if (num != 599131013U)
+				if (text4 == "")
 				{
-					if (num == 2499415067U)
+					text4 = this.GetRowObject(myName)._English;
+				}
+				return text4;
+			}
+			catch
+			{
+				goto IL_11CE;
+			}
+			IL_077D:
+			try
+			{
+				if (this.gc.sessionDataBig.fanTranslationsOn)
+				{
+					return NameDB.fanStatusEffect[myName];
+				}
+				string text5 = "";
+				string text2 = this.language;
+				if (text2 != null)
+				{
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (text2 == "english")
+						if (num <= 505713757U)
 						{
-							return this.GetRowItem(myName)._English;
-						}
-					}
-				}
-				else if (text2 == "french")
-				{
-					text3 = this.GetRowItem(myName)._French;
-				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text3 = this.GetRowItem(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					if (this.gc.chineseVersion)
-					{
-						myName = this.ChineseOnlyItem(myName);
-					}
-					text3 = this.GetRowItem(myName)._Chinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text3 = this.GetRowItem(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text3 = this.GetRowItem(myName)._German;
-			}
-			if (text3 == "")
-			{
-				text3 = this.GetRowItem(myName)._English;
-			}
-			return text3;
-		}
-		catch
-		{
-			goto IL_1198;
-		}
-		IL_054C:
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanObject[myName];
-			}
-			string text4 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
-				{
-					if (num != 380651494U)
-					{
-						if (num == 505713757U)
-						{
-							if (text2 == "brazilian")
+							if (num != 380651494U)
 							{
-								text4 = this.GetRowObject(myName)._Brazilian;
+								if (num == 505713757U)
+								{
+									if (text2 == "brazilian")
+									{
+										text5 = this.GetRowStatusEffect(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text5 = this.GetRowStatusEffect(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowStatusEffect(myName)._English;
+								}
+							}
+						}
+						else if (text2 == "french")
+						{
+							text5 = this.GetRowStatusEffect(myName)._French;
+						}
+					}
+					else if (num <= 3210859552U)
+					{
+						if (num != 2805355685U)
+						{
+							if (num == 3210859552U)
+							{
+								if (text2 == "koreana")
+								{
+									text5 = this.GetRowStatusEffect(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyStatusEffect(myName);
+							}
+							text5 = this.GetRowStatusEffect(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text5 = this.GetRowStatusEffect(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "russian")
+					else if (text2 == "german")
 					{
-						text4 = this.GetRowObject(myName)._Russian;
+						text5 = this.GetRowStatusEffect(myName)._German;
 					}
 				}
-				else if (num != 599131013U)
+				if (text5 == "")
 				{
-					if (num == 2499415067U)
+					text5 = this.GetRowStatusEffect(myName)._English;
+				}
+				return text5;
+			}
+			catch
+			{
+				goto IL_11CE;
+			}
+			IL_099C:
+			try
+			{
+				if (this.gc.sessionDataBig.fanTranslationsOn)
+				{
+					return NameDB.fanInterface[myName];
+				}
+				string text6 = "";
+				string text2 = this.language;
+				if (text2 != null)
+				{
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (text2 == "english")
+						if (num <= 505713757U)
 						{
-							return this.GetRowObject(myName)._English;
-						}
-					}
-				}
-				else if (text2 == "french")
-				{
-					text4 = this.GetRowObject(myName)._French;
-				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text4 = this.GetRowObject(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					if (this.gc.chineseVersion)
-					{
-						myName = this.ChineseOnlyObject(myName);
-					}
-					text4 = this.GetRowObject(myName)._Chinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text4 = this.GetRowObject(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text4 = this.GetRowObject(myName)._German;
-			}
-			if (text4 == "")
-			{
-				text4 = this.GetRowObject(myName)._English;
-			}
-			return text4;
-		}
-		catch
-		{
-			goto IL_1198;
-		}
-		IL_0765:
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanStatusEffect[myName];
-			}
-			string text5 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
-				{
-					if (num != 380651494U)
-					{
-						if (num == 505713757U)
-						{
-							if (text2 == "brazilian")
+							if (num != 380651494U)
 							{
-								text5 = this.GetRowStatusEffect(myName)._Brazilian;
+								if (num == 505713757U)
+								{
+									if (text2 == "brazilian")
+									{
+										text6 = this.GetRowInterface(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text6 = this.GetRowInterface(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowInterface(myName)._English;
+								}
+							}
+						}
+						else if (text2 == "french")
+						{
+							text6 = this.GetRowInterface(myName)._French;
+						}
+					}
+					else if (num <= 3210859552U)
+					{
+						if (num != 2805355685U)
+						{
+							if (num == 3210859552U)
+							{
+								if (text2 == "koreana")
+								{
+									text6 = this.GetRowInterface(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyInterface(myName);
+							}
+							text6 = this.GetRowInterface(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text6 = this.GetRowInterface(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "russian")
+					else if (text2 == "german")
 					{
-						text5 = this.GetRowStatusEffect(myName)._Russian;
+						text6 = this.GetRowInterface(myName)._German;
 					}
 				}
-				else if (num != 599131013U)
+				if (text6 == "")
 				{
-					if (num == 2499415067U)
+					text6 = this.GetRowInterface(myName)._English;
+				}
+				return text6;
+			}
+			catch
+			{
+				goto IL_11CE;
+			}
+			IL_0BBB:
+			try
+			{
+				if (this.gc.sessionDataBig.fanTranslationsOn)
+				{
+					return NameDB.fanDialogue[myName];
+				}
+				string text7 = "";
+				string text2 = this.language;
+				if (text2 != null)
+				{
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (text2 == "english")
+						if (num <= 505713757U)
 						{
-							return this.GetRowStatusEffect(myName)._English;
-						}
-					}
-				}
-				else if (text2 == "french")
-				{
-					text5 = this.GetRowStatusEffect(myName)._French;
-				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text5 = this.GetRowStatusEffect(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					if (this.gc.chineseVersion)
-					{
-						myName = this.ChineseOnlyStatusEffect(myName);
-					}
-					text5 = this.GetRowStatusEffect(myName)._Chinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text5 = this.GetRowStatusEffect(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text5 = this.GetRowStatusEffect(myName)._German;
-			}
-			if (text5 == "")
-			{
-				text5 = this.GetRowStatusEffect(myName)._English;
-			}
-			return text5;
-		}
-		catch
-		{
-			goto IL_1198;
-		}
-		IL_097E:
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanInterface[myName];
-			}
-			string text6 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
-				{
-					if (num != 380651494U)
-					{
-						if (num == 505713757U)
-						{
-							if (text2 == "brazilian")
+							if (num != 380651494U)
 							{
-								text6 = this.GetRowInterface(myName)._Brazilian;
+								if (num == 505713757U)
+								{
+									if (text2 == "brazilian")
+									{
+										text7 = this.GetRowDialogue(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text7 = this.GetRowDialogue(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowDialogue(myName)._English;
+								}
+							}
+						}
+						else if (text2 == "french")
+						{
+							text7 = this.GetRowDialogue(myName)._French;
+						}
+					}
+					else if (num <= 3210859552U)
+					{
+						if (num != 2805355685U)
+						{
+							if (num == 3210859552U)
+							{
+								if (text2 == "koreana")
+								{
+									text7 = this.GetRowDialogue(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							text7 = this.GetRowDialogue(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text7 = this.GetRowDialogue(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "russian")
+					else if (text2 == "german")
 					{
-						text6 = this.GetRowInterface(myName)._Russian;
+						text7 = this.GetRowDialogue(myName)._German;
 					}
 				}
-				else if (num != 599131013U)
+				if (text7 == "")
 				{
-					if (num == 2499415067U)
+					text7 = this.GetRowDialogue(myName)._English;
+				}
+				return text7;
+			}
+			catch
+			{
+				return "E_NoDialog";
+			}
+			IL_0DBB:
+			try
+			{
+				if (this.gc.sessionDataBig.fanTranslationsOn)
+				{
+					return NameDB.fanDescription[myName];
+				}
+				string text8 = "";
+				string text2 = this.language;
+				if (text2 != null)
+				{
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (text2 == "english")
+						if (num <= 505713757U)
 						{
-							return this.GetRowInterface(myName)._English;
-						}
-					}
-				}
-				else if (text2 == "french")
-				{
-					text6 = this.GetRowInterface(myName)._French;
-				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text6 = this.GetRowInterface(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					if (this.gc.chineseVersion)
-					{
-						myName = this.ChineseOnlyInterface(myName);
-					}
-					text6 = this.GetRowInterface(myName)._Chinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text6 = this.GetRowInterface(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text6 = this.GetRowInterface(myName)._German;
-			}
-			if (text6 == "")
-			{
-				text6 = this.GetRowInterface(myName)._English;
-			}
-			return text6;
-		}
-		catch
-		{
-			goto IL_1198;
-		}
-		IL_0B97:
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanDialogue[myName];
-			}
-			string text7 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
-				{
-					if (num != 380651494U)
-					{
-						if (num == 505713757U)
-						{
-							if (text2 == "brazilian")
+							if (num != 380651494U)
 							{
-								text7 = this.GetRowDialogue(myName)._Brazilian;
+								if (num == 505713757U)
+								{
+									if (text2 == "brazilian")
+									{
+										text8 = this.GetRowDescription(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text8 = this.GetRowDescription(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowDescription(myName)._English;
+								}
+							}
+						}
+						else if (text2 == "french")
+						{
+							text8 = this.GetRowDescription(myName)._French;
+						}
+					}
+					else if (num <= 3210859552U)
+					{
+						if (num != 2805355685U)
+						{
+							if (num == 3210859552U)
+							{
+								if (text2 == "koreana")
+								{
+									text8 = this.GetRowDescription(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							if (this.gc.chineseVersion)
+							{
+								myName = this.ChineseOnlyDescription(myName);
+							}
+							text8 = this.GetRowDescription(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text8 = this.GetRowDescription(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "russian")
+					else if (text2 == "german")
 					{
-						text7 = this.GetRowDialogue(myName)._Russian;
+						text8 = this.GetRowDescription(myName)._German;
 					}
 				}
-				else if (num != 599131013U)
+				if (text8 == "")
 				{
-					if (num == 2499415067U)
+					text8 = this.GetRowDescription(myName)._English;
+				}
+				return text8;
+			}
+			catch
+			{
+				goto IL_11CE;
+			}
+			IL_0FDA:
+			try
+			{
+				if (this.gc.sessionDataBig.fanTranslationsOn)
+				{
+					return NameDB.fanUnlock[myName];
+				}
+				string text9 = "";
+				string text2 = this.language;
+				if (text2 != null)
+				{
+					num = <PrivateImplementationDetails>.ComputeStringHash(text2);
+					if (num <= 2499415067U)
 					{
-						if (text2 == "english")
+						if (num <= 505713757U)
 						{
-							return this.GetRowDialogue(myName)._English;
-						}
-					}
-				}
-				else if (text2 == "french")
-				{
-					text7 = this.GetRowDialogue(myName)._French;
-				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text7 = this.GetRowDialogue(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					text7 = this.GetRowDialogue(myName)._Chinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text7 = this.GetRowDialogue(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text7 = this.GetRowDialogue(myName)._German;
-			}
-			if (text7 == "")
-			{
-				text7 = this.GetRowDialogue(myName)._English;
-			}
-			return text7;
-		}
-		catch
-		{
-			return "E_NoDialog";
-		}
-		IL_0D91:
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanDescription[myName];
-			}
-			string text8 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
-				{
-					if (num != 380651494U)
-					{
-						if (num == 505713757U)
-						{
-							if (text2 == "brazilian")
+							if (num != 380651494U)
 							{
-								text8 = this.GetRowDescription(myName)._Brazilian;
+								if (num == 505713757U)
+								{
+									if (text2 == "brazilian")
+									{
+										text9 = this.GetRowUnlock(myName)._Brazilian;
+									}
+								}
+							}
+							else if (text2 == "russian")
+							{
+								text9 = this.GetRowUnlock(myName)._Russian;
+							}
+						}
+						else if (num != 599131013U)
+						{
+							if (num == 2499415067U)
+							{
+								if (text2 == "english")
+								{
+									return this.GetRowUnlock(myName)._English;
+								}
+							}
+						}
+						else if (text2 == "french")
+						{
+							text9 = this.GetRowUnlock(myName)._French;
+						}
+					}
+					else if (num <= 3210859552U)
+					{
+						if (num != 2805355685U)
+						{
+							if (num == 3210859552U)
+							{
+								if (text2 == "koreana")
+								{
+									text9 = this.GetRowUnlock(myName)._Korean;
+								}
+							}
+						}
+						else if (text2 == "schinese")
+						{
+							text9 = this.GetRowUnlock(myName)._Chinese;
+						}
+					}
+					else if (num != 3405445907U)
+					{
+						if (num == 3719199419U)
+						{
+							if (text2 == "spanish")
+							{
+								text9 = this.GetRowUnlock(myName)._Spanish;
 							}
 						}
 					}
-					else if (text2 == "russian")
+					else if (text2 == "german")
 					{
-						text8 = this.GetRowDescription(myName)._Russian;
+						text9 = this.GetRowUnlock(myName)._German;
 					}
 				}
-				else if (num != 599131013U)
+				if (text9 == "")
 				{
-					if (num == 2499415067U)
-					{
-						if (text2 == "english")
-						{
-							return this.GetRowDescription(myName)._English;
-						}
-					}
+					text9 = this.GetRowUnlock(myName)._English;
 				}
-				else if (text2 == "french")
-				{
-					text8 = this.GetRowDescription(myName)._French;
-				}
+				return text9;
 			}
-			else if (num <= 3210859552U)
+			catch
 			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text8 = this.GetRowDescription(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					if (this.gc.chineseVersion)
-					{
-						myName = this.ChineseOnlyDescription(myName);
-					}
-					text8 = this.GetRowDescription(myName)._Chinese;
-				}
 			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text8 = this.GetRowDescription(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text8 = this.GetRowDescription(myName)._German;
-			}
-			if (text8 == "")
-			{
-				text8 = this.GetRowDescription(myName)._English;
-			}
-			return text8;
 		}
-		catch
-		{
-			goto IL_1198;
-		}
-		IL_0FAA:
-		try
-		{
-			if (this.gc.sessionDataBig.fanTranslationsOn)
-			{
-				return NameDB.fanUnlock[myName];
-			}
-			string text9 = "";
-			string text2 = this.language;
-			num = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num <= 2499415067U)
-			{
-				if (num <= 505713757U)
-				{
-					if (num != 380651494U)
-					{
-						if (num == 505713757U)
-						{
-							if (text2 == "brazilian")
-							{
-								text9 = this.GetRowUnlock(myName)._Brazilian;
-							}
-						}
-					}
-					else if (text2 == "russian")
-					{
-						text9 = this.GetRowUnlock(myName)._Russian;
-					}
-				}
-				else if (num != 599131013U)
-				{
-					if (num == 2499415067U)
-					{
-						if (text2 == "english")
-						{
-							return this.GetRowUnlock(myName)._English;
-						}
-					}
-				}
-				else if (text2 == "french")
-				{
-					text9 = this.GetRowUnlock(myName)._French;
-				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (text2 == "koreana")
-						{
-							text9 = this.GetRowUnlock(myName)._Korean;
-						}
-					}
-				}
-				else if (text2 == "schinese")
-				{
-					text9 = this.GetRowUnlock(myName)._Chinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (text2 == "spanish")
-					{
-						text9 = this.GetRowUnlock(myName)._Spanish;
-					}
-				}
-			}
-			else if (text2 == "german")
-			{
-				text9 = this.GetRowUnlock(myName)._German;
-			}
-			if (text9 == "")
-			{
-				text9 = this.GetRowUnlock(myName)._English;
-			}
-			return text9;
-		}
-		catch
-		{
-		}
-		IL_1198:
+		IL_11CE:
 		return "E_" + myName;
 	}
 

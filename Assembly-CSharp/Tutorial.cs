@@ -2285,316 +2285,318 @@ public class Tutorial : MonoBehaviour
 	public void StartCurrentPart()
 	{
 		string text = this.tutorialPart;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1738977305U)
+		if (text != null)
 		{
-			if (num <= 1265762528U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1738977305U)
 			{
-				if (num <= 870334970U)
+				if (num <= 1265762528U)
 				{
-					if (num != 242945914U)
+					if (num <= 870334970U)
 					{
-						if (num != 266265444U)
+						if (num != 242945914U)
 						{
-							if (num != 870334970U)
+							if (num != 266265444U)
+							{
+								if (num != 870334970U)
+								{
+									return;
+								}
+								if (!(text == "MeleeTargetWithWeapon"))
+								{
+									return;
+								}
+								base.StartCoroutine(this.TutorialMeleeTarget());
+								return;
+							}
+							else
+							{
+								if (!(text == "CompleteMission"))
+								{
+									return;
+								}
+								base.StartCoroutine(this.TutorialQuickTeleported());
+								return;
+							}
+						}
+						else
+						{
+							if (!(text == "TranquilizeTarget"))
 							{
 								return;
 							}
-							if (!(text == "MeleeTargetWithWeapon"))
+							base.StartCoroutine(this.TutorialCycleWeapon());
+							return;
+						}
+					}
+					else if (num != 910964324U)
+					{
+						if (num != 1251838166U)
+						{
+							if (num != 1265762528U)
 							{
 								return;
 							}
-							base.StartCoroutine(this.TutorialMeleeTarget());
+							if (!(text == "FirstMove"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialCinematic1());
 							return;
 						}
 						else
 						{
-							if (!(text == "CompleteMission"))
+							if (!(text == "OpenObjectInfo"))
 							{
 								return;
 							}
-							base.StartCoroutine(this.TutorialQuickTeleported());
+							this.showedOpenObjectInfoDialogue = false;
+							base.StartCoroutine(this.TutorialOpenQuestSheet());
 							return;
 						}
 					}
 					else
 					{
-						if (!(text == "TranquilizeTarget"))
+						if (!(text == "OpenQuestSheet"))
+						{
+							return;
+						}
+						this.showedOpenQuestSheetDialogue = false;
+						base.StartCoroutine(this.TutorialTargetSomething());
+						return;
+					}
+				}
+				else if (num <= 1456527635U)
+				{
+					if (num != 1325541890U)
+					{
+						if (num != 1449946681U)
+						{
+							if (num != 1456527635U)
+							{
+								return;
+							}
+							if (!(text == "UseItemInToolbar"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialOpenObjectInfo());
+							return;
+						}
+						else
+						{
+							if (!(text == "PurchaseItem"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialOpenDoor());
+							return;
+						}
+					}
+					else
+					{
+						if (!(text == "UseKeyOnDoor"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialTranquilizeTarget());
+						return;
+					}
+				}
+				else if (num != 1472417607U)
+				{
+					if (num != 1697539806U)
+					{
+						if (num != 1738977305U)
+						{
+							return;
+						}
+						if (!(text == "ShootTarget"))
 						{
 							return;
 						}
 						base.StartCoroutine(this.TutorialCycleWeapon());
 						return;
 					}
-				}
-				else if (num != 910964324U)
-				{
-					if (num != 1251838166U)
+					else
 					{
-						if (num != 1265762528U)
+						if (!(text == "Teleport"))
 						{
 							return;
 						}
-						if (!(text == "FirstMove"))
+						base.StartCoroutine(this.TutorialOpenCharacterSheet());
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "InteractDoor"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialFirstMove());
+					return;
+				}
+			}
+			else if (num <= 2433040879U)
+			{
+				if (num <= 2297060047U)
+				{
+					if (num != 2267920520U)
+					{
+						if (num != 2284543831U)
+						{
+							if (num != 2297060047U)
+							{
+								return;
+							}
+							if (!(text == "OpenCharacterSheet"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialUseSpecialAbility());
+							return;
+						}
+						else
+						{
+							if (!(text == "QuickTeleport"))
+							{
+								return;
+							}
+							base.StartCoroutine(this.TutorialTeleported());
+							return;
+						}
+					}
+					else
+					{
+						if (!(text == "OpenRedDoor"))
 						{
 							return;
 						}
-						base.StartCoroutine(this.TutorialCinematic1());
+						base.StartCoroutine(this.TutorialUseItemInToolbar());
+						return;
+					}
+				}
+				else if (num != 2330285466U)
+				{
+					if (num != 2363684269U)
+					{
+						if (num != 2433040879U)
+						{
+							return;
+						}
+						if (!(text == "ExitTutorial"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialCompletedMission());
+					}
+					else
+					{
+						if (!(text == "CycleWeapon"))
+						{
+							return;
+						}
+						base.StartCoroutine(this.TutorialMeleeTargetWithWeapon());
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "RetrieveFromChest"))
+					{
+						return;
+					}
+					base.StartCoroutine(this.TutorialInteractDoor());
+					return;
+				}
+			}
+			else if (num <= 3378140090U)
+			{
+				if (num != 2708452629U)
+				{
+					if (num != 3048851740U)
+					{
+						if (num != 3378140090U)
+						{
+							return;
+						}
+						if (!(text == "QuickHealth"))
+						{
+							return;
+						}
+						this.steppedNearLaser = true;
+						base.StartCoroutine(this.TutorialLoseHealth());
 						return;
 					}
 					else
 					{
-						if (!(text == "OpenObjectInfo"))
+						if (!(text == "TargetSomething"))
 						{
 							return;
 						}
-						this.showedOpenObjectInfoDialogue = false;
-						base.StartCoroutine(this.TutorialOpenQuestSheet());
+						base.StartCoroutine(this.TutorialPurchaseItem());
 						return;
 					}
 				}
 				else
 				{
-					if (!(text == "OpenQuestSheet"))
+					if (!(text == "OpenDoor"))
 					{
 						return;
 					}
-					this.showedOpenQuestSheetDialogue = false;
-					base.StartCoroutine(this.TutorialTargetSomething());
+					base.StartCoroutine(this.TutorialRetrieveFromChest());
 					return;
 				}
 			}
-			else if (num <= 1456527635U)
+			else if (num <= 3833280048U)
 			{
-				if (num != 1325541890U)
+				if (num != 3480482206U)
 				{
-					if (num != 1449946681U)
-					{
-						if (num != 1456527635U)
-						{
-							return;
-						}
-						if (!(text == "UseItemInToolbar"))
-						{
-							return;
-						}
-						base.StartCoroutine(this.TutorialOpenObjectInfo());
-						return;
-					}
-					else
-					{
-						if (!(text == "PurchaseItem"))
-						{
-							return;
-						}
-						base.StartCoroutine(this.TutorialOpenDoor());
-						return;
-					}
-				}
-				else
-				{
-					if (!(text == "UseKeyOnDoor"))
+					if (num != 3833280048U)
 					{
 						return;
 					}
-					base.StartCoroutine(this.TutorialTranquilizeTarget());
-					return;
-				}
-			}
-			else if (num != 1472417607U)
-			{
-				if (num != 1697539806U)
-				{
-					if (num != 1738977305U)
-					{
-						return;
-					}
-					if (!(text == "ShootTarget"))
-					{
-						return;
-					}
-					base.StartCoroutine(this.TutorialCycleWeapon());
-					return;
-				}
-				else
-				{
-					if (!(text == "Teleport"))
-					{
-						return;
-					}
-					base.StartCoroutine(this.TutorialOpenCharacterSheet());
-					return;
-				}
-			}
-			else
-			{
-				if (!(text == "InteractDoor"))
-				{
-					return;
-				}
-				base.StartCoroutine(this.TutorialFirstMove());
-				return;
-			}
-		}
-		else if (num <= 2433040879U)
-		{
-			if (num <= 2297060047U)
-			{
-				if (num != 2267920520U)
-				{
-					if (num != 2284543831U)
-					{
-						if (num != 2297060047U)
-						{
-							return;
-						}
-						if (!(text == "OpenCharacterSheet"))
-						{
-							return;
-						}
-						base.StartCoroutine(this.TutorialUseSpecialAbility());
-						return;
-					}
-					else
-					{
-						if (!(text == "QuickTeleport"))
-						{
-							return;
-						}
-						base.StartCoroutine(this.TutorialTeleported());
-						return;
-					}
-				}
-				else
-				{
-					if (!(text == "OpenRedDoor"))
-					{
-						return;
-					}
-					base.StartCoroutine(this.TutorialUseItemInToolbar());
-					return;
-				}
-			}
-			else if (num != 2330285466U)
-			{
-				if (num != 2363684269U)
-				{
-					if (num != 2433040879U)
-					{
-						return;
-					}
-					if (!(text == "ExitTutorial"))
-					{
-						return;
-					}
-					base.StartCoroutine(this.TutorialCompletedMission());
-					return;
-				}
-				else
-				{
-					if (!(text == "CycleWeapon"))
-					{
-						return;
-					}
-					base.StartCoroutine(this.TutorialMeleeTargetWithWeapon());
-					return;
-				}
-			}
-			else
-			{
-				if (!(text == "RetrieveFromChest"))
-				{
-					return;
-				}
-				base.StartCoroutine(this.TutorialInteractDoor());
-				return;
-			}
-		}
-		else if (num <= 3378140090U)
-		{
-			if (num != 2708452629U)
-			{
-				if (num != 3048851740U)
-				{
-					if (num != 3378140090U)
-					{
-						return;
-					}
-					if (!(text == "QuickHealth"))
+					if (!(text == "ThrowItemAtTarget"))
 					{
 						return;
 					}
 					this.steppedNearLaser = true;
-					base.StartCoroutine(this.TutorialLoseHealth());
+					base.StartCoroutine(this.TutorialQuickHealth());
 					return;
 				}
 				else
 				{
-					if (!(text == "TargetSomething"))
+					if (!(text == "MeleeTarget"))
 					{
 						return;
 					}
-					base.StartCoroutine(this.TutorialPurchaseItem());
+					base.StartCoroutine(this.TutorialOpenRedDoor());
 					return;
 				}
 			}
-			else
+			else if (num != 3839258542U)
 			{
-				if (!(text == "OpenDoor"))
+				if (num != 4249728411U)
 				{
 					return;
 				}
-				base.StartCoroutine(this.TutorialRetrieveFromChest());
-				return;
-			}
-		}
-		else if (num <= 3833280048U)
-		{
-			if (num != 3480482206U)
-			{
-				if (num != 3833280048U)
+				if (!(text == "UseSpecialAbility"))
 				{
 					return;
 				}
-				if (!(text == "ThrowItemAtTarget"))
-				{
-					return;
-				}
-				this.steppedNearLaser = true;
-				base.StartCoroutine(this.TutorialQuickHealth());
+				base.StartCoroutine(this.TutorialThrowItemAtTarget());
 				return;
 			}
 			else
 			{
-				if (!(text == "MeleeTarget"))
+				if (!(text == "LoseHealth"))
 				{
 					return;
 				}
-				base.StartCoroutine(this.TutorialOpenRedDoor());
+				base.StartCoroutine(this.TutorialUseKeyOnDoor());
 				return;
 			}
-		}
-		else if (num != 3839258542U)
-		{
-			if (num != 4249728411U)
-			{
-				return;
-			}
-			if (!(text == "UseSpecialAbility"))
-			{
-				return;
-			}
-			base.StartCoroutine(this.TutorialThrowItemAtTarget());
-			return;
-		}
-		else
-		{
-			if (!(text == "LoseHealth"))
-			{
-				return;
-			}
-			base.StartCoroutine(this.TutorialUseKeyOnDoor());
-			return;
 		}
 	}
 
@@ -2639,47 +2641,50 @@ public class Tutorial : MonoBehaviour
 		if (this.gc.levelType == "Tutorial")
 		{
 			string text = this.tutorialPart;
-			if (!(text == "FirstMove"))
+			if (text != null)
 			{
-				if (!(text == "RetrieveFromChest"))
+				if (!(text == "FirstMove"))
 				{
-					if (!(text == "PurchaseItem"))
+					if (!(text == "RetrieveFromChest"))
 					{
-						if (!(text == "UseItemInToolbar"))
+						if (!(text == "PurchaseItem"))
 						{
-							if (!(text == "Teleport"))
+							if (!(text == "UseItemInToolbar"))
 							{
-								if (text == "QuickTeleport")
+								if (!(text == "Teleport"))
 								{
-									if (this.agent.tr.position.x >= 45f && this.agent.tr.position.y >= 62f && this.agent.inventory.HasItem("Key"))
+									if (text == "QuickTeleport")
 									{
-										this.QuickTeleported();
+										if (this.agent.tr.position.x >= 45f && this.agent.tr.position.y >= 62f && this.agent.inventory.HasItem("Key"))
+										{
+											this.QuickTeleported();
+										}
 									}
 								}
+								else if (this.agent.tr.position.x >= 52f && this.agent.tr.position.y <= 35f)
+								{
+									this.Teleported();
+								}
 							}
-							else if (this.agent.tr.position.x >= 52f && this.agent.tr.position.y <= 35f)
+							else if (this.agent.tr.position.x <= 41f && this.agent.tr.position.y >= 50.5f)
 							{
-								this.Teleported();
+								this.UseItemInToolbar();
 							}
 						}
-						else if (this.agent.tr.position.x <= 41f && this.agent.tr.position.y >= 50.5f)
+						else if (this.agent.inventory.HasItem("HackingTool"))
 						{
-							this.UseItemInToolbar();
+							this.PurchaseItem();
 						}
 					}
-					else if (this.agent.inventory.HasItem("HackingTool"))
+					else if (this.agent.inventory.HasItem("Lockpick"))
 					{
-						this.PurchaseItem();
+						this.RetrieveFromChest();
 					}
 				}
-				else if (this.agent.inventory.HasItem("Lockpick"))
+				else if (Vector2.Distance(this.agent.tr.position, this.agentInitialPosition) > 2.56f && this.agentInitialPosition != Vector3.zero)
 				{
-					this.RetrieveFromChest();
+					this.FirstMove();
 				}
-			}
-			else if (Vector2.Distance(this.agent.tr.position, this.agentInitialPosition) > 2.56f && this.agentInitialPosition != Vector3.zero)
-			{
-				this.FirstMove();
 			}
 			if ((double)this.agent.tr.position.y > 63.26)
 			{

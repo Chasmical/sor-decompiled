@@ -140,7 +140,7 @@ public class Bush : ObjectReal
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (agent.oma.hidden && Vector2.Distance(this.curPosition, agent.curPosition) < 0.64f)
+					if (agent.oma.hidden && (Vector2.Distance(this.curPosition, agent.curPosition) < 0.64f || agent.hiddenInObject == this))
 					{
 						agent.statusEffects.BecomeNotHidden();
 						break;

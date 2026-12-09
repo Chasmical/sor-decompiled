@@ -390,7 +390,15 @@ public class TileInfo : MonoBehaviour
 							{
 								gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity, this.gc.wallsNest.transform);
 							}
-							gameObject2.name = string.Concat(new object[] { "(", k, ".", l, ") ", gameObject.name });
+							gameObject2.name = string.Concat(new string[]
+							{
+								"(",
+								k.ToString(),
+								".",
+								l.ToString(),
+								") ",
+								gameObject.name
+							});
 							ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 							if (wallMaterial == wallMaterialType.Bars)
 							{
@@ -1130,22 +1138,22 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[]
+				Debug.LogError(string.Concat(new string[]
 				{
 					"Streaming ERR WallExist 1: ",
-					x,
+					x.ToString(),
 					", ",
-					y,
+					y.ToString(),
 					" - ",
-					num,
+					num.ToString(),
 					", ",
-					num2,
+					num2.ToString(),
 					" - ",
-					this.origX,
+					this.origX.ToString(),
 					", ",
-					this.origY,
+					this.origY.ToString(),
 					" - ",
-					this.lastStreamingTileArray2.chunkID
+					this.lastStreamingTileArray2.chunkID.ToString()
 				}));
 				return false;
 			}
@@ -1167,10 +1175,20 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[]
+				Debug.LogError(string.Concat(new string[]
 				{
-					"Streaming ERR WallExist 2: ", x, ", ", y, " - ", num, ", ", num2, " - ", this.origX,
-					", ", this.origY
+					"Streaming ERR WallExist 2: ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					num.ToString(),
+					", ",
+					num2.ToString(),
+					" - ",
+					this.origX.ToString(),
+					", ",
+					this.origY.ToString()
 				}));
 				return false;
 			}
@@ -1663,30 +1681,33 @@ public class TileInfo : MonoBehaviour
 			int posX = this.conveyorBeltList[i].posX;
 			int posY = this.conveyorBeltList[i].posY;
 			string direction = this.conveyorBeltList[i].direction;
-			if (!(direction == "N"))
+			if (direction != null)
 			{
-				if (!(direction == "S"))
+				if (!(direction == "N"))
 				{
-					if (!(direction == "E"))
+					if (!(direction == "S"))
 					{
-						if (direction == "W")
+						if (!(direction == "E"))
 						{
-							this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
+							if (direction == "W")
+							{
+								this.tilemapFloors3.SetTile(posX, posY, 0, 616 + this.conveyorBeltPosition);
+							}
+						}
+						else
+						{
+							this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
 						}
 					}
 					else
 					{
-						this.tilemapFloors3.SetTile(posX, posY, 0, 623 - this.conveyorBeltPosition);
+						this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
 					}
 				}
 				else
 				{
-					this.tilemapFloors3.SetTile(posX, posY, 0, 615 - this.conveyorBeltPosition);
+					this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
 				}
-			}
-			else
-			{
-				this.tilemapFloors3.SetTile(posX, posY, 0, 608 + this.conveyorBeltPosition);
 			}
 		}
 		this.tilemapFloors3.Build();
@@ -1925,7 +1946,19 @@ public class TileInfo : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Streaming ERR setWallTop: ", x, ", ", y, " - ", num3, ", ", num4, " - ", tileNum }));
+			Debug.LogError(string.Concat(new string[]
+			{
+				"Streaming ERR setWallTop: ",
+				x.ToString(),
+				", ",
+				y.ToString(),
+				" - ",
+				num3.ToString(),
+				", ",
+				num4.ToString(),
+				" - ",
+				tileNum.ToString()
+			}));
 		}
 	}
 
@@ -2027,7 +2060,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderN Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderN Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2098,7 +2139,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderS Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderS Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2158,7 +2207,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderE Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderE Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2218,7 +2275,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderW Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderW Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2270,7 +2335,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderSideE Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderSideE Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2322,7 +2395,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderSideW Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderSideW Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2384,7 +2465,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallOverN Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallOverN Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -2446,7 +2535,15 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "setWallBorderS Fail ", x, ", ", y, " - ", myType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"setWallBorderS Fail ",
+					x.ToString(),
+					", ",
+					y.ToString(),
+					" - ",
+					myType.ToString()
+				}));
 			}
 		}
 	}
@@ -4403,7 +4500,7 @@ public class TileInfo : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("BuildAtEndOfFrame Error: " + myStreamingTileArray.chunkID);
+					Debug.LogError("BuildAtEndOfFrame Error: " + myStreamingTileArray.chunkID.ToString());
 					flag = true;
 					goto IL_01FC;
 				}
@@ -4470,7 +4567,7 @@ public class TileInfo : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("BuildAtEndOfFrame2 Error: " + myStreamingTileArray.chunkID);
+				Debug.LogError("BuildAtEndOfFrame2 Error: " + myStreamingTileArray.chunkID.ToString());
 				flag = true;
 			}
 		}
@@ -5641,7 +5738,9 @@ public class TileInfo : MonoBehaviour
 							}
 							if (tileData.prison > 0)
 							{
-								Debug.LogError("Error Set Prison on Second Try: " + door);
+								string text = "Error Set Prison on Second Try: ";
+								Door door2 = door;
+								Debug.LogError(text + ((door2 != null) ? door2.ToString() : null));
 							}
 						}
 						if (tileData.prison > 0)
@@ -5656,7 +5755,9 @@ public class TileInfo : MonoBehaviour
 				{
 					if (objectReal.objectName == "Door")
 					{
-						Debug.Log(string.Concat(new object[] { "Set Door Prison: ", objectReal, " - ", tileData.prison }));
+						string text2 = "Set Door Prison: ";
+						ObjectReal objectReal2 = objectReal;
+						Debug.Log(text2 + ((objectReal2 != null) ? objectReal2.ToString() : null) + " - " + tileData.prison.ToString());
 					}
 					objectReal.prisonObject = tileData.prison;
 				}
@@ -5727,7 +5828,9 @@ public class TileInfo : MonoBehaviour
 				}
 				if (tileData3.prison > 0)
 				{
-					Debug.Log(string.Concat(new object[] { "Set Agent Prisoner: ", agent, " - ", tileData3.prison }));
+					string text3 = "Set Agent Prisoner: ";
+					Agent agent2 = agent;
+					Debug.Log(text3 + ((agent2 != null) ? agent2.ToString() : null) + " - " + tileData3.prison.ToString());
 					agent.prisoner = tileData3.prison;
 				}
 			}
@@ -7382,7 +7485,8 @@ public class TileInfo : MonoBehaviour
 					}
 					else
 					{
-						Debug.LogError(agent + " - NO WATER");
+						Agent agent2 = agent;
+						Debug.LogError(((agent2 != null) ? agent2.ToString() : null) + " - NO WATER");
 					}
 				}
 			}
@@ -7740,15 +7844,16 @@ public class TileInfo : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[]
-			{
-				"SpillLiquid Error: ",
-				pos,
-				" - ",
-				liquidType,
-				" - ",
-				sendToClients.ToString()
-			}));
+			string[] array = new string[6];
+			array[0] = "SpillLiquid Error: ";
+			int num = 1;
+			Vector2 vector = pos;
+			array[num] = vector.ToString();
+			array[2] = " - ";
+			array[3] = liquidType;
+			array[4] = " - ";
+			array[5] = sendToClients.ToString();
+			Debug.LogError(string.Concat(array));
 			flag = false;
 		}
 		return flag;
@@ -8128,78 +8233,81 @@ public class TileInfo : MonoBehaviour
 				if (this.gc.loadLevel.customLevel.levelFeatures[j].Contains("Tracks") && this.gc.loadLevel.customLevel.levelFeatures[j] != "Tracks")
 				{
 					string text = this.gc.loadLevel.customLevel.levelFeatures[j];
-					uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
-					if (num5 <= 2702573803U)
+					if (text != null)
 					{
-						if (num5 <= 2635463327U)
+						uint num5 = <PrivateImplementationDetails>.ComputeStringHash(text);
+						if (num5 <= 2702573803U)
 						{
-							if (num5 != 2618685708U)
+							if (num5 <= 2635463327U)
 							{
-								if (num5 == 2635463327U)
+								if (num5 != 2618685708U)
 								{
-									if (text == "Tracks8")
+									if (num5 == 2635463327U)
 									{
-										list2.Add(128);
+										if (text == "Tracks8")
+										{
+											list2.Add(128);
+										}
+									}
+								}
+								else if (text == "Tracks9")
+								{
+									list2.Add(144);
+								}
+							}
+							else if (num5 != 2685796184U)
+							{
+								if (num5 == 2702573803U)
+								{
+									if (text == "Tracks4")
+									{
+										list2.Add(64);
 									}
 								}
 							}
-							else if (text == "Tracks9")
+							else if (text == "Tracks5")
 							{
-								list2.Add(144);
+								list2.Add(80);
 							}
 						}
-						else if (num5 != 2685796184U)
+						else if (num5 <= 2736129041U)
 						{
-							if (num5 == 2702573803U)
+							if (num5 != 2719351422U)
 							{
-								if (text == "Tracks4")
+								if (num5 == 2736129041U)
 								{
-									list2.Add(64);
+									if (text == "Tracks6")
+									{
+										list2.Add(96);
+									}
 								}
 							}
-						}
-						else if (text == "Tracks5")
-						{
-							list2.Add(80);
-						}
-					}
-					else if (num5 <= 2736129041U)
-					{
-						if (num5 != 2719351422U)
-						{
-							if (num5 == 2736129041U)
+							else if (text == "Tracks7")
 							{
-								if (text == "Tracks6")
-								{
-									list2.Add(96);
-								}
+								list2.Add(112);
 							}
 						}
-						else if (text == "Tracks7")
+						else if (num5 != 2752906660U)
 						{
-							list2.Add(112);
-						}
-					}
-					else if (num5 != 2752906660U)
-					{
-						if (num5 != 2786461898U)
-						{
-							if (num5 == 2803239517U)
+							if (num5 != 2786461898U)
 							{
-								if (text == "Tracks2")
+								if (num5 == 2803239517U)
 								{
-									list2.Add(32);
+									if (text == "Tracks2")
+									{
+										list2.Add(32);
+									}
 								}
 							}
+							else if (text == "Tracks3")
+							{
+								list2.Add(48);
+							}
 						}
-						else if (text == "Tracks3")
+						else if (text == "Tracks1")
 						{
-							list2.Add(48);
+							list2.Add(16);
 						}
-					}
-					else if (text == "Tracks1")
-					{
-						list2.Add(16);
 					}
 					num3++;
 					if (num3 > 9)

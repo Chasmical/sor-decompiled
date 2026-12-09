@@ -71,17 +71,20 @@ public class Toilet : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "FlushYourself")
+		if (buttonText != null)
 		{
-			this.FlushYourself();
-			return;
+			if (buttonText == "FlushYourself")
+			{
+				this.FlushYourself();
+				return;
+			}
+			if (buttonText == "PurgeStatusEffects")
+			{
+				this.PurgeStatusEffects();
+				return;
+			}
 		}
-		if (!(buttonText == "PurgeStatusEffects"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.PurgeStatusEffects();
+		base.StopInteraction();
 	}
 
 	public void PurgeStatusEffects()
@@ -171,30 +174,33 @@ public class Toilet : ObjectReal
 			}
 			Vector3 zero = Vector3.zero;
 			string direction = objectReal3.direction;
-			if (!(direction == "N"))
+			if (direction != null)
 			{
-				if (!(direction == "S"))
+				if (!(direction == "N"))
 				{
-					if (!(direction == "E"))
+					if (!(direction == "S"))
 					{
-						if (direction == "W")
+						if (!(direction == "E"))
 						{
-							zero = new Vector3(objectReal3.tr.position.x - 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
+							if (direction == "W")
+							{
+								zero = new Vector3(objectReal3.tr.position.x - 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
+							}
+						}
+						else
+						{
+							zero = new Vector3(objectReal3.tr.position.x + 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
 						}
 					}
 					else
 					{
-						zero = new Vector3(objectReal3.tr.position.x + 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
+						zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y - 0.32f, objectReal3.tr.position.z);
 					}
 				}
 				else
 				{
-					zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y - 0.32f, objectReal3.tr.position.z);
+					zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y + 0.32f, objectReal3.tr.position.z);
 				}
-			}
-			else
-			{
-				zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y + 0.32f, objectReal3.tr.position.z);
 			}
 			this.gc.audioHandler.Play(this, "ToiletTeleportIn");
 			this.interactingAgent.toiletTeleporting = true;

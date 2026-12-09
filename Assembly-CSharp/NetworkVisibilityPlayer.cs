@@ -225,13 +225,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 					}
 					if (this.doRebuildPlayerAgents)
 					{
-						Debug.Log(string.Concat(new object[]
-						{
-							"RebuildPlayerAgent ",
-							base.name,
-							" - ",
-							NetworkVisibilityPlayer.primaryObserversList.Count
-						}));
+						Debug.Log("RebuildPlayerAgent " + base.name + " - " + NetworkVisibilityPlayer.primaryObserversList.Count.ToString());
 						for (int num4 = 0; num4 < NetworkVisibilityPlayer.primaryObserversList.Count; num4++)
 						{
 							objectMultPlayfield7.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
@@ -283,7 +277,9 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				}
 				catch
 				{
-					Debug.LogError("CheckBadConnectionAgain Error - " + networkConnection);
+					string text = "CheckBadConnectionAgain Error - ";
+					NetworkConnection networkConnection2 = networkConnection;
+					Debug.LogError(text + ((networkConnection2 != null) ? networkConnection2.ToString() : null));
 				}
 			}
 			this.checkingBadConnectionAgain = false;
@@ -324,7 +320,20 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 		if (component != null && base.connectionToClient != null)
 		{
 			component.playersObserving.Remove(base.connectionToClient);
-			Debug.LogError(string.Concat(new object[] { "REMOVE: ", this.agent, " - ", component, " - ", base.connectionToClient }));
+			string[] array = new string[6];
+			array[0] = "REMOVE: ";
+			int num = 1;
+			Agent agent = this.agent;
+			array[num] = ((agent != null) ? agent.ToString() : null);
+			array[2] = " - ";
+			int num2 = 3;
+			ObjectMultPlayfield objectMultPlayfield = component;
+			array[num2] = ((objectMultPlayfield != null) ? objectMultPlayfield.ToString() : null);
+			array[4] = " - ";
+			int num3 = 5;
+			NetworkConnection connectionToClient = base.connectionToClient;
+			array[num3] = ((connectionToClient != null) ? connectionToClient.ToString() : null);
+			Debug.LogError(string.Concat(array));
 		}
 	}
 

@@ -78,7 +78,7 @@ public class Mine : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "SetOff")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "SetOff")
 		{
 			this.SetOff();
 		}
@@ -148,7 +148,7 @@ public class Mine : ObjectReal
 
 	public void Countdown()
 	{
-		string text = string.Concat(this.timeCountdownClock);
+		string text = this.timeCountdownClock.ToString() ?? "";
 		if (this.timeCountdownClock > 0)
 		{
 			this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);

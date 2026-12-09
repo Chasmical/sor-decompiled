@@ -479,18 +479,20 @@ namespace Rewired.Integration.UnityUI
 
 		public override string ToString()
 		{
-			StringBuilder stringBuilder = new StringBuilder("<b>Pointer Input Module of type: </b>" + base.GetType());
+			string text = "<b>Pointer Input Module of type: </b>";
+			Type type = base.GetType();
+			StringBuilder stringBuilder = new StringBuilder(text + ((type != null) ? type.ToString() : null));
 			stringBuilder.AppendLine();
 			foreach (KeyValuePair<int, Dictionary<int, PlayerPointerEventData>[]> keyValuePair in this.m_PlayerPointerData)
 			{
-				stringBuilder.AppendLine("<B>Player Id:</b> " + keyValuePair.Key);
+				stringBuilder.AppendLine("<B>Player Id:</b> " + keyValuePair.Key.ToString());
 				Dictionary<int, PlayerPointerEventData>[] value = keyValuePair.Value;
 				for (int i = 0; i < value.Length; i++)
 				{
-					stringBuilder.AppendLine("<B>Pointer Index:</b> " + i);
+					stringBuilder.AppendLine("<B>Pointer Index:</b> " + i.ToString());
 					foreach (KeyValuePair<int, PlayerPointerEventData> keyValuePair2 in value[i])
 					{
-						stringBuilder.AppendLine("<B>Button Id:</b> " + keyValuePair2.Key);
+						stringBuilder.AppendLine("<B>Button Id:</b> " + keyValuePair2.Key.ToString());
 						stringBuilder.AppendLine(keyValuePair2.Value.ToString());
 					}
 				}

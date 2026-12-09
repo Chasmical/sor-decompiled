@@ -1866,83 +1866,86 @@ public class GameController : MonoBehaviour
 			this.bwfMask = ManagerMask.BadWord;
 			this.bwfSources = new string[1];
 			string gameLanguage = this.sessionDataBig.gameLanguage;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
-			if (num <= 2499415067U)
+			if (gameLanguage != null)
 			{
-				if (num <= 505713757U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
+				if (num <= 2499415067U)
 				{
-					if (num != 380651494U)
+					if (num <= 505713757U)
 					{
-						if (num == 505713757U)
+						if (num != 380651494U)
 						{
-							if (gameLanguage == "brazilian")
+							if (num == 505713757U)
 							{
-								this.bwfSources[0] = "portuguese";
-								goto IL_03DC;
+								if (gameLanguage == "brazilian")
+								{
+									this.bwfSources[0] = "portuguese";
+									goto IL_03E2;
+								}
+							}
+						}
+						else if (gameLanguage == "russian")
+						{
+							this.bwfSources[0] = "russian";
+							goto IL_03E2;
+						}
+					}
+					else if (num != 599131013U)
+					{
+						if (num == 2499415067U)
+						{
+							if (gameLanguage == "english")
+							{
+								this.bwfSources[0] = "english";
+								goto IL_03E2;
 							}
 						}
 					}
-					else if (gameLanguage == "russian")
+					else if (gameLanguage == "french")
 					{
-						this.bwfSources[0] = "russian";
-						goto IL_03DC;
+						this.bwfSources[0] = "french";
+						goto IL_03E2;
 					}
 				}
-				else if (num != 599131013U)
+				else if (num <= 3210859552U)
 				{
-					if (num == 2499415067U)
+					if (num != 2805355685U)
 					{
-						if (gameLanguage == "english")
+						if (num == 3210859552U)
 						{
-							this.bwfSources[0] = "english";
-							goto IL_03DC;
+							if (gameLanguage == "koreana")
+							{
+								this.bwfSources = new string[0];
+								goto IL_03E2;
+							}
+						}
+					}
+					else if (gameLanguage == "schinese")
+					{
+						this.bwfSources = new string[0];
+						goto IL_03E2;
+					}
+				}
+				else if (num != 3405445907U)
+				{
+					if (num == 3719199419U)
+					{
+						if (gameLanguage == "spanish")
+						{
+							this.bwfSources[0] = "spanish";
+							goto IL_03E2;
 						}
 					}
 				}
-				else if (gameLanguage == "french")
+				else if (gameLanguage == "german")
 				{
-					this.bwfSources[0] = "french";
-					goto IL_03DC;
+					this.bwfSources[0] = "german";
+					goto IL_03E2;
 				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (gameLanguage == "koreana")
-						{
-							this.bwfSources = new string[0];
-							goto IL_03DC;
-						}
-					}
-				}
-				else if (gameLanguage == "schinese")
-				{
-					this.bwfSources = new string[0];
-					goto IL_03DC;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (gameLanguage == "spanish")
-					{
-						this.bwfSources[0] = "spanish";
-						goto IL_03DC;
-					}
-				}
-			}
-			else if (gameLanguage == "german")
-			{
-				this.bwfSources[0] = "german";
-				goto IL_03DC;
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_03DC:
+		IL_03E2:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -2109,8 +2112,8 @@ public class GameController : MonoBehaviour
 								}
 							}
 							this.sessionDataBig.fullScreen = true;
-							Debug.Log("ResNum: " + this.sessionDataBig.resNum);
-							Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
+							Debug.Log("ResNum: " + this.sessionDataBig.resNum.ToString());
+							Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width.ToString() + " - " + Screen.resolutions[this.sessionDataBig.resNum].height.ToString());
 							this.saveLoad.SaveTechSettings();
 							break;
 						}
@@ -2125,8 +2128,8 @@ public class GameController : MonoBehaviour
 								}
 							}
 							this.sessionDataBig.fullScreen = false;
-							Debug.Log("ResNum: " + this.sessionDataBig.resNum);
-							Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
+							Debug.Log("ResNum: " + this.sessionDataBig.resNum.ToString());
+							Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width.ToString() + " - " + Screen.resolutions[this.sessionDataBig.resNum].height.ToString());
 							this.saveLoad.SaveTechSettings();
 							break;
 						}
@@ -2410,7 +2413,7 @@ public class GameController : MonoBehaviour
 
 	public void CreateMultPlayerAgent(GameObject myMultPlayerAgent, int playerNum)
 	{
-		Debug.Log(string.Concat(new object[] { "CreateMultPlayerAgent ", myMultPlayerAgent, " - ", playerNum }));
+		Debug.Log("CreateMultPlayerAgent " + ((myMultPlayerAgent != null) ? myMultPlayerAgent.ToString() : null) + " - " + playerNum.ToString());
 		this.loadLevel.creatingMultPlayerAgent = true;
 		Agent agent = this.AddMultPlayerDetails(myMultPlayerAgent, playerNum);
 		if (playerNum < 3)
@@ -3672,7 +3675,7 @@ public class GameController : MonoBehaviour
 			Agent component2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f)).GetComponent<Agent>();
 			component2.dirtyObject = true;
 			this.backupAgent0.Add(component2);
-			component2.name = "BackupAgent0_" + i;
+			component2.name = "BackupAgent0_" + i.ToString();
 			component2.SetupSpecialInvDatabase();
 			component2.isBackup = true;
 			component2.availableBackupAgent = true;
@@ -3879,29 +3882,32 @@ public class GameController : MonoBehaviour
 	public int FindScenarioDifficulty(PlayfieldObject myObject)
 	{
 		string scenarioChoice = myObject.scenarioChoice;
-		if (scenarioChoice == "ScenarioDifficulty1")
+		if (scenarioChoice != null)
 		{
-			return 1;
-		}
-		if (scenarioChoice == "ScenarioDifficulty2")
-		{
-			return 2;
-		}
-		if (scenarioChoice == "ScenarioDifficulty3")
-		{
-			return 3;
-		}
-		if (scenarioChoice == "ScenarioDifficulty4")
-		{
-			return 4;
-		}
-		if (scenarioChoice == "ScenarioDifficulty5")
-		{
-			return 5;
-		}
-		if (scenarioChoice == "ScenarioDifficulty6")
-		{
-			return 5;
+			if (scenarioChoice == "ScenarioDifficulty1")
+			{
+				return 1;
+			}
+			if (scenarioChoice == "ScenarioDifficulty2")
+			{
+				return 2;
+			}
+			if (scenarioChoice == "ScenarioDifficulty3")
+			{
+				return 3;
+			}
+			if (scenarioChoice == "ScenarioDifficulty4")
+			{
+				return 4;
+			}
+			if (scenarioChoice == "ScenarioDifficulty5")
+			{
+				return 5;
+			}
+			if (scenarioChoice == "ScenarioDifficulty6")
+			{
+				return 5;
+			}
 		}
 		if (this.debugMode)
 		{
@@ -4177,26 +4183,14 @@ public class GameController : MonoBehaviour
 		{
 			if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless"))
 			{
-				this.floorName = string.Concat(new object[]
-				{
-					this.floorName,
-					" (",
-					this.sessionDataBig.curLevelEndless,
-					")"
-				});
+				this.floorName = this.floorName + " (" + this.sessionDataBig.curLevelEndless.ToString() + ")";
 			}
 			return;
 		}
 		bool flag2 = this.customLevel;
 		if (this.loadLevel.customLevel == null)
 		{
-			this.floorName = string.Concat(new object[]
-			{
-				this.floorName,
-				" (",
-				this.sessionDataBig.curLevelEndless,
-				")"
-			});
+			this.floorName = this.floorName + " (" + this.sessionDataBig.curLevelEndless.ToString() + ")";
 			return;
 		}
 		if (this.loadLevel.customLevel.levelTitle != "")
@@ -4243,44 +4237,47 @@ public class GameController : MonoBehaviour
 		}
 		string tag = affectedGameObject.tag;
 		int num = 0;
-		if (!(tag == "ObjectReal"))
+		if (tag != null)
 		{
-			if (!(tag == "ObjectRealSprite"))
+			if (!(tag == "ObjectReal"))
 			{
-				if (!(tag == "Item"))
+				if (!(tag == "ObjectRealSprite"))
 				{
-					if (!(tag == "Wall"))
+					if (!(tag == "Item"))
 					{
-						if (!(tag == "Agent"))
+						if (!(tag == "Wall"))
 						{
-							if (tag == "AgentSprite")
+							if (!(tag == "Agent"))
 							{
-								num = 6;
+								if (tag == "AgentSprite")
+								{
+									num = 6;
+								}
+							}
+							else
+							{
+								num = 5;
 							}
 						}
 						else
 						{
-							num = 5;
+							num = 4;
 						}
 					}
 					else
 					{
-						num = 4;
+						num = 3;
 					}
 				}
 				else
 				{
-					num = 3;
+					num = 2;
 				}
 			}
 			else
 			{
-				num = 2;
+				num = 1;
 			}
-		}
-		else
-		{
-			num = 1;
 		}
 		bool flag = affectedGameObject.name.Contains("ExtraSprite");
 		if (!otherAgent.inventory.hasPropertyDeed)
@@ -4343,31 +4340,34 @@ public class GameController : MonoBehaviour
 	public bool SpecialDate(string dateType)
 	{
 		DateTime dateTime = DateTime.UtcNow.ToUniversalTime();
-		return dateType == "HalloweenWeek" && dateTime.Month == 10 && dateTime.Day >= 23;
+		return dateType != null && dateType == "HalloweenWeek" && dateTime.Month == 10 && dateTime.Day >= 23;
 	}
 
 	public void ChangeStockPrice(string changeType)
 	{
-		if (changeType == "Positive")
+		if (changeType != null)
 		{
-			this.sessionData.currentStockPrice += 0.15f;
-			return;
+			if (changeType == "Positive")
+			{
+				this.sessionData.currentStockPrice += 0.15f;
+				return;
+			}
+			if (changeType == "Negative")
+			{
+				this.sessionData.currentStockPrice -= 0.05f;
+				return;
+			}
+			if (changeType == "Negative2")
+			{
+				this.sessionData.currentStockPrice -= 0.15f;
+				return;
+			}
+			if (!(changeType == "Random"))
+			{
+				return;
+			}
+			this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
 		}
-		if (changeType == "Negative")
-		{
-			this.sessionData.currentStockPrice -= 0.05f;
-			return;
-		}
-		if (changeType == "Negative2")
-		{
-			this.sessionData.currentStockPrice -= 0.15f;
-			return;
-		}
-		if (!(changeType == "Random"))
-		{
-			return;
-		}
-		this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
 	}
 
 	public void SetMainStockPrice()

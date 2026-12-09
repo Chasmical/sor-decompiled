@@ -91,7 +91,7 @@ public class GDKFunctions : MonoBehaviour
 		{
 			num = this.gc.sessionDataBig.saveSlot;
 		}
-		return "playerSlot_" + num;
+		return "playerSlot_" + num.ToString();
 	}
 
 	public void SaveData(object saveData, string saveFileName, BinaryFormatter bf)
@@ -109,7 +109,7 @@ public class GDKFunctions : MonoBehaviour
 		{
 			num = this.gc.sessionDataBig.saveSlot;
 		}
-		Debug.Log(string.Concat(new object[] { "SaveDataInitial1: ", saveFileName, " - ", num }));
+		Debug.Log("SaveDataInitial1: " + saveFileName + " - " + num.ToString());
 		this.SaveData(saveData, saveFileName, this.GetSaveSlot(saveFileName), bf);
 	}
 
@@ -334,7 +334,7 @@ public class GDKFunctions : MonoBehaviour
 				this.fileObjectsMultiple.Add(obj);
 				this.loadingMultipleData--;
 			}
-			Debug.LogError(string.Concat(new object[]
+			Debug.LogError(string.Concat(new string[]
 			{
 				"Loaded GDK Data: ",
 				this.curLoadFileName,
@@ -343,11 +343,11 @@ public class GDKFunctions : MonoBehaviour
 				" - ",
 				this.curSecondTry.ToString(),
 				" - ",
-				this.curExtraNum,
+				this.curExtraNum.ToString(),
 				" - ",
 				this.curExtraString,
 				" - ",
-				this.loadingMultipleData
+				this.loadingMultipleData.ToString()
 			}));
 			this.gc.saveLoad.ConsoleDataLoadCompleted(obj, this.curLoadFileName, this.curPurposeName, this.curSecondTry, this.curExtraNum, this.curExtraString);
 		}
@@ -355,7 +355,7 @@ public class GDKFunctions : MonoBehaviour
 
 	public void OnGameSaveLoadFailed()
 	{
-		Debug.LogError(string.Concat(new object[]
+		Debug.LogError(string.Concat(new string[]
 		{
 			"Load GDK Data Failed: ",
 			this.curLoadFileName,
@@ -364,7 +364,7 @@ public class GDKFunctions : MonoBehaviour
 			" - ",
 			this.curSecondTry.ToString(),
 			" - ",
-			this.curExtraNum,
+			this.curExtraNum.ToString(),
 			" - ",
 			this.curExtraString
 		}));

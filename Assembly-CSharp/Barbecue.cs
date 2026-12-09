@@ -146,18 +146,21 @@ public class Barbecue : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "LightBarbecue")
+		if (buttonText != null)
 		{
-			this.StartFireInObject();
-			base.StopInteraction();
-			return;
+			if (buttonText == "LightBarbecue")
+			{
+				this.StartFireInObject();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "GrillFud")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Grilling"));
+				return;
+			}
 		}
-		if (!(buttonText == "GrillFud"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "Grilling"));
+		base.StopInteraction();
 	}
 
 	public override void FinishedOperating()
@@ -169,7 +172,7 @@ public class Barbecue : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "StartFireInObject"))
 			{

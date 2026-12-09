@@ -177,42 +177,45 @@ public class SoundHelper : MonoBehaviour
 			{
 				if (this.gc.coopMode)
 				{
-					float num = Vector3.Distance(this.gc.playerAgent.tr.position, this.tr.position);
-					if (Vector3.Distance(this.gc.playerAgent2.tr.position, this.tr.position) < num)
+					float num = Vector3.Distance(this.gc.playerAgent.agentCamera.tr.position, this.tr.position);
+					if (Vector3.Distance(this.gc.playerAgent2.agentCamera.tr.position, this.tr.position) < num)
 					{
-						float num2 = this.tr.position.x - this.gc.playerAgent2.tr.position.x;
-						float num3 = this.tr.position.y - this.gc.playerAgent2.tr.position.y;
-						this.tr.position = new Vector3(this.gc.playerAgent.tr.position.x + num2, this.gc.playerAgent.tr.position.y + num3, 0f);
+						float num2 = this.tr.position.x - this.gc.playerAgent2.agentCamera.tr.position.x;
+						float num3 = this.tr.position.y - this.gc.playerAgent2.agentCamera.tr.position.y;
+						this.tr.position = new Vector3(this.gc.playerAgent.agentCamera.tr.position.x + num2, this.gc.playerAgent.agentCamera.tr.position.y + num3, 0f);
 					}
 				}
 				else if (this.gc.fourPlayerMode)
 				{
 					Agent agent = this.gc.playerAgent;
-					float num4 = Vector3.Distance(this.gc.playerAgent.tr.position, this.tr.position);
+					float num4 = Vector3.Distance(this.gc.playerAgent.agentCamera.tr.position, this.tr.position);
 					float num5 = num4;
-					float num6 = Vector3.Distance(this.gc.playerAgent2.tr.position, this.tr.position);
+					float num6 = Vector3.Distance(this.gc.playerAgent2.agentCamera.tr.position, this.tr.position);
 					if (num6 < num5)
 					{
 						num5 = num6;
 						agent = this.gc.playerAgent2;
 					}
-					float num7 = Vector3.Distance(this.gc.playerAgent3.tr.position, this.tr.position);
+					float num7 = Vector3.Distance(this.gc.playerAgent3.agentCamera.tr.position, this.tr.position);
 					if (num7 < num5)
 					{
 						num5 = num7;
 						agent = this.gc.playerAgent3;
 					}
-					float num8 = Vector3.Distance(this.gc.playerAgent4.tr.position, this.tr.position);
-					if (num8 < num5)
+					if (!this.gc.sessionDataBig.threePlayer)
 					{
-						num5 = num8;
-						agent = this.gc.playerAgent4;
+						float num8 = Vector3.Distance(this.gc.playerAgent4.agentCamera.tr.position, this.tr.position);
+						if (num8 < num5)
+						{
+							num5 = num8;
+							agent = this.gc.playerAgent4;
+						}
 					}
 					if (num5 < num4)
 					{
-						float num9 = this.tr.position.x - agent.tr.position.x;
-						float num10 = this.tr.position.y - agent.tr.position.y;
-						this.tr.position = new Vector3(this.gc.playerAgent.tr.position.x + num9, this.gc.playerAgent.tr.position.y + num10, 0f);
+						float num9 = this.tr.position.x - agent.agentCamera.tr.position.x;
+						float num10 = this.tr.position.y - agent.agentCamera.tr.position.y;
+						this.tr.position = new Vector3(this.gc.playerAgent.agentCamera.tr.position.x + num9, this.gc.playerAgent.agentCamera.tr.position.y + num10, 0f);
 					}
 				}
 			}

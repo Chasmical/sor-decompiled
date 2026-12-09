@@ -61,7 +61,6 @@ public class GoalHackSomethingReal : Goal
 				this.agent.SetEmployer(null);
 				this.agent.SetTraversable("");
 				this.agent.SetFollowing(null);
-				this.agent.oma.cantDoMoreTasks = false;
 			}
 			else
 			{

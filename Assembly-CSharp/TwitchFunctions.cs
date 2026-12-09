@@ -111,7 +111,7 @@ public class TwitchFunctions : MonoBehaviour
 	public IEnumerator ChangeTimer2()
 	{
 		float secondsTime = Time.unscaledTime;
-		this.twitchCountText.text = string.Concat(this.timerCount);
+		this.twitchCountText.text = this.timerCount.ToString() ?? "";
 		do
 		{
 			yield return null;
@@ -119,7 +119,7 @@ public class TwitchFunctions : MonoBehaviour
 			{
 				secondsTime += 1f;
 				this.timerCount--;
-				this.twitchCountText.text = string.Concat(this.timerCount);
+				this.twitchCountText.text = this.timerCount.ToString() ?? "";
 			}
 		}
 		while (this.timerCount > 0);
@@ -163,7 +163,7 @@ public class TwitchFunctions : MonoBehaviour
 				"/me *** ",
 				this.gc.nameDB.GetName("TwitchWinnerChat", "Interface"),
 				":  ",
-				this.gc.nameDB.GetName("PlayerMarker" + winnerPlayerNum, "Interface"),
+				this.gc.nameDB.GetName("PlayerMarker" + winnerPlayerNum.ToString(), "Interface"),
 				" - ",
 				this.gc.nameDB.GetName(winnerName, winnerType)
 			});
@@ -178,7 +178,7 @@ public class TwitchFunctions : MonoBehaviour
 		{
 			this.createdPostMessage,
 			" | ",
-			this.gc.nameDB.GetName("PlayerMarker" + winnerPlayerNum, "Interface"),
+			this.gc.nameDB.GetName("PlayerMarker" + winnerPlayerNum.ToString(), "Interface"),
 			" - ",
 			this.gc.nameDB.GetName(winnerName, winnerType)
 		});

@@ -643,7 +643,7 @@ public class InvInterface : MonoBehaviour
 				{
 					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 					{
-						gameObject.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Concat(num - 19);
+						gameObject.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = (num - 19).ToString() ?? "";
 					}
 					GameObject gameObject2 = gameObject.transform.Find("ToolbarArrowImage").gameObject;
 					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
@@ -669,12 +669,12 @@ public class InvInterface : MonoBehaviour
 				}
 				this.Slots.Add(gameObject.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject.GetComponent<InvSlot>());
-				gameObject.name = string.Concat(new object[]
+				gameObject.name = string.Concat(new string[]
 				{
 					"InvSlot (",
-					m + 1,
+					(m + 1).ToString(),
 					".",
-					n + 1,
+					(n + 1).ToString(),
 					")"
 				});
 				gameObject.transform.SetParent(base.transform.GetChild(0).transform.GetChild(0).transform);
@@ -714,11 +714,11 @@ public class InvInterface : MonoBehaviour
 				gameObject3.GetComponent<InvSlot>().slotTypeToolbar = true;
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
-					gameObject3.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Concat(num - 19);
+					gameObject3.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = (num - 19).ToString() ?? "";
 				}
 				this.Slots.Add(gameObject3.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject3.GetComponent<InvSlot>());
-				gameObject3.name = "ToolbarSlot (" + num4 + ")";
+				gameObject3.name = "ToolbarSlot (" + num4.ToString() + ")";
 				gameObject3.transform.SetParent(this.mainGUI.transform.Find("Toolbar").transform);
 				gameObject3.GetComponent<RectTransform>().localPosition = new Vector3((float)this.slotXPos, (float)this.slotYPos, 0f);
 				this.slotXPos += 80;
@@ -773,7 +773,7 @@ public class InvInterface : MonoBehaviour
 				}
 				this.Slots.Add(gameObject4.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject4.GetComponent<InvSlot>());
-				gameObject4.name = "ToolbarSlot (" + num5 + ")";
+				gameObject4.name = "ToolbarSlot (" + num5.ToString() + ")";
 				gameObject4.transform.SetParent(this.mainGUI.transform.Find("Toolbar").transform);
 				int num6 = 0;
 				if (this.mainGUI.agent.controllerType != "Keyboard" || (this.gc.fourPlayerMode && this.mainGUI.fourPlayerNoToolbar))
@@ -837,7 +837,7 @@ public class InvInterface : MonoBehaviour
 			gameObject6.GetComponent<InvSlot>().slotTypeNPCChest = true;
 			this.Slots.Add(gameObject6.GetComponent<InvSlot>());
 			this.mainGUI.AllSlots.Add(gameObject6.GetComponent<InvSlot>());
-			gameObject6.name = "NPCSlot (" + num7 + ")";
+			gameObject6.name = "NPCSlot (" + num7.ToString() + ")";
 			gameObject6.transform.SetParent(this.worldSpaceGUI.npcChest.transform.GetChild(0).transform);
 			gameObject6.GetComponent<RectTransform>().localPosition = new Vector3((float)this.slotXPos, (float)this.slotYPos, 0f);
 			this.slotXPos += 80;
@@ -862,7 +862,7 @@ public class InvInterface : MonoBehaviour
 			gameObject7.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 			this.Slots.Add(gameObject7.GetComponent<InvSlot>());
 			this.mainGUI.AllSlots.Add(gameObject7.GetComponent<InvSlot>());
-			gameObject7.name = "ChestSlot (" + num8 + ")";
+			gameObject7.name = "ChestSlot (" + num8.ToString() + ")";
 			gameObject7.transform.SetParent(this.worldSpaceGUI.chest.transform.GetChild(0).transform);
 			gameObject7.GetComponent<RectTransform>().localPosition = new Vector3((float)this.slotXPos, (float)this.slotYPos, 0f);
 			this.slotXPos += 80;
@@ -890,12 +890,12 @@ public class InvInterface : MonoBehaviour
 				gameObject8.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 				this.Slots.Add(gameObject8.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject8.GetComponent<InvSlot>());
-				gameObject8.name = string.Concat(new object[]
+				gameObject8.name = string.Concat(new string[]
 				{
 					"UseOnSlot (",
-					num9 + 1,
+					(num9 + 1).ToString(),
 					".",
-					num10 + 1,
+					(num10 + 1).ToString(),
 					")"
 				});
 				gameObject8.transform.SetParent(this.worldSpaceGUI.useOn.transform);
@@ -954,12 +954,12 @@ public class InvInterface : MonoBehaviour
 							this.gc.playerAgent4.mainGUI.AllSlots.Add(gameObject9.GetComponent<InvSlot>());
 						}
 					}
-					gameObject9.name = string.Concat(new object[]
+					gameObject9.name = string.Concat(new string[]
 					{
 						"CharacterSelectSlot (",
-						num11 + 1,
+						(num11 + 1).ToString(),
 						".",
-						num12 + 1,
+						(num12 + 1).ToString(),
 						")"
 					});
 					gameObject9.transform.SetParent(this.mainGUI.characterSelect.transform.Find("CharacterBoxes").transform);
@@ -1157,7 +1157,9 @@ public class InvInterface : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in AgentHealthBar ChangeHealth: " + agent);
+							string text = "Error in AgentHealthBar ChangeHealth: ";
+							Agent agent2 = agent;
+							Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 						}
 					}
 					if (agent.ownerID > 0)
@@ -1289,8 +1291,8 @@ public class InvInterface : MonoBehaviour
 			bool flag4 = false;
 			if (myPlayfieldObject != null && myPlayfieldObject.playfieldObjectType == "Agent")
 			{
-				Agent agent2 = (Agent)myPlayfieldObject;
-				if (agent2.statusEffects.StatusEffectList.Count > 0 && (agent2.isPlayer == 0 || !agent2.localPlayer))
+				Agent agent3 = (Agent)myPlayfieldObject;
+				if (agent3.statusEffects.StatusEffectList.Count > 0 && (agent3.isPlayer == 0 || !agent3.localPlayer))
 				{
 					this.cursorTextCanvas4.enabled = true;
 					this.cursorTextString4.color = Color.magenta;
@@ -1302,19 +1304,19 @@ public class InvInterface : MonoBehaviour
 					{
 						this.cursorTextString4.text = "\n(";
 					}
-					if (agent2.statusEffects.StatusEffectList.Count > 1)
+					if (agent3.statusEffects.StatusEffectList.Count > 1)
 					{
-						Text text = this.cursorTextString4;
-						text.text = text.text + this.gc.nameDB.GetName(agent2.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
+						Text text2 = this.cursorTextString4;
+						text2.text = text2.text + this.gc.nameDB.GetName(agent3.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
 					}
 					else
 					{
-						Text text2 = this.cursorTextString4;
-						text2.text = text2.text + this.gc.nameDB.GetName(agent2.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
+						Text text3 = this.cursorTextString4;
+						text3.text = text3.text + this.gc.nameDB.GetName(agent3.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
 					}
 				}
 				bool flag5 = false;
-				if ((this.mainGUI.agent.enforcer || this.mainGUI.agent.bigQuest == "Cop") && !agent2.statusEffects.IsInnocent(this.mainGUI.agent) && !agent2.dead)
+				if ((this.mainGUI.agent.enforcer || this.mainGUI.agent.bigQuest == "Cop") && !agent3.statusEffects.IsInnocent(this.mainGUI.agent) && !agent3.dead)
 				{
 					flag5 = true;
 					if (this.cursorTextCanvas4.enabled)
@@ -1329,8 +1331,8 @@ public class InvInterface : MonoBehaviour
 						{
 							this.cursorTextString5.text = "\n\n(";
 						}
-						Text text3 = this.cursorTextString5;
-						text3.text = text3.text + InvInterface.guiltyName + ")";
+						Text text4 = this.cursorTextString5;
+						text4.text = text4.text + InvInterface.guiltyName + ")";
 					}
 					else
 					{
@@ -1344,11 +1346,11 @@ public class InvInterface : MonoBehaviour
 						{
 							this.cursorTextString4.text = "\n(";
 						}
-						Text text4 = this.cursorTextString4;
-						text4.text = text4.text + InvInterface.guiltyName + ")";
+						Text text5 = this.cursorTextString4;
+						text5.text = text5.text + InvInterface.guiltyName + ")";
 					}
 				}
-				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent2.didPickpocket && agent2.isPlayer == 0 && agent2.objectMultAgent.emptyInventoryPickpocket)
+				if (this.mainGUI.agent.statusEffects.hasSpecialAbility("StealingGlove") && agent3.didPickpocket && agent3.isPlayer == 0 && agent3.objectMultAgent.emptyInventoryPickpocket)
 				{
 					if (flag5)
 					{
@@ -1356,14 +1358,14 @@ public class InvInterface : MonoBehaviour
 						{
 							if (this.cursorTextCanvas2.enabled)
 							{
-								Text text5 = this.cursorTextString5;
-								text5.text = text5.text + " <color=white>" + InvInterface.emptyName + "</color>";
+								Text text6 = this.cursorTextString5;
+								text6.text = text6.text + " <color=white>" + InvInterface.emptyName + "</color>";
 							}
 							else
 							{
 								flag4 = true;
-								Text text6 = this.cursorTextString5;
-								text6.text = text6.text + "\n<color=white>" + InvInterface.emptyName + "</color>";
+								Text text7 = this.cursorTextString5;
+								text7.text = text7.text + "\n<color=white>" + InvInterface.emptyName + "</color>";
 							}
 						}
 						else if (this.cursorTextCanvas4.enabled)
@@ -1378,8 +1380,8 @@ public class InvInterface : MonoBehaviour
 							{
 								this.cursorTextString5.text = "\n\n";
 							}
-							Text text7 = this.cursorTextString5;
-							text7.text += InvInterface.emptyName;
+							Text text8 = this.cursorTextString5;
+							text8.text += InvInterface.emptyName;
 						}
 					}
 					else if (this.cursorTextCanvas4.enabled)
@@ -1394,8 +1396,8 @@ public class InvInterface : MonoBehaviour
 						{
 							this.cursorTextString5.text = "\n\n";
 						}
-						Text text8 = this.cursorTextString5;
-						text8.text += InvInterface.emptyName;
+						Text text9 = this.cursorTextString5;
+						text9.text += InvInterface.emptyName;
 					}
 					else
 					{
@@ -1409,8 +1411,8 @@ public class InvInterface : MonoBehaviour
 						{
 							this.cursorTextString4.text = "\n";
 						}
-						Text text9 = this.cursorTextString4;
-						text9.text += InvInterface.emptyName;
+						Text text10 = this.cursorTextString4;
+						text10.text += InvInterface.emptyName;
 					}
 				}
 			}
@@ -1651,27 +1653,27 @@ public class InvInterface : MonoBehaviour
 					if (invItem.rechargeAmount == 0)
 					{
 						Text text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							"\n<color=cyan>",
 							InvInterface.ammoName,
 							":</color> ",
-							invItem.invItemCount,
+							invItem.invItemCount.ToString(),
 							"/",
-							invItem.maxAmmo
+							invItem.maxAmmo.ToString()
 						});
 					}
 					else
 					{
 						Text text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							"\n<color=cyan>",
 							InvInterface.chargeTimeName,
 							":</color> ",
-							invItem.rechargeAmount,
+							invItem.rechargeAmount.ToString(),
 							" ",
 							InvInterface.secondsName
 						});
@@ -1680,70 +1682,70 @@ public class InvInterface : MonoBehaviour
 				else if (invItem.itemType == "WeaponMelee")
 				{
 					Text text3 = this.tooltipText1[num];
-					text3.text = string.Concat(new object[]
+					text3.text = string.Concat(new string[]
 					{
 						text3.text,
 						"\n<color=cyan>",
 						InvInterface.durabilityName,
 						":</color> ",
-						invItem.invItemCount,
+						invItem.invItemCount.ToString(),
 						"%"
 					});
 					text3 = this.tooltipText1[num];
-					text3.text = string.Concat(new object[]
+					text3.text = string.Concat(new string[]
 					{
 						text3.text,
 						"\n<color=cyan>",
 						InvInterface.baseDamageName,
 						":</color> ",
-						invItem.meleeDamage
+						invItem.meleeDamage.ToString()
 					});
 				}
 				else if (invItem.itemType == "WeaponThrown")
 				{
 					Text text3 = this.tooltipText1[num];
-					text3.text = string.Concat(new object[]
+					text3.text = string.Concat(new string[]
 					{
 						text3.text,
 						"\n<color=cyan>",
 						InvInterface.countName,
 						":</color> ",
-						invItem.invItemCount
+						invItem.invItemCount.ToString()
 					});
 					if (invItem.throwDamage != 0)
 					{
 						text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							"\n<color=cyan>",
 							InvInterface.baseDamageName,
 							":</color> ",
-							invItem.throwDamage
+							invItem.throwDamage.ToString()
 						});
 					}
 					else if (invItem.touchDamage != 0)
 					{
 						text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							"\n<color=cyan>",
 							InvInterface.baseDamageName,
 							":</color> ",
-							invItem.touchDamage
+							invItem.touchDamage.ToString()
 						});
 					}
 					else if (invItem.otherDamage != 0)
 					{
 						text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							"\n<color=cyan>",
 							InvInterface.baseDamageName,
 							":</color> ",
-							invItem.otherDamage
+							invItem.otherDamage.ToString()
 						});
 					}
 				}
@@ -2087,11 +2089,11 @@ public class InvInterface : MonoBehaviour
 					if (num5 > 0)
 					{
 						Text text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							" +",
-							num5,
+							num5.ToString(),
 							" ",
 							this.gc.nameDB.GetName("Health", "Interface")
 						});
@@ -2099,11 +2101,11 @@ public class InvInterface : MonoBehaviour
 					else if (num5 < 0)
 					{
 						Text text3 = this.tooltipText1[num];
-						text3.text = string.Concat(new object[]
+						text3.text = string.Concat(new string[]
 						{
 							text3.text,
 							" -",
-							num5,
+							num5.ToString(),
 							" ",
 							this.gc.nameDB.GetName("Health", "Interface")
 						});
@@ -2131,13 +2133,13 @@ public class InvInterface : MonoBehaviour
 						else
 						{
 							Text text3 = this.tooltipText1[num];
-							text3.text = string.Concat(new object[]
+							text3.text = string.Concat(new string[]
 							{
 								text3.text,
 								"\n<color=cyan>",
 								InvInterface.timeName,
 								":</color> ",
-								statusEffectTime,
+								statusEffectTime.ToString(),
 								" ",
 								InvInterface.secondsName
 							});
@@ -2161,13 +2163,13 @@ public class InvInterface : MonoBehaviour
 						else if (num6 != 0)
 						{
 							Text text3 = this.tooltipText1[num];
-							text3.text = string.Concat(new object[]
+							text3.text = string.Concat(new string[]
 							{
 								text3.text,
 								"\n<color=cyan>",
 								InvInterface.timeName,
 								":</color> ",
-								num6,
+								num6.ToString(),
 								" ",
 								InvInterface.secondsName
 							});
@@ -2519,7 +2521,6 @@ public class InvInterface : MonoBehaviour
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 				return;
 			}
-			return;
 		}
 		else
 		{
@@ -2537,27 +2538,30 @@ public class InvInterface : MonoBehaviour
 				this.tooltipButtonImageCanvas4[num].enabled = false;
 				return;
 			}
-			if (buttonName == "ObjectButton1")
+			if (buttonName != null)
 			{
-				this.worldSpaceGUI.EnteredButton(1);
+				if (buttonName == "ObjectButton1")
+				{
+					this.worldSpaceGUI.EnteredButton(1);
+					return;
+				}
+				if (buttonName == "ObjectButton2")
+				{
+					this.worldSpaceGUI.EnteredButton(2);
+					return;
+				}
+				if (buttonName == "ObjectButton3")
+				{
+					this.worldSpaceGUI.EnteredButton(3);
+					return;
+				}
+				if (!(buttonName == "ObjectButton4"))
+				{
+					return;
+				}
+				this.worldSpaceGUI.EnteredButton(4);
 				return;
 			}
-			if (buttonName == "ObjectButton2")
-			{
-				this.worldSpaceGUI.EnteredButton(2);
-				return;
-			}
-			if (buttonName == "ObjectButton3")
-			{
-				this.worldSpaceGUI.EnteredButton(3);
-				return;
-			}
-			if (!(buttonName == "ObjectButton4"))
-			{
-				return;
-			}
-			this.worldSpaceGUI.EnteredButton(4);
-			return;
 		}
 	}
 
@@ -2919,7 +2923,9 @@ public class InvInterface : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error Untargeting Agent: " + agent);
+					string text = "Error Untargeting Agent: ";
+					Agent agent2 = agent;
+					Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 					try
 					{
 						agent.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
@@ -2947,7 +2953,9 @@ public class InvInterface : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error Untargeting ObjectReal: " + objectReal);
+					string text2 = "Error Untargeting ObjectReal: ";
+					ObjectReal objectReal2 = objectReal;
+					Debug.LogError(text2 + ((objectReal2 != null) ? objectReal2.ToString() : null));
 					try
 					{
 						objectReal.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
@@ -2962,10 +2970,10 @@ public class InvInterface : MonoBehaviour
 		{
 			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
-				Agent agent2 = this.gc.playerAgentList[k];
-				if (agent2 != this.mainGUI.agent && agent2.mainGUI.showingTarget)
+				Agent agent3 = this.gc.playerAgentList[k];
+				if (agent3 != this.mainGUI.agent && agent3.mainGUI.showingTarget)
 				{
-					agent2.mainGUI.invInterface.ShowTarget2();
+					agent3.mainGUI.invInterface.ShowTarget2();
 				}
 			}
 		}

@@ -131,7 +131,7 @@ public class Generator : ObjectReal
 			if (!this.startedFlashing)
 			{
 				this.buttons.Add("UseWrenchToDetonate");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount.ToString() + ") -30");
 				return;
 			}
 		}
@@ -144,7 +144,7 @@ public class Generator : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "UseWrenchToDetonate")
+		if (buttonText != null && buttonText == "UseWrenchToDetonate")
 		{
 			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 			return;
@@ -155,7 +155,7 @@ public class Generator : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "UseWrenchToDetonate")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "UseWrenchToDetonate")
 		{
 			this.UseWrenchToDetonate();
 		}
@@ -165,7 +165,7 @@ public class Generator : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName == "Wrench")
+		if (invItemName != null && invItemName == "Wrench")
 		{
 			this.UseWrenchToDetonate();
 			base.StopInteraction();
@@ -191,7 +191,7 @@ public class Generator : ObjectReal
 	{
 		if (!this.gc.cinematic)
 		{
-			string text = string.Concat(this.timeCountdownClock);
+			string text = this.timeCountdownClock.ToString() ?? "";
 			if (this.timeCountdownClock > 0 && !base.destroyed && !this.destroying)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);

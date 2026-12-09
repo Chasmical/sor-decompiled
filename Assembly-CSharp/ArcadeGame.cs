@@ -119,7 +119,7 @@ public class ArcadeGame : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText == "IncreaseVolume")
+		if (buttonText != null && buttonText == "IncreaseVolume")
 		{
 			this.IncreaseVolume();
 			base.RefreshButtons();
@@ -131,7 +131,7 @@ public class ArcadeGame : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "IncreaseVolume")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "IncreaseVolume")
 		{
 			this.IncreaseVolume();
 		}
@@ -162,30 +162,33 @@ public class ArcadeGame : ObjectReal
 				float num = 0f;
 				float num2 = 0f;
 				string direction = base.direction;
-				if (!(direction == "N"))
+				if (direction != null)
 				{
-					if (!(direction == "S"))
+					if (!(direction == "N"))
 					{
-						if (!(direction == "E"))
+						if (!(direction == "S"))
 						{
-							if (direction == "W")
+							if (!(direction == "E"))
 							{
-								num = -0.32f;
+								if (direction == "W")
+								{
+									num = -0.32f;
+								}
+							}
+							else
+							{
+								num = 0.32f;
 							}
 						}
 						else
 						{
-							num = 0.32f;
+							num2 = -0.32f;
 						}
 					}
 					else
 					{
-						num2 = -0.32f;
+						num2 = 0.32f;
 					}
-				}
-				else
-				{
-					num2 = 0.32f;
 				}
 				this.gc.spawnerMain.SpawnNoise(new Vector3(this.tr.position.x + num, this.tr.position.y + num2, this.tr.position.z), 3f, this, "Attract").distraction = true;
 			}

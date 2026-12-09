@@ -105,7 +105,7 @@ public class BasicLight : MonoBehaviour
 		if (this.gc.lightingType == "Med" && spawner.lightSizeMedX != 0 && spawner.lightSizeMedY != 0)
 		{
 			string text = "N";
-			if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
+			if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 			{
 				if (!(text == "N"))
 				{
@@ -133,7 +133,7 @@ public class BasicLight : MonoBehaviour
 					text = "N";
 				}
 			}
-			if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
+			if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text != null)
 			{
 				if (!(text == "N"))
 				{
@@ -161,7 +161,7 @@ public class BasicLight : MonoBehaviour
 					text = "S";
 				}
 			}
-			if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
+			if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text != null)
 			{
 				if (!(text == "N"))
 				{

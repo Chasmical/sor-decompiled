@@ -266,22 +266,22 @@ public class MeleeHitbox : MonoBehaviour
 				if (!flag)
 				{
 					string text = invItem.hitSoundType;
-					if (!(text == "Normal"))
+					if (text != null)
 					{
-						if (!(text == "WerewolfSlash"))
+						if (text == "Normal")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+							goto IL_02D2;
 						}
-						else
+						if (text == "WerewolfSlash")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
+							goto IL_02D2;
 						}
 					}
-					else
-					{
-						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
-					}
+					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
 				}
+				IL_02D2:
 				if (agent.damagedAmount > 0 || (!this.myMelee.agent.localPlayer && !agent.mechEmpty))
 				{
 					if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
@@ -308,22 +308,22 @@ public class MeleeHitbox : MonoBehaviour
 				if (!flag)
 				{
 					string text = invItem.hitSoundType;
-					if (!(text == "Normal"))
+					if (text != null)
 					{
-						if (!(text == "WerewolfSlash"))
+						if (text == "Normal")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+							goto IL_04B5;
 						}
-						else
+						if (text == "WerewolfSlash")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
+							goto IL_04B5;
 						}
 					}
-					else
-					{
-						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-					}
+					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				}
+				IL_04B5:
 				if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowMed", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
@@ -343,21 +343,21 @@ public class MeleeHitbox : MonoBehaviour
 				if (!flag)
 				{
 					string text = invItem.hitSoundType;
-					if (!(text == "Normal"))
+					if (text != null)
 					{
-						if (!(text == "WerewolfSlash"))
+						if (text == "Normal")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+							goto IL_0624;
 						}
-						else
+						if (text == "WerewolfSlash")
 						{
 							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
+							goto IL_0624;
 						}
 					}
-					else
-					{
-						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
-					}
+					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+					IL_0624:
 					this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				}
 				if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
@@ -1469,7 +1469,12 @@ public class MeleeHitbox : MonoBehaviour
 							agent5.melee.meleeHelperTr.position = agent5.melee.meleeContainerTr.position;
 							agent5.melee.meleeHelperTr.localPosition = new Vector3(agent5.melee.meleeHelperTr.localPosition.x, agent5.melee.meleeHelperTr.localPosition.y + 10f, agent5.melee.meleeHelperTr.localPosition.z);
 							Vector3 position6 = agent5.melee.meleeHelperTr.position;
-							Debug.Log(string.Concat(new object[] { "MeleeHitMelee KnockToPosition: ", position6, " - ", position5 }));
+							string text = "MeleeHitMelee KnockToPosition: ";
+							Vector3 vector = position6;
+							string text2 = vector.ToString();
+							string text3 = " - ";
+							vector = position5;
+							Debug.Log(text + text2 + text3 + vector.ToString());
 							agent5.melee.meleeHelperTr.localPosition = Vector3.zero;
 							agent5.melee.meleeHelperTr.localRotation = localRotation3;
 							if (agent5.isPlayer != 0)

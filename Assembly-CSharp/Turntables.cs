@@ -234,7 +234,7 @@ public class Turntables : ObjectReal
 					return;
 				}
 				this.buttons.Add("SpinRecords");
-				this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false) + "%)");
+				this.buttonsExtra.Add(" (" + this.FindSpinRecordsPercentage(false).ToString() + "%)");
 				return;
 			}
 			else if (!flag)
@@ -268,36 +268,39 @@ public class Turntables : ObjectReal
 		{
 			bool interactingFar = this.interactingAgent.interactionHelper.interactingFar;
 		}
-		if (buttonText == "SpinRecords")
+		if (buttonText != null)
 		{
-			this.SpinRecords();
-			return;
+			if (buttonText == "SpinRecords")
+			{
+				this.SpinRecords();
+				return;
+			}
+			if (buttonText == "PlayBadMusic")
+			{
+				this.PlayBadMusic();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "PlayBadMusic2")
+			{
+				this.PlayBadMusic2();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "PlayMayorEvidence")
+			{
+				this.PlayMayorEvidence(this.interactingAgent);
+				base.StopInteraction();
+				return;
+			}
 		}
-		if (buttonText == "PlayBadMusic")
-		{
-			this.PlayBadMusic();
-			base.StopInteraction();
-			return;
-		}
-		if (buttonText == "PlayBadMusic2")
-		{
-			this.PlayBadMusic2();
-			base.StopInteraction();
-			return;
-		}
-		if (!(buttonText == "PlayMayorEvidence"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.PlayMayorEvidence(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "SpinRecords"))
 			{
@@ -356,8 +359,7 @@ public class Turntables : ObjectReal
 					relStatus relCode = agent.relationships.GetRelCode(this.interactingAgent);
 					if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
 					{
-						int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-						agent.SayDialogue("LikeMusic_" + num);
+						agent.SayDialogue("LikeMusic_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString());
 						agent.relationships.SetRel(this.interactingAgent, "Loyal");
 						if (!flag)
 						{
@@ -418,8 +420,7 @@ public class Turntables : ObjectReal
 				Agent agent2 = this.gc.agentList[i];
 				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0 && !agent2.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
-					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-					agent2.SayDialogue("HateMusic_" + num, true);
+					agent2.SayDialogue("HateMusic_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString(), true);
 					relStatus relCode = agent2.relationships.GetRelCode(agent);
 					if (relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed)
 					{
@@ -480,8 +481,7 @@ public class Turntables : ObjectReal
 				Agent agent2 = this.gc.agentList[i];
 				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0 && !agent2.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
-					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-					agent2.SayDialogue("ReallyHateMusic_" + num, true);
+					agent2.SayDialogue("ReallyHateMusic_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString(), true);
 					agent2.brainUpdate.slowAIWait = 0;
 					if (agent != null)
 					{
@@ -555,7 +555,7 @@ public class Turntables : ObjectReal
 
 	private IEnumerator PlayMayorEvidence2()
 	{
-		string text = "MayorEvidence" + this.gc.Choose<int>(1, 2, new int[] { 3 });
+		string text = "MayorEvidence" + this.gc.Choose<int>(1, 2, new int[] { 3 }).ToString();
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (this.gc.objectRealList[i].objectName == "Speaker")
@@ -617,7 +617,7 @@ public class Turntables : ObjectReal
 						agent2.SetFollowing(null);
 						agent2.angryAtMayor = true;
 					}
-					string text2 = "AngerAtMayor" + this.gc.Choose<int>(1, 2, new int[] { 3 });
+					string text2 = "AngerAtMayor" + this.gc.Choose<int>(1, 2, new int[] { 3 }).ToString();
 					agent2.SayDialogue(text2);
 				}
 			}

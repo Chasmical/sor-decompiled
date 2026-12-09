@@ -159,7 +159,7 @@ public class SwitchFloor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "SwitchOn")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "SwitchOn")
 		{
 			this.SwitchOn(causerAgent);
 		}
@@ -327,30 +327,33 @@ public class SwitchFloor : ObjectReal
 				zero2 = new Vector3(this.tr.position.x, this.tr.position.y - 1.28f, this.tr.position.z);
 			}
 		}
-		else if (!(myDir == "N"))
+		else if (myDir != null)
 		{
-			if (!(myDir == "S"))
+			if (!(myDir == "N"))
 			{
-				if (!(myDir == "E"))
+				if (!(myDir == "S"))
 				{
-					if (myDir == "W")
+					if (!(myDir == "E"))
 					{
-						zero = new Vector3(this.originalPosition.x - (float)(this.stepCountW - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
+						if (myDir == "W")
+						{
+							zero = new Vector3(this.originalPosition.x - (float)(this.stepCountW - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
+						}
+					}
+					else
+					{
+						zero = new Vector3(this.originalPosition.x + (float)(this.stepCountE - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
 					}
 				}
 				else
 				{
-					zero = new Vector3(this.originalPosition.x + (float)(this.stepCountE - 1) * 0.64f, this.originalPosition.y, this.originalPosition.z);
+					zero = new Vector3(this.originalPosition.x, this.originalPosition.y - ((float)(this.stepCountS - 1) * 0.64f - 0.16f), this.originalPosition.z);
 				}
 			}
 			else
 			{
-				zero = new Vector3(this.originalPosition.x, this.originalPosition.y - ((float)(this.stepCountS - 1) * 0.64f - 0.16f), this.originalPosition.z);
+				zero = new Vector3(this.originalPosition.x, this.originalPosition.y + (float)(this.stepCountN - 1) * 0.64f, this.originalPosition.z);
 			}
-		}
-		else
-		{
-			zero = new Vector3(this.originalPosition.x, this.originalPosition.y + (float)(this.stepCountN - 1) * 0.64f, this.originalPosition.z);
 		}
 		for (int i = 0; i < num; i++)
 		{
@@ -370,7 +373,7 @@ public class SwitchFloor : ObjectReal
 				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
-			gameObject2.name = string.Concat(new object[] { trapType, " (", component.UID, ")" });
+			gameObject2.name = trapType + " (" + component.UID.ToString() + ")";
 			component.objectName = trapType;
 			component.owner = base.owner;
 			component.startingChunk = base.startingChunk;
@@ -501,7 +504,9 @@ public class SwitchFloor : ObjectReal
 				}
 				catch
 				{
-					Debug.LogError("OperateCreatedTraps Error (missing GameObject): " + this.myTraps[i]);
+					string text = "OperateCreatedTraps Error (missing GameObject): ";
+					ObjectReal objectReal = this.myTraps[i];
+					Debug.LogError(text + ((objectReal != null) ? objectReal.ToString() : null));
 				}
 			}
 			return;

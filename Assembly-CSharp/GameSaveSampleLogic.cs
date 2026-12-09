@@ -25,13 +25,7 @@ public class GameSaveSampleLogic : MonoBehaviour
 		{
 			binaryFormatter.Serialize(memoryStream, this.playerSaveData);
 			Gdk.Helpers.Save(memoryStream.ToArray());
-			this.output.text = string.Concat(new object[]
-			{
-				"\n Saved game data:\n Name: ",
-				this.playerSaveData.name,
-				"\n Level: ",
-				this.playerSaveData.level
-			});
+			this.output.text = "\n Saved game data:\n Name: " + this.playerSaveData.name + "\n Level: " + this.playerSaveData.level.ToString();
 		}
 	}
 
@@ -48,13 +42,7 @@ public class GameSaveSampleLogic : MonoBehaviour
 		{
 			object obj = binaryFormatter.Deserialize(memoryStream);
 			this.playerSaveData = obj as GameSaveSampleLogic.PlayerSaveData;
-			this.output.text = string.Concat(new object[]
-			{
-				"\n Loaded save game:\n Name: ",
-				this.playerSaveData.name,
-				"\n Level: ",
-				this.playerSaveData.level
-			});
+			this.output.text = "\n Loaded save game:\n Name: " + this.playerSaveData.name + "\n Level: " + this.playerSaveData.level.ToString();
 		}
 	}
 

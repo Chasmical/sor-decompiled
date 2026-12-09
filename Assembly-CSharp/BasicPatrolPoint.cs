@@ -41,7 +41,7 @@ public class BasicPatrolPoint : MonoBehaviour
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.patrolPointPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.patrolPointsNest.transform);
 		PatrolPoint component = gameObject.GetComponent<PatrolPoint>();
-		gameObject.name = "PatrolPoint (" + component.UID + ")";
+		gameObject.name = "PatrolPoint (" + component.UID.ToString() + ")";
 		component.patrolNum = spawner.patrolNum;
 		component.pointNum = spawner.pointNum;
 		component.startingChunk = spawner.startingChunk;

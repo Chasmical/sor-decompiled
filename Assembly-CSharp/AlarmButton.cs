@@ -214,7 +214,7 @@ public class AlarmButton : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "AllAccessAlarmButton")
+		if (buttonText != null && buttonText == "AllAccessAlarmButton")
 		{
 			if ((!this.interactingAgent.oma.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
@@ -234,7 +234,7 @@ public class AlarmButton : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "ToggleSwitch"))
 			{
@@ -401,7 +401,9 @@ public class AlarmButton : ObjectReal
 				}
 				catch
 				{
-					Debug.LogError("Error in AlarmButton.SpawnEnforcer: " + objectReal2);
+					string text = "Error in AlarmButton.SpawnEnforcer: ";
+					ObjectReal objectReal3 = objectReal2;
+					Debug.LogError(text + ((objectReal3 != null) ? objectReal3.ToString() : null));
 				}
 			}
 		}
@@ -410,23 +412,25 @@ public class AlarmButton : ObjectReal
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 			for (int j = 0; j < this.gc.objectRealList.Count; j++)
 			{
-				ObjectReal objectReal3 = this.gc.objectRealList[j];
+				ObjectReal objectReal4 = this.gc.objectRealList[j];
 				try
 				{
-					TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal3.tr.position);
-					if (objectReal3.objectName == "PoliceBox" && (tileData2.lockdownZone == tileData.lockdownZone || this.noLockdown))
+					TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal4.tr.position);
+					if (objectReal4.objectName == "PoliceBox" && (tileData2.lockdownZone == tileData.lockdownZone || this.noLockdown))
 					{
-						float num3 = Vector2.Distance(objectReal3.tr.position, this.tr.position);
+						float num3 = Vector2.Distance(objectReal4.tr.position, this.tr.position);
 						if (num3 < num)
 						{
 							num = num3;
-							objectReal = objectReal3;
+							objectReal = objectReal4;
 						}
 					}
 				}
 				catch
 				{
-					Debug.LogError("Error in AlarmButton.SpawnEnforcer 2: " + objectReal3);
+					string text2 = "Error in AlarmButton.SpawnEnforcer 2: ";
+					ObjectReal objectReal5 = objectReal4;
+					Debug.LogError(text2 + ((objectReal5 != null) ? objectReal5.ToString() : null));
 				}
 			}
 		}

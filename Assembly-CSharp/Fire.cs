@@ -726,7 +726,9 @@ public class Fire : PlayfieldObject
 			}
 			catch
 			{
-				Debug.LogError("Fire OnTriggerEnter Error in Agent: " + component);
+				string text = "Fire OnTriggerEnter Error in Agent: ";
+				Agent agent = component;
+				Debug.LogError(text + ((agent != null) ? agent.ToString() : null));
 			}
 			try
 			{
@@ -768,7 +770,9 @@ public class Fire : PlayfieldObject
 			}
 			catch
 			{
-				Debug.LogError("Fire OnTriggerEnter Error in Agent 2: " + component);
+				string text2 = "Fire OnTriggerEnter Error in Agent 2: ";
+				Agent agent2 = component;
+				Debug.LogError(text2 + ((agent2 != null) ? agent2.ToString() : null));
 			}
 		}
 		if (other.CompareTag("ObjectRealSprite"))
@@ -795,7 +799,9 @@ public class Fire : PlayfieldObject
 			}
 			catch
 			{
-				Debug.LogError("Fire OnTriggerEnter Error in Item: " + component2);
+				string text3 = "Fire OnTriggerEnter Error in Item: ";
+				Item item = component2;
+				Debug.LogError(text3 + ((item != null) ? item.ToString() : null));
 			}
 		}
 	}
@@ -832,13 +838,13 @@ public class Fire : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 1: ", this, " - ", this.UID }));
+						Debug.LogError("Fire DestroyMe Error 1: " + ((this != null) ? this.ToString() : null) + " - " + this.UID.ToString());
 					}
 				}
 			}
 			if (this.timeLeft <= 0f)
 			{
-				goto IL_0460;
+				goto IL_0448;
 			}
 			if (this.burningObjectAgent && this.hasObjectAgent)
 			{
@@ -864,7 +870,7 @@ public class Fire : PlayfieldObject
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[] { "Fire Spread Error 1: ", this, " - ", this.UID }));
+					Debug.LogError("Fire Spread Error 1: " + ((this != null) ? this.ToString() : null) + " - " + this.UID.ToString());
 				}
 			}
 			if (this.timeLeft <= 5f && this.neverGoOut)
@@ -881,11 +887,11 @@ public class Fire : PlayfieldObject
 				try
 				{
 					this.DestroyMe();
-					goto IL_0460;
+					goto IL_0448;
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 2: ", this, " - ", this.UID }));
+					Debug.LogError("Fire DestroyMe Error 2: " + ((this != null) ? this.ToString() : null) + " - " + this.UID.ToString());
 					if (this.particles != null)
 					{
 						this.particles.GetComponent<ParticleSystem>().Stop();
@@ -898,18 +904,18 @@ public class Fire : PlayfieldObject
 			}
 			if (this.timeToOilSpread > 0f || this.hasSpreadOil)
 			{
-				goto IL_0460;
+				goto IL_0448;
 			}
 			try
 			{
 				this.timeToOilSpread = this.timeToOilSpreadBase;
 				this.FireSpreadOil();
 				this.hasSpreadOil = true;
-				goto IL_0460;
+				goto IL_0448;
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Fire Spread Error 2: ", this, " - ", this.UID }));
+				Debug.LogError("Fire Spread Error 2: " + ((this != null) ? this.ToString() : null) + " - " + this.UID.ToString());
 				if (this.particles != null)
 				{
 					this.particles.GetComponent<ParticleSystem>().Stop();
@@ -926,12 +932,12 @@ public class Fire : PlayfieldObject
 			{
 				this.clientDestroyed = true;
 				this.DestroyMe();
-				goto IL_0460;
+				goto IL_0448;
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Fire DestroyMe Error 3: ", this, " - ", this.UID }));
-				goto IL_0460;
+				Debug.LogError("Fire DestroyMe Error 3: " + ((this != null) ? this.ToString() : null) + " - " + this.UID.ToString());
+				goto IL_0448;
 			}
 		}
 		if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
@@ -949,10 +955,14 @@ public class Fire : PlayfieldObject
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Fire Transform Error: ", this, " - ", this.burningObject }));
+				string text = "Fire Transform Error: ";
+				string text2 = ((this != null) ? this.ToString() : null);
+				string text3 = " - ";
+				GameObject gameObject = this.burningObject;
+				Debug.LogError(text + text2 + text3 + ((gameObject != null) ? gameObject.ToString() : null));
 			}
 		}
-		IL_0460:
+		IL_0448:
 		if (this.tr.eulerAngles != Vector3.zero)
 		{
 			this.tr.eulerAngles = Vector3.zero;

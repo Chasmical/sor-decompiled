@@ -64,19 +64,19 @@ public class TwitchChatPoll : MonoBehaviour
 			{
 				flag = true;
 				this._optionOneCount++;
-				this._optionOneCountLabel.text = string.Concat(this._optionOneCount);
+				this._optionOneCountLabel.text = this._optionOneCount.ToString() ?? "";
 			}
 			else if (msg.chatMessagePlainText.Equals("#2"))
 			{
 				flag = true;
 				this._optionTwoCount++;
-				this._optionTwoCountLabel.text = string.Concat(this._optionTwoCount);
+				this._optionTwoCountLabel.text = this._optionTwoCount.ToString() ?? "";
 			}
 			else if (msg.chatMessagePlainText.Equals("#3"))
 			{
 				flag = true;
 				this._optionThreeCount++;
-				this._optionThreeCountLabel.text = string.Concat(this._optionThreeCount);
+				this._optionThreeCountLabel.text = this._optionThreeCount.ToString() ?? "";
 			}
 			if (flag)
 			{

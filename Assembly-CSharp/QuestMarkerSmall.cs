@@ -232,7 +232,9 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 			}
 			catch
 			{
-				Debug.LogError("QuestMarker StartReal Error 1: " + this.questMarker);
+				string text = "QuestMarker StartReal Error 1: ";
+				QuestMarker questMarker = this.questMarker;
+				Debug.LogError(text + ((questMarker != null) ? questMarker.ToString() : null));
 			}
 		}
 		if (base.name.Contains("PlayerMarker") || base.name.Contains("StartingChunk") || base.name.Contains("EndingChunk"))
@@ -253,7 +255,9 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		}
 		catch
 		{
-			Debug.LogError("QuestMarker StartReal Error 2: " + this.tr.parent);
+			string text2 = "QuestMarker StartReal Error 2: ";
+			Transform parent = this.tr.parent;
+			Debug.LogError(text2 + ((parent != null) ? parent.ToString() : null));
 		}
 	}
 
@@ -389,88 +393,91 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 				this.minimap = this.tr.parent.GetComponent<Minimap>();
 			}
 			string name = base.name;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
-			if (num <= 905387595U)
+			if (name != null)
 			{
-				if (num != 676646862U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+				if (num <= 905387595U)
 				{
-					if (num != 888609976U)
+					if (num != 676646862U)
 					{
-						if (num == 905387595U)
+						if (num != 888609976U)
 						{
-							if (name == "PlayerMarker3")
+							if (num == 905387595U)
 							{
-								if (this.gc.multiplayerMode)
+								if (name == "PlayerMarker3")
 								{
-									this.simpleMarkerObject = this.minimap.playerMarker3Agent;
-								}
-								else
-								{
-									this.simpleMarkerObject = this.gc.playerAgent3;
+									if (this.gc.multiplayerMode)
+									{
+										this.simpleMarkerObject = this.minimap.playerMarker3Agent;
+									}
+									else
+									{
+										this.simpleMarkerObject = this.gc.playerAgent3;
+									}
 								}
 							}
 						}
+						else if (name == "PlayerMarker2")
+						{
+							if (this.gc.multiplayerMode)
+							{
+								this.simpleMarkerObject = this.minimap.playerMarker2Agent;
+							}
+							else
+							{
+								this.simpleMarkerObject = this.gc.playerAgent2;
+							}
+						}
 					}
-					else if (name == "PlayerMarker2")
+					else if (name == "StartingChunk")
+					{
+						this.simpleMarkerObject = this.gc.startingPoint;
+					}
+				}
+				else if (num <= 1006053309U)
+				{
+					if (num != 989275690U)
+					{
+						if (num == 1006053309U)
+						{
+							if (name == "PlayerMarker5")
+							{
+								this.simpleMarkerObject = this.minimap.playerMarker5Agent;
+							}
+						}
+					}
+					else if (name == "PlayerMarker4")
 					{
 						if (this.gc.multiplayerMode)
 						{
-							this.simpleMarkerObject = this.minimap.playerMarker2Agent;
+							this.simpleMarkerObject = this.minimap.playerMarker4Agent;
 						}
 						else
 						{
-							this.simpleMarkerObject = this.gc.playerAgent2;
+							this.simpleMarkerObject = this.gc.playerAgent4;
 						}
 					}
 				}
-				else if (name == "StartingChunk")
+				else if (num != 1298088794U)
 				{
-					this.simpleMarkerObject = this.gc.startingPoint;
-				}
-			}
-			else if (num <= 1006053309U)
-			{
-				if (num != 989275690U)
-				{
-					if (num == 1006053309U)
+					if (num == 2535959203U)
 					{
-						if (name == "PlayerMarker5")
+						if (name == "EndingChunk")
 						{
-							this.simpleMarkerObject = this.minimap.playerMarker5Agent;
+							this.simpleMarkerObject = this.gc.exitPoint;
 						}
 					}
 				}
-				else if (name == "PlayerMarker4")
+				else if (name == "PlayerMarker")
 				{
 					if (this.gc.multiplayerMode)
 					{
-						this.simpleMarkerObject = this.minimap.playerMarker4Agent;
+						this.simpleMarkerObject = this.minimap.playerMarkerAgent;
 					}
 					else
 					{
-						this.simpleMarkerObject = this.gc.playerAgent4;
+						this.simpleMarkerObject = this.gc.playerAgent;
 					}
-				}
-			}
-			else if (num != 1298088794U)
-			{
-				if (num == 2535959203U)
-				{
-					if (name == "EndingChunk")
-					{
-						this.simpleMarkerObject = this.gc.exitPoint;
-					}
-				}
-			}
-			else if (name == "PlayerMarker")
-			{
-				if (this.gc.multiplayerMode)
-				{
-					this.simpleMarkerObject = this.minimap.playerMarkerAgent;
-				}
-				else
-				{
-					this.simpleMarkerObject = this.gc.playerAgent;
 				}
 			}
 			if (testing)
@@ -535,32 +542,35 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 		else
 		{
 			string slotColor = this.questSlot.slotColor;
-			if (!(slotColor == "Red"))
+			if (slotColor != null)
 			{
-				if (!(slotColor == "Blue"))
+				if (!(slotColor == "Red"))
 				{
-					if (!(slotColor == "Magenta"))
+					if (!(slotColor == "Blue"))
 					{
-						if (slotColor == "Yellow")
+						if (!(slotColor == "Magenta"))
 						{
-							this.myLineObjectImage.color = this.yellowTransparent;
-							this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
-							this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
+							if (slotColor == "Yellow")
+							{
+								this.myLineObjectImage.color = this.yellowTransparent;
+								this.questSlot.questColorIndicatorTr.localPosition = new Vector3(this.questSlot.transform.localPosition.x - 205f, this.questSlot.questBackground.transform.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+								this.questSlot.questColorIndicatorTr.position = new Vector3(this.questSlot.questColorIndicatorTr.position.x, this.questSlot.questBackground.transform.position.y, this.questSlot.questColorIndicatorTr.position.z);
+							}
+						}
+						else
+						{
+							this.myLineObjectImage.color = this.magentaTransparent;
 						}
 					}
 					else
 					{
-						this.myLineObjectImage.color = this.magentaTransparent;
+						this.myLineObjectImage.color = this.cyanTransparent;
 					}
 				}
 				else
 				{
-					this.myLineObjectImage.color = this.cyanTransparent;
+					this.myLineObjectImage.color = this.redTransparent;
 				}
-			}
-			else
-			{
-				this.myLineObjectImage.color = this.redTransparent;
 			}
 		}
 		this.myLineObjectTr.position = new Vector2((this.questColorIndicatorTr.position.x + this.tr.position.x) / 2f, (this.questColorIndicatorTr.position.y + this.tr.position.y) / 2f);

@@ -56,8 +56,8 @@ public class tk2dUIDemo6Controller : tk2dUIBaseDemoController
 	private void CustomizeListObject(Transform contentRoot, int itemId)
 	{
 		contentRoot.Find("Name").GetComponent<tk2dTextMesh>().text = this.allItems[itemId].name;
-		contentRoot.Find("Score").GetComponent<tk2dTextMesh>().text = "Score: " + this.allItems[itemId].score;
-		contentRoot.Find("Time").GetComponent<tk2dTextMesh>().text = "Time: " + this.allItems[itemId].time;
+		contentRoot.Find("Score").GetComponent<tk2dTextMesh>().text = "Score: " + this.allItems[itemId].score.ToString();
+		contentRoot.Find("Time").GetComponent<tk2dTextMesh>().text = "Time: " + this.allItems[itemId].time.ToString();
 		contentRoot.Find("Portrait").GetComponent<tk2dBaseSprite>().color = this.allItems[itemId].color;
 		contentRoot.localPosition = new Vector3((float)itemId * this.itemStride, 0f, 0f);
 	}

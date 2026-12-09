@@ -72,7 +72,15 @@ public class BasicObject : MonoBehaviour
 						this.gc.tileInfo.GetTileArray(num2, num3);
 						if (this.gc.tileInfo.curStreamingTileArray == null)
 						{
-							Debug.LogError(string.Concat(new object[] { "Error spawning BasicObject: ", objectRealName, " - ", num2, ",", num3 }));
+							Debug.LogError(string.Concat(new string[]
+							{
+								"Error spawning BasicObject: ",
+								objectRealName,
+								" - ",
+								num2.ToString(),
+								",",
+								num3.ToString()
+							}));
 							return;
 						}
 					}
@@ -213,36 +221,32 @@ public class BasicObject : MonoBehaviour
 					}
 				}
 				string text3 = spawner.direction;
-				if (!(text3 == "N"))
+				if (text3 != null)
 				{
-					if (!(text3 == "S"))
+					if (text3 == "N")
 					{
-						if (!(text3 == "E"))
-						{
-							if (!(text3 == "W"))
-							{
-								text2 = "S";
-							}
-							else
-							{
-								text2 = "W";
-							}
-						}
-						else
-						{
-							text2 = "E";
-						}
+						text2 = "N";
+						goto IL_07BE;
 					}
-					else
+					if (text3 == "S")
 					{
 						text2 = "S";
+						goto IL_07BE;
+					}
+					if (text3 == "E")
+					{
+						text2 = "E";
+						goto IL_07BE;
+					}
+					if (text3 == "W")
+					{
+						text2 = "W";
+						goto IL_07BE;
 					}
 				}
-				else
-				{
-					text2 = "N";
-				}
-				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
+				text2 = "S";
+				IL_07BE:
+				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
 					{
@@ -270,7 +274,7 @@ public class BasicObject : MonoBehaviour
 						text2 = "N";
 					}
 				}
-				if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
+				if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
 					{
@@ -298,7 +302,7 @@ public class BasicObject : MonoBehaviour
 						text2 = "S";
 					}
 				}
-				if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
+				if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
 					{
@@ -370,12 +374,12 @@ public class BasicObject : MonoBehaviour
 						catch
 						{
 						}
-						goto IL_0E4C;
+						goto IL_0E74;
 					}
 					catch
 					{
-						Debug.LogError("ShiftTowardWalls Error: " + this);
-						goto IL_0E4C;
+						Debug.LogError("ShiftTowardWalls Error: " + ((this != null) ? this.ToString() : null));
+						goto IL_0E74;
 					}
 				}
 				if (shiftTowardWallsExclusive)
@@ -420,10 +424,10 @@ public class BasicObject : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError("ShiftTowardWallsExclusive Error: " + this);
+						Debug.LogError("ShiftTowardWallsExclusive Error: " + ((this != null) ? this.ToString() : null));
 					}
 				}
-				IL_0E4C:
+				IL_0E74:
 				if (objectRealName == "Door" || objectRealName == "Window")
 				{
 					if (text2 == "N" || text2 == "S")
@@ -476,7 +480,7 @@ public class BasicObject : MonoBehaviour
 				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector3, Quaternion.Euler(0f, 0f, 0f));
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
-			gameObject2.name = string.Concat(new object[] { text, " (", component.UID, ")" });
+			gameObject2.name = text + " (" + component.UID.ToString() + ")";
 			component.objectName = objectRealName;
 			component.scenarioChoice = spawner.scenarioChoice;
 			component.wasSwitch = flag3;
@@ -504,7 +508,7 @@ public class BasicObject : MonoBehaviour
 			if (component.spawnChanceSpecial)
 			{
 				int num15 = this.gc.FindScenarioDifficulty(component);
-				text4 = this.rnd.RandomSelect(component.objectName + "SpawnChance" + num15, "Others");
+				text4 = this.rnd.RandomSelect(component.objectName + "SpawnChance" + num15.ToString(), "Others");
 			}
 			if ((objectRealName == "Generator" || objectRealName == "Generator2") && num4 >= 4)
 			{
@@ -521,7 +525,8 @@ public class BasicObject : MonoBehaviour
 				this.tilemapWalls.GetTileAtPosition(new Vector2(component.transform.position.x, component.transform.position.y), out num16, out num17);
 				if (num16 > 157 || num17 > 157)
 				{
-					Debug.LogError(component + " out of bounds in " + startingChunkReal);
+					ObjectReal objectReal = component;
+					Debug.LogError(((objectReal != null) ? objectReal.ToString() : null) + " out of bounds in " + ((startingChunkReal != null) ? startingChunkReal.ToString() : null));
 					spawner.spawned = true;
 					component.DestroyMe();
 					return;
@@ -604,7 +609,9 @@ public class BasicObject : MonoBehaviour
 				string text5 = "N";
 				if (spawner.direction == "" && (component.objectName == "Door" || component.objectName == "Window") && !startingChunkReal.userCreated)
 				{
-					Debug.LogError(string.Concat(new object[] { "Direction Missing for ", component, " in ", startingChunkReal }));
+					string text6 = "Direction Missing for ";
+					ObjectReal objectReal2 = component;
+					Debug.LogError(text6 + ((objectReal2 != null) ? objectReal2.ToString() : null) + " in " + ((startingChunkReal != null) ? startingChunkReal.ToString() : null));
 				}
 				else if (spawner.direction == "" && component.faceAwayFromWalls)
 				{
@@ -667,36 +674,32 @@ public class BasicObject : MonoBehaviour
 					spawner.skipRotations = true;
 				}
 				string text3 = spawner.direction;
-				if (!(text3 == "N"))
+				if (text3 != null)
 				{
-					if (!(text3 == "S"))
+					if (text3 == "N")
 					{
-						if (!(text3 == "E"))
-						{
-							if (!(text3 == "W"))
-							{
-								text5 = "S";
-							}
-							else
-							{
-								text5 = "W";
-							}
-						}
-						else
-						{
-							text5 = "E";
-						}
+						text5 = "N";
+						goto IL_1A41;
 					}
-					else
+					if (text3 == "S")
 					{
 						text5 = "S";
+						goto IL_1A41;
+					}
+					if (text3 == "E")
+					{
+						text5 = "E";
+						goto IL_1A41;
+					}
+					if (text3 == "W")
+					{
+						text5 = "W";
+						goto IL_1A41;
 					}
 				}
-				else
-				{
-					text5 = "N";
-				}
-				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations)
+				text5 = "S";
+				IL_1A41:
+				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text5 != null)
 				{
 					if (!(text5 == "N"))
 					{
@@ -724,7 +727,7 @@ public class BasicObject : MonoBehaviour
 						text5 = "N";
 					}
 				}
-				if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations)
+				if (startingChunkReal.chunkDirY == "Reverse" && !spawner.skipRotations && text5 != null)
 				{
 					if (!(text5 == "N"))
 					{
@@ -752,7 +755,7 @@ public class BasicObject : MonoBehaviour
 						text5 = "S";
 					}
 				}
-				if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations)
+				if (startingChunkReal.chunkRotate == 1 && !spawner.skipRotations && text5 != null)
 				{
 					if (!(text5 == "N"))
 					{
@@ -808,38 +811,20 @@ public class BasicObject : MonoBehaviour
 					{
 						BoxCollider2D component2 = component.transform.GetChild(0).GetComponent<BoxCollider2D>();
 						text3 = component.colliderSize;
-						if (!(text3 == "Wide"))
+						if (text3 != null)
 						{
-							if (!(text3 == "Long"))
+							if (text3 == "Wide")
 							{
-								if (!(text3 == "Huge"))
+								if (boxCollider2D != null)
 								{
-									if (!(text3 == "InPrefab"))
-									{
-										if (boxCollider2D != null)
-										{
-											boxCollider2D.size = new Vector2(0.4f, 0.28f);
-											boxCollider2D.offset = new Vector2(0f, 0.06f);
-										}
-										component2.size = new Vector2(0.56f, 0.56f);
-										component2.offset = new Vector2(0f, 0f);
-									}
+									boxCollider2D.size = new Vector2(0.64f, 0.24f);
+									boxCollider2D.offset = new Vector2(0f, 0.04f);
 								}
-								else
-								{
-									if (boxCollider2D != null)
-									{
-										boxCollider2D.size = new Vector2(1.04f, 0.68f);
-										boxCollider2D.offset = new Vector2(0f, 0.02f);
-									}
-									component2.size = new Vector2(1.12f, 1.12f);
-									component2.offset = new Vector2(0f, 0f);
-									Vector3 vector4 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
-									component.transform.position = vector4;
-									component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-								}
+								component2.size = new Vector2(0.56f, 0.64f);
+								component2.offset = new Vector2(0f, 0f);
+								goto IL_1F55;
 							}
-							else
+							if (text3 == "Long")
 							{
 								if (boxCollider2D != null)
 								{
@@ -848,19 +833,36 @@ public class BasicObject : MonoBehaviour
 								}
 								component2.size = new Vector2(0.56f, 1f);
 								component2.offset = new Vector2(0f, -0.08f);
+								goto IL_1F55;
 							}
-						}
-						else
-						{
-							if (boxCollider2D != null)
+							if (text3 == "Huge")
 							{
-								boxCollider2D.size = new Vector2(0.64f, 0.24f);
-								boxCollider2D.offset = new Vector2(0f, 0.04f);
+								if (boxCollider2D != null)
+								{
+									boxCollider2D.size = new Vector2(1.04f, 0.68f);
+									boxCollider2D.offset = new Vector2(0f, 0.02f);
+								}
+								component2.size = new Vector2(1.12f, 1.12f);
+								component2.offset = new Vector2(0f, 0f);
+								Vector3 vector4 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
+								component.transform.position = vector4;
+								component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+								goto IL_1F55;
 							}
-							component2.size = new Vector2(0.56f, 0.64f);
-							component2.offset = new Vector2(0f, 0f);
+							if (text3 == "InPrefab")
+							{
+								goto IL_1F55;
+							}
 						}
+						if (boxCollider2D != null)
+						{
+							boxCollider2D.size = new Vector2(0.4f, 0.28f);
+							boxCollider2D.offset = new Vector2(0f, 0.06f);
+						}
+						component2.size = new Vector2(0.56f, 0.56f);
+						component2.offset = new Vector2(0f, 0f);
 					}
+					IL_1F55:;
 				}
 				catch
 				{
@@ -982,7 +984,7 @@ public class BasicObject : MonoBehaviour
 				}
 				Vector3 zero2 = Vector3.zero;
 				Vector3 zero3 = Vector3.zero;
-				if (component.objectName == "Door" || component.objectName == "Window")
+				if ((component.objectName == "Door" || component.objectName == "Window") && text5 != null)
 				{
 					if (!(text5 == "N"))
 					{

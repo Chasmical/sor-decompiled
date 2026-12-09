@@ -15,7 +15,14 @@ public class GoalIdle : Goal
 	{
 		base.Activate();
 		this.baseGoal = true;
-		this.agent.SetTraversable("Normal");
+		if (this.agent.runBackToPosition || this.agent.goBackToPosition)
+		{
+			this.agent.SetTraversable("IgnoreFireSpewer");
+		}
+		else
+		{
+			this.agent.SetTraversable("Normal");
+		}
 		if (this.agent.prisoner == 0 && this.agent.prisonEscape == 0 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) > 0.2f)
 		{
 			GoalPathTo goalPathTo = new GoalPathTo();

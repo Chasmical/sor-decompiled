@@ -713,7 +713,7 @@ public class SessionDataBig : MonoBehaviour
 			{
 				return "playerSlot_1";
 			}
-			return "playerSlot_" + this.saveSlot;
+			return "playerSlot_" + this.saveSlot.ToString();
 		}
 		else
 		{
@@ -721,7 +721,7 @@ public class SessionDataBig : MonoBehaviour
 			{
 				return "";
 			}
-			return this.saveSlot + "_";
+			return this.saveSlot.ToString() + "_";
 		}
 	}
 }

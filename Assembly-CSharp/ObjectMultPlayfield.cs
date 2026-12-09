@@ -389,7 +389,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					{
 						this.deadSetPosOn = false;
 						base.StopCoroutine("StartLerpingPosition");
-						Debug.LogError("DeadSetPos Error: " + this.agent);
+						string text = "DeadSetPos Error: ";
+						Agent agent = this.agent;
+						Debug.LogError(text + ((agent != null) ? agent.ToString() : null));
 					}
 					else
 					{
@@ -404,15 +406,18 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public void StopGiveClientControl(bool givingControl)
 	{
-		Debug.Log(string.Concat(new object[]
-		{
-			"StopGiveClientControl: ",
-			this.agent,
-			" - ",
-			this.agent.opponent,
-			" - ",
-			Time.timeSinceLevelLoad
-		}));
+		string[] array = new string[6];
+		array[0] = "StopGiveClientControl: ";
+		int num = 1;
+		Agent agent = this.agent;
+		array[num] = ((agent != null) ? agent.ToString() : null);
+		array[2] = " - ";
+		int num2 = 3;
+		Agent opponent = this.agent.opponent;
+		array[num2] = ((opponent != null) ? opponent.ToString() : null);
+		array[4] = " - ";
+		array[5] = Time.timeSinceLevelLoad.ToString();
+		Debug.Log(string.Concat(array));
 		this.clientHasControl = false;
 		this.stoppingGiveClientControl.Add(this.currentLerp);
 		if (!givingControl && this.giveClientControlCoroutine != null)
@@ -426,17 +431,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	{
 		this.givingClientControl = true;
 		this.StopGiveClientControl(true);
-		Debug.Log(string.Concat(new object[]
-		{
-			"GiveClientControl: ",
-			this.agent,
-			" - ",
-			myClient,
-			" - ",
-			this.agent.opponent,
-			" - ",
-			Time.timeSinceLevelLoad
-		}));
+		string[] array = new string[8];
+		array[0] = "GiveClientControl: ";
+		int num = 1;
+		Agent agent = this.agent;
+		array[num] = ((agent != null) ? agent.ToString() : null);
+		array[2] = " - ";
+		array[3] = ((myClient != null) ? myClient.ToString() : null);
+		array[4] = " - ";
+		int num2 = 5;
+		Agent opponent = this.agent.opponent;
+		array[num2] = ((opponent != null) ? opponent.ToString() : null);
+		array[6] = " - ";
+		array[7] = Time.timeSinceLevelLoad.ToString();
+		Debug.Log(string.Concat(array));
 		while (Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) > 8f)
 		{
 			yield return null;
@@ -462,8 +470,8 @@ public class ObjectMultPlayfield : NetworkBehaviour
 				this.lerpingB++;
 				if (this.lerpingA > 0)
 				{
-					float num = 0f;
-					yield return new WaitForSeconds(0.1f + num);
+					float num3 = 0f;
+					yield return new WaitForSeconds(0.1f + num3);
 				}
 			}
 			else
@@ -481,7 +489,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	{
 		if (!this.gc.serverPlayer)
 		{
-			Debug.Log("Destroying: " + this.playfieldObject);
+			string text = "Destroying: ";
+			PlayfieldObject playfieldObject = this.playfieldObject;
+			Debug.Log(text + ((playfieldObject != null) ? playfieldObject.ToString() : null));
 			if (this.playfieldObject.isObjectReal && destroyingDisappear)
 			{
 				this.playfieldObject.playfieldObjectReal.destroyingDisappear = true;
@@ -519,11 +529,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				Debug.Log(string.Concat(new object[] { "RpcDestroyKeyItem (Origin) ", myItemType, " - ", myPlayfieldObject }));
+				Debug.Log("RpcDestroyKeyItem (Origin) " + myItemType + " - " + ((myPlayfieldObject != null) ? myPlayfieldObject.ToString() : null));
 				this.CallRpcDestroyKeyItem(myPlayfieldObject.objectNetID, myItemType);
 				return;
 			}
-			Debug.Log(string.Concat(new object[] { "CmdDestroyKeyItem (Origin) ", myItemType, " - ", myPlayfieldObject }));
+			Debug.Log("CmdDestroyKeyItem (Origin) " + myItemType + " - " + ((myPlayfieldObject != null) ? myPlayfieldObject.ToString() : null));
 			this.CallCmdDestroyKeyItem(myPlayfieldObject.objectNetID, myItemType);
 		}
 	}
@@ -535,7 +545,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (gameObject != null)
 		{
 			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
-			Debug.Log(string.Concat(new object[] { "CmdDestroyKeyItem ", myItemType, " - ", component }));
+			string text = "CmdDestroyKeyItem ";
+			string text2 = " - ";
+			PlayfieldObject playfieldObject = component;
+			Debug.Log(text + myItemType + text2 + ((playfieldObject != null) ? playfieldObject.ToString() : null));
 			component.DestroyKeyItem(myItemType, false);
 		}
 	}
@@ -549,7 +562,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			if (gameObject != null)
 			{
 				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
-				Debug.Log(string.Concat(new object[] { "RpcDestroyKeyItem ", myItemType, " - ", component }));
+				string text = "RpcDestroyKeyItem ";
+				string text2 = " - ";
+				PlayfieldObject playfieldObject = component;
+				Debug.Log(text + myItemType + text2 + ((playfieldObject != null) ? playfieldObject.ToString() : null));
 				component.DestroyKeyItem(myItemType, false);
 			}
 		}
@@ -561,11 +577,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				Debug.Log(string.Concat(new object[] { "RpcDestroySlaveHelmetRemote (Origin) ", helmetItemCode, " - ", myPlayfieldObject }));
+				Debug.Log("RpcDestroySlaveHelmetRemote (Origin) " + helmetItemCode.ToString() + " - " + ((myPlayfieldObject != null) ? myPlayfieldObject.ToString() : null));
 				this.CallRpcDestroySlaveHelmetRemote(myPlayfieldObject.objectNetID, helmetItemCode);
 				return;
 			}
-			Debug.Log(string.Concat(new object[] { "CmdDestroySlaveHelmetRemote (Origin) ", helmetItemCode, " - ", myPlayfieldObject }));
+			Debug.Log("CmdDestroySlaveHelmetRemote (Origin) " + helmetItemCode.ToString() + " - " + ((myPlayfieldObject != null) ? myPlayfieldObject.ToString() : null));
 			this.CallCmdDestroySlaveHelmetRemote(myPlayfieldObject.objectNetID, helmetItemCode);
 		}
 	}
@@ -577,7 +593,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (gameObject != null)
 		{
 			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
-			Debug.Log(string.Concat(new object[] { "CmdDestroySlaveHelmetRemote ", helmetItemCode, " - ", component }));
+			string text = "CmdDestroySlaveHelmetRemote ";
+			string text2 = helmetItemCode.ToString();
+			string text3 = " - ";
+			PlayfieldObject playfieldObject = component;
+			Debug.Log(text + text2 + text3 + ((playfieldObject != null) ? playfieldObject.ToString() : null));
 			component.DestroySlaveHelmetRemote(helmetItemCode, false);
 		}
 	}
@@ -591,7 +611,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			if (gameObject != null)
 			{
 				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
-				Debug.Log(string.Concat(new object[] { "RpcDestroySlaveHelmetRemote ", helmetItemCode, " - ", component }));
+				string text = "RpcDestroySlaveHelmetRemote ";
+				string text2 = helmetItemCode.ToString();
+				string text3 = " - ";
+				PlayfieldObject playfieldObject = component;
+				Debug.Log(text + text2 + text3 + ((playfieldObject != null) ? playfieldObject.ToString() : null));
 				component.DestroySlaveHelmetRemote(helmetItemCode, false);
 			}
 		}
@@ -712,71 +736,74 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (this.gc.multiplayerMode)
 		{
 			byte b = 0;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(effectType);
-			if (num <= 1985464176U)
+			if (effectType != null)
 			{
-				if (num <= 96576166U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(effectType);
+				if (num <= 1985464176U)
 				{
-					if (num != 43094083U)
+					if (num <= 96576166U)
 					{
-						if (num == 96576166U)
+						if (num != 43094083U)
 						{
-							if (effectType == "Smoke")
+							if (num == 96576166U)
 							{
-								b = 2;
+								if (effectType == "Smoke")
+								{
+									b = 2;
+								}
+							}
+						}
+						else if (effectType == "NoAnim")
+						{
+							b = 1;
+						}
+					}
+					else if (num != 1808458280U)
+					{
+						if (num == 1985464176U)
+						{
+							if (effectType == "BloodHitYellow")
+							{
+								b = 7;
 							}
 						}
 					}
-					else if (effectType == "NoAnim")
+					else if (effectType == "Hack")
 					{
-						b = 1;
+						b = 3;
 					}
 				}
-				else if (num != 1808458280U)
+				else if (num <= 2932357720U)
 				{
-					if (num == 1985464176U)
+					if (num != 2247580618U)
 					{
-						if (effectType == "BloodHitYellow")
+						if (num == 2932357720U)
 						{
-							b = 7;
+							if (effectType == "BloodHit")
+							{
+								b = 6;
+							}
+						}
+					}
+					else if (effectType == "SmokePuffs")
+					{
+						b = 8;
+					}
+				}
+				else if (num != 3331497272U)
+				{
+					if (num == 3395415790U)
+					{
+						if (effectType == "Hack2")
+						{
+							b = 4;
 						}
 					}
 				}
-				else if (effectType == "Hack")
+				else if (effectType == "Spawn")
 				{
-					b = 3;
+					b = 5;
 				}
-			}
-			else if (num <= 2932357720U)
-			{
-				if (num != 2247580618U)
-				{
-					if (num == 2932357720U)
-					{
-						if (effectType == "BloodHit")
-						{
-							b = 6;
-						}
-					}
-				}
-				else if (effectType == "SmokePuffs")
-				{
-					b = 8;
-				}
-			}
-			else if (num != 3331497272U)
-			{
-				if (num == 3395415790U)
-				{
-					if (effectType == "Hack2")
-					{
-						b = 4;
-					}
-				}
-			}
-			else if (effectType == "Spawn")
-			{
-				b = 5;
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -880,129 +907,132 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			byte b = 0;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(indicatorType);
-			if (num <= 2054821890U)
+			if (indicatorType != null)
 			{
-				if (num <= 799419560U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(indicatorType);
+				if (num <= 2054821890U)
 				{
-					if (num != 43094083U)
+					if (num <= 799419560U)
 					{
-						if (num != 240024604U)
+						if (num != 43094083U)
 						{
-							if (num == 799419560U)
+							if (num != 240024604U)
 							{
-								if (indicatorType == "Sleep")
+								if (num == 799419560U)
 								{
-									b = 9;
+									if (indicatorType == "Sleep")
+									{
+										b = 9;
+									}
+								}
+							}
+							else if (indicatorType == "Electrocuted")
+							{
+								b = 15;
+							}
+						}
+						else if (indicatorType == "NoAnim")
+						{
+							b = 1;
+						}
+					}
+					else if (num <= 1694210425U)
+					{
+						if (num != 1611542561U)
+						{
+							if (num == 1694210425U)
+							{
+								if (indicatorType == "WerewolfAwareness")
+								{
+									b = 14;
 								}
 							}
 						}
-						else if (indicatorType == "Electrocuted")
+						else if (indicatorType == "Flee")
 						{
-							b = 15;
+							b = 3;
 						}
 					}
-					else if (indicatorType == "NoAnim")
+					else if (num != 2051501906U)
 					{
-						b = 1;
-					}
-				}
-				else if (num <= 1694210425U)
-				{
-					if (num != 1611542561U)
-					{
-						if (num == 1694210425U)
+						if (num == 2054821890U)
 						{
-							if (indicatorType == "WerewolfAwareness")
+							if (indicatorType == "DizzyStars")
 							{
-								b = 14;
+								b = 10;
 							}
 						}
 					}
-					else if (indicatorType == "Flee")
+					else if (indicatorType == "DizzyBStarsHigh")
 					{
-						b = 3;
+						b = 13;
 					}
 				}
-				else if (num != 2051501906U)
+				else if (num <= 3326517961U)
 				{
-					if (num == 2054821890U)
+					if (num <= 2625765247U)
 					{
-						if (indicatorType == "DizzyStars")
+						if (num != 2215021944U)
 						{
-							b = 10;
+							if (num == 2625765247U)
+							{
+								if (indicatorType == "SearchStatic")
+								{
+									b = 8;
+								}
+							}
+						}
+						else if (indicatorType == "HighVolumeRepeating")
+						{
+							b = 6;
 						}
 					}
-				}
-				else if (indicatorType == "DizzyBStarsHigh")
-				{
-					b = 13;
-				}
-			}
-			else if (num <= 3326517961U)
-			{
-				if (num <= 2625765247U)
-				{
-					if (num != 2215021944U)
+					else if (num != 2989652141U)
 					{
-						if (num == 2625765247U)
+						if (num == 3326517961U)
 						{
-							if (indicatorType == "SearchStatic")
+							if (indicatorType == "Search")
 							{
-								b = 8;
+								b = 7;
 							}
 						}
 					}
-					else if (indicatorType == "HighVolumeRepeating")
+					else if (indicatorType == "StartBattle")
 					{
-						b = 6;
+						b = 2;
 					}
 				}
-				else if (num != 2989652141U)
+				else if (num <= 3554834743U)
 				{
-					if (num == 3326517961U)
+					if (num != 3492573993U)
 					{
-						if (indicatorType == "Search")
+						if (num == 3554834743U)
 						{
-							b = 7;
+							if (indicatorType == "HighVolume")
+							{
+								b = 5;
+							}
+						}
+					}
+					else if (indicatorType == "MusicNotes")
+					{
+						b = 4;
+					}
+				}
+				else if (num != 3796119898U)
+				{
+					if (num == 4037205450U)
+					{
+						if (indicatorType == "DizzyBStars")
+						{
+							b = 12;
 						}
 					}
 				}
-				else if (indicatorType == "StartBattle")
+				else if (indicatorType == "DizzyStarsHigh")
 				{
-					b = 2;
+					b = 11;
 				}
-			}
-			else if (num <= 3554834743U)
-			{
-				if (num != 3492573993U)
-				{
-					if (num == 3554834743U)
-					{
-						if (indicatorType == "HighVolume")
-						{
-							b = 5;
-						}
-					}
-				}
-				else if (indicatorType == "MusicNotes")
-				{
-					b = 4;
-				}
-			}
-			else if (num != 3796119898U)
-			{
-				if (num == 4037205450U)
-				{
-					if (indicatorType == "DizzyBStars")
-					{
-						b = 12;
-					}
-				}
-			}
-			else if (indicatorType == "DizzyStarsHigh")
-			{
-				b = 11;
 			}
 			this.CallRpcSpawnStateIndicator(b);
 		}

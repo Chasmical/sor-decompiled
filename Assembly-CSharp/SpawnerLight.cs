@@ -52,7 +52,7 @@ public class SpawnerLight : Spawner
 		if (this.gc.lightingType == "Med" && this.lightSizeMedX != 0 && this.lightSizeMedY != 0)
 		{
 			string text = "N";
-			if (chunk.chunkDirX == "Reverse" && !this.skipRotations)
+			if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
 			{
 				if (!(text == "N"))
 				{
@@ -80,7 +80,7 @@ public class SpawnerLight : Spawner
 					text = "N";
 				}
 			}
-			if (chunk.chunkDirY == "Reverse" && !this.skipRotations)
+			if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text != null)
 			{
 				if (!(text == "N"))
 				{
@@ -108,7 +108,7 @@ public class SpawnerLight : Spawner
 					text = "S";
 				}
 			}
-			if (chunk.chunkRotate == 1 && !this.skipRotations)
+			if (chunk.chunkRotate == 1 && !this.skipRotations && text != null)
 			{
 				if (!(text == "N"))
 				{
@@ -148,7 +148,7 @@ public class SpawnerLight : Spawner
 			this.objectRealPrefab = this.gr.objectPrefabDic["LightObject"];
 			GameObject gameObject = this.gc.poolsScene.SpawnObjectReal("LightObject", this.objectRealPrefab, vector);
 			ObjectReal component = gameObject.GetComponent<ObjectReal>();
-			gameObject.name = "LightObject (" + component.UID + ")";
+			gameObject.name = "LightObject (" + component.UID.ToString() + ")";
 			component.objectName = "LightObject";
 			component.startingChunk = this.startingChunk;
 			component.startingChunkReal = chunk;

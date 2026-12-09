@@ -70,7 +70,7 @@ public class TwitchChatRaffle : MonoBehaviour
 	{
 		if (this._isRaffleStarted)
 		{
-			this._output.text = this._raffleEntrants.Count + " entrants!";
+			this._output.text = this._raffleEntrants.Count.ToString() + " entrants!";
 		}
 	}
 

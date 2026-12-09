@@ -235,7 +235,7 @@ public class Clock : MonoBehaviour
 			this.clockText.text = text + ":" + text2;
 			return;
 		}
-		this.clockText.text = text + ":" + Mathf.Floor(this.timeLeft % 60f);
+		this.clockText.text = text + ":" + Mathf.Floor(this.timeLeft % 60f).ToString();
 		if (!this.clockFlashing)
 		{
 			base.StartCoroutine(this.clockFlash());
@@ -288,7 +288,7 @@ public class Clock : MonoBehaviour
 				{
 					this.gc.levelFeelingsScript.HarmAtInterval();
 					this.timeLeft = 20.999f;
-					this.clockText.text = text + ":" + 20;
+					this.clockText.text = text + ":" + 20.ToString();
 					this.gc.playerAgent.oma.clockTime = (int)this.timeLeft;
 				}
 				else if (this.gc.levelFeeling == "FindBombs")

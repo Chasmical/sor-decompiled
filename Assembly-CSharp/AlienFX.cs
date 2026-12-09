@@ -55,78 +55,81 @@ public class AlienFX : MonoBehaviour
 	public void ChangeColor(string colorName)
 	{
 		uint num = 0U;
-		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(colorName);
-		if (num2 <= 1827351814U)
+		if (colorName != null)
 		{
-			if (num2 <= 231126186U)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(colorName);
+			if (num2 <= 1827351814U)
 			{
-				if (num2 != 230280254U)
+				if (num2 <= 231126186U)
 				{
-					if (num2 == 231126186U)
+					if (num2 != 230280254U)
 					{
-						if (colorName == "Off")
+						if (num2 == 231126186U)
 						{
-							num = 12517631U;
+							if (colorName == "Off")
+							{
+								num = 12517631U;
+							}
+						}
+					}
+					else if (colorName == "Pulse")
+					{
+						if (this.lightSetting == "High")
+						{
+							num = 4278190304U;
+						}
+						else
+						{
+							num = 4278190272U;
 						}
 					}
 				}
-				else if (colorName == "Pulse")
+				else if (num2 != 1490954098U)
 				{
-					if (this.lightSetting == "High")
+					if (num2 == 1827351814U)
 					{
-						num = 4278190304U;
+						if (colorName == "White")
+						{
+							num = uint.MaxValue;
+						}
 					}
-					else
+				}
+				else if (colorName == "Normal")
+				{
+					num = 4278190207U;
+				}
+			}
+			else if (num2 <= 2840840028U)
+			{
+				if (num2 != 2743015548U)
+				{
+					if (num2 == 2840840028U)
 					{
-						num = 4278190272U;
+						if (colorName == "Green")
+						{
+							num = 4278255360U;
+						}
+					}
+				}
+				else if (colorName == "Red")
+				{
+					num = 4294901760U;
+				}
+			}
+			else if (num2 != 3654151273U)
+			{
+				if (num2 == 3923582957U)
+				{
+					if (colorName == "Blue")
+					{
+						num = 4278190335U;
 					}
 				}
 			}
-			else if (num2 != 1490954098U)
+			else if (colorName == "Yellow")
 			{
-				if (num2 == 1827351814U)
-				{
-					if (colorName == "White")
-					{
-						num = uint.MaxValue;
-					}
-				}
+				num = 4286545920U;
 			}
-			else if (colorName == "Normal")
-			{
-				num = 4278190207U;
-			}
-		}
-		else if (num2 <= 2840840028U)
-		{
-			if (num2 != 2743015548U)
-			{
-				if (num2 == 2840840028U)
-				{
-					if (colorName == "Green")
-					{
-						num = 4278255360U;
-					}
-				}
-			}
-			else if (colorName == "Red")
-			{
-				num = 4294901760U;
-			}
-		}
-		else if (num2 != 3654151273U)
-		{
-			if (num2 == 3923582957U)
-			{
-				if (colorName == "Blue")
-				{
-					num = 4278190335U;
-				}
-			}
-		}
-		else if (colorName == "Yellow")
-		{
-			num = 4286545920U;
 		}
 		this.lightFX.LFX_Light(LFX_Position.LFX_All, num);
 		this.lightFX.LFX_Update();
@@ -345,7 +348,7 @@ public class AlienFX : MonoBehaviour
 				lfx_ColorStruct2 = default(LFX_ColorStruct);
 				lfx_ColorStruct2.brightness = byte.MaxValue;
 				lfx_ColorStruct2.blue = byte.MaxValue;
-				Debug.Log(lfx_ColorStruct.blue + " - " + lfx_ColorStruct.red);
+				Debug.Log(lfx_ColorStruct.blue.ToString() + " - " + lfx_ColorStruct.red.ToString());
 				uint maxValue = uint.MaxValue;
 				this.lightFX.LFX_Light(LFX_Position.LFX_All, maxValue);
 				this.lightFX.LFX_Update();

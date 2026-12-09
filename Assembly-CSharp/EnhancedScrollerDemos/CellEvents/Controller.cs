@@ -60,12 +60,12 @@ namespace EnhancedScrollerDemos.CellEvents
 
 		private void CellButtonFixedIntegerClicked(int value)
 		{
-			Debug.Log("Cell Fixed Integer Button Clicked! Value = " + value);
+			Debug.Log("Cell Fixed Integer Button Clicked! Value = " + value.ToString());
 		}
 
 		private void CellButtonDataIntegerClicked(int value)
 		{
-			Debug.Log("Cell Data Integer Button Clicked! Value = " + value);
+			Debug.Log("Cell Data Integer Button Clicked! Value = " + value.ToString());
 		}
 	}
 }

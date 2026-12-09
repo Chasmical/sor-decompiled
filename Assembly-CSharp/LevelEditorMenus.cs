@@ -137,7 +137,7 @@ public class LevelEditorMenus : MonoBehaviour
 
 	public void SetLevelThemeText()
 	{
-		this.levelThemeText.text = this.gc.nameDB.GetName("Floor" + (this.levelTheme + 1) + "Name", "Interface");
+		this.levelThemeText.text = this.gc.nameDB.GetName("Floor" + (this.levelTheme + 1).ToString() + "Name", "Interface");
 	}
 
 	public void PressedIncreaseLevelTheme()

@@ -106,8 +106,8 @@ namespace G2USample
 			if (Hud.CurAiScript != null)
 			{
 				string text = this._Localization.GetRow(SampleLocalization.rowIds.STR_NAME).GetStringData(Hud.Language) + ": " + Hud.CurAiScript.BotName;
-				string text2 = this._Localization.GetRow(SampleLocalization.rowIds.STR_LEVEL).GetStringData(Hud.Language) + ": " + Hud.CurAiScript.BotLevel;
-				string text3 = this._Localization.GetRow(SampleLocalization.rowIds.STR_HEALTH).GetStringData(Hud.Language) + ": " + Hud.CurAiScript.Health;
+				string text2 = this._Localization.GetRow(SampleLocalization.rowIds.STR_LEVEL).GetStringData(Hud.Language) + ": " + Hud.CurAiScript.BotLevel.ToString();
+				string text3 = this._Localization.GetRow(SampleLocalization.rowIds.STR_HEALTH).GetStringData(Hud.Language) + ": " + Hud.CurAiScript.Health.ToString();
 				string text4 = this._Localization.GetRow(SampleLocalization.rowIds.STR_WEAPON).GetStringData(Hud.Language) + ": " + this._Localization.GetRow(Hud.CurAiScript.WeaponID).GetStringData(Hud.Language);
 				GUI.Label(this._StatsRect, string.Concat(new string[]
 				{

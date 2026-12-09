@@ -542,13 +542,12 @@ public class Relationships : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[]
-							{
-								"SetupRelationshipList Error: ",
-								this.agent,
-								" - ",
-								this.RelList[j].agent
-							}));
+							string text = "SetupRelationshipList Error: ";
+							Agent agent = this.agent;
+							string text2 = ((agent != null) ? agent.ToString() : null);
+							string text3 = " - ";
+							Agent agent2 = this.RelList[j].agent;
+							Debug.LogError(text + text2 + text3 + ((agent2 != null) ? agent2.ToString() : null));
 						}
 					}
 				}
@@ -583,24 +582,24 @@ public class Relationships : MonoBehaviour
 							}
 							else
 							{
-								Agent agent = this.agent;
-								Agent agent2 = relationship2.agent;
+								Agent agent3 = this.agent;
+								Agent agent4 = relationship2.agent;
 								if (relationship2.agent.playerColor != 0)
 								{
-									agent = relationship2.agent;
-									agent2 = this.agent;
+									agent3 = relationship2.agent;
+									agent4 = this.agent;
 								}
-								if (agent.playerColor == 2)
+								if (agent3.playerColor == 2)
 								{
-									relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer2));
+									relationship2.SetRelType(agent4.objectMult.GetRelFromInt(agent4.oma.relPlayer2));
 								}
-								if (agent.playerColor == 3)
+								if (agent3.playerColor == 3)
 								{
-									relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer3));
+									relationship2.SetRelType(agent4.objectMult.GetRelFromInt(agent4.oma.relPlayer3));
 								}
-								if (agent.playerColor == 4)
+								if (agent3.playerColor == 4)
 								{
-									relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer4));
+									relationship2.SetRelType(agent4.objectMult.GetRelFromInt(agent4.oma.relPlayer4));
 								}
 								relationship2.SetInitialRelType(relationship2.relType);
 								if (relationship2.relType == "Hateful")
@@ -668,7 +667,12 @@ public class Relationships : MonoBehaviour
 							}
 							catch
 							{
-								Debug.LogError(string.Concat(new object[] { "Error adding relationship x: ", this.agent, " - ", relationship.agent }));
+								string text = "Error adding relationship x: ";
+								Agent agent = this.agent;
+								string text2 = ((agent != null) ? agent.ToString() : null);
+								string text3 = " - ";
+								Agent agent2 = relationship.agent;
+								Debug.LogError(text + text2 + text3 + ((agent2 != null) ? agent2.ToString() : null));
 							}
 						}
 					}
@@ -698,24 +702,24 @@ public class Relationships : MonoBehaviour
 								}
 								else
 								{
-									Agent agent = this.agent;
-									Agent agent2 = relationship.agent;
+									Agent agent3 = this.agent;
+									Agent agent4 = relationship.agent;
 									if (relationship.agent.playerColor != 0)
 									{
-										agent = relationship.agent;
-										agent2 = this.agent;
+										agent3 = relationship.agent;
+										agent4 = this.agent;
 									}
-									if (agent.playerColor == 2)
+									if (agent3.playerColor == 2)
 									{
-										relationship3.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer2));
+										relationship3.SetRelType(agent4.objectMult.GetRelFromInt(agent4.oma.relPlayer2));
 									}
-									if (agent.playerColor == 3)
+									if (agent3.playerColor == 3)
 									{
-										relationship3.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer3));
+										relationship3.SetRelType(agent4.objectMult.GetRelFromInt(agent4.oma.relPlayer3));
 									}
-									if (agent.playerColor == 4)
+									if (agent3.playerColor == 4)
 									{
-										relationship3.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer4));
+										relationship3.SetRelType(agent4.objectMult.GetRelFromInt(agent4.oma.relPlayer4));
 									}
 									relationship3.SetInitialRelType(relationship3.relType);
 									if (relationship3.relType == "Hateful")
@@ -744,7 +748,12 @@ public class Relationships : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[] { "Error adding relationship: ", this.agent, " - ", relationship.agent }));
+							string text4 = "Error adding relationship: ";
+							Agent agent5 = this.agent;
+							string text5 = ((agent5 != null) ? agent5.ToString() : null);
+							string text6 = " - ";
+							Agent agent6 = relationship.agent;
+							Debug.LogError(text4 + text5 + text6 + ((agent6 != null) ? agent6.ToString() : null));
 						}
 						try
 						{
@@ -752,7 +761,12 @@ public class Relationships : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[] { "Error adding relationship 2: ", this.agent, " - ", relationship.agent }));
+							string text7 = "Error adding relationship 2: ";
+							Agent agent7 = this.agent;
+							string text8 = ((agent7 != null) ? agent7.ToString() : null);
+							string text9 = " - ";
+							Agent agent8 = relationship.agent;
+							Debug.LogError(text7 + text8 + text9 + ((agent8 != null) ? agent8.ToString() : null));
 						}
 						if (!this.agent.objectAgent)
 						{
@@ -762,7 +776,12 @@ public class Relationships : MonoBehaviour
 							}
 							catch
 							{
-								Debug.LogError(string.Concat(new object[] { "Error adding relationship 4: ", this.agent, " - ", relationship.agent }));
+								string text10 = "Error adding relationship 4: ";
+								Agent agent9 = this.agent;
+								string text11 = ((agent9 != null) ? agent9.ToString() : null);
+								string text12 = " - ";
+								Agent agent10 = relationship.agent;
+								Debug.LogError(text10 + text11 + text12 + ((agent10 != null) ? agent10.ToString() : null));
 							}
 						}
 					}
@@ -770,7 +789,12 @@ public class Relationships : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Error adding relationship 0: ", this.agent, " - ", relationship.agent }));
+				string text13 = "Error adding relationship 0: ";
+				Agent agent11 = this.agent;
+				string text14 = ((agent11 != null) ? agent11.ToString() : null);
+				string text15 = " - ";
+				Agent agent12 = relationship.agent;
+				Debug.LogError(text13 + text14 + text15 + ((agent12 != null) ? agent12.ToString() : null));
 			}
 		}
 	}
@@ -1205,7 +1229,9 @@ public class Relationships : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("CopyRelationships Error 3: " + agent2);
+				string text = "CopyRelationships Error 3: ";
+				Agent agent3 = agent2;
+				Debug.LogError(text + ((agent3 != null) ? agent3.ToString() : null));
 			}
 		}
 	}
@@ -1566,7 +1592,9 @@ public class Relationships : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "CopyImportantStats Error: ", this.agent, " - ", otherAgent }));
+			string text = "CopyImportantStats Error: ";
+			Agent agent = this.agent;
+			Debug.LogError(text + ((agent != null) ? agent.ToString() : null) + " - " + ((otherAgent != null) ? otherAgent.ToString() : null));
 		}
 	}
 
@@ -1614,7 +1642,9 @@ public class Relationships : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "CopySpecialInvDatabase Error: ", this.agent, " - ", otherAgent }));
+			string text = "CopySpecialInvDatabase Error: ";
+			Agent agent = this.agent;
+			Debug.LogError(text + ((agent != null) ? agent.ToString() : null) + " - " + ((otherAgent != null) ? otherAgent.ToString() : null));
 		}
 	}
 
@@ -1677,7 +1707,9 @@ public class Relationships : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[] { "SetRel Error: ", this.agent, " - ", otherAgent }));
+					string text = "SetRel Error: ";
+					Agent agent = this.agent;
+					Debug.LogError(text + ((agent != null) ? agent.ToString() : null) + " - " + ((otherAgent != null) ? otherAgent.ToString() : null));
 				}
 			}
 		}
@@ -1885,17 +1917,18 @@ public class Relationships : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[]
-			{
-				"GetRelationship Error: ",
-				this.agent,
-				" - ",
-				otherAgent,
-				" - ",
-				this.agent.tr.position,
-				" - ",
-				otherAgent.tr.position
-			}));
+			string[] array = new string[8];
+			array[0] = "GetRelationship Error: ";
+			int num = 1;
+			Agent agent = this.agent;
+			array[num] = ((agent != null) ? agent.ToString() : null);
+			array[2] = " - ";
+			array[3] = ((otherAgent != null) ? otherAgent.ToString() : null);
+			array[4] = " - ";
+			array[5] = this.agent.tr.position.ToString();
+			array[6] = " - ";
+			array[7] = otherAgent.tr.position.ToString();
+			Debug.LogError(string.Concat(array));
 			for (int i = 0; i < this.RelList.Count; i++)
 			{
 				if (this.RelList[i].agent == otherAgent)
@@ -1925,7 +1958,9 @@ public class Relationships : MonoBehaviour
 			{
 				if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
 				{
-					Debug.Log(string.Concat(new object[] { "SETRELHATE: ", this.agent, " - ", otherAgent }));
+					string text = "SETRELHATE: ";
+					Agent agent = this.agent;
+					Debug.Log(text + ((agent != null) ? agent.ToString() : null) + " - " + ((otherAgent != null) ? otherAgent.ToString() : null));
 				}
 				relationship.relHate = (float)newHate;
 				if (newHate == 0)
@@ -1952,7 +1987,9 @@ public class Relationships : MonoBehaviour
 			}
 			if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
 			{
-				Debug.Log(string.Concat(new object[] { "ADDRELHATE: ", this.agent, " - ", otherAgent }));
+				string text = "ADDRELHATE: ";
+				Agent agent = this.agent;
+				Debug.Log(text + ((agent != null) ? agent.ToString() : null) + " - " + ((otherAgent != null) ? otherAgent.ToString() : null));
 			}
 			int num = addedHate;
 			try
@@ -1978,15 +2015,16 @@ public class Relationships : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[]
-				{
-					"Error in AddRelHate: ",
-					otherAgent,
-					" - ",
-					this.agent,
-					" - ",
-					this.agent.agentID
-				}));
+				string[] array = new string[6];
+				array[0] = "Error in AddRelHate: ";
+				array[1] = ((otherAgent != null) ? otherAgent.ToString() : null);
+				array[2] = " - ";
+				int num2 = 3;
+				Agent agent2 = this.agent;
+				array[num2] = ((agent2 != null) ? agent2.ToString() : null);
+				array[4] = " - ";
+				array[5] = this.agent.agentID.ToString();
+				Debug.LogError(string.Concat(array));
 			}
 		}
 	}
@@ -3215,6 +3253,10 @@ public class Relationships : MonoBehaviour
 				this.agent.canGoBetweenLevels = true;
 				this.agent.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
 				this.agent.SetGettingArrestedByAgent(null);
+				if (this.gc.multiplayerMode && this.gc.serverPlayer)
+				{
+					this.agent.objectMult.SpecialAbility("StopArresting", this.agent);
+				}
 			}
 			for (int l = 0; l < this.gc.agentList.Count; l++)
 			{
@@ -3443,16 +3485,22 @@ public class Relationships : MonoBehaviour
 				string initialRelType2 = agent.relationships.GetRelationship(this.agent).initialRelType;
 				if (agent.finishedLevel || agent.finishedLevelImmediate)
 				{
+					this.SetRelHate(agent, 0);
+					agent.relationships.SetRelHate(this.agent, 0);
 					this.agent.relationships.SetRel(agent, "Friendly");
 					agent.relationships.SetRel(this.agent, "Friendly");
 				}
 				else if (initialRelType != "Annoyed" && initialRelType != "Hateful")
 				{
+					this.SetRelHate(agent, 0);
+					agent.relationships.SetRelHate(this.agent, 0);
 					this.agent.relationships.SetRel(agent, initialRelType);
 					agent.relationships.SetRel(this.agent, initialRelType2);
 				}
 				else
 				{
+					this.SetRelHate(agent, 0);
+					agent.relationships.SetRelHate(this.agent, 0);
 					this.agent.relationships.SetRel(agent, "Neutral");
 					agent.relationships.SetRel(this.agent, "Neutral");
 				}
@@ -4016,7 +4064,26 @@ public class Relationships : MonoBehaviour
 							Relationship relationship3 = agent.relationships.RelList2[otherAgent.agentID];
 							if (relationship2 == null || relationship3 == null)
 							{
-								Debug.LogError(string.Concat(new object[] { agent, " - ", relationship2, "(", this.agent, ") - ", relationship3, "(", otherAgent, ")" }));
+								string[] array = new string[10];
+								int num = 0;
+								Agent agent2 = agent;
+								array[num] = ((agent2 != null) ? agent2.ToString() : null);
+								array[1] = " - ";
+								int num2 = 2;
+								Relationship relationship4 = relationship2;
+								array[num2] = ((relationship4 != null) ? relationship4.ToString() : null);
+								array[3] = "(";
+								int num3 = 4;
+								Agent agent3 = this.agent;
+								array[num3] = ((agent3 != null) ? agent3.ToString() : null);
+								array[5] = ") - ";
+								int num4 = 6;
+								Relationship relationship5 = relationship3;
+								array[num4] = ((relationship5 != null) ? relationship5.ToString() : null);
+								array[7] = "(";
+								array[8] = ((otherAgent != null) ? otherAgent.ToString() : null);
+								array[9] = ")";
+								Debug.LogError(string.Concat(array));
 							}
 							else if (relationship2.relTypeCode == relStatus.Aligned && relationship3.relTypeCode == relStatus.Aligned && !relationship3.didDeadBodySearch)
 							{
@@ -4053,7 +4120,18 @@ public class Relationships : MonoBehaviour
 						{
 							if (this.agent.isPlayer != 0)
 							{
-								Debug.Log(string.Concat(new object[] { "HurtFriendCheck1_1: ", agent, " - ", hurtAgent, " - ", this.agent }));
+								string[] array = new string[6];
+								array[0] = "HurtFriendCheck1_1: ";
+								int num = 1;
+								Agent agent2 = agent;
+								array[num] = ((agent2 != null) ? agent2.ToString() : null);
+								array[2] = " - ";
+								array[3] = ((hurtAgent != null) ? hurtAgent.ToString() : null);
+								array[4] = " - ";
+								int num2 = 5;
+								Agent agent3 = this.agent;
+								array[num2] = ((agent3 != null) ? agent3.ToString() : null);
+								Debug.Log(string.Concat(array));
 							}
 							agent.relationships.SetRel(this.agent, "Hateful");
 							agent.relationships.SetRelHate(this.agent, 5);
@@ -4066,7 +4144,18 @@ public class Relationships : MonoBehaviour
 					{
 						if (this.agent.isPlayer != 0)
 						{
-							Debug.Log(string.Concat(new object[] { "HurtFriendCheck1_2: ", agent, " - ", hurtAgent, " - ", this.agent }));
+							string[] array2 = new string[6];
+							array2[0] = "HurtFriendCheck1_2: ";
+							int num3 = 1;
+							Agent agent4 = agent;
+							array2[num3] = ((agent4 != null) ? agent4.ToString() : null);
+							array2[2] = " - ";
+							array2[3] = ((hurtAgent != null) ? hurtAgent.ToString() : null);
+							array2[4] = " - ";
+							int num4 = 5;
+							Agent agent5 = this.agent;
+							array2[num4] = ((agent5 != null) ? agent5.ToString() : null);
+							Debug.Log(string.Concat(array2));
 						}
 						agent.relationships.SetRel(this.agent, "Hateful");
 						agent.relationships.SetRelHate(this.agent, 5);
@@ -4096,7 +4185,18 @@ public class Relationships : MonoBehaviour
 					{
 						if (battlingAgent.isPlayer != 0)
 						{
-							Debug.Log(string.Concat(new object[] { "HurtFriendCheck2: ", this.agent, " - ", agent, " - ", battlingAgent }));
+							string[] array = new string[6];
+							array[0] = "HurtFriendCheck2: ";
+							int num = 1;
+							Agent agent2 = this.agent;
+							array[num] = ((agent2 != null) ? agent2.ToString() : null);
+							array[2] = " - ";
+							int num2 = 3;
+							Agent agent3 = agent;
+							array[num2] = ((agent3 != null) ? agent3.ToString() : null);
+							array[4] = " - ";
+							array[5] = ((battlingAgent != null) ? battlingAgent.ToString() : null);
+							Debug.Log(string.Concat(array));
 						}
 						agent.relationships.SetRel(battlingAgent, "Hateful");
 						agent.relationships.SetRelHate(battlingAgent, 5);
@@ -4110,6 +4210,10 @@ public class Relationships : MonoBehaviour
 	public float AssessBattle(Agent otherAgent, int teamSize, int otherTeamSize, float dist, float relHate, Relationship rel)
 	{
 		float num = this.agent.health * 2f;
+		if (dist == 0f)
+		{
+			dist = 1f;
+		}
 		return (float)teamSize * relHate * num * (float)(1 + this.agent.modToughness * 4) / (dist * 100f / 40f * (float)otherTeamSize);
 	}
 
@@ -4129,6 +4233,10 @@ public class Relationships : MonoBehaviour
 		else if (otherAgent.scary2)
 		{
 			num3 = 4f;
+		}
+		if (dist == 0f)
+		{
+			dist = 1f;
 		}
 		return num3 * (float)otherTeamSize * relHate * num * (float)(1 - this.agent.modToughness / 4) / (dist * 100f / 40f * (float)teamSize * num2);
 	}
@@ -5387,7 +5495,9 @@ public class Relationships : MonoBehaviour
 			this.gc.spawnerMain.SpawnStatusText(this.agent, "Buff", "NoEffect", "StatusEffect");
 			return;
 		}
-		Debug.Log(string.Concat(new object[] { "MC ", this.agent, " - ", myPlayer }));
+		string text = "MC ";
+		Agent agent = this.agent;
+		Debug.Log(text + ((agent != null) ? agent.ToString() : null) + " - " + ((myPlayer != null) ? myPlayer.ToString() : null));
 		if (this.gc.serverPlayer && this.agent.challengedToFight > 0)
 		{
 			this.agent.SayDialogue("NotFair", true);
@@ -5455,17 +5565,17 @@ public class Relationships : MonoBehaviour
 			List<Agent> list = new List<Agent>();
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				Agent agent = this.gc.agentList[i];
-				if (Vector2.Distance(agent.tr.position, this.agent.tr.position) < agent.LOSRange / this.agent.hardToSeeFromDistance && agent != this.agent && agent != this.agent && !myPlayer.invisible)
+				Agent agent2 = this.gc.agentList[i];
+				if (Vector2.Distance(agent2.tr.position, this.agent.tr.position) < agent2.LOSRange / this.agent.hardToSeeFromDistance && agent2 != this.agent && agent2 != this.agent && !myPlayer.invisible)
 				{
-					Relationship relationship = agent.relationships.GetRelationship(this.agent);
-					if (relationship != null && agent.movement.HasLOSAgent360(this.agent) && agent.movement.HasLOSAgent360(myPlayer))
+					Relationship relationship = agent2.relationships.GetRelationship(this.agent);
+					if (relationship != null && agent2.movement.HasLOSAgent360(this.agent) && agent2.movement.HasLOSAgent360(myPlayer))
 					{
 						relStatus relTypeCode = relationship.relTypeCode;
-						relStatus relTypeCode2 = this.agent.relationships.GetRelationship(agent).relTypeCode;
+						relStatus relTypeCode2 = this.agent.relationships.GetRelationship(agent2).relTypeCode;
 						if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Loyal)
 						{
-							list.Add(agent);
+							list.Add(agent2);
 						}
 					}
 				}
@@ -5502,15 +5612,18 @@ public class Relationships : MonoBehaviour
 	{
 		if (this.gc.dcContentReady)
 		{
-			Debug.Log(string.Concat(new object[]
-			{
-				"MC2 ",
-				this.agent,
-				" - ",
-				this.agent.oma.mindControlled.ToString(),
-				" - ",
-				this.agent.mindControlAgent
-			}));
+			string[] array = new string[6];
+			array[0] = "MC2 ";
+			int num = 1;
+			Agent agent = this.agent;
+			array[num] = ((agent != null) ? agent.ToString() : null);
+			array[2] = " - ";
+			array[3] = this.agent.oma.mindControlled.ToString();
+			array[4] = " - ";
+			int num2 = 5;
+			Agent mindControlAgent = this.agent.mindControlAgent;
+			array[num2] = ((mindControlAgent != null) ? mindControlAgent.ToString() : null);
+			Debug.Log(string.Concat(array));
 		}
 		if (this.agent.statusEffects.hasStatusEffect("MindControlled"))
 		{
@@ -5519,7 +5632,7 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.oma.mindControlled)
 		{
-			Agent mindControlAgent = this.agent.mindControlAgent;
+			Agent mindControlAgent2 = this.agent.mindControlAgent;
 			if (this.gc.serverPlayer)
 			{
 				this.agent.oma.NetworkmultPos = this.agent.tr.position;
@@ -5585,7 +5698,7 @@ public class Relationships : MonoBehaviour
 				this.gc.playerAgent.objectMultPlayfield.TempDisableNetworkTransform(this.agent);
 				return;
 			}
-			base.StartCoroutine(this.JustUnderMindControl(mindControlAgent));
+			base.StartCoroutine(this.JustUnderMindControl(mindControlAgent2));
 		}
 	}
 
@@ -5681,7 +5794,7 @@ public class Relationships : MonoBehaviour
 
 	public bool MindControlPause()
 	{
-		return this.agent.fellInHole || this.agent.tripped || this.agent.frozen || this.agent.dizzy || this.agent.electrocuted || this.agent.hasGettingArrestedByAgent || this.agent.hasGettingArrestedByAgent || !this.agent.melee.canMove;
+		return this.agent.fellInHole || this.agent.tripped || this.agent.frozen || this.agent.dizzy || this.agent.electrocuted || this.agent.hasGettingArrestedByAgent || this.agent.hasGettingBitByAgent || !this.agent.melee.canMove;
 	}
 
 	public void UpdateRelationships()

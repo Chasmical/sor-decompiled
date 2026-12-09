@@ -184,7 +184,7 @@ public class WaterPump : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "InsertItem")
+		if (buttonText != null && buttonText == "InsertItem")
 		{
 			base.ShowUseOn("InsertItem");
 			return;

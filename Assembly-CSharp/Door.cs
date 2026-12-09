@@ -307,7 +307,11 @@ public class Door : ObjectReal
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars DoorHelper: ", this, " - ", this.doorHelper }));
+			string text = "Error in RevertAllVars DoorHelper: ";
+			string text2 = ((this != null) ? this.ToString() : null);
+			string text3 = " - ";
+			ObjectReal objectReal = this.doorHelper;
+			Debug.LogError(text + text2 + text3 + ((objectReal != null) ? objectReal.ToString() : null));
 		}
 		try
 		{
@@ -327,7 +331,11 @@ public class Door : ObjectReal
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars DoorHelper2: ", this, " - ", this.doorHelper2 }));
+			string text4 = "Error in RevertAllVars DoorHelper2: ";
+			string text5 = ((this != null) ? this.ToString() : null);
+			string text6 = " - ";
+			ObjectReal objectReal2 = this.doorHelper2;
+			Debug.LogError(text4 + text5 + text6 + ((objectReal2 != null) ? objectReal2.ToString() : null));
 		}
 		try
 		{
@@ -335,7 +343,11 @@ public class Door : ObjectReal
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars cornerCombatHelper: ", this, " - ", this.cornerCombatHelper }));
+			string text7 = "Error in RevertAllVars cornerCombatHelper: ";
+			string text8 = ((this != null) ? this.ToString() : null);
+			string text9 = " - ";
+			CornerCombatHelper cornerCombatHelper = this.cornerCombatHelper;
+			Debug.LogError(text7 + text8 + text9 + ((cornerCombatHelper != null) ? cornerCombatHelper.ToString() : null));
 		}
 		if (this.attachmentImage != null)
 		{
@@ -389,13 +401,7 @@ public class Door : ObjectReal
 		this.open = worldData.boolList[elementPosition];
 		this.locked = worldData.boolList2[elementPosition];
 		this.hasDetonator = worldData.boolList3[elementPosition];
-		Debug.Log(string.Concat(new object[]
-		{
-			"LOAD: ",
-			this,
-			" - ",
-			this.open.ToString()
-		}));
+		Debug.Log("LOAD: " + ((this != null) ? this.ToString() : null) + " - " + this.open.ToString());
 	}
 
 	public override void RecycleAwake()
@@ -1041,7 +1047,7 @@ public class Door : ObjectReal
 			{
 				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			}
-			string text = this.gc.rnd.RandomSelect("DoorIsHard" + num, "Others");
+			string text = this.gc.rnd.RandomSelect("DoorIsHard" + num.ToString(), "Others");
 			if (this.startingChunkReal.quested && this.prisonDoor == 0)
 			{
 				text = "No";
@@ -1217,7 +1223,7 @@ public class Door : ObjectReal
 			if (this.placedDetonatorInitial == 1)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
-				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
+				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false).ToString() + "%)");
 				this.buttons.Add("HackExplode");
 				this.buttonsExtra.Add("");
 				return;
@@ -1228,7 +1234,7 @@ public class Door : ObjectReal
 			if (this.placedDetonatorInitial == 1 && !this.interactingAgent.isHoisting)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
-				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
+				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false).ToString() + "%)");
 				return;
 			}
 			if (this.doorType == "DoorNoEntry")
@@ -1244,7 +1250,7 @@ public class Door : ObjectReal
 			if (this.doorType == "DoorNoEntry" && this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator && !this.interactingAgent.isHoisting)
 			{
 				this.buttons.Add("PlaceDetonator");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount.ToString() + ")");
 			}
 			if (this.doorType != "DoorNoEntry")
 			{
@@ -1267,17 +1273,17 @@ public class Door : ObjectReal
 				if (!flag && this.interactingAgent.inventory.HasItem("Lockpick") && !this.interactingAgent.isHoisting)
 				{
 					this.buttons.Add("UseLockpick");
-					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount + ")");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Lockpick").invItemCount.ToString() + ")");
 				}
 				if (!flag && this.interactingAgent.inventory.HasItem("Crowbar") && !this.interactingAgent.isHoisting)
 				{
 					this.buttons.Add("UseCrowbar");
-					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount.ToString() + ") -30");
 				}
 				if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator && !this.interactingAgent.isHoisting)
 				{
 					this.buttons.Add("PlaceDetonator");
-					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
+					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount.ToString() + ")");
 				}
 			}
 		}
@@ -1286,36 +1292,26 @@ public class Door : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
-		if (num <= 1501213651U)
+		if (buttonText != null)
 		{
-			if (num <= 1147204383U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(buttonText);
+			if (num <= 1501213651U)
 			{
-				if (num != 26449490U)
+				if (num <= 1147204383U)
 				{
-					if (num == 1147204383U)
+					if (num != 26449490U)
 					{
-						if (buttonText == "Knock")
+						if (num == 1147204383U)
 						{
-							this.KnockOnDoor(this.interactingAgent);
-							base.StopInteraction();
-							return;
+							if (buttonText == "Knock")
+							{
+								this.KnockOnDoor(this.interactingAgent);
+								base.StopInteraction();
+								return;
+							}
 						}
 					}
-				}
-				else if (buttonText == "UseSkeletonKey")
-				{
-					this.Unlock();
-					this.OpenDoor(this.interactingAgent);
-					base.StopInteraction();
-					return;
-				}
-			}
-			else if (num != 1401622761U)
-			{
-				if (num == 1501213651U)
-				{
-					if (buttonText == "UseKey")
+					else if (buttonText == "UseSkeletonKey")
 					{
 						this.Unlock();
 						this.OpenDoor(this.interactingAgent);
@@ -1323,61 +1319,74 @@ public class Door : ObjectReal
 						return;
 					}
 				}
-			}
-			else if (buttonText == "Open")
-			{
-				this.OpenDoor(this.interactingAgent);
-				base.StopInteraction();
-				return;
-			}
-		}
-		else if (num <= 2228848644U)
-		{
-			if (num != 2135827384U)
-			{
-				if (num == 2228848644U)
+				else if (num != 1401622761U)
 				{
-					if (buttonText == "UseCrowbar")
+					if (num == 1501213651U)
 					{
-						base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Unlocking"));
-						return;
+						if (buttonText == "UseKey")
+						{
+							this.Unlock();
+							this.OpenDoor(this.interactingAgent);
+							base.StopInteraction();
+							return;
+						}
 					}
 				}
-			}
-			else if (buttonText == "PlaceDetonator")
-			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("DoorDetonator"), 2f, true, "PlacingDetonator"));
-				return;
-			}
-		}
-		else if (num != 2625214837U)
-		{
-			if (num != 2682003912U)
-			{
-				if (num == 3934931374U)
+				else if (buttonText == "Open")
 				{
-					if (buttonText == "UseLockpick")
-					{
-						base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Lockpick"), 2f, true, "Unlocking"));
-						return;
-					}
-				}
-			}
-			else if (buttonText == "AttemptDisarmDoorDetonator")
-			{
-				if (this.interactingAgent.interactionHelper.interactingFar)
-				{
-					this.AttemptDisarm();
+					this.OpenDoor(this.interactingAgent);
+					base.StopInteraction();
 					return;
 				}
-				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "DisarmingDetonator"));
+			}
+			else if (num <= 2228848644U)
+			{
+				if (num != 2135827384U)
+				{
+					if (num == 2228848644U)
+					{
+						if (buttonText == "UseCrowbar")
+						{
+							base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Unlocking"));
+							return;
+						}
+					}
+				}
+				else if (buttonText == "PlaceDetonator")
+				{
+					base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("DoorDetonator"), 2f, true, "PlacingDetonator"));
+					return;
+				}
+			}
+			else if (num != 2625214837U)
+			{
+				if (num != 2682003912U)
+				{
+					if (num == 3934931374U)
+					{
+						if (buttonText == "UseLockpick")
+						{
+							base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Lockpick"), 2f, true, "Unlocking"));
+							return;
+						}
+					}
+				}
+				else if (buttonText == "AttemptDisarmDoorDetonator")
+				{
+					if (this.interactingAgent.interactionHelper.interactingFar)
+					{
+						this.AttemptDisarm();
+						return;
+					}
+					base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "DisarmingDetonator"));
+					return;
+				}
+			}
+			else if (buttonText == "Unlock")
+			{
+				base.ShowUseOn("Unlock");
 				return;
 			}
-		}
-		else if (buttonText == "Unlock")
-		{
-			base.ShowUseOn("Unlock");
-			return;
 		}
 		base.StopInteraction();
 	}
@@ -1385,7 +1394,7 @@ public class Door : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
 			if (num <= 2135827384U)
@@ -2226,7 +2235,7 @@ public class Door : ObjectReal
 						{
 							Agent agent = this.gc.agentList[i];
 							TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
-							if (tileData.chunkID == base.startingChunk && tileData.prison == base.prisonObject && tileData.prison > 0)
+							if (tileData.chunkID == base.startingChunk && tileData.prison == base.prisonObject && tileData.prison > 0 && !agent.hasEmployer && agent.isPlayer == 0)
 							{
 								agent.prisoner = base.prisonObject;
 							}
@@ -2424,7 +2433,7 @@ public class Door : ObjectReal
 		{
 			Agent agent = this.gc.agentList[i];
 			TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
-			if (tileData.chunkID == base.startingChunk && tileData.prison == this.prisonDoor && tileData.prison > 0)
+			if (tileData.chunkID == base.startingChunk && tileData.prison == this.prisonDoor && tileData.prison > 0 && !agent.hasEmployer && agent.isPlayer == 0)
 			{
 				agent.prisoner = tileData.prison;
 			}
@@ -2492,12 +2501,12 @@ public class Door : ObjectReal
 
 	public void FreeFromPrison(string openedType)
 	{
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"FreeFromPrison: ",
-			this,
+			(this != null) ? this.ToString() : null,
 			" - ",
-			base.prisonObject,
+			base.prisonObject.ToString(),
 			" - ",
 			this.prisonWallDown.ToString(),
 			" - ",
@@ -2571,12 +2580,12 @@ public class Door : ObjectReal
 
 	public void FreeAgentNoOpen(Agent myAgent, Agent rescuer)
 	{
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"FreeAgentNoOpen: ",
-			this,
+			(this != null) ? this.ToString() : null,
 			" - ",
-			base.prisonObject,
+			base.prisonObject.ToString(),
 			" - ",
 			this.prisonWallDown.ToString()
 		}));
@@ -2597,7 +2606,7 @@ public class Door : ObjectReal
 
 	public void FreeAgent(Agent myAgent, bool teleporting)
 	{
-		if (myAgent.ownerID == 0)
+		if (myAgent.ownerID == 0 && !myAgent.ghost)
 		{
 			myAgent.prisoner = 0;
 			if (myAgent.zombified)
@@ -2607,7 +2616,7 @@ public class Door : ObjectReal
 			myAgent.prisonEscape = base.prisonObject;
 			myAgent.cantSleep = true;
 			myAgent.agentActive = true;
-			Debug.Log("Free Prisoner: " + myAgent);
+			Debug.Log("Free Prisoner: " + ((myAgent != null) ? myAgent.ToString() : null));
 			myAgent.SetDefaultGoal("WanderFar");
 			myAgent.SetPreviousDefaultGoal(myAgent.defaultGoal);
 			myAgent.canGoBetweenLevels = true;
@@ -2825,52 +2834,55 @@ public class Door : ObjectReal
 		else
 		{
 			string invItemName = this.operatingItem.invItemName;
-			if (!(invItemName == "Lockpick"))
+			if (invItemName != null)
 			{
-				if (invItemName == "Crowbar")
+				if (!(invItemName == "Lockpick"))
 				{
-					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
-					this.Unlock();
-					this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
-					this.OpenDoor(this.operatingAgent);
+					if (invItemName == "Crowbar")
+					{
+						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
+						this.Unlock();
+						this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
+						this.OpenDoor(this.operatingAgent);
+						base.StopInteraction();
+						return;
+					}
+					if (!(invItemName == "DoorDetonator"))
+					{
+						return;
+					}
+					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+					this.PlaceDetonatorCountdown(this.interactingAgent);
+					this.PlaceDetonator();
 					base.StopInteraction();
-					return;
 				}
-				if (!(invItemName == "DoorDetonator"))
+				else
 				{
-					return;
-				}
-				this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
-				this.PlaceDetonatorCountdown(this.interactingAgent);
-				this.PlaceDetonator();
-				base.StopInteraction();
-			}
-			else
-			{
-				bool flag = true;
-				if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
-				{
-					if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+					bool flag = true;
+					if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
+					{
+						if (this.gc.percentChance(this.operatingAgent.DetermineLuck(80, "ThiefToolsMayNotSubtract", true)))
+						{
+							flag = false;
+						}
+					}
+					else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
 					{
 						flag = false;
 					}
-				}
-				else if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract") && this.gc.percentChance(this.operatingAgent.DetermineLuck(40, "ThiefToolsMayNotSubtract", true)))
-				{
-					flag = false;
-				}
-				if (flag)
-				{
-					this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
-				}
-				this.Unlock();
-				this.OpenDoor(this.operatingAgent);
-				this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
-				base.StopInteraction();
-				if (this.gc.levelType == "Tutorial")
-				{
-					this.gc.tutorial.OpenedDoor();
-					return;
+					if (flag)
+					{
+						this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+					}
+					this.Unlock();
+					this.OpenDoor(this.operatingAgent);
+					this.operatingAgent.skillPoints.AddPoints("LockpickPoints");
+					base.StopInteraction();
+					if (this.gc.levelType == "Tutorial")
+					{
+						this.gc.tutorial.OpenedDoor();
+						return;
+					}
 				}
 			}
 		}
@@ -3104,23 +3116,44 @@ public class Door : ObjectReal
 					{
 						flag3 = true;
 					}
-					if (this.gc.tileInfo.IsIndoors(agent.tr.position) && this.outsideDoor && agent.prisoner == 0 && this.prisonDoor == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
+					if (this.outsideDoor && agent.prisoner == 0 && this.prisonDoor == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 					{
-						flag3 = true;
+						float num = this.tr.position.x;
+						float num2 = this.tr.position.y;
+						if (this.tr.position.x < agent.tr.position.x)
+						{
+							num = agent.tr.position.x + 0.32f;
+						}
+						else if (this.tr.position.x > agent.tr.position.x)
+						{
+							num = agent.tr.position.x - 0.32f;
+						}
+						if (this.tr.position.y < agent.tr.position.y)
+						{
+							num2 = agent.tr.position.y + 0.32f;
+						}
+						else if (this.tr.position.y > agent.tr.position.y)
+						{
+							num2 = agent.tr.position.y - 0.32f;
+						}
+						if (this.gc.tileInfo.IsIndoors(new Vector3(num, num2, agent.tr.position.z)))
+						{
+							flag3 = true;
+						}
 					}
 					if (!flag3 && base.prisonObject == 0)
 					{
-						float num = 0.08f;
+						float num3 = 0.08f;
 						if (agent.shrunk)
 						{
-							num = 0.12f;
+							num3 = 0.12f;
 						}
 						else if (agent.diminutive)
 						{
-							num = 0.12f;
+							num3 = 0.12f;
 						}
-						int num2 = Physics2D.OverlapCircleNonAlloc(agent.tr.position, num, this.hitsAlloc);
-						for (int i = 0; i < num2; i++)
+						int num4 = Physics2D.OverlapCircleNonAlloc(agent.tr.position, num3, this.hitsAlloc);
+						for (int i = 0; i < num4; i++)
 						{
 							if (this.hitsAlloc[i].CompareTag("DoorHelper"))
 							{

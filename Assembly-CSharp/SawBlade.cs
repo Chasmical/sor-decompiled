@@ -213,32 +213,35 @@ public class SawBlade : ObjectReal
 		}
 		float num = 0f;
 		string direction = base.direction;
-		if (!(direction == "N"))
+		if (direction != null)
 		{
-			if (!(direction == "S"))
+			if (!(direction == "N"))
 			{
-				if (!(direction == "E"))
+				if (!(direction == "S"))
 				{
-					if (direction == "W")
+					if (!(direction == "E"))
 					{
-						num = 90f;
+						if (direction == "W")
+						{
+							num = 90f;
+							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+						}
+					}
+					else
+					{
+						num = 270f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 270f;
-					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					num = 180f;
 				}
 			}
 			else
 			{
-				num = 180f;
+				num = 0f;
 			}
-		}
-		else
-		{
-			num = 0f;
 		}
 		this.movementDirection = base.direction;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
@@ -335,7 +338,7 @@ public class SawBlade : ObjectReal
 				}
 				catch
 				{
-					Debug.LogError("Couldn't set up danger: " + this);
+					Debug.LogError("Couldn't set up danger: " + ((this != null) ? this.ToString() : null));
 				}
 			}
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
@@ -501,7 +504,7 @@ public class SawBlade : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "StartMoving" && !this.clientCanStartMoving)
+		if (!this.noMoreObjectActions && myAction != null && myAction == "StartMoving" && !this.clientCanStartMoving)
 		{
 			this.clientCanStartMoving = true;
 			this.tr.position = this.originalPosition;
@@ -718,50 +721,53 @@ public class SawBlade : ObjectReal
 				}
 				Vector3 position = this.tr.position;
 				string text = this.movementDirection;
-				if (!(text == "N"))
+				if (text != null)
 				{
-					if (!(text == "S"))
+					if (!(text == "N"))
 					{
-						if (!(text == "E"))
+						if (!(text == "S"))
 						{
-							if (text == "W")
+							if (!(text == "E"))
 							{
-								if (position.x < this.limit2)
+								if (text == "W")
+								{
+									if (position.x < this.limit2)
+									{
+										this.MyCollision(null);
+									}
+									float num = position.x - Time.deltaTime * 3f;
+									this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
+								}
+							}
+							else
+							{
+								if (position.x > this.limit1)
 								{
 									this.MyCollision(null);
 								}
-								float num = position.x - Time.deltaTime * 3f;
+								float num = position.x + Time.deltaTime * 3f;
 								this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 							}
 						}
 						else
 						{
-							if (position.x > this.limit1)
+							if (position.y < this.limit2)
 							{
 								this.MyCollision(null);
 							}
-							float num = position.x + Time.deltaTime * 3f;
-							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
+							float num = position.y - Time.deltaTime * 3f;
+							this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 						}
 					}
 					else
 					{
-						if (position.y < this.limit2)
+						if (position.y > this.limit1)
 						{
 							this.MyCollision(null);
 						}
-						float num = position.y - Time.deltaTime * 3f;
+						float num = position.y + Time.deltaTime * 3f;
 						this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 					}
-				}
-				else
-				{
-					if (position.y > this.limit1)
-					{
-						this.MyCollision(null);
-					}
-					float num = position.y + Time.deltaTime * 3f;
-					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 				}
 			}
 			this.sawBladeTrack.position = new Vector3(this.sawBladeTrackOriginalPos.x, this.sawBladeTrackOriginalPos.y, -2f + this.sawBladeTrackOriginalPos.y * 100f / 100000f);

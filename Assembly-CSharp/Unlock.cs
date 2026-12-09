@@ -125,18 +125,90 @@ public class Unlock : IComparable<Unlock>
 		this.cost = myCost;
 		this.cost2 = myCost2;
 		this.cost3 = myCost3;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
-		if (num <= 1587810493U)
+		if (myType != null)
 		{
-			if (num <= 526680070U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+			if (num <= 1587810493U)
 			{
-				if (num != 336748875U)
+				if (num <= 526680070U)
 				{
-					if (num != 526680070U)
+					if (num != 336748875U)
+					{
+						if (num != 526680070U)
+						{
+							return;
+						}
+						if (!(myType == "Item"))
+						{
+							return;
+						}
+						this.unlockNameType = "Item";
+						this.unlockDescriptionType = "Description";
+						return;
+					}
+					else
+					{
+						if (!(myType == "Trait"))
+						{
+							return;
+						}
+						this.unlockNameType = "StatusEffect";
+						this.unlockDescriptionType = "Description";
+						return;
+					}
+				}
+				else if (num != 1429762865U)
+				{
+					if (num != 1587810493U)
 					{
 						return;
 					}
-					if (!(myType == "Item"))
+					if (!(myType == "Floor"))
+					{
+						return;
+					}
+					this.unlockNameType = "Interface";
+					this.unlockDescriptionType = "Unlock";
+				}
+				else
+				{
+					if (!(myType == "BigQuest"))
+					{
+						return;
+					}
+					this.unlockNameType = "Unlock";
+					this.unlockDescriptionType = "Description";
+					return;
+				}
+			}
+			else if (num <= 2813166302U)
+			{
+				if (num == 2097585289U)
+				{
+					myType == "Extra";
+					return;
+				}
+				if (num != 2813166302U)
+				{
+					return;
+				}
+				if (!(myType == "Challenge"))
+				{
+					return;
+				}
+				this.unlockNameType = "Unlock";
+				this.unlockDescriptionType = "Unlock";
+				return;
+			}
+			else if (num != 3766013955U)
+			{
+				if (num != 4121228870U)
+				{
+					if (num != 4287879473U)
+					{
+						return;
+					}
+					if (!(myType == "Ability"))
 					{
 						return;
 					}
@@ -146,68 +218,18 @@ public class Unlock : IComparable<Unlock>
 				}
 				else
 				{
-					if (!(myType == "Trait"))
+					if (!(myType == "Agent"))
 					{
 						return;
 					}
-					this.unlockNameType = "StatusEffect";
+					this.unlockNameType = "Agent";
 					this.unlockDescriptionType = "Description";
 					return;
 				}
 			}
-			else if (num != 1429762865U)
-			{
-				if (num != 1587810493U)
-				{
-					return;
-				}
-				if (!(myType == "Floor"))
-				{
-					return;
-				}
-				this.unlockNameType = "Interface";
-				this.unlockDescriptionType = "Unlock";
-				return;
-			}
 			else
 			{
-				if (!(myType == "BigQuest"))
-				{
-					return;
-				}
-				this.unlockNameType = "Unlock";
-				this.unlockDescriptionType = "Description";
-				return;
-			}
-		}
-		else if (num <= 2813166302U)
-		{
-			if (num == 2097585289U)
-			{
-				myType == "Extra";
-				return;
-			}
-			if (num != 2813166302U)
-			{
-				return;
-			}
-			if (!(myType == "Challenge"))
-			{
-				return;
-			}
-			this.unlockNameType = "Unlock";
-			this.unlockDescriptionType = "Unlock";
-			return;
-		}
-		else if (num != 3766013955U)
-		{
-			if (num != 4121228870U)
-			{
-				if (num != 4287879473U)
-				{
-					return;
-				}
-				if (!(myType == "Ability"))
+				if (!(myType == "Loadout"))
 				{
 					return;
 				}
@@ -215,26 +237,6 @@ public class Unlock : IComparable<Unlock>
 				this.unlockDescriptionType = "Description";
 				return;
 			}
-			else
-			{
-				if (!(myType == "Agent"))
-				{
-					return;
-				}
-				this.unlockNameType = "Agent";
-				this.unlockDescriptionType = "Description";
-				return;
-			}
-		}
-		else
-		{
-			if (!(myType == "Loadout"))
-			{
-				return;
-			}
-			this.unlockNameType = "Item";
-			this.unlockDescriptionType = "Description";
-			return;
 		}
 	}
 

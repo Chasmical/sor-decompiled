@@ -60,14 +60,14 @@ public class Testing : MonoBehaviour
 			return;
 		}
 		GalaxyInstance.User().SignInGalaxy();
-		Debug.LogError(string.Concat(new object[]
+		Debug.LogError(string.Concat(new string[]
 		{
 			"RESPONSE: ",
 			GalaxyInstance.User().IsLoggedOn().ToString(),
 			" -  - ",
-			pCallback.m_eResult,
+			pCallback.m_eResult.ToString(),
 			" - ",
-			154
+			154.ToString()
 		}));
 		base.StartCoroutine(this.TestGalaxySignedIn());
 	}
@@ -122,7 +122,9 @@ public class Testing : MonoBehaviour
 		{
 			if (!silent)
 			{
-				Debug.LogWarning("Could not check user signed in status for reason " + error);
+				string text = "Could not check user signed in status for reason ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogWarning(text + ((error2 != null) ? error2.ToString() : null));
 			}
 		}
 		return flag;
@@ -137,7 +139,7 @@ public class Testing : MonoBehaviour
 
 		public override void OnAuthFailure(IAuthListener.FailureReason failureReason)
 		{
-			Debug.LogWarning("Failed to sign in for reason " + failureReason);
+			Debug.LogWarning("Failed to sign in for reason " + failureReason.ToString());
 		}
 
 		public override void OnAuthLost()

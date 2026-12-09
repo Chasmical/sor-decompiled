@@ -371,15 +371,15 @@ public class SFRenderer : MonoBehaviour
 		{
 			this.lightmapFormatHDR = RenderTextureFormat.ARGBFloat;
 		}
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"SFSS init: ",
-			graphicsDeviceType,
+			graphicsDeviceType.ToString(),
 			", ",
 			this.UV_STARTS_AT_TOP ? "UV_STARTS_AT_TOP, " : "",
-			this.lightmapFormat,
+			this.lightmapFormat.ToString(),
 			", ",
-			this.lightmapFormatHDR
+			this.lightmapFormatHDR.ToString()
 		}));
 	}
 

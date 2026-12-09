@@ -127,7 +127,7 @@ public class SecurityBot : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText == "RefrigeratorRun")
+		if (buttonText != null && buttonText == "RefrigeratorRun")
 		{
 			this.RefrigeratorRun(this.interactingAgent);
 			base.StopInteraction();
@@ -139,7 +139,7 @@ public class SecurityBot : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "RefrigeratorRun"))
 			{
@@ -367,30 +367,33 @@ public class SecurityBot : ObjectReal
 		{
 			Vector2 vector = new Vector2(0f, 0f);
 			string direction = base.direction;
-			if (!(direction == "N"))
+			if (direction != null)
 			{
-				if (!(direction == "S"))
+				if (!(direction == "N"))
 				{
-					if (!(direction == "E"))
+					if (!(direction == "S"))
 					{
-						if (direction == "W")
+						if (!(direction == "E"))
 						{
-							vector -= Vector2.right;
+							if (direction == "W")
+							{
+								vector -= Vector2.right;
+							}
+						}
+						else
+						{
+							vector += Vector2.right;
 						}
 					}
 					else
 					{
-						vector += Vector2.right;
+						vector -= Vector2.up;
 					}
 				}
 				else
 				{
-					vector -= Vector2.up;
+					vector += Vector2.up;
 				}
-			}
-			else
-			{
-				vector += Vector2.up;
 			}
 			this.tr.Translate(vector * Time.deltaTime * 6f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);

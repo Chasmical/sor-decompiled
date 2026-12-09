@@ -341,7 +341,7 @@ public class Water : PlayfieldObject
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Error spreading poison to ", posX, ", ", posY }));
+			Debug.LogError("Error spreading poison to " + posX.ToString() + ", " + posY.ToString());
 		}
 	}
 }

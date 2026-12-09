@@ -162,13 +162,12 @@ public class WorldSpaceGUI : MonoBehaviour
 				this.agent = this.gc.playerAgent4;
 			}
 		}
-		Debug.Log(string.Concat(new object[]
-		{
-			"WorldSpaceGUI Awake: ",
-			this.gc.playerAgent,
-			" - ",
-			this.gc.playerAgent2
-		}));
+		string text = "WorldSpaceGUI Awake: ";
+		Agent playerAgent = this.gc.playerAgent;
+		string text2 = ((playerAgent != null) ? playerAgent.ToString() : null);
+		string text3 = " - ";
+		Agent playerAgent2 = this.gc.playerAgent2;
+		Debug.Log(text + text2 + text3 + ((playerAgent2 != null) ? playerAgent2.ToString() : null));
 		this.statusEffectTextNest = GameObject.Find("StatusEffectTextNest");
 		this.talkTextNest = GameObject.Find("TalkTextNest");
 		this.objectInfoNest = this.gc.worldSpaceGUIMainTr.transform.Find("Scaler").Find("ObjectInfoNest").gameObject;
@@ -1260,7 +1259,7 @@ public class WorldSpaceGUI : MonoBehaviour
 				else
 				{
 					Text text5 = component2;
-					text5.text = text5.text + " - $" + buttonPrices[num];
+					text5.text = text5.text + " - $" + buttonPrices[num].ToString();
 					this.ObjectButtonList[num].buttonPrice = buttonPrices[num];
 				}
 			}

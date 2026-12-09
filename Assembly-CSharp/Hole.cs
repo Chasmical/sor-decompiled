@@ -91,7 +91,7 @@ public class Hole : PlayfieldObject
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "ObjectHoleAppearWell"))
 			{
@@ -289,7 +289,9 @@ public class Hole : PlayfieldObject
 					component.statusEffects.RemoveStatusEffect("Electrocuted");
 					this.agentsInHole++;
 					this.gc.audioHandler.Play(component, "FallInHole");
-					Debug.Log("Fell In Hole: " + component);
+					string text = "Fell In Hole: ";
+					Agent agent = component;
+					Debug.Log(text + ((agent != null) ? agent.ToString() : null));
 					component.Say("");
 					component.fellInHole = true;
 					component.fellInHoleLocal = true;

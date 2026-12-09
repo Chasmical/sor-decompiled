@@ -68,7 +68,7 @@ namespace G2USample
 			}
 			catch (KeyNotFoundException ex)
 			{
-				Debug.LogError(in_RowID + " not found: " + ex.Message);
+				Debug.LogError(in_RowID.ToString() + " not found: " + ex.Message);
 			}
 			return google2uRow;
 		}
@@ -82,7 +82,7 @@ namespace G2USample
 			}
 			catch (KeyNotFoundException ex)
 			{
-				Debug.LogError(in_RowID + " not found: " + ex.Message);
+				Debug.LogError(in_RowID.ToString() + " not found: " + ex.Message);
 			}
 			return sampleLocalizationRow;
 		}

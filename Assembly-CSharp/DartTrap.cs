@@ -53,7 +53,7 @@ public class DartTrap : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "FireDart")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "FireDart")
 		{
 			this.FireDart((int)extraFloat, causerAgent, false);
 		}
@@ -99,30 +99,33 @@ public class DartTrap : ObjectReal
 		Debug.Log("FireDart");
 		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Dart, this);
 		string direction = base.direction;
-		if (!(direction == "N"))
+		if (direction != null)
 		{
-			if (!(direction == "S"))
+			if (!(direction == "N"))
 			{
-				if (!(direction == "E"))
+				if (!(direction == "S"))
 				{
-					if (direction == "W")
+					if (!(direction == "E"))
 					{
-						bullet.tr.eulerAngles = new Vector3(0f, 0f, 90f);
+						if (direction == "W")
+						{
+							bullet.tr.eulerAngles = new Vector3(0f, 0f, 90f);
+						}
+					}
+					else
+					{
+						bullet.tr.eulerAngles = new Vector3(0f, 0f, 270f);
 					}
 				}
 				else
 				{
-					bullet.tr.eulerAngles = new Vector3(0f, 0f, 270f);
+					bullet.tr.eulerAngles = new Vector3(0f, 0f, 180f);
 				}
 			}
 			else
 			{
-				bullet.tr.eulerAngles = new Vector3(0f, 0f, 180f);
+				bullet.tr.eulerAngles = new Vector3(0f, 0f, 0f);
 			}
-		}
-		else
-		{
-			bullet.tr.eulerAngles = new Vector3(0f, 0f, 0f);
 		}
 		bullet.movement.MoveForwardTransform(-0.16f);
 		this.gc.audioHandler.Play(this, "TranquilizerFire");

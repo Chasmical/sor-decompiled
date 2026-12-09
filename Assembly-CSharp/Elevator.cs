@@ -309,33 +309,36 @@ public class Elevator : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText == "StartTutorial")
+		if (buttonText != null)
 		{
-			this.gc.challenges.Clear();
-			this.gc.SetDailyRunText();
-			this.gc.sessionDataBig.coopMode = false;
-			this.gc.sessionDataBig.fourPlayerMode = false;
-			this.gc.sessionDataBig.threePlayer = false;
-			this.gc.sessionDataBig.newCharacter = "Hobo";
-			this.gc.loadLevel.RestartGame(101);
-			return;
-		}
-		if (!(buttonText == "ElevatorGoUp"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		Agent interactingAgent = this.interactingAgent;
-		if (this.BigQuestRunning(interactingAgent) && !this.showingSecondButtonSet)
-		{
-			this.showingSecondButtonSet = true;
-			base.RefreshButtons();
-			this.SetObjectNameDisplay(interactingAgent);
-			return;
+			if (buttonText == "StartTutorial")
+			{
+				this.gc.challenges.Clear();
+				this.gc.SetDailyRunText();
+				this.gc.sessionDataBig.coopMode = false;
+				this.gc.sessionDataBig.fourPlayerMode = false;
+				this.gc.sessionDataBig.threePlayer = false;
+				this.gc.sessionDataBig.newCharacter = "Hobo";
+				this.gc.loadLevel.RestartGame(101);
+				return;
+			}
+			if (buttonText == "ElevatorGoUp")
+			{
+				Agent interactingAgent = this.interactingAgent;
+				if (this.BigQuestRunning(interactingAgent) && !this.showingSecondButtonSet)
+				{
+					this.showingSecondButtonSet = true;
+					base.RefreshButtons();
+					this.SetObjectNameDisplay(interactingAgent);
+					return;
+				}
+				base.StopInteraction();
+				this.gc.exitPoint.TryToExit(interactingAgent);
+				interactingAgent.mainGUI.invInterface.justPressedInteract = false;
+				return;
+			}
 		}
 		base.StopInteraction();
-		this.gc.exitPoint.TryToExit(interactingAgent);
-		interactingAgent.mainGUI.invInterface.justPressedInteract = false;
 	}
 
 	public bool BigQuestRunning(Agent myAgent)

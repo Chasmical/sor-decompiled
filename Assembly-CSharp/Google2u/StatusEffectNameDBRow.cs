@@ -91,78 +91,81 @@ namespace Google2u
 		public string GetStringData(string colID)
 		{
 			string text = string.Empty;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(colID);
-			if (num <= 1553631954U)
+			if (colID != null)
 			{
-				if (num <= 1185672177U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(colID);
+				if (num <= 1553631954U)
 				{
-					if (num != 651586358U)
+					if (num <= 1185672177U)
 					{
-						if (num == 1185672177U)
+						if (num != 651586358U)
 						{
-							if (colID == "_Translation")
+							if (num == 1185672177U)
 							{
-								text = this._Translation.ToString();
+								if (colID == "_Translation")
+								{
+									text = this._Translation.ToString();
+								}
+							}
+						}
+						else if (colID == "_English")
+						{
+							text = this._English.ToString();
+						}
+					}
+					else if (num != 1221185703U)
+					{
+						if (num == 1553631954U)
+						{
+							if (colID == "_Korean")
+							{
+								text = this._Korean.ToString();
 							}
 						}
 					}
-					else if (colID == "_English")
+					else if (colID == "_Russian")
 					{
-						text = this._English.ToString();
+						text = this._Russian.ToString();
 					}
 				}
-				else if (num != 1221185703U)
+				else if (num <= 2364358369U)
 				{
-					if (num == 1553631954U)
+					if (num != 1860843988U)
 					{
-						if (colID == "_Korean")
+						if (num == 2364358369U)
 						{
-							text = this._Korean.ToString();
+							if (colID == "_Chinese")
+							{
+								text = this._Chinese.ToString();
+							}
 						}
 					}
-				}
-				else if (colID == "_Russian")
-				{
-					text = this._Russian.ToString();
-				}
-			}
-			else if (num <= 2364358369U)
-			{
-				if (num != 1860843988U)
-				{
-					if (num == 2364358369U)
+					else if (colID == "_Brazilian")
 					{
-						if (colID == "_Chinese")
-						{
-							text = this._Chinese.ToString();
-						}
+						text = this._Brazilian.ToString();
 					}
 				}
-				else if (colID == "_Brazilian")
+				else if (num != 3171159862U)
 				{
-					text = this._Brazilian.ToString();
-				}
-			}
-			else if (num != 3171159862U)
-			{
-				if (num != 3224045244U)
-				{
-					if (num == 3327163542U)
+					if (num != 3224045244U)
 					{
-						if (colID == "_French")
+						if (num == 3327163542U)
 						{
-							text = this._French.ToString();
+							if (colID == "_French")
+							{
+								text = this._French.ToString();
+							}
 						}
 					}
+					else if (colID == "_German")
+					{
+						text = this._German.ToString();
+					}
 				}
-				else if (colID == "_German")
+				else if (colID == "_Spanish")
 				{
-					text = this._German.ToString();
+					text = this._Spanish.ToString();
 				}
-			}
-			else if (colID == "_Spanish")
-			{
-				text = this._Spanish.ToString();
 			}
 			return text;
 		}

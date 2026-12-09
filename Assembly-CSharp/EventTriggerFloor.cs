@@ -248,7 +248,7 @@ public class EventTriggerFloor : ObjectReal
 	public void DoTriggerEnter(Agent myAgent)
 	{
 		string triggerType = this.triggerType;
-		if (triggerType == "ArenaEnter" && base.functional)
+		if (triggerType != null && triggerType == "ArenaEnter" && base.functional)
 		{
 			this.ArenaEnter(myAgent);
 		}
@@ -406,8 +406,7 @@ public class EventTriggerFloor : ObjectReal
 				if (list.Count > 0)
 				{
 					Agent agent3 = list[global::UnityEngine.Random.Range(0, list.Count)];
-					int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-					agent3.SayDialogue("CheerFight_" + num2);
+					agent3.SayDialogue("CheerFight_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString());
 				}
 			}
 			yield return null;
@@ -422,8 +421,7 @@ public class EventTriggerFloor : ObjectReal
 			Agent agent4 = this.gc.agentList[m];
 			if (agent4.startingChunk == base.startingChunk && agent4.ownerID == 0 && (agent4.mostRecentGoalCode == goalType.NoiseReact || agent4.mostRecentGoalCode == goalType.Idle))
 			{
-				int num3 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-				agent4.SayDialogue("CheerFightOver_" + num3);
+				agent4.SayDialogue("CheerFightOver_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString());
 				if (agent4.relationships.GetRelCode(myAgent) == relStatus.Neutral)
 				{
 					agent4.relationships.SetRel(myAgent, "Friendly");
@@ -436,18 +434,18 @@ public class EventTriggerFloor : ObjectReal
 			arenaAgentList[n].wallDestroyDetector.DisableIfPossible();
 			base.StartCoroutine(arenaAgentList[n].wallDestroyDetector.RevertWallDestroyDetector(true));
 		}
-		for (int num4 = 0; num4 < playerTeamList.Count; num4++)
+		for (int num2 = 0; num2 < playerTeamList.Count; num2++)
 		{
-			playerTeamList[num4].arenaFighting = false;
-			playerTeamList[num4].wallDestroyDetector.DisableIfPossible();
-			base.StartCoroutine(playerTeamList[num4].wallDestroyDetector.RevertWallDestroyDetector(true));
+			playerTeamList[num2].arenaFighting = false;
+			playerTeamList[num2].wallDestroyDetector.DisableIfPossible();
+			base.StartCoroutine(playerTeamList[num2].wallDestroyDetector.RevertWallDestroyDetector(true));
 		}
 		if (allDead && !this.wallsBroken)
 		{
 			this.triggerState = "NeedToPayOut";
-			for (int num5 = 0; num5 < playerTeamList.Count; num5++)
+			for (int num3 = 0; num3 < playerTeamList.Count; num3++)
 			{
-				Agent agent5 = playerTeamList[num5];
+				Agent agent5 = playerTeamList[num3];
 				if (agent5.localPlayer)
 				{
 					this.gc.unlocks.DoUnlockEarly("WinArenaFight", "Extra");
@@ -465,19 +463,19 @@ public class EventTriggerFloor : ObjectReal
 		else
 		{
 			this.triggerState = "NoPayout";
-			for (int num6 = 0; num6 < arenaAgentList.Count; num6++)
+			for (int num4 = 0; num4 < arenaAgentList.Count; num4++)
 			{
-				if (!arenaAgentList[num6].dead)
+				if (!arenaAgentList[num4].dead)
 				{
-					for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
+					for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 					{
-						Agent agent6 = this.gc.agentList[num7];
-						if (arenaAgentList[num6].relationships.GetRelCode(agent6) == relStatus.Hostile)
+						Agent agent6 = this.gc.agentList[num5];
+						if (arenaAgentList[num4].relationships.GetRelCode(agent6) == relStatus.Hostile)
 						{
-							arenaAgentList[num6].relationships.SetRel(agent6, "Neutral");
-							arenaAgentList[num6].relationships.SetRelHate(agent6, 0);
-							agent6.relationships.SetRel(arenaAgentList[num6], "Neutral");
-							agent6.relationships.SetRelHate(arenaAgentList[num6], 0);
+							arenaAgentList[num4].relationships.SetRel(agent6, "Neutral");
+							arenaAgentList[num4].relationships.SetRelHate(agent6, 0);
+							agent6.relationships.SetRel(arenaAgentList[num4], "Neutral");
+							agent6.relationships.SetRelHate(arenaAgentList[num4], 0);
 						}
 					}
 				}
@@ -535,7 +533,7 @@ public class EventTriggerFloor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "ArenaEnter"))
 			{

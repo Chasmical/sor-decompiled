@@ -134,25 +134,26 @@ public class SaveLoadStreaming : MonoBehaviour
 			int num2 = (int)chunkWorldDataPos.y;
 			float num3 = myObject.originalSpawnerPos.x;
 			float num4 = myObject.originalSpawnerPos.y;
-			Debug.Log(string.Concat(new object[]
-			{
-				"SAVE OBJECT: ",
-				myObject,
-				" - ",
-				myObject.originalPosReal,
-				" - ",
-				myObject.originalSpawnerPos.x,
-				",",
-				myObject.originalSpawnerPos.y,
-				" - ",
-				num,
-				",",
-				num2,
-				" - ",
-				myObject.destroying.ToString(),
-				" - ",
-				myObject.damageTotal
-			}));
+			string[] array = new string[16];
+			array[0] = "SAVE OBJECT: ";
+			array[1] = ((myObject != null) ? myObject.ToString() : null);
+			array[2] = " - ";
+			int num5 = 3;
+			Vector2 originalPosReal = myObject.originalPosReal;
+			array[num5] = originalPosReal.ToString();
+			array[4] = " - ";
+			array[5] = myObject.originalSpawnerPos.x.ToString();
+			array[6] = ",";
+			array[7] = myObject.originalSpawnerPos.y.ToString();
+			array[8] = " - ";
+			array[9] = num.ToString();
+			array[10] = ",";
+			array[11] = num2.ToString();
+			array[12] = " - ";
+			array[13] = myObject.destroying.ToString();
+			array[14] = " - ";
+			array[15] = myObject.damageTotal.ToString();
+			Debug.Log(string.Concat(array));
 			string text = num.ToString() + "," + num2.ToString();
 			WorldDataObject worldDataObject = new WorldDataObject();
 			if (this.allWorldDataObject.ContainsKey(text))
@@ -179,16 +180,16 @@ public class SaveLoadStreaming : MonoBehaviour
 					}
 				}
 			}
-			int num5 = -1;
+			int num6 = -1;
 			for (int j = 0; j < worldDataObject.xList.Count; j++)
 			{
 				if (num3 == worldDataObject.xList[j] && num4 == worldDataObject.yList[j])
 				{
-					num5 = j;
+					num6 = j;
 					break;
 				}
 			}
-			if (num5 == -1)
+			if (num6 == -1)
 			{
 				worldDataObject.xList.Add(num3);
 				worldDataObject.yList.Add(num4);
@@ -223,7 +224,7 @@ public class SaveLoadStreaming : MonoBehaviour
 				myObject.SaveWorldData(worldDataObject, worldDataObject.xList.Count - 1);
 				return;
 			}
-			myObject.SaveWorldData(worldDataObject, num5);
+			myObject.SaveWorldData(worldDataObject, num6);
 		}
 	}
 
@@ -286,21 +287,22 @@ public class SaveLoadStreaming : MonoBehaviour
 			int num2 = (int)chunkWorldDataPos.y;
 			float num3 = myAgent.originalSpawnerPos.x;
 			float num4 = myAgent.originalSpawnerPos.y;
-			Debug.Log(string.Concat(new object[]
-			{
-				"SAVE AGENT: ",
-				myAgent,
-				" - ",
-				myAgent.originalPosReal,
-				" - ",
-				myAgent.originalSpawnerPos.x,
-				",",
-				myAgent.originalSpawnerPos.y,
-				" - ",
-				num,
-				",",
-				num2
-			}));
+			string[] array = new string[12];
+			array[0] = "SAVE AGENT: ";
+			array[1] = ((myAgent != null) ? myAgent.ToString() : null);
+			array[2] = " - ";
+			int num5 = 3;
+			Vector2 originalPosReal = myAgent.originalPosReal;
+			array[num5] = originalPosReal.ToString();
+			array[4] = " - ";
+			array[5] = myAgent.originalSpawnerPos.x.ToString();
+			array[6] = ",";
+			array[7] = myAgent.originalSpawnerPos.y.ToString();
+			array[8] = " - ";
+			array[9] = num.ToString();
+			array[10] = ",";
+			array[11] = num2.ToString();
+			Debug.Log(string.Concat(array));
 			string text = num.ToString() + "," + num2.ToString();
 			WorldDataAgent worldDataAgent = new WorldDataAgent();
 			if (this.allWorldDataAgent.ContainsKey(text))
@@ -343,7 +345,7 @@ public class SaveLoadStreaming : MonoBehaviour
 						}
 					}
 				}
-				int num5 = 0;
+				int num6 = 0;
 				bool flag2;
 				do
 				{
@@ -363,20 +365,20 @@ public class SaveLoadStreaming : MonoBehaviour
 							}
 						}
 					}
-					num5++;
+					num6++;
 				}
-				while (flag2 && num5 < 50);
+				while (flag2 && num6 < 50);
 			}
-			int num6 = -1;
+			int num7 = -1;
 			for (int m = 0; m < worldDataAgent.xList.Count; m++)
 			{
 				if (num3 == worldDataAgent.xList[m] && num4 == worldDataAgent.yList[m])
 				{
-					num6 = m;
+					num7 = m;
 					break;
 				}
 			}
-			if (num6 == -1)
+			if (num7 == -1)
 			{
 				worldDataAgent.xList.Add(num3);
 				worldDataAgent.yList.Add(num4);
@@ -425,11 +427,23 @@ public class SaveLoadStreaming : MonoBehaviour
 			}
 			else
 			{
-				myAgent.SaveWorldData(worldDataAgent, num6);
+				myAgent.SaveWorldData(worldDataAgent, num7);
 			}
 			if (worldDataAgent.saveToFile[worldDataAgent.xList.Count - 1])
 			{
-				Debug.LogError(string.Concat(new object[] { "SAVE AGENT TO FILE: ", myAgent, " - ", num, ",", num2, " - ", num3, ",", num4 }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"SAVE AGENT TO FILE: ",
+					(myAgent != null) ? myAgent.ToString() : null,
+					" - ",
+					num.ToString(),
+					",",
+					num2.ToString(),
+					" - ",
+					num3.ToString(),
+					",",
+					num4.ToString()
+				}));
 				this.allWorldDataAgentSave[text] = worldDataAgent;
 			}
 		}
@@ -497,20 +511,20 @@ public class SaveLoadStreaming : MonoBehaviour
 			}
 			if (chunk != null)
 			{
-				Debug.Log(string.Concat(new object[]
+				Debug.Log(string.Concat(new string[]
 				{
 					"SAVE ITEM: ",
-					myItem.streamingSavePos.x,
+					myItem.streamingSavePos.x.ToString(),
 					",",
-					myItem.streamingSavePos.y,
+					myItem.streamingSavePos.y.ToString(),
 					" - ",
-					num,
+					num.ToString(),
 					",",
-					num2,
+					num2.ToString(),
 					" - ",
-					zero.x,
+					zero.x.ToString(),
 					",",
-					zero.y
+					zero.y.ToString()
 				}));
 				float x = zero.x;
 				float y = zero.y;
@@ -834,7 +848,7 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataObject.destroyedList.Add(true);
 				worldDataObject.damageTotalList.Add(1);
 			}
-			string text = i + "," + i;
+			string text = i.ToString() + "," + i.ToString();
 			this.allWorldDataObject[text] = worldDataObject;
 		}
 		base.StartCoroutine(this.TestSaveLoad2());

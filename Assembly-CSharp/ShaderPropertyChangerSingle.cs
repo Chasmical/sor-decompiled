@@ -27,7 +27,7 @@ public class ShaderPropertyChangerSingle : MonoBehaviour
 	private void replaceLightMap(GameObject obj, Texture2D tex, string property)
 	{
 		obj.GetComponent<Renderer>().material.SetTexture(property, tex);
-		MonoBehaviour.print(string.Concat(new object[] { "Changing ", property, " Property of Game Object ", obj }));
+		MonoBehaviour.print("Changing " + property + " Property of Game Object " + ((obj != null) ? obj.ToString() : null));
 	}
 
 	private void Update()

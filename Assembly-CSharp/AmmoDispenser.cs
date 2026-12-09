@@ -233,31 +233,34 @@ public class AmmoDispenser : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "RefillGun")
+		if (buttonText != null)
 		{
-			base.ShowUseOn("RefillGun");
-			return;
+			if (buttonText == "RefillGun")
+			{
+				base.ShowUseOn("RefillGun");
+				return;
+			}
+			if (buttonText == "GiveMechOil")
+			{
+				this.GiveMechOil();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "ReduceAmmoPrices")
+			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
+				this.ReduceAmmoPrices(this.interactingAgent);
+				base.StopInteraction();
+				return;
+			}
 		}
-		if (buttonText == "GiveMechOil")
-		{
-			this.GiveMechOil();
-			base.StopInteraction();
-			return;
-		}
-		if (!(buttonText == "ReduceAmmoPrices"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.gc.audioHandler.Play(this.interactingAgent, "Success");
-		this.ReduceAmmoPrices(this.interactingAgent);
 		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "ReduceAmmoPrices")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "ReduceAmmoPrices")
 		{
 			this.ReduceAmmoPrices(causerAgent);
 		}

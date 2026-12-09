@@ -5,15 +5,15 @@ public struct tk2dUITouch
 {
 	public const int MOUSE_POINTER_FINGER_ID = 9999;
 
-	public TouchPhase phase { get; private set; }
+	public TouchPhase phase { readonly get; private set; }
 
-	public int fingerId { get; private set; }
+	public int fingerId { readonly get; private set; }
 
-	public Vector2 position { get; private set; }
+	public Vector2 position { readonly get; private set; }
 
-	public Vector2 deltaPosition { get; private set; }
+	public Vector2 deltaPosition { readonly get; private set; }
 
-	public float deltaTime { get; private set; }
+	public float deltaTime { readonly get; private set; }
 
 	public tk2dUITouch(TouchPhase _phase, int _fingerId, Vector2 _position, Vector2 _deltaPosition, float _deltaTime)
 	{
@@ -37,17 +37,17 @@ public struct tk2dUITouch
 
 	public override string ToString()
 	{
-		return string.Concat(new object[]
+		return string.Concat(new string[]
 		{
 			this.phase.ToString(),
 			",",
-			this.fingerId,
+			this.fingerId.ToString(),
 			",",
-			this.position,
+			this.position.ToString(),
 			",",
-			this.deltaPosition,
+			this.deltaPosition.ToString(),
 			",",
-			this.deltaTime
+			this.deltaTime.ToString()
 		});
 	}
 }

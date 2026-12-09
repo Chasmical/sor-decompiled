@@ -378,11 +378,14 @@ public class GoalNoiseReact : Goal
 			{
 				if (this.noise.playfieldObject.functional)
 				{
-					if (!this.agent.dancing)
+					if (!this.agent.jumped)
 					{
-						this.agent.dancing = true;
+						if (!this.agent.dancing)
+						{
+							this.agent.dancing = true;
+						}
+						this.agent.movement.RotateToAngleTransform(270f);
 					}
-					this.agent.movement.RotateToAngleTransform(270f);
 				}
 				else if (this.agent.dancing)
 				{
@@ -456,13 +459,13 @@ public class GoalNoiseReact : Goal
 							break;
 						}
 					}
-					goto IL_05A8;
+					goto IL_05B8;
 				}
 			}
 			this.numSearches = 3;
 			this.onSearch = false;
 		}
-		IL_05A8:
+		IL_05B8:
 		if (this.waitCyclesThenStop >= 2)
 		{
 			this.noise.agentsHeard.Add(this.agent);

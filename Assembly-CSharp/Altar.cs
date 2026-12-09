@@ -91,7 +91,7 @@ public class Altar : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (!(buttonText == "MakeOffering"))
+		if (buttonText == null || !(buttonText == "MakeOffering"))
 		{
 			base.StopInteraction();
 			return;
@@ -125,7 +125,7 @@ public class Altar : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "ChoseOffering"))
 			{

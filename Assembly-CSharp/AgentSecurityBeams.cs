@@ -110,7 +110,7 @@ public class AgentSecurityBeams : MonoBehaviour
 		this.particlesOn = true;
 		for (int i = 0; i < this.numBeams; i++)
 		{
-			this.beam.Add(this.beamsObject.Find("Beam" + i).transform);
+			this.beam.Add(this.beamsObject.Find("Beam" + i.ToString()).transform);
 			this.beamDirHelper.Add(this.beam[i].Find("BeamDirHelper").transform);
 			this.beamMovement.Add(this.beam[i].GetComponent<Movement>());
 			this.beamDirection.Add(0);
@@ -512,7 +512,9 @@ public class AgentSecurityBeams : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("AgentSecurityBeams ParticleUpdate Error: " + this.agent);
+				string text = "AgentSecurityBeams ParticleUpdate Error: ";
+				Agent agent2 = this.agent;
+				Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 				return;
 			}
 		}

@@ -202,7 +202,7 @@ public class ArcadeGUI : MonoBehaviour
 		Debug.Log("OPEN CONTINUE");
 		this.continueHolder.SetActive(true);
 		this.countdownTime = 10.999f;
-		this.continueCountText.text = string.Concat(10);
+		this.continueCountText.text = 10.ToString() ?? "";
 		this.gameState = "Continue";
 	}
 

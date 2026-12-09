@@ -155,7 +155,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "password").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "password"));
 			}
-			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "password").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
+			return base.transform.Find("PasswordProtected").GetComponent<Text>().text.CompareTo(otherMenuButtonHelper.transform.Find("PasswordProtected").GetComponent<Text>().text);
 		}
 		else if (this.gc.menuGUI.multFilter == "Friends")
 		{
@@ -171,7 +171,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "curPlayers").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "curPlayers"));
 			}
-			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "curPlayers").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "curPlayers"));
+			return base.transform.Find("NumPlayers").GetComponent<Text>().text.CompareTo(otherMenuButtonHelper.transform.Find("NumPlayers").GetComponent<Text>().text);
 		}
 		else if (this.gc.menuGUI.multFilter == "GameName")
 		{
@@ -179,7 +179,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "name").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "name"));
 			}
-			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "name").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "name"));
+			return base.transform.Find("GameName").GetComponent<Text>().text.CompareTo(otherMenuButtonHelper.transform.Find("GameName").GetComponent<Text>().text);
 		}
 		else if (this.gc.menuGUI.multFilter == "HostName")
 		{
@@ -187,7 +187,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 			{
 				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "hostName").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "hostName"));
 			}
-			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
+			return base.transform.Find("HostName").GetComponent<Text>().text.CompareTo(otherMenuButtonHelper.transform.Find("HostName").GetComponent<Text>().text);
 		}
 		else if (this.gc.menuGUI.multFilter == "LevelName")
 		{
@@ -219,7 +219,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 			{
 				return this.gc.steamGog.GetPingWith(this.myMatchSteam).CompareTo(this.gc.steamGog.GetPingWith(otherMenuButtonHelper.myMatchSteam));
 			}
-			return this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version").CompareTo(this.gc.steamGog.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "version"));
+			return base.transform.Find("VersionNum").GetComponent<Text>().text.CompareTo(otherMenuButtonHelper.transform.Find("VersionNum").GetComponent<Text>().text);
 		}
 	}
 
@@ -244,7 +244,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 	public void PushButton()
 	{
 		string name = base.name;
-		if (name == "ItemButton1")
+		if (name != null && name == "ItemButton1")
 		{
 			this.mainGUI.invInterface.PressedItemButton(1);
 		}

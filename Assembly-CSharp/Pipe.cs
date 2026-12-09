@@ -152,32 +152,35 @@ public class Pipe : ObjectReal
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = base.direction;
-		if (!(direction == "N"))
+		if (direction != null)
 		{
-			if (!(direction == "S"))
+			if (!(direction == "N"))
 			{
-				if (!(direction == "E"))
+				if (!(direction == "S"))
 				{
-					if (direction == "W")
+					if (!(direction == "E"))
 					{
-						num = 90f;
+						if (direction == "W")
+						{
+							num = 90f;
+							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+						}
+					}
+					else
+					{
+						num = 270f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 270f;
-					this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
+					num = 180f;
 				}
 			}
 			else
 			{
-				num = 180f;
+				num = 0f;
 			}
-		}
-		else
-		{
-			num = 0f;
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -343,30 +346,33 @@ public class Pipe : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		string direction = base.direction;
-		if (!(direction == "N"))
+		if (direction != null)
 		{
-			if (!(direction == "S"))
+			if (!(direction == "N"))
 			{
-				if (!(direction == "E"))
+				if (!(direction == "S"))
 				{
-					if (direction == "W")
+					if (!(direction == "E"))
 					{
-						this.movementDirection = "S";
+						if (direction == "W")
+						{
+							this.movementDirection = "S";
+						}
+					}
+					else
+					{
+						this.movementDirection = "N";
 					}
 				}
 				else
 				{
-					this.movementDirection = "N";
+					this.movementDirection = "W";
 				}
 			}
 			else
 			{
-				this.movementDirection = "W";
+				this.movementDirection = "E";
 			}
-		}
-		else
-		{
-			this.movementDirection = "E";
 		}
 		this.FindColliderSize();
 	}
@@ -469,7 +475,7 @@ public class Pipe : ObjectReal
 				}
 				catch
 				{
-					Debug.LogError("Couldn't set up danger: " + this);
+					Debug.LogError("Couldn't set up danger: " + ((this != null) ? this.ToString() : null));
 				}
 			}
 			base.StartCoroutine(this.SetupBrokenPipe());
@@ -642,7 +648,7 @@ public class Pipe : ObjectReal
 		}
 		catch
 		{
-			Debug.LogError("Couldn't set up danger: " + this);
+			Debug.LogError("Couldn't set up danger: " + ((this != null) ? this.ToString() : null));
 		}
 	}
 
@@ -658,30 +664,33 @@ public class Pipe : ObjectReal
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 				float num = 0f;
 				string direction = base.direction;
-				if (!(direction == "N"))
+				if (direction != null)
 				{
-					if (!(direction == "S"))
+					if (!(direction == "N"))
 					{
-						if (!(direction == "E"))
+						if (!(direction == "S"))
 						{
-							if (direction == "W")
+							if (!(direction == "E"))
 							{
-								num = 90f;
+								if (direction == "W")
+								{
+									num = 90f;
+								}
+							}
+							else
+							{
+								num = 270f;
 							}
 						}
 						else
 						{
-							num = 270f;
+							num = 180f;
 						}
 					}
 					else
 					{
-						num = 180f;
+						num = 0f;
 					}
-				}
-				else
-				{
-					num = 0f;
 				}
 				bullet.tr.rotation = Quaternion.Euler(0f, 0f, num);
 				this.gc.audioHandler.Play(this, "FireSpewerFire");

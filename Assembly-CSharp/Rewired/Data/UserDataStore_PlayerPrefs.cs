@@ -873,7 +873,14 @@ namespace Rewired.Data
 			string text = this.GetBasePlayerPrefsKey(player);
 			text += "|dataType=ControllerMap";
 			text = text + "|controllerMapType=" + controller.mapTypeString;
-			text = string.Concat(new object[] { text, "|categoryId=", categoryId, "|layoutId=", layoutId });
+			text = string.Concat(new string[]
+			{
+				text,
+				"|categoryId=",
+				categoryId.ToString(),
+				"|layoutId=",
+				layoutId.ToString()
+			});
 			text = text + "|hardwareIdentifier=" + controller.hardwareIdentifier;
 			if (controller.type == ControllerType.Joystick)
 			{
@@ -891,7 +898,14 @@ namespace Rewired.Data
 			string text = this.GetBasePlayerPrefsKey(player);
 			text += "|dataType=ControllerMap_KnownActionIds";
 			text = text + "|controllerMapType=" + controller.mapTypeString;
-			text = string.Concat(new object[] { text, "|categoryId=", categoryId, "|layoutId=", layoutId });
+			text = string.Concat(new string[]
+			{
+				text,
+				"|categoryId=",
+				categoryId.ToString(),
+				"|layoutId=",
+				layoutId.ToString()
+			});
 			text = text + "|hardwareIdentifier=" + controller.hardwareIdentifier;
 			if (controller.type == ControllerType.Joystick)
 			{
@@ -911,7 +925,7 @@ namespace Rewired.Data
 
 		private string GetInputBehaviorPlayerPrefsKey(Player player, int inputBehaviorId)
 		{
-			return this.GetBasePlayerPrefsKey(player) + "|dataType=InputBehavior" + "|id=" + inputBehaviorId;
+			return this.GetBasePlayerPrefsKey(player) + "|dataType=InputBehavior" + "|id=" + inputBehaviorId.ToString();
 		}
 
 		private string GetControllerMapXml(Player player, Controller controller, int categoryId, int layoutId)
@@ -1078,7 +1092,7 @@ namespace Rewired.Data
 				{
 					text += ",";
 				}
-				text += allActionIds[i];
+				text += allActionIds[i].ToString();
 			}
 			return text;
 		}

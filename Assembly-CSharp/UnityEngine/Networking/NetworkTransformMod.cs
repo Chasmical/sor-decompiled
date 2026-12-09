@@ -1144,7 +1144,9 @@ namespace UnityEngine.Networking
 			}
 			if (LogFilter.logWarn)
 			{
-				Debug.LogWarning("HandleTransform netId:" + networkInstanceId + " is not for a valid player");
+				string text = "HandleTransform netId:";
+				NetworkInstanceId networkInstanceId2 = networkInstanceId;
+				Debug.LogWarning(text + networkInstanceId2.ToString() + " is not for a valid player");
 			}
 		}
 

@@ -195,7 +195,7 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		}
 		this.charText.text = "";
 		Text text2 = this.charText;
-		text2.text = string.Concat(new object[]
+		text2.text = string.Concat(new string[]
 		{
 			text2.text,
 			"<color=yellow>- ",
@@ -205,22 +205,22 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			"\n",
 			this.gc.nameDB.GetName("Level", "Interface"),
 			" ",
-			num,
+			num.ToString(),
 			"\n",
 			this.gc.nameDB.GetName("SkillPoints", "Interface"),
 			": ",
-			num2,
+			num2.ToString(),
 			"/",
-			num3,
+			num3.ToString(),
 			"\n\n"
 		});
 		text2 = this.charText;
-		text2.text = string.Concat(new object[]
+		text2.text = string.Concat(new string[]
 		{
 			text2.text,
 			this.gc.nameDB.GetName("Endurance", "Interface"),
 			": ",
-			this.agent.enduranceStatMod + 1,
+			(this.agent.enduranceStatMod + 1).ToString(),
 			"/4\n"
 		});
 		if (this.agent.statusEffects.hasTrait("RollerSkates") || this.agent.statusEffects.hasTrait("RollerSkates2"))
@@ -250,12 +250,12 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		else
 		{
 			text2 = this.charText;
-			text2.text = string.Concat(new object[]
+			text2.text = string.Concat(new string[]
 			{
 				text2.text,
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
-				this.agent.speedStatMod + 1,
+				(this.agent.speedStatMod + 1).ToString(),
 				"/4\n"
 			});
 		}
@@ -286,12 +286,12 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		else
 		{
 			text2 = this.charText;
-			text2.text = string.Concat(new object[]
+			text2.text = string.Concat(new string[]
 			{
 				text2.text,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
-				this.agent.strengthStatMod + 1,
+				(this.agent.strengthStatMod + 1).ToString(),
 				"/4\n"
 			});
 		}
@@ -322,12 +322,12 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		else
 		{
 			text2 = this.charText;
-			text2.text = string.Concat(new object[]
+			text2.text = string.Concat(new string[]
 			{
 				text2.text,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
-				this.agent.accuracyStatMod + 1,
+				(this.agent.accuracyStatMod + 1).ToString(),
 				"/4\n"
 			});
 		}

@@ -47,8 +47,12 @@ public class ObjectMouseBox : MonoBehaviour
 		}
 		else
 		{
-			Debug.LogError("MouseBox Error (Parent): " + this.tr.parent);
-			Debug.LogError("MouseBox Error (Parent's Parent): " + this.tr.parent.transform.parent);
+			string text = "MouseBox Error (Parent): ";
+			Transform parent = this.tr.parent;
+			Debug.LogError(text + ((parent != null) ? parent.ToString() : null));
+			string text2 = "MouseBox Error (Parent's Parent): ";
+			Transform parent2 = this.tr.parent.transform.parent;
+			Debug.LogError(text2 + ((parent2 != null) ? parent2.ToString() : null));
 		}
 		yield break;
 	}

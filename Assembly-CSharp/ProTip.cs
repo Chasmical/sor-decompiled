@@ -123,7 +123,7 @@ public class ProTip : MonoBehaviour
 		{
 			for (int i = 1; i < 1000; i++)
 			{
-				string text = "Protip_Early_" + i;
+				string text = "Protip_Early_" + i.ToString();
 				if (!this.gc.nameDB.GetName(text, "Dialogue").Contains("E_") && (!this.gc.consoleVersion || !(text == "Protip_Early_4")))
 				{
 					this.proTips.Add(text);
@@ -134,7 +134,7 @@ public class ProTip : MonoBehaviour
 		{
 			for (int j = 1; j < 1000; j++)
 			{
-				string text2 = "Protip_" + j;
+				string text2 = "Protip_" + j.ToString();
 				if (!this.gc.nameDB.GetName(text2, "Dialogue").Contains("E_") && (!this.gc.consoleVersion || (!(text2 == "Protip_4") && !(text2 == "Protip_31"))))
 				{
 					this.proTips.Add(text2);
@@ -231,18 +231,12 @@ public class ProTip : MonoBehaviour
 				else if (this.gc.levelEditing || this.gc.wasLevelEditing)
 				{
 					Text text3 = this.myText;
-					text3.text = text3.text + (int)(this.loadAmount / this.loadTotal * 100f) + "%";
+					text3.text = text3.text + ((int)(this.loadAmount / this.loadTotal * 100f)).ToString() + "%";
 				}
 				else
 				{
 					Text text4 = this.myText;
-					text4.text = string.Concat(new object[]
-					{
-						text4.text,
-						"\n",
-						(int)(this.loadAmount / this.loadTotal * 100f),
-						"%"
-					});
+					text4.text = text4.text + "\n" + ((int)(this.loadAmount / this.loadTotal * 100f)).ToString() + "%";
 				}
 				if (this.gc.sessionDataBig.proTipText != "" && this.gc.sessionDataBig.proTipText != null)
 				{

@@ -439,15 +439,16 @@ public class CharacterSelect : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[]
-					{
-						"SetupSlotAgent Fail: ",
-						l,
-						" - ",
-						this.slotAgentTypes[l],
-						" - ",
-						this.agent
-					}));
+					string[] array = new string[6];
+					array[0] = "SetupSlotAgent Fail: ";
+					array[1] = l.ToString();
+					array[2] = " - ";
+					array[3] = this.slotAgentTypes[l];
+					array[4] = " - ";
+					int num = 5;
+					Agent agent = this.agent;
+					array[num] = ((agent != null) ? agent.ToString() : null);
+					Debug.LogError(string.Concat(array));
 				}
 				if (this.gc.freeVersion && this.unlockedInFreeVersion.Contains(this.slotAgentTypes[l]))
 				{
@@ -480,15 +481,16 @@ public class CharacterSelect : MonoBehaviour
 								}
 								catch
 								{
-									Debug.LogError(string.Concat(new object[]
-									{
-										"SetupSlotAgent Fail: ",
-										l,
-										" - ",
-										this.slotAgentTypes[l],
-										" - ",
-										this.agent
-									}));
+									string[] array2 = new string[6];
+									array2[0] = "SetupSlotAgent Fail: ";
+									array2[1] = l.ToString();
+									array2[2] = " - ";
+									array2[3] = this.slotAgentTypes[l];
+									array2[4] = " - ";
+									int num2 = 5;
+									Agent agent2 = this.agent;
+									array2[num2] = ((agent2 != null) ? agent2.ToString() : null);
+									Debug.LogError(string.Concat(array2));
 								}
 								flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 32].exceededPoints;
 								if (!this.gc.freeVersion)
@@ -510,11 +512,11 @@ public class CharacterSelect : MonoBehaviour
 						{
 							bool freeVersion = this.gc.freeVersion;
 						}
-						goto IL_0500;
+						goto IL_0520;
 					}
 					catch
 					{
-						Debug.LogError("Error loading custom character " + (l - 32));
+						Debug.LogError("Error loading custom character " + (l - 32).ToString());
 						try
 						{
 							this.slotAgent[l].gameObject.SetActive(false);
@@ -522,14 +524,14 @@ public class CharacterSelect : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Second error loading custom character.  customCharacterSlots.Count = " + this.gc.sessionDataBig.customCharacterSlots.Count);
+							Debug.LogError("Second error loading custom character.  customCharacterSlots.Count = " + this.gc.sessionDataBig.customCharacterSlots.Count.ToString());
 						}
-						goto IL_0500;
+						goto IL_0520;
 					}
 				}
 				this.slotAgent[l].gameObject.SetActive(false);
 			}
-			IL_0500:;
+			IL_0520:;
 		}
 		this.didSetupCharacters2 = true;
 	}
@@ -809,13 +811,11 @@ public class CharacterSelect : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[]
-			{
-				"Failed SetupSlotAgent for ",
-				text,
-				", ",
-				this.gc.playerAgent
-			}));
+			string text5 = "Failed SetupSlotAgent for ";
+			string text6 = text;
+			string text7 = ", ";
+			Agent playerAgent = this.gc.playerAgent;
+			Debug.LogError(text5 + text6 + text7 + ((playerAgent != null) ? playerAgent.ToString() : null));
 		}
 		this.gc.playerAgent.mainGUI.curSelected = this.selectedInvSlot[0].GetComponent<Selectable>();
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -827,13 +827,11 @@ public class CharacterSelect : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[]
-				{
-					"Failed SetupSlotAgent for ",
-					text2,
-					", ",
-					this.gc.playerAgent2
-				}));
+				string text8 = "Failed SetupSlotAgent for ";
+				string text9 = text2;
+				string text10 = ", ";
+				Agent playerAgent2 = this.gc.playerAgent2;
+				Debug.LogError(text8 + text9 + text10 + ((playerAgent2 != null) ? playerAgent2.ToString() : null));
 			}
 			this.gc.playerAgent2.mainGUI.curSelected = this.selectedInvSlot[1].GetComponent<Selectable>();
 			if (this.gc.fourPlayerMode)
@@ -845,13 +843,11 @@ public class CharacterSelect : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[]
-					{
-						"Failed SetupSlotAgent for ",
-						text3,
-						", ",
-						this.gc.playerAgent3
-					}));
+					string text11 = "Failed SetupSlotAgent for ";
+					string text12 = text3;
+					string text13 = ", ";
+					Agent playerAgent3 = this.gc.playerAgent3;
+					Debug.LogError(text11 + text12 + text13 + ((playerAgent3 != null) ? playerAgent3.ToString() : null));
 				}
 				this.gc.playerAgent3.mainGUI.curSelected = this.selectedInvSlot[2].GetComponent<Selectable>();
 				if (!this.gc.sessionDataBig.threePlayer)
@@ -863,13 +859,11 @@ public class CharacterSelect : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[]
-						{
-							"Failed SetupSlotAgent for ",
-							text4,
-							", ",
-							this.gc.playerAgent4
-						}));
+						string text14 = "Failed SetupSlotAgent for ";
+						string text15 = text4;
+						string text16 = ", ";
+						Agent playerAgent4 = this.gc.playerAgent4;
+						Debug.LogError(text14 + text15 + text16 + ((playerAgent4 != null) ? playerAgent4.ToString() : null));
 					}
 					this.gc.playerAgent4.mainGUI.curSelected = this.selectedInvSlot[3].GetComponent<Selectable>();
 				}
@@ -2708,12 +2702,12 @@ public class CharacterSelect : MonoBehaviour
 				Text text11 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
 				text11.text = text11.text + "<color=yellow>- " + this.gc.nameDB.GetName("Stats", "Interface") + " - </color>\n";
 				Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text12.text = string.Concat(new object[]
+				text12.text = string.Concat(new string[]
 				{
 					text12.text,
 					this.gc.nameDB.GetName("Endurance", "Interface"),
 					": ",
-					this.dummyAgent.enduranceStatMod + 1,
+					(this.dummyAgent.enduranceStatMod + 1).ToString(),
 					"/4\n"
 				});
 				if (this.dummyAgent.statusEffects.hasTrait("Rechargeable"))
@@ -2743,12 +2737,12 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-					text12.text = string.Concat(new object[]
+					text12.text = string.Concat(new string[]
 					{
 						text12.text,
 						this.gc.nameDB.GetName("Speed", "Interface"),
 						": ",
-						this.dummyAgent.speedStatMod + 1,
+						(this.dummyAgent.speedStatMod + 1).ToString(),
 						"/4\n"
 					});
 				}
@@ -2791,12 +2785,12 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-					text12.text = string.Concat(new object[]
+					text12.text = string.Concat(new string[]
 					{
 						text12.text,
 						this.gc.nameDB.GetName("Strength", "Interface"),
 						": ",
-						this.dummyAgent.strengthStatMod + 1,
+						(this.dummyAgent.strengthStatMod + 1).ToString(),
 						"/4\n"
 					});
 				}
@@ -2839,12 +2833,12 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-					text12.text = string.Concat(new object[]
+					text12.text = string.Concat(new string[]
 					{
 						text12.text,
 						this.gc.nameDB.GetName("Accuracy", "Interface"),
 						": ",
-						this.dummyAgent.accuracyStatMod + 1,
+						(this.dummyAgent.accuracyStatMod + 1).ToString(),
 						"/4\n"
 					});
 				}
@@ -2901,13 +2895,13 @@ public class CharacterSelect : MonoBehaviour
 							text16.text += invItem2.invItemRealName;
 							if (invItem2.invItemCount > 1 && invItem2.itemType != "WeaponProjectile" && invItem2.itemType != "WeaponMelee" && !invItem2.isArmor && !invItem2.isArmorHead)
 							{
-								text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-								text12.text = string.Concat(new object[] { text12.text, " (", invItem2.invItemCount, ")\n" });
+								Text text17 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+								text17.text = text17.text + " (" + invItem2.invItemCount.ToString() + ")\n";
 							}
 							else
 							{
-								Text text17 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-								text17.text += "\n";
+								Text text18 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+								text18.text += "\n";
 							}
 						}
 					}
@@ -2924,57 +2918,57 @@ public class CharacterSelect : MonoBehaviour
 				if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.oma.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "Guard2" || this.dummyAgent.agentName == "UpperCruster")
 				{
 					this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>" + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + "</color>";
-					string text18 = this.dummyAgent.agentName;
-					if (text18 == "Cop2")
+					string text19 = this.dummyAgent.agentName;
+					if (text19 == "Cop2")
 					{
-						text18 = "Cop";
+						text19 = "Cop";
 					}
-					else if (text18 == "Guard2")
+					else if (text19 == "Guard2")
 					{
-						text18 = "Guard";
+						text19 = "Guard";
 					}
-					else if (text18 == "UpperCruster")
+					else if (text19 == "UpperCruster")
 					{
-						text18 = "Hobo";
+						text19 = "Hobo";
 					}
-					Text text19 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text19.text = text19.text + "\n" + this.gc.nameDB.GetName("BQC_" + text18, "Unlock");
+					Text text20 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text20.text = text20.text + "\n" + this.gc.nameDB.GetName("BQC_" + text19, "Unlock");
 				}
 				else
 				{
-					string text20 = this.dummyAgent.agentName;
-					bool flag10 = this.gc.unlocks.IsUnlocked(text20, "Agent");
+					string text21 = this.dummyAgent.agentName;
+					bool flag10 = this.gc.unlocks.IsUnlocked(text21, "Agent");
 					this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
-					if (text20 == "Cop2")
+					if (text21 == "Cop2")
 					{
-						text20 = "Cop";
+						text21 = "Cop";
 					}
-					else if (text20 == "Guard2")
+					else if (text21 == "Guard2")
 					{
-						text20 = "Guard";
+						text21 = "Guard";
 					}
-					else if (text20 == "UpperCruster")
+					else if (text21 == "UpperCruster")
 					{
-						text20 = "Hobo";
+						text21 = "Hobo";
 					}
-					string text21 = text20;
-					if (text20 == "Custom")
+					string text22 = text21;
+					if (text21 == "Custom")
 					{
-						text21 = this.dummyAgent.bigQuest;
+						text22 = this.dummyAgent.bigQuest;
 						flag10 = true;
 					}
-					string name = this.gc.nameDB.GetName(text21 + "_BQ", "Unlock");
+					string name = this.gc.nameDB.GetName(text22 + "_BQ", "Unlock");
 					if (this.gc.freeVersion)
 					{
-						Text text22 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text22.text = text22.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
+						Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text23.text = text23.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
 					}
 					else if (name.Contains("E_"))
 					{
-						if (text20 != "Custom")
+						if (text21 != "Custom")
 						{
-							Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-							text23.text = text23.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+							Text text24 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+							text24.text = text24.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 						}
 						else
 						{
@@ -2987,15 +2981,15 @@ public class CharacterSelect : MonoBehaviour
 					}
 					else
 					{
-						Text text24 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text24.text = text24.text + "\n<color=cyan>" + name + "</color>";
-						if (this.gc.unlocks.isBigQuestCompleted(text21))
+						Text text25 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text25.text = text25.text + "\n<color=cyan>" + name + "</color>";
+						if (this.gc.unlocks.isBigQuestCompleted(text22))
 						{
-							Text text25 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-							text25.text = text25.text + "\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+							Text text26 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+							text26.text = text26.text + "\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
 						}
-						Text text26 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text26.text = text26.text + "\n" + this.gc.nameDB.GetName("D_" + text21 + "_BQ", "Unlock");
+						Text text27 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text27.text = text27.text + "\n" + this.gc.nameDB.GetName("D_" + text22 + "_BQ", "Unlock");
 					}
 				}
 				if (this.gc.freeVersion && !this.unlockedInFreeVersion.Contains(this.dummyAgent.agentName))
@@ -3322,92 +3316,95 @@ public class CharacterSelect : MonoBehaviour
 			this.hairColor[curPlayer.isPlayer - 1, num] = text2;
 			this.facialHairColor[curPlayer.isPlayer - 1, num] = text2;
 			Color32 color = Color.red;
-			uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num3 <= 1897638649U)
+			if (text2 != null)
 			{
-				if (num3 <= 721696580U)
+				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+				if (num3 <= 1897638649U)
 				{
-					if (num3 != 45660623U)
+					if (num3 <= 721696580U)
 					{
-						if (num3 == 721696580U)
+						if (num3 != 45660623U)
 						{
-							if (text2 == "Black")
+							if (num3 == 721696580U)
 							{
-								color = AgentHitbox.black;
+								if (text2 == "Black")
+								{
+									color = AgentHitbox.black;
+								}
+							}
+						}
+						else if (text2 == "Brown")
+						{
+							color = AgentHitbox.brown;
+						}
+					}
+					else if (num3 != 851310790U)
+					{
+						if (num3 != 1827351814U)
+						{
+							if (num3 == 1897638649U)
+							{
+								if (text2 == "Blonde")
+								{
+									color = AgentHitbox.blonde;
+								}
+							}
+						}
+						else if (text2 == "White")
+						{
+							color = AgentHitbox.white;
+						}
+					}
+					else if (text2 == "Grey")
+					{
+						color = AgentHitbox.grey;
+					}
+				}
+				else if (num3 <= 2743015548U)
+				{
+					if (num3 != 1920678155U)
+					{
+						if (num3 != 2344092557U)
+						{
+							if (num3 == 2743015548U)
+							{
+								if (text2 == "Red")
+								{
+									color = AgentHitbox.red;
+								}
+							}
+						}
+						else if (text2 == "Pink")
+						{
+							color = AgentHitbox.pink;
+						}
+					}
+					else if (text2 == "Orange")
+					{
+						color = AgentHitbox.orange;
+					}
+				}
+				else if (num3 != 2840840028U)
+				{
+					if (num3 != 3062020639U)
+					{
+						if (num3 == 3923582957U)
+						{
+							if (text2 == "Blue")
+							{
+								color = AgentHitbox.blue;
 							}
 						}
 					}
-					else if (text2 == "Brown")
+					else if (text2 == "Purple")
 					{
-						color = AgentHitbox.brown;
+						color = AgentHitbox.purple;
 					}
 				}
-				else if (num3 != 851310790U)
+				else if (text2 == "Green")
 				{
-					if (num3 != 1827351814U)
-					{
-						if (num3 == 1897638649U)
-						{
-							if (text2 == "Blonde")
-							{
-								color = AgentHitbox.blonde;
-							}
-						}
-					}
-					else if (text2 == "White")
-					{
-						color = AgentHitbox.white;
-					}
+					color = AgentHitbox.green;
 				}
-				else if (text2 == "Grey")
-				{
-					color = AgentHitbox.grey;
-				}
-			}
-			else if (num3 <= 2743015548U)
-			{
-				if (num3 != 1920678155U)
-				{
-					if (num3 != 2344092557U)
-					{
-						if (num3 == 2743015548U)
-						{
-							if (text2 == "Red")
-							{
-								color = AgentHitbox.red;
-							}
-						}
-					}
-					else if (text2 == "Pink")
-					{
-						color = AgentHitbox.pink;
-					}
-				}
-				else if (text2 == "Orange")
-				{
-					color = AgentHitbox.orange;
-				}
-			}
-			else if (num3 != 2840840028U)
-			{
-				if (num3 != 3062020639U)
-				{
-					if (num3 == 3923582957U)
-					{
-						if (text2 == "Blue")
-						{
-							color = AgentHitbox.blue;
-						}
-					}
-				}
-				else if (text2 == "Purple")
-				{
-					color = AgentHitbox.purple;
-				}
-			}
-			else if (text2 == "Green")
-			{
-				color = AgentHitbox.green;
 			}
 			this.hairColor32[curPlayer.isPlayer - 1, num] = color;
 			this.facialHairColor32[curPlayer.isPlayer - 1, num] = color;
@@ -3532,139 +3529,142 @@ public class CharacterSelect : MonoBehaviour
 			string text2 = list[num2];
 			this.skinColor[curPlayer.isPlayer - 1, num] = text2;
 			Color32 color = Color.red;
-			uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
-			if (num3 <= 2170178597U)
+			if (text2 != null)
 			{
-				if (num3 <= 2086290502U)
+				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+				if (num3 <= 2170178597U)
 				{
-					if (num3 <= 1055669224U)
+					if (num3 <= 2086290502U)
 					{
-						if (num3 != 655783576U)
+						if (num3 <= 1055669224U)
 						{
-							if (num3 == 1055669224U)
+							if (num3 != 655783576U)
 							{
-								if (text2 == "PaleSkin")
+								if (num3 == 1055669224U)
 								{
-									color = AgentHitbox.skinPale;
+									if (text2 == "PaleSkin")
+									{
+										color = AgentHitbox.skinPale;
+									}
+								}
+							}
+							else if (text2 == "GorillaSkin")
+							{
+								color = AgentHitbox.skinGorilla;
+							}
+						}
+						else if (num3 != 1769400016U)
+						{
+							if (num3 == 2086290502U)
+							{
+								if (text2 == "ZombieSkin4")
+								{
+									color = AgentHitbox.skinZombie4;
 								}
 							}
 						}
-						else if (text2 == "GorillaSkin")
+						else if (text2 == "PinkSkin")
 						{
-							color = AgentHitbox.skinGorilla;
+							color = AgentHitbox.skinPink;
 						}
 					}
-					else if (num3 != 1769400016U)
+					else if (num3 <= 2119845740U)
 					{
-						if (num3 == 2086290502U)
+						if (num3 != 2091880013U)
 						{
-							if (text2 == "ZombieSkin4")
+							if (num3 == 2119845740U)
 							{
-								color = AgentHitbox.skinZombie4;
+								if (text2 == "ZombieSkin2")
+								{
+									color = AgentHitbox.skinZombie2;
+								}
+							}
+						}
+						else if (text2 == "WerewolfSkin")
+						{
+							color = AgentHitbox.skinWerewolf;
+						}
+					}
+					else if (num3 != 2136623359U)
+					{
+						if (num3 == 2170178597U)
+						{
+							if (text2 == "ZombieSkin1")
+							{
+								color = AgentHitbox.skinZombie1;
 							}
 						}
 					}
-					else if (text2 == "PinkSkin")
+					else if (text2 == "ZombieSkin3")
 					{
-						color = AgentHitbox.skinPink;
+						color = AgentHitbox.skinZombie3;
 					}
 				}
-				else if (num3 <= 2119845740U)
+				else if (num3 <= 3269103069U)
 				{
-					if (num3 != 2091880013U)
+					if (num3 <= 3080343741U)
 					{
-						if (num3 == 2119845740U)
+						if (num3 != 3072329842U)
 						{
-							if (text2 == "ZombieSkin2")
+							if (num3 == 3080343741U)
 							{
-								color = AgentHitbox.skinZombie2;
+								if (text2 == "SuperPaleSkin")
+								{
+									color = AgentHitbox.skinSuperPale;
+								}
+							}
+						}
+						else if (text2 == "GoldSkin")
+						{
+							color = AgentHitbox.skinGold;
+						}
+					}
+					else if (num3 != 3080402321U)
+					{
+						if (num3 == 3269103069U)
+						{
+							if (text2 == "MechSkin")
+							{
+								color = AgentHitbox.skinMech;
 							}
 						}
 					}
-					else if (text2 == "WerewolfSkin")
+					else if (text2 == "MixedSkin")
 					{
-						color = AgentHitbox.skinWerewolf;
+						color = AgentHitbox.skinMixed;
 					}
 				}
-				else if (num3 != 2136623359U)
+				else if (num3 <= 3990898019U)
 				{
-					if (num3 == 2170178597U)
+					if (num3 != 3713311123U)
 					{
-						if (text2 == "ZombieSkin1")
+						if (num3 == 3990898019U)
 						{
-							color = AgentHitbox.skinZombie1;
-						}
-					}
-				}
-				else if (text2 == "ZombieSkin3")
-				{
-					color = AgentHitbox.skinZombie3;
-				}
-			}
-			else if (num3 <= 3269103069U)
-			{
-				if (num3 <= 3080343741U)
-				{
-					if (num3 != 3072329842U)
-					{
-						if (num3 == 3080343741U)
-						{
-							if (text2 == "SuperPaleSkin")
+							if (text2 == "WhiteSkin")
 							{
-								color = AgentHitbox.skinSuperPale;
+								color = AgentHitbox.skinWhite;
 							}
 						}
 					}
-					else if (text2 == "GoldSkin")
+					else if (text2 == "LightBlackSkin")
 					{
-						color = AgentHitbox.skinGold;
+						color = AgentHitbox.skinLightBlack;
 					}
 				}
-				else if (num3 != 3080402321U)
+				else if (num3 != 4009631243U)
 				{
-					if (num3 == 3269103069U)
+					if (num3 == 4072484357U)
 					{
-						if (text2 == "MechSkin")
+						if (text2 == "BlackSkin")
 						{
-							color = AgentHitbox.skinMech;
+							color = AgentHitbox.skinBlack;
 						}
 					}
 				}
-				else if (text2 == "MixedSkin")
+				else if (text2 == "RobotPlayerSkin")
 				{
-					color = AgentHitbox.skinMixed;
+					color = AgentHitbox.skinCopBot;
 				}
-			}
-			else if (num3 <= 3990898019U)
-			{
-				if (num3 != 3713311123U)
-				{
-					if (num3 == 3990898019U)
-					{
-						if (text2 == "WhiteSkin")
-						{
-							color = AgentHitbox.skinWhite;
-						}
-					}
-				}
-				else if (text2 == "LightBlackSkin")
-				{
-					color = AgentHitbox.skinLightBlack;
-				}
-			}
-			else if (num3 != 4009631243U)
-			{
-				if (num3 == 4072484357U)
-				{
-					if (text2 == "BlackSkin")
-					{
-						color = AgentHitbox.skinBlack;
-					}
-				}
-			}
-			else if (text2 == "RobotPlayerSkin")
-			{
-				color = AgentHitbox.skinCopBot;
 			}
 			this.skinColor32[curPlayer.isPlayer - 1, num] = color;
 			if (curPlayer.isPlayer > 0)
@@ -3792,7 +3792,7 @@ public class CharacterSelect : MonoBehaviour
 				this.gc.audioHandler.PlayMust(this.agent, "CantDo");
 				return;
 			}
-			Debug.Log("Character Accepted: " + playerNum);
+			Debug.Log("Character Accepted: " + playerNum.ToString());
 			this.choiceAccepted[playerNum] = true;
 			this.justAcceptedChoice[playerNum] = true;
 			if (playerNum == 0 && this.gc.playerAgent.controllerType == "Keyboard")

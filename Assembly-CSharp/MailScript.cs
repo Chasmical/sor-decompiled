@@ -73,7 +73,7 @@ public class MailScript : MonoBehaviour
 
 	private void Update()
 	{
-		this.charsLeftText.text = this.messageField.characterLimit - this.messageField.text.Length + " charecters left";
+		this.charsLeftText.text = (this.messageField.characterLimit - this.messageField.text.Length).ToString() + " charecters left";
 		this.submitButton.interactable = !this.sent && !this.isRunning;
 	}
 

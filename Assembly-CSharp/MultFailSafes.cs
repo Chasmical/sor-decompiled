@@ -13,7 +13,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryVerifyCheck(Agent myAgent)
 	{
-		Debug.Log("RetryVerifyCheck " + this);
+		Debug.Log("RetryVerifyCheck " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!this.gc.networkManagerB.clientVerified)
 		{
@@ -37,8 +37,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetryVerifyCheck Again: " + checkNum);
-					Debug.Log("Doing Client RetryVerifyCheck Again: " + checkNum);
+					Debug.LogError("Doing Client RetryVerifyCheck Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetryVerifyCheck Again: " + checkNum.ToString());
 					if (this.gc.sessionDataBig.usingSteam || this.gc.usingGDK)
 					{
 						try
@@ -63,7 +63,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryRetrieveUsedChunks(Agent myAgent)
 	{
-		Debug.Log("RetryRetrieveUsedChunks " + this);
+		Debug.Log("RetryRetrieveUsedChunks " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!this.gc.loadLevel.startedLoadStuff2)
 		{
@@ -87,8 +87,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetryRetrieveUsedChunks Again: " + checkNum);
-					Debug.Log("Doing Client RetryRetrieveUsedChunks Again: " + checkNum);
+					Debug.LogError("Doing Client RetryRetrieveUsedChunks Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetryRetrieveUsedChunks Again: " + checkNum.ToString());
 					this.gc.playerAgent.objectMult.CallCmdRetrieveUsedChunks();
 				}
 			}
@@ -98,7 +98,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryReadyForObjects(Agent myAgent)
 	{
-		Debug.Log("RetryReadyForObjects " + this);
+		Debug.Log("RetryReadyForObjects " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!myAgent.objectMult.gotReadyForObjects)
 		{
@@ -122,8 +122,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetryReadyForObjects Again: " + checkNum);
-					Debug.Log("Doing Client RetryReadyForObjects Again: " + checkNum);
+					Debug.LogError("Doing Client RetryReadyForObjects Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetryReadyForObjects Again: " + checkNum.ToString());
 					this.gc.playerAgent.objectMult.CallCmdReadyForObjects();
 				}
 			}
@@ -133,7 +133,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryPlayerReady(Agent myAgent)
 	{
-		Debug.Log("RetryPlayerReady " + this);
+		Debug.Log("RetryPlayerReady " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!myAgent.objectMult.gotPlayerReady)
 		{
@@ -157,8 +157,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetryPlayerReady Again: " + checkNum);
-					Debug.Log("Doing Client RetryPlayerReady Again: " + checkNum);
+					Debug.LogError("Doing Client RetryPlayerReady Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetryPlayerReady Again: " + checkNum.ToString());
 					this.gc.playerAgent.objectMult.CallCmdPlayerReady(this.gc.playerAgent.health, this.gc.playerAgent.ghost);
 				}
 			}
@@ -168,7 +168,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryRetrieveLoadLevelStuffCheck(Agent myAgent)
 	{
-		Debug.Log("RetrieveLoadLevelStuffCheck " + this);
+		Debug.Log("RetrieveLoadLevelStuffCheck " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!myAgent.objectMult.gotLoadLevelStuff3)
 		{
@@ -192,8 +192,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetrieveLoadLevelStuff Again: " + checkNum);
-					Debug.Log("Doing Client RetrieveLoadLevelStuff Again: " + checkNum);
+					Debug.LogError("Doing Client RetrieveLoadLevelStuff Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetrieveLoadLevelStuff Again: " + checkNum.ToString());
 					myAgent.objectMult.CallCmdRetrieveLoadLevelStuff3();
 				}
 			}
@@ -203,7 +203,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryLoadLevelStuff4(Agent myAgent)
 	{
-		Debug.Log("RetryLoadLevelStuff4 " + this);
+		Debug.Log("RetryLoadLevelStuff4 " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!myAgent.objectMult.gotLoadLevelStuff4)
 		{
@@ -227,8 +227,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetryLoadLevelStuff4 Again: " + checkNum);
-					Debug.Log("Doing Client RetryLoadLevelStuff4 Again: " + checkNum);
+					Debug.LogError("Doing Client RetryLoadLevelStuff4 Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetryLoadLevelStuff4 Again: " + checkNum.ToString());
 					myAgent.objectMult.CallCmdRetrieveLoadLevelStuff4();
 				}
 			}
@@ -238,7 +238,7 @@ public class MultFailSafes : MonoBehaviour
 
 	public IEnumerator RetryLoadLevelStuff5(Agent myAgent)
 	{
-		Debug.Log("RetryLoadLevelStuff5 " + this);
+		Debug.Log("RetryLoadLevelStuff5 " + ((this != null) ? this.ToString() : null));
 		int checkNum = 1;
 		while (!myAgent.objectMult.gotLoadLevelStuff5)
 		{
@@ -262,8 +262,8 @@ public class MultFailSafes : MonoBehaviour
 				}
 				else
 				{
-					Debug.LogError("Doing Client RetryLoadLevelStuff5 Again: " + checkNum);
-					Debug.Log("Doing Client RetryLoadLevelStuff5 Again: " + checkNum);
+					Debug.LogError("Doing Client RetryLoadLevelStuff5 Again: " + checkNum.ToString());
+					Debug.Log("Doing Client RetryLoadLevelStuff5 Again: " + checkNum.ToString());
 					myAgent.objectMult.CallCmdRetrieveLoadLevelStuff5();
 				}
 			}

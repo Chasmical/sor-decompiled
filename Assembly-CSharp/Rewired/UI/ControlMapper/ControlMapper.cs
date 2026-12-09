@@ -1338,71 +1338,74 @@ namespace Rewired.UI.ControlMapper
 			}
 			GameController gameController = GameController.gameController;
 			string gameLanguage = gameController.sessionDataBig.gameLanguage;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
-			if (num <= 2499415067U)
+			if (gameLanguage != null)
 			{
-				if (num <= 505713757U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(gameLanguage);
+				if (num <= 2499415067U)
 				{
-					if (num != 380651494U)
+					if (num <= 505713757U)
 					{
-						if (num == 505713757U)
+						if (num != 380651494U)
 						{
-							if (gameLanguage == "brazilian")
+							if (num == 505713757U)
 							{
-								this._language = gameController.controlMapperBrazilian;
+								if (gameLanguage == "brazilian")
+								{
+									this._language = gameController.controlMapperBrazilian;
+								}
+							}
+						}
+						else if (gameLanguage == "russian")
+						{
+							this._language = gameController.controlMapperRussian;
+						}
+					}
+					else if (num != 599131013U)
+					{
+						if (num == 2499415067U)
+						{
+							if (gameLanguage == "english")
+							{
+								this._language = gameController.controlMapperEnglish;
 							}
 						}
 					}
-					else if (gameLanguage == "russian")
+					else if (gameLanguage == "french")
 					{
-						this._language = gameController.controlMapperRussian;
+						this._language = gameController.controlMapperFrench;
 					}
 				}
-				else if (num != 599131013U)
+				else if (num <= 3210859552U)
 				{
-					if (num == 2499415067U)
+					if (num != 2805355685U)
 					{
-						if (gameLanguage == "english")
+						if (num == 3210859552U)
 						{
-							this._language = gameController.controlMapperEnglish;
+							if (gameLanguage == "koreana")
+							{
+								this._language = gameController.controlMapperKorean;
+							}
+						}
+					}
+					else if (gameLanguage == "schinese")
+					{
+						this._language = gameController.controlMapperChinese;
+					}
+				}
+				else if (num != 3405445907U)
+				{
+					if (num == 3719199419U)
+					{
+						if (gameLanguage == "spanish")
+						{
+							this._language = gameController.controlMapperSpanish;
 						}
 					}
 				}
-				else if (gameLanguage == "french")
+				else if (gameLanguage == "german")
 				{
-					this._language = gameController.controlMapperFrench;
+					this._language = gameController.controlMapperGerman;
 				}
-			}
-			else if (num <= 3210859552U)
-			{
-				if (num != 2805355685U)
-				{
-					if (num == 3210859552U)
-					{
-						if (gameLanguage == "koreana")
-						{
-							this._language = gameController.controlMapperKorean;
-						}
-					}
-				}
-				else if (gameLanguage == "schinese")
-				{
-					this._language = gameController.controlMapperChinese;
-				}
-			}
-			else if (num != 3405445907U)
-			{
-				if (num == 3719199419U)
-				{
-					if (gameLanguage == "spanish")
-					{
-						this._language = gameController.controlMapperSpanish;
-					}
-				}
-			}
-			else if (gameLanguage == "german")
-			{
-				this._language = gameController.controlMapperGerman;
 			}
 			this._language.Initialize();
 			this.inputFieldActivatedDelegate = new Action<InputFieldInfo>(this.OnInputFieldActivated);
@@ -1473,115 +1476,117 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			string identifier = buttonInfo.identifier;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(identifier);
-			if (num <= 1656078790U)
+			if (identifier != null)
 			{
-				if (num <= 1293854844U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(identifier);
+				if (num <= 1656078790U)
 				{
-					if (num != 36291085U)
+					if (num <= 1293854844U)
 					{
-						if (num != 1293854844U)
+						if (num != 36291085U)
+						{
+							if (num != 1293854844U)
+							{
+								return;
+							}
+							if (!(identifier == "AssignController"))
+							{
+								return;
+							}
+							this.ShowAssignControllerWindow();
+							return;
+						}
+						else
+						{
+							if (!(identifier == "MapCategorySelection"))
+							{
+								return;
+							}
+							this.OnMapCategorySelected(buttonInfo.intData, true);
+							return;
+						}
+					}
+					else if (num != 1619204974U)
+					{
+						if (num != 1656078790U)
 						{
 							return;
 						}
-						if (!(identifier == "AssignController"))
+						if (!(identifier == "EditInputBehaviors"))
 						{
 							return;
 						}
-						this.ShowAssignControllerWindow();
+						this.ShowEditInputBehaviorsWindow();
 						return;
 					}
 					else
 					{
-						if (!(identifier == "MapCategorySelection"))
+						if (!(identifier == "PlayerSelection"))
 						{
 							return;
 						}
-						this.OnMapCategorySelected(buttonInfo.intData, true);
+						this.OnPlayerSelected(buttonInfo.intData, true);
 						return;
 					}
 				}
-				else if (num != 1619204974U)
+				else if (num <= 2379421585U)
 				{
-					if (num != 1656078790U)
+					if (num != 2139278426U)
 					{
+						if (num != 2379421585U)
+						{
+							return;
+						}
+						if (!(identifier == "Done"))
+						{
+							return;
+						}
+						this.Close(true);
 						return;
 					}
-					if (!(identifier == "EditInputBehaviors"))
+					else
 					{
+						if (!(identifier == "CalibrateController"))
+						{
+							return;
+						}
+						this.ShowCalibrateControllerWindow();
 						return;
 					}
-					this.ShowEditInputBehaviorsWindow();
-					return;
+				}
+				else if (num != 2857234147U)
+				{
+					if (num != 3019194153U)
+					{
+						if (num != 3496297297U)
+						{
+							return;
+						}
+						if (!(identifier == "AssignedControllerSelection"))
+						{
+							return;
+						}
+						this.OnControllerSelected(buttonInfo.intData);
+						return;
+					}
+					else
+					{
+						if (!(identifier == "RemoveController"))
+						{
+							return;
+						}
+						this.OnRemoveCurrentController();
+						return;
+					}
 				}
 				else
 				{
-					if (!(identifier == "PlayerSelection"))
+					if (!(identifier == "RestoreDefaults"))
 					{
 						return;
 					}
-					this.OnPlayerSelected(buttonInfo.intData, true);
-					return;
+					this.OnRestoreDefaults();
 				}
-			}
-			else if (num <= 2379421585U)
-			{
-				if (num != 2139278426U)
-				{
-					if (num != 2379421585U)
-					{
-						return;
-					}
-					if (!(identifier == "Done"))
-					{
-						return;
-					}
-					this.Close(true);
-					return;
-				}
-				else
-				{
-					if (!(identifier == "CalibrateController"))
-					{
-						return;
-					}
-					this.ShowCalibrateControllerWindow();
-					return;
-				}
-			}
-			else if (num != 2857234147U)
-			{
-				if (num != 3019194153U)
-				{
-					if (num != 3496297297U)
-					{
-						return;
-					}
-					if (!(identifier == "AssignedControllerSelection"))
-					{
-						return;
-					}
-					this.OnControllerSelected(buttonInfo.intData);
-					return;
-				}
-				else
-				{
-					if (!(identifier == "RemoveController"))
-					{
-						return;
-					}
-					this.OnRemoveCurrentController();
-					return;
-				}
-			}
-			else
-			{
-				if (!(identifier == "RestoreDefaults"))
-				{
-					return;
-				}
-				this.OnRestoreDefaults();
-				return;
 			}
 		}
 
@@ -3350,7 +3355,7 @@ namespace Rewired.UI.ControlMapper
 				Player player = ReInput.players.GetPlayer(i);
 				if (player != null)
 				{
-					ControlMapper.GUIButton guibutton = new ControlMapper.GUIButton(UITools.InstantiateGUIObject<ButtonInfo>(this.prefabs.button, this.references.playersGroup.content, "Player" + i + "Button"));
+					ControlMapper.GUIButton guibutton = new ControlMapper.GUIButton(UITools.InstantiateGUIObject<ButtonInfo>(this.prefabs.button, this.references.playersGroup.content, "Player" + i.ToString() + "Button"));
 					string identifierName = this.GetIdentifierName(player.descriptiveName, true);
 					guibutton.SetLabel(identifierName);
 					guibutton.SetButtonInfoData("PlayerSelection", player.id);
@@ -4478,7 +4483,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ReInput.mapping.GetAction(actionId) == null)
 			{
-				Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
+				Debug.LogWarning("Rewired Control Mapper: " + actionId.ToString() + " is not a valid Action id!");
 				return;
 			}
 			foreach (Player player in ReInput.players.AllPlayers)
@@ -4499,7 +4504,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ReInput.mapping.GetAction(actionId) == null)
 			{
-				Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
+				Debug.LogWarning("Rewired Control Mapper: " + actionId.ToString() + " is not a valid Action id!");
 				return;
 			}
 			foreach (Player player in ReInput.players.AllPlayers)

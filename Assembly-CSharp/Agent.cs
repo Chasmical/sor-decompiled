@@ -2672,14 +2672,14 @@ public class Agent : PlayfieldObject
 
 	public void LoadWorldData(WorldDataAgent worldData, int elementPosition)
 	{
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"LOAD AGENT: ",
-			this,
+			(this != null) ? this.ToString() : null,
 			" - ",
-			worldData.xList[elementPosition],
+			worldData.xList[elementPosition].ToString(),
 			",",
-			worldData.yList[elementPosition]
+			worldData.yList[elementPosition].ToString()
 		}));
 		this.streamingModified = true;
 		if (worldData.wandererList[elementPosition])
@@ -2920,20 +2920,20 @@ public class Agent : PlayfieldObject
 		}
 		if ((this.agentName == "" || this.agentName == null) && !this.gc.streamingWorldController.settingUpPools)
 		{
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
 				"Start PlayerAgent: ",
-				this,
+				(this != null) ? this.ToString() : null,
 				" - ",
 				this.gc.serverPlayer.ToString(),
 				" - ",
 				this.startedLocalPlayer.ToString(),
 				" - ",
-				this.UID,
+				this.UID.ToString(),
 				" - ",
-				this.playerColor,
+				this.playerColor.ToString(),
 				" - ",
-				this.isPlayer,
+				this.isPlayer.ToString(),
 				" - ",
 				flag.ToString()
 			}));
@@ -2953,16 +2953,16 @@ public class Agent : PlayfieldObject
 				{
 					localAuthority = true;
 				}
-				Debug.Log(string.Concat(new object[]
+				Debug.Log(string.Concat(new string[]
 				{
 					"ARR: ",
-					this,
+					(this != null) ? this.ToString() : null,
 					" - ",
-					this.isPlayer,
+					this.isPlayer.ToString(),
 					" - ",
-					this.playerColor,
+					this.playerColor.ToString(),
 					" - ",
-					this.UID,
+					this.UID.ToString(),
 					" - ",
 					this.objectMult.localPlayerAuthority.ToString(),
 					" - ",
@@ -2976,13 +2976,29 @@ public class Agent : PlayfieldObject
 
 	private IEnumerator StartRealWait()
 	{
-		Debug.LogError(string.Concat(new object[] { "STARTREALWAIT ", this, " - ", this.UID, " - ", this.playerColor }));
+		Debug.LogError(string.Concat(new string[]
+		{
+			"STARTREALWAIT ",
+			(this != null) ? this.ToString() : null,
+			" - ",
+			this.UID.ToString(),
+			" - ",
+			this.playerColor.ToString()
+		}));
 		this.gc.saveGame.LoadClient3();
 		while (this.gc.clientRestoringCharacter && !this.gc.loadedClientData)
 		{
 			yield return null;
 		}
-		Debug.LogError(string.Concat(new object[] { "STARTREALFINISHED ", this, " - ", this.UID, " - ", this.playerColor }));
+		Debug.LogError(string.Concat(new string[]
+		{
+			"STARTREALFINISHED ",
+			(this != null) ? this.ToString() : null,
+			" - ",
+			this.UID.ToString(),
+			" - ",
+			this.playerColor.ToString()
+		}));
 		this.StartReal();
 		yield break;
 	}
@@ -3063,7 +3079,7 @@ public class Agent : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError("Agent Initialization Error 2a " + this);
+						Debug.LogError("Agent Initialization Error 2a " + ((this != null) ? this.ToString() : null));
 					}
 					try
 					{
@@ -3071,7 +3087,7 @@ public class Agent : PlayfieldObject
 					}
 					catch
 					{
-						Debug.LogError("Agent Initialization Error 2b " + this);
+						Debug.LogError("Agent Initialization Error 2b " + ((this != null) ? this.ToString() : null));
 					}
 					try
 					{
@@ -3086,7 +3102,11 @@ public class Agent : PlayfieldObject
 								}
 								catch
 								{
-									Debug.LogError(string.Concat(new object[] { "Agent Initialization Error 2d ", this, " - ", agent }));
+									string text = "Agent Initialization Error 2d ";
+									string text2 = ((this != null) ? this.ToString() : null);
+									string text3 = " - ";
+									Agent agent2 = agent;
+									Debug.LogError(text + text2 + text3 + ((agent2 != null) ? agent2.ToString() : null));
 								}
 								try
 								{
@@ -3094,14 +3114,18 @@ public class Agent : PlayfieldObject
 								}
 								catch
 								{
-									Debug.LogError(string.Concat(new object[] { "Agent Initialization Error 2e ", this, " - ", agent }));
+									string text4 = "Agent Initialization Error 2e ";
+									string text5 = ((this != null) ? this.ToString() : null);
+									string text6 = " - ";
+									Agent agent3 = agent;
+									Debug.LogError(text4 + text5 + text6 + ((agent3 != null) ? agent3.ToString() : null));
 								}
 							}
 						}
 					}
 					catch
 					{
-						Debug.LogError("Agent Initialization Error 2c " + this);
+						Debug.LogError("Agent Initialization Error 2c " + ((this != null) ? this.ToString() : null));
 					}
 				}
 				if (this.oma.notReadyToEnterLevel)
@@ -3168,7 +3192,7 @@ public class Agent : PlayfieldObject
 				if (base.GetComponent<NetworkIdentity>().localPlayerAuthority)
 				{
 					base.GetComponent<NetworkIdentity>().localPlayerAuthority = false;
-					Debug.Log(string.Concat(new object[] { "Set LocalPlayerAuthority False: ", this, " - ", this.playerColor }));
+					Debug.Log("Set LocalPlayerAuthority False: " + ((this != null) ? this.ToString() : null) + " - " + this.playerColor.ToString());
 				}
 			}
 			catch
@@ -3426,7 +3450,15 @@ public class Agent : PlayfieldObject
 				{
 					this.objectMult.InvokeRepeating("ProvideWalkingToServer", 0.01f, 0.1f);
 				}
-				Debug.Log(string.Concat(new object[] { "UNIQUEID: ", this.playerUniqueID, " - ", this.playerUniqueIDLocal, " - ", this.playerColor }));
+				Debug.Log(string.Concat(new string[]
+				{
+					"UNIQUEID: ",
+					this.playerUniqueID,
+					" - ",
+					this.playerUniqueIDLocal,
+					" - ",
+					this.playerColor.ToString()
+				}));
 				if (!this.sentJoinedGame)
 				{
 					this.objectMult.SendChatAnnouncement("JoinedGame", this.playerUniqueIDLocal, "");
@@ -3459,7 +3491,10 @@ public class Agent : PlayfieldObject
 				this.health = (float)this.currentHealth;
 			}
 			this.agentHealthBar.ChangeHealth();
-			base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
+			string agentName = this.agentName;
+			string text7 = " (";
+			NetworkInstanceId objectNetID = this.objectNetID;
+			base.name = agentName + text7 + objectNetID.ToString() + ")";
 		}
 		if (this.KnockedOut() && !this.arrested && !this.disappeared)
 		{
@@ -3496,10 +3531,20 @@ public class Agent : PlayfieldObject
 		this.didStartReal = true;
 		if (this.gc.multiplayerMode && this.playerColor != 0)
 		{
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
-				"DIDSTARTREAL: ", this, " - ", this.playerUniqueID, " - ", this.playerUniqueIDLocal, " - ", this.playerColor, " - ", this.isPlayer,
-				" - ", this.UID
+				"DIDSTARTREAL: ",
+				(this != null) ? this.ToString() : null,
+				" - ",
+				this.playerUniqueID,
+				" - ",
+				this.playerUniqueIDLocal,
+				" - ",
+				this.playerColor.ToString(),
+				" - ",
+				this.isPlayer.ToString(),
+				" - ",
+				this.UID.ToString()
 			}));
 		}
 	}
@@ -3641,7 +3686,7 @@ public class Agent : PlayfieldObject
 
 	public void SetPlayerIdentifier()
 	{
-		Debug.Log(string.Concat(new object[] { "SetPlayerIdentifier ", this, " - ", this.playerColor }));
+		Debug.Log("SetPlayerIdentifier " + ((this != null) ? this.ToString() : null) + " - " + this.playerColor.ToString());
 		tk2dSprite component = this.sprTr.Find("PlayerIdentifier").GetComponent<tk2dSprite>();
 		component.gameObject.SetActive(true);
 		switch (this.playerColor)
@@ -3681,18 +3726,18 @@ public class Agent : PlayfieldObject
 			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestInProgress";
 			this.gc.sessionData.bigQuestCountTheme[this.isPlayer - 1] = 0;
 		}
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"SetBigQuestStatus ",
-			this,
+			(this != null) ? this.ToString() : null,
 			" - ",
 			this.gc.serverPlayer.ToString(),
 			" - ",
 			this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1],
 			" - ",
-			this.gc.sessionDataBig.curLevel,
+			this.gc.sessionDataBig.curLevel.ToString(),
 			" - ",
-			this.quitOnLevel
+			this.quitOnLevel.ToString()
 		}));
 		if ((!this.gc.serverPlayer || this.gc.loadLevel.didComeFromElevator) && (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == "" || this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == null || (this.gc.sessionDataBig.curLevel != this.quitOnLevel && this.quitOnLevel != 0)) && this.gc.sessionDataBig.curLevel != 1)
 		{
@@ -5331,7 +5376,7 @@ public class Agent : PlayfieldObject
 					{
 						try
 						{
-							string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+							string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this).ToString(), "AgentWeapons");
 							if (text3 != "Empty")
 							{
 								this.inventory.startingHeadPiece = text3;
@@ -5564,7 +5609,7 @@ public class Agent : PlayfieldObject
 					{
 						try
 						{
-							string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+							string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this).ToString(), "AgentWeapons");
 							if (text4 != "Empty")
 							{
 								this.inventory.startingHeadPiece = text4;
@@ -5848,20 +5893,20 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isPlayer != 0 || this.playerColor != 0)
 		{
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
 				"Player Info: ",
-				this,
+				(this != null) ? this.ToString() : null,
 				" - ",
 				this.agentName,
 				" - ",
-				this.playerColor,
+				this.playerColor.ToString(),
 				" - ",
 				this.localPlayer.ToString(),
 				" - ",
 				this.playerUniqueID,
 				" - ",
-				this.UID
+				this.UID.ToString()
 			}));
 		}
 		if (transformationType == "" && !this.wasPossessing && !this.dontRetrieveSessionData)
@@ -6224,30 +6269,33 @@ public class Agent : PlayfieldObject
 						this.originalLocation = base.startingPosition;
 						this.tr.position = base.startingPosition;
 						string text = objectReal.direction;
-						if (!(text == "N"))
+						if (text != null)
 						{
-							if (!(text == "S"))
+							if (!(text == "N"))
 							{
-								if (!(text == "E"))
+								if (!(text == "S"))
 								{
-									if (text == "W")
+									if (!(text == "E"))
 									{
-										this.startingAngle = 180;
+										if (text == "W")
+										{
+											this.startingAngle = 180;
+										}
+									}
+									else
+									{
+										this.startingAngle = 0;
 									}
 								}
 								else
 								{
-									this.startingAngle = 0;
+									this.startingAngle = 270;
 								}
 							}
 							else
 							{
-								this.startingAngle = 270;
+								this.startingAngle = 90;
 							}
-						}
-						else
-						{
-							this.startingAngle = 90;
 						}
 						chair.SetSitterAgent(this);
 						this.chosenChair = chair;
@@ -6277,30 +6325,33 @@ public class Agent : PlayfieldObject
 						this.originalLocation = base.startingPosition;
 						this.tr.position = base.startingPosition;
 						string text = objectReal.direction;
-						if (!(text == "N"))
+						if (text != null)
 						{
-							if (!(text == "S"))
+							if (!(text == "N"))
 							{
-								if (!(text == "E"))
+								if (!(text == "S"))
 								{
-									if (text == "W")
+									if (!(text == "E"))
 									{
-										this.startingAngle = 180;
+										if (text == "W")
+										{
+											this.startingAngle = 180;
+										}
+									}
+									else
+									{
+										this.startingAngle = 0;
 									}
 								}
 								else
 								{
-									this.startingAngle = 0;
+									this.startingAngle = 270;
 								}
 							}
 							else
 							{
-								this.startingAngle = 270;
+								this.startingAngle = 90;
 							}
-						}
-						else
-						{
-							this.startingAngle = 90;
 						}
 						barStool.SetSitterAgent(this);
 						this.chosenBarStool = barStool;
@@ -6380,327 +6431,330 @@ public class Agent : PlayfieldObject
 
 	public goalType GetGoalCode(string myGoal)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myGoal);
-		if (num <= 1907784964U)
+		if (myGoal != null)
 		{
-			if (num <= 1019379486U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myGoal);
+			if (num <= 1907784964U)
 			{
-				if (num <= 506378735U)
+				if (num <= 1019379486U)
 				{
-					if (num <= 345883730U)
+					if (num <= 506378735U)
 					{
-						if (num != 218537937U)
+						if (num <= 345883730U)
 						{
-							if (num == 345883730U)
+							if (num != 218537937U)
 							{
-								if (myGoal == "IceSkate")
+								if (num == 345883730U)
 								{
-									return goalType.IceSkate;
+									if (myGoal == "IceSkate")
+									{
+										return goalType.IceSkate;
+									}
+								}
+							}
+							else if (myGoal == "WaitForDangerEnd")
+							{
+								return goalType.WaitForDangerEnd;
+							}
+						}
+						else if (num != 498879471U)
+						{
+							if (num == 506378735U)
+							{
+								if (myGoal == "Interact")
+								{
+									return goalType.Interact;
 								}
 							}
 						}
-						else if (myGoal == "WaitForDangerEnd")
+						else if (myGoal == "Bite")
 						{
-							return goalType.WaitForDangerEnd;
+							return goalType.Bite;
 						}
 					}
-					else if (num != 498879471U)
+					else if (num <= 687721318U)
 					{
-						if (num == 506378735U)
+						if (num != 683420671U)
 						{
-							if (myGoal == "Interact")
+							if (num == 687721318U)
 							{
-								return goalType.Interact;
-							}
-						}
-					}
-					else if (myGoal == "Bite")
-					{
-						return goalType.Bite;
-					}
-				}
-				else if (num <= 687721318U)
-				{
-					if (num != 683420671U)
-					{
-						if (num == 687721318U)
-						{
-							if (myGoal == "Joke")
-							{
-								return goalType.Joke;
-							}
-						}
-					}
-					else if (myGoal == "Sit")
-					{
-						return goalType.Sit;
-					}
-				}
-				else if (num != 799419560U)
-				{
-					if (num != 943659276U)
-					{
-						if (num == 1019379486U)
-						{
-							if (myGoal == "FindFire")
-							{
-								return goalType.FindFire;
-							}
-						}
-					}
-					else if (myGoal == "InitialGoal")
-					{
-						return goalType.InitialGoal;
-					}
-				}
-				else if (myGoal == "Sleep")
-				{
-					return goalType.Sleep;
-				}
-			}
-			else if (num <= 1611542561U)
-			{
-				if (num <= 1168775091U)
-				{
-					if (num != 1148330256U)
-					{
-						if (num == 1168775091U)
-						{
-							if (myGoal == "Idle")
-							{
-								return goalType.Idle;
-							}
-						}
-					}
-					else if (myGoal == "NoiseReact")
-					{
-						return goalType.NoiseReact;
-					}
-				}
-				else if (num != 1323004386U)
-				{
-					if (num != 1328214101U)
-					{
-						if (num == 1611542561U)
-						{
-							if (myGoal == "Flee")
-							{
-								return goalType.Flee;
-							}
-						}
-					}
-					else if (myGoal == "WanderInOwnedProperty")
-					{
-						return goalType.WanderInOwnedProperty;
-					}
-				}
-				else if (myGoal == "RobotFollow")
-				{
-					return goalType.RobotFollow;
-				}
-			}
-			else if (num <= 1733076351U)
-			{
-				if (num != 1728706612U)
-				{
-					if (num == 1733076351U)
-					{
-						if (myGoal == "ListenToJokeNPC")
-						{
-							return goalType.ListenToJokeNPC;
-						}
-					}
-				}
-				else if (myGoal == "Wander")
-				{
-					return goalType.Wander;
-				}
-			}
-			else if (num != 1777000705U)
-			{
-				if (num != 1899504005U)
-				{
-					if (num == 1907784964U)
-					{
-						if (myGoal == "RobotClean")
-						{
-							return goalType.RobotClean;
-						}
-					}
-				}
-				else if (myGoal == "GoGet")
-				{
-					return goalType.GoGet;
-				}
-			}
-			else if (myGoal == "Tattle")
-			{
-				return goalType.Tattle;
-			}
-		}
-		else if (num <= 2895700795U)
-		{
-			if (num <= 2166136261U)
-			{
-				if (num <= 2061591163U)
-				{
-					if (num != 2051115897U)
-					{
-						if (num == 2061591163U)
-						{
-							if (myGoal == "Cannibalize")
-							{
-								return goalType.Cannibalize;
-							}
-						}
-					}
-					else if (myGoal == "WalkToExit")
-					{
-						return goalType.WalkToExit;
-					}
-				}
-				else if (num != 2093736698U)
-				{
-					if (num != 2115708535U)
-					{
-						if (num == 2166136261U)
-						{
-							if (myGoal != null)
-							{
-								if (myGoal.Length == 0)
+								if (myGoal == "Joke")
 								{
-									return goalType.None;
+									return goalType.Joke;
 								}
 							}
 						}
+						else if (myGoal == "Sit")
+						{
+							return goalType.Sit;
+						}
 					}
-					else if (myGoal == "DoJob")
+					else if (num != 799419560U)
 					{
-						return goalType.DoJob;
+						if (num != 943659276U)
+						{
+							if (num == 1019379486U)
+							{
+								if (myGoal == "FindFire")
+								{
+									return goalType.FindFire;
+								}
+							}
+						}
+						else if (myGoal == "InitialGoal")
+						{
+							return goalType.InitialGoal;
+						}
+					}
+					else if (myGoal == "Sleep")
+					{
+						return goalType.Sleep;
 					}
 				}
-				else if (myGoal == "FleeDanger")
+				else if (num <= 1611542561U)
 				{
-					return goalType.FleeDanger;
+					if (num <= 1168775091U)
+					{
+						if (num != 1148330256U)
+						{
+							if (num == 1168775091U)
+							{
+								if (myGoal == "Idle")
+								{
+									return goalType.Idle;
+								}
+							}
+						}
+						else if (myGoal == "NoiseReact")
+						{
+							return goalType.NoiseReact;
+						}
+					}
+					else if (num != 1323004386U)
+					{
+						if (num != 1328214101U)
+						{
+							if (num == 1611542561U)
+							{
+								if (myGoal == "Flee")
+								{
+									return goalType.Flee;
+								}
+							}
+						}
+						else if (myGoal == "WanderInOwnedProperty")
+						{
+							return goalType.WanderInOwnedProperty;
+						}
+					}
+					else if (myGoal == "RobotFollow")
+					{
+						return goalType.RobotFollow;
+					}
+				}
+				else if (num <= 1733076351U)
+				{
+					if (num != 1728706612U)
+					{
+						if (num == 1733076351U)
+						{
+							if (myGoal == "ListenToJokeNPC")
+							{
+								return goalType.ListenToJokeNPC;
+							}
+						}
+					}
+					else if (myGoal == "Wander")
+					{
+						return goalType.Wander;
+					}
+				}
+				else if (num != 1777000705U)
+				{
+					if (num != 1899504005U)
+					{
+						if (num == 1907784964U)
+						{
+							if (myGoal == "RobotClean")
+							{
+								return goalType.RobotClean;
+							}
+						}
+					}
+					else if (myGoal == "GoGet")
+					{
+						return goalType.GoGet;
+					}
+				}
+				else if (myGoal == "Tattle")
+				{
+					return goalType.Tattle;
 				}
 			}
-			else if (num <= 2508183895U)
+			else if (num <= 2895700795U)
 			{
-				if (num != 2326625680U)
+				if (num <= 2166136261U)
 				{
-					if (num == 2508183895U)
+					if (num <= 2061591163U)
 					{
-						if (myGoal == "Battle")
+						if (num != 2051115897U)
 						{
-							return goalType.Battle;
+							if (num == 2061591163U)
+							{
+								if (myGoal == "Cannibalize")
+								{
+									return goalType.Cannibalize;
+								}
+							}
+						}
+						else if (myGoal == "WalkToExit")
+						{
+							return goalType.WalkToExit;
+						}
+					}
+					else if (num != 2093736698U)
+					{
+						if (num != 2115708535U)
+						{
+							if (num == 2166136261U)
+							{
+								if (myGoal != null)
+								{
+									if (myGoal.Length == 0)
+									{
+										return goalType.None;
+									}
+								}
+							}
+						}
+						else if (myGoal == "DoJob")
+						{
+							return goalType.DoJob;
+						}
+					}
+					else if (myGoal == "FleeDanger")
+					{
+						return goalType.FleeDanger;
+					}
+				}
+				else if (num <= 2508183895U)
+				{
+					if (num != 2326625680U)
+					{
+						if (num == 2508183895U)
+						{
+							if (myGoal == "Battle")
+							{
+								return goalType.Battle;
+							}
+						}
+					}
+					else if (myGoal == "Follow")
+					{
+						return goalType.Follow;
+					}
+				}
+				else if (num != 2710493437U)
+				{
+					if (num != 2781077588U)
+					{
+						if (num == 2895700795U)
+						{
+							if (myGoal == "Patrol")
+							{
+								return goalType.Patrol;
+							}
+						}
+					}
+					else if (myGoal == "Investigate")
+					{
+						return goalType.Investigate;
+					}
+				}
+				else if (myGoal == "CommitArson")
+				{
+					return goalType.CommitArson;
+				}
+			}
+			else if (num <= 3743428946U)
+			{
+				if (num <= 3226267150U)
+				{
+					if (num != 3040901632U)
+					{
+						if (num == 3226267150U)
+						{
+							if (myGoal == "Cinematic")
+							{
+								return goalType.Cinematic;
+							}
+						}
+					}
+					else if (myGoal == "Steal")
+					{
+						return goalType.Steal;
+					}
+				}
+				else if (num != 3390024508U)
+				{
+					if (num != 3515770382U)
+					{
+						if (num == 3743428946U)
+						{
+							if (myGoal == "CuriousObject")
+							{
+								return goalType.CuriousObject;
+							}
+						}
+					}
+					else if (myGoal == "Guard")
+					{
+						return goalType.Guard;
+					}
+				}
+				else if (myGoal == "Dance")
+				{
+					return goalType.Dance;
+				}
+			}
+			else if (num <= 4060504109U)
+			{
+				if (num != 3775691725U)
+				{
+					if (num == 4060504109U)
+					{
+						if (myGoal == "Swim")
+						{
+							return goalType.Swim;
 						}
 					}
 				}
-				else if (myGoal == "Follow")
+				else if (myGoal == "Hide")
 				{
-					return goalType.Follow;
+					return goalType.Hide;
 				}
 			}
-			else if (num != 2710493437U)
+			else if (num != 4062457541U)
 			{
-				if (num != 2781077588U)
+				if (num != 4067749446U)
 				{
-					if (num == 2895700795U)
+					if (num == 4126991905U)
 					{
-						if (myGoal == "Patrol")
+						if (myGoal == "DoNothing")
 						{
-							return goalType.Patrol;
+							return goalType.DoNothing;
 						}
 					}
 				}
-				else if (myGoal == "Investigate")
+				else if (myGoal == "GetElectionResults")
 				{
-					return goalType.Investigate;
+					return goalType.GetElectionResults;
 				}
 			}
-			else if (myGoal == "CommitArson")
+			else if (myGoal == "WanderFar")
 			{
-				return goalType.CommitArson;
+				return goalType.WanderFar;
 			}
-		}
-		else if (num <= 3743428946U)
-		{
-			if (num <= 3226267150U)
-			{
-				if (num != 3040901632U)
-				{
-					if (num == 3226267150U)
-					{
-						if (myGoal == "Cinematic")
-						{
-							return goalType.Cinematic;
-						}
-					}
-				}
-				else if (myGoal == "Steal")
-				{
-					return goalType.Steal;
-				}
-			}
-			else if (num != 3390024508U)
-			{
-				if (num != 3515770382U)
-				{
-					if (num == 3743428946U)
-					{
-						if (myGoal == "CuriousObject")
-						{
-							return goalType.CuriousObject;
-						}
-					}
-				}
-				else if (myGoal == "Guard")
-				{
-					return goalType.Guard;
-				}
-			}
-			else if (myGoal == "Dance")
-			{
-				return goalType.Dance;
-			}
-		}
-		else if (num <= 4060504109U)
-		{
-			if (num != 3775691725U)
-			{
-				if (num == 4060504109U)
-				{
-					if (myGoal == "Swim")
-					{
-						return goalType.Swim;
-					}
-				}
-			}
-			else if (myGoal == "Hide")
-			{
-				return goalType.Hide;
-			}
-		}
-		else if (num != 4062457541U)
-		{
-			if (num != 4067749446U)
-			{
-				if (num == 4126991905U)
-				{
-					if (myGoal == "DoNothing")
-					{
-						return goalType.DoNothing;
-					}
-				}
-			}
-			else if (myGoal == "GetElectionResults")
-			{
-				return goalType.GetElectionResults;
-			}
-		}
-		else if (myGoal == "WanderFar")
-		{
-			return goalType.WanderFar;
 		}
 		return goalType.None;
 	}
@@ -6759,182 +6813,185 @@ public class Agent : PlayfieldObject
 				list.Add("Defense");
 			}
 			string text = this.specialAbility;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num <= 2056724609U)
+			if (text != null)
 			{
-				if (num <= 687721318U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+				if (num <= 2056724609U)
 				{
-					if (num <= 375072429U)
+					if (num <= 687721318U)
 					{
-						if (num != 213595888U)
+						if (num <= 375072429U)
 						{
-							if (num == 375072429U)
+							if (num != 213595888U)
 							{
-								if (text == "WaterCannon")
+								if (num == 375072429U)
 								{
-									list.Add("Defense");
+									if (text == "WaterCannon")
+									{
+										list.Add("Defense");
+									}
 								}
 							}
+							else if (text == "ChloroformHankie")
+							{
+								list.Add("Stealth");
+							}
 						}
-						else if (text == "ChloroformHankie")
+						else if (num != 498879471U)
 						{
-							list.Add("Stealth");
+							if (num != 545708802U)
+							{
+								if (num == 687721318U)
+								{
+									if (text == "Joke")
+									{
+										list.Add("Social");
+									}
+								}
+							}
+							else if (text == "MindControl")
+							{
+								list.Add("Social");
+							}
+						}
+						else if (text == "Bite")
+						{
+							list.Add("Defense");
 						}
 					}
-					else if (num != 498879471U)
+					else if (num <= 1624700090U)
 					{
-						if (num != 545708802U)
+						if (num != 897408417U)
 						{
-							if (num == 687721318U)
+							if (num != 1183256710U)
 							{
-								if (text == "Joke")
+								if (num == 1624700090U)
+								{
+									if (text == "Stomp")
+									{
+										list.Add("Defense");
+									}
+								}
+							}
+							else if (text == "LaserGun")
+							{
+								list.Add("Guns");
+							}
+						}
+						else if (text == "Enslave")
+						{
+							list.Add("Social");
+						}
+					}
+					else if (num != 1741773036U)
+					{
+						if (num != 1933255657U)
+						{
+							if (num == 2056724609U)
+							{
+								if (text == "ZombieSpit")
 								{
 									list.Add("Social");
 								}
 							}
 						}
-						else if (text == "MindControl")
+						else if (text == "Handcuffs")
 						{
 							list.Add("Social");
 						}
 					}
-					else if (text == "Bite")
+					else if (text == "Lunge")
 					{
-						list.Add("Defense");
+						list.Add("Melee");
 					}
 				}
-				else if (num <= 1624700090U)
+				else if (num <= 3200209426U)
 				{
-					if (num != 897408417U)
+					if (num <= 2288292173U)
 					{
-						if (num != 1183256710U)
+						if (num != 2061591163U)
 						{
-							if (num == 1624700090U)
+							if (num == 2288292173U)
 							{
-								if (text == "Stomp")
+								if (text == "Laptop")
 								{
-									list.Add("Defense");
+									list.Add("Stealth");
 								}
 							}
 						}
-						else if (text == "LaserGun")
+						else if (text == "Cannibalize")
 						{
-							list.Add("Guns");
+							list.Add("Defense");
 						}
 					}
-					else if (text == "Enslave")
+					else if (num != 2391385820U)
 					{
-						list.Add("Social");
-					}
-				}
-				else if (num != 1741773036U)
-				{
-					if (num != 1933255657U)
-					{
-						if (num == 2056724609U)
+						if (num != 2703190414U)
 						{
-							if (text == "ZombieSpit")
+							if (num == 3200209426U)
 							{
-								list.Add("Social");
+								if (text == "Toss")
+								{
+									list.Add("Melee");
+								}
 							}
 						}
-					}
-					else if (text == "Handcuffs")
-					{
-						list.Add("Social");
-					}
-				}
-				else if (text == "Lunge")
-				{
-					list.Add("Melee");
-				}
-			}
-			else if (num <= 3200209426U)
-			{
-				if (num <= 2288292173U)
-				{
-					if (num != 2061591163U)
-					{
-						if (num == 2288292173U)
+						else if (text == "PowerSap")
 						{
-							if (text == "Laptop")
-							{
-								list.Add("Stealth");
-							}
+							list.Add("Defense");
 						}
 					}
-					else if (text == "Cannibalize")
+					else if (text == "ProtectiveShell")
 					{
 						list.Add("Defense");
 					}
 				}
-				else if (num != 2391385820U)
+				else if (num <= 3474116847U)
 				{
-					if (num != 2703190414U)
+					if (num != 3293489385U)
 					{
-						if (num == 3200209426U)
+						if (num != 3329130761U)
 						{
-							if (text == "Toss")
+							if (num == 3474116847U)
+							{
+								if (text == "Possess")
+								{
+									list.Add("Social");
+								}
+							}
+						}
+						else if (text == "StealingGlove")
+						{
+							list.Add("Stealth");
+							list.Add("Trade");
+						}
+					}
+					else if (text == "InvisibleLimitedItem")
+					{
+						list.Add("Stealth");
+					}
+				}
+				else if (num != 3863828683U)
+				{
+					if (num != 3985696913U)
+					{
+						if (num == 4245105032U)
+						{
+							if (text == "WerewolfTransform")
 							{
 								list.Add("Melee");
 							}
 						}
 					}
-					else if (text == "PowerSap")
+					else if (text == "Charge")
 					{
-						list.Add("Defense");
+						list.Add("Melee");
 					}
 				}
-				else if (text == "ProtectiveShell")
-				{
-					list.Add("Defense");
-				}
-			}
-			else if (num <= 3474116847U)
-			{
-				if (num != 3293489385U)
-				{
-					if (num != 3329130761U)
-					{
-						if (num == 3474116847U)
-						{
-							if (text == "Possess")
-							{
-								list.Add("Social");
-							}
-						}
-					}
-					else if (text == "StealingGlove")
-					{
-						list.Add("Stealth");
-						list.Add("Trade");
-					}
-				}
-				else if (text == "InvisibleLimitedItem")
-				{
-					list.Add("Stealth");
-				}
-			}
-			else if (num != 3863828683U)
-			{
-				if (num != 3985696913U)
-				{
-					if (num == 4245105032U)
-					{
-						if (text == "WerewolfTransform")
-						{
-							list.Add("Melee");
-						}
-					}
-				}
-				else if (text == "Charge")
+				else if (text == "WerewolfLunge")
 				{
 					list.Add("Melee");
 				}
-			}
-			else if (text == "WerewolfLunge")
-			{
-				list.Add("Melee");
 			}
 			List<string> list2 = new List<string>();
 			list2.Add("Melee");
@@ -6992,29 +7049,29 @@ public class Agent : PlayfieldObject
 					list4[2] = num3;
 				}
 			}
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
-				this,
+				(this != null) ? this.ToString() : null,
 				" - ",
 				list3[0],
 				" - ",
-				list4[0]
+				list4[0].ToString()
 			}));
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
-				this,
+				(this != null) ? this.ToString() : null,
 				" - ",
 				list3[1],
 				" - ",
-				list4[1]
+				list4[1].ToString()
 			}));
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
-				this,
+				(this != null) ? this.ToString() : null,
 				" - ",
 				list3[2],
 				" - ",
-				list4[2]
+				list4[2].ToString()
 			}));
 			this.category1 = list3[0];
 			this.category2 = list3[1];
@@ -7489,71 +7546,74 @@ public class Agent : PlayfieldObject
 				if (this.gc.multiplayerMode && flag2)
 				{
 					string text = this.playerDir;
-					uint num4 = <PrivateImplementationDetails>.ComputeStringHash(text);
-					if (num4 <= 1778557231U)
+					if (text != null)
 					{
-						if (num4 <= 937851900U)
+						uint num4 = <PrivateImplementationDetails>.ComputeStringHash(text);
+						if (num4 <= 1778557231U)
 						{
-							if (num4 != 702965234U)
+							if (num4 <= 937851900U)
 							{
-								if (num4 == 937851900U)
+								if (num4 != 702965234U)
 								{
-									if (text == "NE")
+									if (num4 == 937851900U)
 									{
-										num2 = 2;
+										if (text == "NE")
+										{
+											num2 = 2;
+										}
+									}
+								}
+								else if (text == "NW")
+								{
+									num2 = 8;
+								}
+							}
+							else if (num4 != 1543670565U)
+							{
+								if (num4 == 1778557231U)
+								{
+									if (text == "SW")
+									{
+										num2 = 6;
 									}
 								}
 							}
-							else if (text == "NW")
+							else if (text == "SE")
 							{
-								num2 = 8;
+								num2 = 4;
 							}
 						}
-						else if (num4 != 1543670565U)
+						else if (num4 <= 3406561745U)
 						{
-							if (num4 == 1778557231U)
+							if (num4 != 3222007936U)
 							{
-								if (text == "SW")
+								if (num4 == 3406561745U)
 								{
-									num2 = 6;
+									if (text == "N")
+									{
+										num2 = 1;
+									}
+								}
+							}
+							else if (text == "E")
+							{
+								num2 = 3;
+							}
+						}
+						else if (num4 != 3524005078U)
+						{
+							if (num4 == 3591115554U)
+							{
+								if (text == "S")
+								{
+									num2 = 5;
 								}
 							}
 						}
-						else if (text == "SE")
+						else if (text == "W")
 						{
-							num2 = 4;
+							num2 = 7;
 						}
-					}
-					else if (num4 <= 3406561745U)
-					{
-						if (num4 != 3222007936U)
-						{
-							if (num4 == 3406561745U)
-							{
-								if (text == "N")
-								{
-									num2 = 1;
-								}
-							}
-						}
-						else if (text == "E")
-						{
-							num2 = 3;
-						}
-					}
-					else if (num4 != 3524005078U)
-					{
-						if (num4 == 3591115554U)
-						{
-							if (text == "S")
-							{
-								num2 = 5;
-							}
-						}
-					}
-					else if (text == "W")
-					{
-						num2 = 7;
 					}
 				}
 			}
@@ -8021,82 +8081,92 @@ public class Agent : PlayfieldObject
 	public void RefreshDialogue(DialogueType myDialogueClass, string dialogueTypeName)
 	{
 		List<string> list = new List<string>();
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(dialogueTypeName);
-		if (num <= 814631767U)
+		if (dialogueTypeName != null)
 		{
-			if (num <= 773518099U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(dialogueTypeName);
+			if (num <= 814631767U)
 			{
-				if (num != 506378735U)
+				if (num <= 773518099U)
 				{
-					if (num == 773518099U)
+					if (num != 506378735U)
 					{
-						if (dialogueTypeName == "FleeBattle")
+						if (num == 773518099U)
 						{
-							list = myDialogueClass.dialogueFleeBattle;
+							if (dialogueTypeName == "FleeBattle")
+							{
+								list = myDialogueClass.dialogueFleeBattle;
+							}
+						}
+					}
+					else if (dialogueTypeName == "Interact")
+					{
+						list = myDialogueClass.dialogueInteract;
+					}
+				}
+				else if (num != 797854148U)
+				{
+					if (num == 814631767U)
+					{
+						if (dialogueTypeName == "InteractB")
+						{
+							list = myDialogueClass.dialogueInteractB;
 						}
 					}
 				}
-				else if (dialogueTypeName == "Interact")
+				else if (dialogueTypeName == "InteractC")
 				{
-					list = myDialogueClass.dialogueInteract;
+					list = myDialogueClass.dialogueInteractC;
 				}
 			}
-			else if (num != 797854148U)
+			else if (num <= 1168775091U)
 			{
-				if (num == 814631767U)
+				if (num != 1148330256U)
 				{
-					if (dialogueTypeName == "InteractB")
+					if (num == 1168775091U)
 					{
-						list = myDialogueClass.dialogueInteractB;
+						if (dialogueTypeName == "Idle")
+						{
+							list = myDialogueClass.dialogueIdle;
+						}
 					}
 				}
-			}
-			else if (dialogueTypeName == "InteractC")
-			{
-				list = myDialogueClass.dialogueInteractC;
-			}
-		}
-		else if (num <= 1168775091U)
-		{
-			if (num != 1148330256U)
-			{
-				if (num == 1168775091U)
+				else if (dialogueTypeName == "NoiseReact")
 				{
-					if (dialogueTypeName == "Idle")
-					{
-						list = myDialogueClass.dialogueIdle;
-					}
+					list = myDialogueClass.dialogueNoiseReact;
 				}
 			}
-			else if (dialogueTypeName == "NoiseReact")
+			else if (num != 2093736698U)
 			{
-				list = myDialogueClass.dialogueNoiseReact;
-			}
-		}
-		else if (num != 2093736698U)
-		{
-			if (num != 2767280613U)
-			{
-				if (num == 2989652141U)
+				if (num != 2767280613U)
 				{
-					if (dialogueTypeName == "StartBattle")
+					if (num == 2989652141U)
 					{
-						list = myDialogueClass.dialogueStartBattle;
+						if (dialogueTypeName == "StartBattle")
+						{
+							list = myDialogueClass.dialogueStartBattle;
+						}
 					}
 				}
+				else if (dialogueTypeName == "InteractHB")
+				{
+					list = myDialogueClass.dialogueInteractHB;
+				}
 			}
-			else if (dialogueTypeName == "InteractHB")
+			else if (dialogueTypeName == "FleeDanger")
 			{
-				list = myDialogueClass.dialogueInteractHB;
+				list = myDialogueClass.dialogueFleeDanger;
 			}
-		}
-		else if (dialogueTypeName == "FleeDanger")
-		{
-			list = myDialogueClass.dialogueFleeDanger;
 		}
 		for (int i = 1; i < 10; i++)
 		{
-			string name = this.gc.nameDB.GetName(string.Concat(new object[] { myDialogueClass.className, "_", dialogueTypeName, "_", i }), "Dialogue");
+			string name = this.gc.nameDB.GetName(string.Concat(new string[]
+			{
+				myDialogueClass.className,
+				"_",
+				dialogueTypeName,
+				"_",
+				i.ToString()
+			}), "Dialogue");
 			if (name != "E_NoDialog")
 			{
 				list.Add(name);
@@ -8166,7 +8236,7 @@ public class Agent : PlayfieldObject
 			flag2 = false;
 			flag3 = false;
 		}
-		else
+		else if (type != null)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(type);
 			if (num <= 814631767U)
@@ -8391,7 +8461,7 @@ public class Agent : PlayfieldObject
 		for (int i = 0; i < activeBrainAgentList.Count; i++)
 		{
 			Agent agent = activeBrainAgentList[i];
-			if (agent.hasTalkText && agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && (this.ownerID != 0 || myMessage == "MugMayor"))
+			if (agent.hasTalkText && agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && (this.ownerID != 0 || myMessage == "MugMayor") && myMessage != null)
 			{
 				if (!(myMessage == "AnnoyedGetOut"))
 				{
@@ -8621,7 +8691,7 @@ public class Agent : PlayfieldObject
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAction);
 			if (num <= 2275350455U)
@@ -9841,13 +9911,7 @@ public class Agent : PlayfieldObject
 					yield return null;
 				}
 				yield return new WaitForSeconds(0.2f);
-				Debug.LogError(string.Concat(new object[]
-				{
-					"GO ",
-					this.isPlayer,
-					" - ",
-					this.tr.position
-				}));
+				Debug.LogError("GO " + this.isPlayer.ToString() + " - " + this.tr.position.ToString());
 				if (this.gc.splitScreen)
 				{
 					if (myFader.fadedOutStreaming)
@@ -9902,7 +9966,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!this.gc.mainGUI.faderP1Real.fadingInStreaming)
 				{
-					goto IL_0C03;
+					goto IL_0BFB;
 				}
 			}
 			while (this.gc.mainGUI.faderP1Real.fadingOutStreaming || this.gc.mainGUI.faderP1Real.fadedOutStreaming || this.gc.mainGUI.faderP1Real.fadingInStreaming)
@@ -9920,7 +9984,7 @@ public class Agent : PlayfieldObject
 				yield return new WaitForSeconds(0.7f);
 			}
 		}
-		IL_0C03:
+		IL_0BFB:
 		if (!this.finishedLevel)
 		{
 			this.TeleportReturnEffects(pos);
@@ -9995,12 +10059,12 @@ public class Agent : PlayfieldObject
 		this.justEndedTeleport = false;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
 				"Teleport End 1: ",
-				this,
-				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1],
-				this.gc.playerControl.cantPressGameplayButtons,
+				(this != null) ? this.ToString() : null,
+				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1].ToString(),
+				this.gc.playerControl.cantPressGameplayButtons.ToString(),
 				" - ",
 				this.teleporting.ToString(),
 				" - ",
@@ -10010,12 +10074,12 @@ public class Agent : PlayfieldObject
 		yield return null;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
 				"Teleport End 2: ",
-				this,
-				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1],
-				this.gc.playerControl.cantPressGameplayButtons,
+				(this != null) ? this.ToString() : null,
+				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1].ToString(),
+				this.gc.playerControl.cantPressGameplayButtons.ToString(),
 				" - ",
 				this.teleporting.ToString(),
 				" - ",
@@ -10025,17 +10089,18 @@ public class Agent : PlayfieldObject
 		yield return null;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			Debug.Log(string.Concat(new object[]
-			{
-				"Teleport End 3: ",
-				this,
-				this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1],
-				this.gc.playerControl.cantPressGameplayButtons,
-				" - ",
-				this.teleporting.ToString(),
-				" - ",
-				this.dead.ToString()
-			}));
+			string[] array = new string[8];
+			array[0] = "Teleport End 3: ";
+			array[1] = ((this != null) ? this.ToString() : null);
+			int num = 2;
+			int num2 = this.gc.playerControl.cantPressGameplayButtonsP[this.isPlayer - 1];
+			array[num] = num2.ToString();
+			array[3] = this.gc.playerControl.cantPressGameplayButtons.ToString();
+			array[4] = " - ";
+			array[5] = this.teleporting.ToString();
+			array[6] = " - ";
+			array[7] = this.dead.ToString();
+			Debug.Log(string.Concat(array));
 		}
 		yield break;
 	}
@@ -11109,102 +11174,105 @@ public class Agent : PlayfieldObject
 	public jobType GetJobCode(string jobString)
 	{
 		jobType jobType = jobType.None;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(jobString);
-		if (num <= 2326625680U)
+		if (jobString != null)
 		{
-			if (num <= 2074503819U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(jobString);
+			if (num <= 2326625680U)
 			{
-				if (num != 215504467U)
+				if (num <= 2074503819U)
 				{
-					if (num != 1598447720U)
+					if (num != 215504467U)
 					{
-						if (num == 2074503819U)
+						if (num != 1598447720U)
 						{
-							if (jobString == "GetDrink")
+							if (num == 2074503819U)
 							{
-								jobType = jobType.GetDrink;
+								if (jobString == "GetDrink")
+								{
+									jobType = jobType.GetDrink;
+								}
+							}
+						}
+						else if (jobString == "GetSupplies")
+						{
+							jobType = jobType.GetSupplies;
+						}
+					}
+					else if (jobString == "LockpickDoor")
+					{
+						jobType = jobType.LockpickDoor;
+					}
+				}
+				else if (num != 2090451681U)
+				{
+					if (num != 2166136261U)
+					{
+						if (num == 2326625680U)
+						{
+							if (jobString == "Follow")
+							{
+								jobType = jobType.Follow;
 							}
 						}
 					}
-					else if (jobString == "GetSupplies")
+					else if (jobString != null)
 					{
-						jobType = jobType.GetSupplies;
-					}
-				}
-				else if (jobString == "LockpickDoor")
-				{
-					jobType = jobType.LockpickDoor;
-				}
-			}
-			else if (num != 2090451681U)
-			{
-				if (num != 2166136261U)
-				{
-					if (num == 2326625680U)
-					{
-						if (jobString == "Follow")
+						if (jobString.Length == 0)
 						{
-							jobType = jobType.Follow;
+							jobType = jobType.None;
 						}
 					}
 				}
-				else if (jobString != null)
+				else if (jobString == "UseToilet")
 				{
-					if (jobString.Length == 0)
-					{
-						jobType = jobType.None;
-					}
+					jobType = jobType.UseToilet;
 				}
 			}
-			else if (jobString == "UseToilet")
+			else if (num <= 3049840629U)
 			{
-				jobType = jobType.UseToilet;
-			}
-		}
-		else if (num <= 3049840629U)
-		{
-			if (num != 2343121693U)
-			{
-				if (num != 2627622646U)
+				if (num != 2343121693U)
 				{
-					if (num == 3049840629U)
+					if (num != 2627622646U)
 					{
-						if (jobString == "GoHere")
+						if (num == 3049840629U)
 						{
-							jobType = jobType.GoHere;
+							if (jobString == "GoHere")
+							{
+								jobType = jobType.GoHere;
+							}
+						}
+					}
+					else if (jobString == "GetDrugs")
+					{
+						jobType = jobType.GetDrugs;
+					}
+				}
+				else if (jobString == "Attack")
+				{
+					jobType = jobType.Attack;
+				}
+			}
+			else if (num != 3153287644U)
+			{
+				if (num != 3944069668U)
+				{
+					if (num == 4165557246U)
+					{
+						if (jobString == "Ruckus")
+						{
+							jobType = jobType.Ruckus;
 						}
 					}
 				}
-				else if (jobString == "GetDrugs")
+				else if (jobString == "UseATM")
 				{
-					jobType = jobType.GetDrugs;
+					jobType = jobType.UseATM;
 				}
 			}
-			else if (jobString == "Attack")
+			else if (jobString == "HackSomething")
 			{
-				jobType = jobType.Attack;
+				jobType = jobType.HackSomething;
 			}
-		}
-		else if (num != 3153287644U)
-		{
-			if (num != 3944069668U)
-			{
-				if (num == 4165557246U)
-				{
-					if (jobString == "Ruckus")
-					{
-						jobType = jobType.Ruckus;
-					}
-				}
-			}
-			else if (jobString == "UseATM")
-			{
-				jobType = jobType.UseATM;
-			}
-		}
-		else if (jobString == "HackSomething")
-		{
-			jobType = jobType.HackSomething;
 		}
 		return jobType;
 	}
@@ -11572,19 +11640,20 @@ public class Agent : PlayfieldObject
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
 					Agent agent = this.gc.playerAgentList[j];
-					Debug.Log(string.Concat(new object[]
-					{
-						"Suicide Coop: ",
-						agent,
-						" - ",
-						agent.dead.ToString(),
-						" - ",
-						agent.finishedLevelImmediate.ToString(),
-						" - ",
-						agent.suicided.ToString(),
-						" - ",
-						agent.isPlayer
-					}));
+					string[] array = new string[10];
+					array[0] = "Suicide Coop: ";
+					int num = 1;
+					Agent agent2 = agent;
+					array[num] = ((agent2 != null) ? agent2.ToString() : null);
+					array[2] = " - ";
+					array[3] = agent.dead.ToString();
+					array[4] = " - ";
+					array[5] = agent.finishedLevelImmediate.ToString();
+					array[6] = " - ";
+					array[7] = agent.suicided.ToString();
+					array[8] = " - ";
+					array[9] = agent.isPlayer.ToString();
+					Debug.Log(string.Concat(array));
 					if (((!agent.dead && !agent.teleporting) || agent.finishedLevelImmediate) && !agent.suicided)
 					{
 						agent.finishedLevel = false;
@@ -11780,6 +11849,7 @@ public class Agent : PlayfieldObject
 		{
 			this.hasEmployer = false;
 			this.employer = null;
+			this.oma.cantDoMoreTasks = false;
 			return;
 		}
 		if (this.relationships.CanJoinParty(myEmployer))
@@ -12305,162 +12375,165 @@ public class Agent : PlayfieldObject
 			type = this.curTraversable;
 		}
 		this.curTraversable = type;
-		uint num14 = <PrivateImplementationDetails>.ComputeStringHash(type);
-		if (num14 <= 1269245059U)
+		if (type != null)
 		{
-			if (num14 <= 575162590U)
+			uint num14 = <PrivateImplementationDetails>.ComputeStringHash(type);
+			if (num14 <= 1269245059U)
 			{
-				if (num14 != 389688290U)
+				if (num14 <= 575162590U)
 				{
-					if (num14 == 575162590U)
+					if (num14 != 389688290U)
 					{
-						if (type == "TraverseAll")
+						if (num14 == 575162590U)
 						{
-							num13 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6 | num10 | num11 | num12;
+							if (type == "TraverseAll")
+							{
+								num13 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6 | num10 | num11 | num12;
+							}
 						}
 					}
-				}
-				else if (type == "AvoidFireSpewer")
-				{
-					if (this.ownerID == 0 && this.employer == null)
-					{
-						num13 = num | num2 | num3 | num9 | num4 | num7 | num10 | num11 | num12;
-					}
-					else
-					{
-						num13 = num | num2 | num3 | num9 | num5 | num4 | num7 | num10 | num11 | num12;
-					}
-				}
-			}
-			else if (num14 != 817315518U)
-			{
-				if (num14 == 1269245059U)
-				{
-					if (type == "IgnoreFireSpewer")
+					else if (type == "AvoidFireSpewer")
 					{
 						if (this.ownerID == 0 && this.employer == null)
 						{
-							num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
+							num13 = num | num2 | num3 | num9 | num4 | num7 | num10 | num11 | num12;
 						}
 						else
 						{
-							num13 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
+							num13 = num | num2 | num3 | num9 | num5 | num4 | num7 | num10 | num11 | num12;
 						}
 					}
 				}
-			}
-			else if (type == "AttackingDangerousObject")
-			{
-				num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11 | num12;
-			}
-		}
-		else if (num14 <= 1978093951U)
-		{
-			if (num14 != 1490954098U)
-			{
-				if (num14 == 1978093951U)
+				else if (num14 != 817315518U)
 				{
-					if (type == "NoDoors")
+					if (num14 == 1269245059U)
+					{
+						if (type == "IgnoreFireSpewer")
+						{
+							if (this.ownerID == 0 && this.employer == null)
+							{
+								num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
+							}
+							else
+							{
+								num13 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
+							}
+						}
+					}
+				}
+				else if (type == "AttackingDangerousObject")
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11 | num12;
+				}
+			}
+			else if (num14 <= 1978093951U)
+			{
+				if (num14 != 1490954098U)
+				{
+					if (num14 == 1978093951U)
+					{
+						if (type == "NoDoors")
+						{
+							num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
+						}
+					}
+				}
+				else if (type == "Normal")
+				{
+					if (this.mostRecentGoalCode == goalType.WalkToExit)
+					{
+						if (this.enforcer)
+						{
+							num13 = num | num2 | num3 | num9 | num5 | num6 | num11;
+						}
+						else
+						{
+							num13 = num | num2 | num3;
+						}
+					}
+					else if (this.walkingToPlayerFirstTime)
+					{
+						num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
+					}
+					else if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
+					{
+						if (this.firefighter || this.retreatedDesperate)
+						{
+							num13 = num | num2 | num3 | num9 | num5 | num6 | num11 | num10;
+						}
+						else if (this.retreatedIndoors)
+						{
+							num13 = num | num2 | num3 | num9 | num5 | num11 | num10;
+						}
+						else if (this.defaultGoalCode == goalType.Swim)
+						{
+							num13 = num | num2 | num3 | num11 | num10;
+						}
+						else
+						{
+							num13 = num | num2 | num3 | num11;
+						}
+					}
+					else if (this.ownerID == 0 && this.employer == null && !this.zombified && !this.isMayor && !this.guardingMayor)
+					{
+						if (this.firefighter && this.mostRecentGoalCode == goalType.FindFire)
+						{
+							num13 = num | num2 | num3 | num9 | num5 | num6 | num11;
+						}
+						else if (this.defaultGoalCode == goalType.Swim)
+						{
+							num13 = num | num2 | num3 | num10;
+						}
+						else
+						{
+							num13 = num | num2 | num3;
+						}
+					}
+					else if (this.employer != null || (this.zombified && this.employer != null))
+					{
+						if (this.enforcer)
+						{
+							num13 = num | num2 | num3 | num9 | num5 | num6 | num8 | num10 | num11;
+						}
+						else
+						{
+							num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
+						}
+					}
+					else if ((this.zombified && this.employer == null) || this.ghost)
+					{
+						num13 = num | num2 | num3 | num9 | num8 | num10 | num11 | num12;
+					}
+					else if (this.defaultGoalCode == goalType.Swim)
+					{
+						num13 = num | num2 | num3 | num9 | num5 | num11 | num10;
+					}
+					else
+					{
+						num13 = num | num2 | num3 | num9 | num5 | num11;
+					}
+				}
+			}
+			else if (num14 != 3680667918U)
+			{
+				if (num14 == 3793897641U)
+				{
+					if (type == "AttackFlee")
 					{
 						num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
 					}
 				}
 			}
-			else if (type == "Normal")
+			else if (type == "NoLasers")
 			{
-				if (this.mostRecentGoalCode == goalType.WalkToExit)
+				if (this.ownerID == 0 && this.employer == null)
 				{
-					if (this.enforcer)
-					{
-						num13 = num | num2 | num3 | num9 | num5 | num6 | num11;
-					}
-					else
-					{
-						num13 = num | num2 | num3;
-					}
-				}
-				else if (this.walkingToPlayerFirstTime)
-				{
-					num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
-				}
-				else if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
-				{
-					if (this.firefighter || this.retreatedDesperate)
-					{
-						num13 = num | num2 | num3 | num9 | num5 | num6 | num11 | num10;
-					}
-					else if (this.retreatedIndoors)
-					{
-						num13 = num | num2 | num3 | num9 | num5 | num11 | num10;
-					}
-					else if (this.defaultGoalCode == goalType.Swim)
-					{
-						num13 = num | num2 | num3 | num11 | num10;
-					}
-					else
-					{
-						num13 = num | num2 | num3 | num11;
-					}
-				}
-				else if (this.ownerID == 0 && this.employer == null && !this.zombified && !this.isMayor && !this.guardingMayor)
-				{
-					if (this.firefighter && this.mostRecentGoalCode == goalType.FindFire)
-					{
-						num13 = num | num2 | num3 | num9 | num5 | num6 | num11;
-					}
-					else if (this.defaultGoalCode == goalType.Swim)
-					{
-						num13 = num | num2 | num3 | num10;
-					}
-					else
-					{
-						num13 = num | num2 | num3;
-					}
-				}
-				else if (this.employer != null || (this.zombified && this.employer != null))
-				{
-					if (this.enforcer)
-					{
-						num13 = num | num2 | num3 | num9 | num5 | num6 | num8 | num10 | num11;
-					}
-					else
-					{
-						num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
-					}
-				}
-				else if ((this.zombified && this.employer == null) || this.ghost)
-				{
-					num13 = num | num2 | num3 | num9 | num8 | num10 | num11 | num12;
-				}
-				else if (this.defaultGoalCode == goalType.Swim)
-				{
-					num13 = num | num2 | num3 | num9 | num5 | num11 | num10;
+					num13 = num | num2 | num3 | num9 | num4 | num7 | num8 | num10 | num11 | num12;
 				}
 				else
 				{
-					num13 = num | num2 | num3 | num9 | num5 | num11;
+					num13 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8 | num10 | num11 | num12;
 				}
-			}
-		}
-		else if (num14 != 3680667918U)
-		{
-			if (num14 == 3793897641U)
-			{
-				if (type == "AttackFlee")
-				{
-					num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
-				}
-			}
-		}
-		else if (type == "NoLasers")
-		{
-			if (this.ownerID == 0 && this.employer == null)
-			{
-				num13 = num | num2 | num3 | num9 | num4 | num7 | num8 | num10 | num11 | num12;
-			}
-			else
-			{
-				num13 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8 | num10 | num11 | num12;
 			}
 		}
 		this.pathSeeker.traversableTags = num13;
@@ -12562,7 +12635,7 @@ public class Agent : PlayfieldObject
 	{
 		if (this.isPlayer > 0)
 		{
-			Debug.Log(string.Concat(new object[] { "AgentFell: ", this, " - ", this.health }));
+			Debug.Log("AgentFell: " + ((this != null) ? this.ToString() : null) + " - " + this.health.ToString());
 		}
 		bool canTakeHealth = true;
 		if (this.health <= 0f && this.resurrect)
@@ -12576,7 +12649,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isPlayer > 0 && !this.finishedLevel)
 		{
-			Debug.Log(string.Concat(new object[] { "AgentFell2: ", this, " - ", this.health }));
+			Debug.Log("AgentFell2: " + ((this != null) ? this.ToString() : null) + " - " + this.health.ToString());
 			if (this.health > 0f)
 			{
 				this.deathMethod = "FellInHole";
@@ -12948,7 +13021,7 @@ public class Agent : PlayfieldObject
 			Agent agent = this.gc.agentList[i];
 			if (agent.hasEmployer && agent.employer == this)
 			{
-				agent.relationships.SetRel(this.employer, "Aligned");
+				agent.relationships.SetRel(this.employer, "Loyal");
 				agent.relationships.SetRelHate(this.employer, 0);
 			}
 		}
@@ -13174,7 +13247,7 @@ public class Agent : PlayfieldObject
 			{
 				if (this.playerUniqueNum != 0 && base.name == "PlayerrX")
 				{
-					base.name = "Playerr" + this.playerUniqueNum;
+					base.name = "Playerr" + this.playerUniqueNum.ToString();
 				}
 			}
 			else
@@ -13192,7 +13265,10 @@ public class Agent : PlayfieldObject
 					}
 					else if (base.name == "PlayerrX")
 					{
-						base.name = string.Concat(new object[] { this.agentName, " (", this.objectNetID, ")" });
+						string agentName = this.agentName;
+						string text = " (";
+						NetworkInstanceId objectNetID = this.objectNetID;
+						base.name = agentName + text + objectNetID.ToString() + ")";
 					}
 				}
 				if (this.gc.serverPlayer && this.oma.mindControlled && !this.mindControlAgent.localPlayer)
@@ -13335,7 +13411,9 @@ public class Agent : PlayfieldObject
 							{
 								this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent2.objectNetID, "Firefighter", false);
 							}
-							Debug.Log("Set Arsonist: " + agent2);
+							string text2 = "Set Arsonist: ";
+							Agent agent3 = agent2;
+							Debug.Log(text2 + ((agent3 != null) ? agent3.ToString() : null));
 						}
 					}
 				}
@@ -13369,10 +13447,10 @@ public class Agent : PlayfieldObject
 						{
 							for (int l = 0; l < this.gc.agentList.Count; l++)
 							{
-								Agent agent3 = this.gc.agentList[l];
-								if (this.movement.InVisionBounds(agent3) && agent3.movement.HasLOSAgent(this))
+								Agent agent4 = this.gc.agentList[l];
+								if (this.movement.InVisionBounds(agent4) && agent4.movement.HasLOSAgent(this))
 								{
-									agent3.noRecognizeMusician = true;
+									agent4.noRecognizeMusician = true;
 								}
 							}
 							this.bodyguardedSetNonFans = true;
@@ -13380,21 +13458,21 @@ public class Agent : PlayfieldObject
 						this.bodyguardedFanTimeWindow2 = 0.4f;
 						for (int m = 0; m < this.gc.agentList.Count; m++)
 						{
-							Agent agent4 = this.gc.agentList[m];
-							if (!agent4.dead && !agent4.zombified && !agent4.inCombat && !this.invisible && !agent4.invisible && !agent4.electronic && !agent4.mechEmpty && !agent4.beast && agent4.isPlayer == 0 && !agent4.hasEmployer && !agent4.isMayor && !agent4.ghost && this.prisoner == agent4.prisoner && agent4.questGiverQuest == null && agent4.questEnderQuest == null && agent4.rescueForQuest == null && agent4.slaveOwners.Count == 0 && !agent4.inhuman && !agent4.noRecognizeMusician && !agent4.oma.secretWerewolf && agent4.jobCode == jobType.None && agent4.investigation == 0)
+							Agent agent5 = this.gc.agentList[m];
+							if (!agent5.dead && !agent5.zombified && !agent5.inCombat && !this.invisible && !agent5.invisible && !agent5.electronic && !agent5.mechEmpty && !agent5.beast && agent5.isPlayer == 0 && !agent5.hasEmployer && !agent5.isMayor && !agent5.ghost && this.prisoner == agent5.prisoner && agent5.questGiverQuest == null && agent5.questEnderQuest == null && agent5.rescueForQuest == null && agent5.slaveOwners.Count == 0 && !agent5.inhuman && !agent5.noRecognizeMusician && !agent5.oma.secretWerewolf && agent5.jobCode == jobType.None && agent5.investigation == 0)
 							{
-								relStatus relCode2 = agent4.relationships.GetRelCode(this);
-								relStatus relCode3 = agent4.relationships.GetRelCode(this.employer);
-								if (relCode2 != relStatus.Hostile && relCode2 != relStatus.Annoyed && relCode2 != relStatus.Submissive && relCode3 != relStatus.Hostile && relCode3 != relStatus.Annoyed && relCode3 != relStatus.Submissive && Vector2.Distance(this.curPosition, agent4.curPosition) < agent4.LOSRange / this.hardToSeeFromDistance && agent4 != this && !agent4.relationships.GetRelationship(this).secretHate && !agent4.relationships.GetRelationship(this.employer).secretHate && agent4.agentName != "Slavemaster" && agent4.movement.HasLOSAgent(this) && agent4.CanUnderstandEachOther(this, true, false))
+								relStatus relCode2 = agent5.relationships.GetRelCode(this);
+								relStatus relCode3 = agent5.relationships.GetRelCode(this.employer);
+								if (relCode2 != relStatus.Hostile && relCode2 != relStatus.Annoyed && relCode2 != relStatus.Submissive && relCode3 != relStatus.Hostile && relCode3 != relStatus.Annoyed && relCode3 != relStatus.Submissive && Vector2.Distance(this.curPosition, agent5.curPosition) < agent5.LOSRange / this.hardToSeeFromDistance && agent5 != this && !agent5.relationships.GetRelationship(this).secretHate && !agent5.relationships.GetRelationship(this.employer).secretHate && agent5.agentName != "Slavemaster" && agent5.movement.HasLOSAgent(this) && agent5.CanUnderstandEachOther(this, true, false))
 								{
-									agent4.relationships.SetRel(this, "Aligned");
-									agent4.relationships.SetRel(this.employer, "Loyal");
-									agent4.relationships.StartCoroutine(agent4.relationships.joinPartyDelay(this, ""));
-									agent4.SayDialogue("FanJoinParty");
-									this.gc.audioHandler.Play(agent4, "AgentJoin");
+									agent5.relationships.SetRel(this, "Aligned");
+									agent5.relationships.SetRel(this.employer, "Loyal");
+									agent5.relationships.StartCoroutine(agent5.relationships.joinPartyDelay(this, ""));
+									agent5.SayDialogue("FanJoinParty");
+									this.gc.audioHandler.Play(agent5, "AgentJoin");
 									this.bodyguardedFanTimeWindow = 0f;
 									this.bodyguardedFanTimeWindow2 = 0f;
-									agent4.StartCoroutine(agent4.SetWalkingToPlayerFirstTime());
+									agent5.StartCoroutine(agent5.SetWalkingToPlayerFirstTime());
 									break;
 								}
 							}
@@ -13405,31 +13483,31 @@ public class Agent : PlayfieldObject
 			if (this.bodyguardedReward != 0 && Vector2.Distance(this.curPosition, this.employer.curPosition) < 2f && !this.walking && !this.inCombat)
 			{
 				this.SayDialogue("BodyguardedReward");
-				string text = "";
+				string text3 = "";
 				int num2 = 0;
 				switch (this.bodyguardedReward)
 				{
 				case 1:
-					text = "Money";
+					text3 = "Money";
 					num2 = global::UnityEngine.Random.Range(10, 50);
 					break;
 				case 2:
-					text = this.gc.rnd.RandomSelect("ShopkeeperRewards", "Items");
-					text = this.inventory.SwapWeaponTypes(text);
+					text3 = this.gc.rnd.RandomSelect("ShopkeeperRewards", "Items");
+					text3 = this.inventory.SwapWeaponTypes(text3);
 					num2 = 0;
 					break;
 				case 3:
-					text = this.gc.Choose<string>("Syringe", this.gc.rnd.RandomSelect(this.gc.Choose<string>("Drugs2", "Drugs3", Array.Empty<string>()), "Items"), new string[] { this.gc.rnd.RandomSelect(this.gc.Choose<string>("Drugs2", "Drugs3", Array.Empty<string>()), "Items") });
+					text3 = this.gc.Choose<string>("Syringe", this.gc.rnd.RandomSelect(this.gc.Choose<string>("Drugs2", "Drugs3", Array.Empty<string>()), "Items"), new string[] { this.gc.rnd.RandomSelect(this.gc.Choose<string>("Drugs2", "Drugs3", Array.Empty<string>()), "Items") });
 					num2 = 1;
 					break;
 				case 4:
-					text = this.gc.Choose<string>("Beer", "Whiskey", new string[] { "Cocktail" });
+					text3 = this.gc.Choose<string>("Beer", "Whiskey", new string[] { "Cocktail" });
 					num2 = 1;
 					break;
 				}
 				this.bodyguardedReward = 0;
 				InvItem invItem2 = new InvItem();
-				invItem2.invItemName = text;
+				invItem2.invItemName = text3;
 				invItem2.ItemSetup(false);
 				if (num2 == 0)
 				{
@@ -13449,11 +13527,11 @@ public class Agent : PlayfieldObject
 				this.relationships.AddRelHate(this.employer, 5);
 				for (int n = 0; n < this.gc.agentList.Count; n++)
 				{
-					Agent agent5 = this.gc.agentList[n];
-					if (agent5.hasEmployer && agent5.employer == this)
+					Agent agent6 = this.gc.agentList[n];
+					if (agent6.hasEmployer && agent6.employer == this)
 					{
-						agent5.relationships.SetRel(this.employer, "Hateful");
-						agent5.relationships.AddRelHate(this.employer, 5);
+						agent6.relationships.SetRel(this.employer, "Hateful");
+						agent6.relationships.AddRelHate(this.employer, 5);
 					}
 				}
 				this.wontFlee = true;
@@ -13502,20 +13580,20 @@ public class Agent : PlayfieldObject
 						if (this.bodyguardedNeed == "UseToilet" || this.bodyguardedNeed == "UseATM")
 						{
 							bool flag4 = false;
-							string text2 = "";
+							string text4 = "";
 							if (this.bodyguardedNeed == "UseToilet")
 							{
-								text2 = "Toilet";
+								text4 = "Toilet";
 							}
 							else if (this.bodyguardedNeed == "UseATM")
 							{
-								text2 = "ATMMachine";
+								text4 = "ATMMachine";
 							}
 							int num4 = 0;
 							while (num4 < this.gc.objectRealList.Count)
 							{
 								ObjectReal objectReal = this.gc.objectRealList[num4];
-								if (objectReal.objectName == text2 && !objectReal.destroyed && objectReal.functional)
+								if (objectReal.objectName == text4 && !objectReal.destroyed && objectReal.functional)
 								{
 									if (Vector2.Distance(objectReal.tr.position, this.tr.position) > 10f)
 									{
@@ -13541,24 +13619,24 @@ public class Agent : PlayfieldObject
 						else if (this.bodyguardedNeed == "GetSupplies" || this.bodyguardedNeed == "GetDrugs" || this.bodyguardedNeed == "GetDrink")
 						{
 							bool flag5 = false;
-							string text3 = "";
+							string text5 = "";
 							bool flag6 = false;
 							if (this.bodyguardedNeed == "GetSupplies")
 							{
-								text3 = "Shopkeeper";
+								text5 = "Shopkeeper";
 							}
 							else if (this.bodyguardedNeed == "GetDrugs")
 							{
-								text3 = "DrugDealer";
+								text5 = "DrugDealer";
 							}
 							else if (this.bodyguardedNeed == "GetDrink")
 							{
-								text3 = "Bartender";
+								text5 = "Bartender";
 							}
 							for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 							{
-								Agent agent6 = this.gc.agentList[num5];
-								if (agent6.agentName == text3 && agent6.hasEmployer)
+								Agent agent7 = this.gc.agentList[num5];
+								if (agent7.agentName == text5 && agent7.hasEmployer)
 								{
 									flag6 = true;
 									break;
@@ -13568,14 +13646,14 @@ public class Agent : PlayfieldObject
 							{
 								for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 								{
-									Agent agent7 = this.gc.agentList[num6];
-									if (agent7.agentName == text3 && !agent7.dead && agent7.prisoner == 0 && agent7.startingChunkRealDescription != "DeportationCenter")
+									Agent agent8 = this.gc.agentList[num6];
+									if (agent8.agentName == text5 && !agent8.dead && agent8.prisoner == 0 && agent8.startingChunkRealDescription != "DeportationCenter")
 									{
-										relStatus relCode4 = this.relationships.GetRelCode(agent7);
-										relStatus relCode5 = this.employer.relationships.GetRelCode(agent7);
+										relStatus relCode4 = this.relationships.GetRelCode(agent8);
+										relStatus relCode5 = this.employer.relationships.GetRelCode(agent8);
 										if (relCode4 != relStatus.Annoyed && relCode4 != relStatus.Hostile && relCode5 != relStatus.Annoyed && relCode5 != relStatus.Hostile)
 										{
-											if (Vector2.Distance(agent7.tr.position, this.tr.position) > 10f)
+											if (Vector2.Distance(agent8.tr.position, this.tr.position) > 10f)
 											{
 												flag5 = true;
 												break;
@@ -13612,19 +13690,19 @@ public class Agent : PlayfieldObject
 				{
 					ObjectReal objectReal2 = null;
 					float num7 = 9999f;
-					string text4 = "";
+					string text6 = "";
 					if (this.bodyguardedNeed == "UseToilet")
 					{
-						text4 = "Toilet";
+						text6 = "Toilet";
 					}
 					else if (this.bodyguardedNeed == "UseATM")
 					{
-						text4 = "ATMMachine";
+						text6 = "ATMMachine";
 					}
 					for (int num8 = 0; num8 < this.gc.objectRealList.Count; num8++)
 					{
 						ObjectReal objectReal3 = this.gc.objectRealList[num8];
-						if (objectReal3.objectName == text4 && !objectReal3.destroyed && objectReal3.functional)
+						if (objectReal3.objectName == text6 && !objectReal3.destroyed && objectReal3.functional)
 						{
 							float num9 = Vector2.Distance(this.tr.position, objectReal3.tr.position);
 							if (num9 < num7 && (num9 < 6f || this.bodyguardedDisobey == 1))
@@ -13634,10 +13712,10 @@ public class Agent : PlayfieldObject
 								{
 									for (int num10 = 0; num10 < this.gc.agentList.Count; num10++)
 									{
-										Agent agent8 = this.gc.agentList[num10];
-										if (agent8.startingChunk == objectReal3.startingChunk && agent8.ownerID == objectReal3.owner && agent8.oma.modProtectsProperty != 0)
+										Agent agent9 = this.gc.agentList[num10];
+										if (agent9.startingChunk == objectReal3.startingChunk && agent9.ownerID == objectReal3.owner && agent9.oma.modProtectsProperty != 0)
 										{
-											relStatus relCode6 = agent8.relationships.GetRelCode(this);
+											relStatus relCode6 = agent9.relationships.GetRelCode(this);
 											if ((relCode6 == relStatus.Neutral || relCode6 == relStatus.Annoyed || relCode6 == relStatus.Hostile) && (objectReal3.curTileData.chunkID != this.curTileData.chunkID || !this.gc.tileInfo.IsIndoors(this.curPosition)))
 											{
 												flag7 = false;
@@ -13683,40 +13761,40 @@ public class Agent : PlayfieldObject
 				}
 				else if (this.bodyguardedNeed == "GetSupplies" || this.bodyguardedNeed == "GetDrugs" || this.bodyguardedNeed == "GetDrink")
 				{
-					Agent agent9 = null;
+					Agent agent10 = null;
 					float num11 = 9999f;
-					string text5 = "";
+					string text7 = "";
 					if (this.bodyguardedNeed == "GetSupplies")
 					{
-						text5 = "Shopkeeper";
+						text7 = "Shopkeeper";
 					}
 					else if (this.bodyguardedNeed == "GetDrugs")
 					{
-						text5 = "DrugDealer";
+						text7 = "DrugDealer";
 					}
 					else if (this.bodyguardedNeed == "GetDrink")
 					{
-						text5 = "Bartender";
+						text7 = "Bartender";
 					}
 					for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 					{
-						Agent agent10 = this.gc.agentList[num12];
-						if (agent10.agentName == text5 && !agent10.dead && agent10.prisoner == 0 && agent10.startingChunkRealDescription != "DeportationCenter")
+						Agent agent11 = this.gc.agentList[num12];
+						if (agent11.agentName == text7 && !agent11.dead && agent11.prisoner == 0 && agent11.startingChunkRealDescription != "DeportationCenter")
 						{
-							relStatus relCode7 = this.relationships.GetRelCode(agent10);
-							relStatus relCode8 = this.employer.relationships.GetRelCode(agent10);
+							relStatus relCode7 = this.relationships.GetRelCode(agent11);
+							relStatus relCode8 = this.employer.relationships.GetRelCode(agent11);
 							if (relCode7 != relStatus.Annoyed && relCode7 != relStatus.Hostile && relCode8 != relStatus.Annoyed && relCode8 != relStatus.Hostile)
 							{
-								float num13 = Vector2.Distance(this.tr.position, agent10.tr.position);
+								float num13 = Vector2.Distance(this.tr.position, agent11.tr.position);
 								if (num13 < num11 && (num13 < 6f || this.bodyguardedDisobey == 1))
 								{
 									num11 = num13;
-									agent9 = agent10;
+									agent10 = agent11;
 								}
 							}
 						}
 					}
-					if (num11 < 6f || (this.bodyguardedDisobey == 1 && agent9 != null))
+					if (num11 < 6f || (this.bodyguardedDisobey == 1 && agent10 != null))
 					{
 						this.job = this.bodyguardedNeed;
 						if (this.bodyguardedNeed == "GetSupplies")
@@ -13732,18 +13810,18 @@ public class Agent : PlayfieldObject
 							this.jobCode = jobType.GetDrink;
 						}
 						base.StartCoroutine(this.ChangeJobBig(""));
-						this.assignedPos = agent9.tr.position;
+						this.assignedPos = agent10.tr.position;
 						this.assignedObject = null;
-						this.assignedAgent = agent9.playfieldObjectAgent;
+						this.assignedAgent = agent10.playfieldObjectAgent;
 						this.bodyguardedFilledNeed = true;
 						this.bodyguardedNeed = "";
 						if (this.bodyguardedDisobey == 1)
 						{
 							this.bodyguardedDisobey = 2;
 						}
-						if (agent9.oma.modProtectsProperty > 0)
+						if (agent10.oma.modProtectsProperty > 0)
 						{
-							this.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent9, this);
+							this.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent10, this);
 						}
 					}
 					else if (this.bodyguardedDisobey == 1)
@@ -13767,11 +13845,11 @@ public class Agent : PlayfieldObject
 							this.relationships.AddRelHate(this.employer, 5);
 							for (int num14 = 0; num14 < this.gc.agentList.Count; num14++)
 							{
-								Agent agent11 = this.gc.agentList[num14];
-								if (agent11.hasEmployer && agent11.employer == this)
+								Agent agent12 = this.gc.agentList[num14];
+								if (agent12.hasEmployer && agent12.employer == this)
 								{
-									agent11.relationships.SetRel(this.employer, "Hateful");
-									agent11.relationships.AddRelHate(this.employer, 5);
+									agent12.relationships.SetRel(this.employer, "Hateful");
+									agent12.relationships.AddRelHate(this.employer, 5);
 								}
 							}
 							this.SayDialogue("BodyguardedMutiny", true);
@@ -13816,14 +13894,14 @@ public class Agent : PlayfieldObject
 			List<Agent> playerAgentList = this.gc.playerAgentList;
 			for (int num15 = 0; num15 < playerAgentList.Count; num15++)
 			{
-				Agent agent12 = playerAgentList[num15];
-				if (agent12.statusEffects.hasTrait("WerewolfAwareness") && agent12.localPlayer && !agent12.dead && !agent12.ghost)
+				Agent agent13 = playerAgentList[num15];
+				if (agent13.statusEffects.hasTrait("WerewolfAwareness") && agent13.localPlayer && !agent13.dead && !agent13.ghost)
 				{
 					this.timeSinceWerewolfAlert += Time.deltaTime;
-					float num16 = Vector2.Distance(agent12.curPosition, this.curPosition);
+					float num16 = Vector2.Distance(agent13.curPosition, this.curPosition);
 					if (num16 < 9f && this.timeSinceWerewolfAlert >= Mathf.Clamp(num16 / 3f, 0.5f, 5f))
 					{
-						this.gc.spawnerMain.SpawnStateIndicator(agent12, "WerewolfAwareness");
+						this.gc.spawnerMain.SpawnStateIndicator(agent13, "WerewolfAwareness");
 						this.timeSinceWerewolfAlert = 0f;
 					}
 				}
@@ -13944,16 +14022,16 @@ public class Agent : PlayfieldObject
 		{
 			if (this.gc.coopMode)
 			{
-				Agent agent13 = null;
+				Agent agent14 = null;
 				if (this.isPlayer == 1)
 				{
-					agent13 = this.gc.playerAgent2;
+					agent14 = this.gc.playerAgent2;
 				}
 				else if (this.isPlayer == 2)
 				{
-					agent13 = this.gc.playerAgent;
+					agent14 = this.gc.playerAgent;
 				}
-				if (Vector2.Distance(this.tr.position, agent13.tr.position) > 13.44f && !this.finishedLevel && !agent13.finishedLevel)
+				if (Vector2.Distance(this.tr.position, agent14.tr.position) > 13.44f && !this.finishedLevel && !agent14.finishedLevel)
 				{
 					this.TeleportToOtherPlayer();
 				}
@@ -14099,10 +14177,10 @@ public class Agent : PlayfieldObject
 						{
 							for (int num26 = 0; num26 < this.gc.playerAgentList.Count; num26++)
 							{
-								Agent agent14 = this.gc.playerAgentList[num26];
-								if (agent14.isPlayer != 1)
+								Agent agent15 = this.gc.playerAgentList[num26];
+								if (agent15.isPlayer != 1)
 								{
-									List<InvItem> invItemList2 = agent14.inventory.InvItemList;
+									List<InvItem> invItemList2 = agent15.inventory.InvItemList;
 									int count2 = invItemList2.Count;
 									for (int num27 = 0; num27 < count2; num27++)
 									{
@@ -15098,21 +15176,24 @@ public class Agent : PlayfieldObject
 					this.CheckSaveWorldData();
 					return;
 				}
-				Debug.LogError(string.Concat(new object[]
-				{
-					"Agent went out of bounds: ",
-					this,
-					" - ",
-					this.tr.position,
-					" - ",
-					this.startingChunkWander,
-					" - ",
-					this.startingChunkWanderReal,
-					" - ",
-					this.gc.streamingWorldController.destroyingChunkReal,
-					" - ",
-					(this.startingChunkWanderReal == this.gc.streamingWorldController.destroyingChunkReal).ToString()
-				}));
+				string[] array = new string[12];
+				array[0] = "Agent went out of bounds: ";
+				array[1] = ((this != null) ? this.ToString() : null);
+				array[2] = " - ";
+				array[3] = this.tr.position.ToString();
+				array[4] = " - ";
+				array[5] = this.startingChunkWander.ToString();
+				array[6] = " - ";
+				int num3 = 7;
+				Chunk chunk = this.startingChunkWanderReal;
+				array[num3] = ((chunk != null) ? chunk.ToString() : null);
+				array[8] = " - ";
+				int num4 = 9;
+				Chunk destroyingChunkReal = this.gc.streamingWorldController.destroyingChunkReal;
+				array[num4] = ((destroyingChunkReal != null) ? destroyingChunkReal.ToString() : null);
+				array[10] = " - ";
+				array[11] = (this.startingChunkWanderReal == this.gc.streamingWorldController.destroyingChunkReal).ToString();
+				Debug.LogError(string.Concat(array));
 				this.CheckSaveWorldData();
 				this.brainUpdate.TurnOnCollision();
 				this.gc.poolsScene.ResetAgent(this);

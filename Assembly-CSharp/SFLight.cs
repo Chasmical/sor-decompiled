@@ -200,7 +200,7 @@ public class SFLight : MonoBehaviour
 		}
 		if (num >= SFLight.vertexArrays.Length)
 		{
-			Debug.LogError("SFSS: Maximum vertexes per light exceeded. (" + num2 + ")");
+			Debug.LogError("SFSS: Maximum vertexes per light exceeded. (" + num2.ToString() + ")");
 			return null;
 		}
 		if (SFLight.vertexArrays[num] == null)

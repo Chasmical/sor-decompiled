@@ -74,101 +74,104 @@ public class SpecialAbilityIndicator : MonoBehaviour
 	{
 		if (this.playfieldObject != myObject || !this.image.enabled)
 		{
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbilityType);
-			if (num <= 2061591163U)
+			if (specialAbilityType != null)
 			{
-				if (num <= 498879471U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(specialAbilityType);
+				if (num <= 2061591163U)
 				{
-					if (num != 375072429U)
+					if (num <= 498879471U)
 					{
-						if (num == 498879471U)
+						if (num != 375072429U)
 						{
-							if (specialAbilityType == "Bite")
+							if (num == 498879471U)
 							{
-								this.image.sprite = SpecialAbilityIndicator.biteSpr;
+								if (specialAbilityType == "Bite")
+								{
+									this.image.sprite = SpecialAbilityIndicator.biteSpr;
+								}
+							}
+						}
+						else if (specialAbilityType == "WaterCannon")
+						{
+							this.image.sprite = SpecialAbilityIndicator.waterCannonSpr;
+						}
+					}
+					else if (num != 897408417U)
+					{
+						if (num != 1933255657U)
+						{
+							if (num == 2061591163U)
+							{
+								if (specialAbilityType == "Cannibalize")
+								{
+									this.image.sprite = SpecialAbilityIndicator.cannibalizeSpr;
+								}
+							}
+						}
+						else if (specialAbilityType == "Handcuffs")
+						{
+							this.image.sprite = SpecialAbilityIndicator.arrestSpr;
+						}
+					}
+					else if (specialAbilityType == "Enslave")
+					{
+						this.image.sprite = SpecialAbilityIndicator.enslaveSpr;
+					}
+				}
+				else if (num <= 3200209426U)
+				{
+					if (num != 3040901632U)
+					{
+						if (num == 3200209426U)
+						{
+							if (specialAbilityType == "Toss")
+							{
+								this.image.sprite = SpecialAbilityIndicator.tossSpr;
 							}
 						}
 					}
-					else if (specialAbilityType == "WaterCannon")
+					else if (specialAbilityType == "Steal")
 					{
-						this.image.sprite = SpecialAbilityIndicator.waterCannonSpr;
+						this.image.sprite = SpecialAbilityIndicator.stealSpr;
 					}
 				}
-				else if (num != 897408417U)
+				else if (num != 3428428504U)
 				{
-					if (num != 1933255657U)
+					if (num != 3474116847U)
 					{
-						if (num == 2061591163U)
+						if (num == 4209763930U)
 						{
-							if (specialAbilityType == "Cannibalize")
+							if (specialAbilityType == "Chloroform")
 							{
-								this.image.sprite = SpecialAbilityIndicator.cannibalizeSpr;
+								this.image.sprite = SpecialAbilityIndicator.chloroformSpr;
 							}
 						}
 					}
-					else if (specialAbilityType == "Handcuffs")
+					else if (specialAbilityType == "Possess")
 					{
-						this.image.sprite = SpecialAbilityIndicator.arrestSpr;
+						this.image.sprite = SpecialAbilityIndicator.possessSpr;
 					}
 				}
-				else if (specialAbilityType == "Enslave")
+				else if (specialAbilityType == "MechTransform")
 				{
-					this.image.sprite = SpecialAbilityIndicator.enslaveSpr;
+					this.image.sprite = SpecialAbilityIndicator.mechTransformSpr;
 				}
 			}
-			else if (num <= 3200209426U)
+			if (extraInfo != null)
 			{
-				if (num != 3040901632U)
+				if (extraInfo == "Innocent")
 				{
-					if (num == 3200209426U)
-					{
-						if (specialAbilityType == "Toss")
-						{
-							this.image.sprite = SpecialAbilityIndicator.tossSpr;
-						}
-					}
+					this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
+					goto IL_02AD;
 				}
-				else if (specialAbilityType == "Steal")
-				{
-					this.image.sprite = SpecialAbilityIndicator.stealSpr;
-				}
-			}
-			else if (num != 3428428504U)
-			{
-				if (num != 3474116847U)
-				{
-					if (num == 4209763930U)
-					{
-						if (specialAbilityType == "Chloroform")
-						{
-							this.image.sprite = SpecialAbilityIndicator.chloroformSpr;
-						}
-					}
-				}
-				else if (specialAbilityType == "Possess")
-				{
-					this.image.sprite = SpecialAbilityIndicator.possessSpr;
-				}
-			}
-			else if (specialAbilityType == "MechTransform")
-			{
-				this.image.sprite = SpecialAbilityIndicator.mechTransformSpr;
-			}
-			if (!(extraInfo == "Innocent"))
-			{
-				if (!(extraInfo == "Guilty"))
+				if (extraInfo == "Guilty")
 				{
 					this.image.color = Color.white;
-				}
-				else
-				{
-					this.image.color = Color.white;
+					goto IL_02AD;
 				}
 			}
-			else
-			{
-				this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
-			}
+			this.image.color = Color.white;
+			IL_02AD:
 			this.image.enabled = true;
 			this.playfieldObject = myObject;
 			this.animator.enabled = true;

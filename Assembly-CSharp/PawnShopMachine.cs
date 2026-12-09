@@ -216,25 +216,28 @@ public class PawnShopMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "IncreasePawnShopMachinePrices")
+		if (buttonText != null)
 		{
-			this.gc.audioHandler.Play(this.interactingAgent, "Success");
-			this.IncreasePawnShopMachinePrices(this.interactingAgent);
-			base.StopInteraction();
-			return;
+			if (buttonText == "IncreasePawnShopMachinePrices")
+			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
+				this.IncreasePawnShopMachinePrices(this.interactingAgent);
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "SellItems")
+			{
+				this.SellItems();
+				return;
+			}
 		}
-		if (!(buttonText == "SellItems"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.SellItems();
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "IncreasePawnShopMachinePrices"))
 			{

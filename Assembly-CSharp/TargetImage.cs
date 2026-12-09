@@ -13,11 +13,14 @@ public class TargetImage : MonoBehaviour
 
 	public MeshRenderer meshRenderer;
 
+	public Collider2D collider;
+
 	private void Awake()
 	{
 		this.tr = base.transform;
 		this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
 		this.meshRenderer = this.spr.GetComponent<MeshRenderer>();
+		this.collider = base.GetComponent<Collider2D>();
 	}
 
 	private void Start()

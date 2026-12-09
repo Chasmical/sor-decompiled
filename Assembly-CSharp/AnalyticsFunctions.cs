@@ -57,7 +57,7 @@ public class AnalyticsFunctions : MonoBehaviour
 							{ "deathMethod", deathMethod },
 							{
 								"skillLevel",
-								"L_" + this.gc.sessionData.skillLevel[i]
+								"L_" + this.gc.sessionData.skillLevel[i].ToString()
 							},
 							{
 								"killed",
@@ -128,7 +128,7 @@ public class AnalyticsFunctions : MonoBehaviour
 							{ "deathMethod", deathMethod },
 							{
 								"skillLevel",
-								"L_" + this.gc.sessionData.skillLevel[i]
+								"L_" + this.gc.sessionData.skillLevel[i].ToString()
 							},
 							{
 								"killed",
@@ -194,11 +194,11 @@ public class AnalyticsFunctions : MonoBehaviour
 						{
 							text = agent.statusEffects.TraitList[agent.statusEffects.TraitList.Count - 1].traitName;
 						}
-						Analytics.CustomEvent("A_Level_" + this.gc.sessionDataBig.curLevel, new Dictionary<string, object>
+						Analytics.CustomEvent("A_Level_" + this.gc.sessionDataBig.curLevel.ToString(), new Dictionary<string, object>
 						{
 							{
 								"skillLevel",
-								"L_" + this.gc.sessionData.skillLevel[i]
+								"L_" + this.gc.sessionData.skillLevel[i].ToString()
 							},
 							{
 								"timeTaken",
@@ -219,11 +219,11 @@ public class AnalyticsFunctions : MonoBehaviour
 								this.gc.stats.moneySpent[i] + this.gc.sessionData.endStats[i].moneySpent
 							}
 						});
-						Analytics.CustomEvent(agent.agentName + "_Level_" + this.gc.sessionDataBig.curLevel, new Dictionary<string, object>
+						Analytics.CustomEvent(agent.agentName + "_Level_" + this.gc.sessionDataBig.curLevel.ToString(), new Dictionary<string, object>
 						{
 							{
 								"skillLevel",
-								"L_" + this.gc.sessionData.skillLevel[i]
+								"L_" + this.gc.sessionData.skillLevel[i].ToString()
 							},
 							{
 								"timeTaken",

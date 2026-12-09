@@ -1788,175 +1788,178 @@ public class PlayerControl : MonoBehaviour
 	public void SetCantPressGameplayButtons(string myType, int myStatus, int playerNum)
 	{
 		bool flag = false;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
-		if (num <= 1697539806U)
+		if (myType != null)
 		{
-			if (num <= 482366791U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+			if (num <= 1697539806U)
 			{
-				if (num <= 236909357U)
+				if (num <= 482366791U)
 				{
-					if (num != 12978010U)
+					if (num <= 236909357U)
 					{
-						if (num == 236909357U)
+						if (num != 12978010U)
 						{
-							if (myType == "Jump")
+							if (num == 236909357U)
 							{
-								this.cantPressGameplayButtonsJump[playerNum] = myStatus;
+								if (myType == "Jump")
+								{
+									this.cantPressGameplayButtonsJump[playerNum] = myStatus;
+									flag = true;
+								}
+							}
+						}
+						else if (myType == "Menu")
+						{
+							this.cantPressGameplayButtonsPB[playerNum] = myStatus;
+						}
+					}
+					else if (num != 240024604U)
+					{
+						if (num == 482366791U)
+						{
+							if (myType == "Dead")
+							{
+								this.cantPressGameplayButtonsDead[playerNum] = myStatus;
 								flag = true;
 							}
 						}
 					}
-					else if (myType == "Menu")
+					else if (myType == "Electrocuted")
 					{
-						this.cantPressGameplayButtonsPB[playerNum] = myStatus;
-					}
-				}
-				else if (num != 240024604U)
-				{
-					if (num == 482366791U)
-					{
-						if (myType == "Dead")
-						{
-							this.cantPressGameplayButtonsDead[playerNum] = myStatus;
-							flag = true;
-						}
-					}
-				}
-				else if (myType == "Electrocuted")
-				{
-					this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
-					flag = true;
-				}
-			}
-			else if (num <= 512753349U)
-			{
-				if (num != 498879471U)
-				{
-					if (num == 512753349U)
-					{
-						if (myType == "FellInHole")
-						{
-							this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
-							flag = true;
-						}
-					}
-				}
-				else if (myType == "Bite")
-				{
-					this.cantPressGameplayButtonsBite[playerNum] = myStatus;
-					flag = true;
-				}
-			}
-			else if (num != 907767495U)
-			{
-				if (num != 1267838558U)
-				{
-					if (num == 1697539806U)
-					{
-						if (myType == "Teleport")
-						{
-							this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
-							flag = true;
-						}
-					}
-				}
-				else if (myType == "Attract")
-				{
-					this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
-					flag = true;
-				}
-			}
-			else if (myType == "Cinematics")
-			{
-				this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
-				flag = true;
-			}
-		}
-		else if (num <= 2806277909U)
-		{
-			if (num <= 2124726453U)
-			{
-				if (num != 1974461284U)
-				{
-					if (num == 2124726453U)
-					{
-						if (myType == "Enraged")
-						{
-							this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
-							flag = true;
-						}
-					}
-				}
-				else if (myType == "All")
-				{
-					if (myStatus == 0)
-					{
-						this.cantPressButtons = false;
-					}
-					else
-					{
-						this.cantPressButtons = true;
-					}
-				}
-			}
-			else if (num != 2596344995U)
-			{
-				if (num == 2806277909U)
-				{
-					if (myType == "Gameplay")
-					{
-						this.cantPressGameplayButtonsP[playerNum] = myStatus;
-					}
-				}
-			}
-			else if (myType == "Frozen")
-			{
-				this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
-				flag = true;
-			}
-		}
-		else if (num <= 4039147530U)
-		{
-			if (num != 3985696913U)
-			{
-				if (num == 4039147530U)
-				{
-					if (myType == "Trip")
-					{
-						this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
+						this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
 						flag = true;
 					}
 				}
-			}
-			else if (myType == "Charge")
-			{
-				this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
-				flag = true;
-			}
-		}
-		else if (num != 4111629937U)
-		{
-			if (num != 4233618715U)
-			{
-				if (num == 4280068681U)
+				else if (num <= 512753349U)
 				{
-					if (myType == "DizzyB")
+					if (num != 498879471U)
 					{
-						this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
+						if (num == 512753349U)
+						{
+							if (myType == "FellInHole")
+							{
+								this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
+								flag = true;
+							}
+						}
+					}
+					else if (myType == "Bite")
+					{
+						this.cantPressGameplayButtonsBite[playerNum] = myStatus;
 						flag = true;
 					}
 				}
+				else if (num != 907767495U)
+				{
+					if (num != 1267838558U)
+					{
+						if (num == 1697539806U)
+						{
+							if (myType == "Teleport")
+							{
+								this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
+								flag = true;
+							}
+						}
+					}
+					else if (myType == "Attract")
+					{
+						this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
+						flag = true;
+					}
+				}
+				else if (myType == "Cinematics")
+				{
+					this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
+					flag = true;
+				}
 			}
-			else if (myType == "Chatlog")
+			else if (num <= 2806277909U)
 			{
-				this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
+				if (num <= 2124726453U)
+				{
+					if (num != 1974461284U)
+					{
+						if (num == 2124726453U)
+						{
+							if (myType == "Enraged")
+							{
+								this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
+								flag = true;
+							}
+						}
+					}
+					else if (myType == "All")
+					{
+						if (myStatus == 0)
+						{
+							this.cantPressButtons = false;
+						}
+						else
+						{
+							this.cantPressButtons = true;
+						}
+					}
+				}
+				else if (num != 2596344995U)
+				{
+					if (num == 2806277909U)
+					{
+						if (myType == "Gameplay")
+						{
+							this.cantPressGameplayButtonsP[playerNum] = myStatus;
+						}
+					}
+				}
+				else if (myType == "Frozen")
+				{
+					this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (num <= 4039147530U)
+			{
+				if (num != 3985696913U)
+				{
+					if (num == 4039147530U)
+					{
+						if (myType == "Trip")
+						{
+							this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "Charge")
+				{
+					this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (num != 4111629937U)
+			{
+				if (num != 4233618715U)
+				{
+					if (num == 4280068681U)
+					{
+						if (myType == "DizzyB")
+						{
+							this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
+							flag = true;
+						}
+					}
+				}
+				else if (myType == "Chatlog")
+				{
+					this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
+					flag = true;
+				}
+			}
+			else if (myType == "Dizzy")
+			{
+				this.cantPressGameplayButtonsDizzy[playerNum] = myStatus;
 				flag = true;
 			}
-		}
-		else if (myType == "Dizzy")
-		{
-			this.cantPressGameplayButtonsDizzy[playerNum] = myStatus;
-			flag = true;
 		}
 		if (flag)
 		{
@@ -2208,7 +2211,7 @@ public class PlayerControl : MonoBehaviour
 					{
 						this.gc.sessionDataBig.musicVolume += 10;
 					}
-					Debug.Log("Music Vol: " + this.gc.sessionDataBig.musicVolume);
+					Debug.Log("Music Vol: " + this.gc.sessionDataBig.musicVolume.ToString());
 					this.gc.musicVolume = (float)this.gc.sessionDataBig.musicVolume;
 					this.gc.audioHandler.SetMusicVol();
 				}
@@ -2218,7 +2221,7 @@ public class PlayerControl : MonoBehaviour
 					{
 						this.gc.sessionDataBig.musicVolume -= 10;
 					}
-					Debug.Log("Music Vol: " + this.gc.sessionDataBig.musicVolume);
+					Debug.Log("Music Vol: " + this.gc.sessionDataBig.musicVolume.ToString());
 					this.gc.musicVolume = (float)this.gc.sessionDataBig.musicVolume;
 					this.gc.audioHandler.SetMusicVol();
 				}
@@ -2230,7 +2233,7 @@ public class PlayerControl : MonoBehaviour
 					string text = "";
 					if (i > 0)
 					{
-						text += i + 1;
+						text += (i + 1).ToString();
 					}
 					if (this.gc.demoMode && this.rewiredPlayer[i].GetAnyButtonDown())
 					{
@@ -2525,13 +2528,13 @@ public class PlayerControl : MonoBehaviour
 							}
 							if (!Input.GetMouseButtonDown(1) || this.cantRightClick || ((this.mainGUI[i].overInterface || this.worldSpaceGUI[i].overInterface || this.rightClickSuccess) && !this.mainGUI[i].openedQuestSheet))
 							{
-								goto IL_1685;
+								goto IL_1697;
 							}
 							if (this.gc.mainGUI.questSheetScript.openedByPlayer != null)
 							{
 								if (!(this.gc.mainGUI.questSheetScript.openedByPlayer == this.gc.playerAgent))
 								{
-									goto IL_1685;
+									goto IL_1697;
 								}
 								if (this.mainGUI[i].openedQuestSheet)
 								{
@@ -2540,17 +2543,17 @@ public class PlayerControl : MonoBehaviour
 								}
 								if (!(this.player[i].interactionHelper.interactionObject != null))
 								{
-									goto IL_1685;
+									goto IL_1697;
 								}
 								try
 								{
 									this.player[i].interactionHelper.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-									goto IL_1685;
+									goto IL_1697;
 								}
 								catch
 								{
 									this.player[i].interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-									goto IL_1685;
+									goto IL_1697;
 								}
 							}
 							if (this.mainGUI[i].openedInventory)
@@ -2575,12 +2578,12 @@ public class PlayerControl : MonoBehaviour
 							}
 							if (!(this.player[i].interactionHelper.interactionObject != null))
 							{
-								goto IL_1685;
+								goto IL_1697;
 							}
 							try
 							{
 								this.player[i].interactionHelper.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
-								goto IL_1685;
+								goto IL_1697;
 							}
 							catch
 							{
@@ -2592,7 +2595,7 @@ public class PlayerControl : MonoBehaviour
 								{
 									this.player[i].interactionHelper.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
 								}
-								goto IL_1685;
+								goto IL_1697;
 							}
 						}
 						using (List<InvSlot>.Enumerator enumerator = this.invInterface[i].Slots.GetEnumerator())
@@ -2632,15 +2635,15 @@ public class PlayerControl : MonoBehaviour
 									invSlot2.rightClickSlot();
 								}
 							}
-							goto IL_1685;
+							goto IL_1697;
 						}
-						goto IL_1529;
+						goto IL_153B;
 					}
-					goto IL_1529;
-					IL_1685:
+					goto IL_153B;
+					IL_1697:
 					this.invInterface[i].preventRightClicks = false;
-					goto IL_1693;
-					IL_1529:
+					goto IL_16A5;
+					IL_153B:
 					if (this.pressedSpecialAbilityTime[i] > 0f)
 					{
 						this.pressedSpecialAbilityTime[i] = 0f;
@@ -2648,7 +2651,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.player[i].dead || this.player[i].FellInHole() || this.gc.mainGUI.menuGUI.onMenu || this.cantPressGameplayButtonsPB[i] != 0 || this.gc.cinematic || this.gc.chatLog.chatting)
 					{
-						goto IL_1685;
+						goto IL_1697;
 					}
 					if (i == 0 && this.rewiredPlayer[0].GetButton("ExtraInfo"))
 					{
@@ -2673,11 +2676,11 @@ public class PlayerControl : MonoBehaviour
 					if (this.rewiredPlayer[i].GetButtonDown(this.questsStr[i]))
 					{
 						this.pressedQuests[i] = true;
-						goto IL_1685;
+						goto IL_1697;
 					}
-					goto IL_1685;
+					goto IL_1697;
 				}
-				IL_1693:;
+				IL_16A5:;
 			}
 			if (this.gc.demoMode)
 			{
@@ -2719,7 +2722,7 @@ public class PlayerControl : MonoBehaviour
 				string text2 = "";
 				if (k > 0)
 				{
-					text2 += k + 1;
+					text2 += (k + 1).ToString();
 				}
 				if ((this.rewiredPlayer[k].GetButtonDown("UISubmit") || this.rewiredPlayer[k].GetButtonDown("UISubmit2")) && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.chatLog.chatting)
 				{
@@ -4759,7 +4762,7 @@ public class PlayerControl : MonoBehaviour
 				string text = "";
 				if (i > 0)
 				{
-					text += i + 1;
+					text += (i + 1).ToString();
 				}
 				bool flag = this.pressedAttack[i];
 				bool flag2 = this.heldAttack[i];

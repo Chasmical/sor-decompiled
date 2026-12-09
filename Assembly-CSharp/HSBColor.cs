@@ -147,7 +147,15 @@ public struct HSBColor
 
 	public override string ToString()
 	{
-		return string.Concat(new object[] { "H:", this.h, " S:", this.s, " B:", this.b });
+		return string.Concat(new string[]
+		{
+			"H:",
+			this.h.ToString(),
+			" S:",
+			this.s.ToString(),
+			" B:",
+			this.b.ToString()
+		});
 	}
 
 	public static HSBColor Lerp(HSBColor a, HSBColor b, float t)
@@ -194,17 +202,29 @@ public struct HSBColor
 	public static void Test()
 	{
 		HSBColor hsbcolor = new HSBColor(Color.red);
-		Debug.Log("red: " + hsbcolor);
+		string text = "red: ";
+		HSBColor hsbcolor2 = hsbcolor;
+		Debug.Log(text + hsbcolor2.ToString());
 		hsbcolor = new HSBColor(Color.green);
-		Debug.Log("green: " + hsbcolor);
+		string text2 = "green: ";
+		hsbcolor2 = hsbcolor;
+		Debug.Log(text2 + hsbcolor2.ToString());
 		hsbcolor = new HSBColor(Color.blue);
-		Debug.Log("blue: " + hsbcolor);
+		string text3 = "blue: ";
+		hsbcolor2 = hsbcolor;
+		Debug.Log(text3 + hsbcolor2.ToString());
 		hsbcolor = new HSBColor(Color.grey);
-		Debug.Log("grey: " + hsbcolor);
+		string text4 = "grey: ";
+		hsbcolor2 = hsbcolor;
+		Debug.Log(text4 + hsbcolor2.ToString());
 		hsbcolor = new HSBColor(Color.white);
-		Debug.Log("white: " + hsbcolor);
+		string text5 = "white: ";
+		hsbcolor2 = hsbcolor;
+		Debug.Log(text5 + hsbcolor2.ToString());
 		hsbcolor = new HSBColor(new Color(0.4f, 1f, 0.84f, 1f));
-		Debug.Log("0.4, 1f, 0.84: " + hsbcolor);
-		Debug.Log("164,82,84   .... 0.643137f, 0.321568f, 0.329411f  :" + HSBColor.ToColor(new HSBColor(new Color(0.643137f, 0.321568f, 0.329411f))));
+		string text6 = "0.4, 1f, 0.84: ";
+		hsbcolor2 = hsbcolor;
+		Debug.Log(text6 + hsbcolor2.ToString());
+		Debug.Log("164,82,84   .... 0.643137f, 0.321568f, 0.329411f  :" + HSBColor.ToColor(new HSBColor(new Color(0.643137f, 0.321568f, 0.329411f))).ToString());
 	}
 }

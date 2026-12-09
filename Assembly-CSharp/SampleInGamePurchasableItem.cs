@@ -34,6 +34,6 @@ public class SampleInGamePurchasableItem : MonoBehaviour
 			Debug.Log("Purchased " + product.Title);
 			return;
 		}
-		Debug.Log("Purchased failed. Error: " + hresult);
+		Debug.Log("Purchased failed. Error: " + hresult.ToString());
 	}
 }

@@ -122,7 +122,7 @@ public class StreamingGen : MonoBehaviour
 		}
 		this.mapChunkArray[5, 5].chunkID = 1;
 		this.levelSize++;
-		Debug.Log("LEVEL SIZE: " + this.levelSizeMax);
+		Debug.Log("LEVEL SIZE: " + this.levelSizeMax.ToString());
 		int num = 0;
 		while (this.levelSize < this.levelSizeMax)
 		{
@@ -341,13 +341,7 @@ public class StreamingGen : MonoBehaviour
 		}
 		this.chunkListBasic = this.gc.loadLevel.GetChunkListStreaming();
 		this.chunkListBasicBackup = this.gc.loadLevel.GetChunkListStreamingBackup();
-		Debug.LogError(string.Concat(new object[]
-		{
-			"A: ",
-			Time.timeSinceLevelLoad,
-			" - ",
-			Time.realtimeSinceStartup
-		}));
+		Debug.LogError("A: " + Time.timeSinceLevelLoad.ToString() + " - " + Time.realtimeSinceStartup.ToString());
 		int longChunks = 0;
 		int hugeChunks = 0;
 		int longTries = 0;
@@ -1506,13 +1500,7 @@ public class StreamingGen : MonoBehaviour
 				array[m, n] = this.worldChunks[m, 9 - n];
 			}
 		}
-		Debug.LogError(string.Concat(new object[]
-		{
-			"B: ",
-			Time.timeSinceLevelLoad,
-			" - ",
-			Time.realtimeSinceStartup
-		}));
+		Debug.LogError("B: " + Time.timeSinceLevelLoad.ToString() + " - " + Time.realtimeSinceStartup.ToString());
 		for (int num14 = 0; num14 < 10; num14++)
 		{
 			for (int num15 = 0; num15 < 10; num15++)

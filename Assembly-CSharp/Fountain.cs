@@ -81,7 +81,7 @@ public class Fountain : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "TossCoin")
+		if (buttonText != null && buttonText == "TossCoin")
 		{
 			if (base.moneySuccess(buttonPrice))
 			{

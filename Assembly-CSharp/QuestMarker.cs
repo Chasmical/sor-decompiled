@@ -328,7 +328,7 @@ public class QuestMarker : NetworkBehaviour
 		{
 			this.quest = this.gc.quests.unchangingQuestList[this.questNum];
 		}
-		Debug.Log("Created QuestMarker: " + this);
+		Debug.Log("Created QuestMarker: " + ((this != null) ? this.ToString() : null));
 		this.StartReal();
 		yield break;
 	}

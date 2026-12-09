@@ -44,12 +44,12 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnPointerEnter:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData)
 				}));
@@ -61,12 +61,12 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnPointerExit:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData)
 				}));
@@ -78,16 +78,16 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnPointerUp:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData),
 					", Button Index = ",
-					playerPointerEventData.buttonIndex
+					playerPointerEventData.buttonIndex.ToString()
 				}));
 			}
 		}
@@ -97,16 +97,16 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnPointerDown:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData),
 					", Button Index = ",
-					playerPointerEventData.buttonIndex
+					playerPointerEventData.buttonIndex.ToString()
 				}));
 			}
 		}
@@ -116,16 +116,16 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnPointerClick:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData),
 					", Button Index = ",
-					playerPointerEventData.buttonIndex
+					playerPointerEventData.buttonIndex.ToString()
 				}));
 			}
 		}
@@ -135,12 +135,12 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnScroll:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData)
 				}));
@@ -152,16 +152,16 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnBeginDrag:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData),
 					", Button Index = ",
-					playerPointerEventData.buttonIndex
+					playerPointerEventData.buttonIndex.ToString()
 				}));
 			}
 		}
@@ -171,16 +171,16 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnDrag:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData),
 					", Button Index = ",
-					playerPointerEventData.buttonIndex
+					playerPointerEventData.buttonIndex.ToString()
 				}));
 			}
 		}
@@ -190,16 +190,16 @@ namespace Rewired.Demos
 			if (eventData is PlayerPointerEventData)
 			{
 				PlayerPointerEventData playerPointerEventData = (PlayerPointerEventData)eventData;
-				this.Log(string.Concat(new object[]
+				this.Log(string.Concat(new string[]
 				{
 					"OnEndDrag:  Player = ",
-					playerPointerEventData.playerId,
+					playerPointerEventData.playerId.ToString(),
 					", Pointer Index = ",
-					playerPointerEventData.inputSourceIndex,
+					playerPointerEventData.inputSourceIndex.ToString(),
 					", Source = ",
 					PlayerPointerEventHandlerExample.GetSourceName(playerPointerEventData),
 					", Button Index = ",
-					playerPointerEventData.buttonIndex
+					playerPointerEventData.buttonIndex.ToString()
 				}));
 			}
 		}

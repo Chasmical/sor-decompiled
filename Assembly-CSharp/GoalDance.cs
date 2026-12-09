@@ -39,7 +39,7 @@ public class GoalDance : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.pathing == 0)
+		if (this.agent.pathing == 0 && !this.agent.jumped)
 		{
 			this.agent.agentActive = false;
 			if (this.agent.curAngle != 270f)

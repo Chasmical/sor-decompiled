@@ -90,12 +90,12 @@ namespace Microsoft.Xbox
 			this.tempResX = Screen.currentResolution.width;
 			this.tempResY = Screen.currentResolution.height;
 			this.tempFullScreen = Screen.fullScreen;
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
 				"Res: ",
-				this.tempResX,
+				this.tempResX.ToString(),
 				", ",
-				this.tempResY,
+				this.tempResY.ToString(),
 				" - ",
 				this.tempFullScreen.ToString()
 			}));
@@ -233,7 +233,7 @@ namespace Microsoft.Xbox
 			{
 				Screen.SetResolution(this.tempResX, this.tempResY, this.tempFullScreen);
 			}
-			Debug.Log(string.Concat(new object[] { "AddUserComplete ", hresult, " - ", userHandle }));
+			Debug.Log("AddUserComplete " + hresult.ToString() + " - " + ((userHandle != null) ? userHandle.ToString() : null));
 			if (!XboxSdk.Succeeded(hresult, "Sign in."))
 			{
 				return;
@@ -314,7 +314,7 @@ namespace Microsoft.Xbox
 
 		private void GameSaveSubmitUpdateCompleted(int hresult)
 		{
-			Debug.LogError("GameSaveSubmitUpdateCompleted: " + hresult);
+			Debug.LogError("GameSaveSubmitUpdateCompleted: " + hresult.ToString());
 			GameController.gameController.gdkFunctions.savingData = false;
 			XboxSdk.Succeeded(hresult, "Game save submit update complete");
 		}
@@ -353,7 +353,7 @@ namespace Microsoft.Xbox
 
 		private void DeleteSaveSubmitUpdateCompleted(int hresult)
 		{
-			Debug.LogError("DeleteSaveSubmitUpdateCompleted: " + hresult);
+			Debug.LogError("DeleteSaveSubmitUpdateCompleted: " + hresult.ToString());
 			GameController.gameController.gdkFunctions.deletingData = false;
 			XboxSdk.Succeeded(hresult, "Delete save submit update complete");
 		}
@@ -362,7 +362,7 @@ namespace Microsoft.Xbox
 		{
 			XGameSaveBlobInfo[] array;
 			SDK.XGameSaveEnumerateBlobInfo(this.GetGameSaveContainerHandle(loadFileContainer), out array);
-			Debug.LogError(string.Concat(new object[] { "LOADFILECONTAINER: ", loadFileContainer, " - ", array.Length }));
+			Debug.LogError("LOADFILECONTAINER: " + loadFileContainer + " - " + array.Length.ToString());
 			for (int i = 0; i < array.Length; i++)
 			{
 				GameController.gameController.gdkFunctions.fileNames.Add(array[i].Name);
@@ -413,14 +413,14 @@ namespace Microsoft.Xbox
 
 		public void CheckMultiplayerPrivilegeImpl(ulong steamID)
 		{
-			Debug.LogError("CheckMultiplayerPrivilegeImpl STEAMID: " + steamID);
+			Debug.LogError("CheckMultiplayerPrivilegeImpl STEAMID: " + steamID.ToString());
 			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.PlayMultiplayer, steamID, new XblPrivacyCheckPermissionCompleted(this.CheckPlayMultiplayerCompleted));
 			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.PlayMultiplayer, 2584878536129841UL, new XblPrivacyCheckPermissionCompleted(this.CheckPlayMultiplayerCompletedMajorNelson));
 		}
 
 		public void CheckCommunicatePrivilegeImpl(ulong steamID)
 		{
-			Debug.LogError("CheckCommunicatePrivilegeImpl STEAMID: " + steamID);
+			Debug.LogError("CheckCommunicatePrivilegeImpl STEAMID: " + steamID.ToString());
 			GameController.gameController.gdkFunctions.gettingCommunicationsPrivilege = true;
 			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.CommunicateUsingText, steamID, new XblPrivacyCheckPermissionCompleted(this.CheckCommunicateTextCompleted));
 		}
@@ -434,10 +434,10 @@ namespace Microsoft.Xbox
 
 		private void QueryEntitledProductForCurrentGameComplete(int hresult, XStoreQueryResult result)
 		{
-			Debug.Log(string.Concat(new object[] { "QueryEntitledProductForCurrentGameComplete ", hresult, " - ", result }));
+			Debug.Log("QueryEntitledProductForCurrentGameComplete " + hresult.ToString() + " - " + ((result != null) ? result.ToString() : null));
 			if (result != null)
 			{
-				Debug.Log("Length: " + result.PageItems.Length);
+				Debug.Log("Length: " + result.PageItems.Length.ToString());
 				if (result.PageItems.Length != 0)
 				{
 					Debug.LogError(string.Concat(new string[]
@@ -456,7 +456,7 @@ namespace Microsoft.Xbox
 
 		public void GetMuteListCompleted(int hresult, ulong[] xuids)
 		{
-			Debug.LogError(string.Concat(new object[] { "GetMuteListCompleted: ", hresult, " - ", xuids.Length }));
+			Debug.LogError("GetMuteListCompleted: " + hresult.ToString() + " - " + xuids.Length.ToString());
 			if (GameController.gameController.gdkFunctions.gettingMuteList == 1)
 			{
 				GameController.gameController.gdkFunctions.gettingMuteList = 2;
@@ -468,13 +468,13 @@ namespace Microsoft.Xbox
 			for (int i = 0; i < xuids.Length; i++)
 			{
 				GameController.gameController.networkManagerB.muteList.Add(xuids[i]);
-				Debug.LogError("Muted: " + xuids[i]);
+				Debug.LogError("Muted: " + xuids[i].ToString());
 			}
 		}
 
 		public void GetBlockListCompleted(int hresult, ulong[] xuids)
 		{
-			Debug.LogError(string.Concat(new object[] { "GetBlockListCompleted: ", hresult, " - ", xuids.Length }));
+			Debug.LogError("GetBlockListCompleted: " + hresult.ToString() + " - " + xuids.Length.ToString());
 			if (GameController.gameController.gdkFunctions.gettingMuteList == 1)
 			{
 				GameController.gameController.gdkFunctions.gettingMuteList = 2;
@@ -486,22 +486,22 @@ namespace Microsoft.Xbox
 			for (int i = 0; i < xuids.Length; i++)
 			{
 				GameController.gameController.networkManagerB.muteList.Add(xuids[i]);
-				Debug.LogError("Muted2: " + xuids[i]);
+				Debug.LogError("Muted2: " + xuids[i].ToString());
 			}
 		}
 
 		public void CheckPlayMultiplayerCompleted(int hresult, XblPermissionCheckResult result)
 		{
-			Debug.LogError(string.Concat(new object[]
+			Debug.LogError(string.Concat(new string[]
 			{
 				"CheckPlayMultiplayerCompleted: ",
-				hresult,
+				hresult.ToString(),
 				" - ",
 				result.IsAllowed.ToString(),
 				" - ",
-				result.TargetXuid,
+				result.TargetXuid.ToString(),
 				" - ",
-				result.TargetUserType
+				result.TargetUserType.ToString()
 			}));
 			if (GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege == 1)
 			{
@@ -514,7 +514,7 @@ namespace Microsoft.Xbox
 			GameController.gameController.gdkFunctions.hasMultiplayerPrivilege = true;
 			for (int i = 0; i < result.Reasons.Length; i++)
 			{
-				Debug.LogError("Reason: " + result.Reasons[i].Reason);
+				Debug.LogError("Reason: " + result.Reasons[i].Reason.ToString());
 				if (result.Reasons[i].Reason.ToString() != "Unknown")
 				{
 					GameController.gameController.gdkFunctions.hasMultiplayerPrivilege = false;
@@ -524,16 +524,16 @@ namespace Microsoft.Xbox
 
 		public void CheckPlayMultiplayerCompletedMajorNelson(int hresult, XblPermissionCheckResult result)
 		{
-			Debug.LogError(string.Concat(new object[]
+			Debug.LogError(string.Concat(new string[]
 			{
 				"CheckPlayMultiplayerCompleted: ",
-				hresult,
+				hresult.ToString(),
 				" - ",
 				result.IsAllowed.ToString(),
 				" - ",
-				result.TargetXuid,
+				result.TargetXuid.ToString(),
 				" - ",
-				result.TargetUserType
+				result.TargetUserType.ToString()
 			}));
 			if (GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege == 1)
 			{
@@ -546,7 +546,7 @@ namespace Microsoft.Xbox
 			GameController.gameController.gdkFunctions.hasMultiplayerPrivilegeMajorNelson = true;
 			for (int i = 0; i < result.Reasons.Length; i++)
 			{
-				Debug.LogError("Reason: " + result.Reasons[i].Reason);
+				Debug.LogError("Reason: " + result.Reasons[i].Reason.ToString());
 				if (result.Reasons[i].Reason.ToString() != "Unknown")
 				{
 					GameController.gameController.gdkFunctions.hasMultiplayerPrivilegeMajorNelson = false;
@@ -556,21 +556,21 @@ namespace Microsoft.Xbox
 
 		public void CheckCommunicateTextCompleted(int hresult, XblPermissionCheckResult result)
 		{
-			Debug.LogError(string.Concat(new object[]
+			Debug.LogError(string.Concat(new string[]
 			{
 				"CheckCommunicateTextCompleted: ",
-				hresult,
+				hresult.ToString(),
 				" - ",
 				result.IsAllowed.ToString(),
 				" - ",
-				result.TargetXuid,
+				result.TargetXuid.ToString(),
 				" - ",
-				result.TargetUserType
+				result.TargetUserType.ToString()
 			}));
 			GameController.gameController.gdkFunctions.hasCommunicationsPrivilege = true;
 			for (int i = 0; i < result.Reasons.Length; i++)
 			{
-				Debug.LogError("Reason: " + result.Reasons[i].Reason);
+				Debug.LogError("Reason: " + result.Reasons[i].Reason.ToString());
 				GameController.gameController.gdkFunctions.hasCommunicationsPrivilege = false;
 			}
 			GameController.gameController.gdkFunctions.gettingCommunicationsPrivilege = false;
@@ -578,10 +578,10 @@ namespace Microsoft.Xbox
 
 		private void QueryEntitledProductsComplete(int hresult, XStoreQueryResult result)
 		{
-			Debug.Log(string.Concat(new object[] { "QueryEntitledProductsComplete ", hresult, " - ", result }));
+			Debug.Log("QueryEntitledProductsComplete " + hresult.ToString() + " - " + ((result != null) ? result.ToString() : null));
 			if (result != null)
 			{
-				Debug.Log("Length: " + result.PageItems.Length);
+				Debug.Log("Length: " + result.PageItems.Length.ToString());
 				if (result.PageItems.Length != 0)
 				{
 					Debug.Log("Found DLC: " + result.PageItems[0].Title);
@@ -594,20 +594,21 @@ namespace Microsoft.Xbox
 
 		private void QueryAddOnLicensesComplete(int hresult, XStoreAddonLicense[] licenses)
 		{
-			Debug.Log(string.Concat(new object[] { "QueryAddOnLicensesComplete ", hresult, " - ", licenses.Length }));
+			Debug.Log("QueryAddOnLicensesComplete " + hresult.ToString() + " - " + licenses.Length.ToString());
 			if (licenses.Length != 0)
 			{
-				Debug.Log(string.Concat(new object[]
-				{
-					"Found DLC: ",
-					licenses[0],
-					" - ",
-					licenses[0].ToString(),
-					" - ",
-					licenses[0].IsActive.ToString(),
-					" - ",
-					licenses[0].SkuStoreId
-				}));
+				string[] array = new string[8];
+				array[0] = "Found DLC: ";
+				int num = 1;
+				XStoreAddonLicense xstoreAddonLicense = licenses[0];
+				array[num] = ((xstoreAddonLicense != null) ? xstoreAddonLicense.ToString() : null);
+				array[2] = " - ";
+				array[3] = licenses[0].ToString();
+				array[4] = " - ";
+				array[5] = licenses[0].IsActive.ToString();
+				array[6] = " - ";
+				array[7] = licenses[0].SkuStoreId;
+				Debug.Log(string.Concat(array));
 				GameController.gameController.dcContent = true;
 				GameController.gameController.sessionDataBig.dcContent = true;
 			}

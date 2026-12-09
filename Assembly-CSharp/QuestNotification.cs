@@ -345,7 +345,7 @@ public class QuestNotification : MonoBehaviour
 					{
 						this.itemCountText.gameObject.SetActive(false);
 						Text text = this.rewardItemText;
-						text.text = string.Concat(new object[] { text.text, " (", reward1.invItemCount, ")" });
+						text.text = text.text + " (" + reward1.invItemCount.ToString() + ")";
 					}
 					else
 					{
@@ -866,7 +866,7 @@ public class QuestNotification : MonoBehaviour
 						this.myText.text = "<color=orange>";
 					}
 					Text text4 = this.myText;
-					text4.text = text4.text + " (" + this.gc.nameDB.GetName("Player" + myAgent.isPlayer, "Interface") + ") </color>";
+					text4.text = text4.text + " (" + this.gc.nameDB.GetName("Player" + myAgent.isPlayer.ToString(), "Interface") + ") </color>";
 				}
 				else
 				{
@@ -1166,24 +1166,24 @@ public class QuestNotification : MonoBehaviour
 					{
 						if (this.gc.customCampaign)
 						{
-							this.extraText.text = string.Concat(new object[]
+							this.extraText.text = string.Concat(new string[]
 							{
 								"E - ",
 								this.gc.nameDB.GetName("Continue", "Interface"),
 								" x",
-								this.continues,
+								this.continues.ToString(),
 								"\nQ - ",
 								this.gc.nameDB.GetName("Menu", "Interface")
 							});
 						}
 						else
 						{
-							this.extraText.text = string.Concat(new object[]
+							this.extraText.text = string.Concat(new string[]
 							{
 								"E - ",
 								this.gc.nameDB.GetName("Continue", "Interface"),
 								" x",
-								this.continues,
+								this.continues.ToString(),
 								"\nQ - ",
 								this.gc.nameDB.GetName("HomeBase", "Interface")
 							});
@@ -1191,11 +1191,11 @@ public class QuestNotification : MonoBehaviour
 					}
 					else
 					{
-						this.extraText.text = string.Concat(new object[]
+						this.extraText.text = string.Concat(new string[]
 						{
 							this.gc.nameDB.GetName("Continue", "Interface"),
 							" x",
-							this.continues,
+							this.continues.ToString(),
 							"\n",
 							this.gc.nameDB.GetName("WaitingForHost", "Interface")
 						});
@@ -1237,17 +1237,17 @@ public class QuestNotification : MonoBehaviour
 				{
 					if (this.gc.serverPlayer)
 					{
-						this.extraTextGamepad1.text = this.gc.nameDB.GetName("Continue", "Interface") + " x" + this.continues;
+						this.extraTextGamepad1.text = this.gc.nameDB.GetName("Continue", "Interface") + " x" + this.continues.ToString();
 					}
 					else
 					{
 						this.extraTextGamepad1.text = "";
 						this.extraText.gameObject.SetActive(true);
-						this.extraText.text = string.Concat(new object[]
+						this.extraText.text = string.Concat(new string[]
 						{
 							this.gc.nameDB.GetName("Continue", "Interface"),
 							" x",
-							this.continues,
+							this.continues.ToString(),
 							"\n",
 							this.gc.nameDB.GetName("WaitingForHost", "Interface")
 						});

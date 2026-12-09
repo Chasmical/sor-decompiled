@@ -163,13 +163,17 @@ public class BasicWall : MonoBehaviour
 						}
 						if (num17 > 159 || num18 > 159)
 						{
-							Debug.LogError(this + " (Wall) out of bounds in " + startingChunkReal);
+							Debug.LogError(((this != null) ? this.ToString() : null) + " (Wall) out of bounds in " + ((startingChunkReal != null) ? startingChunkReal.ToString() : null));
 							spawner.spawned = true;
 							return;
 						}
 						int num19 = 0;
 						int num20 = 0;
 						TileData tileData2 = array[num17, num18];
+						if (wallName == null)
+						{
+							goto IL_0A7E;
+						}
 						uint num21 = <PrivateImplementationDetails>.ComputeStringHash(wallName);
 						if (num21 <= 2166136261U)
 						{
@@ -179,11 +183,11 @@ public class BasicWall : MonoBehaviour
 								{
 									if (num21 != 212692823U)
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									if (!(wallName == "Border"))
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -237,7 +241,7 @@ public class BasicWall : MonoBehaviour
 								{
 									if (!(wallName == "Wood"))
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -278,15 +282,15 @@ public class BasicWall : MonoBehaviour
 								{
 									if (num21 != 2166136261U)
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									if (wallName == null)
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									if (wallName.Length != 0)
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									this.tilemapWalls.SetTile(num17, num18, 0, 0);
 								}
@@ -294,7 +298,7 @@ public class BasicWall : MonoBehaviour
 								{
 									if (!(wallName == "Normal"))
 									{
-										goto IL_0A60;
+										goto IL_0A7E;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -333,7 +337,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Cave"))
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 252);
 								tileData2.wallMaterialOffset = 252;
@@ -347,11 +351,11 @@ public class BasicWall : MonoBehaviour
 							{
 								if (num21 != 2545987019U)
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								if (!(wallName == "Glass"))
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 268);
 								tileData2.wallMaterialOffset = 268;
@@ -363,7 +367,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Hedge"))
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 260);
 								tileData2.wallMaterialOffset = 260;
@@ -377,11 +381,11 @@ public class BasicWall : MonoBehaviour
 							{
 								if (num21 != 3890724716U)
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								if (!(wallName == "BarbedWire"))
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								if (this.gc.serverPlayer || this.gc.streamingWorld)
 								{
@@ -395,7 +399,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Steel"))
 								{
-									goto IL_0A60;
+									goto IL_0A7E;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -434,7 +438,7 @@ public class BasicWall : MonoBehaviour
 						{
 							if (!(wallName == "Bars"))
 							{
-								goto IL_0A60;
+								goto IL_0A7E;
 							}
 							if (this.gc.serverPlayer || this.gc.streamingWorld)
 							{
@@ -444,14 +448,14 @@ public class BasicWall : MonoBehaviour
 								tileData2.barsOwner = spawner.ownedByID;
 							}
 						}
-						IL_0A71:
+						IL_0A8F:
 						tileData2.wallMaterialOriginal = tileData2.wallMaterial;
-						goto IL_0A7F;
-						IL_0A60:
+						goto IL_0A9D;
+						IL_0A7E:
 						this.tilemapWalls.SetTile(num17, num18, 0, 0);
-						goto IL_0A71;
+						goto IL_0A8F;
 					}
-					IL_0A7F:
+					IL_0A9D:
 					num6++;
 				}
 				num5++;

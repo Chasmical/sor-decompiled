@@ -100,7 +100,7 @@ public class Crate : ObjectReal
 			if (!this.startedFlashing)
 			{
 				this.buttons.Add("UseCrowbar");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount.ToString() + ") -30");
 				return;
 			}
 		}
@@ -113,7 +113,7 @@ public class Crate : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "UseCrowbar")
+		if (buttonText != null && buttonText == "UseCrowbar")
 		{
 			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Crowbar"), 2f, true, "Opening"));
 			return;
@@ -124,7 +124,7 @@ public class Crate : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName == "Crowbar")
+		if (invItemName != null && invItemName == "Crowbar")
 		{
 			this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 30);
 			this.UnlockCrate();
@@ -144,7 +144,7 @@ public class Crate : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "Unlock")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "Unlock")
 		{
 			this.UnlockCrate();
 		}
@@ -203,71 +203,74 @@ public class Crate : ObjectReal
 					invItem.invItemName = list2[i];
 					invItem.SetupDetails(false);
 					string text = list2[i];
-					uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
-					if (num2 <= 557795617U)
+					if (text != null)
 					{
-						if (num2 <= 160423167U)
+						uint num2 = <PrivateImplementationDetails>.ComputeStringHash(text);
+						if (num2 <= 557795617U)
 						{
-							if (num2 != 154522027U)
+							if (num2 <= 160423167U)
 							{
-								if (num2 == 160423167U)
+								if (num2 != 154522027U)
 								{
-									if (text == "FirstAidKit")
+									if (num2 == 160423167U)
 									{
-										invItem.invItemCount = 1;
+										if (text == "FirstAidKit")
+										{
+											invItem.invItemCount = 1;
+										}
 									}
 								}
-							}
-							else if (text == "BulletproofVest")
-							{
-								invItem.invItemCount = invItem.initCount;
-							}
-						}
-						else if (num2 != 264454281U)
-						{
-							if (num2 == 557795617U)
-							{
-								if (text == "RocketLauncher")
+								else if (text == "BulletproofVest")
 								{
 									invItem.invItemCount = invItem.initCount;
 								}
 							}
-						}
-						else if (text == "Sledgehammer")
-						{
-							invItem.invItemCount = invItem.initCount;
-						}
-					}
-					else if (num2 <= 913360285U)
-					{
-						if (num2 != 776091476U)
-						{
-							if (num2 == 913360285U)
+							else if (num2 != 264454281U)
 							{
-								if (text == "Grenade")
+								if (num2 == 557795617U)
+								{
+									if (text == "RocketLauncher")
+									{
+										invItem.invItemCount = invItem.initCount;
+									}
+								}
+							}
+							else if (text == "Sledgehammer")
+							{
+								invItem.invItemCount = invItem.initCount;
+							}
+						}
+						else if (num2 <= 913360285U)
+						{
+							if (num2 != 776091476U)
+							{
+								if (num2 == 913360285U)
+								{
+									if (text == "Grenade")
+									{
+										invItem.invItemCount = 8;
+									}
+								}
+							}
+							else if (text == "TimeBomb")
+							{
+								invItem.invItemCount = 1;
+							}
+						}
+						else if (num2 != 2423464380U)
+						{
+							if (num2 == 2652616719U)
+							{
+								if (text == "LandMine")
 								{
 									invItem.invItemCount = 8;
 								}
 							}
 						}
-						else if (text == "TimeBomb")
+						else if (text == "MachineGun")
 						{
-							invItem.invItemCount = 1;
+							invItem.invItemCount = invItem.initCount;
 						}
-					}
-					else if (num2 != 2423464380U)
-					{
-						if (num2 == 2652616719U)
-						{
-							if (text == "LandMine")
-							{
-								invItem.invItemCount = 8;
-							}
-						}
-					}
-					else if (text == "MachineGun")
-					{
-						invItem.invItemCount = invItem.initCount;
 					}
 					this.objectInvDatabase.AddItem(invItem);
 				}

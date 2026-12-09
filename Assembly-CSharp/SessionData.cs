@@ -455,7 +455,7 @@ public class SessionData : MonoBehaviour
 
 	public void Store(int playerNum, Agent npcAgent, bool isLevelEnd)
 	{
-		Debug.Log(string.Concat(new object[] { "SessionData Store: ", playerNum, " - ", npcAgent }));
+		Debug.Log("SessionData Store: " + playerNum.ToString() + " - " + ((npcAgent != null) ? npcAgent.ToString() : null));
 		GameController gameController = GameController.gameController;
 		Agent agent = null;
 		try
@@ -497,13 +497,15 @@ public class SessionData : MonoBehaviour
 		}
 		if ((this.endStats[playerNum] == null && playerNum <= 5) || agent == null)
 		{
-			Debug.LogError("Couldn't store data for player " + playerNum);
+			Debug.LogError("Couldn't store data for player " + playerNum.ToString());
 			this.gotData = true;
 			return;
 		}
 		if (playerNum <= 5)
 		{
-			Debug.Log(string.Concat(new object[] { "Store MyAgent: ", agent, " - ", playerNum }));
+			string text = "Store MyAgent: ";
+			Agent agent2 = agent;
+			Debug.Log(text + ((agent2 != null) ? agent2.ToString() : null) + " - " + playerNum.ToString());
 			this.gotData = true;
 			try
 			{
@@ -563,20 +565,20 @@ public class SessionData : MonoBehaviour
 			{
 				for (int k = 0; k < gameController.agentList.Count; k++)
 				{
-					Agent agent2 = gameController.agentList[k];
+					Agent agent3 = gameController.agentList[k];
 					bool flag = false;
-					if ((agent2.dead && !agent2.fakeDead) || agent2.health <= 0f)
+					if ((agent3.dead && !agent3.fakeDead) || agent3.health <= 0f)
 					{
 						flag = true;
 					}
-					if ((agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")) && (!agent2.oma.bodyGuarded || !gameController.challenges.Contains("NewCharacterEveryLevel"))) || (agent2.oma.bodyGuarded && agent2.employer == agent && !gameController.challenges.Contains("NewCharacterEveryLevel")))
+					if ((agent3 != agent && agent3.employer == agent && !flag && agent3.gameObject.activeSelf && (agent3.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")) && (!agent3.oma.bodyGuarded || !gameController.challenges.Contains("NewCharacterEveryLevel"))) || (agent3.oma.bodyGuarded && agent3.employer == agent && !gameController.challenges.Contains("NewCharacterEveryLevel")))
 					{
-						if (agent2.oma.bodyGuarded && agent2.health <= 0f)
+						if (agent3.oma.bodyGuarded && agent3.health <= 0f)
 						{
-							agent2.health = 1f;
+							agent3.health = 1f;
 						}
-						agent2.canGoBetweenLevels = true;
-						gameController.sessionData.Store(num, agent2, isLevelEnd);
+						agent3.canGoBetweenLevels = true;
+						gameController.sessionData.Store(num, agent3, isLevelEnd);
 						num2++;
 						num++;
 						if (num2 == 5)
@@ -588,7 +590,9 @@ public class SessionData : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error storing agent employees: " + agent);
+				string text2 = "Error storing agent employees: ";
+				Agent agent4 = agent;
+				Debug.LogError(text2 + ((agent4 != null) ? agent4.ToString() : null));
 			}
 		}
 		try
@@ -795,19 +799,20 @@ public class SessionData : MonoBehaviour
 			this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
 			if ((agent.dead || agent.ghost || agent.health <= 0f) && (agent.isPlayer > 0 || agent.playerColor != 0) && (gameController.serverPlayer || agent.localPlayer))
 			{
-				Debug.Log(string.Concat(new object[]
-				{
-					"SessionData Ghost: ",
-					agent,
-					" - ",
-					agent.playerColor,
-					" - ",
-					agent.dead.ToString(),
-					" - ",
-					agent.ghost.ToString(),
-					" - ",
-					agent.health
-				}));
+				string[] array = new string[10];
+				array[0] = "SessionData Ghost: ";
+				int num4 = 1;
+				Agent agent5 = agent;
+				array[num4] = ((agent5 != null) ? agent5.ToString() : null);
+				array[2] = " - ";
+				array[3] = agent.playerColor.ToString();
+				array[4] = " - ";
+				array[5] = agent.dead.ToString();
+				array[6] = " - ";
+				array[7] = agent.ghost.ToString();
+				array[8] = " - ";
+				array[9] = agent.health.ToString();
+				Debug.Log(string.Concat(array));
 				this.ghost[playerNum] = true;
 				agent.health = 0f;
 			}
@@ -847,11 +852,29 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.bigQuest[playerNum] = agent.bigQuest;
-			Debug.Log(string.Concat(new object[] { "Storing BigQuest: ", playerNum, " - ", agent, " - ", agent.bigQuest }));
+			string[] array2 = new string[6];
+			array2[0] = "Storing BigQuest: ";
+			array2[1] = playerNum.ToString();
+			array2[2] = " - ";
+			int num5 = 3;
+			Agent agent6 = agent;
+			array2[num5] = ((agent6 != null) ? agent6.ToString() : null);
+			array2[4] = " - ";
+			array2[5] = agent.bigQuest;
+			Debug.Log(string.Concat(array2));
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Couldn't Store BigQuest: ", playerNum, " - ", agent, " - ", agent.bigQuest }));
+			string[] array3 = new string[6];
+			array3[0] = "Couldn't Store BigQuest: ";
+			array3[1] = playerNum.ToString();
+			array3[2] = " - ";
+			int num6 = 3;
+			Agent agent7 = agent;
+			array3[num6] = ((agent7 != null) ? agent7.ToString() : null);
+			array3[4] = " - ";
+			array3[5] = agent.bigQuest;
+			Debug.LogError(string.Concat(array3));
 		}
 		try
 		{
@@ -918,9 +941,9 @@ public class SessionData : MonoBehaviour
 			this.invItemList[playerNum] = new List<InvItem>();
 			if (agent.inventory.InvItemList != null)
 			{
-				for (int num4 = 0; num4 < agent.inventory.InvItemList.Count; num4++)
+				for (int num7 = 0; num7 < agent.inventory.InvItemList.Count; num7++)
 				{
-					this.invItemList[playerNum].Add(agent.inventory.InvItemList[num4]);
+					this.invItemList[playerNum].Add(agent.inventory.InvItemList[num7]);
 				}
 			}
 			this.equippedWeapon[playerNum] = agent.inventory.equippedWeapon;
@@ -952,13 +975,13 @@ public class SessionData : MonoBehaviour
 			if (isLevelEnd)
 			{
 				new List<InvItem>();
-				for (int num5 = 0; num5 < this.invItemList[playerNum].Count; num5++)
+				for (int num8 = 0; num8 < this.invItemList[playerNum].Count; num8++)
 				{
-					InvItem invItem2 = this.invItemList[playerNum][num5];
+					InvItem invItem2 = this.invItemList[playerNum][num8];
 					if (invItem2.destroyAtLevelEnd || invItem2.questItem)
 					{
 						agent.inventory.DestroyItem(invItem2);
-						this.invItemList[playerNum][num5] = new InvItem();
+						this.invItemList[playerNum][num8] = new InvItem();
 					}
 				}
 				gameController = null;
@@ -1026,7 +1049,15 @@ public class SessionData : MonoBehaviour
 
 	public void RetrieveStats3(Agent myAgent, int playerNum, Agent npcAgent)
 	{
-		Debug.Log(string.Concat(new object[] { "RetrieveStats3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
+		Debug.Log(string.Concat(new string[]
+		{
+			"RetrieveStats3: ",
+			(myAgent != null) ? myAgent.ToString() : null,
+			" - ",
+			playerNum.ToString(),
+			" - ",
+			(npcAgent != null) ? npcAgent.ToString() : null
+		}));
 		GameController gameController = GameController.gameController;
 		if (gameController.challenges.Contains("NewCharacterEveryLevel") && (myAgent.isPlayer != 0 || myAgent.playerColor != 0))
 		{
@@ -1080,11 +1111,19 @@ public class SessionData : MonoBehaviour
 			try
 			{
 				myAgent.bigQuest = this.bigQuest[playerNum];
-				Debug.Log(string.Concat(new object[] { "Set BigQuest from SessionData: ", playerNum, " - ", myAgent, " - ", myAgent.bigQuest }));
+				Debug.Log(string.Concat(new string[]
+				{
+					"Set BigQuest from SessionData: ",
+					playerNum.ToString(),
+					" - ",
+					(myAgent != null) ? myAgent.ToString() : null,
+					" - ",
+					myAgent.bigQuest
+				}));
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Couldn't retrieve Big Quest: ", playerNum, " - ", myAgent }));
+				Debug.LogError("Couldn't retrieve Big Quest: " + playerNum.ToString() + " - " + ((myAgent != null) ? myAgent.ToString() : null));
 			}
 			myAgent.modMeleeSkill = this.modMeleeSkill[playerNum];
 			myAgent.modGunSkill = this.modGunSkill[playerNum];
@@ -1096,18 +1135,18 @@ public class SessionData : MonoBehaviour
 				myAgent.category1 = this.category1[playerNum];
 				myAgent.category2 = this.category2[playerNum];
 				myAgent.category3 = this.category3[playerNum];
-				goto IL_0397;
+				goto IL_03B8;
 			}
 			catch
 			{
-				goto IL_0397;
+				goto IL_03B8;
 			}
 		}
 		if (myAgent.health > myAgent.healthMax)
 		{
 			myAgent.health = myAgent.healthMax;
 		}
-		IL_0397:
+		IL_03B8:
 		if (this.employerNum[playerNum] == 1)
 		{
 			myAgent.SetEmployer(gameController.playerAgent);
@@ -1231,7 +1270,15 @@ public class SessionData : MonoBehaviour
 
 	public void RetrieveInventory3(Agent myAgent, int playerNum, Agent npcAgent)
 	{
-		Debug.Log(string.Concat(new object[] { "RetrieveInventory3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
+		Debug.Log(string.Concat(new string[]
+		{
+			"RetrieveInventory3: ",
+			(myAgent != null) ? myAgent.ToString() : null,
+			" - ",
+			playerNum.ToString(),
+			" - ",
+			(npcAgent != null) ? npcAgent.ToString() : null
+		}));
 		GameController gameController = GameController.gameController;
 		List<InvItem> list = new List<InvItem>();
 		try
@@ -1264,7 +1311,12 @@ public class SessionData : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "FAILED RETRIEVEINVENTORY 2 - ", myAgent.inventory, " - ", this.invItemList }));
+			string text = "FAILED RETRIEVEINVENTORY 2 - ";
+			InvDatabase inventory = myAgent.inventory;
+			string text2 = ((inventory != null) ? inventory.ToString() : null);
+			string text3 = " - ";
+			List<InvItem>[] array = this.invItemList;
+			Debug.LogError(text + text2 + text3 + ((array != null) ? array.ToString() : null));
 		}
 		for (int j = 0; j < myAgent.inventory.InvItemList.Count; j++)
 		{
@@ -1286,52 +1338,52 @@ public class SessionData : MonoBehaviour
 						myAgent.inventory.DestroyItem(invItem3);
 					}
 				}
-				string text;
+				string text4;
 				do
 				{
-					text = gameController.rnd.RandomSelect("RandomItemsEveryLevelMelee", "Items");
+					text4 = gameController.rnd.RandomSelect("RandomItemsEveryLevelMelee", "Items");
 					num++;
 				}
-				while (myAgent.inventory.HasItem(text) && num < 100);
+				while (myAgent.inventory.HasItem(text4) && num < 100);
 				if (num < 100)
 				{
 					InvItem invItem4 = new InvItem();
-					invItem4.invItemName = text;
+					invItem4.invItemName = text4;
 					invItem4.ItemSetup(false);
 					invItem4.invItemCount = invItem4.initCount;
-					myAgent.inventory.AddItemPlayerStart(text, invItem4.invItemCount);
+					myAgent.inventory.AddItemPlayerStart(text4, invItem4.invItemCount);
 				}
 				num = 0;
 				do
 				{
-					text = gameController.rnd.RandomSelect("RandomItemsEveryLevelGun", "Items");
+					text4 = gameController.rnd.RandomSelect("RandomItemsEveryLevelGun", "Items");
 					num++;
 				}
-				while (myAgent.inventory.HasItem(text) && num < 100);
+				while (myAgent.inventory.HasItem(text4) && num < 100);
 				if (num < 100)
 				{
 					InvItem invItem5 = new InvItem();
-					invItem5.invItemName = text;
+					invItem5.invItemName = text4;
 					invItem5.ItemSetup(false);
 					invItem5.invItemCount = invItem5.initCount;
-					myAgent.inventory.AddItemPlayerStart(text, invItem5.invItemCount);
+					myAgent.inventory.AddItemPlayerStart(text4, invItem5.invItemCount);
 				}
 				for (int l = 0; l < 2; l++)
 				{
 					num = 0;
 					do
 					{
-						text = gameController.rnd.RandomSelect("RandomItemsEveryLevelHealing", "Items");
+						text4 = gameController.rnd.RandomSelect("RandomItemsEveryLevelHealing", "Items");
 						num++;
 					}
-					while (myAgent.inventory.HasItem(text) && num < 100);
+					while (myAgent.inventory.HasItem(text4) && num < 100);
 					if (num < 100)
 					{
 						InvItem invItem6 = new InvItem();
-						invItem6.invItemName = text;
+						invItem6.invItemName = text4;
 						invItem6.ItemSetup(false);
 						invItem6.invItemCount = 1;
-						myAgent.inventory.AddItemPlayerStart(text, invItem6.invItemCount);
+						myAgent.inventory.AddItemPlayerStart(text4, invItem6.invItemCount);
 					}
 				}
 				for (int m = 0; m < 3; m++)
@@ -1342,14 +1394,14 @@ public class SessionData : MonoBehaviour
 						num = 0;
 						do
 						{
-							text = gameController.rnd.RandomSelect("RandomItemsEveryLevelTool", "Items");
+							text4 = gameController.rnd.RandomSelect("RandomItemsEveryLevelTool", "Items");
 							num++;
 						}
-						while (myAgent.inventory.HasItem(text) && num < 100);
+						while (myAgent.inventory.HasItem(text4) && num < 100);
 						if (num < 100)
 						{
 							invItem7 = new InvItem();
-							invItem7.invItemName = text;
+							invItem7.invItemName = text4;
 							invItem7.ItemSetup(false);
 							invItem7.invItemCount = invItem7.initCount;
 						}
@@ -1358,14 +1410,19 @@ public class SessionData : MonoBehaviour
 					while (invItem7.isWeapon && num2 < 100);
 					if (num2 < 100)
 					{
-						myAgent.inventory.AddItemPlayerStart(text, invItem7.invItemCount);
+						myAgent.inventory.AddItemPlayerStart(text4, invItem7.invItemCount);
 					}
 				}
 			}
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "FAILED RETRIEVEINVENTORY 2.5 - ", myAgent.inventory, " - ", this.invItemList }));
+			string text5 = "FAILED RETRIEVEINVENTORY 2.5 - ";
+			InvDatabase inventory2 = myAgent.inventory;
+			string text6 = ((inventory2 != null) ? inventory2.ToString() : null);
+			string text7 = " - ";
+			List<InvItem>[] array2 = this.invItemList;
+			Debug.LogError(text5 + text6 + text7 + ((array2 != null) ? array2.ToString() : null));
 		}
 		try
 		{
@@ -1422,7 +1479,7 @@ public class SessionData : MonoBehaviour
 		{
 			if (this.invItemList[playerNum] == null)
 			{
-				Debug.LogError("Couldn't retrieve inventory for player " + playerNum);
+				Debug.LogError("Couldn't retrieve inventory for player " + playerNum.ToString());
 				return;
 			}
 		}
@@ -1439,18 +1496,12 @@ public class SessionData : MonoBehaviour
 				invItem12.invInterface = myAgent.mainGUI.invInterface;
 				if (invItem12.invItemName == "Money")
 				{
-					Debug.Log(string.Concat(new object[] { "Money Test: ", myAgent, " - ", invItem12.invItemCount }));
+					Debug.Log("Money Test: " + ((myAgent != null) ? myAgent.ToString() : null) + " - " + invItem12.invItemCount.ToString());
 					base.StartCoroutine(this.SetInventoryMoney(myAgent, invItem12));
 				}
 			}
 			this.invItemList[playerNum] = null;
-			Debug.Log(string.Concat(new object[]
-			{
-				"Money Test 2: ",
-				myAgent,
-				" - ",
-				myAgent.inventory.money.invItemCount
-			}));
+			Debug.Log("Money Test 2: " + ((myAgent != null) ? myAgent.ToString() : null) + " - " + myAgent.inventory.money.invItemCount.ToString());
 		}
 		catch
 		{
@@ -1636,7 +1687,7 @@ public class SessionData : MonoBehaviour
 		{
 			yield return null;
 		}
-		Debug.Log(string.Concat(new object[] { "Money Test 3: ", myAgent, " - ", myInvItem.invItemCount }));
+		Debug.Log("Money Test 3: " + ((myAgent != null) ? myAgent.ToString() : null) + " - " + myInvItem.invItemCount.ToString());
 		myAgent.inventory.money = myInvItem;
 		myAgent.inventory.MoneyCheck();
 		yield break;
@@ -1695,7 +1746,15 @@ public class SessionData : MonoBehaviour
 
 	public void RetrieveStatusEffects3(Agent myAgent, int playerNum, Agent npcAgent)
 	{
-		Debug.Log(string.Concat(new object[] { "RetrieveStatusEffects3: ", myAgent, " - ", playerNum, " - ", npcAgent }));
+		Debug.Log(string.Concat(new string[]
+		{
+			"RetrieveStatusEffects3: ",
+			(myAgent != null) ? myAgent.ToString() : null,
+			" - ",
+			playerNum.ToString(),
+			" - ",
+			(npcAgent != null) ? npcAgent.ToString() : null
+		}));
 		List<Trait> list = new List<Trait>();
 		if (myAgent.gc.challenges.Contains("NewCharacterEveryLevel"))
 		{
@@ -1709,7 +1768,7 @@ public class SessionData : MonoBehaviour
 		}
 		if (this.statusEffectList[playerNum] == null)
 		{
-			Debug.LogError("Couldn't retrieve status effects for player " + playerNum);
+			Debug.LogError("Couldn't retrieve status effects for player " + playerNum.ToString());
 			return;
 		}
 		myAgent.statusEffects.StatusEffectList = this.statusEffectList[playerNum];
@@ -1805,7 +1864,16 @@ public class SessionData : MonoBehaviour
 	{
 		yield return null;
 		GameController gc = GameController.gameController;
-		Debug.Log(string.Concat(new object[] { "RetrieveStatusEffects4: ", playerNum, " - ", npcAgent, " - ", gc.playerAgent }));
+		string[] array = new string[6];
+		array[0] = "RetrieveStatusEffects4: ";
+		array[1] = playerNum.ToString();
+		array[2] = " - ";
+		array[3] = ((npcAgent != null) ? npcAgent.ToString() : null);
+		array[4] = " - ";
+		int num = 5;
+		Agent playerAgent = gc.playerAgent;
+		array[num] = ((playerAgent != null) ? playerAgent.ToString() : null);
+		Debug.Log(string.Concat(array));
 		Agent myAgent = null;
 		while (gc.playerAgent == null)
 		{
@@ -1964,12 +2032,12 @@ public class SessionData : MonoBehaviour
 					myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
 					myAgent.scary = this.scary[playerNum];
 					myAgent.scary2 = this.scary2[playerNum];
-					goto IL_06D8;
+					goto IL_06F0;
 				}
 				catch
 				{
 					Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 3");
-					goto IL_06D8;
+					goto IL_06F0;
 				}
 			}
 			try
@@ -1991,7 +2059,7 @@ public class SessionData : MonoBehaviour
 			catch
 			{
 			}
-			IL_06D8:;
+			IL_06F0:;
 		}
 		catch
 		{
@@ -2013,17 +2081,18 @@ public class SessionData : MonoBehaviour
 		{
 			if ((myAgent.ghost || (myAgent.health <= 0f && (myAgent.isPlayer > 0 || myAgent.playerColor != 0))) && (gc.serverPlayer || myAgent.localPlayer))
 			{
-				Debug.Log(string.Concat(new object[]
-				{
-					"SessionData Ghost 2: ",
-					myAgent,
-					" - ",
-					myAgent.playerColor,
-					" - ",
-					myAgent.ghost.ToString(),
-					" - ",
-					myAgent.health
-				}));
+				string[] array2 = new string[8];
+				array2[0] = "SessionData Ghost 2: ";
+				int num2 = 1;
+				Agent agent = myAgent;
+				array2[num2] = ((agent != null) ? agent.ToString() : null);
+				array2[2] = " - ";
+				array2[3] = myAgent.playerColor.ToString();
+				array2[4] = " - ";
+				array2[5] = myAgent.ghost.ToString();
+				array2[6] = " - ";
+				array2[7] = myAgent.health.ToString();
+				Debug.Log(string.Concat(array2));
 				base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
 			}
 		}
@@ -2195,7 +2264,9 @@ public class SessionData : MonoBehaviour
 				myAgent.statusEffects.AddTrait("DontHitOwnKind", false, true);
 			}
 		}
-		Debug.Log(string.Concat(new object[] { "RetrievedAllData: ", myAgent, " - ", myAgent.playerUniqueID }));
+		string text = "RetrievedAllData: ";
+		Agent agent2 = myAgent;
+		Debug.Log(text + ((agent2 != null) ? agent2.ToString() : null) + " - " + myAgent.playerUniqueID);
 		myAgent.retrievedAllData = true;
 		if (gc.clientRestoringCharacter && myAgent.isPlayer == 1 && myAgent.localPlayer && !gc.serverPlayer)
 		{
@@ -2209,179 +2280,182 @@ public class SessionData : MonoBehaviour
 		}
 		if (myAgent.oma.superSpecialAbility && gc.loadLevel.LevelContainsMayor())
 		{
-			string text = myAgent.agentName;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num <= 1634587502U)
+			string text2 = myAgent.agentName;
+			if (text2 != null)
 			{
-				if (num <= 522907764U)
+				uint num3 = <PrivateImplementationDetails>.ComputeStringHash(text2);
+				if (num3 <= 1634587502U)
 				{
-					if (num != 210446469U)
+					if (num3 <= 522907764U)
 					{
-						if (num == 522907764U)
+						if (num3 != 210446469U)
 						{
-							if (text == "Guard2")
+							if (num3 == 522907764U)
 							{
-								if (myAgent.strengthStatMod < 2)
+								if (text2 == "Guard2")
 								{
-									myAgent.SetStrength(2);
-								}
-								if (myAgent.enduranceStatMod < 2)
-								{
-									myAgent.SetEndurance(2);
-								}
-								if (myAgent.accuracyStatMod < 3)
-								{
-									myAgent.SetAccuracy(3);
-								}
-								if (myAgent.speedStatMod < 2)
-								{
-									myAgent.SetSpeed(2);
+									if (myAgent.strengthStatMod < 2)
+									{
+										myAgent.SetStrength(2);
+									}
+									if (myAgent.enduranceStatMod < 2)
+									{
+										myAgent.SetEndurance(2);
+									}
+									if (myAgent.accuracyStatMod < 3)
+									{
+										myAgent.SetAccuracy(3);
+									}
+									if (myAgent.speedStatMod < 2)
+									{
+										myAgent.SetSpeed(2);
+									}
 								}
 							}
 						}
-					}
-					else if (text == "Gorilla")
-					{
-						if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
+						else if (text2 == "Gorilla")
 						{
-							myAgent.statusEffects.AddTrait("FollowersExtraHealth");
-						}
-					}
-				}
-				else if (num != 523596165U)
-				{
-					if (num != 571505763U)
-					{
-						if (num == 1634587502U)
-						{
-							if (text == "Firefighter")
+							if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
 							{
-								if (myAgent.inventory.equippedSpecialAbility != null)
-								{
-									myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
-								}
+								myAgent.statusEffects.AddTrait("FollowersExtraHealth");
 							}
 						}
 					}
-					else if (text == "Thief")
+					else if (num3 != 523596165U)
 					{
-						myAgent.inventory.AddItem("SkeletonKey", 1);
-						myAgent.inventory.AddItem("SafeCrackingTool", 1);
-					}
-				}
-				else if (text == "Businessman")
-				{
-					if (myAgent.statusEffects.hasTrait("FeelingGood"))
-					{
-						myAgent.statusEffects.AddStatusEffect("Fast", false);
-						myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
-						myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
-						myAgent.statusEffects.AddStatusEffect("Accurate", false);
-					}
-				}
-			}
-			else if (num <= 2222093101U)
-			{
-				if (num != 1714463558U)
-				{
-					if (num != 2203525375U)
-					{
-						if (num == 2222093101U)
+						if (num3 != 571505763U)
 						{
-							if (text == "UpperCruster")
+							if (num3 == 1634587502U)
 							{
-								if (myAgent.enduranceStatMod < 2)
+								if (text2 == "Firefighter")
 								{
-									myAgent.SetEndurance(2);
+									if (myAgent.inventory.equippedSpecialAbility != null)
+									{
+										myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
+									}
 								}
-								if (myAgent.speedStatMod < 2)
+							}
+						}
+						else if (text2 == "Thief")
+						{
+							myAgent.inventory.AddItem("SkeletonKey", 1);
+							myAgent.inventory.AddItem("SafeCrackingTool", 1);
+						}
+					}
+					else if (text2 == "Businessman")
+					{
+						if (myAgent.statusEffects.hasTrait("FeelingGood"))
+						{
+							myAgent.statusEffects.AddStatusEffect("Fast", false);
+							myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
+							myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
+							myAgent.statusEffects.AddStatusEffect("Accurate", false);
+						}
+					}
+				}
+				else if (num3 <= 2222093101U)
+				{
+					if (num3 != 1714463558U)
+					{
+						if (num3 != 2203525375U)
+						{
+							if (num3 == 2222093101U)
+							{
+								if (text2 == "UpperCruster")
 								{
-									myAgent.SetSpeed(2);
+									if (myAgent.enduranceStatMod < 2)
+									{
+										myAgent.SetEndurance(2);
+									}
+									if (myAgent.speedStatMod < 2)
+									{
+										myAgent.SetSpeed(2);
+									}
+									if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
+									{
+										myAgent.statusEffects.AddTrait("UpperCrusty");
+									}
+									myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 								}
-								if (!myAgent.statusEffects.hasTrait("UpperCrusty"))
+							}
+						}
+						else if (text2 == "Zombie")
+						{
+							if (myAgent.strengthStatMod < 3)
+							{
+								myAgent.SetStrength(3);
+							}
+							if (myAgent.enduranceStatMod < 2)
+							{
+								myAgent.SetEndurance(2);
+								myAgent.health = myAgent.healthMax;
+								if (myAgent.isPlayer > 0 && myAgent.localPlayer)
 								{
-									myAgent.statusEffects.AddTrait("UpperCrusty");
+									myAgent.healthBar.StartChange();
 								}
-								myAgent.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
+								else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
+								{
+									myAgent.agentHealthBar.ChangeHealth();
+								}
+							}
+							if (myAgent.speedStatMod < 2)
+							{
+								myAgent.SetSpeed(2);
 							}
 						}
 					}
-					else if (text == "Zombie")
+					else if (text2 == "Slavemaster")
 					{
-						if (myAgent.strengthStatMod < 3)
+						myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
+					}
+				}
+				else if (num3 != 2693763909U)
+				{
+					if (num3 != 3447164501U)
+					{
+						if (num3 == 3705551377U)
 						{
-							myAgent.SetStrength(3);
-						}
-						if (myAgent.enduranceStatMod < 2)
-						{
-							myAgent.SetEndurance(2);
-							myAgent.health = myAgent.healthMax;
-							if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+							if (text2 == "Scientist")
 							{
-								myAgent.healthBar.StartChange();
+								myAgent.inventory.AddItem("CritterUpper", 3);
+								myAgent.inventory.AddItem("CyanidePill", 3);
+								myAgent.inventory.AddItem("ElectroPill", 3);
+								myAgent.inventory.AddItem("Giantizer", 3);
+								myAgent.inventory.AddItem("RagePoison", 3);
+								myAgent.inventory.AddItem("KillerThrower", 3);
+								myAgent.inventory.AddItem("Shrinker", 3);
+								myAgent.inventory.AddItem("Steroids", 3);
 							}
-							else if (!myAgent.localPlayer && myAgent.agentHealthBar != null)
-							{
-								myAgent.agentHealthBar.ChangeHealth();
-							}
-						}
-						if (myAgent.speedStatMod < 2)
-						{
-							myAgent.SetSpeed(2);
 						}
 					}
-				}
-				else if (text == "Slavemaster")
-				{
-					myAgent.statusEffects.RemoveTrait("RandomPeopleSecretHate");
-				}
-			}
-			else if (num != 2693763909U)
-			{
-				if (num != 3447164501U)
-				{
-					if (num == 3705551377U)
+					else if (text2 == "Soldier")
 					{
-						if (text == "Scientist")
+						if (myAgent.accuracyStatMod < 4)
 						{
-							myAgent.inventory.AddItem("CritterUpper", 3);
-							myAgent.inventory.AddItem("CyanidePill", 3);
-							myAgent.inventory.AddItem("ElectroPill", 3);
-							myAgent.inventory.AddItem("Giantizer", 3);
-							myAgent.inventory.AddItem("RagePoison", 3);
-							myAgent.inventory.AddItem("KillerThrower", 3);
-							myAgent.inventory.AddItem("Shrinker", 3);
-							myAgent.inventory.AddItem("Steroids", 3);
+							myAgent.SetAccuracy(4);
 						}
 					}
 				}
-				else if (text == "Soldier")
+				else if (text2 == "Cop2")
 				{
-					if (myAgent.accuracyStatMod < 4)
+					if (myAgent.strengthStatMod < 2)
 					{
-						myAgent.SetAccuracy(4);
+						myAgent.SetStrength(2);
 					}
+					if (myAgent.enduranceStatMod < 3)
+					{
+						myAgent.SetEndurance(3);
+					}
+					if (myAgent.accuracyStatMod < 3)
+					{
+						myAgent.SetAccuracy(3);
+					}
+					if (myAgent.speedStatMod < 2)
+					{
+						myAgent.SetSpeed(2);
+					}
+					myAgent.inventory.startingHeadPiece = "Cop2Hat";
 				}
-			}
-			else if (text == "Cop2")
-			{
-				if (myAgent.strengthStatMod < 2)
-				{
-					myAgent.SetStrength(2);
-				}
-				if (myAgent.enduranceStatMod < 3)
-				{
-					myAgent.SetEndurance(3);
-				}
-				if (myAgent.accuracyStatMod < 3)
-				{
-					myAgent.SetAccuracy(3);
-				}
-				if (myAgent.speedStatMod < 2)
-				{
-					myAgent.SetSpeed(2);
-				}
-				myAgent.inventory.startingHeadPiece = "Cop2Hat";
 			}
 		}
 		yield break;

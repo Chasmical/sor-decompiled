@@ -16,6 +16,8 @@ public class Timer : MonoBehaviour
 
 	public float timeTakenLevel;
 
+	public float timeTakenLevelSeconds;
+
 	public bool reachedTimeLimit;
 
 	private void Start()

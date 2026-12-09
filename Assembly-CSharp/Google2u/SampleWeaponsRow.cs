@@ -99,37 +99,40 @@ namespace Google2u
 		{
 			string text = string.Empty;
 			string text2 = colID.ToLower();
-			if (!(text2 == "Name"))
+			if (text2 != null)
 			{
-				if (!(text2 == "Damage"))
+				if (!(text2 == "Name"))
 				{
-					if (!(text2 == "Speed"))
+					if (!(text2 == "Damage"))
 					{
-						if (!(text2 == "Cooldown"))
+						if (!(text2 == "Speed"))
 						{
-							if (text2 == "AccuracyInDegrees")
+							if (!(text2 == "Cooldown"))
 							{
-								text = this._AccuracyInDegrees.ToString();
+								if (text2 == "AccuracyInDegrees")
+								{
+									text = this._AccuracyInDegrees.ToString();
+								}
+							}
+							else
+							{
+								text = this._Cooldown.ToString();
 							}
 						}
 						else
 						{
-							text = this._Cooldown.ToString();
+							text = this._Speed.ToString();
 						}
 					}
 					else
 					{
-						text = this._Speed.ToString();
+						text = this._Damage.ToString();
 					}
 				}
 				else
 				{
-					text = this._Damage.ToString();
+					text = this._Name.ToString();
 				}
-			}
-			else
-			{
-				text = this._Name.ToString();
 			}
 			return text;
 		}

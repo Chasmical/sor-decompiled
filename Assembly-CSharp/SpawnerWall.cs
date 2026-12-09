@@ -124,7 +124,10 @@ public class SpawnerWall : Spawner
 					this.tilemapWalls.GetTileAtPosition(new Vector2(num7, num8), out num9, out num10);
 					if (num9 > 159 || num10 > 159)
 					{
-						Debug.LogError(this + " (Wall) out of bounds in " + base.transform.parent.GetComponent<Chunk>());
+						string text = ((this != null) ? this.ToString() : null);
+						string text2 = " (Wall) out of bounds in ";
+						Chunk component2 = base.transform.parent.GetComponent<Chunk>();
+						Debug.LogError(text + text2 + ((component2 != null) ? component2.ToString() : null));
 						this.spawned = true;
 						base.StartCoroutine(this.WaitToDestroy());
 						return;
@@ -132,6 +135,10 @@ public class SpawnerWall : Spawner
 					int num11 = 0;
 					int num12 = 0;
 					TileData tileData = this.tileInfo.tileArray[num9, num10];
+					if (wallName == null)
+					{
+						goto IL_0895;
+					}
 					uint num13 = <PrivateImplementationDetails>.ComputeStringHash(wallName);
 					if (num13 <= 2166136261U)
 					{
@@ -141,11 +148,11 @@ public class SpawnerWall : Spawner
 							{
 								if (num13 != 212692823U)
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								if (!(wallName == "Border"))
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -199,7 +206,7 @@ public class SpawnerWall : Spawner
 							{
 								if (!(wallName == "Wood"))
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -240,15 +247,15 @@ public class SpawnerWall : Spawner
 							{
 								if (num13 != 2166136261U)
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								if (wallName == null)
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								if (wallName.Length != 0)
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								this.tilemapWalls.SetTile(num9, num10, 0, 0);
 							}
@@ -256,7 +263,7 @@ public class SpawnerWall : Spawner
 							{
 								if (!(wallName == "Normal"))
 								{
-									goto IL_0877;
+									goto IL_0895;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -295,7 +302,7 @@ public class SpawnerWall : Spawner
 						{
 							if (!(wallName == "Cave"))
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							this.tilemapWalls.SetTile(num9, num10, 0, 252);
 							tileData.wallMaterialOffset = 252;
@@ -309,11 +316,11 @@ public class SpawnerWall : Spawner
 						{
 							if (num13 != 2545987019U)
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							if (!(wallName == "Glass"))
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							this.tilemapWalls.SetTile(num9, num10, 0, 268);
 							tileData.wallMaterialOffset = 268;
@@ -325,7 +332,7 @@ public class SpawnerWall : Spawner
 						{
 							if (!(wallName == "Hedge"))
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							this.tilemapWalls.SetTile(num9, num10, 0, 260);
 							tileData.wallMaterialOffset = 260;
@@ -339,11 +346,11 @@ public class SpawnerWall : Spawner
 						{
 							if (num13 != 3890724716U)
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							if (!(wallName == "BarbedWire"))
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							if (this.gc.serverPlayer)
 							{
@@ -357,7 +364,7 @@ public class SpawnerWall : Spawner
 						{
 							if (!(wallName == "Steel"))
 							{
-								goto IL_0877;
+								goto IL_0895;
 							}
 							switch (this.gc.levelTheme)
 							{
@@ -396,7 +403,7 @@ public class SpawnerWall : Spawner
 					{
 						if (!(wallName == "Bars"))
 						{
-							goto IL_0877;
+							goto IL_0895;
 						}
 						if (this.gc.serverPlayer)
 						{
@@ -406,13 +413,13 @@ public class SpawnerWall : Spawner
 							tileData.barsOwner = this.ownedByID;
 						}
 					}
-					IL_0888:
+					IL_08A6:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_0877:
+					IL_0895:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_0888;
+					goto IL_08A6;
 				}
 				num++;
 				num2 = 0;

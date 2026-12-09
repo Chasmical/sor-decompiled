@@ -167,7 +167,7 @@ public class FeedbackForm : MonoBehaviour
 			string text12 = string.Concat(new string[]
 			{
 				"http://mattdabrowski.net/MailScript.php?message=",
-				WWW.EscapeURL(string.Concat(new object[]
+				WWW.EscapeURL(string.Concat(new string[]
 				{
 					this.feedbackName.text,
 					"\n",
@@ -179,11 +179,11 @@ public class FeedbackForm : MonoBehaviour
 					" - ",
 					this.gc.versionDate,
 					" - ",
-					Application.platform,
+					Application.platform.ToString(),
 					"\n\n",
 					this.gc.loadLevel.randomSeedLetter,
 					" - Level ",
-					this.gc.sessionDataBig.curLevelEndless,
+					this.gc.sessionDataBig.curLevelEndless.ToString(),
 					text6,
 					text7,
 					text8,

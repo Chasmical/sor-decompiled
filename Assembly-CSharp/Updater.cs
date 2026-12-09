@@ -42,7 +42,9 @@ public class Updater : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error in FixedUpdate Agents: " + agent);
+					string text = "Error in FixedUpdate Agents: ";
+					Agent agent2 = agent;
+					Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 				}
 			}
 		}
@@ -175,7 +177,9 @@ public class Updater : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError("Error in StatusEffectsUpdate: " + agent);
+						string text = "Error in StatusEffectsUpdate: ";
+						Agent agent2 = agent;
+						Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 					}
 					if (agent.brain.active || agent.dead || !this.gc.serverPlayer)
 					{
@@ -185,7 +189,9 @@ public class Updater : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in AgentUpdate: " + agent);
+							string text2 = "Error in AgentUpdate: ";
+							Agent agent3 = agent;
+							Debug.LogError(text2 + ((agent3 != null) ? agent3.ToString() : null));
 						}
 						if (this.gc.loadComplete && !agent.oma.notReadyToEnterLevel)
 						{
@@ -195,7 +201,9 @@ public class Updater : MonoBehaviour
 							}
 							catch
 							{
-								Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
+								string text3 = "Error in MeleeHitboxUpdate: ";
+								Agent agent4 = agent;
+								Debug.LogError(text3 + ((agent4 != null) ? agent4.ToString() : null));
 							}
 						}
 					}
@@ -210,7 +218,9 @@ public class Updater : MonoBehaviour
 							}
 							catch
 							{
-								Debug.LogError("Error in GunUpdate: " + agent);
+								string text4 = "Error in GunUpdate: ";
+								Agent agent5 = agent;
+								Debug.LogError(text4 + ((agent5 != null) ? agent5.ToString() : null));
 							}
 						}
 						if (!agent.objectAgent)
@@ -223,7 +233,9 @@ public class Updater : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in UpdateCombat: " + agent);
+							string text5 = "Error in UpdateCombat: ";
+							Agent agent6 = agent;
+							Debug.LogError(text5 + ((agent6 != null) ? agent6.ToString() : null));
 						}
 						agent.goalDetails.UpdateGoalDetails();
 					}
@@ -235,7 +247,9 @@ public class Updater : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in UpdateAgentHealthBar: " + agent);
+							string text6 = "Error in UpdateAgentHealthBar: ";
+							Agent agent7 = agent;
+							Debug.LogError(text6 + ((agent7 != null) ? agent7.ToString() : null));
 						}
 					}
 					if ((agent.onCamera || agent.agentHitboxScript.mustRefresh) && !agent.objectAgent)
@@ -246,7 +260,9 @@ public class Updater : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in UpdateAnim: " + agent);
+							string text7 = "Error in UpdateAnim: ";
+							Agent agent8 = agent;
+							Debug.LogError(text7 + ((agent8 != null) ? agent8.ToString() : null));
 						}
 					}
 					if (agent.hasDanger)
@@ -261,7 +277,9 @@ public class Updater : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in UpdateObjectMult: " + agent);
+							string text8 = "Error in UpdateObjectMult: ";
+							Agent agent9 = agent;
+							Debug.LogError(text8 + ((agent9 != null) ? agent9.ToString() : null));
 						}
 						try
 						{
@@ -269,7 +287,9 @@ public class Updater : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError("Error in UpdateObjectMultPlayfield: " + agent);
+							string text9 = "Error in UpdateObjectMultPlayfield: ";
+							Agent agent10 = agent;
+							Debug.LogError(text9 + ((agent10 != null) ? agent10.ToString() : null));
 						}
 						if (agent.updateNetworkVisibilityPlayer)
 						{
@@ -279,7 +299,9 @@ public class Updater : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error in Update Agents: " + agent);
+					string text10 = "Error in Update Agents: ";
+					Agent agent11 = agent;
+					Debug.LogError(text10 + ((agent11 != null) ? agent11.ToString() : null));
 				}
 			}
 		}
@@ -312,7 +334,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update ObjectReals (1): " + objectRealListUpdate[i]);
+				string text = "Error in Update ObjectReals (1): ";
+				ObjectReal objectReal = objectRealListUpdate[i];
+				Debug.LogError(text + ((objectReal != null) ? objectReal.ToString() : null));
 			}
 		}
 		if (this.gc.multiplayerMode)
@@ -320,17 +344,19 @@ public class Updater : MonoBehaviour
 			List<ObjectReal> objectRealList = this.gc.objectRealList;
 			for (int j = 0; j < objectRealList.Count; j++)
 			{
-				ObjectReal objectReal = objectRealList[j];
+				ObjectReal objectReal2 = objectRealList[j];
 				try
 				{
-					if (!objectReal.notRealObject)
+					if (!objectReal2.notRealObject)
 					{
-						objectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
+						objectReal2.objectMultPlayfield.UpdateObjectMultPlayfield();
 					}
 				}
 				catch
 				{
-					Debug.LogError("Error in Update ObjectReals (2): " + objectReal);
+					string text2 = "Error in Update ObjectReals (2): ";
+					ObjectReal objectReal3 = objectReal2;
+					Debug.LogError(text2 + ((objectReal3 != null) ? objectReal3.ToString() : null));
 				}
 			}
 		}
@@ -364,17 +390,19 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Items: " + item);
+				string text = "Error in Update Items: ";
+				Item item2 = item;
+				Debug.LogError(text + ((item2 != null) ? item2.ToString() : null));
 			}
 		}
 		List<Item> wreckageList = this.gc.wreckageList;
 		for (int j = 0; j < wreckageList.Count; j++)
 		{
-			Item item2 = wreckageList[j];
+			Item item3 = wreckageList[j];
 			try
 			{
-				item2.ItemOnCamera();
-				item2.UpdateItem();
+				item3.ItemOnCamera();
+				item3.UpdateItem();
 			}
 			catch
 			{
@@ -394,7 +422,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Sound Helpers: " + soundHelper);
+				string text = "Error in Update Sound Helpers: ";
+				SoundHelper soundHelper2 = soundHelper;
+				Debug.LogError(text + ((soundHelper2 != null) ? soundHelper2.ToString() : null));
 			}
 		}
 		List<Danger> dangerList = this.gc.dangerList;
@@ -407,7 +437,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Dangers: " + danger);
+				string text2 = "Error in Update Dangers: ";
+				Danger danger2 = danger;
+				Debug.LogError(text2 + ((danger2 != null) ? danger2.ToString() : null));
 			}
 		}
 		List<Noise> noiseList = this.gc.noiseList;
@@ -420,7 +452,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Noises: " + noise);
+				string text3 = "Error in Update Noises: ";
+				Noise noise2 = noise;
+				Debug.LogError(text3 + ((noise2 != null) ? noise2.ToString() : null));
 			}
 		}
 		List<Fire> firesList = this.gc.firesList;
@@ -432,7 +466,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Fires: " + firesList[l]);
+				string text4 = "Error in Update Fires: ";
+				Fire fire = firesList[l];
+				Debug.LogError(text4 + ((fire != null) ? fire.ToString() : null));
 			}
 		}
 		List<Gas> gasesList = this.gc.gasesList;
@@ -444,7 +480,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in Update Gases: " + gasesList[m]);
+				string text5 = "Error in Update Gases: ";
+				Gas gas = gasesList[m];
+				Debug.LogError(text5 + ((gas != null) ? gas.ToString() : null));
 			}
 		}
 	}
@@ -533,7 +571,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Agents: " + agent);
+				string text = "Error in LateUpdate Agents: ";
+				Agent agent2 = agent;
+				Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 			}
 		}
 	}
@@ -550,35 +590,39 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate ObjectReals (1): " + objectReal);
+				string text = "Error in LateUpdate ObjectReals (1): ";
+				ObjectReal objectReal2 = objectReal;
+				Debug.LogError(text + ((objectReal2 != null) ? objectReal2.ToString() : null));
 			}
 		}
 		List<ObjectReal> objectRealListActive = this.gc.objectRealListActive;
 		for (int j = 0; j < objectRealListActive.Count; j++)
 		{
-			ObjectReal objectReal2 = objectRealListActive[j];
+			ObjectReal objectReal3 = objectRealListActive[j];
 			try
 			{
 				try
 				{
-					objectReal2.ObjectRealOnCamera();
+					objectReal3.ObjectRealOnCamera();
 				}
 				catch
 				{
-					objectReal2.onCamera = true;
+					objectReal3.onCamera = true;
 				}
-				if (objectReal2.tickEndDamage > 0 || objectReal2.shotgunHitsThisTick)
+				if (objectReal3.tickEndDamage > 0 || objectReal3.shotgunHitsThisTick)
 				{
-					objectReal2.TickEndDamage();
+					objectReal3.TickEndDamage();
 				}
-				if ((!objectReal2.notRealObject && objectReal2.onCamera) || objectReal2.destroying)
+				if ((!objectReal3.notRealObject && objectReal3.onCamera) || objectReal3.destroying)
 				{
-					objectReal2.objectSprite.LateUpdateObjectSprite();
+					objectReal3.objectSprite.LateUpdateObjectSprite();
 				}
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate ObjectReals (2):  " + objectReal2);
+				string text2 = "Error in LateUpdate ObjectReals (2):  ";
+				ObjectReal objectReal4 = objectReal3;
+				Debug.LogError(text2 + ((objectReal4 != null) ? objectReal4.ToString() : null));
 			}
 		}
 		List<ObjectSprite> extraObjectSprites = this.gc.extraObjectSprites;
@@ -594,7 +638,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate ObjectReals (3): " + objectSprite);
+				string text3 = "Error in LateUpdate ObjectReals (3): ";
+				ObjectSprite objectSprite2 = objectSprite;
+				Debug.LogError(text3 + ((objectSprite2 != null) ? objectSprite2.ToString() : null));
 			}
 		}
 	}
@@ -616,17 +662,19 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Items: " + item);
+				string text = "Error in LateUpdate Items: ";
+				Item item2 = item;
+				Debug.LogError(text + ((item2 != null) ? item2.ToString() : null));
 			}
 		}
 		bool flag = false;
 		List<Item> wreckageList = this.gc.wreckageList;
 		for (int j = 0; j < wreckageList.Count; j++)
 		{
-			Item item2 = wreckageList[j];
+			Item item3 = wreckageList[j];
 			try
 			{
-				item2.ItemLateUpdate();
+				item3.ItemLateUpdate();
 			}
 			catch
 			{
@@ -634,7 +682,7 @@ public class Updater : MonoBehaviour
 			}
 			try
 			{
-				item2.movement.LateUpdateMovement();
+				item3.movement.LateUpdateMovement();
 			}
 			catch
 			{
@@ -642,9 +690,9 @@ public class Updater : MonoBehaviour
 			}
 			try
 			{
-				if (item2.onCamera && this.gc.serverPlayer)
+				if (item3.onCamera && this.gc.serverPlayer)
 				{
-					item2.objectSprite.LateUpdateObjectSprite();
+					item3.objectSprite.LateUpdateObjectSprite();
 				}
 			}
 			catch
@@ -683,7 +731,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Bullets: " + bullet);
+				string text = "Error in LateUpdate Bullets: ";
+				Bullet bullet2 = bullet;
+				Debug.LogError(text + ((bullet2 != null) ? bullet2.ToString() : null));
 			}
 		}
 		List<Gas> gasesList = this.gc.gasesList;
@@ -695,7 +745,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate Gases: " + gasesList[j]);
+				string text2 = "Error in LateUpdate Gases: ";
+				Gas gas = gasesList[j];
+				Debug.LogError(text2 + ((gas != null) ? gas.ToString() : null));
 			}
 		}
 	}
@@ -749,7 +801,9 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in LateUpdate WeaponSelectImage: " + weaponSelectImageList[j]);
+				string text = "Error in LateUpdate WeaponSelectImage: ";
+				WeaponSelectImage weaponSelectImage = weaponSelectImageList[j];
+				Debug.LogError(text + ((weaponSelectImage != null) ? weaponSelectImage.ToString() : null));
 			}
 		}
 	}

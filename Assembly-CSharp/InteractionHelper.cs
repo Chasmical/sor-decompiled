@@ -232,7 +232,12 @@ public class InteractionHelper : MonoBehaviour
 										}
 										catch
 										{
-											Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-x ", gameObject, " - ", objectReal }));
+											string text = "InteractionHelper Error 8-x ";
+											GameObject gameObject2 = gameObject;
+											string text2 = ((gameObject2 != null) ? gameObject2.ToString() : null);
+											string text3 = " - ";
+											ObjectReal objectReal2 = objectReal;
+											Debug.LogError(text + text2 + text3 + ((objectReal2 != null) ? objectReal2.ToString() : null));
 										}
 									}
 								}
@@ -278,7 +283,7 @@ public class InteractionHelper : MonoBehaviour
 						}
 						if (num >= this.highestDistanceObject && !flag3 && !flag2)
 						{
-							goto IL_0689;
+							goto IL_068F;
 						}
 						bool flag4 = true;
 						try
@@ -359,12 +364,12 @@ public class InteractionHelper : MonoBehaviour
 									flag2 = false;
 								}
 							}
-							goto IL_0689;
+							goto IL_068F;
 						}
 						catch
 						{
 							Debug.LogError("InteractionHelper Error 4");
-							goto IL_0689;
+							goto IL_068F;
 						}
 					}
 					if (gameObject.CompareTag("ItemImage"))
@@ -420,14 +425,14 @@ public class InteractionHelper : MonoBehaviour
 						}
 					}
 				}
-				IL_0689:;
+				IL_068F:;
 			}
 			for (int j = 0; j < this.TriggerList.Count; j++)
 			{
-				GameObject gameObject2 = this.TriggerList[j];
-				if (gameObject2 != null)
+				GameObject gameObject3 = this.TriggerList[j];
+				if (gameObject3 != null)
 				{
-					if (gameObject2 == this.closestItem)
+					if (gameObject3 == this.closestItem)
 					{
 						try
 						{
@@ -445,7 +450,7 @@ public class InteractionHelper : MonoBehaviour
 							else
 							{
 								bool flag6 = true;
-								ObjectSprite component2 = gameObject2.GetComponent<ObjectSprite>();
+								ObjectSprite component2 = gameObject3.GetComponent<ObjectSprite>();
 								Item item = component2.item;
 								if (item != null && item.cantPickUp)
 								{
@@ -457,19 +462,19 @@ public class InteractionHelper : MonoBehaviour
 									{
 										component2.SetHighlight("Normal", this.agent);
 									}
-									this.highlightedObject = gameObject2;
+									this.highlightedObject = gameObject3;
 								}
 							}
-							goto IL_0D09;
+							goto IL_0D35;
 						}
 						catch
 						{
 							Debug.LogError("InteractionHelper Error 6");
-							goto IL_0D09;
+							goto IL_0D35;
 						}
 					}
 					bool flag7 = true;
-					if (gameObject2.CompareTag("AgentSprite"))
+					if (gameObject3.CompareTag("AgentSprite"))
 					{
 						try
 						{
@@ -480,14 +485,14 @@ public class InteractionHelper : MonoBehaviour
 							}
 							else
 							{
-								agent2 = gameObject2.GetComponent<ObjectSprite>().agent;
+								agent2 = gameObject3.GetComponent<ObjectSprite>().agent;
 							}
 							if (!agent2.dead || !agent2.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard"))
 							{
 								if (agent2.brain.Goals.Count > 0 || agent2.oma.mindControlled)
 								{
 									relStatus relCode = agent2.relationships.GetRelCode(this.agent);
-									if (agent2.dead || (agent2.mostRecentGoalCode == goalType.Battle && agent2.questGiverQuest == null) || (agent2.mostRecentGoalCode == goalType.Flee && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.FleeDanger && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && agent2.isPlayer == 0 && !agent2.mechEmpty)) || (agent2.canWarn != null && !agent2.gangLeader && !agent2.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2")) || agent2.frozen || agent2.dizzy || agent2.electrocuted || agent2.listeningToAgentsJoke != null || agent2.isOperating || agent2.disappeared || agent2.oma.hidden || agent2.challengedToFight != 0)
+									if (agent2.dead || (agent2.mostRecentGoalCode == goalType.Battle && agent2.questGiverQuest == null) || (agent2.mostRecentGoalCode == goalType.Flee && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.FleeDanger && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && agent2.isPlayer == 0 && !agent2.mechEmpty)) || (agent2.canWarn != null && !agent2.gangLeader && !agent2.copBot && !agent2.oma.mindControlled && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2")) || agent2.frozen || agent2.dizzy || agent2.electrocuted || agent2.listeningToAgentsJoke != null || agent2.isOperating || agent2.disappeared || agent2.oma.hidden || agent2.challengedToFight != 0)
 									{
 										flag7 = false;
 									}
@@ -503,7 +508,7 @@ public class InteractionHelper : MonoBehaviour
 							Debug.LogError("InteractionHelper Error 7");
 						}
 					}
-					if (gameObject2 == this.closestObject && this.closestItem == null && flag7)
+					if (gameObject3 == this.closestObject && this.closestItem == null && flag7)
 					{
 						PlayfieldObject playfieldObject = null;
 						try
@@ -522,16 +527,21 @@ public class InteractionHelper : MonoBehaviour
 							}
 							else
 							{
-								playfieldObject = gameObject2.transform.parent.GetComponent<PlayfieldObject>();
+								playfieldObject = gameObject3.transform.parent.GetComponent<PlayfieldObject>();
 							}
 							if (playfieldObject == null)
 							{
-								playfieldObject = gameObject2.GetComponent<ObjectSprite>().playFieldObject;
+								playfieldObject = gameObject3.GetComponent<ObjectSprite>().playFieldObject;
 							}
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-1 ", gameObject2, " - ", playfieldObject }));
+							string text4 = "InteractionHelper Error 8-1 ";
+							GameObject gameObject4 = gameObject3;
+							string text5 = ((gameObject4 != null) ? gameObject4.ToString() : null);
+							string text6 = " - ";
+							PlayfieldObject playfieldObject2 = playfieldObject;
+							Debug.LogError(text4 + text5 + text6 + ((playfieldObject2 != null) ? playfieldObject2.ToString() : null));
 						}
 						bool flag8 = true;
 						try
@@ -543,7 +553,12 @@ public class InteractionHelper : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-2 ", gameObject2, " - ", playfieldObject }));
+							string text7 = "InteractionHelper Error 8-2 ";
+							GameObject gameObject5 = gameObject3;
+							string text8 = ((gameObject5 != null) ? gameObject5.ToString() : null);
+							string text9 = " - ";
+							PlayfieldObject playfieldObject3 = playfieldObject;
+							Debug.LogError(text7 + text8 + text9 + ((playfieldObject3 != null) ? playfieldObject3.ToString() : null));
 						}
 						try
 						{
@@ -558,7 +573,7 @@ public class InteractionHelper : MonoBehaviour
 								{
 									try
 									{
-										agent3 = gameObject2.GetComponent<ObjectSprite>().agent;
+										agent3 = gameObject3.GetComponent<ObjectSprite>().agent;
 									}
 									catch
 									{
@@ -572,7 +587,12 @@ public class InteractionHelper : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-3 ", gameObject2, " - ", playfieldObject }));
+							string text10 = "InteractionHelper Error 8-3 ";
+							GameObject gameObject6 = gameObject3;
+							string text11 = ((gameObject6 != null) ? gameObject6.ToString() : null);
+							string text12 = " - ";
+							PlayfieldObject playfieldObject4 = playfieldObject;
+							Debug.LogError(text10 + text11 + text12 + ((playfieldObject4 != null) ? playfieldObject4.ToString() : null));
 						}
 						try
 						{
@@ -584,40 +604,45 @@ public class InteractionHelper : MonoBehaviour
 								}
 								this.highlightedObject = playfieldObject.go;
 							}
-							goto IL_0D09;
+							goto IL_0D35;
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-4 ", gameObject2, " - ", playfieldObject }));
-							goto IL_0D09;
+							string text13 = "InteractionHelper Error 8-4 ";
+							GameObject gameObject7 = gameObject3;
+							string text14 = ((gameObject7 != null) ? gameObject7.ToString() : null);
+							string text15 = " - ";
+							PlayfieldObject playfieldObject5 = playfieldObject;
+							Debug.LogError(text13 + text14 + text15 + ((playfieldObject5 != null) ? playfieldObject5.ToString() : null));
+							goto IL_0D35;
 						}
 					}
 					try
 					{
-						PlayfieldObject playfieldObject2;
+						PlayfieldObject playfieldObject6;
 						if (this.interactionAgent != null)
 						{
-							playfieldObject2 = this.interactionAgent;
+							playfieldObject6 = this.interactionAgent;
 						}
 						else if (this.interactionObjectReal != null)
 						{
-							playfieldObject2 = this.interactionObjectReal;
+							playfieldObject6 = this.interactionObjectReal;
 						}
 						else if (this.interactionItem != null)
 						{
-							playfieldObject2 = this.interactionItem;
+							playfieldObject6 = this.interactionItem;
 						}
 						else
 						{
-							playfieldObject2 = gameObject2.transform.parent.GetComponent<PlayfieldObject>();
+							playfieldObject6 = gameObject3.transform.parent.GetComponent<PlayfieldObject>();
 						}
-						if (playfieldObject2 == null)
+						if (playfieldObject6 == null)
 						{
-							playfieldObject2 = gameObject2.GetComponent<ObjectSprite>().playFieldObject;
+							playfieldObject6 = gameObject3.GetComponent<ObjectSprite>().playFieldObject;
 						}
-						if (playfieldObject2.interactable)
+						if (playfieldObject6.interactable)
 						{
-							playfieldObject2.objectSprite.SetHighlight("Off", this.agent);
+							playfieldObject6.objectSprite.SetHighlight("Off", this.agent);
 						}
 					}
 					catch
@@ -625,7 +650,7 @@ public class InteractionHelper : MonoBehaviour
 						Debug.LogError("InteractionHelper Error 9");
 					}
 				}
-				IL_0D09:;
+				IL_0D35:;
 			}
 		}
 	}
@@ -645,7 +670,7 @@ public class InteractionHelper : MonoBehaviour
 				else
 				{
 					relStatus relCode = counterAgent.relationships.GetRelCode(this.agent);
-					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0 && !counterAgent.mechEmpty)) || (counterAgent.jobCode == jobType.Ruckus || (counterAgent.canWarn != null && !counterAgent.gangLeader && !counterAgent.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || counterAgent.frozen || counterAgent.dizzy || counterAgent.electrocuted || counterAgent.listeningToAgentsJoke != null || counterAgent.isOperating || counterAgent.disappeared || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0 || counterAgent.challengedToFight != 0)
+					if ((counterAgent.mostRecentGoalCode == goalType.Battle && counterAgent.questGiverQuest == null) || (counterAgent.mostRecentGoalCode == goalType.Flee && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.FleeDanger && counterAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (counterAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && counterAgent.isPlayer == 0 && !counterAgent.mechEmpty)) || (counterAgent.jobCode == jobType.Ruckus || (counterAgent.canWarn != null && !counterAgent.gangLeader && !counterAgent.copBot && !counterAgent.oma.mindControlled && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || counterAgent.frozen || counterAgent.dizzy || counterAgent.electrocuted || counterAgent.listeningToAgentsJoke != null || counterAgent.isOperating || counterAgent.disappeared || counterAgent.interactingAgent != null || counterAgent.isPlayer > 0 || counterAgent.challengedToFight != 0)
 					{
 						flag = false;
 					}
@@ -863,7 +888,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0 && !otherAgent.mechEmpty)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || (otherAgent.frozen || otherAgent.dizzy || otherAgent.electrocuted || otherAgent.listeningToAgentsJoke != null || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0 && !otherAgent.mechEmpty)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot && !otherAgent.oma.mindControlled && !this.agent.statusEffects.hasTrait("Mugger") && !this.agent.statusEffects.hasTrait("Mugger2"))) || (otherAgent.frozen || otherAgent.dizzy || otherAgent.electrocuted || otherAgent.listeningToAgentsJoke != null || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
 		{
 			return false;
 		}
@@ -877,7 +902,9 @@ public class InteractionHelper : MonoBehaviour
 
 	public void ClientInteract(PlayfieldObject myObject)
 	{
-		Debug.Log(string.Concat(new object[] { "ClientInteract: ", this.agent, " - ", myObject }));
+		string text = "ClientInteract: ";
+		Agent agent = this.agent;
+		Debug.Log(text + ((agent != null) ? agent.ToString() : null) + " - " + ((myObject != null) ? myObject.ToString() : null));
 		if (myObject.interactingAgent == null && !myObject.someoneInteracting && myObject.go.activeSelf)
 		{
 			if (myObject.playfieldObjectType == "Item")
@@ -916,12 +943,12 @@ public class InteractionHelper : MonoBehaviour
 			}
 			else if (myObject.playfieldObjectType == "Agent")
 			{
-				Agent agent = (Agent)myObject;
-				if ((!agent.dead || (agent.oma.bodyGuarded && this.agent.statusEffects.hasTrait("Bodyguard"))) && agent.gettingArrestedByAgent == null && agent.objectMult.gettingBitByAgent == null)
+				Agent agent2 = (Agent)myObject;
+				if ((!agent2.dead || (agent2.oma.bodyGuarded && this.agent.statusEffects.hasTrait("Bodyguard"))) && agent2.gettingArrestedByAgent == null && agent2.objectMult.gettingBitByAgent == null)
 				{
-					this.agent.objectMult.InteractSuccess(agent);
-					agent.interactingAgent = this.agent;
-					agent.someoneInteracting = true;
+					this.agent.objectMult.InteractSuccess(agent2);
+					agent2.interactingAgent = this.agent;
+					agent2.someoneInteracting = true;
 					this.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 					return;
 				}

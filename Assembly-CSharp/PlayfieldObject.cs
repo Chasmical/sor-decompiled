@@ -3174,14 +3174,18 @@ public class PlayfieldObject : MonoBehaviour
 							}
 							catch
 							{
-								Debug.LogError(string.Concat(new object[] { "Error removing relationship: ", this, " - ", relationship }));
+								string text = "Error removing relationship: ";
+								string text2 = ((this != null) ? this.ToString() : null);
+								string text3 = " - ";
+								Relationship relationship2 = relationship;
+								Debug.LogError(text + text2 + text3 + ((relationship2 != null) ? relationship2.ToString() : null));
 							}
 						}
 					}
 				}
 				catch
 				{
-					Debug.LogError("Error removing relationship: " + this);
+					Debug.LogError("Error removing relationship: " + ((this != null) ? this.ToString() : null));
 				}
 			}
 		}
@@ -3203,12 +3207,12 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					this.gc.objectRealListWithDestroyed.Remove((ObjectReal)this);
 				}
-				goto IL_042B;
+				goto IL_0449;
 			}
 			catch
 			{
-				Debug.LogError("Error removing from objectRealListWithDestroyed: " + this);
-				goto IL_042B;
+				Debug.LogError("Error removing from objectRealListWithDestroyed: " + ((this != null) ? this.ToString() : null));
+				goto IL_0449;
 			}
 		}
 		if (this.isAgent)
@@ -3245,7 +3249,7 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			bool flag = this.isGas;
 		}
-		IL_042B:
+		IL_0449:
 		if (this.isAgent || this.isObjectReal)
 		{
 			try
@@ -3310,7 +3314,7 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Destroy Item CanDoInterfaceStuff Error: " + this);
+			Debug.LogError("Destroy Item CanDoInterfaceStuff Error: " + ((this != null) ? this.ToString() : null));
 		}
 		this.timeCountdownClock = -1;
 		if (this.isNoise)
@@ -3595,11 +3599,11 @@ public class PlayfieldObject : MonoBehaviour
 					{
 						if (agent.clientBeingKicked)
 						{
-							this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", agent.playerUniqueID, string.Concat(agent.playerColor));
+							this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", agent.playerUniqueID, agent.playerColor.ToString() ?? "");
 						}
 						else if (agent.clientBeingBanned)
 						{
-							this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", agent.playerUniqueID, string.Concat(agent.playerColor));
+							this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", agent.playerUniqueID, agent.playerColor.ToString() ?? "");
 						}
 						else
 						{
@@ -3607,7 +3611,7 @@ public class PlayfieldObject : MonoBehaviour
 							{
 								if ((this.gc.networkManagerB.verifiedList[agent.playerColor - 1] || agent.verifiedAgent) && !this.gc.levelTransitioning && !this.gc.levelJustTransitioned)
 								{
-									this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, string.Concat(agent.playerColor));
+									this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor.ToString() ?? "");
 								}
 							}
 							catch
@@ -3671,34 +3675,39 @@ public class PlayfieldObject : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[]
-						{
-							"Agent OnDestroy minimap error: ",
-							agent,
-							" - ",
-							this.gc.minimap,
-							" - ",
-							this.gc.minimapBig
-						}));
+						string[] array = new string[6];
+						array[0] = "Agent OnDestroy minimap error: ";
+						int num = 1;
+						Agent agent3 = agent;
+						array[num] = ((agent3 != null) ? agent3.ToString() : null);
+						array[2] = " - ";
+						int num2 = 3;
+						Minimap minimap = this.gc.minimap;
+						array[num2] = ((minimap != null) ? minimap.ToString() : null);
+						array[4] = " - ";
+						int num3 = 5;
+						Minimap minimapBig = this.gc.minimapBig;
+						array[num3] = ((minimapBig != null) ? minimapBig.ToString() : null);
+						Debug.LogError(string.Concat(array));
 					}
 					this.DestroyAgentExtras();
 					try
 					{
 						for (int k = 0; k < this.gc.agentList.Count; k++)
 						{
-							Agent agent3 = this.gc.agentList[k];
-							if (agent3 != agent && agent3 != null)
+							Agent agent4 = this.gc.agentList[k];
+							if (agent4 != agent && agent4 != null)
 							{
-								for (int l = 0; l < agent3.relationships.RelList.Count; l++)
+								for (int l = 0; l < agent4.relationships.RelList.Count; l++)
 								{
-									Relationship relationship = agent3.relationships.RelList[l];
+									Relationship relationship = agent4.relationships.RelList[l];
 									if (relationship.agent == agent)
 									{
-										agent3.relationships.RelList.Remove(relationship);
-										agent3.relationships.hateList.Remove(agent);
-										agent3.relationships.alignedList.Remove(agent);
-										agent3.relationships.loyalList.Remove(agent);
-										agent3.relationships.alignedLoyalList.Remove(agent);
+										agent4.relationships.RelList.Remove(relationship);
+										agent4.relationships.hateList.Remove(agent);
+										agent4.relationships.alignedList.Remove(agent);
+										agent4.relationships.loyalList.Remove(agent);
+										agent4.relationships.alignedLoyalList.Remove(agent);
 										break;
 									}
 								}
@@ -3707,11 +3716,13 @@ public class PlayfieldObject : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError("Agent OnDestroy relationship error: " + agent);
+						string text = "Agent OnDestroy relationship error: ";
+						Agent agent5 = agent;
+						Debug.LogError(text + ((agent5 != null) ? agent5.ToString() : null));
 					}
 					if (this.gc.serverPlayer)
 					{
-						goto IL_09EB;
+						goto IL_0A42;
 					}
 					try
 					{
@@ -3742,26 +3753,28 @@ public class PlayfieldObject : MonoBehaviour
 							{
 							}
 						}
-						goto IL_09EB;
+						goto IL_0A42;
 					}
 					catch
 					{
-						Debug.LogError("Agent OnDestroy removal error: " + agent);
-						goto IL_09EB;
+						string text2 = "Agent OnDestroy removal error: ";
+						Agent agent6 = agent;
+						Debug.LogError(text2 + ((agent6 != null) ? agent6.ToString() : null));
+						goto IL_0A42;
 					}
 				}
 				Debug.LogError("Error while removing agent, agent is null");
 			}
-			IL_09EB:
+			IL_0A42:
 			if (this.gc.multiplayerMode && agent.isPlayer != 0 && this.gc.serverPlayer && !agent.localPlayer)
 			{
-				Debug.Log(string.Concat(new object[] { "Destroy Player: ", this, " - ", agent.isPlayer }));
+				Debug.Log("Destroy Player: " + ((this != null) ? this.ToString() : null) + " - " + agent.isPlayer.ToString());
 				agent.clientQuitting = true;
 				for (int m = 0; m < this.gc.networkManagerB.agentListSolid.Count; m++)
 				{
 					if (this.gc.networkManagerB.agentListSolid[m] == agent)
 					{
-						Debug.Log("Destroy Player DisconnectReal: " + m);
+						Debug.Log("Destroy Player DisconnectReal: " + m.ToString());
 						this.gc.networkManagerB.DisconnectReal(m);
 						break;
 					}
@@ -3799,7 +3812,9 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error removing itemID: " + item);
+					string text3 = "Error removing itemID: ";
+					Item item2 = item;
+					Debug.LogError(text3 + ((item2 != null) ? item2.ToString() : null));
 				}
 				this.gc.itemList.Remove(item);
 				this.gc.moneyList.Remove(item);
@@ -3870,7 +3885,9 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Destroy Danger Error: " + agent);
+			string text = "Destroy Danger Error: ";
+			Agent agent2 = agent;
+			Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 		}
 		if (agent.dead)
 		{
@@ -3953,10 +3970,10 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			for (int m = 0; m < this.gc.agentList.Count; m++)
 			{
-				Agent agent2 = this.gc.agentList[m];
-				if (agent2.hasOpponent && agent2.opponent.agentID == agent.agentID)
+				Agent agent3 = this.gc.agentList[m];
+				if (agent3.hasOpponent && agent3.opponent.agentID == agent.agentID)
 				{
-					agent2.SetOpponent(null);
+					agent3.SetOpponent(null);
 				}
 			}
 		}
@@ -4081,7 +4098,7 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Error Destroying Object 1: " + this);
+			Debug.LogError("Error Destroying Object 1: " + ((this != null) ? this.ToString() : null));
 		}
 		try
 		{
@@ -4138,7 +4155,7 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error finding MouseBox for object: " + this);
+				Debug.LogError("Error finding MouseBox for object: " + ((this != null) ? this.ToString() : null));
 			}
 			if (component.isDoor || component.isWindow)
 			{
@@ -4160,7 +4177,7 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Error Destroying Object 2: " + this);
+			Debug.LogError("Error Destroying Object 2: " + ((this != null) ? this.ToString() : null));
 		}
 		try
 		{
@@ -4174,7 +4191,12 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Error Removing ObjectAgent: ", component, " - ", component.objectAgent }));
+				string text = "Error Removing ObjectAgent: ";
+				ObjectReal objectReal = component;
+				string text2 = ((objectReal != null) ? objectReal.ToString() : null);
+				string text3 = " - ";
+				Agent objectAgent = component.objectAgent;
+				Debug.LogError(text + text2 + text3 + ((objectAgent != null) ? objectAgent.ToString() : null));
 			}
 			if (this.questObjectMarker != null)
 			{
@@ -4448,519 +4470,522 @@ public class PlayfieldObject : MonoBehaviour
 		bool flag4 = false;
 		bool flag5 = true;
 		bool flag6 = true;
-		uint num4 = <PrivateImplementationDetails>.ComputeStringHash(transactionType);
-		if (num4 <= 2146114034U)
+		if (transactionType != null)
 		{
-			if (num4 <= 1182826721U)
+			uint num4 = <PrivateImplementationDetails>.ComputeStringHash(transactionType);
+			if (num4 <= 2146114034U)
 			{
-				if (num4 <= 749390156U)
+				if (num4 <= 1182826721U)
 				{
-					if (num4 <= 145869397U)
+					if (num4 <= 749390156U)
 					{
-						if (num4 != 85553435U)
+						if (num4 <= 145869397U)
 						{
-							if (num4 == 145869397U)
+							if (num4 != 85553435U)
 							{
-								if (transactionType == "BribeDeportationItem")
+								if (num4 == 145869397U)
 								{
-									flag2 = true;
+									if (transactionType == "BribeDeportationItem")
+									{
+										flag2 = true;
+									}
 								}
 							}
-						}
-						else if (transactionType == "SlavePurchase")
-						{
-							num = (float)(30 + (num3 - 1) * 2);
-						}
-					}
-					else if (num4 != 195957688U)
-					{
-						if (num4 != 703927803U)
-						{
-							if (num4 == 749390156U)
+							else if (transactionType == "SlavePurchase")
 							{
-								if (transactionType == "ATMMachine")
+								num = (float)(30 + (num3 - 1) * 2);
+							}
+						}
+						else if (num4 != 195957688U)
+						{
+							if (num4 != 703927803U)
+							{
+								if (num4 == 749390156U)
 								{
-									flag2 = true;
+									if (transactionType == "ATMMachine")
+									{
+										flag2 = true;
+									}
 								}
 							}
-						}
-						else if (transactionType == "FundResearch")
-						{
-							num = 50f;
-							flag2 = true;
-						}
-					}
-					else if (transactionType == "HoboAssist")
-					{
-						num = (float)(20 + (num3 - 1) * 2);
-						flag = true;
-					}
-				}
-				else if (num4 <= 987013278U)
-				{
-					if (num4 != 764661946U)
-					{
-						if (num4 != 910243265U)
-						{
-							if (num4 == 987013278U)
+							else if (transactionType == "FundResearch")
 							{
-								if (transactionType == "AgentItemSale")
-								{
-									if (this.interactingAgent.usingVoucher)
-									{
-										num = 0f;
-									}
-									if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves2") && this.playfieldObjectAgent.agentName == "Thief")
-									{
-										num *= 0.3f;
-									}
-									else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
-									{
-										num *= 0.3f;
-									}
-									else if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
-									{
-										num *= 0.65f;
-									}
-									else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
-									{
-										if (this.interactingAgent.oma.superSpecialAbility)
-										{
-											num *= 0.4f;
-										}
-										else
-										{
-											num *= 0.65f;
-										}
-									}
-									else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
-									{
-										num *= 1.25f;
-									}
-									if (this.playfieldObjectAgent.agentName == "Clerk" && this.playfieldObjectAgent.startingChunkRealDescription == "MovieTheater")
-									{
-										num *= 2.5f;
-									}
-									flag2 = true;
-								}
-							}
-						}
-						else if (transactionType == "BuyRound")
-						{
-							num *= 10f;
-							if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
-							{
-								num *= 0.3f;
-							}
-							else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
-							{
-								if (this.interactingAgent.oma.superSpecialAbility)
-								{
-									num *= 0.4f;
-								}
-								else
-								{
-									num *= 0.65f;
-								}
-							}
-							else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
-							{
-								num *= 1.25f;
-							}
-							flag2 = true;
-						}
-					}
-					else if (transactionType == "BribeMayorBadge")
-					{
-						num = 300f;
-						flag2 = false;
-					}
-				}
-				else if (num4 != 1130234317U)
-				{
-					if (num4 != 1166766032U)
-					{
-						if (num4 == 1182826721U)
-						{
-							if (transactionType == "CapsuleMachine")
-							{
-								if (((CapsuleMachine)this).hacked)
-								{
-									num = 35f;
-								}
-								else
-								{
-									num = 50f;
-								}
-								flag3 = true;
-							}
-						}
-					}
-					else if (transactionType == "Mug")
-					{
-						num = (float)(50 + num3 * 5);
-					}
-				}
-				else if (transactionType == "PlayBadMusic")
-				{
-					num = 70f;
-				}
-			}
-			else if (num4 <= 1610963372U)
-			{
-				if (num4 <= 1207996726U)
-				{
-					if (num4 != 1203452216U)
-					{
-						if (num4 == 1207996726U)
-						{
-							if (transactionType == "BribeDeportation")
-							{
-								num = (float)(50 + num3 * 5);
-							}
-						}
-					}
-					else if (transactionType == "ThiefAssist")
-					{
-						num = (float)(20 + (num3 - 1) * 2);
-						flag = true;
-					}
-				}
-				else if (num4 != 1375682625U)
-				{
-					if (num4 != 1530156108U)
-					{
-						if (num4 == 1610963372U)
-						{
-							if (transactionType == "Investment")
-							{
-								num = (float)this.gc.FindStockMoney(50);
-								flag5 = false;
-								flag6 = false;
-							}
-						}
-					}
-					else if (transactionType == "BecomeUpperCruster")
-					{
-						num = 600f;
-					}
-				}
-				else if (transactionType == "BuySafeCombination")
-				{
-					num = 40f;
-					flag2 = true;
-				}
-			}
-			else if (num4 <= 1690477740U)
-			{
-				if (num4 != 1642022109U)
-				{
-					if (num4 != 1680350057U)
-					{
-						if (num4 == 1690477740U)
-						{
-							if (transactionType == "CloneMachineItem")
-							{
-								num *= 1.25f;
+								num = 50f;
 								flag2 = true;
 							}
 						}
+						else if (transactionType == "HoboAssist")
+						{
+							num = (float)(20 + (num3 - 1) * 2);
+							flag = true;
+						}
 					}
-					else if (transactionType == "BuyKeyAndSafeCombination")
+					else if (num4 <= 987013278U)
+					{
+						if (num4 != 764661946U)
+						{
+							if (num4 != 910243265U)
+							{
+								if (num4 == 987013278U)
+								{
+									if (transactionType == "AgentItemSale")
+									{
+										if (this.interactingAgent.usingVoucher)
+										{
+											num = 0f;
+										}
+										if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves2") && this.playfieldObjectAgent.agentName == "Thief")
+										{
+											num *= 0.3f;
+										}
+										else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+										{
+											num *= 0.3f;
+										}
+										else if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
+										{
+											num *= 0.65f;
+										}
+										else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
+										{
+											if (this.interactingAgent.oma.superSpecialAbility)
+											{
+												num *= 0.4f;
+											}
+											else
+											{
+												num *= 0.65f;
+											}
+										}
+										else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
+										{
+											num *= 1.25f;
+										}
+										if (this.playfieldObjectAgent.agentName == "Clerk" && this.playfieldObjectAgent.startingChunkRealDescription == "MovieTheater")
+										{
+											num *= 2.5f;
+										}
+										flag2 = true;
+									}
+								}
+							}
+							else if (transactionType == "BuyRound")
+							{
+								num *= 10f;
+								if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+								{
+									num *= 0.3f;
+								}
+								else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
+								{
+									if (this.interactingAgent.oma.superSpecialAbility)
+									{
+										num *= 0.4f;
+									}
+									else
+									{
+										num *= 0.65f;
+									}
+								}
+								else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
+								{
+									num *= 1.25f;
+								}
+								flag2 = true;
+							}
+						}
+						else if (transactionType == "BribeMayorBadge")
+						{
+							num = 300f;
+							flag2 = false;
+						}
+					}
+					else if (num4 != 1130234317U)
+					{
+						if (num4 != 1166766032U)
+						{
+							if (num4 == 1182826721U)
+							{
+								if (transactionType == "CapsuleMachine")
+								{
+									if (((CapsuleMachine)this).hacked)
+									{
+										num = 35f;
+									}
+									else
+									{
+										num = 50f;
+									}
+									flag3 = true;
+								}
+							}
+						}
+						else if (transactionType == "Mug")
+						{
+							num = (float)(50 + num3 * 5);
+						}
+					}
+					else if (transactionType == "PlayBadMusic")
+					{
+						num = 70f;
+					}
+				}
+				else if (num4 <= 1610963372U)
+				{
+					if (num4 <= 1207996726U)
+					{
+						if (num4 != 1203452216U)
+						{
+							if (num4 == 1207996726U)
+							{
+								if (transactionType == "BribeDeportation")
+								{
+									num = (float)(50 + num3 * 5);
+								}
+							}
+						}
+						else if (transactionType == "ThiefAssist")
+						{
+							num = (float)(20 + (num3 - 1) * 2);
+							flag = true;
+						}
+					}
+					else if (num4 != 1375682625U)
+					{
+						if (num4 != 1530156108U)
+						{
+							if (num4 == 1610963372U)
+							{
+								if (transactionType == "Investment")
+								{
+									num = (float)this.gc.FindStockMoney(50);
+									flag5 = false;
+									flag6 = false;
+								}
+							}
+						}
+						else if (transactionType == "BecomeUpperCruster")
+						{
+							num = 600f;
+						}
+					}
+					else if (transactionType == "BuySafeCombination")
 					{
 						num = 40f;
 						flag2 = true;
 					}
 				}
-				else if (transactionType == "BribeQuest")
+				else if (num4 <= 1690477740U)
 				{
-					num = (float)(40 + num2 * 15);
-				}
-			}
-			else if (num4 != 1749748415U)
-			{
-				if (num4 != 1762963728U)
-				{
-					if (num4 == 2146114034U)
+					if (num4 != 1642022109U)
 					{
-						if (transactionType == "PutMoneyTowardHome")
+						if (num4 != 1680350057U)
 						{
-							num = 50f;
-							flag5 = false;
-							flag2 = false;
-							flag6 = false;
+							if (num4 == 1690477740U)
+							{
+								if (transactionType == "CloneMachineItem")
+								{
+									num *= 1.25f;
+									flag2 = true;
+								}
+							}
+						}
+						else if (transactionType == "BuyKeyAndSafeCombination")
+						{
+							num = 40f;
+							flag2 = true;
 						}
 					}
-				}
-				else if (transactionType == "Revive")
-				{
-					num = 60f;
-					flag3 = true;
-				}
-			}
-			else if (transactionType == "ArtOfTheDealSale")
-			{
-				num *= 2f;
-				if (this.interactingAgent.usingVoucher)
-				{
-					num = 0f;
-				}
-				if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves2") && this.playfieldObjectAgent.agentName == "Thief")
-				{
-					num *= 0.3f;
-				}
-				else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
-				{
-					num *= 0.3f;
-				}
-				else if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
-				{
-					num *= 0.65f;
-				}
-				else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
-				{
-					if (this.interactingAgent.oma.superSpecialAbility)
+					else if (transactionType == "BribeQuest")
 					{
-						num *= 0.4f;
+						num = (float)(40 + num2 * 15);
 					}
-					else
+				}
+				else if (num4 != 1749748415U)
+				{
+					if (num4 != 1762963728U)
+					{
+						if (num4 == 2146114034U)
+						{
+							if (transactionType == "PutMoneyTowardHome")
+							{
+								num = 50f;
+								flag5 = false;
+								flag2 = false;
+								flag6 = false;
+							}
+						}
+					}
+					else if (transactionType == "Revive")
+					{
+						num = 60f;
+						flag3 = true;
+					}
+				}
+				else if (transactionType == "ArtOfTheDealSale")
+				{
+					num *= 2f;
+					if (this.interactingAgent.usingVoucher)
+					{
+						num = 0f;
+					}
+					if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves2") && this.playfieldObjectAgent.agentName == "Thief")
+					{
+						num *= 0.3f;
+					}
+					else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+					{
+						num *= 0.3f;
+					}
+					else if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
 					{
 						num *= 0.65f;
 					}
+					else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
+					{
+						if (this.interactingAgent.oma.superSpecialAbility)
+						{
+							num *= 0.4f;
+						}
+						else
+						{
+							num *= 0.65f;
+						}
+					}
+					else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
+					{
+						num *= 1.25f;
+					}
+					if (this.playfieldObjectAgent.agentName == "Clerk" && this.playfieldObjectAgent.startingChunkRealDescription == "MovieTheater")
+					{
+						num *= 2.5f;
+					}
+					flag2 = true;
 				}
-				else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
-				{
-					num *= 1.25f;
-				}
-				if (this.playfieldObjectAgent.agentName == "Clerk" && this.playfieldObjectAgent.startingChunkRealDescription == "MovieTheater")
-				{
-					num *= 2.5f;
-				}
-				flag2 = true;
 			}
-		}
-		else if (num4 <= 3033614789U)
-		{
-			if (num4 <= 2375894147U)
+			else if (num4 <= 3033614789U)
 			{
-				if (num4 <= 2188492377U)
+				if (num4 <= 2375894147U)
 				{
-					if (num4 != 2150409664U)
+					if (num4 <= 2188492377U)
 					{
-						if (num4 == 2188492377U)
+						if (num4 != 2150409664U)
 						{
-							if (transactionType == "BribeMayorElevator")
+							if (num4 == 2188492377U)
 							{
-								num = 300f;
-								flag2 = false;
+								if (transactionType == "BribeMayorElevator")
+								{
+									num = 300f;
+									flag2 = false;
+								}
 							}
 						}
-					}
-					else if (transactionType == "ElectionBribe")
-					{
-						num = 500f;
-					}
-				}
-				else if (num4 != 2238102876U)
-				{
-					if (num4 != 2261634733U)
-					{
-						if (num4 == 2375894147U)
+						else if (transactionType == "ElectionBribe")
 						{
-							if (transactionType == "QuestSlavePurchase")
-							{
-								num = (float)(20 + num2 * 30);
-							}
+							num = 500f;
 						}
 					}
-					else if (transactionType == "GangbangerHire")
+					else if (num4 != 2238102876U)
 					{
-						num = (float)(30 + (num3 - 1) * 2);
+						if (num4 != 2261634733U)
+						{
+							if (num4 == 2375894147U)
+							{
+								if (transactionType == "QuestSlavePurchase")
+								{
+									num = (float)(20 + num2 * 30);
+								}
+							}
+						}
+						else if (transactionType == "GangbangerHire")
+						{
+							num = (float)(30 + (num3 - 1) * 2);
+							flag = true;
+						}
+					}
+					else if (transactionType == "HackerAssist")
+					{
+						num = (float)(20 + (num3 - 1) * 2);
 						flag = true;
 					}
 				}
-				else if (transactionType == "HackerAssist")
+				else if (num4 <= 2614946560U)
 				{
-					num = (float)(20 + (num3 - 1) * 2);
-					flag = true;
-				}
-			}
-			else if (num4 <= 2614946560U)
-			{
-				if (num4 != 2403278862U)
-				{
-					if (num4 != 2495081478U)
+					if (num4 != 2403278862U)
 					{
-						if (num4 == 2614946560U)
+						if (num4 != 2495081478U)
 						{
-							if (transactionType == "LoadoutMachine")
+							if (num4 == 2614946560U)
 							{
-								if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.oma.superSpecialAbility)
+								if (transactionType == "LoadoutMachine")
 								{
-									num = 0f;
+									if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.oma.superSpecialAbility)
+									{
+										num = 0f;
+									}
+									num *= 0.75f;
+									flag2 = true;
 								}
-								num *= 0.75f;
-								flag2 = true;
+							}
+						}
+						else if (transactionType == "BribeItem")
+						{
+							flag2 = true;
+						}
+					}
+					else if (transactionType == "IdentifySyringe")
+					{
+						num = 20f;
+						flag3 = true;
+					}
+				}
+				else if (num4 != 2615050807U)
+				{
+					if (num4 != 2827290715U)
+					{
+						if (num4 == 3033614789U)
+						{
+							if (transactionType == "Bribe")
+							{
+								num = (float)(10 + num2 * 15);
 							}
 						}
 					}
-					else if (transactionType == "BribeItem")
+					else if (transactionType == "BombMaker")
 					{
-						flag2 = true;
-					}
-				}
-				else if (transactionType == "IdentifySyringe")
-				{
-					num = 20f;
-					flag3 = true;
-				}
-			}
-			else if (num4 != 2615050807U)
-			{
-				if (num4 != 2827290715U)
-				{
-					if (num4 == 3033614789U)
-					{
-						if (transactionType == "Bribe")
+						if (this.playfieldObjectAgent != null)
 						{
-							num = (float)(10 + num2 * 15);
-						}
-					}
-				}
-				else if (transactionType == "BombMaker")
-				{
-					if (this.playfieldObjectAgent != null)
-					{
-						if (this.playfieldObjectAgent.statusEffects.hasTrait("LowerCostRemoteBombs") || (this.playfieldObjectAgent.oma.superSpecialAbility && this.playfieldObjectAgent.agentName == "Demolitionist"))
-						{
-							num *= 8f;
+							if (this.playfieldObjectAgent.statusEffects.hasTrait("LowerCostRemoteBombs") || (this.playfieldObjectAgent.oma.superSpecialAbility && this.playfieldObjectAgent.agentName == "Demolitionist"))
+							{
+								num *= 8f;
+							}
+							else
+							{
+								num *= 5f;
+							}
 						}
 						else
 						{
 							num *= 5f;
 						}
 					}
-					else
-					{
-						num *= 5f;
-					}
+				}
+				else if (transactionType == "SoldierHire")
+				{
+					num = (float)(30 + (num3 - 1) * 2);
+					flag = true;
 				}
 			}
-			else if (transactionType == "SoldierHire")
+			else if (num4 <= 3346982292U)
 			{
-				num = (float)(30 + (num3 - 1) * 2);
-				flag = true;
-			}
-		}
-		else if (num4 <= 3346982292U)
-		{
-			if (num4 <= 3193117874U)
-			{
-				if (num4 != 3130472315U)
+				if (num4 <= 3193117874U)
 				{
-					if (num4 == 3193117874U)
+					if (num4 != 3130472315U)
 					{
-						if (transactionType == "BuyKey")
+						if (num4 == 3193117874U)
 						{
-							num = 40f;
-							flag2 = true;
+							if (transactionType == "BuyKey")
+							{
+								num = 40f;
+								flag2 = true;
+							}
+						}
+					}
+					else if (transactionType == "Heal")
+					{
+						if (this.gc.challenges.Contains("DoctorsMoreImportant"))
+						{
+							num = (float)(30 + num3 * 3);
+						}
+						else
+						{
+							num = (float)(55 + num3 * 4);
 						}
 					}
 				}
-				else if (transactionType == "Heal")
+				else if (num4 != 3328971706U)
 				{
-					if (this.gc.challenges.Contains("DoctorsMoreImportant"))
+					if (num4 != 3345749325U)
 					{
-						num = (float)(30 + num3 * 3);
-					}
-					else
-					{
-						num = (float)(55 + num3 * 4);
-					}
-				}
-			}
-			else if (num4 != 3328971706U)
-			{
-				if (num4 != 3345749325U)
-				{
-					if (num4 == 3346982292U)
-					{
-						if (transactionType == "PayCops2")
+						if (num4 == 3346982292U)
 						{
-							num = (float)(10 + num3 * 25);
+							if (transactionType == "PayCops2")
+							{
+								num = (float)(10 + num3 * 25);
+							}
 						}
 					}
+					else if (transactionType == "Investment3")
+					{
+						num = (float)this.gc.FindStockMoney(200);
+						flag5 = false;
+						flag6 = false;
+					}
 				}
-				else if (transactionType == "Investment3")
+				else if (transactionType == "Investment2")
 				{
-					num = (float)this.gc.FindStockMoney(200);
+					num = (float)this.gc.FindStockMoney(100);
 					flag5 = false;
 					flag6 = false;
 				}
 			}
-			else if (transactionType == "Investment2")
+			else if (num4 <= 3571620082U)
 			{
-				num = (float)this.gc.FindStockMoney(100);
-				flag5 = false;
-				flag6 = false;
-			}
-		}
-		else if (num4 <= 3571620082U)
-		{
-			if (num4 != 3397315149U)
-			{
-				if (num4 != 3445009976U)
+				if (num4 != 3397315149U)
 				{
-					if (num4 == 3571620082U)
+					if (num4 != 3445009976U)
 					{
-						if (transactionType == "BribeCops")
+						if (num4 == 3571620082U)
 						{
-							num = (float)(40 + num3 * 5);
+							if (transactionType == "BribeCops")
+							{
+								num = (float)(40 + num3 * 5);
+							}
+						}
+					}
+					else if (transactionType == "CloneMachineAgent")
+					{
+						num = (float)(30 + (num3 - 1) * 2);
+					}
+				}
+				else if (transactionType == "PayCops1")
+				{
+					num = (float)(10 + num3 * 25);
+				}
+			}
+			else if (num4 != 3801618276U)
+			{
+				if (num4 != 4180936566U)
+				{
+					if (num4 == 4217617599U)
+					{
+						if (transactionType == "MugItem")
+						{
+							flag2 = true;
 						}
 					}
 				}
-				else if (transactionType == "CloneMachineAgent")
+				else if (transactionType == "AmmoDispenser")
 				{
-					num = (float)(30 + (num3 - 1) * 2);
-				}
-			}
-			else if (transactionType == "PayCops1")
-			{
-				num = (float)(10 + num3 * 25);
-			}
-		}
-		else if (num4 != 3801618276U)
-		{
-			if (num4 != 4180936566U)
-			{
-				if (num4 == 4217617599U)
-				{
-					if (transactionType == "MugItem")
+					if (((AmmoDispenser)this).hacked == 1)
 					{
-						flag2 = true;
+						num *= 0.5625f;
 					}
+					else
+					{
+						num *= 0.75f;
+					}
+					if ((this.interactingAgent.agentName == "Soldier" || this.interactingAgent.agentName == "Doctor") && this.interactingAgent.oma.superSpecialAbility)
+					{
+						num = 0f;
+					}
+					flag2 = true;
 				}
 			}
-			else if (transactionType == "AmmoDispenser")
+			else if (transactionType == "PlayMayorEvidence")
 			{
-				if (((AmmoDispenser)this).hacked == 1)
-				{
-					num *= 0.5625f;
-				}
-				else
-				{
-					num *= 0.75f;
-				}
-				if ((this.interactingAgent.agentName == "Soldier" || this.interactingAgent.agentName == "Doctor") && this.interactingAgent.oma.superSpecialAbility)
-				{
-					num = 0f;
-				}
-				flag2 = true;
+				num = 70f;
 			}
-		}
-		else if (transactionType == "PlayMayorEvidence")
-		{
-			num = 70f;
 		}
 		if (flag2)
 		{
@@ -5117,236 +5142,239 @@ public class PlayfieldObject : MonoBehaviour
 			float num4 = 0f;
 			float num5 = 0f;
 			float num6 = 0f;
-			uint num7 = <PrivateImplementationDetails>.ComputeStringHash(luckType);
-			if (num7 <= 1513912567U)
+			if (luckType != null)
 			{
-				if (num7 <= 839931719U)
+				uint num7 = <PrivateImplementationDetails>.ComputeStringHash(luckType);
+				if (num7 <= 1513912567U)
 				{
-					if (num7 <= 673701878U)
+					if (num7 <= 839931719U)
 					{
-						if (num7 != 84664847U)
+						if (num7 <= 673701878U)
 						{
-							if (num7 == 673701878U)
+							if (num7 != 84664847U)
 							{
-								if (luckType == "FreeShopItem2")
+								if (num7 == 673701878U)
 								{
-									num2 = 25f;
-									num3 = 30f;
-									num4 = 25f;
-									num5 = 20f;
+									if (luckType == "FreeShopItem2")
+									{
+										num2 = 25f;
+										num3 = 30f;
+										num4 = 25f;
+										num5 = 20f;
+										num6 = 10f;
+									}
+								}
+							}
+							else if (luckType == "DestroyGravestone")
+							{
+								num2 = -10f;
+								num3 = -10f;
+								num4 = -10f;
+								num5 = -10f;
+								num6 = -5f;
+							}
+						}
+						else if (num7 != 687721318U)
+						{
+							if (num7 == 839931719U)
+							{
+								if (luckType == "TurnTables")
+								{
+									num2 = 40f;
+									num3 = 20f;
+									num4 = 10f;
+									num5 = 10f;
 									num6 = 10f;
 								}
 							}
 						}
-						else if (luckType == "DestroyGravestone")
-						{
-							num2 = -10f;
-							num3 = -10f;
-							num4 = -10f;
-							num5 = -10f;
-							num6 = -5f;
-						}
-					}
-					else if (num7 != 687721318U)
-					{
-						if (num7 == 839931719U)
-						{
-							if (luckType == "TurnTables")
-							{
-								num2 = 40f;
-								num3 = 20f;
-								num4 = 10f;
-								num5 = 10f;
-								num6 = 10f;
-							}
-						}
-					}
-					else if (luckType == "Joke")
-					{
-						num2 = 40f;
-						num3 = 20f;
-						num4 = 20f;
-						num5 = 10f;
-						num6 = 10f;
-					}
-				}
-				else if (num7 <= 1082430025U)
-				{
-					if (num7 != 1036325024U)
-					{
-						if (num7 == 1082430025U)
-						{
-							if (luckType == "CritChance")
-							{
-								num2 = 20f;
-								num3 = 2f;
-								num4 = 7f;
-								num5 = 2f;
-								num6 = 3f;
-							}
-						}
-					}
-					else if (luckType == "ChanceAttacksDoZeroDamage")
-					{
-						num2 = 15f;
-						num3 = 4f;
-						num4 = 10f;
-						num5 = 4f;
-						num6 = 4f;
-					}
-				}
-				else if (num7 != 1328376846U)
-				{
-					if (num7 != 1334440384U)
-					{
-						if (num7 == 1513912567U)
-						{
-							if (luckType == "DoorDetonator")
-							{
-								num2 = 40f;
-								num3 = 20f;
-								num4 = 10f;
-								num5 = 10f;
-								num6 = 10f;
-							}
-						}
-					}
-					else if (luckType == "FreeShopItem")
-					{
-						num2 = 50f;
-						num3 = 15f;
-						num4 = 20f;
-						num5 = 10f;
-						num6 = 10f;
-					}
-				}
-				else if (luckType == "FindThreat")
-				{
-					num2 = 40f;
-					num3 = 20f;
-					num4 = 20f;
-					num5 = 10f;
-					num6 = 8f;
-				}
-			}
-			else if (num7 <= 2220590234U)
-			{
-				if (num7 <= 1720572814U)
-				{
-					if (num7 != 1612093737U)
-					{
-						if (num7 == 1720572814U)
-						{
-							if (luckType == "FindAskMayorHatPercentage")
-							{
-								num2 = 20f;
-								num3 = 20f;
-								num4 = 10f;
-								num5 = 10f;
-								num6 = 8f;
-							}
-						}
-					}
-					else if (luckType == "ChanceToKnockWeapons")
-					{
-						num2 = 20f;
-						num3 = 7f;
-						num4 = 15f;
-						num5 = 7f;
-						num6 = 5f;
-					}
-				}
-				else if (num7 != 1808458280U)
-				{
-					if (num7 != 2011731876U)
-					{
-						if (num7 == 2220590234U)
-						{
-							if (luckType == "SlotMachine")
-							{
-								num2 = 16f;
-								num3 = 16f;
-								num4 = 11f;
-								num5 = 11f;
-								num6 = 8f;
-							}
-						}
-					}
-					else if (luckType == "AttacksDamageAttacker")
-					{
-						num2 = 30f;
-						num3 = 10f;
-						num4 = 20f;
-						num5 = 10f;
-						num6 = 10f;
-					}
-				}
-				else if (luckType == "Hack")
-				{
-					num2 = 40f;
-					num3 = 20f;
-					num4 = 10f;
-					num5 = 10f;
-					num6 = 10f;
-				}
-			}
-			else if (num7 <= 2509935766U)
-			{
-				if (num7 != 2436160530U)
-				{
-					if (num7 == 2509935766U)
-					{
-						if (luckType == "GunAim")
-						{
-							num2 = 25f;
-							num3 = 25f;
-							num4 = 25f;
-							num5 = 15f;
-							num6 = 5f;
-						}
-					}
-				}
-				else if (luckType == "SecurityCam")
-				{
-					num2 = 40f;
-					num3 = 20f;
-					num4 = 10f;
-					num5 = 10f;
-					num6 = 10f;
-				}
-			}
-			else if (num7 != 3277497163U)
-			{
-				if (num7 != 3713460364U)
-				{
-					if (num7 == 4051320127U)
-					{
-						if (luckType == "FindAskPercentage")
+						else if (luckType == "Joke")
 						{
 							num2 = 40f;
 							num3 = 20f;
 							num4 = 20f;
 							num5 = 10f;
-							num6 = 8f;
+							num6 = 10f;
 						}
 					}
+					else if (num7 <= 1082430025U)
+					{
+						if (num7 != 1036325024U)
+						{
+							if (num7 == 1082430025U)
+							{
+								if (luckType == "CritChance")
+								{
+									num2 = 20f;
+									num3 = 2f;
+									num4 = 7f;
+									num5 = 2f;
+									num6 = 3f;
+								}
+							}
+						}
+						else if (luckType == "ChanceAttacksDoZeroDamage")
+						{
+							num2 = 15f;
+							num3 = 4f;
+							num4 = 10f;
+							num5 = 4f;
+							num6 = 4f;
+						}
+					}
+					else if (num7 != 1328376846U)
+					{
+						if (num7 != 1334440384U)
+						{
+							if (num7 == 1513912567U)
+							{
+								if (luckType == "DoorDetonator")
+								{
+									num2 = 40f;
+									num3 = 20f;
+									num4 = 10f;
+									num5 = 10f;
+									num6 = 10f;
+								}
+							}
+						}
+						else if (luckType == "FreeShopItem")
+						{
+							num2 = 50f;
+							num3 = 15f;
+							num4 = 20f;
+							num5 = 10f;
+							num6 = 10f;
+						}
+					}
+					else if (luckType == "FindThreat")
+					{
+						num2 = 40f;
+						num3 = 20f;
+						num4 = 20f;
+						num5 = 10f;
+						num6 = 8f;
+					}
 				}
-				else if (luckType == "ThiefToolsMayNotSubtract")
+				else if (num7 <= 2220590234U)
 				{
-					num2 = 40f;
-					num3 = 25f;
-					num4 = 20f;
-					num5 = 15f;
-					num6 = 10f;
+					if (num7 <= 1720572814U)
+					{
+						if (num7 != 1612093737U)
+						{
+							if (num7 == 1720572814U)
+							{
+								if (luckType == "FindAskMayorHatPercentage")
+								{
+									num2 = 20f;
+									num3 = 20f;
+									num4 = 10f;
+									num5 = 10f;
+									num6 = 8f;
+								}
+							}
+						}
+						else if (luckType == "ChanceToKnockWeapons")
+						{
+							num2 = 20f;
+							num3 = 7f;
+							num4 = 15f;
+							num5 = 7f;
+							num6 = 5f;
+						}
+					}
+					else if (num7 != 1808458280U)
+					{
+						if (num7 != 2011731876U)
+						{
+							if (num7 == 2220590234U)
+							{
+								if (luckType == "SlotMachine")
+								{
+									num2 = 16f;
+									num3 = 16f;
+									num4 = 11f;
+									num5 = 11f;
+									num6 = 8f;
+								}
+							}
+						}
+						else if (luckType == "AttacksDamageAttacker")
+						{
+							num2 = 30f;
+							num3 = 10f;
+							num4 = 20f;
+							num5 = 10f;
+							num6 = 10f;
+						}
+					}
+					else if (luckType == "Hack")
+					{
+						num2 = 40f;
+						num3 = 20f;
+						num4 = 10f;
+						num5 = 10f;
+						num6 = 10f;
+					}
 				}
-			}
-			else if (luckType == "ChanceToSlowEnemies")
-			{
-				num2 = 12f;
-				num3 = 4f;
-				num4 = 8f;
-				num5 = 4f;
-				num6 = 4f;
+				else if (num7 <= 2509935766U)
+				{
+					if (num7 != 2436160530U)
+					{
+						if (num7 == 2509935766U)
+						{
+							if (luckType == "GunAim")
+							{
+								num2 = 25f;
+								num3 = 25f;
+								num4 = 25f;
+								num5 = 15f;
+								num6 = 5f;
+							}
+						}
+					}
+					else if (luckType == "SecurityCam")
+					{
+						num2 = 40f;
+						num3 = 20f;
+						num4 = 10f;
+						num5 = 10f;
+						num6 = 10f;
+					}
+				}
+				else if (num7 != 3277497163U)
+				{
+					if (num7 != 3713460364U)
+					{
+						if (num7 == 4051320127U)
+						{
+							if (luckType == "FindAskPercentage")
+							{
+								num2 = 40f;
+								num3 = 20f;
+								num4 = 20f;
+								num5 = 10f;
+								num6 = 8f;
+							}
+						}
+					}
+					else if (luckType == "ThiefToolsMayNotSubtract")
+					{
+						num2 = 40f;
+						num3 = 25f;
+						num4 = 20f;
+						num5 = 15f;
+						num6 = 10f;
+					}
+				}
+				else if (luckType == "ChanceToSlowEnemies")
+				{
+					num2 = 12f;
+					num3 = 4f;
+					num4 = 8f;
+					num5 = 4f;
+					num6 = 4f;
+				}
 			}
 			if (this.playfieldObjectAgent.feelingLucky)
 			{
@@ -5774,7 +5802,7 @@ public class PlayfieldObject : MonoBehaviour
 
 	public void TimeCountdown()
 	{
-		string text = string.Concat(this.timeCountdownClock);
+		string text = this.timeCountdownClock.ToString() ?? "";
 		bool flag = true;
 		if (this.objectName == "Door")
 		{
@@ -6092,7 +6120,7 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !dontSend)
 			{
-				Debug.Log("CmdStopInteract " + this);
+				Debug.Log("CmdStopInteract " + ((this != null) ? this.ToString() : null));
 				if (this.simpleObject)
 				{
 					this.interactingAgent.objectMult.CallCmdStopInteractSimpleObject(this.tr.position);

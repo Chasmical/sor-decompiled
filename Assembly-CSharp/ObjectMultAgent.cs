@@ -300,7 +300,7 @@ public class ObjectMultAgent : ObjectMult
 
 	public void OnStartLocalPlayer2()
 	{
-		Debug.Log("OnStartLocalPlayer " + this.agent.playerColor);
+		Debug.Log("OnStartLocalPlayer " + this.agent.playerColor.ToString());
 		this.GetNetIdentity();
 		this.SetIdentity();
 		if (!base.isServer)
@@ -309,19 +309,20 @@ public class ObjectMultAgent : ObjectMult
 			base.PingServerRegularly();
 		}
 		this.agent.startedLocalPlayer = true;
-		Debug.Log(string.Concat(new object[]
-		{
-			"Did OnStartLocalPlayer: ",
-			this.agent,
-			" - ",
-			this.agent.playerUniqueID,
-			" - ",
-			base.isServer.ToString(),
-			" - ",
-			this.agent.localPlayer.ToString(),
-			" - ",
-			this.agent.playerColor
-		}));
+		string[] array = new string[10];
+		array[0] = "Did OnStartLocalPlayer: ";
+		int num = 1;
+		Agent agent = this.agent;
+		array[num] = ((agent != null) ? agent.ToString() : null);
+		array[2] = " - ";
+		array[3] = this.agent.playerUniqueID;
+		array[4] = " - ";
+		array[5] = base.isServer.ToString();
+		array[6] = " - ";
+		array[7] = this.agent.localPlayer.ToString();
+		array[8] = " - ";
+		array[9] = this.agent.playerColor.ToString();
+		Debug.Log(string.Concat(array));
 		if (this.gc.clientRestoringCharacter)
 		{
 			if (!this.gc.loadedClientData)
@@ -392,7 +393,18 @@ public class ObjectMultAgent : ObjectMult
 	[Command]
 	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other, bool usingGDK)
 	{
-		Debug.Log(string.Concat(new object[] { "CmdTellServerMyIdentity ", this.agent, " - ", myName, " - ", myNum, " - ", other }));
+		string[] array = new string[8];
+		array[0] = "CmdTellServerMyIdentity ";
+		int num = 1;
+		Agent agent = this.agent;
+		array[num] = ((agent != null) ? agent.ToString() : null);
+		array[2] = " - ";
+		array[3] = myName;
+		array[4] = " - ";
+		array[5] = myNum.ToString();
+		array[6] = " - ";
+		array[7] = other.ToString();
+		Debug.Log(string.Concat(array));
 		this.agent.playerUniqueID = myName;
 		this.agent.playerUniqueIDLocal = myName;
 		this.agent.playerUniqueNum = myNum;
@@ -405,21 +417,24 @@ public class ObjectMultAgent : ObjectMult
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
-				Debug.Log(string.Concat(new object[]
-				{
-					"Password Disconnect: ",
-					this.agent,
-					" - ",
-					this.gc.networkManagerB.savedMatchPassword.ToLower().Trim(),
-					" - ",
-					myX.ToLower().Trim()
-				}));
+				string[] array2 = new string[6];
+				array2[0] = "Password Disconnect: ";
+				int num2 = 1;
+				Agent agent2 = this.agent;
+				array2[num2] = ((agent2 != null) ? agent2.ToString() : null);
+				array2[2] = " - ";
+				array2[3] = this.gc.networkManagerB.savedMatchPassword.ToLower().Trim();
+				array2[4] = " - ";
+				array2[5] = myX.ToLower().Trim();
+				Debug.Log(string.Concat(array2));
 			}
 			else if (this.gc.sessionDataBig.banList.Contains(this.agent.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.agent.steamID))
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
-				Debug.Log("Ban Disconnect: " + this.agent);
+				string text = "Ban Disconnect: ";
+				Agent agent3 = this.agent;
+				Debug.Log(text + ((agent3 != null) ? agent3.ToString() : null));
 			}
 		}
 		if (flag)
@@ -432,24 +447,20 @@ public class ObjectMultAgent : ObjectMult
 				{
 					this.CallTargetVerify(base.connectionToClient);
 				}
-				Debug.Log(string.Concat(new object[]
-				{
-					"Player verified: ",
-					this.agent,
-					" - ",
-					this.agent.playerColor - 1
-				}));
+				string text2 = "Player verified: ";
+				Agent agent4 = this.agent;
+				Debug.Log(text2 + ((agent4 != null) ? agent4.ToString() : null) + " - " + (this.agent.playerColor - 1).ToString());
 			}
 			catch
 			{
-				Debug.LogError("Error verifying player: " + this.agent.playerColor);
+				Debug.LogError("Error verifying player: " + this.agent.playerColor.ToString());
 			}
 			for (int i = 0; i < this.gc.networkManagerB.networkConnectionList.Count; i++)
 			{
 				if (this.gc.networkManagerB.networkConnectionList[i] == base.connectionToClient)
 				{
 					this.gc.networkManagerB.verifiedList[i] = true;
-					Debug.Log("Player verified (list): " + i);
+					Debug.Log("Player verified (list): " + i.ToString());
 					break;
 				}
 			}
@@ -468,7 +479,7 @@ public class ObjectMultAgent : ObjectMult
 	{
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
-			Debug.Log(string.Concat(new object[] { "Set Multiplayer ID: ", this, " - ", other }));
+			Debug.Log("Set Multiplayer ID: " + ((this != null) ? this.ToString() : null) + " - " + other.ToString());
 			this.agent.steamID = other;
 			this.agent.gdkPlayer = usingGDK;
 		}
@@ -681,7 +692,9 @@ public class ObjectMultAgent : ObjectMult
 				}
 				catch
 				{
-					Debug.LogError("CheckBadConnectionAgain Error - " + networkConnection);
+					string text = "CheckBadConnectionAgain Error - ";
+					NetworkConnection networkConnection2 = networkConnection;
+					Debug.LogError(text + ((networkConnection2 != null) ? networkConnection2.ToString() : null));
 				}
 			}
 			this.checkingBadConnectionAgain = false;
@@ -708,7 +721,7 @@ public class ObjectMultAgent : ObjectMult
 		}
 		while (this.changedObjects.Count > 0)
 		{
-			Debug.Log("RebuildChangedObjectsOverTime count = " + this.changedObjects.Count);
+			Debug.Log("RebuildChangedObjectsOverTime count = " + this.changedObjects.Count.ToString());
 			for (int i = 0; i < batchSize; i++)
 			{
 				if (i >= this.changedObjects.Count)
@@ -722,7 +735,9 @@ public class ObjectMultAgent : ObjectMult
 				}
 				catch
 				{
-					Debug.LogError("Couldn't do RebuildObservers for " + this.changedObjects[i]);
+					string text = "Couldn't do RebuildObservers for ";
+					ObjectMultPlayfield objectMultPlayfield = this.changedObjects[i];
+					Debug.LogError(text + ((objectMultPlayfield != null) ? objectMultPlayfield.ToString() : null));
 				}
 			}
 			if (isEndOfList)
@@ -785,292 +800,295 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertColorToInt(string myColor)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
-		if (num <= 2344092557U)
+		if (myColor != null)
 		{
-			if (num <= 1859367309U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+			if (num <= 2344092557U)
 			{
-				if (num <= 851310790U)
+				if (num <= 1859367309U)
 				{
-					if (num <= 655783576U)
+					if (num <= 851310790U)
 					{
-						if (num != 45660623U)
+						if (num <= 655783576U)
 						{
-							if (num == 655783576U)
+							if (num != 45660623U)
 							{
-								if (myColor == "GorillaSkin")
+								if (num == 655783576U)
 								{
-									return 8;
+									if (myColor == "GorillaSkin")
+									{
+										return 8;
+									}
+								}
+							}
+							else if (myColor == "Brown")
+							{
+								return 21;
+							}
+						}
+						else if (num != 721696580U)
+						{
+							if (num == 851310790U)
+							{
+								if (myColor == "Grey")
+								{
+									return 20;
 								}
 							}
 						}
-						else if (myColor == "Brown")
+						else if (myColor == "Black")
 						{
-							return 21;
+							return 19;
 						}
 					}
-					else if (num != 721696580U)
+					else if (num <= 1769400016U)
 					{
-						if (num == 851310790U)
+						if (num != 1055669224U)
 						{
-							if (myColor == "Grey")
+							if (num == 1769400016U)
 							{
-								return 20;
+								if (myColor == "PinkSkin")
+								{
+									return 1;
+								}
+							}
+						}
+						else if (myColor == "PaleSkin")
+						{
+							return 2;
+						}
+					}
+					else if (num != 1827351814U)
+					{
+						if (num == 1859367309U)
+						{
+							if (myColor == "ButlerBotSkin")
+							{
+								return 11;
 							}
 						}
 					}
-					else if (myColor == "Black")
+					else if (myColor == "White")
 					{
-						return 19;
+						return 18;
 					}
 				}
-				else if (num <= 1769400016U)
+				else if (num <= 2091880013U)
 				{
-					if (num != 1055669224U)
+					if (num <= 1920678155U)
 					{
-						if (num == 1769400016U)
+						if (num != 1897638649U)
 						{
-							if (myColor == "PinkSkin")
+							if (num == 1920678155U)
 							{
-								return 1;
+								if (myColor == "Orange")
+								{
+									return 23;
+								}
+							}
+						}
+						else if (myColor == "Blonde")
+						{
+							return 22;
+						}
+					}
+					else if (num != 2086290502U)
+					{
+						if (num == 2091880013U)
+						{
+							if (myColor == "WerewolfSkin")
+							{
+								return 13;
 							}
 						}
 					}
-					else if (myColor == "PaleSkin")
+					else if (myColor == "ZombieSkin4")
 					{
-						return 2;
+						return 17;
 					}
 				}
-				else if (num != 1827351814U)
+				else if (num <= 2136623359U)
 				{
-					if (num == 1859367309U)
+					if (num != 2119845740U)
 					{
-						if (myColor == "ButlerBotSkin")
+						if (num == 2136623359U)
 						{
-							return 11;
-						}
-					}
-				}
-				else if (myColor == "White")
-				{
-					return 18;
-				}
-			}
-			else if (num <= 2091880013U)
-			{
-				if (num <= 1920678155U)
-				{
-					if (num != 1897638649U)
-					{
-						if (num == 1920678155U)
-						{
-							if (myColor == "Orange")
+							if (myColor == "ZombieSkin3")
 							{
-								return 23;
+								return 16;
 							}
 						}
 					}
-					else if (myColor == "Blonde")
+					else if (myColor == "ZombieSkin2")
 					{
-						return 22;
+						return 15;
 					}
 				}
-				else if (num != 2086290502U)
+				else if (num != 2166136261U)
 				{
-					if (num == 2091880013U)
+					if (num != 2170178597U)
 					{
-						if (myColor == "WerewolfSkin")
+						if (num == 2344092557U)
 						{
-							return 13;
-						}
-					}
-				}
-				else if (myColor == "ZombieSkin4")
-				{
-					return 17;
-				}
-			}
-			else if (num <= 2136623359U)
-			{
-				if (num != 2119845740U)
-				{
-					if (num == 2136623359U)
-					{
-						if (myColor == "ZombieSkin3")
-						{
-							return 16;
-						}
-					}
-				}
-				else if (myColor == "ZombieSkin2")
-				{
-					return 15;
-				}
-			}
-			else if (num != 2166136261U)
-			{
-				if (num != 2170178597U)
-				{
-					if (num == 2344092557U)
-					{
-						if (myColor == "Pink")
-						{
-							return 28;
-						}
-					}
-				}
-				else if (myColor == "ZombieSkin1")
-				{
-					return 14;
-				}
-			}
-			else if (myColor != null)
-			{
-				if (myColor.Length == 0)
-				{
-					return 0;
-				}
-			}
-		}
-		else if (num <= 3080402321U)
-		{
-			if (num <= 3041473597U)
-			{
-				if (num <= 2840840028U)
-				{
-					if (num != 2743015548U)
-					{
-						if (num == 2840840028U)
-						{
-							if (myColor == "Green")
+							if (myColor == "Pink")
 							{
-								return 25;
+								return 28;
 							}
 						}
 					}
-					else if (myColor == "Red")
+					else if (myColor == "ZombieSkin1")
 					{
-						return 24;
+						return 14;
 					}
 				}
-				else if (num != 3030100443U)
+				else if (myColor != null)
 				{
-					if (num == 3041473597U)
+					if (myColor.Length == 0)
 					{
-						if (myColor == "AlienSkin")
+						return 0;
+					}
+				}
+			}
+			else if (num <= 3080402321U)
+			{
+				if (num <= 3041473597U)
+				{
+					if (num <= 2840840028U)
+					{
+						if (num != 2743015548U)
 						{
-							return 12;
+							if (num == 2840840028U)
+							{
+								if (myColor == "Green")
+								{
+									return 25;
+								}
+							}
+						}
+						else if (myColor == "Red")
+						{
+							return 24;
+						}
+					}
+					else if (num != 3030100443U)
+					{
+						if (num == 3041473597U)
+						{
+							if (myColor == "AlienSkin")
+							{
+								return 12;
+							}
+						}
+					}
+					else if (myColor == "CopBotSkin")
+					{
+						return 10;
+					}
+				}
+				else if (num <= 3072329842U)
+				{
+					if (num != 3062020639U)
+					{
+						if (num == 3072329842U)
+						{
+							if (myColor == "GoldSkin")
+							{
+								return 5;
+							}
+						}
+					}
+					else if (myColor == "Purple")
+					{
+						return 27;
+					}
+				}
+				else if (num != 3080343741U)
+				{
+					if (num == 3080402321U)
+					{
+						if (myColor == "MixedSkin")
+						{
+							return 4;
 						}
 					}
 				}
-				else if (myColor == "CopBotSkin")
+				else if (myColor == "SuperPaleSkin")
 				{
-					return 10;
+					return 3;
 				}
 			}
-			else if (num <= 3072329842U)
+			else if (num <= 3713311123U)
 			{
-				if (num != 3062020639U)
+				if (num <= 3654151273U)
 				{
-					if (num == 3072329842U)
+					if (num != 3269103069U)
 					{
-						if (myColor == "GoldSkin")
+						if (num == 3654151273U)
 						{
-							return 5;
+							if (myColor == "Yellow")
+							{
+								return 29;
+							}
+						}
+					}
+					else if (myColor == "MechSkin")
+					{
+						return 33;
+					}
+				}
+				else if (num != 3708558887U)
+				{
+					if (num == 3713311123U)
+					{
+						if (myColor == "LightBlackSkin")
+						{
+							return 6;
 						}
 					}
 				}
-				else if (myColor == "Purple")
+				else if (myColor == "X")
 				{
-					return 27;
+					return 31;
 				}
 			}
-			else if (num != 3080343741U)
+			else if (num <= 3923582957U)
 			{
-				if (num == 3080402321U)
+				if (num != 3868773078U)
 				{
-					if (myColor == "MixedSkin")
+					if (num == 3923582957U)
 					{
-						return 4;
-					}
-				}
-			}
-			else if (myColor == "SuperPaleSkin")
-			{
-				return 3;
-			}
-		}
-		else if (num <= 3713311123U)
-		{
-			if (num <= 3654151273U)
-			{
-				if (num != 3269103069U)
-				{
-					if (num == 3654151273U)
-					{
-						if (myColor == "Yellow")
+						if (myColor == "Blue")
 						{
-							return 29;
+							return 26;
 						}
 					}
 				}
-				else if (myColor == "MechSkin")
+				else if (myColor == "RobotSkin")
 				{
-					return 33;
+					return 9;
 				}
 			}
-			else if (num != 3708558887U)
+			else if (num != 3990898019U)
 			{
-				if (num == 3713311123U)
+				if (num != 4009631243U)
 				{
-					if (myColor == "LightBlackSkin")
+					if (num == 4072484357U)
 					{
-						return 6;
+						if (myColor == "BlackSkin")
+						{
+							return 7;
+						}
 					}
 				}
-			}
-			else if (myColor == "X")
-			{
-				return 31;
-			}
-		}
-		else if (num <= 3923582957U)
-		{
-			if (num != 3868773078U)
-			{
-				if (num == 3923582957U)
+				else if (myColor == "RobotPlayerSkin")
 				{
-					if (myColor == "Blue")
-					{
-						return 26;
-					}
+					return 32;
 				}
 			}
-			else if (myColor == "RobotSkin")
+			else if (myColor == "WhiteSkin")
 			{
-				return 9;
+				return 30;
 			}
-		}
-		else if (num != 3990898019U)
-		{
-			if (num != 4009631243U)
-			{
-				if (num == 4072484357U)
-				{
-					if (myColor == "BlackSkin")
-					{
-						return 7;
-					}
-				}
-			}
-			else if (myColor == "RobotPlayerSkin")
-			{
-				return 32;
-			}
-		}
-		else if (myColor == "WhiteSkin")
-		{
-			return 30;
 		}
 		return 0;
 	}
@@ -1154,313 +1172,316 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertHairTypeToInt(string myType)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
-		if (num <= 1910690632U)
+		if (myType != null)
 		{
-			if (num <= 810547195U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myType);
+			if (num <= 1910690632U)
 			{
-				if (num <= 218066241U)
+				if (num <= 810547195U)
 				{
-					if (num <= 45920094U)
+					if (num <= 218066241U)
 					{
-						if (num != 2881694U)
+						if (num <= 45920094U)
 						{
-							if (num == 45920094U)
+							if (num != 2881694U)
 							{
-								if (myType == "BangsLong")
+								if (num == 45920094U)
 								{
-									return 4;
+									if (myType == "BangsLong")
+									{
+										return 4;
+									}
+								}
+							}
+							else if (myType == "ButlerBotHead")
+							{
+								return 32;
+							}
+						}
+						else if (num != 214514339U)
+						{
+							if (num == 218066241U)
+							{
+								if (myType == "Suave")
+								{
+									return 23;
 								}
 							}
 						}
-						else if (myType == "ButlerBotHead")
+						else if (myType == "GorillaHead")
 						{
-							return 32;
+							return 28;
 						}
 					}
-					else if (num != 214514339U)
+					else if (num <= 671606740U)
 					{
-						if (num == 218066241U)
+						if (num != 260489172U)
 						{
-							if (myType == "Suave")
+							if (num == 671606740U)
 							{
-								return 23;
+								if (myType == "AssassinMask")
+								{
+									return 27;
+								}
+							}
+						}
+						else if (myType == "FlatLong")
+						{
+							return 8;
+						}
+					}
+					else if (num != 681580982U)
+					{
+						if (num != 748080372U)
+						{
+							if (num == 810547195U)
+							{
+								if (myType == "None")
+								{
+									return 35;
+								}
+							}
+						}
+						else if (myType == "Wave")
+						{
+							return 24;
+						}
+					}
+					else if (myType == "Military")
+					{
+						return 12;
+					}
+				}
+				else if (num <= 1199174097U)
+				{
+					if (num <= 1011228113U)
+					{
+						if (num != 922030435U)
+						{
+							if (num == 1011228113U)
+							{
+								if (myType == "Spiky")
+								{
+									return 21;
+								}
+							}
+						}
+						else if (myType == "Sidewinder")
+						{
+							return 20;
+						}
+					}
+					else if (num != 1196351158U)
+					{
+						if (num == 1199174097U)
+						{
+							if (myType == "PuffyShort")
+							{
+								return 19;
 							}
 						}
 					}
-					else if (myType == "GorillaHead")
+					else if (myType == "SlavemasterMask")
 					{
-						return 28;
+						return 26;
 					}
 				}
-				else if (num <= 671606740U)
+				else if (num <= 1381153148U)
 				{
-					if (num != 260489172U)
+					if (num != 1346730186U)
 					{
-						if (num == 671606740U)
+						if (num == 1381153148U)
 						{
-							if (myType == "AssassinMask")
+							if (myType == "Mohawk")
 							{
-								return 27;
+								return 13;
 							}
 						}
 					}
-					else if (myType == "FlatLong")
+					else if (myType == "NormalHigh")
 					{
-						return 8;
+						return 15;
 					}
 				}
-				else if (num != 681580982U)
+				else if (num != 1490954098U)
 				{
-					if (num != 748080372U)
+					if (num != 1747333957U)
 					{
-						if (num == 810547195U)
+						if (num == 1910690632U)
 						{
-							if (myType == "None")
+							if (myType == "CopBotHead")
 							{
-								return 35;
+								return 33;
 							}
 						}
 					}
-					else if (myType == "Wave")
+					else if (myType == "RobotHead")
 					{
-						return 24;
+						return 29;
 					}
 				}
-				else if (myType == "Military")
+				else if (myType == "Normal")
 				{
-					return 12;
+					return 14;
 				}
 			}
-			else if (num <= 1199174097U)
+			else if (num <= 3185011468U)
 			{
-				if (num <= 1011228113U)
+				if (num <= 2470631870U)
 				{
-					if (num != 922030435U)
+					if (num <= 2222636279U)
 					{
-						if (num == 1011228113U)
+						if (num != 2166136261U)
 						{
-							if (myType == "Spiky")
+							if (num == 2222636279U)
 							{
-								return 21;
+								if (myType == "PuffyLong")
+								{
+									return 18;
+								}
+							}
+						}
+						else if (myType != null)
+						{
+							if (myType.Length == 0)
+							{
+								return 0;
 							}
 						}
 					}
-					else if (myType == "Sidewinder")
+					else if (num != 2440564721U)
 					{
-						return 20;
-					}
-				}
-				else if (num != 1196351158U)
-				{
-					if (num == 1199174097U)
-					{
-						if (myType == "PuffyShort")
+						if (num == 2470631870U)
 						{
-							return 19;
-						}
-					}
-				}
-				else if (myType == "SlavemasterMask")
-				{
-					return 26;
-				}
-			}
-			else if (num <= 1381153148U)
-			{
-				if (num != 1346730186U)
-				{
-					if (num == 1381153148U)
-					{
-						if (myType == "Mohawk")
-						{
-							return 13;
-						}
-					}
-				}
-				else if (myType == "NormalHigh")
-				{
-					return 15;
-				}
-			}
-			else if (num != 1490954098U)
-			{
-				if (num != 1747333957U)
-				{
-					if (num == 1910690632U)
-					{
-						if (myType == "CopBotHead")
-						{
-							return 33;
-						}
-					}
-				}
-				else if (myType == "RobotHead")
-				{
-					return 29;
-				}
-			}
-			else if (myType == "Normal")
-			{
-				return 14;
-			}
-		}
-		else if (num <= 3185011468U)
-		{
-			if (num <= 2470631870U)
-			{
-				if (num <= 2222636279U)
-				{
-					if (num != 2166136261U)
-					{
-						if (num == 2222636279U)
-						{
-							if (myType == "PuffyLong")
+							if (myType == "Curtains")
 							{
-								return 18;
+								return 6;
 							}
 						}
 					}
-					else if (myType != null)
+					else if (myType == "Afro")
 					{
-						if (myType.Length == 0)
+						return 1;
+					}
+				}
+				else if (num <= 2551345343U)
+				{
+					if (num != 2473603308U)
+					{
+						if (num == 2551345343U)
 						{
-							return 0;
+							if (myType == "BangsMedium")
+							{
+								return 5;
+							}
+						}
+					}
+					else if (myType == "Bald")
+					{
+						return 2;
+					}
+				}
+				else if (num != 2942410728U)
+				{
+					if (num != 3071950201U)
+					{
+						if (num == 3185011468U)
+						{
+							if (myType == "Balding")
+							{
+								return 3;
+							}
+						}
+					}
+					else if (myType == "SpikyShort")
+					{
+						return 22;
+					}
+				}
+				else if (myType == "Leia")
+				{
+					return 9;
+				}
+			}
+			else if (num <= 4015815790U)
+			{
+				if (num <= 3677384175U)
+				{
+					if (num != 3569569777U)
+					{
+						if (num == 3677384175U)
+						{
+							if (myType == "HoboBeard")
+							{
+								return 10;
+							}
+						}
+					}
+					else if (myType == "Hoodie")
+					{
+						return 25;
+					}
+				}
+				else if (num != 3719658560U)
+				{
+					if (num != 3909386412U)
+					{
+						if (num == 4015815790U)
+						{
+							if (myType == "AlienHead")
+							{
+								return 34;
+							}
+						}
+					}
+					else if (myType == "HologramHead")
+					{
+						return 30;
+					}
+				}
+				else if (myType == "Cutoff")
+				{
+					return 7;
+				}
+			}
+			else if (num <= 4052904778U)
+			{
+				if (num != 4035992024U)
+				{
+					if (num == 4052904778U)
+					{
+						if (myType == "MessyLong")
+						{
+							return 11;
 						}
 					}
 				}
-				else if (num != 2440564721U)
+				else if (myType == "RobotPlayerHead")
 				{
-					if (num == 2470631870U)
+					return 36;
+				}
+			}
+			else if (num != 4055169558U)
+			{
+				if (num != 4106007390U)
+				{
+					if (num == 4288360759U)
 					{
-						if (myType == "Curtains")
+						if (myType == "Ponytail")
 						{
-							return 6;
+							return 17;
 						}
 					}
 				}
-				else if (myType == "Afro")
+				else if (myType == "WerewolfHead")
 				{
-					return 1;
+					return 31;
 				}
 			}
-			else if (num <= 2551345343U)
+			else if (myType == "Pompadour")
 			{
-				if (num != 2473603308U)
-				{
-					if (num == 2551345343U)
-					{
-						if (myType == "BangsMedium")
-						{
-							return 5;
-						}
-					}
-				}
-				else if (myType == "Bald")
-				{
-					return 2;
-				}
+				return 16;
 			}
-			else if (num != 2942410728U)
-			{
-				if (num != 3071950201U)
-				{
-					if (num == 3185011468U)
-					{
-						if (myType == "Balding")
-						{
-							return 3;
-						}
-					}
-				}
-				else if (myType == "SpikyShort")
-				{
-					return 22;
-				}
-			}
-			else if (myType == "Leia")
-			{
-				return 9;
-			}
-		}
-		else if (num <= 4015815790U)
-		{
-			if (num <= 3677384175U)
-			{
-				if (num != 3569569777U)
-				{
-					if (num == 3677384175U)
-					{
-						if (myType == "HoboBeard")
-						{
-							return 10;
-						}
-					}
-				}
-				else if (myType == "Hoodie")
-				{
-					return 25;
-				}
-			}
-			else if (num != 3719658560U)
-			{
-				if (num != 3909386412U)
-				{
-					if (num == 4015815790U)
-					{
-						if (myType == "AlienHead")
-						{
-							return 34;
-						}
-					}
-				}
-				else if (myType == "HologramHead")
-				{
-					return 30;
-				}
-			}
-			else if (myType == "Cutoff")
-			{
-				return 7;
-			}
-		}
-		else if (num <= 4052904778U)
-		{
-			if (num != 4035992024U)
-			{
-				if (num == 4052904778U)
-				{
-					if (myType == "MessyLong")
-					{
-						return 11;
-					}
-				}
-			}
-			else if (myType == "RobotPlayerHead")
-			{
-				return 36;
-			}
-		}
-		else if (num != 4055169558U)
-		{
-			if (num != 4106007390U)
-			{
-				if (num == 4288360759U)
-				{
-					if (myType == "Ponytail")
-					{
-						return 17;
-					}
-				}
-			}
-			else if (myType == "WerewolfHead")
-			{
-				return 31;
-			}
-		}
-		else if (myType == "Pompadour")
-		{
-			return 16;
 		}
 		return 0;
 	}
@@ -1550,27 +1571,30 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertFacialHairTypeToInt(string myType)
 	{
-		if (myType == "None")
+		if (myType != null)
 		{
-			return 0;
+			if (myType == "None")
+			{
+				return 0;
+			}
+			if (myType == "Mustache")
+			{
+				return 1;
+			}
+			if (myType == "MustacheCircus")
+			{
+				return 2;
+			}
+			if (myType == "MustacheRedneck")
+			{
+				return 3;
+			}
+			if (myType == "Beard")
+			{
+				return 4;
+			}
 		}
-		if (myType == "Mustache")
-		{
-			return 1;
-		}
-		if (myType == "MustacheCircus")
-		{
-			return 2;
-		}
-		if (myType == "MustacheRedneck")
-		{
-			return 3;
-		}
-		if (!(myType == "Beard"))
-		{
-			return 0;
-		}
-		return 4;
+		return 0;
 	}
 
 	public string convertIntToFacialHairType(int myType)
@@ -1594,31 +1618,34 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertQuestStatusToInt(string status)
 	{
-		if (status != null && status.Length == 0)
+		if (status != null)
 		{
-			return 0;
+			if (status != null && status.Length == 0)
+			{
+				return 0;
+			}
+			if (status == "NotAccepted")
+			{
+				return 1;
+			}
+			if (status == "Accepted")
+			{
+				return 2;
+			}
+			if (status == "Failed")
+			{
+				return 3;
+			}
+			if (status == "Done")
+			{
+				return 4;
+			}
+			if (status == "Completed")
+			{
+				return 5;
+			}
 		}
-		if (status == "NotAccepted")
-		{
-			return 1;
-		}
-		if (status == "Accepted")
-		{
-			return 2;
-		}
-		if (status == "Failed")
-		{
-			return 3;
-		}
-		if (status == "Done")
-		{
-			return 4;
-		}
-		if (!(status == "Completed"))
-		{
-			return 0;
-		}
-		return 5;
+		return 0;
 	}
 
 	public string convertIntToQuestStatus(int status)
@@ -1644,64 +1671,67 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertEyesTypeToInt(string myColor)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
-		if (num <= 2166136261U)
+		if (myColor != null)
 		{
-			if (num != 1481387412U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+			if (num <= 2166136261U)
 			{
-				if (num != 1503483753U)
+				if (num != 1481387412U)
 				{
-					if (num == 2166136261U)
+					if (num != 1503483753U)
 					{
-						if (myColor != null)
+						if (num == 2166136261U)
 						{
-							if (myColor.Length == 0)
+							if (myColor != null)
 							{
-								return 0;
+								if (myColor.Length == 0)
+								{
+									return 0;
+								}
 							}
 						}
 					}
-				}
-				else if (myColor == "EyesCannibal")
-				{
-					return 4;
-				}
-			}
-			else if (myColor == "EyesWide")
-			{
-				return 2;
-			}
-		}
-		else if (num <= 3342558140U)
-		{
-			if (num != 2865582955U)
-			{
-				if (num == 3342558140U)
-				{
-					if (myColor == "EyesNarrow")
+					else if (myColor == "EyesCannibal")
 					{
-						return 3;
+						return 4;
+					}
+				}
+				else if (myColor == "EyesWide")
+				{
+					return 2;
+				}
+			}
+			else if (num <= 3342558140U)
+			{
+				if (num != 2865582955U)
+				{
+					if (num == 3342558140U)
+					{
+						if (myColor == "EyesNarrow")
+						{
+							return 3;
+						}
+					}
+				}
+				else if (myColor == "Eyes")
+				{
+					return 1;
+				}
+			}
+			else if (num != 3554551101U)
+			{
+				if (num == 4065758777U)
+				{
+					if (myColor == "EyesZombie")
+					{
+						return 5;
 					}
 				}
 			}
-			else if (myColor == "Eyes")
+			else if (myColor == "EyesDead")
 			{
-				return 1;
+				return 6;
 			}
-		}
-		else if (num != 3554551101U)
-		{
-			if (num == 4065758777U)
-			{
-				if (myColor == "EyesZombie")
-				{
-					return 5;
-				}
-			}
-		}
-		else if (myColor == "EyesDead")
-		{
-			return 6;
 		}
 		return 0;
 	}
@@ -1731,102 +1761,105 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertMayorTurnoverToInt(string myColor)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
-		if (num <= 2113176473U)
+		if (myColor != null)
 		{
-			if (num <= 775589497U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myColor);
+			if (num <= 2113176473U)
 			{
-				if (num != 273252225U)
+				if (num <= 775589497U)
 				{
-					if (num != 482366791U)
+					if (num != 273252225U)
 					{
-						if (num == 775589497U)
+						if (num != 482366791U)
 						{
-							if (myColor == "StoleHat")
+							if (num == 775589497U)
 							{
-								return 1;
+								if (myColor == "StoleHat")
+								{
+									return 1;
+								}
+							}
+						}
+						else if (myColor == "Dead")
+						{
+							return 2;
+						}
+					}
+					else if (myColor == "ThreatenedMayor")
+					{
+						return 8;
+					}
+				}
+				else if (num != 1231239266U)
+				{
+					if (num != 2027294136U)
+					{
+						if (num == 2113176473U)
+						{
+							if (myColor == "Arrested")
+							{
+								return 3;
 							}
 						}
 					}
-					else if (myColor == "Dead")
+					else if (myColor == "Zombified")
 					{
-						return 2;
+						return 5;
 					}
 				}
-				else if (myColor == "ThreatenedMayor")
+				else if (myColor == "DeadWithResurrect")
 				{
-					return 8;
+					return 6;
 				}
 			}
-			else if (num != 1231239266U)
+			else if (num <= 2663160151U)
 			{
-				if (num != 2027294136U)
+				if (num != 2166136261U)
 				{
-					if (num == 2113176473U)
+					if (num != 2488895426U)
 					{
-						if (myColor == "Arrested")
+						if (num == 2663160151U)
 						{
-							return 3;
+							if (myColor == "BoughtHat")
+							{
+								return 10;
+							}
+						}
+					}
+					else if (myColor == "KnockedOut")
+					{
+						return 4;
+					}
+				}
+				else if (myColor != null)
+				{
+					if (myColor.Length == 0)
+					{
+						return 0;
+					}
+				}
+			}
+			else if (num != 2972945247U)
+			{
+				if (num != 3386175456U)
+				{
+					if (num == 4183465247U)
+					{
+						if (myColor == "Enslaved")
+						{
+							return 11;
 						}
 					}
 				}
-				else if (myColor == "Zombified")
+				else if (myColor == "WonElection")
 				{
-					return 5;
+					return 7;
 				}
 			}
-			else if (myColor == "DeadWithResurrect")
+			else if (myColor == "AskedForHat")
 			{
-				return 6;
+				return 9;
 			}
-		}
-		else if (num <= 2663160151U)
-		{
-			if (num != 2166136261U)
-			{
-				if (num != 2488895426U)
-				{
-					if (num == 2663160151U)
-					{
-						if (myColor == "BoughtHat")
-						{
-							return 10;
-						}
-					}
-				}
-				else if (myColor == "KnockedOut")
-				{
-					return 4;
-				}
-			}
-			else if (myColor != null)
-			{
-				if (myColor.Length == 0)
-				{
-					return 0;
-				}
-			}
-		}
-		else if (num != 2972945247U)
-		{
-			if (num != 3386175456U)
-			{
-				if (num == 4183465247U)
-				{
-					if (myColor == "Enslaved")
-					{
-						return 11;
-					}
-				}
-			}
-			else if (myColor == "WonElection")
-			{
-				return 7;
-			}
-		}
-		else if (myColor == "AskedForHat")
-		{
-			return 9;
 		}
 		return 0;
 	}
@@ -1866,31 +1899,34 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertSecurityTypeToInt(string myType)
 	{
-		if (myType != null && myType.Length == 0)
+		if (myType != null)
 		{
-			return 0;
+			if (myType != null && myType.Length == 0)
+			{
+				return 0;
+			}
+			if (myType == "Normal")
+			{
+				return 1;
+			}
+			if (myType == "ID")
+			{
+				return 2;
+			}
+			if (myType == "Weapons")
+			{
+				return 3;
+			}
+			if (myType == "Laptop")
+			{
+				return 4;
+			}
+			if (myType == "MayorTrigger")
+			{
+				return 5;
+			}
 		}
-		if (myType == "Normal")
-		{
-			return 1;
-		}
-		if (myType == "ID")
-		{
-			return 2;
-		}
-		if (myType == "Weapons")
-		{
-			return 3;
-		}
-		if (myType == "Laptop")
-		{
-			return 4;
-		}
-		if (!(myType == "MayorTrigger"))
-		{
-			return 0;
-		}
-		return 5;
+		return 0;
 	}
 
 	public string convertIntToSecurityType(int myType)
@@ -1916,27 +1952,30 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertLevelTypeToInt(string myType)
 	{
-		if (myType != null && myType.Length == 0)
+		if (myType != null)
 		{
-			return 0;
+			if (myType != null && myType.Length == 0)
+			{
+				return 0;
+			}
+			if (myType == "Normal")
+			{
+				return 1;
+			}
+			if (myType == "HomeBase")
+			{
+				return 2;
+			}
+			if (myType == "Tutorial")
+			{
+				return 3;
+			}
+			if (myType == "Attract")
+			{
+				return 4;
+			}
 		}
-		if (myType == "Normal")
-		{
-			return 1;
-		}
-		if (myType == "HomeBase")
-		{
-			return 2;
-		}
-		if (myType == "Tutorial")
-		{
-			return 3;
-		}
-		if (!(myType == "Attract"))
-		{
-			return 0;
-		}
-		return 4;
+		return 0;
 	}
 
 	public string convertIntToLevelType(int myType)
@@ -1960,102 +1999,105 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertLevelFeelingToInt(string myFeeling)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myFeeling);
-		if (num <= 1758578471U)
+		if (myFeeling != null)
 		{
-			if (num <= 659772966U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myFeeling);
+			if (num <= 1758578471U)
 			{
-				if (num != 233907666U)
+				if (num <= 659772966U)
 				{
-					if (num != 252685982U)
+					if (num != 233907666U)
 					{
-						if (num == 659772966U)
+						if (num != 252685982U)
 						{
-							if (myFeeling == "Bounty")
+							if (num == 659772966U)
 							{
-								return 9;
+								if (myFeeling == "Bounty")
+								{
+									return 9;
+								}
+							}
+						}
+						else if (myFeeling == "StatusEffectChange")
+						{
+							return 11;
+						}
+					}
+					else if (myFeeling == "Killer")
+					{
+						return 2;
+					}
+				}
+				else if (num != 1311259748U)
+				{
+					if (num != 1658784058U)
+					{
+						if (num == 1758578471U)
+						{
+							if (myFeeling == "FindBombs")
+							{
+								return 5;
 							}
 						}
 					}
-					else if (myFeeling == "StatusEffectChange")
+					else if (myFeeling == "Lockdown")
 					{
-						return 11;
+						return 10;
 					}
 				}
-				else if (myFeeling == "Killer")
+				else if (myFeeling == "Zombies")
 				{
-					return 2;
+					return 6;
 				}
 			}
-			else if (num != 1311259748U)
+			else if (num <= 2372821917U)
 			{
-				if (num != 1658784058U)
+				if (num != 1988723855U)
 				{
-					if (num == 1758578471U)
+					if (num != 2166136261U)
 					{
-						if (myFeeling == "FindBombs")
+						if (num == 2372821917U)
 						{
-							return 5;
+							if (myFeeling == "DropBombs")
+							{
+								return 4;
+							}
+						}
+					}
+					else if (myFeeling != null)
+					{
+						if (myFeeling.Length == 0)
+						{
+							return 0;
 						}
 					}
 				}
-				else if (myFeeling == "Lockdown")
+				else if (myFeeling == "Riot")
 				{
-					return 10;
+					return 1;
 				}
 			}
-			else if (myFeeling == "Zombies")
+			else if (num != 2762380474U)
 			{
-				return 6;
-			}
-		}
-		else if (num <= 2372821917U)
-		{
-			if (num != 1988723855U)
-			{
-				if (num != 2166136261U)
+				if (num != 3268034183U)
 				{
-					if (num == 2372821917U)
+					if (num == 3598340588U)
 					{
-						if (myFeeling == "DropBombs")
+						if (myFeeling == "HarmAtIntervals")
 						{
-							return 4;
+							return 3;
 						}
 					}
 				}
-				else if (myFeeling != null)
+				else if (myFeeling == "WarZone")
 				{
-					if (myFeeling.Length == 0)
-					{
-						return 0;
-					}
+					return 8;
 				}
 			}
-			else if (myFeeling == "Riot")
+			else if (myFeeling == "Ooze")
 			{
-				return 1;
+				return 7;
 			}
-		}
-		else if (num != 2762380474U)
-		{
-			if (num != 3268034183U)
-			{
-				if (num == 3598340588U)
-				{
-					if (myFeeling == "HarmAtIntervals")
-					{
-						return 3;
-					}
-				}
-			}
-			else if (myFeeling == "WarZone")
-			{
-				return 8;
-			}
-		}
-		else if (myFeeling == "Ooze")
-		{
-			return 7;
 		}
 		return 0;
 	}
@@ -2095,149 +2137,152 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertArmorHeadToInt(string myArmor)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
-		if (num <= 2166136261U)
+		if (myArmor != null)
 		{
-			if (num <= 849300266U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
+			if (num <= 2166136261U)
 			{
-				if (num <= 436851568U)
+				if (num <= 849300266U)
 				{
-					if (num != 72888551U)
+					if (num <= 436851568U)
 					{
-						if (num == 436851568U)
+						if (num != 72888551U)
 						{
-							if (myArmor == "SoldierHelmet")
+							if (num == 436851568U)
 							{
-								return 14;
+								if (myArmor == "SoldierHelmet")
+								{
+									return 14;
+								}
+							}
+						}
+						else if (myArmor == "Sunglasses")
+						{
+							return 15;
+						}
+					}
+					else if (num != 574889604U)
+					{
+						if (num == 849300266U)
+						{
+							if (myArmor == "GasMask")
+							{
+								return 6;
 							}
 						}
 					}
-					else if (myArmor == "Sunglasses")
+					else if (myArmor == "MayorHat")
 					{
-						return 15;
+						return 12;
 					}
 				}
-				else if (num != 574889604U)
+				else if (num <= 1681508420U)
 				{
-					if (num == 849300266U)
+					if (num != 971298057U)
 					{
-						if (myArmor == "GasMask")
+						if (num == 1681508420U)
 						{
-							return 6;
+							if (myArmor == "Fedora")
+							{
+								return 4;
+							}
+						}
+					}
+					else if (myArmor == "HardHat")
+					{
+						return 8;
+					}
+				}
+				else if (num != 2124422114U)
+				{
+					if (num == 2166136261U)
+					{
+						if (myArmor != null)
+						{
+							if (myArmor.Length == 0)
+							{
+								return 0;
+							}
 						}
 					}
 				}
-				else if (myArmor == "MayorHat")
+				else if (myArmor == "Cop2Hat")
 				{
-					return 12;
+					return 2;
 				}
 			}
-			else if (num <= 1681508420U)
+			else if (num <= 2828311116U)
 			{
-				if (num != 971298057U)
+				if (num <= 2721012369U)
 				{
-					if (num == 1681508420U)
+					if (num != 2309156678U)
 					{
-						if (myArmor == "Fedora")
+						if (num == 2721012369U)
 						{
-							return 4;
+							if (myArmor == "HatRed")
+							{
+								return 10;
+							}
+						}
+					}
+					else if (myArmor == "Headphones")
+					{
+						return 11;
+					}
+				}
+				else if (num != 2776971666U)
+				{
+					if (num == 2828311116U)
+					{
+						if (myArmor == "ThiefHat")
+						{
+							return 16;
 						}
 					}
 				}
-				else if (myArmor == "HardHat")
+				else if (myArmor == "CopHat")
 				{
-					return 8;
+					return 1;
 				}
 			}
-			else if (num != 2124422114U)
+			else if (num <= 3871876529U)
 			{
-				if (num == 2166136261U)
+				if (num != 3523006162U)
 				{
-					if (myArmor != null)
+					if (num == 3871876529U)
 					{
-						if (myArmor.Length == 0)
+						if (myArmor == "HackerGlasses")
 						{
-							return 0;
+							return 7;
 						}
 					}
 				}
-			}
-			else if (myArmor == "Cop2Hat")
-			{
-				return 2;
-			}
-		}
-		else if (num <= 2828311116U)
-		{
-			if (num <= 2721012369U)
-			{
-				if (num != 2309156678U)
+				else if (myArmor == "HatBlue")
 				{
-					if (num == 2721012369U)
+					return 9;
+				}
+			}
+			else if (num != 4020828622U)
+			{
+				if (num != 4056824405U)
+				{
+					if (num == 4093727948U)
 					{
-						if (myArmor == "HatRed")
+						if (myArmor == "FireHelmet")
 						{
-							return 10;
+							return 5;
 						}
 					}
 				}
-				else if (myArmor == "Headphones")
+				else if (myArmor == "SlaveHelmet")
 				{
-					return 11;
+					return 13;
 				}
 			}
-			else if (num != 2776971666U)
+			else if (myArmor == "DoctorHeadLamp")
 			{
-				if (num == 2828311116U)
-				{
-					if (myArmor == "ThiefHat")
-					{
-						return 16;
-					}
-				}
+				return 3;
 			}
-			else if (myArmor == "CopHat")
-			{
-				return 1;
-			}
-		}
-		else if (num <= 3871876529U)
-		{
-			if (num != 3523006162U)
-			{
-				if (num == 3871876529U)
-				{
-					if (myArmor == "HackerGlasses")
-					{
-						return 7;
-					}
-				}
-			}
-			else if (myArmor == "HatBlue")
-			{
-				return 9;
-			}
-		}
-		else if (num != 4020828622U)
-		{
-			if (num != 4056824405U)
-			{
-				if (num == 4093727948U)
-				{
-					if (myArmor == "FireHelmet")
-					{
-						return 5;
-					}
-				}
-			}
-			else if (myArmor == "SlaveHelmet")
-			{
-				return 13;
-			}
-		}
-		else if (myArmor == "DoctorHeadLamp")
-		{
-			return 3;
 		}
 		return 0;
 	}
@@ -2287,64 +2332,67 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertArmorToInt(string myArmor)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
-		if (num <= 587132852U)
+		if (myArmor != null)
 		{
-			if (num != 65411720U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myArmor);
+			if (num <= 587132852U)
 			{
-				if (num != 154522027U)
+				if (num != 65411720U)
 				{
-					if (num == 587132852U)
+					if (num != 154522027U)
 					{
-						if (myArmor == "MoodRing")
+						if (num == 587132852U)
 						{
-							return 6;
+							if (myArmor == "MoodRing")
+							{
+								return 6;
+							}
+						}
+					}
+					else if (myArmor == "BulletproofVest")
+					{
+						return 2;
+					}
+				}
+				else if (myArmor == "BraceletStrength")
+				{
+					return 1;
+				}
+			}
+			else if (num <= 2166136261U)
+			{
+				if (num != 790870769U)
+				{
+					if (num == 2166136261U)
+					{
+						if (myArmor != null)
+						{
+							if (myArmor.Length == 0)
+							{
+								return 0;
+							}
 						}
 					}
 				}
-				else if (myArmor == "BulletproofVest")
+				else if (myArmor == "CodPiece")
 				{
-					return 2;
+					return 3;
 				}
 			}
-			else if (myArmor == "BraceletStrength")
+			else if (num != 3057370298U)
 			{
-				return 1;
-			}
-		}
-		else if (num <= 2166136261U)
-		{
-			if (num != 790870769U)
-			{
-				if (num == 2166136261U)
+				if (num == 3590182600U)
 				{
-					if (myArmor != null)
+					if (myArmor == "FireproofSuit")
 					{
-						if (myArmor.Length == 0)
-						{
-							return 0;
-						}
+						return 4;
 					}
 				}
 			}
-			else if (myArmor == "CodPiece")
+			else if (myArmor == "MayorBadge")
 			{
-				return 3;
+				return 5;
 			}
-		}
-		else if (num != 3057370298U)
-		{
-			if (num == 3590182600U)
-			{
-				if (myArmor == "FireproofSuit")
-				{
-					return 4;
-				}
-			}
-		}
-		else if (myArmor == "MayorBadge")
-		{
-			return 5;
 		}
 		return 0;
 	}
@@ -2374,198 +2422,201 @@ public class ObjectMultAgent : ObjectMult
 
 	public int convertSpecialAbilityToInt(string myAbility)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myAbility);
-		if (num <= 2056724609U)
+		if (myAbility != null)
 		{
-			if (num <= 687721318U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myAbility);
+			if (num <= 2056724609U)
 			{
-				if (num <= 459617651U)
+				if (num <= 687721318U)
 				{
-					if (num != 213595888U)
+					if (num <= 459617651U)
 					{
-						if (num != 375072429U)
+						if (num != 213595888U)
 						{
-							if (num == 459617651U)
+							if (num != 375072429U)
 							{
-								if (myAbility == "TutorialAbility")
+								if (num == 459617651U)
 								{
-									return 15;
+									if (myAbility == "TutorialAbility")
+									{
+										return 15;
+									}
+								}
+							}
+							else if (myAbility == "WaterCannon")
+							{
+								return 13;
+							}
+						}
+						else if (myAbility == "ChloroformHankie")
+						{
+							return 4;
+						}
+					}
+					else if (num != 498879471U)
+					{
+						if (num != 545708802U)
+						{
+							if (num == 687721318U)
+							{
+								if (myAbility == "Joke")
+								{
+									return 8;
 								}
 							}
 						}
-						else if (myAbility == "WaterCannon")
+						else if (myAbility == "MindControl")
 						{
-							return 13;
+							return 21;
 						}
 					}
-					else if (myAbility == "ChloroformHankie")
+					else if (myAbility == "Bite")
 					{
-						return 4;
+						return 1;
 					}
 				}
-				else if (num != 498879471U)
+				else if (num <= 1624700090U)
 				{
-					if (num != 545708802U)
+					if (num != 897408417U)
 					{
-						if (num == 687721318U)
+						if (num != 1183256710U)
 						{
-							if (myAbility == "Joke")
+							if (num == 1624700090U)
 							{
-								return 8;
+								if (myAbility == "Stomp")
+								{
+									return 22;
+								}
+							}
+						}
+						else if (myAbility == "LaserGun")
+						{
+							return 23;
+						}
+					}
+					else if (myAbility == "Enslave")
+					{
+						return 5;
+					}
+				}
+				else if (num != 1741773036U)
+				{
+					if (num != 1933255657U)
+					{
+						if (num == 2056724609U)
+						{
+							if (myAbility == "ZombieSpit")
+							{
+								return 18;
 							}
 						}
 					}
-					else if (myAbility == "MindControl")
+					else if (myAbility == "Handcuffs")
 					{
-						return 21;
+						return 6;
 					}
 				}
-				else if (myAbility == "Bite")
+				else if (myAbility == "Lunge")
 				{
-					return 1;
+					return 10;
 				}
 			}
-			else if (num <= 1624700090U)
+			else if (num <= 3200209426U)
 			{
-				if (num != 897408417U)
+				if (num <= 2288292173U)
 				{
-					if (num != 1183256710U)
+					if (num != 2061591163U)
 					{
-						if (num == 1624700090U)
+						if (num != 2166136261U)
 						{
-							if (myAbility == "Stomp")
+							if (num == 2288292173U)
 							{
-								return 22;
+								if (myAbility == "Laptop")
+								{
+									return 9;
+								}
+							}
+						}
+						else if (myAbility != null)
+						{
+							if (myAbility.Length == 0)
+							{
+								return 0;
 							}
 						}
 					}
-					else if (myAbility == "LaserGun")
+					else if (myAbility == "Cannibalize")
 					{
-						return 23;
+						return 2;
 					}
 				}
-				else if (myAbility == "Enslave")
+				else if (num != 2391385820U)
 				{
-					return 5;
-				}
-			}
-			else if (num != 1741773036U)
-			{
-				if (num != 1933255657U)
-				{
-					if (num == 2056724609U)
+					if (num != 2703190414U)
 					{
-						if (myAbility == "ZombieSpit")
+						if (num == 3200209426U)
 						{
-							return 18;
-						}
-					}
-				}
-				else if (myAbility == "Handcuffs")
-				{
-					return 6;
-				}
-			}
-			else if (myAbility == "Lunge")
-			{
-				return 10;
-			}
-		}
-		else if (num <= 3200209426U)
-		{
-			if (num <= 2288292173U)
-			{
-				if (num != 2061591163U)
-				{
-					if (num != 2166136261U)
-					{
-						if (num == 2288292173U)
-						{
-							if (myAbility == "Laptop")
+							if (myAbility == "Toss")
 							{
-								return 9;
+								return 14;
 							}
 						}
 					}
-					else if (myAbility != null)
+					else if (myAbility == "PowerSap")
 					{
-						if (myAbility.Length == 0)
+						return 19;
+					}
+				}
+				else if (myAbility == "ProtectiveShell")
+				{
+					return 20;
+				}
+			}
+			else if (num <= 3474116847U)
+			{
+				if (num != 3293489385U)
+				{
+					if (num != 3329130761U)
+					{
+						if (num == 3474116847U)
 						{
-							return 0;
+							if (myAbility == "Possess")
+							{
+								return 11;
+							}
+						}
+					}
+					else if (myAbility == "StealingGlove")
+					{
+						return 12;
+					}
+				}
+				else if (myAbility == "InvisibleLimitedItem")
+				{
+					return 7;
+				}
+			}
+			else if (num != 3863828683U)
+			{
+				if (num != 3985696913U)
+				{
+					if (num == 4245105032U)
+					{
+						if (myAbility == "WerewolfTransform")
+						{
+							return 16;
 						}
 					}
 				}
-				else if (myAbility == "Cannibalize")
+				else if (myAbility == "Charge")
 				{
-					return 2;
+					return 3;
 				}
 			}
-			else if (num != 2391385820U)
+			else if (myAbility == "WerewolfLunge")
 			{
-				if (num != 2703190414U)
-				{
-					if (num == 3200209426U)
-					{
-						if (myAbility == "Toss")
-						{
-							return 14;
-						}
-					}
-				}
-				else if (myAbility == "PowerSap")
-				{
-					return 19;
-				}
+				return 17;
 			}
-			else if (myAbility == "ProtectiveShell")
-			{
-				return 20;
-			}
-		}
-		else if (num <= 3474116847U)
-		{
-			if (num != 3293489385U)
-			{
-				if (num != 3329130761U)
-				{
-					if (num == 3474116847U)
-					{
-						if (myAbility == "Possess")
-						{
-							return 11;
-						}
-					}
-				}
-				else if (myAbility == "StealingGlove")
-				{
-					return 12;
-				}
-			}
-			else if (myAbility == "InvisibleLimitedItem")
-			{
-				return 7;
-			}
-		}
-		else if (num != 3863828683U)
-		{
-			if (num != 3985696913U)
-			{
-				if (num == 4245105032U)
-				{
-					if (myAbility == "WerewolfTransform")
-					{
-						return 16;
-					}
-				}
-			}
-			else if (myAbility == "Charge")
-			{
-				return 3;
-			}
-		}
-		else if (myAbility == "WerewolfLunge")
-		{
-			return 17;
 		}
 		return 0;
 	}

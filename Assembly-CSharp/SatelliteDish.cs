@@ -174,7 +174,7 @@ public class SatelliteDish : ObjectReal
 			if (!this.startedFlashing)
 			{
 				this.buttons.Add("UseWrenchToAdjustSatellite");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount.ToString() + ") -30");
 				return;
 			}
 		}
@@ -187,24 +187,27 @@ public class SatelliteDish : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "AdjustSatellite")
+		if (buttonText != null)
 		{
-			this.AdjustSatellite(this.interactingAgent);
-			base.StopInteraction();
-			return;
+			if (buttonText == "AdjustSatellite")
+			{
+				this.AdjustSatellite(this.interactingAgent);
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "UseWrenchToAdjustSatellite")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+				return;
+			}
 		}
-		if (!(buttonText == "UseWrenchToAdjustSatellite"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "UseWrenchToAdjustSatellite"))
 			{
@@ -243,7 +246,7 @@ public class SatelliteDish : ObjectReal
 			return;
 		}
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName == "Wrench")
+		if (invItemName != null && invItemName == "Wrench")
 		{
 			this.UseWrenchToAdjustSatellite();
 			base.StopInteraction();

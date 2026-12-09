@@ -166,7 +166,9 @@ public class GalaxyManager : MonoBehaviour
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.LogWarning("Init failed for reason " + error);
+			string text = "Init failed for reason ";
+			GalaxyInstance.Error error2 = error;
+			Debug.LogWarning(text + ((error2 != null) ? error2.ToString() : null));
 			this.galaxyFullyInitialized = false;
 		}
 	}
@@ -194,7 +196,9 @@ public class GalaxyManager : MonoBehaviour
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.LogWarning("SignIn failed for reason " + error);
+			string text = "SignIn failed for reason ";
+			GalaxyInstance.Error error2 = error;
+			Debug.LogWarning(text + ((error2 != null) ? error2.ToString() : null));
 		}
 	}
 
@@ -207,7 +211,7 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyManager.Instance.IsSignedIn(true))
 			{
-				Debug.Log("Signed In: " + i);
+				Debug.Log("Signed In: " + i.ToString());
 				isSignedIn = true;
 			}
 			if (isSignedIn)
@@ -250,7 +254,18 @@ public class GalaxyManager : MonoBehaviour
 		byte[] bytes = BitConverter.GetBytes(21572);
 		SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(bytes, bytes.Length);
 		this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
-		Debug.LogError(string.Concat(new object[] { "SteamUser.RequestEncryptedAppTicket(", bytes, ", ", bytes.Length, ") : ", steamAPICall_t }));
+		string[] array = new string[6];
+		array[0] = "SteamUser.RequestEncryptedAppTicket(";
+		int num = 1;
+		byte[] array2 = bytes;
+		array[num] = ((array2 != null) ? array2.ToString() : null);
+		array[2] = ", ";
+		array[3] = bytes.Length.ToString();
+		array[4] = ") : ";
+		int num2 = 5;
+		SteamAPICall_t steamAPICall_t2 = steamAPICall_t;
+		array[num2] = steamAPICall_t2.ToString();
+		Debug.LogError(string.Concat(array));
 		yield break;
 	}
 
@@ -260,21 +275,22 @@ public class GalaxyManager : MonoBehaviour
 		uint num;
 		bool encryptedAppTicket = SteamUser.GetEncryptedAppTicket(array, array.Length, out num);
 		GalaxyInstance.User().SignInSteam(array, num, SteamFriends.GetPersonaName());
-		Debug.LogError(string.Concat(new object[]
-		{
-			"RESPONSE: ",
-			GalaxyInstance.User().IsLoggedOn().ToString(),
-			" - ",
-			encryptedAppTicket.ToString(),
-			" - ",
-			array,
-			" - ",
-			num,
-			" - ",
-			pCallback.m_eResult,
-			" - ",
-			154
-		}));
+		string[] array2 = new string[12];
+		array2[0] = "RESPONSE: ";
+		array2[1] = GalaxyInstance.User().IsLoggedOn().ToString();
+		array2[2] = " - ";
+		array2[3] = encryptedAppTicket.ToString();
+		array2[4] = " - ";
+		int num2 = 5;
+		byte[] array3 = array;
+		array2[num2] = ((array3 != null) ? array3.ToString() : null);
+		array2[6] = " - ";
+		array2[7] = num.ToString();
+		array2[8] = " - ";
+		array2[9] = pCallback.m_eResult.ToString();
+		array2[10] = " - ";
+		array2[11] = 154.ToString();
+		Debug.LogError(string.Concat(array2));
 		Debug.LogError(SteamUtils.GetAppID());
 	}
 
@@ -292,14 +308,14 @@ public class GalaxyManager : MonoBehaviour
 			return;
 		}
 		GalaxyInstance.User().SignInSteam(array, num, personaName);
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"OnEncryptedAppTicketResponse: ",
 			GalaxyInstance.User().IsLoggedOn().ToString(),
 			" -  - ",
-			pCallback.m_eResult,
+			pCallback.m_eResult.ToString(),
 			" - ",
-			154
+			154.ToString()
 		}));
 		base.StartCoroutine(this.TestGalaxySignedIn());
 		base.StartCoroutine(this.Testt());
@@ -324,7 +340,9 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (!silent)
 			{
-				Debug.LogWarning("Could not check user signed in status for reason " + error);
+				string text = "Could not check user signed in status for reason ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogWarning(text + ((error2 != null) ? error2.ToString() : null));
 			}
 		}
 		return flag;
@@ -349,7 +367,9 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (!silent)
 			{
-				Debug.LogWarning("Could not check user logged on status for reason " + error);
+				string text = "Could not check user logged on status for reason ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogWarning(text + ((error2 != null) ? error2.ToString() : null));
 			}
 		}
 		return flag;
@@ -358,21 +378,19 @@ public class GalaxyManager : MonoBehaviour
 	public bool IsDlcInstalled(ulong productID)
 	{
 		bool flag = false;
-		Debug.Log("Checking is DLC " + productID + " installed");
+		Debug.Log("Checking is DLC " + productID.ToString() + " installed");
 		try
 		{
 			flag = GalaxyInstance.Apps().IsDlcInstalled(productID);
-			Debug.Log(string.Concat(new object[]
-			{
-				"DLC ",
-				productID,
-				" installed ",
-				flag.ToString()
-			}));
+			Debug.Log("DLC " + productID.ToString() + " installed " + flag.ToString());
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.LogWarning(string.Concat(new object[] { "Could not check is DLC ", productID, " installed for reason ", error }));
+			string text = "Could not check is DLC ";
+			string text2 = productID.ToString();
+			string text3 = " installed for reason ";
+			GalaxyInstance.Error error2 = error;
+			Debug.LogWarning(text + text2 + text3 + ((error2 != null) ? error2.ToString() : null));
 		}
 		return flag;
 	}
@@ -388,7 +406,9 @@ public class GalaxyManager : MonoBehaviour
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.Log("Could not check current game language for reason " + error);
+			string text2 = "Could not check current game language for reason ";
+			GalaxyInstance.Error error2 = error;
+			Debug.Log(text2 + ((error2 != null) ? error2.ToString() : null));
 		}
 		return text;
 	}
@@ -433,7 +453,7 @@ public class GalaxyManager : MonoBehaviour
 					this.myGc.usingGog = false;
 				}
 			}
-			Debug.LogWarning("Failed to sign in for reason " + failureReason);
+			Debug.LogWarning("Failed to sign in for reason " + failureReason.ToString());
 		}
 
 		public override void OnAuthLost()
@@ -460,7 +480,7 @@ public class GalaxyManager : MonoBehaviour
 	{
 		public override void OnLobbyCreated(GalaxyID lobbyID, LobbyCreateResult _result)
 		{
-			Debug.Log(string.Concat(new object[] { "OnLobbyCreated ", lobbyID, " - ", _result }));
+			Debug.Log("OnLobbyCreated " + ((lobbyID != null) ? lobbyID.ToString() : null) + " - " + _result.ToString());
 			if (_result != LobbyCreateResult.LOBBY_CREATE_RESULT_SUCCESS)
 			{
 				if (_result == LobbyCreateResult.LOBBY_CREATE_RESULT_ERROR)
@@ -482,11 +502,11 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (result == LobbyListResult.LOBBY_LIST_RESULT_SUCCESS)
 			{
-				Debug.Log("Retrieved Lobby List " + count);
+				Debug.Log("Retrieved Lobby List " + count.ToString());
 			}
 			else
 			{
-				Debug.LogWarning("OnLobbyList failure reason: " + result);
+				Debug.LogWarning("OnLobbyList failure reason: " + result.ToString());
 			}
 			GameController.gameController.networkManagerUWP.OnGetLobbiesListGog(count);
 		}
@@ -534,13 +554,13 @@ public class GalaxyManager : MonoBehaviour
 		{
 			this.retrieved = true;
 			GameController.gameController.unlocks.retrievedUserStatsAndAchievementsGog = true;
-			Debug.Log("User " + userID + " stats and achievements retrieved");
+			Debug.Log("User " + ((userID != null) ? userID.ToString() : null) + " stats and achievements retrieved");
 		}
 
 		public override void OnUserStatsAndAchievementsRetrieveFailure(GalaxyID userID, IUserStatsAndAchievementsRetrieveListener.FailureReason failureReason)
 		{
 			this.retrieved = false;
-			Debug.LogWarning(string.Concat(new object[] { "User ", userID, " stats and achievements could not be retrieved, for reason ", failureReason }));
+			Debug.LogWarning("User " + ((userID != null) ? userID.ToString() : null) + " stats and achievements could not be retrieved, for reason " + failureReason.ToString());
 		}
 	}
 }

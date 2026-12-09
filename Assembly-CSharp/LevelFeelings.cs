@@ -1182,22 +1182,28 @@ public class LevelFeelings : MonoBehaviour
 					string text;
 					if (agent.isPlayer == 0)
 					{
+						bool flag;
 						do
 						{
+							flag = true;
 							text = this.gc.Choose<string>("Slow", "Fast", new string[]
 							{
 								"Strength", "Weak", "Paralyzed", "Accurate", "RegenerateHealth", "Confused", "Shrunk", "AlwaysCrit", "Invincible", "Invisible",
 								"Resurrection", "Dizzy", "BadVision", "ElectroTouch", "HearingBlocked", "Frozen"
 							});
+							if (agent.oma.bodyGuarded && (text == "Dizzy" || text == "Frozen" || text == "Confused" || text == "Paralyzed" || text == "Shrunk"))
+							{
+								flag = false;
+							}
 						}
-						while (text == agent.previousStatusEffectChange);
+						while (text == agent.previousStatusEffectChange || !flag);
 					}
 					else
 					{
-						bool flag;
+						bool flag2;
 						do
 						{
-							flag = true;
+							flag2 = true;
 							text = this.gc.Choose<string>("Slow", "Fast", new string[]
 							{
 								"Strength", "Weak", "Accurate", "RegenerateHealth", "Confused", "Giant", "AlwaysCrit", "Invincible", "Invisible", "Resurrection",
@@ -1205,14 +1211,14 @@ public class LevelFeelings : MonoBehaviour
 							});
 							if ((agent.shapeShifter || agent.originalWerewolf) && (text == "IncreaseAllStats" || text == "DecreaseAllStats"))
 							{
-								flag = false;
+								flag2 = false;
 							}
 							if (agent.bigQuest == "Courier" && text == "Dizzy")
 							{
-								flag = false;
+								flag2 = false;
 							}
 						}
-						while (text == agent.previousStatusEffectChange || !flag);
+						while (text == agent.previousStatusEffectChange || !flag2);
 					}
 					agent.statusEffects.AddStatusEffect(text, 10);
 					agent.previousStatusEffectChange = text;

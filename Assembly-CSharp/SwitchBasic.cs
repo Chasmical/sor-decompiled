@@ -179,7 +179,7 @@ public class SwitchBasic : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "ToggleSwitch"))
 			{
@@ -301,7 +301,7 @@ public class SwitchBasic : ObjectReal
 	{
 		if (!this.gc.cinematic)
 		{
-			string text = string.Concat(this.timeCountdownClock);
+			string text = this.timeCountdownClock.ToString() ?? "";
 			if (this.timeCountdownClock > 0 && !base.destroyed && !this.destroying)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);

@@ -142,7 +142,7 @@ public class KillerPlant : ObjectReal
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		Debug.Log(extraObject);
-		if (!this.noMoreObjectActions && myAction == "Snap")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "Snap")
 		{
 			this.Snap(extraObject, false);
 		}

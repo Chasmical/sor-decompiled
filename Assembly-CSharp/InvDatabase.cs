@@ -1275,7 +1275,7 @@ public class InvDatabase : MonoBehaviour
 				if (this.agent != null)
 				{
 					string agentName = this.agent.agentName;
-					if (agentName == "Bartender")
+					if (agentName != null && agentName == "Bartender")
 					{
 						num2 = global::UnityEngine.Random.Range(3, 6);
 					}
@@ -1456,7 +1456,7 @@ public class InvDatabase : MonoBehaviour
 			string text = "Empty";
 			if (i != 0)
 			{
-				goto IL_0215;
+				goto IL_0213;
 			}
 			if (this.agent.warZoneAgent)
 			{
@@ -1467,38 +1467,34 @@ public class InvDatabase : MonoBehaviour
 			}
 			else if (this.agent.bountyHunter)
 			{
-				text = this.rnd.RandomSelect("BountyHunterWeapon" + num, "AgentWeapons");
+				text = this.rnd.RandomSelect("BountyHunterWeapon" + num.ToString(), "AgentWeapons");
 			}
 			else if (this.agent.guardSequence)
 			{
-				text = this.rnd.RandomSelect("InvaderWeapon" + num, "AgentWeapons");
+				text = this.rnd.RandomSelect("InvaderWeapon" + num.ToString(), "AgentWeapons");
 			}
 			else if (this.agent.mechPilotTarget)
 			{
-				text = this.rnd.RandomSelect("MechPilotTargetWeapon" + num, "AgentWeapons");
+				text = this.rnd.RandomSelect("MechPilotTargetWeapon" + num.ToString(), "AgentWeapons");
 			}
 			else if (this.agent.agentName != "Custom")
 			{
 				try
 				{
-					text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num, "AgentWeapons");
-					goto IL_0242;
+					text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + num.ToString(), "AgentWeapons");
+					goto IL_0244;
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[]
-					{
-						"Error finding weapon for agent: ",
-						this.agent,
-						" - ",
-						this.agent.agentName
-					}));
+					string text2 = "Error finding weapon for agent: ";
+					Agent agent = this.agent;
+					Debug.LogError(text2 + ((agent != null) ? agent.ToString() : null) + " - " + this.agent.agentName);
 					text = "Empty";
-					goto IL_0242;
+					goto IL_0244;
 				}
-				goto IL_0215;
+				goto IL_0213;
 			}
-			IL_0242:
+			IL_0244:
 			text = this.SwapWeaponTypes(text);
 			if (this.gc.challenges.Contains("RocketLaunchers") && this.agent.agentName != "Robot" && this.agent.agentName != "ButlerBot" && !this.agent.arenaBattler)
 			{
@@ -1551,9 +1547,9 @@ public class InvDatabase : MonoBehaviour
 			}
 			i++;
 			continue;
-			IL_0215:
-			text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1, "AgentWeapons");
-			goto IL_0242;
+			IL_0213:
+			text = this.rnd.RandomSelect(this.agent.agentName + "Weapon" + 1.ToString(), "AgentWeapons");
+			goto IL_0244;
 		}
 		return invItem;
 	}
@@ -1583,44 +1579,47 @@ public class InvDatabase : MonoBehaviour
 			text2 = "MoneyAmt0";
 		}
 		int num = 0;
-		if (!(text2 == "MoneyAmt0"))
+		if (text2 != null)
 		{
-			if (!(text2 == "MoneyAmt1"))
+			if (!(text2 == "MoneyAmt0"))
 			{
-				if (!(text2 == "MoneyAmt2"))
+				if (!(text2 == "MoneyAmt1"))
 				{
-					if (!(text2 == "MoneyAmt3"))
+					if (!(text2 == "MoneyAmt2"))
 					{
-						if (!(text2 == "MoneyAmt4"))
+						if (!(text2 == "MoneyAmt3"))
 						{
-							if (text2 == "MoneyAmt5")
+							if (!(text2 == "MoneyAmt4"))
 							{
-								num = global::UnityEngine.Random.Range(41, 61);
+								if (text2 == "MoneyAmt5")
+								{
+									num = global::UnityEngine.Random.Range(41, 61);
+								}
+							}
+							else
+							{
+								num = global::UnityEngine.Random.Range(26, 41);
 							}
 						}
 						else
 						{
-							num = global::UnityEngine.Random.Range(26, 41);
+							num = global::UnityEngine.Random.Range(11, 26);
 						}
 					}
 					else
 					{
-						num = global::UnityEngine.Random.Range(11, 26);
+						num = global::UnityEngine.Random.Range(6, 11);
 					}
 				}
 				else
 				{
-					num = global::UnityEngine.Random.Range(6, 11);
+					num = global::UnityEngine.Random.Range(1, 6);
 				}
 			}
 			else
 			{
-				num = global::UnityEngine.Random.Range(1, 6);
+				num = 0;
 			}
-		}
-		else
-		{
-			num = 0;
 		}
 		if (afterQuestAssigned)
 		{
@@ -1670,146 +1669,149 @@ public class InvDatabase : MonoBehaviour
 				{
 					return originalItem;
 				}
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
-				if (num <= 1892656820U)
+				if (originalItem != null)
 				{
-					if (num <= 626195061U)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
+					if (num <= 1892656820U)
 					{
-						if (num <= 383921422U)
+						if (num <= 626195061U)
 						{
-							if (num != 141218842U)
+							if (num <= 383921422U)
 							{
-								if (num == 383921422U)
+								if (num != 141218842U)
 								{
-									if (originalItem == "FreezeRay")
+									if (num == 383921422U)
+									{
+										if (originalItem == "FreezeRay")
+										{
+											return "Sword";
+										}
+									}
+								}
+								else if (originalItem == "BFG")
+								{
+									return "Knife";
+								}
+							}
+							else if (num != 557795617U)
+							{
+								if (num == 626195061U)
+								{
+									if (originalItem == "Shotgun")
 									{
 										return "Sword";
 									}
 								}
 							}
-							else if (originalItem == "BFG")
+							else if (originalItem == "RocketLauncher")
 							{
-								return "Knife";
+								return "Sledgehammer";
 							}
 						}
-						else if (num != 557795617U)
+						else if (num <= 950799972U)
 						{
-							if (num == 626195061U)
+							if (num != 731742070U)
 							{
-								if (originalItem == "Shotgun")
+								if (num == 950799972U)
+								{
+									if (originalItem == "Taser")
+									{
+										return "Knife";
+									}
+								}
+							}
+							else if (originalItem == "Pistol")
+							{
+								return "BaseballBat";
+							}
+						}
+						else if (num != 1183256710U)
+						{
+							if (num == 1892656820U)
+							{
+								if (originalItem == "ShrinkRay")
 								{
 									return "Sword";
 								}
 							}
 						}
-						else if (originalItem == "RocketLauncher")
+						else if (originalItem == "LaserGun")
 						{
-							return "Sledgehammer";
+							return "Sword";
 						}
 					}
-					else if (num <= 950799972U)
+					else if (num <= 3042427187U)
 					{
-						if (num != 731742070U)
+						if (num <= 2423464380U)
 						{
-							if (num == 950799972U)
+							if (num != 2112484714U)
 							{
-								if (originalItem == "Taser")
+								if (num == 2423464380U)
+								{
+									if (originalItem == "MachineGun")
+									{
+										return "Sword";
+									}
+								}
+							}
+							else if (originalItem == "LeafBlower")
+							{
+								return "Sledgehammer";
+							}
+						}
+						else if (num != 2534471568U)
+						{
+							if (num == 3042427187U)
+							{
+								if (originalItem == "GuidedMissileLauncher")
 								{
 									return "Knife";
 								}
 							}
 						}
-						else if (originalItem == "Pistol")
+						else if (originalItem == "SniperRifle")
 						{
-							return "BaseballBat";
+							return "Knife";
 						}
 					}
-					else if (num != 1183256710U)
+					else if (num <= 3371870767U)
 					{
-						if (num == 1892656820U)
+						if (num != 3292238774U)
 						{
-							if (originalItem == "ShrinkRay")
+							if (num == 3371870767U)
 							{
-								return "Sword";
+								if (originalItem == "Flamethrower")
+								{
+									return "Sledgehammer";
+								}
 							}
 						}
-					}
-					else if (originalItem == "LaserGun")
-					{
-						return "Sword";
-					}
-				}
-				else if (num <= 3042427187U)
-				{
-					if (num <= 2423464380U)
-					{
-						if (num != 2112484714U)
+						else if (originalItem == "Revolver")
 						{
-							if (num == 2423464380U)
+							return "Sword";
+						}
+					}
+					else if (num != 3956415794U)
+					{
+						if (num != 4072388139U)
+						{
+							if (num == 4171928941U)
 							{
-								if (originalItem == "MachineGun")
+								if (originalItem == "GhostBlaster")
 								{
 									return "Sword";
 								}
 							}
 						}
-						else if (originalItem == "LeafBlower")
+						else if (originalItem == "TranquilizerGun")
 						{
-							return "Sledgehammer";
+							return "Knife";
 						}
 					}
-					else if (num != 2534471568U)
-					{
-						if (num == 3042427187U)
-						{
-							if (originalItem == "GuidedMissileLauncher")
-							{
-								return "Knife";
-							}
-						}
-					}
-					else if (originalItem == "SniperRifle")
-					{
-						return "Knife";
-					}
-				}
-				else if (num <= 3371870767U)
-				{
-					if (num != 3292238774U)
-					{
-						if (num == 3371870767U)
-						{
-							if (originalItem == "Flamethrower")
-							{
-								return "Sledgehammer";
-							}
-						}
-					}
-					else if (originalItem == "Revolver")
+					else if (originalItem == "FireExtinguisher")
 					{
 						return "Sword";
 					}
-				}
-				else if (num != 3956415794U)
-				{
-					if (num != 4072388139U)
-					{
-						if (num == 4171928941U)
-						{
-							if (originalItem == "GhostBlaster")
-							{
-								return "Sword";
-							}
-						}
-					}
-					else if (originalItem == "TranquilizerGun")
-					{
-						return "Knife";
-					}
-				}
-				else if (originalItem == "FireExtinguisher")
-				{
-					return "Sword";
 				}
 				if (invItem.Categories.Contains("GunAccessory") && invItem.invItemName != "BombMaker")
 				{
@@ -1818,119 +1820,122 @@ public class InvDatabase : MonoBehaviour
 			}
 			else if (this.gc.challenges.Contains("NoMelee"))
 			{
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
-				if (num <= 2587637399U)
+				if (originalItem != null)
 				{
-					if (num <= 1011320423U)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(originalItem);
+					if (num <= 2587637399U)
 					{
-						if (num != 213595888U)
+						if (num <= 1011320423U)
 						{
-							if (num != 264454281U)
+							if (num != 213595888U)
 							{
-								if (num == 1011320423U)
+								if (num != 264454281U)
 								{
-									if (originalItem == "Crowbar")
+									if (num == 1011320423U)
+									{
+										if (originalItem == "Crowbar")
+										{
+											return "Pistol";
+										}
+									}
+								}
+								else if (originalItem == "Sledgehammer")
+								{
+									return "MachineGun";
+								}
+							}
+							else if (originalItem == "ChloroformHankie")
+							{
+								return "Pistol";
+							}
+						}
+						else if (num <= 1933255657U)
+						{
+							if (num != 1132362106U)
+							{
+								if (num == 1933255657U)
+								{
+									if (originalItem == "Handcuffs")
 									{
 										return "Pistol";
 									}
 								}
 							}
-							else if (originalItem == "Sledgehammer")
+							else if (originalItem == "Knife")
 							{
-								return "MachineGun";
+								return "Pistol";
 							}
 						}
-						else if (originalItem == "ChloroformHankie")
+						else if (num != 2037134567U)
+						{
+							if (num == 2587637399U)
+							{
+								if (originalItem == "Chainsaw")
+								{
+									return "MachineGun";
+								}
+							}
+						}
+						else if (originalItem == "PoliceBaton")
 						{
 							return "Pistol";
 						}
 					}
-					else if (num <= 1933255657U)
+					else if (num <= 3076743958U)
 					{
-						if (num != 1132362106U)
+						if (num != 2665595067U)
 						{
-							if (num == 1933255657U)
+							if (num != 2805208460U)
 							{
-								if (originalItem == "Handcuffs")
+								if (num == 3076743958U)
 								{
-									return "Pistol";
+									if (originalItem == "Shovel")
+									{
+										return "Pistol";
+									}
 								}
 							}
-						}
-						else if (originalItem == "Knife")
-						{
-							return "Pistol";
-						}
-					}
-					else if (num != 2037134567U)
-					{
-						if (num == 2587637399U)
-						{
-							if (originalItem == "Chainsaw")
-							{
-								return "MachineGun";
-							}
-						}
-					}
-					else if (originalItem == "PoliceBaton")
-					{
-						return "Pistol";
-					}
-				}
-				else if (num <= 3076743958U)
-				{
-					if (num != 2665595067U)
-					{
-						if (num != 2805208460U)
-						{
-							if (num == 3076743958U)
-							{
-								if (originalItem == "Shovel")
-								{
-									return "Pistol";
-								}
-							}
-						}
-						else if (originalItem == "PlasmaSword")
-						{
-							return "Shotgun";
-						}
-					}
-					else if (originalItem == "Axe")
-					{
-						return "Shotgun";
-					}
-				}
-				else if (num <= 3440297014U)
-				{
-					if (num != 3175587640U)
-					{
-						if (num == 3440297014U)
-						{
-							if (originalItem == "Sword")
+							else if (originalItem == "PlasmaSword")
 							{
 								return "Shotgun";
 							}
 						}
-					}
-					else if (originalItem == "FlamingSword")
-					{
-						return "Shotgun";
-					}
-				}
-				else if (num != 3777641808U)
-				{
-					if (num == 3899362068U)
-					{
-						if (originalItem == "Wrench")
+						else if (originalItem == "Axe")
 						{
-							return "Pistol";
+							return "Shotgun";
 						}
 					}
-				}
-				else if (originalItem == "BaseballBat")
-				{
-					return "Pistol";
+					else if (num <= 3440297014U)
+					{
+						if (num != 3175587640U)
+						{
+							if (num == 3440297014U)
+							{
+								if (originalItem == "Sword")
+								{
+									return "Shotgun";
+								}
+							}
+						}
+						else if (originalItem == "FlamingSword")
+						{
+							return "Shotgun";
+						}
+					}
+					else if (num != 3777641808U)
+					{
+						if (num == 3899362068U)
+						{
+							if (originalItem == "Wrench")
+							{
+								return "Pistol";
+							}
+						}
+					}
+					else if (originalItem == "BaseballBat")
+					{
+						return "Pistol";
+					}
 				}
 				InvItem invItem2 = new InvItem();
 				invItem2.invItemName = originalItem;
@@ -3366,60 +3371,63 @@ public class InvDatabase : MonoBehaviour
 	public void SpecificWeaponsOut(InvItem myItem)
 	{
 		string invItemName = myItem.invItemName;
-		if (invItemName == "WaterPistol")
+		if (invItemName != null)
 		{
-			myItem.contents.Clear();
-			myItem.itemType = "Combine";
-			myItem.isWeapon = false;
-			return;
-		}
-		if (invItemName == "FireExtinguisher")
-		{
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			if (invItemName == "WaterPistol")
 			{
-				Agent agent = this.gc.agentList[i];
-				if (agent.objectAgent)
-				{
-					bool flag = false;
-					if (agent.hasObjectAgentFire)
-					{
-						flag = true;
-					}
-					else if (agent.assignedObjectReal.ora.onFire)
-					{
-						flag = true;
-					}
-					if (flag)
-					{
-						this.agent.relationships.SetRel(agent, "Neutral");
-						this.agent.relationships.SetRelHate(agent, 0);
-					}
-				}
+				myItem.contents.Clear();
+				myItem.itemType = "Combine";
+				myItem.isWeapon = false;
+				return;
 			}
-			return;
-		}
-		if (!(invItemName == "WaterCannon"))
-		{
-			return;
-		}
-		for (int j = 0; j < this.gc.agentList.Count; j++)
-		{
-			Agent agent2 = this.gc.agentList[j];
-			if (agent2.objectAgent)
+			if (invItemName == "FireExtinguisher")
 			{
-				bool flag2 = false;
-				if (agent2.hasObjectAgentFire)
+				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					flag2 = true;
+					Agent agent = this.gc.agentList[i];
+					if (agent.objectAgent)
+					{
+						bool flag = false;
+						if (agent.hasObjectAgentFire)
+						{
+							flag = true;
+						}
+						else if (agent.assignedObjectReal.ora.onFire)
+						{
+							flag = true;
+						}
+						if (flag)
+						{
+							this.agent.relationships.SetRel(agent, "Neutral");
+							this.agent.relationships.SetRelHate(agent, 0);
+						}
+					}
 				}
-				else if (agent2.assignedObjectReal.ora.onFire)
+				return;
+			}
+			if (!(invItemName == "WaterCannon"))
+			{
+				return;
+			}
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				Agent agent2 = this.gc.agentList[j];
+				if (agent2.objectAgent)
 				{
-					flag2 = true;
-				}
-				if (flag2)
-				{
-					this.agent.relationships.SetRel(agent2, "Neutral");
-					this.agent.relationships.SetRelHate(agent2, 0);
+					bool flag2 = false;
+					if (agent2.hasObjectAgentFire)
+					{
+						flag2 = true;
+					}
+					else if (agent2.assignedObjectReal.ora.onFire)
+					{
+						flag2 = true;
+					}
+					if (flag2)
+					{
+						this.agent.relationships.SetRel(agent2, "Neutral");
+						this.agent.relationships.SetRelHate(agent2, 0);
+					}
 				}
 			}
 		}
@@ -5058,19 +5066,13 @@ public class InvDatabase : MonoBehaviour
 						try
 						{
 							this.EquipWeapon(this.weaponList[this.weaponList.Count - 1]);
-							goto IL_01FD;
+							goto IL_01E1;
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[]
-							{
-								"1 - weaponIndex: ",
-								num,
-								" weaponList.Count: ",
-								this.weaponList.Count
-							}));
+							Debug.LogError("1 - weaponIndex: " + num.ToString() + " weaponList.Count: " + this.weaponList.Count.ToString());
 							this.gc.audioHandler.Play(this.agent, "EquipWeapon");
-							goto IL_01FD;
+							goto IL_01E1;
 						}
 					}
 					try
@@ -5079,16 +5081,10 @@ public class InvDatabase : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[]
-						{
-							"2 - weaponIndex: ",
-							num,
-							" weaponList.Count: ",
-							this.weaponList.Count
-						}));
+						Debug.LogError("2 - weaponIndex: " + num.ToString() + " weaponList.Count: " + this.weaponList.Count.ToString());
 						this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 					}
-					IL_01FD:
+					IL_01E1:
 					this.UpdateWeaponSelectImages();
 				}
 				if (type == "Down")
@@ -5109,13 +5105,7 @@ public class InvDatabase : MonoBehaviour
 						}
 						catch
 						{
-							Debug.LogError(string.Concat(new object[]
-							{
-								"3 - weaponIndex: ",
-								num,
-								" weaponList.Count: ",
-								this.weaponList.Count
-							}));
+							Debug.LogError("3 - weaponIndex: " + num.ToString() + " weaponList.Count: " + this.weaponList.Count.ToString());
 							this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 						}
 					}
@@ -5674,7 +5664,9 @@ public class InvDatabase : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("HasItem didn't work: " + this.InvItemList);
+			string text = "HasItem didn't work: ";
+			List<InvItem> invItemList = this.InvItemList;
+			Debug.LogError(text + ((invItemList != null) ? invItemList.ToString() : null));
 		}
 		if (this.tempSlot.invItemName == itemName)
 		{

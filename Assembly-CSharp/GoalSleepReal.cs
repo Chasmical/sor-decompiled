@@ -12,6 +12,11 @@ public class GoalSleepReal : Goal
 	public override void Activate()
 	{
 		base.Activate();
+		if (Vector2.Distance(this.agent.startingPosition, this.agent.tr.position) > 0.8f)
+		{
+			base.SetGoalState("Completed");
+			return;
+		}
 		this.agent.LOSRange = 0f;
 		this.agent.LOSCone = 0f;
 		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Sleep");

@@ -654,7 +654,10 @@ public class Cinematics : MonoBehaviour
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			string objectName = this.gc.objectRealList[i].objectName;
-			objectName == "Elevator";
+			if (objectName != null)
+			{
+				objectName == "Elevator";
+			}
 		}
 		this.gc.mainGUI.HideDialogueBox();
 		this.gc.cinematics.EndCinematic();
@@ -703,7 +706,7 @@ public class Cinematics : MonoBehaviour
 	{
 		base.StopAllCoroutines();
 		string text = this.currentCinematic;
-		if (text == "TestCinematic")
+		if (text != null && text == "TestCinematic")
 		{
 			Agent agent = null;
 			for (int i = 0; i < this.gc.agentList.Count; i++)

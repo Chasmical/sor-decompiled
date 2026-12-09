@@ -81,7 +81,7 @@ namespace Google2u
 			}
 			catch (KeyNotFoundException ex)
 			{
-				Debug.LogError(in_RowID + " not found: " + ex.Message);
+				Debug.LogError(in_RowID.ToString() + " not found: " + ex.Message);
 			}
 			return google2uRow;
 		}
@@ -95,7 +95,7 @@ namespace Google2u
 			}
 			catch (KeyNotFoundException ex)
 			{
-				Debug.LogError(in_RowID + " not found: " + ex.Message);
+				Debug.LogError(in_RowID.ToString() + " not found: " + ex.Message);
 			}
 			return objectNameDBRow;
 		}

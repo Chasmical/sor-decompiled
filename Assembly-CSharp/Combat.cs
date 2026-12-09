@@ -1791,7 +1791,9 @@ public class Combat : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("ddsadsa " + this.agent);
+				string text = "ddsadsa ";
+				Agent agent = this.agent;
+				Debug.LogError(text + ((agent != null) ? agent.ToString() : null));
 			}
 			return;
 		}

@@ -339,227 +339,229 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IEve
 	public void PushButton()
 	{
 		string name = base.name;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
-		if (num <= 2554711183U)
+		if (name != null)
 		{
-			if (num <= 1534220149U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(name);
+			if (num <= 2554711183U)
 			{
-				if (num <= 1483887292U)
+				if (num <= 1534220149U)
 				{
-					if (num != 1450332054U)
+					if (num <= 1483887292U)
 					{
-						if (num != 1483887292U)
+						if (num != 1450332054U)
+						{
+							if (num != 1483887292U)
+							{
+								return;
+							}
+							if (!(name == "ItemButton2"))
+							{
+								return;
+							}
+							this.mainGUI.invInterface.PressedItemButton(2);
+							return;
+						}
+						else
+						{
+							if (!(name == "ItemButton4"))
+							{
+								return;
+							}
+							this.mainGUI.invInterface.PressedItemButton(4);
+							return;
+						}
+					}
+					else if (num != 1500664911U)
+					{
+						if (num != 1534220149U)
 						{
 							return;
 						}
-						if (!(name == "ItemButton2"))
+						if (!(name == "ItemButton1"))
 						{
 							return;
 						}
-						this.mainGUI.invInterface.PressedItemButton(2);
+						this.mainGUI.invInterface.PressedItemButton(1);
 						return;
 					}
 					else
 					{
-						if (!(name == "ItemButton4"))
+						if (!(name == "ItemButton3"))
 						{
 							return;
 						}
-						this.mainGUI.invInterface.PressedItemButton(4);
+						this.mainGUI.invInterface.PressedItemButton(3);
 						return;
 					}
 				}
-				else if (num != 1500664911U)
+				else if (num <= 2487600707U)
 				{
-					if (num != 1534220149U)
+					if (num != 2470823088U)
 					{
+						if (num != 2487600707U)
+						{
+							return;
+						}
+						if (!(name == "ObjectButton3"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.PressedButton(3);
 						return;
 					}
-					if (!(name == "ItemButton1"))
+					else
 					{
+						if (!(name == "ObjectButton2"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.PressedButton(2);
 						return;
 					}
-					this.mainGUI.invInterface.PressedItemButton(1);
-					return;
+				}
+				else if (num != 2521155945U)
+				{
+					if (num != 2537933564U)
+					{
+						if (num != 2554711183U)
+						{
+							return;
+						}
+						if (!(name == "ObjectButton7"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.PressedButton(7);
+						return;
+					}
+					else
+					{
+						if (!(name == "ObjectButton6"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.PressedButton(6);
+						return;
+					}
 				}
 				else
 				{
-					if (!(name == "ItemButton3"))
+					if (!(name == "ObjectButton1"))
 					{
 						return;
 					}
-					this.mainGUI.invInterface.PressedItemButton(3);
+					this.agent.worldSpaceGUI.PressedButton(1);
 					return;
 				}
 			}
-			else if (num <= 2487600707U)
+			else if (num <= 2655376897U)
 			{
-				if (num != 2470823088U)
+				if (num <= 2588266421U)
 				{
-					if (num != 2487600707U)
+					if (num != 2571488802U)
+					{
+						if (num != 2588266421U)
+						{
+							return;
+						}
+						if (!(name == "ObjectButton5"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.PressedButton(5);
+						return;
+					}
+					else
+					{
+						if (!(name == "ObjectButton4"))
+						{
+							return;
+						}
+						this.agent.worldSpaceGUI.PressedButton(4);
+						return;
+					}
+				}
+				else if (num != 2638599278U)
+				{
+					if (num != 2655376897U)
 					{
 						return;
 					}
-					if (!(name == "ObjectButton3"))
+					if (!(name == "ObjectButton9"))
 					{
 						return;
 					}
-					this.agent.worldSpaceGUI.PressedButton(3);
+					this.agent.worldSpaceGUI.PressedButton(9);
 					return;
 				}
 				else
 				{
-					if (!(name == "ObjectButton2"))
+					if (!(name == "ObjectButton8"))
 					{
 						return;
 					}
-					this.agent.worldSpaceGUI.PressedButton(2);
+					this.agent.worldSpaceGUI.PressedButton(8);
 					return;
 				}
 			}
-			else if (num != 2521155945U)
+			else if (num <= 3307665015U)
 			{
-				if (num != 2537933564U)
+				if (num != 2798105313U)
 				{
-					if (num != 2554711183U)
+					if (num != 3307665015U)
 					{
 						return;
 					}
-					if (!(name == "ObjectButton7"))
+					if (!(name == "QuestActionButton"))
 					{
 						return;
 					}
-					this.agent.worldSpaceGUI.PressedButton(7);
+					base.transform.parent.GetComponent<QuestSlot>().PushedButton();
+				}
+				else
+				{
+					if (!(name == "TakeAllButton"))
+					{
+						return;
+					}
+					this.agent.worldSpaceGUI.TakeAllFromChest();
+					return;
+				}
+			}
+			else if (num != 3889952136U)
+			{
+				if (num != 3906729755U)
+				{
+					if (num != 3940284993U)
+					{
+						return;
+					}
+					if (!(name == "ObjectButton12"))
+					{
+						return;
+					}
+					this.agent.worldSpaceGUI.PressedButton(12);
 					return;
 				}
 				else
 				{
-					if (!(name == "ObjectButton6"))
+					if (!(name == "ObjectButton10"))
 					{
 						return;
 					}
-					this.agent.worldSpaceGUI.PressedButton(6);
+					this.agent.worldSpaceGUI.PressedButton(10);
 					return;
 				}
 			}
 			else
 			{
-				if (!(name == "ObjectButton1"))
+				if (!(name == "ObjectButton11"))
 				{
 					return;
 				}
-				this.agent.worldSpaceGUI.PressedButton(1);
+				this.agent.worldSpaceGUI.PressedButton(11);
 				return;
 			}
-		}
-		else if (num <= 2655376897U)
-		{
-			if (num <= 2588266421U)
-			{
-				if (num != 2571488802U)
-				{
-					if (num != 2588266421U)
-					{
-						return;
-					}
-					if (!(name == "ObjectButton5"))
-					{
-						return;
-					}
-					this.agent.worldSpaceGUI.PressedButton(5);
-					return;
-				}
-				else
-				{
-					if (!(name == "ObjectButton4"))
-					{
-						return;
-					}
-					this.agent.worldSpaceGUI.PressedButton(4);
-					return;
-				}
-			}
-			else if (num != 2638599278U)
-			{
-				if (num != 2655376897U)
-				{
-					return;
-				}
-				if (!(name == "ObjectButton9"))
-				{
-					return;
-				}
-				this.agent.worldSpaceGUI.PressedButton(9);
-				return;
-			}
-			else
-			{
-				if (!(name == "ObjectButton8"))
-				{
-					return;
-				}
-				this.agent.worldSpaceGUI.PressedButton(8);
-				return;
-			}
-		}
-		else if (num <= 3307665015U)
-		{
-			if (num != 2798105313U)
-			{
-				if (num != 3307665015U)
-				{
-					return;
-				}
-				if (!(name == "QuestActionButton"))
-				{
-					return;
-				}
-				base.transform.parent.GetComponent<QuestSlot>().PushedButton();
-				return;
-			}
-			else
-			{
-				if (!(name == "TakeAllButton"))
-				{
-					return;
-				}
-				this.agent.worldSpaceGUI.TakeAllFromChest();
-				return;
-			}
-		}
-		else if (num != 3889952136U)
-		{
-			if (num != 3906729755U)
-			{
-				if (num != 3940284993U)
-				{
-					return;
-				}
-				if (!(name == "ObjectButton12"))
-				{
-					return;
-				}
-				this.agent.worldSpaceGUI.PressedButton(12);
-				return;
-			}
-			else
-			{
-				if (!(name == "ObjectButton10"))
-				{
-					return;
-				}
-				this.agent.worldSpaceGUI.PressedButton(10);
-				return;
-			}
-		}
-		else
-		{
-			if (!(name == "ObjectButton11"))
-			{
-				return;
-			}
-			this.agent.worldSpaceGUI.PressedButton(11);
-			return;
 		}
 	}
 
@@ -678,7 +680,7 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IEve
 					string text = "";
 					if (this.agent.isPlayer != 1)
 					{
-						text += this.agent.isPlayer;
+						text += this.agent.isPlayer.ToString();
 					}
 					if (this.agent.controllerType != "Keyboard")
 					{
@@ -797,90 +799,92 @@ public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IEve
 	{
 		base.RefreshCellView();
 		string text = this.menuType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1510512515U)
+		if (text != null)
 		{
-			if (num != 1410078509U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1510512515U)
 			{
-				if (num != 1429762865U)
+				if (num != 1410078509U)
 				{
-					if (num != 1510512515U)
+					if (num != 1429762865U)
+					{
+						if (num != 1510512515U)
+						{
+							return;
+						}
+						if (!(text == "ScrollingMenu"))
+						{
+							return;
+						}
+						this.RefreshContent(this.scrollingMenu.buttonsData[this.dataIndex]);
+						return;
+					}
+					else
+					{
+						if (!(text == "BigQuest"))
+						{
+							return;
+						}
+						this.RefreshContent(this.characterCreation.buttonsDataBigQuests[this.dataIndex]);
+						return;
+					}
+				}
+				else
+				{
+					if (!(text == "Abilities"))
 					{
 						return;
 					}
-					if (!(text == "ScrollingMenu"))
+					this.RefreshContent(this.characterCreation.buttonsDataAbilities[this.dataIndex]);
+					return;
+				}
+			}
+			else if (num <= 3505326888U)
+			{
+				if (num != 1756340745U)
+				{
+					if (num != 3505326888U)
 					{
 						return;
 					}
-					this.RefreshContent(this.scrollingMenu.buttonsData[this.dataIndex]);
+					if (!(text == "Traits"))
+					{
+						return;
+					}
+					this.RefreshContent(this.characterCreation.buttonsDataTraits[this.dataIndex]);
 					return;
 				}
 				else
 				{
-					if (!(text == "BigQuest"))
+					if (!(text == "Load"))
 					{
 						return;
 					}
-					this.RefreshContent(this.characterCreation.buttonsDataBigQuests[this.dataIndex]);
+					this.RefreshContent(this.characterCreation.buttonsDataLoad[this.dataIndex]);
 					return;
 				}
+			}
+			else if (num != 3761649711U)
+			{
+				if (num != 3872033292U)
+				{
+					return;
+				}
+				if (!(text == "LevelEditorLoad"))
+				{
+					return;
+				}
+				this.RefreshContent(this.gc.levelEditor.buttonsDataLoad[this.dataIndex]);
 			}
 			else
 			{
-				if (!(text == "Abilities"))
+				if (!(text == "Items"))
 				{
 					return;
 				}
-				this.RefreshContent(this.characterCreation.buttonsDataAbilities[this.dataIndex]);
+				this.RefreshContent(this.characterCreation.buttonsDataItems[this.dataIndex]);
 				return;
 			}
-		}
-		else if (num <= 3505326888U)
-		{
-			if (num != 1756340745U)
-			{
-				if (num != 3505326888U)
-				{
-					return;
-				}
-				if (!(text == "Traits"))
-				{
-					return;
-				}
-				this.RefreshContent(this.characterCreation.buttonsDataTraits[this.dataIndex]);
-				return;
-			}
-			else
-			{
-				if (!(text == "Load"))
-				{
-					return;
-				}
-				this.RefreshContent(this.characterCreation.buttonsDataLoad[this.dataIndex]);
-				return;
-			}
-		}
-		else if (num != 3761649711U)
-		{
-			if (num != 3872033292U)
-			{
-				return;
-			}
-			if (!(text == "LevelEditorLoad"))
-			{
-				return;
-			}
-			this.RefreshContent(this.gc.levelEditor.buttonsDataLoad[this.dataIndex]);
-			return;
-		}
-		else
-		{
-			if (!(text == "Items"))
-			{
-				return;
-			}
-			this.RefreshContent(this.characterCreation.buttonsDataItems[this.dataIndex]);
-			return;
 		}
 	}
 

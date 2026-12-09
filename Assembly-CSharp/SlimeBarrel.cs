@@ -164,7 +164,7 @@ public class SlimeBarrel : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "SpawnSlimePuddle")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "SpawnSlimePuddle")
 		{
 			this.SpawnSlimePuddle2();
 		}

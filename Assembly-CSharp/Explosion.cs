@@ -114,310 +114,313 @@ public class Explosion : PlayfieldObject
 			this.gc.playerAgent.objectMult.SpawnExplosion(this);
 		}
 		string text = this.explosionType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 2762380474U)
+		if (text != null)
 		{
-			if (num <= 733101947U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 2762380474U)
 			{
-				if (num != 295776207U)
+				if (num <= 733101947U)
 				{
-					if (num != 545708802U)
+					if (num != 295776207U)
 					{
-						if (num == 733101947U)
+						if (num != 545708802U)
 						{
-							if (text == "Slime")
+							if (num == 733101947U)
 							{
-								base.StartCoroutine(this.SpawnNoiseLate());
-								base.StartCoroutine(this.PlaySoundAfterTick());
-								this.circleCollider2D.enabled = true;
-								this.circleCollider2D.radius = 1.28f;
-								this.gc.spawnerMain.SpawnParticleEffect("SlimeExplosion", this.tr.position, 0f);
-								base.StartCoroutine(this.SpillLiquidLate());
+								if (text == "Slime")
+								{
+									base.StartCoroutine(this.SpawnNoiseLate());
+									base.StartCoroutine(this.PlaySoundAfterTick());
+									this.circleCollider2D.enabled = true;
+									this.circleCollider2D.radius = 1.28f;
+									this.gc.spawnerMain.SpawnParticleEffect("SlimeExplosion", this.tr.position, 0f);
+									base.StartCoroutine(this.SpillLiquidLate());
+								}
 							}
 						}
-					}
-					else if (text == "MindControl")
-					{
-						base.StartCoroutine(this.SpawnNoiseLate());
-						base.StartCoroutine(this.PlaySoundAfterTick());
-						this.circleCollider2D.enabled = true;
-						bool flag = false;
-						if (this.agent != null && (this.agent.statusEffects.hasTrait("BiggerMindControlRadius") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Alien")))
-						{
-							flag = true;
-						}
-						if (flag)
-						{
-							this.circleCollider2D.radius = 2.4f;
-						}
-						else
-						{
-							this.circleCollider2D.radius = 1.92f;
-						}
-						this.gc.spawnerMain.SpawnParticleEffect("ExplosionMindControl", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
-						this.gc.FreezeFrames(1);
-					}
-				}
-				else if (text == "Warp")
-				{
-					base.StartCoroutine(this.SpawnNoiseLate());
-					base.StartCoroutine(this.PlaySoundAfterTick());
-					this.circleCollider2D.enabled = true;
-					this.circleCollider2D.radius = 1.92f;
-					this.gc.spawnerMain.SpawnParticleEffect("ExplosionWarp", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-					this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-					this.gc.FreezeFrames(1);
-				}
-			}
-			else if (num <= 1624700090U)
-			{
-				if (num != 1490954098U)
-				{
-					if (num == 1624700090U)
-					{
-						if (text == "Stomp")
+						else if (text == "MindControl")
 						{
 							base.StartCoroutine(this.SpawnNoiseLate());
 							base.StartCoroutine(this.PlaySoundAfterTick());
 							this.circleCollider2D.enabled = true;
 							bool flag = false;
-							if (this.agent != null && (this.agent.statusEffects.hasTrait("BiggerStompRadius") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Bouncer")))
+							if (this.agent != null && (this.agent.statusEffects.hasTrait("BiggerMindControlRadius") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Alien")))
 							{
 								flag = true;
 							}
 							if (flag)
 							{
-								this.circleCollider2D.radius = 3.4f;
+								this.circleCollider2D.radius = 2.4f;
 							}
 							else
 							{
-								this.circleCollider2D.radius = 2.6f;
+								this.circleCollider2D.radius = 1.92f;
 							}
-							this.gc.spawnerMain.SpawnParticleEffect("ExplosionStomp", this.tr.position, 0f).transform.localScale = new Vector3(2f, 2f, 2f);
+							this.gc.spawnerMain.SpawnParticleEffect("ExplosionMindControl", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+							this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
 							this.gc.FreezeFrames(1);
 						}
 					}
-				}
-				else if (text == "Normal")
-				{
-					base.StartCoroutine(this.SpawnNoiseLate());
-					base.StartCoroutine(this.PlaySoundAfterTick());
-					this.damage = 30;
-					this.circleCollider2D.enabled = true;
-					if (this.gc.levelType == "Tutorial")
-					{
-						if (this.gc.tutorial.tutorialPart == "ThrowItemAtTarget" || this.gc.tutorial.tutorialPart == "UseSpecialAbility")
-						{
-							this.circleCollider2D.radius = 0.96f;
-						}
-						else
-						{
-							this.circleCollider2D.radius = 1.4f;
-						}
-					}
-					else
-					{
-						this.circleCollider2D.radius = 1.28f;
-					}
-					this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
-					this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-					this.gc.FreezeFrames(1);
-					if (this.agent != null && (this.agent.statusEffects.hasTrait("ExplosionsBreakEverything") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Demolitionist")))
-					{
-						this.destroySteel = true;
-					}
-					if (!this.destroySteel && this.realSource != null && this.realSource.isAgent)
-					{
-						Agent playfieldObjectAgent = this.realSource.playfieldObjectAgent;
-						if (playfieldObjectAgent.statusEffects.hasTrait("ExplosionsBreakEverything") || (playfieldObjectAgent.oma.superSpecialAbility && playfieldObjectAgent.agentName == "Demolitionist"))
-						{
-							this.destroySteel = true;
-						}
-					}
-				}
-			}
-			else if (num != 2703190414U)
-			{
-				if (num == 2762380474U)
-				{
-					if (text == "Ooze")
+					else if (text == "Warp")
 					{
 						base.StartCoroutine(this.SpawnNoiseLate());
 						base.StartCoroutine(this.PlaySoundAfterTick());
 						this.circleCollider2D.enabled = true;
-						this.circleCollider2D.radius = 1.28f;
-						this.gc.spawnerMain.SpawnParticleEffect("OozeExplosion", this.tr.position, 0f);
+						this.circleCollider2D.radius = 1.92f;
+						this.gc.spawnerMain.SpawnParticleEffect("ExplosionWarp", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+						this.gc.FreezeFrames(1);
 					}
 				}
-			}
-			else if (text == "PowerSap")
-			{
-				base.StartCoroutine(this.SpawnNoiseLate());
-				base.StartCoroutine(this.PlaySoundAfterTick());
-				this.circleCollider2D.enabled = true;
-				this.circleCollider2D.radius = 1.92f;
-				this.gc.spawnerMain.SpawnParticleEffect("ExplosionPowerSap", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
-				this.gc.FreezeFrames(1);
-			}
-		}
-		else if (num <= 3887788930U)
-		{
-			if (num <= 3100729689U)
-			{
-				if (num != 2965417524U)
+				else if (num <= 1624700090U)
 				{
-					if (num == 3100729689U)
+					if (num != 1490954098U)
 					{
-						if (text == "Big")
+						if (num == 1624700090U)
 						{
-							base.StartCoroutine(this.SpawnNoiseLate());
-							base.StartCoroutine(this.PlaySoundAfterTick());
-							if (this.gc.levelType == "Tutorial")
+							if (text == "Stomp")
 							{
-								this.damage = 30;
+								base.StartCoroutine(this.SpawnNoiseLate());
+								base.StartCoroutine(this.PlaySoundAfterTick());
+								this.circleCollider2D.enabled = true;
+								bool flag = false;
+								if (this.agent != null && (this.agent.statusEffects.hasTrait("BiggerStompRadius") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Bouncer")))
+								{
+									flag = true;
+								}
+								if (flag)
+								{
+									this.circleCollider2D.radius = 3.4f;
+								}
+								else
+								{
+									this.circleCollider2D.radius = 2.6f;
+								}
+								this.gc.spawnerMain.SpawnParticleEffect("ExplosionStomp", this.tr.position, 0f).transform.localScale = new Vector3(2f, 2f, 2f);
+								this.gc.FreezeFrames(1);
+							}
+						}
+					}
+					else if (text == "Normal")
+					{
+						base.StartCoroutine(this.SpawnNoiseLate());
+						base.StartCoroutine(this.PlaySoundAfterTick());
+						this.damage = 30;
+						this.circleCollider2D.enabled = true;
+						if (this.gc.levelType == "Tutorial")
+						{
+							if (this.gc.tutorial.tutorialPart == "ThrowItemAtTarget" || this.gc.tutorial.tutorialPart == "UseSpecialAbility")
+							{
+								this.circleCollider2D.radius = 0.96f;
 							}
 							else
 							{
-								this.damage = 50;
+								this.circleCollider2D.radius = 1.4f;
 							}
-							this.circleCollider2D.enabled = true;
-							this.circleCollider2D.radius = 1.92f;
-							this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-							this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-							bool flag2 = false;
-							if (!this.gc.multiplayerMode)
-							{
-								for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-								{
-									if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < 13.44f)
-									{
-										flag2 = true;
-									}
-								}
-								if (this.sourceObject != null && this.sourceObject.objectName == "RemoteBomb")
-								{
-									flag2 = false;
-								}
-							}
-							if (flag2 && this.gc.sessionDataBig.slowMotionCinematic)
-							{
-								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.5f, 0.8f));
-							}
-							this.gc.FreezeFrames(2);
-							if (this.agent != null && (this.agent.statusEffects.hasTrait("ExplosionsBreakEverything") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Demolitionist")))
+						}
+						else
+						{
+							this.circleCollider2D.radius = 1.28f;
+						}
+						this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
+						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+						this.gc.FreezeFrames(1);
+						if (this.agent != null && (this.agent.statusEffects.hasTrait("ExplosionsBreakEverything") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Demolitionist")))
+						{
+							this.destroySteel = true;
+						}
+						if (!this.destroySteel && this.realSource != null && this.realSource.isAgent)
+						{
+							Agent playfieldObjectAgent = this.realSource.playfieldObjectAgent;
+							if (playfieldObjectAgent.statusEffects.hasTrait("ExplosionsBreakEverything") || (playfieldObjectAgent.oma.superSpecialAbility && playfieldObjectAgent.agentName == "Demolitionist"))
 							{
 								this.destroySteel = true;
 							}
 						}
 					}
 				}
-				else if (text == "Knocker")
+				else if (num != 2703190414U)
 				{
-					base.StartCoroutine(this.SpawnNoiseLate());
-				}
-			}
-			else if (num != 3593819824U)
-			{
-				if (num == 3887788930U)
-				{
-					if (text == "Huge")
+					if (num == 2762380474U)
 					{
-						base.StartCoroutine(this.SpawnNoiseLate());
-						base.StartCoroutine(this.PlaySoundAfterTick());
-						this.damage = 200;
-						this.circleCollider2D.enabled = true;
-						this.circleCollider2D.radius = 5.12f;
-						this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f).transform.localScale = new Vector3(2f, 2f, 2f);
-						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-						bool flag2 = false;
-						if (!this.gc.multiplayerMode)
+						if (text == "Ooze")
 						{
-							for (int j = 0; j < this.gc.playerAgentList.Count; j++)
-							{
-								if (Vector2.Distance(this.gc.playerAgentList[j].tr.position, this.tr.position) < 13.44f)
-								{
-									flag2 = true;
-								}
-							}
+							base.StartCoroutine(this.SpawnNoiseLate());
+							base.StartCoroutine(this.PlaySoundAfterTick());
+							this.circleCollider2D.enabled = true;
+							this.circleCollider2D.radius = 1.28f;
+							this.gc.spawnerMain.SpawnParticleEffect("OozeExplosion", this.tr.position, 0f);
 						}
-						if (flag2 && this.gc.sessionDataBig.slowMotionCinematic)
-						{
-							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.8f));
-						}
-						this.gc.FreezeFrames(2);
-						this.destroySteel = true;
 					}
 				}
-			}
-			else if (text == "Water")
-			{
-				base.StartCoroutine(this.SpawnNoiseLate());
-				base.StartCoroutine(this.PlaySoundAfterTick());
-				this.circleCollider2D.enabled = true;
-				this.circleCollider2D.radius = 1.28f;
-				this.gc.spawnerMain.SpawnParticleEffect("WaterExplosion", this.tr.position, 0f);
-				base.StartCoroutine(this.SpillLiquidLate());
-			}
-		}
-		else if (num <= 4111629937U)
-		{
-			if (num != 4057472965U)
-			{
-				if (num == 4111629937U)
-				{
-					if (text == "Dizzy")
-					{
-						base.StartCoroutine(this.SpawnNoiseLate());
-						base.StartCoroutine(this.PlaySoundAfterTick());
-						this.circleCollider2D.enabled = true;
-						this.circleCollider2D.radius = 1.92f;
-						this.gc.spawnerMain.SpawnParticleEffect("ExplosionDizzy", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-						this.gc.FreezeFrames(1);
-					}
-				}
-			}
-			else if (text == "FireBomb")
-			{
-				base.StartCoroutine(this.SpawnNoiseLate());
-				base.StartCoroutine(this.PlaySoundAfterTick());
-				this.circleCollider2D.enabled = true;
-				this.circleCollider2D.radius = 1.28f;
-				if (this.gc.serverPlayer)
-				{
-					base.StartCoroutine(this.SpawnFiresLate());
-				}
-			}
-		}
-		else if (num != 4114727333U)
-		{
-			if (num == 4237284970U)
-			{
-				if (text == "Ridiculous")
+				else if (text == "PowerSap")
 				{
 					base.StartCoroutine(this.SpawnNoiseLate());
 					base.StartCoroutine(this.PlaySoundAfterTick());
-					this.circleCollider2D.enabled = false;
-					this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f).transform.localScale = new Vector3(15f, 15f, 15f);
-					this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-					if (this.gc.sessionDataBig.slowMotionCinematic)
+					this.circleCollider2D.enabled = true;
+					this.circleCollider2D.radius = 1.92f;
+					this.gc.spawnerMain.SpawnParticleEffect("ExplosionPowerSap", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+					this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
+					this.gc.FreezeFrames(1);
+				}
+			}
+			else if (num <= 3887788930U)
+			{
+				if (num <= 3100729689U)
+				{
+					if (num != 2965417524U)
 					{
-						this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.2f, 0.8f));
+						if (num == 3100729689U)
+						{
+							if (text == "Big")
+							{
+								base.StartCoroutine(this.SpawnNoiseLate());
+								base.StartCoroutine(this.PlaySoundAfterTick());
+								if (this.gc.levelType == "Tutorial")
+								{
+									this.damage = 30;
+								}
+								else
+								{
+									this.damage = 50;
+								}
+								this.circleCollider2D.enabled = true;
+								this.circleCollider2D.radius = 1.92f;
+								this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+								this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+								bool flag2 = false;
+								if (!this.gc.multiplayerMode)
+								{
+									for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+									{
+										if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < 13.44f)
+										{
+											flag2 = true;
+										}
+									}
+									if (this.sourceObject != null && this.sourceObject.objectName == "RemoteBomb")
+									{
+										flag2 = false;
+									}
+								}
+								if (flag2 && this.gc.sessionDataBig.slowMotionCinematic)
+								{
+									this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.5f, 0.8f));
+								}
+								this.gc.FreezeFrames(2);
+								if (this.agent != null && (this.agent.statusEffects.hasTrait("ExplosionsBreakEverything") || (this.agent.oma.superSpecialAbility && this.agent.agentName == "Demolitionist")))
+								{
+									this.destroySteel = true;
+								}
+							}
+						}
+					}
+					else if (text == "Knocker")
+					{
+						base.StartCoroutine(this.SpawnNoiseLate());
+					}
+				}
+				else if (num != 3593819824U)
+				{
+					if (num == 3887788930U)
+					{
+						if (text == "Huge")
+						{
+							base.StartCoroutine(this.SpawnNoiseLate());
+							base.StartCoroutine(this.PlaySoundAfterTick());
+							this.damage = 200;
+							this.circleCollider2D.enabled = true;
+							this.circleCollider2D.radius = 5.12f;
+							this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f).transform.localScale = new Vector3(2f, 2f, 2f);
+							this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+							bool flag2 = false;
+							if (!this.gc.multiplayerMode)
+							{
+								for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+								{
+									if (Vector2.Distance(this.gc.playerAgentList[j].tr.position, this.tr.position) < 13.44f)
+									{
+										flag2 = true;
+									}
+								}
+							}
+							if (flag2 && this.gc.sessionDataBig.slowMotionCinematic)
+							{
+								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.8f));
+							}
+							this.gc.FreezeFrames(2);
+							this.destroySteel = true;
+						}
+					}
+				}
+				else if (text == "Water")
+				{
+					base.StartCoroutine(this.SpawnNoiseLate());
+					base.StartCoroutine(this.PlaySoundAfterTick());
+					this.circleCollider2D.enabled = true;
+					this.circleCollider2D.radius = 1.28f;
+					this.gc.spawnerMain.SpawnParticleEffect("WaterExplosion", this.tr.position, 0f);
+					base.StartCoroutine(this.SpillLiquidLate());
+				}
+			}
+			else if (num <= 4111629937U)
+			{
+				if (num != 4057472965U)
+				{
+					if (num == 4111629937U)
+					{
+						if (text == "Dizzy")
+						{
+							base.StartCoroutine(this.SpawnNoiseLate());
+							base.StartCoroutine(this.PlaySoundAfterTick());
+							this.circleCollider2D.enabled = true;
+							this.circleCollider2D.radius = 1.92f;
+							this.gc.spawnerMain.SpawnParticleEffect("ExplosionDizzy", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+							this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+							this.gc.FreezeFrames(1);
+						}
+					}
+				}
+				else if (text == "FireBomb")
+				{
+					base.StartCoroutine(this.SpawnNoiseLate());
+					base.StartCoroutine(this.PlaySoundAfterTick());
+					this.circleCollider2D.enabled = true;
+					this.circleCollider2D.radius = 1.28f;
+					if (this.gc.serverPlayer)
+					{
+						base.StartCoroutine(this.SpawnFiresLate());
 					}
 				}
 			}
-		}
-		else if (text == "EMP")
-		{
-			base.StartCoroutine(this.SpawnNoiseLate());
-			base.StartCoroutine(this.PlaySoundAfterTick());
-			this.circleCollider2D.enabled = true;
-			this.circleCollider2D.radius = 1.92f;
-			this.gc.spawnerMain.SpawnParticleEffect("ExplosionEMP", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
-			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
-			this.gc.FreezeFrames(1);
+			else if (num != 4114727333U)
+			{
+				if (num == 4237284970U)
+				{
+					if (text == "Ridiculous")
+					{
+						base.StartCoroutine(this.SpawnNoiseLate());
+						base.StartCoroutine(this.PlaySoundAfterTick());
+						this.circleCollider2D.enabled = false;
+						this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f).transform.localScale = new Vector3(15f, 15f, 15f);
+						this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+						if (this.gc.sessionDataBig.slowMotionCinematic)
+						{
+							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.2f, 0.8f));
+						}
+					}
+				}
+			}
+			else if (text == "EMP")
+			{
+				base.StartCoroutine(this.SpawnNoiseLate());
+				base.StartCoroutine(this.PlaySoundAfterTick());
+				this.circleCollider2D.enabled = true;
+				this.circleCollider2D.radius = 1.92f;
+				this.gc.spawnerMain.SpawnParticleEffect("ExplosionEMP", this.tr.position, 0f).transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
+				this.gc.FreezeFrames(1);
+			}
 		}
 		if (!this.immediateHit)
 		{
@@ -671,12 +674,20 @@ public class Explosion : PlayfieldObject
 				for (int j = 0; j < num; j++)
 				{
 					Collider2D collider2D = array[j];
-					if (collider2D.CompareTag("Fire") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Hole") || collider2D.CompareTag("ConveyorBelt") || collider2D.CompareTag("Water"))
+					if (collider2D.CompareTag("Fire") || collider2D.CompareTag("ObjectReal") || collider2D.CompareTag("ObjectRealSprite") || collider2D.CompareTag("Hole") || collider2D.CompareTag("ConveyorBelt"))
 					{
 						flag = false;
 						break;
 					}
-					if (collider2D.CompareTag("Wall") && this.gc.tileInfo.GetTileData(collider2D.transform.position).wallMaterial != wallMaterialType.Wood)
+					if (collider2D.CompareTag("Wall"))
+					{
+						if (this.gc.tileInfo.GetTileData(collider2D.transform.position).wallMaterial != wallMaterialType.Wood)
+						{
+							flag = false;
+							break;
+						}
+					}
+					else if (collider2D.CompareTag("Water") && this.gc.tileInfo.GetTileData(list[i]).water)
 					{
 						flag = false;
 						break;
@@ -1151,7 +1162,7 @@ public class Explosion : PlayfieldObject
 					}
 					else if (this.explosionType == "Warp")
 					{
-						if (!agent2.dead)
+						if (!agent2.dead && !agent2.mechEmpty)
 						{
 							if (agent2.isPlayer == 0)
 							{

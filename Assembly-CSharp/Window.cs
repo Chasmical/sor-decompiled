@@ -113,7 +113,11 @@ public class Window : ObjectReal
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars windowHelper: ", this, " - ", this.windowHelper }));
+			string text = "Error in RevertAllVars windowHelper: ";
+			string text2 = ((this != null) ? this.ToString() : null);
+			string text3 = " - ";
+			WindowHelper windowHelper = this.windowHelper;
+			Debug.LogError(text + text2 + text3 + ((windowHelper != null) ? windowHelper.ToString() : null));
 		}
 		if (this.windowMeleeCanPass)
 		{
@@ -274,7 +278,7 @@ public class Window : ObjectReal
 		if (this.interactingAgent.inventory.HasItem("WindowCutter"))
 		{
 			this.buttons.Add("UseWindowCutter");
-			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("WindowCutter").invItemCount + ")");
+			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("WindowCutter").invItemCount.ToString() + ")");
 		}
 		if (this.broken && this.gc.levelType != "Tutorial")
 		{
@@ -291,34 +295,37 @@ public class Window : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText == "UseItem")
+		if (buttonText != null)
 		{
-			base.ShowUseOn("UseItem");
-			return;
+			if (buttonText == "UseItem")
+			{
+				base.ShowUseOn("UseItem");
+				return;
+			}
+			if (buttonText == "RapOnWindow")
+			{
+				this.RapOnWindow();
+				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "UseWindowCutter")
+			{
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
+				return;
+			}
+			if (buttonText == "SlipThroughWindow")
+			{
+				this.SlipThroughWindow(this.interactingAgent);
+				return;
+			}
 		}
-		if (buttonText == "RapOnWindow")
-		{
-			this.RapOnWindow();
-			base.StopInteraction();
-			return;
-		}
-		if (buttonText == "UseWindowCutter")
-		{
-			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("WindowCutter"), 2f, true, "Cutting"));
-			return;
-		}
-		if (!(buttonText == "SlipThroughWindow"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.SlipThroughWindow(this.interactingAgent);
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "RapOnWindow"))
 			{
@@ -392,7 +399,7 @@ public class Window : ObjectReal
 	public override void FinishedOperating()
 	{
 		string invItemName = this.operatingItem.invItemName;
-		if (invItemName == "WindowCutter")
+		if (invItemName != null && invItemName == "WindowCutter")
 		{
 			bool flag = true;
 			if (this.operatingAgent.statusEffects.hasTrait("ThiefToolsMayNotSubtract2"))
@@ -589,34 +596,37 @@ public class Window : ObjectReal
 		base.cantMakeFollowersAttack = true;
 		this.meleeCanPass = true;
 		string text = this.windowHelperDir;
-		if (!(text == "N"))
+		if (text != null)
 		{
-			if (!(text == "S"))
+			if (!(text == "N"))
 			{
-				if (!(text == "E"))
+				if (!(text == "S"))
 				{
-					if (text == "W")
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							base.SetObjectSprite("WindowBrokenNS");
+							zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
+						}
+					}
+					else
 					{
 						base.SetObjectSprite("WindowBrokenNS");
-						zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
+						zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
 					}
 				}
 				else
 				{
-					base.SetObjectSprite("WindowBrokenNS");
-					zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
+					base.SetObjectSprite("WindowBroken");
+					zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
 				}
 			}
 			else
 			{
 				base.SetObjectSprite("WindowBroken");
-				zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
+				zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
 			}
-		}
-		else
-		{
-			base.SetObjectSprite("WindowBroken");
-			zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
 		}
 		return zero;
 	}

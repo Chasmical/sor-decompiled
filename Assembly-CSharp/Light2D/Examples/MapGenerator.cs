@@ -174,34 +174,30 @@ namespace Light2D.Examples
 
 		private GameObject GenerateBlocksJoined(int xOffest, int yOffest)
 		{
-			MapGenerator.<>c__DisplayClass29_0 CS$<>8__locals1 = new MapGenerator.<>c__DisplayClass29_0();
-			CS$<>8__locals1.<>4__this = this;
-			CS$<>8__locals1.xOffest = xOffest;
-			CS$<>8__locals1.yOffest = yOffest;
-			SimpleRNG simpleRNG = new SimpleRNG(Util.Hash<int>(this.Seed, CS$<>8__locals1.xOffest, CS$<>8__locals1.yOffest));
+			SimpleRNG simpleRNG = new SimpleRNG(Util.Hash<int>(this.Seed, xOffest, yOffest));
 			this._vertices.Clear();
 			this._uvs.Clear();
 			this._triangles.Clear();
 			this._lightAbsorptionColors.Clear();
 			this._lightEmissionColors.Clear();
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.MeshObjectPrefab);
-			gameObject.name = string.Concat(new object[]
+			gameObject.name = string.Concat(new string[]
 			{
 				"Block Mesh { X = ",
-				CS$<>8__locals1.xOffest / 32,
+				(xOffest / 32).ToString(),
 				"; Y = ",
-				CS$<>8__locals1.yOffest / 32,
+				(yOffest / 32).ToString(),
 				" }"
 			});
 			Transform transform = gameObject.transform;
-			transform.position = transform.position.WithXY((float)CS$<>8__locals1.xOffest, (float)CS$<>8__locals1.yOffest);
+			transform.position = transform.position.WithXY((float)xOffest, (float)yOffest);
 			transform.parent = this.Container;
 			MapGenerator.CollMapPoint[,] array = new MapGenerator.CollMapPoint[32, 32];
 			for (int i = 0; i < 32; i++)
 			{
 				for (int j = 0; j < 32; j++)
 				{
-					array[i, j] = this.GetCollMapPoint(i + CS$<>8__locals1.xOffest, j + CS$<>8__locals1.yOffest, null);
+					array[i, j] = this.GetCollMapPoint(i + xOffest, j + yOffest, null);
 				}
 			}
 			int x;
@@ -224,7 +220,7 @@ namespace Light2D.Examples
 					}
 					else
 					{
-						int num = ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y + 1, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 1 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x + 1, y, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 2 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y - 1, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 4 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x - 1, y, 32, 32, () => CS$<>8__locals1.<>4__this.GetCollMapPoint(x + CS$<>8__locals1.xOffest, y + CS$<>8__locals1.yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 8 : 0);
+						int num = ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y + 1, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 1 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x + 1, y, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 2 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x, y - 1, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 4 : 0) + ((this.SafeIndex<MapGenerator.CollMapPoint>(array, x - 1, y, 32, 32, () => this.GetCollMapPoint(x + xOffest, y + yOffest, null)).BlockType == BlockSetProfile.BlockType.CollidingWall) ? 8 : 0);
 						this.CreatePoint(x, y, blockInfo, num, false, simpleRNG, null);
 					}
 					num2 = y;
@@ -259,7 +255,7 @@ namespace Light2D.Examples
 									parent = transform,
 									localPosition = new Vector3((float)k, 0f)
 								},
-								name = "Collider x = " + k
+								name = "Collider x = " + k.ToString()
 							}.AddComponent<BoxCollider2D>();
 							boxCollider2D.size = new Vector2(1f, (float)(l - num3));
 							boxCollider2D.offset = new Vector2(0.5f, (float)num3 + boxCollider2D.size.y / 2f);
@@ -277,7 +273,7 @@ namespace Light2D.Examples
 							parent = transform,
 							localPosition = new Vector3((float)k, 0f)
 						},
-						name = "Collider x = " + k
+						name = "Collider x = " + k.ToString()
 					}.AddComponent<BoxCollider2D>();
 					boxCollider2D2.size = new Vector2(1f, (float)(32 - num3));
 					boxCollider2D2.offset = new Vector2(0.5f, (float)num3 + boxCollider2D2.size.y / 2f);

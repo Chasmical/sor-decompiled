@@ -122,7 +122,7 @@ public class TrapDoor : ObjectReal
 	public override void PressedButton(string buttonText)
 	{
 		base.PressedButton(buttonText);
-		if (buttonText == "OpenTrapDoor")
+		if (buttonText != null && buttonText == "OpenTrapDoor")
 		{
 			this.OpenTrapDoor(false, false, true);
 			base.StopInteraction();
@@ -134,7 +134,7 @@ public class TrapDoor : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions && myAction == "OpenTrapDoor")
+		if (!this.noMoreObjectActions && myAction != null && myAction == "OpenTrapDoor")
 		{
 			if (extraString == "DoOnClients")
 			{
@@ -175,7 +175,7 @@ public class TrapDoor : ObjectReal
 			}
 			catch
 			{
-				Debug.LogError("OpenTrapDoor ParticleEffect Error: " + this);
+				Debug.LogError("OpenTrapDoor ParticleEffect Error: " + ((this != null) ? this.ToString() : null));
 			}
 			this.hole.danger.playfieldObject = this.hole;
 			this.hole.danger.dangerType = "Hole";

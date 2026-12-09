@@ -71,7 +71,10 @@ public class SteamGog : MonoBehaviour
 					}
 					catch (GalaxyInstance.Error error)
 					{
-						Debug.LogError(string.Concat(new object[] { "Error: Failed to check for DLC - ", dlcType, " - ", error }));
+						string text = "Error: Failed to check for DLC - ";
+						string text2 = " - ";
+						GalaxyInstance.Error error2 = error;
+						Debug.LogError(text + dlcType + text2 + ((error2 != null) ? error2.ToString() : null));
 					}
 				}
 				if (this.gc.usingUWP)
@@ -158,7 +161,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError("GetPersonaName Error: " + error);
+				string text = "GetPersonaName Error: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 			}
 		}
 		if (!this.gc.usingUWP)
@@ -188,7 +193,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogWarning("CreateLobby Error: " + error);
+				string text = "CreateLobby Error: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogWarning(text + ((error2 != null) ? error2.ToString() : null));
 			}
 			return;
 		}
@@ -210,7 +217,18 @@ public class SteamGog : MonoBehaviour
 				}
 				catch (GalaxyInstance.Error error)
 				{
-					Debug.LogError(string.Concat(new object[] { "SetLobbyData Error: ", id, " - ", key, " - ", val, " - ", error }));
+					string[] array = new string[8];
+					array[0] = "SetLobbyData Error: ";
+					array[1] = id.ToString();
+					array[2] = " - ";
+					array[3] = key;
+					array[4] = " - ";
+					array[5] = val;
+					array[6] = " - ";
+					int num = 7;
+					GalaxyInstance.Error error2 = error;
+					array[num] = ((error2 != null) ? error2.ToString() : null);
+					Debug.LogError(string.Concat(array));
 				}
 			}
 			return;
@@ -231,7 +249,16 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "GetLobbyData Error: ", id, " - ", key, " - ", error }));
+				string[] array = new string[6];
+				array[0] = "GetLobbyData Error: ";
+				array[1] = id.ToString();
+				array[2] = " - ";
+				array[3] = key;
+				array[4] = " - ";
+				int num = 5;
+				GalaxyInstance.Error error2 = error;
+				array[num] = ((error2 != null) ? error2.ToString() : null);
+				Debug.LogError(string.Concat(array));
 			}
 			return "";
 		}
@@ -243,7 +270,7 @@ public class SteamGog : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "GetLobbyData Error 2: ", id, " - ", key }));
+				Debug.LogError("GetLobbyData Error 2: " + id.ToString() + " - " + key);
 			}
 		}
 		return "";
@@ -259,7 +286,11 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "GetLobbyDataByIndex Error: ", indexNum, " - ", error }));
+				string text = "GetLobbyDataByIndex Error: ";
+				string text2 = indexNum.ToString();
+				string text3 = " - ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + text2 + text3 + ((error2 != null) ? error2.ToString() : null));
 			}
 			return 0UL;
 		}
@@ -280,7 +311,11 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "RequestLobbyData Error: ", id, " - ", error }));
+				string text = "RequestLobbyData Error: ";
+				string text2 = id.ToString();
+				string text3 = " - ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + text2 + text3 + ((error2 != null) ? error2.ToString() : null));
 			}
 			return 0UL;
 		}
@@ -301,7 +336,11 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "LeaveLobby Error: ", id, " - ", error }));
+				string text = "LeaveLobby Error: ";
+				string text2 = id.ToString();
+				string text3 = " - ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + text2 + text3 + ((error2 != null) ? error2.ToString() : null));
 			}
 			return;
 		}
@@ -322,7 +361,16 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "AddRequestLobbyListStringFilter Error: ", key, " - ", val, " - ", error }));
+				string[] array = new string[6];
+				array[0] = "AddRequestLobbyListStringFilter Error: ";
+				array[1] = key;
+				array[2] = " - ";
+				array[3] = val;
+				array[4] = " - ";
+				int num = 5;
+				GalaxyInstance.Error error2 = error;
+				array[num] = ((error2 != null) ? error2.ToString() : null);
+				Debug.LogError(string.Concat(array));
 			}
 			return;
 		}
@@ -343,7 +391,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError("RequestLobbyList Error: " + error);
+				string text = "RequestLobbyList Error: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 			}
 			return;
 		}
@@ -363,7 +413,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError("GetCurrentGameLanguage Error: " + error);
+				string text = "GetCurrentGameLanguage Error: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 			}
 			return "";
 		}
@@ -388,7 +440,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError("GetID Error: " + error);
+				string text = "GetID Error: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 			}
 			return 0UL;
 		}
@@ -403,7 +457,7 @@ public class SteamGog : MonoBehaviour
 				catch
 				{
 					Debug.LogError("Failed to GetID 2");
-					goto IL_00A8;
+					goto IL_00B7;
 				}
 			}
 			if (this.gc.sessionDataBig.usingSteam)
@@ -418,7 +472,7 @@ public class SteamGog : MonoBehaviour
 				}
 			}
 		}
-		IL_00A8:
+		IL_00B7:
 		return 0UL;
 	}
 
@@ -432,7 +486,10 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "Error: Failed to set achievement - ", achievementName, " - ", error }));
+				string text = "Error: Failed to set achievement - ";
+				string text2 = " - ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + achievementName + text2 + ((error2 != null) ? error2.ToString() : null));
 			}
 			return;
 		}
@@ -460,7 +517,10 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError(string.Concat(new object[] { "Error: Failed to clear achievement - ", achievementName, " - ", error }));
+				string text = "Error: Failed to clear achievement - ";
+				string text2 = " - ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + achievementName + text2 + ((error2 != null) ? error2.ToString() : null));
 			}
 			return;
 		}
@@ -480,7 +540,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError("Error: Failed to store stats - " + error);
+				string text = "Error: Failed to store stats - ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 			}
 			return;
 		}
@@ -500,7 +562,9 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogError("RequestUserStatsAndAchievements Error: " + error);
+				string text = "RequestUserStatsAndAchievements Error: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 			}
 		}
 	}
@@ -514,7 +578,9 @@ public class SteamGog : MonoBehaviour
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.LogError("GetPingWith Error: " + error);
+			string text = "GetPingWith Error: ";
+			GalaxyInstance.Error error2 = error;
+			Debug.LogError(text + ((error2 != null) ? error2.ToString() : null));
 		}
 		return num;
 	}
@@ -528,7 +594,9 @@ public class SteamGog : MonoBehaviour
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.LogError("ShowOverlayInviteDialog Error: " + error);
+			string text2 = "ShowOverlayInviteDialog Error: ";
+			GalaxyInstance.Error error2 = error;
+			Debug.LogError(text2 + ((error2 != null) ? error2.ToString() : null));
 		}
 	}
 
@@ -550,7 +618,10 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogWarning(string.Concat(new object[] { "Could not write file ", absoluteInputPath, " to local storage for reason: ", error }));
+				string text = "Could not write file ";
+				string text2 = " to local storage for reason: ";
+				GalaxyInstance.Error error2 = error;
+				Debug.LogWarning(text + absoluteInputPath + text2 + ((error2 != null) ? error2.ToString() : null));
 			}
 		}
 	}
@@ -790,7 +861,9 @@ public class SteamGog : MonoBehaviour
 	{
 		if (!this.gc.usingGog && this.gc.sessionDataBig.usingSteam)
 		{
-			SteamFriends.ActivateGameOverlayToWebPage("steam://url/CommunityFilePage/" + this.myFileId);
+			string text = "steam://url/CommunityFilePage/";
+			PublishedFileId_t publishedFileId_t = this.myFileId;
+			SteamFriends.ActivateGameOverlayToWebPage(text + publishedFileId_t.ToString());
 		}
 	}
 
@@ -803,7 +876,7 @@ public class SteamGog : MonoBehaviour
 				uint numSubscribedItems = SteamUGC.GetNumSubscribedItems();
 				PublishedFileId_t[] array = new PublishedFileId_t[numSubscribedItems];
 				SteamUGC.GetSubscribedItems(array, numSubscribedItems);
-				Debug.Log("Got Workshop Items: " + numSubscribedItems);
+				Debug.Log("Got Workshop Items: " + numSubscribedItems.ToString());
 				string text = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion && !this.gc.usingUWP && !this.gc.usingGDK)
 				{
@@ -811,29 +884,33 @@ public class SteamGog : MonoBehaviour
 				}
 				foreach (PublishedFileId_t publishedFileId_t in array)
 				{
-					Debug.Log(string.Concat(new object[]
-					{
-						"Workshop File Info: ",
-						publishedFileId_t.m_PublishedFileId,
-						" - ",
-						SteamUGC.GetItemState(publishedFileId_t)
-					}));
+					string text2 = "Workshop File Info: ";
+					ulong publishedFileId = publishedFileId_t.m_PublishedFileId;
+					Debug.Log(text2 + publishedFileId.ToString() + " - " + SteamUGC.GetItemState(publishedFileId_t).ToString());
 					ulong num;
-					string text2;
+					string text3;
 					uint num2;
-					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text2, 1024U, out num2);
-					Debug.Log(string.Concat(new object[] { "Workshop File Info 2: ", num, " - ", text2, " - ", num2 }));
-					FileInfo[] files = new DirectoryInfo(text2).GetFiles();
+					SteamUGC.GetItemInstallInfo(publishedFileId_t, out num, out text3, 1024U, out num2);
+					Debug.Log(string.Concat(new string[]
+					{
+						"Workshop File Info 2: ",
+						num.ToString(),
+						" - ",
+						text3,
+						" - ",
+						num2.ToString()
+					}));
+					FileInfo[] files = new DirectoryInfo(text3).GetFiles();
 					FileInfo fileInfo = null;
 					if (files.Length != 0)
 					{
-						string text3 = "";
-						string text4 = "/CampaignDownloads/";
+						string text4 = "";
+						string text5 = "/CampaignDownloads/";
 						foreach (FileInfo fileInfo2 in files)
 						{
 							if (fileInfo2.Name.Contains(".dat"))
 							{
-								text3 = fileInfo2.Name;
+								text4 = fileInfo2.Name;
 								BinaryFormatter binaryFormatter = new BinaryFormatter();
 								FileStream fileStream = fileInfo2.OpenRead();
 								try
@@ -845,7 +922,7 @@ public class SteamGog : MonoBehaviour
 									try
 									{
 										fileStream = fileInfo2.OpenRead();
-										text4 = "/ChunkPackDownloads/";
+										text5 = "/ChunkPackDownloads/";
 										try
 										{
 											ChunkPackData chunkPackData = (ChunkPackData)binaryFormatter.Deserialize(fileStream);
@@ -853,13 +930,13 @@ public class SteamGog : MonoBehaviour
 										catch
 										{
 											fileStream = fileInfo2.OpenRead();
-											text4 = "/CloudData/Characters/";
+											text5 = "/CloudData/Characters/";
 											SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 										}
 									}
 									catch
 									{
-										text4 = "";
+										text5 = "";
 									}
 								}
 								fileInfo = fileInfo2;
@@ -867,45 +944,45 @@ public class SteamGog : MonoBehaviour
 								break;
 							}
 						}
-						if (text4 == "")
+						if (text5 == "")
 						{
 							Debug.LogError("Couldn't figure out file type");
 						}
-						else if (text3 == "")
+						else if (text4 == "")
 						{
 							Debug.LogError("Couldn't find .dat file");
 						}
 						else
 						{
-							text3 = fileInfo.Name.Replace(".dat", "");
-							if (!Directory.Exists(text + text4))
+							text4 = fileInfo.Name.Replace(".dat", "");
+							if (!Directory.Exists(text + text5))
 							{
-								Directory.CreateDirectory(text + text4);
+								Directory.CreateDirectory(text + text5);
 							}
-							string text5 = text + text4 + text3 + "/";
-							if (!Directory.Exists(text5))
+							string text6 = text + text5 + text4 + "/";
+							if (!Directory.Exists(text6))
 							{
-								Directory.CreateDirectory(text5);
+								Directory.CreateDirectory(text6);
 							}
 							foreach (FileInfo fileInfo3 in files)
 							{
 								bool flag = false;
 								try
 								{
-									flag = File.GetLastWriteTime(text2 + "/" + fileInfo3.Name) == File.GetLastWriteTime(text5 + fileInfo3.Name);
+									flag = File.GetLastWriteTime(text3 + "/" + fileInfo3.Name) == File.GetLastWriteTime(text6 + fileInfo3.Name);
 								}
 								catch
 								{
 								}
 								if (!flag)
 								{
-									File.Copy(text2 + "/" + fileInfo3.Name, text5 + fileInfo3.Name, true);
-									Debug.Log(string.Concat(new string[] { "Copied ", text2, "/", fileInfo3.Name, " to ", text5, fileInfo3.Name }));
-									Debug.Log(File.GetLastWriteTime(text2 + "/" + fileInfo3.Name) + " - " + File.GetLastWriteTime(text5 + fileInfo3.Name));
+									File.Copy(text3 + "/" + fileInfo3.Name, text6 + fileInfo3.Name, true);
+									Debug.Log(string.Concat(new string[] { "Copied ", text3, "/", fileInfo3.Name, " to ", text6, fileInfo3.Name }));
+									Debug.Log(File.GetLastWriteTime(text3 + "/" + fileInfo3.Name).ToString() + " - " + File.GetLastWriteTime(text6 + fileInfo3.Name).ToString());
 								}
 								else
 								{
-									Debug.Log(string.Concat(new string[] { "Files Match: ", text2, "/", fileInfo3.Name, " and ", text5, fileInfo3.Name }));
+									Debug.Log(string.Concat(new string[] { "Files Match: ", text3, "/", fileInfo3.Name, " and ", text6, fileInfo3.Name }));
 								}
 							}
 						}
@@ -922,6 +999,11 @@ public class SteamGog : MonoBehaviour
 
 	private void OnItemInstalled(ItemInstalled_t pCallback)
 	{
-		Debug.Log(string.Concat(new object[] { "OnItemInstalled: ", pCallback.m_unAppID, " - ", pCallback.m_nPublishedFileId }));
+		string text = "OnItemInstalled: ";
+		AppId_t unAppID = pCallback.m_unAppID;
+		string text2 = unAppID.ToString();
+		string text3 = " - ";
+		PublishedFileId_t nPublishedFileId = pCallback.m_nPublishedFileId;
+		Debug.Log(text + text2 + text3 + nPublishedFileId.ToString());
 	}
 }

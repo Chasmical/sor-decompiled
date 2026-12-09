@@ -104,7 +104,7 @@ public class MineCart : ObjectReal
 			}
 			catch
 			{
-				Debug.LogError("Couldn't set up danger: " + this);
+				Debug.LogError("Couldn't set up danger: " + ((this != null) ? this.ToString() : null));
 			}
 		}
 		if (!this.gc.streamingWorld)
@@ -158,7 +158,7 @@ public class MineCart : ObjectReal
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "RecalibratePosition"))
 			{
@@ -306,42 +306,7 @@ public class MineCart : ObjectReal
 		bool flag = false;
 		if (!(collidingObject == null))
 		{
-			if (collidingObject.CompareTag("ObjectReal"))
-			{
-				bool flag2 = true;
-				ObjectReal objectReal = (ObjectReal)collidingObject;
-				if (!this.gc.serverPlayer)
-				{
-					return;
-				}
-				if (!objectReal.notRealObject)
-				{
-					if (objectReal.OnFloor)
-					{
-						objectReal.ObjectCollide(this, false);
-					}
-					else
-					{
-						if (objectReal.cantBeDestroyed)
-						{
-							flag2 = false;
-						}
-						else if (objectReal.damageThreshold >= 30 && !objectReal.damageAccumulates && collidingObject.objectName != "Window")
-						{
-							flag2 = false;
-						}
-						if (flag2)
-						{
-							objectReal.DestroyMeGeneric(this, null);
-						}
-						else
-						{
-							base.DestroyMeGeneric(this, null);
-						}
-					}
-				}
-			}
-			else if (collidingObject.CompareTag("Agent"))
+			if (collidingObject.CompareTag("Agent"))
 			{
 				Agent agent = (Agent)collidingObject;
 				if (agent.oma.mindControlled)
@@ -368,16 +333,16 @@ public class MineCart : ObjectReal
 				}
 				if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.hologram)
 				{
-					bool flag3 = false;
+					bool flag2 = false;
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
 						if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, agent.tr.position) < 13.44f || agent.oma.mindControlled)
 						{
-							flag3 = true;
+							flag2 = true;
 							break;
 						}
 					}
-					if (flag3)
+					if (flag2)
 					{
 						if (!this.gc.serverPlayer && agent.oma.mindControlled)
 						{
@@ -439,34 +404,37 @@ public class MineCart : ObjectReal
 	{
 		Vector3 position = this.tr.position;
 		string text = this.movementDirection;
-		if (!(text == "N"))
+		if (text != null)
 		{
-			if (!(text == "S"))
+			if (!(text == "N"))
 			{
-				if (!(text == "E"))
+				if (!(text == "S"))
 				{
-					if (text == "W")
+					if (!(text == "E"))
 					{
-						float num = position.x - Time.deltaTime * 10f;
+						if (text == "W")
+						{
+							float num = position.x - Time.deltaTime * 10f;
+							this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
+						}
+					}
+					else
+					{
+						float num = position.x + Time.deltaTime * 10f;
 						this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
 					}
 				}
 				else
 				{
-					float num = position.x + Time.deltaTime * 10f;
-					this.tr.position = new Vector3(num, position.y, -2f + position.y * 100f / 100000f);
+					float num = position.y - Time.deltaTime * 10f;
+					this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 				}
 			}
 			else
 			{
-				float num = position.y - Time.deltaTime * 10f;
+				float num = position.y + Time.deltaTime * 10f;
 				this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 			}
-		}
-		else
-		{
-			float num = position.y + Time.deltaTime * 10f;
-			this.tr.position = new Vector3(position.x, num, -2f + num * 100f / 100000f);
 		}
 		if (this.movementDirection == "E")
 		{

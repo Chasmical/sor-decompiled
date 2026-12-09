@@ -191,15 +191,15 @@ public class SkillBar : MonoBehaviour
 		int num = this.gc.sessionData.skillLevel[this.agent.isPlayer];
 		int num2 = this.gc.sessionData.skillPoints[this.agent.isPlayer];
 		int num3 = this.agent.skillPoints.findLevelThreshold(num);
-		this.skillText.text = string.Concat(new object[]
+		this.skillText.text = string.Concat(new string[]
 		{
 			this.gc.nameDB.GetName("SkillPoints", "Interface"),
 			": ",
-			num2,
+			num2.ToString(),
 			"/",
-			num3
+			num3.ToString()
 		});
-		this.skillBarLevelNum.text = string.Concat(num);
+		this.skillBarLevelNum.text = num.ToString() ?? "";
 	}
 
 	public void StartAnim(int myPoints, string pointsType, Color32 myColor)
@@ -207,11 +207,11 @@ public class SkillBar : MonoBehaviour
 		string text = this.gc.nameDB.GetName(pointsType, "Interface");
 		if (myPoints >= 0)
 		{
-			text = text + " +" + myPoints;
+			text = text + " +" + myPoints.ToString();
 		}
 		else
 		{
-			text = text + " " + myPoints;
+			text = text + " " + myPoints.ToString();
 		}
 		if (this.DynamicTextQueue.Count == 0)
 		{

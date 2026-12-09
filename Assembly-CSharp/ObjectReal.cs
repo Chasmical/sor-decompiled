@@ -1320,41 +1320,44 @@ public class ObjectReal : PlayfieldObject
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (myAction == "MakeNonFunctional")
+		if (myAction != null)
 		{
-			this.MakeNonFunctional(null);
-			this.noMoreObjectActions = true;
-			return;
+			if (myAction == "MakeNonFunctional")
+			{
+				this.MakeNonFunctional(null);
+				this.noMoreObjectActions = true;
+				return;
+			}
+			if (myAction == "MakeFunctional")
+			{
+				this.MakeFunctional();
+				this.noMoreObjectActions = true;
+				return;
+			}
+			if (myAction == "LaptopHack")
+			{
+				this.LaptopHack(causerAgent);
+				this.noMoreObjectActions = true;
+				return;
+			}
+			if (myAction == "HackingToolHack")
+			{
+				this.HackingToolHack(causerAgent);
+				this.noMoreObjectActions = true;
+				return;
+			}
+			if (myAction == "HackExplode")
+			{
+				this.HackExplode(causerAgent);
+				this.noMoreObjectActions = true;
+				return;
+			}
+			if (!(myAction == "CollectPart"))
+			{
+				return;
+			}
+			this.CollectPart();
 		}
-		if (myAction == "MakeFunctional")
-		{
-			this.MakeFunctional();
-			this.noMoreObjectActions = true;
-			return;
-		}
-		if (myAction == "LaptopHack")
-		{
-			this.LaptopHack(causerAgent);
-			this.noMoreObjectActions = true;
-			return;
-		}
-		if (myAction == "HackingToolHack")
-		{
-			this.HackingToolHack(causerAgent);
-			this.noMoreObjectActions = true;
-			return;
-		}
-		if (myAction == "HackExplode")
-		{
-			this.HackExplode(causerAgent);
-			this.noMoreObjectActions = true;
-			return;
-		}
-		if (!(myAction == "CollectPart"))
-		{
-			return;
-		}
-		this.CollectPart();
 	}
 
 	public void LaptopHack(Agent agent)
@@ -1636,7 +1639,11 @@ public class ObjectReal : PlayfieldObject
 				if (invItem.invItemName != null && invItem.doSpill)
 				{
 					Item item = this.gc.spawnerMain.SpillItem(base.transform.position, invItem);
-					Debug.Log(string.Concat(new object[] { "Spill: ", this, " - ", item }));
+					string text = "Spill: ";
+					string text2 = ((this != null) ? this.ToString() : null);
+					string text3 = " - ";
+					Item item2 = item;
+					Debug.Log(text + text2 + text3 + ((item2 != null) ? item2.ToString() : null));
 					item.SetCantPickUp(false);
 					item.containerExplosion = this.damagerExplosion;
 					item.startingChunk = base.startingChunk;
@@ -1655,58 +1662,58 @@ public class ObjectReal : PlayfieldObject
 			InvItem invItem2 = new InvItem();
 			invItem2.invItemName = "Wreckage";
 			invItem2.SetupDetails(false);
-			string text;
+			string text4;
 			if (base.objectName == "Door")
 			{
 				Door door2 = (Door)this;
 				if (door2.doorType == "Hard" || door2.doorType == "Automatic" || door2.doorType == "PanicRoom")
 				{
-					text = "DoorHard";
+					text4 = "DoorHard";
 				}
 				else if (door2.doorType == "DoorNoEntry")
 				{
-					text = "DoorNoEntry";
+					text4 = "DoorNoEntry";
 				}
 				else
 				{
-					text = "Door";
+					text4 = "Door";
 				}
 			}
 			else if (base.objectName == "SwitchBasic")
 			{
 				if (((SwitchBasic)this).countdownSwitch)
 				{
-					text = "SwitchBasic2";
+					text4 = "SwitchBasic2";
 				}
 				else
 				{
-					text = "SwitchBasic";
+					text4 = "SwitchBasic";
 				}
 			}
 			else if (base.objectName == "Turret")
 			{
 				if (((Turret)this).superTurret)
 				{
-					text = "Turret2";
+					text4 = "Turret2";
 				}
 				else
 				{
-					text = "Turret";
+					text4 = "Turret";
 				}
 			}
 			else
 			{
-				text = base.objectName;
+				text4 = base.objectName;
 			}
-			invItem2.LoadItemSprite(text + "Wreckage1");
+			invItem2.LoadItemSprite(text4 + "Wreckage1");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(text + "Wreckage2");
+			invItem2.LoadItemSprite(text4 + "Wreckage2");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(text + "Wreckage3");
+			invItem2.LoadItemSprite(text4 + "Wreckage3");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(text + "Wreckage4");
+			invItem2.LoadItemSprite(text4 + "Wreckage4");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
-			invItem2.LoadItemSprite(text + "Wreckage5");
+			invItem2.LoadItemSprite(text4 + "Wreckage5");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
 			this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyedSmoke", this.tr.position, 0f);
 		}
@@ -1758,7 +1765,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		catch
 		{
-			Debug.LogError("Error in DestroyMe3: " + this);
+			Debug.LogError("Error in DestroyMe3: " + ((this != null) ? this.ToString() : null));
 		}
 		base.DestroyMe();
 		yield break;
@@ -2102,7 +2109,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void PlayObjectSpriteEffect(string effectType)
 	{
-		if (effectType == "FlashingRepeatedly")
+		if (effectType != null && effectType == "FlashingRepeatedly")
 		{
 			this.startedFlashing = true;
 			this.objectSprite.flashingRepeatedly = true;
@@ -2334,7 +2341,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		catch
 		{
-			Debug.LogError("ShiftTowardWalls Error: " + this);
+			Debug.LogError("ShiftTowardWalls Error: " + ((this != null) ? this.ToString() : null));
 		}
 	}
 
@@ -2397,7 +2404,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		catch
 		{
-			Debug.LogError("ShiftTowardWallsExclusive Error: " + this);
+			Debug.LogError("ShiftTowardWallsExclusive Error: " + ((this != null) ? this.ToString() : null));
 		}
 	}
 
@@ -2513,7 +2520,14 @@ public class ObjectReal : PlayfieldObject
 				{
 					this.objectShadow.transform.SetParent(this.spr.transform);
 				}
-				this.objectShadow.transform.localPosition = new Vector3(0.04f, 0.04f, 0f);
+				if (this.tr.localScale.x < 0f)
+				{
+					this.objectShadow.transform.localPosition = new Vector3(-0.04f, 0.04f, 0f);
+				}
+				else
+				{
+					this.objectShadow.transform.localPosition = new Vector3(0.04f, 0.04f, 0f);
+				}
 				if (this.tr.localScale.x < 0f)
 				{
 					this.objectShadow.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -2656,13 +2670,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				try
 				{
-					Debug.Log(string.Concat(new object[]
-					{
-						"FillChestAfterQuestAssigned: ",
-						this,
-						" - ",
-						this.objectInvDatabase.InvItemList[0].invItemName
-					}));
+					Debug.Log("FillChestAfterQuestAssigned: " + ((this != null) ? this.ToString() : null) + " - " + this.objectInvDatabase.InvItemList[0].invItemName);
 				}
 				catch
 				{
@@ -2671,13 +2679,7 @@ public class ObjectReal : PlayfieldObject
 				this.objectInvDatabase.FillChest(true);
 				try
 				{
-					Debug.Log(string.Concat(new object[]
-					{
-						"FillChestAfterQuestAssigned2: ",
-						this,
-						" - ",
-						this.objectInvDatabase.InvItemList[0].invItemName
-					}));
+					Debug.Log("FillChestAfterQuestAssigned2: " + ((this != null) ? this.ToString() : null) + " - " + this.objectInvDatabase.InvItemList[0].invItemName);
 				}
 				catch
 				{
@@ -3356,23 +3358,26 @@ public class ObjectReal : PlayfieldObject
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "HackExplode")
+		if (buttonText != null)
 		{
-			this.HackExplode(this.interactingAgent);
-			return;
-		}
-		if (!(buttonText == "CollectPart"))
-		{
-			return;
-		}
-		base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
-		if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
-		{
-			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
-			this.gc.audioHandler.Play(this, "Hack");
-			this.SpawnParticleEffect("Hack", this.tr.position);
-			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
-			this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+			if (buttonText == "HackExplode")
+			{
+				this.HackExplode(this.interactingAgent);
+				return;
+			}
+			if (!(buttonText == "CollectPart"))
+			{
+				return;
+			}
+			base.StartCoroutine(base.Operating(this.interactingAgent, null, 5f, true, "Collecting"));
+			if (!this.interactingAgent.statusEffects.hasTrait("OperateSecretly") && base.functional)
+			{
+				this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, this.interactingAgent, "Normal", this.interactingAgent);
+				this.gc.audioHandler.Play(this, "Hack");
+				this.SpawnParticleEffect("Hack", this.tr.position);
+				this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
+				this.gc.OwnCheck(this.interactingAgent, this.go, "Normal", 0);
+			}
 		}
 	}
 
@@ -3411,7 +3416,7 @@ public class ObjectReal : PlayfieldObject
 		if (!this.interactingAgent.interactionHelper.interactingFar)
 		{
 			string operatingBarType = this.operatingBarType;
-			if (operatingBarType == "Collecting")
+			if (operatingBarType != null && operatingBarType == "Collecting")
 			{
 				this.CollectPart();
 				base.StopInteraction();

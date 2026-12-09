@@ -1104,15 +1104,15 @@ public class CharacterCreation : MonoBehaviour
 		if (this.usedPoints > this.totalPoints)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				"<color=red>",
 				this.gc.nameDB.GetName("TotalPoints", "Interface"),
 				": ",
-				this.usedPoints,
+				this.usedPoints.ToString(),
 				" / ",
-				this.totalPoints,
+				this.totalPoints.ToString(),
 				"</color>\n"
 			});
 			flag = true;
@@ -1120,29 +1120,29 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("TotalPoints", "Interface"),
 				": ",
-				this.usedPoints,
+				this.usedPoints.ToString(),
 				" / ",
-				this.totalPoints,
+				this.totalPoints.ToString(),
 				"\n"
 			});
 		}
 		if (this.traitCount > this.traitLimit)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				"<color=red>",
 				this.gc.nameDB.GetName("TraitUnlocks", "Interface"),
 				": ",
-				this.traitCount,
+				this.traitCount.ToString(),
 				" / ",
-				this.traitLimit,
+				this.traitLimit.ToString(),
 				"</color>\n"
 			});
 			flag = true;
@@ -1150,29 +1150,29 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("TraitUnlocks", "Interface"),
 				": ",
-				this.traitCount,
+				this.traitCount.ToString(),
 				" / ",
-				this.traitLimit,
+				this.traitLimit.ToString(),
 				"\n"
 			});
 		}
 		if (this.itemCount > this.itemLimit)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				"<color=red>",
 				this.gc.nameDB.GetName("ItemUnlocks", "Interface"),
 				": ",
-				this.itemCount,
+				this.itemCount.ToString(),
 				" / ",
-				this.itemLimit,
+				this.itemLimit.ToString(),
 				"</color>\n"
 			});
 			flag = true;
@@ -1180,14 +1180,14 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("ItemUnlocks", "Interface"),
 				": ",
-				this.itemCount,
+				this.itemCount.ToString(),
 				" / ",
-				this.itemLimit,
+				this.itemLimit.ToString(),
 				"\n"
 			});
 		}
@@ -1201,181 +1201,181 @@ public class CharacterCreation : MonoBehaviour
 		Text text7 = this.pointTallyText;
 		text7.text = text7.text + "<color=yellow>- " + this.gc.nameDB.GetName("Stats", "Interface") + " - </color>\n";
 		text4 = this.pointTallyText;
-		text4.text = string.Concat(new object[]
+		text4.text = string.Concat(new string[]
 		{
 			text4.text,
 			this.gc.nameDB.GetName("Endurance", "Interface"),
 			": ",
-			this.endurance + 1,
+			(this.endurance + 1).ToString(),
 			"/4 | <color=orange>",
-			num,
+			num.ToString(),
 			"</color>\n"
 		});
 		if (flag2)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
 				" | <color=orange>",
-				num3,
+				num3.ToString(),
 				"</color>\n"
 			});
 		}
 		else if (flag3)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("RollerSkates", "StatusEffect"),
 				" | <color=orange>",
-				num3,
+				num3.ToString(),
 				"</color>\n"
 			});
 		}
 		else if (flag4)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("BigCollider", "StatusEffect"),
 				" | <color=orange>",
-				num3,
+				num3.ToString(),
 				"</color>\n"
 			});
 		}
 		else
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Speed", "Interface"),
 				": ",
-				this.speed + 1,
+				(this.speed + 1).ToString(),
 				"/4 | <color=orange>",
-				num3,
+				num3.ToString(),
 				"</color>\n"
 			});
 		}
 		if (flag2)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
 				" | <color=orange>",
-				num2,
+				num2.ToString(),
 				"</color>\n"
 			});
 		}
 		else if (flag5)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
 				" | <color=orange>",
-				num2,
+				num2.ToString(),
 				"</color>\n"
 			});
 		}
 		else if (flag6)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
 				" | <color=orange>",
-				num2,
+				num2.ToString(),
 				"</color>\n"
 			});
 		}
 		else
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Strength", "Interface"),
 				": ",
-				this.strength + 1,
+				(this.strength + 1).ToString(),
 				"/4 | <color=orange>",
-				num2,
+				num2.ToString(),
 				"</color>\n"
 			});
 		}
 		if (flag2)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("Rechargeable", "StatusEffect"),
 				" | <color=orange>",
-				num4,
+				num4.ToString(),
 				"</color>\n"
 			});
 		}
 		else if (flag5)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("CantAttack", "StatusEffect"),
 				" | <color=orange>",
-				num2,
+				num2.ToString(),
 				"</color>\n"
 			});
 		}
 		else if (flag6)
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
 				this.gc.nameDB.GetName("AttacksOneDamage", "StatusEffect"),
 				" | <color=orange>",
-				num2,
+				num2.ToString(),
 				"</color>\n"
 			});
 		}
 		else
 		{
 			text4 = this.pointTallyText;
-			text4.text = string.Concat(new object[]
+			text4.text = string.Concat(new string[]
 			{
 				text4.text,
 				this.gc.nameDB.GetName("Accuracy", "Interface"),
 				": ",
-				this.accuracy + 1,
+				(this.accuracy + 1).ToString(),
 				"/4 | <color=orange>",
-				num4,
+				num4.ToString(),
 				"</color>\n"
 			});
 		}
@@ -1386,13 +1386,13 @@ public class CharacterCreation : MonoBehaviour
 			if (unlock != null)
 			{
 				text4 = this.pointTallyText;
-				text4.text = string.Concat(new object[]
+				text4.text = string.Concat(new string[]
 				{
 					text4.text,
 					"<color=white>",
 					this.gc.nameDB.GetName(this.abilityChosen, "Item"),
 					"</color> | <color=orange>",
-					unlock.cost3,
+					unlock.cost3.ToString(),
 					"</color>\n"
 				});
 			}
@@ -1410,13 +1410,13 @@ public class CharacterCreation : MonoBehaviour
 				text10.text += this.gc.nameDB.GetName(unlock4.unlockName, "StatusEffect");
 				if (unlock4.cost3 < 0)
 				{
-					text4 = this.pointTallyText;
-					text4.text = string.Concat(new object[] { text4.text, " | <color=lime>", unlock4.cost3, "</color>\n" });
+					Text text11 = this.pointTallyText;
+					text11.text = text11.text + " | <color=lime>" + unlock4.cost3.ToString() + "</color>\n";
 				}
 				else
 				{
-					text4 = this.pointTallyText;
-					text4.text = string.Concat(new object[] { text4.text, " | <color=orange>", unlock4.cost3, "</color>\n" });
+					Text text12 = this.pointTallyText;
+					text12.text = text12.text + " | <color=orange>" + unlock4.cost3.ToString() + "</color>\n";
 				}
 			}
 			catch
@@ -1425,8 +1425,8 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.itemsChosen.Count > 0)
 		{
-			Text text11 = this.pointTallyText;
-			text11.text = text11.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
+			Text text13 = this.pointTallyText;
+			text13.text = text13.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
 		}
 		foreach (Unlock unlock5 in this.itemsChosen)
 		{
@@ -1438,31 +1438,31 @@ public class CharacterCreation : MonoBehaviour
 				if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
 				{
 					text4 = this.pointTallyText;
-					text4.text = string.Concat(new object[]
+					text4.text = string.Concat(new string[]
 					{
 						text4.text,
 						this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
 						" (",
-						invItem.rewardCount,
+						invItem.rewardCount.ToString(),
 						") | <color=orange>",
-						unlock5.cost3,
+						unlock5.cost3.ToString(),
 						"</color>"
 					});
 				}
 				else
 				{
 					text4 = this.pointTallyText;
-					text4.text = string.Concat(new object[]
+					text4.text = string.Concat(new string[]
 					{
 						text4.text,
 						this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
 						" | <color=orange>",
-						unlock5.cost3,
+						unlock5.cost3.ToString(),
 						"</color>"
 					});
 				}
-				Text text12 = this.pointTallyText;
-				text12.text += "\n";
+				Text text14 = this.pointTallyText;
+				text14.text += "\n";
 			}
 			catch
 			{
@@ -1470,18 +1470,18 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (this.bigQuestChosen != null && this.bigQuestChosen != "")
 		{
-			Text text13 = this.pointTallyText;
-			text13.text = text13.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("BigQuestCaps", "Interface") + " -</color>\n";
+			Text text15 = this.pointTallyText;
+			text15.text = text15.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("BigQuestCaps", "Interface") + " -</color>\n";
 			if (this.bigQuestChosen == "Gangbanger" || this.bigQuestChosen == "GangbangerB")
 			{
-				Text text14 = this.pointTallyText;
-				text14.text = text14.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>";
-				Text text15 = this.pointTallyText;
-				text15.text = text15.text + " (" + this.gc.nameDB.GetName(this.bigQuestChosen + "_N", "Agent") + ")\n";
+				Text text16 = this.pointTallyText;
+				text16.text = text16.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>";
+				Text text17 = this.pointTallyText;
+				text17.text = text17.text + " (" + this.gc.nameDB.GetName(this.bigQuestChosen + "_N", "Agent") + ")\n";
 				return;
 			}
-			Text text16 = this.pointTallyText;
-			text16.text = text16.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>\n";
+			Text text18 = this.pointTallyText;
+			text18.text = text18.text + "<color=white>" + this.gc.nameDB.GetName(this.bigQuestChosen + "_BQ", "Unlock") + "</color>\n";
 		}
 	}
 
@@ -1925,10 +1925,10 @@ public class CharacterCreation : MonoBehaviour
 			this.bigQuestChosen = "";
 			this.characterNameField.text = this.nameChosen;
 			this.descriptionField.text = this.descriptionChosen;
-			this.enduranceTextAmount.text = string.Concat(this.endurance + 1);
-			this.strengthTextAmount.text = string.Concat(this.strength + 1);
-			this.accuracyTextAmount.text = string.Concat(this.accuracy + 1);
-			this.speedTextAmount.text = string.Concat(this.speed + 1);
+			this.enduranceTextAmount.text = (this.endurance + 1).ToString() ?? "";
+			this.strengthTextAmount.text = (this.strength + 1).ToString() ?? "";
+			this.accuracyTextAmount.text = (this.accuracy + 1).ToString() ?? "";
+			this.speedTextAmount.text = (this.speed + 1).ToString() ?? "";
 			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
 			this.ShowSlotAgent();
 			foreach (ButtonData buttonData in this.buttonsDataTraits)
@@ -1980,61 +1980,64 @@ public class CharacterCreation : MonoBehaviour
 		if (this.agent.controllerType != "Keyboard")
 		{
 			string text = this.selectedSpace;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num <= 1429762865U)
+			if (text != null)
 			{
-				if (num != 822184863U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+				if (num <= 1429762865U)
 				{
-					if (num != 1410078509U)
+					if (num != 822184863U)
 					{
-						if (num == 1429762865U)
+						if (num != 1410078509U)
 						{
-							if (text == "BigQuest")
+							if (num == 1429762865U)
 							{
-								this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
+								if (text == "BigQuest")
+								{
+									this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
+								}
+							}
+						}
+						else if (text == "Abilities")
+						{
+							this.agent.mainGUI.curSelected = this.curSelectedAbilities;
+						}
+					}
+					else if (text == "Appearance")
+					{
+						this.agent.mainGUI.curSelected = this.curSelectedAppearance;
+					}
+				}
+				else if (num <= 3430864052U)
+				{
+					if (num != 2176831917U)
+					{
+						if (num == 3430864052U)
+						{
+							if (text == "Attributes")
+							{
+								this.agent.mainGUI.curSelected = this.curSelectedAttributes;
 							}
 						}
 					}
-					else if (text == "Abilities")
+					else if (text == "BasicDetails")
 					{
-						this.agent.mainGUI.curSelected = this.curSelectedAbilities;
+						this.agent.mainGUI.curSelected = this.curSelectedBasicDetails;
 					}
 				}
-				else if (text == "Appearance")
+				else if (num != 3505326888U)
 				{
-					this.agent.mainGUI.curSelected = this.curSelectedAppearance;
-				}
-			}
-			else if (num <= 3430864052U)
-			{
-				if (num != 2176831917U)
-				{
-					if (num == 3430864052U)
+					if (num == 3761649711U)
 					{
-						if (text == "Attributes")
+						if (text == "Items")
 						{
-							this.agent.mainGUI.curSelected = this.curSelectedAttributes;
+							this.agent.mainGUI.curSelected = this.curSelectedItems;
 						}
 					}
 				}
-				else if (text == "BasicDetails")
+				else if (text == "Traits")
 				{
-					this.agent.mainGUI.curSelected = this.curSelectedBasicDetails;
+					this.agent.mainGUI.curSelected = this.curSelectedTraits;
 				}
-			}
-			else if (num != 3505326888U)
-			{
-				if (num == 3761649711U)
-				{
-					if (text == "Items")
-					{
-						this.agent.mainGUI.curSelected = this.curSelectedItems;
-					}
-				}
-			}
-			else if (text == "Traits")
-			{
-				this.agent.mainGUI.curSelected = this.curSelectedTraits;
 			}
 		}
 		this.sortByText.text = this.gc.nameDB.GetName("SortByButton", "Interface");
@@ -2056,10 +2059,10 @@ public class CharacterCreation : MonoBehaviour
 			.text = this.gc.nameDB.GetName("Strength", "Interface") + " | <color=orange>2</color>";
 		this.attributesMenu.Find("Accuracy").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("Accuracy", "Interface") + " | <color=orange>2</color>";
-		this.enduranceTextAmount.text = string.Concat(this.endurance + 1);
-		this.speedTextAmount.text = string.Concat(this.speed + 1);
-		this.strengthTextAmount.text = string.Concat(this.strength + 1);
-		this.accuracyTextAmount.text = string.Concat(this.accuracy + 1);
+		this.enduranceTextAmount.text = (this.endurance + 1).ToString() ?? "";
+		this.speedTextAmount.text = (this.speed + 1).ToString() ?? "";
+		this.strengthTextAmount.text = (this.strength + 1).ToString() ?? "";
+		this.accuracyTextAmount.text = (this.accuracy + 1).ToString() ?? "";
 		this.basicDetails.Find("CharacterName").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("CharacterName", "Interface");
 		this.basicDetails.Find("CharacterDescription").Find("Text").GetComponent<Text>()
@@ -2514,67 +2517,70 @@ public class CharacterCreation : MonoBehaviour
 		if (this.agent.controllerType == "Gamepad" && this.usingEfficientScroller)
 		{
 			string text = this.selectedSpace;
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-			if (num <= 1756340745U)
+			if (text != null)
 			{
-				if (num <= 1410078509U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+				if (num <= 1756340745U)
 				{
-					if (num != 822184863U)
+					if (num <= 1410078509U)
 					{
-						if (num == 1410078509U)
+						if (num != 822184863U)
 						{
-							if (text == "Abilities")
+							if (num == 1410078509U)
 							{
-								this.agent.mainGUI.curSelected = this.curSelectedAbilities;
+								if (text == "Abilities")
+								{
+									this.agent.mainGUI.curSelected = this.curSelectedAbilities;
+								}
+							}
+						}
+						else if (!(text == "Appearance"))
+						{
+						}
+					}
+					else if (num != 1429762865U)
+					{
+						if (num == 1756340745U)
+						{
+							if (!(text == "Load"))
+							{
 							}
 						}
 					}
-					else if (!(text == "Appearance"))
+					else if (text == "BigQuest")
+					{
+						this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
+					}
+				}
+				else if (num <= 3430864052U)
+				{
+					if (num != 2176831917U)
+					{
+						if (num == 3430864052U)
+						{
+							if (!(text == "Attributes"))
+							{
+							}
+						}
+					}
+					else if (!(text == "BasicDetails"))
 					{
 					}
 				}
-				else if (num != 1429762865U)
+				else if (num != 3505326888U)
 				{
-					if (num == 1756340745U)
+					if (num == 3761649711U)
 					{
-						if (!(text == "Load"))
+						if (text == "Items")
 						{
+							this.agent.mainGUI.curSelected = this.curSelectedItems;
 						}
 					}
 				}
-				else if (text == "BigQuest")
+				else if (text == "Traits")
 				{
-					this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
+					this.agent.mainGUI.curSelected = this.curSelectedTraits;
 				}
-			}
-			else if (num <= 3430864052U)
-			{
-				if (num != 2176831917U)
-				{
-					if (num == 3430864052U)
-					{
-						if (!(text == "Attributes"))
-						{
-						}
-					}
-				}
-				else if (!(text == "BasicDetails"))
-				{
-				}
-			}
-			else if (num != 3505326888U)
-			{
-				if (num == 3761649711U)
-				{
-					if (text == "Items")
-					{
-						this.agent.mainGUI.curSelected = this.curSelectedItems;
-					}
-				}
-			}
-			else if (text == "Traits")
-			{
-				this.agent.mainGUI.curSelected = this.curSelectedTraits;
 			}
 			this.agent.mainGUI.curSelectedChild = 0;
 		}
@@ -2667,25 +2673,19 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
 			{
-				myButtonData.buttonText = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new string[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" (",
-					invItem.rewardCount,
+					invItem.rewardCount.ToString(),
 					") | <color=orange>",
-					myUnlock.cost3,
+					myUnlock.cost3.ToString(),
 					"</color>"
 				});
 			}
 			else
 			{
-				myButtonData.buttonText = string.Concat(new object[]
-				{
-					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
-					" | <color=orange>",
-					myUnlock.cost3,
-					"</color>"
-				});
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " | <color=orange>" + myUnlock.cost3.ToString() + "</color>";
 			}
 			myButtonData.scrollingHighlighted = true;
 			myButtonData.scrollingHighlighted2 = false;
@@ -2703,25 +2703,19 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else if (invItem2.rewardCount != 1 && !invItem2.isArmor && !invItem2.isArmorHead && invItem2.itemType != "WeaponMelee")
 			{
-				myButtonData.buttonText = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new string[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" (",
-					invItem2.rewardCount,
+					invItem2.rewardCount.ToString(),
 					") | <color=orange>",
-					myUnlock.cost3,
+					myUnlock.cost3.ToString(),
 					"</color>"
 				});
 			}
 			else
 			{
-				myButtonData.buttonText = string.Concat(new object[]
-				{
-					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
-					" | <color=orange>",
-					myUnlock.cost3,
-					"</color>"
-				});
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " | <color=orange>" + myUnlock.cost3.ToString() + "</color>";
 			}
 			myButtonData.scrollingHighlighted = false;
 			myButtonData.scrollingHighlighted2 = false;
@@ -2786,23 +2780,11 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else if (myUnlock.cost3 < 0)
 			{
-				myButtonData.buttonText = string.Concat(new object[]
-				{
-					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
-					" | <color=lime>",
-					myUnlock.cost3,
-					"</color>"
-				});
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | <color=lime>" + myUnlock.cost3.ToString() + "</color>";
 			}
 			else
 			{
-				myButtonData.buttonText = string.Concat(new object[]
-				{
-					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
-					" | <color=orange>",
-					myUnlock.cost3,
-					"</color>"
-				});
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | <color=orange>" + myUnlock.cost3.ToString() + "</color>";
 			}
 			myButtonData.scrollingHighlighted = true;
 			myButtonData.scrollingHighlighted2 = false;
@@ -2817,23 +2799,11 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else if (myUnlock.cost3 < 0)
 			{
-				myButtonData.buttonText = string.Concat(new object[]
-				{
-					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
-					" | <color=lime>",
-					myUnlock.cost3,
-					"</color>"
-				});
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | <color=lime>" + myUnlock.cost3.ToString() + "</color>";
 			}
 			else
 			{
-				myButtonData.buttonText = string.Concat(new object[]
-				{
-					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
-					" | <color=orange>",
-					myUnlock.cost3,
-					"</color>"
-				});
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | <color=orange>" + myUnlock.cost3.ToString() + "</color>";
 			}
 			myButtonData.scrollingHighlighted = false;
 			myButtonData.scrollingHighlighted2 = false;
@@ -2871,13 +2841,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		else if (this.abilityChosen == myButtonData.scrollingButtonType)
 		{
-			myButtonData.buttonText = string.Concat(new object[]
-			{
-				this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
-				" | <color=orange>",
-				myUnlock.cost3,
-				"</color>"
-			});
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " | <color=orange>" + myUnlock.cost3.ToString() + "</color>";
 			myButtonData.scrollingHighlighted = true;
 			myButtonData.scrollingHighlighted2 = false;
 			myButtonData.scrollingHighlighted3 = false;
@@ -2885,13 +2849,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		else
 		{
-			myButtonData.buttonText = string.Concat(new object[]
-			{
-				this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
-				" | <color=orange>",
-				myUnlock.cost3,
-				"</color>"
-			});
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " | <color=orange>" + myUnlock.cost3.ToString() + "</color>";
 			myButtonData.scrollingHighlighted = false;
 			myButtonData.scrollingHighlighted2 = false;
 			myButtonData.scrollingHighlighted3 = false;
@@ -3536,12 +3494,12 @@ public class CharacterCreation : MonoBehaviour
 				Text text13 = this.detailsTextLoad;
 				text13.text = text13.text + "<color=yellow>- " + this.gc.nameDB.GetName("Stats", "Interface") + " - </color>\n";
 				Text text14 = this.detailsTextLoad;
-				text14.text = string.Concat(new object[]
+				text14.text = string.Concat(new string[]
 				{
 					text14.text,
 					this.gc.nameDB.GetName("Endurance", "Interface"),
 					": ",
-					myButton.saveCharacterData.endurance + 1,
+					(myButton.saveCharacterData.endurance + 1).ToString(),
 					"\n"
 				});
 				if (myButton.saveCharacterData.traits.Contains("Rechargeable"))
@@ -3571,12 +3529,12 @@ public class CharacterCreation : MonoBehaviour
 				else
 				{
 					text14 = this.detailsTextLoad;
-					text14.text = string.Concat(new object[]
+					text14.text = string.Concat(new string[]
 					{
 						text14.text,
 						this.gc.nameDB.GetName("Speed", "Interface"),
 						": ",
-						myButton.saveCharacterData.speed + 1,
+						(myButton.saveCharacterData.speed + 1).ToString(),
 						"\n"
 					});
 				}
@@ -3619,12 +3577,12 @@ public class CharacterCreation : MonoBehaviour
 				else
 				{
 					text14 = this.detailsTextLoad;
-					text14.text = string.Concat(new object[]
+					text14.text = string.Concat(new string[]
 					{
 						text14.text,
 						this.gc.nameDB.GetName("Strength", "Interface"),
 						": ",
-						myButton.saveCharacterData.strength + 1,
+						(myButton.saveCharacterData.strength + 1).ToString(),
 						"\n"
 					});
 				}
@@ -3667,12 +3625,12 @@ public class CharacterCreation : MonoBehaviour
 				else
 				{
 					text14 = this.detailsTextLoad;
-					text14.text = string.Concat(new object[]
+					text14.text = string.Concat(new string[]
 					{
 						text14.text,
 						this.gc.nameDB.GetName("Accuracy", "Interface"),
 						": ",
-						myButton.saveCharacterData.accuracy + 1,
+						(myButton.saveCharacterData.accuracy + 1).ToString(),
 						"\n"
 					});
 				}
@@ -4076,113 +4034,116 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		string text = this.selectedSpace;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1429762865U)
+		if (text != null)
 		{
-			if (num != 822184863U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1429762865U)
 			{
-				if (num != 1410078509U)
+				if (num != 822184863U)
 				{
-					if (num == 1429762865U)
+					if (num != 1410078509U)
 					{
-						if (text == "BigQuest")
+						if (num == 1429762865U)
 						{
-							this.selectedSpace = "BasicDetails";
-							this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
-							this.bigQuestsMenu.gameObject.SetActive(false);
-							this.basicDetails.gameObject.SetActive(true);
+							if (text == "BigQuest")
+							{
+								this.selectedSpace = "BasicDetails";
+								this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
+								this.bigQuestsMenu.gameObject.SetActive(false);
+								this.basicDetails.gameObject.SetActive(true);
+								if (this.agent.controllerType != "Keyboard")
+								{
+									this.gc.menuGUI.curSelected = this.curSelectedBasicDetails;
+								}
+							}
+						}
+					}
+					else if (text == "Abilities")
+					{
+						this.selectedSpace = "Traits";
+						this.menuSelectorText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
+						this.abilitiesMenu.gameObject.SetActive(false);
+						this.traitsMenu.gameObject.SetActive(true);
+						this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
+						if (this.agent.controllerType != "Keyboard")
+						{
+							this.agent.mainGUI.curSelected = this.curSelectedTraits;
+						}
+					}
+				}
+				else if (text == "Appearance")
+				{
+					this.selectedSpace = "Attributes";
+					this.menuSelectorText.text = this.gc.nameDB.GetName("Attributes", "Interface");
+					this.appearance.gameObject.SetActive(false);
+					this.attributesMenu.gameObject.SetActive(true);
+					if (this.agent.controllerType != "Keyboard")
+					{
+						this.gc.menuGUI.curSelected = this.curSelectedAttributes;
+					}
+				}
+			}
+			else if (num <= 3430864052U)
+			{
+				if (num != 2176831917U)
+				{
+					if (num == 3430864052U)
+					{
+						if (text == "Attributes")
+						{
+							this.selectedSpace = "Abilities";
+							this.menuSelectorText.text = this.gc.nameDB.GetName("StartingSpecialAbility", "Interface");
+							this.attributesMenu.gameObject.SetActive(false);
+							this.abilitiesMenu.gameObject.SetActive(true);
+							this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
 							if (this.agent.controllerType != "Keyboard")
 							{
-								this.gc.menuGUI.curSelected = this.curSelectedBasicDetails;
+								this.agent.mainGUI.curSelected = this.curSelectedAbilities;
 							}
 						}
 					}
 				}
-				else if (text == "Abilities")
+				else if (text == "BasicDetails")
 				{
-					this.selectedSpace = "Traits";
-					this.menuSelectorText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
-					this.abilitiesMenu.gameObject.SetActive(false);
-					this.traitsMenu.gameObject.SetActive(true);
-					this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
+					this.selectedSpace = "Appearance";
+					this.menuSelectorText.text = this.gc.nameDB.GetName("Appearance", "Interface");
+					this.basicDetails.gameObject.SetActive(false);
+					this.appearance.gameObject.SetActive(true);
 					if (this.agent.controllerType != "Keyboard")
 					{
-						this.agent.mainGUI.curSelected = this.curSelectedTraits;
+						this.gc.menuGUI.curSelected = this.curSelectedAppearance;
 					}
 				}
 			}
-			else if (text == "Appearance")
+			else if (num != 3505326888U)
 			{
-				this.selectedSpace = "Attributes";
-				this.menuSelectorText.text = this.gc.nameDB.GetName("Attributes", "Interface");
-				this.appearance.gameObject.SetActive(false);
-				this.attributesMenu.gameObject.SetActive(true);
-				if (this.agent.controllerType != "Keyboard")
+				if (num == 3761649711U)
 				{
-					this.gc.menuGUI.curSelected = this.curSelectedAttributes;
-				}
-			}
-		}
-		else if (num <= 3430864052U)
-		{
-			if (num != 2176831917U)
-			{
-				if (num == 3430864052U)
-				{
-					if (text == "Attributes")
+					if (text == "Items")
 					{
-						this.selectedSpace = "Abilities";
-						this.menuSelectorText.text = this.gc.nameDB.GetName("StartingSpecialAbility", "Interface");
-						this.attributesMenu.gameObject.SetActive(false);
-						this.abilitiesMenu.gameObject.SetActive(true);
-						this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
+						this.selectedSpace = "BigQuest";
+						this.menuSelectorText.text = this.gc.nameDB.GetName("BigQuest", "Interface");
+						this.itemsMenu.gameObject.SetActive(false);
+						this.bigQuestsMenu.gameObject.SetActive(true);
+						this.scrollerControllerBigQuests.myScroller.RefreshActiveCellViews();
 						if (this.agent.controllerType != "Keyboard")
 						{
-							this.agent.mainGUI.curSelected = this.curSelectedAbilities;
+							this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
 						}
 					}
 				}
 			}
-			else if (text == "BasicDetails")
+			else if (text == "Traits")
 			{
-				this.selectedSpace = "Appearance";
-				this.menuSelectorText.text = this.gc.nameDB.GetName("Appearance", "Interface");
-				this.basicDetails.gameObject.SetActive(false);
-				this.appearance.gameObject.SetActive(true);
+				this.selectedSpace = "Items";
+				this.menuSelectorText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
+				this.traitsMenu.gameObject.SetActive(false);
+				this.itemsMenu.gameObject.SetActive(true);
+				this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
 				if (this.agent.controllerType != "Keyboard")
 				{
-					this.gc.menuGUI.curSelected = this.curSelectedAppearance;
+					this.agent.mainGUI.curSelected = this.curSelectedItems;
 				}
-			}
-		}
-		else if (num != 3505326888U)
-		{
-			if (num == 3761649711U)
-			{
-				if (text == "Items")
-				{
-					this.selectedSpace = "BigQuest";
-					this.menuSelectorText.text = this.gc.nameDB.GetName("BigQuest", "Interface");
-					this.itemsMenu.gameObject.SetActive(false);
-					this.bigQuestsMenu.gameObject.SetActive(true);
-					this.scrollerControllerBigQuests.myScroller.RefreshActiveCellViews();
-					if (this.agent.controllerType != "Keyboard")
-					{
-						this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
-					}
-				}
-			}
-		}
-		else if (text == "Traits")
-		{
-			this.selectedSpace = "Items";
-			this.menuSelectorText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
-			this.traitsMenu.gameObject.SetActive(false);
-			this.itemsMenu.gameObject.SetActive(true);
-			this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
-			if (this.agent.controllerType != "Keyboard")
-			{
-				this.agent.mainGUI.curSelected = this.curSelectedItems;
 			}
 		}
 		if (this.selectedSpace == "Abilities" || this.selectedSpace == "Traits" || this.selectedSpace == "Items" || this.selectedSpace == "BigQuest")
@@ -4203,113 +4164,116 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		string text = this.selectedSpace;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1429762865U)
+		if (text != null)
 		{
-			if (num != 822184863U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1429762865U)
 			{
-				if (num != 1410078509U)
+				if (num != 822184863U)
 				{
-					if (num == 1429762865U)
+					if (num != 1410078509U)
 					{
-						if (text == "BigQuest")
+						if (num == 1429762865U)
 						{
-							this.selectedSpace = "Items";
-							this.menuSelectorText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
-							this.bigQuestsMenu.gameObject.SetActive(false);
-							this.itemsMenu.gameObject.SetActive(true);
-							this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
+							if (text == "BigQuest")
+							{
+								this.selectedSpace = "Items";
+								this.menuSelectorText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
+								this.bigQuestsMenu.gameObject.SetActive(false);
+								this.itemsMenu.gameObject.SetActive(true);
+								this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
+								if (this.agent.controllerType != "Keyboard")
+								{
+									this.agent.mainGUI.curSelected = this.curSelectedItems;
+								}
+							}
+						}
+					}
+					else if (text == "Abilities")
+					{
+						this.selectedSpace = "Attributes";
+						this.menuSelectorText.text = this.gc.nameDB.GetName("Attributes", "Interface");
+						this.abilitiesMenu.gameObject.SetActive(false);
+						this.attributesMenu.gameObject.SetActive(true);
+						if (this.agent.controllerType != "Keyboard")
+						{
+							this.gc.menuGUI.curSelected = this.curSelectedAttributes;
+						}
+					}
+				}
+				else if (text == "Appearance")
+				{
+					this.selectedSpace = "BasicDetails";
+					this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
+					this.appearance.gameObject.SetActive(false);
+					this.basicDetails.gameObject.SetActive(true);
+					if (this.agent.controllerType != "Keyboard")
+					{
+						this.gc.menuGUI.curSelected = this.curSelectedBasicDetails;
+					}
+				}
+			}
+			else if (num <= 3430864052U)
+			{
+				if (num != 2176831917U)
+				{
+					if (num == 3430864052U)
+					{
+						if (text == "Attributes")
+						{
+							this.selectedSpace = "Appearance";
+							this.menuSelectorText.text = this.gc.nameDB.GetName("Appearance", "Interface");
+							this.attributesMenu.gameObject.SetActive(false);
+							this.appearance.gameObject.SetActive(true);
 							if (this.agent.controllerType != "Keyboard")
 							{
-								this.agent.mainGUI.curSelected = this.curSelectedItems;
+								this.gc.menuGUI.curSelected = this.curSelectedAppearance;
 							}
 						}
 					}
 				}
-				else if (text == "Abilities")
+				else if (text == "BasicDetails")
 				{
-					this.selectedSpace = "Attributes";
-					this.menuSelectorText.text = this.gc.nameDB.GetName("Attributes", "Interface");
-					this.abilitiesMenu.gameObject.SetActive(false);
-					this.attributesMenu.gameObject.SetActive(true);
+					this.selectedSpace = "BigQuest";
+					this.menuSelectorText.text = this.gc.nameDB.GetName("BigQuest", "Interface");
+					this.basicDetails.gameObject.SetActive(false);
+					this.bigQuestsMenu.gameObject.SetActive(true);
+					this.scrollerControllerBigQuests.myScroller.RefreshActiveCellViews();
 					if (this.agent.controllerType != "Keyboard")
 					{
-						this.gc.menuGUI.curSelected = this.curSelectedAttributes;
+						this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
 					}
 				}
 			}
-			else if (text == "Appearance")
+			else if (num != 3505326888U)
 			{
-				this.selectedSpace = "BasicDetails";
-				this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
-				this.appearance.gameObject.SetActive(false);
-				this.basicDetails.gameObject.SetActive(true);
-				if (this.agent.controllerType != "Keyboard")
+				if (num == 3761649711U)
 				{
-					this.gc.menuGUI.curSelected = this.curSelectedBasicDetails;
-				}
-			}
-		}
-		else if (num <= 3430864052U)
-		{
-			if (num != 2176831917U)
-			{
-				if (num == 3430864052U)
-				{
-					if (text == "Attributes")
+					if (text == "Items")
 					{
-						this.selectedSpace = "Appearance";
-						this.menuSelectorText.text = this.gc.nameDB.GetName("Appearance", "Interface");
-						this.attributesMenu.gameObject.SetActive(false);
-						this.appearance.gameObject.SetActive(true);
+						this.selectedSpace = "Traits";
+						this.menuSelectorText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
+						this.itemsMenu.gameObject.SetActive(false);
+						this.traitsMenu.gameObject.SetActive(true);
+						this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
 						if (this.agent.controllerType != "Keyboard")
 						{
-							this.gc.menuGUI.curSelected = this.curSelectedAppearance;
+							this.agent.mainGUI.curSelected = this.curSelectedTraits;
 						}
 					}
 				}
 			}
-			else if (text == "BasicDetails")
+			else if (text == "Traits")
 			{
-				this.selectedSpace = "BigQuest";
-				this.menuSelectorText.text = this.gc.nameDB.GetName("BigQuest", "Interface");
-				this.basicDetails.gameObject.SetActive(false);
-				this.bigQuestsMenu.gameObject.SetActive(true);
-				this.scrollerControllerBigQuests.myScroller.RefreshActiveCellViews();
+				this.selectedSpace = "Abilities";
+				this.menuSelectorText.text = this.gc.nameDB.GetName("StartingSpecialAbility", "Interface");
+				this.traitsMenu.gameObject.SetActive(false);
+				this.abilitiesMenu.gameObject.SetActive(true);
+				this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
 				if (this.agent.controllerType != "Keyboard")
 				{
-					this.agent.mainGUI.curSelected = this.curSelectedBigQuests;
+					this.agent.mainGUI.curSelected = this.curSelectedAbilities;
 				}
-			}
-		}
-		else if (num != 3505326888U)
-		{
-			if (num == 3761649711U)
-			{
-				if (text == "Items")
-				{
-					this.selectedSpace = "Traits";
-					this.menuSelectorText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
-					this.itemsMenu.gameObject.SetActive(false);
-					this.traitsMenu.gameObject.SetActive(true);
-					this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
-					if (this.agent.controllerType != "Keyboard")
-					{
-						this.agent.mainGUI.curSelected = this.curSelectedTraits;
-					}
-				}
-			}
-		}
-		else if (text == "Traits")
-		{
-			this.selectedSpace = "Abilities";
-			this.menuSelectorText.text = this.gc.nameDB.GetName("StartingSpecialAbility", "Interface");
-			this.traitsMenu.gameObject.SetActive(false);
-			this.abilitiesMenu.gameObject.SetActive(true);
-			this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
-			if (this.agent.controllerType != "Keyboard")
-			{
-				this.agent.mainGUI.curSelected = this.curSelectedAbilities;
 			}
 		}
 		if (this.selectedSpace == "Abilities" || this.selectedSpace == "Traits" || this.selectedSpace == "Items" || this.selectedSpace == "BigQuest")
@@ -4330,102 +4294,108 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		int num = 3;
-		if (!(statName == "Endurance"))
+		if (statName != null)
 		{
-			if (!(statName == "Speed"))
+			if (!(statName == "Endurance"))
 			{
-				if (!(statName == "Strength"))
+				if (!(statName == "Speed"))
 				{
-					if (statName == "Accuracy")
+					if (!(statName == "Strength"))
 					{
-						this.accuracy++;
-						if (this.accuracy > num)
+						if (statName == "Accuracy")
 						{
-							this.accuracy = num;
+							this.accuracy++;
+							if (this.accuracy > num)
+							{
+								this.accuracy = num;
+							}
+						}
+					}
+					else
+					{
+						this.strength++;
+						if (this.strength > num)
+						{
+							this.strength = num;
 						}
 					}
 				}
 				else
 				{
-					this.strength++;
-					if (this.strength > num)
+					this.speed++;
+					if (this.speed > num)
 					{
-						this.strength = num;
+						this.speed = num;
 					}
 				}
 			}
 			else
 			{
-				this.speed++;
-				if (this.speed > num)
+				this.endurance++;
+				if (this.endurance > num)
 				{
-					this.speed = num;
+					this.endurance = num;
 				}
 			}
 		}
-		else
-		{
-			this.endurance++;
-			if (this.endurance > num)
-			{
-				this.endurance = num;
-			}
-		}
-		this.enduranceTextAmount.text = string.Concat(this.endurance + 1);
-		this.speedTextAmount.text = string.Concat(this.speed + 1);
-		this.strengthTextAmount.text = string.Concat(this.strength + 1);
-		this.accuracyTextAmount.text = string.Concat(this.accuracy + 1);
+		this.enduranceTextAmount.text = (this.endurance + 1).ToString() ?? "";
+		this.speedTextAmount.text = (this.speed + 1).ToString() ?? "";
+		this.strengthTextAmount.text = (this.strength + 1).ToString() ?? "";
+		this.accuracyTextAmount.text = (this.accuracy + 1).ToString() ?? "";
 		this.CreatePointTallyText();
 	}
 
 	public void DecreaseStat(string statName)
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-		if (!(statName == "Endurance"))
+		if (statName != null)
 		{
-			if (!(statName == "Speed"))
+			if (!(statName == "Endurance"))
 			{
-				if (!(statName == "Strength"))
+				if (!(statName == "Speed"))
 				{
-					if (statName == "Accuracy")
+					if (!(statName == "Strength"))
 					{
-						this.accuracy--;
-						if (this.accuracy < 0)
+						if (statName == "Accuracy")
 						{
-							this.accuracy = 0;
+							this.accuracy--;
+							if (this.accuracy < 0)
+							{
+								this.accuracy = 0;
+							}
+						}
+					}
+					else
+					{
+						this.strength--;
+						if (this.strength < 0)
+						{
+							this.strength = 0;
 						}
 					}
 				}
 				else
 				{
-					this.strength--;
-					if (this.strength < 0)
+					this.speed--;
+					if (this.speed < 0)
 					{
-						this.strength = 0;
+						this.speed = 0;
 					}
 				}
 			}
 			else
 			{
-				this.speed--;
-				if (this.speed < 0)
+				this.endurance--;
+				if (this.endurance < 0)
 				{
-					this.speed = 0;
+					this.endurance = 0;
 				}
 			}
 		}
-		else
-		{
-			this.endurance--;
-			if (this.endurance < 0)
-			{
-				this.endurance = 0;
-			}
-		}
-		this.enduranceTextAmount.text = string.Concat(this.endurance + 1);
-		this.speedTextAmount.text = string.Concat(this.speed + 1);
-		this.strengthTextAmount.text = string.Concat(this.strength + 1);
-		this.accuracyTextAmount.text = string.Concat(this.accuracy + 1);
+		this.enduranceTextAmount.text = (this.endurance + 1).ToString() ?? "";
+		this.speedTextAmount.text = (this.speed + 1).ToString() ?? "";
+		this.strengthTextAmount.text = (this.strength + 1).ToString() ?? "";
+		this.accuracyTextAmount.text = (this.accuracy + 1).ToString() ?? "";
 		this.CreatePointTallyText();
 	}
 
@@ -4454,95 +4424,98 @@ public class CharacterCreation : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		List<string> list = new List<string>();
 		string text = "";
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
-		if (num <= 2632266888U)
+		if (statName != null)
 		{
-			if (num <= 1008259114U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
+			if (num <= 2632266888U)
 			{
-				if (num != 828885775U)
+				if (num <= 1008259114U)
 				{
-					if (num == 1008259114U)
+					if (num != 828885775U)
 					{
-						if (statName == "EyesColor")
+						if (num == 1008259114U)
 						{
-							list = this.eyesColors;
-							text = this.eyesColor;
+							if (statName == "EyesColor")
+							{
+								list = this.eyesColors;
+								text = this.eyesColor;
+							}
+						}
+					}
+					else if (statName == "SkinColor")
+					{
+						list = this.skinColors;
+						text = this.skinColor;
+					}
+				}
+				else if (num != 2303352797U)
+				{
+					if (num != 2444304211U)
+					{
+						if (num == 2632266888U)
+						{
+							if (statName == "BodyColor")
+							{
+								list = this.bodyColors;
+								text = this.bodyColor;
+							}
+						}
+					}
+					else if (statName == "LegsColor")
+					{
+						list = this.legsColors;
+						text = this.legsColor;
+					}
+				}
+				else if (statName == "BodyType")
+				{
+					list = this.bodyTypes;
+					text = this.bodyType;
+				}
+			}
+			else if (num <= 2981884079U)
+			{
+				if (num != 2727662140U)
+				{
+					if (num == 2981884079U)
+					{
+						if (statName == "StartingHeadPiece")
+						{
+							list = this.startingHeadPieces;
+							text = this.startingHeadPiece;
 						}
 					}
 				}
-				else if (statName == "SkinColor")
+				else if (statName == "HairColor")
 				{
-					list = this.skinColors;
-					text = this.skinColor;
+					list = this.hairColors;
+					text = this.hairColor;
 				}
 			}
-			else if (num != 2303352797U)
+			else if (num != 3248520825U)
 			{
-				if (num != 2444304211U)
+				if (num != 3387553777U)
 				{
-					if (num == 2632266888U)
+					if (num == 4030737619U)
 					{
-						if (statName == "BodyColor")
+						if (statName == "EyesType")
 						{
-							list = this.bodyColors;
-							text = this.bodyColor;
+							list = this.eyesTypes;
+							text = this.eyesType;
 						}
 					}
 				}
-				else if (statName == "LegsColor")
+				else if (statName == "HairType")
 				{
-					list = this.legsColors;
-					text = this.legsColor;
+					list = this.hairTypes;
+					text = this.hairType;
 				}
 			}
-			else if (statName == "BodyType")
+			else if (statName == "FacialHair")
 			{
-				list = this.bodyTypes;
-				text = this.bodyType;
+				list = this.facialHairTypes;
+				text = this.facialHair;
 			}
-		}
-		else if (num <= 2981884079U)
-		{
-			if (num != 2727662140U)
-			{
-				if (num == 2981884079U)
-				{
-					if (statName == "StartingHeadPiece")
-					{
-						list = this.startingHeadPieces;
-						text = this.startingHeadPiece;
-					}
-				}
-			}
-			else if (statName == "HairColor")
-			{
-				list = this.hairColors;
-				text = this.hairColor;
-			}
-		}
-		else if (num != 3248520825U)
-		{
-			if (num != 3387553777U)
-			{
-				if (num == 4030737619U)
-				{
-					if (statName == "EyesType")
-					{
-						list = this.eyesTypes;
-						text = this.eyesType;
-					}
-				}
-			}
-			else if (statName == "HairType")
-			{
-				list = this.hairTypes;
-				text = this.hairType;
-			}
-		}
-		else if (statName == "FacialHair")
-		{
-			list = this.facialHairTypes;
-			text = this.facialHair;
 		}
 		int num2 = 0;
 		foreach (string text2 in list)
@@ -4558,85 +4531,88 @@ public class CharacterCreation : MonoBehaviour
 		{
 			num2 = 0;
 		}
-		num = <PrivateImplementationDetails>.ComputeStringHash(statName);
-		if (num <= 2632266888U)
+		if (statName != null)
 		{
-			if (num <= 1008259114U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
+			if (num <= 2632266888U)
 			{
-				if (num != 828885775U)
+				if (num <= 1008259114U)
 				{
-					if (num == 1008259114U)
+					if (num != 828885775U)
 					{
-						if (statName == "EyesColor")
+						if (num == 1008259114U)
 						{
-							this.eyesColor = list[num2];
+							if (statName == "EyesColor")
+							{
+								this.eyesColor = list[num2];
+							}
+						}
+					}
+					else if (statName == "SkinColor")
+					{
+						this.skinColor = list[num2];
+					}
+				}
+				else if (num != 2303352797U)
+				{
+					if (num != 2444304211U)
+					{
+						if (num == 2632266888U)
+						{
+							if (statName == "BodyColor")
+							{
+								this.bodyColor = list[num2];
+							}
+						}
+					}
+					else if (statName == "LegsColor")
+					{
+						this.legsColor = list[num2];
+					}
+				}
+				else if (statName == "BodyType")
+				{
+					this.bodyType = list[num2];
+				}
+			}
+			else if (num <= 2981884079U)
+			{
+				if (num != 2727662140U)
+				{
+					if (num == 2981884079U)
+					{
+						if (statName == "StartingHeadPiece")
+						{
+							this.startingHeadPiece = list[num2];
 						}
 					}
 				}
-				else if (statName == "SkinColor")
+				else if (statName == "HairColor")
 				{
-					this.skinColor = list[num2];
+					this.hairColor = list[num2];
 				}
 			}
-			else if (num != 2303352797U)
+			else if (num != 3248520825U)
 			{
-				if (num != 2444304211U)
+				if (num != 3387553777U)
 				{
-					if (num == 2632266888U)
+					if (num == 4030737619U)
 					{
-						if (statName == "BodyColor")
+						if (statName == "EyesType")
 						{
-							this.bodyColor = list[num2];
+							this.eyesType = list[num2];
 						}
 					}
 				}
-				else if (statName == "LegsColor")
+				else if (statName == "HairType")
 				{
-					this.legsColor = list[num2];
+					this.hairType = list[num2];
 				}
 			}
-			else if (statName == "BodyType")
+			else if (statName == "FacialHair")
 			{
-				this.bodyType = list[num2];
+				this.facialHair = list[num2];
 			}
-		}
-		else if (num <= 2981884079U)
-		{
-			if (num != 2727662140U)
-			{
-				if (num == 2981884079U)
-				{
-					if (statName == "StartingHeadPiece")
-					{
-						this.startingHeadPiece = list[num2];
-					}
-				}
-			}
-			else if (statName == "HairColor")
-			{
-				this.hairColor = list[num2];
-			}
-		}
-		else if (num != 3248520825U)
-		{
-			if (num != 3387553777U)
-			{
-				if (num == 4030737619U)
-				{
-					if (statName == "EyesType")
-					{
-						this.eyesType = list[num2];
-					}
-				}
-			}
-			else if (statName == "HairType")
-			{
-				this.hairType = list[num2];
-			}
-		}
-		else if (statName == "FacialHair")
-		{
-			this.facialHair = list[num2];
 		}
 		this.bodyTypeText.text = this.bodyType;
 		this.bodyColorText.text = this.bodyColor;
@@ -4666,95 +4642,98 @@ public class CharacterCreation : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		List<string> list = new List<string>();
 		string text = "";
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
-		if (num <= 2632266888U)
+		if (statName != null)
 		{
-			if (num <= 1008259114U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
+			if (num <= 2632266888U)
 			{
-				if (num != 828885775U)
+				if (num <= 1008259114U)
 				{
-					if (num == 1008259114U)
+					if (num != 828885775U)
 					{
-						if (statName == "EyesColor")
+						if (num == 1008259114U)
 						{
-							list = this.eyesColors;
-							text = this.eyesColor;
+							if (statName == "EyesColor")
+							{
+								list = this.eyesColors;
+								text = this.eyesColor;
+							}
+						}
+					}
+					else if (statName == "SkinColor")
+					{
+						list = this.skinColors;
+						text = this.skinColor;
+					}
+				}
+				else if (num != 2303352797U)
+				{
+					if (num != 2444304211U)
+					{
+						if (num == 2632266888U)
+						{
+							if (statName == "BodyColor")
+							{
+								list = this.bodyColors;
+								text = this.bodyColor;
+							}
+						}
+					}
+					else if (statName == "LegsColor")
+					{
+						list = this.legsColors;
+						text = this.legsColor;
+					}
+				}
+				else if (statName == "BodyType")
+				{
+					list = this.bodyTypes;
+					text = this.bodyType;
+				}
+			}
+			else if (num <= 2981884079U)
+			{
+				if (num != 2727662140U)
+				{
+					if (num == 2981884079U)
+					{
+						if (statName == "StartingHeadPiece")
+						{
+							list = this.startingHeadPieces;
+							text = this.startingHeadPiece;
 						}
 					}
 				}
-				else if (statName == "SkinColor")
+				else if (statName == "HairColor")
 				{
-					list = this.skinColors;
-					text = this.skinColor;
+					list = this.hairColors;
+					text = this.hairColor;
 				}
 			}
-			else if (num != 2303352797U)
+			else if (num != 3248520825U)
 			{
-				if (num != 2444304211U)
+				if (num != 3387553777U)
 				{
-					if (num == 2632266888U)
+					if (num == 4030737619U)
 					{
-						if (statName == "BodyColor")
+						if (statName == "EyesType")
 						{
-							list = this.bodyColors;
-							text = this.bodyColor;
+							list = this.eyesTypes;
+							text = this.eyesType;
 						}
 					}
 				}
-				else if (statName == "LegsColor")
+				else if (statName == "HairType")
 				{
-					list = this.legsColors;
-					text = this.legsColor;
+					list = this.hairTypes;
+					text = this.hairType;
 				}
 			}
-			else if (statName == "BodyType")
+			else if (statName == "FacialHair")
 			{
-				list = this.bodyTypes;
-				text = this.bodyType;
+				list = this.facialHairTypes;
+				text = this.facialHair;
 			}
-		}
-		else if (num <= 2981884079U)
-		{
-			if (num != 2727662140U)
-			{
-				if (num == 2981884079U)
-				{
-					if (statName == "StartingHeadPiece")
-					{
-						list = this.startingHeadPieces;
-						text = this.startingHeadPiece;
-					}
-				}
-			}
-			else if (statName == "HairColor")
-			{
-				list = this.hairColors;
-				text = this.hairColor;
-			}
-		}
-		else if (num != 3248520825U)
-		{
-			if (num != 3387553777U)
-			{
-				if (num == 4030737619U)
-				{
-					if (statName == "EyesType")
-					{
-						list = this.eyesTypes;
-						text = this.eyesType;
-					}
-				}
-			}
-			else if (statName == "HairType")
-			{
-				list = this.hairTypes;
-				text = this.hairType;
-			}
-		}
-		else if (statName == "FacialHair")
-		{
-			list = this.facialHairTypes;
-			text = this.facialHair;
 		}
 		int num2 = 0;
 		foreach (string text2 in list)
@@ -4770,85 +4749,88 @@ public class CharacterCreation : MonoBehaviour
 		{
 			num2 = list.Count - 1;
 		}
-		num = <PrivateImplementationDetails>.ComputeStringHash(statName);
-		if (num <= 2632266888U)
+		if (statName != null)
 		{
-			if (num <= 1008259114U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
+			if (num <= 2632266888U)
 			{
-				if (num != 828885775U)
+				if (num <= 1008259114U)
 				{
-					if (num == 1008259114U)
+					if (num != 828885775U)
 					{
-						if (statName == "EyesColor")
+						if (num == 1008259114U)
 						{
-							this.eyesColor = list[num2];
+							if (statName == "EyesColor")
+							{
+								this.eyesColor = list[num2];
+							}
+						}
+					}
+					else if (statName == "SkinColor")
+					{
+						this.skinColor = list[num2];
+					}
+				}
+				else if (num != 2303352797U)
+				{
+					if (num != 2444304211U)
+					{
+						if (num == 2632266888U)
+						{
+							if (statName == "BodyColor")
+							{
+								this.bodyColor = list[num2];
+							}
+						}
+					}
+					else if (statName == "LegsColor")
+					{
+						this.legsColor = list[num2];
+					}
+				}
+				else if (statName == "BodyType")
+				{
+					this.bodyType = list[num2];
+				}
+			}
+			else if (num <= 2981884079U)
+			{
+				if (num != 2727662140U)
+				{
+					if (num == 2981884079U)
+					{
+						if (statName == "StartingHeadPiece")
+						{
+							this.startingHeadPiece = list[num2];
 						}
 					}
 				}
-				else if (statName == "SkinColor")
+				else if (statName == "HairColor")
 				{
-					this.skinColor = list[num2];
+					this.hairColor = list[num2];
 				}
 			}
-			else if (num != 2303352797U)
+			else if (num != 3248520825U)
 			{
-				if (num != 2444304211U)
+				if (num != 3387553777U)
 				{
-					if (num == 2632266888U)
+					if (num == 4030737619U)
 					{
-						if (statName == "BodyColor")
+						if (statName == "EyesType")
 						{
-							this.bodyColor = list[num2];
+							this.eyesType = list[num2];
 						}
 					}
 				}
-				else if (statName == "LegsColor")
+				else if (statName == "HairType")
 				{
-					this.legsColor = list[num2];
+					this.hairType = list[num2];
 				}
 			}
-			else if (statName == "BodyType")
+			else if (statName == "FacialHair")
 			{
-				this.bodyType = list[num2];
+				this.facialHair = list[num2];
 			}
-		}
-		else if (num <= 2981884079U)
-		{
-			if (num != 2727662140U)
-			{
-				if (num == 2981884079U)
-				{
-					if (statName == "StartingHeadPiece")
-					{
-						this.startingHeadPiece = list[num2];
-					}
-				}
-			}
-			else if (statName == "HairColor")
-			{
-				this.hairColor = list[num2];
-			}
-		}
-		else if (num != 3248520825U)
-		{
-			if (num != 3387553777U)
-			{
-				if (num == 4030737619U)
-				{
-					if (statName == "EyesType")
-					{
-						this.eyesType = list[num2];
-					}
-				}
-			}
-			else if (statName == "HairType")
-			{
-				this.hairType = list[num2];
-			}
-		}
-		else if (statName == "FacialHair")
-		{
-			this.facialHair = list[num2];
 		}
 		this.bodyTypeText.text = this.bodyType;
 		this.bodyColorText.text = this.bodyColor;
@@ -6020,7 +6002,7 @@ public class CharacterCreation : MonoBehaviour
 				}
 			}
 		}
-		Debug.Log("DataList Count: " + dataList.Count);
+		Debug.Log("DataList Count: " + dataList.Count.ToString());
 		for (int m = 0; m < dataList.Count; m++)
 		{
 			Debug.Log(dataList[m].characterName);
@@ -6215,15 +6197,38 @@ public class CharacterCreation : MonoBehaviour
 			SaveCharacterData saveCharacterData = null;
 			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
-				this.gc.consoleFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2);
+				ConsoleFunctions consoleFunctions = this.gc.consoleFunctions;
+				string text3 = "Ch_";
+				Transform transform = this.characterName;
+				consoleFunctions.LoadData(text3 + ((transform != null) ? transform.ToString() : null), "OpenLoad", false, num2);
 			}
 			else if (this.gc.usingUWP)
 			{
-				this.gc.uwpFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2, "", "Ch_" + this.characterName);
+				UWPFunctions uwpFunctions = this.gc.uwpFunctions;
+				string text4 = "Ch_";
+				Transform transform2 = this.characterName;
+				string text5 = text4 + ((transform2 != null) ? transform2.ToString() : null);
+				string text6 = "OpenLoad";
+				bool flag = false;
+				int num3 = num2;
+				string text7 = "";
+				string text8 = "Ch_";
+				Transform transform3 = this.characterName;
+				uwpFunctions.LoadData(text5, text6, flag, num3, text7, text8 + ((transform3 != null) ? transform3.ToString() : null));
 			}
 			else if (this.gc.usingGDK)
 			{
-				this.gc.gdkFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2, "", "Ch_" + this.characterName);
+				GDKFunctions gdkFunctions = this.gc.gdkFunctions;
+				string text9 = "Ch_";
+				Transform transform4 = this.characterName;
+				string text10 = text9 + ((transform4 != null) ? transform4.ToString() : null);
+				string text11 = "OpenLoad";
+				bool flag2 = false;
+				int num4 = num2;
+				string text12 = "";
+				string text13 = "Ch_";
+				Transform transform5 = this.characterName;
+				gdkFunctions.LoadData(text10, text11, flag2, num4, text12, text13 + ((transform5 != null) ? transform5.ToString() : null));
 			}
 			else
 			{
@@ -6260,7 +6265,17 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string.Concat(new object[] { "/CloudData/Characters/", this.characterName, "/", this.characterName, ".dat" });
+		string[] array = new string[5];
+		array[0] = "/CloudData/Characters/";
+		int num = 1;
+		Transform transform = this.characterName;
+		array[num] = ((transform != null) ? transform.ToString() : null);
+		array[2] = "/";
+		int num2 = 3;
+		Transform transform2 = this.characterName;
+		array[num2] = ((transform2 != null) ? transform2.ToString() : null);
+		array[4] = ".dat";
+		string.Concat(array);
 		this.openLoadCount++;
 		ButtonData component = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(buttonNum).GetComponent<ButtonData>();
 		if (this.openLoadCount == this.buttonsDataLoad.Count)
@@ -7126,10 +7141,10 @@ public class CharacterCreation : MonoBehaviour
 			}
 			this.characterNameField.text = this.nameChosen;
 			this.descriptionField.text = this.descriptionChosen;
-			this.enduranceTextAmount.text = string.Concat(this.endurance + 1);
-			this.speedTextAmount.text = string.Concat(this.speed + 1);
-			this.strengthTextAmount.text = string.Concat(this.strength + 1);
-			this.accuracyTextAmount.text = string.Concat(this.accuracy + 1);
+			this.enduranceTextAmount.text = (this.endurance + 1).ToString() ?? "";
+			this.speedTextAmount.text = (this.speed + 1).ToString() ?? "";
+			this.strengthTextAmount.text = (this.strength + 1).ToString() ?? "";
+			this.accuracyTextAmount.text = (this.accuracy + 1).ToString() ?? "";
 			this.ShowSlotAgent();
 			foreach (ButtonData buttonData in this.buttonsDataTraits)
 			{

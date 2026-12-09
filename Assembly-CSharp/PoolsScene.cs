@@ -2593,7 +2593,18 @@ public class PoolsScene : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "ChangeWallSize Error ", myCollider, " - ", wallSize, " - ", wallOffset }));
+			string[] array = new string[6];
+			array[0] = "ChangeWallSize Error ";
+			array[1] = ((myCollider != null) ? myCollider.ToString() : null);
+			array[2] = " - ";
+			int num = 3;
+			Vector2 vector = wallSize;
+			array[num] = vector.ToString();
+			array[4] = " - ";
+			int num2 = 5;
+			vector = wallOffset;
+			array[num2] = vector.ToString();
+			Debug.LogError(string.Concat(array));
 		}
 	}
 
@@ -2649,88 +2660,91 @@ public class PoolsScene : MonoBehaviour
 				}
 			}
 		}
-		if (!this.gc.streamingWorld)
+		if (this.gc.streamingWorld)
 		{
-			return objectType;
-		}
-		if (!(objectType == "Bars"))
-		{
-			if (!(objectType == "BarbedWire"))
+			if (objectType != null)
 			{
-				if (!(objectType == "Counter"))
+				if (!(objectType == "Bars"))
 				{
-					if (!(objectType == "Shelf"))
+					if (!(objectType == "BarbedWire"))
 					{
-						return objectType;
+						if (!(objectType == "Counter"))
+						{
+							if (objectType == "Shelf")
+							{
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
+								{
+									return "Shelf";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+								{
+									return "ShelfB";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
+								{
+									return "ShelfC";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
+								{
+									return "ShelfD";
+								}
+								if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
+								{
+									return "ShelfE";
+								}
+								return "Shelf";
+							}
+						}
+						else
+						{
+							if (worldData != null && elementPosition != -99)
+							{
+								return worldData.stringList[elementPosition];
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
+							{
+								return "Counter";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
+							{
+								return "CounterB";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
+							{
+								return "CounterC";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
+							{
+								return "CounterD";
+							}
+							if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
+							{
+								return "CounterE";
+							}
+							return "Counter";
+						}
 					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.56f, 0.64f))
+					else
 					{
-						return "Shelf";
+						if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
+						{
+							return "BarbedWireB";
+						}
+						return "BarbedWire";
 					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-					{
-						return "ShelfB";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.4f))
-					{
-						return "ShelfC";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.13f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.38f))
-					{
-						return "ShelfD";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.04f) && this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.16f))
-					{
-						return "ShelfE";
-					}
-					return "Shelf";
 				}
 				else
 				{
-					if (worldData != null && elementPosition != -99)
+					if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
 					{
-						return worldData.stringList[elementPosition];
+						return "BarsB";
 					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.02f) && this.gc.objectVars.curColliderSize == new Vector2(0.64f, 0.12f))
-					{
-						return "Counter";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.12f))
-					{
-						return "CounterB";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.64f))
-					{
-						return "CounterC";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, -0.1f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.36f))
-					{
-						return "CounterD";
-					}
-					if (this.gc.objectVars.curColliderOffset == new Vector2(0f, 0.12f) && this.gc.objectVars.curColliderSize == new Vector2(0.36f, 0.32f))
-					{
-						return "CounterE";
-					}
-					return "Counter";
+					return "Bars";
 				}
 			}
-			else
-			{
-				if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-				{
-					return "BarbedWireB";
-				}
-				return "BarbedWire";
-			}
+			return objectType;
 		}
-		else
-		{
-			if (this.gc.objectVars.curColliderSize == new Vector2(0.24f, 0.64f))
-			{
-				return "BarsB";
-			}
-			return "Bars";
-		}
+		return objectType;
 	}
 
 	public GameObject SpawnObjectReal(string objectRealName, GameObject objectRealPrefab, Vector3 spawnPosition)
@@ -2787,7 +2801,9 @@ public class PoolsScene : MonoBehaviour
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
-					Debug.LogError("Pool Object Null, created new object: " + objectReal);
+					string text = "Pool Object Null, created new object: ";
+					ObjectReal objectReal2 = objectReal;
+					Debug.LogError(text + ((objectReal2 != null) ? objectReal2.ToString() : null));
 				}
 				else
 				{
@@ -2812,7 +2828,9 @@ public class PoolsScene : MonoBehaviour
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
-					Debug.LogError("Pool Object Null, created new object: " + objectReal);
+					string text2 = "Pool Object Null, created new object: ";
+					ObjectReal objectReal3 = objectReal;
+					Debug.LogError(text2 + ((objectReal3 != null) ? objectReal3.ToString() : null));
 				}
 				else
 				{
@@ -2864,13 +2882,9 @@ public class PoolsScene : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[]
-					{
-						"Error in ResetObjectReal: ",
-						value.objectRealList[i],
-						" - ",
-						keyValuePair.Key
-					}));
+					string text = "Error in ResetObjectReal: ";
+					ObjectReal objectReal = value.objectRealList[i];
+					Debug.LogError(text + ((objectReal != null) ? objectReal.ToString() : null) + " - " + keyValuePair.Key);
 				}
 			}
 			value.objectIterator = 0;
@@ -2907,13 +2921,9 @@ public class PoolsScene : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError(string.Concat(new object[]
-					{
-						"Error in ResetObjectRealChunk: ",
-						value.objectRealList[i],
-						" - ",
-						keyValuePair.Key
-					}));
+					string text = "Error in ResetObjectRealChunk: ";
+					ObjectReal objectReal2 = value.objectRealList[i];
+					Debug.LogError(text + ((objectReal2 != null) ? objectReal2.ToString() : null) + " - " + keyValuePair.Key);
 				}
 			}
 			for (int j = 0; j < list.Count; j++)
@@ -2960,7 +2970,9 @@ public class PoolsScene : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error in ResetObjectRealClient: " + objectReal);
+					string text = "Error in ResetObjectRealClient: ";
+					ObjectReal objectReal2 = objectReal;
+					Debug.LogError(text + ((objectReal2 != null) ? objectReal2.ToString() : null));
 				}
 			}
 			if (flag)
@@ -3045,7 +3057,11 @@ public class PoolsScene : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Error Removing ObjectAgent: ", myObjectReal, " - ", myObjectReal.objectAgent }));
+				string text = "Error Removing ObjectAgent: ";
+				string text2 = ((myObjectReal != null) ? myObjectReal.ToString() : null);
+				string text3 = " - ";
+				Agent objectAgent = myObjectReal.objectAgent;
+				Debug.LogError(text + text2 + text3 + ((objectAgent != null) ? objectAgent.ToString() : null));
 			}
 			if (myObjectReal.fire != null && !myObjectReal.fire.destroying)
 			{
@@ -3209,7 +3225,9 @@ public class PoolsScene : MonoBehaviour
 				flag = true;
 				if (this.gc.loadComplete && this.gc.streamingWorld)
 				{
-					Debug.LogError(string.Concat(new object[] { "Instantiate ObjectAgent 1: ", component, " - ", agentName }));
+					string text = "Instantiate ObjectAgent 1: ";
+					Agent agent = component;
+					Debug.LogError(text + ((agent != null) ? agent.ToString() : null) + " - " + agentName);
 				}
 			}
 			if (!flag)
@@ -3225,18 +3243,20 @@ public class PoolsScene : MonoBehaviour
 					this.agentLocalCount++;
 					if (this.gc.loadComplete && this.gc.streamingWorld)
 					{
-						Debug.LogError(string.Concat(new object[] { "Instantiate ObjectAgent 2: ", component2, " - ", agentName }));
+						string text2 = "Instantiate ObjectAgent 2: ";
+						Agent agent2 = component2;
+						Debug.LogError(text2 + ((agent2 != null) ? agent2.ToString() : null) + " - " + agentName);
 					}
 				}
 				else
 				{
 					gameObject.transform.position = spawnPosition;
 					gameObject.SetActive(true);
-					Agent agent = this.objectAgentList[this.objectAgentIterator];
-					agent.dirtyObject = true;
-					agent.agentName = agentName;
-					agent.recyclingAgent = true;
-					agent.RecycleAwake();
+					Agent agent3 = this.objectAgentList[this.objectAgentIterator];
+					agent3.dirtyObject = true;
+					agent3.agentName = agentName;
+					agent3.recyclingAgent = true;
+					agent3.RecycleAwake();
 				}
 			}
 			this.objectAgentIterator++;
@@ -3266,18 +3286,20 @@ public class PoolsScene : MonoBehaviour
 					Agent component4 = gameObject2.GetComponent<Agent>();
 					component4.dirtyObject = true;
 					this.agentLocalList[this.agentLocalIterator] = component4;
-					Debug.LogError("Pool Agent Null, created new agent: " + component4);
+					string text3 = "Pool Agent Null, created new agent: ";
+					Agent agent4 = component4;
+					Debug.LogError(text3 + ((agent4 != null) ? agent4.ToString() : null));
 				}
 				else
 				{
 					gameObject2.transform.position = spawnPosition;
 					gameObject2.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 					gameObject2.SetActive(true);
-					Agent agent2 = this.agentLocalList[this.agentLocalIterator];
-					agent2.dirtyObject = true;
-					agent2.agentName = agentName;
-					agent2.recyclingAgent = true;
-					agent2.RecycleAwake();
+					Agent agent5 = this.agentLocalList[this.agentLocalIterator];
+					agent5.dirtyObject = true;
+					agent5.agentName = agentName;
+					agent5.recyclingAgent = true;
+					agent5.RecycleAwake();
 				}
 			}
 			this.agentLocalIterator++;
@@ -3296,7 +3318,9 @@ public class PoolsScene : MonoBehaviour
 			flag3 = true;
 			if (this.gc.loadComplete && this.gc.streamingWorld)
 			{
-				Debug.LogError(string.Concat(new object[] { "Instantiate Agent: ", component5, " - ", agentName }));
+				string text4 = "Instantiate Agent: ";
+				Agent agent6 = component5;
+				Debug.LogError(text4 + ((agent6 != null) ? agent6.ToString() : null) + " - " + agentName);
 			}
 		}
 		if (!flag3)
@@ -3304,10 +3328,10 @@ public class PoolsScene : MonoBehaviour
 			if (!this.gc.serverPlayer && !this.gc.clientControlling)
 			{
 				gameObject3 = this.agentListGo[this.agentIterator];
-				Agent agent3 = this.agentList[this.agentIterator];
-				agent3.dirtyObject = true;
-				agent3.recyclingAgent = true;
-				base.StartCoroutine(this.WaitToRecycleAgent(gameObject3, agent3));
+				Agent agent7 = this.agentList[this.agentIterator];
+				agent7.dirtyObject = true;
+				agent7.recyclingAgent = true;
+				base.StartCoroutine(this.WaitToRecycleAgent(gameObject3, agent7));
 			}
 			else
 			{
@@ -3319,18 +3343,20 @@ public class PoolsScene : MonoBehaviour
 					Agent component6 = gameObject3.GetComponent<Agent>();
 					component6.dirtyObject = true;
 					this.agentLocalList[this.agentLocalIterator] = component6;
-					Debug.LogError("Pool Agent Null, created new agent: " + component6);
+					string text5 = "Pool Agent Null, created new agent: ";
+					Agent agent8 = component6;
+					Debug.LogError(text5 + ((agent8 != null) ? agent8.ToString() : null));
 				}
 				else
 				{
 					gameObject3.transform.position = spawnPosition;
 					gameObject3.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 					gameObject3.SetActive(true);
-					Agent agent4 = this.agentList[this.agentIterator];
-					agent4.dirtyObject = true;
-					agent4.agentName = agentName;
-					agent4.recyclingAgent = true;
-					agent4.RecycleAwake();
+					Agent agent9 = this.agentList[this.agentIterator];
+					agent9.dirtyObject = true;
+					agent9.agentName = agentName;
+					agent9.recyclingAgent = true;
+					agent9.RecycleAwake();
 				}
 			}
 		}
@@ -3350,17 +3376,18 @@ public class PoolsScene : MonoBehaviour
 		{
 			yield return null;
 		}
-		Debug.LogError(string.Concat(new object[]
-		{
-			"GOT: ",
-			myAgent.GetComponent<NetworkIdentity>().netId,
-			" - ",
-			myObject,
-			" - ",
-			myAgent.agentName,
-			" - ",
-			myAgent.objectNetID
-		}));
+		string[] array = new string[8];
+		array[0] = "GOT: ";
+		array[1] = myAgent.GetComponent<NetworkIdentity>().netId.ToString();
+		array[2] = " - ";
+		array[3] = ((myObject != null) ? myObject.ToString() : null);
+		array[4] = " - ";
+		array[5] = myAgent.agentName;
+		array[6] = " - ";
+		int num = 7;
+		NetworkInstanceId objectNetID = myAgent.objectNetID;
+		array[num] = objectNetID.ToString();
+		Debug.LogError(string.Concat(array));
 		yield return null;
 		yield break;
 	}
@@ -3590,7 +3617,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in ResetPoolAgent: " + this.agentList[i]);
+				string text = "Error in ResetPoolAgent: ";
+				Agent agent = this.agentList[i];
+				Debug.LogError(text + ((agent != null) ? agent.ToString() : null));
 			}
 		}
 		num = this.objectAgentIterator;
@@ -3602,7 +3631,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in ResetPoolAgent2: " + this.objectAgentList[j]);
+				string text2 = "Error in ResetPoolAgent2: ";
+				Agent agent2 = this.objectAgentList[j];
+				Debug.LogError(text2 + ((agent2 != null) ? agent2.ToString() : null));
 			}
 		}
 		this.objectAgentIterator = 0;
@@ -3657,7 +3688,9 @@ public class PoolsScene : MonoBehaviour
 							if (worldChunkPos == new Vector2((float)num2, (float)num3) && agent.startingChunk == chunkID && this.gc.streamingWorldController.tilemaps[j].chunkID != chunkID)
 							{
 								flag3 = true;
-								Debug.LogError("Don't disappear: " + agent);
+								string text = "Don't disappear: ";
+								Agent agent2 = agent;
+								Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 								break;
 							}
 						}
@@ -3673,7 +3706,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in ResetPoolAgentChunk: " + this.agentList[i]);
+				string text2 = "Error in ResetPoolAgentChunk: ";
+				Agent agent3 = this.agentList[i];
+				Debug.LogError(text2 + ((agent3 != null) ? agent3.ToString() : null));
 			}
 		}
 		for (int k = 0; k < list.Count; k++)
@@ -3701,7 +3736,9 @@ public class PoolsScene : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Error in ResetPoolAgentChunk2: " + this.objectAgentList[l]);
+				string text3 = "Error in ResetPoolAgentChunk2: ";
+				Agent agent4 = this.objectAgentList[l];
+				Debug.LogError(text3 + ((agent4 != null) ? agent4.ToString() : null));
 			}
 		}
 		for (int m = 0; m < list2.Count; m++)
@@ -3779,7 +3816,7 @@ public class PoolsScene : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Destroy Danger Error: " + myAgent);
+					Debug.LogError("Destroy Danger Error: " + ((myAgent != null) ? myAgent.ToString() : null));
 				}
 				if (myAgent.questObjectMarker != null)
 				{
@@ -4119,13 +4156,7 @@ public class PoolsScene : MonoBehaviour
 	private IEnumerator Testt5(GameObject myObject)
 	{
 		yield return null;
-		Debug.LogError(string.Concat(new object[]
-		{
-			"SPAWN ITEM: ",
-			myObject,
-			" - ",
-			myObject.GetComponent<NetworkIdentity>().netId
-		}));
+		Debug.LogError("SPAWN ITEM: " + ((myObject != null) ? myObject.ToString() : null) + " - " + myObject.GetComponent<NetworkIdentity>().netId.ToString());
 		yield break;
 	}
 
@@ -4144,7 +4175,12 @@ public class PoolsScene : MonoBehaviour
 			Debug.LogError("Tried to spawn Fire after disconnect");
 			return null;
 		}
-		Debug.Log(string.Concat(new object[] { "SpawnFireClient: ", position, " - ", assetId }));
+		string text = "SpawnFireClient: ";
+		Vector3 vector = position;
+		string text2 = vector.ToString();
+		string text3 = " - ";
+		NetworkHash128 networkHash = assetId;
+		Debug.Log(text + text2 + text3 + networkHash.ToString());
 		GameObject gameObject = this.gc.spawnerMain.firePrefab.Spawn(position).gameObject;
 		Fire component = gameObject.GetComponent<Fire>();
 		base.StartCoroutine(this.SetupFire(component));

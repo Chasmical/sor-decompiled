@@ -186,7 +186,7 @@ public class LockdownWall : ObjectReal
 		}
 		catch
 		{
-			Debug.LogError("GRR: " + this);
+			Debug.LogError("GRR: " + ((this != null) ? this.ToString() : null));
 		}
 		this.objectSprite.objectHitbox.enabled = true;
 		this.graphUpdateScene.Apply();

@@ -178,20 +178,87 @@ public class LightTemp : MonoBehaviour
 			this.fancyLight.bulletChanges = false;
 		}
 		string text = this.lightType;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-		if (num <= 1530377819U)
+		if (text != null)
 		{
-			if (num <= 526680070U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+			if (num <= 1530377819U)
 			{
-				if (num <= 115521786U)
+				if (num <= 526680070U)
 				{
-					if (num != 102047014U)
+					if (num <= 115521786U)
 					{
-						if (num == 115521786U)
+						if (num != 102047014U)
 						{
-							if (text == "BulletFreezeRay")
+							if (num == 115521786U)
 							{
-								this.animator.Play("Bullet");
+								if (text == "BulletFreezeRay")
+								{
+									this.animator.Play("Bullet");
+									if (flag)
+									{
+										this.fancyLight.animatedLight = true;
+									}
+								}
+							}
+						}
+						else if (text == "BulletNormal")
+						{
+							this.animator.Play("Bullet");
+						}
+					}
+					else if (num != 248996601U)
+					{
+						if (num == 526680070U)
+						{
+							if (!(text == "Item"))
+							{
+							}
+						}
+					}
+					else if (text == "Fire")
+					{
+						this.animator.Play("FireStart");
+						if (flag)
+						{
+							this.fancyLight.animatedLight = true;
+						}
+					}
+				}
+				else if (num <= 866795977U)
+				{
+					if (num != 688657976U)
+					{
+						if (num == 866795977U)
+						{
+							if (text == "GunFlash")
+							{
+								if (flag)
+								{
+									this.wallsBlock = true;
+									this.fancyLight.animatedLight = true;
+								}
+								this.animator.Play("GunFlash");
+							}
+						}
+					}
+					else if (text == "BulletLaser")
+					{
+						this.animator.Play("Bullet");
+						if (flag)
+						{
+							this.fancyLight.animatedLight = true;
+						}
+					}
+				}
+				else if (num != 1199502796U)
+				{
+					if (num != 1467830345U)
+					{
+						if (num == 1530377819U)
+						{
+							if (text == "BulletTranquilizer")
+							{
+								this.animator.Play("ShotgunBullet");
 								if (flag)
 								{
 									this.fancyLight.animatedLight = true;
@@ -199,47 +266,12 @@ public class LightTemp : MonoBehaviour
 							}
 						}
 					}
-					else if (text == "BulletNormal")
+					else if (text == "BulletShotgun")
 					{
-						this.animator.Play("Bullet");
+						this.animator.Play("ShotgunBullet");
 					}
 				}
-				else if (num != 248996601U)
-				{
-					if (num == 526680070U)
-					{
-						if (!(text == "Item"))
-						{
-						}
-					}
-				}
-				else if (text == "Fire")
-				{
-					this.animator.Play("FireStart");
-					if (flag)
-					{
-						this.fancyLight.animatedLight = true;
-					}
-				}
-			}
-			else if (num <= 866795977U)
-			{
-				if (num != 688657976U)
-				{
-					if (num == 866795977U)
-					{
-						if (text == "GunFlash")
-						{
-							if (flag)
-							{
-								this.wallsBlock = true;
-								this.fancyLight.animatedLight = true;
-							}
-							this.animator.Play("GunFlash");
-						}
-					}
-				}
-				else if (text == "BulletLaser")
+				else if (text == "BulletShrink")
 				{
 					this.animator.Play("Bullet");
 					if (flag)
@@ -248,51 +280,69 @@ public class LightTemp : MonoBehaviour
 					}
 				}
 			}
-			else if (num != 1199502796U)
+			else if (num <= 2703190414U)
 			{
-				if (num != 1467830345U)
+				if (num <= 2218699917U)
 				{
-					if (num == 1530377819U)
+					if (num != 2128663264U)
 					{
-						if (text == "BulletTranquilizer")
+						if (num == 2218699917U)
 						{
-							this.animator.Play("ShotgunBullet");
-							if (flag)
+							if (text == "BulletFire")
 							{
-								this.fancyLight.animatedLight = true;
+								this.animator.Play("FlamethrowerLight");
 							}
 						}
 					}
-				}
-				else if (text == "BulletShotgun")
-				{
-					this.animator.Play("ShotgunBullet");
-				}
-			}
-			else if (text == "BulletShrink")
-			{
-				this.animator.Play("Bullet");
-				if (flag)
-				{
-					this.fancyLight.animatedLight = true;
-				}
-			}
-		}
-		else if (num <= 2703190414U)
-		{
-			if (num <= 2218699917U)
-			{
-				if (num != 2128663264U)
-				{
-					if (num == 2218699917U)
+					else if (text == "BulletTaser")
 					{
-						if (text == "BulletFire")
+						this.animator.Play("ShotgunBullet");
+						if (flag)
 						{
-							this.animator.Play("FlamethrowerLight");
+							this.fancyLight.animatedLight = true;
 						}
 					}
 				}
-				else if (text == "BulletTaser")
+				else if (num != 2292684416U)
+				{
+					if (num == 2703190414U)
+					{
+						if (text == "PowerSap")
+						{
+							this.myLight.intensity = 2f;
+							this.tr.GetChild(0).GetComponent<Light>().intensity = this.myLight.intensity;
+							if (flag)
+							{
+								this.wallsBlock = true;
+								this.fancyLight.animatedLight = true;
+							}
+							this.animator.Play("PowerSap");
+						}
+					}
+				}
+				else if (text == "Explosion")
+				{
+					if (flag)
+					{
+						this.wallsBlock = true;
+						this.fancyLight.animatedLight = true;
+					}
+					this.animator.Play("Explosion");
+				}
+			}
+			else if (num <= 3509439265U)
+			{
+				if (num != 2763822620U)
+				{
+					if (num == 3509439265U)
+					{
+						if (text == "BulletRocket")
+						{
+							this.animator.Play("Bullet");
+						}
+					}
+				}
+				else if (text == "BulletDart")
 				{
 					this.animator.Play("ShotgunBullet");
 					if (flag)
@@ -301,86 +351,39 @@ public class LightTemp : MonoBehaviour
 					}
 				}
 			}
-			else if (num != 2292684416U)
+			else if (num != 3961338715U)
 			{
-				if (num == 2703190414U)
+				if (num != 4195570451U)
 				{
-					if (text == "PowerSap")
+					if (num == 4283937553U)
 					{
-						this.myLight.intensity = 2f;
-						this.tr.GetChild(0).GetComponent<Light>().intensity = this.myLight.intensity;
-						if (flag)
+						if (text == "BulletGhostBlaster")
 						{
-							this.wallsBlock = true;
-							this.fancyLight.animatedLight = true;
+							this.animator.Play("GhostBlasterLight");
+							if (flag)
+							{
+								this.fancyLight.animatedLight = true;
+							}
 						}
-						this.animator.Play("PowerSap");
+					}
+				}
+				else if (text == "BulletWaterPistol")
+				{
+					this.animator.Play("ShotgunBullet");
+					if (flag)
+					{
+						this.fancyLight.animatedLight = true;
 					}
 				}
 			}
-			else if (text == "Explosion")
+			else if (text == "Lamp")
 			{
 				if (flag)
 				{
 					this.wallsBlock = true;
-					this.fancyLight.animatedLight = true;
 				}
-				this.animator.Play("Explosion");
+				this.animator.Play("Lamp");
 			}
-		}
-		else if (num <= 3509439265U)
-		{
-			if (num != 2763822620U)
-			{
-				if (num == 3509439265U)
-				{
-					if (text == "BulletRocket")
-					{
-						this.animator.Play("Bullet");
-					}
-				}
-			}
-			else if (text == "BulletDart")
-			{
-				this.animator.Play("ShotgunBullet");
-				if (flag)
-				{
-					this.fancyLight.animatedLight = true;
-				}
-			}
-		}
-		else if (num != 3961338715U)
-		{
-			if (num != 4195570451U)
-			{
-				if (num == 4283937553U)
-				{
-					if (text == "BulletGhostBlaster")
-					{
-						this.animator.Play("GhostBlasterLight");
-						if (flag)
-						{
-							this.fancyLight.animatedLight = true;
-						}
-					}
-				}
-			}
-			else if (text == "BulletWaterPistol")
-			{
-				this.animator.Play("ShotgunBullet");
-				if (flag)
-				{
-					this.fancyLight.animatedLight = true;
-				}
-			}
-		}
-		else if (text == "Lamp")
-		{
-			if (flag)
-			{
-				this.wallsBlock = true;
-			}
-			this.animator.Play("Lamp");
 		}
 		this.tr.localScale = Vector3.one;
 		if (flag)
@@ -411,6 +414,9 @@ public class LightTemp : MonoBehaviour
 		yield return new WaitForEndOfFrame();
 		this.fancyLight.Material = this.light60Points;
 		this.fancyLight.mustForceUpdate = true;
+		yield return null;
+		this.fancyLightGo.SetActive(false);
+		this.fancyLightGo.SetActive(true);
 		yield break;
 	}
 

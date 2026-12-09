@@ -137,7 +137,7 @@ public class QuestSheet : MonoBehaviour
 		this.questSlot = new QuestSlot[this.numQuestSlots];
 		for (int i = 0; i < this.numQuestSlots; i++)
 		{
-			this.questSlot[i] = base.transform.Find("QuestSlot" + (i + 1)).GetComponent<QuestSlot>();
+			this.questSlot[i] = base.transform.Find("QuestSlot" + (i + 1).ToString()).GetComponent<QuestSlot>();
 		}
 		this.questSlotBig = base.transform.Find("QuestSlotBig").GetComponent<QuestSlotBig>();
 		this.quests = this.gc.scriptObject.GetComponent<Quests>();

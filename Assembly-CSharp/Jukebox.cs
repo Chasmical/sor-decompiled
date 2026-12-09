@@ -121,38 +121,40 @@ public class Jukebox : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (!(buttonText == "JukeboxPlay"))
+		if (buttonText != null)
 		{
-			if (!(buttonText == "HackJukebox"))
+			if (!(buttonText == "JukeboxPlay"))
 			{
+				if (buttonText == "HackJukebox")
+				{
+					this.HackJukebox();
+					return;
+				}
+			}
+			else
+			{
+				if (this.jukeboxPlaying)
+				{
+					this.interactingAgent.SayDialogue("JukeboxAlreadyPlaying");
+					this.gc.audioHandler.Play(this, "CantDo");
+					base.StopInteraction();
+					return;
+				}
+				if (base.moneySuccess(buttonPrice))
+				{
+					this.JukeboxPlay(false);
+				}
 				base.StopInteraction();
 				return;
 			}
-			this.HackJukebox();
-			return;
 		}
-		else
-		{
-			if (this.jukeboxPlaying)
-			{
-				this.interactingAgent.SayDialogue("JukeboxAlreadyPlaying");
-				this.gc.audioHandler.Play(this, "CantDo");
-				base.StopInteraction();
-				return;
-			}
-			if (base.moneySuccess(buttonPrice))
-			{
-				this.JukeboxPlay(false);
-			}
-			base.StopInteraction();
-			return;
-		}
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "JukeboxPlay"))
 			{
@@ -228,8 +230,7 @@ public class Jukebox : ObjectReal
 				Agent agent = this.gc.agentList[i];
 				if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.prisoner == 0 && agent.isPlayer == 0)
 				{
-					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
-					agent.SayDialogue("HateMusic_" + num, true);
+					agent.SayDialogue("HateMusic_" + this.gc.Choose<int>(1, 2, new int[] { 3, 4 }).ToString(), true);
 				}
 			}
 			return;

@@ -34,7 +34,7 @@ public class SpawnerPatrolPoint : Spawner
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.patrolPointPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.patrolPointsNest.transform);
 		PatrolPoint component = gameObject.GetComponent<PatrolPoint>();
-		gameObject.name = "PatrolPoint (" + component.UID + ")";
+		gameObject.name = "PatrolPoint (" + component.UID.ToString() + ")";
 		component.patrolNum = this.patrolNum;
 		component.pointNum = this.pointNum;
 		component.startingChunk = this.startingChunk;

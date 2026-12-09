@@ -417,7 +417,7 @@ public class Bullet : PlayfieldObject
 				if (objectReal.bulletsCanPass)
 				{
 					flag2 = false;
-					if (objectReal.objectName == "Window")
+					if (objectReal.isWindow)
 					{
 						if (this.bulletType == bulletStatus.GhostBlaster)
 						{
@@ -438,7 +438,7 @@ public class Bullet : PlayfieldObject
 						}
 					}
 				}
-				else if (this.bulletType == bulletStatus.GhostBlaster && (objectReal.objectName == "Door" || objectReal.objectName == "Window") && objectReal.destroyed)
+				else if (this.bulletType == bulletStatus.GhostBlaster && (objectReal.isDoor || objectReal.isWindow) && objectReal.destroyed)
 				{
 					flag2 = false;
 				}
@@ -509,71 +509,74 @@ public class Bullet : PlayfieldObject
 			if (this.objectReal != null)
 			{
 				string text = this.objectReal.direction;
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-				if (num <= 1778557231U)
+				if (text != null)
 				{
-					if (num <= 937851900U)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num <= 1778557231U)
 					{
-						if (num != 702965234U)
+						if (num <= 937851900U)
 						{
-							if (num == 937851900U)
+							if (num != 702965234U)
 							{
-								if (text == "NE")
+								if (num == 937851900U)
 								{
-									this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+									if (text == "NE")
+									{
+										this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+									}
+								}
+							}
+							else if (text == "NW")
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+							}
+						}
+						else if (num != 1543670565U)
+						{
+							if (num == 1778557231U)
+							{
+								if (text == "SW")
+								{
+									this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
 								}
 							}
 						}
-						else if (text == "NW")
+						else if (text == "SE")
 						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
 						}
 					}
-					else if (num != 1543670565U)
+					else if (num <= 3406561745U)
 					{
-						if (num == 1778557231U)
+						if (num != 3222007936U)
 						{
-							if (text == "SW")
+							if (num == 3406561745U)
 							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+								if (text == "N")
+								{
+									this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+								}
+							}
+						}
+						else if (text == "E")
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+						}
+					}
+					else if (num != 3524005078U)
+					{
+						if (num == 3591115554U)
+						{
+							if (text == "S")
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
 							}
 						}
 					}
-					else if (text == "SE")
+					else if (text == "W")
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
-				}
-				else if (num <= 3406561745U)
-				{
-					if (num != 3222007936U)
-					{
-						if (num == 3406561745U)
-						{
-							if (text == "N")
-							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-							}
-						}
-					}
-					else if (text == "E")
-					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-					}
-				}
-				else if (num != 3524005078U)
-				{
-					if (num == 3591115554U)
-					{
-						if (text == "S")
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
-						}
-					}
-				}
-				else if (text == "W")
-				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
 				vector = this.dirHelper.position - this.tr.position;
@@ -640,71 +643,74 @@ public class Bullet : PlayfieldObject
 			if (this.agent.objectAgent)
 			{
 				string text = this.agent.assignedObjectReal.direction;
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-				if (num <= 1778557231U)
+				if (text != null)
 				{
-					if (num <= 937851900U)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num <= 1778557231U)
 					{
-						if (num != 702965234U)
+						if (num <= 937851900U)
 						{
-							if (num == 937851900U)
+							if (num != 702965234U)
 							{
-								if (text == "NE")
+								if (num == 937851900U)
 								{
-									this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+									if (text == "NE")
+									{
+										this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+									}
+								}
+							}
+							else if (text == "NW")
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+							}
+						}
+						else if (num != 1543670565U)
+						{
+							if (num == 1778557231U)
+							{
+								if (text == "SW")
+								{
+									this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
 								}
 							}
 						}
-						else if (text == "NW")
+						else if (text == "SE")
 						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
 						}
 					}
-					else if (num != 1543670565U)
+					else if (num <= 3406561745U)
 					{
-						if (num == 1778557231U)
+						if (num != 3222007936U)
 						{
-							if (text == "SW")
+							if (num == 3406561745U)
 							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+								if (text == "N")
+								{
+									this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+								}
+							}
+						}
+						else if (text == "E")
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+						}
+					}
+					else if (num != 3524005078U)
+					{
+						if (num == 3591115554U)
+						{
+							if (text == "S")
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
 							}
 						}
 					}
-					else if (text == "SE")
+					else if (text == "W")
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
-				}
-				else if (num <= 3406561745U)
-				{
-					if (num != 3222007936U)
-					{
-						if (num == 3406561745U)
-						{
-							if (text == "N")
-							{
-								this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-							}
-						}
-					}
-					else if (text == "E")
-					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-					}
-				}
-				else if (num != 3524005078U)
-				{
-					if (num == 3591115554U)
-					{
-						if (text == "S")
-						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
-						}
-					}
-				}
-				else if (text == "W")
-				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 				}
 				this.dirHelper.localPosition = new Vector3(0f, 0.32f, 0f);
 				vector = this.dirHelper.position - this.tr.position;
@@ -762,7 +768,7 @@ public class Bullet : PlayfieldObject
 				if (objectReal.bulletsCanPass)
 				{
 					flag = false;
-					if (objectReal.objectName == "Window")
+					if (objectReal.isWindow)
 					{
 						if (this.bulletType == bulletStatus.LeafBlower || this.bulletType == bulletStatus.FireExtinguisher || this.bulletType == bulletStatus.ResearchGun || this.bulletType == bulletStatus.Water || this.bulletType == bulletStatus.Water2)
 						{
@@ -778,6 +784,10 @@ public class Bullet : PlayfieldObject
 							}
 						}
 					}
+				}
+				else if ((objectReal.isDoor || objectReal.isWindow) && (this.bulletType == bulletStatus.Fire || this.bulletType == bulletStatus.LeafBlower || this.bulletType == bulletStatus.FireExtinguisher || this.bulletType == bulletStatus.ResearchGun || this.bulletType == bulletStatus.Water || this.bulletType == bulletStatus.Water2) && objectReal.destroyed)
+				{
+					flag = false;
 				}
 				if (flag && Vector2.Distance(vector2, raycastHit2D.collider.transform.position) < num3)
 				{

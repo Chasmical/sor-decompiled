@@ -215,53 +215,55 @@ public class CloneMachine : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (!(buttonText == "CloneItem"))
+		if (buttonText != null)
 		{
-			if (buttonText == "CloneSelf")
+			if (!(buttonText == "CloneItem"))
 			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true) && base.moneySuccess(buttonPrice))
+				if (buttonText == "CloneSelf")
 				{
-					this.CloneSelf(this.interactingAgent);
+					if (this.interactingAgent.CanHaveMoreFollowers(true) && base.moneySuccess(buttonPrice))
+					{
+						this.CloneSelf(this.interactingAgent);
+					}
+					base.StopInteraction();
+					return;
 				}
-				base.StopInteraction();
+				if (buttonText == "CloneRandomPerson")
+				{
+					bool flag = false;
+					if (this.hiredHackerHacking)
+					{
+						flag = true;
+					}
+					if (this.interactingAgent.CanHaveMoreFollowers(true, false, flag))
+					{
+						this.CloneRandomPerson(this.interactingAgent);
+					}
+					base.StopInteraction();
+					return;
+				}
+			}
+			else
+			{
+				if (this.itemsCloned >= this.itemLimit)
+				{
+					this.interactingAgent.SayDialogue("CloneMachineOut");
+					this.gc.audioHandler.Play(this, "CantDo");
+					base.StopInteraction();
+					return;
+				}
+				this.itemsClonedClient = this.itemsCloned;
+				base.ShowUseOn("CloneItem");
 				return;
 			}
-			if (!(buttonText == "CloneRandomPerson"))
-			{
-				base.StopInteraction();
-				return;
-			}
-			bool flag = false;
-			if (this.hiredHackerHacking)
-			{
-				flag = true;
-			}
-			if (this.interactingAgent.CanHaveMoreFollowers(true, false, flag))
-			{
-				this.CloneRandomPerson(this.interactingAgent);
-			}
-			base.StopInteraction();
-			return;
 		}
-		else
-		{
-			if (this.itemsCloned >= this.itemLimit)
-			{
-				this.interactingAgent.SayDialogue("CloneMachineOut");
-				this.gc.audioHandler.Play(this, "CantDo");
-				base.StopInteraction();
-				return;
-			}
-			this.itemsClonedClient = this.itemsCloned;
-			base.ShowUseOn("CloneItem");
-			return;
-		}
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "CloneSelf"))
 			{

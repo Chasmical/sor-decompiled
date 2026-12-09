@@ -360,51 +360,27 @@ public class StatusEffectDisplay : MonoBehaviour
 						else
 						{
 							Text myText5 = this.textPieces[i].myText;
-							myText5.text = myText5.text + (statusEffect.curTime + 1) + "</color>";
+							myText5.text = myText5.text + (statusEffect.curTime + 1).ToString() + "</color>";
 						}
 						if (statusEffect.statusEffectName.Contains("InDebt"))
 						{
-							Text text2 = this.textPieces[i].myText;
-							text2.text = string.Concat(new object[]
-							{
-								text2.text,
-								" <color=white>$",
-								this.agent.CalculateDebt(),
-								"</color>"
-							});
+							Text myText6 = this.textPieces[i].myText;
+							myText6.text = myText6.text + " <color=white>$" + this.agent.CalculateDebt().ToString() + "</color>";
 						}
 						else if (statusEffect.statusEffectName == "Revenue")
 						{
-							Text text2 = this.textPieces[i].myText;
-							text2.text = string.Concat(new object[]
-							{
-								text2.text,
-								" <color=white>$",
-								this.gc.sessionData.revenueAmount[this.agent.isPlayer - 1],
-								"</color>"
-							});
+							Text myText7 = this.textPieces[i].myText;
+							myText7.text = myText7.text + " <color=white>$" + this.gc.sessionData.revenueAmount[this.agent.isPlayer - 1].ToString() + "</color>";
 						}
 						else if (statusEffect.statusEffectName == "OweCops1")
 						{
-							Text text2 = this.textPieces[i].myText;
-							text2.text = string.Concat(new object[]
-							{
-								text2.text,
-								" <color=white>$",
-								this.agent.determineMoneyCost("PayCops1"),
-								"</color>"
-							});
+							Text myText8 = this.textPieces[i].myText;
+							myText8.text = myText8.text + " <color=white>$" + this.agent.determineMoneyCost("PayCops1").ToString() + "</color>";
 						}
 						else if (statusEffect.statusEffectName == "OweCops2")
 						{
-							Text text2 = this.textPieces[i].myText;
-							text2.text = string.Concat(new object[]
-							{
-								text2.text,
-								" <color=white>$",
-								this.agent.determineMoneyCost("PayCops2"),
-								"</color>"
-							});
+							Text myText9 = this.textPieces[i].myText;
+							myText9.text = myText9.text + " <color=white>$" + this.agent.determineMoneyCost("PayCops2").ToString() + "</color>";
 						}
 						statusEffect.onDisplay = true;
 					}
@@ -428,8 +404,8 @@ public class StatusEffectDisplay : MonoBehaviour
 					if (!flag)
 					{
 						string name2 = this.gc.nameDB.GetName(trait.traitName, "StatusEffect");
-						Text myText6 = this.textPieces[i].myText;
-						myText6.text = myText6.text + "<color=cyan>" + name2 + "</color>";
+						Text myText10 = this.textPieces[i].myText;
+						myText10.text = myText10.text + "<color=cyan>" + name2 + "</color>";
 					}
 				}
 			}
@@ -471,7 +447,7 @@ public class StatusEffectDisplay : MonoBehaviour
 							else
 							{
 								Text text5 = this.statusEffectText;
-								text5.text = text5.text + (statusEffect.curTime + 1) + "</color>\n";
+								text5.text = text5.text + (statusEffect.curTime + 1).ToString() + "</color>\n";
 							}
 							statusEffect.onDisplay = true;
 						}

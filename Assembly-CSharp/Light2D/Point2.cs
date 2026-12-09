@@ -129,7 +129,14 @@ namespace Light2D
 
 		public override string ToString()
 		{
-			return string.Concat(new object[] { "(", this.x, ", ", this.y, ")" });
+			return string.Concat(new string[]
+			{
+				"(",
+				this.x.ToString(),
+				", ",
+				this.y.ToString(),
+				")"
+			});
 		}
 	}
 }

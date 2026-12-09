@@ -868,7 +868,7 @@ public class SpawnerMain : MonoBehaviour
 			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 270f));
 		}
 		Agent component2 = gameObject2.GetComponent<Agent>();
-		gameObject2.name = string.Concat(new object[] { agentType, " (", component2.UID, ")" });
+		gameObject2.name = agentType + " (" + component2.UID.ToString() + ")";
 		component2.agentName = agentType;
 		component2.canHaveSuperSpecialAbility = superSpecial;
 		if (agentType == "Custom" && cameFromAgent != null)
@@ -1090,7 +1090,9 @@ public class SpawnerMain : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("PrisonOpened Error: " + component2);
+			string text = "PrisonOpened Error: ";
+			Agent agent = component2;
+			Debug.LogError(text + ((agent != null) ? agent.ToString() : null));
 		}
 		return component2;
 	}
@@ -1100,15 +1102,16 @@ public class SpawnerMain : MonoBehaviour
 		Agent myAgent = agentInstance.GetComponent<Agent>();
 		yield return null;
 		NetworkServer.Spawn(agentInstance, this.gc.poolsScene.agentAssetId);
-		Debug.LogError(string.Concat(new object[]
-		{
-			"2: ",
-			agentInstance.GetComponent<NetworkIdentity>().netId,
-			" - ",
-			agentInstance,
-			" - ",
-			myAgent.objectNetID
-		}));
+		string[] array = new string[6];
+		array[0] = "2: ";
+		array[1] = agentInstance.GetComponent<NetworkIdentity>().netId.ToString();
+		array[2] = " - ";
+		array[3] = ((agentInstance != null) ? agentInstance.ToString() : null);
+		array[4] = " - ";
+		int num = 5;
+		NetworkInstanceId objectNetID = myAgent.objectNetID;
+		array[num] = objectNetID.ToString();
+		Debug.LogError(string.Concat(array));
 		yield break;
 	}
 
@@ -1189,7 +1192,15 @@ public class SpawnerMain : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "TransformAgent Error in RemoveTrait: ", myAgent, " - ", agentType, " - ", transformationType }));
+			Debug.LogError(string.Concat(new string[]
+			{
+				"TransformAgent Error in RemoveTrait: ",
+				(myAgent != null) ? myAgent.ToString() : null,
+				" - ",
+				agentType,
+				" - ",
+				transformationType
+			}));
 		}
 		myAgent.StartCoroutine(myAgent.JustSpawned());
 		myAgent.agentName = agentType;
@@ -1218,7 +1229,15 @@ public class SpawnerMain : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "TransformAgent SessionData Error: ", myAgent, " - ", agentType, " - ", transformationType }));
+				Debug.LogError(string.Concat(new string[]
+				{
+					"TransformAgent SessionData Error: ",
+					(myAgent != null) ? myAgent.ToString() : null,
+					" - ",
+					agentType,
+					" - ",
+					transformationType
+				}));
 			}
 		}
 		myAgent.SetupAgentStats(transformationType);
@@ -1233,7 +1252,15 @@ public class SpawnerMain : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "TransformAgent HealthBar Error: ", myAgent, " - ", agentType, " - ", transformationType }));
+			Debug.LogError(string.Concat(new string[]
+			{
+				"TransformAgent HealthBar Error: ",
+				(myAgent != null) ? myAgent.ToString() : null,
+				" - ",
+				agentType,
+				" - ",
+				transformationType
+			}));
 		}
 		try
 		{
@@ -1256,7 +1283,15 @@ public class SpawnerMain : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "TransformAgent HairColor Error: ", myAgent, " - ", agentType, " - ", transformationType }));
+			Debug.LogError(string.Concat(new string[]
+			{
+				"TransformAgent HairColor Error: ",
+				(myAgent != null) ? myAgent.ToString() : null,
+				" - ",
+				agentType,
+				" - ",
+				transformationType
+			}));
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -1266,27 +1301,56 @@ public class SpawnerMain : MonoBehaviour
 
 	private void ActionsAfterAgentSpawn(Agent myAgent, PlayfieldObject agentSource, Agent cameFromAgent, string spawnType)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnType);
-		if (num > 1193609346U)
+		if (spawnType != null)
 		{
-			if (num <= 3026692773U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(spawnType);
+			if (num > 1193609346U)
 			{
-				if (num <= 1367205466U)
+				if (num <= 3026692773U)
 				{
-					if (num != 1345573356U)
+					if (num <= 1367205466U)
 					{
-						if (num != 1367205466U)
+						if (num != 1345573356U)
 						{
-							return;
+							if (num != 1367205466U)
+							{
+								return;
+							}
+							if (!(spawnType == "BooUrn"))
+							{
+								return;
+							}
 						}
-						if (!(spawnType == "BooUrn"))
+						else
 						{
+							if (!(spawnType == "PoliceBox"))
+							{
+								return;
+							}
+							myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+							this.gc.audioHandler.Play(myAgent, "Spawn");
+							myAgent.oma.effectsOnSpawn = true;
 							return;
 						}
 					}
+					else if (num != 2560309587U)
+					{
+						if (num != 3026692773U)
+						{
+							return;
+						}
+						if (!(spawnType == "MayorTrigger"))
+						{
+							return;
+						}
+						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+						this.gc.audioHandler.Play(myAgent, "Spawn");
+						myAgent.oma.effectsOnSpawn = true;
+						return;
+					}
 					else
 					{
-						if (!(spawnType == "PoliceBox"))
+						if (!(spawnType == "WarZoneHero"))
 						{
 							return;
 						}
@@ -1296,238 +1360,298 @@ public class SpawnerMain : MonoBehaviour
 						return;
 					}
 				}
-				else if (num != 2560309587U)
+				else if (num <= 3471249398U)
 				{
-					if (num != 3026692773U)
+					if (num != 3159617975U)
 					{
-						return;
-					}
-					if (!(spawnType == "MayorTrigger"))
-					{
-						return;
-					}
-					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-					this.gc.audioHandler.Play(myAgent, "Spawn");
-					myAgent.oma.effectsOnSpawn = true;
-					return;
-				}
-				else
-				{
-					if (!(spawnType == "WarZoneHero"))
-					{
-						return;
-					}
-					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-					this.gc.audioHandler.Play(myAgent, "Spawn");
-					myAgent.oma.effectsOnSpawn = true;
-					return;
-				}
-			}
-			else
-			{
-				if (num > 3471249398U)
-				{
-					if (num != 3605281887U)
-					{
-						if (num != 4094629000U)
+						if (num != 3471249398U)
 						{
-							if (num != 4158547759U)
-							{
-								return;
-							}
-							if (!(spawnType == "Gravestone"))
-							{
-								return;
-							}
-							myAgent.GetComponent<Relationships>();
-							if (cameFromAgent != null && !cameFromAgent.statusEffects.hasTrait("NoOwnCheckOnBreak"))
-							{
-								myAgent.relationships.SetRelHate(cameFromAgent, 5);
-							}
-							myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-							this.gc.audioHandler.Play(myAgent, "Spawn");
-							myAgent.oma.effectsOnSpawn = true;
-							myAgent.SetDefaultGoal("Wander");
-							ObjectReal objectReal = (ObjectReal)agentSource;
-							myAgent.ownerID = objectReal.owner;
-							myAgent.startingChunk = objectReal.startingChunk;
-							myAgent.startingChunkReal = objectReal.startingChunkReal;
-							myAgent.hasStartingChunkReal = true;
-							myAgent.startingSector = objectReal.startingSector;
-							if (cameFromAgent != null)
-							{
-								myAgent.movement.RotateToObject(cameFromAgent);
-							}
-							myAgent.modLeashes = 1;
-							using (List<Agent>.Enumerator enumerator = this.gc.agentList.GetEnumerator())
-							{
-								while (enumerator.MoveNext())
-								{
-									Agent agent = enumerator.Current;
-									if (agent.startingChunk == myAgent.startingChunk)
-									{
-										agent.relationships.SetRelInitial(myAgent, "Aligned");
-										myAgent.relationships.SetRelInitial(agent, "Aligned");
-									}
-								}
-								return;
-							}
-							goto IL_057D;
+							return;
 						}
-						else
+						spawnType == "WarZoneOpponent";
+						return;
+					}
+					else
+					{
+						if (!(spawnType == "FriendPhone"))
 						{
-							if (!(spawnType == "DepossessedAgent"))
+							return;
+						}
+						myAgent.clonedAgent = true;
+						myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+						myAgent.SayDialogue("CloneMachineAgent");
+						if (this.gc.multiplayerMode)
+						{
+							base.StartCoroutine(this.SayDialogueAfterSpawn(myAgent, "CloneMachineAgent"));
+						}
+						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+						this.gc.audioHandler.Play(myAgent, "Spawn");
+						myAgent.oma.effectsOnSpawn = true;
+						myAgent.canGoBetweenLevels = true;
+						for (int i = 0; i < this.gc.agentList.Count; i++)
+						{
+							Agent agent = this.gc.agentList[i];
+							if (agent.opponent == cameFromAgent)
 							{
-								return;
+								myAgent.relationships.SetRelHate(agent, 5);
 							}
-							if (this.gc.multiplayerMode)
+						}
+						myAgent.inventory.DontPlayPickupSounds(true);
+						myAgent.inventory.AddRandWeapon();
+						myAgent.inventory.DontPlayPickupSounds(false);
+						return;
+					}
+				}
+				else if (num != 3605281887U)
+				{
+					if (num != 4094629000U)
+					{
+						if (num != 4158547759U)
+						{
+							return;
+						}
+						if (!(spawnType == "Gravestone"))
+						{
+							return;
+						}
+						myAgent.GetComponent<Relationships>();
+						if (cameFromAgent != null && !cameFromAgent.statusEffects.hasTrait("NoOwnCheckOnBreak"))
+						{
+							myAgent.relationships.SetRelHate(cameFromAgent, 5);
+						}
+						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+						this.gc.audioHandler.Play(myAgent, "Spawn");
+						myAgent.oma.effectsOnSpawn = true;
+						myAgent.SetDefaultGoal("Wander");
+						ObjectReal objectReal = (ObjectReal)agentSource;
+						myAgent.ownerID = objectReal.owner;
+						myAgent.startingChunk = objectReal.startingChunk;
+						myAgent.startingChunkReal = objectReal.startingChunkReal;
+						myAgent.hasStartingChunkReal = true;
+						myAgent.startingSector = objectReal.startingSector;
+						if (cameFromAgent != null)
+						{
+							myAgent.movement.RotateToObject(cameFromAgent);
+						}
+						myAgent.modLeashes = 1;
+						using (List<Agent>.Enumerator enumerator = this.gc.agentList.GetEnumerator())
+						{
+							while (enumerator.MoveNext())
 							{
-								base.StartCoroutine(this.StateIndicatorAfterSpawn(myAgent, "DizzyStarsHigh"));
-								return;
+								Agent agent2 = enumerator.Current;
+								if (agent2.startingChunk == myAgent.startingChunk)
+								{
+									agent2.relationships.SetRelInitial(myAgent, "Aligned");
+									myAgent.relationships.SetRelInitial(agent2, "Aligned");
+								}
 							}
+							return;
 						}
 					}
 					else
 					{
-						if (!(spawnType == "GuardSequence"))
+						if (!(spawnType == "DepossessedAgent"))
 						{
 							return;
 						}
-						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-						this.gc.audioHandler.Play(myAgent, "Spawn");
-						myAgent.guardSequence = true;
-						myAgent.inventory.DontPlayPickupSounds(true);
-						myAgent.inventory.AddRandWeapon();
-						myAgent.inventory.DontPlayPickupSounds(false);
-					}
-					return;
-				}
-				if (num != 3159617975U)
-				{
-					if (num != 3471249398U)
-					{
+						if (this.gc.multiplayerMode)
+						{
+							base.StartCoroutine(this.StateIndicatorAfterSpawn(myAgent, "DizzyStarsHigh"));
+							return;
+						}
 						return;
 					}
-					spawnType == "WarZoneOpponent";
-					return;
 				}
 				else
 				{
-					if (!(spawnType == "FriendPhone"))
+					if (!(spawnType == "GuardSequence"))
 					{
 						return;
 					}
-					myAgent.clonedAgent = true;
-					myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
-					myAgent.SayDialogue("CloneMachineAgent");
-					if (this.gc.multiplayerMode)
-					{
-						base.StartCoroutine(this.SayDialogueAfterSpawn(myAgent, "CloneMachineAgent"));
-					}
 					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 					this.gc.audioHandler.Play(myAgent, "Spawn");
-					myAgent.oma.effectsOnSpawn = true;
-					myAgent.canGoBetweenLevels = true;
-					for (int i = 0; i < this.gc.agentList.Count; i++)
-					{
-						Agent agent2 = this.gc.agentList[i];
-						if (agent2.opponent == cameFromAgent)
-						{
-							myAgent.relationships.SetRelHate(agent2, 5);
-						}
-					}
+					myAgent.guardSequence = true;
 					myAgent.inventory.DontPlayPickupSounds(true);
 					myAgent.inventory.AddRandWeapon();
 					myAgent.inventory.DontPlayPickupSounds(false);
 					return;
 				}
-			}
-			IL_057D:
-			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-			myAgent.oma.effectsOnSpawn = true;
-			myAgent.SetDefaultGoal("WanderInOwnedProperty");
-			TileData tileData = this.gc.tileInfo.GetTileData(myAgent.tr.position);
-			myAgent.ownerID = tileData.owner;
-			foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
-			{
-				if (chunk.chunkID == tileData.chunkID)
+				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+				myAgent.oma.effectsOnSpawn = true;
+				myAgent.SetDefaultGoal("WanderInOwnedProperty");
+				TileData tileData = this.gc.tileInfo.GetTileData(myAgent.tr.position);
+				myAgent.ownerID = tileData.owner;
+				foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
 				{
-					myAgent.startingChunkReal = chunk;
-					myAgent.startingChunk = chunk.chunkID;
-					myAgent.hasStartingChunkReal = true;
+					if (chunk.chunkID == tileData.chunkID)
+					{
+						myAgent.startingChunkReal = chunk;
+						myAgent.startingChunk = chunk.chunkID;
+						myAgent.hasStartingChunkReal = true;
+					}
 				}
-			}
-			if (cameFromAgent != null)
-			{
-				myAgent.movement.RotateToObject(cameFromAgent);
-			}
-			myAgent.modLeashes = 1;
-			return;
-		}
-		if (num <= 137218645U)
-		{
-			if (num <= 93289241U)
-			{
-				if (num != 1332619U)
+				if (cameFromAgent != null)
 				{
-					if (num != 93289241U)
+					myAgent.movement.RotateToObject(cameFromAgent);
+				}
+				myAgent.modLeashes = 1;
+				return;
+			}
+			if (num <= 137218645U)
+			{
+				if (num <= 93289241U)
+				{
+					if (num != 1332619U)
 					{
-						return;
-					}
-					if (!(spawnType == "Necronomicon"))
-					{
-						return;
-					}
-					myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
-					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-					myAgent.oma.effectsOnSpawn = true;
-					myAgent.canGoBetweenLevels = true;
-					for (int j = 0; j < this.gc.agentList.Count; j++)
-					{
-						Agent agent3 = this.gc.agentList[j];
-						if (agent3.opponent == cameFromAgent)
+						if (num != 93289241U)
 						{
-							myAgent.relationships.SetRelHate(agent3, 5);
+							return;
 						}
+						if (!(spawnType == "Necronomicon"))
+						{
+							return;
+						}
+						myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+						myAgent.oma.effectsOnSpawn = true;
+						myAgent.canGoBetweenLevels = true;
+						for (int j = 0; j < this.gc.agentList.Count; j++)
+						{
+							Agent agent3 = this.gc.agentList[j];
+							if (agent3.opponent == cameFromAgent)
+							{
+								myAgent.relationships.SetRelHate(agent3, 5);
+							}
+						}
+						return;
 					}
+					else
+					{
+						if (!(spawnType == "CloneMachine"))
+						{
+							return;
+						}
+						myAgent.clonedAgent = true;
+						myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
+						myAgent.SayDialogue("CloneMachineAgent");
+						if (this.gc.multiplayerMode)
+						{
+							base.StartCoroutine(this.SayDialogueAfterSpawn(myAgent, "CloneMachineAgent"));
+						}
+						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+						this.gc.audioHandler.Play(myAgent, "Spawn");
+						myAgent.oma.effectsOnSpawn = true;
+						myAgent.canGoBetweenLevels = true;
+						myAgent.SetDefaultGoal("WanderFar");
+						myAgent.inventory.DontPlayPickupSounds(true);
+						myAgent.inventory.AddRandWeapon();
+						myAgent.inventory.DontPlayPickupSounds(false);
+						return;
+					}
+				}
+				else if (num != 134955807U)
+				{
+					if (num != 137218645U)
+					{
+						return;
+					}
+					spawnType == "LeftMech";
 					return;
 				}
 				else
 				{
-					if (!(spawnType == "CloneMachine"))
+					if (!(spawnType == "InstallMalware"))
 					{
 						return;
 					}
-					myAgent.clonedAgent = true;
-					myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
-					myAgent.SayDialogue("CloneMachineAgent");
-					if (this.gc.multiplayerMode)
+					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+					this.gc.audioHandler.Play(myAgent, "Spawn");
+					myAgent.oma.effectsOnSpawn = true;
+					return;
+				}
+			}
+			else if (num <= 292450146U)
+			{
+				if (num != 222467740U)
+				{
+					if (num != 292450146U)
 					{
-						base.StartCoroutine(this.SayDialogueAfterSpawn(myAgent, "CloneMachineAgent"));
+						return;
+					}
+					if (!(spawnType == "Hologram"))
+					{
+						return;
+					}
+					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+					this.gc.audioHandler.Play(myAgent, "Spawn");
+					myAgent.oma.effectsOnSpawn = true;
+					return;
+				}
+				else
+				{
+					if (!(spawnType == "MonkeyBarrel"))
+					{
+						return;
+					}
+					myAgent.barrelMonkey = true;
+					myAgent.statusEffects.AddTrait("Diminutive");
+					myAgent.statusEffects.AddStatusEffect("Enraged");
+					myAgent.brainUpdate.activeNextUpdate = true;
+					return;
+				}
+			}
+			else if (num != 500517340U)
+			{
+				if (num != 594865005U)
+				{
+					if (num != 1193609346U)
+					{
+						return;
+					}
+					if (!(spawnType == "SatelliteDish"))
+					{
+						return;
 					}
 					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 					this.gc.audioHandler.Play(myAgent, "Spawn");
 					myAgent.oma.effectsOnSpawn = true;
 					myAgent.canGoBetweenLevels = true;
 					myAgent.SetDefaultGoal("WanderFar");
+					return;
+				}
+				else
+				{
+					if (!(spawnType == "SecretShapeshifter"))
+					{
+						return;
+					}
+					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+					this.gc.audioHandler.Play(myAgent, "Spawn");
+					myAgent.oma.effectsOnSpawn = true;
+					myAgent.canGoBetweenLevels = true;
+					myAgent.mustFlee = true;
+					myAgent.SetDefaultGoal("WanderFar");
+					myAgent.alwaysRun = true;
+					myAgent.oma.mustBeGuilty = true;
+					myAgent.noEnforcerAlert = true;
+					myAgent.StartCoroutine(myAgent.JustSpawnedNoHitbox());
+					InvItem invItem = new InvItem();
+					invItem.invItemName = "Money";
+					invItem.invItemCount = global::UnityEngine.Random.Range(80, 101);
+					invItem.ItemSetup(false);
 					myAgent.inventory.DontPlayPickupSounds(true);
-					myAgent.inventory.AddRandWeapon();
+					myAgent.inventory.AddItem(invItem);
 					myAgent.inventory.DontPlayPickupSounds(false);
+					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+					{
+						myAgent.relationships.SetRelHate(this.gc.playerAgentList[k], 5);
+					}
 					return;
 				}
-			}
-			else if (num != 134955807U)
-			{
-				if (num != 137218645U)
-				{
-					return;
-				}
-				spawnType == "LeftMech";
-				return;
 			}
 			else
 			{
-				if (!(spawnType == "InstallMalware"))
+				if (!(spawnType == "ButlerBot"))
 				{
 					return;
 				}
@@ -1536,96 +1660,6 @@ public class SpawnerMain : MonoBehaviour
 				myAgent.oma.effectsOnSpawn = true;
 				return;
 			}
-		}
-		else if (num <= 292450146U)
-		{
-			if (num != 222467740U)
-			{
-				if (num != 292450146U)
-				{
-					return;
-				}
-				if (!(spawnType == "Hologram"))
-				{
-					return;
-				}
-				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-				this.gc.audioHandler.Play(myAgent, "Spawn");
-				myAgent.oma.effectsOnSpawn = true;
-				return;
-			}
-			else
-			{
-				if (!(spawnType == "MonkeyBarrel"))
-				{
-					return;
-				}
-				myAgent.barrelMonkey = true;
-				myAgent.statusEffects.AddTrait("Diminutive");
-				myAgent.statusEffects.AddStatusEffect("Enraged");
-				myAgent.brainUpdate.activeNextUpdate = true;
-				return;
-			}
-		}
-		else if (num != 500517340U)
-		{
-			if (num != 594865005U)
-			{
-				if (num != 1193609346U)
-				{
-					return;
-				}
-				if (!(spawnType == "SatelliteDish"))
-				{
-					return;
-				}
-				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-				this.gc.audioHandler.Play(myAgent, "Spawn");
-				myAgent.oma.effectsOnSpawn = true;
-				myAgent.canGoBetweenLevels = true;
-				myAgent.SetDefaultGoal("WanderFar");
-				return;
-			}
-			else
-			{
-				if (!(spawnType == "SecretShapeshifter"))
-				{
-					return;
-				}
-				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-				this.gc.audioHandler.Play(myAgent, "Spawn");
-				myAgent.oma.effectsOnSpawn = true;
-				myAgent.canGoBetweenLevels = true;
-				myAgent.mustFlee = true;
-				myAgent.SetDefaultGoal("WanderFar");
-				myAgent.alwaysRun = true;
-				myAgent.oma.mustBeGuilty = true;
-				myAgent.noEnforcerAlert = true;
-				myAgent.StartCoroutine(myAgent.JustSpawnedNoHitbox());
-				InvItem invItem = new InvItem();
-				invItem.invItemName = "Money";
-				invItem.invItemCount = global::UnityEngine.Random.Range(80, 101);
-				invItem.ItemSetup(false);
-				myAgent.inventory.DontPlayPickupSounds(true);
-				myAgent.inventory.AddItem(invItem);
-				myAgent.inventory.DontPlayPickupSounds(false);
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
-				{
-					myAgent.relationships.SetRelHate(this.gc.playerAgentList[k], 5);
-				}
-				return;
-			}
-		}
-		else
-		{
-			if (!(spawnType == "ButlerBot"))
-			{
-				return;
-			}
-			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
-			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.oma.effectsOnSpawn = true;
-			return;
 		}
 	}
 
@@ -1911,7 +1945,7 @@ public class SpawnerMain : MonoBehaviour
 			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 		}
 		ObjectReal component = gameObject2.GetComponent<ObjectReal>();
-		gameObject2.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
+		gameObject2.name = objectType + " (" + component.UID.ToString() + ")";
 		component.objectName = objectType;
 		component.startingChunk = 0;
 		component.startingPosition = component.tr.position;
@@ -2523,11 +2557,11 @@ public class SpawnerMain : MonoBehaviour
 			try
 			{
 				bullet.lightTemp.fancyLightRenderer.enabled = true;
-				goto IL_1853;
+				goto IL_1865;
 			}
 			catch
 			{
-				goto IL_1853;
+				goto IL_1865;
 			}
 		}
 		if (bulletType == bulletStatus.Water)
@@ -2906,11 +2940,11 @@ public class SpawnerMain : MonoBehaviour
 				{
 					bullet.lightTemp.fancyLightRenderer.enabled = true;
 					bullet.lightTemp.fancyLight.bulletChanges = true;
-					goto IL_184B;
+					goto IL_185D;
 				}
 				catch
 				{
-					goto IL_184B;
+					goto IL_185D;
 				}
 			}
 			if (bulletType == bulletStatus.Laser)
@@ -2919,11 +2953,11 @@ public class SpawnerMain : MonoBehaviour
 				{
 					bullet.lightTemp.fancyLightRenderer.enabled = true;
 					bullet.lightTemp.fancyLight.bulletChanges = true;
-					goto IL_184B;
+					goto IL_185D;
 				}
 				catch
 				{
-					goto IL_184B;
+					goto IL_185D;
 				}
 			}
 			bullet.particles = gameObject9;
@@ -2940,12 +2974,14 @@ public class SpawnerMain : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("Bullet has no LightTemp: " + bullet);
+				string text3 = "Bullet has no LightTemp: ";
+				Bullet bullet2 = bullet;
+				Debug.LogError(text3 + ((bullet2 != null) ? bullet2.ToString() : null));
 			}
-			IL_184B:
+			IL_185D:
 			bullet.particles = gameObject9;
 		}
-		IL_1853:
+		IL_1865:
 		MeshRenderer component9 = bullet.spr.GetComponent<MeshRenderer>();
 		if (this.gc.challenges.Contains("RogueVision"))
 		{
@@ -3067,7 +3103,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			explosion.mustHitOnServer = true;
 		}
-		Debug.Log("SpawnExplosion " + explosionNetID);
+		Debug.Log("SpawnExplosion " + explosionNetID.ToString());
 		this.gc.alienFX.ExplosionHit(null);
 		this.gc.ScreenShake(0.5f, 40f, explosion.tr.position, null);
 		explosion.SetupExplosion();
@@ -3399,9 +3435,9 @@ public class SpawnerMain : MonoBehaviour
 						if (this.gc.tileInfo.IsIndoors(fire2.tr.position))
 						{
 							flag8 = true;
-							goto IL_0C31;
+							goto IL_0C55;
 						}
-						goto IL_0C31;
+						goto IL_0C55;
 					}
 					else
 					{
@@ -3411,20 +3447,22 @@ public class SpawnerMain : MonoBehaviour
 							{
 								Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
 								danger.noFlee = true;
-								goto IL_0C31;
+								goto IL_0C55;
 							}
 							catch
 							{
-								Debug.LogError("Fire SpawnDanger Error 1: " + fire2);
-								goto IL_0C31;
+								string text = "Fire SpawnDanger Error 1: ";
+								Fire fire3 = fire2;
+								Debug.LogError(text + ((fire3 != null) ? fire3.ToString() : null));
+								goto IL_0C55;
 							}
 						}
 						if (sourceObject.objectName == "FlameGrate")
 						{
 							fire2.canSpread = false;
-							goto IL_0C31;
+							goto IL_0C55;
 						}
-						goto IL_0C31;
+						goto IL_0C55;
 					}
 				}
 				else
@@ -3442,12 +3480,14 @@ public class SpawnerMain : MonoBehaviour
 								this.gc.agentList[n].pathfindingAI.rePath = true;
 							}
 						}
-						goto IL_0C31;
+						goto IL_0C55;
 					}
 					catch
 					{
-						Debug.LogError("Fire SpawnDanger Error 2: " + fire2);
-						goto IL_0C31;
+						string text2 = "Fire SpawnDanger Error 2: ";
+						Fire fire4 = fire2;
+						Debug.LogError(text2 + ((fire4 != null) ? fire4.ToString() : null));
+						goto IL_0C55;
 					}
 				}
 			}
@@ -3456,19 +3496,21 @@ public class SpawnerMain : MonoBehaviour
 				try
 				{
 					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
-					goto IL_0C31;
+					goto IL_0C55;
 				}
 				catch
 				{
-					Debug.LogError("Fire SpawnDanger Error 3: " + fire2);
-					goto IL_0C31;
+					string text3 = "Fire SpawnDanger Error 3: ";
+					Fire fire5 = fire2;
+					Debug.LogError(text3 + ((fire5 != null) ? fire5.ToString() : null));
+					goto IL_0C55;
 				}
 			}
 			if (!burningObject.CompareTag("Item"))
 			{
 				flag8 = true;
 			}
-			IL_0C31:
+			IL_0C55:
 			if (flag8)
 			{
 				flag7 = true;
@@ -3484,22 +3526,24 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (!(fire2.startingChunkReal.description == "Factory") && !(fire2.startingChunkReal.description == "Hideout"))
 					{
-						goto IL_0D3C;
+						goto IL_0D6C;
 					}
 					flag7 = false;
 					try
 					{
 						Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
-						goto IL_0D3C;
+						goto IL_0D6C;
 					}
 					catch
 					{
-						Debug.LogError("Fire SpawnDanger Error 4: " + fire2);
-						goto IL_0D3C;
+						string text4 = "Fire SpawnDanger Error 4: ";
+						Fire fire6 = fire2;
+						Debug.LogError(text4 + ((fire6 != null) ? fire6.ToString() : null));
+						goto IL_0D6C;
 					}
 				}
 				fire2.hasStartingChunkReal = false;
-				IL_0D3C:
+				IL_0D6C:
 				fire2.getOut = true;
 				if (fire2.startingChunk != 0)
 				{
@@ -3520,16 +3564,18 @@ public class SpawnerMain : MonoBehaviour
 					danger.tr.position = fire2.startingChunkReal.transform.position;
 					danger.curPosition = danger.tr.position;
 					fire2.danger = danger;
-					goto IL_0E2B;
+					goto IL_0E6A;
 				}
 				catch
 				{
-					Debug.LogError("Fire SpawnDanger Error 5: " + fire2);
-					goto IL_0E2B;
+					string text5 = "Fire SpawnDanger Error 5: ";
+					Fire fire7 = fire2;
+					Debug.LogError(text5 + ((fire7 != null) ? fire7.ToString() : null));
+					goto IL_0E6A;
 				}
 			}
 			fire2.hasStartingChunkReal = false;
-			IL_0E2B:
+			IL_0E6A:
 			if (!noObject)
 			{
 				this.SpawnNoise(zero, 1f, null, null, fire2.agent);
@@ -3652,7 +3698,18 @@ public class SpawnerMain : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "Gas SourceObject Error: ", sourceObject, " - ", sourceObject.startingChunkReal, " - ", danger }));
+				string[] array = new string[6];
+				array[0] = "Gas SourceObject Error: ";
+				array[1] = ((sourceObject != null) ? sourceObject.ToString() : null);
+				array[2] = " - ";
+				int num = 3;
+				Chunk startingChunkReal = sourceObject.startingChunkReal;
+				array[num] = ((startingChunkReal != null) ? startingChunkReal.ToString() : null);
+				array[4] = " - ";
+				int num2 = 5;
+				Danger danger2 = danger;
+				array[num2] = ((danger2 != null) ? danger2.ToString() : null);
+				Debug.LogError(string.Concat(array));
 				try
 				{
 					danger.DestroyMe(false);
@@ -3746,7 +3803,7 @@ public class SpawnerMain : MonoBehaviour
 		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
-		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.name = item.invItemName + " (" + item2.UID.ToString() + ")";
 		item2.invItem = item;
 		item2.itemName = item.invItemName;
 		item2.itemCount = item.invItemCount;
@@ -3796,7 +3853,7 @@ public class SpawnerMain : MonoBehaviour
 		CircleCollider2D component2 = item2.GetComponent<CircleCollider2D>();
 		CircleCollider2D component3 = item2.spriteTr.GetComponent<CircleCollider2D>();
 		string colliderSize = item2.invItem.colliderSize;
-		if (!(colliderSize == "Big"))
+		if (colliderSize == null || !(colliderSize == "Big"))
 		{
 			component2.radius = 0.16f;
 			component2.offset = new Vector2(0f, 0f);
@@ -3827,13 +3884,7 @@ public class SpawnerMain : MonoBehaviour
 	private IEnumerator Testt2(GameObject myObject)
 	{
 		yield return null;
-		Debug.LogError(string.Concat(new object[]
-		{
-			"SPAWN: ",
-			myObject,
-			" - ",
-			myObject.GetComponent<NetworkIdentity>().netId
-		}));
+		Debug.LogError("SPAWN: " + ((myObject != null) ? myObject.ToString() : null) + " - " + myObject.GetComponent<NetworkIdentity>().netId.ToString());
 		yield break;
 	}
 
@@ -3861,7 +3912,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
-		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.name = item.invItemName + " (" + item2.UID.ToString() + ")";
 		item2.invItem = item;
 		item.equipped = false;
 		item.autoSortToolbarSlot = -1;
@@ -3962,7 +4013,7 @@ public class SpawnerMain : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Couldn't set highlight for item 1: " + newItem);
+					Debug.LogError("Couldn't set highlight for item 1: " + ((newItem != null) ? newItem.ToString() : null));
 				}
 				try
 				{
@@ -3970,7 +4021,7 @@ public class SpawnerMain : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Couldn't set highlight for item 2: " + newItem);
+					Debug.LogError("Couldn't set highlight for item 2: " + ((newItem != null) ? newItem.ToString() : null));
 				}
 				try
 				{
@@ -3978,14 +4029,14 @@ public class SpawnerMain : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Couldn't set highlight for item 3: " + newItem);
+					Debug.LogError("Couldn't set highlight for item 3: " + ((newItem != null) ? newItem.ToString() : null));
 				}
 				newItem.objectSprite.transform.Find("Highlight").GetComponent<tk2dSprite>().SetSprite(itemImage.spriteId);
 				Debug.LogError("SPAWNN");
 			}
 			catch
 			{
-				Debug.LogError("Couldn't set highlight for item 4: " + newItem);
+				Debug.LogError("Couldn't set highlight for item 4: " + ((newItem != null) ? newItem.ToString() : null));
 			}
 		}
 		if (item.invItemName == "Money")
@@ -4022,7 +4073,7 @@ public class SpawnerMain : MonoBehaviour
 		Item item2 = this.wreckagePrefab.Spawn(vector);
 		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
-		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.name = item.invItemName + " (" + item2.UID.ToString() + ")";
 		item2.invItem = item;
 		item.equipped = false;
 		item2.itemName = item.invItemName;
@@ -4142,13 +4193,7 @@ public class SpawnerMain : MonoBehaviour
 		int num = 3;
 		for (int i = 0; i < num; i++)
 		{
-			string text3 = string.Concat(new object[]
-			{
-				text,
-				text2,
-				"Wreckage",
-				i + 1
-			});
+			string text3 = text + text2 + "Wreckage" + (i + 1).ToString();
 			wreckagePos = new Vector3(wreckagePos.x + global::UnityEngine.Random.Range(-0.32f, 0.32f), wreckagePos.y + global::UnityEngine.Random.Range(-0.32f, 0.32f), 0f);
 			this.SpawnWreckage2(wreckagePos, text3, burnt);
 		}
@@ -4159,7 +4204,7 @@ public class SpawnerMain : MonoBehaviour
 		int num = 5;
 		for (int i = 0; i < num; i++)
 		{
-			string text = objectType + "Wreckage" + (i + 1);
+			string text = objectType + "Wreckage" + (i + 1).ToString();
 			wreckagePos = new Vector3(wreckagePos.x + global::UnityEngine.Random.Range(-0.32f, 0.32f), wreckagePos.y + global::UnityEngine.Random.Range(-0.32f, 0.32f), 0f);
 			this.SpawnWreckage2(wreckagePos, text, burnt);
 		}
@@ -4170,7 +4215,7 @@ public class SpawnerMain : MonoBehaviour
 		int num = 5;
 		for (int i = 0; i < num; i++)
 		{
-			string text = "Giblet" + (i + 1);
+			string text = "Giblet" + (i + 1).ToString();
 			wreckagePos = new Vector3(wreckagePos.x + global::UnityEngine.Random.Range(-0.32f, 0.32f), wreckagePos.y + global::UnityEngine.Random.Range(-0.32f, 0.32f), 0f);
 			this.SpawnWreckage2(wreckagePos, text, false);
 			this.SpawnFloorDecal(wreckagePos, "BloodExplosion");
@@ -4204,7 +4249,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.tr.parent = this.itemTransform;
-		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
+		item2.name = item.invItemName + " (" + item2.UID.ToString() + ")";
 		item2.owner = owner;
 		if (this.gc.multiplayerMode)
 		{
@@ -4268,28 +4313,31 @@ public class SpawnerMain : MonoBehaviour
 		GameObject gameObject = this.floorDecalPrefab.Spawn(vector);
 		tk2dSprite component = gameObject.GetComponent<tk2dSprite>();
 		this.gc.floorDecalsList.Add(gameObject);
-		int num;
-		if (decalType == "Explosion")
+		if (decalType != null)
 		{
-			component.SetSprite("ExplosionDecal");
+			int num;
+			if (decalType == "Explosion")
+			{
+				component.SetSprite("ExplosionDecal");
+				num = global::UnityEngine.Random.Range(0, 4);
+				gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
+				return;
+			}
+			if (decalType == "BloodExplosion")
+			{
+				component.SetSprite("BloodDecal");
+				num = global::UnityEngine.Random.Range(0, 4);
+				gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
+				return;
+			}
+			if (!(decalType == "BloodExplosionGhost"))
+			{
+				return;
+			}
+			component.SetSprite("BloodGhostDecal");
 			num = global::UnityEngine.Random.Range(0, 4);
 			gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
-			return;
 		}
-		if (decalType == "BloodExplosion")
-		{
-			component.SetSprite("BloodDecal");
-			num = global::UnityEngine.Random.Range(0, 4);
-			gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
-			return;
-		}
-		if (!(decalType == "BloodExplosionGhost"))
-		{
-			return;
-		}
-		component.SetSprite("BloodGhostDecal");
-		num = global::UnityEngine.Random.Range(0, 4);
-		gameObject.transform.rotation = Quaternion.Euler(0f, 0f, (float)(num * 90));
 	}
 
 	public Noise SpawnNoise(Vector3 noisePos, float noiseVolume, PlayfieldObject sourceObject, string noiseType)
@@ -4442,19 +4490,36 @@ public class SpawnerMain : MonoBehaviour
 		component.direction = myDir;
 		BoxCollider2D component3 = gameObject.transform.Find("BeltNoWalkZone").GetComponent<BoxCollider2D>();
 		string direction = component.direction;
-		if (!(direction == "N"))
+		if (direction != null)
 		{
-			if (!(direction == "S"))
+			if (!(direction == "N"))
 			{
-				if (!(direction == "E"))
+				if (!(direction == "S"))
 				{
-					if (direction == "W")
+					if (!(direction == "E"))
 					{
-						TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.GetComponent<BoxCollider2D>().bounds.min.x - 0.32f, gameObject.transform.position.y, 0f));
+						if (direction == "W")
+						{
+							TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.GetComponent<BoxCollider2D>().bounds.min.x - 0.32f, gameObject.transform.position.y, 0f));
+							if (tileData.dangerousToWalk || tileData.hole)
+							{
+								component3.size = new Vector2(1.92f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
+								component3.transform.position = new Vector2(component3.transform.position.x - gameObject.GetComponent<BoxCollider2D>().size.x / 2f + 0.96f, component3.transform.position.y);
+							}
+							else
+							{
+								component3.enabled = false;
+								spawnDanger = false;
+							}
+						}
+					}
+					else
+					{
+						TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.GetComponent<BoxCollider2D>().bounds.max.x + 0.32f, gameObject.transform.position.y, 0f));
 						if (tileData.dangerousToWalk || tileData.hole)
 						{
 							component3.size = new Vector2(1.92f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
-							component3.transform.position = new Vector2(component3.transform.position.x - gameObject.GetComponent<BoxCollider2D>().size.x / 2f + 0.96f, component3.transform.position.y);
+							component3.transform.position = new Vector2(component3.transform.position.x + gameObject.GetComponent<BoxCollider2D>().size.x / 2f - 0.96f, component3.transform.position.y);
 						}
 						else
 						{
@@ -4465,11 +4530,11 @@ public class SpawnerMain : MonoBehaviour
 				}
 				else
 				{
-					TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.GetComponent<BoxCollider2D>().bounds.max.x + 0.32f, gameObject.transform.position.y, 0f));
+					TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.transform.position.x, gameObject.GetComponent<BoxCollider2D>().bounds.min.y - 0.32f, 0f));
 					if (tileData.dangerousToWalk || tileData.hole)
 					{
-						component3.size = new Vector2(1.92f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
-						component3.transform.position = new Vector2(component3.transform.position.x + gameObject.GetComponent<BoxCollider2D>().size.x / 2f - 0.96f, component3.transform.position.y);
+						component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, 1.92f);
+						component3.transform.position = new Vector2(component3.transform.position.x, component3.transform.position.y - gameObject.GetComponent<BoxCollider2D>().size.y / 2f + 0.96f);
 					}
 					else
 					{
@@ -4480,31 +4545,17 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else
 			{
-				TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.transform.position.x, gameObject.GetComponent<BoxCollider2D>().bounds.min.y - 0.32f, 0f));
+				TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.transform.position.x, gameObject.GetComponent<BoxCollider2D>().bounds.max.y + 0.32f, 0f));
 				if (tileData.dangerousToWalk || tileData.hole)
 				{
 					component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, 1.92f);
-					component3.transform.position = new Vector2(component3.transform.position.x, component3.transform.position.y - gameObject.GetComponent<BoxCollider2D>().size.y / 2f + 0.96f);
+					component3.transform.position = new Vector2(component3.transform.position.x, component3.transform.position.y + gameObject.GetComponent<BoxCollider2D>().size.y / 2f - 0.96f);
 				}
 				else
 				{
 					component3.enabled = false;
 					spawnDanger = false;
 				}
-			}
-		}
-		else
-		{
-			TileData tileData = this.gc.tileInfo.GetTileData(new Vector3(gameObject.transform.position.x, gameObject.GetComponent<BoxCollider2D>().bounds.max.y + 0.32f, 0f));
-			if (tileData.dangerousToWalk || tileData.hole)
-			{
-				component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, 1.92f);
-				component3.transform.position = new Vector2(component3.transform.position.x, component3.transform.position.y + gameObject.GetComponent<BoxCollider2D>().size.y / 2f - 0.96f);
-			}
-			else
-			{
-				component3.enabled = false;
-				spawnDanger = false;
 			}
 		}
 		component.startingChunk = myChunk.chunkID;
@@ -4599,288 +4650,294 @@ public class SpawnerMain : MonoBehaviour
 			dangerStatus dangerStatus = dangerStatus.None;
 			dangerSizeType dangerSizeType = dangerSizeType.None;
 			float num = 0f;
-			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerType);
-			if (num2 <= 2177518981U)
+			if (dangerType != null)
 			{
-				if (num2 <= 787650411U)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerType);
+				if (num2 <= 2177518981U)
 				{
-					if (num2 <= 423184770U)
+					if (num2 <= 787650411U)
 					{
-						if (num2 != 248996601U)
+						if (num2 <= 423184770U)
 						{
-							if (num2 == 423184770U)
+							if (num2 != 248996601U)
 							{
-								if (dangerType == "Major")
+								if (num2 == 423184770U)
 								{
-									dangerStatus = dangerStatus.Major;
-									num = 0.02f;
-									flag4 = true;
-									if (playfieldObject.isItem)
+									if (dangerType == "Major")
 									{
-										if (playfieldObject.playfieldObjectItem.itemName == "TimeBomb")
+										dangerStatus = dangerStatus.Major;
+										num = 0.02f;
+										flag4 = true;
+										if (playfieldObject.isItem)
+										{
+											if (playfieldObject.playfieldObjectItem.itemName == "TimeBomb")
+											{
+												flag2 = true;
+												flag5 = true;
+											}
+										}
+										else if (playfieldObject.objectName == "BombFalling")
 										{
 											flag2 = true;
-											flag5 = true;
 										}
-									}
-									else if (playfieldObject.objectName == "BombFalling")
-									{
-										flag2 = true;
 									}
 								}
 							}
+							else if (dangerType == "Fire")
+							{
+								dangerStatus = dangerStatus.Fire;
+								num = 0.02f;
+								flag2 = true;
+							}
 						}
-						else if (dangerType == "Fire")
+						else if (num2 != 580612841U)
 						{
-							dangerStatus = dangerStatus.Fire;
-							num = 0.02f;
+							if (num2 == 787650411U)
+							{
+								if (dangerType == "Hole")
+								{
+									dangerStatus = dangerStatus.Hole;
+									num = 0.06f;
+								}
+							}
+						}
+						else if (dangerType == "Targeted")
+						{
+							dangerStatus = dangerStatus.Targeted;
+							num = 0.06f;
 							flag2 = true;
 						}
 					}
-					else if (num2 != 580612841U)
+					else if (num2 <= 961186823U)
 					{
-						if (num2 == 787650411U)
+						if (num2 != 831280331U)
 						{
-							if (dangerType == "Hole")
+							if (num2 == 961186823U)
 							{
-								dangerStatus = dangerStatus.Hole;
-								num = 0.06f;
+								if (dangerType == "ReallyMinor")
+								{
+									dangerStatus = dangerStatus.ReallyMinor;
+									num = 0.1f;
+									flag2 = true;
+								}
+							}
+						}
+						else if (dangerType == "MajorMinor")
+						{
+							dangerStatus = dangerStatus.MajorMinor;
+							num = 0.1f;
+							flag2 = true;
+						}
+					}
+					else if (num2 != 1266644741U)
+					{
+						if (num2 != 2109707945U)
+						{
+							if (num2 == 2177518981U)
+							{
+								if (dangerType == "ConveyorBelt")
+								{
+									dangerStatus = dangerStatus.ConveyorBelt;
+									num = 0.06f;
+								}
+							}
+						}
+						else if (dangerType == "FireSpewer")
+						{
+							dangerStatus = dangerStatus.FireSpewer;
+							num = 0.06f;
+						}
+					}
+					else if (dangerType == "Stop")
+					{
+						dangerStatus = dangerStatus.Stop;
+					}
+				}
+				else if (num2 <= 3355615003U)
+				{
+					if (num2 <= 2529491581U)
+					{
+						if (num2 != 2186407540U)
+						{
+							if (num2 == 2529491581U)
+							{
+								if (dangerType == "Tracks")
+								{
+									dangerStatus = dangerStatus.Tracks;
+									num = 0.06f;
+								}
+							}
+						}
+						else if (dangerType == "SawBlade")
+						{
+							dangerStatus = dangerStatus.SawBlade;
+							num = 0.06f;
+						}
+					}
+					else if (num2 != 2879503106U)
+					{
+						if (num2 == 3355615003U)
+						{
+							if (dangerType == "BadMusic2")
+							{
+								dangerStatus = dangerStatus.BadMusic2;
+								num = 0.02f;
+								flag2 = true;
 							}
 						}
 					}
-					else if (dangerType == "Targeted")
+					else if (dangerType == "Gas")
 					{
-						dangerStatus = dangerStatus.Targeted;
-						num = 0.06f;
+						dangerStatus = dangerStatus.Gas;
+						num = 0.02f;
 						flag2 = true;
 					}
 				}
-				else if (num2 <= 961186823U)
+				else if (num2 <= 3509249358U)
 				{
-					if (num2 != 831280331U)
+					if (num2 != 3372392622U)
 					{
-						if (num2 == 961186823U)
+						if (num2 == 3509249358U)
 						{
-							if (dangerType == "ReallyMinor")
+							if (dangerType == "Minor")
 							{
-								dangerStatus = dangerStatus.ReallyMinor;
+								dangerStatus = dangerStatus.Minor;
 								num = 0.1f;
 								flag2 = true;
 							}
 						}
 					}
-					else if (dangerType == "MajorMinor")
+					else if (dangerType == "BadMusic1")
 					{
-						dangerStatus = dangerStatus.MajorMinor;
-						num = 0.1f;
+						dangerStatus = dangerStatus.BadMusic1;
+						num = 0.02f;
 						flag2 = true;
 					}
 				}
-				else if (num2 != 1266644741U)
+				else if (num2 != 3593819824U)
 				{
-					if (num2 != 2109707945U)
+					if (num2 != 3613922249U)
 					{
-						if (num2 == 2177518981U)
+						if (num2 == 3683128118U)
 						{
-							if (dangerType == "ConveyorBelt")
+							if (dangerType == "Prison")
 							{
-								dangerStatus = dangerStatus.ConveyorBelt;
+								dangerStatus = dangerStatus.Prison;
 								num = 0.06f;
+								flag2 = true;
 							}
 						}
 					}
-					else if (dangerType == "FireSpewer")
+					else if (dangerType == "Haunting")
 					{
-						dangerStatus = dangerStatus.FireSpewer;
+						dangerStatus = dangerStatus.Haunting;
 						num = 0.06f;
+						flag2 = true;
 					}
 				}
-				else if (dangerType == "Stop")
+				else if (dangerType == "Water")
 				{
-					dangerStatus = dangerStatus.Stop;
-				}
-			}
-			else if (num2 <= 3355615003U)
-			{
-				if (num2 <= 2529491581U)
-				{
-					if (num2 != 2186407540U)
-					{
-						if (num2 == 2529491581U)
-						{
-							if (dangerType == "Tracks")
-							{
-								dangerStatus = dangerStatus.Tracks;
-								num = 0.06f;
-							}
-						}
-					}
-					else if (dangerType == "SawBlade")
-					{
-						dangerStatus = dangerStatus.SawBlade;
-						num = 0.06f;
-					}
-				}
-				else if (num2 != 2879503106U)
-				{
-					if (num2 == 3355615003U)
-					{
-						if (dangerType == "BadMusic2")
-						{
-							dangerStatus = dangerStatus.BadMusic2;
-							num = 0.02f;
-							flag2 = true;
-						}
-					}
-				}
-				else if (dangerType == "Gas")
-				{
-					dangerStatus = dangerStatus.Gas;
-					num = 0.02f;
-					flag2 = true;
-				}
-			}
-			else if (num2 <= 3509249358U)
-			{
-				if (num2 != 3372392622U)
-				{
-					if (num2 == 3509249358U)
-					{
-						if (dangerType == "Minor")
-						{
-							dangerStatus = dangerStatus.Minor;
-							num = 0.1f;
-							flag2 = true;
-						}
-					}
-				}
-				else if (dangerType == "BadMusic1")
-				{
-					dangerStatus = dangerStatus.BadMusic1;
-					num = 0.02f;
-					flag2 = true;
-				}
-			}
-			else if (num2 != 3593819824U)
-			{
-				if (num2 != 3613922249U)
-				{
-					if (num2 == 3683128118U)
-					{
-						if (dangerType == "Prison")
-						{
-							dangerStatus = dangerStatus.Prison;
-							num = 0.06f;
-							flag2 = true;
-						}
-					}
-				}
-				else if (dangerType == "Haunting")
-				{
-					dangerStatus = dangerStatus.Haunting;
+					dangerStatus = dangerStatus.Water;
 					num = 0.06f;
 					flag2 = true;
 				}
 			}
-			else if (dangerType == "Water")
+			if (dangerSize != null)
 			{
-				dangerStatus = dangerStatus.Water;
-				num = 0.06f;
-				flag2 = true;
-			}
-			num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerSize);
-			if (num2 <= 3331977788U)
-			{
-				if (num2 <= 1490954098U)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerSize);
+				if (num2 <= 3331977788U)
 				{
-					if (num2 != 163471254U)
+					if (num2 <= 1490954098U)
 					{
-						if (num2 != 810547195U)
+						if (num2 != 163471254U)
 						{
-							if (num2 == 1490954098U)
+							if (num2 != 810547195U)
 							{
-								if (dangerSize == "Normal")
+								if (num2 == 1490954098U)
 								{
-									dangerSizeType = dangerSizeType.Normal;
+									if (dangerSize == "Normal")
+									{
+										dangerSizeType = dangerSizeType.Normal;
+									}
+								}
+							}
+							else if (dangerSize == "None")
+							{
+								dangerSizeType = dangerSizeType.None;
+							}
+						}
+						else if (dangerSize == "Medium")
+						{
+							dangerSizeType = dangerSizeType.Medium;
+						}
+					}
+					else if (num2 != 2584927146U)
+					{
+						if (num2 != 3068673942U)
+						{
+							if (num2 == 3331977788U)
+							{
+								if (dangerSize == "ConveyorBeltSize")
+								{
+									dangerSizeType = dangerSizeType.ConveyorBeltSize;
 								}
 							}
 						}
-						else if (dangerSize == "None")
+						else if (dangerSize == "AnnoyedAgent")
 						{
-							dangerSizeType = dangerSizeType.None;
+							dangerSizeType = dangerSizeType.AnnoyedAgent;
 						}
 					}
-					else if (dangerSize == "Medium")
+					else if (dangerSize == "HoleSize")
 					{
-						dangerSizeType = dangerSizeType.Medium;
+						dangerSizeType = dangerSizeType.HoleSize;
 					}
 				}
-				else if (num2 != 2584927146U)
+				else if (num2 <= 3887788930U)
 				{
-					if (num2 != 3068673942U)
+					if (num2 != 3600641419U)
 					{
-						if (num2 == 3331977788U)
+						if (num2 != 3770541308U)
 						{
-							if (dangerSize == "ConveyorBeltSize")
+							if (num2 == 3887788930U)
 							{
-								dangerSizeType = dangerSizeType.ConveyorBeltSize;
+								if (dangerSize == "Huge")
+								{
+									dangerSizeType = dangerSizeType.Huge;
+								}
+							}
+						}
+						else if (dangerSize == "Spooked")
+						{
+							dangerSizeType = dangerSizeType.Spooked;
+						}
+					}
+					else if (dangerSize == "ChunkSize")
+					{
+						dangerSizeType = dangerSizeType.ChunkSize;
+					}
+				}
+				else if (num2 != 4046660188U)
+				{
+					if (num2 != 4052459348U)
+					{
+						if (num2 == 4137190831U)
+						{
+							if (dangerSize == "ChunkSizePlus")
+							{
+								dangerSizeType = dangerSizeType.ChunkSizePlus;
 							}
 						}
 					}
-					else if (dangerSize == "AnnoyedAgent")
+					else if (dangerSize == "Large")
 					{
-						dangerSizeType = dangerSizeType.AnnoyedAgent;
+						dangerSizeType = dangerSizeType.Large;
 					}
 				}
-				else if (dangerSize == "HoleSize")
+				else if (dangerSize == "Varied")
 				{
-					dangerSizeType = dangerSizeType.HoleSize;
+					dangerSizeType = dangerSizeType.Varied;
 				}
-			}
-			else if (num2 <= 3887788930U)
-			{
-				if (num2 != 3600641419U)
-				{
-					if (num2 != 3770541308U)
-					{
-						if (num2 == 3887788930U)
-						{
-							if (dangerSize == "Huge")
-							{
-								dangerSizeType = dangerSizeType.Huge;
-							}
-						}
-					}
-					else if (dangerSize == "Spooked")
-					{
-						dangerSizeType = dangerSizeType.Spooked;
-					}
-				}
-				else if (dangerSize == "ChunkSize")
-				{
-					dangerSizeType = dangerSizeType.ChunkSize;
-				}
-			}
-			else if (num2 != 4046660188U)
-			{
-				if (num2 != 4052459348U)
-				{
-					if (num2 == 4137190831U)
-					{
-						if (dangerSize == "ChunkSizePlus")
-						{
-							dangerSizeType = dangerSizeType.ChunkSizePlus;
-						}
-					}
-				}
-				else if (dangerSize == "Large")
-				{
-					dangerSizeType = dangerSizeType.Large;
-				}
-			}
-			else if (dangerSize == "Varied")
-			{
-				dangerSizeType = dangerSizeType.Varied;
 			}
 			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
 			Danger danger = this.dangerPrefab;
@@ -4957,384 +5014,391 @@ public class SpawnerMain : MonoBehaviour
 			{
 				danger2.GetComponent<Collider2D>().enabled = true;
 			}
-			num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerSize);
-			if (num2 <= 3600641419U)
+			if (dangerSize != null)
 			{
-				if (num2 <= 2584927146U)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerSize);
+				if (num2 <= 3600641419U)
 				{
-					if (num2 != 163471254U)
+					if (num2 <= 2584927146U)
 					{
-						if (num2 != 1490954098U)
+						if (num2 != 163471254U)
 						{
-							if (num2 == 2584927146U)
+							if (num2 != 1490954098U)
 							{
-								if (dangerSize == "HoleSize")
+								if (num2 == 2584927146U)
 								{
-									danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.GetComponent<BoxCollider2D>().size.x + 1.28f, playfieldObject.GetComponent<BoxCollider2D>().size.y + 1.28f);
-									danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
-									danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
+									if (dangerSize == "HoleSize")
+									{
+										danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.GetComponent<BoxCollider2D>().size.x + 1.28f, playfieldObject.GetComponent<BoxCollider2D>().size.y + 1.28f);
+										danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+										danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
+									}
+								}
+							}
+							else if (dangerSize == "Normal")
+							{
+								danger2.dangerRadius = 0.76f;
+								if (!flag2 || flag5)
+								{
+									danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 								}
 							}
 						}
-						else if (dangerSize == "Normal")
+						else if (dangerSize == "Medium")
 						{
-							danger2.dangerRadius = 0.76f;
+							danger2.dangerRadius = 1f;
 							if (!flag2 || flag5)
 							{
 								danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 							}
 						}
 					}
-					else if (dangerSize == "Medium")
+					else if (num2 != 3068673942U)
 					{
-						danger2.dangerRadius = 1f;
+						if (num2 != 3331977788U)
+						{
+							if (num2 == 3600641419U)
+							{
+								if (dangerSize == "ChunkSize")
+								{
+									if (playfieldObject.startingChunkReal.shape < 5)
+									{
+										danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 10.24f);
+									}
+									else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
+									{
+										danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 20.48f);
+									}
+									else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
+									{
+										danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 10.24f);
+									}
+									else if (playfieldObject.startingChunkReal.shape == 6)
+									{
+										danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
+									}
+									danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+									danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
+									for (int i = 0; i < this.gc.agentList.Count; i++)
+									{
+										if (this.gc.agentList[i].startingChunk == playfieldObject.startingChunk)
+										{
+											this.gc.agentList[i].brainUpdate.activeNextUpdate = true;
+										}
+									}
+								}
+							}
+						}
+						else if (dangerSize == "ConveyorBeltSize")
+						{
+							ConveyorBelt conveyorBelt = (ConveyorBelt)playfieldObject;
+							danger2.GetComponent<BoxCollider2D>().size = new Vector2(conveyorBelt.noWalkZone.size.x, conveyorBelt.noWalkZone.size.y);
+							danger2.transform.position = conveyorBelt.noWalkZone.transform.position;
+							danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+							danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
+						}
+					}
+					else if (dangerSize == "AnnoyedAgent")
+					{
+						if (playfieldObject.startingChunkReal.shape < 5)
+						{
+							danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 10.24f);
+						}
+						else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
+						{
+							danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 20.48f);
+						}
+						else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
+						{
+							danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 10.24f);
+						}
+						else if (playfieldObject.startingChunkReal.shape == 6)
+						{
+							danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
+						}
+						danger2.tr.position = playfieldObject.startingChunkReal.transform.position;
+						danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+						danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
+					}
+				}
+				else if (num2 <= 4046660188U)
+				{
+					if (num2 != 3770541308U)
+					{
+						if (num2 != 3887788930U)
+						{
+							if (num2 == 4046660188U)
+							{
+								if (dangerSize == "Varied")
+								{
+									danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
+									danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
+									danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
+								}
+							}
+						}
+						else if (dangerSize == "Huge")
+						{
+							danger2.dangerRadius = 6f;
+							if (!flag2 || flag5)
+							{
+								danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+							}
+						}
+					}
+					else if (dangerSize == "Spooked")
+					{
+						danger2.dangerRadius = 10.24f;
 						if (!flag2 || flag5)
 						{
 							danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 						}
 					}
 				}
-				else if (num2 != 3068673942U)
+				else if (num2 != 4052459348U)
 				{
-					if (num2 != 3331977788U)
+					if (num2 != 4122990421U)
 					{
-						if (num2 == 3600641419U)
+						if (num2 == 4137190831U)
 						{
-							if (dangerSize == "ChunkSize")
+							if (dangerSize == "ChunkSizePlus")
 							{
 								if (playfieldObject.startingChunkReal.shape < 5)
 								{
-									danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 10.24f);
+									danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.24f, 20.24f);
 								}
 								else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
 								{
-									danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 20.48f);
+									danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.24f, 30.48f);
 								}
 								else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
 								{
-									danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 10.24f);
+									danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 20.24f);
 								}
 								else if (playfieldObject.startingChunkReal.shape == 6)
 								{
-									danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
+									danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 30.48f);
 								}
 								danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
 								danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
-								for (int i = 0; i < this.gc.agentList.Count; i++)
+								for (int j = 0; j < this.gc.agentList.Count; j++)
 								{
-									if (this.gc.agentList[i].startingChunk == playfieldObject.startingChunk)
+									if (this.gc.agentList[j].startingChunk == playfieldObject.startingChunk)
 									{
-										this.gc.agentList[i].brainUpdate.activeNextUpdate = true;
+										this.gc.agentList[j].brainUpdate.activeNextUpdate = true;
 									}
 								}
 							}
 						}
 					}
-					else if (dangerSize == "ConveyorBeltSize")
+					else if (dangerSize == "TrackSize")
 					{
-						ConveyorBelt conveyorBelt = (ConveyorBelt)playfieldObject;
-						danger2.GetComponent<BoxCollider2D>().size = new Vector2(conveyorBelt.noWalkZone.size.x, conveyorBelt.noWalkZone.size.y);
-						danger2.transform.position = conveyorBelt.noWalkZone.transform.position;
+						danger2.GetComponent<BoxCollider2D>().size = new Vector2(this.gc.loadLevel.levelSizePixels, 1.28f);
+						danger2.tr.position = new Vector2(this.gc.loadLevel.levelSizePixels / 2f, playfieldObject.tr.position.y);
 						danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
 						danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
 					}
 				}
-				else if (dangerSize == "AnnoyedAgent")
+				else if (dangerSize == "Large")
 				{
-					if (playfieldObject.startingChunkReal.shape < 5)
-					{
-						danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 10.24f);
-					}
-					else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
-					{
-						danger2.GetComponent<BoxCollider2D>().size = new Vector2(10.24f, 20.48f);
-					}
-					else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
-					{
-						danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 10.24f);
-					}
-					else if (playfieldObject.startingChunkReal.shape == 6)
-					{
-						danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
-					}
-					danger2.tr.position = playfieldObject.startingChunkReal.transform.position;
-					danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
-					danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
-				}
-			}
-			else if (num2 <= 4046660188U)
-			{
-				if (num2 != 3770541308U)
-				{
-					if (num2 != 3887788930U)
-					{
-						if (num2 == 4046660188U)
-						{
-							if (dangerSize == "Varied")
-							{
-								danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
-								danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
-								danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
-							}
-						}
-					}
-					else if (dangerSize == "Huge")
-					{
-						danger2.dangerRadius = 6f;
-						if (!flag2 || flag5)
-						{
-							danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
-						}
-					}
-				}
-				else if (dangerSize == "Spooked")
-				{
-					danger2.dangerRadius = 10.24f;
+					danger2.dangerRadius = 1.6f;
 					if (!flag2 || flag5)
 					{
 						danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
 					}
 				}
 			}
-			else if (num2 != 4052459348U)
-			{
-				if (num2 != 4122990421U)
-				{
-					if (num2 == 4137190831U)
-					{
-						if (dangerSize == "ChunkSizePlus")
-						{
-							if (playfieldObject.startingChunkReal.shape < 5)
-							{
-								danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.24f, 20.24f);
-							}
-							else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 0)
-							{
-								danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.24f, 30.48f);
-							}
-							else if (playfieldObject.startingChunkReal.shape == 5 && playfieldObject.startingChunkReal.chunkRotate == 1)
-							{
-								danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 20.24f);
-							}
-							else if (playfieldObject.startingChunkReal.shape == 6)
-							{
-								danger2.GetComponent<BoxCollider2D>().size = new Vector2(30.48f, 30.48f);
-							}
-							danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
-							danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
-							for (int j = 0; j < this.gc.agentList.Count; j++)
-							{
-								if (this.gc.agentList[j].startingChunk == playfieldObject.startingChunk)
-								{
-									this.gc.agentList[j].brainUpdate.activeNextUpdate = true;
-								}
-							}
-						}
-					}
-				}
-				else if (dangerSize == "TrackSize")
-				{
-					danger2.GetComponent<BoxCollider2D>().size = new Vector2(this.gc.loadLevel.levelSizePixels, 1.28f);
-					danger2.tr.position = new Vector2(this.gc.loadLevel.levelSizePixels / 2f, playfieldObject.tr.position.y);
-					danger2.dangerHalfWidth = danger2.GetComponent<BoxCollider2D>().size.x / 2f;
-					danger2.dangerHalfHeight = danger2.GetComponent<BoxCollider2D>().size.y / 2f;
-				}
-			}
-			else if (dangerSize == "Large")
-			{
-				danger2.dangerRadius = 1.6f;
-				if (!flag2 || flag5)
-				{
-					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
-				}
-			}
 			danger2.curPosition = danger2.tr.position;
-			num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerType);
-			if (num2 <= 2177518981U)
+			if (dangerType != null)
 			{
-				if (num2 <= 787650411U)
+				uint num2 = <PrivateImplementationDetails>.ComputeStringHash(dangerType);
+				if (num2 <= 2177518981U)
 				{
-					if (num2 <= 423184770U)
+					if (num2 <= 787650411U)
 					{
-						if (num2 != 248996601U)
+						if (num2 <= 423184770U)
 						{
-							if (num2 == 423184770U)
+							if (num2 != 248996601U)
 							{
-								if (dangerType == "Major")
+								if (num2 == 423184770U)
 								{
-									danger2.dangerHate = 5;
-									if (danger2.item == null)
+									if (dangerType == "Major")
 									{
-										base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
-									}
-									else if (danger2.item.itemName == "TimeBomb")
-									{
-										danger2.dangerHate = 0;
+										danger2.dangerHate = 5;
+										if (danger2.item == null)
+										{
+											base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+										}
+										else if (danger2.item.itemName == "TimeBomb")
+										{
+											danger2.dangerHate = 0;
+										}
 									}
 								}
 							}
+							else if (dangerType == "Fire")
+							{
+								danger2.dangerHate = 5;
+								base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+							}
 						}
-						else if (dangerType == "Fire")
+						else if (num2 != 580612841U)
 						{
-							danger2.dangerHate = 5;
-							base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+							if (num2 == 787650411U)
+							{
+								if (dangerType == "Hole")
+								{
+									danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+									base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+								}
+							}
+						}
+						else if (dangerType == "Targeted")
+						{
+							danger2.timer = 15f;
+							if (dangerSize == "Spooked")
+							{
+								int num3 = 2;
+								if (playfieldObject.playfieldObjectAgent != null && playfieldObject.playfieldObjectAgent.ghost)
+								{
+									num3 = 60;
+								}
+								danger2.timer = (float)num3;
+							}
+							else if (dangerSize == "AnnoyedAgent")
+							{
+								danger2.timer = 10f;
+							}
+							danger2.dangerTargets.Add(dangerTarget);
 						}
 					}
-					else if (num2 != 580612841U)
+					else if (num2 <= 961186823U)
 					{
-						if (num2 == 787650411U)
+						if (num2 != 831280331U)
 						{
-							if (dangerType == "Hole")
+							if (num2 == 961186823U)
+							{
+								if (dangerType == "ReallyMinor")
+								{
+									danger2.timer = 3f;
+								}
+							}
+						}
+						else if (!(dangerType == "MajorMinor"))
+						{
+						}
+					}
+					else if (num2 != 2109707945U)
+					{
+						if (num2 == 2177518981U)
+						{
+							if (dangerType == "ConveyorBelt")
 							{
 								danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 								base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 							}
 						}
 					}
-					else if (dangerType == "Targeted")
-					{
-						danger2.timer = 15f;
-						if (dangerSize == "Spooked")
-						{
-							int num3 = 2;
-							if (playfieldObject.playfieldObjectAgent != null && playfieldObject.playfieldObjectAgent.ghost)
-							{
-								num3 = 60;
-							}
-							danger2.timer = (float)num3;
-						}
-						else if (dangerSize == "AnnoyedAgent")
-						{
-							danger2.timer = 10f;
-						}
-						danger2.dangerTargets.Add(dangerTarget);
-					}
-				}
-				else if (num2 <= 961186823U)
-				{
-					if (num2 != 831280331U)
-					{
-						if (num2 == 961186823U)
-						{
-							if (dangerType == "ReallyMinor")
-							{
-								danger2.timer = 3f;
-							}
-						}
-					}
-					else if (!(dangerType == "MajorMinor"))
-					{
-					}
-				}
-				else if (num2 != 2109707945U)
-				{
-					if (num2 == 2177518981U)
-					{
-						if (dangerType == "ConveyorBelt")
-						{
-							danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
-							base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
-						}
-					}
-				}
-				else if (dangerType == "FireSpewer")
-				{
-					danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
-				}
-			}
-			else if (num2 <= 3355615003U)
-			{
-				if (num2 <= 2529491581U)
-				{
-					if (num2 != 2186407540U)
-					{
-						if (num2 == 2529491581U)
-						{
-							if (dangerType == "Tracks")
-							{
-								danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 2000;
-								base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
-							}
-						}
-					}
-					else if (dangerType == "SawBlade")
+					else if (dangerType == "FireSpewer")
 					{
 						danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
 						base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 					}
 				}
-				else if (num2 != 2879503106U)
+				else if (num2 <= 3355615003U)
 				{
-					if (num2 == 3355615003U)
+					if (num2 <= 2529491581U)
 					{
-						if (dangerType == "BadMusic2")
+						if (num2 != 2186407540U)
 						{
-							danger2.dangerHate = 5;
+							if (num2 == 2529491581U)
+							{
+								if (dangerType == "Tracks")
+								{
+									danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 2000;
+									base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+								}
+							}
+						}
+						else if (dangerType == "SawBlade")
+						{
+							danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
 							base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 						}
 					}
-				}
-				else if (dangerType == "Gas")
-				{
-					danger2.dangerHate = 5;
-					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
-				}
-			}
-			else if (num2 <= 3509249358U)
-			{
-				if (num2 != 3372392622U)
-				{
-					if (num2 == 3509249358U)
+					else if (num2 != 2879503106U)
 					{
-						if (dangerType == "Minor")
+						if (num2 == 3355615003U)
 						{
-							danger2.timer = 7f;
+							if (dangerType == "BadMusic2")
+							{
+								danger2.dangerHate = 5;
+								base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+							}
 						}
 					}
-				}
-				else if (dangerType == "BadMusic1")
-				{
-					danger2.dangerHate = 5;
-					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
-				}
-			}
-			else if (num2 != 3593819824U)
-			{
-				if (num2 != 3613922249U)
-				{
-					if (num2 == 3683128118U)
+					else if (dangerType == "Gas")
 					{
-						if (dangerType == "Prison")
-						{
-							danger2.timer = 15f;
-							ObjectReal objectReal = (ObjectReal)playfieldObject;
-							danger2.prison = objectReal.prisonObject;
-						}
+						danger2.dangerHate = 5;
+						base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 					}
 				}
-				else if (dangerType == "Haunting")
+				else if (num2 <= 3509249358U)
 				{
-					danger2.timer = 10f;
+					if (num2 != 3372392622U)
+					{
+						if (num2 == 3509249358U)
+						{
+							if (dangerType == "Minor")
+							{
+								danger2.timer = 7f;
+							}
+						}
+					}
+					else if (dangerType == "BadMusic1")
+					{
+						danger2.dangerHate = 5;
+						base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+					}
+				}
+				else if (num2 != 3593819824U)
+				{
+					if (num2 != 3613922249U)
+					{
+						if (num2 == 3683128118U)
+						{
+							if (dangerType == "Prison")
+							{
+								danger2.timer = 15f;
+								ObjectReal objectReal = (ObjectReal)playfieldObject;
+								danger2.prison = objectReal.prisonObject;
+							}
+						}
+					}
+					else if (dangerType == "Haunting")
+					{
+						danger2.timer = 10f;
+						base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+					}
+				}
+				else if (dangerType == "Water")
+				{
+					danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				}
-			}
-			else if (dangerType == "Water")
-			{
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
-				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 			}
 			if (!this.gc.loadComplete && danger2 == null)
 			{
-				Debug.LogError(string.Concat(new object[]
-				{
-					"Returning Null Danger 1: ",
-					playfieldObject,
-					" - ",
-					playfieldObject.hasDanger.ToString(),
-					" - ",
-					playfieldObject.danger
-				}));
+				string[] array = new string[6];
+				array[0] = "Returning Null Danger 1: ";
+				array[1] = ((playfieldObject != null) ? playfieldObject.ToString() : null);
+				array[2] = " - ";
+				array[3] = playfieldObject.hasDanger.ToString();
+				array[4] = " - ";
+				int num4 = 5;
+				Danger danger3 = playfieldObject.danger;
+				array[num4] = ((danger3 != null) ? danger3.ToString() : null);
+				Debug.LogError(string.Concat(array));
 			}
 			return danger2;
 		}
@@ -5378,29 +5442,31 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (!this.gc.loadComplete)
 			{
-				Debug.LogError(string.Concat(new object[]
-				{
-					"Returning Null Danger 2: ",
-					playfieldObject,
-					" - ",
-					playfieldObject.hasDanger.ToString(),
-					" - ",
-					playfieldObject.danger
-				}));
+				string[] array2 = new string[6];
+				array2[0] = "Returning Null Danger 2: ";
+				array2[1] = ((playfieldObject != null) ? playfieldObject.ToString() : null);
+				array2[2] = " - ";
+				array2[3] = playfieldObject.hasDanger.ToString();
+				array2[4] = " - ";
+				int num5 = 5;
+				Danger danger4 = playfieldObject.danger;
+				array2[num5] = ((danger4 != null) ? danger4.ToString() : null);
+				Debug.LogError(string.Concat(array2));
 			}
 			return null;
 		}
 		if (!this.gc.loadComplete)
 		{
-			Debug.LogError(string.Concat(new object[]
-			{
-				"Returning Null Danger 3: ",
-				playfieldObject,
-				" - ",
-				playfieldObject.hasDanger.ToString(),
-				" - ",
-				playfieldObject.danger
-			}));
+			string[] array3 = new string[6];
+			array3[0] = "Returning Null Danger 3: ";
+			array3[1] = ((playfieldObject != null) ? playfieldObject.ToString() : null);
+			array3[2] = " - ";
+			array3[3] = playfieldObject.hasDanger.ToString();
+			array3[4] = " - ";
+			int num6 = 5;
+			Danger danger5 = playfieldObject.danger;
+			array3[num6] = ((danger5 != null) ? danger5.ToString() : null);
+			Debug.LogError(string.Concat(array3));
 		}
 		return null;
 	}
@@ -5558,7 +5624,7 @@ public class SpawnerMain : MonoBehaviour
 
 	public void SetLightRealDetails(LightReal lightReal, GameObject lightRealInstance, int startingChunk, Chunk myChunk, int lightSize, int lightSizeMedX, int lightSizeMedY, string lightRealName)
 	{
-		lightRealInstance.name = string.Concat(new object[] { lightRealName, " (", lightReal.lightRealID, ")" });
+		lightRealInstance.name = lightRealName + " (" + lightReal.lightRealID.ToString() + ")";
 		lightReal.startingChunk = startingChunk;
 		lightReal.startingChunkReal = myChunk;
 		this.gc.lightRealsAmbientList.Add(lightReal);
@@ -5587,257 +5653,260 @@ public class SpawnerMain : MonoBehaviour
 	public Color GetLightColor(string lightRealName)
 	{
 		LightReal lightReal = new LightReal();
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(lightRealName);
-		if (num <= 1679888457U)
+		if (lightRealName != null)
 		{
-			if (num <= 832023591U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(lightRealName);
+			if (num <= 1679888457U)
 			{
-				if (num <= 355952194U)
+				if (num <= 832023591U)
 				{
-					if (num != 55430253U)
+					if (num <= 355952194U)
 					{
-						if (num != 268259257U)
+						if (num != 55430253U)
 						{
-							if (num == 355952194U)
+							if (num != 268259257U)
 							{
-								if (lightRealName == "DefaultLight")
+								if (num == 355952194U)
 								{
-									lightReal.lightReal2Color = this.defaultColor;
+									if (lightRealName == "DefaultLight")
+									{
+										lightReal.lightReal2Color = this.defaultColor;
+									}
+								}
+							}
+							else if (lightRealName == "PurpleLight")
+							{
+								lightReal.lightReal2Color = this.purpleColor;
+							}
+						}
+						else if (lightRealName == "PoolLight")
+						{
+							if (this.gc.levelTheme == 5)
+							{
+								lightReal.lightReal2Color = this.poolColorLighter;
+							}
+							else
+							{
+								lightReal.lightReal2Color = this.poolColor;
+							}
+						}
+					}
+					else if (num != 458189418U)
+					{
+						if (num != 806209435U)
+						{
+							if (num == 832023591U)
+							{
+								if (lightRealName == "CyanGreenLight")
+								{
+									lightReal.lightReal2Color = this.cyanGreenColor;
 								}
 							}
 						}
-						else if (lightRealName == "PurpleLight")
+						else if (lightRealName == "OfficeLight")
 						{
-							lightReal.lightReal2Color = this.purpleColor;
+							lightReal.lightReal2Color = this.whiteColor;
 						}
 					}
-					else if (lightRealName == "PoolLight")
-					{
-						if (this.gc.levelTheme == 5)
-						{
-							lightReal.lightReal2Color = this.poolColorLighter;
-						}
-						else
-						{
-							lightReal.lightReal2Color = this.poolColor;
-						}
-					}
-				}
-				else if (num != 458189418U)
-				{
-					if (num != 806209435U)
-					{
-						if (num == 832023591U)
-						{
-							if (lightRealName == "CyanGreenLight")
-							{
-								lightReal.lightReal2Color = this.cyanGreenColor;
-							}
-						}
-					}
-					else if (lightRealName == "OfficeLight")
+					else if (lightRealName == "WhiteLight")
 					{
 						lightReal.lightReal2Color = this.whiteColor;
 					}
 				}
-				else if (lightRealName == "WhiteLight")
+				else if (num <= 1001176802U)
 				{
-					lightReal.lightReal2Color = this.whiteColor;
-				}
-			}
-			else if (num <= 1001176802U)
-			{
-				if (num != 863146725U)
-				{
-					if (num != 907423005U)
+					if (num != 863146725U)
 					{
-						if (num == 1001176802U)
+						if (num != 907423005U)
 						{
-							if (lightRealName == "LakeLight")
+							if (num == 1001176802U)
 							{
-								lightReal.lightReal2Color = this.lakeColor;
+								if (lightRealName == "LakeLight")
+								{
+									lightReal.lightReal2Color = this.lakeColor;
+								}
+							}
+						}
+						else if (lightRealName == "HospitalLight")
+						{
+							if (this.gc.levelTheme == 5)
+							{
+								lightReal.lightReal2Color = this.homeColorMayorVillage;
+							}
+							else
+							{
+								lightReal.lightReal2Color = this.whiteColor;
 							}
 						}
 					}
-					else if (lightRealName == "HospitalLight")
+					else if (lightRealName == "LightBlueLight")
 					{
 						if (this.gc.levelTheme == 5)
+						{
+							lightReal.lightReal2Color = this.lightBlueColorMayorVillage;
+						}
+						else
+						{
+							lightReal.lightReal2Color = this.lightBlueColor;
+						}
+					}
+				}
+				else if (num <= 1221834103U)
+				{
+					if (num != 1157996274U)
+					{
+						if (num == 1221834103U)
+						{
+							if (lightRealName == "TVStationLight")
+							{
+								lightReal.lightReal2Color = this.mallColor;
+							}
+						}
+					}
+					else if (lightRealName == "HomeLight")
+					{
+						if (this.gc.levelTheme == 4)
+						{
+							lightReal.lightReal2Color = this.homeColorUptown;
+						}
+						else if (this.gc.levelTheme == 5)
 						{
 							lightReal.lightReal2Color = this.homeColorMayorVillage;
 						}
 						else
 						{
-							lightReal.lightReal2Color = this.whiteColor;
+							lightReal.lightReal2Color = this.homeColor;
 						}
 					}
 				}
-				else if (lightRealName == "LightBlueLight")
+				else if (num != 1395725534U)
 				{
-					if (this.gc.levelTheme == 5)
+					if (num == 1679888457U)
 					{
-						lightReal.lightReal2Color = this.lightBlueColorMayorVillage;
-					}
-					else
-					{
-						lightReal.lightReal2Color = this.lightBlueColor;
-					}
-				}
-			}
-			else if (num <= 1221834103U)
-			{
-				if (num != 1157996274U)
-				{
-					if (num == 1221834103U)
-					{
-						if (lightRealName == "TVStationLight")
+						if (lightRealName == "FireStationLight")
 						{
-							lightReal.lightReal2Color = this.mallColor;
+							lightReal.lightReal2Color = this.fireStationColor;
 						}
 					}
 				}
-				else if (lightRealName == "HomeLight")
-				{
-					if (this.gc.levelTheme == 4)
-					{
-						lightReal.lightReal2Color = this.homeColorUptown;
-					}
-					else if (this.gc.levelTheme == 5)
-					{
-						lightReal.lightReal2Color = this.homeColorMayorVillage;
-					}
-					else
-					{
-						lightReal.lightReal2Color = this.homeColor;
-					}
-				}
-			}
-			else if (num != 1395725534U)
-			{
-				if (num == 1679888457U)
-				{
-					if (lightRealName == "FireStationLight")
-					{
-						lightReal.lightReal2Color = this.fireStationColor;
-					}
-				}
-			}
-			else if (lightRealName == "CyanLight")
-			{
-				lightReal.lightReal2Color = this.cyanColor;
-			}
-		}
-		else if (num <= 3093290816U)
-		{
-			if (num <= 2733482997U)
-			{
-				if (num != 1937555909U)
-				{
-					if (num != 2467292407U)
-					{
-						if (num == 2733482997U)
-						{
-							if (lightRealName == "ZooLight")
-							{
-								lightReal.lightReal2Color = this.zooColor;
-							}
-						}
-					}
-					else if (lightRealName == "BlueLight")
-					{
-						lightReal.lightReal2Color = this.blueColor;
-					}
-				}
-				else if (lightRealName == "MallLight")
-				{
-					lightReal.lightReal2Color = this.mallColor;
-				}
-			}
-			else if (num <= 2894130822U)
-			{
-				if (num != 2823561047U)
-				{
-					if (num == 2894130822U)
-					{
-						if (lightRealName == "ArenaRingLight")
-						{
-							lightReal.lightReal2Color = this.arenaRingColor;
-						}
-					}
-				}
-				else if (lightRealName == "PinkLight")
-				{
-					lightReal.lightReal2Color = this.pinkColor;
-				}
-			}
-			else if (num != 2918440852U)
-			{
-				if (num == 3093290816U)
-				{
-					if (lightRealName == "RedLight")
-					{
-						lightReal.lightReal2Color = this.redColor;
-					}
-				}
-			}
-			else if (lightRealName == "PrivateClubLight")
-			{
-				lightReal.lightReal2Color = this.privateClubColor;
-			}
-		}
-		else if (num <= 3527811288U)
-		{
-			if (num != 3097783145U)
-			{
-				if (num != 3346490634U)
-				{
-					if (num == 3527811288U)
-					{
-						if (lightRealName == "LabLight")
-						{
-							lightReal.lightReal2Color = this.labColor;
-						}
-					}
-				}
-				else if (lightRealName == "GraveyardLight")
+				else if (lightRealName == "CyanLight")
 				{
 					lightReal.lightReal2Color = this.cyanColor;
 				}
 			}
-			else if (lightRealName == "KitchenLight")
+			else if (num <= 3093290816U)
 			{
-				lightReal.lightReal2Color = this.whiteColor;
-			}
-		}
-		else if (num <= 3680037088U)
-		{
-			if (num != 3641341425U)
-			{
-				if (num == 3680037088U)
+				if (num <= 2733482997U)
 				{
-					if (lightRealName == "GreenLight")
+					if (num != 1937555909U)
 					{
-						lightReal.lightReal2Color = this.greenColor;
+						if (num != 2467292407U)
+						{
+							if (num == 2733482997U)
+							{
+								if (lightRealName == "ZooLight")
+								{
+									lightReal.lightReal2Color = this.zooColor;
+								}
+							}
+						}
+						else if (lightRealName == "BlueLight")
+						{
+							lightReal.lightReal2Color = this.blueColor;
+						}
+					}
+					else if (lightRealName == "MallLight")
+					{
+						lightReal.lightReal2Color = this.mallColor;
+					}
+				}
+				else if (num <= 2894130822U)
+				{
+					if (num != 2823561047U)
+					{
+						if (num == 2894130822U)
+						{
+							if (lightRealName == "ArenaRingLight")
+							{
+								lightReal.lightReal2Color = this.arenaRingColor;
+							}
+						}
+					}
+					else if (lightRealName == "PinkLight")
+					{
+						lightReal.lightReal2Color = this.pinkColor;
+					}
+				}
+				else if (num != 2918440852U)
+				{
+					if (num == 3093290816U)
+					{
+						if (lightRealName == "RedLight")
+						{
+							lightReal.lightReal2Color = this.redColor;
+						}
+					}
+				}
+				else if (lightRealName == "PrivateClubLight")
+				{
+					lightReal.lightReal2Color = this.privateClubColor;
+				}
+			}
+			else if (num <= 3527811288U)
+			{
+				if (num != 3097783145U)
+				{
+					if (num != 3346490634U)
+					{
+						if (num == 3527811288U)
+						{
+							if (lightRealName == "LabLight")
+							{
+								lightReal.lightReal2Color = this.labColor;
+							}
+						}
+					}
+					else if (lightRealName == "GraveyardLight")
+					{
+						lightReal.lightReal2Color = this.cyanColor;
+					}
+				}
+				else if (lightRealName == "KitchenLight")
+				{
+					lightReal.lightReal2Color = this.whiteColor;
+				}
+			}
+			else if (num <= 3680037088U)
+			{
+				if (num != 3641341425U)
+				{
+					if (num == 3680037088U)
+					{
+						if (lightRealName == "GreenLight")
+						{
+							lightReal.lightReal2Color = this.greenColor;
+						}
+					}
+				}
+				else if (lightRealName == "BankLight")
+				{
+					lightReal.lightReal2Color = this.whiteColor;
+				}
+			}
+			else if (num != 3817477411U)
+			{
+				if (num == 3893076098U)
+				{
+					if (lightRealName == "PinkWhiteLight")
+					{
+						lightReal.lightReal2Color = this.pinkWhiteColor;
 					}
 				}
 			}
-			else if (lightRealName == "BankLight")
+			else if (lightRealName == "FarmLight")
 			{
-				lightReal.lightReal2Color = this.whiteColor;
+				lightReal.lightReal2Color = this.homeColor;
 			}
-		}
-		else if (num != 3817477411U)
-		{
-			if (num == 3893076098U)
-			{
-				if (lightRealName == "PinkWhiteLight")
-				{
-					lightReal.lightReal2Color = this.pinkWhiteColor;
-				}
-			}
-		}
-		else if (lightRealName == "FarmLight")
-		{
-			lightReal.lightReal2Color = this.homeColor;
 		}
 		return lightReal.lightReal2Color;
 	}
@@ -5867,669 +5936,672 @@ public class SpawnerMain : MonoBehaviour
 		bool flag = false;
 		string text = "";
 		float num = 0f;
-		uint num2 = <PrivateImplementationDetails>.ComputeStringHash(effectType);
-		if (num2 <= 2292684416U)
+		if (effectType != null)
 		{
-			if (num2 <= 867715522U)
+			uint num2 = <PrivateImplementationDetails>.ComputeStringHash(effectType);
+			if (num2 <= 2292684416U)
 			{
-				if (num2 <= 568186629U)
+				if (num2 <= 867715522U)
 				{
-					if (num2 <= 402114958U)
+					if (num2 <= 568186629U)
 					{
-						if (num2 <= 239086663U)
+						if (num2 <= 402114958U)
 						{
-							if (num2 != 96576166U)
+							if (num2 <= 239086663U)
 							{
-								if (num2 == 239086663U)
+								if (num2 != 96576166U)
 								{
-									if (effectType == "WaterExplosion")
+									if (num2 == 239086663U)
+									{
+										if (effectType == "WaterExplosion")
+										{
+											Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+											gameObject = this.particleWaterExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+										}
+									}
+								}
+								else if (effectType == "Smoke")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+							else if (num2 != 248996601U)
+							{
+								if (num2 == 402114958U)
+								{
+									if (effectType == "ExplosionBig")
 									{
 										Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-										gameObject = this.particleWaterExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+										gameObject = this.particleExplosionBigPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 									}
 								}
 							}
-							else if (effectType == "Smoke")
+							else if (effectType == "Fire")
 							{
 								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								gameObject = this.particleFirePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 							}
 						}
-						else if (num2 != 248996601U)
+						else if (num2 <= 406711966U)
 						{
-							if (num2 == 402114958U)
+							if (num2 != 405967334U)
 							{
-								if (effectType == "ExplosionBig")
+								if (num2 == 406711966U)
+								{
+									if (effectType == "BulletHit")
+									{
+										Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+										gameObject = this.particleBulletHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+									}
+								}
+							}
+							else if (effectType == "ObjectDestroyedSmoke")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleObjectDestroyedSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+						else if (num2 != 545003966U)
+						{
+							if (num2 == 568186629U)
+							{
+								if (effectType == "ObjectDestroyed")
 								{
 									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-									gameObject = this.particleExplosionBigPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+									gameObject = this.particleObjectDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 								}
 							}
 						}
-						else if (effectType == "Fire")
+						else if (effectType == "BulletTrailShrinkRay")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleFirePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-						}
-					}
-					else if (num2 <= 406711966U)
-					{
-						if (num2 != 405967334U)
-						{
-							if (num2 == 406711966U)
-							{
-								if (effectType == "BulletHit")
-								{
-									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-									gameObject = this.particleBulletHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-								}
-							}
-						}
-						else if (effectType == "ObjectDestroyedSmoke")
-						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleObjectDestroyedSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-						}
-					}
-					else if (num2 != 545003966U)
-					{
-						if (num2 == 568186629U)
-						{
-							if (effectType == "ObjectDestroyed")
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleObjectDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-							}
-						}
-					}
-					else if (effectType == "BulletTrailShrinkRay")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBulletTrailShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-						flag = true;
-						text = "BulletTrail";
-					}
-				}
-				else if (num2 <= 783827427U)
-				{
-					if (num2 <= 685545391U)
-					{
-						if (num2 != 620861746U)
-						{
-							if (num2 == 685545391U)
-							{
-								if (effectType == "BulletHitMindControl")
-								{
-									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-									gameObject = this.particleBulletHitMindControlPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-								}
-							}
-						}
-						else if (effectType == "ExplosionEMP")
-						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleExplosionEMPPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-						}
-					}
-					else if (num2 != 767049808U)
-					{
-						if (num2 == 783827427U)
-						{
-							if (effectType == "SecurityCamBeam4")
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleSecurityCamBeam4Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-							}
-						}
-					}
-					else if (effectType == "SecurityCamBeam5")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleSecurityCamBeam5Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-					}
-				}
-				else if (num2 <= 823678629U)
-				{
-					if (num2 != 817382665U)
-					{
-						if (num2 == 823678629U)
-						{
-							if (effectType == "FireBarrel")
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleFireBarrelPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-							}
-						}
-					}
-					else if (effectType == "SecurityCamBeam6")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleSecurityCamBeam6Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-					}
-				}
-				else if (num2 != 834031750U)
-				{
-					if (num2 == 867715522U)
-					{
-						if (effectType == "SecurityCamBeam3")
-						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleSecurityCamBeam3Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-						}
-					}
-				}
-				else if (effectType == "BloodHitYellowMed")
-				{
-					if (this.gc.bloodEnabled)
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBloodHitYellowMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-					}
-				}
-			}
-			else if (num2 <= 1745558449U)
-			{
-				if (num2 <= 1323767035U)
-				{
-					if (num2 <= 1105491581U)
-					{
-						if (num2 != 884493141U)
-						{
-							if (num2 == 1105491581U)
-							{
-								if (effectType == "ExplosionMindControl")
-								{
-									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-									gameObject = this.particleExplosionMindControlPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-								}
-							}
-						}
-						else if (effectType == "SecurityCamBeam2")
-						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleSecurityCamBeam2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-						}
-					}
-					else if (num2 != 1312678937U)
-					{
-						if (num2 == 1323767035U)
-						{
-							if (effectType == "BulletTrailZombieSpit")
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleBulletTrailZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-								flag = true;
-								text = "BulletTrail";
-							}
-						}
-					}
-					else if (effectType == "BulletHitShrinkRay")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBulletHitShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-					}
-				}
-				else if (num2 <= 1490183722U)
-				{
-					if (num2 != 1424466523U)
-					{
-						if (num2 == 1490183722U)
-						{
-							if (effectType == "BulletTrailLaser")
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleBulletTrailLaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-								flag = true;
-								text = "BulletTrail";
-							}
-						}
-					}
-					else if (effectType == "ExplosionRidiculous")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleExplosionRidiculousPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-					}
-				}
-				else if (num2 != 1617178693U)
-				{
-					if (num2 == 1745558449U)
-					{
-						if (effectType == "MeleeTrail")
-						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleMeleeTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-						}
-					}
-				}
-				else if (effectType == "SecurityCamBeam")
-				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleSecurityCamBeamPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-				}
-			}
-			else if (num2 <= 1985464176U)
-			{
-				if (num2 <= 1808458280U)
-				{
-					if (num2 != 1771388324U)
-					{
-						if (num2 == 1808458280U)
-						{
-							if (effectType == "Hack")
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleHackPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-							}
-						}
-					}
-					else if (effectType == "BulletTrailFreezeRay")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBulletTrailFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-						flag = true;
-						text = "BulletTrail";
-					}
-				}
-				else if (num2 != 1834181671U)
-				{
-					if (num2 == 1985464176U)
-					{
-						if (effectType == "BloodHitYellow")
-						{
-							if (this.gc.bloodEnabled)
-							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleBloodHitYellowPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-							}
-						}
-					}
-				}
-				else if (effectType == "BloodHitLarge")
-				{
-					if (this.gc.bloodEnabled)
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBloodHitLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-					}
-				}
-			}
-			else if (num2 <= 2156727442U)
-			{
-				if (num2 != 2112484714U)
-				{
-					if (num2 == 2156727442U)
-					{
-						if (effectType == "BulletTrailTaser")
-						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBulletTrailTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							gameObject = this.particleBulletTrailShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 							flag = true;
 							text = "BulletTrail";
 						}
 					}
-				}
-				else if (effectType == "LeafBlower")
-				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleLeafBlowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-				}
-			}
-			else if (num2 != 2220640784U)
-			{
-				if (num2 != 2247580618U)
-				{
-					if (num2 == 2292684416U)
+					else if (num2 <= 783827427U)
 					{
-						if (effectType == "Explosion")
+						if (num2 <= 685545391U)
+						{
+							if (num2 != 620861746U)
+							{
+								if (num2 == 685545391U)
+								{
+									if (effectType == "BulletHitMindControl")
+									{
+										Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+										gameObject = this.particleBulletHitMindControlPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+									}
+								}
+							}
+							else if (effectType == "ExplosionEMP")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleExplosionEMPPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+						else if (num2 != 767049808U)
+						{
+							if (num2 == 783827427U)
+							{
+								if (effectType == "SecurityCamBeam4")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleSecurityCamBeam4Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+						}
+						else if (effectType == "SecurityCamBeam5")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							gameObject = this.particleSecurityCamBeam5Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						}
+					}
+					else if (num2 <= 823678629U)
+					{
+						if (num2 != 817382665U)
+						{
+							if (num2 == 823678629U)
+							{
+								if (effectType == "FireBarrel")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleFireBarrelPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+						}
+						else if (effectType == "SecurityCamBeam6")
+						{
+							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+							gameObject = this.particleSecurityCamBeam6Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						}
+					}
+					else if (num2 != 834031750U)
+					{
+						if (num2 == 867715522U)
+						{
+							if (effectType == "SecurityCamBeam3")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleSecurityCamBeam3Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+					}
+					else if (effectType == "BloodHitYellowMed")
+					{
+						if (this.gc.bloodEnabled)
+						{
+							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+							gameObject = this.particleBloodHitYellowMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 						}
 					}
 				}
-				else if (effectType == "SmokePuffs")
+				else if (num2 <= 1745558449U)
 				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleSmokePuffsPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-				}
-			}
-			else if (effectType == "BulletTrailClear")
-			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-				gameObject = this.particleBulletTrailClearPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-				flag = true;
-				text = "BulletTrail";
-			}
-		}
-		else if (num2 <= 3344906481U)
-		{
-			if (num2 <= 2884094085U)
-			{
-				if (num2 <= 2572286605U)
-				{
-					if (num2 <= 2496841503U)
+					if (num2 <= 1323767035U)
 					{
-						if (num2 != 2318271486U)
+						if (num2 <= 1105491581U)
 						{
-							if (num2 == 2496841503U)
+							if (num2 != 884493141U)
 							{
-								if (effectType == "BulletTrailGhostBlaster")
+								if (num2 == 1105491581U)
+								{
+									if (effectType == "ExplosionMindControl")
+									{
+										Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+										gameObject = this.particleExplosionMindControlPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+									}
+								}
+							}
+							else if (effectType == "SecurityCamBeam2")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleSecurityCamBeam2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+						else if (num2 != 1312678937U)
+						{
+							if (num2 == 1323767035U)
+							{
+								if (effectType == "BulletTrailZombieSpit")
 								{
 									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-									gameObject = this.particleBulletTrailGhostBlasterPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+									gameObject = this.particleBulletTrailZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 									flag = true;
 									text = "BulletTrail";
 								}
 							}
 						}
-						else if (effectType == "AirParticles")
+						else if (effectType == "BulletHitShrinkRay")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleAirParticlesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							gameObject = this.particleBulletHitShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 						}
 					}
-					else if (num2 != 2556981773U)
+					else if (num2 <= 1490183722U)
 					{
-						if (num2 == 2572286605U)
+						if (num2 != 1424466523U)
 						{
-							if (effectType == "OozeExplosion")
+							if (num2 == 1490183722U)
+							{
+								if (effectType == "BulletTrailLaser")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleBulletTrailLaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+									flag = true;
+									text = "BulletTrail";
+								}
+							}
+						}
+						else if (effectType == "ExplosionRidiculous")
+						{
+							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+							gameObject = this.particleExplosionRidiculousPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						}
+					}
+					else if (num2 != 1617178693U)
+					{
+						if (num2 == 1745558449U)
+						{
+							if (effectType == "MeleeTrail")
 							{
 								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleOozeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								gameObject = this.particleMeleeTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 							}
 						}
 					}
-					else if (effectType == "ExplosionStomp")
+					else if (effectType == "SecurityCamBeam")
 					{
 						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleExplosionStompPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						gameObject = this.particleSecurityCamBeamPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 					}
 				}
-				else if (num2 <= 2740372271U)
+				else if (num2 <= 1985464176U)
 				{
-					if (num2 != 2691140062U)
+					if (num2 <= 1808458280U)
 					{
-						if (num2 == 2740372271U)
+						if (num2 != 1771388324U)
 						{
-							if (effectType == "BulletHitFreezeRay")
+							if (num2 == 1808458280U)
 							{
-								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleBulletHitFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+								if (effectType == "Hack")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleHackPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+						}
+						else if (effectType == "BulletTrailFreezeRay")
+						{
+							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+							gameObject = this.particleBulletTrailFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							flag = true;
+							text = "BulletTrail";
+						}
+					}
+					else if (num2 != 1834181671U)
+					{
+						if (num2 == 1985464176U)
+						{
+							if (effectType == "BloodHitYellow")
+							{
+								if (this.gc.bloodEnabled)
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleBloodHitYellowPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+								}
 							}
 						}
 					}
-					else if (effectType == "BloodExplosion")
+					else if (effectType == "BloodHitLarge")
 					{
 						if (this.gc.bloodEnabled)
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBloodExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							gameObject = this.particleBloodHitLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 						}
 					}
 				}
-				else if (num2 != 2879503106U)
+				else if (num2 <= 2156727442U)
 				{
-					if (num2 == 2884094085U)
+					if (num2 != 2112484714U)
 					{
-						if (effectType == "BloodExplosionGhost")
+						if (num2 == 2156727442U)
 						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBloodExplosionGhostPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							if (effectType == "BulletTrailTaser")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBulletTrailTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+								flag = true;
+								text = "BulletTrail";
+							}
 						}
 					}
+					else if (effectType == "LeafBlower")
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleLeafBlowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
 				}
-				else if (effectType == "Gas")
+				else if (num2 != 2220640784U)
+				{
+					if (num2 != 2247580618U)
+					{
+						if (num2 == 2292684416U)
+						{
+							if (effectType == "Explosion")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+					}
+					else if (effectType == "SmokePuffs")
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleSmokePuffsPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
+				}
+				else if (effectType == "BulletTrailClear")
 				{
 					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleGasPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = this.particleBulletTrailClearPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+					flag = true;
+					text = "BulletTrail";
 				}
 			}
-			else if (num2 <= 3259444872U)
+			else if (num2 <= 3344906481U)
 			{
-				if (num2 <= 3015316750U)
+				if (num2 <= 2884094085U)
 				{
-					if (num2 != 2932357720U)
+					if (num2 <= 2572286605U)
 					{
-						if (num2 == 3015316750U)
+						if (num2 <= 2496841503U)
 						{
-							if (effectType == "ExplosionWarp")
+							if (num2 != 2318271486U)
+							{
+								if (num2 == 2496841503U)
+								{
+									if (effectType == "BulletTrailGhostBlaster")
+									{
+										Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+										gameObject = this.particleBulletTrailGhostBlasterPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+										flag = true;
+										text = "BulletTrail";
+									}
+								}
+							}
+							else if (effectType == "AirParticles")
 							{
 								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleExplosionWarpPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								gameObject = this.particleAirParticlesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+						else if (num2 != 2556981773U)
+						{
+							if (num2 == 2572286605U)
+							{
+								if (effectType == "OozeExplosion")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleOozeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+						}
+						else if (effectType == "ExplosionStomp")
+						{
+							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+							gameObject = this.particleExplosionStompPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						}
+					}
+					else if (num2 <= 2740372271U)
+					{
+						if (num2 != 2691140062U)
+						{
+							if (num2 == 2740372271U)
+							{
+								if (effectType == "BulletHitFreezeRay")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleBulletHitFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+								}
+							}
+						}
+						else if (effectType == "BloodExplosion")
+						{
+							if (this.gc.bloodEnabled)
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBloodExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 							}
 						}
 					}
-					else if (effectType == "BloodHit")
+					else if (num2 != 2879503106U)
 					{
-						if (this.gc.bloodEnabled)
+						if (num2 == 2884094085U)
 						{
-							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBloodHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							if (effectType == "BloodExplosionGhost")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBloodExplosionGhostPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
 						}
 					}
-				}
-				else if (num2 != 3033830214U)
-				{
-					if (num2 == 3259444872U)
+					else if (effectType == "Gas")
 					{
-						if (effectType == "BulletTrailMindControl")
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleGasPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
+				}
+				else if (num2 <= 3259444872U)
+				{
+					if (num2 <= 3015316750U)
+					{
+						if (num2 != 2932357720U)
 						{
+							if (num2 == 3015316750U)
+							{
+								if (effectType == "ExplosionWarp")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleExplosionWarpPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+						}
+						else if (effectType == "BloodHit")
+						{
+							if (this.gc.bloodEnabled)
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBloodHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							}
+						}
+					}
+					else if (num2 != 3033830214U)
+					{
+						if (num2 == 3259444872U)
+						{
+							if (effectType == "BulletTrailMindControl")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBulletTrailMindControlPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+								flag = true;
+								text = "BulletTrail";
+							}
+						}
+					}
+					else if (effectType == "ResearchGun")
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleResearchGunPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
+				}
+				else if (num2 <= 3320115570U)
+				{
+					if (num2 != 3313243823U)
+					{
+						if (num2 == 3320115570U)
+						{
+							if (effectType == "SlimeExplosion")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleSlimeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							}
+						}
+					}
+					else if (effectType == "ExplosionHuge")
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleExplosionHugePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
+				}
+				else if (num2 != 3331497272U)
+				{
+					if (num2 == 3344906481U)
+					{
+						if (effectType == "BulletTrailTranquilizer")
+						{
+							Debug.LogError("TRANQ");
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBulletTrailMindControlPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 							flag = true;
 							text = "BulletTrail";
 						}
 					}
 				}
-				else if (effectType == "ResearchGun")
+				else if (effectType == "Spawn")
 				{
 					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleResearchGunPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = this.particleSpawnPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 				}
 			}
-			else if (num2 <= 3320115570U)
+			else if (num2 <= 3767583228U)
 			{
-				if (num2 != 3313243823U)
+				if (num2 <= 3492573993U)
 				{
-					if (num2 == 3320115570U)
+					if (num2 <= 3395415790U)
 					{
-						if (effectType == "SlimeExplosion")
+						if (num2 != 3371870767U)
+						{
+							if (num2 == 3395415790U)
+							{
+								if (effectType == "Hack2")
+								{
+									Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+									gameObject = this.particleHack2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								}
+							}
+						}
+						else if (effectType == "Flamethrower")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleSlimeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							gameObject = this.particleFlamethrowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 						}
 					}
-				}
-				else if (effectType == "ExplosionHuge")
-				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleExplosionHugePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-				}
-			}
-			else if (num2 != 3331497272U)
-			{
-				if (num2 == 3344906481U)
-				{
-					if (effectType == "BulletTrailTranquilizer")
+					else if (num2 != 3421847490U)
 					{
-						Debug.LogError("TRANQ");
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-						flag = true;
-						text = "BulletTrail";
-					}
-				}
-			}
-			else if (effectType == "Spawn")
-			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-				gameObject = this.particleSpawnPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-			}
-		}
-		else if (num2 <= 3767583228U)
-		{
-			if (num2 <= 3492573993U)
-			{
-				if (num2 <= 3395415790U)
-				{
-					if (num2 != 3371870767U)
-					{
-						if (num2 == 3395415790U)
+						if (num2 == 3492573993U)
 						{
-							if (effectType == "Hack2")
+							if (effectType == "MusicNotes")
 							{
 								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-								gameObject = this.particleHack2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+								gameObject = this.particleMusicNotesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 							}
 						}
 					}
-					else if (effectType == "Flamethrower")
+					else if (effectType == "BulletHitZombieSpit")
 					{
 						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleFlamethrowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						gameObject = this.particleBulletHitZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 					}
 				}
-				else if (num2 != 3421847490U)
+				else if (num2 <= 3621537829U)
 				{
-					if (num2 == 3492573993U)
+					if (num2 != 3560242610U)
 					{
-						if (effectType == "MusicNotes")
+						if (num2 == 3621537829U)
+						{
+							if (effectType == "BloodTrail")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBloodTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							}
+						}
+					}
+					else if (effectType == "ExplosionDizzy")
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleExplosionDizzyPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
+				}
+				else if (num2 != 3640982990U)
+				{
+					if (num2 == 3767583228U)
+					{
+						if (effectType == "BulletHitTranquilizer")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleMusicNotesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+							gameObject = this.particleBulletHitTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 						}
 					}
 				}
-				else if (effectType == "BulletHitZombieSpit")
+				else if (effectType == "BloodHitMed")
 				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleBulletHitZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+					if (this.gc.bloodEnabled)
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleBloodHitMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+					}
 				}
 			}
-			else if (num2 <= 3621537829U)
+			else if (num2 <= 4044126204U)
 			{
-				if (num2 != 3560242610U)
+				if (num2 <= 3879129549U)
 				{
-					if (num2 == 3621537829U)
+					if (num2 != 3791256871U)
 					{
-						if (effectType == "BloodTrail")
+						if (num2 == 3879129549U)
+						{
+							if (effectType == "BulletHitTaser")
+							{
+								Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+								gameObject = this.particleBulletHitTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							}
+						}
+					}
+					else if (effectType == "ExplosionPowerSap")
+					{
+						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+						gameObject = this.particleExplosionPowerSapPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					}
+				}
+				else if (num2 != 3956415794U)
+				{
+					if (num2 == 4044126204U)
+					{
+						if (effectType == "WallDestroyed")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBloodTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							gameObject = this.particleWallDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 						}
 					}
 				}
-				else if (effectType == "ExplosionDizzy")
+				else if (effectType == "FireExtinguisher")
 				{
 					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleExplosionDizzyPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = this.particleFireExtinguisherPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 				}
 			}
-			else if (num2 != 3640982990U)
+			else if (num2 <= 4138954805U)
 			{
-				if (num2 == 3767583228U)
+				if (num2 != 4069135677U)
 				{
-					if (effectType == "BulletHitTranquilizer")
+					if (num2 == 4138954805U)
 					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBulletHitTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-					}
-				}
-			}
-			else if (effectType == "BloodHitMed")
-			{
-				if (this.gc.bloodEnabled)
-				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleBloodHitMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-				}
-			}
-		}
-		else if (num2 <= 4044126204U)
-		{
-			if (num2 <= 3879129549U)
-			{
-				if (num2 != 3791256871U)
-				{
-					if (num2 == 3879129549U)
-					{
-						if (effectType == "BulletHitTaser")
+						if (effectType == "WaterSpray")
 						{
 							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-							gameObject = this.particleBulletHitTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+							gameObject = this.particleWaterSprayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 						}
 					}
 				}
-				else if (effectType == "ExplosionPowerSap")
+				else if (effectType == "Electrocution")
 				{
 					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleExplosionPowerSapPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+					gameObject = this.particleElectrocutionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 				}
 			}
-			else if (num2 != 3956415794U)
+			else if (num2 != 4235408447U)
 			{
-				if (num2 == 4044126204U)
+				if (num2 != 4271297631U)
 				{
-					if (effectType == "WallDestroyed")
+					if (num2 == 4287478437U)
+					{
+						if (effectType == "BulletHitLaser")
+						{
+							Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
+							gameObject = this.particleBulletHitLaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+						}
+					}
+				}
+				else if (effectType == "BloodHitYellowLarge")
+				{
+					if (this.gc.bloodEnabled)
 					{
 						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleWallDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+						gameObject = this.particleBloodHitYellowLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 					}
 				}
 			}
-			else if (effectType == "FireExtinguisher")
+			else if (effectType == "BulletTrail")
 			{
 				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-				gameObject = this.particleFireExtinguisherPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+				gameObject = this.particleBulletTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+				flag = true;
+				text = "BulletTrail";
 			}
-		}
-		else if (num2 <= 4138954805U)
-		{
-			if (num2 != 4069135677U)
-			{
-				if (num2 == 4138954805U)
-				{
-					if (effectType == "WaterSpray")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleWaterSprayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
-					}
-				}
-			}
-			else if (effectType == "Electrocution")
-			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-				gameObject = this.particleElectrocutionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-			}
-		}
-		else if (num2 != 4235408447U)
-		{
-			if (num2 != 4271297631U)
-			{
-				if (num2 == 4287478437U)
-				{
-					if (effectType == "BulletHitLaser")
-					{
-						Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-						gameObject = this.particleBulletHitLaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-					}
-				}
-			}
-			else if (effectType == "BloodHitYellowLarge")
-			{
-				if (this.gc.bloodEnabled)
-				{
-					Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-					gameObject = this.particleBloodHitYellowLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-				}
-			}
-		}
-		else if (effectType == "BulletTrail")
-		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
-			gameObject = this.particleBulletTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
-			flag = true;
-			text = "BulletTrail";
 		}
 		if (gameObject != null)
 		{
@@ -6565,18 +6637,21 @@ public class SpawnerMain : MonoBehaviour
 			uianim.tr.SetParent(this.UIAnimTransform);
 			uianim.hasSetParent = true;
 		}
-		if (!(animType == "UseItem"))
+		if (animType != null)
 		{
-			if (animType == "EquipItem")
+			if (!(animType == "UseItem"))
 			{
-				uianim.image.sprite = null;
-				uianim.animator.speed = 5f;
+				if (animType == "EquipItem")
+				{
+					uianim.image.sprite = null;
+					uianim.animator.speed = 5f;
+				}
 			}
-		}
-		else
-		{
-			uianim.image.sprite = mySprite;
-			uianim.animator.speed = 4f;
+			else
+			{
+				uianim.image.sprite = mySprite;
+				uianim.animator.speed = 4f;
+			}
 		}
 		uianim.animator.Play(animType);
 		return uianim;
@@ -6698,144 +6773,147 @@ public class SpawnerMain : MonoBehaviour
 		bool flag = true;
 		bool flag2 = false;
 		string text = myText;
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(extraText1);
-		if (num <= 2636569009U)
+		if (extraText1 != null)
 		{
-			if (num <= 1661938073U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(extraText1);
+			if (num <= 2636569009U)
 			{
-				if (num != 946662319U)
+				if (num <= 1661938073U)
 				{
-					if (num == 1661938073U)
+					if (num != 946662319U)
 					{
-						if (extraText1 == "ItemPickUpCocktailIdentified")
+						if (num == 1661938073U)
 						{
-							myText = this.gc.nameDB.GetName(textDB, "Item");
-							myText = myText + " (" + this.gc.nameDB.GetName(text, "StatusEffect") + ")";
-							if (extraText2 != "")
+							if (extraText1 == "ItemPickUpCocktailIdentified")
 							{
-								myText = myText + " (" + extraText2 + ")";
-								goto IL_04D5;
+								myText = this.gc.nameDB.GetName(textDB, "Item");
+								myText = myText + " (" + this.gc.nameDB.GetName(text, "StatusEffect") + ")";
+								if (extraText2 != "")
+								{
+									myText = myText + " (" + extraText2 + ")";
+									goto IL_04DC;
+								}
+								goto IL_04DC;
 							}
-							goto IL_04D5;
 						}
 					}
-				}
-				else if (extraText1 == "BuffSpecial")
-				{
-					myText = this.gc.nameDB.GetName(myText, "Interface") + " +1";
-					goto IL_04D5;
-				}
-			}
-			else if (num != 2041484656U)
-			{
-				if (num != 2224135619U)
-				{
-					if (num == 2636569009U)
+					else if (extraText1 == "BuffSpecial")
 					{
-						if (extraText1 == "SkillPointsDown")
+						myText = this.gc.nameDB.GetName(myText, "Interface") + " +1";
+						goto IL_04DC;
+					}
+				}
+				else if (num != 2041484656U)
+				{
+					if (num != 2224135619U)
+					{
+						if (num == 2636569009U)
 						{
-							myText = this.gc.nameDB.GetName(myText, "Interface");
-							myText = myText + " " + extraText2;
-							goto IL_04D5;
+							if (extraText1 == "SkillPointsDown")
+							{
+								myText = this.gc.nameDB.GetName(myText, "Interface");
+								myText = myText + " " + extraText2;
+								goto IL_04DC;
+							}
 						}
 					}
-				}
-				else if (extraText1 == "ItemPickUpSyringe")
-				{
-					myText = this.gc.nameDB.GetName(textDB, "Item");
-					myText += this.gc.mainGUI.invInterface.AddSyringeStatusText(text);
-					if (extraText2 != "")
+					else if (extraText1 == "ItemPickUpSyringe")
 					{
-						myText = myText + " (" + extraText2 + ")";
-						goto IL_04D5;
-					}
-					goto IL_04D5;
-				}
-			}
-			else if (extraText1 == "Add3Nuggets")
-			{
-				myText = "+3 " + this.gc.nameDB.GetName("Nuggets", "Item");
-				goto IL_04D5;
-			}
-		}
-		else if (num <= 3336623580U)
-		{
-			if (num != 2959346254U)
-			{
-				if (num != 3235140769U)
-				{
-					if (num == 3336623580U)
-					{
-						if (extraText1 == "AddMoreTime")
-						{
-							myText = this.gc.nameDB.GetName("Time", "Interface") + " +" + myText;
-							goto IL_04D5;
-						}
-					}
-				}
-				else if (extraText1 == "Add2Nuggets")
-				{
-					myText = "+2 " + this.gc.nameDB.GetName("Nuggets", "Item");
-					goto IL_04D5;
-				}
-			}
-			else if (extraText1 == "ItemPickUpCocktailUnidentified")
-			{
-				myText = this.gc.nameDB.GetName(textDB, "Item");
-				myText += " (????)";
-				if (extraText2 != "")
-				{
-					myText = myText + " (" + extraText2 + ")";
-					goto IL_04D5;
-				}
-				goto IL_04D5;
-			}
-		}
-		else if (num != 3350783865U)
-		{
-			if (num != 3540515972U)
-			{
-				if (num == 3549354290U)
-				{
-					if (extraText1 == "ItemPickUp")
-					{
-						myText = this.gc.nameDB.GetName(myText, "Item");
+						myText = this.gc.nameDB.GetName(textDB, "Item");
+						myText += this.gc.mainGUI.invInterface.AddSyringeStatusText(text);
 						if (extraText2 != "")
 						{
 							myText = myText + " (" + extraText2 + ")";
-							goto IL_04D5;
+							goto IL_04DC;
 						}
-						goto IL_04D5;
+						goto IL_04DC;
 					}
 				}
+				else if (extraText1 == "Add3Nuggets")
+				{
+					myText = "+3 " + this.gc.nameDB.GetName("Nuggets", "Item");
+					goto IL_04DC;
+				}
 			}
-			else if (extraText1 == "SkillPointsUp")
+			else if (num <= 3336623580U)
 			{
-				myText = this.gc.nameDB.GetName(myText, "Interface");
-				myText = myText + " +" + extraText2;
-				goto IL_04D5;
+				if (num != 2959346254U)
+				{
+					if (num != 3235140769U)
+					{
+						if (num == 3336623580U)
+						{
+							if (extraText1 == "AddMoreTime")
+							{
+								myText = this.gc.nameDB.GetName("Time", "Interface") + " +" + myText;
+								goto IL_04DC;
+							}
+						}
+					}
+					else if (extraText1 == "Add2Nuggets")
+					{
+						myText = "+2 " + this.gc.nameDB.GetName("Nuggets", "Item");
+						goto IL_04DC;
+					}
+				}
+				else if (extraText1 == "ItemPickUpCocktailUnidentified")
+				{
+					myText = this.gc.nameDB.GetName(textDB, "Item");
+					myText += " (????)";
+					if (extraText2 != "")
+					{
+						myText = myText + " (" + extraText2 + ")";
+						goto IL_04DC;
+					}
+					goto IL_04DC;
+				}
 			}
-		}
-		else if (extraText1 == "ItemPickUpKey")
-		{
-			myText = this.gc.nameDB.GetName(textDB, "Item");
-			myText = myText + " (" + this.gc.nameDB.GetName(text, "Object") + ")";
-			if (myText.Contains("E_"))
+			else if (num != 3350783865U)
+			{
+				if (num != 3540515972U)
+				{
+					if (num == 3549354290U)
+					{
+						if (extraText1 == "ItemPickUp")
+						{
+							myText = this.gc.nameDB.GetName(myText, "Item");
+							if (extraText2 != "")
+							{
+								myText = myText + " (" + extraText2 + ")";
+								goto IL_04DC;
+							}
+							goto IL_04DC;
+						}
+					}
+				}
+				else if (extraText1 == "SkillPointsUp")
+				{
+					myText = this.gc.nameDB.GetName(myText, "Interface");
+					myText = myText + " +" + extraText2;
+					goto IL_04DC;
+				}
+			}
+			else if (extraText1 == "ItemPickUpKey")
 			{
 				myText = this.gc.nameDB.GetName(textDB, "Item");
+				myText = myText + " (" + this.gc.nameDB.GetName(text, "Object") + ")";
+				if (myText.Contains("E_"))
+				{
+					myText = this.gc.nameDB.GetName(textDB, "Item");
+				}
+				if (extraText2 != "" && extraText2 != "None")
+				{
+					myText = myText + " (" + extraText2 + ")";
+					goto IL_04DC;
+				}
+				goto IL_04DC;
 			}
-			if (extraText2 != "" && extraText2 != "None")
-			{
-				myText = myText + " (" + extraText2 + ")";
-				goto IL_04D5;
-			}
-			goto IL_04D5;
 		}
 		if (textDB != "")
 		{
 			myText = this.gc.nameDB.GetName(myText, textDB);
 		}
-		IL_04D5:
+		IL_04DC:
 		if ((myPlayfieldObject.isAgent || myPlayfieldObject.isItem || myPlayfieldObject.isObjectReal) && !myPlayfieldObject.onCamera)
 		{
 			flag = false;
@@ -6862,268 +6940,271 @@ public class SpawnerMain : MonoBehaviour
 			statusText.playfieldObject = myPlayfieldObject;
 			statusText.tr.localScale = Vector3.one;
 			statusText.animator.speed = 0.75f;
-			num = <PrivateImplementationDetails>.ComputeStringHash(textType);
-			if (num <= 1732350851U)
+			if (textType != null)
 			{
-				if (num <= 875413536U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(textType);
+				if (num <= 1732350851U)
 				{
-					if (num <= 441180235U)
+					if (num <= 875413536U)
 					{
-						if (num != 15019110U)
+						if (num <= 441180235U)
 						{
-							if (num != 143139856U)
+							if (num != 15019110U)
 							{
-								if (num == 441180235U)
+								if (num != 143139856U)
 								{
-									if (textType == "HealthUpSlow")
+									if (num == 441180235U)
 									{
-										statusText.myText.color = Color.green;
-										statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+										if (textType == "HealthUpSlow")
+										{
+											statusText.myText.color = Color.green;
+											statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+										}
 									}
 								}
+								else if (textType == "BigQuestFailed")
+								{
+									statusText.myText.color = new Color32(byte.MaxValue, 86, 86, byte.MaxValue);
+									statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+									statusText.myText.text = "- " + myText;
+								}
 							}
-							else if (textType == "BigQuestFailed")
+							else if (textType == "BigQuestFailedSlower")
 							{
 								statusText.myText.color = new Color32(byte.MaxValue, 86, 86, byte.MaxValue);
-								statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+								statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 								statusText.myText.text = "- " + myText;
 							}
 						}
-						else if (textType == "BigQuestFailedSlower")
+						else if (num != 729988114U)
 						{
-							statusText.myText.color = new Color32(byte.MaxValue, 86, 86, byte.MaxValue);
-							statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
-							statusText.myText.text = "- " + myText;
+							if (num != 751852050U)
+							{
+								if (num == 875413536U)
+								{
+									if (textType == "ItemPickupSlower")
+									{
+										statusText.myText.color = Color.white;
+										statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
+									}
+								}
+							}
+							else if (textType == "NPCHealthDownCrit")
+							{
+								statusText.myText.color = Color.yellow;
+								statusText.animator.Play("StatusTextRiseCrit", -1, 0f);
+							}
+						}
+						else if (textType == "BuffSend")
+						{
+							statusText.myText.color = Color.cyan;
+							statusText.animator.Play("StatusTextRise", -1, 0f);
 						}
 					}
-					else if (num != 729988114U)
+					else if (num <= 934547765U)
 					{
-						if (num != 751852050U)
+						if (num != 877682120U)
 						{
-							if (num == 875413536U)
+							if (num != 931375486U)
 							{
-								if (textType == "ItemPickupSlower")
+								if (num == 934547765U)
 								{
-									statusText.myText.color = Color.white;
+									if (textType == "PrivateBuff")
+									{
+										statusText.myText.color = Color.cyan;
+										statusText.animator.Play("StatusTextRise", -1, 0f);
+										flag2 = true;
+									}
+								}
+							}
+							else if (textType == "BigQuestCompleted")
+							{
+								statusText.myText.color = new Color32(126, byte.MaxValue, 135, byte.MaxValue);
+								statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+								statusText.myText.text = "+ " + myText;
+							}
+						}
+						else if (textType == "HealthUpSlower")
+						{
+							statusText.myText.color = Color.green;
+							statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
+						}
+					}
+					else if (num <= 946662319U)
+					{
+						if (num != 944401602U)
+						{
+							if (num == 946662319U)
+							{
+								if (textType == "BuffSpecial")
+								{
+									statusText.myText.color = Color.cyan;
 									statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 								}
 							}
 						}
-						else if (textType == "NPCHealthDownCrit")
+						else if (textType == "PlayerHealthDownCrit")
 						{
-							statusText.myText.color = Color.yellow;
+							statusText.myText.color = Color.red;
 							statusText.animator.Play("StatusTextRiseCrit", -1, 0f);
 						}
 					}
-					else if (textType == "BuffSend")
+					else if (num != 1665405120U)
 					{
-						statusText.myText.color = Color.cyan;
+						if (num == 1732350851U)
+						{
+							if (textType == "ItemPickupSlow")
+							{
+								statusText.myText.color = Color.white;
+								statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+							}
+						}
+					}
+					else if (textType == "Countdown")
+					{
+						statusText.myText.color = Color.yellow;
 						statusText.animator.Play("StatusTextRise", -1, 0f);
 					}
 				}
-				else if (num <= 934547765U)
+				else if (num <= 3544131410U)
 				{
-					if (num != 877682120U)
+					if (num <= 2865623320U)
 					{
-						if (num != 931375486U)
+						if (num != 2401153451U)
 						{
-							if (num == 934547765U)
+							if (num != 2636569009U)
 							{
-								if (textType == "PrivateBuff")
+								if (num == 2865623320U)
 								{
-									statusText.myText.color = Color.cyan;
+									if (textType == "LevelUp")
+									{
+										statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
+										statusText.animator.Play("StatusTextRiseCritSlower", -1, 0f);
+									}
+								}
+							}
+							else if (textType == "SkillPointsDown")
+							{
+								statusText.myText.color = Color.red;
+								statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+							}
+						}
+						else if (textType == "UseItem")
+						{
+							statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
+							statusText.animator.Play("StatusTextRise", -1, 0f);
+							statusText.myText.text = "- " + myText;
+						}
+					}
+					else if (num <= 3185215108U)
+					{
+						if (num != 2970340076U)
+						{
+							if (num == 3185215108U)
+							{
+								if (textType == "OutOfAmmo")
+								{
+									statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
 									statusText.animator.Play("StatusTextRise", -1, 0f);
-									flag2 = true;
+									statusText.myText.text = "- " + myText;
 								}
 							}
 						}
-						else if (textType == "BigQuestCompleted")
+						else if (textType == "Buff")
 						{
-							statusText.myText.color = new Color32(126, byte.MaxValue, 135, byte.MaxValue);
-							statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
-							statusText.myText.text = "+ " + myText;
+							statusText.myText.color = Color.cyan;
+							statusText.animator.Play("StatusTextRise", -1, 0f);
 						}
 					}
-					else if (textType == "HealthUpSlower")
+					else if (num != 3540515972U)
 					{
-						statusText.myText.color = Color.green;
-						statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
-					}
-				}
-				else if (num <= 946662319U)
-				{
-					if (num != 944401602U)
-					{
-						if (num == 946662319U)
+						if (num == 3544131410U)
 						{
-							if (textType == "BuffSpecial")
+							if (textType == "ItemPickup")
 							{
-								statusText.myText.color = Color.cyan;
-								statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
+								statusText.myText.color = Color.white;
+								statusText.animator.Play("StatusTextRise", -1, 0f);
 							}
 						}
 					}
-					else if (textType == "PlayerHealthDownCrit")
+					else if (textType == "SkillPointsUp")
 					{
-						statusText.myText.color = Color.red;
-						statusText.animator.Play("StatusTextRiseCrit", -1, 0f);
-					}
-				}
-				else if (num != 1665405120U)
-				{
-					if (num == 1732350851U)
-					{
-						if (textType == "ItemPickupSlow")
+						statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
+						if (!this.gc.finishedLevel)
 						{
-							statusText.myText.color = Color.white;
 							statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+						}
+						else
+						{
+							statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 						}
 					}
 				}
-				else if (textType == "Countdown")
+				else if (num <= 4139408471U)
 				{
-					statusText.myText.color = Color.yellow;
-					statusText.animator.Play("StatusTextRise", -1, 0f);
-				}
-			}
-			else if (num <= 3544131410U)
-			{
-				if (num <= 2865623320U)
-				{
-					if (num != 2401153451U)
+					if (num != 3629129801U)
 					{
-						if (num != 2636569009U)
+						if (num != 4080240602U)
 						{
-							if (num == 2865623320U)
+							if (num == 4139408471U)
 							{
-								if (textType == "LevelUp")
+								if (textType == "Debuff")
 								{
-									statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
-									statusText.animator.Play("StatusTextRiseCritSlower", -1, 0f);
+									statusText.myText.color = Color.magenta;
+									statusText.animator.Play("StatusTextRise", -1, 0f);
+									statusText.myText.text = "- " + myText;
 								}
 							}
 						}
-						else if (textType == "SkillPointsDown")
+						else if (textType == "HealthUp")
 						{
-							statusText.myText.color = Color.red;
-							statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
+							statusText.myText.color = Color.green;
+							statusText.animator.Play("StatusTextRise", -1, 0f);
 						}
 					}
-					else if (textType == "UseItem")
+					else if (textType == "OutOfArmor")
 					{
 						statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
 						statusText.animator.Play("StatusTextRise", -1, 0f);
 						statusText.myText.text = "- " + myText;
 					}
 				}
-				else if (num <= 3185215108U)
+				else if (num <= 4165352378U)
 				{
-					if (num != 2970340076U)
+					if (num != 4158534300U)
 					{
-						if (num == 3185215108U)
+						if (num == 4165352378U)
 						{
-							if (textType == "OutOfAmmo")
+							if (textType == "Canceled")
 							{
-								statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
+								statusText.myText.color = Color.red;
 								statusText.animator.Play("StatusTextRise", -1, 0f);
-								statusText.myText.text = "- " + myText;
 							}
 						}
 					}
-					else if (textType == "Buff")
+					else if (textType == "BigQuestCompletedSlower")
 					{
-						statusText.myText.color = Color.cyan;
-						statusText.animator.Play("StatusTextRise", -1, 0f);
-					}
-				}
-				else if (num != 3540515972U)
-				{
-					if (num == 3544131410U)
-					{
-						if (textType == "ItemPickup")
-						{
-							statusText.myText.color = Color.white;
-							statusText.animator.Play("StatusTextRise", -1, 0f);
-						}
-					}
-				}
-				else if (textType == "SkillPointsUp")
-				{
-					statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
-					if (!this.gc.finishedLevel)
-					{
-						statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
-					}
-					else
-					{
+						statusText.myText.color = new Color32(126, byte.MaxValue, 135, byte.MaxValue);
 						statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
+						statusText.myText.text = "+ " + myText;
 					}
 				}
-			}
-			else if (num <= 4139408471U)
-			{
-				if (num != 3629129801U)
+				else if (num != 4180717854U)
 				{
-					if (num != 4080240602U)
+					if (num == 4192054478U)
 					{
-						if (num == 4139408471U)
-						{
-							if (textType == "Debuff")
-							{
-								statusText.myText.color = Color.magenta;
-								statusText.animator.Play("StatusTextRise", -1, 0f);
-								statusText.myText.text = "- " + myText;
-							}
-						}
-					}
-					else if (textType == "HealthUp")
-					{
-						statusText.myText.color = Color.green;
-						statusText.animator.Play("StatusTextRise", -1, 0f);
-					}
-				}
-				else if (textType == "OutOfArmor")
-				{
-					statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
-					statusText.animator.Play("StatusTextRise", -1, 0f);
-					statusText.myText.text = "- " + myText;
-				}
-			}
-			else if (num <= 4165352378U)
-			{
-				if (num != 4158534300U)
-				{
-					if (num == 4165352378U)
-					{
-						if (textType == "Canceled")
+						if (textType == "PlayerHealthDown")
 						{
 							statusText.myText.color = Color.red;
 							statusText.animator.Play("StatusTextRise", -1, 0f);
 						}
 					}
 				}
-				else if (textType == "BigQuestCompletedSlower")
+				else if (textType == "NPCHealthDown")
 				{
-					statusText.myText.color = new Color32(126, byte.MaxValue, 135, byte.MaxValue);
-					statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
-					statusText.myText.text = "+ " + myText;
+					statusText.myText.color = Color.yellow;
+					statusText.animator.Play("StatusTextRise", -1, 0f);
 				}
-			}
-			else if (num != 4180717854U)
-			{
-				if (num == 4192054478U)
-				{
-					if (textType == "PlayerHealthDown")
-					{
-						statusText.myText.color = Color.red;
-						statusText.animator.Play("StatusTextRise", -1, 0f);
-					}
-				}
-			}
-			else if (textType == "NPCHealthDown")
-			{
-				statusText.myText.color = Color.yellow;
-				statusText.animator.Play("StatusTextRise", -1, 0f);
 			}
 			myPlayfieldObject.hasStatusText++;
 			statusText.textOffset = myPlayfieldObject.hasStatusText;
@@ -7145,20 +7226,48 @@ public class SpawnerMain : MonoBehaviour
 					{
 						textType = "NPCHealthDownCrit";
 					}
-					Debug.Log(string.Concat(new object[]
-					{
-						"Server SpawnStatusText ", textType, " - ", text, " - ", textDB, " - ", cameFromClient, " - ", agent,
-						" - ", extraText1, " - ", extraText2
-					}));
+					string[] array = new string[14];
+					array[0] = "Server SpawnStatusText ";
+					array[1] = textType;
+					array[2] = " - ";
+					array[3] = text;
+					array[4] = " - ";
+					array[5] = textDB;
+					array[6] = " - ";
+					int num2 = 7;
+					NetworkInstanceId networkInstanceId = cameFromClient;
+					array[num2] = networkInstanceId.ToString();
+					array[8] = " - ";
+					int num3 = 9;
+					Agent agent2 = agent;
+					array[num3] = ((agent2 != null) ? agent2.ToString() : null);
+					array[10] = " - ";
+					array[11] = extraText1;
+					array[12] = " - ";
+					array[13] = extraText2;
+					Debug.Log(string.Concat(array));
 					agent.objectMultPlayfield.CallRpcSpawnStatusText(textType, text, textDB, cameFromClient, extraText1, extraText2);
 				}
 				else
 				{
-					Debug.Log(string.Concat(new object[]
-					{
-						"Server SpawnStatusText ", textType, " - ", text, " - ", textDB, " - ", cameFromClient, " - ", myPlayfieldObject,
-						" - ", extraText1, " - ", extraText2
-					}));
+					string[] array2 = new string[14];
+					array2[0] = "Server SpawnStatusText ";
+					array2[1] = textType;
+					array2[2] = " - ";
+					array2[3] = text;
+					array2[4] = " - ";
+					array2[5] = textDB;
+					array2[6] = " - ";
+					int num4 = 7;
+					NetworkInstanceId networkInstanceId = cameFromClient;
+					array2[num4] = networkInstanceId.ToString();
+					array2[8] = " - ";
+					array2[9] = ((myPlayfieldObject != null) ? myPlayfieldObject.ToString() : null);
+					array2[10] = " - ";
+					array2[11] = extraText1;
+					array2[12] = " - ";
+					array2[13] = extraText2;
+					Debug.Log(string.Concat(array2));
 					myPlayfieldObject.objectMultPlayfield.CallRpcSpawnStatusText(textType, text, textDB, cameFromClient, extraText1, extraText2);
 				}
 			}
@@ -7256,34 +7365,38 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (!agent.onCamera)
 					{
-						goto IL_01A2;
+						goto IL_01B4;
 					}
 					try
 					{
 						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
-						goto IL_01A2;
+						goto IL_01B4;
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[] { "Error in SpawnObjectInfo: ", agent, " - ", myAgent }));
-						goto IL_01A2;
+						string text = "Error in SpawnObjectInfo: ";
+						Agent agent2 = agent;
+						Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null) + " - " + ((myAgent != null) ? myAgent.ToString() : null));
+						goto IL_01B4;
 					}
 				}
 				if (this.gc.fourPlayerMode && !this.gc.splitScreen)
 				{
 					if (!agent.onCamera)
 					{
-						goto IL_01A2;
+						goto IL_01B4;
 					}
 					try
 					{
 						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
-						goto IL_01A2;
+						goto IL_01B4;
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[] { "Error in SpawnObjectInfo2: ", agent, " - ", myAgent }));
-						goto IL_01A2;
+						string text2 = "Error in SpawnObjectInfo2: ";
+						Agent agent3 = agent;
+						Debug.LogError(text2 + ((agent3 != null) ? agent3.ToString() : null) + " - " + ((myAgent != null) ? myAgent.ToString() : null));
+						goto IL_01B4;
 					}
 				}
 				if (agent.onCamera)
@@ -7294,11 +7407,13 @@ public class SpawnerMain : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError(string.Concat(new object[] { "Error in SpawnObjectInfo3: ", agent, " - ", myAgent }));
+						string text3 = "Error in SpawnObjectInfo3: ";
+						Agent agent4 = agent;
+						Debug.LogError(text3 + ((agent4 != null) ? agent4.ToString() : null) + " - " + ((myAgent != null) ? myAgent.ToString() : null));
 					}
 				}
 			}
-			IL_01A2:;
+			IL_01B4:;
 		}
 	}
 
@@ -7445,7 +7560,7 @@ public class SpawnerMain : MonoBehaviour
 				flag = false;
 				flag2 = false;
 			}
-			if (flag2)
+			if (flag2 && myIndicator != null)
 			{
 				if (!(myIndicator == "StartBattle"))
 				{

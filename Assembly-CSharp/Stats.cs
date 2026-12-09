@@ -21,6 +21,10 @@ public class Stats : MonoBehaviour
 
 	public float[] timeTaken;
 
+	public float[] timeTakenSeconds;
+
+	public float[] timerIndividual;
+
 	public bool[] gunsUsed;
 
 	public bool[] meleeUsed;
@@ -38,6 +42,10 @@ public class Stats : MonoBehaviour
 	public int[] itemsUsed;
 
 	public float timeTakenTotal;
+
+	public float timeTakenTotalSeconds;
+
+	public float timer;
 
 	private void Awake()
 	{
@@ -59,6 +67,8 @@ public class Stats : MonoBehaviour
 		this.hostiled = new int[10];
 		this.damageTaken = new int[10];
 		this.timeTaken = new float[10];
+		this.timeTakenSeconds = new float[10];
+		this.timerIndividual = new float[10];
 		this.destruction = new int[10];
 		this.stoleItems = new int[10];
 		this.treasuresFound = new int[10];
@@ -68,6 +78,8 @@ public class Stats : MonoBehaviour
 		this.gunsUsed = new bool[10];
 		this.meleeUsed = new bool[10];
 		this.timeTakenTotal = 0f;
+		this.timeTakenTotalSeconds = 0f;
+		this.timer = 0f;
 	}
 
 	public void AddToStat(Agent myAgent, string statName, int numPoints)
@@ -116,210 +128,213 @@ public class Stats : MonoBehaviour
 				return;
 			}
 		}
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
-		if (num <= 2048713575U)
+		if (statName != null)
 		{
-			if (num <= 874799942U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(statName);
+			if (num <= 2048713575U)
 			{
-				if (num <= 455917754U)
+				if (num <= 874799942U)
 				{
-					if (num != 401683856U)
+					if (num <= 455917754U)
 					{
-						if (num != 455917754U)
+						if (num != 401683856U)
+						{
+							if (num != 455917754U)
+							{
+								return;
+							}
+							if (!(statName == "MeleeUsed"))
+							{
+								return;
+							}
+							this.meleeUsed[myAgent.isPlayer] = trueFalse;
+						}
+						else
+						{
+							if (!(statName == "Killed"))
+							{
+								return;
+							}
+							this.killed[myAgent.isPlayer] += numPoints;
+							return;
+						}
+					}
+					else if (num != 740746233U)
+					{
+						if (num != 874799942U)
 						{
 							return;
 						}
-						if (!(statName == "MeleeUsed"))
+						if (!(statName == "ItemsUsed"))
 						{
 							return;
 						}
-						this.meleeUsed[myAgent.isPlayer] = trueFalse;
+						this.itemsUsed[myAgent.isPlayer] += numPoints;
+						return;
 					}
 					else
 					{
-						if (!(statName == "Killed"))
+						if (!(statName == "IndirectlyKilled"))
 						{
 							return;
 						}
-						this.killed[myAgent.isPlayer] += numPoints;
+						this.indirectlyKilled[myAgent.isPlayer] += numPoints;
 						return;
 					}
 				}
-				else if (num != 740746233U)
+				else if (num <= 1343964592U)
 				{
-					if (num != 874799942U)
+					if (num != 919928931U)
+					{
+						if (num != 1343964592U)
+						{
+							return;
+						}
+						if (!(statName == "StoleItems"))
+						{
+							return;
+						}
+						this.stoleItems[myAgent.isPlayer] += numPoints;
+						return;
+					}
+					else
+					{
+						if (!(statName == "Destruction"))
+						{
+							return;
+						}
+						this.destruction[myAgent.isPlayer] += numPoints;
+						if (myAgent.statusEffects.hasTrait("DestructionXP"))
+						{
+							myAgent.skillPoints.AddPoints("DestructionPoints");
+							return;
+						}
+					}
+				}
+				else if (num != 2009891665U)
+				{
+					if (num != 2048713575U)
 					{
 						return;
 					}
-					if (!(statName == "ItemsUsed"))
+					if (!(statName == "DamageTaken"))
 					{
 						return;
 					}
-					this.itemsUsed[myAgent.isPlayer] += numPoints;
+					this.damageTaken[myAgent.isPlayer] += numPoints;
 					return;
 				}
 				else
 				{
-					if (!(statName == "IndirectlyKilled"))
+					if (!(statName == "MoneyFound"))
 					{
 						return;
 					}
-					this.indirectlyKilled[myAgent.isPlayer] += numPoints;
+					this.moneyFound[myAgent.isPlayer] += numPoints;
 					return;
 				}
 			}
-			else if (num <= 1343964592U)
+			else if (num <= 2723118979U)
 			{
-				if (num != 919928931U)
+				if (num <= 2488895426U)
 				{
-					if (num != 1343964592U)
+					if (num != 2146962385U)
 					{
+						if (num != 2488895426U)
+						{
+							return;
+						}
+						if (!(statName == "KnockedOut"))
+						{
+							return;
+						}
+						this.knockedOut[myAgent.isPlayer] += numPoints;
 						return;
 					}
-					if (!(statName == "StoleItems"))
+					else
 					{
+						if (!(statName == "MoneySpent"))
+						{
+							return;
+						}
+						this.moneySpent[myAgent.isPlayer] += numPoints;
 						return;
 					}
-					this.stoleItems[myAgent.isPlayer] += numPoints;
-					return;
 				}
-				else
+				else if (num != 2616534735U)
 				{
-					if (!(statName == "Destruction"))
+					if (num != 2723118979U)
+					{
+						return;
+					}
+					if (!(statName == "Destruction2"))
 					{
 						return;
 					}
 					this.destruction[myAgent.isPlayer] += numPoints;
 					if (myAgent.statusEffects.hasTrait("DestructionXP"))
 					{
-						myAgent.skillPoints.AddPoints("DestructionPoints");
+						myAgent.skillPoints.AddPoints("DestructionPoints2");
 						return;
 					}
 				}
-			}
-			else if (num != 2009891665U)
-			{
-				if (num != 2048713575U)
+				else
 				{
-					return;
-				}
-				if (!(statName == "DamageTaken"))
-				{
-					return;
-				}
-				this.damageTaken[myAgent.isPlayer] += numPoints;
-				return;
-			}
-			else
-			{
-				if (!(statName == "MoneyFound"))
-				{
-					return;
-				}
-				this.moneyFound[myAgent.isPlayer] += numPoints;
-				return;
-			}
-		}
-		else if (num <= 2723118979U)
-		{
-			if (num <= 2488895426U)
-			{
-				if (num != 2146962385U)
-				{
-					if (num != 2488895426U)
+					if (!(statName == "TreasuresFound"))
 					{
 						return;
 					}
-					if (!(statName == "KnockedOut"))
+					this.treasuresFound[myAgent.isPlayer] += numPoints;
+					return;
+				}
+			}
+			else if (num <= 3623004029U)
+			{
+				if (num != 3195312771U)
+				{
+					if (num != 3623004029U)
 					{
 						return;
 					}
-					this.knockedOut[myAgent.isPlayer] += numPoints;
+					if (!(statName == "InnocentsKilled"))
+					{
+						return;
+					}
+					this.innocentsKilled[myAgent.isPlayer] += numPoints;
 					return;
 				}
 				else
 				{
-					if (!(statName == "MoneySpent"))
+					if (!(statName == "GunsUsed"))
 					{
 						return;
 					}
-					this.moneySpent[myAgent.isPlayer] += numPoints;
+					this.gunsUsed[myAgent.isPlayer] = trueFalse;
 					return;
 				}
 			}
-			else if (num != 2616534735U)
+			else if (num != 3673854187U)
 			{
-				if (num != 2723118979U)
+				if (num != 3730595249U)
 				{
 					return;
 				}
-				if (!(statName == "Destruction2"))
+				if (!(statName == "Angered"))
 				{
 					return;
 				}
-				this.destruction[myAgent.isPlayer] += numPoints;
-				if (myAgent.statusEffects.hasTrait("DestructionXP"))
-				{
-					myAgent.skillPoints.AddPoints("DestructionPoints2");
-					return;
-				}
-			}
-			else
-			{
-				if (!(statName == "TreasuresFound"))
-				{
-					return;
-				}
-				this.treasuresFound[myAgent.isPlayer] += numPoints;
-				return;
-			}
-		}
-		else if (num <= 3623004029U)
-		{
-			if (num != 3195312771U)
-			{
-				if (num != 3623004029U)
-				{
-					return;
-				}
-				if (!(statName == "InnocentsKilled"))
-				{
-					return;
-				}
-				this.innocentsKilled[myAgent.isPlayer] += numPoints;
+				this.angered[myAgent.isPlayer] += numPoints;
 				return;
 			}
 			else
 			{
-				if (!(statName == "GunsUsed"))
+				if (!(statName == "Hostiled"))
 				{
 					return;
 				}
-				this.gunsUsed[myAgent.isPlayer] = trueFalse;
+				this.hostiled[myAgent.isPlayer] += numPoints;
 				return;
 			}
-		}
-		else if (num != 3673854187U)
-		{
-			if (num != 3730595249U)
-			{
-				return;
-			}
-			if (!(statName == "Angered"))
-			{
-				return;
-			}
-			this.angered[myAgent.isPlayer] += numPoints;
-			return;
-		}
-		else
-		{
-			if (!(statName == "Hostiled"))
-			{
-				return;
-			}
-			this.hostiled[myAgent.isPlayer] += numPoints;
-			return;
 		}
 	}
 
@@ -330,14 +345,27 @@ public class Stats : MonoBehaviour
 		{
 			if (!this.gc.playerAgentList[i].stopTime && this.gc.playerAgentList[i].localPlayer && this.gc.loadCompleteReally)
 			{
-				this.timeTaken[this.gc.playerAgentList[i].isPlayer] += Time.deltaTime;
+				this.timerIndividual[i] += Time.deltaTime;
+				if (this.timerIndividual[i] > 1f)
+				{
+					this.timerIndividual[i] -= 1f;
+					this.timeTakenSeconds[this.gc.playerAgentList[i].isPlayer] += 1f;
+				}
+				this.timeTaken[this.gc.playerAgentList[i].isPlayer] = this.timeTakenSeconds[this.gc.playerAgentList[i].isPlayer] + this.timerIndividual[i];
 				flag = true;
 			}
 		}
 		if (flag)
 		{
-			this.timeTakenTotal += Time.deltaTime;
-			this.gc.timer.timeTakenLevel += Time.deltaTime;
+			this.timer += Time.deltaTime;
+			if (this.timer > 1f)
+			{
+				this.timer -= 1f;
+				this.timeTakenTotalSeconds += 1f;
+				this.gc.timer.timeTakenLevelSeconds += 1f;
+			}
+			this.timeTakenTotal = this.timeTakenTotalSeconds + this.timer;
+			this.gc.timer.timeTakenLevel = this.gc.timer.timeTakenLevelSeconds + this.timer;
 		}
 	}
 }

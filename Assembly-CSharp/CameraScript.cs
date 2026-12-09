@@ -1102,6 +1102,7 @@ public class CameraScript : MonoBehaviour
 			{
 				myAgent.targetImage.alphaVal = 255;
 				myAgent.targetImage.spr.color = Color.white;
+				myAgent.targetImage.collider.enabled = true;
 				if (myAgent.isPlayer == 1)
 				{
 					this.targetHome1 = false;
@@ -1128,11 +1129,13 @@ public class CameraScript : MonoBehaviour
 				{
 					myAgent.targetImage.alphaVal = Mathf.Clamp((int)((Vector2.Distance(position2, vector2) + 0.8f) * 100f), 0, 255);
 					myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)myAgent.targetImage.alphaVal);
+					myAgent.targetImage.collider.enabled = true;
 				}
 				else
 				{
 					myAgent.targetImage.alphaVal = 0;
 					myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
+					myAgent.targetImage.collider.enabled = false;
 				}
 			}
 			if (Vector2.Distance(position2, myAgent.targetImage.tr.position) < 1f && Vector2.Distance(position2, myAgent.targetImage.tr.position) < 1f)
@@ -1204,6 +1207,7 @@ public class CameraScript : MonoBehaviour
 			myAgent.targetImage.transform.position = new Vector3(myAgent.target.tr.position.x, myAgent.target.tr.position.y, -8f);
 			myAgent.targetImage.alphaVal = 0;
 			myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)myAgent.targetImage.alphaVal);
+			myAgent.targetImage.collider.enabled = false;
 			myAgent.target.curTargetDistance = 0f;
 			myAgent.targetImageThrow.meshRenderer.enabled = false;
 			myAgent.mainGUI.invInterface.HideCursorText();

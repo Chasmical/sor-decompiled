@@ -100,7 +100,7 @@ namespace Rewired.UI.ControlMapper
 			ThemeSettings.SelectableSettings_Base selectableSettings_Base;
 			if (item as Button != null)
 			{
-				if (themeClass == "inputGridField")
+				if (themeClass != null && themeClass == "inputGridField")
 				{
 					selectableSettings_Base = this._inputGridFieldSettings;
 				}
@@ -119,7 +119,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			else if (item as Toggle != null)
 			{
-				if (themeClass == "button")
+				if (themeClass != null && themeClass == "button")
 				{
 					selectableSettings_Base = this._buttonSettings;
 				}
@@ -141,103 +141,105 @@ namespace Rewired.UI.ControlMapper
 			{
 				return;
 			}
-			uint num = <PrivateImplementationDetails>.ComputeStringHash(themeClass);
-			if (num <= 2822822017U)
+			if (themeClass != null)
 			{
-				if (num <= 283896133U)
+				uint num = <PrivateImplementationDetails>.ComputeStringHash(themeClass);
+				if (num <= 2822822017U)
 				{
-					if (num != 106194061U)
+					if (num <= 283896133U)
 					{
-						if (num != 283896133U)
+						if (num != 106194061U)
+						{
+							if (num != 283896133U)
+							{
+								return;
+							}
+							if (!(themeClass == "popupWindow"))
+							{
+								return;
+							}
+							this._popupWindowBackground.CopyTo(item);
+							return;
+						}
+						else
+						{
+							if (!(themeClass == "invertToggleButtonBackground"))
+							{
+								return;
+							}
+							this._buttonSettings.imageSettings.CopyTo(item);
+						}
+					}
+					else if (num != 2601460036U)
+					{
+						if (num != 2822822017U)
 						{
 							return;
 						}
-						if (!(themeClass == "popupWindow"))
+						if (!(themeClass == "invertToggle"))
 						{
 							return;
 						}
-						this._popupWindowBackground.CopyTo(item);
+						this._invertToggle.CopyTo(item);
 						return;
 					}
 					else
 					{
-						if (!(themeClass == "invertToggleButtonBackground"))
+						if (!(themeClass == "area"))
 						{
 							return;
 						}
-						this._buttonSettings.imageSettings.CopyTo(item);
+						this._areaBackground.CopyTo(item);
 						return;
 					}
 				}
-				else if (num != 2601460036U)
+				else if (num <= 3490313510U)
 				{
-					if (num != 2822822017U)
+					if (num != 2998767316U)
+					{
+						if (num != 3490313510U)
+						{
+							return;
+						}
+						if (!(themeClass == "calibrationRawValueMarker"))
+						{
+							return;
+						}
+						this._calibrationRawValueMarker.CopyTo(item);
+						return;
+					}
+					else
+					{
+						if (!(themeClass == "mainWindow"))
+						{
+							return;
+						}
+						this._mainWindowBackground.CopyTo(item);
+						return;
+					}
+				}
+				else if (num != 3776179782U)
+				{
+					if (num != 3911450241U)
 					{
 						return;
 					}
-					if (!(themeClass == "invertToggle"))
+					if (!(themeClass == "invertToggleBackground"))
 					{
 						return;
 					}
-					this._invertToggle.CopyTo(item);
+					this._inputGridFieldSettings.imageSettings.CopyTo(item);
 					return;
 				}
 				else
 				{
-					if (!(themeClass == "area"))
+					if (!(themeClass == "calibrationValueMarker"))
 					{
 						return;
 					}
-					this._areaBackground.CopyTo(item);
+					this._calibrationValueMarker.CopyTo(item);
 					return;
 				}
-			}
-			else if (num <= 3490313510U)
-			{
-				if (num != 2998767316U)
-				{
-					if (num != 3490313510U)
-					{
-						return;
-					}
-					if (!(themeClass == "calibrationRawValueMarker"))
-					{
-						return;
-					}
-					this._calibrationRawValueMarker.CopyTo(item);
-					return;
-				}
-				else
-				{
-					if (!(themeClass == "mainWindow"))
-					{
-						return;
-					}
-					this._mainWindowBackground.CopyTo(item);
-					return;
-				}
-			}
-			else if (num != 3776179782U)
-			{
-				if (num != 3911450241U)
-				{
-					return;
-				}
-				if (!(themeClass == "invertToggleBackground"))
-				{
-					return;
-				}
-				this._inputGridFieldSettings.imageSettings.CopyTo(item);
-				return;
-			}
-			else
-			{
-				if (!(themeClass == "calibrationValueMarker"))
-				{
-					return;
-				}
-				this._calibrationValueMarker.CopyTo(item);
-				return;
 			}
 		}
 
@@ -248,21 +250,21 @@ namespace Rewired.UI.ControlMapper
 				return;
 			}
 			ThemeSettings.TextSettings textSettings;
-			if (!(themeClass == "button"))
+			if (themeClass != null)
 			{
-				if (!(themeClass == "inputGridField"))
+				if (themeClass == "button")
 				{
-					textSettings = this._textSettings;
+					textSettings = this._buttonTextSettings;
+					goto IL_0042;
 				}
-				else
+				if (themeClass == "inputGridField")
 				{
 					textSettings = this._inputGridFieldTextSettings;
+					goto IL_0042;
 				}
 			}
-			else
-			{
-				textSettings = this._buttonTextSettings;
-			}
+			textSettings = this._textSettings;
+			IL_0042:
 			if (textSettings.font != null)
 			{
 				item.font = textSettings.font;

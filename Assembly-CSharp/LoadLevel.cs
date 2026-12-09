@@ -485,18 +485,18 @@ public class LoadLevel : MonoBehaviour
 			base.StartCoroutine(this.loadStuff2());
 			return;
 		}
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"LoadStuff - RandomSeedLetter: ",
 			this.gc.playerAgent.oma.randomSeedLetter,
 			" - randomSeedNum: ",
-			this.gc.playerAgent.oma.randomSeedNum,
+			this.gc.playerAgent.oma.randomSeedNum.ToString(),
 			" - clientDifficulty: ",
-			this.gc.playerAgent.oma.clientDifficulty,
+			this.gc.playerAgent.oma.clientDifficulty.ToString(),
 			" - curLevel: ",
-			this.gc.playerAgent.oma.curLevel,
+			this.gc.playerAgent.oma.curLevel.ToString(),
 			" - curLevelEndless: ",
-			this.gc.playerAgent.oma.curLevelEndless,
+			this.gc.playerAgent.oma.curLevelEndless.ToString(),
 			" - levelFeeling: ",
 			this.gc.playerAgent.oma.convertIntToLevelFeeling(this.gc.playerAgent.oma.levelFeeling),
 			" - levelType: ",
@@ -554,11 +554,11 @@ public class LoadLevel : MonoBehaviour
 					list.Add(array[i]);
 					list2.Add(array[i + 1]);
 				}
-				goto IL_0402;
+				goto IL_040E;
 			}
 			catch
 			{
-				goto IL_0402;
+				goto IL_040E;
 			}
 		}
 		if (this.gc.playerAgent.oma.serverVersion.Contains("^") || this.gc.playerAgent.oma.serverVersion.Contains("#"))
@@ -591,7 +591,7 @@ public class LoadLevel : MonoBehaviour
 			{
 			}
 		}
-		IL_0402:
+		IL_040E:
 		if (text != this.gc.version)
 		{
 			this.QuitToMainMenu("WrongVersion");
@@ -695,7 +695,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (this.customCampaign == null)
 			{
-				goto IL_09F9;
+				goto IL_0A05;
 			}
 			try
 			{
@@ -709,11 +709,11 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionDataBig.useCustomLevelChunks = true;
 					this.LoadChunkListBasic();
 				}
-				goto IL_09F9;
+				goto IL_0A05;
 			}
 			catch
 			{
-				goto IL_09F9;
+				goto IL_0A05;
 			}
 		}
 		if (text2 == "Cpk")
@@ -756,7 +756,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.useCustomLevelChunks = true;
 			this.LoadChunkListBasic();
 		}
-		IL_09F9:
+		IL_0A05:
 		if (this.gc.playerAgent.oma.serverInitiallyFull)
 		{
 			this.QuitToMainMenu("ServerFull");
@@ -833,7 +833,7 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedNum = this.gc.sessionDataBig.dailyRunSeed.GetHashCode();
 				this.randomSeedLetter = this.gc.sessionDataBig.dailyRunSeed;
 				Debug.Log("Letter Seed: " + this.gc.sessionDataBig.dailyRunSeed);
-				Debug.Log("Num Seed: " + this.randomSeedNum);
+				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 			}
 			else if (this.gc.sessionDataBig.userSetSeed != "" && this.gc.sessionDataBig.userSetSeed != null)
@@ -841,13 +841,13 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedNum = this.gc.sessionDataBig.userSetSeed.GetHashCode();
 				this.randomSeedLetter = this.gc.sessionDataBig.userSetSeed;
 				Debug.Log("Letter Seed: " + this.gc.sessionDataBig.userSetSeed);
-				Debug.Log("Num Seed: " + this.randomSeedNum);
+				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 			}
 			else if (this.gc.seedNum != 0)
 			{
 				this.randomSeedNum = this.gc.seedNum;
-				Debug.Log("Num Seed: " + this.randomSeedNum);
+				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 			}
 			else if (this.gc.seedString != "")
@@ -859,7 +859,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.randomSeedLetter = this.gc.seedString;
 				Debug.Log("Letter Seed: " + this.gc.seedString);
-				Debug.Log("Num Seed: " + this.randomSeedNum);
+				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 			}
 			else
@@ -873,13 +873,13 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedLetter = text;
 				this.randomSeedNum = text.GetHashCode();
 				Debug.Log("Letter Seed: " + this.randomSeedLetter);
-				Debug.Log("Num Seed: " + this.randomSeedNum);
+				Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 			}
 		}
 		else if (!this.gc.serverPlayer)
 		{
-			Debug.Log("Num Seed: " + this.randomSeedNum);
+			Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 			global::UnityEngine.Random.InitState(this.randomSeedNum);
 			Debug.Log("HEEERE3");
 		}
@@ -891,7 +891,7 @@ public class LoadLevel : MonoBehaviour
 				this.randomSeedNum++;
 			}
 			Debug.Log("Letter Seed: " + this.randomSeedLetter);
-			Debug.Log("Num Seed: " + this.randomSeedNum);
+			Debug.Log("Num Seed: " + this.randomSeedNum.ToString());
 			global::UnityEngine.Random.InitState(this.randomSeedNum);
 			Debug.Log("HEEERE4");
 		}
@@ -901,22 +901,16 @@ public class LoadLevel : MonoBehaviour
 			this.randomSeedLetter = this.gc.seedString;
 			global::UnityEngine.Random.InitState(this.randomSeedNum);
 		}
-		Debug.Log(string.Concat(new object[] { "RANDOM SEED: ", this.randomSeedLetter, " - ", this.randomSeedNum }));
-		Debug.Log(string.Concat(new object[]
+		Debug.Log("RANDOM SEED: " + this.randomSeedLetter + " - " + this.randomSeedNum.ToString());
+		Debug.Log(string.Concat(new string[]
 		{
 			"LEVEL NUM: ",
-			this.gc.sessionDataBig.curLevel,
+			this.gc.sessionDataBig.curLevel.ToString(),
 			" - ",
-			this.gc.sessionDataBig.curLevelEndless,
+			this.gc.sessionDataBig.curLevelEndless.ToString(),
 			" (Endless)"
 		}));
-		Debug.Log(string.Concat(new object[]
-		{
-			"RANDOM NUMBER: ",
-			global::UnityEngine.Random.Range(0, 1000),
-			" - ",
-			this.gc.rnd.loadedRandomnessEarly.ToString()
-		}));
+		Debug.Log("RANDOM NUMBER: " + global::UnityEngine.Random.Range(0, 1000).ToString() + " - " + this.gc.rnd.loadedRandomnessEarly.ToString());
 		if (this.gc.challenges.Count > 0)
 		{
 			string text2 = "Mutators: ";
@@ -954,13 +948,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.oma.curLevelEndless;
 					}
-					Debug.Log(string.Concat(new object[]
-					{
-						"Trying to load custom level: ",
-						this.customCampaign.levelList.Count,
-						" - ",
-						this.gc.sessionDataBig.curLevelEndless - 1
-					}));
+					Debug.Log("Trying to load custom level: " + this.customCampaign.levelList.Count.ToString() + " - " + (this.gc.sessionDataBig.curLevelEndless - 1).ToString());
 					for (int n = 0; n < this.customCampaign.levelList.Count; n++)
 					{
 						if (this.customCampaign.levelList[n].levelName == this.customCampaign.levelNameList[this.gc.sessionDataBig.curLevelEndless - 1])
@@ -975,27 +963,21 @@ public class LoadLevel : MonoBehaviour
 							{
 								this.customLevel = this.customCampaign.levelList[n];
 								this.gc.customLevel = true;
-								Debug.Log(string.Concat(new object[]
-								{
-									"Loaded Custom Level: ",
-									this.gc.sessionDataBig.curLevelEndless,
-									" - ",
-									this.customLevel.levelName
-								}));
+								Debug.Log("Loaded Custom Level: " + this.gc.sessionDataBig.curLevelEndless.ToString() + " - " + this.customLevel.levelName);
 							}
 							flag = true;
 						}
 					}
 					if (!flag)
 					{
-						Debug.LogError("Couldn't load custom level (Error 1): " + this.gc.sessionDataBig.curLevelEndless);
+						Debug.LogError("Couldn't load custom level (Error 1): " + this.gc.sessionDataBig.curLevelEndless.ToString());
 					}
 				}
 				catch
 				{
 					this.customLevel = null;
 					this.gc.customLevel = false;
-					Debug.LogError("Couldn't load custom level (Error 2): " + this.gc.sessionDataBig.curLevelEndless);
+					Debug.LogError("Couldn't load custom level (Error 2): " + this.gc.sessionDataBig.curLevelEndless.ToString());
 				}
 				for (int num2 = 0; num2 < this.customCampaign.mutatorList.Count; num2++)
 				{
@@ -1107,7 +1089,7 @@ public class LoadLevel : MonoBehaviour
 				if (!this.gc.serverPlayer)
 				{
 					this.gc.sessionDataBig.curLevel = this.gc.playerAgent.oma.curLevel;
-					Debug.Log("CURLEVEL CLIENT ONLY_6: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL CLIENT ONLY_6: " + this.gc.sessionDataBig.curLevel.ToString());
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.oma.curLevelEndless;
 					this.gc.levelTheme = this.gc.playerAgent.oma.levelTheme;
 				}
@@ -1187,14 +1169,14 @@ public class LoadLevel : MonoBehaviour
 						}
 					}
 					this.gc.sessionDataBig.curLevel = this.gc.playerAgent.oma.curLevel;
-					Debug.Log("CURLEVEL CLIENT ONLY_7: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL CLIENT ONLY_7: " + this.gc.sessionDataBig.curLevel.ToString());
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.oma.curLevelEndless;
 					this.gc.levelTheme = this.gc.playerAgent.oma.levelTheme;
 				}
 				else if (this.gc.sessionDataBig.curLevel == 0)
 				{
 					this.gc.sessionDataBig.curLevel = 1;
-					Debug.Log("CURLEVEL SERVER ONLY_8: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL SERVER ONLY_8: " + this.gc.sessionDataBig.curLevel.ToString());
 					this.gc.sessionDataBig.curLevelEndless = 1;
 					this.gc.sessionDataBig.curLevelActual = 1;
 				}
@@ -1216,16 +1198,10 @@ public class LoadLevel : MonoBehaviour
 					this.quickGame = true;
 				}
 				this.SetLevelTheme();
-				Debug.Log(string.Concat(new object[]
-				{
-					"CREATING INITIAL MAP WITH SEED NUM: ",
-					this.randomSeedNum,
-					" - UsedChunks Count: ",
-					this.gc.sessionData.usedChunks.Count
-				}));
+				Debug.Log("CREATING INITIAL MAP WITH SEED NUM: " + this.randomSeedNum.ToString() + " - UsedChunks Count: " + this.gc.sessionData.usedChunks.Count.ToString());
 				global::UnityEngine.Random.InitState(this.randomSeedNum);
 				this.CreateInitialMap();
-				Debug.Log("Random Number After CreateInitialMap: " + global::UnityEngine.Random.Range(0, 1000));
+				Debug.Log("Random Number After CreateInitialMap: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 				base.StartCoroutine(this.FillMapChunks());
 				while (!this.allChunksFilled)
 				{
@@ -1403,7 +1379,7 @@ public class LoadLevel : MonoBehaviour
 		this.SetLevelTheme();
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
 		this.gc.findFloorName();
-		Debug.Log("RANDOM NUMBER 1.4: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 1.4: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		for (int num10 = 0; num10 < this.levelSizeAxis; num10++)
 		{
 			for (int num11 = 0; num11 < this.levelSizeAxis; num11++)
@@ -1411,16 +1387,16 @@ public class LoadLevel : MonoBehaviour
 				int chunkID = this.mapChunkArray[num10, num11].chunkID;
 			}
 		}
-		Debug.Log("RANDOM NUMBER 1.5: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 1.5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		if (this.gc.basicSpawns)
 		{
-			Debug.Log("Spawners Length: " + this.spawnersBasic.Count);
+			Debug.Log("Spawners Length: " + this.spawnersBasic.Count.ToString());
 		}
 		else
 		{
-			Debug.Log("Spawners Length: " + this.spawners.Count);
+			Debug.Log("Spawners Length: " + this.spawners.Count.ToString());
 		}
-		Debug.Log("RANDOM NUMBER 1.6: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 1.6: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		if (!this.gc.basicSpawns)
 		{
 			foreach (GameObject gameObject5 in this.spawners)
@@ -1437,13 +1413,15 @@ public class LoadLevel : MonoBehaviour
 					}
 					catch
 					{
-						Debug.LogError("Spawner error in LoadLevel: " + gameObject5);
+						string text5 = "Spawner error in LoadLevel: ";
+						GameObject gameObject6 = gameObject5;
+						Debug.LogError(text5 + ((gameObject6 != null) ? gameObject6.ToString() : null));
 					}
 				}
 			}
-			foreach (GameObject gameObject6 in this.spawners)
+			foreach (GameObject gameObject7 in this.spawners)
 			{
-				Spawner component4 = gameObject6.GetComponent<Spawner>();
+				Spawner component4 = gameObject7.GetComponent<Spawner>();
 				if (component4.scenarioChunk == "")
 				{
 					try
@@ -1468,7 +1446,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 2: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 2: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		int wallSpawners = 0;
 		int floorSpawners = 0;
 		int lightSpawners = 0;
@@ -1633,14 +1611,14 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log(string.Concat(new object[]
+		Debug.Log(string.Concat(new string[]
 		{
 			"RANDOM NUMBER 2.5: ",
-			global::UnityEngine.Random.Range(0, 1000),
+			global::UnityEngine.Random.Range(0, 1000).ToString(),
 			" - ",
-			wallSpawners,
+			wallSpawners.ToString(),
 			" - ",
-			this.spawners.Count
+			this.spawners.Count.ToString()
 		}));
 		if (this.gc.basicSpawns)
 		{
@@ -1783,7 +1761,7 @@ public class LoadLevel : MonoBehaviour
 			this.hasFlameGrates = this.customLevel.levelFeatures.Contains("FlameGrate");
 		}
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 3.5: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 3.5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		this.gc.rnd.LoadRandomness();
 		if (this.gc.sessionData.syringeReferences.Count == 0)
 		{
@@ -1821,7 +1799,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 4: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 4: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		if (this.gc.basicSpawns)
 		{
 			if (highFrameRate)
@@ -1934,7 +1912,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		global::UnityEngine.Random.InitState(this.randomSeedNum);
-		Debug.Log("RANDOM NUMBER 4.5: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 4.5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		if (this.gc.serverPlayer || this.gc.levelType == "HomeBase")
 		{
 			if (this.gc.basicSpawns)
@@ -2058,7 +2036,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		this.spawnersBasic.Clear();
 		this.startingChunkReals.Clear();
-		Debug.Log("RANDOM NUMBER 5: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 5: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		if (!this.gc.streamingWorld)
 		{
 			for (int num50 = 0; num50 < this.levelSizeAxis; num50++)
@@ -2210,7 +2188,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.hasLockdownWalls = this.customLevel.levelFeatures.Contains("LockdownWall");
 		}
-		Debug.Log("RANDOM NUMBER 6: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 6: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		if (this.gc.serverPlayer && !this.gc.streamingWorld)
 		{
 			this.tileInfo.SetupWallTiles(false, null);
@@ -2245,7 +2223,7 @@ public class LoadLevel : MonoBehaviour
 				num8 = i;
 			}
 		}
-		Debug.Log("RANDOM NUMBER 7: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("RANDOM NUMBER 7: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		base.StartCoroutine(this.SetupMore());
 		yield break;
 		yield break;
@@ -2587,7 +2565,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.SetNormalLighting();
-		Debug.Log("Set Level Theme: " + this.gc.levelTheme);
+		Debug.Log("Set Level Theme: " + this.gc.levelTheme.ToString());
 	}
 
 	public void SetupBasicLevel()
@@ -2670,7 +2648,7 @@ public class LoadLevel : MonoBehaviour
 
 	public IEnumerator SetupMore()
 	{
-		Debug.Log("50% - RANDOM NUMBER 8: " + global::UnityEngine.Random.Range(0, 1000));
+		Debug.Log("50% - RANDOM NUMBER 8: " + global::UnityEngine.Random.Range(0, 1000).ToString());
 		this.startedSetupMore = true;
 		this.gc.proTip.IncreaseLoadAmount();
 		if (((!this.gc.mainGUI.menuGUI.titleScreen && this.gc.sessionDataBig.curLevel > 0) || this.gc.levelType == "Attract" || this.gc.levelType == "HomeBase" || this.gc.levelType == "Tutorial" || this.gc.levelEditing) && (!this.gc.debugMode || this.gc.musicOn))
@@ -2742,13 +2720,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			base.Invoke("SetupMore2", 0.1f);
 		}
-		Debug.Log(string.Concat(new object[]
-		{
-			"Hang Test ",
-			Time.timeScale,
-			" - ",
-			this.gc.serverPlayer.ToString()
-		}));
+		Debug.Log("Hang Test " + Time.timeScale.ToString() + " - " + this.gc.serverPlayer.ToString());
 		if (this.gc.selectedTimeScale != 0f)
 		{
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
@@ -2763,7 +2735,7 @@ public class LoadLevel : MonoBehaviour
 		Danger[] array = global::UnityEngine.Object.FindObjectsOfType<Danger>();
 		if (array.Length != 0)
 		{
-			Debug.LogError("Extra Dangers: " + array.Length);
+			Debug.LogError("Extra Dangers: " + array.Length.ToString());
 			for (int k = 0; k < array.Length; k++)
 			{
 				if (array[k].gameObject.activeSelf)
@@ -2920,7 +2892,9 @@ public class LoadLevel : MonoBehaviour
 			bool flag = false;
 			if (!this.gc.playerAgent.objectMultAgent.localPlayerAuthority)
 			{
-				Debug.LogError("LocalPlayerAuthority False: " + this.gc.playerAgent);
+				string text = "LocalPlayerAuthority False: ";
+				Agent playerAgent = this.gc.playerAgent;
+				Debug.LogError(text + ((playerAgent != null) ? playerAgent.ToString() : null));
 				this.QuitToMainMenu("Disconnected");
 			}
 			try
@@ -2930,15 +2904,16 @@ public class LoadLevel : MonoBehaviour
 					if (this.gc.playerAgentList[i].objectMultAgent.localPlayerAuthority)
 					{
 						flag = true;
-						Debug.Log(string.Concat(new object[]
-						{
-							"LocalAuthority: ",
-							this.gc.playerAgentList[i],
-							" - ",
-							this.gc.playerAgentList[i].objectMultAgent.localPlayerAuthority.ToString(),
-							" - ",
-							this.gc.playerAgentList[i].GetComponent<NetworkIdentity>().isLocalPlayer.ToString()
-						}));
+						string[] array = new string[6];
+						array[0] = "LocalAuthority: ";
+						int num = 1;
+						Agent agent = this.gc.playerAgentList[i];
+						array[num] = ((agent != null) ? agent.ToString() : null);
+						array[2] = " - ";
+						array[3] = this.gc.playerAgentList[i].objectMultAgent.localPlayerAuthority.ToString();
+						array[4] = " - ";
+						array[5] = this.gc.playerAgentList[i].GetComponent<NetworkIdentity>().isLocalPlayer.ToString();
+						Debug.Log(string.Concat(array));
 					}
 				}
 			}
@@ -3128,6 +3103,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.timer.myTimerOn = false;
 			this.gc.timer.timeTakenLevel = 0f;
+			this.gc.timer.timeTakenLevelSeconds = 0f;
 			this.gc.timer.speedRunDeath = false;
 			this.gc.timer.myText.text = "";
 			this.gc.mainGUI.menuGUI.OpenReadThis();
@@ -5499,33 +5475,36 @@ public class LoadLevel : MonoBehaviour
 						Chunk chunk = this.levelChunks[num66];
 						string text8 = "";
 						string description = chunk.description;
-						if (!(description == "Graveyard"))
+						if (description != null)
 						{
-							if (!(description == "Casino"))
+							if (!(description == "Graveyard"))
 							{
-								if (!(description == "Bathhouse"))
+								if (!(description == "Casino"))
 								{
-									if (!(description == "Cave"))
+									if (!(description == "Bathhouse"))
 									{
-										if (description == "CityPark")
+										if (!(description == "Cave"))
 										{
-											text8 = "ParkAmbience";
+											if (description == "CityPark")
+											{
+												text8 = "ParkAmbience";
+											}
+										}
+										else
+										{
+											text8 = "CavernAmbience";
 										}
 									}
 									else
 									{
-										text8 = "CavernAmbience";
+										text8 = "SpaAmbience";
 									}
 								}
-								else
-								{
-									text8 = "SpaAmbience";
-								}
 							}
-						}
-						else
-						{
-							text8 = "GraveyardAmbience";
+							else
+							{
+								text8 = "GraveyardAmbience";
+							}
 						}
 						if (text8 != "")
 						{
@@ -6763,7 +6742,7 @@ public class LoadLevel : MonoBehaviour
 				int earlyCops = num100 - num101;
 				if (earlyCops > 0)
 				{
-					Debug.Log("Loading Recycled Agents: " + earlyCops);
+					Debug.Log("Loading Recycled Agents: " + earlyCops.ToString());
 					int num3;
 					for (int bigTries = 0; bigTries < earlyCops; bigTries = num3 + 1)
 					{
@@ -7121,7 +7100,9 @@ public class LoadLevel : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Couldn't do ChooseWeapon etc. for agent " + this.gc.agentList[i]);
+					string text = "Couldn't do ChooseWeapon etc. for agent ";
+					Agent agent7 = this.gc.agentList[i];
+					Debug.LogError(text + ((agent7 != null) ? agent7.ToString() : null));
 				}
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
@@ -7136,28 +7117,28 @@ public class LoadLevel : MonoBehaviour
 			{
 				try
 				{
-					Agent agent7 = this.gc.agentList[i];
-					if (agent7.rescueForQuest != null)
+					Agent agent8 = this.gc.agentList[i];
+					if (agent8.rescueForQuest != null)
 					{
-						agent7.oma.mustBeInnocent = true;
+						agent8.oma.mustBeInnocent = true;
 					}
-					else if (agent7.killForQuest != null)
+					else if (agent8.killForQuest != null)
 					{
-						agent7.oma.mustBeGuilty = true;
-						if (agent7.agentName == "Slave")
+						agent8.oma.mustBeGuilty = true;
+						if (agent8.agentName == "Slave")
 						{
 							for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 							{
-								if (this.gc.agentList[num5].startingChunk == agent7.startingChunk && agent7.startingChunk != 0)
+								if (this.gc.agentList[num5].startingChunk == agent8.startingChunk && agent8.startingChunk != 0)
 								{
 									this.gc.agentList[num5].oma.mustBeGuilty = true;
 								}
 							}
 						}
 					}
-					else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != "" && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerIDs.Contains(agent7.ownerID) && agent7.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerID == 255 && agent7.ownerID != 0) || (agent7.startingChunkReal.finalQuest.chosenChunkID == agent7.startingChunk && agent7.ownerID == 99)))
+					else if (agent8.startingChunkReal != null && agent8.isPlayer == 0 && agent8.startingChunkReal.finalQuest != null && agent8.rescueForQuest == null && agent8.startingChunkReal.finalQuest.questType != "" && ((agent8.agentName != "Slave" && agent8.startingChunkReal.finalQuest.ownerID == agent8.ownerID && agent8.startingChunkReal.finalQuest.ownerID != 0) || (agent8.startingChunkReal.finalQuest.ownerIDs.Contains(agent8.ownerID) && agent8.ownerID != 0) || (agent8.startingChunkReal.finalQuest.ownerID == 255 && agent8.ownerID != 0) || (agent8.startingChunkReal.finalQuest.chosenChunkID == agent8.startingChunk && agent8.ownerID == 99)))
 					{
-						agent7.oma.mustBeGuilty = true;
+						agent8.oma.mustBeGuilty = true;
 					}
 				}
 				catch
@@ -7180,10 +7161,10 @@ public class LoadLevel : MonoBehaviour
 				List<Agent> list = new List<Agent>();
 				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 				{
-					Agent agent8 = this.gc.agentList[num6];
-					if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.ghost && !agent8.inhuman && !agent8.beast && !agent8.zombified && !agent8.oma.hidden && !agent8.oma.secretWerewolf && !agent8.arsonist && agent8.agentName != "Vampire" && !agent8.QuestInvolvementFull())
+					Agent agent9 = this.gc.agentList[num6];
+					if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.beast && !agent9.zombified && !agent9.oma.hidden && !agent9.oma.secretWerewolf && !agent9.arsonist && agent9.agentName != "Vampire" && !agent9.QuestInvolvementFull())
 					{
-						list.Add(agent8);
+						list.Add(agent9);
 					}
 				}
 				for (int num7 = 0; num7 < 3; num7++)
@@ -7191,22 +7172,22 @@ public class LoadLevel : MonoBehaviour
 					if (list.Count > 0)
 					{
 						int num8 = global::UnityEngine.Random.Range(0, list.Count);
-						Agent agent9 = list[num8];
-						list.Remove(agent9);
-						agent9.oma.secretWerewolf = true;
+						Agent agent10 = list[num8];
+						list.Remove(agent10);
+						agent10.oma.secretWerewolf = true;
 					}
 				}
 			}
 			Debug.Log("SETUPMORE4_10.5");
 			for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 			{
-				Agent agent10 = this.gc.agentList[num9];
-				if (this.gc.percentChance(1) && this.gc.serverPlayer && agent10.isPlayer == 0 && !agent10.oma.secretWerewolf && !agent10.inhuman && !agent10.ghost && !agent10.objectAgent && !agent10.warZoneAgent && agent10.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && !agent10.statusEffects.hasSpecialAbility("Possess") && this.gc.levelType != "HomeBase" && !agent10.wasPossessed && !agent10.beast && !this.gc.loadLevel.shapeshifterSpawned && !this.gc.oneTimeVersion && this.gc.percentChance(50))
+				Agent agent11 = this.gc.agentList[num9];
+				if (this.gc.percentChance(1) && this.gc.serverPlayer && agent11.isPlayer == 0 && !agent11.oma.secretWerewolf && !agent11.inhuman && !agent11.ghost && !agent11.objectAgent && !agent11.warZoneAgent && agent11.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && !agent11.statusEffects.hasSpecialAbility("Possess") && this.gc.levelType != "HomeBase" && !agent11.wasPossessed && !agent11.beast && !this.gc.loadLevel.shapeshifterSpawned && !this.gc.oneTimeVersion && this.gc.percentChance(50))
 				{
-					agent10.secretShapeShifter = true;
-					agent10.oma.secretShapeShifter = true;
-					agent10.oma.mustBeGuilty = true;
-					agent10.agentHitboxScript.GetColorFromString("Red", "Eyes");
+					agent11.secretShapeShifter = true;
+					agent11.oma.secretShapeShifter = true;
+					agent11.oma.mustBeGuilty = true;
+					agent11.agentHitboxScript.GetColorFromString("Red", "Eyes");
 					this.gc.loadLevel.shapeshifterSpawned = true;
 				}
 			}
@@ -7841,6 +7822,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				this.gc.timer.myTimerOn = true;
 				this.gc.timer.timeTakenLevel = 0f;
+				this.gc.timer.timeTakenLevelSeconds = 0f;
 				if (this.gc.challenges.Contains("SpeedRun2"))
 				{
 					this.gc.timer.speedRunDeath = true;
@@ -7854,6 +7836,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				this.gc.timer.myTimerOn = false;
 				this.gc.timer.timeTakenLevel = 0f;
+				this.gc.timer.timeTakenLevelSeconds = 0f;
 				this.gc.timer.speedRunDeath = false;
 				this.gc.timer.myText.text = "";
 			}
@@ -8099,68 +8082,71 @@ public class LoadLevel : MonoBehaviour
 			if (agent.isPlayer == 0 && agent.playerColor == 0)
 			{
 				string text = agent.agentName;
-				if (!(text == "ResistanceLeader"))
+				if (text != null)
 				{
-					if (!(text == "Gangbanger"))
+					if (!(text == "ResistanceLeader"))
 					{
-						if (!(text == "Soldier"))
+						if (!(text == "Gangbanger"))
 						{
-							if (!(text == "Hacker"))
+							if (!(text == "Soldier"))
 							{
-								if (!(text == "Doctor"))
+								if (!(text == "Hacker"))
 								{
-									if (text == "Thief")
+									if (!(text == "Doctor"))
 									{
-										this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ItemUnlocksMarker");
+										if (text == "Thief")
+										{
+											this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ItemUnlocksMarker");
+										}
+									}
+									else
+									{
+										this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TraitUnlocksMarker");
 									}
 								}
 								else
 								{
-									this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TraitUnlocksMarker");
+									this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ChallengesMarker");
 								}
 							}
 							else
 							{
-								this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "ChallengesMarker");
+								this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "LoadoutMarker");
 							}
 						}
-						else
+						else if (!this.gc.multiplayerMode)
 						{
-							this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "LoadoutMarker");
+							this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "GenericCoopMarker");
 						}
 					}
-					else if (!this.gc.multiplayerMode)
+					else if (agent.extraVar == 1)
 					{
-						this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "GenericCoopMarker");
+						agent.agentHitboxScript.canHaveFacialHair = true;
+						agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
+						agent.agentHitboxScript.facialHairWB.gameObject.SetActive(true);
+						agent.agentHitboxScript.hairType = "Curtains";
+						agent.agentHitboxScript.facialHairType = "MustacheRedneck";
+						agent.agentHitboxScript.hairColorName = "Brown";
+						agent.agentHitboxScript.facialHairColorName = "Brown";
+						agent.agentHitboxScript.skinColorName = "WhiteSkin";
+						agent.agentHitboxScript.GetColorFromString("Brown", "Hair");
+						agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
+						agent.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
+						agent.agentHitboxScript.MustRefresh();
+						agent.agentHitboxScript.UpdateAnim();
 					}
-				}
-				else if (agent.extraVar == 1)
-				{
-					agent.agentHitboxScript.canHaveFacialHair = true;
-					agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
-					agent.agentHitboxScript.facialHairWB.gameObject.SetActive(true);
-					agent.agentHitboxScript.hairType = "Curtains";
-					agent.agentHitboxScript.facialHairType = "MustacheRedneck";
-					agent.agentHitboxScript.hairColorName = "Brown";
-					agent.agentHitboxScript.facialHairColorName = "Brown";
-					agent.agentHitboxScript.skinColorName = "WhiteSkin";
-					agent.agentHitboxScript.GetColorFromString("Brown", "Hair");
-					agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
-					agent.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
-					agent.agentHitboxScript.MustRefresh();
-					agent.agentHitboxScript.UpdateAnim();
-				}
-				else if (agent.extraVar == 30)
-				{
-					agent.agentHitboxScript.canHaveFacialHair = false;
-					agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
-					agent.agentHitboxScript.facialHairWB.gameObject.SetActive(false);
-					agent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("FemaleStyles", "HairTypes");
-					agent.agentHitboxScript.UpdateAnim();
-				}
-				else if (!this.gc.multiplayerMode && agent.extraVar == 3)
-				{
-					this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TutorialMarker");
+					else if (agent.extraVar == 30)
+					{
+						agent.agentHitboxScript.canHaveFacialHair = false;
+						agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
+						agent.agentHitboxScript.facialHairWB.gameObject.SetActive(false);
+						agent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("FemaleStyles", "HairTypes");
+						agent.agentHitboxScript.UpdateAnim();
+					}
+					else if (!this.gc.multiplayerMode && agent.extraVar == 3)
+					{
+						this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TutorialMarker");
+					}
 				}
 			}
 		}
@@ -8168,7 +8154,7 @@ public class LoadLevel : MonoBehaviour
 		{
 			ObjectReal objectReal = this.gc.objectRealList[j];
 			string text = objectReal.objectName;
-			if (text == "Elevator" && objectReal.extraVar == 1)
+			if (text != null && text == "Elevator" && objectReal.extraVar == 1)
 			{
 				this.gc.quests.CreateQuestMarker(objectReal, null, "HomeBaseMarker", "FloorSelectMarker");
 			}
@@ -8179,279 +8165,282 @@ public class LoadLevel : MonoBehaviour
 			if (unlock.unlocked)
 			{
 				string text = unlock.unlockName;
-				uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
-				if (num <= 1516942752U)
+				if (text != null)
 				{
-					if (num <= 523596165U)
+					uint num = <PrivateImplementationDetails>.ComputeStringHash(text);
+					if (num <= 1516942752U)
 					{
-						if (num <= 151230708U)
+						if (num <= 523596165U)
 						{
-							if (num != 99373740U)
+							if (num <= 151230708U)
 							{
-								if (num != 106374267U)
+								if (num != 99373740U)
 								{
-									if (num == 151230708U)
+									if (num != 106374267U)
 									{
-										if (text == "Courier")
+										if (num == 151230708U)
 										{
-											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 52.24f, 0f), null, unlock.unlockName);
+											if (text == "Courier")
+											{
+												agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 52.24f, 0f), null, unlock.unlockName);
+												agent2.SetDefaultGoal("Guard");
+												agent2.startingAngle = 270;
+											}
+										}
+									}
+									else if (text == "Shopkeeper")
+									{
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.313f, 61.315f, 0f), null, unlock.unlockName);
+										agent2.SetDefaultGoal("Guard");
+										agent2.startingAngle = 270;
+									}
+								}
+								else if (text == "Alien")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46.08f, 52.83f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 270;
+								}
+							}
+							else if (num != 210446469U)
+							{
+								if (num != 346169229U)
+								{
+									if (num == 523596165U)
+									{
+										if (text == "Businessman")
+										{
+											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.465f, 61.24f, 0f), null, unlock.unlockName);
 											agent2.SetDefaultGoal("Guard");
 											agent2.startingAngle = 270;
 										}
 									}
 								}
-								else if (text == "Shopkeeper")
+								else if (text == "Vampire")
 								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.313f, 61.315f, 0f), null, unlock.unlockName);
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 47.36f, 0f), null, unlock.unlockName);
 									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 270;
+									agent2.startingAngle = 180;
 								}
 							}
-							else if (text == "Alien")
+							else if (text == "Gorilla")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46.08f, 52.83f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.5f, 43.5033f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
 								agent2.startingAngle = 270;
 							}
 						}
-						else if (num != 210446469U)
+						else if (num <= 1166091524U)
 						{
-							if (num != 346169229U)
+							if (num != 799226801U)
 							{
-								if (num == 523596165U)
+								if (num != 1126405965U)
 								{
-									if (text == "Businessman")
+									if (num == 1166091524U)
 									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.465f, 61.24f, 0f), null, unlock.unlockName);
+										if (text == "Assassin")
+										{
+											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(45.904f, 61.597f, 0f), null, unlock.unlockName);
+											agent2.SetDefaultGoal("Guard");
+											agent2.startingAngle = 270;
+										}
+									}
+								}
+								else if (text == "Demolitionist")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 54.76f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 270;
+								}
+							}
+							else if (text == "Mafia")
+							{
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44.019f, 46f, 0f), null, unlock.unlockName);
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 270;
+							}
+						}
+						else if (num <= 1462935646U)
+						{
+							if (num != 1449583599U)
+							{
+								if (num == 1462935646U)
+								{
+									if (text == "RobotPlayer")
+									{
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(42.32f, 50.61f, 0f), null, unlock.unlockName);
 										agent2.SetDefaultGoal("Guard");
 										agent2.startingAngle = 270;
 									}
 								}
 							}
-							else if (text == "Vampire")
+							else if (text == "GangbangerB")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 47.36f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(57.6796f, 49.72499f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 180;
+								agent2.startingAngle = 270;
 							}
 						}
-						else if (text == "Gorilla")
+						else if (num != 1470281313U)
 						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.5f, 43.5033f, 0f), null, unlock.unlockName);
+							if (num == 1516942752U)
+							{
+								if (text == "Athlete")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 46.188f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 180;
+								}
+							}
+						}
+						else if (text == "ShapeShifter")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);
 							agent2.SetDefaultGoal("Guard");
 							agent2.startingAngle = 270;
 						}
 					}
-					else if (num <= 1166091524U)
+					else if (num <= 2139093395U)
 					{
-						if (num != 799226801U)
+						if (num <= 1710937162U)
 						{
-							if (num != 1126405965U)
+							if (num != 1628995317U)
 							{
-								if (num == 1166091524U)
+								if (num != 1634587502U)
 								{
-									if (text == "Assassin")
+									if (num == 1710937162U)
 									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(45.904f, 61.597f, 0f), null, unlock.unlockName);
+										if (text == "MechPilot")
+										{
+											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 48.66f, 0f), null, unlock.unlockName);
+											agent2.SetDefaultGoal("Guard");
+											agent2.startingAngle = 0;
+											agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 49.7f, 0f), null, "MechEmpty");
+											agent2.startingAngle = 0;
+											agent2.interactable = false;
+										}
+									}
+								}
+								else if (text == "Firefighter")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 180;
+								}
+							}
+							else if (text == "Cop")
+							{
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.017f, 61.132f, 0f), null, unlock.unlockName);
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 315;
+							}
+						}
+						else if (num != 1714463558U)
+						{
+							if (num != 1990038965U)
+							{
+								if (num == 2139093395U)
+								{
+									if (text == "Cannibal")
+									{
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(41.8f, 47.1f, 0f), null, unlock.unlockName);
 										agent2.SetDefaultGoal("Guard");
 										agent2.startingAngle = 270;
 									}
 								}
 							}
-							else if (text == "Demolitionist")
+							else if (text == "Comedian")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.53f, 54.76f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 61.05f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 270;
+								agent2.startingAngle = 225;
 							}
 						}
-						else if (text == "Mafia")
+						else if (text == "Slavemaster")
 						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44.019f, 46f, 0f), null, unlock.unlockName);
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(48.06f, 46.97f, 0f), null, unlock.unlockName);
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 270;
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(47.56f, 47.45f, 0f), null, "Slave");
 							agent2.SetDefaultGoal("Guard");
 							agent2.startingAngle = 270;
 						}
 					}
-					else if (num <= 1462935646U)
+					else if (num <= 3007604652U)
 					{
-						if (num != 1449583599U)
+						if (num != 2203525375U)
 						{
-							if (num == 1462935646U)
+							if (num != 2714643965U)
 							{
-								if (text == "RobotPlayer")
+								if (num == 3007604652U)
 								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(42.32f, 50.61f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 270;
-								}
-							}
-						}
-						else if (text == "GangbangerB")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(57.6796f, 49.72499f, 0f), null, unlock.unlockName);
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 270;
-						}
-					}
-					else if (num != 1470281313U)
-					{
-						if (num == 1516942752U)
-						{
-							if (text == "Athlete")
-							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(58.88f, 46.188f, 0f), null, unlock.unlockName);
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 180;
-							}
-						}
-					}
-					else if (text == "ShapeShifter")
-					{
-						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);
-						agent2.SetDefaultGoal("Guard");
-						agent2.startingAngle = 270;
-					}
-				}
-				else if (num <= 2139093395U)
-				{
-					if (num <= 1710937162U)
-					{
-						if (num != 1628995317U)
-						{
-							if (num != 1634587502U)
-							{
-								if (num == 1710937162U)
-								{
-									if (text == "MechPilot")
+									if (text == "Bartender")
 									{
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 48.66f, 0f), null, unlock.unlockName);
+										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(43.715f, 47.106f, 0f), null, unlock.unlockName);
 										agent2.SetDefaultGoal("Guard");
-										agent2.startingAngle = 0;
-										agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(59.74f, 49.7f, 0f), null, "MechEmpty");
-										agent2.startingAngle = 0;
-										agent2.interactable = false;
+										agent2.startingAngle = 270;
 									}
 								}
 							}
-							else if (text == "Firefighter")
+							else if (text == "Bouncer")
 							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 60.23f, 0f), null, unlock.unlockName);
-								agent2.SetDefaultGoal("Guard");
-								agent2.startingAngle = 180;
-							}
-						}
-						else if (text == "Cop")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(65.017f, 61.132f, 0f), null, unlock.unlockName);
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 315;
-						}
-					}
-					else if (num != 1714463558U)
-					{
-						if (num != 1990038965U)
-						{
-							if (num == 2139093395U)
-							{
-								if (text == "Cannibal")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(41.8f, 47.1f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 270;
-								}
-							}
-						}
-						else if (text == "Comedian")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.791f, 61.05f, 0f), null, unlock.unlockName);
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 225;
-						}
-					}
-					else if (text == "Slavemaster")
-					{
-						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(48.06f, 46.97f, 0f), null, unlock.unlockName);
-						agent2.SetDefaultGoal("Guard");
-						agent2.startingAngle = 270;
-						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(47.56f, 47.45f, 0f), null, "Slave");
-						agent2.SetDefaultGoal("Guard");
-						agent2.startingAngle = 270;
-					}
-				}
-				else if (num <= 3007604652U)
-				{
-					if (num != 2203525375U)
-					{
-						if (num != 2714643965U)
-						{
-							if (num == 3007604652U)
-							{
-								if (text == "Bartender")
-								{
-									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(43.715f, 47.106f, 0f), null, unlock.unlockName);
-									agent2.SetDefaultGoal("Guard");
-									agent2.startingAngle = 270;
-								}
-							}
-						}
-						else if (text == "Bouncer")
-						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 52.72f, 0f), null, unlock.unlockName);
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 0;
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 53.72f, 0f), null, "Musician");
-							agent2.SetDefaultGoal("Guard");
-							agent2.startingAngle = 270;
-						}
-					}
-					else if (text == "Zombie")
-					{
-						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(55.68f, 42.86f, 0f), null, unlock.unlockName);
-						agent2.SetDefaultGoal("Guard");
-						agent2.startingAngle = 270;
-					}
-				}
-				else if (num <= 3515770382U)
-				{
-					if (num != 3045026972U)
-					{
-						if (num == 3515770382U)
-						{
-							if (text == "Guard")
-							{
-								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(64.96f, 60.23f, 0f), null, unlock.unlockName);
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 52.72f, 0f), null, unlock.unlockName);
 								agent2.SetDefaultGoal("Guard");
 								agent2.startingAngle = 0;
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(49.11f, 53.72f, 0f), null, "Musician");
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 270;
 							}
 						}
-					}
-					else if (text == "Werewolf")
-					{
-						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(60.8f, 43.5033f, 0f), null, "WerewolfB");
-						agent2.SetDefaultGoal("Guard");
-						agent2.startingAngle = 270;
-					}
-				}
-				else if (num != 3705551377U)
-				{
-					if (num == 3843132479U)
-					{
-						if (text == "Wrestler")
+						else if (text == "Zombie")
 						{
-							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(62.108f, 43.5033f, 0f), null, unlock.unlockName);
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(55.68f, 42.86f, 0f), null, unlock.unlockName);
 							agent2.SetDefaultGoal("Guard");
 							agent2.startingAngle = 270;
 						}
 					}
-				}
-				else if (text == "Scientist")
-				{
-					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44f, 52f, 0f), null, unlock.unlockName);
-					agent2.extraVar = 12;
-					agent2.SetDefaultGoal("CuriousObject");
-					agent2.relationships.SetupInterests();
-					agent2.startingAngle = 270;
-					this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "SetSeedMarker");
+					else if (num <= 3515770382U)
+					{
+						if (num != 3045026972U)
+						{
+							if (num == 3515770382U)
+							{
+								if (text == "Guard")
+								{
+									agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(64.96f, 60.23f, 0f), null, unlock.unlockName);
+									agent2.SetDefaultGoal("Guard");
+									agent2.startingAngle = 0;
+								}
+							}
+						}
+						else if (text == "Werewolf")
+						{
+							agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(60.8f, 43.5033f, 0f), null, "WerewolfB");
+							agent2.SetDefaultGoal("Guard");
+							agent2.startingAngle = 270;
+						}
+					}
+					else if (num != 3705551377U)
+					{
+						if (num == 3843132479U)
+						{
+							if (text == "Wrestler")
+							{
+								agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(62.108f, 43.5033f, 0f), null, unlock.unlockName);
+								agent2.SetDefaultGoal("Guard");
+								agent2.startingAngle = 270;
+							}
+						}
+					}
+					else if (text == "Scientist")
+					{
+						agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(44f, 52f, 0f), null, unlock.unlockName);
+						agent2.extraVar = 12;
+						agent2.SetDefaultGoal("CuriousObject");
+						agent2.relationships.SetupInterests();
+						agent2.startingAngle = 270;
+						this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "SetSeedMarker");
+					}
 				}
 			}
 			if (agent2 != null)
@@ -8607,23 +8596,23 @@ public class LoadLevel : MonoBehaviour
 			if (!flag)
 			{
 				string agentName = agent.agentName;
-				if (!(agentName == "Gorilla"))
+				if (agentName != null)
 				{
-					if (!(agentName == "Slave"))
+					if (agentName == "Gorilla")
 					{
-						agent.agentInteractions.HireUnofficially(agent, employer);
+						agent.agentInteractions.HireAsProtection(agent, employer);
+						goto IL_01F8;
 					}
-					else
+					if (agentName == "Slave")
 					{
 						agent.agentInteractions.GetSlave(agent, employer);
+						goto IL_01F8;
 					}
 				}
-				else
-				{
-					agent.agentInteractions.HireAsProtection(agent, employer);
-				}
+				agent.agentInteractions.HireUnofficially(agent, employer);
 			}
 		}
+		IL_01F8:
 		yield break;
 	}
 
@@ -8766,16 +8755,16 @@ public class LoadLevel : MonoBehaviour
 						this.mapChunkArray[num2, num3].chunkDirY = "Reverse";
 					}
 					this.mapChunkArray[num2, num3].chunkRotate = levelEditorTileChunk.rotation;
-					Debug.Log(string.Concat(new object[]
+					Debug.Log(string.Concat(new string[]
 					{
 						"Fill Custom Level Tile: ",
 						this.mapChunkArray[num2, num3].chunkName,
 						" - ",
-						levelEditorTileChunk.directionX,
+						levelEditorTileChunk.directionX.ToString(),
 						" - ",
 						this.mapChunkArray[num2, num3].chunkDirX,
 						" - ",
-						levelEditorTileChunk.rotation
+						levelEditorTileChunk.rotation.ToString()
 					}));
 				}
 			}
@@ -8848,7 +8837,7 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			Debug.Log("LEVEL SIZE: " + num);
+			Debug.Log("LEVEL SIZE: " + num.ToString());
 			switch (this.gc.sessionDataBig.curLevelEndless)
 			{
 			case 1:
@@ -9227,7 +9216,7 @@ public class LoadLevel : MonoBehaviour
 					this.levelSize++;
 				}
 			}
-			Debug.Log("LEVEL SIZE: " + this.levelSizeMax);
+			Debug.Log("LEVEL SIZE: " + this.levelSizeMax.ToString());
 			if (this.squareMap)
 			{
 				for (int m = 2; m < 8; m++)
@@ -9607,10 +9596,28 @@ public class LoadLevel : MonoBehaviour
 					num50 = -1;
 				}
 			}
-			Debug.Log(string.Concat(new object[]
+			Debug.Log(string.Concat(new string[]
 			{
-				"Num Sectors: ", num48, " - Door 1: ", num42, " - Door 2: ", num43, " - End: ", num38, " - Branch 1: ", num44,
-				" - Branch 2: ", num45, " - Branch 3: ", num49, " - Branch 4: ", num46, " - Branch 5: ", num47, " - Branch 6: ", num50
+				"Num Sectors: ",
+				num48.ToString(),
+				" - Door 1: ",
+				num42.ToString(),
+				" - Door 2: ",
+				num43.ToString(),
+				" - End: ",
+				num38.ToString(),
+				" - Branch 1: ",
+				num44.ToString(),
+				" - Branch 2: ",
+				num45.ToString(),
+				" - Branch 3: ",
+				num49.ToString(),
+				" - Branch 4: ",
+				num46.ToString(),
+				" - Branch 5: ",
+				num47.ToString(),
+				" - Branch 6: ",
+				num50.ToString()
 			}));
 			for (int num51 = 0; num51 < this.levelSizeAxis; num51++)
 			{
@@ -11563,10 +11570,21 @@ public class LoadLevel : MonoBehaviour
 								Vector2 vector4 = new Vector2(position.x + this.chunkSize * (float)num10 - this.halfTileSize + this.halfChunkSize, position.y - this.chunkSize * (float)num11 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
 								Vector2 vector5 = new Vector2(position.x + this.chunkSize * (float)num12 - this.halfTileSize + this.halfChunkSize, position.y - this.chunkSize * (float)num13 + 102.4f + this.halfTileSize - this.halfChunkSize - this.tileSize);
 								gameObject3.transform.position = vector;
-								gameObject3.name = string.Concat(new object[]
+								gameObject3.name = string.Concat(new string[]
 								{
-									gameObject3.name, ".", num3, ".", num4, " (", mapChunk2.chunkID, ") ", mapChunk2.special, " | ",
-									chunk.functionType, " | ", chunk.description
+									gameObject3.name,
+									".",
+									num3.ToString(),
+									".",
+									num4.ToString(),
+									" (",
+									mapChunk2.chunkID.ToString(),
+									") ",
+									mapChunk2.special,
+									" | ",
+									chunk.functionType,
+									" | ",
+									chunk.description
 								});
 								gameObject3.transform.SetParent(this.gc.chunksNest.transform);
 								gameObject3.transform.localScale = new Vector3(0.01f, 0.01f, 1f);
@@ -11942,13 +11960,7 @@ public class LoadLevel : MonoBehaviour
 									{
 										num30 = this.clientDifficulty;
 									}
-									string text3 = this.gc.rnd.RandomSelect(string.Concat(new object[]
-									{
-										"ScenarioDifficultyLevel",
-										num30,
-										"Quest_",
-										questsAdded + 1
-									}), "Scenarios");
+									string text3 = this.gc.rnd.RandomSelect("ScenarioDifficultyLevel" + num30.ToString() + "Quest_" + (questsAdded + 1).ToString(), "Scenarios");
 									if (text3 == "ScenarioDifficulty1")
 									{
 										component3.difficultyLevel = 1;
@@ -12112,7 +12124,7 @@ public class LoadLevel : MonoBehaviour
 						catch
 						{
 						}
-						gameObject36.name = string.Concat(new object[] { num31, ", ", num32, " - " });
+						gameObject36.name = num31.ToString() + ", " + num32.ToString() + " - ";
 					}
 				}
 			}
@@ -12482,7 +12494,7 @@ public class LoadLevel : MonoBehaviour
 		if (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevel == 15)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
-			Debug.Log("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel.ToString());
 			this.gc.sessionDataBig.curLevelEndless++;
 			this.gc.sessionDataBig.curLevelActual++;
 			return;
@@ -12490,7 +12502,7 @@ public class LoadLevel : MonoBehaviour
 		if (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevel == 10)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
-			Debug.Log("CURLEVEL_9.5: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_9.5: " + this.gc.sessionDataBig.curLevel.ToString());
 			this.gc.sessionDataBig.curLevelEndless++;
 			this.gc.sessionDataBig.curLevelActual++;
 			return;
@@ -12498,7 +12510,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.curLevel++;
 		this.gc.sessionDataBig.curLevelEndless++;
 		this.gc.sessionDataBig.curLevelActual++;
-		Debug.Log("CURLEVEL_10: " + this.gc.sessionDataBig.curLevel);
+		Debug.Log("CURLEVEL_10: " + this.gc.sessionDataBig.curLevel.ToString());
 	}
 
 	public void ContinueGame()
@@ -12677,22 +12689,24 @@ public class LoadLevel : MonoBehaviour
 							try
 							{
 								this.gc.sessionData.Store(this.gc.playerAgentList[k].playerColor, null, true);
-								goto IL_043A;
+								goto IL_0446;
 							}
 							catch
 							{
-								Debug.LogError("NextLevel Store Error: " + this.gc.playerAgentList[k]);
-								goto IL_043A;
+								string text = "NextLevel Store Error: ";
+								Agent agent = this.gc.playerAgentList[k];
+								Debug.LogError(text + ((agent != null) ? agent.ToString() : null));
+								goto IL_0446;
 							}
-							goto IL_0412;
+							goto IL_041E;
 						}
-						goto IL_0412;
-						IL_043A:
+						goto IL_041E;
+						IL_0446:
 						k++;
 						continue;
-						IL_0412:
+						IL_041E:
 						this.gc.sessionData.Store(this.gc.playerAgentList[k].isPlayer, null, true);
-						goto IL_043A;
+						goto IL_0446;
 					}
 					this.gc.analyticsFunctions.SendData("EndLevel");
 					this.gc.playerControl.SetCantPressGameplayButtons("All", 1, 0);
@@ -12983,7 +12997,7 @@ public class LoadLevel : MonoBehaviour
 		{
 		}
 		this.gc.sessionDataBig.curLevel = myLevel;
-		Debug.Log("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel);
+		Debug.Log("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel.ToString());
 		this.gc.sessionDataBig.curLevelEndless = myLevel;
 		this.gc.sessionDataBig.curLevelActual = 1;
 		if (this.gc.sessionDataBig.dailyRun)
@@ -13355,7 +13369,7 @@ public class LoadLevel : MonoBehaviour
 	public void QuitToMainMenuClearStuff()
 	{
 		this.gc.sessionDataBig.curLevel = 0;
-		Debug.Log("CURLEVEL_12: " + this.gc.sessionDataBig.curLevel);
+		Debug.Log("CURLEVEL_12: " + this.gc.sessionDataBig.curLevel.ToString());
 		this.gc.sessionDataBig.curLevelEndless = 0;
 		this.gc.sessionDataBig.curLevelActual = 0;
 		this.gc.sessionDataBig.elevatorLevel = -1;
@@ -13528,9 +13542,46 @@ public class LoadLevel : MonoBehaviour
 		}
 	}
 
+	public void ClientSaveQuit()
+	{
+		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial" && this.gc.loadComplete && !this.gc.gettingInvitedToGame)
+		{
+			try
+			{
+				if (this.gc.playerAgent.mechFilled)
+				{
+					this.gc.playerAgent.statusEffects.MechTransformBack(false);
+				}
+				else if (this.gc.playerAgent.transforming)
+				{
+					this.gc.playerAgent.statusEffects.WerewolfTransformBack(false);
+				}
+				else if (this.gc.playerAgent.possessing)
+				{
+					this.gc.playerAgent.statusEffects.Depossess(this.gc.playerAgent.inventory.FindItem("Depossessor"), false);
+				}
+				this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
+				if (!this.gc.playerAgent.finishedLevel)
+				{
+					this.gc.saveGame.Save();
+				}
+			}
+			catch
+			{
+				string text = "Error storing data during QuitToMainMenu: ";
+				Agent playerAgent = this.gc.playerAgent;
+				Debug.LogError(text + ((playerAgent != null) ? playerAgent.ToString() : null));
+			}
+		}
+	}
+
 	public void QuitToMainMenu(string quitReason)
 	{
 		Debug.Log("QuitToMainMenu");
+		if (this.quittingToMainMenu)
+		{
+			return;
+		}
 		this.quittingToMainMenu = true;
 		this.switchLevelMessage = "LoadingMainMenu";
 		this.gc.proTip.SetActualText();
@@ -13575,33 +13626,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.saveGame.DepleteContinue();
 			this.gc.saveGame.depletedContinue = false;
 		}
-		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial" && this.gc.loadComplete && !this.gc.gettingInvitedToGame)
-		{
-			try
-			{
-				if (this.gc.playerAgent.mechFilled)
-				{
-					this.gc.playerAgent.statusEffects.MechTransformBack(false);
-				}
-				else if (this.gc.playerAgent.transforming)
-				{
-					this.gc.playerAgent.statusEffects.WerewolfTransformBack(false);
-				}
-				else if (this.gc.playerAgent.possessing)
-				{
-					this.gc.playerAgent.statusEffects.Depossess(this.gc.playerAgent.inventory.FindItem("Depossessor"), false);
-				}
-				this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
-				if (!this.gc.playerAgent.finishedLevel)
-				{
-					this.gc.saveGame.Save();
-				}
-			}
-			catch
-			{
-				Debug.LogError("Error storing data during QuitToMainMenu: " + this.gc.playerAgent);
-			}
-		}
+		this.ClientSaveQuit();
 		if (this.gc.streamingWorld && this.gc.serverPlayer)
 		{
 			this.gc.saveLoadStreaming.UpdateCurrentAgentsObjects();
@@ -13817,7 +13842,9 @@ public class LoadLevel : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("AI Update Error: " + agent);
+					string text = "AI Update Error: ";
+					Agent agent2 = agent;
+					Debug.LogError(text + ((agent2 != null) ? agent2.ToString() : null));
 				}
 			}
 			yield return new WaitForSeconds(waitTime);

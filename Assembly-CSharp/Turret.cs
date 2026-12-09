@@ -145,59 +145,62 @@ public class Turret : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			string direction = base.direction;
-			if (!(direction == "N"))
+			if (direction != null)
 			{
-				if (!(direction == "S"))
+				if (!(direction == "N"))
 				{
-					if (!(direction == "E"))
+					if (!(direction == "S"))
 					{
-						if (direction == "W")
+						if (!(direction == "E"))
 						{
-							this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
-							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+							if (direction == "W")
+							{
+								this.tr.rotation = Quaternion.Euler(0f, 0f, 180f);
+								this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
+							}
+						}
+						else
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
+							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
 						}
 					}
 					else
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+						if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
+							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
+						}
+						else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
+						{
+							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
+							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
+						}
+						else
+						{
+							this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.14f, this.tr.position.z);
+						}
 					}
 				}
 				else
 				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
+					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
-						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
+						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
 					else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
 					{
-						this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
-						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
+						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
+						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
 					else
 					{
-						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.14f, this.tr.position.z);
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
-				}
-			}
-			else
-			{
-				this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x - 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
-				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
-					this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
-				}
-				else if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x + 0.64f, this.tr.position.y - 0.16f)).wallMaterial != wallMaterialType.None)
-				{
-					this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
-					this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
-				}
-				else
-				{
-					this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
 				}
 			}
 			this.initialTurretRotation = this.tr.eulerAngles.z;
@@ -294,83 +297,86 @@ public class Turret : ObjectReal
 	public override void PressedButton(string buttonText, int buttonPrice)
 	{
 		base.PressedButton(buttonText, buttonPrice);
-		if (buttonText == "TurretAttackEveryone")
+		if (buttonText != null)
 		{
-			this.targets = "Everyone";
-			if (this.gc.serverPlayer)
+			if (buttonText == "TurretAttackEveryone")
 			{
-				this.SetTargetRelationships();
+				this.targets = "Everyone";
+				if (this.gc.serverPlayer)
+				{
+					this.SetTargetRelationships();
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackEveryone");
+				}
+				base.RefreshButtons();
+				return;
 			}
-			else
+			if (buttonText == "TurretAttackAllies")
 			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackEveryone");
+				this.targets = "Allies";
+				if (this.gc.serverPlayer)
+				{
+					this.SetTargetRelationships();
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackAllies");
+				}
+				base.RefreshButtons();
+				return;
 			}
-			base.RefreshButtons();
-			return;
+			if (buttonText == "TurretAttackEnemies")
+			{
+				this.targets = "Enemies";
+				if (this.gc.serverPlayer)
+				{
+					this.SetTargetRelationships();
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackEnemies");
+				}
+				base.RefreshButtons();
+				return;
+			}
+			if (buttonText == "TurretAttackOwners")
+			{
+				this.targets = "Owners";
+				if (this.gc.serverPlayer)
+				{
+					this.SetTargetRelationships();
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackOwners");
+				}
+				base.RefreshButtons();
+				return;
+			}
+			if (buttonText == "TurretAttackNonOwners")
+			{
+				this.targets = "NonOwners";
+				if (this.gc.serverPlayer)
+				{
+					this.SetTargetRelationships();
+				}
+				else
+				{
+					this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackNonOwners");
+				}
+				base.RefreshButtons();
+				return;
+			}
 		}
-		if (buttonText == "TurretAttackAllies")
-		{
-			this.targets = "Allies";
-			if (this.gc.serverPlayer)
-			{
-				this.SetTargetRelationships();
-			}
-			else
-			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackAllies");
-			}
-			base.RefreshButtons();
-			return;
-		}
-		if (buttonText == "TurretAttackEnemies")
-		{
-			this.targets = "Enemies";
-			if (this.gc.serverPlayer)
-			{
-				this.SetTargetRelationships();
-			}
-			else
-			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackEnemies");
-			}
-			base.RefreshButtons();
-			return;
-		}
-		if (buttonText == "TurretAttackOwners")
-		{
-			this.targets = "Owners";
-			if (this.gc.serverPlayer)
-			{
-				this.SetTargetRelationships();
-			}
-			else
-			{
-				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackOwners");
-			}
-			base.RefreshButtons();
-			return;
-		}
-		if (!(buttonText == "TurretAttackNonOwners"))
-		{
-			base.StopInteraction();
-			return;
-		}
-		this.targets = "NonOwners";
-		if (this.gc.serverPlayer)
-		{
-			this.SetTargetRelationships();
-		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "TurretAttackNonOwners");
-		}
-		base.RefreshButtons();
+		base.StopInteraction();
 	}
 
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
-		if (!this.noMoreObjectActions)
+		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "TurretAttackEveryone"))
 			{

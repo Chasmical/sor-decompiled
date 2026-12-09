@@ -810,13 +810,13 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.currentLevelElectionScore = num;
 		if (endOfLevel)
 		{
-			Debug.Log("Friend: " + num2);
-			Debug.Log("Enemy: " + num3);
-			Debug.Log("SameName: " + num4);
-			Debug.Log("ChangedElection: " + num9);
-			Debug.Log("Destruction: " + num16);
-			Debug.Log("Innocents Killed: " + num17);
-			Debug.Log("Election Score: " + num);
+			Debug.Log("Friend: " + num2.ToString());
+			Debug.Log("Enemy: " + num3.ToString());
+			Debug.Log("SameName: " + num4.ToString());
+			Debug.Log("ChangedElection: " + num9.ToString());
+			Debug.Log("Destruction: " + num16.ToString());
+			Debug.Log("Innocents Killed: " + num17.ToString());
+			Debug.Log("Election Score: " + num.ToString());
 		}
 	}
 
@@ -901,53 +901,23 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			this.top.text = "<color=yellow>- " + this.gc.nameDB.GetName("StatsTop2", "Interface") + " - </color>";
 			if (this.previousKilled != this.gc.stats.killed[isPlayer] || this.firstTimeDeath)
 			{
-				this.killed.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsKilled", "Interface"),
-					": </color>",
-					this.gc.stats.killed[isPlayer] + this.gc.sessionData.endStats[isPlayer].killed
-				});
+				this.killed.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsKilled", "Interface") + ": </color>" + (this.gc.stats.killed[isPlayer] + this.gc.sessionData.endStats[isPlayer].killed).ToString();
 			}
 			if (this.previousKnockedOut != this.gc.stats.knockedOut[isPlayer] || this.firstTimeDeath)
 			{
-				this.knockedOut.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsKnockedOut", "Interface"),
-					": </color>",
-					this.gc.stats.knockedOut[isPlayer] + this.gc.sessionData.endStats[isPlayer].knockedOut
-				});
+				this.knockedOut.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsKnockedOut", "Interface") + ": </color>" + (this.gc.stats.knockedOut[isPlayer] + this.gc.sessionData.endStats[isPlayer].knockedOut).ToString();
 			}
 			if (this.previousAngered != this.gc.stats.angered[isPlayer] || this.firstTimeDeath)
 			{
-				this.angered.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsAngered", "Interface"),
-					": </color>",
-					this.gc.stats.angered[isPlayer] + this.gc.sessionData.endStats[isPlayer].angered
-				});
+				this.angered.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsAngered", "Interface") + ": </color>" + (this.gc.stats.angered[isPlayer] + this.gc.sessionData.endStats[isPlayer].angered).ToString();
 			}
 			if (this.previousInnocentsKilled != this.gc.stats.innocentsKilled[isPlayer] || this.firstTimeDeath)
 			{
-				this.innocentsKilled.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsInnocentsKilled", "Interface"),
-					": </color>",
-					this.gc.stats.innocentsKilled[isPlayer] + this.gc.sessionData.endStats[isPlayer].innocentsKilled
-				});
+				this.innocentsKilled.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsInnocentsKilled", "Interface") + ": </color>" + (this.gc.stats.innocentsKilled[isPlayer] + this.gc.sessionData.endStats[isPlayer].innocentsKilled).ToString();
 			}
 			if (this.previousDamageTaken != this.gc.stats.damageTaken[isPlayer] || this.firstTimeDeath)
 			{
-				this.damageTaken.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsDamageTaken", "Interface"),
-					": </color>",
-					this.gc.stats.damageTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].damageTaken
-				});
+				this.damageTaken.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDamageTaken", "Interface") + ": </color>" + (this.gc.stats.damageTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].damageTaken).ToString();
 			}
 			if (this.previousTimeTaken != this.gc.stats.timeTaken[isPlayer] || this.firstTimeDeath)
 			{
@@ -963,34 +933,16 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (this.previousDestruction != this.gc.stats.destruction[isPlayer] || this.firstTimeDeath)
 			{
-				this.destruction.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsDestruction", "Interface"),
-					": </color>",
-					this.gc.stats.destruction[isPlayer] + this.gc.sessionData.endStats[isPlayer].destruction
-				});
+				this.destruction.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDestruction", "Interface") + ": </color>" + (this.gc.stats.destruction[isPlayer] + this.gc.sessionData.endStats[isPlayer].destruction).ToString();
 			}
 			if (this.previousStoleItems != this.gc.stats.stoleItems[isPlayer] || this.firstTimeDeath)
 			{
-				this.stoleItems.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsStoleItems", "Interface"),
-					": </color>",
-					this.gc.stats.stoleItems[isPlayer] + this.gc.sessionData.endStats[isPlayer].stoleItems
-				});
+				this.stoleItems.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsStoleItems", "Interface") + ": </color>" + (this.gc.stats.stoleItems[isPlayer] + this.gc.sessionData.endStats[isPlayer].stoleItems).ToString();
 			}
 			this.floorNum.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsFloor", "Interface") + ": </color>" + this.gc.floorName;
 			if (this.previousTotalDeaths != this.gc.sessionDataBig.totalDeaths || this.firstTimeDeath)
 			{
-				this.totalDeaths.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsTotalDeaths", "Interface"),
-					": </color>",
-					this.gc.sessionDataBig.totalDeaths
-				});
+				this.totalDeaths.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsTotalDeaths", "Interface") + ": </color>" + this.gc.sessionDataBig.totalDeaths.ToString();
 			}
 			this.GetElectionScore(isPlayer, false);
 			this.electionScoreFloor.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionFloor", "Interface") + ": </color>";
@@ -1017,7 +969,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					text8.text += "<color=white>+";
 				}
 				Text text9 = this.electionScoreFloor;
-				text9.text = text9.text + this.currentLevelElectionScore + "</color>";
+				text9.text = text9.text + this.currentLevelElectionScore.ToString() + "</color>";
 			}
 			this.electionScoreMain.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionMain", "Interface") + ": </color>";
 			if (this.gc.levelType == "Tutorial")
@@ -1045,7 +997,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 						text13.text += "<color=white>+";
 					}
 					Text text14 = this.electionScoreMain;
-					text14.text = text14.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
+					text14.text = text14.text + this.gc.sessionData.electionScore[this.agent.isPlayer].ToString() + "</color>";
 				}
 				catch
 				{
@@ -1094,10 +1046,10 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					this.gc.sessionDataBig.highScores.Add(highScore);
 					this.gc.unlocks.SaveUnlockData(true);
 				}
-				Debug.Log(string.Concat(new object[]
+				Debug.Log(string.Concat(new string[]
 				{
 					"Player ",
-					this.agent.isPlayer,
+					this.agent.isPlayer.ToString(),
 					" - deathMethod: ",
 					this.agent.deathMethod,
 					" - deathKiller: ",
@@ -1119,62 +1071,62 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			});
 			if (this.previousKilled != this.gc.stats.killed[isPlayer] || this.firstTimeNormal)
 			{
-				this.killed.text = string.Concat(new object[]
+				this.killed.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsKilled", "Interface"),
 					": </color>",
-					this.gc.stats.killed[isPlayer],
+					this.gc.stats.killed[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.killed[isPlayer] + this.gc.sessionData.endStats[isPlayer].killed
+					(this.gc.stats.killed[isPlayer] + this.gc.sessionData.endStats[isPlayer].killed).ToString()
 				});
 			}
 			if (this.previousKnockedOut != this.gc.stats.knockedOut[isPlayer] || this.firstTimeNormal)
 			{
-				this.knockedOut.text = string.Concat(new object[]
+				this.knockedOut.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsKnockedOut", "Interface"),
 					": </color>",
-					this.gc.stats.knockedOut[isPlayer],
+					this.gc.stats.knockedOut[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.knockedOut[isPlayer] + this.gc.sessionData.endStats[isPlayer].knockedOut
+					(this.gc.stats.knockedOut[isPlayer] + this.gc.sessionData.endStats[isPlayer].knockedOut).ToString()
 				});
 			}
 			if (this.previousAngered != this.gc.stats.angered[isPlayer] || this.firstTimeNormal)
 			{
-				this.angered.text = string.Concat(new object[]
+				this.angered.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsAngered", "Interface"),
 					": </color>",
-					this.gc.stats.angered[isPlayer],
+					this.gc.stats.angered[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.angered[isPlayer] + this.gc.sessionData.endStats[isPlayer].angered
+					(this.gc.stats.angered[isPlayer] + this.gc.sessionData.endStats[isPlayer].angered).ToString()
 				});
 			}
 			if (this.previousInnocentsKilled != this.gc.stats.innocentsKilled[isPlayer] || this.firstTimeNormal)
 			{
-				this.innocentsKilled.text = string.Concat(new object[]
+				this.innocentsKilled.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsInnocentsKilled", "Interface"),
 					": </color>",
-					this.gc.stats.innocentsKilled[isPlayer],
+					this.gc.stats.innocentsKilled[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.innocentsKilled[isPlayer] + this.gc.sessionData.endStats[isPlayer].innocentsKilled
+					(this.gc.stats.innocentsKilled[isPlayer] + this.gc.sessionData.endStats[isPlayer].innocentsKilled).ToString()
 				});
 			}
 			if (this.previousDamageTaken != this.gc.stats.damageTaken[isPlayer] || this.firstTimeNormal)
 			{
-				this.damageTaken.text = string.Concat(new object[]
+				this.damageTaken.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsDamageTaken", "Interface"),
 					": </color>",
-					this.gc.stats.damageTaken[isPlayer],
+					this.gc.stats.damageTaken[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.damageTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].damageTaken
+					(this.gc.stats.damageTaken[isPlayer] + this.gc.sessionData.endStats[isPlayer].damageTaken).ToString()
 				});
 			}
 			if (this.previousTimeTaken != this.gc.stats.timeTaken[isPlayer] || this.firstTimeNormal)
@@ -1195,38 +1147,32 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			}
 			if (this.previousDestruction != this.gc.stats.destruction[isPlayer] || this.firstTimeNormal)
 			{
-				this.destruction.text = string.Concat(new object[]
+				this.destruction.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsDestruction", "Interface"),
 					": </color>",
-					this.gc.stats.destruction[isPlayer],
+					this.gc.stats.destruction[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.destruction[isPlayer] + this.gc.sessionData.endStats[isPlayer].destruction
+					(this.gc.stats.destruction[isPlayer] + this.gc.sessionData.endStats[isPlayer].destruction).ToString()
 				});
 			}
 			if (this.previousStoleItems != this.gc.stats.stoleItems[isPlayer] || this.firstTimeNormal)
 			{
-				this.stoleItems.text = string.Concat(new object[]
+				this.stoleItems.text = string.Concat(new string[]
 				{
 					"<color=cyan>",
 					this.gc.nameDB.GetName("StatsStoleItems", "Interface"),
 					": </color>",
-					this.gc.stats.stoleItems[isPlayer],
+					this.gc.stats.stoleItems[isPlayer].ToString(),
 					" | ",
-					this.gc.stats.stoleItems[isPlayer] + this.gc.sessionData.endStats[isPlayer].stoleItems
+					(this.gc.stats.stoleItems[isPlayer] + this.gc.sessionData.endStats[isPlayer].stoleItems).ToString()
 				});
 			}
 			this.floorNum.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsFloor", "Interface") + ": </color>" + this.gc.floorName;
 			if (this.previousTotalDeaths != this.gc.sessionDataBig.totalDeaths || this.firstTimeNormal)
 			{
-				this.totalDeaths.text = string.Concat(new object[]
-				{
-					"<color=cyan>",
-					this.gc.nameDB.GetName("StatsTotalDeaths", "Interface"),
-					": </color>",
-					this.gc.sessionDataBig.totalDeaths
-				});
+				this.totalDeaths.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsTotalDeaths", "Interface") + ": </color>" + this.gc.sessionDataBig.totalDeaths.ToString();
 			}
 			if (!this.gc.finishedLevel)
 			{
@@ -1256,7 +1202,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					text19.text += "<color=white>+";
 				}
 				Text text20 = this.electionScoreFloor;
-				text20.text = text20.text + this.currentLevelElectionScore + "</color>";
+				text20.text = text20.text + this.currentLevelElectionScore.ToString() + "</color>";
 			}
 			this.electionScoreMain.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsElectionMain", "Interface") + ": </color>";
 			if (this.gc.levelType == "Tutorial")
@@ -1284,7 +1230,7 @@ public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 						text24.text += "<color=white>+";
 					}
 					Text text25 = this.electionScoreMain;
-					text25.text = text25.text + this.gc.sessionData.electionScore[this.agent.isPlayer] + "</color>";
+					text25.text = text25.text + this.gc.sessionData.electionScore[this.agent.isPlayer].ToString() + "</color>";
 				}
 				catch
 				{

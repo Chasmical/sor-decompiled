@@ -61,16 +61,19 @@ namespace Google2u
 		{
 			string text = string.Empty;
 			string text2 = colID.ToLower();
-			if (!(text2 == "OnDamaged"))
+			if (text2 != null)
 			{
-				if (text2 == "OnDestroyed")
+				if (!(text2 == "OnDamaged"))
 				{
-					text = this._OnDestroyed.ToString();
+					if (text2 == "OnDestroyed")
+					{
+						text = this._OnDestroyed.ToString();
+					}
 				}
-			}
-			else
-			{
-				text = this._OnDamaged.ToString();
+				else
+				{
+					text = this._OnDamaged.ToString();
+				}
 			}
 			return text;
 		}

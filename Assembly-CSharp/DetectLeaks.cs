@@ -28,7 +28,7 @@ public class DetectLeaks : MonoBehaviour
 		list.Sort((KeyValuePair<string, int> firstPair, KeyValuePair<string, int> nextPair) => nextPair.Value.CompareTo(firstPair.Value));
 		foreach (KeyValuePair<string, int> keyValuePair in list)
 		{
-			GUILayout.Label(keyValuePair.Key + ": " + keyValuePair.Value, Array.Empty<GUILayoutOption>());
+			GUILayout.Label(keyValuePair.Key + ": " + keyValuePair.Value.ToString(), Array.Empty<GUILayoutOption>());
 		}
 	}
 }

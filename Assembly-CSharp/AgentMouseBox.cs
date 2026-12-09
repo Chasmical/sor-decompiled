@@ -32,6 +32,11 @@ public class AgentMouseBox : MonoBehaviour
 		if (this.agent.gc.consoleVersion)
 		{
 			this.parentTr.gameObject.SetActive(false);
+			return;
+		}
+		if (base.name == "MouseBoxDead")
+		{
+			base.gameObject.SetActive(false);
 		}
 	}
 

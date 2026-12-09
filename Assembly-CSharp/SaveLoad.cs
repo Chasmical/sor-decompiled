@@ -393,7 +393,10 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.saveSlot = this.gc.sessionDataBig.saveSlot;
 			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
-				this.gc.consoleFunctions.SaveData(techSettingsSaveData, techSettingsSaveData + "TechSettings");
+				ConsoleFunctions consoleFunctions = this.gc.consoleFunctions;
+				object obj = techSettingsSaveData;
+				TechSettingsSaveData techSettingsSaveData2 = techSettingsSaveData;
+				consoleFunctions.SaveData(obj, ((techSettingsSaveData2 != null) ? techSettingsSaveData2.ToString() : null) + "TechSettings");
 			}
 			else if (this.gc.usingUWP)
 			{
@@ -1392,20 +1395,70 @@ public class SaveLoad : MonoBehaviour
 
 	public void ConsoleDataLoadCompleted(object o, string loadedFileName, string purposeName, bool secondTry, int extraNum, string extraString)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(purposeName);
-		if (num <= 1109339636U)
+		if (purposeName != null)
 		{
-			if (num <= 672597221U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(purposeName);
+			if (num <= 1109339636U)
 			{
-				if (num != 175221954U)
+				if (num <= 672597221U)
 				{
-					if (num != 248455224U)
+					if (num != 175221954U)
 					{
-						if (num != 672597221U)
+						if (num != 248455224U)
+						{
+							if (num != 672597221U)
+							{
+								return;
+							}
+							if (!(purposeName == "OpenLoad"))
+							{
+								return;
+							}
+							if (this.gc.mainGUI.characterCreationScript == null)
+							{
+								this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+							}
+							this.gc.mainGUI.characterCreationScript.OpenLoad2(extraNum, o);
+							return;
+						}
+						else
+						{
+							if (!(purposeName == "LoadTechSettings"))
+							{
+								return;
+							}
+							this.gc.saveLoad.LoadTechSettings2(secondTry, true, o);
+							return;
+						}
+					}
+					else
+					{
+						if (!(purposeName == "LoadClient"))
 						{
 							return;
 						}
-						if (!(purposeName == "OpenLoad"))
+						this.gc.saveGame.LoadClient2(secondTry, true, o);
+						return;
+					}
+				}
+				else if (num != 750550885U)
+				{
+					if (num != 758310432U)
+					{
+						if (num != 1109339636U)
+						{
+							return;
+						}
+						if (!(purposeName == "LoadSettings"))
+						{
+							return;
+						}
+						this.gc.saveLoad.LoadSettings2(secondTry, true, o);
+						return;
+					}
+					else
+					{
+						if (!(purposeName == "LoadCharacterLight"))
 						{
 							return;
 						}
@@ -1413,79 +1466,70 @@ public class SaveLoad : MonoBehaviour
 						{
 							this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
 						}
-						this.gc.mainGUI.characterCreationScript.OpenLoad2(extraNum, o);
+						this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(extraNum, secondTry, true, o);
 						return;
 					}
-					else
+				}
+				else
+				{
+					if (!(purposeName == "RewardConfigs"))
 					{
-						if (!(purposeName == "LoadTechSettings"))
+						return;
+					}
+					this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
+					return;
+				}
+			}
+			else if (num <= 1889933848U)
+			{
+				if (num != 1109940505U)
+				{
+					if (num != 1756340745U)
+					{
+						if (num != 1889933848U)
 						{
 							return;
 						}
-						this.gc.saveLoad.LoadTechSettings2(secondTry, true, o);
+						if (!(purposeName == "MutatorConfigs"))
+						{
+							return;
+						}
+						this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
+					}
+					else
+					{
+						if (!(purposeName == "Load"))
+						{
+							return;
+						}
+						if (loadedFileName.Contains("SavedGameHost"))
+						{
+							this.gc.saveGame.Load2(secondTry, true, o, true);
+							return;
+						}
+						this.gc.saveGame.Load2(secondTry, true, o, false);
 						return;
 					}
 				}
 				else
 				{
-					if (!(purposeName == "LoadClient"))
+					if (!(purposeName == "LoadUnlockData"))
 					{
 						return;
 					}
-					this.gc.saveGame.LoadClient2(secondTry, true, o);
+					this.gc.unlocks.LoadUnlockData2(secondTry, true, o);
 					return;
 				}
 			}
-			else if (num != 750550885U)
+			else if (num <= 2728712350U)
 			{
-				if (num != 758310432U)
+				if (num != 2405246919U)
 				{
-					if (num != 1109339636U)
+					if (num != 2728712350U)
 					{
 						return;
 					}
-					if (!(purposeName == "LoadSettings"))
-					{
-						return;
-					}
-					this.gc.saveLoad.LoadSettings2(secondTry, true, o);
-					return;
-				}
-				else
-				{
-					if (!(purposeName == "LoadCharacterLight"))
-					{
-						return;
-					}
-					if (this.gc.mainGUI.characterCreationScript == null)
-					{
-						this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
-					}
-					this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(extraNum, secondTry, true, o);
-					return;
-				}
-			}
-			else
-			{
-				if (!(purposeName == "RewardConfigs"))
-				{
-					return;
-				}
-				this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
-				return;
-			}
-		}
-		else if (num <= 1889933848U)
-		{
-			if (num != 1109940505U)
-			{
-				if (num != 1756340745U)
-				{
-					if (num != 1889933848U)
-					{
-						return;
-					}
-					if (!(purposeName == "MutatorConfigs"))
+					if (!(purposeName == "TraitConfigs"))
 					{
 						return;
 					}
@@ -1494,108 +1538,124 @@ public class SaveLoad : MonoBehaviour
 				}
 				else
 				{
-					if (!(purposeName == "Load"))
+					if (!(purposeName == "DepleteContinue"))
 					{
 						return;
 					}
-					if (loadedFileName.Contains("SavedGameHost"))
-					{
-						this.gc.saveGame.Load2(secondTry, true, o, true);
-						return;
-					}
-					this.gc.saveGame.Load2(secondTry, true, o, false);
+					this.gc.saveGame.DepleteContinue2(true, o);
 					return;
 				}
 			}
-			else
+			else if (num != 3384771457U)
 			{
-				if (!(purposeName == "LoadUnlockData"))
+				if (num != 4286231452U)
 				{
 					return;
 				}
-				this.gc.unlocks.LoadUnlockData2(secondTry, true, o);
-				return;
-			}
-		}
-		else if (num <= 2728712350U)
-		{
-			if (num != 2405246919U)
-			{
-				if (num != 2728712350U)
+				if (!(purposeName == "LoadCharacter"))
 				{
 					return;
 				}
-				if (!(purposeName == "TraitConfigs"))
+				if (this.gc.mainGUI.characterCreationScript == null)
 				{
-					return;
+					this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
 				}
-				this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, true, o);
+				this.gc.mainGUI.characterCreationScript.LoadCharacter2(extraString, secondTry, true, o);
 				return;
 			}
 			else
 			{
-				if (!(purposeName == "DepleteContinue"))
+				if (!(purposeName == "IsValid"))
 				{
 					return;
 				}
-				this.gc.saveGame.DepleteContinue2(true, o);
+				if (loadedFileName.Contains("SavedGameHost"))
+				{
+					this.gc.saveGame.IsValid2(true, o, true, false);
+					return;
+				}
+				if (loadedFileName.Contains("SavedGameClient"))
+				{
+					this.gc.saveGame.IsValid2(true, o, true, true);
+					return;
+				}
+				this.gc.saveGame.IsValid2(true, o, false, false);
 				return;
 			}
-		}
-		else if (num != 3384771457U)
-		{
-			if (num != 4286231452U)
-			{
-				return;
-			}
-			if (!(purposeName == "LoadCharacter"))
-			{
-				return;
-			}
-			if (this.gc.mainGUI.characterCreationScript == null)
-			{
-				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
-			}
-			this.gc.mainGUI.characterCreationScript.LoadCharacter2(extraString, secondTry, true, o);
-			return;
-		}
-		else
-		{
-			if (!(purposeName == "IsValid"))
-			{
-				return;
-			}
-			if (loadedFileName.Contains("SavedGameHost"))
-			{
-				this.gc.saveGame.IsValid2(true, o, true, false);
-				return;
-			}
-			if (loadedFileName.Contains("SavedGameClient"))
-			{
-				this.gc.saveGame.IsValid2(true, o, true, true);
-				return;
-			}
-			this.gc.saveGame.IsValid2(true, o, false, false);
-			return;
 		}
 	}
 
 	public void ConsoleDataLoadFailed(string loadedFileName, string purposeName, bool secondTry, int extraNum, string extraString)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(purposeName);
-		if (num <= 1109339636U)
+		if (purposeName != null)
 		{
-			if (num <= 672597221U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(purposeName);
+			if (num <= 1109339636U)
 			{
-				if (num != 175221954U)
+				if (num <= 672597221U)
 				{
-					if (num != 248455224U)
+					if (num != 175221954U)
 					{
-						if (num != 672597221U)
+						if (num != 248455224U)
+						{
+							if (num != 672597221U)
+							{
+								return;
+							}
+							if (!(purposeName == "OpenLoad"))
+							{
+								return;
+							}
+							if (this.gc.mainGUI.characterCreationScript == null)
+							{
+								this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+							}
+							if (this.gc.usingGDK)
+							{
+								this.gc.mainGUI.characterCreationScript.OpenLoad2(extraNum, null);
+								return;
+							}
+							this.gc.mainGUI.characterCreationScript.OpenLoad2(0, null);
+							return;
+						}
+						else
+						{
+							if (!(purposeName == "LoadTechSettings"))
+							{
+								return;
+							}
+							this.gc.saveLoad.LoadTechSettings2(secondTry, false, null);
+							return;
+						}
+					}
+					else
+					{
+						if (!(purposeName == "LoadClient"))
 						{
 							return;
 						}
-						if (!(purposeName == "OpenLoad"))
+						this.gc.saveGame.LoadClient2(secondTry, false, null);
+						return;
+					}
+				}
+				else if (num != 750550885U)
+				{
+					if (num != 758310432U)
+					{
+						if (num != 1109339636U)
+						{
+							return;
+						}
+						if (!(purposeName == "LoadSettings"))
+						{
+							return;
+						}
+						this.gc.saveLoad.LoadSettings2(secondTry, false, null);
+						return;
+					}
+					else
+					{
+						if (!(purposeName == "LoadCharacterLight"))
 						{
 							return;
 						}
@@ -1605,87 +1665,73 @@ public class SaveLoad : MonoBehaviour
 						}
 						if (this.gc.usingGDK)
 						{
-							this.gc.mainGUI.characterCreationScript.OpenLoad2(extraNum, null);
+							this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(extraNum, secondTry, false, null);
 							return;
 						}
-						this.gc.mainGUI.characterCreationScript.OpenLoad2(0, null);
+						this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(0, secondTry, false, null);
 						return;
 					}
-					else
+				}
+				else
+				{
+					if (!(purposeName == "RewardConfigs"))
 					{
-						if (!(purposeName == "LoadTechSettings"))
+						return;
+					}
+					this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
+					return;
+				}
+			}
+			else if (num <= 1889933848U)
+			{
+				if (num != 1109940505U)
+				{
+					if (num != 1756340745U)
+					{
+						if (num != 1889933848U)
 						{
 							return;
 						}
-						this.gc.saveLoad.LoadTechSettings2(secondTry, false, null);
+						if (!(purposeName == "MutatorConfigs"))
+						{
+							return;
+						}
+						this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
+					}
+					else
+					{
+						if (!(purposeName == "Load"))
+						{
+							return;
+						}
+						if (loadedFileName.Contains("SavedGameHost"))
+						{
+							this.gc.saveGame.Load2(secondTry, false, null, true);
+							return;
+						}
+						this.gc.saveGame.Load2(secondTry, false, null, false);
 						return;
 					}
 				}
 				else
 				{
-					if (!(purposeName == "LoadClient"))
+					if (!(purposeName == "LoadUnlockData"))
 					{
 						return;
 					}
-					this.gc.saveGame.LoadClient2(secondTry, false, null);
+					this.gc.unlocks.LoadUnlockData2(secondTry, false, null);
 					return;
 				}
 			}
-			else if (num != 750550885U)
+			else if (num <= 2728712350U)
 			{
-				if (num != 758310432U)
+				if (num != 2405246919U)
 				{
-					if (num != 1109339636U)
+					if (num != 2728712350U)
 					{
 						return;
 					}
-					if (!(purposeName == "LoadSettings"))
-					{
-						return;
-					}
-					this.gc.saveLoad.LoadSettings2(secondTry, false, null);
-					return;
-				}
-				else
-				{
-					if (!(purposeName == "LoadCharacterLight"))
-					{
-						return;
-					}
-					if (this.gc.mainGUI.characterCreationScript == null)
-					{
-						this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
-					}
-					if (this.gc.usingGDK)
-					{
-						this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(extraNum, secondTry, false, null);
-						return;
-					}
-					this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(0, secondTry, false, null);
-					return;
-				}
-			}
-			else
-			{
-				if (!(purposeName == "RewardConfigs"))
-				{
-					return;
-				}
-				this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
-				return;
-			}
-		}
-		else if (num <= 1889933848U)
-		{
-			if (num != 1109940505U)
-			{
-				if (num != 1756340745U)
-				{
-					if (num != 1889933848U)
-					{
-						return;
-					}
-					if (!(purposeName == "MutatorConfigs"))
+					if (!(purposeName == "TraitConfigs"))
 					{
 						return;
 					}
@@ -1694,89 +1740,50 @@ public class SaveLoad : MonoBehaviour
 				}
 				else
 				{
-					if (!(purposeName == "Load"))
+					if (!(purposeName == "DepleteContinue"))
 					{
 						return;
 					}
-					if (loadedFileName.Contains("SavedGameHost"))
-					{
-						this.gc.saveGame.Load2(secondTry, false, null, true);
-						return;
-					}
-					this.gc.saveGame.Load2(secondTry, false, null, false);
+					this.gc.saveGame.DepleteContinue2(false, null);
 					return;
 				}
 			}
-			else
+			else if (num != 3384771457U)
 			{
-				if (!(purposeName == "LoadUnlockData"))
+				if (num != 4286231452U)
 				{
 					return;
 				}
-				this.gc.unlocks.LoadUnlockData2(secondTry, false, null);
-				return;
-			}
-		}
-		else if (num <= 2728712350U)
-		{
-			if (num != 2405246919U)
-			{
-				if (num != 2728712350U)
+				if (!(purposeName == "LoadCharacter"))
 				{
 					return;
 				}
-				if (!(purposeName == "TraitConfigs"))
+				if (this.gc.mainGUI.characterCreationScript == null)
 				{
-					return;
+					this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
 				}
-				this.gc.saveConfigs.LoadConfig2(purposeName, secondTry, false, null);
+				this.gc.mainGUI.characterCreationScript.LoadCharacter2("", secondTry, false, null);
 				return;
 			}
 			else
 			{
-				if (!(purposeName == "DepleteContinue"))
+				if (!(purposeName == "IsValid"))
 				{
 					return;
 				}
-				this.gc.saveGame.DepleteContinue2(false, null);
+				if (loadedFileName.Contains("SavedGameHost"))
+				{
+					this.gc.saveGame.IsValid2(false, null, true, false);
+					return;
+				}
+				if (loadedFileName.Contains("SavedGameClient"))
+				{
+					this.gc.saveGame.IsValid2(false, null, true, true);
+					return;
+				}
+				this.gc.saveGame.IsValid2(false, null, false, false);
 				return;
 			}
-		}
-		else if (num != 3384771457U)
-		{
-			if (num != 4286231452U)
-			{
-				return;
-			}
-			if (!(purposeName == "LoadCharacter"))
-			{
-				return;
-			}
-			if (this.gc.mainGUI.characterCreationScript == null)
-			{
-				this.gc.mainGUI.characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
-			}
-			this.gc.mainGUI.characterCreationScript.LoadCharacter2("", secondTry, false, null);
-			return;
-		}
-		else
-		{
-			if (!(purposeName == "IsValid"))
-			{
-				return;
-			}
-			if (loadedFileName.Contains("SavedGameHost"))
-			{
-				this.gc.saveGame.IsValid2(false, null, true, false);
-				return;
-			}
-			if (loadedFileName.Contains("SavedGameClient"))
-			{
-				this.gc.saveGame.IsValid2(false, null, true, true);
-				return;
-			}
-			this.gc.saveGame.IsValid2(false, null, false, false);
-			return;
 		}
 	}
 
@@ -1802,289 +1809,327 @@ public class SaveLoad : MonoBehaviour
 
 	public string GetPS4SaveName(string nameType, string myLanguage)
 	{
-		uint num = <PrivateImplementationDetails>.ComputeStringHash(myLanguage);
-		if (num <= 2499415067U)
+		if (myLanguage != null)
 		{
-			if (num <= 505713757U)
+			uint num = <PrivateImplementationDetails>.ComputeStringHash(myLanguage);
+			if (num <= 2499415067U)
 			{
-				if (num != 380651494U)
+				if (num <= 505713757U)
 				{
-					if (num == 505713757U)
+					if (num != 380651494U)
 					{
-						if (myLanguage == "brazilian")
+						if (num == 505713757U)
 						{
+							if (myLanguage == "brazilian")
+							{
+								if (nameType == null)
+								{
+									goto IL_058C;
+								}
+								if (nameType == "GameUnlocks")
+								{
+									return "Jogo Desbloqueia";
+								}
+								if (nameType == "GameSettings")
+								{
+									return "Configurações do jogo";
+								}
+								if (nameType == "TechSettings")
+								{
+									return "Configurações tecnológicas";
+								}
+								if (nameType == "SavedGame")
+								{
+									return "Jogo salvo";
+								}
+								if (nameType == "SavedGameHost")
+								{
+									return "Jogo salvo pelo gospedeira";
+								}
+								if (!(nameType == "SavedGameClient"))
+								{
+									goto IL_058C;
+								}
+								return "Jogo salvo pelo cliente";
+							}
+						}
+					}
+					else if (myLanguage == "russian")
+					{
+						if (nameType == null)
+						{
+							goto IL_058C;
+						}
+						if (nameType == "GameUnlocks")
+						{
+							return "Игра разблокирует";
+						}
+						if (nameType == "GameSettings")
+						{
+							return "Настройки игры";
+						}
+						if (nameType == "TechSettings")
+						{
+							return "Технические настройкиs";
+						}
+						if (nameType == "SavedGame")
+						{
+							return "Сохраненная игра";
+						}
+						if (nameType == "SavedGameHost")
+						{
+							return "Хост Сохраненная игра";
+						}
+						if (!(nameType == "SavedGameClient"))
+						{
+							goto IL_058C;
+						}
+						return "Клиент Сохраненная Игра";
+					}
+				}
+				else if (num != 599131013U)
+				{
+					if (num == 2499415067U)
+					{
+						if (myLanguage == "english")
+						{
+							if (nameType == null)
+							{
+								goto IL_058C;
+							}
 							if (nameType == "GameUnlocks")
 							{
-								return "Jogo Desbloqueia";
+								return "Game Unlocks";
 							}
 							if (nameType == "GameSettings")
 							{
-								return "Configurações do jogo";
+								return "Game Settings";
 							}
 							if (nameType == "TechSettings")
 							{
-								return "Configurações tecnológicas";
+								return "Tech Settings";
 							}
 							if (nameType == "SavedGame")
 							{
-								return "Jogo salvo";
+								return "Saved Game";
 							}
 							if (nameType == "SavedGameHost")
 							{
-								return "Jogo salvo pelo gospedeira";
+								return "Host Saved Game";
 							}
 							if (!(nameType == "SavedGameClient"))
 							{
-								goto IL_0553;
+								goto IL_058C;
 							}
-							return "Jogo salvo pelo cliente";
+							return "Client Saved Game";
 						}
 					}
 				}
-				else if (myLanguage == "russian")
+				else if (myLanguage == "french")
 				{
+					if (nameType == null)
+					{
+						goto IL_058C;
+					}
 					if (nameType == "GameUnlocks")
 					{
-						return "Игра разблокирует";
+						return "Déverrouillage du jeu";
 					}
 					if (nameType == "GameSettings")
 					{
-						return "Настройки игры";
+						return "Paramètres de jeu";
 					}
 					if (nameType == "TechSettings")
 					{
-						return "Технические настройкиs";
+						return "Paramètres techniques";
 					}
 					if (nameType == "SavedGame")
 					{
-						return "Сохраненная игра";
+						return "Jeu sauvegardé";
 					}
 					if (nameType == "SavedGameHost")
 					{
-						return "Хост Сохраненная игра";
+						return "Hôte Sauvegardé Jeu";
 					}
 					if (!(nameType == "SavedGameClient"))
 					{
-						goto IL_0553;
+						goto IL_058C;
 					}
-					return "Клиент Сохраненная Игра";
+					return "Jeu enregistré par le client";
 				}
 			}
-			else if (num != 599131013U)
+			else if (num <= 3210859552U)
 			{
-				if (num == 2499415067U)
+				if (num != 2805355685U)
 				{
-					if (myLanguage == "english")
+					if (num == 3210859552U)
 					{
-						if (nameType == "GameUnlocks")
+						if (myLanguage == "koreana")
 						{
-							return "Game Unlocks";
+							if (nameType == null)
+							{
+								goto IL_058C;
+							}
+							if (nameType == "GameUnlocks")
+							{
+								return "게임 잠금 해제";
+							}
+							if (nameType == "GameSettings")
+							{
+								return "게임 설정";
+							}
+							if (nameType == "TechSettings")
+							{
+								return "기술 설정";
+							}
+							if (nameType == "SavedGame")
+							{
+								return "저장된 게임";
+							}
+							if (nameType == "SavedGameHost")
+							{
+								return "저장된 게임 호스트";
+							}
+							if (!(nameType == "SavedGameClient"))
+							{
+								goto IL_058C;
+							}
+							return "클라이언트 저장된 게임";
 						}
-						if (nameType == "GameSettings")
-						{
-							return "Game Settings";
-						}
-						if (nameType == "TechSettings")
-						{
-							return "Tech Settings";
-						}
-						if (nameType == "SavedGame")
-						{
-							return "Saved Game";
-						}
-						if (nameType == "SavedGameHost")
-						{
-							return "Host Saved Game";
-						}
-						if (!(nameType == "SavedGameClient"))
-						{
-							goto IL_0553;
-						}
-						return "Client Saved Game";
 					}
 				}
-			}
-			else if (myLanguage == "french")
-			{
-				if (nameType == "GameUnlocks")
+				else if (myLanguage == "schinese")
 				{
-					return "Déverrouillage du jeu";
-				}
-				if (nameType == "GameSettings")
-				{
-					return "Paramètres de jeu";
-				}
-				if (nameType == "TechSettings")
-				{
-					return "Paramètres techniques";
-				}
-				if (nameType == "SavedGame")
-				{
-					return "Jeu sauvegardé";
-				}
-				if (nameType == "SavedGameHost")
-				{
-					return "Hôte Sauvegardé Jeu";
-				}
-				if (!(nameType == "SavedGameClient"))
-				{
-					goto IL_0553;
-				}
-				return "Jeu enregistré par le client";
-			}
-		}
-		else if (num <= 3210859552U)
-		{
-			if (num != 2805355685U)
-			{
-				if (num == 3210859552U)
-				{
-					if (myLanguage == "koreana")
+					if (nameType == null)
 					{
-						if (nameType == "GameUnlocks")
-						{
-							return "게임 잠금 해제";
-						}
-						if (nameType == "GameSettings")
-						{
-							return "게임 설정";
-						}
-						if (nameType == "TechSettings")
-						{
-							return "기술 설정";
-						}
-						if (nameType == "SavedGame")
-						{
-							return "저장된 게임";
-						}
-						if (nameType == "SavedGameHost")
-						{
-							return "저장된 게임 호스트";
-						}
-						if (!(nameType == "SavedGameClient"))
-						{
-							goto IL_0553;
-						}
-						return "클라이언트 저장된 게임";
+						goto IL_058C;
 					}
-				}
-			}
-			else if (myLanguage == "schinese")
-			{
-				if (nameType == "GameUnlocks")
-				{
-					return "游戏解锁";
-				}
-				if (nameType == "GameSettings")
-				{
-					return "游戏设置";
-				}
-				if (nameType == "TechSettings")
-				{
-					return "技术设置";
-				}
-				if (nameType == "SavedGame")
-				{
-					return "保存了游戏";
-				}
-				if (nameType == "SavedGameHost")
-				{
-					return "主持人保存的游戏";
-				}
-				if (!(nameType == "SavedGameClient"))
-				{
-					goto IL_0553;
-				}
-				return "客户保存游戏";
-			}
-		}
-		else if (num != 3405445907U)
-		{
-			if (num == 3719199419U)
-			{
-				if (myLanguage == "spanish")
-				{
 					if (nameType == "GameUnlocks")
 					{
-						return "Juego desbloqueado";
+						return "游戏解锁";
 					}
 					if (nameType == "GameSettings")
 					{
-						return "Configuraciones de juego";
+						return "游戏设置";
 					}
 					if (nameType == "TechSettings")
 					{
-						return "Configuraciones tecnológicas";
+						return "技术设置";
 					}
 					if (nameType == "SavedGame")
 					{
-						return "Juego guardado";
+						return "保存了游戏";
 					}
 					if (nameType == "SavedGameHost")
 					{
-						return "Juego guardado por el anfitrión";
+						return "主持人保存的游戏";
 					}
 					if (!(nameType == "SavedGameClient"))
 					{
-						goto IL_0553;
+						goto IL_058C;
 					}
-					return "Juego guardado por el cliente";
+					return "客户保存游戏";
 				}
 			}
+			else if (num != 3405445907U)
+			{
+				if (num == 3719199419U)
+				{
+					if (myLanguage == "spanish")
+					{
+						if (nameType == null)
+						{
+							goto IL_058C;
+						}
+						if (nameType == "GameUnlocks")
+						{
+							return "Juego desbloqueado";
+						}
+						if (nameType == "GameSettings")
+						{
+							return "Configuraciones de juego";
+						}
+						if (nameType == "TechSettings")
+						{
+							return "Configuraciones tecnológicas";
+						}
+						if (nameType == "SavedGame")
+						{
+							return "Juego guardado";
+						}
+						if (nameType == "SavedGameHost")
+						{
+							return "Juego guardado por el anfitrión";
+						}
+						if (!(nameType == "SavedGameClient"))
+						{
+							goto IL_058C;
+						}
+						return "Juego guardado por el cliente";
+					}
+				}
+			}
+			else if (myLanguage == "german")
+			{
+				if (nameType == null)
+				{
+					goto IL_058C;
+				}
+				if (nameType == "GameUnlocks")
+				{
+					return "Spiel schaltet sich frei";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Spieleinstellungen";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Tech-Einstellungen";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Spiel gespeichert";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Host Gespeichertes Spiel";
+				}
+				if (!(nameType == "SavedGameClient"))
+				{
+					goto IL_058C;
+				}
+				return "Client gespeichertes Spiel";
+			}
 		}
-		else if (myLanguage == "german")
+		if (nameType != null)
 		{
 			if (nameType == "GameUnlocks")
 			{
-				return "Spiel schaltet sich frei";
+				return "Game Unlocks";
 			}
 			if (nameType == "GameSettings")
 			{
-				return "Spieleinstellungen";
+				return "Game Settings";
 			}
 			if (nameType == "TechSettings")
 			{
-				return "Tech-Einstellungen";
+				return "Tech Settings";
 			}
 			if (nameType == "SavedGame")
 			{
-				return "Spiel gespeichert";
+				return "Saved Game";
 			}
 			if (nameType == "SavedGameHost")
 			{
-				return "Host Gespeichertes Spiel";
+				return "Host Saved Game";
 			}
-			if (!(nameType == "SavedGameClient"))
+			if (nameType == "SavedGameClient")
 			{
-				goto IL_0553;
+				return "Client Saved Game";
 			}
-			return "Client gespeichertes Spiel";
 		}
-		if (nameType == "GameUnlocks")
-		{
-			return "Game Unlocks";
-		}
-		if (nameType == "GameSettings")
-		{
-			return "Game Settings";
-		}
-		if (nameType == "TechSettings")
-		{
-			return "Tech Settings";
-		}
-		if (nameType == "SavedGame")
-		{
-			return "Saved Game";
-		}
-		if (nameType == "SavedGameHost")
-		{
-			return "Host Saved Game";
-		}
-		if (nameType == "SavedGameClient")
-		{
-			return "Client Saved Game";
-		}
-		IL_0553:
+		IL_058C:
 		return "";
 	}
 }

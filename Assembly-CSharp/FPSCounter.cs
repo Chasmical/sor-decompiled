@@ -49,7 +49,7 @@ public class FPSCounter : MonoBehaviour
 		this.myFPS = (int)this.fps;
 		if (this.gc.showFPS)
 		{
-			this.myText.text = string.Concat(this.myFPS);
+			this.myText.text = this.myFPS.ToString() ?? "";
 		}
 	}
 }

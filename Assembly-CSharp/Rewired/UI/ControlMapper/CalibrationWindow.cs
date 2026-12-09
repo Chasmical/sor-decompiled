@@ -161,7 +161,7 @@ namespace Rewired.UI.ControlMapper
 			for (int i = 0; i < joystick.axisCount; i++)
 			{
 				int index = i;
-				GameObject gameObject = UITools.InstantiateGUIObject<Button>(this.axisButtonPrefab, this.axisScrollAreaContent, "Axis" + i);
+				GameObject gameObject = UITools.InstantiateGUIObject<Button>(this.axisButtonPrefab, this.axisScrollAreaContent, "Axis" + i.ToString());
 				Button button = gameObject.GetComponent<Button>();
 				button.onClick.AddListener(delegate
 				{

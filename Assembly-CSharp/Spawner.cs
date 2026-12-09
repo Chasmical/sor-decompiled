@@ -190,7 +190,7 @@ public class Spawner : MonoBehaviour
 						{
 							num3 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num3, "Quest_", component.giveQuest }), "Scenarios");
+						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num3.ToString() + "Quest_" + component.giveQuest.ToString(), "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
@@ -198,8 +198,8 @@ public class Spawner : MonoBehaviour
 					}
 					else if (this.gc.staticChunk != "")
 					{
-						Debug.Log("Scenario Difficulty: " + this.gc.staticChunkDifficulty);
-						text = "ScenarioDifficulty" + this.gc.staticChunkDifficulty;
+						Debug.Log("Scenario Difficulty: " + this.gc.staticChunkDifficulty.ToString());
+						text = "ScenarioDifficulty" + this.gc.staticChunkDifficulty.ToString();
 					}
 					else
 					{
@@ -222,7 +222,7 @@ public class Spawner : MonoBehaviour
 						{
 							num5 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num5, "Scenarios");
+						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num5.ToString(), "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
@@ -271,12 +271,12 @@ public class Spawner : MonoBehaviour
 								value.scenarioChoice = text;
 							}
 						}
-						goto IL_04B9;
+						goto IL_04A7;
 					}
-					goto IL_0495;
+					goto IL_0483;
 				}
-				goto IL_0495;
-				IL_04B9:
+				goto IL_0483;
+				IL_04A7:
 				if (base.transform.parent.transform.parent.transform.Find(text))
 				{
 					flag3 = true;
@@ -286,7 +286,7 @@ public class Spawner : MonoBehaviour
 					break;
 				}
 				continue;
-				IL_0495:
+				IL_0483:
 				try
 				{
 					text = this.rnd.RandomSelect(this.scenarioChunk, "Scenarios");
@@ -295,7 +295,7 @@ public class Spawner : MonoBehaviour
 				{
 					text = this.scenarioChunk;
 				}
-				goto IL_04B9;
+				goto IL_04A7;
 			}
 			if (this.gc.scenario != "")
 			{
@@ -601,7 +601,7 @@ public class Spawner : MonoBehaviour
 						value7.mustSpawn = text2;
 					}
 				}
-				goto IL_11A6;
+				goto IL_1194;
 			}
 		}
 		if (flag2)
@@ -629,7 +629,7 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		IL_11A6:
+		IL_1194:
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 

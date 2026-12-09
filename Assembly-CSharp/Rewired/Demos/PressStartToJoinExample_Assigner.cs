@@ -65,7 +65,7 @@ namespace Rewired.Demos
 			Player player = ReInput.players.GetPlayer(rewiredPlayerId);
 			player.controllers.maps.SetMapsEnabled(false, "Assignment");
 			player.controllers.maps.SetMapsEnabled(true, "Default");
-			Debug.Log(string.Concat(new object[] { "Added Rewired Player id ", rewiredPlayerId, " to game player ", nextGamePlayerId }));
+			Debug.Log("Added Rewired Player id " + rewiredPlayerId.ToString() + " to game player " + nextGamePlayerId.ToString());
 		}
 
 		private int GetNextGamePlayerId()

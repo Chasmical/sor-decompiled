@@ -257,7 +257,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 				{
 					if (this.item.invItemCount == this.item.rechargeAmount)
 					{
-						this.myText.text = string.Concat(this.item.rechargeAmount - 1);
+						this.myText.text = (this.item.rechargeAmount - 1).ToString() ?? "";
 						this.myText.color = Color.red;
 					}
 					else if (this.item.invItemCount != 1)

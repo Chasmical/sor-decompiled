@@ -915,13 +915,9 @@ public class SaveGame : MonoBehaviour
 				if (this.gc.playerAgent != null && this.gc.multiplayerMode && (this.gc.sessionData.agentName[this.gc.playerAgent.playerColor] == "" || this.gc.sessionData.agentName[this.gc.playerAgent.playerColor] == null || this.gc.sessionData.agentOriginalName[this.gc.playerAgent.playerColor] == "" || this.gc.sessionData.agentOriginalName[this.gc.playerAgent.playerColor] == null))
 				{
 					flag = false;
-					Debug.LogError(string.Concat(new object[]
-					{
-						"Couldn't save data due to player not being ready: ",
-						this.gc.playerAgent,
-						" - ",
-						this.gc.playerAgent.playerColor
-					}));
+					string text2 = "Couldn't save data due to player not being ready: ";
+					Agent playerAgent = this.gc.playerAgent;
+					Debug.LogError(text2 + ((playerAgent != null) ? playerAgent.ToString() : null) + " - " + this.gc.playerAgent.playerColor.ToString());
 				}
 				if (flag)
 				{
@@ -1275,8 +1271,8 @@ public class SaveGame : MonoBehaviour
 							{
 								for (int num5 = 0; num5 < this.gc.sessionData.shownTraits[num4].Count; num5++)
 								{
-									string text2 = this.gc.sessionData.shownTraits[num4][num5];
-									saveGameData.shownTraits[num4].Add(text2);
+									string text3 = this.gc.sessionData.shownTraits[num4][num5];
+									saveGameData.shownTraits[num4].Add(text3);
 								}
 							}
 						}
@@ -1526,34 +1522,34 @@ public class SaveGame : MonoBehaviour
 					{
 					}
 					saveGameData.continues = this.gc.sessionData.continues;
-					string text3 = "SavedGame";
+					string text4 = "SavedGame";
 					if (this.gc.multiplayerMode)
 					{
 						if (this.gc.serverPlayer)
 						{
-							text3 = "SavedGameHost";
+							text4 = "SavedGameHost";
 						}
 						else
 						{
-							text3 = "SavedGameClient";
+							text4 = "SavedGameClient";
 							this.myClientData = saveGameData;
 						}
 					}
 					string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 					if (this.gc.consoleVersion && !this.gc.fakeConsole)
 					{
-						this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text3);
+						this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text4);
 					}
 					else if (this.gc.usingUWP)
 					{
-						this.gc.uwpFunctions.SaveData(saveGameData, saveSlotText + text3);
+						this.gc.uwpFunctions.SaveData(saveGameData, saveSlotText + text4);
 					}
 					else
 					{
 						if (this.gc.usingUWP)
 						{
 							BinaryFormatter binaryFormatter = new BinaryFormatter();
-							FileStream fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
+							FileStream fileStream = File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text4, ".dat" }));
 							binaryFormatter.Serialize(fileStream, saveGameData);
 							fileStream.Close();
 						}
@@ -1561,20 +1557,20 @@ public class SaveGame : MonoBehaviour
 						{
 							BinaryFormatter binaryFormatter2 = new BinaryFormatter();
 							FileStream fileStream2 = File.Create(text + "/CloudData/Temp.dat");
-							if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" })))
+							if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text4, ".dat" })))
 							{
-								File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
+								File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text4, ".dat" }));
 							}
 							binaryFormatter2.Serialize(fileStream2, saveGameData);
 							fileStream2.Close();
-							File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text3, ".dat" }));
+							File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text4, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text4, ".dat" }));
 							if (this.gc.usingGDK)
 							{
-								this.gc.gdkFunctions.SaveData(saveGameData, saveSlotText + text3, binaryFormatter2);
+								this.gc.gdkFunctions.SaveData(saveGameData, saveSlotText + text4, binaryFormatter2);
 							}
 						}
-						base.StartCoroutine(this.BackupSavedGame(text, saveSlotText, saveGameData, text3));
-						this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
+						base.StartCoroutine(this.BackupSavedGame(text, saveSlotText, saveGameData, text4));
+						this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text4, ".dat" }));
 					}
 				}
 			}
@@ -2172,7 +2168,7 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;
 				this.gc.sessionDataBig.multiplayerMode = saveGameData.multiplayerMode;
 				this.gc.sessionDataBig.curLevel = saveGameData.curLevel;
-				Debug.Log("CURLEVEL_20: " + this.gc.sessionDataBig.curLevel);
+				Debug.Log("CURLEVEL_20: " + this.gc.sessionDataBig.curLevel.ToString());
 				this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
 				try
 				{
@@ -2234,13 +2230,7 @@ public class SaveGame : MonoBehaviour
 							catch
 							{
 							}
-							Debug.Log(string.Concat(new object[]
-							{
-								"LOADED CUSTOM CAMPAIGN: ",
-								this.gc.loadLevel.customCampaign.campaignName,
-								" - ",
-								this.gc.loadLevel.customCampaign.levelList.Count
-							}));
+							Debug.Log("LOADED CUSTOM CAMPAIGN: " + this.gc.loadLevel.customCampaign.campaignName + " - " + this.gc.loadLevel.customCampaign.levelList.Count.ToString());
 						}
 					}
 				}
@@ -2282,13 +2272,7 @@ public class SaveGame : MonoBehaviour
 									}
 									this.gc.sessionDataBig.multChunkPackData.Add(chunkPackData);
 								}
-								Debug.Log(string.Concat(new object[]
-								{
-									"LOADED CHUNK PACK: ",
-									chunkPackData.chunkPackName,
-									" - ",
-									chunkPackData.chunkList.Count
-								}));
+								Debug.Log("LOADED CHUNK PACK: " + chunkPackData.chunkPackName + " - " + chunkPackData.chunkList.Count.ToString());
 							}
 						}
 					}
@@ -2450,13 +2434,7 @@ public class SaveGame : MonoBehaviour
 		}
 		if (flag)
 		{
-			Debug.Log(string.Concat(new object[]
-			{
-				"FILLLLEEEEEEEEEED: ",
-				saveGameData.filled[loadedPlayerColor].ToString(),
-				" - ",
-				playerColor
-			}));
+			Debug.Log("FILLLLEEEEEEEEEED: " + saveGameData.filled[loadedPlayerColor].ToString() + " - " + playerColor.ToString());
 			this.gc.sessionDataBig.restoringClientGame = true;
 			this.gc.sessionData.filled[playerColor] = saveGameData.filled[loadedPlayerColor];
 			this.gc.sessionData.agentName[playerColor] = saveGameData.agentName[loadedPlayerColor];
