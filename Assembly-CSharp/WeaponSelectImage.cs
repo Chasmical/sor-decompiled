@@ -39,6 +39,8 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 
 	public float defaultTime;
 
+	public float timeActive;
+
 	private bool realStarted;
 
 	private void Start()
@@ -63,6 +65,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.image = base.GetComponent<Image>();
+		this.gc.weaponSelectImageList.Add(this);
 		this.myText = base.GetComponentInChildren<Text>();
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.parentTr = this.tr.parent.transform;
@@ -187,9 +190,9 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		return (float)this.curPos * 80f;
 	}
 
-	private void LateUpdate()
+	public void LateUpdateWeaponSelectImage()
 	{
-		if (!this.gc.gameEventsStarted || !this.realStarted || !this.gc.loadComplete || this.agent == null || this.parentTr == null)
+		if (!this.gc.gameEventsStarted || !this.realStarted || !this.gc.loadComplete)
 		{
 			return;
 		}
@@ -199,9 +202,13 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 		}
 	}
 
-	private void Update()
+	public void UpdateWeaponSelectImage()
 	{
-		if (!this.gc.gameEventsStarted || !this.realStarted || this.agent == null)
+		if (!this.gc.gameEventsStarted || !this.realStarted)
+		{
+			return;
+		}
+		if (this.parentCanvasGroup.alpha == 0f && !this.isActive && this.timeActive > 2f)
 		{
 			return;
 		}
@@ -283,9 +290,13 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 					{
 						this.parentCanvasGroup.alpha -= 0.15f;
 					}
-					if (this.parentCanvasGroup.alpha < 0f)
+					if (this.parentCanvasGroup.alpha <= 0f)
 					{
 						this.parentCanvasGroup.alpha = 0f;
+						for (int i = 0; i < this.gc.weaponSelectImageList.Count; i++)
+						{
+							this.gc.weaponSelectImageList[i].isActive = false;
+						}
 					}
 				}
 				else
@@ -300,6 +311,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 					}
 				}
 			}
+			this.timeActive += Time.timeScale;
 		}
 	}
 }

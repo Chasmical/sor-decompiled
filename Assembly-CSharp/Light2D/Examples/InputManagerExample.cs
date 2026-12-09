@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Light2D.Examples
 {
-	public class InputManager : MonoBehaviour
+	public class InputManagerExample : MonoBehaviour
 	{
 		public Spacecraft ControlledSpacecraft;
 

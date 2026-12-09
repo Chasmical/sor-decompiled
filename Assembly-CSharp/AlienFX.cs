@@ -19,8 +19,11 @@ public class AlienFX : MonoBehaviour
 	private void Start()
 	{
 		this.gc = GameController.gameController;
-		this.InitializeAlienFX();
-		this.ReturnToNormal();
+		if (!this.gc.consoleVersion)
+		{
+			this.InitializeAlienFX();
+			this.ReturnToNormal();
+		}
 	}
 
 	public void InitializeAlienFX()
@@ -308,9 +311,5 @@ public class AlienFX : MonoBehaviour
 		Console.WriteLine("Press ENTER key to finish ...");
 		Console.ReadLine();
 		this.lightFX.LFX_Release();
-	}
-
-	private void Update()
-	{
 	}
 }

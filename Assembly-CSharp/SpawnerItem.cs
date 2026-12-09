@@ -57,8 +57,4 @@ public class SpawnerItem : Spawner
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
-
-	private void Update()
-	{
-	}
 }

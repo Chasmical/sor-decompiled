@@ -633,7 +633,7 @@ public class Computer : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow)
+		if (!this.destroying && this.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			string text = string.Empty;
@@ -656,7 +656,7 @@ public class Computer : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		this.AnimationSequence();
 	}

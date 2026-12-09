@@ -47,7 +47,7 @@ public class GoalDetails : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateGoalDetails()
 	{
 		if (this.goalTimer > 0f)
 		{

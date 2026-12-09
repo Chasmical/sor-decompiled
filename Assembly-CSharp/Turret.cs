@@ -508,7 +508,7 @@ public class Turret : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.destroyed && this.activeObject && this.gc.serverPlayer && this.opponent != null)
 		{

@@ -79,6 +79,9 @@ public class SpawnerLight : Spawner
 		component.transform.parent = this.gc.lightsNest.transform;
 		component.startingChunk = this.startingChunk;
 		this.gc.lightRealsAmbientList.Add(component);
+		component.curPosition = component.transform.position;
+		component.curPosX = component.curPosition.x;
+		component.curPosY = component.curPosition.y;
 		if (this.gc.lightingType == "Full")
 		{
 			LightSprite componentInChildren = component.GetComponentInChildren<LightSprite>();
@@ -192,9 +195,5 @@ public class SpawnerLight : Spawner
 		}
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
-	}
-
-	private void Update()
-	{
 	}
 }

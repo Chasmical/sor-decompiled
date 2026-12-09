@@ -48,7 +48,7 @@ public class Train : ObjectReal
 		this.usingObjectColliderChild = true;
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		Train.recentlyHitAgents = new List<Agent>();
-		this.ambientAudio = "MineCart";
+		this.ambientAudio = "Train";
 		this.specialCaseAmbient = true;
 	}
 
@@ -61,14 +61,14 @@ public class Train : ObjectReal
 			this.SetupDanger();
 		}
 		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
-		this.objectCollider.size = new Vector2(this.objectCollider.size.x, 0.42f);
+		this.objectCollider.size = new Vector2(5.12f, 0.42f);
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
 	}
 
 	public void SetupDanger()
 	{
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
-		float num = 23f;
+		float num = 35f;
 		float num2 = 2f;
 		if (!(this.direction == "N"))
 		{
@@ -300,7 +300,7 @@ public class Train : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		Vector2 vector = new Vector2(0f, 0f);
 		string text = this.movementDirection;
@@ -332,7 +332,7 @@ public class Train : ObjectReal
 				vector += Vector2.up;
 			}
 		}
-		this.tr.Translate(vector * Time.deltaTime * 10f);
+		this.tr.Translate(vector * Time.deltaTime * 15f);
 		this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
 		if (this.movementDirection == "E")
 		{

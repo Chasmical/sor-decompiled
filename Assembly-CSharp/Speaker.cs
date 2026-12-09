@@ -6,7 +6,6 @@ public class Speaker : ObjectReal
 	protected override void Awake()
 	{
 		base.Awake();
-		base.NetworknoLight = true;
 		this.shiftTowardWalls = true;
 		base.Networkinteractable = false;
 		this.pickUppable = true;
@@ -15,13 +14,21 @@ public class Speaker : ObjectReal
 		this.electronic = true;
 	}
 
+	public void SpeakerPlay()
+	{
+		this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
+	}
+
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
-			base.DestroyLightReal();
+			if (this.stateIndicator != null)
+			{
+				this.stateIndicator.StateIndicatorOff();
+			}
 		}
 	}
 

@@ -41,6 +41,7 @@ public class MeleeHitbox : MonoBehaviour
 
 	private void Awake()
 	{
+		this.gc = GameController.gameController;
 		this.myMelee = base.transform.parent.transform.parent.GetComponent<Melee>();
 		this.meleeSprite = base.GetComponent<tk2dSprite>();
 		this.boxCollider2D = base.GetComponent<BoxCollider2D>();
@@ -1116,7 +1117,7 @@ public class MeleeHitbox : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void MeleeHitboxUpdate()
 	{
 		this.boxCollider2D.size = new Vector2(this.boxColliderDefaultSizeX * this.myMelee.tr.localScale.x, this.boxColliderDefaultSizeY * this.myMelee.tr.localScale.y);
 		this.boxCollider2D.offset = new Vector2(this.boxColliderDefaultOffsetX * this.myMelee.tr.localScale.x, this.boxColliderDefaultOffsetY * this.myMelee.tr.localScale.y);

@@ -935,14 +935,14 @@ public class Melee : PlayfieldObject
 		}
 	}
 
-	protected override void LateUpdate()
+	public void MeleeLateUpdate()
 	{
 		if (this.agent.dead)
 		{
 			base.enabled = false;
 			this.agent.agentHitboxScript.heldItemWBRenderer.enabled = false;
 		}
-		else if (this.agent.brain.active)
+		else if (this.agent.brain.active || !this.gc.loadCompleteReally)
 		{
 			if (!this.attackAnimPlaying || this.agent.inventory.equippedWeapon.invItemName == "Fist")
 			{
@@ -1033,18 +1033,18 @@ public class Melee : PlayfieldObject
 								{
 									num = 0.12f;
 									num2 = 0.02f;
-									goto IL_069F;
+									goto IL_06AF;
 								}
 								if (invItemName == "MachineGun")
 								{
 									num = 0.08f;
 									num2 = 0.02f;
-									goto IL_069F;
+									goto IL_06AF;
 								}
 							}
 							num = 0.16f;
 							num2 = 0.08f;
-							IL_069F:
+							IL_06AF:
 							if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
 							{
 								heldItemTR.localPosition = new Vector3(-num, -num2, this.arm1Tr.localPosition.z + 1E-05f);

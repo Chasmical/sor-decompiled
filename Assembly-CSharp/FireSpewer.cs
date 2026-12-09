@@ -764,7 +764,7 @@ public class FireSpewer : ObjectReal
 		this.SetupDanger();
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.gc.serverPlayer && !this.clientCanStartMoving)
 		{

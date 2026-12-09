@@ -459,8 +459,4 @@ public class TwitchFunctions : MonoBehaviour
 		}
 		return num - (playerNum - 1) * 5;
 	}
-
-	private void Update()
-	{
-	}
 }

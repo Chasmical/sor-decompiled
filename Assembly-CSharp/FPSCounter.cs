@@ -22,13 +22,17 @@ public class FPSCounter : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.myText = base.GetComponent<Text>();
+		if (this.gc.debugMode)
+		{
+			this.gc.showFPS = true;
+		}
 		if (!this.gc.showFPS)
 		{
 			this.myText.text = string.Empty;
 		}
 	}
 
-	private void Update()
+	public void UpdateFPSCounter()
 	{
 		this.frameCount += 1f;
 		this.dt += Time.deltaTime;

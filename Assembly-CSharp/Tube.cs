@@ -849,7 +849,7 @@ public class Tube : ObjectReal
 		item.cameFromTube = this;
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.destroyed && !this.destroying && this.functional)
 		{

@@ -9,6 +9,8 @@ public class SpawnerMain : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public Transform tr;
 
 	public GameObject go;
@@ -296,6 +298,7 @@ public class SpawnerMain : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
 		this.go = base.gameObject;
 	}
@@ -439,6 +442,7 @@ public class SpawnerMain : MonoBehaviour
 		component.NetworkstartingChunk = -1;
 		component.NetworkstartingPosition = component.tr.position;
 		component.startingChunkReal = null;
+		component.hasStartingChunkReal = false;
 		component.npcFromPreviousLevel = fromPreviousLevel;
 		component.SetTraversable("Normal");
 		component.curQuest = null;
@@ -482,6 +486,10 @@ public class SpawnerMain : MonoBehaviour
 		{
 			float num = this.gc.loadLevel.totalAISpeedOffset;
 			if (agentSource != null && agentSource.objectName == "Gravestone")
+			{
+				num = 0f;
+			}
+			if (spawnType == "PoliceBox")
 			{
 				num = 0f;
 			}
@@ -603,7 +611,15 @@ public class SpawnerMain : MonoBehaviour
 					{
 						if (!(spawnType == "Hologram"))
 						{
-							if (spawnType == "Necronomicon")
+							if (!(spawnType == "Necronomicon"))
+							{
+								if (spawnType == "PoliceBox")
+								{
+									myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+									this.gc.audioHandler.Play(myAgent, "Spawn");
+								}
+							}
+							else
 							{
 								myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 								this.gc.audioHandler.Play(myAgent, "Spawn");
@@ -635,6 +651,7 @@ public class SpawnerMain : MonoBehaviour
 						myAgent.ownerID = objectReal.owner;
 						myAgent.NetworkstartingChunk = objectReal.startingChunk;
 						myAgent.startingChunkReal = objectReal.startingChunkReal;
+						myAgent.hasStartingChunkReal = true;
 						myAgent.NetworkstartingSector = objectReal.startingSector;
 						myAgent.movement.RotateToObject(cameFromAgent);
 						myAgent.modLeashes = 1;
@@ -680,13 +697,14 @@ public class SpawnerMain : MonoBehaviour
 	public ObjectReal spawnObjectReal(Vector3 objectPos, PlayfieldObject objectSource, string objectType)
 	{
 		Vector3 vector = new Vector3(objectPos.x, objectPos.y, 0f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(Resources.Load<GameObject>(objectType), vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gr.objectPrefabDic[objectType], vector, Quaternion.Euler(0f, 0f, 0f));
 		ObjectReal component = gameObject.GetComponent<ObjectReal>();
 		gameObject.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
 		component.NetworkobjectName = objectType;
 		component.NetworkstartingChunk = -1;
 		component.NetworkstartingPosition = component.tr.position;
 		component.startingChunkReal = null;
+		component.hasStartingChunkReal = false;
 		component.transform.parent = this.gc.objectRealsNest.transform;
 		if (!component.movingObject)
 		{
@@ -1190,12 +1208,14 @@ public class SpawnerMain : MonoBehaviour
 					{
 						fire2.startingChunkReal = chunk;
 						fire2.NetworkstartingChunk = chunk.chunkID;
+						fire2.hasStartingChunkReal = true;
 					}
 				}
 			}
 			if (fire2.startingChunkReal == null)
 			{
 				fire2.startingChunkReal = this.gc.loadLevel.staticChunk;
+				fire2.hasStartingChunkReal = true;
 			}
 			if (oilFire)
 			{
@@ -1312,6 +1332,10 @@ public class SpawnerMain : MonoBehaviour
 		if (gas.startingChunkReal == null)
 		{
 			gas.startingChunkReal = this.gc.loadLevel.staticChunk;
+		}
+		if (gas.startingChunkReal != null)
+		{
+			gas.hasStartingChunkReal = true;
 		}
 		bool flag = true;
 		for (int i = 0; i < this.gc.dangerList.Count; i++)
@@ -3196,9 +3220,5 @@ public class SpawnerMain : MonoBehaviour
 			}
 		}
 		yield break;
-	}
-
-	private void Update()
-	{
 	}
 }

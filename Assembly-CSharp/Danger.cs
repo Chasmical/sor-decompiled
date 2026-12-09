@@ -192,7 +192,7 @@ public class Danger : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateDanger()
 	{
 		if (this.timer > 0f)
 		{

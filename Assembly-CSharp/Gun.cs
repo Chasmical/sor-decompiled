@@ -101,6 +101,8 @@ public class Gun : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.agent = base.transform.parent.transform.parent.transform.parent.transform.parent.transform.parent.GetComponent<Agent>();
+		this.mainGUI = this.agent.mainGUI;
+		this.worldSpaceGUI = this.agent.worldSpaceGUI;
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.movement = base.GetComponent<Movement>();
@@ -124,8 +126,6 @@ public class Gun : MonoBehaviour
 
 	private void Start()
 	{
-		this.mainGUI = this.agent.mainGUI;
-		this.worldSpaceGUI = this.agent.worldSpaceGUI;
 		this.arm1Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.arm2Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.HideGun();
@@ -484,7 +484,10 @@ public class Gun : MonoBehaviour
 				num -= 360f;
 			}
 			int aimAngleString = this.GetAimAngleString(num);
-			this.gunAnim.SetInteger("Dir", aimAngleString);
+			if (!this.agent.disappeared)
+			{
+				this.gunAnim.SetInteger("Dir", aimAngleString);
+			}
 			this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, num);
 			this.agent.movement.RotateToAngle(this.gunContainerTr.eulerAngles.z);
 		}
@@ -496,7 +499,10 @@ public class Gun : MonoBehaviour
 				this.gunContainerTr.rotation = Quaternion.Slerp(this.gunContainerTr.rotation, quaternion, Time.deltaTime * 15f);
 			}
 			int aimAngleString2 = this.GetAimAngleString(this.tr.eulerAngles.z);
-			this.gunAnim.SetInteger("Dir", aimAngleString2);
+			if (!this.agent.disappeared)
+			{
+				this.gunAnim.SetInteger("Dir", aimAngleString2);
+			}
 		}
 		else if (equippedWeapon.invItemCount <= 0)
 		{
@@ -1109,7 +1115,7 @@ public class Gun : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void GunUpdate()
 	{
 		bool flag = false;
 		bool flag2 = false;
@@ -1239,7 +1245,7 @@ public class Gun : MonoBehaviour
 		}
 	}
 
-	private void LateUpdate()
+	public void GunLateUpdate()
 	{
 		if (this.agent.dead)
 		{

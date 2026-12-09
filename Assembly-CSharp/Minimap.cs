@@ -6,6 +6,8 @@ public class Minimap : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	public GameObject go;
 
 	private TileInfo tileInfo;
@@ -51,6 +53,7 @@ public class Minimap : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.go = base.gameObject;
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.loadLevel = this.gc.GetComponent<LoadLevel>();
@@ -68,13 +71,13 @@ public class Minimap : MonoBehaviour
 					this.playerMarker4 = base.transform.Find("PlayerMarker4").GetComponent<RectTransform>();
 					if (base.name.Contains("Big"))
 					{
-						this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition3");
-						this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition4");
+						this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[2];
+						this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = this.gr.minimapImages[3];
 					}
 					else
 					{
-						this.playerMarker3.GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition3");
-						this.playerMarker4.GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition4");
+						this.playerMarker3.GetComponent<Image>().sprite = this.gr.minimapImages[2];
+						this.playerMarker4.GetComponent<Image>().sprite = this.gr.minimapImages[3];
 					}
 				}
 			}
@@ -339,7 +342,7 @@ public class Minimap : MonoBehaviour
 		this.minimapBig.image.sprite = sprite;
 	}
 
-	private void Update()
+	public void Update()
 	{
 		if (!this.gc.gameEventsStarted)
 		{

@@ -529,7 +529,7 @@ public class Pipe : ObjectReal
 		this.SetupDanger();
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.destroyed && !this.destroying && this.functional && this.state == 1)
 		{

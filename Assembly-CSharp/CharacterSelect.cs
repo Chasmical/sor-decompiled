@@ -8,6 +8,8 @@ public class CharacterSelect : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public Agent agent;
 
 	public InvInterface invInterface;
@@ -162,7 +164,10 @@ public class CharacterSelect : MonoBehaviour
 		this.slotAgentTypes.Add("Werewolf");
 		this.slotAgentTypes.Add("Cannibal");
 		this.slotAgentTypes.Add("Slavemaster");
-		this.slotAgentTypes.Add("Zombie");
+		if (!GameController.gameController.demoMode)
+		{
+			this.slotAgentTypes.Add("Zombie");
+		}
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");
@@ -188,6 +193,7 @@ public class CharacterSelect : MonoBehaviour
 	private void Start()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 	}
 
 	public void RealStart()
@@ -297,7 +303,13 @@ public class CharacterSelect : MonoBehaviour
 		{
 			if (this.gc.playerAgent.agentName == "Custom")
 			{
-				text = this.gc.playerAgent.agentRealName;
+				for (int i = 40; i < 48; i++)
+				{
+					if (this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent.agentRealName)
+					{
+						text = this.gc.playerAgent.agentRealName;
+					}
+				}
 			}
 			else if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
 			{
@@ -316,7 +328,17 @@ public class CharacterSelect : MonoBehaviour
 		{
 			if (this.gc.playerAgent2.agentName != string.Empty && this.gc.playerAgent2.agentName != null && this.gc.playerAgent.agentName != "Playerr")
 			{
-				if (this.gc.playerAgent2.transforming || this.gc.playerAgent2.agentName == "WerewolfB")
+				if (this.gc.playerAgent2.agentName == "Custom")
+				{
+					for (int j = 40; j < 48; j++)
+					{
+						if (this.slotAgent[j].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.agentRealName)
+						{
+							text2 = this.gc.playerAgent2.agentRealName;
+						}
+					}
+				}
+				else if (this.gc.playerAgent2.transforming || this.gc.playerAgent2.agentName == "WerewolfB")
 				{
 					text2 = "Werewolf";
 				}
@@ -333,7 +355,17 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (this.gc.playerAgent3.agentName != string.Empty && this.gc.playerAgent3.agentName != null && this.gc.playerAgent.agentName != "Playerr")
 				{
-					if (this.gc.playerAgent3.transforming || this.gc.playerAgent3.agentName == "WerewolfB")
+					if (this.gc.playerAgent3.agentName == "Custom")
+					{
+						for (int k = 40; k < 48; k++)
+						{
+							if (this.slotAgent[k].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.agentRealName)
+							{
+								text3 = this.gc.playerAgent3.agentRealName;
+							}
+						}
+					}
+					else if (this.gc.playerAgent3.transforming || this.gc.playerAgent3.agentName == "WerewolfB")
 					{
 						text3 = "Werewolf";
 					}
@@ -348,7 +380,17 @@ public class CharacterSelect : MonoBehaviour
 				}
 				if (!this.gc.sessionDataBig.threePlayer && this.gc.playerAgent4.agentName != string.Empty && this.gc.playerAgent4.agentName != null && this.gc.playerAgent.agentName != "Playerr")
 				{
-					if (this.gc.playerAgent4.transforming || this.gc.playerAgent4.agentName == "WerewolfB")
+					if (this.gc.playerAgent4.agentName == "Custom")
+					{
+						for (int l = 40; l < 48; l++)
+						{
+							if (this.slotAgent[l].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.agentRealName)
+							{
+								text4 = this.gc.playerAgent4.agentRealName;
+							}
+						}
+					}
+					else if (this.gc.playerAgent4.transforming || this.gc.playerAgent4.agentName == "WerewolfB")
 					{
 						text4 = "Werewolf";
 					}
@@ -846,14 +888,14 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.customCharacterData.bodyType + "S");
-				Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.dummyAgent.customCharacterData.bodyType + "S").width, (float)Resources.Load<Texture>(this.dummyAgent.customCharacterData.bodyType + "S").height);
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"];
+				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
 				this.slotAgent[n].transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			else
 			{
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
-				Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.dummyAgent.agentName + "S").width, (float)Resources.Load<Texture>(this.dummyAgent.agentName + "S").height);
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.agentName + "S"];
+				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.agentName + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.agentName + "S"].bounds.size.y * 100f);
 				this.slotAgent[n].transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			if (this.dummyAgent.agentName == "Custom")
@@ -885,7 +927,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = this.hairType[curPlayer.isPlayer - 1, n];
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S");
+			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text + "S"];
 			bool flag = false;
 			bool flag2 = false;
 			foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
@@ -923,7 +965,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
 			}
-			Vector2 vector2 = new Vector2((float)Resources.Load<Texture>(text + "S").width, (float)Resources.Load<Texture>(text + "S").height);
+			Vector2 vector2 = new Vector2(this.gr.hairDic[text + "S"].bounds.size.x * 100f, this.gr.hairDic[text + "S"].bounds.size.y * 100f);
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
 			if (this.dummyAgent.agentName == "Custom")
 			{
@@ -946,12 +988,12 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentHitboxScript.facialHairType + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[this.dummyAgent.agentHitboxScript.facialHairType + "S"];
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.hairColor;
 			}
 			else
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.facialHairType[curPlayer.isPlayer - 1, n] + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[this.facialHairType[curPlayer.isPlayer - 1, n] + "S"];
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.facialHairColor32[curPlayer.isPlayer - 1, n];
 			}
 			if (this.dummyAgent.agentName == "Custom")
@@ -1005,18 +1047,18 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (text2 == "EyesCannibal")
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
-				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
 			}
 			else if (text2 == "EyesZombie")
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
 			}
 			else
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text2 + "S"];
 			}
 			bool flag3 = false;
 			foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
@@ -1031,7 +1073,7 @@ public class CharacterSelect : MonoBehaviour
 			if (this.dummyAgent.inventory.equippedArmorHead == null && this.dummyAgent.inventory.defaultArmorHead != null)
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
-				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.inventory.defaultArmorHead.invItemName + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = this.gr.headPiecesDic[this.dummyAgent.inventory.defaultArmorHead.invItemName + "S"];
 			}
 			if (this.armorBehindHair[n] && !flag2)
 			{
@@ -1063,11 +1105,11 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
 				}
 				else if (flag3 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S_U");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text + "S_U"];
 				}
 			}
 		}
@@ -1108,14 +1150,14 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.customCharacterData.bodyType + "S");
-				Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.dummyAgent.customCharacterData.bodyType + "S").width, (float)Resources.Load<Texture>(this.dummyAgent.customCharacterData.bodyType + "S").height);
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"];
+				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
 				this.slotAgent[n].transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			else
 			{
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
-				Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.dummyAgent.agentName + "S").width, (float)Resources.Load<Texture>(this.dummyAgent.agentName + "S").height);
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.agentName + "S"];
+				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.agentName + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.agentName + "S"].bounds.size.y * 100f);
 				this.slotAgent[n].transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			Color32 color = Color.white;
@@ -1190,9 +1232,9 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text3 + "S");
+			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S"];
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color2;
-			Vector2 vector2 = new Vector2((float)Resources.Load<Texture>(text3 + "S").width, (float)Resources.Load<Texture>(text3 + "S").height);
+			Vector2 vector2 = new Vector2(this.gr.hairDic[text3 + "S"].bounds.size.x * 100f, this.gr.hairDic[text3 + "S"].bounds.size.y * 100f);
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
 			string text4 = string.Empty;
 			if (this.dummyAgent.agentName == "Custom")
@@ -1210,7 +1252,7 @@ public class CharacterSelect : MonoBehaviour
 			else
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
-				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[text4 + "S"];
 			}
 			this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.hairColor;
 			this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
@@ -1256,18 +1298,18 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (text5 == "EyesCannibal")
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
-				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
 			}
 			else if (text5 == "EyesZombie")
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
 			}
 			else
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>(text5 + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text5 + "S"];
 			}
 			bool flag3 = false;
 			foreach (RandomElement randomElement4 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
@@ -1283,7 +1325,7 @@ public class CharacterSelect : MonoBehaviour
 			if (this.dummyAgent.inventory.equippedArmorHead == null && this.dummyAgent.inventory.defaultArmorHead != null)
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
-				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.inventory.defaultArmorHead.invItemName + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = this.gr.headPiecesDic[this.dummyAgent.inventory.defaultArmorHead.invItemName + "S"];
 				if (this.dummyAgent.inventory.defaultArmorHead.behindHair && !flag5)
 				{
 					this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
@@ -1313,11 +1355,11 @@ public class CharacterSelect : MonoBehaviour
 				}
 				if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
 				}
 				else if (flag3 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text3 + "S_U");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S_U"];
 				}
 				this.cantShowHair[n] = true;
 			}
@@ -1482,12 +1524,12 @@ public class CharacterSelect : MonoBehaviour
 			gameObject2.transform.Find("Body").GetComponent<Image>().sprite = gameObject.transform.Find("Body").GetComponent<Image>().sprite;
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.dummyAgent.customCharacterData.bodyType + "S").width, (float)Resources.Load<Texture>(this.dummyAgent.customCharacterData.bodyType + "S").height);
+				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
 				gameObject2.transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			else
 			{
-				Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.dummyAgent.agentName + "S").width, (float)Resources.Load<Texture>(this.dummyAgent.agentName + "S").height);
+				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.agentName + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.agentName + "S"].bounds.size.y * 100f);
 				gameObject2.transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			if (this.dummyAgent.agentName == "Custom")
@@ -1512,11 +1554,11 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentHitboxScript.hairType + "S");
+				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.dummyAgent.agentHitboxScript.hairType + "S"];
 			}
 			else
 			{
-				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, num] + "S");
+				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.hairType[curPlayer.isPlayer - 1, num] + "S"];
 			}
 			string text7 = string.Empty;
 			if (this.dummyAgent.agentName == "Custom")
@@ -1564,7 +1606,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
 			}
-			Vector2 vector2 = new Vector2((float)Resources.Load<Texture>(text7 + "S").width, (float)Resources.Load<Texture>(text7 + "S").height);
+			Vector2 vector2 = new Vector2(this.gr.hairDic[text7 + "S"].bounds.size.x * 100f, this.gr.hairDic[text7 + "S"].bounds.size.y * 100f);
 			gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
 			if (this.dummyAgent.agentName == "Custom")
 			{
@@ -1587,11 +1629,11 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentHitboxScript.facialHairType + "S");
+				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[this.dummyAgent.agentHitboxScript.facialHairType + "S"];
 			}
 			else
 			{
-				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.facialHairType[curPlayer.isPlayer - 1, num] + "S");
+				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[this.facialHairType[curPlayer.isPlayer - 1, num] + "S"];
 			}
 			if (this.dummyAgent.agentName == "Custom")
 			{
@@ -1652,18 +1694,18 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (text8 == "EyesCannibal")
 			{
-				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
-				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
+				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
 			}
 			else if (text8 == "EyesZombie")
 			{
-				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
+				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
 			}
 			else
 			{
-				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>(text8 + "S");
+				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text8 + "S"];
 			}
 			gameObject2.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(gameObject.transform.Find("Head").transform.Find("HeadPiece").gameObject.activeSelf);
 			gameObject2.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(gameObject.transform.Find("Head").transform.Find("HeadPiece").gameObject.activeSelf);
@@ -1707,11 +1749,11 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
 				}
 				else if (flag3 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
-					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text7 + "S_U");
+					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text7 + "S_U"];
 				}
 			}
 			this.dummyAgent.agentHitboxScript.canHaveFacialHair = false;
@@ -1889,7 +1931,14 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.gc.freeVersion && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 40)
 			{
-				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=orange>" + this.gc.nameDB.GetName("SteamOnly", "Interface") + "</color>";
+				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Concat(new string[]
+				{
+					"<color=orange>",
+					this.gc.nameDB.GetName("CharacterCreation", "Interface"),
+					"\n",
+					this.gc.nameDB.GetName("SteamOnly", "Interface"),
+					"</color>"
+				});
 			}
 			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = string.Empty;
 			this.selectedInvSlot[curPlayer.isPlayer - 1] = null;
@@ -1954,7 +2003,7 @@ public class CharacterSelect : MonoBehaviour
 			this.hairType[curPlayer.isPlayer - 1, num] = text4;
 			if (curPlayer.isPlayer > 0)
 			{
-				gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S");
+				gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text4 + "S"];
 			}
 			gameObject.transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
 			foreach (RandomElement randomElement in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
@@ -1963,11 +2012,11 @@ public class CharacterSelect : MonoBehaviour
 				{
 					if (this.dummyAgent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
-						gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+						gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
 					}
 					else if (randomElement.rName == this.hairType[curPlayer.isPlayer - 1, num] && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 					{
-						gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S_U");
+						gameObject.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text4 + "S_U"];
 						break;
 					}
 				}
@@ -2040,7 +2089,7 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					gameObject.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
-					gameObject.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text4 + "S");
+					gameObject.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[text4 + "S"];
 				}
 			}
 			this.SetupSlotAgent(48, this.slotAgentTypes[num], curPlayer);
@@ -2341,18 +2390,18 @@ public class CharacterSelect : MonoBehaviour
 				}
 				if (text5 == "EyesCannibal")
 				{
-					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
-					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
+					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
 				}
 				else if (text5 == "EyesZombie")
 				{
-					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
+					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
 				}
 				else
 				{
-					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
-					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>(text5 + "S");
+					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text5 + "S"];
 				}
 				gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = color;
 				gameObject.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;

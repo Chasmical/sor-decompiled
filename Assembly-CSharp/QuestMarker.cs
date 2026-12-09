@@ -10,6 +10,8 @@ public class QuestMarker : NetworkBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public Transform tr;
 
 	public GameObject go;
@@ -121,6 +123,7 @@ public class QuestMarker : NetworkBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.mySprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
@@ -302,13 +305,19 @@ public class QuestMarker : NetworkBehaviour
 		this.targetSpriteYellow = this.mySprite.GetSpriteIdByName("ArrowYellow");
 		this.targetSpriteBlue = this.mySprite.GetSpriteIdByName("ArrowBlue");
 		this.targetSpriteMagenta = this.mySprite.GetSpriteIdByName("ArrowMagenta");
-		this.missionMarkerSmall = Resources.Load<Sprite>("MissionMarker");
-		this.missionCompleteSmall = Resources.Load<Sprite>("MissionCompleteMarker");
-		this.targetSmall = Resources.Load<Sprite>("Arrow");
-		this.targetSmallYellow = Resources.Load<Sprite>("ArrowYellow");
-		this.targetSmallBlue = Resources.Load<Sprite>("ArrowBlue");
-		this.targetSmallMagenta = Resources.Load<Sprite>("ArrowMagenta");
-		this.nonQuestSprite = Resources.Load<Sprite>(this.tr.parent.GetComponent<PlayfieldObject>().objectName);
+		this.missionMarkerSmall = this.gr.minimapImages[4];
+		this.missionCompleteSmall = this.gr.minimapImages[5];
+		this.targetSmall = this.gr.minimapImages[6];
+		this.targetSmallYellow = this.gr.minimapImages[7];
+		this.targetSmallBlue = this.gr.minimapImages[8];
+		this.targetSmallMagenta = this.gr.minimapImages[9];
+		try
+		{
+			this.nonQuestSprite = this.gr.objectDic[this.tr.parent.GetComponent<PlayfieldObject>().objectName];
+		}
+		catch
+		{
+		}
 		this.nonQuestAgentSprite = null;
 		this.vis = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		this.invis = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
@@ -449,7 +458,7 @@ public class QuestMarker : NetworkBehaviour
 					if (this.myObject.objectName == "Robot")
 					{
 						this.playerSeen = true;
-						this.nonQuestAgentSprite = Resources.Load<Sprite>("RobotHead");
+						this.nonQuestAgentSprite = this.gr.minimapImages[14];
 						this.smallImage.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage.color = this.vis;
@@ -459,21 +468,21 @@ public class QuestMarker : NetworkBehaviour
 					}
 					else if (this.myObject.objectName == "Shopkeeper" && this.playerSeen)
 					{
-						this.nonQuestAgentSprite = Resources.Load<Sprite>("MoneySign");
+						this.nonQuestAgentSprite = this.gr.minimapImages[11];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
 					else if (this.myObject.objectName == "Bartender" && this.playerSeen)
 					{
-						this.nonQuestAgentSprite = Resources.Load<Sprite>("Cocktail");
+						this.nonQuestAgentSprite = this.gr.minimapImages[12];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
 					else if (this.myObject.objectName == "DrugDealer" && this.playerSeen)
 					{
-						this.nonQuestAgentSprite = Resources.Load<Sprite>("SyringePink");
+						this.nonQuestAgentSprite = this.gr.minimapImages[13];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
@@ -724,7 +733,7 @@ public class QuestMarker : NetworkBehaviour
 		}
 	}
 
-	private void LateUpdate()
+	public void LateUpdate()
 	{
 		if (this.reallyStarted && this.tr.parent != null)
 		{

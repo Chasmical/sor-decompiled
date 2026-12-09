@@ -612,7 +612,7 @@ public class Cinematics : MonoBehaviour
 		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeCutscene", -1, 0f);
 	}
 
-	private void Update()
+	public void CinematicsUpdate()
 	{
 		if (this.gc.cinematic && !this.gc.menuGUI.onMenu && this.canSkip)
 		{

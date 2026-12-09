@@ -194,6 +194,9 @@ public class SkillPoints : MonoBehaviour
 		case "TamperGeneratorPoints":
 			myPoints = 20;
 			break;
+		case "TamperPoliceBoxPoints":
+			myPoints = 20;
+			break;
 		case "RemoveSlaveHelmetPoints":
 			myPoints = 20;
 			break;

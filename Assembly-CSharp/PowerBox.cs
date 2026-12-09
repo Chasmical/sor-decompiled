@@ -1,41 +1,30 @@
 ﻿using System;
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class PowerBox : ObjectReal
 {
-	private bool mustSpawnExplosionOnClients;
+	private List<int> chunksAffected = new List<int>();
 
 	private PlayfieldObject savedDamagerObject;
-
-	private float animationCountdown;
 
 	protected override void Awake()
 	{
 		base.Awake();
+		base.Networkinteractable = true;
+		base.Networkhackable = true;
 		base.NetworkdamageThreshold = 30;
-		this.noDestroySound = true;
 		this.customShadow = true;
-		base.NetworkfireProof = true;
 		this.electronic = true;
-		this.dontDestroyImmediateOnClient = true;
 		this.animates = true;
-		if (this.gc.levelType == "HomeBase")
-		{
-			base.Networkinteractable = false;
-		}
-		this.aimAtObject = true;
+		this.pickUppable = false;
 	}
 
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (this.timer > 0f || this.startedFlashing)
-		{
-			base.StopInteraction();
-		}
-		else
+		if (!base.isBroken())
 		{
 			base.ShowObjectButtons();
 		}
@@ -44,27 +33,23 @@ public class PowerBox : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		this.timer = 10f;
-		this.timeCountdownClock = (int)this.timer;
-		base.InvokeRepeating("Countdown", 0.01f, 1f);
-		base.Networkinteractable = false;
-		this.savedDamagerObject = damagerObject;
+		if (this.functional)
+		{
+			base.Networkfunctional = false;
+			base.DestroyLightReal();
+		}
 	}
 
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.interactingAgent.inventory.HasItem("Wrench"))
+		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			if (!this.startedFlashing)
-			{
-				this.buttons.Add("UseWrenchToDetonate");
-				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
-			}
+			this.buttons.Add("HackPowerBox");
 		}
 		else
 		{
-			this.interactingAgent.SayDialogue("CantOperateGenerator");
+			this.buttons.Add("ShutDownPowerBox");
 		}
 	}
 
@@ -73,9 +58,13 @@ public class PowerBox : ObjectReal
 		base.PressedButton(buttonText, buttonPrice);
 		if (buttonText != null)
 		{
-			if (buttonText == "UseWrenchToDetonate")
+			if (buttonText == "ShutDownPowerBox")
 			{
-				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
+				base.StartCoroutine(base.Operating(this.interactingAgent, null, 2f, true, "ShuttingDown"));
+				return;
+			}
+			if (buttonText == "HackPowerBox")
+			{
 				return;
 			}
 		}
@@ -87,9 +76,9 @@ public class PowerBox : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "UseWrenchToDetonate")
+			if (myAction == "ShutDown")
 			{
-				this.UseWrenchToDetonate();
+				this.ShutDown();
 			}
 		}
 		this.noMoreObjectActions = false;
@@ -97,132 +86,66 @@ public class PowerBox : ObjectReal
 
 	public override void FinishedOperating()
 	{
-		string invItemName = this.operatingItem.invItemName;
-		if (invItemName != null)
+		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			if (invItemName == "Wrench")
+			base.ShowObjectButtons();
+		}
+		else if (this.operatingBarType == "ShuttingDown")
+		{
+			if (this.gc.serverPlayer)
 			{
-				this.UseWrenchToDetonate();
-				base.StopInteraction();
+				this.ShutDown();
+			}
+			else
+			{
+				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ShutDown");
+			}
+			base.StopInteraction();
+		}
+	}
+
+	public void ShutDown()
+	{
+		this.gc.audioHandler.Play(this, "SecurityShutdown");
+		this.MakeNonFunctional(null);
+		float num = 10.24f;
+		this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y + num));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y - num));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x + num, this.tr.position.y));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y + num));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y - num));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x - num, this.tr.position.y));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y + num));
+		this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y - num));
+		for (int i = 0; i < this.chunksAffected.Count; i++)
+		{
+			this.gc.tileInfo.TurnOffLights(this.chunksAffected[i]);
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				if (this.gc.objectRealList[j].startingChunk == this.chunksAffected[i])
+				{
+					this.gc.objectRealList[j].MakeNonFunctional(null);
+				}
 			}
 		}
 	}
 
-	public void UseWrenchToDetonate()
+	public void AddAffectedChunk(Vector2 myPos)
 	{
-		if (this.gc.serverPlayer)
+		int chunkID = this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y)).chunkID;
+		if (!this.chunksAffected.Contains(chunkID) && chunkID != 0)
 		{
-			this.MakeNonFunctional(this.interactingAgent);
-			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
-			this.interactingAgent.skillPoints.AddPoints("TamperGeneratorPoints");
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
-		}
-		else
-		{
-			base.Networkfunctional = false;
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
-		}
-	}
-
-	public void Countdown()
-	{
-		string text = this.timeCountdownClock + string.Empty;
-		if (this.timeCountdownClock > 0 && !this.destroyed && !this.destroying)
-		{
-			this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
-		}
-		this.timeCountdownClock--;
-		if (this.timeCountdownClock == 0 || this.destroyed)
-		{
-			base.CancelInvoke();
+			this.chunksAffected.Add(chunkID);
 		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= 15f && !this.startedFlashing)
-		{
-			this.savedDamagerObject = damagerObject;
-			base.StartCoroutine(this.AboutToExplode());
-		}
 		if (damageAmount >= (float)this.damageThreshold)
 		{
-			this.savedDamagerObject = damagerObject;
 			this.DestroyMe(damagerObject);
-		}
-	}
-
-	public override void DestroyMe3()
-	{
-		if (this.gc.serverPlayer)
-		{
-			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
-		}
-	}
-
-	public override bool playerHasUsableItem(InvItem myItem)
-	{
-		return myItem.invItemName == "Wrench" && this.timer == 0f && !this.startedFlashing;
-	}
-
-	public IEnumerator AboutToExplode()
-	{
-		base.Networkinteractable = false;
-		base.PlayObjectSpriteEffect("FlashingRepeatedly");
-		if (this.lastHitByAgent != null)
-		{
-			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.lastHitByAgent);
-			this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
-		}
-		if (this.gc.levelType == "Tutorial")
-		{
-			this.gc.tutorial.noTeleport = true;
-		}
-		Vector3 particlePosition = new Vector3(this.tr.position.x, this.tr.position.y + 0.36f, this.tr.position.z);
-		base.SpawnParticleEffect("Smoke", particlePosition);
-		base.PlayAnim("MachineGoingToExplode", this.gc.playerAgent);
-		base.RemoveObjectAgent();
-		base.NetworkcantMakeFollowersAttack = true;
-		yield return new WaitForSeconds(3f);
-		if (!this.destroying)
-		{
-			this.DestroyMe(this.savedDamagerObject);
-		}
-		yield break;
-	}
-
-	public void AnimationSequence()
-	{
-		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow)
-		{
-			this.animationCountdown -= Time.deltaTime;
-			if (this.animationCountdown <= 0f)
-			{
-				if (this.spr.CurrentSprite.name == "Generator")
-				{
-					base.ChangeSprite("GeneratorB");
-				}
-				else
-				{
-					base.ChangeSprite("Generator");
-				}
-				this.animationCountdown = 0.5f;
-			}
-		}
-	}
-
-	private void Update()
-	{
-		this.AnimationSequence();
-		if (this.timer > 0f)
-		{
-			this.timer -= Time.deltaTime;
-			if (this.timer <= 0f)
-			{
-				this.DestroyMe(this.savedDamagerObject);
-			}
 		}
 	}
 

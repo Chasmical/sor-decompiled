@@ -397,8 +397,4 @@ public class SpawnerFloor : Spawner
 		}
 		this.tileInfo.tileArray[xPosition, yPosition].floorMaterial = floorName;
 	}
-
-	private void Update()
-	{
-	}
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -17,22 +18,54 @@ public class AlarmButton : ObjectReal
 		this.customShadow = true;
 		this.animates = true;
 		this.pickUppable = false;
-	}
-
-	protected override void Start()
-	{
-		base.Start();
-		if (this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
-		{
-			base.StartCoroutine(base.RemoveUseObjectIfNoQuest());
-		}
+		base.Networkhackable = true;
 	}
 
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
 		this.lastHitByAgent = this.interactingAgent;
-		this.ToggleSwitch();
+		if (agent.agentName == "UpperCruster" || !this.hackable)
+		{
+			this.ToggleSwitch(this.interactingAgent, null);
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("CantUseAlarmButton");
+		}
+		base.StopInteraction();
+	}
+
+	public override void InteractFar(Agent agent)
+	{
+		base.InteractFar(agent);
+		if (!base.isBroken())
+		{
+			base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.interactingUsingItem, 2f, false, "Hacking"));
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			this.buttons.Add("AllAccessAlarmButton");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "AllAccessAlarmButton")
+			{
+				base.Networkhackable = false;
+				base.StopInteraction();
+				return;
+			}
+		}
 		base.StopInteraction();
 	}
 
@@ -43,23 +76,13 @@ public class AlarmButton : ObjectReal
 		{
 			if (myAction == "ToggleSwitch")
 			{
-				this.ToggleSwitch();
+				this.ToggleSwitch(this.interactingAgent, null);
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
-	{
-		base.ObjectCollide(collidingObject, isTrigger);
-		if (collidingObject.CompareTag("Item"))
-		{
-			this.lastHitByAgent = collidingObject.GetComponent<Item>().owner;
-			this.ToggleSwitch();
-		}
-	}
-
-	public void determineCloserAgent()
+	public void DetermineCloserAgent()
 	{
 		if (this.lastHitByAgent == null)
 		{
@@ -77,40 +100,84 @@ public class AlarmButton : ObjectReal
 		}
 	}
 
-	public void ToggleSwitch()
+	public void ToggleSwitch(Agent causerAgent, Agent criminal)
 	{
 		if (!this.switchOn)
 		{
 			if (this.gc.serverPlayer)
 			{
 				this.NetworkswitchOn = true;
-				this.determineCloserAgent();
-				base.UseObjectForQuest(this.lastHitByAgent);
-				base.Networkinteractable = false;
-				this.objectSprite.SetHighlight("Off");
-				base.DestroyLightReal();
+				this.DetermineCloserAgent();
 				this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
 				if (!this.destroyed || this.destroying)
 				{
 					base.SetObjectSprite("SwitchBasicOff");
 					this.gc.audioHandler.Play(this, "ClickButton");
 				}
+				base.StartCoroutine(this.WaitToBecomeActive());
+				this.SpawnEnforcer(causerAgent, criminal);
 			}
 			else
 			{
 				this.objectSprite.SetHighlight("Off");
-				base.Networkinteractable = false;
+				this.NetworkswitchOn = true;
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ToggleSwitch");
 			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("AlarmAlreadyActive");
+			base.StopInteraction();
+		}
+	}
+
+	public void SpawnEnforcer(Agent causerAgent, Agent criminal)
+	{
+		ObjectReal objectReal = null;
+		float num = 99999f;
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			if (this.gc.objectRealList[i].objectName == "PoliceBox")
+			{
+				float num2 = Vector2.Distance(this.gc.objectRealList[i].tr.position, this.tr.position);
+				if (num2 < num)
+				{
+					num = num2;
+					objectReal = this.gc.objectRealList[i];
+				}
+			}
+		}
+		if (objectReal != null)
+		{
+			PoliceBox policeBox = (PoliceBox)objectReal;
+			policeBox.SpawnEnforcer(criminal, causerAgent);
+		}
+	}
+
+	private IEnumerator WaitToBecomeActive()
+	{
+		for (;;)
+		{
+			yield return null;
+		}
+		yield break;
+	}
+
+	public override void NPCUseObject(Agent interactingNPC, PlayfieldObject extraObject)
+	{
+		base.NPCUseObject(interactingNPC, extraObject);
+		if (!this.switchOn)
+		{
+			this.ToggleSwitch(interactingNPC, (Agent)extraObject);
 		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		this.ToggleSwitch();
 		if (damageAmount >= (float)this.damageThreshold)
 		{
+			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
 			this.DestroyMe(damagerObject);
 		}
 	}

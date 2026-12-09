@@ -214,7 +214,7 @@ public class Television : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow)
+		if (!this.destroying && this.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
@@ -237,7 +237,7 @@ public class Television : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		this.AnimationSequence();
 	}

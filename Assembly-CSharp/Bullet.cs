@@ -1001,7 +1001,7 @@ public class Bullet : PlayfieldObject
 		}
 	}
 
-	protected override void LateUpdate()
+	public void LateUpdateBullet()
 	{
 		if (Time.timeScale != 0f)
 		{

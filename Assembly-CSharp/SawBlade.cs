@@ -463,7 +463,7 @@ public class SawBlade : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.activeObject && this.spawnedShadow)
+		if (!this.destroying && this.activeObject && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
@@ -518,7 +518,7 @@ public class SawBlade : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.gc.serverPlayer && !this.clientCanStartMoving)
 		{

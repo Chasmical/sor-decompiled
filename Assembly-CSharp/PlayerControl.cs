@@ -9,6 +9,8 @@ public class PlayerControl : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	public int players;
 
 	public int playersWithClients;
@@ -410,6 +412,7 @@ public class PlayerControl : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 	}
 
 	public void RealAwake()
@@ -420,6 +423,7 @@ public class PlayerControl : MonoBehaviour
 	private IEnumerator RealAwake2()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		while (this.gc.playerAgent == null)
 		{
 			yield return null;
@@ -743,20 +747,20 @@ public class PlayerControl : MonoBehaviour
 		this.player[1] = this.gc.playerAgent2;
 		this.player[2] = this.gc.playerAgent3;
 		this.player[3] = this.gc.playerAgent4;
-		this.buttonA = Resources.Load<Sprite>("ButtonA");
-		this.buttonB = Resources.Load<Sprite>("ButtonB");
-		this.buttonX = Resources.Load<Sprite>("ButtonX");
-		this.buttonY = Resources.Load<Sprite>("ButtonY");
-		this.buttonDPad = Resources.Load<Sprite>("ButtonDPad");
-		this.buttonAnalogL = Resources.Load<Sprite>("ButtonAnalogL");
-		this.buttonAnalogR = Resources.Load<Sprite>("ButtonAnalogR");
-		this.buttonStart = Resources.Load<Sprite>("ButtonStart");
-		this.buttonBack = Resources.Load<Sprite>("ButtonBack");
-		this.buttonRB = Resources.Load<Sprite>("ButtonRB");
-		this.buttonLB = Resources.Load<Sprite>("ButtonLB");
-		this.buttonRT = Resources.Load<Sprite>("ButtonRT");
-		this.buttonLT = Resources.Load<Sprite>("ButtonLT");
-		this.buttonClear = Resources.Load<Sprite>("Clear");
+		this.buttonA = this.gr.gamepadButtons[0];
+		this.buttonB = this.gr.gamepadButtons[1];
+		this.buttonX = this.gr.gamepadButtons[2];
+		this.buttonY = this.gr.gamepadButtons[3];
+		this.buttonDPad = this.gr.gamepadButtons[4];
+		this.buttonAnalogL = this.gr.gamepadButtons[6];
+		this.buttonAnalogR = this.gr.gamepadButtons[7];
+		this.buttonStart = this.gr.gamepadButtons[9];
+		this.buttonBack = this.gr.gamepadButtons[8];
+		this.buttonRB = this.gr.gamepadButtons[11];
+		this.buttonLB = this.gr.gamepadButtons[10];
+		this.buttonRT = this.gr.gamepadButtons[13];
+		this.buttonLT = this.gr.gamepadButtons[12];
+		this.buttonClear = this.gr.gui[0];
 		this.leftStr = new string[this.players];
 		this.rightStr = new string[this.players];
 		this.downStr = new string[this.players];
@@ -1247,7 +1251,14 @@ public class PlayerControl : MonoBehaviour
 				this.rewiredPlayer[3].controllers.maps.SetMapsEnabled(false, ControllerType.Joystick, "Gamepad", "Default");
 			}
 		}
-		if (this.resetControls)
+		if (this.gc.demoMode)
+		{
+			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
+			this.rewiredPlayer[1].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
+			this.rewiredPlayer[2].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
+			this.rewiredPlayer[3].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
+		}
+		else if (this.resetControls && !this.gc.demoMode)
 		{
 			Debug.Log("RESET CONTROLS");
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
@@ -2760,7 +2771,7 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 						this.player[0].agentCamera.fastLerpTime = 1f;
-						if (this.gc.fourPlayerMode && !this.gc.arcadeMode)
+						if (this.gc.fourPlayerMode)
 						{
 							this.player[1].movement.SetPositionToMouse(this.player[0].agentCamera.actualCamera);
 							this.player[1].rb.velocity = Vector2.zero;

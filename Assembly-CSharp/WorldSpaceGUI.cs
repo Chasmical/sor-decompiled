@@ -606,6 +606,15 @@ public class WorldSpaceGUI : MonoBehaviour
 				component11.rectTransform.localPosition = new Vector3(localPosition.x + 60f, localPosition11.y, localPosition11.z);
 				component12.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition12.y, localPosition10.z);
 				component13.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition13.y, localPosition10.z);
+				if (this.gc.demoMode)
+				{
+					for (int i = 0; i < 2; i++)
+					{
+						this.mainGUI.invInterface.tooltipButtonImage2[i].sprite = this.gc.playerControl.buttonDPad;
+						this.mainGUI.invInterface.tooltipButtonImage3[i].sprite = this.gc.playerControl.buttonRT;
+						this.mainGUI.invInterface.tooltipButtonImage[i].sprite = this.gc.playerControl.buttonA;
+					}
+				}
 				ControllerMap controllerMap;
 				if (this.agent.isPlayer == 1)
 				{
@@ -724,11 +733,11 @@ public class WorldSpaceGUI : MonoBehaviour
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.menuGUI.GetButtonSprite(list[7]);
 						this.mainGUI.invInterface.instructionTextImage3.sprite = this.gc.playerControl.buttonDPad;
 						this.mainGUI.invInterface.instructionTextImage4.sprite = this.gc.playerControl.buttonRT;
-						for (int i = 0; i < 2; i++)
+						for (int j = 0; j < 2; j++)
 						{
-							this.mainGUI.invInterface.tooltipButtonImage2[i].sprite = this.gc.playerControl.buttonDPad;
-							this.mainGUI.invInterface.tooltipButtonImage3[i].sprite = this.gc.playerControl.buttonRT;
-							this.mainGUI.invInterface.tooltipButtonImage[i].sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
+							this.mainGUI.invInterface.tooltipButtonImage2[j].sprite = this.gc.playerControl.buttonDPad;
+							this.mainGUI.invInterface.tooltipButtonImage3[j].sprite = this.gc.playerControl.buttonRT;
+							this.mainGUI.invInterface.tooltipButtonImage[j].sprite = this.gc.menuGUI.GetButtonSprite(list[6]);
 						}
 					}
 				}
@@ -1316,7 +1325,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		return false;
 	}
 
-	private void Update()
+	public void WorldSpaceGUIUpdate()
 	{
 		if (!this.openedObjectButtons && !this.openedUseOn)
 		{
@@ -1331,7 +1340,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 	}
 
-	private void LateUpdate()
+	public void WorldSpaceGUILateUpdate()
 	{
 		if (this.gc.loadComplete && this.agent != null)
 		{

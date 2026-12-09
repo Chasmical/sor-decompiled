@@ -8,6 +8,8 @@ public class InvInterface : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public GameObject slots;
 
 	public GameObject slotAgent;
@@ -283,6 +285,7 @@ public class InvInterface : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 	}
 
 	public void RealAwake()
@@ -304,9 +307,9 @@ public class InvInterface : MonoBehaviour
 		this.worldSpaceGUI = base.transform.GetComponentInParent<MainGUI>().agent.worldSpaceGUI;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.tooltipRect = this.tooltip.GetComponent<RectTransform>();
-		this.targetSprite = Resources.Load<Sprite>("Target");
-		this.target2Sprite = Resources.Load<Sprite>("Target2");
-		this.targetHighlightSprite = Resources.Load<Sprite>("TargetHighlight");
+		this.targetSprite = this.gr.gamepadCursors[0];
+		this.target2Sprite = this.gr.gamepadCursors[1];
+		this.targetHighlightSprite = this.gr.gamepadCursors[2];
 		this.cursorTextHolderCanvas = this.cursorTextHolder.GetComponent<Canvas>();
 		this.backgroundColorRed = new Color32(56, 0, 0, 200);
 		this.backgroundColorGreen = new Color32(0, 109, 10, 124);
@@ -468,6 +471,7 @@ public class InvInterface : MonoBehaviour
 				gameObject.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject.GetComponent<InvSlot>().realTotalSlotNumber = num3;
 				gameObject.GetComponent<InvSlot>().slotType = "Player";
+				gameObject.GetComponent<InvSlot>().slotTypePlayer = true;
 				gameObject.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 				if (num > 19 && (!(this.mainGUI.agent.controllerTypeSpecific != "Keyboard") || num - 19 != 5))
 				{
@@ -536,6 +540,7 @@ public class InvInterface : MonoBehaviour
 				gameObject3.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject3.GetComponent<InvSlot>().realTotalSlotNumber = num3;
 				gameObject3.GetComponent<InvSlot>().slotType = "Toolbar";
+				gameObject3.GetComponent<InvSlot>().slotTypeToolbar = true;
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
 					gameObject3.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
@@ -584,6 +589,7 @@ public class InvInterface : MonoBehaviour
 				gameObject4.GetComponent<InvSlot>().slotNumber = num;
 				gameObject4.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject4.GetComponent<InvSlot>().slotType = "Toolbar";
+				gameObject4.GetComponent<InvSlot>().slotTypeToolbar = true;
 				gameObject4.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 				GameObject gameObject5 = gameObject4.transform.Find("ToolbarArrowImage").gameObject;
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
@@ -664,6 +670,7 @@ public class InvInterface : MonoBehaviour
 			gameObject6.GetComponent<InvSlot>().slotNumber = num6;
 			gameObject6.GetComponent<InvSlot>().totalSlotNumber = num2;
 			gameObject6.GetComponent<InvSlot>().slotType = "NPCChest";
+			gameObject6.GetComponent<InvSlot>().slotTypeNPCChest = true;
 			this.Slots.Add(gameObject6.GetComponent<InvSlot>());
 			this.mainGUI.AllSlots.Add(gameObject6.GetComponent<InvSlot>());
 			gameObject6.name = "NPCSlot (" + num6 + ")";
@@ -686,6 +693,7 @@ public class InvInterface : MonoBehaviour
 			gameObject7.GetComponent<InvSlot>().slotNumber = num7;
 			gameObject7.GetComponent<InvSlot>().totalSlotNumber = num2;
 			gameObject7.GetComponent<InvSlot>().slotType = "Chest";
+			gameObject7.GetComponent<InvSlot>().slotTypeChest = true;
 			gameObject7.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 			this.Slots.Add(gameObject7.GetComponent<InvSlot>());
 			this.mainGUI.AllSlots.Add(gameObject7.GetComponent<InvSlot>());
@@ -712,6 +720,7 @@ public class InvInterface : MonoBehaviour
 				gameObject8.GetComponent<InvSlot>().slotNumber = num;
 				gameObject8.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject8.GetComponent<InvSlot>().slotType = "UseOn";
+				gameObject8.GetComponent<InvSlot>().slotTypeUseOn = true;
 				gameObject8.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 				this.Slots.Add(gameObject8.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject8.GetComponent<InvSlot>());
@@ -747,7 +756,7 @@ public class InvInterface : MonoBehaviour
 			this.slotXPos = -280;
 			this.slotYPos = 0;
 			num = 0;
-			Sprite sprite = Resources.Load<Sprite>("CreateACharacter");
+			Sprite sprite = this.gr.gui[16];
 			for (int num10 = 0; num10 < 6; num10++)
 			{
 				for (int num11 = 0; num11 < 8; num11++)
@@ -760,6 +769,7 @@ public class InvInterface : MonoBehaviour
 					gameObject9.GetComponent<InvSlot>().slotNumber = num;
 					gameObject9.GetComponent<InvSlot>().totalSlotNumber = num2;
 					gameObject9.GetComponent<InvSlot>().slotType = "CharacterSelect";
+					gameObject9.GetComponent<InvSlot>().slotTypeCharacterSelect = true;
 					gameObject9.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 					gameObject9.transform.Find("InvItemIcon").gameObject.SetActive(false);
 					gameObject9.transform.Find("InvItemCount").gameObject.SetActive(false);
@@ -1976,7 +1986,7 @@ public class InvInterface : MonoBehaviour
 		}
 		else
 		{
-			this.draggedItemImage.sprite = Resources.Load<Sprite>("Target");
+			this.draggedItemImage.sprite = this.gr.gamepadCursors[0];
 		}
 		this.draggedInvItem = item;
 		if (this.worldSpaceGUI.openedObjectButtons)

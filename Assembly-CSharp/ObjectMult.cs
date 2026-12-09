@@ -157,6 +157,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private GameController gc;
 
+	private GameResources gr;
+
 	private PlayfieldObject playfieldObject;
 
 	private Agent agent;
@@ -422,6 +424,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kRpcRpcSubtractFromItemCount;
 
 	private static int kCmdCmdAddItemsPlayerStart;
+
+	private static int kCmdCmdAddTraitsPlayerStart;
 
 	private static int kCmdCmdAddItem;
 
@@ -780,6 +784,7 @@ public class ObjectMult : NetworkBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
 		this.agent = base.GetComponent<Agent>();
 		this.objectReal = base.GetComponent<ObjectReal>();
@@ -3765,6 +3770,37 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	public void AddTraitsPlayerStart()
+	{
+		if (this.gc.multiplayerMode && !this.agent.isDummy && !this.gc.serverPlayer)
+		{
+			string[] array = new string[50];
+			for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+			{
+				if (!this.agent.statusEffects.hasStatusEffect(array[i]))
+				{
+					array[i] = this.agent.statusEffects.TraitList[i].traitName;
+				}
+			}
+			if (this.agent.localPlayer)
+			{
+				this.CallCmdAddTraitsPlayerStart(array);
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAddTraitsPlayerStart(string[] traitArray)
+	{
+		for (int i = 0; i < traitArray.Length; i++)
+		{
+			if (traitArray[i] != string.Empty && traitArray[i] != null)
+			{
+				this.agent.statusEffects.AddTrait(traitArray[i]);
+			}
+		}
+	}
+
 	public void AddItem(InvItem invItem, int fromClientOrServer)
 	{
 		if (this.gc.multiplayerMode && !this.agent.isDummy)
@@ -5510,7 +5546,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.lightReal.gameObject.SetActive(true);
 			}
-			this.agent.justHitByAgent = null;
+			this.agent.justHitByAgent = this.gc.dummyAgent;
 			if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")
 			{
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
@@ -7678,7 +7714,7 @@ public class ObjectMult : NetworkBehaviour
 			invItem.SetupDetails(false);
 			invItem.invItemCount = startingItemCount;
 			quest.startingItem1 = invItem;
-			quest.startingItem1Sprite = Resources.Load<Sprite>(startingItemName);
+			quest.startingItem1Sprite = this.gr.itemDic[startingItemName];
 		}
 		if (rewardItemName != string.Empty && rewardItemName != null)
 		{
@@ -7687,7 +7723,7 @@ public class ObjectMult : NetworkBehaviour
 			invItem2.SetupDetails(false);
 			invItem2.invItemCount = rewardItemCount;
 			quest.reward1 = invItem2;
-			quest.reward1Sprite = Resources.Load<Sprite>(rewardItemName);
+			quest.reward1Sprite = this.gr.itemDic[rewardItemName];
 		}
 		if (targetItemName != string.Empty && targetItemName != null)
 		{
@@ -7695,7 +7731,7 @@ public class ObjectMult : NetworkBehaviour
 			invItem3.invItemName = targetItemName;
 			invItem3.SetupDetails(false);
 			quest.targetItem = invItem3;
-			quest.targetItemSprite = Resources.Load<Sprite>(targetItemName);
+			quest.targetItemSprite = this.gr.itemDic[targetItemName];
 		}
 		if (questSlotNum != 3 || quest.questStatus != "NotAccepted")
 		{
@@ -9188,7 +9224,7 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.customCharacterData.skinColorName = this.skinColor;
 			}
 			this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 1:
@@ -9201,7 +9237,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 			this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 2:
@@ -9212,7 +9248,7 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.customCharacterData.hairType = this.hairType;
 			}
 			this.agent.agentHitboxScript.SetUsesNewHead();
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9223,7 +9259,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.customCharacterData.facialHair = this.facialHairType;
 			}
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			if (this.facialHairType == "None")
 			{
@@ -9238,42 +9274,42 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworkbodyColor = setting;
 			this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 5:
 			this.objectMultExtra.NetworkbodyType = setting;
 			this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 6:
 			this.objectMultExtra.NetworklegsColor = setting;
 			this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 7:
 			this.objectMultExtra.NetworkeyesType = setting;
 			this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 8:
 			this.objectMultExtra.NetworkeyesColor = setting;
 			this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 9:
 			this.agent.objectMultExtra.NetworkstartingHeadPiece = setting;
 			this.agent.customCharacterData.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
 			this.agent.inventory.AddStartingHeadPiece(this.objectMultExtra.startingHeadPiece);
-			this.agent.playerDir = "X";
+			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 10:
@@ -9443,7 +9479,7 @@ public class ObjectMult : NetworkBehaviour
 		yield break;
 	}
 
-	private void Update()
+	public void UpdateObjectMult()
 	{
 		if (this.gc.multiplayerMode)
 		{
@@ -9901,7 +9937,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.skinColorName = this.skinColor;
 							}
 							this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
-							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
 						if (this.agent.agentHitboxScript.hairColorName != this.hairColor)
@@ -9914,7 +9950,7 @@ public class ObjectMult : NetworkBehaviour
 							}
 							this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 							this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
-							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
 						if (this.agent.agentHitboxScript.hairType != this.hairType)
@@ -9925,7 +9961,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.hairType = this.hairType;
 							}
 							this.agent.agentHitboxScript.SetUsesNewHead();
-							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
 						if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
@@ -9935,7 +9971,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.facialHair = this.facialHairType;
 							}
-							this.agent.playerDir = "X";
+							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 							if (this.facialHairType == "None")
 							{
@@ -9952,42 +9988,42 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
-								this.agent.playerDir = "X";
+								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.bodyType != this.objectMultExtra.bodyType)
 							{
 								this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
-								this.agent.playerDir = "X";
+								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.legsColorName != this.objectMultExtra.legsColor)
 							{
 								this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
-								this.agent.playerDir = "X";
+								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.eyesType != this.objectMultExtra.eyesType)
 							{
 								this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
-								this.agent.playerDir = "X";
+								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.eyesColorName != this.objectMultExtra.eyesColor)
 							{
 								this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
-								this.agent.playerDir = "X";
+								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.startingHeadPiece != this.agent.objectMultExtra.startingHeadPiece)
 							{
 								this.agent.customCharacterData.startingHeadPiece = this.agent.objectMultExtra.startingHeadPiece;
 								this.agent.inventory.AddStartingHeadPiece(this.agent.objectMultExtra.startingHeadPiece);
-								this.agent.playerDir = "X";
+								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
 							if (this.agent.customCharacterData.characterName != this.objectMultExtra.realName)
@@ -11040,6 +11076,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).CmdAddItemsPlayerStart(GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader));
+	}
+
+	protected static void InvokeCmdCmdAddTraitsPlayerStart(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAddTraitsPlayerStart called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAddTraitsPlayerStart(GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeCmdCmdAddItem(NetworkBehaviour obj, NetworkReader reader)
@@ -13215,6 +13261,27 @@ public class ObjectMult : NetworkBehaviour
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, itemNetIDArray);
 		base.SendCommandInternal(networkWriter, 0, "CmdAddItemsPlayerStart");
+	}
+
+	public void CallCmdAddTraitsPlayerStart(string[] traitArray)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAddTraitsPlayerStart called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAddTraitsPlayerStart(traitArray);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAddTraitsPlayerStart);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		base.SendCommandInternal(networkWriter, 0, "CmdAddTraitsPlayerStart");
 	}
 
 	public void CallCmdAddItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
@@ -18732,6 +18799,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyItemFromClient, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyItemFromClient));
 		ObjectMult.kCmdCmdAddItemsPlayerStart = 144052467;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItemsPlayerStart, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItemsPlayerStart));
+		ObjectMult.kCmdCmdAddTraitsPlayerStart = -1141199862;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddTraitsPlayerStart, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddTraitsPlayerStart));
 		ObjectMult.kCmdCmdAddItem = 1522954469;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItem));
 		ObjectMult.kCmdCmdGiveItem = -1778623917;

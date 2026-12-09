@@ -26,6 +26,7 @@ public class TrapDoor : ObjectReal
 		base.NetworkfireProof = true;
 		this.colliderSize = "Huge";
 		base.NetworknoLight = true;
+		this.needsObjectCollideStay = true;
 	}
 
 	protected override void Start()
@@ -195,7 +196,7 @@ public class TrapDoor : ObjectReal
 		base.ObjectCollide(collidingObject, isTrigger);
 	}
 
-	public void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.opened)
 		{

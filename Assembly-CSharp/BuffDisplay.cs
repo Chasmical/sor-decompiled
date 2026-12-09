@@ -19,15 +19,25 @@ public class BuffDisplay : MonoBehaviour
 
 	public EquippedItemSlot specialAbilitySlot;
 
+	public bool hasSpecialAbility;
+
+	public EquippedItemSlot weaponSlot;
+
+	public MoneySlot moneySlot;
+
 	public int slotsFilled;
 
 	public List<GameObject> myBuffs = new List<GameObject>();
+
+	public List<EquippedItemSlot> myArmors = new List<EquippedItemSlot>();
 
 	private bool realStarted;
 
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.weaponSlot = base.transform.Find("WeaponSlot").GetComponent<EquippedItemSlot>();
+		this.moneySlot = base.transform.Find("MoneySlot").GetComponent<MoneySlot>();
 	}
 
 	private void Start()
@@ -58,6 +68,7 @@ public class BuffDisplay : MonoBehaviour
 		gameObject.name = "SpecialAbilitySlot";
 		this.mySpecialAbilitySlot = gameObject;
 		this.specialAbilitySlot = this.mySpecialAbilitySlot.GetComponent<EquippedItemSlot>();
+		this.hasSpecialAbility = true;
 		gameObject.transform.SetParent(base.transform);
 		gameObject.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
 		this.slotsFilled++;
@@ -110,6 +121,7 @@ public class BuffDisplay : MonoBehaviour
 				this.myArmorSlot = gameObject;
 			}
 		}
+		this.myArmors.Add(gameObject.GetComponent<EquippedItemSlot>());
 		gameObject.transform.SetParent(base.transform);
 		gameObject.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
 		this.slotsFilled++;
@@ -125,12 +137,14 @@ public class BuffDisplay : MonoBehaviour
 				if (armorType == "ArmorHead")
 				{
 					this.myBuffs.Remove(this.myArmorHeadSlot);
+					this.myArmors.Remove(this.myArmorHeadSlot.GetComponent<EquippedItemSlot>());
 					global::UnityEngine.Object.Destroy(this.myArmorHeadSlot);
 				}
 			}
 			else
 			{
 				this.myBuffs.Remove(this.myArmorSlot);
+				this.myArmors.Remove(this.myArmorSlot.GetComponent<EquippedItemSlot>());
 				global::UnityEngine.Object.Destroy(this.myArmorSlot);
 			}
 		}
@@ -147,7 +161,7 @@ public class BuffDisplay : MonoBehaviour
 		this.slotsFilled--;
 	}
 
-	private void LateUpdate()
+	public void LateUpdateBuffDisplay()
 	{
 		if (!this.gc.gameEventsStarted || !this.realStarted)
 		{

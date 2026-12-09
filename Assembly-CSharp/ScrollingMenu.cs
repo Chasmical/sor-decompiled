@@ -8,6 +8,8 @@ public class ScrollingMenu : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public GameObject go;
 
 	public Transform tr;
@@ -125,6 +127,7 @@ public class ScrollingMenu : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
 		this.titleText = this.tr.Find("ScrollingMenuTitle").GetComponent<Text>();
 		this.scrollView = this.tr.Find("ScrollView").GetComponent<ScrollRect>();
@@ -183,7 +186,7 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool CanHaveTrait(Unlock myUnlock)
 	{
-		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.agent.statusEffects.hasTrait("KnockWeapons")) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "BigBullets") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && (!(myUnlock.unlockName == "MeleeLastLonger") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
+		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.agent.statusEffects.hasTrait("KnockWeapons")) && (!(myUnlock.unlockName == "KnockbackLess") || !this.agent.statusEffects.hasTrait("KnockbackLess2")) && (!(myUnlock.unlockName == "MoreFollowers") || !this.agent.statusEffects.hasTrait("ZombieArmy")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.zombified) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "BigBullets") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!this.agent.statusEffects.hasTrait("CantUseGuns") || this.agent.statusEffects.hasSpecialAbility("ZombieSpit")))) && (!(myUnlock.unlockName == "MeleeLastLonger") || (!this.agent.statusEffects.hasTrait("CantUseWeapons") && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
 	}
 
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
@@ -1446,6 +1449,14 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			if (myButton.scrollingButtonUnlock.unlocked)
 			{
+				if (myButton.scrollingButtonType == "Floor4" && !this.gc.level4Ready)
+				{
+					return;
+				}
+				if (myButton.scrollingButtonType == "Floor5" && !this.gc.level5Ready)
+				{
+					return;
+				}
 				this.agent.mainGUI.HideScrollingMenu();
 				this.gc.mainGUI.ShowCharacterSelect();
 				string scrollingButtonType = myButton.scrollingButtonType;
@@ -1859,7 +1870,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.detailsTitle.text = myButton.scrollingButtonItem.invItemRealName;
 			this.detailsText.text = myButton.scrollingButtonItem.invItemDescription;
 			this.detailsImage.gameObject.SetActive(true);
-			this.detailsImage.sprite = Resources.Load<Sprite>(myButton.scrollingButtonItem.invItemName);
+			this.detailsImage.sprite = this.gr.itemDic[myButton.scrollingButtonItem.invItemName];
 		}
 		else
 		{
@@ -1879,7 +1890,7 @@ public class ScrollingMenu : MonoBehaviour
 			if (myButton.scrollingButtonUnlock.unlockType == "Item" || myButton.scrollingButtonUnlock.unlockType == "Loadout")
 			{
 				this.detailsImage.gameObject.SetActive(true);
-				this.detailsImage.sprite = Resources.Load<Sprite>(myButton.scrollingButtonUnlock.unlockName);
+				this.detailsImage.sprite = this.gr.itemDic[myButton.scrollingButtonUnlock.unlockName];
 			}
 			else
 			{

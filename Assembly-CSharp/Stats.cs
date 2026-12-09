@@ -153,7 +153,7 @@ public class Stats : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateStats()
 	{
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{

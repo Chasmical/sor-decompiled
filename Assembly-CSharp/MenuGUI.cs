@@ -361,7 +361,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc = GameController.gameController;
 		if (this.titleScreen && this.gc.demoMode)
 		{
-			base.StartCoroutine(this.StartDemoInitial());
+			this.gc.StartCoroutine(this.StartDemoInitial());
 		}
 		this.forNow = false;
 		this.startNewGame = base.transform.Find("StartNewGame").gameObject;

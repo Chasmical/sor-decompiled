@@ -9,6 +9,8 @@ public class StatusEffects : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	private Agent agent;
 
 	private HealthBar healthBar;
@@ -70,6 +72,7 @@ public class StatusEffects : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.agent = base.GetComponent<Agent>();
 	}
 
@@ -1219,7 +1222,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.lightReal.gameObject.SetActive(true);
 		}
 		this.agent.defaultGoal = "WanderFar";
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		this.agent.objectSprite.SetRenderer("Off");
 		this.agent.objectSprite.RefreshRenderer();
@@ -1240,7 +1243,7 @@ public class StatusEffects : MonoBehaviour
 	private IEnumerator UpdateAnim()
 	{
 		yield return new WaitForEndOfFrame();
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		yield break;
 	}
@@ -1817,7 +1820,7 @@ public class StatusEffects : MonoBehaviour
 	public IEnumerator EndJustHitByAgent()
 	{
 		yield return new WaitForSeconds(0.1f);
-		this.agent.justHitByAgent = null;
+		this.agent.justHitByAgent = this.gc.dummyAgent;
 		yield break;
 	}
 
@@ -2204,7 +2207,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.interactionHelper.gameObject.SetActive(true);
 		}
-		this.agent.justHitByAgent = null;
+		this.agent.justHitByAgent = this.gc.dummyAgent;
 		if (this.agent.stateIndicator != null && this.agent.stateIndicator.curAnim == "Sleep")
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
@@ -2305,7 +2308,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.following = this.agent.employer;
 		}
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 	}
 
@@ -4773,7 +4776,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.movement.PathStop();
 		chosenAgent.pathing = 0;
 		chosenAgent.movement.PathStop();
-		chosenAgent.playerDir = "X";
+		chosenAgent.agentHitboxScript.mustRefresh = true;
 		chosenAgent.Networksleeping = false;
 		chosenAgent.cantSleep = true;
 		chosenAgent.agentHitboxScript.UpdateAnim();
@@ -4826,7 +4829,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.movement.PathStop();
 		chosenAgent.pathing = 0;
 		chosenAgent.movement.PathStop();
-		chosenAgent.playerDir = "X";
+		chosenAgent.agentHitboxScript.mustRefresh = true;
 		chosenAgent.Networksleeping = false;
 		chosenAgent.cantSleep = true;
 		chosenAgent.agentHitboxScript.UpdateAnim();
@@ -4868,7 +4871,7 @@ public class StatusEffects : MonoBehaviour
 		chosenAgent.deathMethod = "Bite";
 		chosenAgent.deathKiller = this.agent.agentName;
 		chosenAgent.objectMult.gettingBitByAgent = this.agent;
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		this.agent.pathing = 0;
 		this.agent.movement.PathStop();
@@ -4893,7 +4896,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.bitingAgent.objectMult.gettingBitByAgent = null;
 			this.agent.bitingAgent = null;
 		}
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 	}
 
@@ -4905,7 +4908,7 @@ public class StatusEffects : MonoBehaviour
 		Agent myBitingAgent = this.agent.bitingAgent;
 		Vector3 agentPosition = Vector3.zero;
 		Vector3 myBitingAgentPosition = Vector3.zero;
-		myBitingAgent.playerDir = "X";
+		myBitingAgent.agentHitboxScript.mustRefresh = true;
 		myBitingAgent.agentHitboxScript.UpdateAnim();
 		myBitingAgent.pathing = 0;
 		myBitingAgent.movement.PathStop();
@@ -5008,7 +5011,7 @@ public class StatusEffects : MonoBehaviour
 			myBitingAgent.statusEffects.AddStatusEffect("Dizzy");
 		}
 		this.StopBiting(myBitingAgent);
-		myBitingAgent.playerDir = "X";
+		myBitingAgent.agentHitboxScript.mustRefresh = true;
 		myBitingAgent.agentHitboxScript.UpdateAnim();
 		yield break;
 	}
@@ -5021,7 +5024,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.bitingAgent = chosenAgent;
 		chosenAgent.objectMult.gettingBitByAgent = this.agent;
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		this.agent.pathing = 0;
 		this.agent.movement.PathStop();
@@ -5062,7 +5065,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.bitingAgent.objectMult.gettingBitByAgent = null;
 			this.agent.bitingAgent = null;
 		}
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 	}
 
@@ -5319,7 +5322,13 @@ public class StatusEffects : MonoBehaviour
 		invItem.invItemName = "TossItem";
 		invItem.invItemCount = 1;
 		invItem.SetupDetails(false);
-		invItem.itemIcon = Resources.Load<Sprite>(chosenObject.objectName);
+		try
+		{
+			invItem.itemIcon = this.gr.objectDic[chosenObject.objectName];
+		}
+		catch
+		{
+		}
 		invItem.spriteName = chosenObject.objectName;
 		this.agent.agentHitboxScript.heldItem2Renderer.sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
 		this.agent.agentHitboxScript.heldItem2.SetSprite(this.gc.spawnerMain.objectSprites, this.agent.melee.meleeSprite.GetSpriteIdByName(invItem.spriteName));
@@ -6399,7 +6408,7 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		yield break;
 	}
@@ -7684,7 +7693,7 @@ public class StatusEffects : MonoBehaviour
 		yield break;
 	}
 
-	private void Update()
+	public void StatusEffectsUpdate()
 	{
 		this.agent.killedByAgentIndirect = null;
 		if (this.agent.attackCooldown > 0f)

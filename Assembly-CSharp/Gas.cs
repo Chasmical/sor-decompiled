@@ -48,6 +48,7 @@ public class Gas : PlayfieldObject
 	private void OnEnable()
 	{
 		this.timeLeft = 10f;
+		this.gc.gasesList.Add(this);
 		this.agent = null;
 		this.gasID = 0;
 		this.damage = 0;
@@ -68,6 +69,7 @@ public class Gas : PlayfieldObject
 
 	private void OnDisable()
 	{
+		this.gc.gasesList.Remove(this);
 	}
 
 	private void Start()
@@ -148,7 +150,7 @@ public class Gas : PlayfieldObject
 		}
 	}
 
-	private void Update()
+	public void UpdateGas()
 	{
 		if (this.gc.serverPlayer)
 		{
@@ -186,7 +188,7 @@ public class Gas : PlayfieldObject
 		yield break;
 	}
 
-	protected override void LateUpdate()
+	public void LateUpdateGas()
 	{
 		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
 		this.tr.position = vector;

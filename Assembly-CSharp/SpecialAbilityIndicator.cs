@@ -6,6 +6,8 @@ public class SpecialAbilityIndicator : MonoBehaviour
 {
 	private GameController gc;
 
+	private GameResources gr;
+
 	public PlayfieldObject playfieldObject;
 
 	public tk2dSprite spr;
@@ -41,14 +43,15 @@ public class SpecialAbilityIndicator : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		SpecialAbilityIndicator.chloroformSpr = Resources.Load<Sprite>("ChloroformHankie");
-		SpecialAbilityIndicator.arrestSpr = Resources.Load<Sprite>("Handcuffs");
-		SpecialAbilityIndicator.biteSpr = Resources.Load<Sprite>("Bite");
-		SpecialAbilityIndicator.cannibalizeSpr = Resources.Load<Sprite>("Cannibalize");
-		SpecialAbilityIndicator.tossSpr = Resources.Load<Sprite>("Toss");
-		SpecialAbilityIndicator.possessSpr = Resources.Load<Sprite>("Possess");
-		SpecialAbilityIndicator.stealSpr = Resources.Load<Sprite>("StealingGlove");
-		SpecialAbilityIndicator.enslaveSpr = Resources.Load<Sprite>("Enslave");
+		this.gr = this.gc.gameResources;
+		SpecialAbilityIndicator.chloroformSpr = this.gr.itemDic["ChloroformHankie"];
+		SpecialAbilityIndicator.arrestSpr = this.gr.itemDic["Handcuffs"];
+		SpecialAbilityIndicator.biteSpr = this.gr.itemDic["Bite"];
+		SpecialAbilityIndicator.cannibalizeSpr = this.gr.itemDic["Cannibalize"];
+		SpecialAbilityIndicator.tossSpr = this.gr.itemDic["Toss"];
+		SpecialAbilityIndicator.possessSpr = this.gr.itemDic["Possess"];
+		SpecialAbilityIndicator.stealSpr = this.gr.itemDic["StealingGlove"];
+		SpecialAbilityIndicator.enslaveSpr = this.gr.itemDic["Enslave"];
 		this.animator = base.GetComponent<Animator>();
 		this.tr = base.transform;
 		this.image = base.transform.GetChild(0).GetComponent<Image>();

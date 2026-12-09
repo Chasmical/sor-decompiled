@@ -9,6 +9,8 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	public Transform tr;
 
 	public GameObject go;
@@ -105,6 +107,20 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public Sprite invBoxCanUse;
 
+	public bool slotTypePlayer;
+
+	public bool slotTypeToolbar;
+
+	public bool slotTypeNPCChest;
+
+	public bool slotTypeChest;
+
+	public bool slotTypeUseOn;
+
+	public bool slotTypeCharacterSelect;
+
+	public bool slotTypeQuestItem;
+
 	public Texture2D cursorTexture;
 
 	private bool realStarted;
@@ -148,6 +164,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.standardAlpha = 192;
@@ -215,15 +232,15 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		this.SetupCurItemList();
 		if (this.mainGUI.agent.isPlayer == 1)
 		{
-			this.invBoxNormal = Resources.Load<Sprite>("InvBox2New");
-			this.invBoxEquipped = Resources.Load<Sprite>("InvBoxEquipped");
-			this.invBoxCanUse = Resources.Load<Sprite>("InvBoxCanUse");
+			this.invBoxNormal = this.gr.gui[43];
+			this.invBoxEquipped = this.gr.gui[44];
+			this.invBoxCanUse = this.gr.gui[45];
 		}
 		else
 		{
-			this.invBoxNormal = Resources.Load<Sprite>("InvBox2NewP2");
-			this.invBoxEquipped = Resources.Load<Sprite>("InvBoxEquippedP2");
-			this.invBoxCanUse = Resources.Load<Sprite>("InvBoxCanUseP2");
+			this.invBoxNormal = this.gr.gui[46];
+			this.invBoxEquipped = this.gr.gui[47];
+			this.invBoxCanUse = this.gr.gui[48];
 		}
 		if (this.gc.changeFont)
 		{
@@ -642,7 +659,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					if (this.gc.freeVersion)
 					{
-						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("SteamOnly", "Interface"));
+						this.invInterface.ShowCursorText(this.gc.nameDB.GetName("CharacterCreation", "Interface"), "SteamOnly");
 					}
 					else
 					{
@@ -1735,7 +1752,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public void UpdateInvSlot()
 	{
-		if (this.slotType == "Player" || this.slotType == "Toolbar")
+		if (this.slotTypePlayer || this.slotTypeToolbar)
 		{
 			if (this.curItemList.Count == 0)
 			{
@@ -1795,7 +1812,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = false;
 			}
 		}
-		else if (this.slotType == "Chest")
+		else if (this.slotTypeChest)
 		{
 			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null)
 			{
@@ -1841,7 +1858,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = false;
 			}
 		}
-		else if (this.slotType == "NPCChest")
+		else if (this.slotTypeNPCChest)
 		{
 			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null)
 			{
@@ -1928,14 +1945,14 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.toolbarNumText.enabled = false;
 			}
 		}
-		else if (this.slotType == "CharacterSelect")
+		else if (this.slotTypeCharacterSelect)
 		{
 			if (this.slotNumber >= 40)
 			{
 				this.itemImage.gameObject.SetActive(true);
 			}
 		}
-		else if (this.slotType == "UseOn")
+		else if (this.slotTypeUseOn)
 		{
 			if (!this.database.usableItemListCreated)
 			{
@@ -2113,7 +2130,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.toolbarNumTextGo.SetActive(false);
 			}
 		}
-		else if (this.slotType == "QuestItem")
+		else if (this.slotTypeQuestItem)
 		{
 			if (this.item != null)
 			{

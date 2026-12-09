@@ -240,6 +240,10 @@ public class CloneMachine : ObjectReal
 			list.Add("WerewolfB");
 			list.Add("Cannibal");
 			list.Add("Zombie");
+			if (this.gc.level4Ready)
+			{
+				list.Add("UpperCruster");
+			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);

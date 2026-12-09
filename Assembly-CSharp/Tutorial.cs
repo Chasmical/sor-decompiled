@@ -53,6 +53,8 @@ public class Tutorial : MonoBehaviour
 
 	private bool spawnedBaconCheeseburger;
 
+	private bool didQuickHealth;
+
 	private bool spawnedRock;
 
 	private bool pickedUpRocks;
@@ -191,7 +193,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.playerAgent.agentHitboxScript.facialHairType = "None";
 		this.gc.sessionData.skinColorName[1] = this.gc.playerAgent.agentHitboxScript.skinColorName;
 		this.gc.sessionData.skinColor[1] = this.gc.playerAgent.agentHitboxScript.skinColor;
-		this.gc.playerAgent.playerDir = "X";
+		this.gc.playerAgent.agentHitboxScript.mustRefresh = true;
 		this.gc.playerAgent.agentHitboxScript.UpdateAnim();
 		this.tutorialAgent.agentHitboxScript.canHaveFacialHair = true;
 		this.tutorialAgent.agentHitboxScript.facialHair.gameObject.SetActive(true);
@@ -204,7 +206,7 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent.agentHitboxScript.GetColorFromString("Orange", "Hair");
 		this.tutorialAgent.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
 		this.tutorialAgent.agentHitboxScript.GetColorFromString("PaleSkin", "Skin");
-		this.tutorialAgent.playerDir = "X";
+		this.tutorialAgent.agentHitboxScript.mustRefresh = true;
 		this.tutorialAgent.agentHitboxScript.UpdateAnim();
 		this.tutorialAgent2.agentHitboxScript.canHaveFacialHair = true;
 		this.tutorialAgent2.agentHitboxScript.facialHair.gameObject.SetActive(true);
@@ -217,7 +219,7 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent2.agentHitboxScript.GetColorFromString("Brown", "Hair");
 		this.tutorialAgent2.agentHitboxScript.facialHairColor = this.tutorialAgent.agentHitboxScript.hairColor;
 		this.tutorialAgent2.agentHitboxScript.GetColorFromString("WhiteSkin", "Skin");
-		this.tutorialAgent2.playerDir = "X";
+		this.tutorialAgent2.agentHitboxScript.mustRefresh = true;
 		this.tutorialAgent2.agentHitboxScript.UpdateAnim();
 		yield return new WaitForSeconds(0.5f);
 		this.BlackScreenDialogue();
@@ -1546,9 +1548,10 @@ public class Tutorial : MonoBehaviour
 
 	public void QuickHealth()
 	{
-		if (this.tutorialPart == "QuickHealth")
+		if (this.tutorialPart == "QuickHealth" && !this.didQuickHealth)
 		{
 			this.steppedNearLaser = true;
+			this.didQuickHealth = true;
 			base.StartCoroutine(this.TutorialQuickHealth());
 		}
 	}
@@ -1620,7 +1623,7 @@ public class Tutorial : MonoBehaviour
 								Laser laser2 = (Laser)this.gc.objectRealList[j];
 								if (!laser2.destroyed)
 								{
-									laser2.laserEmitter.TripLaser(this.gc.playerAgent);
+									laser2.laserEmitter.TripLaser(this.gc.playerAgent, false);
 								}
 							}
 						}
@@ -1709,7 +1712,7 @@ public class Tutorial : MonoBehaviour
 							Laser laser2 = (Laser)this.gc.objectRealList[j];
 							if (!laser2.destroyed)
 							{
-								laser2.laserEmitter.TripLaser(this.gc.playerAgent);
+								laser2.laserEmitter.TripLaser(this.gc.playerAgent, false);
 							}
 						}
 					}

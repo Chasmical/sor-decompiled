@@ -73,6 +73,7 @@ public class AgentHealthBar : MonoBehaviour
 			if (this.agent.cantShowHealthBar <= 0f)
 			{
 				this.isActive = true;
+				this.agent.agentHealthBarIsActive = true;
 				this.activeTime = this.defaultActiveTime;
 			}
 			float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
@@ -84,7 +85,7 @@ public class AgentHealthBar : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateAgentHealthBar()
 	{
 		if (!this.agent.objectAgent && !this.agent.hologram && (this.gc.serverPlayer || !this.gc.clientControlling))
 		{
@@ -116,10 +117,11 @@ public class AgentHealthBar : MonoBehaviour
 			{
 				this.canvasGroup.alpha = 0f;
 			}
+			this.agent.agentHealthBarIsActive = this.isActive;
 		}
 	}
 
-	private void LateUpdate()
+	public void LateUpdateAgentHealthBar()
 	{
 		if (this.playfieldObject == null)
 		{

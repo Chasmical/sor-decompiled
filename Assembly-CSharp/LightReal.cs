@@ -37,6 +37,12 @@ public class LightReal : MonoBehaviour
 
 	public int lightSize;
 
+	public Vector2 curPosition;
+
+	public float curPosX;
+
+	public float curPosY;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;

@@ -1,0 +1,292 @@
+﻿using System;
+using UnityEngine;
+
+public class Updater : MonoBehaviour
+{
+	private GameController gc;
+
+	private void Awake()
+	{
+		this.gc = GameController.gameController;
+	}
+
+	public void FixedUpdate()
+	{
+		this.FixedUpdateAgents();
+		this.FixedUpdateOther();
+	}
+
+	public void FixedUpdateAgents()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.brain.active || (agent.dead && agent.deadTime < 5f && !agent.ghost))
+			{
+				agent.AgentFixedUpdate();
+				agent.combat.FixedUpdateCombat();
+			}
+		}
+	}
+
+	public void FixedUpdateOther()
+	{
+		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		{
+			this.gc.soundHelperList[i].FixedUpdateSoundHelper();
+		}
+	}
+
+	private void Update()
+	{
+		this.UpdateAgents();
+		this.UpdateObjectReals();
+		this.UpdateItems();
+		this.UpdateOther();
+		this.UpdateInterface();
+	}
+
+	public void UpdateAgents()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			agent.AgentOnCamera();
+			agent.statusEffects.StatusEffectsUpdate();
+			if (agent.brain.active || agent.dead)
+			{
+				agent.AgentUpdate();
+				if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				{
+					agent.melee.meleeHitbox.MeleeHitboxUpdate();
+				}
+			}
+			if (agent.brain.active)
+			{
+				agent.relationships.UpdateRelationships();
+				if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+				{
+					agent.gun.GunUpdate();
+				}
+				if (agent.isPlayer == 0)
+				{
+					agent.pathfindingAI.UpdatePathfindingAI();
+				}
+				agent.combat.UpdateCombat();
+				agent.goalDetails.UpdateGoalDetails();
+			}
+			if (agent.agentHealthBarIsActive)
+			{
+				agent.agentHealthBar.UpdateAgentHealthBar();
+			}
+			if ((agent.onCamera || agent.agentHitboxScript.mustRefresh) && !agent.objectAgent)
+			{
+				agent.agentHitboxScript.UpdateAnim();
+			}
+			if (this.gc.multiplayerMode)
+			{
+				agent.objectMult.UpdateObjectMult();
+				agent.objectMultPlayfield.UpdateObjectMultPlayfield();
+			}
+		}
+	}
+
+	public void UpdateObjectReals()
+	{
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			objectReal.ObjectRealOnCamera();
+			objectReal.ObjectUpdate();
+			if (this.gc.multiplayerMode && !objectReal.notRealObject)
+			{
+				objectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
+			}
+		}
+	}
+
+	public void UpdateItems()
+	{
+		for (int i = 0; i < this.gc.itemList.Count; i++)
+		{
+			Item item = this.gc.itemList[i];
+			item.ItemOnCamera();
+			item.UpdateItem();
+			if (this.gc.multiplayerMode)
+			{
+				item.objectMultPlayfield.UpdateObjectMultPlayfield();
+			}
+		}
+	}
+
+	public void UpdateOther()
+	{
+		for (int i = 0; i < this.gc.particleEffectsList.Count; i++)
+		{
+			this.gc.particleEffectsList[i].UpdateParticleEffect();
+		}
+		for (int j = 0; j < this.gc.soundHelperList.Count; j++)
+		{
+			this.gc.soundHelperList[j].UpdateSoundHelper();
+		}
+		for (int k = 0; k < this.gc.dangerList.Count; k++)
+		{
+			this.gc.dangerList[k].UpdateDanger();
+		}
+		for (int l = 0; l < this.gc.noiseList.Count; l++)
+		{
+			this.gc.noiseList[l].UpdateNoise();
+		}
+		for (int m = 0; m < this.gc.firesList.Count; m++)
+		{
+			this.gc.firesList[m].UpdateFire();
+		}
+		for (int n = 0; n < this.gc.gasesList.Count; n++)
+		{
+			this.gc.gasesList[n].UpdateGas();
+		}
+	}
+
+	public void UpdateInterface()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.mainGUI.MainGUIUpdate();
+				agent.worldSpaceGUI.WorldSpaceGUIUpdate();
+				agent.interactionHelper.UpdateInteractionHelper();
+				agent.healthBar.UpdateHealthBar();
+				agent.skillBar.UpdateSkillBar();
+			}
+		}
+		for (int j = 0; j < this.gc.weaponSelectImageList.Count; j++)
+		{
+			this.gc.weaponSelectImageList[j].UpdateWeaponSelectImage();
+		}
+		this.gc.stats.UpdateStats();
+		this.gc.fpsCounter.UpdateFPSCounter();
+		this.gc.cinematics.CinematicsUpdate();
+	}
+
+	private void LateUpdate()
+	{
+		this.LateUpdateAgents();
+		this.LateUpdateObjectReals();
+		this.LateUpdateItems();
+		this.LateUpdateOther();
+		this.LateUpdateInterface();
+	}
+
+	public void LateUpdateAgents()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.tickEndDamage > 0)
+			{
+				agent.TickEndDamage();
+			}
+			if (agent.brain.active || agent.dead || agent.agentHitboxScript.mustRefresh)
+			{
+				agent.AgentLateUpdate();
+			}
+			if (agent.brain.active && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+			{
+				agent.melee.MeleeLateUpdate();
+				agent.gun.GunLateUpdate();
+			}
+			agent.combat.LateUpdateCombat();
+			if (agent.agentHealthBarIsActive)
+			{
+				agent.agentHealthBar.LateUpdateAgentHealthBar();
+			}
+			if (agent.onCamera)
+			{
+				agent.objectSprite.LateUpdateObjectSprite();
+			}
+		}
+	}
+
+	public void LateUpdateObjectReals()
+	{
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			objectReal.ObjectLateUpdate();
+			if (objectReal.tickEndDamage > 0)
+			{
+				objectReal.TickEndDamage();
+			}
+			if ((!objectReal.notRealObject && objectReal.onCamera) || objectReal.destroying)
+			{
+				objectReal.objectSprite.LateUpdateObjectSprite();
+			}
+		}
+	}
+
+	public void LateUpdateItems()
+	{
+		for (int i = 0; i < this.gc.itemList.Count; i++)
+		{
+			Item item = this.gc.itemList[i];
+			item.ItemLateUpdate();
+			item.movement.LateUpdateMovement();
+			if (item.onCamera)
+			{
+				item.objectSprite.LateUpdateObjectSprite();
+			}
+		}
+	}
+
+	public void LateUpdateOther()
+	{
+		for (int i = 0; i < this.gc.bulletList.Count; i++)
+		{
+			this.gc.bulletList[i].LateUpdateBullet();
+		}
+		for (int j = 0; j < this.gc.gasesList.Count; j++)
+		{
+			this.gc.gasesList[j].LateUpdateGas();
+		}
+	}
+
+	public void LateUpdateInterface()
+	{
+		this.gc.audioHandler.AudioHandlerLateUpdate();
+		this.gc.mouseCursorSet.LateUpdatMouseCursorSet();
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.mainGUI.MainGUILateUpdate();
+				agent.worldSpaceGUI.WorldSpaceGUILateUpdate();
+				if (this.gc.loadComplete)
+				{
+					agent.inventory.buffDisplay.LateUpdateBuffDisplay();
+					agent.inventory.buffDisplay.weaponSlot.LateUpdateEquippedItemSlot();
+					agent.inventory.buffDisplay.moneySlot.LateUpdateMoneySlot();
+					int count = agent.inventory.buffDisplay.myArmors.Count;
+					if (count > 0)
+					{
+						agent.inventory.buffDisplay.myArmors[0].LateUpdateEquippedItemSlot();
+					}
+					if (count > 1)
+					{
+						agent.inventory.buffDisplay.myArmors[1].LateUpdateEquippedItemSlot();
+					}
+					if (agent.inventory.buffDisplay.hasSpecialAbility)
+					{
+						agent.inventory.buffDisplay.specialAbilitySlot.LateUpdateEquippedItemSlot();
+					}
+				}
+			}
+		}
+		for (int j = 0; j < this.gc.weaponSelectImageList.Count; j++)
+		{
+			this.gc.weaponSelectImageList[j].LateUpdateWeaponSelectImage();
+		}
+	}
+}

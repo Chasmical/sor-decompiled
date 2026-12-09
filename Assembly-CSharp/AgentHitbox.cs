@@ -325,6 +325,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public bool didSetup;
 
+	public bool mustRefresh;
+
 	private string hitBoxType = "Normal";
 
 	private RandomSelection rnd;
@@ -1050,7 +1052,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		yield return null;
 		this.SetupFeatures();
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		yield break;
 	}
 
@@ -1080,6 +1082,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetupBodyStrings()
 	{
+		this.mustRefresh = true;
 		string text = string.Empty;
 		this.agentBodyStrings.Clear();
 		this.eyesStrings.Clear();
@@ -1553,6 +1556,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetupFeatures()
 	{
+		this.mustRefresh = true;
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && this.agent.localPlayer)
 		{
 			this.hasSetup = false;
@@ -1686,7 +1690,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			return;
 		}
-		if (!this.agent.dead && this.prevDir != this.agent.playerDir)
+		if (!this.agent.dead && (this.prevDir != this.agent.playerDir || this.mustRefresh))
 		{
 			this.prevDir = this.agent.playerDir;
 			this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir));
@@ -1813,18 +1817,6 @@ public class AgentHitbox : MonoBehaviour
 			}
 		}
 		int num3 = this.wholeBodyMode;
-		if (this.agent.jumped)
-		{
-			this.agent.agentSpriteAnimator.Play("AgentSpriteJump");
-		}
-		else if (this.agent.underWater && !this.agent.depthMask.activeSelf && !this.agent.jumped)
-		{
-			this.EnterWater();
-		}
-		else if (!this.agent.underWater && this.agent.depthMask.activeSelf && !this.agent.jumped)
-		{
-			this.ExitWater();
-		}
 		if (this.agent.dead)
 		{
 			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.dancing))
@@ -2153,9 +2145,10 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.wholeBodyMode = 0;
 		}
-		if (this.curPlayerDir != this.agent.playerDir)
+		if (this.curPlayerDir != this.agent.playerDir || this.mustRefresh)
 		{
 			this.objectSprite.RefreshRenderer();
+			this.mustRefresh = false;
 		}
 		this.curPlayerDir = this.agent.playerDir;
 	}
@@ -2730,7 +2723,10 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.agent.underWater)
 		{
-			this.gc.audioHandler.Play(this.agent, "JumpOutWater");
+			if (!this.agent.teleporting)
+			{
+				this.gc.audioHandler.Play(this.agent, "JumpOutWater");
+			}
 		}
 		else
 		{
@@ -2760,23 +2756,6 @@ public class AgentHitbox : MonoBehaviour
 			this.agent.gun.arm2Sprite.gameObject.layer = 5;
 			this.agent.gun.gunSprite.gameObject.layer = 5;
 			this.agent.melee.meleeHitbox.gameObject.layer = 23;
-		}
-	}
-
-	private void Update()
-	{
-		this.UpdateAnim();
-		if (this.agent.dead && this.dontHitItems && this.agent.rb.velocity.magnitude <= 4f)
-		{
-			this.objectList.Clear();
-			this.dontHitItems = false;
-		}
-	}
-
-	private void LateUpdate()
-	{
-		if (this.hairH.gameObject.activeSelf)
-		{
 		}
 	}
 }

@@ -430,7 +430,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		this.RemoveLine();
 	}
 
-	private void Update()
+	public void Update()
 	{
 		if (this.reallyStarted)
 		{

@@ -7,6 +7,8 @@ public class StateIndicator : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	public PlayfieldObject playfieldObject;
 
 	public tk2dSprite spr;
@@ -62,22 +64,19 @@ public class StateIndicator : MonoBehaviour
 	{
 	}
 
-	private void Start()
-	{
-	}
-
 	public void SetupStateIndicator()
 	{
 		if (!this.setupStateIndicator)
 		{
 			this.gc = GameController.gameController;
+			this.gr = this.gc.gameResources;
 			this.animator = base.GetComponent<Animator>();
-			this.startBattleSpr = Resources.Load<Sprite>("ExclamationRed");
-			this.searchSpr = Resources.Load<Sprite>("QuestionRed");
-			this.fleeSpr = Resources.Load<Sprite>("Flee");
-			this.sleepSpr = Resources.Load<Sprite>("SleepZ");
-			this.musicNotesSpr = Resources.Load<Sprite>("MusicNote");
-			this.highVolumeSpr = Resources.Load<Sprite>("HighVolume");
+			this.startBattleSpr = this.gr.stateIndicators[1];
+			this.searchSpr = this.gr.stateIndicators[4];
+			this.fleeSpr = this.gr.stateIndicators[5];
+			this.sleepSpr = this.gr.stateIndicators[6];
+			this.musicNotesSpr = this.gr.stateIndicators[8];
+			this.highVolumeSpr = this.gr.stateIndicators[7];
 			this.tr = base.transform;
 			this.image = base.transform.GetChild(0).GetComponent<Image>();
 			this.setupStateIndicator = true;

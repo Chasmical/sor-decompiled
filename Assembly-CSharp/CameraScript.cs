@@ -1348,12 +1348,6 @@ public class CameraScript : MonoBehaviour
 		}
 		this.actualCamera.ZoomFactor = Mathf.Lerp(this.actualCamera.ZoomFactor, this.zoomLevel, this.zoomSpeed * Time.deltaTime * 60f);
 		this.worldSpaceCamera.ZoomFactor = this.actualCamera.ZoomFactor;
-	}
-
-	private void LateUpdate()
-	{
-		if (this.actualCamera != null)
-		{
-		}
+		this.originalCamera.orthographicSize = 5.4f / this.actualCamera.ZoomFactor;
 	}
 }

@@ -553,7 +553,7 @@ public class FireballSpitter : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.destroyed && !this.destroying && this.functional && this.movingObject)
 		{

@@ -9,6 +9,8 @@ public class DialogueBox : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	public Text myText;
 
 	public Text textNormal;
@@ -46,6 +48,7 @@ public class DialogueBox : MonoBehaviour
 	private void Start()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.textNormal = base.transform.Find("Text").GetComponent<Text>();
 		this.textFull = base.transform.Find("TextFull").GetComponent<Text>();
@@ -166,7 +169,7 @@ public class DialogueBox : MonoBehaviour
 	public void ShowSlotAgent(Agent myAgent)
 	{
 		this.slotAgent.gameObject.SetActive(true);
-		this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(myAgent.agentName + "SE");
+		this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[myAgent.agentName + "SE"];
 		Color32 skinColor = myAgent.agentHitboxScript.skinColor;
 		if (myAgent.shirtless)
 		{
@@ -179,9 +182,9 @@ public class DialogueBox : MonoBehaviour
 		this.slotAgent.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = skinColor;
 		string hairType = myAgent.agentHitboxScript.hairType;
 		Color32 hairColor = myAgent.agentHitboxScript.hairColor;
-		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(hairType + "SE");
+		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[hairType + "SE"];
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = hairColor;
-		Vector2 vector = new Vector2((float)Resources.Load<Texture>(hairType + "SE").width, (float)Resources.Load<Texture>(hairType + "SE").height);
+		Vector2 vector = new Vector2(this.gr.hairDic[hairType + "SE"].bounds.size.x * 100f, this.gr.hairDic[hairType + "SE"].bounds.size.y * 100f);
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		string facialHairType = myAgent.agentHitboxScript.facialHairType;
 		if (facialHairType == string.Empty || facialHairType == "None")
@@ -191,7 +194,7 @@ public class DialogueBox : MonoBehaviour
 		else
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
-			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(facialHairType + "SE");
+			this.slotAgent.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[facialHairType + "SE"];
 		}
 		this.slotAgent.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = myAgent.agentHitboxScript.facialHairColor;
 		this.slotAgent.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = skinColor;
@@ -223,7 +226,7 @@ public class DialogueBox : MonoBehaviour
 		else if (myAgent.inventory.equippedArmorHead == null && myAgent.inventory.defaultArmorHead != null)
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
-			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(myAgent.inventory.defaultArmorHead.invItemName + "S");
+			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = this.gr.headPiecesDic[myAgent.inventory.defaultArmorHead.invItemName + "S"];
 			if (myAgent.inventory.defaultArmorHead.behindHair)
 			{
 				this.slotAgent.transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent.transform.Find("Body").transform);
@@ -252,17 +255,17 @@ public class DialogueBox : MonoBehaviour
 			}
 			if (myAgent.inventory.defaultArmorHead.cantShowHairAtAll)
 			{
-				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
 			}
 			else if (flag && myAgent.inventory.defaultArmorHead.cantShowHair)
 			{
-				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(myAgent.agentHitboxScript.hairType + "S_U");
+				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[myAgent.agentHitboxScript.hairType + "S_U"];
 			}
 		}
 		else
 		{
 			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
-			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(myAgent.inventory.equippedArmorHead.invItemName + "S");
+			this.slotAgent.transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = this.gr.headPiecesDic[myAgent.inventory.equippedArmorHead.invItemName + "S"];
 			if (myAgent.inventory.equippedArmorHead.behindHair)
 			{
 				this.slotAgent.transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent.transform.Find("Body").transform);
@@ -291,11 +294,11 @@ public class DialogueBox : MonoBehaviour
 			}
 			if (myAgent.inventory.equippedArmorHead.cantShowHairAtAll)
 			{
-				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.gui[0];
 			}
 			else if (flag && myAgent.inventory.equippedArmorHead.cantShowHair)
 			{
-				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(myAgent.agentHitboxScript.hairType + "S_U");
+				this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[myAgent.agentHitboxScript.hairType + "S_U"];
 			}
 		}
 	}

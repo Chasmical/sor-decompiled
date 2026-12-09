@@ -5,37 +5,70 @@ public class PlayfieldObjectInteractions
 {
 	public bool TargetObject(PlayfieldObject playfieldObject, Agent interactingAgent, PlayfieldObject otherObject, string combineType)
 	{
-		Agent agent = (Agent)playfieldObject;
-		if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack") && otherObject != null)
+		if (playfieldObject.CompareTag("Agent"))
 		{
-			if (otherObject.CompareTag("Agent"))
+			Agent agent = (Agent)playfieldObject;
+			if ((agent.commander.target.targetType == "Attack" || agent.commander.target.targetType == "AllAttack") && otherObject != null)
 			{
-				Agent agent2 = (Agent)otherObject;
-				if (agent != agent2 && !agent2.invisible && agent.relationships.RelDic.ContainsKey(agent2.UID))
+				if (otherObject.CompareTag("Agent"))
 				{
-					Relationship relationship = agent.relationships.RelDic[agent2.UID];
-					if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified))
+					Agent agent2 = (Agent)otherObject;
+					if (agent != agent2 && !agent2.invisible && agent.relationships.RelDic.ContainsKey(agent2.UID))
+					{
+						Relationship relationship = agent.relationships.RelDic[agent2.UID];
+						if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2 && (!agent.zombified || !agent2.zombified))
+						{
+							if (combineType == "Combine")
+							{
+								for (int i = 0; i < agent.gc.agentList.Count; i++)
+								{
+									Agent agent3 = agent.gc.agentList[i];
+									if (((agent3.employer != null && agent3.employer == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.employer) && agent3.CanUnderstandEachOther(agent3.employer, false)) || (agent3.commander != null && agent3.commander == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.commander) && agent3.CanUnderstandEachOther(agent3.commander, false))) && (agent.agentInteractions.allAttack || agent3 == agent))
+									{
+										int teamSize = agent3.relationships.GetTeamSize(false);
+										int teamSize2 = agent2.relationships.GetTeamSize(false);
+										float num = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
+										float num2 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
+										if (num > num2 || agent3.slaveOwners.Count > 0)
+										{
+											agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
+											agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
+										}
+										else
+										{
+											agent3.SayDialogue("WontAttack");
+										}
+									}
+								}
+							}
+							return true;
+						}
+						return false;
+					}
+				}
+				else if (otherObject.CompareTag("ObjectReal"))
+				{
+					ObjectReal objectReal = (ObjectReal)otherObject;
+					bool flag = false;
+					if (agent.commander != null && agent.relationships.GetRel(agent.commander) == "Submissive")
+					{
+						flag = true;
+					}
+					if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack)
 					{
 						if (combineType == "Combine")
 						{
-							for (int i = 0; i < agent.gc.agentList.Count; i++)
+							if (agent.gc.serverPlayer && objectReal.objectAgent == null)
 							{
-								Agent agent3 = agent.gc.agentList[i];
-								if (((agent3.employer != null && agent3.employer == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.employer) && agent3.CanUnderstandEachOther(agent3.employer, false)) || (agent3.commander != null && agent3.commander == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.commander) && agent3.CanUnderstandEachOther(agent3.commander, false))) && (agent.agentInteractions.allAttack || agent3 == agent))
+								objectReal.SpawnObjectAgent();
+							}
+							for (int j = 0; j < agent.gc.agentList.Count; j++)
+							{
+								Agent agent4 = agent.gc.agentList[j];
+								if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
 								{
-									int teamSize = agent3.relationships.GetTeamSize(false);
-									int teamSize2 = agent2.relationships.GetTeamSize(false);
-									float num = agent3.relationships.AssessBattle(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 2f, 1f, relationship);
-									float num2 = agent3.relationships.AssessFlee(agent2, Mathf.Clamp(teamSize - 1, 1, 100), teamSize2, 1f, 1f, relationship);
-									if (num > num2 || agent3.slaveOwners.Count > 0)
-									{
-										agent3.agentInteractions.Attack(agent3, agent.agentInteractions.interactor, agent2);
-										agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
-									}
-									else
-									{
-										agent3.SayDialogue("WontAttack");
-									}
+									agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal);
+									agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
 								}
 							}
 						}
@@ -44,31 +77,20 @@ public class PlayfieldObjectInteractions
 					return false;
 				}
 			}
-			else if (otherObject.CompareTag("ObjectReal"))
+		}
+		else
+		{
+			ObjectReal objectReal2 = (ObjectReal)playfieldObject;
+			if (objectReal2.commander != null && objectReal2.commander.target.targetType == "MakeOffering" && otherObject != null && otherObject.CompareTag("Agent"))
 			{
-				ObjectReal objectReal = (ObjectReal)otherObject;
-				bool flag = false;
-				if (agent.commander != null && agent.relationships.GetRel(agent.commander) == "Submissive")
-				{
-					flag = true;
-				}
-				if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack)
+				Agent agent5 = (Agent)otherObject;
+				if (agent5.dead && agent5.curChunk == objectReal2.startingChunk && agent5.gc.tileInfo.IsIndoors(agent5.tr.position))
 				{
 					if (combineType == "Combine")
 					{
-						if (agent.gc.serverPlayer && objectReal.objectAgent == null)
-						{
-							objectReal.SpawnObjectAgent();
-						}
-						for (int j = 0; j < agent.gc.agentList.Count; j++)
-						{
-							Agent agent4 = agent.gc.agentList[j];
-							if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
-							{
-								agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal);
-								agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();
-							}
-						}
+						Altar altar = (Altar)objectReal2;
+						altar.ChoseOffering(objectReal2.commander, agent5);
+						objectReal2.commander.mainGUI.invInterface.HideTarget();
 					}
 					return true;
 				}

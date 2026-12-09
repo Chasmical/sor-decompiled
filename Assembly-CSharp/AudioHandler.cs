@@ -7,13 +7,19 @@ using UnityEngine.Networking;
 
 public class AudioHandler : MonoBehaviour
 {
-	private GameController gc;
+	public static AudioHandler audioHandler;
+
+	public GameController gc;
 
 	public SoundHelper soundHelperPrefab;
 
 	public Transform soundHelpersNestTransform;
 
 	public Dictionary<string, AudioClip> audioClipDic = new Dictionary<string, AudioClip>();
+
+	public List<AudioClip> audioClipRealList = new List<AudioClip>();
+
+	public List<AudioClip> musicTrackRealList = new List<AudioClip>();
 
 	public List<string> audioClipList = new List<string>();
 
@@ -50,6 +56,15 @@ public class AudioHandler : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		if (AudioHandler.audioHandler != this && AudioHandler.audioHandler != null)
+		{
+			global::UnityEngine.Object.Destroy(base.gameObject);
+		}
+		else
+		{
+			AudioHandler.audioHandler = this;
+			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+		}
 	}
 
 	private void Start()
@@ -57,307 +72,303 @@ public class AudioHandler : MonoBehaviour
 		this.soundHelpersNestTransform = this.gc.soundHelpersNest.transform;
 		if (!this.readInFiles)
 		{
-			this.audioClipDic.Add("Explode", Resources.Load<AudioClip>("SFX_explode"));
-			this.audioClipDic.Add("Clank", Resources.Load<AudioClip>("SFX_clank"));
-			this.audioClipDic.Add("GlassShatter", Resources.Load<AudioClip>("SFX_GlassShatter"));
-			this.audioClipDic.Add("MachineGun1", Resources.Load<AudioClip>("SFX_MachineGun1"));
-			this.audioClipDic.Add("ObjectHit", Resources.Load<AudioClip>("SFX_ObjectHit"));
-			this.audioClipDic.Add("PickUp1", Resources.Load<AudioClip>("SFX_PickUp1"));
-			this.audioClipDic.Add("PickUp2", Resources.Load<AudioClip>("SFX_PickUp2"));
-			this.audioClipDic.Add("PickUp3", Resources.Load<AudioClip>("SFX_PickUp3"));
-			this.audioClipDic.Add("Pistol1", Resources.Load<AudioClip>("SFX_Pistol1"));
-			this.audioClipDic.Add("Punch1", Resources.Load<AudioClip>("SFX_Punch1"));
-			this.audioClipDic.Add("Punch2", Resources.Load<AudioClip>("SFX_Punch2"));
-			this.audioClipDic.Add("Punch3", Resources.Load<AudioClip>("SFX_Punch3"));
-			this.audioClipDic.Add("RocketLauncher1", Resources.Load<AudioClip>("SFX_RocketLauncher1"));
-			this.audioClipDic.Add("Shotgun1", Resources.Load<AudioClip>("SFX_Shotgun1"));
-			this.audioClipDic.Add("Splat1", Resources.Load<AudioClip>("SFX_Splat1"));
-			this.audioClipDic.Add("Whoosh1", Resources.Load<AudioClip>("SFX_Whoosh1"));
-			this.audioClipDic.Add("Whoosh2", Resources.Load<AudioClip>("SFX_Whoosh2"));
-			this.audioClipDic.Add("Operating", Resources.Load<AudioClip>("Operating"));
-			this.audioClipDic.Add("OperatingArrest", Resources.Load<AudioClip>("OperatingArrest"));
-			this.audioClipDic.Add("OperatingElectronicsSuccess", Resources.Load<AudioClip>("OperatingElectronicsSuccess"));
-			this.audioClipDic.Add("ShowInterface", Resources.Load<AudioClip>("ShowInterface"));
-			this.audioClipDic.Add("HideInterface", Resources.Load<AudioClip>("HideInterface"));
-			this.audioClipDic.Add("ClickButton", Resources.Load<AudioClip>("ClickButton"));
-			this.audioClipDic.Add("SelectItem", Resources.Load<AudioClip>("SelectItem"));
-			this.audioClipDic.Add("BuyItem", Resources.Load<AudioClip>("BuyItem"));
-			this.audioClipDic.Add("SellItem", Resources.Load<AudioClip>("SellItem"));
-			this.audioClipDic.Add("LevelUp", Resources.Load<AudioClip>("LevelUp"));
-			this.audioClipDic.Add("AddTrait", Resources.Load<AudioClip>("AddTrait"));
-			this.audioClipDic.Add("ThrowItem", Resources.Load<AudioClip>("ThrowItem"));
-			this.audioClipDic.Add("DropItem", Resources.Load<AudioClip>("DropItem"));
-			this.audioClipDic.Add("EquipWeapon", Resources.Load<AudioClip>("EquipWeapon"));
-			this.audioClipDic.Add("EquipArmor", Resources.Load<AudioClip>("EquipArmor"));
-			this.audioClipDic.Add("CombineItem", Resources.Load<AudioClip>("CombineItem"));
-			this.audioClipDic.Add("AgentDie", Resources.Load<AudioClip>("AgentDie"));
-			this.audioClipDic.Add("AgentDie1", Resources.Load<AudioClip>("AgentDie1"));
-			this.audioClipDic.Add("AgentDie2", Resources.Load<AudioClip>("AgentDie2"));
-			this.audioClipDic.Add("AgentDie3", Resources.Load<AudioClip>("AgentDie3"));
-			this.audioClipDic.Add("PlayerDeath", Resources.Load<AudioClip>("PlayerDeath"));
-			this.audioClipDic.Add("AgentGib", Resources.Load<AudioClip>("AgentGib"));
-			this.audioClipDic.Add("ObjectDestroy", Resources.Load<AudioClip>("ObjectDestroy"));
-			this.audioClipDic.Add("DoorOpen", Resources.Load<AudioClip>("DoorOpen"));
-			this.audioClipDic.Add("DoorClose", Resources.Load<AudioClip>("DoorClose"));
-			this.audioClipDic.Add("DoorOpenAI", Resources.Load<AudioClip>("DoorOpenAI"));
-			this.audioClipDic.Add("DoorCloseAI", Resources.Load<AudioClip>("DoorCloseAI"));
-			this.audioClipDic.Add("DoorKnock", Resources.Load<AudioClip>("DoorKnock"));
-			this.audioClipDic.Add("RapOnWindow", Resources.Load<AudioClip>("RapOnWindow"));
-			this.audioClipDic.Add("Boombox1", Resources.Load<AudioClip>("Boombox1"));
-			this.audioClipDic.Add("Boombox2", Resources.Load<AudioClip>("Boombox2"));
-			this.audioClipDic.Add("Teleport", Resources.Load<AudioClip>("Teleport"));
-			this.audioClipDic.Add("WallDestroy", Resources.Load<AudioClip>("WallDestroy"));
-			this.audioClipDic.Add("WindowDamage", Resources.Load<AudioClip>("WindowDamage"));
-			this.audioClipDic.Add("Explosion", Resources.Load<AudioClip>("Explosion"));
-			this.audioClipDic.Add("RocketLauncherHitIndestructible", Resources.Load<AudioClip>("RocketLauncherHitIndestructible"));
-			this.audioClipDic.Add("SwingWeaponFist", Resources.Load<AudioClip>("SwingWeaponFist"));
-			this.audioClipDic.Add("SwingWeaponSmall", Resources.Load<AudioClip>("SwingWeaponSmall"));
-			this.audioClipDic.Add("SwingWeaponLarge", Resources.Load<AudioClip>("SwingWeaponLarge"));
-			this.audioClipDic.Add("MeleeWeaponBreak", Resources.Load<AudioClip>("MeleeWeaponBreak"));
-			this.audioClipDic.Add("ArmorBreak", Resources.Load<AudioClip>("ArmorBreak"));
-			this.audioClipDic.Add("AmmoOut1", Resources.Load<AudioClip>("AmmoOut1"));
-			this.audioClipDic.Add("AmmoOut2", Resources.Load<AudioClip>("AmmoOut2"));
-			this.audioClipDic.Add("FlamethrowerFire", Resources.Load<AudioClip>("FlamethrowerFire"));
-			this.audioClipDic.Add("FlamethrowerLoop", Resources.Load<AudioClip>("FlamethrowerLoop"));
-			this.audioClipDic.Add("FlamethrowerEnd", Resources.Load<AudioClip>("FlamethrowerEnd"));
-			this.audioClipDic.Add("FreezeRayFire", Resources.Load<AudioClip>("FreezeRayFire"));
-			this.audioClipDic.Add("ShrinkRayFire", Resources.Load<AudioClip>("ShrinkRayFire"));
-			this.audioClipDic.Add("MachineGunFire", Resources.Load<AudioClip>("MachineGunFire"));
-			this.audioClipDic.Add("PistolFire", Resources.Load<AudioClip>("PistolFire"));
-			this.audioClipDic.Add("RocketLauncherFire", Resources.Load<AudioClip>("RocketLauncherFire"));
-			this.audioClipDic.Add("ShotgunFire", Resources.Load<AudioClip>("ShotgunFire"));
-			this.audioClipDic.Add("TranquilizerFire", Resources.Load<AudioClip>("TranquilizerFire"));
-			this.audioClipDic.Add("BulletHitAgent", Resources.Load<AudioClip>("BulletHitAgent"));
-			this.audioClipDic.Add("BulletHitIndestructibleObject", Resources.Load<AudioClip>("BulletHitIndestructibleObject"));
-			this.audioClipDic.Add("BulletHitObject", Resources.Load<AudioClip>("BulletHitObject"));
-			this.audioClipDic.Add("BulletHitWall", Resources.Load<AudioClip>("BulletHitWall"));
-			this.audioClipDic.Add("MeleeHitMelee", Resources.Load<AudioClip>("MeleeHitMelee"));
-			this.audioClipDic.Add("MeleeHitMelee2", Resources.Load<AudioClip>("MeleeHitMelee2"));
-			this.audioClipDic.Add("MeleeHitMelee3", Resources.Load<AudioClip>("MeleeHitMelee3"));
-			this.audioClipDic.Add("MeleeHitMelee4", Resources.Load<AudioClip>("MeleeHitMelee4"));
-			this.audioClipDic.Add("MeleeHitMelee5", Resources.Load<AudioClip>("MeleeHitMelee5"));
-			this.audioClipDic.Add("MeleeHitAgentSmall", Resources.Load<AudioClip>("MeleeHitAgentSmall"));
-			this.audioClipDic.Add("MeleeHitAgentSmall2", Resources.Load<AudioClip>("MeleeHitAgentSmall2"));
-			this.audioClipDic.Add("MeleeHitAgentSmall3", Resources.Load<AudioClip>("MeleeHitAgentSmall3"));
-			this.audioClipDic.Add("MeleeHitAgentLarge", Resources.Load<AudioClip>("MeleeHitAgentLarge"));
-			this.audioClipDic.Add("MeleeHitAgentCutSmall", Resources.Load<AudioClip>("MeleeHitAgentCutSmall"));
-			this.audioClipDic.Add("MeleeHitAgentCutLarge", Resources.Load<AudioClip>("MeleeHitAgentCutLarge"));
-			this.audioClipDic.Add("ChloroformAgent", Resources.Load<AudioClip>("ChloroformAgent"));
-			this.audioClipDic.Add("ChloroformAgent2", Resources.Load<AudioClip>("ChloroformAgent2"));
-			this.audioClipDic.Add("TranquilizerHitAgent", Resources.Load<AudioClip>("TranquilizerHitAgent"));
-			this.audioClipDic.Add("UseFood", Resources.Load<AudioClip>("UseFood"));
-			this.audioClipDic.Add("UseDrink", Resources.Load<AudioClip>("UseDrink"));
-			this.audioClipDic.Add("UseSyringe", Resources.Load<AudioClip>("UseSyringe"));
-			this.audioClipDic.Add("QuestAccept", Resources.Load<AudioClip>("QuestAccept"));
-			this.audioClipDic.Add("QuestComplete", Resources.Load<AudioClip>("QuestComplete"));
-			this.audioClipDic.Add("QuestFail", Resources.Load<AudioClip>("QuestFail"));
-			this.audioClipDic.Add("AgentTalk", Resources.Load<AudioClip>("AgentTalk"));
-			this.audioClipDic.Add("AgentTalk2", Resources.Load<AudioClip>("AgentTalk2"));
-			this.audioClipDic.Add("AgentTalk3", Resources.Load<AudioClip>("AgentTalk3"));
-			this.audioClipDic.Add("AgentTalk4", Resources.Load<AudioClip>("AgentTalk4"));
-			this.audioClipDic.Add("AgentTalk5", Resources.Load<AudioClip>("AgentTalk5"));
-			this.audioClipDic.Add("AgentAlert", Resources.Load<AudioClip>("AgentAlert"));
-			this.audioClipDic.Add("AgentAnnoyed", Resources.Load<AudioClip>("AgentAnnoyed"));
-			this.audioClipDic.Add("AgentInvestigate", Resources.Load<AudioClip>("AgentInvestigate"));
-			this.audioClipDic.Add("AgentInvestigate2", Resources.Load<AudioClip>("AgentInvestigate2"));
-			this.audioClipDic.Add("AgentInvestigate3", Resources.Load<AudioClip>("AgentInvestigate3"));
-			this.audioClipDic.Add("AgentFlee", Resources.Load<AudioClip>("AgentFlee"));
-			this.audioClipDic.Add("AgentJoin", Resources.Load<AudioClip>("AgentJoin"));
-			this.audioClipDic.Add("AgentJoin2", Resources.Load<AudioClip>("AgentJoin2"));
-			this.audioClipDic.Add("AgentJoin3", Resources.Load<AudioClip>("AgentJoin3"));
-			this.audioClipDic.Add("AgentOK", Resources.Load<AudioClip>("AgentOK"));
-			this.audioClipDic.Add("AgentOK2", Resources.Load<AudioClip>("AgentOK2"));
-			this.audioClipDic.Add("AgentRuckus", Resources.Load<AudioClip>("AgentRuckus"));
-			this.audioClipDic.Add("AgentRuckus2", Resources.Load<AudioClip>("AgentRuckus2"));
-			this.audioClipDic.Add("AgentRuckus3", Resources.Load<AudioClip>("AgentRuckus3"));
-			this.audioClipDic.Add("AgentKnockOut", Resources.Load<AudioClip>("AgentKnockOut"));
-			this.audioClipDic.Add("AgentKnockOut2", Resources.Load<AudioClip>("AgentKnockOut2"));
-			this.audioClipDic.Add("AgentKnockOut3", Resources.Load<AudioClip>("AgentKnockOut3"));
-			this.audioClipDic.Add("AgentGiant1", Resources.Load<AudioClip>("AgentGiant1"));
-			this.audioClipDic.Add("AgentGiant2", Resources.Load<AudioClip>("AgentGiant2"));
-			this.audioClipDic.Add("AgentGiant3", Resources.Load<AudioClip>("AgentGiant3"));
-			this.audioClipDic.Add("AgentShrink", Resources.Load<AudioClip>("AgentShrink"));
-			this.audioClipDic.Add("AgentJoke", Resources.Load<AudioClip>("AgentJoke"));
-			this.audioClipDic.Add("ChestOpen", Resources.Load<AudioClip>("ChestOpen"));
-			this.audioClipDic.Add("CantDo", Resources.Load<AudioClip>("CantDo"));
-			this.audioClipDic.Add("Fail", Resources.Load<AudioClip>("Fail"));
-			this.audioClipDic.Add("Win", Resources.Load<AudioClip>("Win"));
-			this.audioClipDic.Add("BeginCombine", Resources.Load<AudioClip>("BeginCombine"));
-			this.audioClipDic.Add("Hypnotize", Resources.Load<AudioClip>("Hypnotize"));
-			this.audioClipDic.Add("OpenMenu", Resources.Load<AudioClip>("OpenMenu"));
-			this.audioClipDic.Add("CloseMenu", Resources.Load<AudioClip>("CloseMenu"));
-			this.audioClipDic.Add("MenuChangeOption", Resources.Load<AudioClip>("MenuChangeOption"));
-			this.audioClipDic.Add("MenuMove", Resources.Load<AudioClip>("MenuMove"));
-			this.audioClipDic.Add("SplitScreenSwitch", Resources.Load<AudioClip>("SplitScreenSwitch"));
-			this.audioClipDic.Add("ItemHitItem", Resources.Load<AudioClip>("ItemHitItem"));
-			this.audioClipDic.Add("GasSpawn", Resources.Load<AudioClip>("GasSpawn"));
-			this.audioClipDic.Add("RadiationBlast", Resources.Load<AudioClip>("RadiationBlast"));
-			this.audioClipDic.Add("Freeze", Resources.Load<AudioClip>("Freeze"));
-			this.audioClipDic.Add("IceBreak", Resources.Load<AudioClip>("IceBreak"));
-			this.audioClipDic.Add("LungePrepare", Resources.Load<AudioClip>("LungePrepare"));
-			this.audioClipDic.Add("LungeSwing", Resources.Load<AudioClip>("LungeSwing"));
-			this.audioClipDic.Add("LungeSwing2", Resources.Load<AudioClip>("LungeSwing2"));
-			this.audioClipDic.Add("ChargePrepare", Resources.Load<AudioClip>("ChargePrepare"));
-			this.audioClipDic.Add("ChargeIntoSolidWall", Resources.Load<AudioClip>("ChargeIntoSolidWall"));
-			this.audioClipDic.Add("GhostGibberFire", Resources.Load<AudioClip>("GhostGibberFire"));
-			this.audioClipDic.Add("GhostGibberLoop", Resources.Load<AudioClip>("GhostGibberLoop"));
-			this.audioClipDic.Add("GhostGibberEnd", Resources.Load<AudioClip>("GhostGibberEnd"));
-			this.audioClipDic.Add("GoInvisible", Resources.Load<AudioClip>("GoInvisible"));
-			this.audioClipDic.Add("LoseStatusEffect", Resources.Load<AudioClip>("LoseStatusEffect"));
-			this.audioClipDic.Add("HighVolume", Resources.Load<AudioClip>("HighVolume"));
-			this.audioClipDic.Add("Hack", Resources.Load<AudioClip>("Hack"));
-			this.audioClipDic.Add("Hack2", Resources.Load<AudioClip>("Hack2"));
-			this.audioClipDic.Add("FloorTrap", Resources.Load<AudioClip>("FloorTrap"));
-			this.audioClipDic.Add("OperateTrapDoor", Resources.Load<AudioClip>("OperateTrapDoor"));
-			this.audioClipDic.Add("TrapDoorClose", Resources.Load<AudioClip>("TrapDoorClose"));
-			this.audioClipDic.Add("FirePersist", Resources.Load<AudioClip>("FirePersist"));
-			this.audioClipDic.Add("FireSpewerFire", Resources.Load<AudioClip>("FireSpewerFire"));
-			this.audioClipDic.Add("FireHit", Resources.Load<AudioClip>("FireHit"));
-			this.audioClipDic.Add("FireHitShort", Resources.Load<AudioClip>("FireHitShort"));
-			this.audioClipDic.Add("Singe", Resources.Load<AudioClip>("Singe"));
-			this.audioClipDic.Add("SecurityCamSpot", Resources.Load<AudioClip>("SecurityCamSpot"));
-			this.audioClipDic.Add("TripLaser", Resources.Load<AudioClip>("TripLaser"));
-			this.audioClipDic.Add("TripLaser2", Resources.Load<AudioClip>("TripLaser2"));
-			this.audioClipDic.Add("SecurityShutdown", Resources.Load<AudioClip>("SecurityShutdown"));
-			this.audioClipDic.Add("FallInHole", Resources.Load<AudioClip>("FallInHole"));
-			this.audioClipDic.Add("Slip", Resources.Load<AudioClip>("Slip"));
-			this.audioClipDic.Add("SlipLand", Resources.Load<AudioClip>("SlipLand"));
-			this.audioClipDic.Add("MeleeHitMeleeBlade", Resources.Load<AudioClip>("MeleeHitMeleeBlade"));
-			this.audioClipDic.Add("MeleeHitMeleeBlade2", Resources.Load<AudioClip>("MeleeHitMeleeBlade2"));
-			this.audioClipDic.Add("MeleeHitMeleeBlade3", Resources.Load<AudioClip>("MeleeHitMeleeBlade3"));
-			this.audioClipDic.Add("MeleeHitMeleeBlade4", Resources.Load<AudioClip>("MeleeHitMeleeBlade4"));
-			this.audioClipDic.Add("BearTrapSnap", Resources.Load<AudioClip>("BearTrapSnap"));
-			this.audioClipDic.Add("AgentRevive", Resources.Load<AudioClip>("AgentRevive"));
-			this.audioClipDic.Add("AgentArrest", Resources.Load<AudioClip>("AgentArrest"));
-			this.audioClipDic.Add("Heal", Resources.Load<AudioClip>("Heal"));
-			this.audioClipDic.Add("FireExtinguisherFire", Resources.Load<AudioClip>("FireExtinguisherFire"));
-			this.audioClipDic.Add("FireExtinguisherLoop", Resources.Load<AudioClip>("FireExtinguisherLoop"));
-			this.audioClipDic.Add("FireExtinguisherEnd", Resources.Load<AudioClip>("FireExtinguisherEnd"));
-			this.audioClipDic.Add("LeafBlowerFire", Resources.Load<AudioClip>("LeafBlowerFire"));
-			this.audioClipDic.Add("LeafBlowerLoop", Resources.Load<AudioClip>("LeafBlowerLoop"));
-			this.audioClipDic.Add("LeafBlowerEnd", Resources.Load<AudioClip>("LeafBlowerEnd"));
-			this.audioClipDic.Add("WaterBlastFire", Resources.Load<AudioClip>("WaterBlastFire"));
-			this.audioClipDic.Add("WaterBlastLoop", Resources.Load<AudioClip>("WaterBlastLoop"));
-			this.audioClipDic.Add("WaterBlastEnd", Resources.Load<AudioClip>("WaterBlastEnd"));
-			this.audioClipDic.Add("ExplosionEMP", Resources.Load<AudioClip>("ExplosionEMP"));
-			this.audioClipDic.Add("WaterPistolFire", Resources.Load<AudioClip>("WaterPistolFire"));
-			this.audioClipDic.Add("WaterHit", Resources.Load<AudioClip>("WaterHit"));
-			this.audioClipDic.Add("ChainsawSwing", Resources.Load<AudioClip>("ChainsawSwing"));
-			this.audioClipDic.Add("ChainsawSwing2", Resources.Load<AudioClip>("ChainsawSwing2"));
-			this.audioClipDic.Add("Possess", Resources.Load<AudioClip>("Possess"));
-			this.audioClipDic.Add("Depossess", Resources.Load<AudioClip>("Depossess"));
-			this.audioClipDic.Add("Hoist", Resources.Load<AudioClip>("Hoist"));
-			this.audioClipDic.Add("TakePicture", Resources.Load<AudioClip>("TakePicture"));
-			this.audioClipDic.Add("DialogueTextCrawl1", Resources.Load<AudioClip>("DialogueTextCrawl1"));
-			this.audioClipDic.Add("DialogueTextCrawl2", Resources.Load<AudioClip>("DialogueTextCrawl2"));
-			this.audioClipDic.Add("DialogueTextCrawl3", Resources.Load<AudioClip>("DialogueTextCrawl3"));
-			this.audioClipDic.Add("DialogueTextCrawl4", Resources.Load<AudioClip>("DialogueTextCrawl4"));
-			this.audioClipDic.Add("DialogueTextCrawl5", Resources.Load<AudioClip>("DialogueTextCrawl5"));
-			this.audioClipDic.Add("DialogueTextCrawl6", Resources.Load<AudioClip>("DialogueTextCrawl6"));
-			this.audioClipDic.Add("DialogueTextCrawl7", Resources.Load<AudioClip>("DialogueTextCrawl7"));
-			this.audioClipDic.Add("DialogueTextCrawl8", Resources.Load<AudioClip>("DialogueTextCrawl8"));
-			this.audioClipDic.Add("BloodSuck", Resources.Load<AudioClip>("BloodSuck"));
-			this.audioClipDic.Add("LevelWarning", Resources.Load<AudioClip>("LevelWarning"));
-			this.audioClipDic.Add("Recharge", Resources.Load<AudioClip>("Recharge"));
-			this.audioClipDic.Add("ChargeLand", Resources.Load<AudioClip>("ChargeLand"));
-			this.audioClipDic.Add("ChargeLaunch", Resources.Load<AudioClip>("ChargeLaunch"));
-			this.audioClipDic.Add("AgentLaugh", Resources.Load<AudioClip>("AgentLaugh"));
-			this.audioClipDic.Add("PushTrap", Resources.Load<AudioClip>("PushTrap"));
-			this.audioClipDic.Add("PushTrapHit", Resources.Load<AudioClip>("PushTrapHit"));
-			this.audioClipDic.Add("PushTrapHitWall", Resources.Load<AudioClip>("PushTrapHitWall"));
-			this.audioClipDic.Add("PushTrapRetract", Resources.Load<AudioClip>("PushTrapRetract"));
-			this.audioClipDic.Add("Dizzy", Resources.Load<AudioClip>("Dizzy"));
-			this.audioClipDic.Add("WerewolfSlash1", Resources.Load<AudioClip>("WerewolfSlash1"));
-			this.audioClipDic.Add("WerewolfSlash2", Resources.Load<AudioClip>("WerewolfSlash2"));
-			this.audioClipDic.Add("Intro_Whoosh", Resources.Load<AudioClip>("Intro_Whoosh"));
-			this.audioClipDic.Add("Intro_Hit", Resources.Load<AudioClip>("Intro_Hit"));
-			this.audioClipDic.Add("BigUnlock", Resources.Load<AudioClip>("BigUnlock"));
-			this.audioClipDic.Add("BuyUnlock", Resources.Load<AudioClip>("BuyUnlock"));
-			this.audioClipDic.Add("SelectCharacter", Resources.Load<AudioClip>("SelectCharacter"));
-			this.audioClipDic.Add("SelectCharacter2", Resources.Load<AudioClip>("SelectCharacter2"));
-			this.audioClipDic.Add("SelectCharacter3", Resources.Load<AudioClip>("SelectCharacter3"));
-			this.audioClipDic.Add("SelectCharacter4", Resources.Load<AudioClip>("SelectCharacter4"));
-			this.audioClipDic.Add("UseCocaine", Resources.Load<AudioClip>("UseCocaine"));
-			this.audioClipDic.Add("ArmedMine", Resources.Load<AudioClip>("ArmedMine"));
-			this.audioClipDic.Add("ExplodeDizzy", Resources.Load<AudioClip>("ExplodeDizzy"));
-			this.audioClipDic.Add("WerewolfTransform", Resources.Load<AudioClip>("WerewolfTransform"));
-			this.audioClipDic.Add("WerewolfTransformBack", Resources.Load<AudioClip>("WerewolfTransformBack"));
-			this.audioClipDic.Add("ElectroZap", Resources.Load<AudioClip>("ElectroZap"));
-			this.audioClipDic.Add("ElectroZap2", Resources.Load<AudioClip>("ElectroZap2"));
-			this.audioClipDic.Add("PourOil", Resources.Load<AudioClip>("PourOil"));
-			this.audioClipDic.Add("PourOil2", Resources.Load<AudioClip>("PourOil2"));
-			this.audioClipDic.Add("PourOil3", Resources.Load<AudioClip>("PourOil3"));
-			this.audioClipDic.Add("PourOil4", Resources.Load<AudioClip>("PourOil4"));
-			this.audioClipDic.Add("PourOil5", Resources.Load<AudioClip>("PourOil5"));
-			this.audioClipDic.Add("ExplodeWater", Resources.Load<AudioClip>("ExplodeWater"));
-			this.audioClipDic.Add("ExplodeSlime", Resources.Load<AudioClip>("ExplodeSlime"));
-			this.audioClipDic.Add("ExplodeGiant", Resources.Load<AudioClip>("ExplodeGiant"));
-			this.audioClipDic.Add("UseCigaretteLighter", Resources.Load<AudioClip>("UseCigaretteLighter"));
-			this.audioClipDic.Add("ItemFallInHole", Resources.Load<AudioClip>("ItemFallInHole"));
-			this.audioClipDic.Add("ItemFallInHole2", Resources.Load<AudioClip>("ItemFallInHole2"));
-			this.audioClipDic.Add("ItemFallInHoleSmall", Resources.Load<AudioClip>("ItemFallInHoleSmall"));
-			this.audioClipDic.Add("FireHydrantBreak", Resources.Load<AudioClip>("FireHydrantBreak"));
-			this.audioClipDic.Add("BushDestroy", Resources.Load<AudioClip>("BushDestroy"));
-			this.audioClipDic.Add("PolluteWater", Resources.Load<AudioClip>("PolluteWater"));
-			this.audioClipDic.Add("Hide", Resources.Load<AudioClip>("Hide"));
-			this.audioClipDic.Add("UnHide", Resources.Load<AudioClip>("UnHide"));
-			this.audioClipDic.Add("BiteCannibal", Resources.Load<AudioClip>("BiteCannibal"));
-			this.audioClipDic.Add("BiteCannibal2", Resources.Load<AudioClip>("BiteCannibal2"));
-			this.audioClipDic.Add("BiteCannibal3", Resources.Load<AudioClip>("BiteCannibal3"));
-			this.audioClipDic.Add("CannibalFinish", Resources.Load<AudioClip>("CannibalFinish"));
-			this.audioClipDic.Add("JumpIntoWater", Resources.Load<AudioClip>("JumpIntoWater"));
-			this.audioClipDic.Add("JumpIntoWater2", Resources.Load<AudioClip>("JumpIntoWater2"));
-			this.audioClipDic.Add("JumpIntoWater3", Resources.Load<AudioClip>("JumpIntoWater3"));
-			this.audioClipDic.Add("JumpOutWater", Resources.Load<AudioClip>("JumpOutWater"));
-			this.audioClipDic.Add("Jump", Resources.Load<AudioClip>("Jump"));
-			this.audioClipDic.Add("Land", Resources.Load<AudioClip>("Land"));
-			this.audioClipDic.Add("SilencedGun", Resources.Load<AudioClip>("SilencedGun"));
-			this.audioClipDic.Add("SilencedGun2", Resources.Load<AudioClip>("SilencedGun2"));
-			this.audioClipDic.Add("SilencedGun3", Resources.Load<AudioClip>("SilencedGun3"));
-			this.audioClipDic.Add("AgentEnslave", Resources.Load<AudioClip>("AgentEnslave"));
-			this.audioClipDic.Add("UseBlindenizer", Resources.Load<AudioClip>("UseBlindenizer"));
-			this.audioClipDic.Add("UseEarwarpWhistle", Resources.Load<AudioClip>("UseEarwarpWhistle"));
-			this.audioClipDic.Add("Paralyzer", Resources.Load<AudioClip>("Paralyzer"));
-			this.audioClipDic.Add("SawBladeHit", Resources.Load<AudioClip>("SawBladeHit"));
-			this.audioClipDic.Add("SawBladeHit2", Resources.Load<AudioClip>("SawBladeHit2"));
-			this.audioClipDic.Add("TaserFire", Resources.Load<AudioClip>("TaserFire"));
-			this.audioClipDic.Add("TaserFireFail", Resources.Load<AudioClip>("TaserFireFail"));
-			this.audioClipDic.Add("TaserHitAgent", Resources.Load<AudioClip>("TaserHitAgent"));
-			this.audioClipDic.Add("KillerPlantBite", Resources.Load<AudioClip>("KillerPlantBite"));
-			this.audioClipDic.Add("KillerPlantSnap", Resources.Load<AudioClip>("KillerPlantSnap"));
-			this.audioClipDic.Add("KillerPlantSnap2", Resources.Load<AudioClip>("KillerPlantSnap2"));
-			this.audioClipDic.Add("KillerPlantSnapOther", Resources.Load<AudioClip>("KillerPlantSnapOther"));
-			this.audioClipDic.Add("SpitFireball", Resources.Load<AudioClip>("SpitFireball"));
-			this.audioClipDic.Add("FireballHitAgent", Resources.Load<AudioClip>("FireballHitAgent"));
-			this.audioClipDic.Add("WaterFire", Resources.Load<AudioClip>("WaterFire"));
-			this.audioClipDic.Add("WithdrawalStart", Resources.Load<AudioClip>("WithdrawalStart"));
-			this.audioClipDic.Add("MineCart", Resources.Load<AudioClip>("MineCart"));
-			this.audioClipDic.Add("SecurityCamTurn", Resources.Load<AudioClip>("SecurityCamTurn"));
-			this.audioClipDic.Add("FlamingBarrelCrackle", Resources.Load<AudioClip>("FlamingBarrelCrackle"));
-			this.audioClipDic.Add("SawBladeRun", Resources.Load<AudioClip>("SawBladeRun"));
-			this.audioClipDic.Add("GasConstant", Resources.Load<AudioClip>("GasConstant"));
-			this.audioClipDic.Add("FireConstant", Resources.Load<AudioClip>("FireConstant"));
-			this.audioClipDic.Add("RobotWalk", Resources.Load<AudioClip>("RobotWalk"));
-			this.audioClipDic.Add("Countdown", Resources.Load<AudioClip>("Countdown"));
-			this.audioClipDic.Add("CountdownEnd", Resources.Load<AudioClip>("CountdownEnd"));
-			this.audioClipDic.Add("AgentReviveZombie", Resources.Load<AudioClip>("AgentReviveZombie"));
-			this.audioClipDic.Add("ZombieSpitCharge", Resources.Load<AudioClip>("ZombieSpitCharge"));
-			this.audioClipDic.Add("ZombieSpitFire", Resources.Load<AudioClip>("ZombieSpitFire"));
-			this.audioClipDic.Add("UseCigarettes", Resources.Load<AudioClip>("UseCigarettes"));
-			this.audioClipDic.Add("UseItemTeleporter", Resources.Load<AudioClip>("UseItemTeleporter"));
-			this.audioClipDic.Add("UseItemTeleporter2", Resources.Load<AudioClip>("UseItemTeleporter2"));
-			this.audioClipDic.Add("UseItemTeleporter3", Resources.Load<AudioClip>("UseItemTeleporter3"));
-			this.audioClipDic.Add("UseCologne", Resources.Load<AudioClip>("UseCologne"));
-			this.audioClipDic.Add("WithdrawalDamage", Resources.Load<AudioClip>("WithdrawalDamage"));
-			this.audioClipDic.Add("Poisoned", Resources.Load<AudioClip>("Poisoned"));
-			this.audioClipDic.Add("PoisonDamage", Resources.Load<AudioClip>("PoisonDamage"));
-			this.audioClipDic.Add("LampDestroy", Resources.Load<AudioClip>("LampDestroy"));
-			this.audioClipDic.Add("ChooseDisaster", Resources.Load<AudioClip>("ChooseDisaster"));
-			this.audioClipDic.Add("ChooseReward", Resources.Load<AudioClip>("ChooseReward"));
-			this.audioClipDic.Add("TreeDestroy", Resources.Load<AudioClip>("TreeDestroy"));
-			this.audioClipDic.Add("RobotDeath", Resources.Load<AudioClip>("RobotDeath"));
-			this.audioClipDic.Add("ConveyorBelt", Resources.Load<AudioClip>("ConveyorBelt"));
-			this.audioClipDic.Add("SilencedBulletHitObject", Resources.Load<AudioClip>("SilencedBulletHitObject"));
+			this.audioClipDic.Add("AddTrait", this.audioClipRealList[0]);
+			this.audioClipDic.Add("AgentAlert", this.audioClipRealList[1]);
+			this.audioClipDic.Add("AgentAnnoyed", this.audioClipRealList[2]);
+			this.audioClipDic.Add("AgentArrest", this.audioClipRealList[3]);
+			this.audioClipDic.Add("AgentDie", this.audioClipRealList[4]);
+			this.audioClipDic.Add("AgentDie1", this.audioClipRealList[5]);
+			this.audioClipDic.Add("AgentDie2", this.audioClipRealList[6]);
+			this.audioClipDic.Add("AgentDie3", this.audioClipRealList[7]);
+			this.audioClipDic.Add("AgentEnslave", this.audioClipRealList[8]);
+			this.audioClipDic.Add("AgentFlee", this.audioClipRealList[9]);
+			this.audioClipDic.Add("AgentGiant1", this.audioClipRealList[10]);
+			this.audioClipDic.Add("AgentGiant2", this.audioClipRealList[11]);
+			this.audioClipDic.Add("AgentGiant3", this.audioClipRealList[12]);
+			this.audioClipDic.Add("AgentGib", this.audioClipRealList[13]);
+			this.audioClipDic.Add("AgentInvestigate", this.audioClipRealList[14]);
+			this.audioClipDic.Add("AgentInvestigate2", this.audioClipRealList[15]);
+			this.audioClipDic.Add("AgentInvestigate3", this.audioClipRealList[16]);
+			this.audioClipDic.Add("AgentJoin", this.audioClipRealList[17]);
+			this.audioClipDic.Add("AgentJoin2", this.audioClipRealList[18]);
+			this.audioClipDic.Add("AgentJoin3", this.audioClipRealList[19]);
+			this.audioClipDic.Add("AgentJoke", this.audioClipRealList[20]);
+			this.audioClipDic.Add("AgentKnockOut", this.audioClipRealList[21]);
+			this.audioClipDic.Add("AgentKnockOut2", this.audioClipRealList[22]);
+			this.audioClipDic.Add("AgentKnockOut3", this.audioClipRealList[23]);
+			this.audioClipDic.Add("AgentLaugh", this.audioClipRealList[24]);
+			this.audioClipDic.Add("AgentOK", this.audioClipRealList[25]);
+			this.audioClipDic.Add("AgentOK2", this.audioClipRealList[26]);
+			this.audioClipDic.Add("AgentRevive", this.audioClipRealList[27]);
+			this.audioClipDic.Add("AgentReviveZombie", this.audioClipRealList[28]);
+			this.audioClipDic.Add("AgentRuckus", this.audioClipRealList[29]);
+			this.audioClipDic.Add("AgentRuckus2", this.audioClipRealList[30]);
+			this.audioClipDic.Add("AgentRuckus3", this.audioClipRealList[31]);
+			this.audioClipDic.Add("AgentShrink", this.audioClipRealList[32]);
+			this.audioClipDic.Add("AgentTalk", this.audioClipRealList[33]);
+			this.audioClipDic.Add("AgentTalk2", this.audioClipRealList[34]);
+			this.audioClipDic.Add("AgentTalk3", this.audioClipRealList[35]);
+			this.audioClipDic.Add("AgentTalk4", this.audioClipRealList[36]);
+			this.audioClipDic.Add("AgentTalk5", this.audioClipRealList[37]);
+			this.audioClipDic.Add("AmmoOut1", this.audioClipRealList[38]);
+			this.audioClipDic.Add("AmmoOut2", this.audioClipRealList[39]);
+			this.audioClipDic.Add("ArmedMine", this.audioClipRealList[40]);
+			this.audioClipDic.Add("ArmorBreak", this.audioClipRealList[41]);
+			this.audioClipDic.Add("BearTrapSnap", this.audioClipRealList[42]);
+			this.audioClipDic.Add("BeginCombine", this.audioClipRealList[43]);
+			this.audioClipDic.Add("BigUnlock", this.audioClipRealList[44]);
+			this.audioClipDic.Add("BiteCannibal", this.audioClipRealList[45]);
+			this.audioClipDic.Add("BiteCannibal2", this.audioClipRealList[46]);
+			this.audioClipDic.Add("BiteCannibal3", this.audioClipRealList[47]);
+			this.audioClipDic.Add("BloodSuck", this.audioClipRealList[48]);
+			this.audioClipDic.Add("Boombox1", this.audioClipRealList[49]);
+			this.audioClipDic.Add("Boombox2", this.audioClipRealList[50]);
+			this.audioClipDic.Add("BulletHitAgent", this.audioClipRealList[51]);
+			this.audioClipDic.Add("BulletHitIndestructibleObject", this.audioClipRealList[52]);
+			this.audioClipDic.Add("BulletHitObject", this.audioClipRealList[53]);
+			this.audioClipDic.Add("BulletHitWall", this.audioClipRealList[54]);
+			this.audioClipDic.Add("BushDestroy", this.audioClipRealList[55]);
+			this.audioClipDic.Add("BuyItem", this.audioClipRealList[56]);
+			this.audioClipDic.Add("BuyUnlock", this.audioClipRealList[57]);
+			this.audioClipDic.Add("CannibalFinish", this.audioClipRealList[58]);
+			this.audioClipDic.Add("CantDo", this.audioClipRealList[59]);
+			this.audioClipDic.Add("ChainsawSwing", this.audioClipRealList[60]);
+			this.audioClipDic.Add("ChainsawSwing2", this.audioClipRealList[61]);
+			this.audioClipDic.Add("ChargeIntoSolidWall", this.audioClipRealList[62]);
+			this.audioClipDic.Add("ChargeLand", this.audioClipRealList[63]);
+			this.audioClipDic.Add("ChargeLaunch", this.audioClipRealList[64]);
+			this.audioClipDic.Add("ChargePrepare", this.audioClipRealList[65]);
+			this.audioClipDic.Add("ChestOpen", this.audioClipRealList[66]);
+			this.audioClipDic.Add("ChloroformAgent", this.audioClipRealList[67]);
+			this.audioClipDic.Add("ChloroformAgent2", this.audioClipRealList[68]);
+			this.audioClipDic.Add("ChooseDisaster", this.audioClipRealList[69]);
+			this.audioClipDic.Add("ChooseReward", this.audioClipRealList[70]);
+			this.audioClipDic.Add("ClickButton", this.audioClipRealList[71]);
+			this.audioClipDic.Add("CloseMenu", this.audioClipRealList[72]);
+			this.audioClipDic.Add("CombineItem", this.audioClipRealList[73]);
+			this.audioClipDic.Add("ConveyorBelt", this.audioClipRealList[74]);
+			this.audioClipDic.Add("Countdown", this.audioClipRealList[75]);
+			this.audioClipDic.Add("CountdownEnd", this.audioClipRealList[76]);
+			this.audioClipDic.Add("Depossess", this.audioClipRealList[77]);
+			this.audioClipDic.Add("DialogueTextCrawl1", this.audioClipRealList[78]);
+			this.audioClipDic.Add("DialogueTextCrawl2", this.audioClipRealList[79]);
+			this.audioClipDic.Add("DialogueTextCrawl3", this.audioClipRealList[80]);
+			this.audioClipDic.Add("DialogueTextCrawl4", this.audioClipRealList[81]);
+			this.audioClipDic.Add("DialogueTextCrawl5", this.audioClipRealList[82]);
+			this.audioClipDic.Add("DialogueTextCrawl6", this.audioClipRealList[83]);
+			this.audioClipDic.Add("DialogueTextCrawl7", this.audioClipRealList[84]);
+			this.audioClipDic.Add("DialogueTextCrawl8", this.audioClipRealList[85]);
+			this.audioClipDic.Add("Dizzy", this.audioClipRealList[86]);
+			this.audioClipDic.Add("DoorClose", this.audioClipRealList[87]);
+			this.audioClipDic.Add("DoorCloseAI", this.audioClipRealList[88]);
+			this.audioClipDic.Add("DoorKnock", this.audioClipRealList[89]);
+			this.audioClipDic.Add("DoorOpen", this.audioClipRealList[90]);
+			this.audioClipDic.Add("DoorOpenAI", this.audioClipRealList[91]);
+			this.audioClipDic.Add("DropItem", this.audioClipRealList[92]);
+			this.audioClipDic.Add("ElectroZap", this.audioClipRealList[93]);
+			this.audioClipDic.Add("ElectroZap2", this.audioClipRealList[94]);
+			this.audioClipDic.Add("EquipArmor", this.audioClipRealList[95]);
+			this.audioClipDic.Add("EquipWeapon", this.audioClipRealList[96]);
+			this.audioClipDic.Add("ExplodeDizzy", this.audioClipRealList[97]);
+			this.audioClipDic.Add("ExplodeGiant", this.audioClipRealList[98]);
+			this.audioClipDic.Add("ExplodeSlime", this.audioClipRealList[99]);
+			this.audioClipDic.Add("ExplodeWater", this.audioClipRealList[100]);
+			this.audioClipDic.Add("Explosion", this.audioClipRealList[101]);
+			this.audioClipDic.Add("ExplosionEMP", this.audioClipRealList[102]);
+			this.audioClipDic.Add("Fail", this.audioClipRealList[103]);
+			this.audioClipDic.Add("FallInHole", this.audioClipRealList[104]);
+			this.audioClipDic.Add("FireballHitAgent", this.audioClipRealList[105]);
+			this.audioClipDic.Add("FireConstant", this.audioClipRealList[106]);
+			this.audioClipDic.Add("FireExtinguisherEnd", this.audioClipRealList[107]);
+			this.audioClipDic.Add("FireExtinguisherFire", this.audioClipRealList[108]);
+			this.audioClipDic.Add("FireExtinguisherLoop", this.audioClipRealList[109]);
+			this.audioClipDic.Add("FireHit", this.audioClipRealList[110]);
+			this.audioClipDic.Add("FireHitShort", this.audioClipRealList[111]);
+			this.audioClipDic.Add("FireHydrantBreak", this.audioClipRealList[112]);
+			this.audioClipDic.Add("FirePersist", this.audioClipRealList[113]);
+			this.audioClipDic.Add("FireSpewerFire", this.audioClipRealList[114]);
+			this.audioClipDic.Add("FlamethrowerEnd", this.audioClipRealList[115]);
+			this.audioClipDic.Add("FlamethrowerFire", this.audioClipRealList[116]);
+			this.audioClipDic.Add("FlamethrowerFire-Old", this.audioClipRealList[117]);
+			this.audioClipDic.Add("FlamethrowerLoop", this.audioClipRealList[118]);
+			this.audioClipDic.Add("FlamingBarrelCrackle", this.audioClipRealList[119]);
+			this.audioClipDic.Add("FloorTrap", this.audioClipRealList[120]);
+			this.audioClipDic.Add("Freeze", this.audioClipRealList[121]);
+			this.audioClipDic.Add("FreezeRayFire", this.audioClipRealList[122]);
+			this.audioClipDic.Add("FreezeRayFireOld", this.audioClipRealList[123]);
+			this.audioClipDic.Add("GasConstant", this.audioClipRealList[124]);
+			this.audioClipDic.Add("GasSpawn", this.audioClipRealList[125]);
+			this.audioClipDic.Add("GhostGibberEnd", this.audioClipRealList[126]);
+			this.audioClipDic.Add("GhostGibberFire", this.audioClipRealList[127]);
+			this.audioClipDic.Add("GhostGibberLoop", this.audioClipRealList[128]);
+			this.audioClipDic.Add("GoInvisible", this.audioClipRealList[129]);
+			this.audioClipDic.Add("Hack", this.audioClipRealList[130]);
+			this.audioClipDic.Add("Hack2", this.audioClipRealList[131]);
+			this.audioClipDic.Add("Heal", this.audioClipRealList[132]);
+			this.audioClipDic.Add("Hide", this.audioClipRealList[133]);
+			this.audioClipDic.Add("HideInterface", this.audioClipRealList[134]);
+			this.audioClipDic.Add("HighVolume", this.audioClipRealList[135]);
+			this.audioClipDic.Add("Hoist", this.audioClipRealList[136]);
+			this.audioClipDic.Add("Hypnotize", this.audioClipRealList[137]);
+			this.audioClipDic.Add("IceBreak", this.audioClipRealList[138]);
+			this.audioClipDic.Add("ItemFallInHole", this.audioClipRealList[139]);
+			this.audioClipDic.Add("ItemFallInHole2", this.audioClipRealList[140]);
+			this.audioClipDic.Add("ItemFallInHoleSmall", this.audioClipRealList[141]);
+			this.audioClipDic.Add("ItemHitItem", this.audioClipRealList[142]);
+			this.audioClipDic.Add("Jump", this.audioClipRealList[143]);
+			this.audioClipDic.Add("JumpIntoWater", this.audioClipRealList[144]);
+			this.audioClipDic.Add("JumpIntoWater2", this.audioClipRealList[145]);
+			this.audioClipDic.Add("JumpIntoWater3", this.audioClipRealList[146]);
+			this.audioClipDic.Add("JumpOutWater", this.audioClipRealList[147]);
+			this.audioClipDic.Add("KillerPlantBite", this.audioClipRealList[148]);
+			this.audioClipDic.Add("KillerPlantSnap", this.audioClipRealList[149]);
+			this.audioClipDic.Add("KillerPlantSnap2", this.audioClipRealList[150]);
+			this.audioClipDic.Add("KillerPlantSnapOther", this.audioClipRealList[151]);
+			this.audioClipDic.Add("LampDestroy", this.audioClipRealList[152]);
+			this.audioClipDic.Add("Land", this.audioClipRealList[153]);
+			this.audioClipDic.Add("LeafBlowerEnd", this.audioClipRealList[154]);
+			this.audioClipDic.Add("LeafBlowerFire", this.audioClipRealList[155]);
+			this.audioClipDic.Add("LeafBlowerLoop", this.audioClipRealList[156]);
+			this.audioClipDic.Add("LevelUp", this.audioClipRealList[157]);
+			this.audioClipDic.Add("LevelWarning", this.audioClipRealList[158]);
+			this.audioClipDic.Add("LoseStatusEffect", this.audioClipRealList[159]);
+			this.audioClipDic.Add("LungePrepare", this.audioClipRealList[160]);
+			this.audioClipDic.Add("LungeSwing", this.audioClipRealList[161]);
+			this.audioClipDic.Add("LungeSwing2", this.audioClipRealList[162]);
+			this.audioClipDic.Add("MachineGunFire", this.audioClipRealList[163]);
+			this.audioClipDic.Add("MeleeHitAgentCutLarge", this.audioClipRealList[164]);
+			this.audioClipDic.Add("MeleeHitAgentCutSmall", this.audioClipRealList[165]);
+			this.audioClipDic.Add("MeleeHitAgentCutSmall2", this.audioClipRealList[166]);
+			this.audioClipDic.Add("MeleeHitAgentLarge", this.audioClipRealList[167]);
+			this.audioClipDic.Add("MeleeHitAgentSmall", this.audioClipRealList[168]);
+			this.audioClipDic.Add("MeleeHitAgentSmall2", this.audioClipRealList[169]);
+			this.audioClipDic.Add("MeleeHitAgentSmall3", this.audioClipRealList[170]);
+			this.audioClipDic.Add("MeleeHitMelee", this.audioClipRealList[171]);
+			this.audioClipDic.Add("MeleeHitMelee2", this.audioClipRealList[172]);
+			this.audioClipDic.Add("MeleeHitMelee2-Old", this.audioClipRealList[173]);
+			this.audioClipDic.Add("MeleeHitMelee3", this.audioClipRealList[174]);
+			this.audioClipDic.Add("MeleeHitMelee3-Old", this.audioClipRealList[175]);
+			this.audioClipDic.Add("MeleeHitMelee4", this.audioClipRealList[176]);
+			this.audioClipDic.Add("MeleeHitMelee5", this.audioClipRealList[177]);
+			this.audioClipDic.Add("MeleeHitMeleeBlade", this.audioClipRealList[178]);
+			this.audioClipDic.Add("MeleeHitMeleeBlade2", this.audioClipRealList[179]);
+			this.audioClipDic.Add("MeleeHitMeleeBlade3", this.audioClipRealList[180]);
+			this.audioClipDic.Add("MeleeHitMeleeBlade4", this.audioClipRealList[181]);
+			this.audioClipDic.Add("MeleeWeaponBreak", this.audioClipRealList[182]);
+			this.audioClipDic.Add("MenuMove", this.audioClipRealList[183]);
+			this.audioClipDic.Add("MineCart", this.audioClipRealList[184]);
+			this.audioClipDic.Add("ObjectDestroy", this.audioClipRealList[185]);
+			this.audioClipDic.Add("OpenMenu", this.audioClipRealList[186]);
+			this.audioClipDic.Add("OperateTrapDoor", this.audioClipRealList[187]);
+			this.audioClipDic.Add("Operating", this.audioClipRealList[188]);
+			this.audioClipDic.Add("OperatingArrest", this.audioClipRealList[189]);
+			this.audioClipDic.Add("OperatingElectronicsSuccess", this.audioClipRealList[190]);
+			this.audioClipDic.Add("Paralyzer", this.audioClipRealList[191]);
+			this.audioClipDic.Add("PistolFire", this.audioClipRealList[192]);
+			this.audioClipDic.Add("PlayerDeath", this.audioClipRealList[193]);
+			this.audioClipDic.Add("PoisonDamage", this.audioClipRealList[194]);
+			this.audioClipDic.Add("Poisoned", this.audioClipRealList[195]);
+			this.audioClipDic.Add("PolluteWater", this.audioClipRealList[196]);
+			this.audioClipDic.Add("Possess", this.audioClipRealList[197]);
+			this.audioClipDic.Add("PourOil", this.audioClipRealList[198]);
+			this.audioClipDic.Add("PourOil2", this.audioClipRealList[199]);
+			this.audioClipDic.Add("PourOil3", this.audioClipRealList[200]);
+			this.audioClipDic.Add("PourOil4", this.audioClipRealList[201]);
+			this.audioClipDic.Add("PourOil5", this.audioClipRealList[202]);
+			this.audioClipDic.Add("PushTrap", this.audioClipRealList[203]);
+			this.audioClipDic.Add("PushTrapHit", this.audioClipRealList[204]);
+			this.audioClipDic.Add("PushTrapHitWall", this.audioClipRealList[205]);
+			this.audioClipDic.Add("PushTrapRetract", this.audioClipRealList[206]);
+			this.audioClipDic.Add("QuestAccept", this.audioClipRealList[207]);
+			this.audioClipDic.Add("QuestComplete", this.audioClipRealList[208]);
+			this.audioClipDic.Add("QuestFail", this.audioClipRealList[209]);
+			this.audioClipDic.Add("RadiationBlast", this.audioClipRealList[210]);
+			this.audioClipDic.Add("RapOnWindow", this.audioClipRealList[211]);
+			this.audioClipDic.Add("Recharge", this.audioClipRealList[212]);
+			this.audioClipDic.Add("RobotDeath", this.audioClipRealList[213]);
+			this.audioClipDic.Add("RobotWalk", this.audioClipRealList[214]);
+			this.audioClipDic.Add("RobotWalk2", this.audioClipRealList[215]);
+			this.audioClipDic.Add("RobotWalk3", this.audioClipRealList[216]);
+			this.audioClipDic.Add("RobotWalk4", this.audioClipRealList[217]);
+			this.audioClipDic.Add("RobotWalkLoop", this.audioClipRealList[218]);
+			this.audioClipDic.Add("RocketLauncherFire", this.audioClipRealList[219]);
+			this.audioClipDic.Add("RocketLauncherHitIndestructible", this.audioClipRealList[220]);
+			this.audioClipDic.Add("SawBladeHit", this.audioClipRealList[221]);
+			this.audioClipDic.Add("SawBladeHit2", this.audioClipRealList[222]);
+			this.audioClipDic.Add("SawBladeRun", this.audioClipRealList[223]);
+			this.audioClipDic.Add("SecurityCamSpot", this.audioClipRealList[224]);
+			this.audioClipDic.Add("SecurityCamTurn", this.audioClipRealList[225]);
+			this.audioClipDic.Add("SecurityShutdown", this.audioClipRealList[226]);
+			this.audioClipDic.Add("SelectCharacter", this.audioClipRealList[227]);
+			this.audioClipDic.Add("SelectCharacter2", this.audioClipRealList[228]);
+			this.audioClipDic.Add("SelectCharacter3", this.audioClipRealList[229]);
+			this.audioClipDic.Add("SelectCharacter4", this.audioClipRealList[230]);
+			this.audioClipDic.Add("SelectItem", this.audioClipRealList[231]);
+			this.audioClipDic.Add("ShotgunFire", this.audioClipRealList[232]);
+			this.audioClipDic.Add("ShowInterface", this.audioClipRealList[233]);
+			this.audioClipDic.Add("ShrinkRayFire", this.audioClipRealList[234]);
+			this.audioClipDic.Add("SilencedBulletHitObject", this.audioClipRealList[235]);
+			this.audioClipDic.Add("SilencedGun", this.audioClipRealList[236]);
+			this.audioClipDic.Add("SilencedGun2", this.audioClipRealList[237]);
+			this.audioClipDic.Add("SilencedGun3", this.audioClipRealList[238]);
+			this.audioClipDic.Add("Singe", this.audioClipRealList[239]);
+			this.audioClipDic.Add("Slip", this.audioClipRealList[240]);
+			this.audioClipDic.Add("SlipLand", this.audioClipRealList[241]);
+			this.audioClipDic.Add("SpitFireball", this.audioClipRealList[242]);
+			this.audioClipDic.Add("SplitScreenSwitch", this.audioClipRealList[243]);
+			this.audioClipDic.Add("SwingWeaponFist", this.audioClipRealList[244]);
+			this.audioClipDic.Add("SwingWeaponLarge", this.audioClipRealList[245]);
+			this.audioClipDic.Add("SwingWeaponSmall", this.audioClipRealList[246]);
+			this.audioClipDic.Add("TakePicture", this.audioClipRealList[247]);
+			this.audioClipDic.Add("TaserFire", this.audioClipRealList[248]);
+			this.audioClipDic.Add("TaserFireFail", this.audioClipRealList[249]);
+			this.audioClipDic.Add("TaserHitAgent", this.audioClipRealList[250]);
+			this.audioClipDic.Add("Teleport", this.audioClipRealList[251]);
+			this.audioClipDic.Add("ThrowItem", this.audioClipRealList[252]);
+			this.audioClipDic.Add("Train", this.audioClipRealList[253]);
+			this.audioClipDic.Add("TranquilizerFire", this.audioClipRealList[254]);
+			this.audioClipDic.Add("TranquilizerHitAgent", this.audioClipRealList[255]);
+			this.audioClipDic.Add("TrapDoorClose", this.audioClipRealList[256]);
+			this.audioClipDic.Add("TreeDestroy", this.audioClipRealList[257]);
+			this.audioClipDic.Add("TreeHit", this.audioClipRealList[258]);
+			this.audioClipDic.Add("TreeHit2", this.audioClipRealList[259]);
+			this.audioClipDic.Add("TripLaser", this.audioClipRealList[260]);
+			this.audioClipDic.Add("TripLaser2", this.audioClipRealList[261]);
+			this.audioClipDic.Add("UnHide", this.audioClipRealList[262]);
+			this.audioClipDic.Add("UseBlindenizer", this.audioClipRealList[263]);
+			this.audioClipDic.Add("UseCigaretteLighter", this.audioClipRealList[264]);
+			this.audioClipDic.Add("UseCigarettes", this.audioClipRealList[265]);
+			this.audioClipDic.Add("UseCocaine", this.audioClipRealList[266]);
+			this.audioClipDic.Add("UseCologne", this.audioClipRealList[267]);
+			this.audioClipDic.Add("UseDrink", this.audioClipRealList[268]);
+			this.audioClipDic.Add("UseEarwarpWhistle", this.audioClipRealList[269]);
+			this.audioClipDic.Add("UseFood", this.audioClipRealList[270]);
+			this.audioClipDic.Add("UseItemTeleporter", this.audioClipRealList[271]);
+			this.audioClipDic.Add("UseItemTeleporter2", this.audioClipRealList[272]);
+			this.audioClipDic.Add("UseItemTeleporter3", this.audioClipRealList[273]);
+			this.audioClipDic.Add("UseSyringe", this.audioClipRealList[274]);
+			this.audioClipDic.Add("WallDestroy", this.audioClipRealList[275]);
+			this.audioClipDic.Add("WaterBlastEnd", this.audioClipRealList[276]);
+			this.audioClipDic.Add("WaterBlastFire", this.audioClipRealList[277]);
+			this.audioClipDic.Add("WaterBlastLoop", this.audioClipRealList[278]);
+			this.audioClipDic.Add("WaterFire", this.audioClipRealList[279]);
+			this.audioClipDic.Add("WaterHit", this.audioClipRealList[280]);
+			this.audioClipDic.Add("WaterPistolFire", this.audioClipRealList[281]);
+			this.audioClipDic.Add("WerewolfSlash1", this.audioClipRealList[282]);
+			this.audioClipDic.Add("WerewolfSlash1-Old", this.audioClipRealList[283]);
+			this.audioClipDic.Add("WerewolfSlash2", this.audioClipRealList[284]);
+			this.audioClipDic.Add("WerewolfSlash2-Old", this.audioClipRealList[285]);
+			this.audioClipDic.Add("WerewolfTransfrom", this.audioClipRealList[286]);
+			this.audioClipDic.Add("WerewolfTransfromBack", this.audioClipRealList[287]);
+			this.audioClipDic.Add("Whoosh2", this.audioClipRealList[288]);
+			this.audioClipDic.Add("Win", this.audioClipRealList[289]);
+			this.audioClipDic.Add("WindowDamage", this.audioClipRealList[290]);
+			this.audioClipDic.Add("WithdrawalDamage", this.audioClipRealList[291]);
+			this.audioClipDic.Add("WithdrawalStart", this.audioClipRealList[292]);
+			this.audioClipDic.Add("ZombieSpitCharge", this.audioClipRealList[293]);
+			this.audioClipDic.Add("ZombieSpitFire", this.audioClipRealList[294]);
+			this.audioClipDic.Add("Intro_Hit", this.audioClipRealList[295]);
+			this.audioClipDic.Add("Intro_Whoosh", this.audioClipRealList[296]);
 		}
 		else
 		{
@@ -645,6 +656,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("RobotDeath"));
 			base.StartCoroutine(this.LoadFile("ConveyorBelt"));
 			base.StartCoroutine(this.LoadFile("SilencedBulletHitObject"));
+			base.StartCoroutine(this.LoadFile("Train"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -659,20 +671,19 @@ public class AudioHandler : MonoBehaviour
 		{
 			if (!this.readInFiles)
 			{
-				this.gc.sessionDataBig.musicTrackDic.Add("Level1_1", Resources.Load<AudioClip>("Level1_1"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level1_2", Resources.Load<AudioClip>("Level1_2"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level1_3", Resources.Load<AudioClip>("Level1_3"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level2_1", Resources.Load<AudioClip>("Level2_1"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level2_2", Resources.Load<AudioClip>("Level2_2"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level2_3", Resources.Load<AudioClip>("Level2_3"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level3_1", Resources.Load<AudioClip>("Level3_1"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level3_2", Resources.Load<AudioClip>("Level3_2"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Level3_3", Resources.Load<AudioClip>("Level3_3"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Intro_Loop", Resources.Load<AudioClip>("Intro_Loop"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Track_A_Tutorial_Start", Resources.Load<AudioClip>("Track_A_Tutorial_Start"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Home_Base_v2", Resources.Load<AudioClip>("Home_Base_v2"));
-				this.gc.sessionDataBig.musicTrackDic.Add("Track_Hype_v4", Resources.Load<AudioClip>("Track_Hype_v4"));
-				this.gc.sessionDataBig.musicTracks = this.musicTracks;
+				this.gc.sessionDataBig.musicTrackDic.Add("Level1_1", this.musicTrackRealList[0]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level1_2", this.musicTrackRealList[1]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level1_3", this.musicTrackRealList[2]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level2_1", this.musicTrackRealList[3]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level2_2", this.musicTrackRealList[4]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level2_3", this.musicTrackRealList[5]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level3_1", this.musicTrackRealList[6]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level3_2", this.musicTrackRealList[7]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Level3_3", this.musicTrackRealList[8]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Intro_Loop", this.musicTrackRealList[9]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Track_A_Tutorial_Start", this.musicTrackRealList[10]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Home_Base_v2", this.musicTrackRealList[11]);
+				this.gc.sessionDataBig.musicTrackDic.Add("Track_Hype_v4", this.musicTrackRealList[12]);
 			}
 			else
 			{
@@ -723,23 +734,20 @@ public class AudioHandler : MonoBehaviour
 		{
 			if (this.gc.demoMode)
 			{
-				if (curTrack != 1)
+				switch (curTrack)
 				{
-					if (curTrack != 2)
-					{
-						if (curTrack == 3)
-						{
-							this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
-						}
-					}
-					else
-					{
-						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_3"];
-					}
-				}
-				else
-				{
+				case 1:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Track_Hype_v4"];
+					break;
+				case 2:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level1_3"];
+					break;
+				case 3:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
+					break;
+				case 4:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
+					break;
 				}
 			}
 			else
@@ -817,7 +825,7 @@ public class AudioHandler : MonoBehaviour
 		if (this.gc.demoMode)
 		{
 			this.gc.sessionDataBig.demoMusicTrack++;
-			if (this.gc.sessionDataBig.demoMusicTrack > 2)
+			if (this.gc.sessionDataBig.demoMusicTrack > 3)
 			{
 				this.gc.sessionDataBig.demoMusicTrack = 0;
 			}
@@ -1215,6 +1223,12 @@ public class AudioHandler : MonoBehaviour
 				num2 = 0.6f;
 				flag5 = true;
 				num4 = 24;
+				flag6 = true;
+				break;
+			case "Train":
+				num2 = 3f;
+				flag5 = true;
+				num4 = 28;
 				flag6 = true;
 				break;
 			case "PolluteWater":
@@ -2306,7 +2320,7 @@ public class AudioHandler : MonoBehaviour
 		yield break;
 	}
 
-	private void LateUpdate()
+	public void AudioHandlerLateUpdate()
 	{
 		this.soundList.Clear();
 		this.preventPlaying.Clear();

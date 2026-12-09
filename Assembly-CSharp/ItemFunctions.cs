@@ -87,6 +87,10 @@ public class ItemFunctions
 				item.database.AddItemOrDrop("BananaPeel", 1);
 				this.gc.audioHandler.Play(agent, "UseFood");
 				this.UseItemAnim(item, agent);
+				if (this.gc.levelType == "Tutorial")
+				{
+					this.gc.tutorial.QuickHealth();
+				}
 			}
 			break;
 		case "Beer":

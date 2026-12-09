@@ -1239,7 +1239,7 @@ public class Combat : NetworkBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateCombat()
 	{
 		if (this.personalCooldown > 0f)
 		{
@@ -1285,8 +1285,12 @@ public class Combat : NetworkBehaviour
 		}
 	}
 
-	private void LateUpdate()
+	public void LateUpdateCombat()
 	{
+		if (!this.gc.loadComplete || this.agent.objectAgent)
+		{
+			return;
+		}
 		if (this.agent.jumped)
 		{
 			this.agent.agentHitboxScript.shadowTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.32f * this.agent.agentSpriteTransform.localScale.x, this.agent.agentHitboxScript.shadowTr.position.z);
@@ -1308,12 +1312,19 @@ public class Combat : NetworkBehaviour
 			}
 			else
 			{
-				this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
+				try
+				{
+					this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
+				}
+				catch
+				{
+					Debug.LogError("ddsadsa " + this.agent);
+				}
 			}
 		}
 	}
 
-	private void FixedUpdate()
+	public void FixedUpdateCombat()
 	{
 		if (this.gc.multiplayerMode)
 		{

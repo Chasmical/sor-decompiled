@@ -7,6 +7,8 @@ public class HealthBar : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	private Agent agent;
 
 	public GameObject face;
@@ -72,6 +74,7 @@ public class HealthBar : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 	}
 
 	public void RealAwake()
@@ -89,23 +92,23 @@ public class HealthBar : MonoBehaviour
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.face = base.transform.parent.transform.Find("HealthBarFace").gameObject;
 		this.agent.healthBar = this;
-		this.healthBarYellowSprite = Resources.Load<Sprite>("HealthBarYellow");
-		this.healthBarOrangeSprite = Resources.Load<Sprite>("HealthBarOrange");
-		this.healthBarRedSprite = Resources.Load<Sprite>("HealthBarRed");
+		this.healthBarYellowSprite = this.gr.gui[3];
+		this.healthBarOrangeSprite = this.gr.gui[1];
+		this.healthBarRedSprite = this.gr.gui[2];
 		if (this.gc.fourPlayerMode)
 		{
-			this.healthBarYellow_P1Sprite = Resources.Load<Sprite>("HealthBarYellow_P1");
-			this.healthBarOrange_P1Sprite = Resources.Load<Sprite>("HealthBarOrange_P1");
-			this.healthBarRed_P1Sprite = Resources.Load<Sprite>("HealthBarRed_P1");
-			this.healthBarYellow_P2Sprite = Resources.Load<Sprite>("HealthBarYellow_P2");
-			this.healthBarOrange_P2Sprite = Resources.Load<Sprite>("HealthBarOrange_P2");
-			this.healthBarRed_P2Sprite = Resources.Load<Sprite>("HealthBarRed_P2");
-			this.healthBarYellow_P3Sprite = Resources.Load<Sprite>("HealthBarYellow_P3");
-			this.healthBarOrange_P3Sprite = Resources.Load<Sprite>("HealthBarOrange_P3");
-			this.healthBarRed_P3Sprite = Resources.Load<Sprite>("HealthBarRed_P3");
-			this.healthBarYellow_P4Sprite = Resources.Load<Sprite>("HealthBarYellow_P4");
-			this.healthBarOrange_P4Sprite = Resources.Load<Sprite>("HealthBarOrange_P4");
-			this.healthBarRed_P4Sprite = Resources.Load<Sprite>("HealthBarRed_P4");
+			this.healthBarYellow_P1Sprite = this.gr.gui[6];
+			this.healthBarOrange_P1Sprite = this.gr.gui[4];
+			this.healthBarRed_P1Sprite = this.gr.gui[5];
+			this.healthBarYellow_P2Sprite = this.gr.gui[9];
+			this.healthBarOrange_P2Sprite = this.gr.gui[7];
+			this.healthBarRed_P2Sprite = this.gr.gui[8];
+			this.healthBarYellow_P3Sprite = this.gr.gui[12];
+			this.healthBarOrange_P3Sprite = this.gr.gui[10];
+			this.healthBarRed_P3Sprite = this.gr.gui[11];
+			this.healthBarYellow_P4Sprite = this.gr.gui[15];
+			this.healthBarOrange_P4Sprite = this.gr.gui[13];
+			this.healthBarRed_P4Sprite = this.gr.gui[14];
 		}
 		this.SetHealthBarSprite();
 	}
@@ -178,11 +181,11 @@ public class HealthBar : MonoBehaviour
 	public void SetupFace()
 	{
 		this.face.transform.Find("Head").GetComponent<Image>().color = this.agent.agentHitboxScript.skinColor;
-		this.face.transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.agent.agentHitboxScript.hairType + "S");
+		this.face.transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"];
 		this.face.transform.Find("Hair").GetComponent<Image>().color = this.agent.agentHitboxScript.hairColor;
 		if (this.agent.agentHitboxScript.hairType != null)
 		{
-			Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.agent.agentHitboxScript.hairType + "S").width, (float)Resources.Load<Texture>(this.agent.agentHitboxScript.hairType + "S").height);
+			Vector2 vector = new Vector2(this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"].bounds.size.x * 100f, this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"].bounds.size.y * 100f);
 			this.face.transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		}
 		if (this.agent.agentHitboxScript.facialHairType == string.Empty || this.agent.agentHitboxScript.facialHairType == "None")
@@ -192,7 +195,7 @@ public class HealthBar : MonoBehaviour
 		else
 		{
 			this.face.transform.Find("FacialHair").gameObject.SetActive(true);
-			this.face.transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.agent.agentHitboxScript.facialHairType + "S");
+			this.face.transform.Find("FacialHair").GetComponent<Image>().sprite = this.gr.facialHairDic[this.agent.agentHitboxScript.facialHairType + "S"];
 		}
 		this.face.transform.Find("FacialHair").GetComponent<Image>().color = this.agent.agentHitboxScript.facialHairColor;
 		if (this.agent.agentName == "ShapeShifter")
@@ -354,7 +357,7 @@ public class HealthBar : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateHealthBar()
 	{
 		if (Time.timeScale <= 0.2f)
 		{

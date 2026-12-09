@@ -291,7 +291,7 @@ public class Refrigerator : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.running && !this.destroyed)
 		{

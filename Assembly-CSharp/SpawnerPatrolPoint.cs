@@ -33,8 +33,4 @@ public class SpawnerPatrolPoint : Spawner
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
-
-	private void Update()
-	{
-	}
 }

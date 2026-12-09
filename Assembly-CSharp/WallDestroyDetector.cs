@@ -370,17 +370,4 @@ public class WallDestroyDetector : MonoBehaviour
 		this.mySmallerDetectorCollider.enabled = false;
 		yield break;
 	}
-
-	private void FixedUpdate()
-	{
-		if (!this.agent.ghost)
-		{
-			if (this.agent.rb.velocity.magnitude > (float)(17 - this.breakSpeedModifier) || this.previousMagnitude > (float)(17 - this.breakSpeedModifier) || this.previousPreviousMagnitude > (float)(17 - this.breakSpeedModifier))
-			{
-				this.RaycastCollisions();
-			}
-			this.previousPreviousPosition = this.previousPosition;
-			this.previousPosition = this.agent.tr.position;
-		}
-	}
 }

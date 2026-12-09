@@ -42,6 +42,9 @@
     <Reference Include="cInput">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\cInput.dll</HintPath>
     </Reference>
+    <Reference Include="DataPlatformImport">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\DataPlatformImport.dll</HintPath>
+    </Reference>
     <Reference Include="NATTraversalForUNET">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\NATTraversalForUNET.dll</HintPath>
     </Reference>
@@ -54,6 +57,12 @@
     <Reference Include="Rewired_Core">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Rewired_Core.dll</HintPath>
     </Reference>
+    <Reference Include="StorageImport">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\StorageImport.dll</HintPath>
+    </Reference>
+    <Reference Include="StreamingInstallImport">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\StreamingInstallImport.dll</HintPath>
+    </Reference>
     <Reference Include="System">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.dll</HintPath>
     </Reference>
@@ -62,6 +71,9 @@
     </Reference>
     <Reference Include="System.Xml">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.Xml.dll</HintPath>
+    </Reference>
+    <Reference Include="TextSystemsImport">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\TextSystemsImport.dll</HintPath>
     </Reference>
     <Reference Include="TwitchChatter">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\TwitchChatter.dll</HintPath>
@@ -74,6 +86,9 @@
     </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="UsersImport">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UsersImport.dll</HintPath>
     </Reference>
     <Reference Include="Vectrosity">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Vectrosity.dll</HintPath>
@@ -210,6 +225,7 @@
     <Compile Include="G2USample\SampleMessageBubble.cs" />
     <Compile Include="G2USample\SampleSpawnPoint.cs" />
     <Compile Include="GameController.cs" />
+    <Compile Include="GameResources.cs" />
     <Compile Include="Gas.cs" />
     <Compile Include="GasVent.cs" />
     <Compile Include="Generator.cs" />
@@ -249,6 +265,8 @@
     <Compile Include="GoalSearch.cs" />
     <Compile Include="GoalSleep.cs" />
     <Compile Include="GoalSleepReal.cs" />
+    <Compile Include="GoalTattle.cs" />
+    <Compile Include="GoalUseObject.cs" />
     <Compile Include="GoalWaitForDangerEnd.cs" />
     <Compile Include="GoalWalkToExit.cs" />
     <Compile Include="GoalWander.cs" />
@@ -313,7 +331,7 @@
     <Compile Include="Light2D\Examples\ColorTweener.cs" />
     <Compile Include="Light2D\Examples\Flare.cs" />
     <Compile Include="Light2D\Examples\HingeAutoRotator.cs" />
-    <Compile Include="Light2D\Examples\InputManager.cs" />
+    <Compile Include="Light2D\Examples\InputManagerExample.cs" />
     <Compile Include="Light2D\Examples\LandingLeg.cs" />
     <Compile Include="Light2D\Examples\LightRandomizer.cs" />
     <Compile Include="Light2D\Examples\MapGenerator.cs" />
@@ -352,6 +370,7 @@
     <Compile Include="MailScript.cs" />
     <Compile Include="MailUtils.cs" />
     <Compile Include="MainGUI.cs" />
+    <Compile Include="Manhole.cs" />
     <Compile Include="MapChunk.cs" />
     <Compile Include="MapChunk1.cs" />
     <Compile Include="Matchmaking.cs" />
@@ -879,6 +898,7 @@
     <Compile Include="Unlocker.cs" />
     <Compile Include="Unlocks.cs" />
     <Compile Include="UnlockSaveData.cs" />
+    <Compile Include="Updater.cs" />
     <Compile Include="WallDestroyDetector.cs" />
     <Compile Include="WallDestroyDetector2.cs" />
     <Compile Include="WasteBasket.cs" />

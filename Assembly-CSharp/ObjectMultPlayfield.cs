@@ -785,7 +785,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateObjectMultPlayfield()
 	{
 		if (this.gc.multiplayerMode && (this.agent != null || this.item != null))
 		{

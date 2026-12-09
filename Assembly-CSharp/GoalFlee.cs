@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class GoalFlee : Goal
@@ -14,10 +15,37 @@ public class GoalFlee : Goal
 	{
 		base.Activate();
 		bool flag = false;
+		bool flag2 = false;
 		string empty = string.Empty;
 		this.agent.inFleeCombat = true;
 		this.agent.opponent = this.fleeingAgent;
-		if (!flag)
+		if (this.agent.agentName == "UpperCruster" && !this.agent.tattledOnAgents.Contains(this.fleeingAgent))
+		{
+			AlarmButton alarmButton = null;
+			float num = 99999f;
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				if (this.gc.objectRealList[i].objectName == "AlarmButton")
+				{
+					float num2 = Vector2.Distance(this.agent.tr.position, this.gc.objectRealList[i].tr.position);
+					AlarmButton alarmButton2 = (AlarmButton)this.gc.objectRealList[i];
+					if (num2 < num && num2 < 20f && !alarmButton2.switchOn)
+					{
+						num = num2;
+						alarmButton = alarmButton2;
+					}
+				}
+			}
+			if (alarmButton != null)
+			{
+				flag2 = true;
+				GoalTattle goalTattle = new GoalTattle();
+				goalTattle.alarmButton = alarmButton;
+				goalTattle.fleeingAgent = this.fleeingAgent;
+				this.brain.AddSubgoal(this, goalTattle);
+			}
+		}
+		if (!flag && !flag2)
 		{
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = this.gc.tileInfo.FindFleeAgentLocation(this.agent, this.fleeingAgent);

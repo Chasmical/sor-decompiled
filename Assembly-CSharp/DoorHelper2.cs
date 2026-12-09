@@ -78,10 +78,6 @@ public class DoorHelper2 : ObjectReal
 		}
 	}
 
-	private void Update()
-	{
-	}
-
 	private IEnumerator CloseDoorNextFrame()
 	{
 		yield return new WaitForSeconds(0.05f);
@@ -94,7 +90,7 @@ public class DoorHelper2 : ObjectReal
 		yield break;
 	}
 
-	protected override void LateUpdate()
+	public override void ObjectLateUpdate()
 	{
 		if (this.tryToCloseDoorAgent != null)
 		{

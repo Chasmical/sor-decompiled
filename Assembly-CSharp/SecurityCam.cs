@@ -562,7 +562,7 @@ public class SecurityCam : ObjectReal
 		Vector2 vector = Vector2.zero;
 		this.beamDirHelper[beamNum].localPosition = new Vector3(0f, this.blindSpotDistance, 0f);
 		vector = this.beamDirHelper[beamNum].position - this.tr.position;
-		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, 9f, this.myLayerMask);
+		int num = Physics2D.RaycastNonAlloc(this.curPosition, vector.normalized, this.hitsAlloc, 9f, this.myLayerMask);
 		float num2 = 9f;
 		Vector2 vector2 = Vector2.zero;
 		for (int i = 0; i < num; i++)
@@ -570,7 +570,7 @@ public class SecurityCam : ObjectReal
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			if (raycastHit2D.collider.CompareTag("Wall"))
 			{
-				if (Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (Vector2.Distance(this.curPosition, raycastHit2D.collider.transform.position) < num2)
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = raycastHit2D.collider.transform.position;
@@ -588,7 +588,7 @@ public class SecurityCam : ObjectReal
 				{
 					flag = true;
 				}
-				if (flag && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (flag && Vector2.Distance(this.curPosition, raycastHit2D.collider.transform.position) < num2)
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = raycastHit2D.collider.transform.position;
@@ -900,7 +900,7 @@ public class SecurityCam : ObjectReal
 		base.DestroyMe(damagerObject);
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.functional && !this.destroyed)
 		{

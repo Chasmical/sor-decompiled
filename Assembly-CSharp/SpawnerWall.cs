@@ -435,8 +435,4 @@ public class SpawnerWall : Spawner
 		component.transform.parent = this.gc.holesNest.transform;
 		return component;
 	}
-
-	private void Update()
-	{
-	}
 }

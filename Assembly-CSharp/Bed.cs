@@ -71,7 +71,7 @@ public class Bed : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.sleeperAgent != null)
 		{

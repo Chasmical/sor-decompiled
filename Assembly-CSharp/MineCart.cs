@@ -300,7 +300,7 @@ public class MineCart : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		Vector2 vector = new Vector2(0f, 0f);
 		string text = this.movementDirection;

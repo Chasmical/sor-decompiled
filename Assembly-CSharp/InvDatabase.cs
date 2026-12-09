@@ -291,8 +291,6 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("ItemTeleporter", 1000);
-				this.AddItem("Beer", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -1115,7 +1113,7 @@ public class InvDatabase : MonoBehaviour
 				this.EquipArmorHead(invItem);
 			}
 		}
-		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		base.StartCoroutine(this.NotAddingHeadPiece());
 	}
@@ -1605,7 +1603,7 @@ public class InvDatabase : MonoBehaviour
 					flag2 = true;
 					base.StartCoroutine(this.EquipItemAnim(item));
 					this.UpdateWeaponList();
-					if (this.gc.loadComplete && !puttingBack)
+					if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase"))
 					{
 						base.StartCoroutine(this.ChooseAfterPickup(this.InvItemList[n]));
 					}
@@ -2291,6 +2289,7 @@ public class InvDatabase : MonoBehaviour
 			this.UnequipArmorHead();
 		}
 		this.agent.agentHitboxScript.prevDir = "X";
+		this.agent.agentHitboxScript.mustRefresh = true;
 		Item item2;
 		if (gamepadChanges)
 		{
@@ -2592,7 +2591,6 @@ public class InvDatabase : MonoBehaviour
 
 	public void DestroyItem(InvItem item, bool toolbarMove, bool droppingItem)
 	{
-		Debug.Log("DESTROYITEM " + item.invItemName);
 		if (item == null)
 		{
 			return;
@@ -3656,6 +3654,29 @@ public class InvDatabase : MonoBehaviour
 		return null;
 	}
 
+	public bool HasWeapons()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if ((this.InvItemList[i].Categories.Contains("Weapon") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons")) || this.InvItemList[i].itemType == "WeaponThrown")
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public void DropWeapons()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			if ((this.InvItemList[i].Categories.Contains("Weapon") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons")) || this.InvItemList[i].itemType == "WeaponThrown")
+			{
+				this.DropItem(i);
+			}
+		}
+	}
+
 	public InvItem FindItemWithCount(string itemName, int itemCount)
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
@@ -3963,7 +3984,7 @@ public class InvDatabase : MonoBehaviour
 			this.AddToMoneyCount(invItem);
 			invItem.agent = this.agent;
 		}
-		if (this.gc.loadComplete && !puttingBack)
+		if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase"))
 		{
 			base.StartCoroutine(this.ChooseAfterPickup(invItem));
 		}

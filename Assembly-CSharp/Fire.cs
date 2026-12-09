@@ -461,7 +461,7 @@ public class Fire : PlayfieldObject
 		yield break;
 	}
 
-	private void Update()
+	public void UpdateFire()
 	{
 		if (this.gc.serverPlayer)
 		{

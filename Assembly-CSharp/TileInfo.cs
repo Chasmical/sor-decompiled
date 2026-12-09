@@ -2054,6 +2054,57 @@ public class TileInfo : MonoBehaviour
 		return tileData;
 	}
 
+	public TileData GetTileDataAndNearWater(Agent myAgent)
+	{
+		int num;
+		int num2;
+		this.gc.tileInfo.tilemapFloors.GetTileAtPosition(myAgent.tr.position, out num, out num2);
+		if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num + 1, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num - 1, 0, 159), Mathf.Clamp(num2, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2 + 1, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else if (this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2 - 1, 0, 159)].water)
+		{
+			myAgent.nearWater = true;
+		}
+		else
+		{
+			myAgent.nearWater = false;
+		}
+		TileData tileData = this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)];
+		tileData.posX = num;
+		tileData.posY = num2;
+		return tileData;
+	}
+
 	public TileData GetTileDataInt(int xPosition, int yPosition)
 	{
 		if (xPosition < 0)
@@ -3793,9 +3844,18 @@ public class TileInfo : MonoBehaviour
 		{
 			startingPos = new Vector2(114.56f, (float)verticalNum * 0.64f);
 		}
-		ObjectReal myObjectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
-		MineCart mineCart = (MineCart)myObjectReal;
-		mineCart.Networkdirection = myDir;
+		if (this.gc.levelTheme == 1)
+		{
+			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
+			MineCart mineCart = (MineCart)objectReal;
+			mineCart.Networkdirection = myDir;
+		}
+		else if (this.gc.levelTheme == 3)
+		{
+			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train");
+			Train train = (Train)objectReal2;
+			train.Networkdirection = myDir;
+		}
 		yield break;
 	}
 

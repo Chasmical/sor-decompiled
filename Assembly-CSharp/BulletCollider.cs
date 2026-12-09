@@ -52,8 +52,11 @@ public class BulletCollider : MonoBehaviour
 				this.myBullet.BulletHitEffect(other.gameObject);
 				if (this.myBullet.bulletType == "Fire")
 				{
-					this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
+					if (tileData.wallMaterial == "Wood")
+					{
+						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
+					}
 				}
 				this.myBullet.DestroyMe();
 			}

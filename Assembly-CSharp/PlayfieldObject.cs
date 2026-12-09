@@ -15,6 +15,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public Chunk startingChunkReal;
 
+	public bool hasStartingChunkReal;
+
 	public string chunkFunctionType;
 
 	public string scenarioChoice;
@@ -111,6 +113,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public NetworkTransformMod networkTransformMod;
 
 	public GameController gc;
+
+	public GameResources gr;
 
 	public Transform tr;
 
@@ -222,6 +226,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool specialCaseAmbient;
 
+	public Vector2 curPosition;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -256,6 +262,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool importantToClient;
 
+	public bool onCamera;
+
 	public List<string> potentialQuestTypes = new List<string>();
 
 	public Agent playfieldObjectAgent;
@@ -281,6 +289,7 @@ public class PlayfieldObject : NetworkBehaviour
 	protected virtual void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.objectMult = base.GetComponent<ObjectMult>();
 		this.objectMultExtra = base.GetComponent<ObjectMultExtra>();
 		this.objectMultUnreliable = base.GetComponent<ObjectMultUnreliable>();
@@ -290,6 +299,17 @@ public class PlayfieldObject : NetworkBehaviour
 		this.networkTransformMod = base.GetComponent<NetworkTransformMod>();
 		this.networkVisibility = base.GetComponent<NetworkVisibility>();
 		this.networkIdentity = base.GetComponent<NetworkIdentity>();
+		if (!this.gc.multiplayerMode)
+		{
+			if (this.networkTransform != null)
+			{
+				this.networkTransform.enabled = false;
+			}
+			if (this.networkTransformMod != null)
+			{
+				this.networkTransformMod.enabled = false;
+			}
+		}
 		if (this.mainGUI == null)
 		{
 			this.mainGUI = this.gc.mainGUI;
@@ -1533,6 +1553,16 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 	}
 
+	private IEnumerator RemoveObjectRealLate()
+	{
+		while (this.objectSprite.flashTime > 0f)
+		{
+			yield return null;
+		}
+		this.gc.objectRealList.Remove((ObjectReal)this);
+		yield break;
+	}
+
 	public virtual void DestroyMe(PlayfieldObject damagerObject)
 	{
 	}
@@ -1611,7 +1641,7 @@ public class PlayfieldObject : NetworkBehaviour
 		if (base.CompareTag("ObjectReal"))
 		{
 			this.gc.objectRealDic.Remove(base.GetComponent<ObjectReal>().objectRealID);
-			this.gc.objectRealList.Remove((ObjectReal)this);
+			base.StartCoroutine(this.RemoveObjectRealLate());
 			if (this.spr.CurrentSprite.name == "Clear" && !this.playfieldObjectReal.questChest && !this.playfieldObjectReal.destroyableForQuest && !this.playfieldObjectReal.importantToClient)
 			{
 				this.gc.objectRealListWithDestroyed.Remove((ObjectReal)this);
@@ -1650,7 +1680,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!base.CompareTag("ObjectReal"))
 			{
-				goto IL_0533;
+				goto IL_0529;
 			}
 		}
 		try
@@ -1662,7 +1692,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0533:
+		IL_0529:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2123,7 +2153,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.objectSprite.curHighlight[3] = "Off";
 		this.objectSprite.RefreshRenderer();
 		this.gc.objectRealDic.Remove(component.objectRealID);
-		this.gc.objectRealList.Remove(component);
+		base.StartCoroutine(this.RemoveObjectRealLate());
 		if (this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
 		{
 			this.gc.objectRealListWithDestroyed.Remove(component);
@@ -2814,7 +2844,7 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		yield return new WaitForSeconds(0.1f);
 		Agent thisAgent = (Agent)this;
-		thisAgent.playerDir = "X";
+		thisAgent.agentHitboxScript.mustRefresh = true;
 		thisAgent.objectSprite.RefreshRenderer();
 		Debug.Log("HERE");
 		yield break;
@@ -3017,11 +3047,6 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 		}
 		this.damageThisTick = 0;
-	}
-
-	protected virtual void LateUpdate()
-	{
-		this.TickEndDamage();
 	}
 
 	private void UNetVersion()

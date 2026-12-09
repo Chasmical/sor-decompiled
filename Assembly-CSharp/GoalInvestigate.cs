@@ -6,9 +6,16 @@ public class GoalInvestigate : Goal
 {
 	public Vector3 investigatePosition;
 
+	public Vector3 searchPosition;
+
+	public int numSearches = 3;
+
+	public bool onSearch;
+
 	public GoalInvestigate()
 	{
 		this.goalName = "Investigate";
+		this.baseGoal = true;
 	}
 
 	public override void Activate()
@@ -26,9 +33,12 @@ public class GoalInvestigate : Goal
 			goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 1.5f);
 			this.brain.AddSubgoal(this, goalPause);
 		}
-		GoalPathTo goalPathTo2 = new GoalPathTo();
-		goalPathTo2.pathToPosition = this.agent.startingPosition;
-		this.brain.AddSubgoal(this, goalPathTo2);
+		else if (this.agent.investigation == 2)
+		{
+			GoalPathTo goalPathTo2 = new GoalPathTo();
+			goalPathTo2.pathToPosition = this.agent.startingPosition;
+			this.brain.AddSubgoal(this, goalPathTo2);
+		}
 	}
 
 	public override void Process()
@@ -44,17 +54,45 @@ public class GoalInvestigate : Goal
 				this.brain.TerminateSubgoalType(this, "PathTo");
 				this.brain.RemoveSubgoalType(this, "PathTo");
 				this.agent.investigation = 2;
+				this.searchPosition = this.agent.tr.position;
 			}
 		}
-		if (this.agent.investigationTarget != null && this.agent.investigation == 1 && this.agent.investigationTarget.dead && this.agent.relationships.RelDic[this.agent.investigationTarget.UID].HasLOS(string.Empty) && this.agent.movement.InVisionBounds(this.agent.investigationTarget))
+		if (this.agent.investigation == 2 && Vector2.Distance(this.agent.tr.position, this.searchPosition) <= 0.64f && this.numSearches > 0)
+		{
+			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent);
+			GoalPathTo goalPathTo = new GoalPathTo();
+			goalPathTo.pathToPosition = vector;
+			this.brain.AddSubgoal(this, goalPathTo);
+			GoalPause goalPause = new GoalPause();
+			goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 0.8f);
+			this.brain.AddSubgoal(this, goalPause);
+			this.searchPosition = vector;
+			this.numSearches--;
+			this.onSearch = true;
+		}
+		else if (this.agent.investigation == 2 && this.numSearches == 0)
+		{
+			this.agent.investigation = 3;
+			GoalPathTo goalPathTo2 = new GoalPathTo();
+			goalPathTo2.pathToPosition = this.agent.startingPosition;
+			this.brain.AddSubgoal(this, goalPathTo2);
+		}
+		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && this.agent.relationships.RelDic[this.agent.investigationTarget.UID].HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
 		{
 			this.brain.TerminateSubgoalType(this, "PathTo");
 			this.brain.RemoveSubgoalType(this, "PathTo");
-			this.agent.investigation = 2;
-		}
-		if (this.agent.investigation == 2 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 1f)
-		{
 			this.agent.investigation = 3;
+		}
+		if (this.agent.investigation == 3 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 0.64f)
+		{
+			this.agent.investigation = 4;
+			this.goalState = "Completed";
+			this.agent.SpawnParticleEffect("Spawn", this.agent.tr.position);
+			this.gc.audioHandler.Play(this.agent, "SpawnOnClients");
+			this.agent.GetComponent<CircleCollider2D>().enabled = false;
+			this.agent.statusEffects.Disappear();
+			this.agent.objectMult.Disappear();
+			this.agent.fakeDead = true;
 		}
 	}
 

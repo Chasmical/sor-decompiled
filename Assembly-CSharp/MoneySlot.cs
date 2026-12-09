@@ -36,7 +36,7 @@ public class MoneySlot : MonoBehaviour
 		this.invInterface = this.agent.mainGUI.invInterface;
 	}
 
-	private void Update()
+	public void LateUpdateMoneySlot()
 	{
 		if (!this.gc.gameEventsStarted)
 		{

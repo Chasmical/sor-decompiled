@@ -329,6 +329,8 @@ public class Window : ObjectReal
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = string.Empty;
 		this.reallyDestroyedWindow = true;
+		this.gc.objectRealDic.Remove(this.windowHelper.objectRealID);
+		this.gc.objectRealList.Remove(this.windowHelper);
 		this.windowHelper.DestroyMe();
 		this.DestroyMe(damagerObject);
 		if (this.direction == "E" || this.direction == "W")

@@ -121,7 +121,7 @@ public class Mine : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.timer > 0f)
 		{

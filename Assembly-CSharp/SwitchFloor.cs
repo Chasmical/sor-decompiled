@@ -265,7 +265,7 @@ public class SwitchFloor : ObjectReal
 			{
 				vector = zero2;
 			}
-			GameObject gameObject = Resources.Load<GameObject>(trapType);
+			GameObject gameObject = this.gr.objectPrefabDic[trapType];
 			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = string.Concat(new object[] { trapType, " (", component.UID, ")" });

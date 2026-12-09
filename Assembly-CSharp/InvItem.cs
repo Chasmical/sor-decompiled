@@ -7,6 +7,8 @@ public class InvItem : IComparable<InvItem>
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public InvDatabase database;
 
 	public static int totalInvItems;
@@ -225,6 +227,7 @@ public class InvItem : IComparable<InvItem>
 	public void ItemSetup(bool notNew)
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.rnd = this.gc.GetComponent<RandomSelection>();
 		if (this.agent != null)
 		{
@@ -239,13 +242,22 @@ public class InvItem : IComparable<InvItem>
 
 	public void LoadItemSprite(string myName)
 	{
-		this.itemIcon = Resources.Load<Sprite>(myName);
+		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
+		try
+		{
+			this.itemIcon = this.gr.itemDic[myName];
+		}
+		catch
+		{
+		}
 		this.spriteName = myName;
 	}
 
 	public void SetupDetails(bool notNew)
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.rnd = this.gc.GetComponent<RandomSelection>();
 		this.invItemRealName = this.gc.nameDB.GetName(this.invItemName, "Item");
 		this.invItemDescription = this.gc.nameDB.GetName(this.invItemName, "Description");
@@ -2815,6 +2827,7 @@ public class InvItem : IComparable<InvItem>
 	public bool CanSteal(Agent myAgent)
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
@@ -2851,6 +2864,7 @@ public class InvItem : IComparable<InvItem>
 		if (this.agent.statusEffects.hasTrait("TheLaw"))
 		{
 			this.gc = GameController.gameController;
+			this.gr = this.gc.gameResources;
 			bool flag = false;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{

@@ -6,6 +6,8 @@ public class Spawner : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public RandomSelection rnd;
 
 	public LoadLevel loadLevel;
@@ -99,6 +101,7 @@ public class Spawner : MonoBehaviour
 	protected virtual void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.rnd = this.gc.GetComponent<RandomSelection>();
 		this.loadLevel = this.gc.GetComponent<LoadLevel>();
 		this.tileInfo = this.gc.GetComponent<TileInfo>();

@@ -81,7 +81,7 @@ public class SoundHelper : MonoBehaviour
 		this.gc.soundHelperList.Remove(this);
 	}
 
-	private void FixedUpdate()
+	public void FixedUpdateSoundHelper()
 	{
 		if (this.playOnEndTime > 0f)
 		{
@@ -93,7 +93,7 @@ public class SoundHelper : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateSoundHelper()
 	{
 		if (this.currentTime < 0.1f && Time.timeScale != 0f)
 		{

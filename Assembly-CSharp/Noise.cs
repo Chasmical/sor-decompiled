@@ -67,6 +67,8 @@ public class Noise : PlayfieldObject
 
 	public bool stopInvoke;
 
+	public TileData curTileData;
+
 	public Seeker seeker;
 
 	public Path path;
@@ -75,6 +77,9 @@ public class Noise : PlayfieldObject
 
 	private void OnEnable()
 	{
+		this.tr = base.transform;
+		this.curPosition = this.tr.position;
+		this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
 		this.noiseID = this.gc.noiseCount++;
 		this.gc.noiseDic.Add(this.noiseID, this);
 		this.gc.noiseList.Add(this);
@@ -320,7 +325,7 @@ public class Noise : PlayfieldObject
 			{
 				if (noiseCrime.criminal2 != null && noiseCrime.criminal2 != this.gc.dummyAgent)
 				{
-					if ((noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBounds(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal2.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBounds(noiseCrime.criminal2)))
+					if ((noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal)) || (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal2.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal2)))
 					{
 						if (noiseCrime.strikes == 0)
 						{
@@ -342,7 +347,7 @@ public class Noise : PlayfieldObject
 				}
 				else
 				{
-					if (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBounds(noiseCrime.criminal))
+					if (noiseCrime.victim.relationships.RelDic[noiseCrime.criminal.UID].HasLOS(string.Empty) && noiseCrime.victim.movement.InVisionBoundsAgent(noiseCrime.criminal))
 					{
 						if (noiseCrime.strikes == 0)
 						{
@@ -386,7 +391,7 @@ public class Noise : PlayfieldObject
 		base.DestroyMe();
 	}
 
-	private void Update()
+	public void UpdateNoise()
 	{
 		this.timeTotal += Time.deltaTime;
 		this.timeLeft -= Time.deltaTime;

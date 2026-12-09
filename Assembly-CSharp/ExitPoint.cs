@@ -14,6 +14,7 @@ public class ExitPoint : ObjectReal
 		this.mouseable = false;
 		this.gc.exitPoint = this;
 		base.GetComponent<BoxCollider2D>().enabled = false;
+		this.notRealObject = true;
 	}
 
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)

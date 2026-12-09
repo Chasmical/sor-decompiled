@@ -189,7 +189,7 @@ public class Unlocks : MonoBehaviour
 
 	public bool CanDoUnlocks()
 	{
-		return (!(this.gc.levelType != "HomeBase") || !this.CharactersExceed()) && ((!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed)));
+		return (!(this.gc.levelType != "HomeBase") || !this.CharactersExceed()) && !this.gc.freeVersion && !this.gc.demoMode && ((!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed)));
 	}
 
 	public bool IsUnlocked(string unlockName, string unlockType)
@@ -304,6 +304,7 @@ public class Unlocks : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 16");
 		this.buildsToBeCleared.Add("Free 19");
 		this.buildsToBeCleared.Add("Free 28");
+		this.buildsToBeCleared.Add("Free 31");
 		this.resetCertainAbilities.Add("Alpha 29");
 		this.resetCertainAbilities.Add("Alpha 29b");
 		this.resetCertainAbilities.Add("Alpha 29c");
@@ -730,6 +731,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("KnockbackLess", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("KnockbackMore");
+		unlock6.cancellations.Add("KnockbackLess2");
 		unlock5 = new Unlock("IncreasedCritChance", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("ChanceToSlowEnemies", "Trait", false, num3, 0, num13);
@@ -838,6 +840,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("KnockbackMore", "Trait", true, 0, 0, num18);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("KnockbackLess");
+		unlock6.cancellations.Add("KnockbackLess2");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("MoreSkillPoints2", "Trait", true, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
@@ -964,6 +967,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("KnockbackLess2", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Werewolf");
+		unlock6.cancellations.Add("KnockbackLess");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("KnockWeapons", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);

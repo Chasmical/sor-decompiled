@@ -679,31 +679,34 @@ public class ObjectSprite : MonoBehaviour
 	{
 		if (newhighlight == "Off")
 		{
-			if (myAgent != null)
+			if (!this.flashingRepeatedly)
 			{
-				if (myAgent.isPlayer == 1)
+				if (myAgent != null)
+				{
+					if (myAgent.isPlayer == 1)
+					{
+						this.player1Highlight = false;
+					}
+					else if (myAgent.isPlayer == 2)
+					{
+						this.player2Highlight = false;
+					}
+					else if (myAgent.isPlayer == 3)
+					{
+						this.player3Highlight = false;
+					}
+					else if (myAgent.isPlayer == 4)
+					{
+						this.player4Highlight = false;
+					}
+				}
+				else
 				{
 					this.player1Highlight = false;
-				}
-				else if (myAgent.isPlayer == 2)
-				{
 					this.player2Highlight = false;
-				}
-				else if (myAgent.isPlayer == 3)
-				{
 					this.player3Highlight = false;
-				}
-				else if (myAgent.isPlayer == 4)
-				{
 					this.player4Highlight = false;
 				}
-			}
-			else
-			{
-				this.player1Highlight = false;
-				this.player2Highlight = false;
-				this.player3Highlight = false;
-				this.player4Highlight = false;
 			}
 		}
 		else if (!this.playFieldObject.noHighlighting && myAgent != null)
@@ -1413,7 +1416,7 @@ public class ObjectSprite : MonoBehaviour
 					}
 					if (base.CompareTag("AgentSprite"))
 					{
-						if (this.agent.brain.active && !this.agent.rogueVisionInvisible)
+						if ((this.agent.brain.active || this.agent.dead) && !this.agent.rogueVisionInvisible)
 						{
 							for (int num2 = 0; num2 < this.agentHitbox.agentSpriteList.Count; num2++)
 							{
@@ -1572,7 +1575,7 @@ public class ObjectSprite : MonoBehaviour
 		this.OnMouseDown();
 	}
 
-	private void LateUpdate()
+	public void LateUpdateObjectSprite()
 	{
 		if ((this.player1Highlight || this.player2Highlight || this.player3Highlight || this.player4Highlight) && Time.timeScale != 0f && !this.gc.multiplayerMode)
 		{

@@ -7,6 +7,8 @@ public class InterfaceTarget : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public GameObject go;
 
 	public Transform tr;
@@ -30,6 +32,7 @@ public class InterfaceTarget : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.myImage = base.GetComponent<Image>();
@@ -38,9 +41,9 @@ public class InterfaceTarget : MonoBehaviour
 		this.mainGUI = this.gc.playerAgent.mainGUI;
 		if (!InterfaceTarget.spritesLoaded)
 		{
-			InterfaceTarget.normalSprite = Resources.Load<Sprite>("Target");
-			InterfaceTarget.highlightedSprite = Resources.Load<Sprite>("TargetHighlight");
-			InterfaceTarget.negativeSprite = Resources.Load<Sprite>("Target2");
+			InterfaceTarget.normalSprite = this.gr.gamepadCursors[0];
+			InterfaceTarget.highlightedSprite = this.gr.gamepadCursors[2];
+			InterfaceTarget.negativeSprite = this.gr.gamepadCursors[1];
 		}
 	}
 
@@ -69,9 +72,6 @@ public class InterfaceTarget : MonoBehaviour
 			{
 				canContinue = true;
 			}
-		}
-		if (this.gc.coopMode || this.gc.fourPlayerMode)
-		{
 		}
 		if (this.gc.mainGUI.questSheetScript.otherAgent != null)
 		{

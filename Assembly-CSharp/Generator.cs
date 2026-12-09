@@ -195,7 +195,7 @@ public class Generator : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow)
+		if (!this.destroying && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
@@ -213,7 +213,7 @@ public class Generator : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		this.AnimationSequence();
 		if (this.timer > 0f)

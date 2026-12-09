@@ -160,8 +160,4 @@ public class RandomSelection : MonoBehaviour
 		randomList = this.CreateRandomList(string.Empty, "Basic", "Object");
 		this.CreateRandomElement(randomList, "Normal", 30);
 	}
-
-	private void Update()
-	{
-	}
 }

@@ -1,16 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class PoliceBox : ObjectReal
 {
-	[SyncVar]
-	public int itemsCloned;
-
-	public int itemLimit;
-
 	protected override void Awake()
 	{
 		base.Awake();
@@ -19,18 +12,17 @@ public class PoliceBox : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
+		base.NetworkdamageThreshold = 50;
+		base.NetworkdamageAccumulates = false;
 		base.Networkhackable = true;
-		this.pickUppable = true;
+		this.pickUppable = false;
 		this.customShadow = true;
 		this.electronic = true;
-		this.itemLimit = 3;
 	}
 
 	protected override void Start()
 	{
 		base.Start();
-		base.MinimapDisplay();
 	}
 
 	public override void Interact(Agent agent)
@@ -61,27 +53,21 @@ public class PoliceBox : ObjectReal
 		}
 	}
 
-	public override void FinishedOperating()
-	{
-		if (this.interactingAgent.interactionHelper.interactingFar)
-		{
-			base.ShowObjectButtons();
-		}
-	}
-
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("CloneRandomPerson");
+			this.buttons.Add("HackerFunction");
+		}
+		else if (this.interactingAgent.inventory.HasItem("Wrench"))
+		{
+			this.buttons.Add("UseWrenchToDeactivate");
+			this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
 		}
 		else
 		{
-			this.buttons.Add("CloneItem");
-			this.buttonPrices.Add(0);
-			this.buttons.Add("CloneSelf");
-			this.buttonPrices.Add(50);
+			this.interactingAgent.SayDialogue("CantOperatePoliceBox");
 		}
 	}
 
@@ -90,39 +76,9 @@ public class PoliceBox : ObjectReal
 		base.PressedButton(buttonText, buttonPrice);
 		if (buttonText != null)
 		{
-			if (buttonText == "CloneItem")
+			if (buttonText == "UseWrenchToDeactivate")
 			{
-				if (this.itemsCloned >= this.itemLimit)
-				{
-					this.interactingAgent.SayDialogue("CloneMachineOut");
-					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
-				}
-				else
-				{
-					base.ShowUseOn("CloneItem");
-				}
-				return;
-			}
-			if (buttonText == "CloneSelf")
-			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true))
-				{
-					if (base.moneySuccess(buttonPrice))
-					{
-						this.CloneSelf(this.interactingAgent);
-					}
-				}
-				base.StopInteraction();
-				return;
-			}
-			if (buttonText == "CloneRandomPerson")
-			{
-				if (this.interactingAgent.CanHaveMoreFollowers(true))
-				{
-					this.CloneRandomPerson(this.interactingAgent);
-				}
-				base.StopInteraction();
+				base.StartCoroutine(base.Operating(this.interactingAgent, this.interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Tampering"));
 				return;
 			}
 		}
@@ -134,54 +90,57 @@ public class PoliceBox : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (!(myAction == "CloneSelf"))
+			if (myAction == "UseWrenchToDeactivate")
 			{
-				if (!(myAction == "CloneRandomPerson"))
-				{
-					if (myAction == "IncreaseItemsCloned")
-					{
-						this.NetworkitemsCloned = this.itemsCloned + 1;
-					}
-				}
-				else
-				{
-					this.CloneRandomPerson(causerAgent);
-				}
-			}
-			else
-			{
-				this.CloneSelf(causerAgent);
+				this.UseWrenchToDeactivate();
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public void CloneSelf(Agent causerAgent)
+	public override void FinishedOperating()
 	{
-		if (this.gc.serverPlayer)
+		string invItemName = this.operatingItem.invItemName;
+		if (invItemName != null)
 		{
-			this.ClonePerson("Self", causerAgent);
-		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneSelf");
+			if (invItemName == "Wrench")
+			{
+				this.UseWrenchToDeactivate();
+				base.StopInteraction();
+			}
 		}
 	}
 
-	public void CloneRandomPerson(Agent causerAgent)
+	public void UseWrenchToDeactivate()
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.ClonePerson("Random", causerAgent);
+			this.MakeNonFunctional(this.interactingAgent);
+			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
+			this.interactingAgent.skillPoints.AddPoints("TamperPoliceBoxPoints");
+			this.gc.playerAgent.checkUseWithItemsAgain = true;
+		}
+		else
+		{
+			base.Networkfunctional = false;
+			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
+		}
+	}
+
+	public void HackerFunction(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
 			base.Networkhackable = false;
 		}
 		else
 		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CloneRandomPerson");
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "HackerFunction");
 		}
 	}
 
-	public void ClonePerson(string personType, Agent causerAgent)
+	public void SpawnEnforcer(Agent criminal, Agent causerAgent)
 	{
 		Vector3 vector = Vector3.zero;
 		Vector3 vector2 = new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, this.tr.position.z);
@@ -208,42 +167,15 @@ public class PoliceBox : ObjectReal
 		{
 			vector = vector5;
 		}
-		string text = causerAgent.agentName;
-		if (personType == "Random")
+		string text = "Cop2";
+		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "PoliceBox", causerAgent);
+		if (criminal != null)
 		{
-			List<string> list = new List<string>();
-			list.Add("Soldier");
-			list.Add("Shopkeeper");
-			list.Add("Gangbanger");
-			list.Add("GangbangerB");
-			list.Add("Hobo");
-			list.Add("Thief");
-			list.Add("DrugDealer");
-			list.Add("Bartender");
-			list.Add("Hacker");
-			list.Add("Doctor");
-			list.Add("Scientist");
-			list.Add("OfficeDrone");
-			list.Add("Guard");
-			list.Add("Bouncer");
-			list.Add("Slave");
-			list.Add("Slavemaster");
-			list.Add("Worker");
-			list.Add("Gorilla");
-			list.Add("Cop");
-			list.Add("Vampire");
-			list.Add("Athlete");
-			list.Add("Assassin");
-			list.Add("Comedian");
-			list.Add("Wrestler");
-			list.Add("Businessman");
-			list.Add("WerewolfB");
-			list.Add("Cannibal");
-			list.Add("Zombie");
-			text = list[global::UnityEngine.Random.Range(0, list.Count)];
+			agent.investigationTarget = criminal;
+			agent.investigatePosition = criminal.tr.position;
+			agent.defaultGoal = "Investigate";
+			agent.investigation = 1;
 		}
-		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
-		base.PlayAnim("MachineOperate", causerAgent);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -255,98 +187,19 @@ public class PoliceBox : ObjectReal
 		}
 	}
 
-	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
-	{
-		if (!item.questItem && item.itemValue > 0 && !item.cantBeCloned && !item.isArmor && !item.isArmorHead && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee")
-		{
-			if (combineType == "Combine")
-			{
-				if (this.itemsCloned >= this.itemLimit)
-				{
-					this.interactingAgent.SayDialogue("CloneMachineOut");
-					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
-				}
-				else if (!this.interactingAgent.inventory.hasEmptySlotForItem(item))
-				{
-					this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
-				}
-				else if (base.moneySuccess((int)((float)base.determineMoneyCost(item.itemValue) * 1.5f)))
-				{
-					InvItem invItem = new InvItem();
-					invItem.invItemName = item.invItemName;
-					invItem.invItemCount = 1;
-					invItem.contents = item.contents;
-					invItem.ItemSetup(true);
-					this.interactingAgent.inventory.AddItem(invItem);
-					this.interactingAgent.SayDialogue("CloneMachineItem");
-					base.PlayAnim("MachineOperate", this.interactingAgent);
-					this.NetworkitemsCloned = this.itemsCloned + 1;
-					if (!this.gc.serverPlayer)
-					{
-						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseItemsCloned");
-					}
-				}
-			}
-			return true;
-		}
-		return false;
-	}
-
 	private void UNetVersion()
 	{
-	}
-
-	public int NetworkitemsCloned
-	{
-		get
-		{
-			return this.itemsCloned;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.itemsCloned, 1048576U);
-		}
 	}
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.itemsCloned);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.itemsCloned);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
+		bool flag2;
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.itemsCloned = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.itemsCloned = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

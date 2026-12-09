@@ -8,6 +8,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public Selectable selectable;
 
 	public Button button;
@@ -97,6 +99,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.selectable = base.GetComponent<Selectable>();
 		this.button = base.GetComponent<Button>();
 		this.image = base.GetComponent<Image>();
@@ -115,19 +118,17 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 			this.buttonEdges2Image = null;
 		}
 		this.buttonEdgesImage = base.transform.Find("ButtonEdges").GetComponent<Image>();
-		this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButton");
-		this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2");
-		this.solidObjectButton3 = Resources.Load<Sprite>("SolidObjectButton3");
-		this.solidObjectButton4 = Resources.Load<Sprite>("SolidObjectButton4");
-		this.solidObjectButtonSelected = Resources.Load<Sprite>("SolidObjectButtonSelected");
-		this.solidObjectButtonSelected2 = Resources.Load<Sprite>("SolidObjectButtonSelected2");
-		this.solidObjectButtonLocked = Resources.Load<Sprite>("SolidObjectButtonLocked");
-		this.solidObjectButtonLocked2 = Resources.Load<Sprite>("SolidObjectButtonLocked2");
-		this.solidObjectButtonRed = Resources.Load<Sprite>("SolidObjectButtonRed");
-		this.solidObjectButtonRed2 = Resources.Load<Sprite>("SolidObjectButtonRed2");
-		this.edgesNoTop = Resources.Load<Sprite>("PanelEdgesNoTop");
-		this.edgesNoTopOrBottom = Resources.Load<Sprite>("PanelEdgesNoTopOrBottom");
-		this.edgesNoBottom = Resources.Load<Sprite>("PanelEdgesNoBottom");
+		this.solidObjectButton = this.gr.gui[17];
+		this.solidObjectButton2 = this.gr.gui[18];
+		this.solidObjectButtonSelected = this.gr.gui[29];
+		this.solidObjectButtonSelected2 = this.gr.gui[30];
+		this.solidObjectButtonLocked = this.gr.gui[22];
+		this.solidObjectButtonLocked2 = this.gr.gui[23];
+		this.solidObjectButtonRed = this.gr.gui[27];
+		this.solidObjectButtonRed2 = this.gr.gui[28];
+		this.edgesNoTop = this.gr.gui[36];
+		this.edgesNoTopOrBottom = this.gr.gui[37];
+		this.edgesNoBottom = this.gr.gui[34];
 		ButtonHelper.biggestSize = new float[4];
 		ButtonHelper.revertBiggestSize = new bool[4];
 	}
@@ -202,8 +203,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		{
 			if (this.agent.isPlayer == 2)
 			{
-				this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButtonP2");
-				this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2P2");
+				this.solidObjectButton = this.gr.gui[24];
+				this.solidObjectButton2 = this.gr.gui[19];
 				this.buttonEdgesImage.color = new Color32(0, 195, 33, byte.MaxValue);
 				if (this.buttonEdges2Image != null)
 				{
@@ -212,8 +213,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 			}
 			else if (this.agent.isPlayer == 3)
 			{
-				this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButtonP3");
-				this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2P3");
+				this.solidObjectButton = this.gr.gui[25];
+				this.solidObjectButton2 = this.gr.gui[20];
 				this.buttonEdgesImage.color = new Color32(195, 0, 190, byte.MaxValue);
 				if (this.buttonEdges2Image != null)
 				{
@@ -222,8 +223,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 			}
 			else if (this.agent.isPlayer == 4)
 			{
-				this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButtonP4");
-				this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2P4");
+				this.solidObjectButton = this.gr.gui[26];
+				this.solidObjectButton2 = this.gr.gui[21];
 				this.buttonEdgesImage.color = new Color32(203, 155, 0, byte.MaxValue);
 				if (this.buttonEdges2Image != null)
 				{

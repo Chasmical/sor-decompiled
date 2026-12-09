@@ -103,7 +103,7 @@ public class PathfindingAI : MonoBehaviour
 		this.rePath = false;
 	}
 
-	public void Update()
+	public void UpdatePathfindingAI()
 	{
 		if (!this.gc.serverPlayer && !this.agent.combat.clientBattle && !this.gc.clientControlling)
 		{

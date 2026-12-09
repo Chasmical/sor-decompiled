@@ -96,6 +96,7 @@ public class Door : ObjectReal
 		this.attachmentImage = this.tr.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.importantToClient = true;
 		this.alwaysVisibleRogueVision = true;
+		this.needsObjectCollideStay = true;
 	}
 
 	protected override void Start()
@@ -134,6 +135,7 @@ public class Door : ObjectReal
 				this.doorHelper.tr.localScale = this.doorHelperScale;
 				this.doorHelper.NetworkstartingChunk = this.startingChunk;
 				this.doorHelper.startingChunkReal = this.startingChunkReal;
+				this.doorHelper.hasStartingChunkReal = true;
 			}
 			if (this.tr.Find("DoorHelper2") != null)
 			{
@@ -143,6 +145,7 @@ public class Door : ObjectReal
 				this.doorHelper2.tr.localScale = this.doorHelper2Scale;
 				this.doorHelper2.NetworkstartingChunk = this.startingChunk;
 				this.doorHelper2.startingChunkReal = this.startingChunkReal;
+				this.doorHelper.hasStartingChunkReal = true;
 			}
 			if (this.hasDetonator && !this.destroyed)
 			{
@@ -1970,6 +1973,10 @@ public class Door : ObjectReal
 		{
 			base.DestroyKeyItem("Key");
 		}
+		this.gc.objectRealDic.Remove(this.doorHelper.objectRealID);
+		this.gc.objectRealList.Remove(this.doorHelper);
+		this.gc.objectRealDic.Remove(this.doorHelper2.objectRealID);
+		this.gc.objectRealList.Remove(this.doorHelper2);
 		this.doorHelper.DestroyMe();
 		this.doorHelper2.DestroyMe();
 		global::UnityEngine.Object.Destroy(this.lightObstacle);
@@ -2006,7 +2013,7 @@ public class Door : ObjectReal
 		yield break;
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.doorPaused && this.doorCooldown > 0f)
 		{
@@ -2014,9 +2021,9 @@ public class Door : ObjectReal
 		}
 	}
 
-	protected override void LateUpdate()
+	public override void ObjectLateUpdate()
 	{
-		base.LateUpdate();
+		base.ObjectLateUpdate();
 		if (Door.freedPrisoners > 0)
 		{
 			if (Door.freerAgent != null && Door.playerFreed)

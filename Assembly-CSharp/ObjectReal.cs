@@ -84,6 +84,12 @@ public class ObjectReal : PlayfieldObject
 
 	public bool canStartFireInObject;
 
+	public bool hasHitbox;
+
+	public bool setInitialActiveness;
+
+	public bool needsObjectCollideStay;
+
 	public bool destroyedSimpleObject;
 
 	public bool objectWall;
@@ -289,6 +295,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.objectHitbox != null)
 		{
+			this.hasHitbox = true;
 			try
 			{
 				this.objectMeshRenderer = this.objectHitbox.GetComponent<MeshRenderer>();
@@ -401,6 +408,7 @@ public class ObjectReal : PlayfieldObject
 				base.StartCoroutine(this.TurnOffLightTemp());
 			}
 		}
+		this.curPosition = this.tr.position;
 	}
 
 	private IEnumerator TurnOffLightReal()
@@ -516,7 +524,7 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnCollisionStay2D(Collision2D other)
 	{
-		if (!this.usingObjectColliderChild)
+		if (this.needsObjectCollideStay && !this.usingObjectColliderChild)
 		{
 			this.CollisionStay(other.collider, false);
 		}
@@ -524,7 +532,7 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (this.danger == null && !this.usingObjectColliderChild)
+		if (this.needsObjectCollideStay && this.danger == null && !this.usingObjectColliderChild)
 		{
 			this.CollisionStay(other, true);
 		}
@@ -544,7 +552,7 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnCollisionExit2D(Collision2D other)
 	{
-		if (!this.usingObjectColliderChild)
+		if (this.needsObjectCollideStay && !this.usingObjectColliderChild)
 		{
 			this.CollisionExit(other.collider, false);
 		}
@@ -552,7 +560,7 @@ public class ObjectReal : PlayfieldObject
 
 	private void OnTriggerExit2D(Collider2D other)
 	{
-		if (this.danger == null && !this.usingObjectColliderChild)
+		if (this.needsObjectCollideStay && this.danger == null && !this.usingObjectColliderChild)
 		{
 			this.CollisionExit(other, true);
 		}
@@ -1785,7 +1793,63 @@ public class ObjectReal : PlayfieldObject
 		return false;
 	}
 
+	public virtual void NPCUseObject(Agent interactingNPC, PlayfieldObject extraObject)
+	{
+	}
+
+	public bool ObjectRealOnCamera()
+	{
+		if (!this.activeObject || this.notRealObject)
+		{
+			this.onCamera = false;
+			return false;
+		}
+		Vector2 vector = this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+		if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+		{
+			this.onCamera = true;
+			return true;
+		}
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			vector = this.gc.playerAgent2.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+			if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+			{
+				this.onCamera = true;
+				return true;
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				vector = this.gc.playerAgent3.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+				if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+				{
+					this.onCamera = true;
+					return true;
+				}
+				if (!this.gc.sessionDataBig.threePlayer)
+				{
+					vector = this.gc.playerAgent4.agentCamera.originalCamera.WorldToViewportPoint(this.curPosition);
+					if (vector.x > -0.1f && vector.x < 1.1f && vector.y > -0.1f && vector.y < 1.1f)
+					{
+						this.onCamera = true;
+						return true;
+					}
+				}
+			}
+		}
+		this.onCamera = false;
+		return false;
+	}
+
 	public void SetLightBrightness()
+	{
+	}
+
+	public virtual void ObjectUpdate()
+	{
+	}
+
+	public virtual void ObjectLateUpdate()
 	{
 	}
 

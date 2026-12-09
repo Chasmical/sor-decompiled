@@ -96,7 +96,7 @@ public class FanMoving : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.activeObject)
 		{

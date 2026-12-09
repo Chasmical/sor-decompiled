@@ -668,8 +668,4 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
 		}
 	}
-
-	private void Update()
-	{
-	}
 }

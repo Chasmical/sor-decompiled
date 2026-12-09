@@ -64,12 +64,12 @@ public class EquippedItemSlot : MonoBehaviour
 			if (this.slotType == "SpecialAbilitySlot")
 			{
 				this.extraSlotImage.gameObject.SetActive(true);
-				this.extraSlotImage.sprite = Resources.Load<Sprite>("ButtonLT");
+				this.extraSlotImage.sprite = this.gc.playerControl.buttonLT;
 			}
 			else if (this.slotType == "WeaponSlot")
 			{
 				this.extraSlotImage.gameObject.SetActive(true);
-				this.extraSlotImage.sprite = Resources.Load<Sprite>("ButtonRT");
+				this.extraSlotImage.sprite = this.gc.playerControl.buttonRT;
 			}
 		}
 	}
@@ -95,7 +95,7 @@ public class EquippedItemSlot : MonoBehaviour
 		this.itemImage.color = Color.white;
 	}
 
-	private void LateUpdate()
+	public void LateUpdateEquippedItemSlot()
 	{
 		if (!this.gc.gameEventsStarted || !this.realStarted || this.database == null)
 		{

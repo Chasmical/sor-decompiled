@@ -1540,7 +1540,7 @@ public class Item : PlayfieldObject
 		}
 	}
 
-	private void Update()
+	public void UpdateItem()
 	{
 		if (this.tr == null || this.gc.playerAgent == null)
 		{
@@ -1761,7 +1761,47 @@ public class Item : PlayfieldObject
 		yield break;
 	}
 
-	protected override void LateUpdate()
+	public bool ItemOnCamera()
+	{
+		Vector2 vector = this.tr.position;
+		Vector2 vector2 = this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(vector);
+		if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+		{
+			this.onCamera = true;
+			return true;
+		}
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			vector2 = this.gc.playerAgent2.agentCamera.originalCamera.WorldToViewportPoint(vector);
+			if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+			{
+				this.onCamera = true;
+				return true;
+			}
+			if (this.gc.fourPlayerMode)
+			{
+				vector2 = this.gc.playerAgent3.agentCamera.originalCamera.WorldToViewportPoint(vector);
+				if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+				{
+					this.onCamera = true;
+					return true;
+				}
+				if (!this.gc.sessionDataBig.threePlayer)
+				{
+					vector2 = this.gc.playerAgent4.agentCamera.originalCamera.WorldToViewportPoint(vector);
+					if (vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f)
+					{
+						this.onCamera = true;
+						return true;
+					}
+				}
+			}
+		}
+		this.onCamera = false;
+		return false;
+	}
+
+	public void ItemLateUpdate()
 	{
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		TileData tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, this.tr.position.z));

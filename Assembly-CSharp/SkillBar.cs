@@ -8,6 +8,8 @@ public class SkillBar : MonoBehaviour
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	private Agent agent;
 
 	public GameObject face;
@@ -61,6 +63,7 @@ public class SkillBar : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 	}
 
 	public void RealAwake()
@@ -78,9 +81,9 @@ public class SkillBar : MonoBehaviour
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.face = base.transform.GetChild(0).gameObject;
 		this.agent.skillBar = this;
-		this.skillBarYellowSprite = Resources.Load<Sprite>("SkillBarYellow");
-		this.skillBarOrangeSprite = Resources.Load<Sprite>("HealthBarOrange");
-		this.skillBarRedSprite = Resources.Load<Sprite>("SkillBarRed");
+		this.skillBarYellowSprite = this.gr.gui[50];
+		this.skillBarOrangeSprite = this.gr.gui[1];
+		this.skillBarRedSprite = this.gr.gui[49];
 		this.animator = base.transform.Find("SkillBarDynamicTextHolder").transform.Find("SkillBarDynamicText").GetComponent<Animator>();
 		if (this.agent.isPlayer == 2)
 		{
@@ -275,7 +278,7 @@ public class SkillBar : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateSkillBar()
 	{
 		if (Time.timeScale <= 0.2f)
 		{

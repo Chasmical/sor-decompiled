@@ -199,7 +199,7 @@ public class Laser : ObjectReal
 			}
 			if (!component.ghost && !component.objectAgent && !component.hologram && !component.statusEffects.hasTrait("IgnoreLasers"))
 			{
-				this.laserEmitter.TripLaser(component);
+				this.laserEmitter.TripLaser(component, false);
 			}
 		}
 		else if (other.CompareTag("Item"))
@@ -208,7 +208,7 @@ public class Laser : ObjectReal
 			{
 				return;
 			}
-			this.laserEmitter.TripLaser(other.GetComponent<Item>().owner);
+			this.laserEmitter.TripLaser(other.GetComponent<Item>().owner, true);
 			if (this.gc.levelType == "Tutorial")
 			{
 				this.gc.tutorial.ThrowItemAtTarget();
@@ -230,7 +230,7 @@ public class Laser : ObjectReal
 			}
 			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && agent.movement.HasLOSObjectNormal(this))
 			{
-				this.laserEmitter.TripLaser(other.transform.parent.GetComponentInParent<Melee>().agent);
+				this.laserEmitter.TripLaser(other.transform.parent.GetComponentInParent<Melee>().agent, false);
 			}
 		}
 	}

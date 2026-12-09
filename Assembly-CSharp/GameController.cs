@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using DataPlatform;
 using Google2u;
 using Steamworks;
+using Storage;
+using StreamingInstall;
+using TextSystems;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using Users;
 
 public class GameController : MonoBehaviour
 {
@@ -30,6 +35,8 @@ public class GameController : MonoBehaviour
 	public bool freeVersion;
 
 	public bool consoleVersion;
+
+	public bool consoleTesting;
 
 	public bool demoMode;
 
@@ -231,7 +238,11 @@ public class GameController : MonoBehaviour
 
 	public List<Bullet> bulletList = new List<Bullet>();
 
+	public List<ParticleEffect> particleEffectsList = new List<ParticleEffect>();
+
 	public List<Explosion> explosionList = new List<Explosion>();
+
+	public List<Gas> gasesList = new List<Gas>();
 
 	public Dictionary<int, Item> itemDic = new Dictionary<int, Item>();
 
@@ -246,6 +257,8 @@ public class GameController : MonoBehaviour
 	public List<QuestMarker> questMarkerList = new List<QuestMarker>();
 
 	public List<QuestMarkerSmall> questMarkerSmallList = new List<QuestMarkerSmall>();
+
+	public List<WeaponSelectImage> weaponSelectImageList = new List<WeaponSelectImage>();
 
 	public Dictionary<int, InvItem> invItemDic = new Dictionary<int, InvItem>();
 
@@ -319,6 +332,8 @@ public class GameController : MonoBehaviour
 
 	public AudioSource musicPlayer;
 
+	public GameResources gameResources;
+
 	public MouseCursorSet mouseCursorSet;
 
 	public FPSCounter fpsCounter;
@@ -342,6 +357,8 @@ public class GameController : MonoBehaviour
 	public Tutorial tutorial;
 
 	public AlienFX alienFX;
+
+	public Updater updater;
 
 	public AnalyticsFunctions analyticsFunctions;
 
@@ -597,6 +614,16 @@ public class GameController : MonoBehaviour
 	{
 		Debug.Log("------- LOADED SCENE -------");
 		GameController.gameController = this;
+		if (GameResources.gameResources != null)
+		{
+			this.gameResources = GameResources.gameResources;
+		}
+		else
+		{
+			this.gameResources = GameObject.Find("GameResources").GetComponent<GameResources>();
+		}
+		this.gameResources.gc = this;
+		this.updater = base.GetComponent<Updater>();
 		this.rnd = base.GetComponent<RandomSelection>();
 		this.loadLevel = base.GetComponent<LoadLevel>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
@@ -609,10 +636,12 @@ public class GameController : MonoBehaviour
 		this.playerControl = base.GetComponent<PlayerControl>();
 		this.challenges = this.sessionDataBig.challenges;
 		this.randomSelection = base.GetComponent<RandomSelection>();
-		this.chunkLoad = base.GetComponent<ChunkLoad>();
+		this.chunkLoad = GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>();
+		this.chunkLoad.gc = this;
+		this.audioHandler = GameObject.Find("AudioHandler").GetComponent<AudioHandler>();
+		this.audioHandler.gc = this;
 		this.tileInfo = base.GetComponent<TileInfo>();
 		this.quests = base.GetComponent<Quests>();
-		this.audioHandler = base.GetComponent<AudioHandler>();
 		this.musicPlayer = base.GetComponent<AudioSource>();
 		this.mouseCursorSet = base.GetComponent<MouseCursorSet>();
 		this.fpsCounter = GameObject.Find("FPSCounter").GetComponent<FPSCounter>();
@@ -740,7 +769,11 @@ public class GameController : MonoBehaviour
 		this.sessionData.RealAwake();
 		if (this.menuGUI.firstStartup)
 		{
-			if (SteamManager.Initialized)
+			if (this.consoleVersion)
+			{
+				this.sessionDataBig.gameLanguage = "english";
+			}
+			else if (SteamManager.Initialized)
 			{
 				this.sessionDataBig.gameLanguage = SteamApps.GetCurrentGameLanguage();
 				Debug.Log(this.sessionDataBig.gameLanguage);
@@ -864,88 +897,91 @@ public class GameController : MonoBehaviour
 		{
 			this.networkManagerExtra.StartNewLevel();
 		}
-		string[] commandLineArgs = Environment.GetCommandLineArgs();
-		if (!this.sessionDataBig.didInitialInvite)
+		bool flag = false;
+		if (!this.consoleVersion)
 		{
-			this.sessionDataBig.didInitialInvite = true;
-			for (int i = 0; i < commandLineArgs.Length; i++)
+			string[] commandLineArgs = Environment.GetCommandLineArgs();
+			if (!this.sessionDataBig.didInitialInvite)
 			{
-				if (commandLineArgs[i].Contains("connect_lobby"))
+				this.sessionDataBig.didInitialInvite = true;
+				for (int i = 0; i < commandLineArgs.Length; i++)
+				{
+					if (commandLineArgs[i].Contains("connect_lobby"))
+					{
+						try
+						{
+							this.JoinLobbyAtStart(commandLineArgs[i + 1]);
+						}
+						catch
+						{
+						}
+						break;
+					}
+				}
+			}
+			for (int j = 0; j < commandLineArgs.Length; j++)
+			{
+				if (commandLineArgs[j].Contains("+fullscreen"))
+				{
+					Debug.Log("+fullscreen");
+					flag = true;
+					this.sessionDataBig.resNum = Screen.resolutions.Length - 1;
+					this.sessionDataBig.fullScreen = true;
+					this.menuGUI.SetResolution(Screen.resolutions[Screen.resolutions.Length - 1].width, Screen.resolutions[Screen.resolutions.Length - 1].height, true);
+					this.saveLoad.SaveTechSettings();
+					break;
+				}
+				if (commandLineArgs[j].Contains("+windowed"))
+				{
+					Debug.Log("+windowed");
+					flag = true;
+					this.sessionDataBig.resNum = 0;
+					this.sessionDataBig.fullScreen = false;
+					this.menuGUI.SetResolution(Screen.resolutions[0].width, Screen.resolutions[0].height, false);
+					this.saveLoad.SaveTechSettings();
+					break;
+				}
+				if (commandLineArgs[j].Contains("screen-fullscreen"))
 				{
 					try
 					{
-						this.JoinLobbyAtStart(commandLineArgs[i + 1]);
+						Debug.Log("screen-fullscreen " + commandLineArgs[j + 1]);
+						if (commandLineArgs[j + 1] == "1")
+						{
+							flag = true;
+							for (int k = 0; k < Screen.resolutions.Length; k++)
+							{
+								if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
+								{
+									this.sessionDataBig.resNum = j;
+								}
+							}
+							this.sessionDataBig.fullScreen = true;
+							Debug.Log("ResNum: " + this.sessionDataBig.resNum);
+							Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
+							this.saveLoad.SaveTechSettings();
+							break;
+						}
+						if (commandLineArgs[j + 1] == "0")
+						{
+							flag = true;
+							for (int l = 0; l < Screen.resolutions.Length; l++)
+							{
+								if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
+								{
+									this.sessionDataBig.resNum = j;
+								}
+							}
+							this.sessionDataBig.fullScreen = false;
+							Debug.Log("ResNum: " + this.sessionDataBig.resNum);
+							Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
+							this.saveLoad.SaveTechSettings();
+							break;
+						}
 					}
 					catch
 					{
 					}
-					break;
-				}
-			}
-		}
-		bool flag = false;
-		for (int j = 0; j < commandLineArgs.Length; j++)
-		{
-			if (commandLineArgs[j].Contains("+fullscreen"))
-			{
-				Debug.Log("+fullscreen");
-				flag = true;
-				this.sessionDataBig.resNum = Screen.resolutions.Length - 1;
-				this.sessionDataBig.fullScreen = true;
-				this.menuGUI.SetResolution(Screen.resolutions[Screen.resolutions.Length - 1].width, Screen.resolutions[Screen.resolutions.Length - 1].height, true);
-				this.saveLoad.SaveTechSettings();
-				break;
-			}
-			if (commandLineArgs[j].Contains("+windowed"))
-			{
-				Debug.Log("+windowed");
-				flag = true;
-				this.sessionDataBig.resNum = 0;
-				this.sessionDataBig.fullScreen = false;
-				this.menuGUI.SetResolution(Screen.resolutions[0].width, Screen.resolutions[0].height, false);
-				this.saveLoad.SaveTechSettings();
-				break;
-			}
-			if (commandLineArgs[j].Contains("screen-fullscreen"))
-			{
-				try
-				{
-					Debug.Log("screen-fullscreen " + commandLineArgs[j + 1]);
-					if (commandLineArgs[j + 1] == "1")
-					{
-						flag = true;
-						for (int k = 0; k < Screen.resolutions.Length; k++)
-						{
-							if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
-							{
-								this.sessionDataBig.resNum = j;
-							}
-						}
-						this.sessionDataBig.fullScreen = true;
-						Debug.Log("ResNum: " + this.sessionDataBig.resNum);
-						Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
-						this.saveLoad.SaveTechSettings();
-						break;
-					}
-					if (commandLineArgs[j + 1] == "0")
-					{
-						flag = true;
-						for (int l = 0; l < Screen.resolutions.Length; l++)
-						{
-							if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
-							{
-								this.sessionDataBig.resNum = j;
-							}
-						}
-						this.sessionDataBig.fullScreen = false;
-						Debug.Log("ResNum: " + this.sessionDataBig.resNum);
-						Debug.Log(Screen.resolutions[this.sessionDataBig.resNum].width + " - " + Screen.resolutions[this.sessionDataBig.resNum].height);
-						this.saveLoad.SaveTechSettings();
-						break;
-					}
-				}
-				catch
-				{
 				}
 			}
 		}
@@ -2426,6 +2462,25 @@ public class GameController : MonoBehaviour
 			}
 		}
 		yield break;
+	}
+
+	public static void InitializeXbox()
+	{
+		Debug.Log("2");
+		if (Application.platform == RuntimePlatform.XboxOne)
+		{
+			Debug.Log("3");
+			DataPlatformPlugin.InitializePlugin(0);
+			Debug.Log("4");
+			StorageManager.Create();
+			Debug.Log("5");
+			StreamingInstallManager.Create(0);
+			Debug.Log("6");
+			TextSystemsManager.Create(0);
+			Debug.Log("7");
+			UsersManager.Create(0);
+			Debug.Log("8");
+		}
 	}
 
 	private void LateUpdate()

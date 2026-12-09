@@ -81,6 +81,7 @@ public class Crusher : ObjectReal
 		base.NetworkcantMakeFollowersAttack = true;
 		this.agentsCanMove = true;
 		this.timeToNextstate = this.state0Time;
+		this.needsObjectCollideStay = true;
 		this.state = 0;
 		this.state0Time = 3.5f;
 		this.state1Time = 2f;
@@ -611,7 +612,7 @@ public class Crusher : ObjectReal
 		}
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (this.direction == "N")
 		{

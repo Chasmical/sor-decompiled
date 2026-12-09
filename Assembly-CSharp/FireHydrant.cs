@@ -533,7 +533,7 @@ public class FireHydrant : ObjectReal
 		this.SetupDangerStart();
 	}
 
-	private void Update()
+	public override void ObjectUpdate()
 	{
 		if (!this.destroyed && !this.destroying && this.functional && this.state == 1)
 		{

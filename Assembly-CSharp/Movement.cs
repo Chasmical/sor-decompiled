@@ -59,6 +59,8 @@ public class Movement : MonoBehaviour
 
 	private Collider2D myCollider;
 
+	public bool isAgent;
+
 	public static List<int> recentlySpilledAngles = new List<int>();
 
 	private Coroutine knockBackAfterCoroutine;
@@ -78,6 +80,10 @@ public class Movement : MonoBehaviour
 		this.hitsAlloc = new RaycastHit2D[100];
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
 		this.agent = base.GetComponent<Agent>();
+		if (this.agent != null)
+		{
+			this.isAgent = true;
+		}
 	}
 
 	private void Start()
@@ -424,7 +430,7 @@ public class Movement : MonoBehaviour
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[l];
-			if (objectReal.destroyForQuest != null && this.agent != null && objectReal != null)
+			if (objectReal.destroyForQuest != null && this.isAgent && objectReal != null)
 			{
 				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
 				if (num8 < 13.44f)
@@ -542,28 +548,12 @@ public class Movement : MonoBehaviour
 	{
 		Vector2 vector = (Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.up).normalized;
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f, 5f, 50f), ForceMode2D.Impulse);
-		Debug.Log(string.Concat(new object[]
-		{
-			"Throw: ",
-			this.playfieldObject,
-			" - ",
-			strength,
-			" - ",
-			this.rb.velocity.magnitude
-		}));
 		base.StartCoroutine(this.Testtt());
 	}
 
 	private IEnumerator Testtt()
 	{
 		yield return null;
-		Debug.Log(string.Concat(new object[]
-		{
-			"Throw2: ",
-			this.playfieldObject,
-			" - ",
-			this.rb.velocity.magnitude
-		}));
 		yield break;
 	}
 
@@ -683,7 +673,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBack(GameObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -701,7 +691,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackSameForEveryone(GameObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -718,7 +708,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackCharge(GameObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -734,7 +724,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackRocket(Vector3 rot, float strength, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -752,7 +742,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackItem(GameObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -785,7 +775,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackBullet(Quaternion rot, float strength, bool offset, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -804,7 +794,7 @@ public class Movement : MonoBehaviour
 			num = this.tr.eulerAngles.z - 90f;
 		}
 		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.SetPhysics("Normal");
 		}
@@ -830,7 +820,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackSpecificAngleFromPoint(Quaternion rot, float strength, float specificAngle, PlayfieldObject knockerObject)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -849,7 +839,7 @@ public class Movement : MonoBehaviour
 
 	public void KnockForward(Quaternion rot, float strength, bool offset)
 	{
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
@@ -1157,11 +1147,23 @@ public class Movement : MonoBehaviour
 		return !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
 	}
 
+	public bool HasLOSAgent360(Agent otherAgent)
+	{
+		return !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
+	}
+
 	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject)
 	{
 		Vector2 vector = playfieldObject.tr.position - this.tr.position;
-		float num = Vector2.Angle(vector, this.tr.right);
+		float num = Vector2.Angle(vector, this.agent.curRightAngle);
 		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+	}
+
+	public bool HasLOSAgent(Agent otherAgent)
+	{
+		Vector2 vector = otherAgent.curPosition - this.agent.curPosition;
+		float num = Vector2.Angle(vector, this.agent.curRightAngle);
+		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSObject360IncludingObjects(PlayfieldObject playfieldObject)
@@ -1263,7 +1265,7 @@ public class Movement : MonoBehaviour
 		}
 		Vector2 vector = playfieldObject.transform.position - this.tr.position;
 		float num = 10f;
-		if (this.agent != null)
+		if (this.isAgent)
 		{
 			num = this.agent.LOSRange;
 		}
@@ -1284,13 +1286,14 @@ public class Movement : MonoBehaviour
 
 	public bool InVisionBounds(PlayfieldObject playfieldObject)
 	{
-		if (this.tr != null)
-		{
-			Vector2 vector = this.tr.position;
-			Vector2 vector2 = playfieldObject.tr.position;
-			return vector.x - 12f < vector2.x && vector.x + 12f > vector2.x && vector.y - 7.5f < vector2.y && vector.y + 7.5f > vector2.y;
-		}
-		return false;
+		Vector2 vector = this.tr.position;
+		Vector2 vector2 = playfieldObject.tr.position;
+		return vector.x - 12f < vector2.x && vector.x + 12f > vector2.x && vector.y - 7.5f < vector2.y && vector.y + 7.5f > vector2.y;
+	}
+
+	public bool InVisionBoundsAgent(Agent otherAgent)
+	{
+		return this.agent.curPosX - 13.44f < otherAgent.curPosX && this.agent.curPosX + 13.44f > otherAgent.curPosX && this.agent.curPosY - 13.44f < otherAgent.curPosY && this.agent.curPosY + 13.44f > otherAgent.curPosY;
 	}
 
 	public void PathStop()
@@ -1522,7 +1525,7 @@ public class Movement : MonoBehaviour
 			}
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
-		if (this.agent.melee.canMove)
+		if (this.agent.melee.canMove && vector.normalized != Vector2.zero)
 		{
 			this.rb.AddForce(vector.normalized * this.agent.GetCurSpeed());
 		}
@@ -1747,22 +1750,7 @@ public class Movement : MonoBehaviour
 		return num;
 	}
 
-	private void FixedUpdate()
-	{
-		if (this.agent != null)
-		{
-			if (this.agent.dizzy && !this.agent.dead && !this.agent.frozen && this.gc.serverPlayer)
-			{
-				this.DizzyMovement();
-			}
-			else if (this.agent.isPlayer > 0 && !this.agent.dead && this.agent.localPlayer)
-			{
-				this.PlayerMovement();
-			}
-		}
-	}
-
-	private void LateUpdate()
+	public void LateUpdateMovement()
 	{
 		this.prevPosition = this.tr.position;
 	}

@@ -70,7 +70,14 @@ public class InteractionHelper : MonoBehaviour
 
 	public void EnterRange(GameObject myObject)
 	{
-		if (!this.TriggerList.Contains(myObject) && (myObject.CompareTag("ObjectRealSprite") || myObject.CompareTag("AgentSprite") || myObject.CompareTag("ItemImage")))
+		for (int i = 0; i < this.TriggerList.Count; i++)
+		{
+			if (this.TriggerList[i] == myObject)
+			{
+				return;
+			}
+		}
+		if (myObject.CompareTag("ObjectRealSprite") || myObject.CompareTag("AgentSprite") || myObject.CompareTag("ItemImage"))
 		{
 			bool flag = true;
 			if (myObject.CompareTag("AgentSprite") && this.tr.parent.gameObject == myObject.transform.parent.transform.parent.gameObject)
@@ -645,7 +652,7 @@ public class InteractionHelper : MonoBehaviour
 		}
 	}
 
-	private void Update()
+	public void UpdateInteractionHelper()
 	{
 		bool flag = false;
 		if (this.interactionObject != null && Vector2.Distance(this.agent.tr.position, this.interactionObject.transform.position) > 3f)

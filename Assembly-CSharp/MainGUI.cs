@@ -10,6 +10,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 {
 	private GameController gc;
 
+	public GameResources gr;
+
 	public Agent agent;
 
 	public GameObject inventory;
@@ -209,6 +211,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.fourPlayerNoToolbar = true;
 	}
 
@@ -944,6 +947,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.invInterface.Slots[i].tr.Find("ToolbarArrowImage").gameObject.SetActive(false);
 			}
 			this.invInterface.Slots[i].slotType = "UseOn";
+			this.invInterface.Slots[i].slotTypeUseOn = true;
+			this.invInterface.Slots[i].slotTypeToolbar = false;
+			this.invInterface.Slots[i].slotTypePlayer = false;
 			this.invInterface.Slots[i].objectReal = go.GetComponent<ObjectReal>();
 		}
 		this.agent.worldSpaceGUI.openedUseOn = true;
@@ -966,6 +972,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.invInterface.Slots[i].slotType = this.invInterface.Slots[i].formerSlotType;
 			this.invInterface.Slots[i].toolbarNumText.text = this.invInterface.Slots[i].formerToolbarNumText;
+			if (this.invInterface.Slots[i].formerSlotType == "Toolbar")
+			{
+				this.invInterface.Slots[i].slotTypeToolbar = true;
+			}
+			else
+			{
+				this.invInterface.Slots[i].slotTypePlayer = true;
+			}
 			if (this.invInterface.Slots[i].formerSlotType == "Toolbar")
 			{
 				if (this.agent.controllerType == "Keyboard")
@@ -1250,7 +1264,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideQuestSheet()
 	{
-		Debug.Log("HideQuestSheet");
 		if (this.questSheetScript.openedByPlayer != this.agent && this.gc.loadComplete)
 		{
 			return;
@@ -1387,7 +1400,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		else
 		{
 			this.bigImageScript.myImage.gameObject.SetActive(false);
-			this.bigImageScript.myImage.sprite = Resources.Load<Sprite>("Empty");
+			this.bigImageScript.myImage.sprite = this.gr.gui[0];
 		}
 		if (this.gc.fourPlayerMode)
 		{
@@ -1442,7 +1455,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		else
 		{
 			this.bigMessageScript.myImage.gameObject.SetActive(false);
-			this.bigMessageScript.myImage.sprite = Resources.Load<Sprite>("Empty");
+			this.bigMessageScript.myImage.sprite = this.gr.gui[0];
 		}
 		if (this.gc.fourPlayerMode)
 		{
@@ -1924,6 +1937,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowCharacterCreation(PlayfieldObject otherObject, Agent myAgent, int slotNumber)
 	{
+		if (this.gc.freeVersion)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			return;
+		}
 		this.gc.audioHandler.PlayMust(this.agent, "ShowInterface");
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
@@ -4787,7 +4805,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		yield break;
 	}
 
-	private void Update()
+	public void MainGUIUpdate()
 	{
 		if (!this.gc.gameEventsStarted)
 		{
@@ -4822,7 +4840,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 	}
 
-	private void LateUpdate()
+	public void MainGUILateUpdate()
 	{
 		this.justClosedInventory = false;
 		this.justClosedQuestSheet = false;

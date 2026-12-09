@@ -6,6 +6,8 @@ public class MouseCursorSet : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameResources gr;
+
 	public bool showingInterface;
 
 	public bool overInterface;
@@ -31,6 +33,7 @@ public class MouseCursorSet : MonoBehaviour
 	private void Start()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		base.StartCoroutine(this.YieldUntilMultStart());
 	}
 
@@ -49,10 +52,10 @@ public class MouseCursorSet : MonoBehaviour
 		this.realStarted = true;
 		this.mainGUI = this.gc.playerAgent.mainGUI;
 		this.worldSpaceGUI = this.gc.playerAgent.worldSpaceGUI;
-		this.cursorNormal = Resources.Load<Texture2D>("NormalCursor");
-		this.cursorTarget = Resources.Load<Texture2D>("Target");
-		this.cursorTarget2 = Resources.Load<Texture2D>("Target2");
-		this.cursorTargetHighlight = Resources.Load<Texture2D>("TargetHighlight");
+		this.cursorNormal = this.gr.mouseCursors[0];
+		this.cursorTarget = this.gr.mouseCursors[1];
+		this.cursorTarget2 = this.gr.mouseCursors[2];
+		this.cursorTargetHighlight = this.gr.mouseCursors[3];
 	}
 
 	public void SetCursor(string cursorType)
@@ -91,7 +94,7 @@ public class MouseCursorSet : MonoBehaviour
 		}
 	}
 
-	private void LateUpdate()
+	public void LateUpdatMouseCursorSet()
 	{
 		if (!this.gc.gameEventsStarted || !this.realStarted)
 		{

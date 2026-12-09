@@ -10,10 +10,6 @@ public class MyInputModule : StandaloneInputModule
 
 	public bool OnRelease;
 
-	private void Update()
-	{
-	}
-
 	public override void Process()
 	{
 		if (this.m_TargetObject != null)

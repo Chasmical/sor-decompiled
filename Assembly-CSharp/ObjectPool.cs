@@ -18,6 +18,8 @@ public sealed class ObjectPool : MonoBehaviour
 
 	private bool startupPoolsCreated;
 
+	public static ObjectPool objectPool;
+
 	private void Awake()
 	{
 		ObjectPool._instance = this;

@@ -98,7 +98,14 @@ public class Explosion : PlayfieldObject
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.damage = 30;
-			this.circleCollider2D.radius = 1.28f;
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.circleCollider2D.radius = 1.4f;
+			}
+			else
+			{
+				this.circleCollider2D.radius = 1.28f;
+			}
 			this.gc.spawnerMain.SpawnParticleEffect("Explosion", this.tr.position, 0f);
 			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Explosion");
 			this.gc.FreezeFrames(1);
@@ -877,7 +884,7 @@ public class Explosion : PlayfieldObject
 		}
 	}
 
-	protected override void LateUpdate()
+	private void LateUpdate()
 	{
 		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
 		this.tr.position = vector;

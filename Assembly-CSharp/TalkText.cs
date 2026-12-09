@@ -195,8 +195,4 @@ public class TalkText : MonoBehaviour
 	{
 		this.UpdateStuff();
 	}
-
-	public void FixedUpdate()
-	{
-	}
 }
