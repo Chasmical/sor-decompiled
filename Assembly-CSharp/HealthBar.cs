@@ -297,7 +297,7 @@ public class HealthBar : MonoBehaviour
 
 	public void HealthBarChange()
 	{
-		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1f);
 		float num2 = Mathf.Lerp(this.myLocalScale.x, num * 1f, 0.2f);
 		this.dTr.localScale = new Vector3(num2, this.myLocalScale.y, this.myLocalScale.z);
 		this.myLocalScale = this.dTr.localScale;
@@ -318,7 +318,7 @@ public class HealthBar : MonoBehaviour
 
 	public void HealthBar2Change()
 	{
-		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1f);
 		float num2 = Mathf.Lerp(this.dTr2.localScale.x, num * 1f, 0.1f);
 		this.dTr2.localScale = new Vector3(num2, this.dTr2.localScale.y, this.dTr2.localScale.z);
 		if (this.dTr2.localScale.x <= num * 1f + 0.001f && this.dTr2.localScale.x >= num * 1f - 0.001f)
@@ -337,7 +337,7 @@ public class HealthBar : MonoBehaviour
 
 	public void HealthBar2Set()
 	{
-		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1f);
 		float num2 = num;
 		this.dTr2.localScale = new Vector3(num2, this.dTr2.localScale.y, this.dTr2.localScale.z);
 		if (this.dTr2.localScale.x <= num * 1f + 0.001f && this.dTr2.localScale.x >= num * 1f - 0.001f)
@@ -360,7 +360,7 @@ public class HealthBar : MonoBehaviour
 		{
 			return;
 		}
-		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1f);
 		if (this.myLocalScale.x > num * 1f + 0.001f || this.myLocalScale.x < num * 1f - 0.001f)
 		{
 			this.HealthBarChange();

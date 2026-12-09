@@ -576,6 +576,8 @@ public class Agent : PlayfieldObject
 
 	public bool recentlyAddedStatusEffect;
 
+	public bool onCameraOnce;
+
 	public string bigQuest;
 
 	public int bigQuestObjectCountTemp;
@@ -1288,6 +1290,7 @@ public class Agent : PlayfieldObject
 		this.NPCChestIsSpecial = false;
 		this.readyToEnterLevel = false;
 		this.recentlyAddedStatusEffect = false;
+		this.onCameraOnce = false;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -6059,7 +6062,7 @@ public class Agent : PlayfieldObject
 		this.TeleportReturnEffects(pos);
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
 		}
 		base.StartCoroutine(this.TeleportEndFailSafe());
 		if (this.localPlayer)
@@ -6084,7 +6087,7 @@ public class Agent : PlayfieldObject
 		yield return null;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
 		}
 		this.teleporting = false;
 		yield return null;
@@ -6965,7 +6968,7 @@ public class Agent : PlayfieldObject
 		{
 			if (this.localPlayer)
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 1, this.isPlayer - 1);
 			}
 		}
 		else if (this.mostRecentGoal == "Battle")
@@ -7480,6 +7483,26 @@ public class Agent : PlayfieldObject
 			vector2 = playerAgent.agentCamera.originalCamera.WorldToViewportPoint(vector);
 		}
 		return vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f;
+	}
+
+	public void OnCameraFirstTime()
+	{
+		this.onCameraOnce = true;
+		base.StartCoroutine(this.OnCameraFirstTime2());
+	}
+
+	private IEnumerator OnCameraFirstTime2()
+	{
+		this.agentHitboxScript.headAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+		this.agentHitboxScript.armsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+		yield return null;
+		this.agentHitboxScript.headAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.agentHitboxScript.armsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		this.agentHitboxScript.legsAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		yield break;
 	}
 
 	public void SetLightBrightness()

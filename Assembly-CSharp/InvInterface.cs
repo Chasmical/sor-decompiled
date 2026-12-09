@@ -1009,6 +1009,10 @@ public class InvInterface : MonoBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
+		if (this.gc.levelEnded)
+		{
+			return;
+		}
 		if (this.cursorTextAgent != null)
 		{
 			this.cursorTextAgent.showingCursorText = false;

@@ -3088,7 +3088,7 @@ public class BrainUpdate : MonoBehaviour
 						}
 					}
 				}
-				if ((this.agent.secretWerewolf || this.agent.originalWerewolf) && this.agent.agentName != "WerewolfB")
+				if ((this.agent.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && this.agent.agentName != "WerewolfB")
 				{
 					this.agent.statusEffects.WerewolfTransformStart();
 					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
@@ -3121,7 +3121,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.agent.Say(string.Empty);
 				}
-				if ((this.agent.secretWerewolf || this.agent.originalWerewolf) && this.agent.agentName != "WerewolfB")
+				if ((this.agent.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && this.agent.agentName != "WerewolfB")
 				{
 					this.agent.statusEffects.WerewolfTransformStart();
 					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);

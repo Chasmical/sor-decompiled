@@ -221,7 +221,10 @@ public class Generator2 : ObjectReal
 			this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
 		}
 		ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
-		component.main.duration = 0.2f;
+		ParticleSystem.MainModule main = component.main;
+		component.Pause();
+		main.duration = 0.2f;
+		component.Play();
 		base.PlayAnim("MachineGoingToExplode", this.gc.playerAgent);
 		this.animator.speed = 1.5f;
 		base.RemoveObjectAgent();

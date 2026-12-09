@@ -1212,19 +1212,11 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if (this.agent.customCharacterData == null)
 					{
-						if (this.agent.isPlayer == 1)
-						{
-							Debug.LogError("SET 2");
-						}
 						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
 						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
 					}
 					else if (this.agent.customCharacterData.bodyType == string.Empty || this.agent.customCharacterData.bodyType == null)
 					{
-						if (this.agent.isPlayer == 1)
-						{
-							Debug.LogError("SET 3");
-						}
 						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
 						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
 					}
@@ -3249,7 +3241,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.agent.isPlayer - 1);
 		}
 		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;
@@ -3265,7 +3257,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.agent.isPlayer - 1);
 		}
 		this.agent.pathfindingAI.rePath = true;
 		this.agent.jumped = false;

@@ -216,10 +216,10 @@ public class Cinematics : MonoBehaviour
 				this.quickTeleportText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
 			}
 		}
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 0);
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 1);
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 2);
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 3);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 1, 0);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 1, 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 1, 2);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 1, 3);
 	}
 
 	public void HideInterface()
@@ -306,10 +306,10 @@ public class Cinematics : MonoBehaviour
 				}
 			}
 		}
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, 0);
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, 1);
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, 2);
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, 3);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 0, 0);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 0, 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 0, 2);
+		this.gc.playerControl.SetCantPressGameplayButtons("Cinematics", 0, 3);
 	}
 
 	public void TestCinematic()

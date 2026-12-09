@@ -10148,7 +10148,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcCantPressGameplayButtons(bool cantPress)
+	public void RpcCantPressGameplayButtons(bool cantPress, string myType)
 	{
 		if (this.agent.localPlayer)
 		{
@@ -10157,11 +10157,11 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.mainGUI.HideEverything();
 				this.agent.worldSpaceGUI.HideEverything();
 				this.agent.mainGUI.invInterface.HideTarget();
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.agent.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons(myType, 1, this.agent.isPlayer - 1);
 			}
 			else
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons(myType, 0, this.agent.isPlayer - 1);
 			}
 		}
 	}
@@ -17744,7 +17744,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcCantPressGameplayButtons called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCantPressGameplayButtons(reader.ReadBoolean());
+		((ObjectMult)obj).RpcCantPressGameplayButtons(reader.ReadBoolean(), reader.ReadString());
 	}
 
 	protected static void InvokeRpcRpcClearPlayerData(NetworkBehaviour obj, NetworkReader reader)
@@ -20019,7 +20019,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcQuitToMainMenu");
 	}
 
-	public void CallRpcCantPressGameplayButtons(bool cantPress)
+	public void CallRpcCantPressGameplayButtons(bool cantPress, string myType)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20032,6 +20032,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcCantPressGameplayButtons);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(cantPress);
+		networkWriter.Write(myType);
 		this.SendRPCInternal(networkWriter, 0, "RpcCantPressGameplayButtons");
 	}
 

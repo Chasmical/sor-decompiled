@@ -360,46 +360,62 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if (l >= 40 && l < 48)
 			{
-				bool flag = false;
-				if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
+				try
 				{
-					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.characterLoaded[l - 40];
-					if (flag2)
+					bool flag = false;
+					if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
 					{
-						try
+						bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.characterLoaded[l - 40];
+						if (flag2)
 						{
-							this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
-						}
-						catch
-						{
-							Debug.LogError(string.Concat(new object[]
+							try
 							{
-								"SetupSlotAgent Fail: ",
-								l,
-								" - ",
-								this.slotAgentTypes[l],
-								" - ",
-								this.agent
-							}));
+								this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[]
+								{
+									"SetupSlotAgent Fail: ",
+									l,
+									" - ",
+									this.slotAgentTypes[l],
+									" - ",
+									this.agent
+								}));
+							}
+							flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].exceededPoints;
+							if (!this.gc.freeVersion)
+							{
+								this.unlocked[l] = true;
+							}
 						}
-						flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].exceededPoints;
-						if (!this.gc.freeVersion)
+						else
 						{
-							this.unlocked[l] = true;
+							this.slotAgent[l].gameObject.SetActive(false);
+							this.gc.sessionDataBig.customCharacterSlots[l - 40] = string.Empty;
 						}
 					}
 					else
 					{
 						this.slotAgent[l].gameObject.SetActive(false);
-						this.gc.sessionDataBig.customCharacterSlots[l - 40] = string.Empty;
+					}
+					if ((this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && flag) || this.gc.freeVersion)
+					{
 					}
 				}
-				else
+				catch
 				{
-					this.slotAgent[l].gameObject.SetActive(false);
-				}
-				if ((this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && !this.gc.debugMode && flag) || this.gc.freeVersion)
-				{
+					Debug.LogError("Error loading custom character " + (l - 40));
+					try
+					{
+						this.slotAgent[l].gameObject.SetActive(false);
+						this.gc.sessionDataBig.customCharacterSlots[l - 40] = string.Empty;
+					}
+					catch
+					{
+						Debug.LogError("Second error loading custom character.  customCharacterSlots.Count = " + this.gc.sessionDataBig.customCharacterSlots.Count);
+					}
 				}
 			}
 			else

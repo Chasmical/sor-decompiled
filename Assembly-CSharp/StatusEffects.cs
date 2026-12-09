@@ -1625,7 +1625,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Dead", 0, this.agent.isPlayer - 1);
 		}
 		this.agent.SetOpponent(null);
 		this.RemoveAllStatusEffects();
@@ -3765,9 +3765,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map8E == null)
+			if (StatusEffects.<>f__switch$map8F == null)
 			{
-				StatusEffects.<>f__switch$map8E = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map8F = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3797,7 +3797,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map8E.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map8F.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -3961,7 +3961,7 @@ public class StatusEffects : MonoBehaviour
 			case "Dizzy":
 				this.agent.dizzy = true;
 				this.agent.movement.dizzyCountdown = 60f;
-				this.CantDoAnything();
+				this.CantDoAnything("Dizzy");
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyStarsHigh");
 				if (!this.gc.serverPlayer && this.agent.localPlayer)
 				{
@@ -3971,7 +3971,7 @@ public class StatusEffects : MonoBehaviour
 			case "DizzyB":
 				this.agent.dizzy = true;
 				this.agent.movement.dizzyCountdown = 60f;
-				this.CantDoAnything();
+				this.CantDoAnything("DizzyB");
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "DizzyBStarsHigh");
 				if (!this.gc.serverPlayer && this.agent.localPlayer)
 				{
@@ -3981,7 +3981,7 @@ public class StatusEffects : MonoBehaviour
 			case "Electrocuted":
 				this.agent.electrocuted = true;
 				this.electrocutionParticles = this.agent.SpawnParticleEffect("Electrocution", new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.1f, this.agent.tr.position.z));
-				this.CantDoAnything();
+				this.CantDoAnything("Electrocuted");
 				this.agent.Say(string.Empty, true);
 				break;
 			case "Enraged":
@@ -3999,7 +3999,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.mainGUI.HideEverything();
 						this.agent.worldSpaceGUI.HideEverything();
 						this.agent.mainGUI.invInterface.HideTarget();
-						this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.agent.isPlayer - 1);
+						this.gc.playerControl.SetCantPressGameplayButtons("Enraged", 1, this.agent.isPlayer - 1);
 						if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapons"))
 						{
 							this.agent.inventory.UnequipWeapon();
@@ -4036,7 +4036,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.frozen = true;
 				this.agent.objectSprite.frozen = true;
 				this.agent.objectSprite.agentColorDirty = true;
-				this.CantDoAnything();
+				this.CantDoAnything("Frozen");
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 				this.agent.Say(string.Empty, true);
 				break;
@@ -4298,7 +4298,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.dizzy = false;
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+					this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.agent.isPlayer - 1);
 				}
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, string.Empty);
 				this.gc.tileInfo.DirtyWalls();
@@ -4321,7 +4321,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.dizzy = false;
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+					this.gc.playerControl.SetCantPressGameplayButtons("DizzyB", 0, this.agent.isPlayer - 1);
 				}
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, string.Empty);
 				this.gc.tileInfo.DirtyWalls();
@@ -4348,7 +4348,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+					this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.agent.isPlayer - 1);
 				}
 				this.gc.tileInfo.DirtyWalls();
 				this.agent.SetRunBackToPosition(true);
@@ -4370,7 +4370,7 @@ public class StatusEffects : MonoBehaviour
 					}
 					if (this.agent.localPlayer)
 					{
-						this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+						this.gc.playerControl.SetCantPressGameplayButtons("Enraged", 0, this.agent.isPlayer - 1);
 					}
 					this.agent.pathing = 0;
 					this.agent.movement.PathStop();
@@ -4426,7 +4426,7 @@ public class StatusEffects : MonoBehaviour
 				}
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+					this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.agent.isPlayer - 1);
 				}
 				this.agent.objectSprite.frozen = false;
 				this.agent.objectSprite.agentColorDirty = true;
@@ -5147,7 +5147,7 @@ public class StatusEffects : MonoBehaviour
 		yield break;
 	}
 
-	public void CantDoAnything()
+	public void CantDoAnything(string cantPressButtonsType)
 	{
 		this.agent.movement.StopChargingForward();
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
@@ -5155,7 +5155,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.mainGUI.HideEverything();
 			this.agent.worldSpaceGUI.HideEverything();
 			this.agent.mainGUI.invInterface.HideTarget();
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.agent.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons(cantPressButtonsType, 1, this.agent.isPlayer - 1);
 		}
 		if (!this.agent.dead && (this.agent.isPlayer == 0 || this.agent.outOfControl))
 		{
@@ -5456,11 +5456,11 @@ public class StatusEffects : MonoBehaviour
 				myBitingAgent.mainGUI.HideEverything();
 				myBitingAgent.worldSpaceGUI.HideEverything();
 				myBitingAgent.mainGUI.invInterface.HideTarget();
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, myBitingAgent.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Bite", 1, myBitingAgent.isPlayer - 1);
 			}
 			else
 			{
-				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(true);
+				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(true, "Bite");
 			}
 		}
 		int myTime = 0;
@@ -5542,11 +5542,11 @@ public class StatusEffects : MonoBehaviour
 		{
 			if (myBitingAgent.localPlayer)
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, myBitingAgent.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, myBitingAgent.isPlayer - 1);
 			}
 			else
 			{
-				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(false);
+				myBitingAgent.objectMult.CallRpcCantPressGameplayButtons(false, "Bite");
 			}
 		}
 		if (!myBitingAgent.dead)
@@ -6668,6 +6668,20 @@ public class StatusEffects : MonoBehaviour
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
+		if (!agent.dead)
+		{
+			agent.agentSpriteContainer.rotation = Quaternion.identity;
+			agent.agentSpriteTransform.rotation = Quaternion.identity;
+			agent.agentItemColliderTr.rotation = Quaternion.identity;
+			if (!this.gc.consoleVersion)
+			{
+				agent.agentMouseBox.tr.rotation = Quaternion.identity;
+			}
+			if (this.agent.isPlayer > 0)
+			{
+				agent.interactionHelper.tr.rotation = Quaternion.identity;
+			}
+		}
 	}
 
 	private IEnumerator Depossess2(Agent depossessedAgent)

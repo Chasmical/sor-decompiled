@@ -514,8 +514,8 @@ public class LoadLevel : MonoBehaviour
 		{
 			if (this.gc.levelType == "Attract")
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 0);
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Attract", 1, 0);
+				this.gc.playerControl.SetCantPressGameplayButtons("Attract", 1, 1);
 				this.gc.mainGUI.transform.Find("PressStart").gameObject.SetActive(true);
 				this.gc.mainGUI.arcadeGUIScript.pressStartHolder.gameObject.SetActive(false);
 				this.gc.mainGUI2.arcadeGUIScript.pressStartHolder.gameObject.SetActive(false);

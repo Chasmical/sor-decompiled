@@ -5592,11 +5592,14 @@ public class Quests : MonoBehaviour
 					int num10 = 0;
 					do
 					{
-						int num11 = global::UnityEngine.Random.Range(0, list.Count);
-						agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num11];
-						if (list3[num11] >= 3)
+						if (list.Count > 0)
 						{
-							flag4 = true;
+							int num11 = global::UnityEngine.Random.Range(0, list.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num11];
+							if (list3[num11] >= 3)
+							{
+								flag4 = true;
+							}
 						}
 						num10++;
 					}
@@ -5606,11 +5609,14 @@ public class Quests : MonoBehaviour
 						num10 = 0;
 						do
 						{
-							int num12 = global::UnityEngine.Random.Range(0, list.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num12];
-							if (list3[num12] >= 2)
+							if (list.Count > 0)
 							{
-								flag4 = true;
+								int num12 = global::UnityEngine.Random.Range(0, list.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num12];
+								if (list3[num12] >= 2)
+								{
+									flag4 = true;
+								}
 							}
 							num10++;
 						}
@@ -5620,11 +5626,14 @@ public class Quests : MonoBehaviour
 							num10 = 0;
 							do
 							{
-								int num13 = global::UnityEngine.Random.Range(0, list.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num13];
-								if (list3[num13] >= 1)
+								if (list.Count > 0)
 								{
-									flag4 = true;
+									int num13 = global::UnityEngine.Random.Range(0, list.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list[num13];
+									if (list3[num13] >= 1)
+									{
+										flag4 = true;
+									}
 								}
 								num10++;
 							}
@@ -5634,11 +5643,14 @@ public class Quests : MonoBehaviour
 					num10 = 0;
 					do
 					{
-						int num14 = global::UnityEngine.Random.Range(0, list2.Count);
-						agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num14];
-						if (list4[num14] >= 3 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+						if (list2.Count > 0)
 						{
-							flag5 = true;
+							int num14 = global::UnityEngine.Random.Range(0, list2.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num14];
+							if (list4[num14] >= 3 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+							{
+								flag5 = true;
+							}
 						}
 						num10++;
 					}
@@ -5648,11 +5660,14 @@ public class Quests : MonoBehaviour
 						num10 = 0;
 						do
 						{
-							int num15 = global::UnityEngine.Random.Range(0, list2.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num15];
-							if (list4[num15] >= 2 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+							if (list2.Count > 0)
 							{
-								flag5 = true;
+								int num15 = global::UnityEngine.Random.Range(0, list2.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num15];
+								if (list4[num15] >= 2 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+								{
+									flag5 = true;
+								}
 							}
 							num10++;
 						}
@@ -5662,11 +5677,14 @@ public class Quests : MonoBehaviour
 							num10 = 0;
 							do
 							{
-								int num16 = global::UnityEngine.Random.Range(0, list2.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num16];
-								if (list4[num16] >= 1 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+								if (list2.Count > 0)
 								{
-									flag5 = true;
+									int num16 = global::UnityEngine.Random.Range(0, list2.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget2 = list2[num16];
+									if (list4[num16] >= 1 && agent.objectMultExtraVars.bigQuestTarget1 != agent.objectMultExtraVars.bigQuestTarget2)
+									{
+										flag5 = true;
+									}
 								}
 								num10++;
 							}
@@ -5790,7 +5808,7 @@ public class Quests : MonoBehaviour
 					for (int num21 = 0; num21 < this.gc.agentList.Count; num21++)
 					{
 						Agent agent9 = this.gc.agentList[num21];
-						if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.cantChallengeToFight && agent9.objectMult.modProtectsProperty == 0 && agent9.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent9.prisoner == 0 && agent9.objectMult.rioter && (!agent9.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent9.QuestInvolvementFull())
+						if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.cantChallengeToFight && agent9.objectMult.modProtectsProperty == 0 && agent9.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent9.prisoner == 0 && !agent9.objectMult.rioter && (!agent9.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent9.QuestInvolvementFull())
 						{
 							if (!list6.Contains(agent9.agentName))
 							{
@@ -5829,20 +5847,26 @@ public class Quests : MonoBehaviour
 					bool flag9 = false;
 					if (flag8)
 					{
-						int num25 = global::UnityEngine.Random.Range(0, list9.Count);
-						agent.objectMultExtraVars.NetworkbigQuestTarget1 = list9[num25];
-						flag9 = true;
+						if (list9.Count > 0)
+						{
+							int num25 = global::UnityEngine.Random.Range(0, list9.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list9[num25];
+							flag9 = true;
+						}
 					}
 					else
 					{
 						int num26 = 0;
 						do
 						{
-							int num27 = global::UnityEngine.Random.Range(0, list6.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num27];
-							if (list7[num27] >= 3)
+							if (list6.Count > 0)
 							{
-								flag9 = true;
+								int num27 = global::UnityEngine.Random.Range(0, list6.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num27];
+								if (list7[num27] >= 3)
+								{
+									flag9 = true;
+								}
 							}
 							num26++;
 						}
@@ -5852,11 +5876,14 @@ public class Quests : MonoBehaviour
 							num26 = 0;
 							do
 							{
-								int num28 = global::UnityEngine.Random.Range(0, list6.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num28];
-								if (list7[num28] >= 2)
+								if (list6.Count > 0)
 								{
-									flag9 = true;
+									int num28 = global::UnityEngine.Random.Range(0, list6.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num28];
+									if (list7[num28] >= 2)
+									{
+										flag9 = true;
+									}
 								}
 								num26++;
 							}
@@ -5866,11 +5893,14 @@ public class Quests : MonoBehaviour
 								num26 = 0;
 								do
 								{
-									int num29 = global::UnityEngine.Random.Range(0, list6.Count);
-									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num29];
-									if (list7[num29] >= 1)
+									if (list6.Count > 0)
 									{
-										flag9 = true;
+										int num29 = global::UnityEngine.Random.Range(0, list6.Count);
+										agent.objectMultExtraVars.NetworkbigQuestTarget1 = list6[num29];
+										if (list7[num29] >= 1)
+										{
+											flag9 = true;
+										}
 									}
 									num26++;
 								}
@@ -6028,11 +6058,14 @@ public class Quests : MonoBehaviour
 					int num43 = 0;
 					do
 					{
-						int num44 = global::UnityEngine.Random.Range(0, list12.Count);
-						agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num44];
-						if (list13[num44] >= 3)
+						if (list12.Count > 0)
 						{
-							flag10 = true;
+							int num44 = global::UnityEngine.Random.Range(0, list12.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num44];
+							if (list13[num44] >= 3)
+							{
+								flag10 = true;
+							}
 						}
 						num43++;
 					}
@@ -6042,11 +6075,14 @@ public class Quests : MonoBehaviour
 						num43 = 0;
 						do
 						{
-							int num45 = global::UnityEngine.Random.Range(0, list12.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num45];
-							if (list13[num45] >= 2)
+							if (list12.Count > 0)
 							{
-								flag10 = true;
+								int num45 = global::UnityEngine.Random.Range(0, list12.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num45];
+								if (list13[num45] >= 2)
+								{
+									flag10 = true;
+								}
 							}
 							num43++;
 						}
@@ -6056,11 +6092,14 @@ public class Quests : MonoBehaviour
 							num43 = 0;
 							do
 							{
-								int num46 = global::UnityEngine.Random.Range(0, list12.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num46];
-								if (list13[num46] >= 1)
+								if (list12.Count > 0)
 								{
-									flag10 = true;
+									int num46 = global::UnityEngine.Random.Range(0, list12.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list12[num46];
+									if (list13[num46] >= 1)
+									{
+										flag10 = true;
+									}
 								}
 								num43++;
 							}
@@ -6119,11 +6158,14 @@ public class Quests : MonoBehaviour
 					int num50 = 0;
 					do
 					{
-						int num51 = global::UnityEngine.Random.Range(0, list14.Count);
-						agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num51];
-						if (list15[num51] >= 3 && list15[num51] <= 12)
+						if (list14.Count > 0)
 						{
-							flag11 = true;
+							int num51 = global::UnityEngine.Random.Range(0, list14.Count);
+							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num51];
+							if (list15[num51] >= 3 && list15[num51] <= 12)
+							{
+								flag11 = true;
+							}
 						}
 						num50++;
 					}
@@ -6133,11 +6175,14 @@ public class Quests : MonoBehaviour
 						num50 = 0;
 						do
 						{
-							int num52 = global::UnityEngine.Random.Range(0, list14.Count);
-							agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num52];
-							if (list15[num52] >= 2 && list15[num52] <= 16)
+							if (list14.Count > 0)
 							{
-								flag11 = true;
+								int num52 = global::UnityEngine.Random.Range(0, list14.Count);
+								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num52];
+								if (list15[num52] >= 2 && list15[num52] <= 16)
+								{
+									flag11 = true;
+								}
 							}
 							num50++;
 						}
@@ -6147,11 +6192,14 @@ public class Quests : MonoBehaviour
 							num50 = 0;
 							do
 							{
-								int num53 = global::UnityEngine.Random.Range(0, list14.Count);
-								agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num53];
-								if (list15[num53] >= 1)
+								if (list14.Count > 0)
 								{
-									flag11 = true;
+									int num53 = global::UnityEngine.Random.Range(0, list14.Count);
+									agent.objectMultExtraVars.NetworkbigQuestTarget1 = list14[num53];
+									if (list15[num53] >= 1)
+									{
+										flag11 = true;
+									}
 								}
 								num50++;
 							}

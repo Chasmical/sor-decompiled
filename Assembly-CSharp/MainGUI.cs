@@ -1900,6 +1900,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterSelectScript.characterSelectSelectables1.GetComponent<CanvasGroup>().blocksRaycasts = true;
 		}
 		this.characterSelectScript.SelectInitialAgent();
+		if (((this.gc.sessionDataBig.curLevel != 0 && !(this.gc.levelType == "HomeBase")) || (!this.gc.alphasMode && !this.gc.sessionDataBig.mustSelectCharacter)) && !this.doingInitialCharacterSelect)
+		{
+			GameObject gameObject = this.characterSelectScript.transform.Find("BlackBackground").gameObject;
+			if (gameObject.activeSelf)
+			{
+				gameObject.SetActive(false);
+			}
+		}
 		base.StartCoroutine(this.ShowInterfaceAnim("CharacterSelect"));
 		yield break;
 	}

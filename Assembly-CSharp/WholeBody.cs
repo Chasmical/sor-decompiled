@@ -46,7 +46,7 @@ public class WholeBody : MonoBehaviour
 		this.agent.justGotUp = true;
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.agent.isPlayer - 1);
 			base.StartCoroutine(this.GetUpFromGround2());
 		}
 	}
@@ -54,7 +54,7 @@ public class WholeBody : MonoBehaviour
 	private IEnumerator GetUpFromGround2()
 	{
 		yield return null;
-		this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+		this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.agent.isPlayer - 1);
 		yield break;
 	}
 

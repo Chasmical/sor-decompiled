@@ -114,7 +114,7 @@ public class Chatlog : NetworkBehaviour
 				this.SelectInput();
 			}
 			this.inputFieldWasFocused = true;
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, 0);
+			this.gc.playerControl.SetCantPressGameplayButtons("Chatlog", 1, 0);
 			this.timeUntilHide = this.standardTimeUntilHide;
 		}
 		else
@@ -124,7 +124,7 @@ public class Chatlog : NetworkBehaviour
 				this.inputFieldWasFocused = false;
 				if (!this.gc.cinematic)
 				{
-					this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, 0);
+					this.gc.playerControl.SetCantPressGameplayButtons("Chatlog", 0, 0);
 				}
 			}
 			if (this.scrollBar.value > 0f && this.scrollBarGo.activeSelf)

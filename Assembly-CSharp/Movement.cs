@@ -1549,7 +1549,7 @@ public class Movement : MonoBehaviour
 		}
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 1, this.agent.isPlayer - 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Charge", 1, this.agent.isPlayer - 1);
 		}
 	}
 
@@ -1567,7 +1567,7 @@ public class Movement : MonoBehaviour
 			}
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 			{
-				this.gc.playerControl.SetCantPressGameplayButtons("Gameplay", 0, this.agent.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.agent.isPlayer - 1);
 			}
 			this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
 			this.agent.go.layer = 20;

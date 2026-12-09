@@ -357,6 +357,34 @@ public class PlayerControl : MonoBehaviour
 
 	public int[] cantPressGameplayButtonsPB;
 
+	public int[] cantPressGameplayButtonsDead;
+
+	public int[] cantPressGameplayButtonsEnraged;
+
+	public int[] cantPressGameplayButtonsDizzy;
+
+	public int[] cantPressGameplayButtonsDizzyB;
+
+	public int[] cantPressGameplayButtonsElectrocuted;
+
+	public int[] cantPressGameplayButtonsBite;
+
+	public int[] cantPressGameplayButtonsTeleport;
+
+	public int[] cantPressGameplayButtonsTrip;
+
+	public int[] cantPressGameplayButtonsJump;
+
+	public int[] cantPressGameplayButtonsFellInHole;
+
+	public int[] cantPressGameplayButtonsCharge;
+
+	public int[] cantPressGameplayButtonsCinematics;
+
+	public int[] cantPressGameplayButtonsChatlog;
+
+	public int[] cantPressGameplayButtonsAttract;
+
 	public Sprite buttonA;
 
 	public Sprite buttonB;
@@ -567,6 +595,20 @@ public class PlayerControl : MonoBehaviour
 		this.analogNEWSTime = new float[this.players];
 		this.cantPressGameplayButtonsP = new int[this.playersWithClients];
 		this.cantPressGameplayButtonsPB = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsDead = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsEnraged = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsDizzy = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsDizzyB = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsElectrocuted = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsBite = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsTeleport = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsTrip = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsJump = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsFellInHole = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsCharge = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsCinematics = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsChatlog = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsAttract = new int[this.playersWithClients];
 		this.keyboard = new ControllerScheme();
 		this.xbox1 = new ControllerScheme();
 		this.xbox2 = new ControllerScheme();
@@ -1688,32 +1730,140 @@ public class PlayerControl : MonoBehaviour
 
 	public void SetCantPressGameplayButtons(string myType, int myStatus, int playerNum)
 	{
-		if (myType != null)
+		bool flag = false;
+		switch (myType)
 		{
-			if (!(myType == "Gameplay"))
+		case "Dead":
+			this.cantPressGameplayButtonsDead[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Enraged":
+			this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Dizzy":
+			this.cantPressGameplayButtonsDizzy[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "DizzyB":
+			this.cantPressGameplayButtonsDizzyB[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Electrocuted":
+			this.cantPressGameplayButtonsElectrocuted[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Bite":
+			this.cantPressGameplayButtonsBite[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Teleport":
+			this.cantPressGameplayButtonsTeleport[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Trip":
+			this.cantPressGameplayButtonsTrip[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Jump":
+			this.cantPressGameplayButtonsJump[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "FellInHole":
+			this.cantPressGameplayButtonsFellInHole[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Charge":
+			this.cantPressGameplayButtonsCharge[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Cinematics":
+			this.cantPressGameplayButtonsCinematics[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Chatlog":
+			this.cantPressGameplayButtonsChatlog[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Attract":
+			this.cantPressGameplayButtonsAttract[playerNum] = myStatus;
+			flag = true;
+			break;
+		case "Gameplay":
+			this.cantPressGameplayButtonsP[playerNum] = myStatus;
+			break;
+		case "Menu":
+			this.cantPressGameplayButtonsPB[playerNum] = myStatus;
+			break;
+		case "All":
+			if (myStatus == 0)
 			{
-				if (!(myType == "Menu"))
-				{
-					if (myType == "All")
-					{
-						if (myStatus == 0)
-						{
-							this.cantPressButtons = false;
-						}
-						else
-						{
-							this.cantPressButtons = true;
-						}
-					}
-				}
-				else
-				{
-					this.cantPressGameplayButtonsPB[playerNum] = myStatus;
-				}
+				this.cantPressButtons = false;
 			}
 			else
 			{
-				this.cantPressGameplayButtonsP[playerNum] = myStatus;
+				this.cantPressButtons = true;
+			}
+			break;
+		}
+		if (flag)
+		{
+			this.cantPressGameplayButtonsP[playerNum] = 0;
+			if (this.cantPressGameplayButtonsDead[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsEnraged[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsDizzy[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsDizzyB[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsElectrocuted[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsBite[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsTeleport[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsTrip[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsJump[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsFellInHole[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsCharge[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsCinematics[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsChatlog[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsAttract[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
 			}
 		}
 	}

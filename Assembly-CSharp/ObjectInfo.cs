@@ -202,6 +202,9 @@ public class ObjectInfo : MonoBehaviour
 			return;
 		}
 		this.UpdateStuff();
+		bool flag = false;
+		bool flag2 = false;
+		bool flag3 = false;
 		if (this.otherAgent != null)
 		{
 			if (this.otherAgent.isPlayer != 0)
@@ -225,6 +228,7 @@ public class ObjectInfo : MonoBehaviour
 				{
 					this.backgroundGo4.SetActive(false);
 				}
+				flag = true;
 				if (!this.gc.multiplayerMode)
 				{
 					if (!this.gc.coopMode && !this.gc.fourPlayerMode)
@@ -266,90 +270,87 @@ public class ObjectInfo : MonoBehaviour
 					this.myText.color = Color.white;
 				}
 				relStatus relCode = this.otherAgent.relationships.GetRelCode(this.myAgent);
-				bool flag = false;
+				bool flag4 = false;
 				if (this.myAgent.enforcer)
 				{
-					flag = this.otherAgent.statusEffects.IsInnocent(this.myAgent);
+					flag4 = this.otherAgent.statusEffects.IsInnocent(this.myAgent);
 				}
 				this.myText2.text = string.Empty;
 				this.myText3.text = string.Empty;
 				this.myText4.text = string.Empty;
-				bool flag2;
-				bool flag3;
-				bool flag4;
 				bool flag5;
 				if (relCode == relStatus.Hostile)
 				{
 					this.myText2.color = Color.red;
 					this.myText2.text = "(" + InvInterface.hatefulName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag2 = false;
-					flag3 = true;
-					flag4 = false;
 					flag5 = false;
+					flag = true;
+					flag2 = false;
+					flag3 = false;
 				}
 				else if (relCode == relStatus.Annoyed)
 				{
 					this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 					this.myText2.text = "(" + InvInterface.annoyedName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag2 = false;
-					flag3 = true;
-					flag4 = false;
 					flag5 = false;
+					flag = true;
+					flag2 = false;
+					flag3 = false;
 				}
 				else if (relCode == relStatus.Friendly)
 				{
 					this.myText2.color = Color.cyan;
 					this.myText2.text = "(" + InvInterface.friendlyName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag2 = false;
-					flag3 = true;
-					flag4 = false;
 					flag5 = false;
+					flag = true;
+					flag2 = false;
+					flag3 = false;
 				}
 				else if (relCode == relStatus.Loyal)
 				{
 					this.myText2.color = Color.cyan;
 					this.myText2.text = "(" + InvInterface.loyalName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag2 = false;
-					flag3 = true;
-					flag4 = false;
 					flag5 = false;
+					flag = true;
+					flag2 = false;
+					flag3 = false;
 				}
 				else if (relCode == relStatus.Aligned)
 				{
 					this.myText2.color = Color.green;
 					this.myText2.text = "(" + InvInterface.alignedName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag2 = false;
-					flag3 = true;
-					flag4 = false;
 					flag5 = false;
+					flag = true;
+					flag2 = false;
+					flag3 = false;
 				}
 				else if (relCode == relStatus.Submissive)
 				{
 					this.myText2.color = Color.green;
 					this.myText2.text = "(" + InvInterface.submissiveName + ")";
 					this.myBackgroundRect = this.backgroundRect2;
-					flag2 = false;
-					flag3 = true;
-					flag4 = false;
 					flag5 = false;
+					flag = true;
+					flag2 = false;
+					flag3 = false;
 				}
 				else
 				{
 					this.myText2.text = string.Empty;
 					this.myBackgroundRect = this.backgroundRect;
-					flag2 = true;
+					flag5 = true;
+					flag = false;
+					flag2 = false;
 					flag3 = false;
-					flag4 = false;
-					flag5 = false;
 				}
 				if (this.otherAgent.statusEffects.StatusEffectList.Count > 0)
 				{
-					if (flag3)
+					if (flag)
 					{
 						this.myText3.color = Color.magenta;
 						if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
@@ -361,10 +362,10 @@ public class ObjectInfo : MonoBehaviour
 							this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
 						}
 						this.myBackgroundRect = this.backgroundRect3;
-						flag2 = false;
-						flag3 = false;
-						flag4 = true;
 						flag5 = false;
+						flag = false;
+						flag2 = true;
+						flag3 = false;
 					}
 					else
 					{
@@ -378,74 +379,74 @@ public class ObjectInfo : MonoBehaviour
 							this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
 						}
 						this.myBackgroundRect = this.backgroundRect2;
-						flag2 = false;
-						flag3 = true;
-						flag4 = false;
 						flag5 = false;
+						flag = true;
+						flag2 = false;
+						flag3 = false;
 					}
 				}
-				if (this.myAgent.enforcer && !flag)
+				if (this.myAgent.enforcer && !flag4)
 				{
-					if (flag4)
+					if (flag2)
 					{
 						this.myText4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 						this.myText4.text = "(" + InvInterface.guiltyName + ")";
 						this.myBackgroundRect = this.backgroundRect4;
+						flag5 = false;
+						flag = false;
 						flag2 = false;
-						flag3 = false;
-						flag4 = false;
-						flag5 = true;
+						flag3 = true;
 					}
-					else if (flag3)
+					else if (flag)
 					{
 						this.myText3.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 						this.myText3.text = "(" + InvInterface.guiltyName + ")";
 						this.myBackgroundRect = this.backgroundRect3;
-						flag2 = false;
-						flag3 = false;
-						flag4 = true;
 						flag5 = false;
+						flag = false;
+						flag2 = true;
+						flag3 = false;
 					}
 					else
 					{
 						this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
 						this.myText2.text = "(" + InvInterface.guiltyName + ")";
 						this.myBackgroundRect = this.backgroundRect2;
-						flag2 = false;
-						flag3 = true;
-						flag4 = false;
 						flag5 = false;
+						flag = true;
+						flag2 = false;
+						flag3 = false;
 					}
 				}
-				if (this.backgroundGo.activeSelf && !flag2)
+				if (this.backgroundGo.activeSelf && !flag5)
 				{
 					this.backgroundGo.SetActive(false);
 				}
-				else if (!this.backgroundGo.activeSelf && flag2)
+				else if (!this.backgroundGo.activeSelf && flag5)
 				{
 					this.backgroundGo.SetActive(true);
 				}
-				if (this.backgroundGo2.activeSelf && !flag3)
+				if (this.backgroundGo2.activeSelf && !flag)
 				{
 					this.backgroundGo2.SetActive(false);
 				}
-				else if (!this.backgroundGo2.activeSelf && flag3)
+				else if (!this.backgroundGo2.activeSelf && flag)
 				{
 					this.backgroundGo2.SetActive(true);
 				}
-				if (this.backgroundGo3.activeSelf && !flag4)
+				if (this.backgroundGo3.activeSelf && !flag2)
 				{
 					this.backgroundGo3.SetActive(false);
 				}
-				else if (!this.backgroundGo3.activeSelf && flag4)
+				else if (!this.backgroundGo3.activeSelf && flag2)
 				{
 					this.backgroundGo3.SetActive(true);
 				}
-				if (this.backgroundGo4.activeSelf && !flag5)
+				if (this.backgroundGo4.activeSelf && !flag3)
 				{
 					this.backgroundGo4.SetActive(false);
 				}
-				else if (!this.backgroundGo4.activeSelf && flag5)
+				else if (!this.backgroundGo4.activeSelf && flag3)
 				{
 					this.backgroundGo4.SetActive(true);
 				}
@@ -458,15 +459,15 @@ public class ObjectInfo : MonoBehaviour
 		this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y - 0.72f + this.curPosY, -8f);
 		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
 		float num = this.myTextRect.rect.width;
-		if (this.myTextRect2.rect.width > this.myTextRect.rect.width)
+		if (this.myTextRect2.rect.width > this.myTextRect.rect.width && (flag || flag2 || flag3))
 		{
 			num = this.myTextRect2.rect.width;
 		}
-		if (this.myTextRect3.rect.width > this.myTextRect.rect.width && this.myTextRect3.rect.width > this.myTextRect2.rect.width)
+		if (this.myTextRect3.rect.width > this.myTextRect.rect.width && this.myTextRect3.rect.width > this.myTextRect2.rect.width && (flag2 || flag3))
 		{
 			num = this.myTextRect3.rect.width;
 		}
-		if (this.myTextRect4.rect.width > this.myTextRect.rect.width && this.myTextRect4.rect.width > this.myTextRect2.rect.width && this.myTextRect4.rect.width > this.myTextRect3.rect.width)
+		if (this.myTextRect4.rect.width > this.myTextRect.rect.width && this.myTextRect4.rect.width > this.myTextRect2.rect.width && this.myTextRect4.rect.width > this.myTextRect3.rect.width && flag3)
 		{
 			num = this.myTextRect4.rect.width;
 		}

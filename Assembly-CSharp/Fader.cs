@@ -9,6 +9,8 @@ public class Fader : MonoBehaviour
 
 	public Image myImage;
 
+	public bool recentlyFadedOut;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -37,6 +39,7 @@ public class Fader : MonoBehaviour
 
 	public void FadeOut()
 	{
+		this.gc.mainGUI.invInterface.HideCursorText();
 		this.AddLetterboxSides();
 		this.gc.levelEnded = true;
 		base.GetComponent<Animator>().enabled = true;
@@ -58,6 +61,7 @@ public class Fader : MonoBehaviour
 
 	public void CurtainsClose()
 	{
+		this.gc.mainGUI.invInterface.HideCursorText();
 		this.AddLetterboxSides();
 		this.gc.levelEnded = true;
 		base.GetComponent<Animator>().enabled = true;
@@ -87,13 +91,26 @@ public class Fader : MonoBehaviour
 	public void FadedOut()
 	{
 		Debug.Log("FadedOut");
-		this.AddLetterboxSides();
-		this.gc.audioHandler.StopAllSounds();
-		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
-		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
-		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
-		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
-		this.gc.mainTimeScale = 1f;
+		if (!this.recentlyFadedOut)
+		{
+			base.StartCoroutine(this.RecentlyFadedOut());
+			this.AddLetterboxSides();
+			this.gc.audioHandler.StopAllSounds();
+			base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
+			this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
+			this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
+			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
+			this.gc.mainTimeScale = 1f;
+		}
+	}
+
+	private IEnumerator RecentlyFadedOut()
+	{
+		this.recentlyFadedOut = true;
+		yield return new WaitForSeconds(2f);
+		this.recentlyFadedOut = false;
+		Debug.Log("Set RecentlyFadedOut False");
+		yield break;
 	}
 
 	public void FadeSplit()

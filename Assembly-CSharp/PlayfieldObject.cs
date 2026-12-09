@@ -1858,8 +1858,10 @@ public class PlayfieldObject : NetworkBehaviour
 			ObjectReal myObjectReal = (ObjectReal)this;
 			this.removingObjectRealLate = true;
 			this.gc.objectRealListAnimatedSprite.Add(myObjectReal);
-			while (this.objectSprite.flashTime > 0f && this.onCamera)
+			int extraTime = 0;
+			while (this.objectSprite.flashTime > 0f && this.onCamera && extraTime < 10)
 			{
+				extraTime++;
 				yield return null;
 			}
 			this.objectSprite.flashTime = 0f;
