@@ -508,7 +508,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			component2.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
 			component2.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
 			component2.NetworkcurLevel = this.gc.sessionDataBig.curLevel;
-			Debug.LogError("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
 			component2.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 			component2.NetworklevelFeeling = this.gc.levelFeeling;
 			component2.NetworkcanalHoles = this.gc.canalHoles;

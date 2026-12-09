@@ -544,7 +544,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.nuggetSlot.gameObject.SetActive(false);
 			if (this.agent.statusEffects.hasTrait("MoreTraitChoices"))
 			{
-				this.numButtons = 5f;
+				this.numButtons = 6f;
 			}
 			else
 			{
@@ -739,7 +739,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 							num5++;
 						}
-						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.notActive || !this.CanHaveTrait(unlock2)) && num5 < 500);
+						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.notActive || !unlock2.agents.Contains(this.agent.agentName) || !this.CanHaveTrait(unlock2)) && num5 < 500);
 					}
 				}
 				else
@@ -839,10 +839,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_199C:
+			IL_19B8:
 			num4++;
 			continue;
-			goto IL_199C;
+			goto IL_19B8;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))

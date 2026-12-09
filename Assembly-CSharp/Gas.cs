@@ -31,6 +31,8 @@ public class Gas : PlayfieldObject
 
 	public float timeUntilCheck;
 
+	public ObjectReal sourceObject;
+
 	[SyncVar]
 	public bool destroying;
 
@@ -63,6 +65,7 @@ public class Gas : PlayfieldObject
 		this.Networkdestroying = false;
 		this.clientDestroyed = false;
 		this.NetworkparticlesFading = false;
+		this.sourceObject = null;
 		this.NetworkgasEffect = string.Empty;
 		if (!this.gc.serverPlayer)
 		{
@@ -173,10 +176,9 @@ public class Gas : PlayfieldObject
 				{
 					this.timeLeft -= Time.deltaTime;
 				}
-				if (this.timeLeft <= 0f && this.particles != null)
+				if (this.timeLeft <= 0f)
 				{
-					this.particles.GetComponent<ParticleSystem>().Stop();
-					base.StartCoroutine(this.ParticlesFaded());
+					this.StopGas();
 				}
 			}
 		}
@@ -184,6 +186,15 @@ public class Gas : PlayfieldObject
 		{
 			this.clientDestroyed = true;
 			this.timeLeft = 0f;
+			this.particles.GetComponent<ParticleSystem>().Stop();
+			base.StartCoroutine(this.ParticlesFaded());
+		}
+	}
+
+	public void StopGas()
+	{
+		if (this.particles != null)
+		{
 			this.particles.GetComponent<ParticleSystem>().Stop();
 			base.StartCoroutine(this.ParticlesFaded());
 		}

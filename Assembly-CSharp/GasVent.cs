@@ -7,7 +7,14 @@ using UnityEngine.Networking;
 
 public class GasVent : ObjectReal
 {
+	[SyncVar]
 	public bool releasedGas;
+
+	[SyncVar]
+	public bool stoppedGas;
+
+	[SyncVar]
+	public bool constantSpew;
 
 	public List<string> contents = new List<string>();
 
@@ -53,7 +60,7 @@ public class GasVent : ObjectReal
 					GasVent gasVent = (GasVent)this.gc.objectRealList[i];
 					if (text == "Yes")
 					{
-						gasVent.extraVar = 1;
+						gasVent.NetworkconstantSpew = true;
 					}
 					gasVent.fumigationSelected = true;
 				}
@@ -69,7 +76,7 @@ public class GasVent : ObjectReal
 				}
 			}
 		}
-		if (this.extraVar == 1)
+		if (this.constantSpew && this.gc.serverPlayer)
 		{
 			bool flag = false;
 			if (this.initialContents != string.Empty && this.initialContents != null)
@@ -105,7 +112,7 @@ public class GasVent : ObjectReal
 					}
 				}
 			}
-			this.releasedGas = true;
+			this.NetworkreleasedGas = true;
 			this.Operate(null);
 		}
 	}
@@ -140,7 +147,7 @@ public class GasVent : ObjectReal
 	{
 		base.Trap(myAgent);
 		this.contents.Add("Poisoned");
-		this.releasedGas = true;
+		this.NetworkreleasedGas = true;
 		this.Operate(myAgent);
 	}
 
@@ -153,7 +160,7 @@ public class GasVent : ObjectReal
 	{
 		Gas gas = this.gc.spawnerMain.SpawnGas(this, this.tr.position, this.contents, myAgent);
 		gas.syringe = this.syringe;
-		if (this.extraVar == 1)
+		if (this.constantSpew)
 		{
 			gas.neverGoAway = true;
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
@@ -164,8 +171,61 @@ public class GasVent : ObjectReal
 		}
 	}
 
+	public void TurnOffGas()
+	{
+		for (int i = 0; i < this.gc.gasesList.Count; i++)
+		{
+			if (this.gc.gasesList[i].sourceObject == this)
+			{
+				this.gc.gasesList[i].neverGoAway = false;
+				this.gc.gasesList[i].StopGas();
+			}
+		}
+		this.gc.audioHandler.Stop(this, this.ambientAudio);
+		this.NetworkstoppedGas = true;
+	}
+
 	private void UNetVersion()
 	{
+	}
+
+	public bool NetworkreleasedGas
+	{
+		get
+		{
+			return this.releasedGas;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.releasedGas, 1048576U);
+		}
+	}
+
+	public bool NetworkstoppedGas
+	{
+		get
+		{
+			return this.stoppedGas;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.stoppedGas, 2097152U);
+		}
+	}
+
+	public bool NetworkconstantSpew
+	{
+		get
+		{
+			return this.constantSpew;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.constantSpew, 4194304U);
+		}
 	}
 
 	public string NetworkinitialContents
@@ -177,7 +237,7 @@ public class GasVent : ObjectReal
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.initialContents, 1048576U);
+			base.SetSyncVar<string>(value, ref this.initialContents, 8388608U);
 		}
 	}
 
@@ -186,11 +246,41 @@ public class GasVent : ObjectReal
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
+			writer.Write(this.releasedGas);
+			writer.Write(this.stoppedGas);
+			writer.Write(this.constantSpew);
 			writer.Write(this.initialContents);
 			return true;
 		}
 		bool flag2 = false;
 		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.releasedGas);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.stoppedGas);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.constantSpew);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
 		{
 			if (!flag2)
 			{
@@ -211,11 +301,26 @@ public class GasVent : ObjectReal
 		base.OnDeserialize(reader, initialState);
 		if (initialState)
 		{
+			this.releasedGas = reader.ReadBoolean();
+			this.stoppedGas = reader.ReadBoolean();
+			this.constantSpew = reader.ReadBoolean();
 			this.initialContents = reader.ReadString();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
+		{
+			this.releasedGas = reader.ReadBoolean();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.stoppedGas = reader.ReadBoolean();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.constantSpew = reader.ReadBoolean();
+		}
+		if ((num & 8388608) != 0)
 		{
 			this.initialContents = reader.ReadString();
 		}

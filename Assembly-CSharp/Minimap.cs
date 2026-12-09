@@ -226,7 +226,7 @@ public class Minimap : MonoBehaviour
 					this.canvasGroup.alpha = 1f;
 				}
 			}
-			else if (this.gc.coopMode && (this.gc.splitScreenMode == "Split" || this.gc.splitScreen))
+			else if (this.gc.coopMode && ((this.gc.splitScreenMode == "Split" && this.gc.ghostPlayer == null) || this.gc.splitScreen))
 			{
 				base.transform.localPosition = new Vector3(0f, this.originalPosition.y, this.originalPosition.z);
 				base.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -432,10 +432,21 @@ public class Minimap : MonoBehaviour
 		}
 	}
 
+	public void UpdateMiniMapTileLight(int x, int y)
+	{
+		Color gray = Color.gray;
+		this.texture.SetPixel(x, y, gray);
+	}
+
 	public void UpdateMiniMapTile(int x, int y)
 	{
 		Color gray = Color.gray;
 		this.texture.SetPixel(x, y, gray);
+		this.ApplyMinimapTexture();
+	}
+
+	public void ApplyMinimapTexture()
+	{
 		this.texture.Apply();
 		Sprite sprite = Sprite.Create(this.texture, new Rect(0f, 0f, 160f, 160f), new Vector2(0f, 0f), 0.1f);
 		this.image.sprite = sprite;

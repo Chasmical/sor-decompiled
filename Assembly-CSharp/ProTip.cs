@@ -299,7 +299,7 @@ public class ProTip : MonoBehaviour
 			}
 			else
 			{
-				SceneManager.LoadSceneAsync("MainGame");
+				SceneManager.LoadScene("BetweenLevels");
 			}
 		}
 		else

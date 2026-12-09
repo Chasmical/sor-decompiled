@@ -116,7 +116,8 @@ namespace Google2u
 			"LoadCharacterTitle", "OnlyPasswordProtected", "LeaveWeaponsBehind", "UseWrenchToDeactivate", "AllAccessAlarmButton", "HackTeleporterParameters", "MugMoney", "MugItem", "MugSlave", "MakeOffering",
 			"PayEntranceFee", "SignUpToFight", "PayOutFight", "BecomeUpperCruster", "TinyBuildPresents", "AGameBy", "LevelFeelingZombies_Name_Chinese", "PlayBadMusic", "PlayBadMusic2", "SpinRecords",
 			"JukeboxPlay", "HackJukebox", "ShuttingDown", "HackPowerBox", "ShutDownPowerBox", "FourPlayerCameraButton_Instr", "PoolRewards1", "PoolRewards2", "PoolRewards3", "PoolTraits1",
-			"PoolTraits2", "PoolTraits3", "AddToPool", "RemoveFromPool", "TrackpadModeButton", "TrackpadModeButton_Instr", "ShowPlayerIdentifierButton", "ShowPlayerIdentifierButton_Instr", "TimerOnButton", "TimerOnButton_Instr"
+			"PoolTraits2", "PoolTraits3", "AddToPool", "RemoveFromPool", "TrackpadModeButton", "TrackpadModeButton_Instr", "ShowPlayerIdentifierButton", "ShowPlayerIdentifierButton_Instr", "TimerOnButton", "TimerOnButton_Instr",
+			"TurnOffGas", "fdfbvbvb"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1278,7 +1279,9 @@ namespace Google2u
 			ShowPlayerIdentifierButton,
 			ShowPlayerIdentifierButton_Instr,
 			TimerOnButton,
-			TimerOnButton_Instr
+			TimerOnButton_Instr,
+			TurnOffGas,
+			fdfbvbvb
 		}
 	}
 }

@@ -88,6 +88,8 @@ public class TileInfo : MonoBehaviour
 
 	private bool endOfFrameBuild;
 
+	private List<Vector2> minimapUpdates = new List<Vector2>();
+
 	private bool justSettingUpWindow;
 
 	public bool cantRegen;
@@ -1901,10 +1903,14 @@ public class TileInfo : MonoBehaviour
 		{
 			this.PrisonWallDownCheck(x, y);
 		}
-		if (this.gc.loadComplete && !this.endOfFrameBuild)
+		if (this.gc.loadComplete)
 		{
-			this.endOfFrameBuild = true;
-			base.StartCoroutine(this.BuildAtEndOfFrame(x, y));
+			this.minimapUpdates.Add(new Vector2((float)x, (float)y));
+			if (!this.endOfFrameBuild)
+			{
+				this.endOfFrameBuild = true;
+				base.StartCoroutine(this.BuildAtEndOfFrame(x, y));
+			}
 		}
 		this.DirtyWalls();
 	}
@@ -1915,7 +1921,15 @@ public class TileInfo : MonoBehaviour
 		this.tilemapWalls.Build();
 		this.tilemapWallTops.Build();
 		this.tilemapShadows.Build();
-		this.gc.minimap.UpdateMiniMapTile(x, y);
+		if (this.minimapUpdates.Count > 0)
+		{
+			for (int i = 0; i < this.minimapUpdates.Count; i++)
+			{
+				this.gc.minimap.UpdateMiniMapTileLight((int)this.minimapUpdates[i].x, (int)this.minimapUpdates[i].y);
+			}
+			this.gc.minimap.ApplyMinimapTexture();
+			this.minimapUpdates.Clear();
+		}
 		this.endOfFrameBuild = false;
 		yield break;
 	}

@@ -83,10 +83,10 @@ public class InterfaceTarget : MonoBehaviour
 		}
 		while (canContinue)
 		{
-			float vectorX = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1];
-			float vectorY = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1];
+			float vectorX = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
+			float vectorY = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
 			Vector2 stickInput = new Vector2(vectorX, vectorY);
-			this.tr.position = this.tr.position + new Vector3(stickInput.x * 10f, stickInput.y * 10f, 0f);
+			this.tr.localPosition = this.tr.localPosition + new Vector3(stickInput.x * 23f, stickInput.y * 23f, 0f);
 			if (this.tr.localPosition.x > 960f)
 			{
 				this.tr.localPosition = new Vector3(960f, this.tr.localPosition.y, this.tr.localPosition.z);
@@ -146,38 +146,41 @@ public class InterfaceTarget : MonoBehaviour
 					if (collider2D.tag == "QuestMarkerSmall")
 					{
 						QuestMarkerSmall component = collider2D.GetComponent<QuestMarkerSmall>();
-						this.gc.mainGUI.invInterface.ShowCursorText(component.markerName);
-						showingCursorText = true;
-						component.highlighted = true;
-						if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
+						if (component.minimapBig)
 						{
-							string text = component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
-							if (text == "Yes")
+							this.gc.mainGUI.invInterface.ShowCursorText(component.markerName);
+							showingCursorText = true;
+							component.highlighted = true;
+							if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
 							{
-								this.myImage.sprite = InterfaceTarget.highlightedSprite;
-								if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
+								string text = component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
+								if (text == "Yes")
 								{
-									component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, false);
+									this.myImage.sprite = InterfaceTarget.highlightedSprite;
+									if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
+									{
+										component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, false);
+									}
+								}
+								else
+								{
+									this.myImage.sprite = InterfaceTarget.negativeSprite;
+									this.gc.mainGUI.invInterface.ShowCursorText(component.markerName, text);
+									showingCursorText = true;
+									if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
+									{
+										this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
+									}
 								}
 							}
 							else
 							{
 								this.myImage.sprite = InterfaceTarget.negativeSprite;
-								this.gc.mainGUI.invInterface.ShowCursorText(component.markerName, text);
-								showingCursorText = true;
 								if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
 								{
 									this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
+									this.gc.mainGUI.questSheetScript.FlashTeleportMessage();
 								}
-							}
-						}
-						else
-						{
-							this.myImage.sprite = InterfaceTarget.negativeSprite;
-							if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
-							{
-								this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
-								this.gc.mainGUI.questSheetScript.FlashTeleportMessage();
 							}
 						}
 					}

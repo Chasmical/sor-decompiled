@@ -1752,6 +1752,8 @@ public class CameraScript : MonoBehaviour
 						this.player4Blocker.enabled = false;
 						this.gc.splitScreen = false;
 						this.ChangeLayers();
+						this.gc.cameraScript.actualCamera.ZoomFactor = 0.49999997f;
+						this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 					}

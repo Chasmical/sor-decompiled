@@ -521,7 +521,7 @@ public class LoadLevel : MonoBehaviour
 				if (!this.gc.serverPlayer)
 				{
 					this.gc.sessionDataBig.curLevel = this.gc.playerAgent.objectMultExtra.curLevel;
-					Debug.LogError("CURLEVEL CLIENT ONLY_6: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL CLIENT ONLY_6: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.objectMultExtra.curLevelEndless;
 				}
 				GameObject homeBase = this.gc.chunkLoad.homeBase;
@@ -603,20 +603,20 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.playerAgent.objectMultExtra.curLevel == -1)
 					{
-						Debug.LogError("Waiting for proper level number from server");
+						Debug.Log("Waiting for proper level number from server");
 						while (this.gc.playerAgent.objectMultExtra.curLevel == -1)
 						{
 							yield return null;
 						}
 					}
 					this.gc.sessionDataBig.curLevel = this.gc.playerAgent.objectMultExtra.curLevel;
-					Debug.LogError("CURLEVEL CLIENT ONLY_7: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL CLIENT ONLY_7: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.objectMultExtra.curLevelEndless;
 				}
 				else if (this.gc.sessionDataBig.curLevel == 0)
 				{
 					this.gc.sessionDataBig.curLevel = 1;
-					Debug.LogError("CURLEVEL SERVER ONLY_8: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL SERVER ONLY_8: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = 1;
 				}
 				this.SetLevelTheme();
@@ -6772,13 +6772,13 @@ public class LoadLevel : MonoBehaviour
 		if ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && ((!this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 12)))
 		{
 			this.gc.sessionDataBig.curLevel = 1;
-			Debug.LogError("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
 		}
 		else
 		{
 			this.gc.sessionDataBig.curLevel++;
-			Debug.LogError("CURLEVEL_10: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_10: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
 		}
 	}
@@ -6840,7 +6840,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.audioHandler.MusicFade();
 			this.gc.alienFX.ReturnToNormal();
 			this.gc.mainGUI.fader.GetComponent<Fader>().CurtainsClose();
-			this.gc.mainTimeScale = 0f;
+			this.gc.SetTimeScaleZero();
 		}
 	}
 
@@ -6964,7 +6964,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.gc.sessionDataBig.curLevel = myLevel;
-		Debug.LogError("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel);
+		Debug.Log("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = myLevel;
 		if (this.gc.sessionDataBig.dailyRun)
 		{
@@ -7160,7 +7160,7 @@ public class LoadLevel : MonoBehaviour
 	public void QuitToMainMenuClearStuff()
 	{
 		this.gc.sessionDataBig.curLevel = 0;
-		Debug.LogError("CURLEVEL_12: " + this.gc.sessionDataBig.curLevel);
+		Debug.Log("CURLEVEL_12: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 0;
 		this.gc.sessionDataBig.elevatorLevel = -1;
 		this.gc.sessionData.ClearData();

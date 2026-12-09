@@ -164,12 +164,17 @@ public class Computer : ObjectReal
 		}
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.objectRealDic)
 		{
-			if (keyValuePair2.Value != null && keyValuePair2.Value.objectName == "GasVent" && (this.startingChunk == keyValuePair2.Value.startingChunk || (this.startingSector == keyValuePair2.Value.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			if (keyValuePair2.Value != null && keyValuePair2.Value.objectName == "GasVent" && (this.startingChunk == keyValuePair2.Value.startingChunk || (this.startingSector == keyValuePair2.Value.startingSector && this.startingSector != 0)))
 			{
 				GasVent gasVent = (GasVent)keyValuePair2.Value;
-				if (!gasVent.releasedGas)
+				if (this.interactingAgent.statusEffects.hasTrait("TechExpert") && !gasVent.releasedGas)
 				{
 					this.buttons.Add("ReleaseGas");
+					break;
+				}
+				if (gasVent.constantSpew && !gasVent.stoppedGas)
+				{
+					this.buttons.Add("TurnOffGas");
 					break;
 				}
 			}
@@ -295,6 +300,10 @@ public class Computer : ObjectReal
 			base.RefreshButtons();
 			return;
 		}
+		case "TurnOffGas":
+			this.TurnOffGas(this.interactingAgent);
+			base.RefreshButtons();
+			return;
 		case "OpenTrapDoors":
 			this.OpenTrapDoors(this.interactingAgent);
 			base.RefreshButtons();
@@ -435,7 +444,7 @@ public class Computer : ObjectReal
 				{
 					GasVent gasVent = (GasVent)keyValuePair.Value;
 					gasVent.contents.Add("Poisoned");
-					gasVent.releasedGas = true;
+					gasVent.NetworkreleasedGas = true;
 				}
 			}
 			base.SwitchLinkOperate("GasVents", null, causerAgent);
@@ -444,6 +453,29 @@ public class Computer : ObjectReal
 		else
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "ReleaseGas");
+		}
+	}
+
+	public void TurnOffGas(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			{
+				if (keyValuePair.Value.objectName == "GasVent" && this.startingChunk == keyValuePair.Value.startingChunk)
+				{
+					GasVent gasVent = (GasVent)keyValuePair.Value;
+					if (!gasVent.stoppedGas)
+					{
+						gasVent.TurnOffGas();
+					}
+				}
+			}
+			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffGas");
 		}
 	}
 
@@ -555,17 +587,18 @@ public class Computer : ObjectReal
 		{
 			if (Computer.<>f__switch$map54 == null)
 			{
-				Computer.<>f__switch$map54 = new Dictionary<string, int>(9)
+				Computer.<>f__switch$map54 = new Dictionary<string, int>(10)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
 					{ "PoisonWater", 2 },
 					{ "ReleaseGas", 3 },
-					{ "OpenTrapDoors", 4 },
-					{ "OperateCrushers", 5 },
-					{ "TurnOffSecuritySystem", 6 },
-					{ "TurnOnSecuritySystem", 7 },
-					{ "UnlockSafe", 8 }
+					{ "TurnOffGas", 4 },
+					{ "OpenTrapDoors", 5 },
+					{ "OperateCrushers", 6 },
+					{ "TurnOffSecuritySystem", 7 },
+					{ "TurnOnSecuritySystem", 8 },
+					{ "UnlockSafe", 9 }
 				};
 			}
 			int num;
@@ -586,18 +619,21 @@ public class Computer : ObjectReal
 					this.ReleaseGas(causerAgent);
 					break;
 				case 4:
-					this.OpenTrapDoors(causerAgent);
+					this.TurnOffGas(causerAgent);
 					break;
 				case 5:
-					this.OperateCrushers(causerAgent);
+					this.OpenTrapDoors(causerAgent);
 					break;
 				case 6:
-					this.TurnOffSecuritySystem(causerAgent);
+					this.OperateCrushers(causerAgent);
 					break;
 				case 7:
-					this.TurnOnSecuritySystem(causerAgent);
+					this.TurnOffSecuritySystem(causerAgent);
 					break;
 				case 8:
+					this.TurnOnSecuritySystem(causerAgent);
+					break;
+				case 9:
 					this.UnlockSafe(causerAgent);
 					break;
 				}

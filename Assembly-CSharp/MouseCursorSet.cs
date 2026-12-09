@@ -104,6 +104,10 @@ public class MouseCursorSet : MonoBehaviour
 		{
 			this.SetCursor("Normal");
 		}
+		else if (this.gc.menuGUI.onMenu)
+		{
+			this.SetCursor("Normal");
+		}
 		else if (this.mainGUI.showingTarget)
 		{
 			if (!this.mainGUI.invInterface.cursorHighlight)

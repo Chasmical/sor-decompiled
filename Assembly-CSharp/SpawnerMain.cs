@@ -1619,6 +1619,7 @@ public class SpawnerMain : MonoBehaviour
 		gas.NetworkgasEffect = contents[0];
 		gas.NetworkgasParticlesPosition = sourceObject.tr.position;
 		gas.SetParticles();
+		gas.sourceObject = (ObjectReal)sourceObject;
 		gas.NetworkstartingChunk = sourceObject.startingChunk;
 		gas.startingChunkReal = sourceObject.startingChunkReal;
 		if (gas.startingChunkReal == null)
@@ -3470,7 +3471,10 @@ public class SpawnerMain : MonoBehaviour
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			agent.agentHealthBar.ChangeHealth(false, false);
+			if (this.gc.levelType == "Normal")
+			{
+				agent.agentHealthBar.ChangeHealth(false, false);
+			}
 			objectInfo.otherAgent = agent;
 			objectInfo.objectReal = null;
 		}

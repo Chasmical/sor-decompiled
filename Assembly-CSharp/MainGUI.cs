@@ -208,9 +208,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public List<RaycastResult> HITS = new List<RaycastResult>();
 
-	private bool alreadyPressing;
+	public bool alreadyPressing;
 
-	private bool alreadyPressing2;
+	public bool alreadyPressing2;
 
 	private void Awake()
 	{
@@ -583,6 +583,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.HideCharacterCreation();
 		}
+		this.showingInterface = false;
 	}
 
 	public void ToggleInventory()
@@ -1261,7 +1262,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowMinimap()
 	{
-		if (!this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && !(this.gc.splitScreenMode == "Split")) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
+		if (!this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && (!(this.gc.splitScreenMode == "Split") || !(this.gc.ghostPlayer == null))) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && (!(this.gc.splitScreenModeFourPlayer == "Split") || !(this.gc.ghostPlayer == null)))))
 		{
 			this.gc.mainGUI.openedMinimap = true;
 			this.gc.minimap.go.SetActive(true);
@@ -1271,7 +1272,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideMinimap(bool teleportClose)
 	{
-		if (this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && !(this.gc.splitScreenMode == "Split")) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
+		if (this.gc.mainGUI.openedMinimap && (this.gc.sessionDataBig.minimapSetting != "AlwaysOn" || (this.gc.coopMode && !this.gc.splitScreen && (!(this.gc.splitScreenMode == "Split") || !(this.gc.ghostPlayer == null))) || (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && (!(this.gc.splitScreenModeFourPlayer == "Split") || !(this.gc.ghostPlayer == null)))))
 		{
 			bool flag = true;
 			if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen)
@@ -1357,7 +1358,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			this.gc.playerControl.pressedInteractTime[0] = 0f;
 			this.gc.playerControl.pressedInteractTime[1] = 0f;
-			if ((!this.gc.coopMode || (!this.gc.splitScreen && !(this.gc.splitScreenMode == "Split"))) && (!this.gc.fourPlayerMode || (!this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
+			if ((!this.gc.coopMode || (!this.gc.splitScreen && (!(this.gc.splitScreenMode == "Split") || !(this.gc.ghostPlayer == null)))) && (!this.gc.fourPlayerMode || (!this.gc.sessionDataBig.threePlayer && !this.gc.splitScreen && !(this.gc.splitScreenModeFourPlayer == "Split"))))
 			{
 				this.gc.mainGUI.openedMinimap = false;
 				this.gc.mainGUI.StartCoroutine(this.HideInterfaceAnim("Minimap"));
@@ -2853,7 +2854,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						this.gc.playerAgent4.mainGUI.noGameplayControl = true;
 					}
 				}
-				this.gc.mainTimeScale = 0f;
+				this.gc.SetTimeScaleZero();
 				this.gc.playerControl.cantPressGameplayButtons = 1;
 			}
 			this.gc.playerAgent.mainGUI.invInterface.tooltipCanvas.enabled = false;
@@ -2889,7 +2890,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			if (!this.gc.multiplayerMode)
 			{
-				this.gc.mainTimeScale = 0f;
+				this.gc.SetTimeScaleZero();
 			}
 			this.gc.playerControl.cantPressGameplayButtons = 1;
 			this.gc.playerAgent.mainGUI.invInterface.tooltipCanvas.enabled = false;
@@ -4687,33 +4688,36 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.invInterface.transparentInventory = false;
 				}
-				if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+				else if ((this.openedQuestSheet && this.alreadyPressing && !this.alreadyPressing2) || (!this.alreadyPressing && !this.alreadyPressing2))
 				{
-					if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
+					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
-							Selectable selectable = this.findSelectable("N");
-							if (this.curSelected != selectable)
+							if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 							{
-								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								Selectable selectable = this.findSelectable("N");
+								if (this.curSelected != selectable)
+								{
+									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								}
+								if (this.curSelected != selectable)
+								{
+									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								}
+								this.curSelected = selectable;
+								this.CharacterCreationCurSelected();
 							}
-							if (this.curSelected != selectable)
-							{
-								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-							}
-							this.curSelected = selectable;
-							this.CharacterCreationCurSelected();
 						}
 					}
-				}
-				else if (this.openedQuestSheet)
-				{
-				}
-				if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
-				{
-					this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
-					this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					else if (this.openedQuestSheet)
+					{
+					}
+					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
+					{
+						this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
+						this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					}
 				}
 			}
 			if (this.dPadDir("S"))
@@ -4722,30 +4726,33 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.invInterface.transparentInventory = false;
 				}
-				if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+				else if ((this.openedQuestSheet && this.alreadyPressing && !this.alreadyPressing2) || (!this.alreadyPressing && !this.alreadyPressing2))
 				{
-					if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
+					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedScrollingMenu && this.scrollingMenuScript.agent == this.agent) || (this.openedCharacterCreation && this.characterCreationScript.agent == this.agent) || (this.openedScrollingMenuPersonal && this.scrollingMenuPersonalScript.agent == this.agent) || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
-							Selectable selectable2 = this.findSelectable("S");
-							if (this.curSelected != selectable2)
+							if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 							{
-								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								Selectable selectable2 = this.findSelectable("S");
+								if (this.curSelected != selectable2)
+								{
+									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								}
+								this.curSelected = selectable2;
+								this.CharacterCreationCurSelected();
 							}
-							this.curSelected = selectable2;
-							this.CharacterCreationCurSelected();
 						}
 					}
-				}
-				else if (this.openedQuestSheet)
-				{
-				}
-				this.invInterface.transparentInventory = false;
-				if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
-				{
-					this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
-					this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					else if (this.openedQuestSheet)
+					{
+					}
+					this.invInterface.transparentInventory = false;
+					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
+					{
+						this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
+						this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					}
 				}
 			}
 			if (this.dPadDir("W"))
@@ -4754,30 +4761,33 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.invInterface.transparentInventory = false;
 				}
-				if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+				else if ((this.openedQuestSheet && this.alreadyPressing && !this.alreadyPressing2) || (!this.alreadyPressing && !this.alreadyPressing2))
 				{
-					if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedCharacterCreation || this.characterCreationScript.selectedSpace == "CancelPrompt" || this.characterCreationScript.selectedSpace == "SavePrompt" || this.characterCreationScript.selectedSpace == "DeletePrompt")
+						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 						{
-							Selectable selectable3 = this.findSelectable("W");
-							if (this.curSelected != selectable3)
+							if (!this.openedCharacterCreation || this.characterCreationScript.selectedSpace == "CancelPrompt" || this.characterCreationScript.selectedSpace == "SavePrompt" || this.characterCreationScript.selectedSpace == "DeletePrompt")
 							{
-								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								Selectable selectable3 = this.findSelectable("W");
+								if (this.curSelected != selectable3)
+								{
+									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								}
+								this.curSelected = selectable3;
+								this.CharacterCreationCurSelected();
 							}
-							this.curSelected = selectable3;
-							this.CharacterCreationCurSelected();
 						}
 					}
-				}
-				else if (this.openedQuestSheet)
-				{
-				}
-				this.invInterface.transparentInventory = false;
-				if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
-				{
-					this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
-					this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					else if (this.openedQuestSheet)
+					{
+					}
+					this.invInterface.transparentInventory = false;
+					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
+					{
+						this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
+						this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					}
 				}
 			}
 			if (this.dPadDir("E"))
@@ -4786,30 +4796,33 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.invInterface.transparentInventory = false;
 				}
-				if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
+				else if ((this.openedQuestSheet && this.alreadyPressing && !this.alreadyPressing2) || (!this.alreadyPressing && !this.alreadyPressing2))
 				{
-					if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+					if (this.openedInventory || this.agent.worldSpaceGUI.openedObjectButtons || this.agent.worldSpaceGUI.openedUseOn || (this.openedCharacterSelect && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 					{
-						if (!this.openedCharacterCreation || this.characterCreationScript.selectedSpace == "CancelPrompt" || this.characterCreationScript.selectedSpace == "SavePrompt" || this.characterCreationScript.selectedSpace == "DeletePrompt")
+						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 						{
-							Selectable selectable4 = this.findSelectable("E");
-							if (this.curSelected != selectable4)
+							if (!this.openedCharacterCreation || this.characterCreationScript.selectedSpace == "CancelPrompt" || this.characterCreationScript.selectedSpace == "SavePrompt" || this.characterCreationScript.selectedSpace == "DeletePrompt")
 							{
-								this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								Selectable selectable4 = this.findSelectable("E");
+								if (this.curSelected != selectable4)
+								{
+									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+								}
+								this.curSelected = selectable4;
+								this.CharacterCreationCurSelected();
 							}
-							this.curSelected = selectable4;
-							this.CharacterCreationCurSelected();
 						}
 					}
-				}
-				else if (this.openedQuestSheet)
-				{
-				}
-				this.invInterface.transparentInventory = false;
-				if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
-				{
-					this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
-					this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					else if (this.openedQuestSheet)
+					{
+					}
+					this.invInterface.transparentInventory = false;
+					if (this.curSelected != null && !this.openedCharacterCreation && this.openedCharacterSelect && this.curSelected.GetComponent<InvSlot>() != null && !this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1])
+					{
+						this.characterSelectScript.SetupSlotAgent(48, this.curSelected.GetComponent<InvSlot>().characterSelectType, this.agent);
+						this.characterSelectScript.slotAgentAnimator[this.agent.isPlayer - 1].Play("SlotAgentUp", 0, 0f);
+					}
 				}
 			}
 			if (this.alreadyPressing)
@@ -4824,6 +4837,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					this.alreadyPressing = false;
 					this.alreadyPressing2 = false;
 				}
+			}
+			else
+			{
+				this.alreadyPressing2 = false;
 			}
 			if (this.openedInventory || this.agent.worldSpaceGUI.openedUseOn)
 			{

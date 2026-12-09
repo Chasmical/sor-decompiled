@@ -72,6 +72,7 @@ public class PauseFreeCamera : MonoBehaviour
 			this.originalCameraRotation = base.transform.localRotation;
 			this.originalCameraPos = base.transform.localPosition;
 			Time.timeScale = 0f;
+			this.gc.playerControl.StopVibration();
 			this.usingPauseFreeCamera = true;
 		}
 	}
@@ -81,6 +82,7 @@ public class PauseFreeCamera : MonoBehaviour
 		Time.timeScale = 0.9f;
 		yield return null;
 		Time.timeScale = 0f;
+		this.gc.playerControl.StopVibration();
 		yield break;
 	}
 

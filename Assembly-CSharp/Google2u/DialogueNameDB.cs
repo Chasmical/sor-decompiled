@@ -66,9 +66,10 @@ namespace Google2u
 			"UpperCruster_Interact_1", "UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5", "UpperCruster_FleeDanger_1",
 			"UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4", "Athlete_AskToStartFight", "Athlete_AskToStartFightMultiple",
 			"Athlete_CanStartArenaFight", "Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete", "NA_BecameUpperCruster",
-			"NA_AlreadyUpperCruster", "NA_LikeMusic_1", "NA_LikeMusic_2", "NA_LikeMusic_3", "NA_LikeMusic_4", "NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1",
-			"NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3", "NA_ReallyHateMusic_4", "NA_CheerFight_1", "NA_CheerFight_2", "NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3",
-			"NA_CheerFightOver_4", "Musician_Interact_1", "Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords", "NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "fdfds"
+			"NA_AlreadyUpperCruster", "NA_WontJoinA", "NA_WontJoinB", "NA_WontJoinC", "NA_WontJoinD", "NA_WontJoinE", "NA_LikeMusic_1", "NA_LikeMusic_2", "NA_LikeMusic_3", "NA_LikeMusic_4",
+			"NA_HateMusic_1", "NA_HateMusic_2", "NA_HateMusic_3", "NA_HateMusic_4", "NA_ReallyHateMusic_1", "NA_ReallyHateMusic_2", "NA_ReallyHateMusic_3", "NA_ReallyHateMusic_4", "NA_CheerFight_1", "NA_CheerFight_2",
+			"NA_CheerFight_3", "NA_CheerFight_4", "NA_CheerFightOver_1", "NA_CheerFightOver_2", "NA_CheerFightOver_3", "NA_CheerFightOver_4", "Musician_Interact_1", "Musician_DontTouchTurntables", "NA_SpeakersBusted", "NA_AlreadySpunRecords",
+			"NA_JukeboxAlreadyPlaying", "Clerk_Interact_1", "Soldier_WontJoinA", "Soldier_WontJoinC", "Soldier_WontJoinD", "Soldier_WontJoinE"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -722,6 +723,11 @@ namespace Google2u
 			Bouncer_TalkToAthlete,
 			NA_BecameUpperCruster,
 			NA_AlreadyUpperCruster,
+			NA_WontJoinA,
+			NA_WontJoinB,
+			NA_WontJoinC,
+			NA_WontJoinD,
+			NA_WontJoinE,
 			NA_LikeMusic_1,
 			NA_LikeMusic_2,
 			NA_LikeMusic_3,
@@ -748,7 +754,10 @@ namespace Google2u
 			NA_AlreadySpunRecords,
 			NA_JukeboxAlreadyPlaying,
 			Clerk_Interact_1,
-			fdfds
+			Soldier_WontJoinA,
+			Soldier_WontJoinC,
+			Soldier_WontJoinD,
+			Soldier_WontJoinE
 		}
 	}
 }

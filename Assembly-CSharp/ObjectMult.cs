@@ -6705,7 +6705,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			break;
 		case "/invite":
-			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+			if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && SteamManager.Initialized)
 			{
 				SteamFriends.ActivateGameOverlay("LobbyInvite");
 			}

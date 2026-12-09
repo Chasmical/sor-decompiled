@@ -1162,7 +1162,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!this.gc.multiplayerMode && (this.gc.sessionDataBig.startedGame || this.gc.debugMode))
 		{
-			this.gc.mainTimeScale = 0f;
+			this.gc.SetTimeScaleZero();
 		}
 		else
 		{
@@ -3250,7 +3250,15 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.player1Controller == "Keyboard")
 		{
-			this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player1Button").GetComponent<CustomButton>().onClick.Invoke();
+			GameObject gameObject = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player0Button").gameObject;
+			GameObject gameObject2 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player1Button").gameObject;
+			GameObject gameObject3 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player2Button").gameObject;
+			GameObject gameObject4 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player3Button").gameObject;
+			gameObject2.GetComponent<CustomButton>().onClick.Invoke();
+			gameObject.SetActive(false);
+			gameObject4.transform.position = gameObject3.transform.position;
+			gameObject3.transform.position = gameObject2.transform.position;
+			gameObject2.transform.position = gameObject.transform.position;
 		}
 		else
 		{
@@ -3259,10 +3267,10 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.consoleVersion)
 		{
 			this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("ControllerGroup").transform.Find("ControllerSettingsGroup").transform.Find("ButtonLayoutGroup").transform.Find("AssignControllerButton").gameObject.SetActive(false);
-			GameObject gameObject = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("ControllerGroup").transform.Find("ControllerSettingsGroup").transform.Find("ButtonLayoutGroup").transform.Find("CalibrateButton").gameObject;
-			GameObject gameObject2 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("ControllerGroup").transform.Find("ControllerSettingsGroup").transform.Find("ButtonLayoutGroup").transform.Find("RemoveButton").gameObject;
-			gameObject.transform.position = gameObject2.transform.position;
-			gameObject2.SetActive(false);
+			GameObject gameObject5 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("ControllerGroup").transform.Find("ControllerSettingsGroup").transform.Find("ButtonLayoutGroup").transform.Find("CalibrateButton").gameObject;
+			GameObject gameObject6 = this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("ControllerGroup").transform.Find("ControllerSettingsGroup").transform.Find("ButtonLayoutGroup").transform.Find("RemoveButton").gameObject;
+			gameObject5.transform.position = gameObject6.transform.position;
+			gameObject6.SetActive(false);
 		}
 	}
 
@@ -4283,7 +4291,7 @@ public class MenuGUI : MonoBehaviour
 					}
 					else if (!this.gc.multiplayerMode && this.gc.sessionDataBig.startedGame)
 					{
-						this.gc.mainTimeScale = 0f;
+						this.gc.SetTimeScaleZero();
 					}
 				}
 				this.gc.mainGUI.CheckMouseOver();
@@ -4900,7 +4908,7 @@ public class MenuGUI : MonoBehaviour
 		if (!this.gc.sessionDataBig.restoringGame)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
-			Debug.LogError("CURLEVEL_1: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_1: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 1;
 			this.gc.saveGame.Invalidate();
 		}
@@ -4910,33 +4918,33 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.levelType = "HomeBase";
 			this.gc.sessionDataBig.curLevel = 0;
-			Debug.LogError("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
 		}
 		else if ((this.levelSettingHost == "Floor2" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor2" && this.gc.sessionDataBig.multGameType == "LAN"))
 		{
 			this.gc.sessionDataBig.curLevel = 4;
-			Debug.LogError("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 4;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		else if ((this.levelSettingHost == "Floor3" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor3" && this.gc.sessionDataBig.multGameType == "LAN"))
 		{
 			this.gc.sessionDataBig.curLevel = 7;
-			Debug.LogError("CURLEVEL_15: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_15: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 7;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		else if ((this.levelSettingHost == "Floor4" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor4" && this.gc.sessionDataBig.multGameType == "LAN"))
 		{
 			this.gc.sessionDataBig.curLevel = 10;
-			Debug.LogError("CURLEVEL_16: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_16: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 10;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		else if ((this.levelSettingHost == "Floor5" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor5" && this.gc.sessionDataBig.multGameType == "LAN"))
 		{
 			this.gc.sessionDataBig.curLevel = 13;
-			Debug.LogError("CURLEVEL_17: " + this.gc.sessionDataBig.curLevel);
+			Debug.Log("CURLEVEL_17: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 13;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
@@ -5228,7 +5236,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
 		this.gc.sessionDataBig.curLevel = 1;
-		Debug.LogError("CURLEVEL_3: " + this.gc.sessionDataBig.curLevel);
+		Debug.Log("CURLEVEL_3: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 1;
 		this.gc.sessionDataBig.startedGame = true;
 		this.gc.SetControllersAndLighting();
@@ -8640,6 +8648,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void IncreaseControllerType()
 	{
+		Debug.LogError("INCREASE");
 		if (this.gc.sessionDataBig.startedGame && !this.justChangedControllerType)
 		{
 			if (this.gc.levelType == "HomeBase" && !this.gc.multiplayerMode)
@@ -8878,7 +8887,7 @@ public class MenuGUI : MonoBehaviour
 					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
 				}
 				this.gc.sessionDataBig.curLevel = 0;
-				Debug.LogError("CURLEVEL_4: " + this.gc.sessionDataBig.curLevel);
+				Debug.Log("CURLEVEL_4: " + this.gc.sessionDataBig.curLevel);
 				this.gc.sessionDataBig.curLevelEndless = 0;
 				if (!this.gc.sessionDataBig.passedAttract)
 				{
@@ -8920,7 +8929,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.gc.sessionDataBig.nextLevelType = "Normal";
 					this.gc.sessionDataBig.curLevel = 1;
-					Debug.LogError("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
+					Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = 1;
 				}
 				else

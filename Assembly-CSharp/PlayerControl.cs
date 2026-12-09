@@ -2869,7 +2869,7 @@ public class PlayerControl : MonoBehaviour
 						}
 						else
 						{
-							this.gc.mainTimeScale = 0f;
+							this.gc.SetTimeScaleZero();
 						}
 					}
 					if (this.pressedSlowMo1 && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
@@ -3914,25 +3914,25 @@ public class PlayerControl : MonoBehaviour
 		{
 			if (this.rewiredPlayer[0].controllers.Joysticks.Count > 0 && this.rewiredPlayer[0].controllers.Joysticks[0].supportsVibration)
 			{
-				this.rewiredPlayer[0].controllers.Joysticks[0].SetVibration(0, 0f);
+				this.rewiredPlayer[0].controllers.Joysticks[0].StopVibration();
 			}
 			if (this.gc.coopMode && this.rewiredPlayer[1].controllers.Joysticks.Count > 0 && this.rewiredPlayer[1].controllers.Joysticks[0].supportsVibration)
 			{
-				this.rewiredPlayer[1].controllers.Joysticks[0].SetVibration(0, 0f);
+				this.rewiredPlayer[1].controllers.Joysticks[0].StopVibration();
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				if (this.rewiredPlayer[1].controllers.Joysticks.Count > 0 && this.rewiredPlayer[1].controllers.Joysticks[0].supportsVibration)
 				{
-					this.rewiredPlayer[1].controllers.Joysticks[0].SetVibration(0, 0f);
+					this.rewiredPlayer[1].controllers.Joysticks[0].StopVibration();
 				}
 				if (this.rewiredPlayer[2].controllers.Joysticks.Count > 0 && this.rewiredPlayer[2].controllers.Joysticks[0].supportsVibration)
 				{
-					this.rewiredPlayer[2].controllers.Joysticks[0].SetVibration(0, 0f);
+					this.rewiredPlayer[2].controllers.Joysticks[0].StopVibration();
 				}
 				if (this.rewiredPlayer[3].controllers.Joysticks.Count > 0 && this.rewiredPlayer[3].controllers.Joysticks[0].supportsVibration)
 				{
-					this.rewiredPlayer[3].controllers.Joysticks[0].SetVibration(0, 0f);
+					this.rewiredPlayer[3].controllers.Joysticks[0].StopVibration();
 				}
 			}
 		}

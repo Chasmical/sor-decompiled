@@ -2747,6 +2747,11 @@ public class GameController : MonoBehaviour
 		}
 	}
 
+	public void SetTimeScaleZero()
+	{
+		this.mainTimeScale = 0f;
+	}
+
 	public void FreezeFrames(int numFrames)
 	{
 		this.freezeFrame = (float)numFrames;

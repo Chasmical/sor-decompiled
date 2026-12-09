@@ -316,7 +316,7 @@ public class QuestNotification : MonoBehaviour
 				if (!this.gc.multiplayerMode)
 				{
 					this.gc.playerControl.cantPressButtons = true;
-					this.gc.mainTimeScale = 0f;
+					this.gc.SetTimeScaleZero();
 				}
 				if (this.gc.levelType == "Tutorial")
 				{
@@ -422,7 +422,7 @@ public class QuestNotification : MonoBehaviour
 				if (!this.gc.multiplayerMode)
 				{
 					this.gc.playerControl.cantPressButtons = true;
-					this.gc.mainTimeScale = 0f;
+					this.gc.SetTimeScaleZero();
 				}
 			}
 			else
@@ -550,7 +550,7 @@ public class QuestNotification : MonoBehaviour
 				if (!this.gc.multiplayerMode)
 				{
 					this.gc.playerControl.cantPressButtons = true;
-					this.gc.mainTimeScale = 0f;
+					this.gc.SetTimeScaleZero();
 				}
 			}
 			else
@@ -689,7 +689,7 @@ public class QuestNotification : MonoBehaviour
 			if (!this.gc.multiplayerMode)
 			{
 				this.gc.playerControl.cantPressButtons = true;
-				this.gc.mainTimeScale = 0f;
+				this.gc.SetTimeScaleZero();
 			}
 		}
 		yield break;

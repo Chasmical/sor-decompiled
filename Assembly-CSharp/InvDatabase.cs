@@ -1707,11 +1707,23 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			if (!flag)
+			if (item.stackableContents)
 			{
 				for (int j = 0; j < this.InvItemList.Count; j++)
 				{
-					if (this.InvItemList[j].invItemName == null || this.InvItemList[j].invItemName == string.Empty)
+					if (this.InvItemList[j].invItemName == item.invItemName && this.InvItemList[j].contents[0] == item.contents[0])
+					{
+						flag = true;
+						flag2 = true;
+						break;
+					}
+				}
+			}
+			if (!flag)
+			{
+				for (int k = 0; k < this.InvItemList.Count; k++)
+				{
+					if (this.InvItemList[k].invItemName == null || this.InvItemList[k].invItemName == string.Empty)
 					{
 						flag2 = true;
 						break;
