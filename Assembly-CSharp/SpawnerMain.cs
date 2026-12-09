@@ -5238,7 +5238,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_0410;
+			goto IL_044A;
 		case "ItemPickUpSyringe":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText += this.gc.mainGUI.invInterface.AddSyringeStatusText(text);
@@ -5246,7 +5246,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_0410;
+			goto IL_044A;
 		case "ItemPickUpCocktailIdentified":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText = myText + " (" + this.gc.nameDB.GetName(text, "StatusEffect") + ")";
@@ -5254,7 +5254,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_0410;
+			goto IL_044A;
 		case "ItemPickUpCocktailUnidentified":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText += " (????)";
@@ -5262,41 +5262,45 @@ public class SpawnerMain : MonoBehaviour
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_0410;
+			goto IL_044A;
 		case "ItemPickUpKey":
 			myText = this.gc.nameDB.GetName(textDB, "Item");
 			myText = myText + " (" + this.gc.nameDB.GetName(text, "Object") + ")";
-			if (extraText2 != string.Empty)
+			if (myText.Contains("E_"))
+			{
+				myText = this.gc.nameDB.GetName(textDB, "Item");
+			}
+			if (extraText2 != string.Empty && extraText2 != "None")
 			{
 				myText = myText + " (" + extraText2 + ")";
 			}
-			goto IL_0410;
+			goto IL_044A;
 		case "AddMoreTime":
 			myText = this.gc.nameDB.GetName("Time", "Interface") + " +" + myText;
-			goto IL_0410;
+			goto IL_044A;
 		case "Add2Nuggets":
 			myText = "+2 " + this.gc.nameDB.GetName("Nuggets", "Item");
-			goto IL_0410;
+			goto IL_044A;
 		case "Add3Nuggets":
 			myText = "+3 " + this.gc.nameDB.GetName("Nuggets", "Item");
-			goto IL_0410;
+			goto IL_044A;
 		case "BuffSpecial":
 			myText = this.gc.nameDB.GetName(myText, "Interface") + " +1";
-			goto IL_0410;
+			goto IL_044A;
 		case "SkillPointsUp":
 			myText = this.gc.nameDB.GetName(myText, "Interface");
 			myText = myText + " +" + extraText2;
-			goto IL_0410;
+			goto IL_044A;
 		case "SkillPointsDown":
 			myText = this.gc.nameDB.GetName(myText, "Interface");
 			myText = myText + " " + extraText2;
-			goto IL_0410;
+			goto IL_044A;
 		}
 		if (textDB != string.Empty)
 		{
 			myText = this.gc.nameDB.GetName(myText, textDB);
 		}
-		IL_0410:
+		IL_044A:
 		if ((myPlayfieldObject.isAgent || myPlayfieldObject.isItem || myPlayfieldObject.isObjectReal) && !myPlayfieldObject.onCamera)
 		{
 			flag = false;

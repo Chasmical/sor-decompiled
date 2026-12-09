@@ -2077,6 +2077,7 @@ public class PoolsScene : MonoBehaviour
 				}
 			}
 			this.SetupWalls();
+			this.gc.wallsList.Clear();
 			return;
 		}
 		for (int i = 0; i < this.bigNumWalls; i++)

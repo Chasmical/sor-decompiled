@@ -6501,7 +6501,7 @@ public class LoadLevel : MonoBehaviour
 								}
 							}
 						}
-						else if (agent.startingChunkRealDescription != "Prison" && agent.startingChunkRealDescription != "Lab" && agent.startingChunkRealDescription != "PoliceStation" && agent.startingChunkRealDescription != "Farm" && agent.startingChunkRealDescription != "Zoo")
+						else if (agent.startingChunkRealDescription != "Prison" && agent.startingChunkRealDescription != "Lab" && agent.startingChunkRealDescription != "PoliceStation" && agent.startingChunkRealDescription != "Farm" && agent.startingChunkRealDescription != "Zoo" && agent.startingChunkRealDescription != "DeportationCenter" && !agent.startingChunkReal.userCreated)
 						{
 							bool flag = true;
 							for (int num4 = 0; num4 < 5; num4++)

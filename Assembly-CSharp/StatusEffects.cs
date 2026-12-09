@@ -1992,18 +1992,18 @@ public class StatusEffects : MonoBehaviour
 		if ((!this.agent.resurrect || this.agent.zombified) && this.gc.serverPlayer && this.agent.oma.shookDown)
 		{
 			this.agent.oma.shookDown = false;
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (this.agent.shookDownAgent == agent)
+				{
+					this.agent.agentInteractions.BecomeHatefulWithAlliesAllInChunk(this.agent, agent);
+				}
+			}
 			if (this.agent.shookDownAgent != null)
 			{
 				this.agent.shookDownAgent.objectMult.RemoveShakedownPerson(this.agent, this.agent.shakedownAmount);
 				this.agent.shookDownAgent = null;
-			}
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-			{
-				Agent agent = this.gc.playerAgentList[i];
-				if (agent.statusEffects.hasTrait("Shakedowner") || agent.statusEffects.hasTrait("Shakedowner2"))
-				{
-					this.agent.agentInteractions.BecomeHatefulWithAlliesAllInChunk(this.agent, agent);
-				}
 			}
 		}
 		this.agent.melee.meleeHitbox.SetDisabled();

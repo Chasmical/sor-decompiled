@@ -3588,13 +3588,20 @@ public class AgentInteractions
 					agent.gc.objectRealList[i].allowedToSteal = true;
 				}
 			}
-			if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+			if (agent.relationships.GetRel(interactingAgent) == "Submissive" && agent.slaveOwners.Count > 0)
 			{
 				agent.SayDialogue("GivingQuestItemSlave");
 			}
 			else
 			{
-				agent.SayDialogue("GivingQuestItem");
+				if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+				{
+					agent.SayDialogue("GivingQuestItemSlave");
+				}
+				else
+				{
+					agent.SayDialogue("GivingQuestItem");
+				}
 				if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.relationships.GetRel(interactingAgent) != "Loyal" && agent.relationships.GetRel(interactingAgent) != "Submissive")
 				{
 					agent.relationships.SetRel(interactingAgent, "Friendly");
@@ -3635,13 +3642,20 @@ public class AgentInteractions
 							door.boughtKeyInChunk = true;
 						}
 					}
-					if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+					if (agent.relationships.GetRel(interactingAgent) == "Submissive" && agent.slaveOwners.Count > 0)
 					{
 						agent.SayDialogue("GivingQuestItemSlave");
 					}
 					else
 					{
-						agent.SayDialogue("GivingQuestItem");
+						if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+						{
+							agent.SayDialogue("GivingQuestItemSlave");
+						}
+						else
+						{
+							agent.SayDialogue("GivingQuestItem");
+						}
 						if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.relationships.GetRel(interactingAgent) != "Loyal" && agent.relationships.GetRel(interactingAgent) != "Submissive")
 						{
 							agent.relationships.SetRel(interactingAgent, "Friendly");
@@ -3675,13 +3689,20 @@ public class AgentInteractions
 							agent.gc.objectRealList[i].allowedToSteal = true;
 						}
 					}
-					if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+					if (agent.relationships.GetRel(interactingAgent) == "Submissive" && agent.slaveOwners.Count > 0)
 					{
 						agent.SayDialogue("GivingQuestItemSlave");
 					}
 					else
 					{
-						agent.SayDialogue("GivingQuestItem");
+						if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+						{
+							agent.SayDialogue("GivingQuestItemSlave");
+						}
+						else
+						{
+							agent.SayDialogue("GivingQuestItem");
+						}
 						if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.relationships.GetRel(interactingAgent) != "Loyal" && agent.relationships.GetRel(interactingAgent) != "Submissive")
 						{
 							agent.relationships.SetRel(interactingAgent, "Friendly");

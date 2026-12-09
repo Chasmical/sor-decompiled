@@ -5733,6 +5733,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
+			if (!File.Exists(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+			{
+				text2 = text2.Replace("_", " ");
+				if (!File.Exists(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
+				{
+					text2 = text2.Replace(" ", "_");
+				}
+			}
 			if (File.Exists(text2 + "/Chunks/" + myButtonHelper.scrollingButtonType + ".dat"))
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
@@ -7666,6 +7674,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
+		if (!File.Exists(text + "/Chunks/" + myFileName + ".dat"))
+		{
+			myFileName = myFileName.Replace("_", " ");
+			if (!File.Exists(text + "/Chunks/" + myFileName + ".dat"))
+			{
+				myFileName = myFileName.Replace(" ", "_");
+			}
+		}
 		if (File.Exists(text + "/Chunks/" + myFileName + ".dat"))
 		{
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
@@ -7683,6 +7699,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		if (!File.Exists(text + "/Levels/" + myFileName + ".dat"))
+		{
+			myFileName = myFileName.Replace("_", " ");
+			if (!File.Exists(text + "/Levels/" + myFileName + ".dat"))
+			{
+				myFileName = myFileName.Replace(" ", "_");
+			}
 		}
 		if (File.Exists(text + "/Levels/" + myFileName + ".dat"))
 		{
@@ -7826,6 +7850,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
+		if (!File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
+		{
+			myFileName = myFileName.Replace("_", " ");
+			if (!File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
+			{
+				myFileName = myFileName.Replace(" ", "_");
+			}
+		}
 		if (File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
 		{
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
@@ -7875,6 +7907,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		if (!File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
+		{
+			myFileName = myFileName.Replace("_", " ");
+			if (!File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
+			{
+				myFileName = myFileName.Replace(" ", "_");
+			}
 		}
 		Debug.Log(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" }));
 		if (File.Exists(string.Concat(new string[] { text, text2, myFileName, "/", myFileName, ".dat" })))
@@ -9403,14 +9443,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							text48.text = text48.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
 							Text text49 = this.helpScreenText;
 							text49.text = text49.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip1", "Interface");
+							Text text50 = this.helpScreenText;
+							text50.text = text50.text + "\n\n" + this.gc.nameDB.GetName("Help_ObjectTip2", "Interface");
 						}
 					}
 					else
 					{
 						this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Floors", "Interface") + "</color>";
-						Text text50 = this.helpScreenText;
-						string text2 = text50.text;
-						text50.text = string.Concat(new string[]
+						Text text51 = this.helpScreenText;
+						string text2 = text51.text;
+						text51.text = string.Concat(new string[]
 						{
 							text2,
 							"\n\n<color=yellow>",
@@ -9418,9 +9460,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							":</color> ",
 							this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
 						});
-						Text text51 = this.helpScreenText;
-						text2 = text51.text;
-						text51.text = string.Concat(new string[]
+						Text text52 = this.helpScreenText;
+						text2 = text52.text;
+						text52.text = string.Concat(new string[]
 						{
 							text2,
 							"\n\n<color=yellow>",
@@ -9428,9 +9470,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							":</color> ",
 							this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
 						});
-						Text text52 = this.helpScreenText;
-						text2 = text52.text;
-						text52.text = string.Concat(new string[]
+						Text text53 = this.helpScreenText;
+						text2 = text53.text;
+						text53.text = string.Concat(new string[]
 						{
 							text2,
 							"\n\n<color=yellow>",
@@ -9438,9 +9480,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							":</color> ",
 							this.gc.nameDB.GetName("Help_MultipleInChunkID", "Interface")
 						});
-						Text text53 = this.helpScreenText;
-						text2 = text53.text;
-						text53.text = string.Concat(new string[]
+						Text text54 = this.helpScreenText;
+						text2 = text54.text;
+						text54.text = string.Concat(new string[]
 						{
 							text2,
 							"\n\n<color=yellow>",
@@ -9448,9 +9490,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							":</color> ",
 							this.gc.nameDB.GetName("Help_PrisonID", "Interface")
 						});
-						Text text54 = this.helpScreenText;
-						text2 = text54.text;
-						text54.text = string.Concat(new string[]
+						Text text55 = this.helpScreenText;
+						text2 = text55.text;
+						text55.text = string.Concat(new string[]
 						{
 							text2,
 							"\n\n<color=yellow>",
@@ -9458,20 +9500,20 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							":</color> ",
 							this.gc.nameDB.GetName("Help_Layer", "Interface")
 						});
-						Text text55 = this.helpScreenText;
-						text55.text = text55.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
 						Text text56 = this.helpScreenText;
-						text56.text = text56.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip1", "Interface");
+						text56.text = text56.text + "\n\n<color=cyan>" + this.gc.nameDB.GetName("Help_Tips", "Interface") + ":</color>";
 						Text text57 = this.helpScreenText;
-						text57.text = text57.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip2", "Interface");
+						text57.text = text57.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip1", "Interface");
+						Text text58 = this.helpScreenText;
+						text58.text = text58.text + "\n\n" + this.gc.nameDB.GetName("Help_FloorTip2", "Interface");
 					}
 				}
 				else
 				{
 					this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Walls", "Interface") + "</color>";
-					Text text58 = this.helpScreenText;
-					string text2 = text58.text;
-					text58.text = string.Concat(new string[]
+					Text text59 = this.helpScreenText;
+					string text2 = text59.text;
+					text59.text = string.Concat(new string[]
 					{
 						text2,
 						"\n\n<color=yellow>",
@@ -9479,9 +9521,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						":</color> ",
 						this.gc.nameDB.GetName("Help_SpawnChance", "Interface")
 					});
-					Text text59 = this.helpScreenText;
-					text2 = text59.text;
-					text59.text = string.Concat(new string[]
+					Text text60 = this.helpScreenText;
+					text2 = text60.text;
+					text60.text = string.Concat(new string[]
 					{
 						text2,
 						"\n\n<color=yellow>",
@@ -9489,9 +9531,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						":</color> ",
 						this.gc.nameDB.GetName("Help_OwnedByID", "Interface")
 					});
-					Text text60 = this.helpScreenText;
-					text2 = text60.text;
-					text60.text = string.Concat(new string[]
+					Text text61 = this.helpScreenText;
+					text2 = text61.text;
+					text61.text = string.Concat(new string[]
 					{
 						text2,
 						"\n\n<color=yellow>",
@@ -9499,9 +9541,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						":</color> ",
 						this.gc.nameDB.GetName("Help_WallSpawnSometimes", "Interface")
 					});
-					Text text61 = this.helpScreenText;
-					text2 = text61.text;
-					text61.text = string.Concat(new string[]
+					Text text62 = this.helpScreenText;
+					text2 = text62.text;
+					text62.text = string.Concat(new string[]
 					{
 						text2,
 						"\n\n<color=yellow>",

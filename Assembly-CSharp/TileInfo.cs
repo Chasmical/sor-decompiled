@@ -234,7 +234,14 @@ public class TileInfo : MonoBehaviour
 							component.objectName = "BarbedWire";
 						}
 						component.owner = this.tileArray[i, j].barsOwner;
-						component.startingChunk = this.tileArray[i, j].chunkID;
+						if (this.gc.staticChunk != string.Empty)
+						{
+							component.startingChunk = (this.tileArray[i, j].chunkID = 1);
+						}
+						else
+						{
+							component.startingChunk = this.tileArray[i, j].chunkID;
+						}
 					}
 				}
 			}

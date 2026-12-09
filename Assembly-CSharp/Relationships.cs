@@ -3571,6 +3571,16 @@ public class Relationships : MonoBehaviour
 		case relStatus.Friendly:
 			num = 50f;
 			break;
+		case relStatus.Submissive:
+			if (this.agent.slaveOwners.Count > 0)
+			{
+				num = 0f;
+			}
+			else
+			{
+				num = 100f;
+			}
+			break;
 		}
 		int num2 = (int)num;
 		return otherAgent.DetermineLuck(num2, "FindAskPercentage", doingCalculation);

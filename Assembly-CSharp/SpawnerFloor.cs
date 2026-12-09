@@ -292,7 +292,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.Muted;
 					break;
 				case "Hole":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5)
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5 && (!base.transform.parent.GetComponent<Chunk>().userCreated || !(base.transform.parent.GetComponent<Chunk>().description != "Hideout")))
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -303,7 +303,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.Hole;
 					break;
 				case "FlamePit":
-					if (this.gc.levelTheme != 1)
+					if (this.gc.levelTheme != 1 && (!base.transform.parent.GetComponent<Chunk>().userCreated || !(base.transform.parent.GetComponent<Chunk>().description != "Hideout")))
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -318,7 +318,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.FlamePit;
 					break;
 				case "ConveyorBelt":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme < 3 || !(base.transform.parent.GetComponent<Chunk>().description == "Mall")))
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme < 3 || !(base.transform.parent.GetComponent<Chunk>().description == "Mall")) && (!base.transform.parent.GetComponent<Chunk>().userCreated || !(base.transform.parent.GetComponent<Chunk>().description != "Hideout")))
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -360,7 +360,7 @@ public class SpawnerFloor : Spawner
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0D17:
+				IL_0DD1:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (this.ownedByID != 55)
@@ -404,7 +404,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0D17;
+				goto IL_0DD1;
 			}
 		}
 		this.spawned = true;
@@ -444,26 +444,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_1209;
+							goto IL_12C3;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_1209;
+							goto IL_12C3;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_1209;
+							goto IL_12C3;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_1209;
+							goto IL_12C3;
 						}
 					}
 					text2 = "S";
-					IL_1209:
+					IL_12C3:
 					if (chunk2.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))

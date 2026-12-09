@@ -2384,6 +2384,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			doRemove = true;
 		}
+		if (this.startingChunkReal != null && this.gc.tileInfo.IsIndoors(this.tr.position) && this.startingChunkReal.userCreated)
+		{
+			doRemove = false;
+		}
 		if (doRemove)
 		{
 			this.RemoveMe();

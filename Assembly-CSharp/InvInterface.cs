@@ -1539,9 +1539,13 @@ public class InvInterface : MonoBehaviour
 		}
 		if ((item.invItemName == "Key" || item.invItemName == "KeyCard" || item.invItemName == "SafeCombination") && item.invItemCount == 1 && item.contents.Count > 0)
 		{
-			text += " (";
-			text += this.gc.nameDB.GetName(item.contents[0], "Object");
-			text += ")";
+			string name = this.gc.nameDB.GetName(item.contents[0], "Object");
+			if (!name.Contains("E_"))
+			{
+				text += " (";
+				text += name;
+				text += ")";
+			}
 		}
 		return text;
 	}

@@ -3570,7 +3570,6 @@ public class Agent : PlayfieldObject
 				}
 				this.SetAccuracy(2);
 				this.SetSpeed(1);
-				this.statusEffects.GiveSpecialAbility("ProtectiveShell");
 				if ((this.isPlayer != 0 && !this.possessing && this.gc.levelType != "HomeBase") || this.isDummy)
 				{
 					this.statusEffects.AddTrait("Bodyguard");
@@ -6525,7 +6524,7 @@ public class Agent : PlayfieldObject
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && agent.ownerID != 255 && agent.ownerID != 99 && agent.oma.shookDown)
+			if (agent.startingChunk == base.startingChunk && agent.ownerID == this.ownerID && agent.ownerID != 255 && agent.ownerID != 99 && this.ownerID != 0 && agent.oma.shookDown)
 			{
 				return false;
 			}

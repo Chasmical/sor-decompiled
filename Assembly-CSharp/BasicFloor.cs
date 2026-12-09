@@ -311,7 +311,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.Muted;
 					break;
 				case "Hole":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5)
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && this.gc.levelTheme != 4 && this.gc.levelTheme != 5 && (!spawner.startingChunkReal.userCreated || !(spawner.startingChunkReal.description != "Hideout")))
 					{
 						return;
 					}
@@ -321,7 +321,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.Hole;
 					break;
 				case "FlamePit":
-					if (this.gc.levelTheme != 1)
+					if (this.gc.levelTheme != 1 && (!spawner.startingChunkReal.userCreated || !(spawner.startingChunkReal.description != "Hideout")))
 					{
 						return;
 					}
@@ -335,7 +335,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.FlamePit;
 					break;
 				case "ConveyorBelt":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(spawner.startingChunkReal.description == "Mall")))
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(spawner.startingChunkReal.description == "Mall")) && (!spawner.startingChunkReal.userCreated || !(spawner.startingChunkReal.description != "Hideout")))
 					{
 						return;
 					}
@@ -376,7 +376,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0CD0:
+				IL_0D4E:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -420,7 +420,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0CD0;
+				goto IL_0D4E;
 			}
 		}
 		spawner.spawned = true;
@@ -452,26 +452,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_1154;
+							goto IL_11D2;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_1154;
+							goto IL_11D2;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_1154;
+							goto IL_11D2;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_1154;
+							goto IL_11D2;
 						}
 					}
 					text = "S";
-					IL_1154:
+					IL_11D2:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

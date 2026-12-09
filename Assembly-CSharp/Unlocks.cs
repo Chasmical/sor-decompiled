@@ -1167,9 +1167,7 @@ public class Unlocks : MonoBehaviour
 		unlock2.cancellations.Add("InfiniteMeleeDurability");
 		unlock = new Unlock("LowHealth", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
-		unlock2.cancellations.Add("FullHealth");
 		unlock2.cancellations.Add("HalfHealth");
-		unlock2.cancellations.Add("RealisticMode");
 		unlock = new Unlock("EveryoneHatesYou", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("TimeLimit", "Challenge", true);
@@ -1211,14 +1209,11 @@ public class Unlocks : MonoBehaviour
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("FullHealth", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
-		unlock2.cancellations.Add("LowHealth");
 		unlock2.cancellations.Add("HalfHealth");
-		unlock2.cancellations.Add("RealisticMode");
 		unlock = new Unlock("HalfHealth", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock2.cancellations.Add("LowHealth");
 		unlock2.cancellations.Add("FullHealth");
-		unlock2.cancellations.Add("RealisticMode");
 		unlock = new Unlock("InfiniteMeleeDurability", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("InfiniteAmmo", "Challenge", true);
@@ -2110,6 +2105,8 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("Naked");
 		unlock8.cancellations.Add("EveryoneHatesZombie");
 		unlock8.onlyInCharacterCreation = true;
+		unlock8.cantLose = true;
+		unlock8.cantSwap = true;
 		if (this.gc.newChars)
 		{
 			unlock7 = new Unlock("Rechargeable", "Trait", false, 0, 0, num12);

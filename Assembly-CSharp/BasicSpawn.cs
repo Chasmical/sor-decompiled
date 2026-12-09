@@ -407,6 +407,10 @@ public class BasicSpawn : MonoBehaviour
 						{
 							text2 = spawnerBasic.type;
 						}
+						else if (spawnerBasic.type == "LawWorkers")
+						{
+							text2 = this.gc.Choose<string>("Cop", "Cop2", new string[0]);
+						}
 						else
 						{
 							text2 = this.rnd.RandomSelect(spawnerBasic.type, "Basic");
