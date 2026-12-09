@@ -2448,7 +2448,7 @@ public class Relationships : MonoBehaviour
 	public bool CanJoinParty(Agent interactingAgent)
 	{
 		relStatus relCode = this.GetRelCode(interactingAgent);
-		if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
+		if ((relCode != relStatus.Hostile && relCode != relStatus.Annoyed) || this.agent.enslavedByPlayer)
 		{
 			return true;
 		}
