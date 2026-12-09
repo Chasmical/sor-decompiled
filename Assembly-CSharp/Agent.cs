@@ -2624,15 +2624,6 @@ public class Agent : PlayfieldObject
 		{
 			this.hasLight = true;
 		}
-		this.doSmoothSync = false;
-		if (this.doSmoothSync)
-		{
-			this.networkTransform.enabled = false;
-		}
-		else if (this.smoothSync != null)
-		{
-			this.smoothSync.enabled = false;
-		}
 	}
 
 	public new void RecycleAwake()

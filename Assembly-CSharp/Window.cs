@@ -128,6 +128,34 @@ public class Window : ObjectReal
 		}
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.broken || this.hitWindowOnce || this.windowMeleeCanPass)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.broken;
+		worldData.boolList2[elementPosition] = this.hitWindowOnce;
+		worldData.boolList3[elementPosition] = this.windowMeleeCanPass;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.broken = worldData.boolList[elementPosition];
+		this.hitWindowOnce = worldData.boolList2[elementPosition];
+		this.windowMeleeCanPass = worldData.boolList3[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

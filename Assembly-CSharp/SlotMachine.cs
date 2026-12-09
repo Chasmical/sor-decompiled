@@ -48,6 +48,32 @@ public class SlotMachine : ObjectReal
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || SlotMachine.numPlays != 0 || this.advantage != 0)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.intList[elementPosition] = SlotMachine.numPlays;
+		worldData.intList2[elementPosition] = this.advantage;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		SlotMachine.numPlays = worldData.intList[elementPosition];
+		this.advantage = worldData.intList2[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

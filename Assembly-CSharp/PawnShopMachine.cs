@@ -88,6 +88,34 @@ public class PawnShopMachine : ObjectReal
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.hacked != 0 || !base.hackable || this.moneyEarned != 0f)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.intList[elementPosition] = this.hacked;
+		worldData.boolList[elementPosition] = base.hackable;
+		worldData.intList2[elementPosition] = (int)this.moneyEarned;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.hacked = worldData.intList[elementPosition];
+		base.hackable = worldData.boolList[elementPosition];
+		this.moneyEarned = (float)worldData.intList2[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

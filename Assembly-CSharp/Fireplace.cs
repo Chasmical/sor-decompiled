@@ -25,6 +25,30 @@ public class Fireplace : ObjectReal
 		this.savedDamagerObject = null;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !this.ora.hasParticleEffect)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.ora.hasParticleEffect;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.ora.hasParticleEffect = worldData.boolList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

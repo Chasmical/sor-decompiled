@@ -694,6 +694,16 @@ public class MenuGUI : MonoBehaviour
 			this.copyrightText.transform.localPosition = new Vector2(928f, this.copyrightText.transform.localPosition.y);
 			this.tinyBuildLogo.transform.localPosition = new Vector2(634f, -362f);
 		}
+		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		{
+			this.followButtons.transform.Find("Forums").gameObject.SetActive(false);
+			this.followButtons.transform.Find("TwitterButton").transform.localPosition = new Vector2(0.1087799f, -6f);
+			this.followButtons.transform.Find("WikiButton").transform.localPosition = new Vector2(0.1087799f, -26f);
+			this.followButtons.transform.Find("Discord").transform.localPosition = new Vector2(0.1087799f, -46f);
+			this.followButtons.transform.Find("Troubleshooting").transform.localPosition = new Vector2(0.1087799f, -66f);
+			this.followButtons.transform.Find("DLCBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
+			this.followButtons.transform.Find("DLCBannerButton").gameObject.SetActive(false);
+		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
 		this.mainInstructionText1 = this.mainInstructionText.Find("InstructionText1").GetComponent<Text>();
@@ -1344,7 +1354,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.DisplayNewBuildBeta();
 		}
-		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == string.Empty && !this.gc.consoleVersion)
+		if (!this.gc.demoMode && !this.gc.freeVersion && this.gc.sessionDataBig.latestDevlog == string.Empty && !this.gc.consoleVersion && !this.gc.usingUWP && !this.gc.usingUWPFake)
 		{
 			base.StartCoroutine(this.GetLatestDevlog());
 		}
@@ -2839,7 +2849,7 @@ public class MenuGUI : MonoBehaviour
 		this.instructionText.text = string.Empty;
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		this.curSelected = this.customContentMenuContent.transform.Find("LoadCampaignButton").GetComponent<Selectable>();
-		if (this.gc.usingUWP)
+		if (this.gc.usingUWP || this.gc.usingUWPFake)
 		{
 			this.customContentMenu.transform.Find("WorkshopButtonButton").gameObject.SetActive(false);
 		}
@@ -2937,15 +2947,22 @@ public class MenuGUI : MonoBehaviour
 			this.campaignHelpers.Add(gameObject.GetComponent<MenuButtonHelper>());
 			component.sizeDelta = new Vector2(component.rect.width, (float)((j + 1) * 60 + 10));
 		}
-		this.campaignMenu.transform.Find("CampaignMenuInstructions").GetComponent<Text>().text = string.Concat(new string[]
+		if (this.gc.usingUWP || this.gc.usingUWPFake)
 		{
-			this.gc.nameDB.GetName("CampaignMenuInstructions", "Interface"),
-			" ",
-			text,
-			"/Campaigns/ + ",
-			text,
-			"/CampaignDownloads/"
-		});
+			this.campaignMenu.transform.Find("CampaignMenuInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("CampaignMenuInstructions", "Interface") + " " + text + "/Campaigns/";
+		}
+		else
+		{
+			this.campaignMenu.transform.Find("CampaignMenuInstructions").GetComponent<Text>().text = string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("CampaignMenuInstructions", "Interface"),
+				" ",
+				text,
+				"/Campaigns/ + ",
+				text,
+				"/CampaignDownloads/"
+			});
+		}
 		if (fullCampaignFileList.Count > 0)
 		{
 			this.campaignBrowser.transform.Find("CampaignBrowserMessage").GetComponent<Text>().text = string.Empty;
@@ -3048,15 +3065,22 @@ public class MenuGUI : MonoBehaviour
 			this.chunkPackMenuContent.transform.Find("ChunkPackModeButton").localPosition = new Vector2(0f, 0f);
 			this.chunkPackMenuContent.transform.Find("GoBackChunkPackMenu").localPosition = new Vector2(0f, -50f);
 		}
-		this.chunkPackMenu.transform.Find("ChunkPackMenuInstructions").GetComponent<Text>().text = string.Concat(new string[]
+		if (this.gc.usingUWP || this.gc.usingUWPFake)
 		{
-			this.gc.nameDB.GetName("ChunkPackMenuInstructions", "Interface"),
-			" ",
-			text,
-			"/ChunkPacks/ + ",
-			text,
-			"/ChunkPackDownloads/"
-		});
+			this.chunkPackMenu.transform.Find("ChunkPackMenuInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("ChunkPackMenuInstructions", "Interface") + " " + text + "/ChunkPacks/";
+		}
+		else
+		{
+			this.chunkPackMenu.transform.Find("ChunkPackMenuInstructions").GetComponent<Text>().text = string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("ChunkPackMenuInstructions", "Interface"),
+				" ",
+				text,
+				"/ChunkPacks/ + ",
+				text,
+				"/ChunkPackDownloads/"
+			});
+		}
 		if (fullChunkPackFileList.Count > 0)
 		{
 			this.chunkPackBrowser.transform.Find("ChunkPackBrowserMessage").GetComponent<Text>().text = string.Empty;
@@ -5402,6 +5426,12 @@ public class MenuGUI : MonoBehaviour
 		else
 		{
 			this.feedbackForm.gameObject.SetActive(true);
+		}
+		if (this.gc.usingUWP || this.gc.usingUWPFake)
+		{
+			this.feedbackForm.transform.Find("FeedbackForumButton").gameObject.SetActive(false);
+			this.feedbackForm.transform.Find("FeedbackInfoButton2").gameObject.SetActive(false);
+			this.feedbackForm.transform.Find("FeedbackInstruction").transform.localPosition = new Vector2(0f, 276f);
 		}
 		this.feedbackForm.JustOpened();
 	}

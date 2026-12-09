@@ -77,7 +77,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void RealAwake()
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
-		this.nmB = this.gc.networkManagerB;
+		this.nmB = base.GetComponent<NetworkManagerB>();
 		base.connectionConfig.MaxSentMessageQueueSize = 256;
 		base.connectionConfig.NetworkDropThreshold = 20;
 		base.connectionConfig.PacketSize = 1400;
@@ -226,7 +226,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		Debug.Log("NetworkManager: StartNewLevel");
 		this.gc = GameController.gameController;
-		this.nmB = this.gc.networkManagerB;
+		this.nmB = base.GetComponent<NetworkManagerB>();
 		this.playerNum = 0;
 		this.currentNum = 0;
 		this.nmB.waitingForClientsToExitLevel = false;
@@ -274,8 +274,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void AddPlayersNewLevel()
 	{
-		foreach (NetworkConnection networkConnection in this.nmB.networkConnectionList)
+		for (int i = 0; i < this.nmB.networkConnectionList.Count; i++)
 		{
+			NetworkConnection networkConnection = this.nmB.networkConnectionList[i];
 			this.addingPlayersNewLevel = true;
 			this.dontNeedVerification = true;
 			this.OnServerAddPlayer(networkConnection, 0);
@@ -1046,8 +1047,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				try
 				{
-					foreach (Agent agent in this.nmB.agentList)
+					for (int j = 0; j < this.nmB.agentList.Count; j++)
 					{
+						Agent agent = this.nmB.agentList[j];
 						if (!(agent == this.gc.playerAgent))
 						{
 							if (agent.playerColor == i + 1 && agent != this.gc.playerAgent)
@@ -1086,17 +1088,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			else if (waitTime > 2f && !didSecondCheck)
 			{
 				didSecondCheck = true;
-				for (int j = 0; j < this.nmB.networkConnectionList.Count; j++)
+				for (int k = 0; k < this.nmB.networkConnectionList.Count; k++)
 				{
-					if (conn == this.nmB.networkConnectionList[j])
+					if (conn == this.nmB.networkConnectionList[k])
 					{
 						try
 						{
-							foreach (Agent agent2 in this.nmB.agentList)
+							for (int l = 0; l < this.nmB.agentList.Count; l++)
 							{
+								Agent agent2 = this.nmB.agentList[l];
 								if (!(agent2 == this.gc.playerAgent))
 								{
-									if (agent2.playerColor == j + 1 && agent2 != this.gc.playerAgent)
+									if (agent2.playerColor == k + 1 && agent2 != this.gc.playerAgent)
 									{
 										disconnectingAgent = agent2;
 										this.gc.playerAgent.objectMult.CallRpcDisconnectNotify2(disconnectingAgent.playerUniqueID);
@@ -1141,11 +1144,11 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			this.gc = GameController.gameController;
 			bool flag = false;
-			for (int k = 0; k < this.nmB.networkConnectionList.Count; k++)
+			for (int m = 0; m < this.nmB.networkConnectionList.Count; m++)
 			{
-				if (conn == this.nmB.networkConnectionList[k])
+				if (conn == this.nmB.networkConnectionList[m])
 				{
-					Debug.Log(string.Concat(new object[] { "About to DisconnectReal: ", conn, " - ", k }));
+					Debug.Log(string.Concat(new object[] { "About to DisconnectReal: ", conn, " - ", m }));
 					flag = true;
 					this.DisconnectReal(conn);
 					break;
@@ -1155,9 +1158,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			if (!flag)
 			{
 				Debug.Log("Connection was null");
-				for (int l = 0; l < this.nmB.networkConnectionList.Count; l++)
+				for (int n = 0; n < this.nmB.networkConnectionList.Count; n++)
 				{
-					if (this.nmB.networkConnectionList[l] == null && !this.nmB.colorsAvailable[l])
+					if (this.nmB.networkConnectionList[n] == null && !this.nmB.colorsAvailable[n])
 					{
 						this.DisconnectReal(conn);
 						flag2 = true;

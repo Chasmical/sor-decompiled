@@ -54,6 +54,34 @@ public class Barbecue : ObjectReal
 		}
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.burntOut || this.fudGrilled != 0 || this.ora.hasParticleEffect)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.burntOut;
+		worldData.intList[elementPosition] = this.fudGrilled;
+		worldData.boolList2[elementPosition] = this.ora.hasParticleEffect;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.burntOut = worldData.boolList[elementPosition];
+		this.fudGrilled = worldData.intList[elementPosition];
+		this.ora.hasParticleEffect = worldData.boolList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

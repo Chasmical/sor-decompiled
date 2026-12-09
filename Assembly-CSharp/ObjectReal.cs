@@ -13,6 +13,8 @@ public class ObjectReal : PlayfieldObject
 
 	public int chestID;
 
+	public bool streamingModified;
+
 	public string prefabName;
 
 	public Vector2 originalBoxColliderSize;
@@ -238,6 +240,8 @@ public class ObjectReal : PlayfieldObject
 	public bool spawningStreamingObjectReal;
 
 	public int chestMoneyTier;
+
+	public bool playerAdded;
 
 	public int noiseHitVol = 1;
 
@@ -555,6 +559,7 @@ public class ObjectReal : PlayfieldObject
 		this.objectRealID = 0;
 		this.streamingChunkObjectID = 0;
 		this.chestID = 0;
+		this.streamingModified = false;
 		if (this.direction != string.Empty)
 		{
 			this.direction = string.Empty;
@@ -732,6 +737,7 @@ public class ObjectReal : PlayfieldObject
 		this.strikeOnHit = false;
 		this.spawningStreamingObjectReal = false;
 		this.chestMoneyTier = 0;
+		this.playerAdded = false;
 		this.noiseHitVol = 1;
 		this.damagerExplosion = null;
 		this.attachedParticleEffect = null;
@@ -1456,7 +1462,6 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
-		this.gc.saveLoadStreaming.UpdateTileObject(this);
 	}
 
 	public override void DestroyMe()
@@ -1472,7 +1477,6 @@ public class ObjectReal : PlayfieldObject
 		if (!this.destroying)
 		{
 			base.StartCoroutine(this.DestroyMe2(damagerObject));
-			this.gc.saveLoadStreaming.UpdateTileObject(this);
 		}
 	}
 
@@ -3341,9 +3345,21 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public virtual void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.damageTotal != 0f || this.destroyed || this.playerAdded || this.notInOriginalLocation || !base.functional)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+	}
+
+	public virtual void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+	}
+
 	public virtual void LoadWorldData(WorldDataObject worldData, int elementPosition)
 	{
-		this.damageTotal = (float)worldData.damageTotalList[elementPosition];
+		this.streamingModified = true;
 	}
 
 	public void SetLightBrightness()

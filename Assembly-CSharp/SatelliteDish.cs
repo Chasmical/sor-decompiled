@@ -77,6 +77,36 @@ public class SatelliteDish : ObjectReal
 		}
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !base.hackable || this.adjustedSatellite || this.broadcasted || this.broadcastedHappy)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = base.hackable;
+		worldData.boolList2[elementPosition] = this.adjustedSatellite;
+		worldData.boolList3[elementPosition] = this.broadcasted;
+		worldData.boolList4[elementPosition] = this.broadcastedHappy;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		base.hackable = worldData.boolList[elementPosition];
+		this.adjustedSatellite = worldData.boolList2[elementPosition];
+		this.broadcasted = worldData.boolList3[elementPosition];
+		this.broadcastedHappy = worldData.boolList4[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

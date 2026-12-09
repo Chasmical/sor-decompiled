@@ -98,6 +98,32 @@ public class GasVent : ObjectReal
 		this.fumigationSelected = false;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || (!this.releasedGas && this.constantSpew) || this.stoppedGas)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.releasedGas;
+		worldData.boolList2[elementPosition] = this.stoppedGas;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.releasedGas = worldData.boolList[elementPosition];
+		this.stoppedGas = worldData.boolList2[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

@@ -1235,7 +1235,6 @@ public class GameController : MonoBehaviour
 		{
 			this.originalLevelTheme = this.levelTheme;
 		}
-		this.networkManagerB = this.scriptObject.GetComponent<NetworkManagerB>();
 		this.rnd = this.scriptObject.GetComponent<RandomSelection>();
 		this.loadLevel = this.scriptObject.GetComponent<LoadLevel>();
 		this.saveLoad = this.scriptObject.GetComponent<SaveLoad>();
@@ -1695,11 +1694,13 @@ public class GameController : MonoBehaviour
 			if (gameObject != null)
 			{
 				this.networkManagerExtra = gameObject.GetComponent<NetworkManagerExtra>();
+				this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
 			}
 		}
 		else
 		{
 			this.networkManagerExtra = NetworkManagerExtra.networkManagerExtra;
+			this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
 		}
 		if (this.networkManagerExtra != null)
 		{
@@ -1941,11 +1942,13 @@ public class GameController : MonoBehaviour
 			if (gameObject != null)
 			{
 				this.networkManagerExtra = gameObject.GetComponent<NetworkManagerExtra>();
+				this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
 			}
 		}
 		else
 		{
 			this.networkManagerExtra = NetworkManagerExtra.networkManagerExtra;
+			this.networkManagerB = this.networkManagerExtra.GetComponent<NetworkManagerB>();
 		}
 		if ((this.fourPlayerMode || GameController.gameController.sessionDataBig.fourPlayerMode) && (this.debugMode || this.sessionDataBig.restoringGame || (this.levelType == "HomeBase" && !this.sessionDataBig.mustSelectCharacter && !this.alphasMode && !this.demoMode)))
 		{
@@ -2067,7 +2070,10 @@ public class GameController : MonoBehaviour
 			Transform transform = this.menuGUI.transform.Find("FollowButtons").transform.Find("DLCBannerButton").transform;
 			Text component = transform.Find("Text").GetComponent<Text>();
 			Image component2 = transform.Find("DLCGamepadButton").GetComponent<Image>();
-			transform.gameObject.SetActive(true);
+			if (!this.usingUWP && !this.usingUWPFake)
+			{
+				transform.gameObject.SetActive(true);
+			}
 			if (this.consoleVersion)
 			{
 				transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, -72f);

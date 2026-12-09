@@ -630,7 +630,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.chunkPacksButton = this.objectTypeButtons.transform.Find("ModeButtons").transform.Find("ChunkPacksButton").gameObject;
 			this.campaignBackground = this.objectTypeButtons.transform.Find("CampaignBackground").gameObject;
 			this.chunkPackBackground = this.objectTypeButtons.transform.Find("ChunkPackBackground").gameObject;
-			if (this.gc.usingUWP)
+			if (this.gc.usingUWP && !this.gc.usingUWPFake)
 			{
 				this.campaignEditingButtons.transform.Find("CampaignWorkshopSubmit").gameObject.SetActive(false);
 				this.chunkPackEditingButtons.transform.Find("ChunkPackWorkshopSubmit").gameObject.SetActive(false);
@@ -664,6 +664,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.loadPrefabButton = base.transform.Find("OtherText").transform.Find("FileButtons").transform.Find("LoadPrefabButton").gameObject;
 			this.staticChunkDifficultyButton = base.transform.Find("OtherText").transform.Find("PlaySettingsButtons").transform.Find("StaticChunkDifficultyButton").GetComponent<Button>();
 			this.loadDownloadsButton = base.transform.Find("OtherText").transform.Find("FileButtons").transform.Find("LoadDownloadsButton").gameObject;
+			if (this.gc.usingUWP || this.gc.usingUWPFake)
+			{
+				this.loadDownloadsButton.gameObject.SetActive(false);
+			}
 			this.staticChunkDifficultyText = base.transform.Find("OtherText").transform.Find("PlaySettingsButtons").transform.Find("StaticChunkDifficultyButton").transform.Find("Text").GetComponent<Text>();
 			this.playButton = base.transform.Find("OtherText").transform.Find("PlayButton").gameObject;
 			this.playSettingsButton = base.transform.Find("OtherText").transform.Find("PlaySettingsButton").gameObject;
@@ -1795,7 +1799,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.playButton.SetActive(true);
 		this.playSettingsButton.SetActive(true);
 		this.loadPrefabButton.gameObject.SetActive(false);
-		this.loadDownloadsButton.gameObject.SetActive(true);
+		if (!this.gc.usingUWP && !this.gc.usingUWPFake)
+		{
+			this.loadDownloadsButton.gameObject.SetActive(true);
+		}
 		this.campaignBackground.SetActive(true);
 		this.chunkPackBackground.SetActive(false);
 		this.levelThemeChunkButton.gameObject.SetActive(false);
@@ -1847,7 +1854,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.playButton.SetActive(false);
 		this.playSettingsButton.SetActive(false);
 		this.loadPrefabButton.gameObject.SetActive(false);
-		this.loadDownloadsButton.gameObject.SetActive(true);
+		if (!this.gc.usingUWP && !this.gc.usingUWPFake)
+		{
+			this.loadDownloadsButton.gameObject.SetActive(true);
+		}
 		this.campaignBackground.SetActive(false);
 		this.chunkPackBackground.SetActive(true);
 		this.levelThemeChunkButton.gameObject.SetActive(false);
@@ -11069,8 +11079,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.helpScreenText.text = "<color=cyan>" + this.gc.nameDB.GetName("Campaigns", "Interface") + "</color>";
 				Text text12 = this.helpScreenText;
 				text12.text = text12.text + "\n\n" + this.gc.nameDB.GetName("LoadCampaignButton_Instr", "Interface");
-				Text text13 = this.helpScreenText;
-				text13.text = text13.text + "\n\n" + this.gc.nameDB.GetName("Help_Campaigns1", "Interface");
+				if (!this.gc.usingUWP && !this.gc.usingUWPFake)
+				{
+					Text text13 = this.helpScreenText;
+					text13.text = text13.text + "\n\n" + this.gc.nameDB.GetName("Help_Campaigns1", "Interface");
+				}
 			}
 			else if (this.chunkPacksMode)
 			{
@@ -11081,8 +11094,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				text15.text = text15.text + "\n\n" + this.gc.nameDB.GetName("Help_ChunkPacks1", "Interface");
 				Text text16 = this.helpScreenText;
 				text16.text = text16.text + "\n\n" + this.gc.nameDB.GetName("Help_ChunkPacks2", "Interface");
-				Text text17 = this.helpScreenText;
-				text17.text = text17.text + "\n\n" + this.gc.nameDB.GetName("Help_ChunkPacks3", "Interface");
+				if (!this.gc.usingUWP && !this.gc.usingUWPFake)
+				{
+					Text text17 = this.helpScreenText;
+					text17.text = text17.text + "\n\n" + this.gc.nameDB.GetName("Help_ChunkPacks3", "Interface");
+				}
 			}
 			else
 			{

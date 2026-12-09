@@ -182,17 +182,18 @@ namespace Google2u
 			"Help_Empty", "Help_Randomized", "AreYouSureSave", "ChunkEdgeWarning", "Help_LoadFile", "Help_LoadFileDownloads", "Help_LoadPrefab", "Help_LoadLevelFeatures", "Help_LoadChunkDescription", "Help_LoadCampaignStack",
 			"Help_LoadChunkSpecialType", "Help_LoadDifficulty", "Help_RandomizeLevelContent", "Help_RandomizeQuests", "Help_LoadQuests", "Help_LoadChunkPackChunks", "Help_LoadLevelThemes", "Help_LoadDisasters", "Help_LoadMutatorsLevel", "Help_LoadMusic",
 			"Help_LoadCharactersCampaign", "Help_LoadMutatorsCampaign", "Help_ASDW", "Help_Zoom", "Help_Space", "Help_LeftClick", "Help_LeftClickLevels", "Help_RightClick", "Help_RightClickLevels", "Help_Shift",
-			"Help_Ctrl", "Help_Tips", "Help_ChunkTip2", "Help_ChunkTip3", "Help_Character", "Help_Lighting", "Help_Difficulty", "Help_Campaigns1", "Help_ChunkPacks1", "Help_ChunkPacks2",
-			"Help_ChunkPacks3", "GameChooses", "DoNothing", "Idle", "Guard", "Patrol", "Dance", "IceSkate", "Swim", "ListenToJokeNPC",
-			"Joke", "Sit", "CuriousObject", "Wander", "WanderInOwnedProperty", "WanderFar", "Intermittent", "Constant", "WeaponDetector", "LockedMaterialRandom",
-			"LockedNormal", "LockedSteel", "DoorNoEntry", "LockDetonatorNoRandom", "DetonatorRandom", "LockDetonator", "Arena", "PanicRoom", "North", "South",
-			"East", "West", "TalkAgent", "CompletedCustomCampaign", "MultCustomCampaign", "MultChunkPack", "DifferentCustomContent", "MultCustomContentMenuButton", "RemoveCustomContent", "CreateMe",
-			"PressEscMainMenu", "Explosive", "Alarm", "Help_AllowTeleport", "AllowTeleport", "CantTeleportCustom", "ExtraVarString", "ExtraVarString2", "ExtraVarString3", "EnterLevelTitle",
-			"EnterText", "HasText", "RefreshChunksInLevels", "RefreshChunksInLevelsYesNo", "RefreshChunksInCampaigns", "RefreshChunksInCampaignsYesNo", "RefreshChunksInChunkPacks", "RefreshChunksInChunkPacksYesNo", "RefreshLevelsInCampaigns", "RefreshLevelsInCampaignsYesNo",
-			"RefreshChunkPacksInCampaigns", "RefreshChunkPacksInCampaignsYesNo", "RefreshedChunkPacksInCampaigns", "RefreshedChunksInLevels", "RefreshedChunksInCampaigns", "RefreshedLevelsInCampaigns", "RefreshedChunksInChunkPacks", "RefreshedChunkPacks", "ChunkPackModeButton", "ChunkPackModeButton_Instr",
-			"NotEnoughChunkPack", "LoadChunkPacksToCampaignButton", "ExtractChunkPacks", "ExtractChunkPacksYesNo", "ExtractedChunkPacks", "ExtractedNoChunkPacks", "NoChunkPacksToExtract", "Help_UseOnlyChunkPacks", "UseOnlyChunkPacks", "RefreshChunkPacksYesNo",
-			"RefreshChunkPacks", "ItemCount", "Help_ItemCount", "StartChunkPackGame", "Help_TalkAgent", "Help_PatrolID2", "CharacterDLC", "CharacterDLCRequired", "RequiresCharacterDLC", "WorkshopSubmitRequiresDLC",
-			"ShowNPCIdentifierButton", "ShowNPCIdentifierButton_Instr", "RunForOffice2", "UserSwitched", "InternetError", "NotLoggedIntoUWP", "SoftwareCursorButton", "SoftwareCursorButton_Instr"
+			"Help_Ctrl", "Help_Tips", "Help_ChunkTip2", "Help_ChunkTip3", "Help_Character", "Help_Lighting", "Help_Difficulty", "Help_Campaigns1", "Help_Campaigns1_UWP", "Help_ChunkPacks1",
+			"Help_ChunkPacks2", "Help_ChunkPacks3", "Help_ChunkPacks3_UWP", "GameChooses", "DoNothing", "Idle", "Guard", "Patrol", "Dance", "IceSkate",
+			"Swim", "ListenToJokeNPC", "Joke", "Sit", "CuriousObject", "Wander", "WanderInOwnedProperty", "WanderFar", "Intermittent", "Constant",
+			"WeaponDetector", "LockedMaterialRandom", "LockedNormal", "LockedSteel", "DoorNoEntry", "LockDetonatorNoRandom", "DetonatorRandom", "LockDetonator", "Arena", "PanicRoom",
+			"North", "South", "East", "West", "TalkAgent", "CompletedCustomCampaign", "MultCustomCampaign", "MultChunkPack", "DifferentCustomContent", "MultCustomContentMenuButton",
+			"RemoveCustomContent", "CreateMe", "PressEscMainMenu", "Explosive", "Alarm", "Help_AllowTeleport", "AllowTeleport", "CantTeleportCustom", "ExtraVarString", "ExtraVarString2",
+			"ExtraVarString3", "EnterLevelTitle", "EnterText", "HasText", "RefreshChunksInLevels", "RefreshChunksInLevelsYesNo", "RefreshChunksInCampaigns", "RefreshChunksInCampaignsYesNo", "RefreshChunksInChunkPacks", "RefreshChunksInChunkPacksYesNo",
+			"RefreshLevelsInCampaigns", "RefreshLevelsInCampaignsYesNo", "RefreshChunkPacksInCampaigns", "RefreshChunkPacksInCampaignsYesNo", "RefreshedChunkPacksInCampaigns", "RefreshedChunksInLevels", "RefreshedChunksInCampaigns", "RefreshedLevelsInCampaigns", "RefreshedChunksInChunkPacks", "RefreshedChunkPacks",
+			"ChunkPackModeButton", "ChunkPackModeButton_Instr", "NotEnoughChunkPack", "LoadChunkPacksToCampaignButton", "ExtractChunkPacks", "ExtractChunkPacksYesNo", "ExtractedChunkPacks", "ExtractedNoChunkPacks", "NoChunkPacksToExtract", "Help_UseOnlyChunkPacks",
+			"UseOnlyChunkPacks", "RefreshChunkPacksYesNo", "RefreshChunkPacks", "ItemCount", "Help_ItemCount", "StartChunkPackGame", "Help_TalkAgent", "Help_PatrolID2", "CharacterDLC", "CharacterDLCRequired",
+			"RequiresCharacterDLC", "WorkshopSubmitRequiresDLC", "ShowNPCIdentifierButton", "ShowNPCIdentifierButton_Instr", "RunForOffice2", "UserSwitched", "InternetError", "NotLoggedIntoUWP", "SoftwareCursorButton", "SoftwareCursorButton_Instr",
+			"JoinXboxLiveMultiplayerBlocked", "hgfhgfhg"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -2013,9 +2014,11 @@ namespace Google2u
 			Help_Lighting,
 			Help_Difficulty,
 			Help_Campaigns1,
+			Help_Campaigns1_UWP,
 			Help_ChunkPacks1,
 			Help_ChunkPacks2,
 			Help_ChunkPacks3,
+			Help_ChunkPacks3_UWP,
 			GameChooses,
 			DoNothing,
 			Idle,
@@ -2112,7 +2115,9 @@ namespace Google2u
 			InternetError,
 			NotLoggedIntoUWP,
 			SoftwareCursorButton,
-			SoftwareCursorButton_Instr
+			SoftwareCursorButton_Instr,
+			JoinXboxLiveMultiplayerBlocked,
+			hgfhgfhg
 		}
 	}
 }

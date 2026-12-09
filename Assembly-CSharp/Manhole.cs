@@ -62,6 +62,30 @@ public class Manhole : ObjectReal
 		this.pathingHelper.RevertAllVars();
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.opened)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.opened;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.opened = worldData.boolList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

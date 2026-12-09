@@ -103,6 +103,36 @@ public class CloneMachine : ObjectReal
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !base.hackable || this.hacked || this.itemsCloned != 0 || this.peopleCloned != 0)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = base.hackable;
+		worldData.boolList2[elementPosition] = this.hacked;
+		worldData.intList[elementPosition] = this.itemsCloned;
+		worldData.intList2[elementPosition] = this.peopleCloned;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		base.hackable = worldData.boolList[elementPosition];
+		this.hacked = worldData.boolList2[elementPosition];
+		this.itemsCloned = worldData.intList[elementPosition];
+		this.peopleCloned = worldData.intList2[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

@@ -185,6 +185,30 @@ public class SecurityCam : ObjectReal
 		base.StopAllCoroutines();
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.targets != "NonOwners")
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.stringList[elementPosition] = this.targets;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.targets = worldData.stringList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

@@ -21,6 +21,32 @@ public class PoliceBox : ObjectReal
 		base.cantMakeFollowersAttack = true;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !base.hackable || this.hackedParameters)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = base.hackable;
+		worldData.boolList2[elementPosition] = this.hackedParameters;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		base.hackable = worldData.boolList[elementPosition];
+		this.hackedParameters = worldData.boolList2[elementPosition];
+	}
+
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();

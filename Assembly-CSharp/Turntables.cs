@@ -71,6 +71,30 @@ public class Turntables : ObjectReal
 		this.badMusicDanger = null;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !this.clubMusicPlaying)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.clubMusicPlaying;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.clubMusicPlaying = worldData.boolList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

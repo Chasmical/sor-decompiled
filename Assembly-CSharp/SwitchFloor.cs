@@ -76,6 +76,30 @@ public class SwitchFloor : ObjectReal
 		base.StopAllCoroutines();
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.switchOn)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.switchOn;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.switchOn = worldData.boolList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

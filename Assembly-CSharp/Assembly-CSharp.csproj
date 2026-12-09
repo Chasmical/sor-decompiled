@@ -779,12 +779,6 @@
     <Compile Include="SlimeBarrel.cs" />
     <Compile Include="SlimePuddle.cs" />
     <Compile Include="SlotMachine.cs" />
-    <Compile Include="SmoothSyncExamplePlayerController.cs" />
-    <Compile Include="Smooth\MsgType.cs" />
-    <Compile Include="Smooth\NetworkState.cs" />
-    <Compile Include="Smooth\SmoothSync.cs" />
-    <Compile Include="Smooth\State.cs" />
-    <Compile Include="Smooth\SyncMode.cs" />
     <Compile Include="SonyPS4SavedGames.cs" />
     <Compile Include="SoundHelper.cs" />
     <Compile Include="Spawner.cs" />
@@ -828,8 +822,6 @@
     <Compile Include="SyncVarLimitWorkaround.cs" />
     <Compile Include="SyncVar_Attribute.cs" />
     <Compile Include="SyringeReference.cs" />
-    <Compile Include="System\Half.cs" />
-    <Compile Include="System\HalfHelper.cs" />
     <Compile Include="Table.cs" />
     <Compile Include="TableBig.cs" />
     <Compile Include="TabSelect.cs" />

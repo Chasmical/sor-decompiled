@@ -2912,6 +2912,7 @@ public class PoolsScene : MonoBehaviour
 				{
 					if (value.objectRealList[i].startingChunk == chunkID)
 					{
+						value.objectRealList[i].CheckSaveWorldData();
 						this.ResetObjectReal(value.objectRealList[i], value);
 						list.Add(value.objectRealList[i]);
 					}

@@ -78,6 +78,7 @@ public class BuildMode : MonoBehaviour
 		Debug.LogError("BUILD");
 		this.buildingObject = true;
 		ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector3(myPos.x + 0.64f, myPos.y + 0.64f, 0f), null, objectName);
+		objectReal.playerAdded = true;
 		this.gc.saveLoadStreaming.UpdateTileObject(objectReal);
 		myAgent.objectMult.BuildObject(myPos, objectName);
 		this.buildingObject = false;

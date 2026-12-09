@@ -132,6 +132,7 @@ public class SaveLoadStreaming : MonoBehaviour
 	{
 		if (this.gc.streamingWorld)
 		{
+			myObject.streamingModified = true;
 			int num = (int)(myObject.originalPosReal.x / 10.24f);
 			int num2 = (int)(myObject.originalPosReal.y / 10.24f);
 			if (myObject.originalPosReal.x < 0f)
@@ -149,6 +150,8 @@ public class SaveLoadStreaming : MonoBehaviour
 			Debug.LogError(string.Concat(new object[]
 			{
 				"SAVE OBJECT: ",
+				myObject,
+				" - ",
 				myObject.originalSpawnerPos.x,
 				",",
 				myObject.originalSpawnerPos.y,
@@ -186,13 +189,28 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataObject.yList.Add(num4);
 				worldDataObject.objectNameList.Add(myObject.objectName);
 				worldDataObject.destroyedList.Add(myObject.destroying);
+				worldDataObject.disappearedList.Add(myObject.notInOriginalLocation);
+				worldDataObject.functionalList.Add(myObject.functional);
+				worldDataObject.playerAddedList.Add(myObject.playerAdded);
 				worldDataObject.damageTotalList.Add((int)myObject.damageTotal);
+				worldDataObject.intList.Add(0);
+				worldDataObject.intList2.Add(0);
+				worldDataObject.boolList.Add(false);
+				worldDataObject.boolList2.Add(false);
+				worldDataObject.boolList3.Add(false);
+				worldDataObject.boolList4.Add(false);
+				worldDataObject.stringList.Add(string.Empty);
+				myObject.SaveWorldData(worldDataObject, worldDataObject.xList.Count - 1);
 			}
 			else
 			{
 				worldDataObject.objectNameList[num5] = myObject.objectName;
 				worldDataObject.destroyedList[num5] = myObject.destroying;
+				worldDataObject.disappearedList[num5] = myObject.notInOriginalLocation;
+				worldDataObject.functionalList[num5] = myObject.functional;
+				worldDataObject.playerAddedList[num5] = myObject.playerAdded;
 				worldDataObject.damageTotalList[num5] = (int)myObject.damageTotal;
+				myObject.SaveWorldData(worldDataObject, num5);
 			}
 		}
 	}

@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
-using Smooth;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -106,8 +105,6 @@ public class PlayfieldObject : MonoBehaviour
 	public NetworkTransform networkTransform;
 
 	public NetworkTransformMod networkTransformMod;
-
-	public SmoothSync smoothSync;
 
 	public ParticleEffect particleEffect;
 
@@ -376,8 +373,6 @@ public class PlayfieldObject : MonoBehaviour
 	public bool bigQuestMarkerAlwaysSeen;
 
 	public bool bigQuestMarkerMustBeDiscovered;
-
-	public bool doSmoothSync;
 
 	public bool serverSaysStopOperating;
 
@@ -1376,7 +1371,6 @@ public class PlayfieldObject : MonoBehaviour
 		this.showBigQuestMarker = false;
 		this.bigQuestMarkerAlwaysSeen = false;
 		this.bigQuestMarkerMustBeDiscovered = false;
-		this.doSmoothSync = false;
 		this.hasSpecialInvDatabase = false;
 		this.bigQuestType = string.Empty;
 		this.serverSaysStopOperating = false;
@@ -1402,7 +1396,6 @@ public class PlayfieldObject : MonoBehaviour
 		this.objectMultAgent = base.GetComponent<ObjectMultAgent>();
 		this.networkTransform = base.GetComponent<NetworkTransform>();
 		this.networkTransformMod = base.GetComponent<NetworkTransformMod>();
-		this.smoothSync = base.GetComponent<SmoothSync>();
 		this.networkVisibility = base.GetComponent<NetworkVisibility>();
 		this.networkIdentity = base.GetComponent<NetworkIdentity>();
 		this.oma = base.GetComponent<ObjectMultAgent>();

@@ -76,6 +76,30 @@ public class Pipe : ObjectReal
 		}
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.state != 0)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.intList[elementPosition] = this.state;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.state = worldData.intList[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

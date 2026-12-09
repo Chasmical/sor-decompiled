@@ -61,6 +61,36 @@ public class ATMMachine : ObjectReal
 		this.vendingMachine = true;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !base.hackable || this.didSpitOutMoney || this.readyForDelivery || this.collectedPart)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = base.hackable;
+		worldData.boolList2[elementPosition] = this.didSpitOutMoney;
+		worldData.boolList3[elementPosition] = this.readyForDelivery;
+		worldData.boolList4[elementPosition] = this.collectedPart;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		base.hackable = worldData.boolList[elementPosition];
+		this.didSpitOutMoney = worldData.boolList2[elementPosition];
+		this.readyForDelivery = worldData.boolList3[elementPosition];
+		this.collectedPart = worldData.boolList4[elementPosition];
+	}
+
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();

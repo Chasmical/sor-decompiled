@@ -16,9 +16,25 @@ public class WorldDataObject
 
 	public List<int> intList = new List<int>();
 
+	public List<int> intList2 = new List<int>();
+
 	public List<string> stringList = new List<string>();
 
+	public List<bool> boolList = new List<bool>();
+
+	public List<bool> boolList2 = new List<bool>();
+
+	public List<bool> boolList3 = new List<bool>();
+
+	public List<bool> boolList4 = new List<bool>();
+
 	public List<bool> destroyedList = new List<bool>();
+
+	public List<bool> disappearedList = new List<bool>();
+
+	public List<bool> functionalList = new List<bool>();
+
+	public List<bool> playerAddedList = new List<bool>();
 
 	public List<int> damageTotalList = new List<int>();
 }

@@ -2147,13 +2147,14 @@ public class StreamingWorld : MonoBehaviour
 				{
 					for (int num34 = 0; num34 < chunkWorldDataObject.xList.Count; num34++)
 					{
-						if (!chunkWorldDataObject.destroyedList[num34])
+						if (chunkWorldDataObject.playerAddedList[num34] && !chunkWorldDataObject.destroyedList[num34])
 						{
 							Vector2 vector5 = new Vector2(myPlayfieldChunkReal.transform.position.x - 5.12f - 0.48f + (float)chunkWorldDataObject.xList[num34] * 0.32f, myPlayfieldChunkReal.transform.position.y - 5.12f - 0.48f + (float)chunkWorldDataObject.yList[num34] * 0.32f);
 							TileData tileData3 = this.gc.tileInfo.GetTileData(vector5);
 							string text = chunkWorldDataObject.objectNameList[num34];
 							GameObject gameObject2 = this.gr.objectPrefabDic[text];
 							ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector5, null, text);
+							objectReal.streamingModified = true;
 							Debug.LogError("SPAWN: " + objectReal);
 						}
 					}

@@ -46,6 +46,32 @@ public class Safe : ObjectReal
 		this.distributedKey = null;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || !this.locked || !base.hackable)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.locked;
+		worldData.boolList2[elementPosition] = base.hackable;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.locked = worldData.boolList[elementPosition];
+		base.hackable = worldData.boolList2[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

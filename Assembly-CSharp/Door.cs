@@ -365,6 +365,35 @@ public class Door : ObjectReal
 		this.SetVars();
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.open || (!this.locked && this.wasLocked) || (this.placedDetonatorInitial != 0 && !this.hasDetonator))
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.open;
+		worldData.boolList2[elementPosition] = this.locked;
+		worldData.boolList3[elementPosition] = this.hasDetonator;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.open = worldData.boolList[elementPosition];
+		this.locked = worldData.boolList2[elementPosition];
+		this.hasDetonator = worldData.boolList3[elementPosition];
+		Debug.LogError(string.Concat(new object[] { "LOAD: ", this, " - ", this.open }));
+	}
+
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
@@ -658,17 +687,17 @@ public class Door : ObjectReal
 			{
 				base.SetObjectSprite(text);
 			}
-			if (this.open)
+		}
+		if (((!this.gc.serverPlayer && !this.gc.clientControlling) || this.gc.streamingWorld) && this.open)
+		{
+			base.GetComponent<BoxCollider2D>().enabled = false;
+			this.objectHitbox.GetComponent<MeshRenderer>().enabled = false;
+			if (this.lightObstacle == null)
 			{
-				base.GetComponent<BoxCollider2D>().enabled = false;
-				this.objectHitbox.GetComponent<MeshRenderer>().enabled = false;
-				if (this.lightObstacle == null)
-				{
-					this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
-				}
-				this.bulletsCanPass = true;
-				this.meleeCanPass = true;
+				this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 			}
+			this.bulletsCanPass = true;
+			this.meleeCanPass = true;
 		}
 		this.distributedKey = null;
 		this.doorDetonatorAgent = null;

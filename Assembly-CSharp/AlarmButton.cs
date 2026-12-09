@@ -74,6 +74,34 @@ public class AlarmButton : ObjectReal
 		base.StartCoroutine(this.RemoveIfNoPoliceBox());
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.switchOn || this.numSpawns != 0 || this.hacked)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.boolList[elementPosition] = this.switchOn;
+		worldData.intList[elementPosition] = this.numSpawns;
+		worldData.boolList2[elementPosition] = this.hacked;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.switchOn = worldData.boolList[elementPosition];
+		this.numSpawns = worldData.intList[elementPosition];
+		this.hacked = worldData.boolList2[elementPosition];
+	}
+
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using Smooth;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -194,24 +193,17 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		{
 			try
 			{
-				if (!this.playfieldObject.doSmoothSync)
+				if (this.usingNetworkTransform)
 				{
-					if (this.usingNetworkTransform)
-					{
-						base.GetComponent<NetworkTransform>().enabled = true;
-					}
-					else if (this.usingNetworkTransformMod)
-					{
-						base.GetComponent<NetworkTransformMod>().enabled = true;
-					}
-					if (this.playfieldObject.isAgent)
-					{
-						this.playfieldObject.playfieldObjectAgent.oma.networkTransformOff = false;
-					}
+					base.GetComponent<NetworkTransform>().enabled = true;
 				}
-				else
+				else if (this.usingNetworkTransformMod)
 				{
-					this.playfieldObject.smoothSync.enabled = true;
+					base.GetComponent<NetworkTransformMod>().enabled = true;
+				}
+				if (this.playfieldObject.isAgent)
+				{
+					this.playfieldObject.playfieldObjectAgent.oma.networkTransformOff = false;
 				}
 			}
 			catch
@@ -243,20 +235,13 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			}
 			num += (float)this.gc.playerAgent.clientPing / 800f;
 			myObject.objectMultPlayfield.justGotKnockedBackTimer = num;
-			if (!this.playfieldObject.doSmoothSync)
+			if (this.usingNetworkTransform)
 			{
-				if (this.usingNetworkTransform)
-				{
-					myObject.GetComponent<NetworkTransform>().enabled = false;
-				}
-				else if (this.usingNetworkTransformMod)
-				{
-					myObject.GetComponent<NetworkTransformMod>().enabled = false;
-				}
+				myObject.GetComponent<NetworkTransform>().enabled = false;
 			}
-			else
+			else if (this.usingNetworkTransformMod)
 			{
-				myObject.smoothSync.enabled = false;
+				myObject.GetComponent<NetworkTransformMod>().enabled = false;
 			}
 			myObject.objectMultPlayfield.StopLerpingPosition();
 			myObject.objectMultPlayfield.lerpingPosition = false;
@@ -277,20 +262,13 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 		while (myObject.objectMultPlayfield.lerpingA > 0);
 		myObject.objectMultPlayfield.lerpingPosition = false;
-		if (!this.playfieldObject.doSmoothSync)
+		if (this.usingNetworkTransform)
 		{
-			if (this.usingNetworkTransform)
-			{
-				myObject.GetComponent<NetworkTransform>().enabled = true;
-			}
-			else if (this.usingNetworkTransformMod)
-			{
-				myObject.GetComponent<NetworkTransformMod>().enabled = true;
-			}
+			myObject.GetComponent<NetworkTransform>().enabled = true;
 		}
-		else
+		else if (this.usingNetworkTransformMod)
 		{
-			myObject.smoothSync.enabled = true;
+			myObject.GetComponent<NetworkTransformMod>().enabled = true;
 		}
 		yield break;
 	}
@@ -379,20 +357,13 @@ public class ObjectMultPlayfield : NetworkBehaviour
 							yield return null;
 						}
 					}
-					if (!this.playfieldObject.doSmoothSync)
+					if (this.usingNetworkTransform)
 					{
-						if (this.usingNetworkTransform)
-						{
-							base.GetComponent<NetworkTransform>().enabled = true;
-						}
-						else if (this.usingNetworkTransformMod)
-						{
-							base.GetComponent<NetworkTransformMod>().enabled = true;
-						}
+						base.GetComponent<NetworkTransform>().enabled = true;
 					}
-					else
+					else if (this.usingNetworkTransformMod)
 					{
-						base.GetComponent<SmoothSync>().enabled = true;
+						base.GetComponent<NetworkTransformMod>().enabled = true;
 					}
 				}
 			}
@@ -1213,20 +1184,13 @@ public class ObjectMultPlayfield : NetworkBehaviour
 						}
 						if (flag2)
 						{
-							if (!this.playfieldObject.doSmoothSync)
+							if (this.usingNetworkTransform)
 							{
-								if (this.usingNetworkTransform)
-								{
-									base.GetComponent<NetworkTransform>().enabled = true;
-								}
-								else if (this.usingNetworkTransformMod)
-								{
-									base.GetComponent<NetworkTransformMod>().enabled = true;
-								}
+								base.GetComponent<NetworkTransform>().enabled = true;
 							}
-							else
+							else if (this.usingNetworkTransformMod)
 							{
-								base.GetComponent<SmoothSync>().enabled = true;
+								base.GetComponent<NetworkTransformMod>().enabled = true;
 							}
 						}
 						base.StopCoroutine("StartLerpingPosition");

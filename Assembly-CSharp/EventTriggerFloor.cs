@@ -126,6 +126,36 @@ public class EventTriggerFloor : ObjectReal
 		this.wallsBroken = false;
 	}
 
+	public override void CheckSaveWorldData()
+	{
+		if (this.streamingModified || this.triggerState != string.Empty || this.triggerBool || this.triggerCount != 0 || this.triggerInt != 0)
+		{
+			this.gc.saveLoadStreaming.UpdateTileObject(this);
+		}
+		else
+		{
+			base.CheckSaveWorldData();
+		}
+	}
+
+	public override void SaveWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.SaveWorldData(worldData, elementPosition);
+		worldData.stringList[elementPosition] = this.triggerState;
+		worldData.boolList[elementPosition] = this.triggerBool;
+		worldData.intList[elementPosition] = this.triggerCount;
+		worldData.intList2[elementPosition] = this.triggerInt;
+	}
+
+	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)
+	{
+		base.LoadWorldData(worldData, elementPosition);
+		this.triggerState = worldData.stringList[elementPosition];
+		this.triggerBool = worldData.boolList[elementPosition];
+		this.triggerCount = worldData.intList[elementPosition];
+		this.triggerInt = worldData.intList2[elementPosition];
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

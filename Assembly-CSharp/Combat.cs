@@ -352,10 +352,6 @@ public class Combat : MonoBehaviour
 						flag5 = false;
 					}
 				}
-				if (this.agent.doSmoothSync)
-				{
-					this.agent.smoothSync.enabled = false;
-				}
 				if (flag5)
 				{
 					this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.curPosLateUpdate);
