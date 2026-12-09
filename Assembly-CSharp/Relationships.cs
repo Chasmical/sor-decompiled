@@ -1310,7 +1310,7 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.agentName == "Scientist" && (otherAgent.agentName == "Gorilla" || otherAgent.statusEffects.hasTrait("HatesScientist")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Scientist" && (otherAgent.agentName == "Gorilla" || otherAgent.statusEffects.hasTrait("HatesScientist")) && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1324,7 +1324,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			if ((otherAgent.agentName == "Scientist" || otherAgent.statusEffects.hasTrait("HatesGorilla")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+			if ((otherAgent.agentName == "Scientist" || otherAgent.statusEffects.hasTrait("HatesGorilla")) && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1383,7 +1383,7 @@ public class Relationships : MonoBehaviour
 			}
 			else if (otherAgent.agentName == "GangbangerB" || otherAgent.statusEffects.hasTrait("HatesCrepes"))
 			{
-				if (!otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+				if (!otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 				{
 					this.SetRelInitial(otherAgent, "Hateful");
 					otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1410,7 +1410,7 @@ public class Relationships : MonoBehaviour
 			}
 			else if (otherAgent.agentName == "Gangbanger" || otherAgent.statusEffects.hasTrait("HatesBlahds"))
 			{
-				if (!otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
+				if (!otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0) && !this.QuestInvolvement(otherAgent))
 				{
 					this.SetRelInitial(otherAgent, "Hateful");
 					otherAgent.relationships.SetRelInitial(this.agent, "Hateful");

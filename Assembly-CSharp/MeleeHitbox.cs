@@ -410,7 +410,7 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		if (meleeType == "ChloroformHankie")
 		{
-			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman)
+			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp))
 			{
 				otherAgent.NetworkknockedOut = true;
 				if (this.gc.serverPlayer)
@@ -441,99 +441,102 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
-			if (invItem != null)
+			if (otherAgent.isPlayer == 0 || this.gc.pvp)
 			{
-				int num = invItem.invItemCount;
-				if (invItem.invItemCount > 0 && otherAgent.isPlayer != 0 && invItem.weaponCode != weaponType.WeaponProjectile && invItem.weaponCode != weaponType.WeaponMelee)
+				if (invItem != null)
 				{
-					num = global::UnityEngine.Random.Range(1, invItem.invItemCount + 1);
-				}
-				if (!this.myMelee.agent.inventory.hasEmptySlotForItem(invItem))
-				{
-					this.myMelee.agent.inventory.PlayerFullResponse(this.myMelee.agent);
+					int num = invItem.invItemCount;
+					if (invItem.invItemCount > 0 && otherAgent.isPlayer != 0 && invItem.weaponCode != weaponType.WeaponProjectile && invItem.weaponCode != weaponType.WeaponMelee)
+					{
+						num = global::UnityEngine.Random.Range(1, invItem.invItemCount + 1);
+					}
+					if (!this.myMelee.agent.inventory.hasEmptySlotForItem(invItem))
+					{
+						this.myMelee.agent.inventory.PlayerFullResponse(this.myMelee.agent);
+					}
+					else
+					{
+						if (!this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && this.gc.serverPlayer)
+						{
+							this.myMelee.agent.objectMult.CallRpcMeleeHitAftermath(otherAgent.objectNetID, "StealingGloveClient");
+						}
+						else
+						{
+							this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, 0.15f, 0.2f);
+							this.gc.playerControl.Vibrate(otherAgent.isPlayer, 0.15f, 0.2f);
+							this.gc.audioHandler.Play(this.myMelee.agent, "SelectItem");
+							if (this.gc.percentChance(10))
+							{
+								this.myMelee.agent.SayDialogue("Yoink");
+							}
+							if (this.myMelee.agent.isPlayer == 0)
+							{
+								this.myMelee.agent.SetStealingFromAgent(otherAgent);
+								if (this.myMelee.agent.relationships.GetRel(otherAgent) != "Hateful")
+								{
+									this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
+									this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
+								}
+							}
+						}
+						this.myMelee.agent.inventory.DontPlayPickupSounds(true);
+						InvItem invItem2 = new InvItem();
+						if (otherAgent.isPlayer == 0)
+						{
+							this.myMelee.agent.objectMult.TakeItemFromAgent(otherAgent, invItem.invItemName);
+							this.myMelee.agent.inventory.AddItem(invItem);
+							otherAgent.inventory.DestroyItem(invItem);
+						}
+						else
+						{
+							invItem2.invItemName = invItem.invItemName;
+							invItem2.SetupDetails(false);
+							invItem2.invItemCount = num;
+							this.myMelee.agent.inventory.AddItem(invItem2);
+							otherAgent.inventory.SubtractFromItemCount(invItem, num);
+						}
+						this.myMelee.agent.inventory.DontPlayPickupSounds(false);
+						if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned")
+						{
+							this.gc.stats.AddToStat(this.myMelee.agent, "StoleItems", 1);
+							this.myMelee.agent.skillPoints.AddPoints("PickpocketPoints");
+						}
+						if (otherAgent.isPlayer != 0 && otherAgent.localPlayer && (!this.gc.serverPlayer || this.myMelee.agent.isPlayer != 0))
+						{
+							otherAgent.objectMult.TakeItemFromPlayer(invItem, num, this.myMelee.agent);
+						}
+						else if (otherAgent.isPlayer == 0)
+						{
+							invItem.ShowPickingUpText(this.myMelee.agent);
+						}
+						else
+						{
+							invItem2.ShowPickingUpText(this.myMelee.agent);
+						}
+					}
 				}
 				else
 				{
-					if (!this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && this.gc.serverPlayer)
+					this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", this.gc.nameDB.GetName("Empty", "Item"));
+					if (this.myMelee.agent.isPlayer == 0)
 					{
-						this.myMelee.agent.objectMult.CallRpcMeleeHitAftermath(otherAgent.objectNetID, "StealingGloveClient");
-					}
-					else
-					{
-						this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, 0.15f, 0.2f);
-						this.gc.playerControl.Vibrate(otherAgent.isPlayer, 0.15f, 0.2f);
-						this.gc.audioHandler.Play(this.myMelee.agent, "SelectItem");
-						if (this.gc.percentChance(10))
+						this.myMelee.agent.SetStealingFromAgent(otherAgent);
+						if (this.myMelee.agent.relationships.GetRel(otherAgent) != "Hateful")
 						{
-							this.myMelee.agent.SayDialogue("Yoink");
+							this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
+							this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
 						}
-						if (this.myMelee.agent.isPlayer == 0)
+						if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
 						{
-							this.myMelee.agent.SetStealingFromAgent(otherAgent);
-							if (this.myMelee.agent.relationships.GetRel(otherAgent) != "Hateful")
-							{
-								this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
-								this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
-							}
+							otherAgent.objectMult.CallCmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
 						}
-					}
-					this.myMelee.agent.inventory.DontPlayPickupSounds(true);
-					InvItem invItem2 = new InvItem();
-					if (otherAgent.isPlayer == 0)
-					{
-						this.myMelee.agent.objectMult.TakeItemFromAgent(otherAgent, invItem.invItemName);
-						this.myMelee.agent.inventory.AddItem(invItem);
-						otherAgent.inventory.DestroyItem(invItem);
-					}
-					else
-					{
-						invItem2.invItemName = invItem.invItemName;
-						invItem2.SetupDetails(false);
-						invItem2.invItemCount = num;
-						this.myMelee.agent.inventory.AddItem(invItem2);
-						otherAgent.inventory.SubtractFromItemCount(invItem, num);
-					}
-					this.myMelee.agent.inventory.DontPlayPickupSounds(false);
-					if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned")
-					{
-						this.gc.stats.AddToStat(this.myMelee.agent, "StoleItems", 1);
-						this.myMelee.agent.skillPoints.AddPoints("PickpocketPoints");
-					}
-					if (otherAgent.isPlayer != 0 && otherAgent.localPlayer && (!this.gc.serverPlayer || this.myMelee.agent.isPlayer != 0))
-					{
-						otherAgent.objectMult.TakeItemFromPlayer(invItem, num, this.myMelee.agent);
-					}
-					else if (otherAgent.isPlayer == 0)
-					{
-						invItem.ShowPickingUpText(this.myMelee.agent);
-					}
-					else
-					{
-						invItem2.ShowPickingUpText(this.myMelee.agent);
 					}
 				}
-			}
-			else
-			{
-				this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", this.gc.nameDB.GetName("Empty", "Item"));
-				if (this.myMelee.agent.isPlayer == 0)
+				this.gc.EnforcerAlert(this.myMelee.agent, 0f, 0);
+				if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
 				{
-					this.myMelee.agent.SetStealingFromAgent(otherAgent);
-					if (this.myMelee.agent.relationships.GetRel(otherAgent) != "Hateful")
-					{
-						this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
-						this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
-					}
-					if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
-					{
-						otherAgent.objectMult.CallCmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
-					}
+					this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0f, null, null, this.myMelee.agent);
 				}
-			}
-			this.gc.EnforcerAlert(this.myMelee.agent, 0f, 0);
-			if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
-			{
-				this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 0f, null, null, this.myMelee.agent);
 			}
 		}
 		else if (meleeType == "StealingGloveClient")

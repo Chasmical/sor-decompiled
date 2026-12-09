@@ -2845,13 +2845,13 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.pressedInvincible && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
-						if (this.gc.playerAgent.statusEffects.hasTrait("Invincible"))
+						if (this.gc.playerAgent.statusEffects.hasStatusEffect("Invincible"))
 						{
-							this.gc.playerAgent.statusEffects.RemoveTrait("Invincible");
+							this.gc.playerAgent.statusEffects.RemoveStatusEffect("Invincible");
 						}
 						else
 						{
-							this.gc.playerAgent.statusEffects.AddTrait("Invincible");
+							this.gc.playerAgent.statusEffects.AddStatusEffect("Invincible");
 						}
 					}
 					if (this.pressedInterfaceOff && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)

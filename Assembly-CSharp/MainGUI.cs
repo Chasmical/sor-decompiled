@@ -4654,6 +4654,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else
 				{
+					this.alreadyPressing = false;
 					this.alreadyPressing2 = false;
 				}
 			}
@@ -4832,6 +4833,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else
 				{
+					this.alreadyPressing = false;
 					this.alreadyPressing2 = false;
 				}
 			}

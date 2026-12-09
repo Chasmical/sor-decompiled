@@ -1018,17 +1018,20 @@ public class CharacterCreation : MonoBehaviour
 		{
 			Text text14 = this.pointTallyText;
 			text14.text = text14.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
-			Text text15 = this.pointTallyText;
-			text5 = text15.text;
-			text15.text = string.Concat(new object[]
+			if (unlock != null)
 			{
-				text5,
-				"<color=white>",
-				this.gc.nameDB.GetName(this.abilityChosen, "Item"),
-				"</color> | <color=orange>",
-				unlock.cost3,
-				"</color>\n"
-			});
+				Text text15 = this.pointTallyText;
+				text5 = text15.text;
+				text15.text = string.Concat(new object[]
+				{
+					text5,
+					"<color=white>",
+					this.gc.nameDB.GetName(this.abilityChosen, "Item"),
+					"</color> | <color=orange>",
+					unlock.cost3,
+					"</color>\n"
+				});
+			}
 		}
 		if (this.traitsChosen.Count > 0)
 		{

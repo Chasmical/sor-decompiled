@@ -761,9 +761,6 @@ public class Unlocks : MonoBehaviour
 		unlock4.prerequisites.Add("Wrestler");
 		unlock4.cancellations.Add("Diminutive");
 		unlock4.cancellations.Add("CantUseWeapons2");
-		unlock3 = new Unlock("WerewolfLunge", "Ability", false, 0, 0, num15);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("Werewolf");
 		unlock3 = new Unlock("ZombieSpit", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Zombie");

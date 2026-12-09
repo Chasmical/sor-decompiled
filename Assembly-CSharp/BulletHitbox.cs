@@ -95,12 +95,12 @@ public class BulletHitbox : MonoBehaviour
 				{
 					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
 				}
-				if (objectReal.damageAccumulates)
+				if (objectReal.damageAccumulates && this.myBullet.bulletType != bulletStatus.Water)
 				{
 					hitObject.GetComponent<ObjectSprite>().Flash();
 				}
 			}
-			else if (hitObject.CompareTag("AgentSprite"))
+			else if (hitObject.CompareTag("AgentSprite") && this.myBullet.bulletType != bulletStatus.Water)
 			{
 				hitObject.GetComponent<ObjectSprite>().Flash();
 			}

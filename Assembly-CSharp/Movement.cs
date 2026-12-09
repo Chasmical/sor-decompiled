@@ -701,9 +701,10 @@ public class Movement : MonoBehaviour
 
 	public float FindKnockBackStrength(float strength)
 	{
+		int num = 360;
 		if (this.agent == null)
 		{
-			return strength;
+			return Mathf.Clamp(strength, 0f, (float)num);
 		}
 		bool flag = false;
 		if (this.agent.dead && !this.agent.justDied)
@@ -712,17 +713,17 @@ public class Movement : MonoBehaviour
 		}
 		if (this.agent.statusEffects.hasTrait("KnockbackMore") && !flag)
 		{
-			return strength * 1.5f;
+			return Mathf.Clamp(strength * 1.5f, 0f, (float)num);
 		}
 		if (this.agent.statusEffects.hasTrait("KnockbackLess") && !flag)
 		{
-			return strength / 1.5f;
+			return Mathf.Clamp(strength / 1.5f, 0f, (float)num);
 		}
 		if (this.agent.statusEffects.hasTrait("KnockbackLess2") && !flag)
 		{
-			return strength / 2f;
+			return Mathf.Clamp(strength / 2f, 0f, (float)num);
 		}
-		return strength;
+		return Mathf.Clamp(strength, 0f, (float)num);
 	}
 
 	public void SetRecentlyKnockedBack(PlayfieldObject knockerObject)
@@ -1540,6 +1541,9 @@ public class Movement : MonoBehaviour
 				this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
 			}
 			this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+			this.agent.go.layer = 20;
+			this.agent.wallDestroyDetector.DisableIfPossible();
+			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector());
 		}
 	}
 

@@ -3302,6 +3302,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.agentHitboxScript.GetColorFromString("Yellow", "Eyes");
+				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
 			}
 			else
 			{
@@ -6793,17 +6794,17 @@ public class Agent : PlayfieldObject
 				{
 					flag = false;
 				}
-				else if ((this.relationships.GetRel(otherAgent) == "Aligned" || this.relationships.GetRel(otherAgent) == "Loyal" || this.relationships.GetRel(otherAgent) == "Submissive") && (flag2 || flag3) && otherAgent.killForQuest == null && otherAgent.relationships.GetRel(this) != "Hateful")
+				else if ((this.relationships.GetRelCode(otherAgent) == relStatus.Aligned || this.relationships.GetRelCode(otherAgent) == relStatus.Loyal || this.relationships.GetRelCode(otherAgent) == relStatus.Submissive) && (flag2 || flag3) && otherAgent.killForQuest == null && otherAgent.relationships.GetRelCode(this) != relStatus.Hostile)
 				{
 					flag = false;
 				}
-				else if ((otherAgent.relationships.GetRel(this) == "Aligned" || otherAgent.relationships.GetRel(this) == "Loyal" || otherAgent.relationships.GetRel(this) == "Submissive") && (flag2 || flag3) && otherAgent.killForQuest == null && this.relationships.GetRel(otherAgent) != "Hateful")
+				else if ((otherAgent.relationships.GetRelCode(this) == relStatus.Aligned || otherAgent.relationships.GetRelCode(this) == relStatus.Loyal || otherAgent.relationships.GetRelCode(this) == relStatus.Submissive) && (flag2 || flag3) && otherAgent.killForQuest == null && this.relationships.GetRelCode(otherAgent) != relStatus.Hostile)
 				{
 					flag = false;
 				}
 			}
 		}
-		if (this.employer != null && flag && (this.relationships.GetRel(otherAgent) == "Aligned" || this.relationships.GetRel(otherAgent) == "Loyal" || this.relationships.GetRel(otherAgent) == "Submissive") && this.employer.statusEffects.hasTrait("DontHitAligned") && otherAgent.killForQuest == null && otherAgent.relationships.GetRel(this) != "Hateful")
+		if (this.employer != null && flag && (this.relationships.GetRelCode(otherAgent) == relStatus.Aligned || this.relationships.GetRelCode(otherAgent) == relStatus.Loyal || this.relationships.GetRelCode(otherAgent) == relStatus.Submissive) && this.employer.statusEffects.hasTrait("DontHitAligned") && otherAgent.killForQuest == null && otherAgent.relationships.GetRelCode(this) != relStatus.Hostile)
 		{
 			flag = false;
 		}

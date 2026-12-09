@@ -195,7 +195,7 @@ public class Hole : PlayfieldObject
 					return;
 				}
 				component.SetOverHole(true);
-				if ((component.rb.velocity.magnitude < 8f || !component.bouncy) && !component.ghost && !component.fellInHole && !component.jumped)
+				if ((component.rb.velocity.magnitude < 8f || !component.bouncy) && !component.ghost && !component.fellInHole && !component.jumped && (component.agentSpriteTransform.localScale.x <= 1f || !this.smallHole))
 				{
 					if (component.isPlayer > 0 && component.localPlayer)
 					{

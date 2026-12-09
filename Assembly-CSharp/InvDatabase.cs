@@ -921,7 +921,7 @@ public class InvDatabase : MonoBehaviour
 				InvItem invItem = new InvItem();
 				invItem.invItemName = originalItem;
 				invItem.SetupDetails(false);
-				if (invItem.CharacterExclusiveSpecificCharacter(this.agent) || (this.agent.isDummy && this.agent.agentName == "Custom"))
+				if (this.agent != null && (invItem.CharacterExclusiveSpecificCharacter(this.agent) || (this.agent.isDummy && this.agent.agentName == "Custom")))
 				{
 					return originalItem;
 				}

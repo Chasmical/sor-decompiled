@@ -170,7 +170,7 @@ public class StatusEffects : MonoBehaviour
 		if (healthNum < 0f)
 		{
 			float num2 = 0f;
-			if (this.hasTrait("Invincible"))
+			if (this.hasStatusEffect("Invincible"))
 			{
 				if (this.gc.debugMode)
 				{
@@ -1101,7 +1101,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.enforcer)
 		{
-			return true;
+			return !this.agent.objectMult.mustBeGuilty;
 		}
 		if (this.agent.prisonEscape != 0 && (this.agent.startingChunkRealDescription == "PoliceStation" || this.agent.startingChunkRealDescription == "Prison"))
 		{
@@ -6838,7 +6838,7 @@ public class StatusEffects : MonoBehaviour
 						if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
 						{
 							Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.transform.parent.GetComponent<Agent>();
-							if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && !component.inhuman && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && this.agent.movement.HasLOSObject(component, "360", false, true))
+							if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && !component.inhuman && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (component.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(component, "360", false, true))
 							{
 								component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 								if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
@@ -6880,7 +6880,7 @@ public class StatusEffects : MonoBehaviour
 					if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
 					{
 						Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (!(component.mostRecentGoal == "Battle") || !(component.opponent == this.agent)) && !component.inhuman && this.agent.movement.HasLOSObject(component, "360", false, true))
+						if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (!(component.mostRecentGoal == "Battle") || !(component.opponent == this.agent)) && !component.inhuman && (component.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(component, "360", false, true))
 						{
 							component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 							if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)

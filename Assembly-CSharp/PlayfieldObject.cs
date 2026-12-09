@@ -2661,6 +2661,20 @@ public class PlayfieldObject : NetworkBehaviour
 						stoppedOperating = true;
 					}
 				}
+				else if (this.gc.coopMode)
+				{
+					if (myAgent.isPlayer == 1)
+					{
+						if (vector.x < 0f || vector.y < 0f || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
+						{
+							stoppedOperating = true;
+						}
+					}
+					else if (myAgent.isPlayer == 2 && (vector.x < (float)(Screen.width / 2) || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height))
+					{
+						stoppedOperating = true;
+					}
+				}
 				else if (myAgent.isPlayer == 1)
 				{
 					if (vector.x < 0f || vector.y < (float)(Screen.height / 2) || vector.x > (float)(Screen.width / 2) || vector.y > (float)Screen.height)
