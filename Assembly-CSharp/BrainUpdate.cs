@@ -446,12 +446,9 @@ public class BrainUpdate : MonoBehaviour
 							flag2 = false;
 							break;
 						}
-						if (!this.gc.testMe)
+						if (!this.gc.testMe && this.ContainsNearbyChunksAgents(agent2))
 						{
-							if (this.ContainsNearbyChunksAgents(agent2))
-							{
-								flag2 = false;
-							}
+							flag2 = false;
 							break;
 						}
 					}

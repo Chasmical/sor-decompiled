@@ -1859,20 +1859,14 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.invItemList[playerColor].Add(item);
 				}
 			}
-			try
+			this.gc.sessionData.traitList[playerColor] = new List<Trait>();
+			if (saveGameData.traitList[loadedPlayerColor] != null)
 			{
-				this.gc.sessionData.traitList[playerColor] = new List<Trait>();
-				if (saveGameData.traitList[loadedPlayerColor] != null)
+				for (int k = 0; k < saveGameData.traitList[loadedPlayerColor].Count; k++)
 				{
-					for (int k = 0; k < saveGameData.traitList[loadedPlayerColor].Count; k++)
-					{
-						Trait trait = saveGameData.traitList[loadedPlayerColor][k];
-						this.gc.sessionData.traitList[playerColor].Add(trait);
-					}
+					Trait trait = saveGameData.traitList[loadedPlayerColor][k];
+					this.gc.sessionData.traitList[playerColor].Add(trait);
 				}
-			}
-			catch
-			{
 			}
 			try
 			{
