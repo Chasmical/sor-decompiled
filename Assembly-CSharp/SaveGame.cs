@@ -823,6 +823,13 @@ public class SaveGame : MonoBehaviour
 					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
 					saveGameData.inhuman = this.gc.sessionData.inhuman;
 					saveGameData.enforcer = this.gc.sessionData.enforcer;
+					try
+					{
+						saveGameData.firefighter = this.gc.sessionData.firefighter;
+					}
+					catch
+					{
+					}
 					saveGameData.shirtless = this.gc.sessionData.shirtless;
 					saveGameData.pantsless = this.gc.sessionData.pantsless;
 					saveGameData.scary = this.gc.sessionData.scary;
@@ -869,6 +876,13 @@ public class SaveGame : MonoBehaviour
 					try
 					{
 						saveGameData.investment = this.gc.sessionData.investment;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.specialAbilityCount = this.gc.sessionData.specialAbilityCount;
 					}
 					catch
 					{
@@ -1207,6 +1221,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;
 				this.gc.sessionData.inhuman = saveGameData.inhuman;
 				this.gc.sessionData.enforcer = saveGameData.enforcer;
+				try
+				{
+					this.gc.sessionData.firefighter = saveGameData.firefighter;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.shirtless = saveGameData.shirtless;
 				this.gc.sessionData.pantsless = saveGameData.pantsless;
 				this.gc.sessionData.scary = saveGameData.scary;
@@ -1259,6 +1280,13 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.investment = saveGameData.investment;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.specialAbilityCount = saveGameData.specialAbilityCount;
 				}
 				catch
 				{
@@ -1572,6 +1600,13 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.shapeShifter[playerColor] = saveGameData.shapeShifter[loadedPlayerColor];
 			this.gc.sessionData.inhuman[playerColor] = saveGameData.inhuman[loadedPlayerColor];
 			this.gc.sessionData.enforcer[playerColor] = saveGameData.enforcer[loadedPlayerColor];
+			try
+			{
+				this.gc.sessionData.firefighter[playerColor] = saveGameData.firefighter[loadedPlayerColor];
+			}
+			catch
+			{
+			}
 			this.gc.sessionData.shirtless[playerColor] = saveGameData.shirtless[loadedPlayerColor];
 			this.gc.sessionData.pantsless[playerColor] = saveGameData.pantsless[loadedPlayerColor];
 			this.gc.sessionData.scary[playerColor] = saveGameData.scary[loadedPlayerColor];
@@ -1624,6 +1659,13 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.investment[playerColor] = saveGameData.investment[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.specialAbilityCount[playerColor] = saveGameData.specialAbilityCount[loadedPlayerColor];
 			}
 			catch
 			{

@@ -1304,7 +1304,7 @@ public class BrainUpdate : MonoBehaviour
 				return true;
 			}
 		}
-		return false;
+		return myObject.startingChunk == 0;
 	}
 
 	public void RogueVisionChecks()
@@ -1739,7 +1739,12 @@ public class BrainUpdate : MonoBehaviour
 			{
 				myAgent.nearbyChunks.Add(chunk.chunkID);
 			}
-			if (Vector2.Distance(myAgent.curPosition, chunk.chunkLeash1Tr) <= 18f)
+			if (Vector2.Distance(myAgent.curPosition, chunk.chunkPos) <= 18f)
+			{
+				flag2 = true;
+				this.SetNearbyChunksObjects(chunk.chunkID);
+			}
+			if (!flag2 && Vector2.Distance(myAgent.curPosition, chunk.chunkLeash1Tr) <= 18f)
 			{
 				flag2 = true;
 				this.SetNearbyChunksObjects(chunk.chunkID);
@@ -1765,7 +1770,13 @@ public class BrainUpdate : MonoBehaviour
 				bool flag3 = false;
 				if (playfieldObject.makeObjectsHaveColliders)
 				{
-					if (Vector2.Distance(playfieldObject.curPosition, chunk.chunkLeash1Tr) <= 13.44f)
+					if (Vector2.Distance(myAgent.curPosition, chunk.chunkPos) <= 18f)
+					{
+						flag3 = true;
+						this.SetNearbyChunksObjects(chunk.chunkID);
+						myAgent.nearbyChunks.Add(chunk.chunkID);
+					}
+					if (!flag3 && Vector2.Distance(playfieldObject.curPosition, chunk.chunkLeash1Tr) <= 13.44f)
 					{
 						flag3 = true;
 						this.SetNearbyChunksObjects(chunk.chunkID);
@@ -2619,7 +2630,7 @@ public class BrainUpdate : MonoBehaviour
 						for (int num26 = 0; num26 < this.gc.objectRealListActive.Count; num26++)
 						{
 							ObjectReal objectReal = this.gc.objectRealListActive[num26];
-							if (!objectReal.fireProof && !objectReal.cantBeDestroyed && objectReal.damageAccumulates && !objectReal.notRealObject && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, objectReal.curTileData) && objectReal.objectName != "Door" && objectReal.objectName != "Window" && !objectReal.blocksView && objectReal.prisonObject == 0 && objectReal.curTileData.privateProperty2 == 0 && !this.agent.arsonTargets.Contains(objectReal))
+							if (!objectReal.fireProof && !objectReal.cantBeDestroyed && objectReal.damageAccumulates && !objectReal.notRealObject && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, objectReal.curTileData) && objectReal.objectName != "Door" && objectReal.objectName != "Window" && !objectReal.blocksView && objectReal.prisonObject == 0 && objectReal.curTileData.privateProperty2 == 0 && !objectReal.canStartFireInObject && !this.agent.arsonTargets.Contains(objectReal))
 							{
 								bool flag9 = false;
 								if (this.agent.arsonTargets.Count > 0 && this.agent.arsonTargets[this.agent.arsonTargets.Count - 1].objectName == objectReal.objectName)

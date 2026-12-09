@@ -18,6 +18,7 @@ public class Elevator : ObjectReal
 		base.NetworkfireProof = true;
 		this.customShadow = true;
 		this.importantToClient = true;
+		this.collidersDontDisappear = true;
 	}
 
 	public override void RevertAllVars()

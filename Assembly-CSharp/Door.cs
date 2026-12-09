@@ -497,7 +497,7 @@ public class Door : ObjectReal
 		this.NetworkdoorHelperScale = this.doorHelper.tr.localScale;
 		this.NetworkdoorHelper2Position = this.doorHelper2.tr.position;
 		this.NetworkdoorHelper2Scale = this.doorHelper2.tr.localScale;
-		if (!this.locked && !this.hasDetonator)
+		if (!this.locked && this.doorType != "DoorNoEntry" && !this.hasDetonator)
 		{
 			this.immediateInteractions = true;
 		}

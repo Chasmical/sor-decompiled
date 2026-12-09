@@ -43,6 +43,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] enforcer;
 
+	public bool[] firefighter;
+
 	public bool[] shirtless;
 
 	public bool[] pantsless;
@@ -98,6 +100,8 @@ public class SessionData : MonoBehaviour
 	public int[] debtAmount;
 
 	public int[] investment;
+
+	public int[] specialAbilityCount;
 
 	public int[] levelsGained;
 
@@ -273,6 +277,7 @@ public class SessionData : MonoBehaviour
 			this.shapeShifter = new bool[30];
 			this.inhuman = new bool[30];
 			this.enforcer = new bool[30];
+			this.firefighter = new bool[30];
 			this.shirtless = new bool[30];
 			this.pantsless = new bool[30];
 			this.scary = new bool[30];
@@ -301,6 +306,7 @@ public class SessionData : MonoBehaviour
 			this.employerNum = new int[30];
 			this.debtAmount = new int[30];
 			this.investment = new int[30];
+			this.specialAbilityCount = new int[30];
 			this.levelsGained = new int[30];
 			this.deathMethod = new string[30];
 			this.deathMethodItem = new string[30];
@@ -555,6 +561,13 @@ public class SessionData : MonoBehaviour
 		this.shapeShifter[playerNum] = agent.shapeShifter;
 		this.inhuman[playerNum] = agent.inhuman;
 		this.enforcer[playerNum] = agent.enforcer;
+		try
+		{
+			this.firefighter[playerNum] = agent.firefighter;
+		}
+		catch
+		{
+		}
 		this.shirtless[playerNum] = agent.shirtless;
 		this.pantsless[playerNum] = agent.pantsless;
 		this.scary[playerNum] = agent.scary;
@@ -609,6 +622,16 @@ public class SessionData : MonoBehaviour
 		this.deathMethodObject[playerNum] = agent.deathMethodObject;
 		this.deathKiller[playerNum] = agent.deathKiller;
 		this.previousAgentName[playerNum] = agent.agentName;
+		try
+		{
+			if (agent.inventory.equippedSpecialAbility != null)
+			{
+				this.specialAbilityCount[playerNum] = agent.inventory.equippedSpecialAbility.invItemCount;
+			}
+		}
+		catch
+		{
+		}
 		try
 		{
 			this.bigQuest[playerNum] = agent.bigQuest;
@@ -1209,6 +1232,23 @@ public class SessionData : MonoBehaviour
 			{
 				this.equippedSpecialAbility[playerNum].equipped = false;
 				myAgent.statusEffects.GiveSpecialAbility(this.equippedSpecialAbility[playerNum].invItemName);
+				if (myAgent.inventory.equippedSpecialAbility != null)
+				{
+					try
+					{
+						if (myAgent.inventory.equippedSpecialAbility.itemType == "WeaponProjectile")
+						{
+							myAgent.inventory.equippedSpecialAbility.invItemCount = this.specialAbilityCount[playerNum];
+						}
+						if (myAgent.agentName == "Firefighter" && myAgent.objectMultExtraVars.superSpecialAbility)
+						{
+							myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
+						}
+					}
+					catch
+					{
+					}
+				}
 				if (myAgent.isPlayer > 0 && myAgent.localPlayer)
 				{
 					myAgent.inventory.buffDisplay.AddSpecialAbility();
@@ -1299,6 +1339,10 @@ public class SessionData : MonoBehaviour
 					{
 						invItem15.invItemCount = invItem15.maxAmmo;
 					}
+				}
+				if (myAgent.inventory.equippedSpecialAbility != null && myAgent.inventory.equippedSpecialAbility.itemType == "WeaponProjectile")
+				{
+					myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
 				}
 			}
 		}
@@ -1538,6 +1582,13 @@ public class SessionData : MonoBehaviour
 				myAgent.shapeShifter = this.shapeShifter[playerNum];
 				myAgent.inhuman = this.inhuman[playerNum];
 				myAgent.enforcer = this.enforcer[playerNum];
+				try
+				{
+					myAgent.firefighter = this.firefighter[playerNum];
+				}
+				catch
+				{
+				}
 				myAgent.shirtless = this.shirtless[playerNum];
 				myAgent.pantsless = this.pantsless[playerNum];
 				myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
@@ -1705,6 +1756,12 @@ public class SessionData : MonoBehaviour
 				if (!myAgent.statusEffects.hasTrait("FollowersExtraHealth"))
 				{
 					myAgent.statusEffects.AddTrait("FollowersExtraHealth");
+				}
+				break;
+			case "Firefighter":
+				if (myAgent.inventory.equippedSpecialAbility != null)
+				{
+					myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
 				}
 				break;
 			case "Scientist":
@@ -1914,6 +1971,13 @@ public class SessionData : MonoBehaviour
 		catch
 		{
 		}
+		try
+		{
+			this.specialAbilityCount[i] = 0;
+		}
+		catch
+		{
+		}
 		this.levelsGained[i] = 0;
 		this.deathMethod[i] = string.Empty;
 		this.deathMethodItem[i] = string.Empty;
@@ -1954,6 +2018,13 @@ public class SessionData : MonoBehaviour
 		this.shapeShifter[i] = false;
 		this.inhuman[i] = false;
 		this.enforcer[i] = false;
+		try
+		{
+			this.firefighter[i] = false;
+		}
+		catch
+		{
+		}
 		this.shirtless[i] = false;
 		this.pantsless[i] = false;
 		this.scary[i] = false;
@@ -1987,6 +2058,13 @@ public class SessionData : MonoBehaviour
 		this.critChance[i] = 0;
 		this.employerNum[i] = 0;
 		this.debtAmount[i] = 0;
+		try
+		{
+			this.specialAbilityCount[i] = 0;
+		}
+		catch
+		{
+		}
 		this.levelsGained[i] = 0;
 		this.deathMethod[i] = string.Empty;
 		this.deathMethodItem[i] = string.Empty;

@@ -5533,6 +5533,10 @@ public class LoadLevel : MonoBehaviour
 				global::UnityEngine.Random.InitState(this.randomSeedNum + i29);
 			}
 		}
+		for (int num61 = 0; num61 < this.levelChunks.Count; num61++)
+		{
+			this.levelChunks[num61].chunkPos = this.levelChunks[num61].transform.position;
+		}
 		if (!this.gc.serverPlayer)
 		{
 			this.tileInfo.SetupFloorTiles();

@@ -9572,7 +9572,7 @@ public class Agent : PlayfieldObject
 			{
 				this.arsonistAppearance -= Time.deltaTime;
 			}
-			if (this.needArsonist < 3 && this.arsonistAppearance <= 0f)
+			if (this.needArsonist < 3 && this.arsonistAppearance <= 0f && this.gc.levelTheme != 5)
 			{
 				this.needArsonistTime += Time.deltaTime;
 				if (this.needArsonistTime >= 10f)
@@ -9585,7 +9585,7 @@ public class Agent : PlayfieldObject
 						{
 							Agent agent = this.gc.activeBrainAgentList[i];
 							relStatus relCode = agent.relationships.GetRelCode(this);
-							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
+							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count > 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
 							{
 								list.Add(agent);
 							}
@@ -9609,6 +9609,7 @@ public class Agent : PlayfieldObject
 							agent2.bigQuestMarkerAlwaysSeen = true;
 							agent2.SpawnNewMapMarker();
 							agent2.activeArsonist = true;
+							agent2.noEnforcerAlert = true;
 							agent2.objectMult.NetworkmustBeGuilty = true;
 							InvItem invItem = new InvItem();
 							invItem.invItemName = "MolotovCocktail";

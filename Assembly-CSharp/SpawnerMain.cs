@@ -3153,7 +3153,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError(string.Concat(new object[] { "PLAYFIELDOBJECT.DANGER ERROR ", playfieldObject, " - ", playfieldObject.danger }));
+				playfieldObject.hasDanger = false;
 			}
 		}
 		bool flag2 = false;

@@ -40,6 +40,8 @@ public class SaveGameData
 
 	public bool[] enforcer;
 
+	public bool[] firefighter;
+
 	public bool[] shirtless;
 
 	public bool[] pantsless;
@@ -91,6 +93,8 @@ public class SaveGameData
 	public int[] debtAmount;
 
 	public int[] investment;
+
+	public int[] specialAbilityCount;
 
 	public int[] levelsGained;
 

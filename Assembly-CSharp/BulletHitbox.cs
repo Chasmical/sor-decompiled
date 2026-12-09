@@ -169,13 +169,18 @@ public class BulletHitbox : MonoBehaviour
 		{
 			if (!this.myBullet.doingFakeHit && !agent.dead)
 			{
+				bool flag3 = false;
+				if (this.myBullet.agent != null && (this.myBullet.agent.objectMultExtraVars.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon")))
+				{
+					flag3 = true;
+				}
 				if (this.gc.serverPlayer)
 				{
 					if (this.myBullet.agent != null && this.myBullet.agent.isPlayer != 0)
 					{
 						Relationship relationship = agent.relationships.GetRelationship(this.myBullet.agent);
 						relationship.waterHitNumberOfTimes++;
-						if (relationship.waterHitNumberOfTimes > 20)
+						if (relationship.waterHitNumberOfTimes > 20 || (flag3 && relationship.waterHitNumberOfTimes > 5))
 						{
 							agent.relationships.AddRelHate(this.myBullet.agent, 5);
 							this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
@@ -186,18 +191,13 @@ public class BulletHitbox : MonoBehaviour
 					noise.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
-				bool flag3 = false;
-				if (this.myBullet.agent != null && (this.myBullet.agent.objectMultExtraVars.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon")))
-				{
-					flag3 = true;
-				}
 				if (flag3)
 				{
-					agent.movement.KnockBackBullet(this.myBullet.go, 200f, false, this.myBullet);
+					agent.movement.KnockBackBullet(this.myBullet.go, 150f, false, this.myBullet);
 				}
 				else
 				{
-					agent.movement.KnockBackBullet(this.myBullet.go, 14f, false, this.myBullet);
+					agent.movement.KnockBackBullet(this.myBullet.go, 30f, false, this.myBullet);
 				}
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
