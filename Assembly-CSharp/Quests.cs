@@ -3668,6 +3668,8 @@ public class Quests : MonoBehaviour
 						}
 						if (flag4)
 						{
+							this.SetQuestProgress(quest, "Failed", "FailLostItem");
+							this.StartFailedCoroutine(quest);
 						}
 					}
 					if (agent.questObjectMarker != null)
@@ -3769,6 +3771,8 @@ public class Quests : MonoBehaviour
 						}
 						if (flag8)
 						{
+							this.SetQuestProgress(quest, "Failed", "FailLostItem");
+							this.StartFailedCoroutine(quest);
 						}
 					}
 					if (agent.questObjectMarker != null)
@@ -4861,7 +4865,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_35BE:
+			IL_35EE:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -4894,7 +4898,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_35BE;
+			goto IL_35EE;
 		}
 	}
 

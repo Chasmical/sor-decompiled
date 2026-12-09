@@ -960,7 +960,7 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							agent3.zombieWhenDead = true;
 						}
-						if (agent3.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && !agent3.dead && agent3.agentName != "Zombie" && !agent3.inhuman && this.myMelee.agent.localPlayer)
+						if (agent3.isPlayer == 0 && this.myMelee.agent.isPlayer != 0 && !agent3.dead && agent3.agentName != "Zombie" && !agent3.inhuman && this.myMelee.agent.localPlayer && !agent3.statusEffects.hasStatusEffect("Invincible"))
 						{
 							if (this.myMelee.agent.statusEffects.hasTrait("FleshFeast2"))
 							{

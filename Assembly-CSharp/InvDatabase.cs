@@ -538,7 +538,7 @@ public class InvDatabase : MonoBehaviour
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if ((this.gc.levelShape == 0 && (objectReal.owner == this.agent.ownerID || (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "Hotel")) && objectReal.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && objectReal.startingSector == this.agent.startingSector))
+				if ((this.gc.levelShape == 0 && (objectReal.owner == this.agent.ownerID || (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "Hotel") || this.agent.ownerID == 99) && objectReal.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && objectReal.startingSector == this.agent.startingSector))
 				{
 					if (this.gc.levelShape == 0 && objectReal.objectName == "Door" && (objectReal.prisonObject > 0 || (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "Hotel")))
 					{

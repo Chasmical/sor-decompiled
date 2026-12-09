@@ -5034,7 +5034,7 @@ public class PlayfieldObject : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer) && !agent.enforcer)
+				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer) && !agent.enforcer && !agent.inhuman && !agent.zombified)
 				{
 					string rel = agent.relationships.GetRel(myAgent);
 					if (rel == "Neutral" && agent.relationships.GetRelationship(myAgent).hasLOS)
