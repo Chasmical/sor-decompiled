@@ -19,13 +19,13 @@ namespace Google2u
 			"Sign", "SecurityCam", "SlotMachine", "Speaker", "StartingPoint", "Statue", "Stove", "SwitchBasic", "SwitchFloor", "Table",
 			"TableBig", "Television", "Toilet", "ToolDrawers", "Transmogrifier", "TrapDoor", "TrashCan", "Tree", "Turntables", "Turret",
 			"WaterFountain", "Well", "Window", "PawnShopMachine", "AugmentationBooth", "ChallengeSetter", "WasteBasket", "WineBarrel", "WoodBurningStove", "Workbench",
-			"Generator2", "FireballSpitter", "SlimeBarrel", "SlimePuddle", "MineCart", "SawBlade", "Tube", "Apartments", "Alley", "Arcade",
-			"Arena", "Armory", "Bank", "Bar", "Bathroom", "Bridge", "ButcherShop", "Casino", "Cave", "Church",
-			"CityHall", "ConstructionSite", "Courthouse", "Crypt", "Cult", "Docks", "DrugDen", "Factory", "Farm", "FireStation",
-			"Fortress", "GarbagePlant", "Graveyard", "GovernmentBuilding", "Gym", "Hideout", "Hospital", "House", "Lab", "Library",
-			"Mall", "Marketplace", "MilitaryBase", "Motel", "MovieTheater", "Museum", "NightClub", "OfficeBuilding", "PoliceStation", "Pool",
-			"PowerPlant", "Prison", "ResistanceBase", "Restaurant", "Shack", "Shop", "SlaveShop", "Stadium", "Tunnel", "TVStation",
-			"Warehouse", "Zoo", "Empty"
+			"BoulderSmall", "Generator2", "FireballSpitter", "SlimeBarrel", "SlimePuddle", "MineCart", "SawBlade", "Tube", "KillerPlant", "Bench",
+			"WaterPump", "Apartments", "Alley", "Arcade", "Arena", "Armory", "Bank", "Bar", "Bathroom", "Bridge",
+			"ButcherShop", "Casino", "Cave", "Church", "CityHall", "ConstructionSite", "Courthouse", "Crypt", "Cult", "Docks",
+			"DrugDen", "Factory", "Farm", "FireStation", "Fortress", "GarbagePlant", "Graveyard", "GovernmentBuilding", "Gym", "Hideout",
+			"Hospital", "House", "Lab", "Library", "Mall", "Marketplace", "MilitaryBase", "Motel", "MovieTheater", "Museum",
+			"NightClub", "OfficeBuilding", "PoliceStation", "Pool", "PowerPlant", "Prison", "ResistanceBase", "Restaurant", "Shack", "Shop",
+			"SlaveShop", "Stadium", "Tunnel", "TVStation", "Warehouse", "Zoo", "Empty"
 		};
 
 		public List<ObjectNameDBRow> Rows = new List<ObjectNameDBRow>();
@@ -208,6 +208,7 @@ namespace Google2u
 			WineBarrel,
 			WoodBurningStove,
 			Workbench,
+			BoulderSmall,
 			Generator2,
 			FireballSpitter,
 			SlimeBarrel,
@@ -215,6 +216,9 @@ namespace Google2u
 			MineCart,
 			SawBlade,
 			Tube,
+			KillerPlant,
+			Bench,
+			WaterPump,
 			Apartments,
 			Alley,
 			Arcade,

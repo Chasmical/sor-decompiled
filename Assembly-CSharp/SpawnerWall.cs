@@ -122,11 +122,11 @@ public class SpawnerWall : Spawner
 					int num12 = 0;
 					if (wallName == null)
 					{
-						goto IL_09C1;
+						goto IL_0AF1;
 					}
 					if (SpawnerWall.<>f__switch$map70 == null)
 					{
-						SpawnerWall.<>f__switch$map70 = new Dictionary<string, int>(8)
+						SpawnerWall.<>f__switch$map70 = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -138,13 +138,15 @@ public class SpawnerWall : Spawner
 							{ "Steel", 4 },
 							{ "Cave", 5 },
 							{ "Hedge", 6 },
-							{ "Glass", 7 }
+							{ "Glass", 7 },
+							{ "Bars", 8 },
+							{ "BarbedWire", 9 }
 						};
 					}
 					int num13;
 					if (!SpawnerWall.<>f__switch$map70.TryGetValue(wallName, out num13))
 					{
-						goto IL_09C1;
+						goto IL_0AF1;
 					}
 					switch (num13)
 					{
@@ -296,23 +298,41 @@ public class SpawnerWall : Spawner
 						this.tileInfo.tileArray[num9, num10].wallMaterial = "Wood";
 						break;
 					case 7:
-						this.tilemapWalls.SetTile(num9, num10, 0, 260);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 260;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1365;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = "Steel";
+						this.tilemapWalls.SetTile(num9, num10, 0, 268);
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 268;
+						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1435;
+						this.tileInfo.tileArray[num9, num10].wallMaterial = "Glass";
 						break;
 					case 8:
-						goto IL_09C1;
+						if (this.gc.serverPlayer)
+						{
+							this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 0;
+							this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 0;
+							this.tileInfo.tileArray[num9, num10].wallMaterial = "Bars";
+							this.tileInfo.tileArray[num9, num10].barsOwner = this.ownedByID;
+						}
+						break;
+					case 9:
+						if (this.gc.serverPlayer)
+						{
+							this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 0;
+							this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 0;
+							this.tileInfo.tileArray[num9, num10].wallMaterial = "BarbedWire";
+							this.tileInfo.tileArray[num9, num10].barsOwner = this.ownedByID;
+						}
+						break;
+					case 10:
+						goto IL_0AF1;
 					default:
-						goto IL_09C1;
+						goto IL_0AF1;
 					}
-					IL_09D7:
+					IL_0B07:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_09C1:
+					IL_0AF1:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_09D7;
+					goto IL_0B07;
 				}
 				num++;
 				num2 = 0;

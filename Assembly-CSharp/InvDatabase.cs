@@ -277,9 +277,8 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("WaterPistol", 0);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("CigaretteLighter", 1);
 				this.AddItem("OilContainer", 100);
-				this.AddItem("ParalyzerTrap", 1000);
+				this.AddItem("Giantizer", 100);
 			}
 			if (this.agent.isPlayer == 0)
 			{

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
@@ -18,6 +20,8 @@ public class MineCart : ObjectReal
 	private Vector3 pathingHelperOriginalPos;
 
 	private Vector3 dangerHelperOriginalPos;
+
+	public static List<Agent> recentlyHitAgents;
 
 	protected override void Awake()
 	{
@@ -42,6 +46,7 @@ public class MineCart : ObjectReal
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
 		this.objectCollider = this.tr.FindChild("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		MineCart.recentlyHitAgents = new List<Agent>();
 	}
 
 	protected override void Start()
@@ -229,11 +234,16 @@ public class MineCart : ObjectReal
 				{
 					return;
 				}
+				if (MineCart.recentlyHitAgents.Contains(agent))
+				{
+					return;
+				}
 				if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 				{
 					agent.Damage(this);
 					agent.movement.KnockBack(base.gameObject, 200f, this);
 					this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
+					base.StartCoroutine(this.RecentlyHit(agent));
 				}
 			}
 			else if (collidingObject.CompareTag("Item"))
@@ -267,6 +277,14 @@ public class MineCart : ObjectReal
 				this.movementDirection = "E";
 			}
 		}
+	}
+
+	private IEnumerator RecentlyHit(Agent myAgent)
+	{
+		MineCart.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(1f);
+		MineCart.recentlyHitAgents.Remove(myAgent);
+		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

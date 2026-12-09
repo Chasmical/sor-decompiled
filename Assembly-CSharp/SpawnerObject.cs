@@ -46,6 +46,12 @@ public class SpawnerObject : Spawner
 				objectRealName = "Generator2";
 			}
 		}
+		if (this.gc.levelTheme != 2 && objectRealName == "SlimeBarrel" && (chunk.description == "Hideout" || chunk.description == "Factory"))
+		{
+			this.spawned = true;
+			global::UnityEngine.Object.Destroy(base.gameObject);
+			return;
+		}
 		int num = 0;
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
 		{
@@ -86,23 +92,7 @@ public class SpawnerObject : Spawner
 					component.DestroyMe();
 					return;
 				}
-				if (this.gc.tileInfo.tileArray[num3 - 1, num4].wallMaterial != string.Empty && (this.gc.tileInfo.tileArray[num3 + 1, num4].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 + 1, num4 + 1].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 + 1, num4 - 1].wallMaterial != string.Empty))
-				{
-					text = "No";
-				}
-				if (this.gc.tileInfo.tileArray[num3 + 1, num4].wallMaterial != string.Empty && (this.gc.tileInfo.tileArray[num3 - 1, num4].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 - 1, num4 + 1].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 - 1, num4 - 1].wallMaterial != string.Empty))
-				{
-					text = "No";
-				}
-				if (this.gc.tileInfo.tileArray[num3, num4 + 1].wallMaterial != string.Empty && (this.gc.tileInfo.tileArray[num3, num4 - 1].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 + 1, num4 - 1].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 - 1, num4 - 1].wallMaterial != string.Empty))
-				{
-					text = "No";
-				}
-				if (this.gc.tileInfo.tileArray[num3, num4 - 1].wallMaterial != string.Empty && (this.gc.tileInfo.tileArray[num3, num4 + 1].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 + 1, num4 + 1].wallMaterial != string.Empty || this.gc.tileInfo.tileArray[num3 - 1, num4 + 1].wallMaterial != string.Empty))
-				{
-					text = "No";
-				}
-				if (this.gc.tileInfo.tileArray[num3, num4 - 1].wallMaterial != string.Empty && this.gc.tileInfo.tileArray[num3, num4 + 1].wallMaterial != string.Empty)
+				if (this.gc.tileInfo.DestroyIfBetweenWalls(component.transform.position))
 				{
 					text = "No";
 				}
@@ -142,7 +132,7 @@ public class SpawnerObject : Spawner
 				{
 					component.gameObject.isStatic = true;
 				}
-				this.AdjustZ(component);
+				component.AdjustZ();
 				string text2 = "N";
 				if (this.direction == string.Empty && (component.objectName == "Door" || component.objectName == "Window"))
 				{
@@ -206,26 +196,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_0C6B;
+						goto IL_0974;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_0C6B;
+						goto IL_0974;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_0C6B;
+						goto IL_0974;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_0C6B;
+						goto IL_0974;
 					}
 				}
 				text2 = "S";
-				IL_0C6B:
+				IL_0974:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -340,7 +330,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_11A4;
+							goto IL_0EAD;
 						}
 						if (colliderSize == "Long")
 						{
@@ -351,7 +341,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_11A4;
+							goto IL_0EAD;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -365,7 +355,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_11A4;
+							goto IL_0EAD;
 						}
 					}
 					if (boxCollider2D != null)
@@ -375,7 +365,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_11A4:;
+					IL_0EAD:;
 				}
 				catch
 				{
@@ -402,81 +392,19 @@ public class SpawnerObject : Spawner
 				}
 				if (component.shiftTowardWalls)
 				{
-					if (component.shiftAmountN == 99f)
-					{
-						component.shiftAmountN = 0.24f;
-					}
-					if (component.shiftAmountS == 99f)
-					{
-						component.shiftAmountS = -0.16f;
-					}
-					if (component.shiftAmountEW == 99f)
-					{
-						component.shiftAmountEW = 0.12f;
-					}
-					int num9;
-					int num10;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num9, out num10);
-					if (this.tileInfo.tileArray[num9, num10 + 1].wallMaterial != string.Empty)
-					{
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y + component.shiftAmountN, component.transform.position.z);
-					}
-					if (this.tileInfo.tileArray[num9, num10 - 1].wallMaterial != string.Empty)
-					{
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - component.shiftAmountS, component.transform.position.z);
-					}
-					if (this.tileInfo.tileArray[num9 - 1, num10].wallMaterial != string.Empty)
-					{
-						component.transform.position = new Vector3(component.transform.position.x - component.shiftAmountEW, component.transform.position.y, component.transform.position.z);
-					}
-					if (this.tileInfo.tileArray[num9 + 1, num10].wallMaterial != string.Empty)
-					{
-						component.transform.position = new Vector3(component.transform.position.x + component.shiftAmountEW, component.transform.position.y, component.transform.position.z);
-					}
-					this.AdjustZ(component);
+					component.ShiftTowardWalls();
 				}
 				else if (component.shiftTowardWallsExclusive)
 				{
-					if (component.shiftAmountN == 99f)
-					{
-						component.shiftAmountN = 0.24f;
-					}
-					if (component.shiftAmountS == 99f)
-					{
-						component.shiftAmountS = -0.16f;
-					}
-					if (component.shiftAmountEW == 99f)
-					{
-						component.shiftAmountEW = 0.12f;
-					}
-					int num11;
-					int num12;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num11, out num12);
-					if (this.tileInfo.tileArray[num11, num12 + 1].wallMaterial != string.Empty && (text2 == "N" || text2 == "S"))
-					{
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y + component.shiftAmountN, component.transform.position.z);
-					}
-					else if (this.tileInfo.tileArray[num11, num12 - 1].wallMaterial != string.Empty && (text2 == "N" || text2 == "S"))
-					{
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - component.shiftAmountS, component.transform.position.z);
-					}
-					else if (this.tileInfo.tileArray[num11 - 1, num12].wallMaterial != string.Empty && (text2 == "E" || text2 == "W"))
-					{
-						component.transform.position = new Vector3(component.transform.position.x - component.shiftAmountEW, component.transform.position.y, component.transform.position.z);
-					}
-					else if (this.tileInfo.tileArray[num11 + 1, num12].wallMaterial != string.Empty && (text2 == "E" || text2 == "W"))
-					{
-						component.transform.position = new Vector3(component.transform.position.x + component.shiftAmountEW, component.transform.position.y, component.transform.position.z);
-					}
-					this.AdjustZ(component);
+					component.ShiftTowardWallsExclusive(text2);
 				}
 				else if (component.objectName != "Door" && component.objectName != "Window" && component.objectName != "DoorHelper" && component.objectName != "DoorHelper2" && component.objectName != "WindowHelper" && component.objectName != "Counter" && component.objectName != "Bars")
 				{
 					component.shiftAmountS = -0.16f;
-					int num13;
-					int num14;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num13, out num14);
-					if (this.tileInfo.tileArray[num13, num14 - 1].wallMaterial != string.Empty)
+					int num9;
+					int num10;
+					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num9, out num10);
+					if (this.tileInfo.tileArray[num9, num10 - 1].wallMaterial != string.Empty)
 					{
 						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - component.shiftAmountS, component.transform.position.z);
 					}
@@ -623,12 +551,12 @@ public class SpawnerObject : Spawner
 					{
 						door.LockOrDetonator();
 					}
-					int num15;
-					int num16;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num15, out num16);
-					this.tileInfo.tileArray[num15, num16].wallMaterialOffset = 0;
-					this.tileInfo.tileArray[num15, num16].wallMaterialOffsetTop = 0;
-					this.tileInfo.tileArray[num15, num16].wallMaterial = "Door";
+					int num11;
+					int num12;
+					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num11, out num12);
+					this.tileInfo.tileArray[num11, num12].wallMaterialOffset = 0;
+					this.tileInfo.tileArray[num11, num12].wallMaterialOffsetTop = 0;
+					this.tileInfo.tileArray[num11, num12].wallMaterial = "Door";
 				}
 				if (component.objectName == "Window")
 				{
@@ -646,9 +574,9 @@ public class SpawnerObject : Spawner
 					component6.window = window;
 					window.Networkdirection = text2;
 					window.NetworkwindowHelperPosition = component6.transform.position;
-					int num17;
-					int num18;
-					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num17, out num18);
+					int num13;
+					int num14;
+					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num13, out num14);
 					if (text2 == "N" || text2 == "S")
 					{
 						boxCollider2D.size = new Vector2(0.64f, 0.44f);
@@ -663,15 +591,15 @@ public class SpawnerObject : Spawner
 						window.spr.SetSprite(window.spr.GetSpriteIdByName("WindowNS"));
 						component.NetworkstartingObjectSprite = "WindowNS";
 					}
-					this.tileInfo.tileArray[num17, num18].wallMaterialOffset = 0;
-					this.tileInfo.tileArray[num17, num18].wallMaterialOffsetTop = 0;
-					window.wallMaterial = this.tileInfo.tileArray[num17, num18].wallMaterial;
-					this.tileInfo.tileArray[num17, num18].wallMaterial = "Window";
+					this.tileInfo.tileArray[num13, num14].wallMaterialOffset = 0;
+					this.tileInfo.tileArray[num13, num14].wallMaterialOffsetTop = 0;
+					window.wallMaterial = this.tileInfo.tileArray[num13, num14].wallMaterial;
+					this.tileInfo.tileArray[num13, num14].wallMaterial = "Window";
 				}
 				if (component.spr != null && component.objectName != "Door" && component.objectName != "Window")
 				{
-					int num19 = (int)(component.spr.GetBounds().size.y * 100f);
-					if (num19 == 79)
+					int num15 = (int)(component.spr.GetBounds().size.y * 100f);
+					if (num15 == 79)
 					{
 						component.tr.position = new Vector3(component.tr.position.x, component.tr.position.y + 0.08f, component.tr.position.z);
 						boxCollider2D.offset = new Vector2(boxCollider2D.offset.x, boxCollider2D.offset.y - 0.08f);
@@ -697,7 +625,7 @@ public class SpawnerObject : Spawner
 							component.NetworkstartingSpriteBoxColliderOffset = component.transform.GetChild(0).GetComponent<BoxCollider2D>().offset;
 						}
 					}
-					if (this.gc.serverPlayer)
+					if (this.gc.serverPlayer && !component.simpleObject)
 					{
 						if (this.gc.levelType != "HomeBase")
 						{
@@ -714,29 +642,6 @@ public class SpawnerObject : Spawner
 		}
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
-	}
-
-	public void AdjustZ(ObjectReal objectReal)
-	{
-		try
-		{
-			if (!objectReal.OnFloor)
-			{
-				Vector3 vector = new Vector3(objectReal.transform.position.x, objectReal.transform.position.y, -2f + objectReal.transform.position.y * 100f / 100000f);
-				objectReal.transform.position = vector;
-				objectReal.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-			}
-			else
-			{
-				objectReal.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
-				Vector3 vector = new Vector3(objectReal.transform.position.x, objectReal.transform.position.y, -0.3f);
-				objectReal.transform.position = vector;
-				objectReal.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-			}
-		}
-		catch
-		{
-		}
 	}
 
 	private void Update()

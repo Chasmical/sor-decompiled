@@ -451,6 +451,8 @@ public class GameController : MonoBehaviour
 
 	public bool hideCursor;
 
+	public GameObject edgeColliders;
+
 	public GameObject agentsNest;
 
 	public GameObject itemsNest;
@@ -695,6 +697,8 @@ public class GameController : MonoBehaviour
 		this.dangersNest = GameObject.Find("Dangers");
 		this.chunksNest = GameObject.Find("Chunks");
 		this.floorPenaltiesNest = GameObject.Find("FloorPenalties");
+		this.edgeColliders = GameObject.Find("EdgeColliders");
+		this.edgeColliders.SetActive(false);
 		this.objectInfoNestP1 = this.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
 		this.objectInfoNestP2 = this.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
 		this.objectInfoNestP3 = this.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
@@ -1824,7 +1828,14 @@ public class GameController : MonoBehaviour
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(true);
-			this.versionText2.text = "Streets of Rogue " + this.version;
+			if (this.version == "Alpha E3")
+			{
+				this.versionText2.text = "Streets of Rogue";
+			}
+			else
+			{
+				this.versionText2.text = "Streets of Rogue " + this.version;
+			}
 		}
 	}
 
@@ -2040,27 +2051,54 @@ public class GameController : MonoBehaviour
 				return 5;
 			}
 		}
-		if (this.sessionDataBig.curLevelEndless <= 3)
+		if (this.debugMode)
 		{
+			if (this.levelTheme == 0)
+			{
+				return 1;
+			}
+			if (this.levelTheme == 1)
+			{
+				return 2;
+			}
+			if (this.levelTheme == 2)
+			{
+				return 3;
+			}
+			if (this.levelTheme == 3)
+			{
+				return 4;
+			}
+			if (this.levelTheme == 4)
+			{
+				return 5;
+			}
 			return 1;
 		}
-		if (this.sessionDataBig.curLevelEndless >= 4 && this.sessionDataBig.curLevelEndless <= 6)
+		else
 		{
-			return 2;
+			if (this.sessionDataBig.curLevelEndless <= 3)
+			{
+				return 1;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 4 && this.sessionDataBig.curLevelEndless <= 6)
+			{
+				return 2;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 7 && this.sessionDataBig.curLevelEndless <= 9)
+			{
+				return 3;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 10 && this.sessionDataBig.curLevelEndless <= 12)
+			{
+				return 4;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 13)
+			{
+				return 5;
+			}
+			return 1;
 		}
-		if (this.sessionDataBig.curLevelEndless >= 7 && this.sessionDataBig.curLevelEndless <= 9)
-		{
-			return 3;
-		}
-		if (this.sessionDataBig.curLevelEndless >= 10 && this.sessionDataBig.curLevelEndless <= 12)
-		{
-			return 4;
-		}
-		if (this.sessionDataBig.curLevelEndless >= 13)
-		{
-			return 5;
-		}
-		return 1;
 	}
 
 	public void findFloorName()

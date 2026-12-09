@@ -1,0 +1,59 @@
+﻿using System;
+using UnityEngine.Networking;
+
+public class CornStalk : ObjectReal
+{
+	protected override void Awake()
+	{
+		base.Awake();
+		this.lightAlpha = 64;
+		base.Networkinteractable = false;
+		this.chestMoneyTier = 1;
+		this.bulletsCanPass = true;
+		base.NetworkdamageThreshold = 5;
+		this.canSpill = false;
+		this.pickUppable = true;
+		this.simpleObject = true;
+		this.mouseable = false;
+		this.noDestroyEffects = true;
+		this.noDamageSound = true;
+		this.specialDestroySound = "BushDestroy";
+		this.noDamageNoise = true;
+		this.noInterest = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+	}
+
+	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
+	{
+		base.DamagedObject(damagerObject, damageAmount);
+		if (damageAmount >= (float)this.damageThreshold)
+		{
+			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		base.DestroyMe(damagerObject);
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+	}
+}

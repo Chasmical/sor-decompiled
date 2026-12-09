@@ -530,11 +530,46 @@ public class AgentHitbox : MonoBehaviour
 				break;
 			}
 			this.agentBodyStrings.Add(this.agent.agentName + text);
-			this.headStrings.Add("Head" + text);
-			this.eyesStrings.Add("Eyes" + text);
-			this.eyesDeadStrings.Add("EyesDead" + text);
-			this.eyesNarrowStrings.Add("EyesNarrow" + text);
-			this.eyesWideStrings.Add("EyesWide" + text);
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.headStrings.Add("HeadCannibal" + text);
+			}
+			else
+			{
+				this.headStrings.Add("Head" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesStrings.Add("Eyes" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesDeadStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesDeadStrings.Add("EyesDead" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesNarrowStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesNarrowStrings.Add("EyesNarrow" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesWideStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesWideStrings.Add("EyesWide" + text);
+			}
 		}
 		base.StartCoroutine(this.SpawnMaterialsLate());
 		this.SetWBSprites();
@@ -1138,7 +1173,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 		{
-			if (agentName == "Gorilla")
+			if (agentName == "Gorilla" || (this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy))
 			{
 				this.skinColorChoice = "GorillaSkin";
 			}
@@ -1219,7 +1254,14 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 			{
-				this.hairType = this.rnd.RandomSelect(agentName + "_HairType", "HairTypes");
+				if (this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy)
+				{
+					this.hairType = "GorillaHead";
+				}
+				else
+				{
+					this.hairType = this.rnd.RandomSelect(agentName + "_HairType", "HairTypes");
+				}
 				this.agent.objectMult.NetworkhairType = this.hairType;
 			}
 			else
@@ -1950,8 +1992,16 @@ public class AgentHitbox : MonoBehaviour
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S"));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "S"));
 			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "S"));
-			this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesS"));
-			this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadS"));
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalS"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibalS"));
+			}
+			else
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesS"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadS"));
+			}
 			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
 			this.arm1WB.SetSprite(this.arm1.spriteId);
 			this.arm2WB.SetSprite(this.arm2.spriteId);
@@ -1963,15 +2013,20 @@ public class AgentHitbox : MonoBehaviour
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E"));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "E"));
 			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "E"));
-			if (this.agent.knockedOut)
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibalE"));
+			}
+			else if (this.agent.knockedOut)
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesNarrowE"));
 			}
 			else
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			}
-			this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "E"));
 			this.arm1WB.SetSprite(this.arm1.spriteId);
 			this.arm2WB.SetSprite(this.arm2.spriteId);
@@ -1984,8 +2039,16 @@ public class AgentHitbox : MonoBehaviour
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "SE"));
 			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + "SE"));
 			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + "SE"));
-			this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadSE"));
-			this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadSE"));
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalSE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibalSE"));
+			}
+			else
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadSE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadSE"));
+			}
 			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "SE"));
 			this.arm1WB.SetSprite(this.arm1.spriteId);
 			this.arm2WB.SetSprite(this.arm2.spriteId);

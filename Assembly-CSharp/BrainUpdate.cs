@@ -339,7 +339,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.TurnOnCollision();
 				}
-				if (!this.agent.dead && !this.agent.frozen && this.agent.objectMult.gettingBitByAgent == null)
+				if (!this.agent.dead && !this.agent.frozen && this.agent.objectMult.gettingBitByAgent == null && !this.agent.objectMultExtra.hidden)
 				{
 					this.brain.active = true;
 					this.agent.canWarn = null;
@@ -361,6 +361,22 @@ public class BrainUpdate : MonoBehaviour
 					this.GoalArbitrate();
 					this.brain.Goals[0].Process();
 				}
+				else if (this.agent.objectMultExtra.hidden)
+				{
+					this.brain.active = true;
+					if (this.brain.Goals.Count == 0)
+					{
+						Goal goal2 = new Goal();
+						this.brain.Goals.Add(goal2);
+					}
+					for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
+					{
+						if (this.gc.agentList[num4] != this.agent)
+						{
+							this.agent.relationships.LastSaw(this.gc.agentList[num4]);
+						}
+					}
+				}
 			}
 		}
 		if (this.brain.active)
@@ -369,21 +385,34 @@ public class BrainUpdate : MonoBehaviour
 			{
 				this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0.5f, this.agent, "Normal", this.agent);
 			}
+			if (this.gc.serverPlayer && this.agent.objectMultExtra.hidden)
+			{
+				for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+				{
+					Agent agent3 = this.gc.playerAgentList[num5];
+					if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < 3f)
+					{
+						this.agent.statusEffects.BecomeNotHidden();
+						this.agent.relationships.AddRelHate(agent3, 5);
+						this.agent.movement.RotateToObject(agent3);
+					}
+				}
+			}
 			if (this.agent.slaveOwners.Count > 0)
 			{
-				float num4 = 10000f;
-				for (int num5 = 0; num5 < this.agent.slaveOwners.Count; num5++)
+				float num6 = 10000f;
+				for (int num7 = 0; num7 < this.agent.slaveOwners.Count; num7++)
 				{
-					if (this.agent.tr != null && this.agent.slaveOwners[num5].tr != null)
+					if (this.agent.tr != null && this.agent.slaveOwners[num7].tr != null)
 					{
-						float num6 = Vector2.Distance(this.agent.tr.position, this.agent.slaveOwners[num5].tr.position);
-						if (num6 < num4 && !this.agent.slaveOwners[num5].teleporting)
+						float num8 = Vector2.Distance(this.agent.tr.position, this.agent.slaveOwners[num7].tr.position);
+						if (num8 < num6 && !this.agent.slaveOwners[num7].teleporting)
 						{
-							num4 = num6;
+							num6 = num8;
 						}
 					}
 				}
-				if (num4 > 17f && num4 != 10000f)
+				if (num6 > 17f && num6 != 10000f)
 				{
 					if (this.agent.inventory.FindItem("SlaveHelmet") != null)
 					{
@@ -565,7 +594,7 @@ public class BrainUpdate : MonoBehaviour
 					if (this.gc.playerAgentList[num2].localPlayer)
 					{
 						ObjectReal objectReal = this.gc.objectRealList[num];
-						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.objectName == "Door" || objectReal.objectName == "Window" || objectReal.objectName == "SwitchFloor" || objectReal.objectName == "Shelf" || objectReal.objectName == "Bars")
+						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.objectName == "Door" || objectReal.objectName == "Window" || objectReal.objectName == "SwitchFloor" || objectReal.objectName == "Shelf" || objectReal.objectName == "Bars" || objectReal.objectName == "BarbedWire")
 						{
 							flag5 = true;
 							this.gc.objectRealList[num].rogueVisionSeen = true;
@@ -703,7 +732,14 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.agentItemCollider.enabled = true;
 			}
 			this.agent.dangerDetector.enabled = true;
-			this.agent.wallDestroyDetectorCollider.enabled = false;
+			if (this.agent.statusEffects.hasStatusEffect("Giant"))
+			{
+				this.agent.statusEffects.BecomeGiantLight();
+			}
+			else
+			{
+				this.agent.wallDestroyDetectorCollider.enabled = false;
+			}
 			this.agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
 		}
 		else if (this.agent.ghost)

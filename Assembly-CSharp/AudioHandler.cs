@@ -501,6 +501,9 @@ public class AudioHandler : MonoBehaviour
 				this.gc.sessionDataBig.musicTrackDic.Add("Level2_1", Resources.Load<AudioClip>("Level2_1"));
 				this.gc.sessionDataBig.musicTrackDic.Add("Level2_2", Resources.Load<AudioClip>("Level2_2"));
 				this.gc.sessionDataBig.musicTrackDic.Add("Level2_3", Resources.Load<AudioClip>("Level2_3"));
+				this.gc.sessionDataBig.musicTrackDic.Add("Level3_1", Resources.Load<AudioClip>("Level3_1"));
+				this.gc.sessionDataBig.musicTrackDic.Add("Level3_2", Resources.Load<AudioClip>("Level3_2"));
+				this.gc.sessionDataBig.musicTrackDic.Add("Level3_3", Resources.Load<AudioClip>("Level3_3"));
 				this.gc.sessionDataBig.musicTrackDic.Add("Intro_Loop", Resources.Load<AudioClip>("Intro_Loop"));
 				this.gc.sessionDataBig.musicTrackDic.Add("Track_A_Tutorial_Start", Resources.Load<AudioClip>("Track_A_Tutorial_Start"));
 				this.gc.sessionDataBig.musicTrackDic.Add("Home_Base_v2", Resources.Load<AudioClip>("Home_Base_v2"));
@@ -596,6 +599,15 @@ public class AudioHandler : MonoBehaviour
 					break;
 				case 6:
 					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level2_3"];
+					break;
+				case 7:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_1"];
+					break;
+				case 8:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_2"];
+					break;
+				case 9:
+					this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["Level3_3"];
 					break;
 				default:
 					if (curTrack != -10)
@@ -1321,6 +1333,12 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "MeleeHitAgentCutSmall":
+				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				break;
+			case "MeleeHitAgentCutSmallClients":
+				text = "MeleeHitAgentCutSmall";
+				flag7 = true;
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;

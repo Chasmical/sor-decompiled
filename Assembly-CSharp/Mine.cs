@@ -27,6 +27,12 @@ public class Mine : ObjectReal
 		this.dontDestroyImmediateOnClient = true;
 	}
 
+	protected override void Start()
+	{
+		base.Start();
+		this.spr.SetSprite("Clear");
+	}
+
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
@@ -88,9 +94,9 @@ public class Mine : ObjectReal
 		{
 			this.gc.audioHandler.Play(this, "ArmedMine");
 			this.NetworksetOff = true;
-			this.timer = 2f;
+			this.timer = 3f;
 			this.timeCountdownClock = (int)this.timer;
-			base.InvokeRepeating("Countdown", 0.01f, 1f);
+			base.InvokeRepeating("Countdown", 0.01f, 0.5f);
 		}
 		else
 		{
@@ -116,9 +122,10 @@ public class Mine : ObjectReal
 			this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
 		}
 		this.timeCountdownClock--;
-		if (this.timeCountdownClock == 0 || this.destroyed)
+		if (this.timeCountdownClock == -1 || this.destroyed)
 		{
 			base.CancelInvoke();
+			this.DestroyMe(this.savedDamagerObject);
 		}
 	}
 
@@ -129,7 +136,6 @@ public class Mine : ObjectReal
 			this.timer -= Time.deltaTime;
 			if (this.timer <= 0f)
 			{
-				this.DestroyMe(this.savedDamagerObject);
 			}
 		}
 	}

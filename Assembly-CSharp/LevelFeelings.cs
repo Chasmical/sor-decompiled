@@ -41,6 +41,10 @@ public class LevelFeelings : MonoBehaviour
 
 	public string GetLevelFeeling()
 	{
+		if (this.gc.version == "Alpha E3")
+		{
+			return "PlanetOfApes";
+		}
 		string text = string.Empty;
 		bool flag = false;
 		while (!flag)
@@ -48,6 +52,10 @@ public class LevelFeelings : MonoBehaviour
 			text = this.gc.rnd.RandomSelect("LevelFeelings", "Scenarios");
 			flag = true;
 			if ((this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3) && !this.gc.challenges.Contains("LevelFeelingsEveryLevel") && text == "FindBombs")
+			{
+				flag = false;
+			}
+			if ((this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 9) && text == "HarmAtIntervals")
 			{
 				flag = false;
 			}
@@ -189,6 +197,31 @@ public class LevelFeelings : MonoBehaviour
 			while ((vector3 == Vector2.zero || Vector2.Distance(vector3, this.gc.playerAgent.tr.position) < (float)num4) && num3 < 200);
 			this.gc.spawnerMain.SpawnAgent(vector3, null, "Robot");
 		}
+		else if (this.gc.levelFeeling == "PlanetOfApes")
+		{
+			for (int m = 0; m < this.gc.agentList.Count; m++)
+			{
+				Agent agent5 = this.gc.agentList[m];
+				agent5.agentHitboxScript.chooseSkinColor(agent5.agentName);
+				agent5.agentHitboxScript.chooseHairType(agent5.agentName);
+				agent5.agentHitboxScript.chooseHairColor(agent5.agentName, false);
+				agent5.agentHitboxScript.chooseFacialHairType(agent5.agentName);
+			}
+			Vector2 vector4 = new Vector2(47.41f, 59.1f);
+			Agent agent6 = this.gc.spawnerMain.SpawnAgent(vector4, null, "Gorilla");
+			agent6.movement.RotateToAngleTransform(270f);
+			agent6.statusEffects.AddTrait("ActualGiant");
+			agent6.statusEffects.AddStatusEffect("Giant");
+			agent6.healthMax = 1000f;
+			agent6.health = 1000f;
+			agent6.SetSpeed(0);
+			agent6.defaultGoal = "Idle";
+			for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+			{
+				agent6.relationships.SetRelHate(this.gc.playerAgentList[n], 5);
+				this.gc.playerAgentList[n].relationships.SetRelHate(agent6, 5);
+			}
+		}
 		else if (this.gc.levelFeeling == "HarmAtIntervals")
 		{
 			this.RemoveOutdoorAgents();
@@ -202,27 +235,27 @@ public class LevelFeelings : MonoBehaviour
 			else if (this.gc.levelFeeling == "Mines")
 			{
 				int num5 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-				for (int m = 0; m < num5; m++)
+				for (int num6 = 0; num6 < num5; num6++)
 				{
-					Vector2 vector4 = Vector2.zero;
-					int num6 = 0;
+					Vector2 vector5 = Vector2.zero;
+					int num7 = 0;
 					do
 					{
-						vector4 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-						num6++;
+						vector5 = this.gc.tileInfo.FindRandLocationGeneral(1f);
+						num7++;
 					}
-					while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num6 < 100);
-					num6 = 0;
-					if (vector4 == Vector2.zero)
+					while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num7 < 100);
+					num7 = 0;
+					if (vector5 == Vector2.zero)
 					{
 						do
 						{
-							vector4 = this.gc.tileInfo.FindRandLocationGeneral();
-							num6++;
+							vector5 = this.gc.tileInfo.FindRandLocationGeneral();
+							num7++;
 						}
-						while ((vector4 == Vector2.zero || Vector2.Distance(vector4, this.gc.playerAgent.tr.position) < 5f) && num6 < 50);
+						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num7 < 50);
 					}
-					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector4, null, "Mine");
+					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector5, null, "Mine");
 				}
 			}
 		}

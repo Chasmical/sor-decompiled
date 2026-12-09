@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Runtime.InteropServices;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -76,6 +77,8 @@ public class FlameGrate : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
+			Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
+			danger.noFlee = true;
 			if (this.extraVar == 0)
 			{
 				this.fireCycleCoroutine = base.StartCoroutine("FireCycle");
@@ -84,8 +87,6 @@ public class FlameGrate : ObjectReal
 			{
 				this.Operate(null);
 			}
-			Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
-			danger.noFlee = true;
 		}
 	}
 
@@ -104,6 +105,7 @@ public class FlameGrate : ObjectReal
 		this.myFire.neverGoOut = true;
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.incinerator = true;
+		this.danger.GetComponent<GraphUpdateScene>().Apply();
 	}
 
 	public void StopFire()

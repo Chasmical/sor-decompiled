@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -11,6 +13,8 @@ public class Refrigerator : ObjectReal
 	private float timeRunning;
 
 	private Agent myCauserAgent;
+
+	public static List<Agent> recentlyHitAgents;
 
 	protected override void Awake()
 	{
@@ -34,6 +38,7 @@ public class Refrigerator : ObjectReal
 			base.Networkinteractable = false;
 		}
 		this.itemObjectStatusEffect = "Frozen";
+		Refrigerator.recentlyHitAgents = new List<Agent>();
 	}
 
 	protected override void Start()
@@ -253,13 +258,26 @@ public class Refrigerator : ObjectReal
 			{
 				return;
 			}
+			if (Refrigerator.recentlyHitAgents.Contains(agent))
+			{
+				return;
+			}
 			if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 			{
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 200f, this);
 				this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
+				base.StartCoroutine(this.RecentlyHit(agent));
 			}
 		}
+	}
+
+	private IEnumerator RecentlyHit(Agent myAgent)
+	{
+		Refrigerator.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(0.1f);
+		Refrigerator.recentlyHitAgents.Remove(myAgent);
+		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

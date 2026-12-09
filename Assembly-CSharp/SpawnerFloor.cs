@@ -25,6 +25,10 @@ public class SpawnerFloor : Spawner
 		int num = 0;
 		int num2 = 0;
 		List<TileData> list = new List<TileData>();
+		if (floorName == "Water" && (this.gc.sessionDataBig.curLevel == 8 || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2)))
+		{
+			floorName = "Ice";
+		}
 		for (float num3 = x + 0.32f; num3 < x2; num3 += 0.64f)
 		{
 			float num4 = y + 0.32f;
@@ -110,6 +114,12 @@ public class SpawnerFloor : Spawner
 				case "PrisonFloor":
 					num5 = 536;
 					break;
+				case "CaveFloor":
+					num5 = 736;
+					break;
+				case "DirtFloor":
+					num5 = 756;
+					break;
 				case "Hole":
 					if (this.gc.levelTheme != 1)
 					{
@@ -157,8 +167,13 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					break;
 				}
-				IL_062F:
-				if (this.floorLayer == 0)
+				IL_06CF:
+				if (floorName == "ClearFloor")
+				{
+					this.ownedByID = 88;
+					this.SetExtraFloorParams(num, num2, floorName);
+				}
+				else if (this.floorLayer == 0)
 				{
 					this.tilemapFloors.SetTile(num, num2, 0, 1);
 					this.tileInfo.tileArray[num, num2].floorMaterialOffset = num5;
@@ -176,7 +191,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_062F;
+				goto IL_06CF;
 			}
 		}
 		this.spawned = true;
@@ -209,26 +224,26 @@ public class SpawnerFloor : Spawner
 					if (text == "N")
 					{
 						text2 = "N";
-						goto IL_096A;
+						goto IL_0A32;
 					}
 					if (text == "S")
 					{
 						text2 = "S";
-						goto IL_096A;
+						goto IL_0A32;
 					}
 					if (text == "E")
 					{
 						text2 = "E";
-						goto IL_096A;
+						goto IL_0A32;
 					}
 					if (text == "W")
 					{
 						text2 = "W";
-						goto IL_096A;
+						goto IL_0A32;
 					}
 				}
 				text2 = "S";
-				IL_096A:
+				IL_0A32:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -323,12 +338,46 @@ public class SpawnerFloor : Spawner
 				}
 				this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true);
 			}
+			else
+			{
+				if (this.ownerID != 0 && this.ownedByID == 0)
+				{
+					this.ownedByID = this.ownerID;
+				}
+				else if (this.ownedByID == 0)
+				{
+					this.ownedByID = 1;
+				}
+				if (this.ownedByID != 0)
+				{
+					Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
+					GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+					BoxCollider2D component = gameObject2.GetComponent<BoxCollider2D>();
+					if (base.transform.rotation.z > 0f)
+					{
+						component.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
+					}
+					else
+					{
+						component.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
+					}
+					gameObject2.transform.parent = this.gc.floorPenaltiesNest.transform;
+				}
+			}
 		}
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	public void SetExtraFloorParams(int xPosition, int yPosition, string floorName)
 	{
+		if (this.tileInfo.tileArray[xPosition, yPosition].owner == 88 && this.ownedByID != 88)
+		{
+			this.tileInfo.tileArray[xPosition, yPosition].owner = 0;
+		}
+		if (this.tileInfo.tileArray[xPosition, yPosition].owner != 0 && this.ownedByID == 88)
+		{
+			return;
+		}
 		if (this.ownerID != 0 && this.ownedByID == 0)
 		{
 			this.ownedByID = this.ownerID;

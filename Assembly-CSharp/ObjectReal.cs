@@ -84,6 +84,14 @@ public class ObjectReal : PlayfieldObject
 
 	public bool canStartFireInObject;
 
+	public bool simpleObject;
+
+	public bool destroyedSimpleObject;
+
+	public bool objectWall;
+
+	public bool noDestroyEffects;
+
 	public bool movingObject;
 
 	public bool objectBeingThrown;
@@ -139,6 +147,14 @@ public class ObjectReal : PlayfieldObject
 	public bool noBrokenSprite;
 
 	public bool noDestroySound;
+
+	public bool noDamageSound;
+
+	public bool noDamageNoise;
+
+	public string specialDestroySound;
+
+	public string specialDamageSound;
 
 	public bool allowedToSteal;
 
@@ -321,6 +337,11 @@ public class ObjectReal : PlayfieldObject
 				this.RemoveMe();
 			}
 		}
+		if (this.simpleObject && this.gc.serverPlayer)
+		{
+			this.gc.tileInfo.simpleObjects.Add(this.objectName);
+			this.gc.tileInfo.simpleObjectPositions.Add(this.originalLocation);
+		}
 		if (!this.gc.serverPlayer)
 		{
 			if (this.objectCollider != null)
@@ -347,7 +368,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				base.StartCoroutine(this.DestroyObjectExtrasLate());
 			}
-			if (this.startingObjectSprite != string.Empty && this.startingObjectSprite != null && !this.destroyed)
+			if (this.startingObjectSprite != string.Empty && this.startingObjectSprite != null && !this.destroyed && !this.simpleObject)
 			{
 				this.SetObjectSprite(this.startingObjectSprite);
 			}
@@ -640,6 +661,17 @@ public class ObjectReal : PlayfieldObject
 		int num = base.FindDamage(damagerObject, false, fromClient);
 		if (num != 9999)
 		{
+			if (this.simpleObject && this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer)
+				{
+					this.gc.playerAgent.objectMult.CallRpcDamageSimpleObject(this.tr.position, num);
+				}
+				else
+				{
+					this.gc.playerAgent.objectMult.CallCmdDamageSimpleObject(this.tr.position, num);
+				}
+			}
 			if (!this.damageAccumulates && !fromClient)
 			{
 				if (this.gc.serverPlayer)
@@ -770,7 +802,11 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.destroyForQuest.playerTally[this.lastHitByAgent.isPlayer - 1]++;
 		}
-		if (!this.noDestroySound)
+		if (this.specialDestroySound != string.Empty && this.specialDestroySound != null)
+		{
+			this.gc.audioHandler.Play(this, this.specialDestroySound);
+		}
+		else if (!this.noDestroySound)
 		{
 			this.gc.audioHandler.Play(this, "ObjectDestroy");
 		}
@@ -1257,6 +1293,101 @@ public class ObjectReal : PlayfieldObject
 		this.interactingAgent.SayDialogue("ObjectBroken");
 		base.StopInteraction();
 		return true;
+	}
+
+	public void ShiftTowardWalls()
+	{
+		if (this.shiftAmountN == 99f)
+		{
+			this.shiftAmountN = 0.24f;
+		}
+		if (this.shiftAmountS == 99f)
+		{
+			this.shiftAmountS = -0.16f;
+		}
+		if (this.shiftAmountEW == 99f)
+		{
+			this.shiftAmountEW = 0.12f;
+		}
+		int num;
+		int num2;
+		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != string.Empty)
+		{
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
+		}
+		if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != string.Empty)
+		{
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+		}
+		if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty)
+		{
+			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+		}
+		if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty)
+		{
+			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+		}
+		this.AdjustZ();
+	}
+
+	public void ShiftTowardWallsExclusive(string tempDir)
+	{
+		if (this.shiftAmountN == 99f)
+		{
+			this.shiftAmountN = 0.24f;
+		}
+		if (this.shiftAmountS == 99f)
+		{
+			this.shiftAmountS = -0.16f;
+		}
+		if (this.shiftAmountEW == 99f)
+		{
+			this.shiftAmountEW = 0.12f;
+		}
+		int num;
+		int num2;
+		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != string.Empty && (tempDir == "N" || tempDir == "S"))
+		{
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
+		}
+		else if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != string.Empty && (tempDir == "N" || tempDir == "S"))
+		{
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+		}
+		else if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty && (tempDir == "E" || tempDir == "W"))
+		{
+			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+		}
+		else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty && (tempDir == "E" || tempDir == "W"))
+		{
+			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
+		}
+		this.AdjustZ();
+	}
+
+	public void AdjustZ()
+	{
+		try
+		{
+			if (!this.OnFloor)
+			{
+				Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -2f + base.transform.position.y * 100f / 100000f);
+				base.transform.position = vector;
+				base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+			}
+			else
+			{
+				this.spr.GetComponent<Renderer>().sortingLayerName = "Floors";
+				Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.3f);
+				base.transform.position = vector;
+				base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+			}
+		}
+		catch
+		{
+		}
 	}
 
 	public IEnumerator SpawnShadow()

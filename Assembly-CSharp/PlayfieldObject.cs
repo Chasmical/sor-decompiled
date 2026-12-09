@@ -150,6 +150,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public Agent commander;
 
+	public Vector3 originalLocation;
+
 	public string description;
 
 	public string playfieldObjectType;
@@ -215,6 +217,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public bool nonLethal;
 
 	public bool buttonsHaveTooltips;
+
+	public byte lightAlpha;
 
 	public int extraVar;
 
@@ -292,6 +296,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.objectInfo = new ObjectInfo[4];
 		this.visibleToMultPlayer = new bool[4];
+		this.originalLocation = this.tr.position;
 		this.Networkfunctional = true;
 		this.audioSource = base.GetComponent<AudioSource>();
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
@@ -652,12 +657,26 @@ public class PlayfieldObject : NetworkBehaviour
 			item = damagerObject.GetComponent<Item>();
 			if (item.invItem.otherDamage > 0 && item.otherDamageMode)
 			{
-				agent2 = item.owner;
+				if (item.hitCauser != null)
+				{
+					agent2 = item.hitCauser;
+				}
+				else
+				{
+					agent2 = item.owner;
+				}
 				num = (float)item.invItem.otherDamage;
 			}
 			else if (item.invItem.touchDamage > 0 && this.playfieldObjectType == "Agent")
 			{
-				agent2 = item.owner;
+				if (item.hitCauser != null)
+				{
+					agent2 = item.hitCauser;
+				}
+				else
+				{
+					agent2 = item.owner;
+				}
 				num = (float)item.invItem.touchDamage;
 			}
 			else
@@ -1383,7 +1402,7 @@ public class PlayfieldObject : NetworkBehaviour
 			ObjectReal objectReal = (ObjectReal)this;
 			if (objectReal.prisonObject != 0)
 			{
-				if (objectReal.objectName == "Window" || objectReal.objectName == "Door" || objectReal.objectName == "Bars")
+				if (objectReal.objectName == "Window" || objectReal.objectName == "Door" || objectReal.objectWall)
 				{
 					if (objectReal.direction == "S")
 					{
@@ -2082,6 +2101,24 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		component.Networkdestroyed = true;
 		this.go.isStatic = true;
+		if (component.simpleObject && !component.destroyedSimpleObject && this.gc.multiplayerMode)
+		{
+			int num = -1;
+			for (int i = 0; i < this.gc.tileInfo.simpleObjectPositions.Count; i++)
+			{
+				if (this.gc.tileInfo.simpleObjectPositions[i] == new Vector2(this.originalLocation.x, this.originalLocation.y))
+				{
+					num = i;
+					break;
+				}
+			}
+			if (num != -1)
+			{
+				this.gc.tileInfo.simpleObjects.Remove(this.gc.tileInfo.simpleObjects[num]);
+				this.gc.tileInfo.simpleObjectPositions.Remove(this.gc.tileInfo.simpleObjectPositions[num]);
+			}
+			this.gc.playerAgent.objectMult.DestroyObjectSimple(component);
+		}
 	}
 
 	public float moneyCostDurabilityAmmo(InvItem myItem, int moneyAmt, float moneyAmtFloat, string transactionType)
@@ -2674,7 +2711,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (this.tickEndBullet.agent != null)
 				{
 				}
-				if (this.tickEndBullet.agent != null && !this.gc.serverPlayer && this.tickEndBullet.agent.localPlayer && !agent.localPlayer)
+				if (this.tickEndBullet.agent != null && !this.gc.serverPlayer && this.tickEndBullet.agent.localPlayer && !agent.localPlayer && this.tickEndBullet.dirHelper != null)
 				{
 					this.tickEndBullet.agent.objectMultPlayfield.TempDisableNetworkTransform(agent);
 					Quaternion localRotation = this.tickEndBullet.dirHelper.localRotation;

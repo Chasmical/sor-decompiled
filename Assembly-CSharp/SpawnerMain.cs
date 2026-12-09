@@ -197,6 +197,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public Transform UIAnimTransform;
 
+	public GameObject ownerPropertyColliderPrefab;
+
 	public GameObject floorPenaltyPrefab;
 
 	public GameObject holePrefab;
@@ -673,7 +675,7 @@ public class SpawnerMain : MonoBehaviour
 			component.NetworkstartingSpriteBoxColliderOffset = component.objectHitbox.offset;
 		}
 		component.NetworkstartingObjectSprite = component.objectName;
-		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && !component.simpleObject)
 		{
 			NetworkServer.Spawn(gameObject);
 		}
@@ -1298,6 +1300,15 @@ public class SpawnerMain : MonoBehaviour
 			this.gc.playerAgent.objectMult.CallRpcSpawnBombFalling(bombPos);
 		}
 		return bombFalling;
+	}
+
+	public Item SpawnItem(Vector3 itemPos, string itemName)
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = itemName;
+		invItem.invItemCount = 1;
+		invItem.ItemSetup(false);
+		return this.SpawnItem(itemPos, invItem, false);
 	}
 
 	public Item SpawnItem(Vector3 itemPos, InvItem item)
@@ -2107,6 +2118,10 @@ public class SpawnerMain : MonoBehaviour
 				component.tr.parent = playfieldObject.tr;
 			}
 			playfieldObject.lightReal = component;
+			if (playfieldObject.lightAlpha != 0)
+			{
+				component.fancyLight.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, playfieldObject.lightAlpha);
+			}
 		}
 		else
 		{
@@ -2523,7 +2538,6 @@ public class SpawnerMain : MonoBehaviour
 		{
 			return null;
 		}
-		Debug.Log(string.Concat(new object[] { "SpawnStatusText: ", myPlayfieldObject, " - ", textType, " - ", myText }));
 		StatusText statusText = null;
 		bool flag = true;
 		if (this.gc.damageNumbersDisabled && (textType == "PlayerHealthDown" || textType == "PlayerHealthDownCrit"))

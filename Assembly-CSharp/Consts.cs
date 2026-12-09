@@ -232,6 +232,18 @@ public class Consts
 
 	public const int offsetSteelTopWealthy = 966;
 
+	public const int offsetHedge = 260;
+
+	public const int offsetCave = 252;
+
+	public const int offsetGlass = 268;
+
+	public const int offsetHedgeTop = 1365;
+
+	public const int offsetCaveTop = 1295;
+
+	public const int offsetGlassTop = 1435;
+
 	public const int talkTextTime = 3;
 
 	public const int talkTextTimeLong = 5;

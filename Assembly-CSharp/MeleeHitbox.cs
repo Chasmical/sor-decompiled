@@ -121,10 +121,17 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			else if (raycastHit2D.collider.CompareTag("ObjectReal"))
 			{
-				ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
-				if (component != playfieldObject && (component.objectName == "Door" || component.objectName == "Bars") && Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (raycastHit2D.collider.name.Contains("Glass"))
 				{
 					num2 = Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position);
+				}
+				else
+				{
+					ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
+					if (component != playfieldObject && (component.objectName == "Door" || component.objectWall) && Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+					{
+						num2 = Vector2.Distance(this.myMelee.agent.tr.position, raycastHit2D.collider.transform.position);
+					}
 				}
 			}
 		}
@@ -149,9 +156,16 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
 			}
-			else
+			else if (!objectReal.noDamageSound)
 			{
-				this.gc.audioHandler.Play(this.myMelee.agent, "BulletHitObject");
+				if (objectReal.specialDamageSound != string.Empty && objectReal.specialDamageSound != null)
+				{
+					this.gc.audioHandler.Play(this.myMelee.agent, objectReal.specialDamageSound);
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.myMelee.agent, "BulletHitObject");
+				}
 			}
 		}
 		else if (hitObject.CompareTag("AgentSprite"))
@@ -522,7 +536,10 @@ public class MeleeHitbox : MonoBehaviour
 				if (this.HasLOSMelee(objectReal2) && objectReal2.objectMeshRenderer.enabled && !objectReal2.notRealObject && !objectReal2.OnFloor && (!objectReal2.meleeCanPass || this.justHitWindow) && !objectReal2.tempNoMeleeHits)
 				{
 					objectReal2.Damage(this.myMelee, fromClient);
-					this.gc.spawnerMain.SpawnNoise(objectReal2.FindDamageNoisePos(objectReal2.tr.position), (float)objectReal2.noiseHitVol, null, null, this.myMelee.agent);
+					if (!objectReal2.noDamageNoise)
+					{
+						this.gc.spawnerMain.SpawnNoise(objectReal2.FindDamageNoisePos(objectReal2.tr.position), (float)objectReal2.noiseHitVol, null, null, this.myMelee.agent);
+					}
 					if (this.myMelee.agent != null && this.gc.serverPlayer)
 					{
 						this.gc.OwnCheck(this.myMelee.agent, hitObject, "Normal", 1);
@@ -537,7 +554,7 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					if (objectReal2.destroying || objectReal2.justDamaged)
 					{
-						if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer)
+						if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer && !objectReal2.noDestroyEffects)
 						{
 							this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myMelee.agent);
 							this.gc.FreezeFrames(1);
@@ -748,6 +765,7 @@ public class MeleeHitbox : MonoBehaviour
 						component.TouchMe(this.myMelee.agent);
 					}
 					component.thrower = this.myMelee.agent;
+					component.StartCoroutine(component.HitCauserCoroutine(this.myMelee.agent));
 					if (this.gc.serverPlayer)
 					{
 						this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);

@@ -68,6 +68,8 @@ public class Fire : PlayfieldObject
 
 	public bool getOut;
 
+	public static List<Agent> recentlyHitAgents;
+
 	private static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -108,6 +110,7 @@ public class Fire : PlayfieldObject
 		this.canSpread = true;
 		this.sourceObject = null;
 		this.getOut = false;
+		Fire.recentlyHitAgents = new List<Agent>();
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticlesAndLight();
@@ -348,6 +351,14 @@ public class Fire : PlayfieldObject
 	{
 	}
 
+	private IEnumerator RecentlyHit(Agent myAgent)
+	{
+		Fire.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(0.3f);
+		Fire.recentlyHitAgents.Remove(myAgent);
+		yield break;
+	}
+
 	public void OnTriggerEnter2D(Collider2D other)
 	{
 		if (other.CompareTag("Agent") && !this.destroying)
@@ -368,7 +379,11 @@ public class Fire : PlayfieldObject
 			}
 			else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram)
 			{
-				component.Damage(this);
+				if (!Fire.recentlyHitAgents.Contains(component))
+				{
+					component.Damage(this);
+					base.StartCoroutine(this.RecentlyHit(component));
+				}
 				this.gc.audioHandler.Play(component, "Singe");
 				component.movement.KnockBack(base.gameObject, 115f, this);
 				Fire.AgentCollisions.Add(component);

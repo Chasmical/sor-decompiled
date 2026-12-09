@@ -45,6 +45,8 @@ public class Movement : MonoBehaviour
 
 	public LayerMask myLayerMaskAllObjectsAndDoors;
 
+	public LayerMask myLayerMaskGlassWall;
+
 	private string tagWall = "Wall";
 
 	private string tagObjectReal = "ObjectReal";
@@ -152,7 +154,14 @@ public class Movement : MonoBehaviour
 
 	public void RotateToObject(PlayfieldObject otherObject)
 	{
-		this.RotateToObject(otherObject.tr);
+		if (otherObject == null)
+		{
+			Debug.LogError("COULDN'T ROTATE TO OBJECT");
+		}
+		else
+		{
+			this.RotateToObject(otherObject.tr);
+		}
 	}
 
 	public void RotateToObject(Transform otherObjectTr)
@@ -1202,6 +1211,29 @@ public class Movement : MonoBehaviour
 			}
 		}
 		return false;
+	}
+
+	public bool HasShotLineGlassWall(PlayfieldObject playfieldObject)
+	{
+		GameObject gameObject = playfieldObject.gameObject;
+		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
+		{
+			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
+		}
+		Vector2 vector = playfieldObject.transform.position - this.tr.position;
+		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskGlassWall);
+		float num2 = 1000000f;
+		for (int i = 0; i < num; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			this.myCollider = raycastHit2D.collider;
+			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2 && this.myCollider.name.Contains("Glass"))
+			{
+				num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+				return false;
+			}
+		}
+		return true;
 	}
 
 	public bool InVisionBounds(PlayfieldObject playfieldObject)

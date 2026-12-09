@@ -1,14 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class BarbedWire : ObjectReal
 {
-	[SyncVar]
-	public NetworkInstanceId counterAgentID;
+	public static List<Agent> recentlyHitAgents;
 
 	protected override void Awake()
 	{
@@ -19,104 +17,54 @@ public class BarbedWire : ObjectReal
 		this.bulletsCanPass = true;
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = "Bars";
-		base.NetworkdamageAccumulates = false;
-		base.NetworkdamageThreshold = 30;
+		base.NetworkdamageAccumulates = true;
+		base.NetworkdamageThreshold = 15;
 		base.NetworkhazardDamage = 5;
 		base.NetworkcantMakeFollowersAttack = true;
 		base.NetworkfireProof = true;
 		this.collidersDontDisappear = true;
-		this.customShadow = true;
 		this.mouseable = false;
+		this.simpleObject = true;
+		this.objectWall = true;
+		BarbedWire.recentlyHitAgents = new List<Agent>();
+		this.noStrikesIfDestroyed = true;
 	}
 
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.serverPlayer)
+		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
 		{
-			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Bars") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Bars"))
-			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else if (this.direction == "E" || this.direction == "W")
-			{
-				base.SetObjectSprite("BarsNS20");
-				this.objectCollider.offset = new Vector2(0f, 0f);
-				this.objectCollider.size = new Vector2(0.24f, 0.64f);
-				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
-			}
-			else
-			{
-				this.objectCollider.size = new Vector2(0.64f, 0.2f);
-				this.objectCollider.offset = new Vector2(0f, 0.02f);
-			}
-			base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-			base.NetworkstartingBoxColliderSize = this.objectCollider.size;
-			this.counterAgent = null;
-			for (int i = 0; i < this.gc.agentList.Count; i++)
-			{
-				Agent agent = this.gc.agentList[i];
-				if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
-				{
-					this.counterAgent = agent;
-					this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
-					break;
-				}
-			}
+			base.SetObjectSprite("BarbedWireNS20");
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.24f, 0.64f);
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
 		}
-		else if (this.counterAgentID != NetworkInstanceId.Invalid)
+		else if (this.direction == "E" || this.direction == "W")
 		{
-			base.StartCoroutine(this.WaitForCounterAgentSpawn());
-		}
-	}
-
-	private IEnumerator WaitForCounterAgentSpawn()
-	{
-		bool counterAgentSpawned = false;
-		do
-		{
-			GameObject counterAgentGo = ClientScene.FindLocalObject(this.counterAgentID);
-			if (counterAgentGo != null)
-			{
-				this.counterAgent = counterAgentGo.GetComponent<Agent>();
-				counterAgentSpawned = true;
-			}
-			yield return new WaitForSeconds(0.1f);
-		}
-		while (!counterAgentSpawned);
-		yield break;
-	}
-
-	public override void Interact(Agent agent)
-	{
-		base.Interact(agent);
-		if (this.counterAgent != null)
-		{
-			if (Vector2.Distance(this.tr.position, this.counterAgent.tr.position) < 0.84f)
-			{
-				base.StopInteraction();
-				Agent counterAgent = this.counterAgent;
-				if (agent.interactionHelper.CanInteractWithAgent(counterAgent))
-				{
-					agent.interactionHelper.interactionObject = counterAgent.objectSprite.gameObject;
-					agent.interactionHelper.interactingFar = true;
-					agent.interactionHelper.interactingCounter = true;
-					agent.interactionHelper.clientInteracting = true;
-					counterAgent.Interact(agent);
-				}
-			}
-			else
-			{
-				base.StopInteraction();
-			}
+			base.SetObjectSprite("BarbedWireNS20");
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.24f, 0.64f);
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
 		}
 		else
 		{
-			base.StopInteraction();
+			this.objectCollider.size = new Vector2(0.64f, 0.2f);
+			this.objectCollider.offset = new Vector2(0f, 0.02f);
 		}
+		base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
+		base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+		this.counterAgent = null;
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
+			{
+				this.counterAgent = agent;
+				break;
+			}
+		}
+		base.AdjustZ();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -139,6 +87,10 @@ public class BarbedWire : ObjectReal
 		if (collidingObject.CompareTag("Agent"))
 		{
 			Agent agent = (Agent)collidingObject;
+			if (BarbedWire.recentlyHitAgents.Contains(agent))
+			{
+				return;
+			}
 			if (this.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
 			{
 				return;
@@ -147,13 +99,25 @@ public class BarbedWire : ObjectReal
 			{
 				return;
 			}
-			if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.dead)
+			if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.dead && (agent.isPlayer != 0 || agent.bouncy))
 			{
 				agent.Damage(this);
-				agent.movement.KnockBack(base.gameObject, 50f, this);
-				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmall");
+				if (!agent.bouncy)
+				{
+					agent.movement.KnockBack(base.gameObject, 40f, this);
+				}
+				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmallClients");
+				base.StartCoroutine(this.RecentlyHit(agent));
 			}
 		}
+	}
+
+	private IEnumerator RecentlyHit(Agent myAgent)
+	{
+		BarbedWire.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(0.1f);
+		BarbedWire.recentlyHitAgents.Remove(myAgent);
+		yield break;
 	}
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
@@ -184,56 +148,15 @@ public class BarbedWire : ObjectReal
 	{
 	}
 
-	public NetworkInstanceId NetworkcounterAgentID
-	{
-		get
-		{
-			return this.counterAgentID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.counterAgentID, 1048576U);
-		}
-	}
-
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.counterAgentID);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.counterAgentID);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
+		bool flag2;
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.counterAgentID = reader.ReadNetworkId();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.counterAgentID = reader.ReadNetworkId();
-		}
 	}
 }

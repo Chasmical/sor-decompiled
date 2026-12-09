@@ -91,9 +91,8 @@ public class BulletHitbox : MonoBehaviour
 		{
 			if (!this.myBullet.doingFakeHit)
 			{
-				if ((this.gc.serverPlayer || agent.localPlayer) && !agent.statusEffects.hasStatusEffect("Wet"))
+				if (this.gc.serverPlayer || agent.localPlayer)
 				{
-					agent.statusEffects.AddStatusEffect("Wet", true, true);
 				}
 				if (this.gc.serverPlayer)
 				{
@@ -471,7 +470,7 @@ public class BulletHitbox : MonoBehaviour
 							if (!this.myBullet.doingFakeHit)
 							{
 								objectReal.Damage(this.myBullet, fromClient);
-								if (this.myBullet.gun != null && this.myBullet.gun.invItemName != "TranquilizerGun")
+								if (this.myBullet.gun != null && !objectReal.noDamageNoise && this.myBullet.gun.invItemName != "TranquilizerGun")
 								{
 									Noise noise = this.gc.spawnerMain.SpawnNoise(objectReal.FindDamageNoisePos(objectReal.tr.position), (float)objectReal.noiseHitVol, null, null, this.myBullet.agent, true);
 									noise.bulletMadeNoise = true;
@@ -498,7 +497,7 @@ public class BulletHitbox : MonoBehaviour
 								if ((objectReal.destroying || objectReal.justDamaged) && this.myBullet.agent != null && num > 0 && flag)
 								{
 									this.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.myBullet.agent);
-									if (objectReal.destroying)
+									if (objectReal.destroying && !objectReal.noDestroyEffects)
 									{
 										this.gc.FreezeFrames(1);
 									}

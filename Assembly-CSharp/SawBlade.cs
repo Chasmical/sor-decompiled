@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
@@ -38,6 +40,8 @@ public class SawBlade : ObjectReal
 	[SyncVar]
 	public float westLimit;
 
+	public static List<Agent> recentlyHitAgents;
+
 	private float animationCountdown;
 
 	protected override void Awake()
@@ -74,6 +78,7 @@ public class SawBlade : ObjectReal
 			this.NetworkeastLimit = 99999f;
 			this.NetworknorthLimit = 99999f;
 		}
+		SawBlade.recentlyHitAgents = new List<Agent>();
 	}
 
 	protected override void Start()
@@ -387,11 +392,16 @@ public class SawBlade : ObjectReal
 			{
 				return;
 			}
+			if (SawBlade.recentlyHitAgents.Contains(agent))
+			{
+				return;
+			}
 			if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 			{
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 115f, this);
-				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmall");
+				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmallClients");
+				base.StartCoroutine(this.RecentlyHit(agent));
 			}
 		}
 		else if (collidingObject.CompareTag("Item"))
@@ -428,6 +438,14 @@ public class SawBlade : ObjectReal
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartMoving");
 			}
 		}
+	}
+
+	private IEnumerator RecentlyHit(Agent myAgent)
+	{
+		SawBlade.recentlyHitAgents.Add(myAgent);
+		yield return new WaitForSeconds(0.3f);
+		SawBlade.recentlyHitAgents.Remove(myAgent);
+		yield break;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

@@ -132,6 +132,10 @@ public class StatusEffects : MonoBehaviour
 				}
 				healthNum = 0f;
 			}
+			if (this.agent.objectMultExtra.hidden)
+			{
+				this.BecomeNotHidden();
+			}
 			if (damagerObject != null)
 			{
 				this.ExitBox(true);
@@ -950,6 +954,21 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.Networkdead = false;
 		base.StartCoroutine(this.UpdateAnim());
+	}
+
+	public void BecomeNotHidden()
+	{
+		this.agent.objectMultExtra.Networkhidden = false;
+		this.agent.invisible = false;
+		if (this.agent.lightReal != null)
+		{
+			this.agent.lightReal.gameObject.SetActive(true);
+		}
+		this.agent.defaultGoal = "WanderFar";
+		this.agent.playerDir = "X";
+		this.agent.agentHitboxScript.UpdateAnim();
+		this.agent.objectSprite.SetRenderer("Off");
+		this.agent.objectSprite.RefreshRenderer();
 	}
 
 	private IEnumerator UpdateAnim()
@@ -1974,100 +1993,107 @@ public class StatusEffects : MonoBehaviour
 		{
 		case "AboveTheLaw":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "Accurate":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Acid":
 			num2 = 2;
-			goto IL_0513;
+			goto IL_052E;
 		case "AlwaysCrit":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "BadVision":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Confused":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Cyanide":
 			num2 = 2;
-			goto IL_0513;
+			goto IL_052E;
 		case "DecreaseAllStats":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Dizzy":
 			num2 = 7;
-			goto IL_0513;
+			goto IL_052E;
 		case "DizzyB":
 			num2 = 5;
-			goto IL_0513;
+			goto IL_052E;
 		case "Drunk":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Electrocuted":
 			num2 = 2;
-			goto IL_0513;
+			goto IL_052E;
 		case "ElectroTouch":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Enraged":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "ExtraLife":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "Fast":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Frozen":
 			num2 = 10;
-			goto IL_0513;
+			goto IL_052E;
 		case "Giant":
-			num2 = 30;
-			goto IL_0513;
+			if (this.hasTrait("ActualGiant"))
+			{
+				num2 = 9999;
+			}
+			else
+			{
+				num2 = 30;
+			}
+			goto IL_052E;
 		case "HearingBlocked":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "InDebt":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "InDebt2":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "InDebt3":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "Invincible":
 			num2 = 15;
-			goto IL_0513;
+			goto IL_052E;
 		case "Invisible":
 			num2 = 20;
-			goto IL_0513;
+			goto IL_052E;
 		case "InvisibleLimited":
 			num2 = 10;
-			goto IL_0513;
+			goto IL_052E;
 		case "InvisiblePermanent":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "KillerThrower":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Loud":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "NiceSmelling":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "Nicotine":
 			num2 = 2;
-			goto IL_0513;
+			goto IL_052E;
 		case "NumbToPain":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "OnFire":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Paralyzed":
 			if (this.agent.agentName == "Robot")
 			{
@@ -2077,50 +2103,50 @@ public class StatusEffects : MonoBehaviour
 			{
 				num2 = 15;
 			}
-			goto IL_0513;
+			goto IL_052E;
 		case "Poisoned":
 			num2 = 15;
-			goto IL_0513;
+			goto IL_052E;
 		case "RegenerateHealth":
 			num2 = 15;
-			goto IL_0513;
+			goto IL_052E;
 		case "Resurrection":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "Shrunk":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Slow":
-			num2 = 30;
-			goto IL_0513;
+			num2 = 20;
+			goto IL_052E;
 		case "Strength":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Tranquilized":
 			if (this.hasStatusEffect("Tranquilized"))
 			{
 				this.agent.tranqTime = Mathf.Clamp(this.agent.tranqTime + 4, 0, 10);
 			}
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "Weak":
 			num2 = 20;
-			goto IL_0513;
+			goto IL_052E;
 		case "Wet":
 			num2 = 30;
-			goto IL_0513;
+			goto IL_052E;
 		case "Withdrawal":
 			num2 = 9999;
-			goto IL_0513;
+			goto IL_052E;
 		case "FeelingGood":
 			num2 = 40;
-			goto IL_0513;
+			goto IL_052E;
 		case "WerewolfEffect":
 			num2 = 15;
-			goto IL_0513;
+			goto IL_052E;
 		}
 		num2 = 9999;
-		IL_0513:
+		IL_052E:
 		if (this.hasTrait("StatusEffectsLonger") && num2 != 9999)
 		{
 			num2 = (int)((float)num2 * 1.5f);
@@ -2219,6 +2245,7 @@ public class StatusEffects : MonoBehaviour
 		else if (!this.agent.dead)
 		{
 			this.agent.objectMult.AddStatusEffect(statusEffectName, showText, causingAgent, cameFromClient, dontPrevent);
+			Debug.Log(string.Concat(new object[] { "AddStatusEffect: ", statusEffectName, " - ", this.agent }));
 			int num = 0;
 			bool flag = true;
 			bool flag2 = false;
@@ -3776,6 +3803,28 @@ public class StatusEffects : MonoBehaviour
 			this.agent.wallDestroyDetector.EnableIfPossible();
 		}
 		yield break;
+	}
+
+	public void BecomeGiantLight()
+	{
+		this.agent.wallDestroyDetector.EnableIfPossible();
+		Transform agentSpriteTransform = this.agent.agentSpriteTransform;
+		Vector3 localPosition = this.agent.depthMask.transform.localPosition;
+		this.agent.depthMask.transform.localPosition = new Vector3(localPosition.x, -1.44f, localPosition.z);
+		if (!this.agent.underWater)
+		{
+			foreach (tk2dSprite tk2dSprite in this.agent.objectSprite.agentHitbox.agentSpriteList)
+			{
+				tk2dSprite.gameObject.layer = 5;
+			}
+			this.agent.melee.arm1Sprite.gameObject.layer = 5;
+			this.agent.melee.arm2Sprite.gameObject.layer = 5;
+			this.agent.melee.meleeSprite.gameObject.layer = 5;
+			this.agent.gun.arm1Sprite.gameObject.layer = 5;
+			this.agent.gun.arm2Sprite.gameObject.layer = 5;
+			this.agent.gun.gunSprite.gameObject.layer = 5;
+			this.agent.melee.meleeHitbox.gameObject.layer = 23;
+		}
 	}
 
 	public IEnumerator BecomeShrunk()

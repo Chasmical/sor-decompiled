@@ -153,21 +153,26 @@ public class Spawner : MonoBehaviour
 					if (component2.giveQuest > 0)
 					{
 						Spawner.questChunksCreated++;
-						int num;
+						int num = 0;
+						if (this.gc.debugMode && this.gc.sessionDataBig.curLevelEndless <= 3 && this.gc.levelTheme > 0)
+						{
+							num = this.gc.levelTheme * 3;
+						}
+						int num2;
 						if (this.gc.serverPlayer)
 						{
-							num = this.gc.sessionDataBig.curLevelEndless + this.gc.loadLevel.FindExtraPlayers();
-							if (num > 10)
+							num2 = this.gc.sessionDataBig.curLevelEndless + num + this.gc.loadLevel.FindExtraPlayers();
+							if (num2 > 10)
 							{
-								num = 10;
+								num2 = 10;
 							}
-							this.gc.loadLevel.clientDifficulty = num;
+							this.gc.loadLevel.clientDifficulty = num2;
 						}
 						else
 						{
-							num = this.gc.loadLevel.clientDifficulty;
+							num2 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num, "Quest_", component2.giveQuest }), "Scenarios");
+						text = this.rnd.RandomSelect(string.Concat(new object[] { "ScenarioDifficultyLevel", num2, "Quest_", component2.giveQuest }), "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
@@ -180,21 +185,26 @@ public class Spawner : MonoBehaviour
 					}
 					else
 					{
-						int num2;
+						int num3 = 0;
+						if (this.gc.debugMode && this.gc.sessionDataBig.curLevelEndless <= 3 && this.gc.levelTheme > 0)
+						{
+							num3 = this.gc.levelTheme * 3;
+						}
+						int num4;
 						if (this.gc.serverPlayer)
 						{
-							num2 = this.gc.sessionDataBig.curLevelEndless + this.gc.loadLevel.FindExtraPlayers();
-							if (num2 > 10)
+							num4 = this.gc.sessionDataBig.curLevelEndless + num3 + this.gc.loadLevel.FindExtraPlayers();
+							if (num4 > 10)
 							{
-								num2 = 10;
+								num4 = 10;
 							}
-							this.gc.loadLevel.clientDifficulty = num2;
+							this.gc.loadLevel.clientDifficulty = num4;
 						}
 						else
 						{
-							num2 = this.gc.loadLevel.clientDifficulty;
+							num4 = this.gc.loadLevel.clientDifficulty;
 						}
-						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num2, "Scenarios");
+						text = this.rnd.RandomSelect("ScenarioDifficultyLevel" + num4, "Scenarios");
 						if (text == "ScenarioDifficulty4" || text == "ScenarioDifficulty5")
 						{
 							text = "ScenarioDifficulty3";
@@ -294,12 +304,12 @@ public class Spawner : MonoBehaviour
 				}
 			}
 		}
-		int num3 = global::UnityEngine.Random.Range(0, 101);
-		if (num3 <= this.spawnChance && this.allOrNothingYes != 2 && this.allOrNothingYes2 != 2 && this.scenarioYes != 2 && this.scenarioYes2 != 2)
+		int num5 = global::UnityEngine.Random.Range(0, 101);
+		if (num5 <= this.spawnChance && this.allOrNothingYes != 2 && this.allOrNothingYes2 != 2 && this.scenarioYes != 2 && this.scenarioYes2 != 2)
 		{
 			flag = true;
 		}
-		if (num3 > this.spawnChance && (this.scenarioYes == 2 || this.scenarioYes2 == 2))
+		if (num5 > this.spawnChance && (this.scenarioYes == 2 || this.scenarioYes2 == 2))
 		{
 			flag2 = false;
 		}
@@ -348,9 +358,9 @@ public class Spawner : MonoBehaviour
 			else
 			{
 				bool flag6 = false;
-				int num4 = 100;
-				int num5 = 0;
-				while (!flag6 && num5 < num4)
+				int num6 = 100;
+				int num7 = 0;
+				while (!flag6 && num7 < num6)
 				{
 					try
 					{
@@ -375,9 +385,9 @@ public class Spawner : MonoBehaviour
 							}
 						}
 					}
-					num5++;
+					num7++;
 				}
-				if (num5 == num4)
+				if (num7 == num6)
 				{
 					flag5 = true;
 				}

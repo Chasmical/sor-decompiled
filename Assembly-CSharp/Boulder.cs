@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class Boulder : ObjectReal
@@ -6,13 +7,22 @@ public class Boulder : ObjectReal
 	protected override void Awake()
 	{
 		base.Awake();
-		base.NetworknoLight = true;
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 100;
 		base.NetworkdamageAccumulates = false;
 		this.pickUppable = false;
 		this.customShadow = true;
 		base.NetworkfireProof = true;
+		this.lightAlpha = 64;
+		this.simpleObject = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.16f, this.spr.transform.position.z);
+		this.objectCollider.offset = new Vector2(0f, 0.04f);
+		this.objectCollider.size = new Vector2(0.96f, 0.32f);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

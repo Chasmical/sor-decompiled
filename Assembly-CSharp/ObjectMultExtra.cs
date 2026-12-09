@@ -34,6 +34,9 @@ public class ObjectMultExtra : NetworkBehaviour
 	public Vector2 finalDest;
 
 	[SyncVar]
+	public bool hidden;
+
+	[SyncVar]
 	public int clockTime;
 
 	[SyncVar]
@@ -203,6 +206,19 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 	}
 
+	public bool Networkhidden
+	{
+		get
+		{
+			return this.hidden;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hidden, 512U);
+		}
+	}
+
 	public int NetworkclockTime
 	{
 		get
@@ -212,7 +228,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.clockTime, 512U);
+			base.SetSyncVar<int>(value, ref this.clockTime, 1024U);
 		}
 	}
 
@@ -225,7 +241,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.serverVersion, 1024U);
+			base.SetSyncVar<string>(value, ref this.serverVersion, 2048U);
 		}
 	}
 
@@ -238,7 +254,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.pvp, 2048U);
+			base.SetSyncVar<bool>(value, ref this.pvp, 4096U);
 		}
 	}
 
@@ -251,7 +267,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.serverInitiallyFull, 4096U);
+			base.SetSyncVar<bool>(value, ref this.serverInitiallyFull, 8192U);
 		}
 	}
 
@@ -264,7 +280,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.notReadyToEnterLevel, 8192U);
+			base.SetSyncVar<bool>(value, ref this.notReadyToEnterLevel, 16384U);
 		}
 	}
 
@@ -277,7 +293,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.relPlayer2, 16384U);
+			base.SetSyncVar<int>(value, ref this.relPlayer2, 32768U);
 		}
 	}
 
@@ -290,7 +306,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.relPlayer3, 32768U);
+			base.SetSyncVar<int>(value, ref this.relPlayer3, 65536U);
 		}
 	}
 
@@ -303,7 +319,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.relPlayer4, 65536U);
+			base.SetSyncVar<int>(value, ref this.relPlayer4, 131072U);
 		}
 	}
 
@@ -325,6 +341,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			writer.Write(this.levelType);
 			writer.Write(this.multPos);
 			writer.Write(this.finalDest);
+			writer.Write(this.hidden);
 			writer.WritePackedUInt32((uint)this.clockTime);
 			writer.Write(this.serverVersion);
 			writer.Write(this.pvp);
@@ -424,7 +441,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.clockTime);
+			writer.Write(this.hidden);
 		}
 		if ((base.syncVarDirtyBits & 1024U) != 0U)
 		{
@@ -433,7 +450,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.serverVersion);
+			writer.WritePackedUInt32((uint)this.clockTime);
 		}
 		if ((base.syncVarDirtyBits & 2048U) != 0U)
 		{
@@ -442,7 +459,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.pvp);
+			writer.Write(this.serverVersion);
 		}
 		if ((base.syncVarDirtyBits & 4096U) != 0U)
 		{
@@ -451,7 +468,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.serverInitiallyFull);
+			writer.Write(this.pvp);
 		}
 		if ((base.syncVarDirtyBits & 8192U) != 0U)
 		{
@@ -460,7 +477,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.notReadyToEnterLevel);
+			writer.Write(this.serverInitiallyFull);
 		}
 		if ((base.syncVarDirtyBits & 16384U) != 0U)
 		{
@@ -469,7 +486,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer2);
+			writer.Write(this.notReadyToEnterLevel);
 		}
 		if ((base.syncVarDirtyBits & 32768U) != 0U)
 		{
@@ -478,9 +495,18 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer3);
+			writer.WritePackedUInt32((uint)this.relPlayer2);
 		}
 		if ((base.syncVarDirtyBits & 65536U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)this.relPlayer3);
+		}
+		if ((base.syncVarDirtyBits & 131072U) != 0U)
 		{
 			if (!flag)
 			{
@@ -509,6 +535,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			this.levelType = reader.ReadString();
 			this.multPos = reader.ReadVector2();
 			this.finalDest = reader.ReadVector2();
+			this.hidden = reader.ReadBoolean();
 			this.clockTime = (int)reader.ReadPackedUInt32();
 			this.serverVersion = reader.ReadString();
 			this.pvp = reader.ReadBoolean();
@@ -558,33 +585,37 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 		if ((num & 512) != 0)
 		{
-			this.clockTime = (int)reader.ReadPackedUInt32();
+			this.hidden = reader.ReadBoolean();
 		}
 		if ((num & 1024) != 0)
 		{
-			this.serverVersion = reader.ReadString();
+			this.clockTime = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 2048) != 0)
 		{
-			this.pvp = reader.ReadBoolean();
+			this.serverVersion = reader.ReadString();
 		}
 		if ((num & 4096) != 0)
 		{
-			this.serverInitiallyFull = reader.ReadBoolean();
+			this.pvp = reader.ReadBoolean();
 		}
 		if ((num & 8192) != 0)
 		{
-			this.notReadyToEnterLevel = reader.ReadBoolean();
+			this.serverInitiallyFull = reader.ReadBoolean();
 		}
 		if ((num & 16384) != 0)
 		{
-			this.relPlayer2 = (int)reader.ReadPackedUInt32();
+			this.notReadyToEnterLevel = reader.ReadBoolean();
 		}
 		if ((num & 32768) != 0)
 		{
-			this.relPlayer3 = (int)reader.ReadPackedUInt32();
+			this.relPlayer2 = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 65536) != 0)
+		{
+			this.relPlayer3 = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 131072) != 0)
 		{
 			this.relPlayer4 = (int)reader.ReadPackedUInt32();
 		}

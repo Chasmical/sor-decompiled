@@ -233,7 +233,7 @@ public class Door : ObjectReal
 			this.customShadow = true;
 		}
 		this.DetermineIfOutsideDoor();
-		if (this.doorType == "Normal" && this.outsideDoor && this.startingChunkRealDescription == "Hideout" && !this.locked && !this.hasDetonator)
+		if (this.doorType == "Normal" && this.outsideDoor && (this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory" || this.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
 		{
 			string text2 = string.Empty;
 			if (this.direction == "E" || this.direction == "W")
@@ -1410,7 +1410,10 @@ public class Door : ObjectReal
 							agent.defaultGoal = "WanderFar";
 							agent.canGoBetweenLevels = true;
 							Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Prison", "ChunkSizePlus");
-							danger.tr.position = this.startingChunkReal.transform.position;
+							if (danger != null)
+							{
+								danger.tr.position = this.startingChunkReal.transform.position;
+							}
 							if (this.gc.percentChance(25))
 							{
 								agent.SayDialogue("PrisonEscape");

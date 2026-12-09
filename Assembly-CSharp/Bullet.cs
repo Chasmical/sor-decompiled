@@ -654,9 +654,16 @@ public class Bullet : PlayfieldObject
 								{
 									this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
 								}
-								else
+								else if (!objectReal.noDamageSound)
 								{
-									this.gc.audioHandler.Play(objectReal, "BulletHitObject");
+									if (objectReal.specialDamageSound != string.Empty && objectReal.specialDamageSound != null)
+									{
+										this.gc.audioHandler.Play(objectReal, this.objectReal.specialDamageSound);
+									}
+									else
+									{
+										this.gc.audioHandler.Play(objectReal, "BulletHitObject");
+									}
 								}
 							}
 							else

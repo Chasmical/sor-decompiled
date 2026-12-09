@@ -242,6 +242,7 @@ public class WallDestroyDetector : MonoBehaviour
 				{
 					if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 					{
+						this.agent.Damage(component);
 						if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 						{
 							component.Damage(this.agent);
@@ -265,7 +266,7 @@ public class WallDestroyDetector : MonoBehaviour
 								this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.agent);
 							}
 						}
-						if (this.gc.serverPlayer)
+						if (this.gc.serverPlayer && !component.noDamageNoise)
 						{
 							this.gc.spawnerMain.SpawnNoise(component.FindDamageNoisePos(component.tr.position), (float)component.noiseHitVol, null, null, this.agent);
 						}

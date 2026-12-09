@@ -414,6 +414,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("CompleteAnyLevel", "Extra", false);
 		this.AddUnlock("CompleteLevel1", "Extra", false);
 		this.AddUnlock("CompleteLevel2", "Extra", false);
+		this.AddUnlock("CompleteLevel3", "Extra", false);
 		this.AddUnlock("Floor1", "Floor", true);
 		this.AddUnlock("Floor2", "Floor", false);
 		this.AddUnlock("Floor3", "Floor", false);
@@ -882,50 +883,50 @@ public class Unlocks : MonoBehaviour
 	public bool UnlockProgressCompleted(Unlock myUnlock)
 	{
 		string unlockName = myUnlock.unlockName;
-		if (unlockName != null)
+		switch (unlockName)
 		{
-			if (!(unlockName == "NewCharacterEveryLevel"))
-			{
-				if (!(unlockName == "Cop"))
-				{
-					if (!(unlockName == "Scientist"))
-					{
-						if (!(unlockName == "ShapeShifter"))
-						{
-							if (!(unlockName == "Shopkeeper"))
-							{
-								if (unlockName == "Floor2")
-								{
-									if (myUnlock.progressList.Count >= 5)
-									{
-										return true;
-									}
-								}
-							}
-							else if (myUnlock.progressCount >= 1500)
-							{
-								return true;
-							}
-						}
-						else if (myUnlock.progressList.Count >= 5)
-						{
-							return true;
-						}
-					}
-					else if (myUnlock.progressCount >= 5)
-					{
-						return true;
-					}
-				}
-				else if (myUnlock.progressCount >= 3)
-				{
-					return true;
-				}
-			}
-			else if (myUnlock.progressCount >= 5)
+		case "NewCharacterEveryLevel":
+			if (myUnlock.progressCount >= 5)
 			{
 				return true;
 			}
+			break;
+		case "Cop":
+			if (myUnlock.progressCount >= 3)
+			{
+				return true;
+			}
+			break;
+		case "Scientist":
+			if (myUnlock.progressCount >= 5)
+			{
+				return true;
+			}
+			break;
+		case "ShapeShifter":
+			if (myUnlock.progressList.Count >= 5)
+			{
+				return true;
+			}
+			break;
+		case "Shopkeeper":
+			if (myUnlock.progressCount >= 1500)
+			{
+				return true;
+			}
+			break;
+		case "Floor2":
+			if (myUnlock.progressList.Count >= 5)
+			{
+				return true;
+			}
+			break;
+		case "Floor3":
+			if (myUnlock.progressList.Count >= 5)
+			{
+				return true;
+			}
+			break;
 		}
 		return false;
 	}
@@ -1113,8 +1114,24 @@ public class Unlocks : MonoBehaviour
 			break;
 		}
 		case "Floor3":
-			text = this.gc.nameDB.GetName("ComingSoon", "Interface");
+		{
+			text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("Characters", "Unlock");
+			string text2 = text;
+			text = string.Concat(new object[]
+			{
+				text2,
+				"\n\n<color=cyan>",
+				this.gc.nameDB.GetName("CurrentProgress", "Unlock"),
+				"</color>\n",
+				myUnlock.progressList.Count,
+				" / 5"
+			});
+			for (int k = 0; k < myUnlock.progressList.Count; k++)
+			{
+				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[k], "Agent");
+			}
 			break;
+		}
 		case "Floor4":
 			text = this.gc.nameDB.GetName("ComingSoon", "Interface");
 			break;

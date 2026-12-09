@@ -13,7 +13,7 @@ public class SlimeBarrel : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.aimAtObject = true;
-		if (this.gc.levelTheme != 1)
+		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
 			base.RemoveMe();
 		}

@@ -679,17 +679,16 @@ public class Explosion : PlayfieldObject
 					{
 						agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
 					}
-					else if (this.explosionType == "Water")
+					else if (!(this.explosionType == "Water"))
 					{
-						agent3.statusEffects.AddStatusEffect("Wet", this.agent, this.agent, true);
-					}
-					else if (this.explosionType == "Slime")
-					{
-						agent3.statusEffects.AddStatusEffect("Poisoned", this.agent, this.agent);
-					}
-					else if (this.explosionType == "EMP" && agent3.agentName == "Robot")
-					{
-						agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+						if (this.explosionType == "Slime")
+						{
+							agent3.statusEffects.AddStatusEffect("Poisoned", this.agent, this.agent);
+						}
+						else if (this.explosionType == "EMP" && agent3.agentName == "Robot")
+						{
+							agent3.statusEffects.AddStatusEffect("Paralyzed", true, true);
+						}
 					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer && agent3.isPlayer == 0)
 					{

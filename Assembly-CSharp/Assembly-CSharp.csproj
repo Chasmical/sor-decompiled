@@ -114,12 +114,14 @@
     <Compile Include="BigMessage.cs" />
     <Compile Include="BombFalling.cs" />
     <Compile Include="Boulder.cs" />
+    <Compile Include="BoulderSmall.cs" />
     <Compile Include="Brain.cs" />
     <Compile Include="BrainUpdate.cs" />
     <Compile Include="BuffDisplay.cs" />
     <Compile Include="Bullet.cs" />
     <Compile Include="BulletCollider.cs" />
     <Compile Include="BulletHitbox.cs" />
+    <Compile Include="Bush.cs" />
     <Compile Include="ButtonHelper.cs" />
     <Compile Include="CameraHelper.cs" />
     <Compile Include="CameraScript.cs" />
@@ -155,6 +157,7 @@
     <Compile Include="ControllerScheme.cs" />
     <Compile Include="ConveyorBelt.cs" />
     <Compile Include="CornerCombatHelper.cs" />
+    <Compile Include="CornStalk.cs" />
     <Compile Include="CoroutineUtil.cs" />
     <Compile Include="Counter.cs" />
     <Compile Include="Crate.cs" />
@@ -407,6 +410,7 @@
     <Compile Include="OnScanStatus.cs" />
     <Compile Include="OnVoidDelegate.cs" />
     <Compile Include="OperatingBar.cs" />
+    <Compile Include="OverHoleProtector.cs" />
     <Compile Include="ParticleEffect.cs" />
     <Compile Include="PathCompleteState.cs" />
     <Compile Include="PathfindingAI.cs" />
@@ -851,6 +855,7 @@
     <Compile Include="WallDestroyDetector2.cs" />
     <Compile Include="WasteBasket.cs" />
     <Compile Include="Water.cs" />
+    <Compile Include="WaterPump.cs" />
     <Compile Include="WeaponSelectImage.cs" />
     <Compile Include="WeaponSlot.cs" />
     <Compile Include="Well.cs" />

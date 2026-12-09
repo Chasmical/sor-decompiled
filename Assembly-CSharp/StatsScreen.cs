@@ -220,6 +220,10 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.gc.unlocks.DoUnlock("CompleteLevel2", "Extra");
 		}
+		if (this.gc.sessionDataBig.curLevelEndless == 9)
+		{
+			this.gc.unlocks.DoUnlock("CompleteLevel3", "Extra");
+		}
 		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 		if (flag && this.gc.stats.hostiled[agentNum] == 0)
 		{
@@ -234,7 +238,11 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
 		}
-		if (this.gc.sessionDataBig.curLevelEndless == 6 && this.gc.challenges.Contains("TimeLimit"))
+		if (this.gc.sessionDataBig.curLevelEndless == 6)
+		{
+			this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
+		}
+		if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.challenges.Contains("TimeLimit"))
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}

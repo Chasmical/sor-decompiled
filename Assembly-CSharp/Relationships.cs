@@ -49,7 +49,7 @@ public class Relationships : MonoBehaviour
 					}
 					else
 					{
-						if (!objectReal.noInterest && this.agent.prisoner == objectReal.prisonObject && (!(objectReal.objectName == "Bars") || this.agent.prisoner != 0))
+						if (!objectReal.noInterest && this.agent.prisoner == objectReal.prisonObject && (!objectReal.objectWall || this.agent.prisoner != 0))
 						{
 							TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
 							if (objectReal.owner > 0 && objectReal.owner != this.agent.ownerID)
@@ -964,7 +964,6 @@ public class Relationships : MonoBehaviour
 
 	public void AddStrikes(Agent otherAgent, int numStrikes)
 	{
-		Debug.Log(string.Concat(new object[] { "ADDSTRIKES: ", otherAgent, " - ", numStrikes }));
 		if (!this.agent.dead)
 		{
 			foreach (Relationship relationship in this.RelList)
@@ -1191,6 +1190,20 @@ public class Relationships : MonoBehaviour
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
 		if (this.agent.agentName == "Robot" && otherAgent.isPlayer > 0)
+		{
+			this.SetRelInitial(otherAgent, "Hateful");
+			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+			this.SetRelHate(otherAgent, 5);
+			otherAgent.relationships.SetRelHate(this.agent, 5);
+		}
+		if (this.agent.agentName == "Cannibal" && otherAgent.isPlayer > 0)
+		{
+			this.SetRelInitial(otherAgent, "Hateful");
+			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+			this.SetRelHate(otherAgent, 5);
+			otherAgent.relationships.SetRelHate(this.agent, 5);
+		}
+		if (this.agent.agentName == "Soldier" && otherAgent.agentName == "Cannibal" && !otherAgent.statusEffects.hasTrait("Likeable") && ((!otherAgent.transforming && (otherAgent.localPlayer || otherAgent.playerColor == 0)) || (this.agent.questGiverQuest == null && this.agent.questEnderQuest == null && this.agent.rescueForQuest == null)))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
 			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");

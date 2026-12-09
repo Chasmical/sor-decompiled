@@ -4,8 +4,8 @@ using Pathfinding;
 using UnityEngine;
 
 [AddComponentMenu("Pathfinding/AI/AIFollow (deprecated)")]
-[RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(Seeker))]
+[RequireComponent(typeof(CharacterController))]
 public class AIFollow : MonoBehaviour
 {
 	public Transform target;

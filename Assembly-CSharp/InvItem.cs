@@ -187,6 +187,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool justAddedForNewCharacterEveryLevel;
 
+	public bool dontFlash;
+
 	public Sprite itemIcon;
 
 	public GameObject itemModel;
@@ -2384,6 +2386,26 @@ public class InvItem : IComparable<InvItem>
 			this.dontAutomaticallySelect = true;
 			this.shadowOffset = 4;
 			break;
+		case "BearTrapPark":
+			this.LoadItemSprite("BearTrapPark");
+			this.itemType = "WeaponThrown";
+			this.Categories.Add("Weapons");
+			this.isWeapon = true;
+			this.hierarchy = 35f;
+			this.itemValue = 30;
+			this.initCount = 1;
+			this.rewardCount = 5;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.throwDistance = 4;
+			this.touchDamage = 20;
+			this.noSoundOnAgentHit = true;
+			this.specialDamage = true;
+			this.statusEffect = "Slow";
+			this.dontAutomaticallySelect = true;
+			this.shadowOffset = 4;
+			this.dontFlash = true;
+			break;
 		case "DartPoison":
 			this.LoadItemSprite("WaterPistol");
 			this.itemType = "WeaponThrown";
@@ -2712,7 +2734,6 @@ public class InvItem : IComparable<InvItem>
 	public void ShowPickingUpText(Agent myAgent)
 	{
 		string text = this.invItemRealName;
-		Debug.Log("PICKINGUPTEXT " + this.invItemRealName);
 		text += myAgent.mainGUI.invInterface.AddSyringeText(this, true);
 		if (this.invItemCount > 1 || this.itemType == "WeaponProjectile" || this.itemType == "WeaponMelee" || this.invItemName == "Money")
 		{

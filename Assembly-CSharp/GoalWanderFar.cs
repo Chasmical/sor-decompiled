@@ -72,6 +72,27 @@ public class GoalWanderFar : Goal
 		if (this.agent.pathing == 2)
 		{
 			this.brain.RemoveAllSubgoals(this);
+			Vector3 vector = Vector3.zero;
+			if (this.agent.enraged)
+			{
+				vector = this.gc.tileInfo.FindRandLocation(this.agent, true);
+			}
+			else
+			{
+				vector = this.gc.tileInfo.FindRandLocation(this.agent, false);
+			}
+			this.agent.wanderFarDest = vector;
+			if (this.agent.gang != 0)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent = this.gc.agentList[i];
+					if (agent.gang == this.agent.gang && !agent.dead && agent != this.agent)
+					{
+						agent.wanderFarDest = vector;
+					}
+				}
+			}
 		}
 	}
 

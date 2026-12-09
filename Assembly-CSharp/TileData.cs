@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class TileData
@@ -25,11 +26,21 @@ public class TileData
 
 	public bool organic;
 
+	public bool lake;
+
 	public bool incinerator;
+
+	public bool poisonWaterFake;
+
+	public List<string> poisonWaterType = new List<string>();
+
+	public Water waterReal;
 
 	public string direction = string.Empty;
 
 	public int owner;
+
+	public int barsOwner;
 
 	public string wallMaterial = string.Empty;
 

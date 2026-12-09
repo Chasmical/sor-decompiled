@@ -51,6 +51,11 @@ public class Generator2 : ObjectReal
 	{
 		base.MakeNonFunctional(damagerObject);
 		this.timeCountdownClock = (int)this.timer;
+		if (this.timeCountdownClock <= 0)
+		{
+			this.timer = 10f;
+			this.timeCountdownClock = 10;
+		}
 		base.InvokeRepeating("Countdown", 0.01f, 1f);
 		base.Networkinteractable = false;
 		this.savedDamagerObject = damagerObject;
@@ -224,6 +229,7 @@ public class Generator2 : ObjectReal
 			this.timer -= Time.deltaTime;
 			if (this.timer <= 0f)
 			{
+				Debug.Log("DestroyMe");
 				this.DestroyMe(this.savedDamagerObject);
 			}
 		}

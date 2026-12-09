@@ -773,7 +773,7 @@ public class QuestNotification : MonoBehaviour
 					this.extraText.text = string.Empty;
 					this.extraTextGamepad1.text = string.Empty;
 					this.extraTextGamepad2.text = string.Empty;
-					this.animator.speed = 0f;
+					this.animator.Play("QuestNotificationNoAnim", 0, 0f);
 					string myBigMessage = string.Empty;
 					if (this.gc.freeVersion)
 					{
@@ -803,7 +803,6 @@ public class QuestNotification : MonoBehaviour
 						yield return null;
 					}
 					while (this.showingWinMessage);
-					this.animator.speed = 1f;
 				}
 				if (this.gc.demoMode)
 				{

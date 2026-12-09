@@ -26,6 +26,9 @@ public class Bars : ObjectReal
 		this.collidersDontDisappear = true;
 		this.customShadow = true;
 		this.mouseable = false;
+		this.simpleObject = true;
+		this.objectWall = true;
+		this.noStrikesIfDestroyed = true;
 	}
 
 	protected override void Start()
@@ -70,6 +73,7 @@ public class Bars : ObjectReal
 		{
 			base.StartCoroutine(this.WaitForCounterAgentSpawn());
 		}
+		base.AdjustZ();
 	}
 
 	private IEnumerator WaitForCounterAgentSpawn()

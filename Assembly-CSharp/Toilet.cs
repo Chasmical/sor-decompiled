@@ -44,7 +44,7 @@ public class Toilet : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			bool flag = false;
-			if (damagerObject.playfieldObjectType == "Agent")
+			if (damagerObject != null && damagerObject.playfieldObjectType == "Agent")
 			{
 				Agent agent = (Agent)damagerObject;
 				if (agent.isPlayer > 0 && !agent.localPlayer)

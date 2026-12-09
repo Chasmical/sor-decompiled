@@ -44,12 +44,15 @@ public class Minimap : MonoBehaviour
 
 	private Texture2D texture;
 
+	public Color waterColor;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.loadLevel = this.gc.GetComponent<LoadLevel>();
+		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 		if (!this.gc.multiplayerMode)
 		{
 			this.playerMarker = base.transform.FindChild("PlayerMarker").GetComponent<RectTransform>();
@@ -221,6 +224,11 @@ public class Minimap : MonoBehaviour
 				{
 					Color black = Color.black;
 					this.texture.SetPixel(i, j, black);
+				}
+				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice)
+				{
+					Color color = this.waterColor;
+					this.texture.SetPixel(i, j, color);
 				}
 				else
 				{

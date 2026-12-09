@@ -15,7 +15,7 @@ public class ItemHitbox : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (this.item.CompareTag("Item") && other.CompareTag("AgentSprite") && this.item.rb.velocity.magnitude < 4f)
+		if (this.item.CompareTag("Item") && other.CompareTag("AgentSprite") && (this.item.rb.velocity.magnitude < 4f || !this.item.airborne))
 		{
 			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
 			if (this.item.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
@@ -112,7 +112,10 @@ public class ItemHitbox : MonoBehaviour
 						{
 							this.item.gc.audioHandler.Play(this.item, "ItemHitItem");
 						}
-						this.item.gc.spawnerMain.SpawnNoise(component2.FindDamageNoisePos(base.transform.position), (float)component2.noiseHitVol, null, null, this.item.thrower);
+						if (!component2.noDamageNoise)
+						{
+							this.item.gc.spawnerMain.SpawnNoise(component2.FindDamageNoisePos(base.transform.position), (float)component2.noiseHitVol, null, null, this.item.thrower);
+						}
 						if (component2.destroying || component2.justDamaged)
 						{
 							this.item.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", component2.tr.position, this.item.tr.eulerAngles.z);
@@ -139,13 +142,29 @@ public class ItemHitbox : MonoBehaviour
 	public void SetRandomWreckage()
 	{
 		string text = string.Empty;
-		if (this.item.gc.levelTheme == 0)
+		if (this.item.wallType == "WallCave" || this.item.wallType == "WallGlass" || this.item.wallType == "WallHedge")
+		{
+			text = string.Empty;
+		}
+		else if (this.item.gc.levelTheme == 0)
 		{
 			text = string.Empty;
 		}
 		else if (this.item.gc.levelTheme == 1)
 		{
 			text = "Industrial";
+		}
+		else if (this.item.gc.levelTheme == 2)
+		{
+			text = "Park";
+		}
+		else if (this.item.gc.levelTheme == 3)
+		{
+			text = "Downtown";
+		}
+		else if (this.item.gc.levelTheme == 4)
+		{
+			text = "Uptown";
 		}
 		this.item.itemImageReal.SetSprite(this.item.itemImageReal.GetSpriteIdByName(string.Concat(new object[]
 		{

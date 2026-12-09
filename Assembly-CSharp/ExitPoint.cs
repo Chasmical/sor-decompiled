@@ -27,7 +27,7 @@ public class ExitPoint : ObjectReal
 
 	public void DoExitUnlocks()
 	{
-		this.gc.unlocks.DoUnlock("CompleteLevel2", "Extra");
+		this.gc.unlocks.DoUnlock("CompleteLevel3", "Extra");
 		this.gc.unlocks.DoUnlock("Endless", "Challenge");
 		if (this.gc.challenges.Contains("TimeLimit"))
 		{
@@ -45,7 +45,7 @@ public class ExitPoint : ObjectReal
 		{
 			if (this.gc.quests.floorComplete || this.gc.debugMode)
 			{
-				if (this.gc.sessionDataBig.curLevel == 6 && !this.gc.menuGUI.endedGame && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				if (((!this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 9) || (this.gc.freeVersion && this.gc.sessionDataBig.curLevel == 6)) && !this.gc.menuGUI.endedGame && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
 				{
 					if (this.gc.serverPlayer)
 					{

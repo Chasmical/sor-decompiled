@@ -11,9 +11,10 @@ public class Sign : ObjectReal
 	{
 		base.Awake();
 		base.NetworkdamageThreshold = 15;
-		if (this.gc.sessionDataBig.curLevelEndless > 2)
+		this.dontSpawn = true;
+		if (this.gc.sessionDataBig.curLevelEndless == 1 || this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 7)
 		{
-			this.dontSpawn = true;
+			this.dontSpawn = false;
 		}
 		this.pickUppable = true;
 		this.customShadow = true;
@@ -32,7 +33,7 @@ public class Sign : ObjectReal
 			{
 				this.NetworksignLocation = 1;
 			}
-			if (this.gc.sessionDataBig.curLevelEndless == 2 && this.startingChunkReal.shape == 11)
+			if (this.gc.sessionDataBig.curLevelEndless != 1 && this.startingChunkReal.shape == 11)
 			{
 				base.StartCoroutine(base.RemoveAtStartOfLevel());
 			}
@@ -75,6 +76,17 @@ public class Sign : ObjectReal
 					this.gc.nameDB.GetName("Sign_CopRules7", "Dialogue"),
 					"\n",
 					this.gc.nameDB.GetName("Sign_CopRules9", "Dialogue")
+				});
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 7)
+			{
+				text = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("Sign_Park", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_Park2", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_Park3", "Dialogue")
 				});
 			}
 		}
