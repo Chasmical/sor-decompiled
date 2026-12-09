@@ -103,7 +103,7 @@ public class Lamp : ObjectReal
 		if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 		{
 			this.canSpill = true;
-			if (!this.objectInvDatabase.isEmpty() && this.lastHitByAgent.localPlayer)
+			if ((!this.objectInvDatabase.isEmpty() || !this.gc.serverPlayer) && this.lastHitByAgent.localPlayer)
 			{
 				InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
 				if (invItem != null)

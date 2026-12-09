@@ -884,7 +884,7 @@ public class Bullet : PlayfieldObject
 			break;
 		case bulletStatus.Revolver:
 			this.meshRenderer.enabled = true;
-			this.damage = 13;
+			this.damage = 16;
 			this.speed = 25;
 			break;
 		}

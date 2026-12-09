@@ -541,7 +541,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 		int num = 0;
-		if (this.agent.ownerID > 0 && this.agent.prisoner == 0)
+		if (this.agent.ownerID > 0 && this.agent.prisoner == 0 && !this.gc.loadComplete)
 		{
 			bool flag = false;
 			bool flag2 = false;
@@ -5362,7 +5362,7 @@ public class InvDatabase : MonoBehaviour
 			}
 			return invItem;
 		}
-		if (maxAmmo != 0)
+		if (maxAmmo > invItem.maxAmmo)
 		{
 			invItem.maxAmmo = maxAmmo;
 		}

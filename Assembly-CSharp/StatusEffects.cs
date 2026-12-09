@@ -5025,9 +5025,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.dontHate = false;
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapB1 == null)
+			if (StatusEffects.<>f__switch$mapB2 == null)
 			{
-				StatusEffects.<>f__switch$mapB1 = new Dictionary<string, int>(35)
+				StatusEffects.<>f__switch$mapB2 = new Dictionary<string, int>(35)
 				{
 					{ "Accurate", 0 },
 					{ "AlwaysCrit", 1 },
@@ -5067,7 +5067,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapB1.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapB2.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{

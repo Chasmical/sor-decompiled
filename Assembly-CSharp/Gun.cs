@@ -931,7 +931,7 @@ public class Gun : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				}
-				this.SetWeaponCooldown(0.69f, invItem);
+				this.SetWeaponCooldown(0.79f, invItem);
 				this.SubtractBullets(1, invItem);
 				if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
 				{

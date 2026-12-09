@@ -961,36 +961,29 @@ public class Explosion : PlayfieldObject
 					}
 					else if (this.explosionType == "Warp")
 					{
-						if (agent3.isPlayer == 0)
+						if (!agent3.dead)
 						{
-							relStatus relCode = agent3.relationships.GetRelCode(this.agent);
-							if ((relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed) && agent3.movement.HasLOSAgent(this.agent) && Vector2.Distance(this.agent.tr.position, agent3.tr.position) <= agent3.LOSRange / this.agent.hardToSeeFromDistance)
+							if (agent3.isPlayer == 0)
 							{
-								agent3.relationships.SetRel(this.agent, "Hateful");
-								agent3.relationships.AddRelHate(this.agent, 5);
+								relStatus relCode = agent3.relationships.GetRelCode(this.agent);
+								if ((relCode == relStatus.Neutral || relCode == relStatus.Friendly || relCode == relStatus.Annoyed) && agent3.movement.HasLOSAgent(this.agent) && Vector2.Distance(this.agent.tr.position, agent3.tr.position) <= agent3.LOSRange / this.agent.hardToSeeFromDistance)
+								{
+									agent3.relationships.SetRel(this.agent, "Hateful");
+									agent3.relationships.AddRelHate(this.agent, 5);
+								}
 							}
-						}
-						Vector3 vector2 = Vector3.zero;
-						int num3 = 0;
-						do
-						{
-							vector2 = this.gc.tileInfo.FindRandLocation(agent3, false, true);
-							num3++;
-						}
-						while (Vector2.Distance(vector2, this.agent.tr.position) < 20f && num3 < 10);
-						if (vector2 == Vector3.zero)
-						{
-							vector2 = agent3.tr.position;
-						}
-						if (vector2 == Vector3.zero)
-						{
-							num3 = 0;
+							Vector3 vector2 = Vector3.zero;
+							int num3 = 0;
 							do
 							{
-								vector2 = this.gc.tileInfo.FindRandLocation(this.agent, false, true);
+								vector2 = this.gc.tileInfo.FindRandLocation(agent3, false, true);
 								num3++;
 							}
-							while (Vector2.Distance(vector2, this.agent.tr.position) < 10f && num3 < 10);
+							while (Vector2.Distance(vector2, this.agent.tr.position) < 20f && num3 < 10);
+							if (vector2 == Vector3.zero)
+							{
+								vector2 = agent3.tr.position;
+							}
 							if (vector2 == Vector3.zero)
 							{
 								num3 = 0;
@@ -999,29 +992,39 @@ public class Explosion : PlayfieldObject
 									vector2 = this.gc.tileInfo.FindRandLocation(this.agent, false, true);
 									num3++;
 								}
-								while (num3 < 10);
-							}
-						}
-						agent3.SetRunBackToPosition(true);
-						if (agent3.prisoner != 0 && agent3.startingChunk != 0)
-						{
-							for (int i = 0; i < this.gc.objectRealList.Count; i++)
-							{
-								ObjectReal objectReal2 = this.gc.objectRealList[i];
-								if (objectReal2.startingChunk == agent3.startingChunk && objectReal2.prisonObject == agent3.prisoner && objectReal2.objectName == "Door")
+								while (Vector2.Distance(vector2, this.agent.tr.position) < 10f && num3 < 10);
+								if (vector2 == Vector3.zero)
 								{
-									Door component = objectReal2.GetComponent<Door>();
-									component.FreeAgentNoOpen(agent3, this.agent);
-									break;
+									num3 = 0;
+									do
+									{
+										vector2 = this.gc.tileInfo.FindRandLocation(this.agent, false, true);
+										num3++;
+									}
+									while (num3 < 10);
 								}
 							}
+							agent3.SetRunBackToPosition(true);
+							if (agent3.prisoner != 0 && agent3.startingChunk != 0)
+							{
+								for (int i = 0; i < this.gc.objectRealList.Count; i++)
+								{
+									ObjectReal objectReal2 = this.gc.objectRealList[i];
+									if (objectReal2.startingChunk == agent3.startingChunk && objectReal2.prisonObject == agent3.prisoner && objectReal2.objectName == "Door")
+									{
+										Door component = objectReal2.GetComponent<Door>();
+										component.FreeAgentNoOpen(agent3, this.agent);
+										break;
+									}
+								}
+							}
+							agent3.Teleport(vector2);
+							if (agent3.isPlayer != 0 && agent3.localPlayer)
+							{
+								agent3.agentCamera.fastLerpTime = 1f;
+							}
+							this.gc.audioHandler.Play(agent3, "SpawnOnClients");
 						}
-						agent3.Teleport(vector2);
-						if (agent3.isPlayer != 0 && agent3.localPlayer)
-						{
-							agent3.agentCamera.fastLerpTime = 1f;
-						}
-						this.gc.audioHandler.Play(agent3, "SpawnOnClients");
 					}
 					else if (!(this.explosionType == "Water"))
 					{

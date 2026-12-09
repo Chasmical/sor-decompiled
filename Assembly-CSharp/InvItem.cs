@@ -2560,7 +2560,7 @@ public class InvItem : IComparable<InvItem>
 			this.isWeapon = true;
 			this.hierarchy = 21.5f;
 			this.itemValue = 90;
-			this.initCount = 9;
+			this.initCount = 10;
 			this.initCountAI = 6;
 			this.stackable = true;
 			this.throwDamage = 0;

@@ -1231,6 +1231,7 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.barrelMonkey = true;
 			myAgent.statusEffects.AddTrait("Diminutive");
 			myAgent.statusEffects.AddStatusEffect("Enraged");
+			myAgent.brainUpdate.activeNextUpdate = true;
 			break;
 		case "Necronomicon":
 		{

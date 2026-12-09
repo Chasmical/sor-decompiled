@@ -1066,7 +1066,11 @@ public class Melee : PlayfieldObject
 				}
 				this.hitParticlesTr.localPosition = Vector3.zero;
 				this.animClass = "Fist";
-				IL_1E60:;
+				IL_1E60:
+				if (flag2)
+				{
+					this.animClass += "Lunge";
+				}
 			}
 			catch
 			{
