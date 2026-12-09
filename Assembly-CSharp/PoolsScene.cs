@@ -619,23 +619,45 @@ public class PoolsScene : MonoBehaviour
 				if (!this.gc.serverPlayer && !this.gc.clientControlling)
 				{
 					gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
-					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
-					gameObject.SetActive(true);
-					objectReal.RecycleAwake();
-					objectReal.RecycleStart();
-					if (!this.gc.serverPlayer && !this.gc.clientControlling && objectReal.simpleObject)
+					if (gameObject == null)
 					{
-						gameObject.transform.position = spawnPosition;
+						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+						objectRealPool.objectGoList[objectRealPool.objectIterator] = gameObject;
+						objectReal = gameObject.GetComponent<ObjectReal>();
+						objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
+						Debug.LogError("Pool Object Null, created new object: " + objectReal);
+					}
+					else
+					{
+						objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+						gameObject.SetActive(true);
+						objectReal.RecycleAwake();
+						objectReal.RecycleStart();
+						if (!this.gc.serverPlayer && !this.gc.clientControlling && objectReal.simpleObject)
+						{
+							gameObject.transform.position = spawnPosition;
+						}
 					}
 				}
 				else
 				{
 					gameObject = objectRealPool.objectGoList[objectRealPool.objectIterator];
-					gameObject.transform.position = spawnPosition;
-					gameObject.SetActive(true);
-					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
-					objectReal.RecycleAwake();
-					objectReal.RecycleStart();
+					if (gameObject == null)
+					{
+						gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+						objectRealPool.objectGoList[objectRealPool.objectIterator] = gameObject;
+						objectReal = gameObject.GetComponent<ObjectReal>();
+						objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
+						Debug.LogError("Pool Object Null, created new object: " + objectReal);
+					}
+					else
+					{
+						gameObject.transform.position = spawnPosition;
+						gameObject.SetActive(true);
+						objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+						objectReal.RecycleAwake();
+						objectReal.RecycleStart();
+					}
 				}
 			}
 			objectRealPool.objectIterator++;
@@ -679,7 +701,13 @@ public class PoolsScene : MonoBehaviour
 				}
 				catch
 				{
-					Debug.LogError("Error in ResetObjectReal: " + value.objectRealList[i]);
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Error in ResetObjectReal: ",
+						value.objectRealList[i],
+						" - ",
+						keyValuePair.Key
+					}));
 				}
 			}
 			value.objectIterator = 0;
@@ -797,12 +825,23 @@ public class PoolsScene : MonoBehaviour
 			if (!flag)
 			{
 				gameObject = this.objectAgentListGo[this.objectAgentIterator];
-				gameObject.transform.position = spawnPosition;
-				gameObject.SetActive(true);
-				Agent agent = this.objectAgentList[this.objectAgentIterator];
-				agent.NetworkagentName = agentName;
-				agent.recyclingAgent = true;
-				agent.RecycleAwake();
+				if (gameObject == null)
+				{
+					gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+					this.agentLocalListGo.Add(gameObject);
+					Agent component2 = gameObject.GetComponent<Agent>();
+					this.agentLocalList.Add(component2);
+					this.agentLocalCount++;
+				}
+				else
+				{
+					gameObject.transform.position = spawnPosition;
+					gameObject.SetActive(true);
+					Agent agent = this.objectAgentList[this.objectAgentIterator];
+					agent.NetworkagentName = agentName;
+					agent.recyclingAgent = true;
+					agent.RecycleAwake();
+				}
 			}
 			this.objectAgentIterator++;
 			return gameObject;
@@ -815,21 +854,32 @@ public class PoolsScene : MonoBehaviour
 			{
 				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 				this.agentLocalListGo.Add(gameObject2);
-				Agent component2 = gameObject2.GetComponent<Agent>();
-				this.agentLocalList.Add(component2);
+				Agent component3 = gameObject2.GetComponent<Agent>();
+				this.agentLocalList.Add(component3);
 				this.agentLocalCount++;
 				flag2 = true;
 			}
 			if (!flag2)
 			{
 				gameObject2 = this.agentLocalListGo[this.agentLocalIterator];
-				gameObject2.transform.position = spawnPosition;
-				gameObject2.transform.eulerAngles = new Vector3(0f, 0f, 270f);
-				gameObject2.SetActive(true);
-				Agent agent2 = this.agentLocalList[this.agentLocalIterator];
-				agent2.NetworkagentName = agentName;
-				agent2.recyclingAgent = true;
-				agent2.RecycleAwake();
+				if (gameObject2 == null)
+				{
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+					this.agentLocalListGo[this.agentLocalIterator] = gameObject2;
+					Agent component4 = gameObject2.GetComponent<Agent>();
+					this.agentLocalList[this.agentLocalIterator] = component4;
+					Debug.LogError("Pool Agent Null, created new agent: " + component4);
+				}
+				else
+				{
+					gameObject2.transform.position = spawnPosition;
+					gameObject2.transform.eulerAngles = new Vector3(0f, 0f, 270f);
+					gameObject2.SetActive(true);
+					Agent agent2 = this.agentLocalList[this.agentLocalIterator];
+					agent2.NetworkagentName = agentName;
+					agent2.recyclingAgent = true;
+					agent2.RecycleAwake();
+				}
 			}
 			this.agentLocalIterator++;
 			return gameObject2;
@@ -840,8 +890,8 @@ public class PoolsScene : MonoBehaviour
 		{
 			gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
 			this.agentListGo.Add(gameObject3);
-			Agent component3 = gameObject3.GetComponent<Agent>();
-			this.agentList.Add(component3);
+			Agent component5 = gameObject3.GetComponent<Agent>();
+			this.agentList.Add(component5);
 			this.agentCount++;
 			flag3 = true;
 		}
@@ -857,13 +907,24 @@ public class PoolsScene : MonoBehaviour
 			else
 			{
 				gameObject3 = this.agentListGo[this.agentIterator];
-				gameObject3.transform.position = spawnPosition;
-				gameObject3.transform.eulerAngles = new Vector3(0f, 0f, 270f);
-				gameObject3.SetActive(true);
-				Agent agent4 = this.agentList[this.agentIterator];
-				agent4.NetworkagentName = agentName;
-				agent4.recyclingAgent = true;
-				agent4.RecycleAwake();
+				if (gameObject3 == null)
+				{
+					gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 270f));
+					this.agentLocalListGo[this.agentLocalIterator] = gameObject3;
+					Agent component6 = gameObject3.GetComponent<Agent>();
+					this.agentLocalList[this.agentLocalIterator] = component6;
+					Debug.LogError("Pool Agent Null, created new agent: " + component6);
+				}
+				else
+				{
+					gameObject3.transform.position = spawnPosition;
+					gameObject3.transform.eulerAngles = new Vector3(0f, 0f, 270f);
+					gameObject3.SetActive(true);
+					Agent agent4 = this.agentList[this.agentIterator];
+					agent4.NetworkagentName = agentName;
+					agent4.recyclingAgent = true;
+					agent4.RecycleAwake();
+				}
 			}
 		}
 		this.agentIterator++;

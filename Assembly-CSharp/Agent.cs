@@ -2016,7 +2016,7 @@ public class Agent : PlayfieldObject
 		bool flag = true;
 		if (this != this.gc.playerAgent)
 		{
-			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && myX != this.gc.networkManagerExtra.savedMatchPassword)
+			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && myX != this.gc.networkManagerExtra.savedMatchPassword && !this.gc.consoleVersion)
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
@@ -2050,6 +2050,15 @@ public class Agent : PlayfieldObject
 			catch
 			{
 				Debug.LogError("Error verifying player: " + this.playerColor);
+			}
+			for (int i = 0; i < this.gc.networkManagerExtra.networkConnectionList.Count; i++)
+			{
+				if (this.gc.networkManagerExtra.networkConnectionList[i] == base.connectionToClient)
+				{
+					this.gc.networkManagerExtra.verifiedList[i] = true;
+					Debug.Log("Player verified (list): " + i);
+					break;
+				}
 			}
 		}
 	}

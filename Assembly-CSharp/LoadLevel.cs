@@ -948,7 +948,14 @@ public class LoadLevel : MonoBehaviour
 				}
 				catch
 				{
-					gameObject3.GetComponent<Spawner>().startingChunk = gameObject3.transform.parent.transform.parent.GetComponent<Chunk>().chunkID;
+					try
+					{
+						gameObject3.GetComponent<Spawner>().startingChunk = gameObject3.transform.parent.transform.parent.GetComponent<Chunk>().chunkID;
+					}
+					catch
+					{
+						Debug.LogError("Spawner error in LoadLevel: " + gameObject3);
+					}
 				}
 			}
 			foreach (GameObject gameObject4 in this.spawners)

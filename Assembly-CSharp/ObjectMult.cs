@@ -190,6 +190,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private bool gotGameState;
 
+	private bool setupRetrieveLoadLevelStuff3;
+
+	private bool setupRetrieveLoadLevelStuff4;
+
 	private int totalQuests;
 
 	private int questsRetrieved;
@@ -676,6 +680,12 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kTargetRpcTargetRetrieveLoadLevelStuff;
 
+	private static int kTargetRpcTargetRetrieveLoadLevelStuff3;
+
+	private static int kTargetRpcTargetRetrieveLoadLevelStuff4;
+
+	private static int kTargetRpcTargetRetrieveLoadLevelStuff5;
+
 	private static int kTargetRpcTargetGotAllQuests;
 
 	private static int kTargetRpcTargetRetrieveQuests;
@@ -917,6 +927,8 @@ public class ObjectMult : NetworkBehaviour
 		this.previousFellInHole = false;
 		this.previousHealth = 0f;
 		this.previousHidden = false;
+		this.setupRetrieveLoadLevelStuff3 = false;
+		this.setupRetrieveLoadLevelStuff4 = false;
 		base.CancelInvoke();
 	}
 
@@ -8541,6 +8553,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			array16[num11] = this.gc.challenges[num11];
 		}
+		Debug.Log(string.Concat(new object[] { "TargetRetrieveLoadLevelStuff: ", conn, " - ", this.agent }));
 		this.CallTargetRetrieveLoadLevelStuff(conn, num, array, array2, array3, array4, array5, array6, array7, array8, array9, array10, array11, array12, array13, array14, array15, array16, charactersExceed, this.gc.sessionData.stockPrice);
 		for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 		{
@@ -8617,15 +8630,61 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	private IEnumerator SpreadTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	{
+		Debug.Log("Send TargetRetrieveLoadLevelStuff3 " + targetConnection);
+		this.CallTargetRetrieveLoadLevelStuff3(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray);
+		yield return new WaitForSeconds(1f);
+		Debug.Log("Send TargetRetrieveLoadLevelStuff4 " + targetConnection);
+		this.CallTargetRetrieveLoadLevelStuff4(targetConnection, waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray);
+		yield return new WaitForSeconds(1f);
+		Debug.Log("Send TargetRetrieveLoadLevelStuff5 " + targetConnection);
+		this.CallTargetRetrieveLoadLevelStuff5(targetConnection, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, charactersExceed, this.gc.sessionData.stockPrice);
+		yield break;
+	}
+
 	[TargetRpc]
 	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
 	{
-		Debug.Log("TargetRetrieveLoadLevelStuff " + this.gc.serverPlayer);
+		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
 		}
 		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, charactersExceed, stockPrice));
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveLoadLevelStuff3(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray)
+	{
+		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF3 " + this.gc.serverPlayer);
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		base.StartCoroutine(this.RetrieveLoadLevelStuff3(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray));
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveLoadLevelStuff4(NetworkConnection targetConnection, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray)
+	{
+		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF4 " + this.gc.serverPlayer);
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		base.StartCoroutine(this.RetrieveLoadLevelStuff4(waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray));
+	}
+
+	[TargetRpc]
+	public void TargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	{
+		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF " + this.gc.serverPlayer);
+		if (this.gc.serverPlayer)
+		{
+			return;
+		}
+		base.StartCoroutine(this.RetrieveLoadLevelStuff5(simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, charactersExceed, stockPrice));
 	}
 
 	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
@@ -8635,13 +8694,15 @@ public class ObjectMult : NetworkBehaviour
 			"RetrieveLoadLevelStuff2 - ",
 			gameState,
 			" - ",
-			this.gc.loadLevel.readyForSetupMore2
+			this.gc.loadLevel.readyForSetupMore2,
+			" - ",
+			this
 		}));
 		while (!this.gc.loadLevel.readyForSetupMore2)
 		{
 			yield return null;
 		}
-		Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff2 - ", gameState, " - ", destroyedWallArray.Length }));
+		Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff2 (2) - ", gameState, " - ", destroyedWallArray.Length }));
 		this.gotGameState = true;
 		base.StartCoroutine(this.RetrieveGameState2(gameState));
 		for (int i = 0; i < destroyedWallArray.Length; i++)
@@ -8723,6 +8784,150 @@ public class ObjectMult : NetworkBehaviour
 		this.gc.sessionData.charactersExceed = charactersExceed;
 		this.gc.sessionData.stockPrice = stockPrice;
 		this.gc.SetDailyRunText();
+		base.StartCoroutine(this.WaitToSetupMore2());
+		yield break;
+	}
+
+	private IEnumerator RetrieveLoadLevelStuff3(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray)
+	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RetrieveLoadLevelStuff3 - ",
+			gameState,
+			" - ",
+			this.gc.loadLevel.readyForSetupMore2,
+			" - ",
+			this
+		}));
+		while (!this.gc.loadLevel.readyForSetupMore2)
+		{
+			yield return null;
+		}
+		Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff3 (2) - ", gameState, " - ", destroyedWallArray.Length }));
+		this.gotGameState = true;
+		base.StartCoroutine(this.RetrieveGameState2(gameState));
+		for (int i = 0; i < destroyedWallArray.Length; i++)
+		{
+			this.gc.tileInfo.DestroyWallTileAtPosition(destroyedWallArray[i].x, destroyedWallArray[i].y, Vector3.zero, false, null, false);
+		}
+		for (int j = 0; j < lakeArray.Length; j++)
+		{
+			string text = "Water";
+			if (this.gc.loadLevel.WaterToIce())
+			{
+				text = "Ice";
+			}
+			this.gc.tileInfo.CreateLakeTile(new Vector2(lakeArray[j].x * 0.64f, lakeArray[j].y * 0.64f), text);
+		}
+		for (int k = 0; k < lakeLightArray.Length; k++)
+		{
+			LightReal lightReal = this.gc.spawnerMain.SpawnLightReal(new Vector3(lakeLightArray[k].x, lakeLightArray[k].y, 0f), null, 2);
+			lightReal.name = "LakeLight";
+			lightReal.tr.localScale = new Vector3(8f, 8f, 1f);
+			lightReal.GetComponent<LightSprite>().Color = new Color32(0, 213, byte.MaxValue, 85);
+			lightReal.GetComponent<LightSprite>().Sprite = lightReal.pointLightSpecial;
+			this.gc.tileInfo.lakeLightLocations.Add(lakeLightArray[k]);
+		}
+		base.StartCoroutine(this.ChangeLakeColorClientWait2(changedLakeColorArray, changedLakeColorByteArray, true));
+		this.setupRetrieveLoadLevelStuff3 = true;
+		yield break;
+	}
+
+	private IEnumerator RetrieveLoadLevelStuff4(Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray)
+	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RetrieveLoadLevelStuff4 - ",
+			this.gc.loadLevel.readyForSetupMore2,
+			" - ",
+			this
+		}));
+		while (!this.gc.loadLevel.readyForSetupMore2)
+		{
+			yield return null;
+		}
+		Debug.Log("RetrieveLoadLevelStuff4 (2)");
+		for (int i = 0; i < waterArray.Length; i++)
+		{
+			this.gc.tileInfo.SpillLiquid(new Vector2(waterArray[i].x * 0.64f, waterArray[i].y * 0.64f), "Water", false);
+		}
+		for (int j = 0; j < oilArray.Length; j++)
+		{
+			this.gc.tileInfo.SpillLiquid(new Vector2(oilArray[j].x * 0.64f, oilArray[j].y * 0.64f), "Oil", false);
+		}
+		for (int k = 0; k < oozeArray.Length; k++)
+		{
+			this.gc.tileInfo.SpillOoze(new Vector2(oozeArray[k].x * 0.64f, oozeArray[k].y * 0.64f));
+		}
+		for (int l = 0; l < doorPositionsArray.Length; l++)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("Door", doorPositionsArray[l].x, doorPositionsArray[l].y);
+		}
+		for (int m = 0; m < windowPositionsNSArray.Length; m++)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("WindowNS", windowPositionsNSArray[m].x, windowPositionsNSArray[m].y);
+		}
+		for (int n = 0; n < windowPositionsEWArray.Length; n++)
+		{
+			this.gc.loadLevel.ClearDoorWindowWalls("WindowEW", windowPositionsEWArray[n].x, windowPositionsEWArray[n].y);
+		}
+		this.setupRetrieveLoadLevelStuff4 = true;
+		yield break;
+	}
+
+	private IEnumerator RetrieveLoadLevelStuff5(string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RetrieveLoadLevelStuff5 - ",
+			this.gc.loadLevel.readyForSetupMore2,
+			" - ",
+			this
+		}));
+		while (!this.gc.loadLevel.readyForSetupMore2)
+		{
+			yield return null;
+		}
+		Debug.Log("RetrieveLoadLevelStuff5 (2) - ");
+		for (int i = 0; i < simpleObjectArray.Length; i++)
+		{
+			this.gc.tileInfo.simpleObjects.Add(simpleObjectArray[i]);
+		}
+		for (int j = 0; j < simpleObjectPositionArray.Length; j++)
+		{
+			this.gc.tileInfo.simpleObjectPositions.Add(simpleObjectPositionArray[j]);
+		}
+		for (int k = 0; k < bushShakingArray.Length; k++)
+		{
+			this.gc.tileInfo.bushShakingPositions.Add(bushShakingArray[k]);
+		}
+		for (int l = 0; l < lightsOffArray.Length; l++)
+		{
+			this.gc.tileInfo.TurnOffLights(lightsOffArray[l]);
+		}
+		this.gc.sessionDataBig.challenges.Clear();
+		this.gc.sessionDataBig.originalChallenges.Clear();
+		for (int m = 0; m < challengesArray.Length; m++)
+		{
+			if (!this.gc.sessionDataBig.challenges.Contains(challengesArray[m]))
+			{
+				this.gc.challenges.Add(challengesArray[m]);
+				this.gc.originalChallenges.Add(challengesArray[m]);
+				this.gc.sessionDataBig.challenges = this.gc.challenges;
+				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
+			}
+		}
+		this.gc.SetDailyRunText();
+		this.gc.sessionData.charactersExceed = charactersExceed;
+		this.gc.sessionData.stockPrice = stockPrice;
+		this.gc.SetDailyRunText();
+		while (!this.setupRetrieveLoadLevelStuff3 || !this.setupRetrieveLoadLevelStuff4)
+		{
+			yield return null;
+		}
+		this.setupRetrieveLoadLevelStuff3 = false;
+		this.setupRetrieveLoadLevelStuff4 = false;
+		Debug.Log("Ready to WaitToSetupMore2");
 		base.StartCoroutine(this.WaitToSetupMore2());
 		yield break;
 	}
@@ -18798,6 +19003,36 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean(), reader.ReadSingle());
 	}
 
+	protected static void InvokeRpcTargetRetrieveLoadLevelStuff3(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff3 called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff3(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize());
+	}
+
+	protected static void InvokeRpcTargetRetrieveLoadLevelStuff4(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff4 called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff4(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader));
+	}
+
+	protected static void InvokeRpcTargetRetrieveLoadLevelStuff5(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff5 called on server.");
+			return;
+		}
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff5(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean(), reader.ReadSingle());
+	}
+
 	protected static void InvokeRpcTargetGotAllQuests(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -21420,6 +21655,85 @@ public class ObjectMult : NetworkBehaviour
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff");
 	}
 
+	public void CallTargetRetrieveLoadLevelStuff3(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff3 called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff3 called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff3);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)gameState);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, destroyedWallArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, lakeArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, lakeLightArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, changedLakeColorArray);
+		networkWriter.WriteBytesFull(changedLakeColorByteArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff3");
+	}
+
+	public void CallTargetRetrieveLoadLevelStuff4(NetworkConnection targetConnection, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff4 called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff4 called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff4);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, waterArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, oilArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, oozeArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, doorPositionsArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, windowPositionsNSArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, windowPositionsEWArray);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff4");
+	}
+
+	public void CallTargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, bool charactersExceed, float stockPrice)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff5 called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetRetrieveLoadLevelStuff5 called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, simpleObjectArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, simpleObjectPositionArray);
+		GeneratedNetworkCode._WriteArrayVector2_None(networkWriter, bushShakingArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, lightsOffArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, challengesArray);
+		networkWriter.Write(charactersExceed);
+		networkWriter.Write(stockPrice);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff5");
+	}
+
 	public void CallTargetGotAllQuests(NetworkConnection targetConnection)
 	{
 		if (!NetworkServer.active)
@@ -22161,6 +22475,12 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveUsedChunks, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveUsedChunks));
 		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff = -111861580;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff));
+		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff3 = 827258367;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff3, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff3));
+		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff4 = 827258368;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff4, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff4));
+		ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5 = 827258369;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveLoadLevelStuff5, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveLoadLevelStuff5));
 		ObjectMult.kTargetRpcTargetGotAllQuests = 2097197864;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetGotAllQuests, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetGotAllQuests));
 		ObjectMult.kTargetRpcTargetRetrieveQuests = -885976017;

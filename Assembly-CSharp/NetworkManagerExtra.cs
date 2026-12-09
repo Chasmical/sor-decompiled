@@ -715,7 +715,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 			}
 			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", myAgent, " - ", myAgent.playerUniqueID, " - ", myAgent.playerUniqueNum, " - ", myAgent.UID }));
-			if (verifyPlayer)
+			if (verifyPlayer && !this.gc.consoleVersion)
 			{
 				Debug.Log(string.Concat(new object[]
 				{

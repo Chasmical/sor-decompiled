@@ -233,7 +233,6 @@ public class SwitchFloor : ObjectReal
 		}
 		if (this.gc.levelTheme == 1)
 		{
-			base.NetworkobjectName = "Turret";
 			base.RemoveMe();
 		}
 	}
