@@ -9,6 +9,9 @@ public class CloneMachine : ObjectReal
 	[SyncVar]
 	public int itemsCloned;
 
+	[SyncVar]
+	public bool hacked;
+
 	public int itemLimit;
 
 	public void SetVars()
@@ -91,7 +94,10 @@ public class CloneMachine : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("CloneRandomPerson");
+			if (!this.hacked)
+			{
+				this.buttons.Add("CloneRandomPerson");
+			}
 			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
@@ -194,7 +200,11 @@ public class CloneMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.ClonePerson("Random", causerAgent);
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
+			this.Networkhacked = true;
 		}
 		else
 		{
@@ -340,12 +350,26 @@ public class CloneMachine : ObjectReal
 		}
 	}
 
+	public bool Networkhacked
+	{
+		get
+		{
+			return this.hacked;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.hacked, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.WritePackedUInt32((uint)this.itemsCloned);
+			writer.Write(this.hacked);
 			return true;
 		}
 		bool flag2 = false;
@@ -357,6 +381,15 @@ public class CloneMachine : ObjectReal
 				flag2 = true;
 			}
 			writer.WritePackedUInt32((uint)this.itemsCloned);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.hacked);
 		}
 		if (!flag2)
 		{
@@ -371,12 +404,17 @@ public class CloneMachine : ObjectReal
 		if (initialState)
 		{
 			this.itemsCloned = (int)reader.ReadPackedUInt32();
+			this.hacked = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.itemsCloned = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.hacked = reader.ReadBoolean();
 		}
 	}
 }

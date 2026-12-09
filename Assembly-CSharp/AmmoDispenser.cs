@@ -136,7 +136,10 @@ public class AmmoDispenser : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("ReduceAmmoPrices");
+			if (this.hacked == 0)
+			{
+				this.buttons.Add("ReduceAmmoPrices");
+			}
 			if ((this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility) || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
@@ -186,7 +189,10 @@ public class AmmoDispenser : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.Networkhacked = 1;
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
 		}
 		else
 		{

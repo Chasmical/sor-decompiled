@@ -554,6 +554,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 				flag = true;
 			}
 		}
+		if (this.gc.cinematic)
+		{
+			flag = false;
+		}
 		if (flag)
 		{
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);

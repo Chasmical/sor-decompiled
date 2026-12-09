@@ -1349,6 +1349,14 @@ public class GameController : MonoBehaviour
 			this.saveGame.IsValid(true, true);
 		}
 		this.mainGUI.toolbar.GetComponent<CanvasGroup>().alpha = 1f;
+		this.chatLog.ResetChatlog();
+		this.playerControl.analogNewsUpdating1 = false;
+		this.playerControl.analogNewsUpdating2 = false;
+		this.playerControl.analogNewsUpdating3 = false;
+		this.playerControl.analogNewsUpdating4 = false;
+		this.mainGUI.toolbar.SetActive(true);
+		this.mainGUI2.toolbar.SetActive(true);
+		this.cameraScript.originalBuffDisplayPos1 = Vector3.zero;
 		try
 		{
 			this.nonClickableGUI2.GetComponent<CanvasGroup>().alpha = 1f;
@@ -2539,7 +2547,10 @@ public class GameController : MonoBehaviour
 					this.playerAgent4.target = GameObject.Find("Target4").GetComponent<Target>();
 					this.playerAgent4.targetImage = GameObject.Find("TargetImage4").GetComponent<TargetImage>();
 					this.playerAgent4.targetImageThrow = GameObject.Find("TargetImageThrow4").GetComponent<TargetImage>();
-					this.playerAgent4.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
+					if (!this.sessionDataBig.threePlayer)
+					{
+						this.playerAgent4.targetImage.transform.GetChild(0).GetComponent<MeshRenderer>().enabled = true;
+					}
 					this.playerAgent4.targetImage.agent = this.playerAgent4;
 					this.playerAgent4.targetImageThrow.agent = this.playerAgent4;
 					this.playerAgent4.targetImageThrow.spr.SetSprite("TargetP4");
@@ -2757,6 +2768,11 @@ public class GameController : MonoBehaviour
 					}
 				}
 			}
+			else
+			{
+				this.nonClickableGUI3.gameObject.SetActive(false);
+				this.nonClickableGUI4.gameObject.SetActive(false);
+			}
 		}
 		else if (this.fourPlayerMode)
 		{
@@ -2775,6 +2791,8 @@ public class GameController : MonoBehaviour
 			try
 			{
 				this.nonClickableGUI2.gameObject.SetActive(false);
+				this.nonClickableGUI3.gameObject.SetActive(false);
+				this.nonClickableGUI4.gameObject.SetActive(false);
 			}
 			catch
 			{
@@ -2884,6 +2902,9 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
+				this.mainGUI2.startedMainGUICoroutines = false;
+				this.mainGUI3.startedMainGUICoroutines = false;
+				this.mainGUI4.startedMainGUICoroutines = false;
 				this.mainGUI2.gameObject.SetActive(false);
 				this.mainGUI3.gameObject.SetActive(false);
 				this.mainGUI4.gameObject.SetActive(false);
@@ -2896,6 +2917,7 @@ public class GameController : MonoBehaviour
 		{
 			try
 			{
+				this.mainGUI2.startedMainGUICoroutines = false;
 				this.mainGUI2.gameObject.SetActive(false);
 			}
 			catch

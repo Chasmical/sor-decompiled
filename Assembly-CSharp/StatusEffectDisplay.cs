@@ -47,6 +47,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		this.go = base.gameObject;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.statusEffectText = base.transform.GetChild(0).GetComponent<Text>();
+		this.realOriginalPosition = this.tr.localPosition;
 	}
 
 	private void Start()
@@ -59,7 +60,6 @@ public class StatusEffectDisplay : MonoBehaviour
 		this.realStarted = true;
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
-		this.realOriginalPosition = this.tr.localPosition;
 		this.SetupPosition();
 		base.StartCoroutine(this.Start2());
 	}

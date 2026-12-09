@@ -27,6 +27,8 @@ public class Laser : ObjectReal
 
 	public bool clientFoundLaserEmitters;
 
+	public bool tripLaserWaiting;
+
 	public void SetVars()
 	{
 		this.OnFloor = true;
@@ -51,6 +53,7 @@ public class Laser : ObjectReal
 		this.NetworklaserEmitter2ID = NetworkInstanceId.Invalid;
 		this.NetworklaserScale = Vector3.zero;
 		this.clientFoundLaserEmitters = false;
+		this.tripLaserWaiting = false;
 		base.StopAllCoroutines();
 	}
 
@@ -211,7 +214,19 @@ public class Laser : ObjectReal
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		this.TripLaser(other);
+		if (!this.tripLaserWaiting)
+		{
+			base.StartCoroutine(this.TripLaserWait());
+			this.TripLaser(other);
+		}
+	}
+
+	private IEnumerator TripLaserWait()
+	{
+		this.tripLaserWaiting = true;
+		yield return new WaitForSeconds(0.1f);
+		this.tripLaserWaiting = false;
+		yield break;
 	}
 
 	public override void DestroyMe()

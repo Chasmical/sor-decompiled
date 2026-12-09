@@ -189,19 +189,27 @@ public class ProTip : MonoBehaviour
 			{
 				this.loadTotal = 8f;
 			}
-			Text text2 = this.myText;
-			string text3 = text2.text;
-			text2.text = string.Concat(new object[]
+			if ((int)(this.loadAmount / this.loadTotal * 100f) > 100)
 			{
-				text3,
-				"\n",
-				(int)(this.loadAmount / this.loadTotal * 100f),
-				"%"
-			});
-			if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
+				Debug.LogError("Loading went over 100");
+				this.gc.loadLevel.QuitToMainMenu("Disconnected");
+			}
+			else
 			{
-				Text text4 = this.myText;
-				text4.text = text4.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+				Text text2 = this.myText;
+				string text3 = text2.text;
+				text2.text = string.Concat(new object[]
+				{
+					text3,
+					"\n",
+					(int)(this.loadAmount / this.loadTotal * 100f),
+					"%"
+				});
+				if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
+				{
+					Text text4 = this.myText;
+					text4.text = text4.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+				}
 			}
 		}
 	}

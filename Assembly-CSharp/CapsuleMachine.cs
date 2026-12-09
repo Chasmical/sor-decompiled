@@ -100,7 +100,10 @@ public class CapsuleMachine : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("LowerCapsuleMachinePrice");
+			if (!this.hacked)
+			{
+				this.buttons.Add("LowerCapsuleMachinePrice");
+			}
 			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
@@ -158,7 +161,10 @@ public class CapsuleMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.Networkhacked = true;
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
 		}
 		else
 		{

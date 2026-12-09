@@ -92,7 +92,10 @@ public class SlotMachine : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("IncreaseSlotMachineOdds");
+			if (this.advantage == 0)
+			{
+				this.buttons.Add("IncreaseSlotMachineOdds");
+			}
 			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
@@ -171,7 +174,10 @@ public class SlotMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.Networkadvantage = 15;
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
 		}
 		else
 		{

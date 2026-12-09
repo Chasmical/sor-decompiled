@@ -100,7 +100,10 @@ public class PawnShopMachine : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		this.buttons.Add("IncreasePawnShopMachinePrices");
+		if (this.hacked == 0)
+		{
+			this.buttons.Add("IncreasePawnShopMachinePrices");
+		}
 		if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
@@ -147,7 +150,10 @@ public class PawnShopMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.Networkhacked = 1;
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
 		}
 		else
 		{

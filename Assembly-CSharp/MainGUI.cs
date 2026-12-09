@@ -200,6 +200,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool fourPlayerNoToolbar;
 
+	public bool startedMainGUICoroutines;
+
+	public bool foundOriginalPositions;
+
+	public Vector3 inventoryOP;
+
+	public Vector3 toolbarOP;
+
+	public Vector3 panelEdgesOP;
+
 	public bool justOpenedClosedMenuMult;
 
 	private float interfaceFadeSpeed = 1f;
@@ -269,6 +279,22 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.inventory.transform.Find("Mask").GetComponent<Image>().enabled = false;
 		}
 		this.toolbar = base.transform.Find("Toolbar").gameObject;
+		if (!this.foundOriginalPositions)
+		{
+			this.foundOriginalPositions = true;
+			this.inventoryOP = this.inventory.transform.localPosition;
+			this.toolbarOP = this.toolbar.transform.localPosition;
+			this.panelEdgesOP = this.toolbar.transform.Find("PanelEdgesJ").localPosition;
+		}
+		else
+		{
+			this.inventory.transform.localPosition = this.inventoryOP;
+			this.toolbar.transform.localPosition = this.toolbarOP;
+			this.toolbar.transform.Find("PanelEdgesJ").localPosition = this.panelEdgesOP;
+			this.invContent.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+			this.toolbar.transform.Find("Mask").gameObject.SetActive(true);
+			base.StartCoroutine(this.HideToolbarLate());
+		}
 		if (this.agent.controllerTypeSpecific != "Keyboard" || this.gc.fourPlayerMode)
 		{
 			this.inventory.transform.localPosition = new Vector3(this.inventory.transform.localPosition.x, this.inventory.transform.localPosition.y - 100f, this.inventory.transform.localPosition.z);
@@ -523,6 +549,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.statsScreenScript.agent = this.agent;
 	}
 
+	private IEnumerator HideToolbarLate()
+	{
+		yield return null;
+		if (this.gc.fourPlayerMode)
+		{
+			this.HideToolbar();
+		}
+		yield break;
+	}
+
 	private void Start()
 	{
 	}
@@ -582,8 +618,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.toolbar.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.invInterface.itemButtons.GetComponent<CanvasGroup>().blocksRaycasts = false;
 		}
-		base.StartCoroutine(this.TimeIndependentUpdate());
-		base.StartCoroutine(this.gc.playerControl.analogNEWSUpdate(this.agent.isPlayer - 1));
+		if (!this.startedMainGUICoroutines)
+		{
+			base.StartCoroutine(this.TimeIndependentUpdate());
+			base.StartCoroutine(this.gc.playerControl.analogNEWSUpdate(this.agent.isPlayer - 1));
+			this.startedMainGUICoroutines = true;
+		}
 		base.StartCoroutine(this.Start2());
 		this.targetItem = null;
 		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && (this.gc.splitScreen || this.gc.splitScreenMode != "Split")) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
@@ -1018,6 +1058,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowToolbar()
 	{
+		Debug.LogError("SHOWTOOLBAR " + this);
 		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
 		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
 		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
@@ -1916,12 +1957,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		else if (this.gc.coopMode)
 		{
+			this.characterSelectScript.player2Tr.gameObject.SetActive(true);
 			this.characterSelectScript.player3Tr.gameObject.SetActive(false);
 			this.characterSelectScript.player4Tr.gameObject.SetActive(false);
 		}
 		else if (this.gc.fourPlayerMode && this.gc.sessionDataBig.threePlayer)
 		{
+			this.characterSelectScript.player2Tr.gameObject.SetActive(true);
+			this.characterSelectScript.player3Tr.gameObject.SetActive(true);
 			this.characterSelectScript.player4Tr.gameObject.SetActive(false);
+		}
+		else if (this.gc.fourPlayerMode && !this.gc.sessionDataBig.threePlayer)
+		{
+			this.characterSelectScript.player2Tr.gameObject.SetActive(true);
+			this.characterSelectScript.player3Tr.gameObject.SetActive(true);
+			this.characterSelectScript.player4Tr.gameObject.SetActive(true);
 		}
 		this.characterSelectScript.acceptBox1.SetActive(false);
 		this.characterSelectScript.acceptBox2.SetActive(false);

@@ -113,6 +113,12 @@ public class SkillBar : MonoBehaviour
 			this.skillBarLevelNum.GetComponent<CanvasGroup>().alpha = 0f;
 			this.skillText.GetComponent<CanvasGroup>().alpha = 0f;
 		}
+		else
+		{
+			base.GetComponent<CanvasGroup>().alpha = 1f;
+			this.skillBarLevelNum.GetComponent<CanvasGroup>().alpha = 1f;
+			this.skillText.GetComponent<CanvasGroup>().alpha = 1f;
+		}
 	}
 
 	public void RealAwakeB()

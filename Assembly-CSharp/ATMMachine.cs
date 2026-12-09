@@ -1,10 +1,14 @@
 ﻿using System;
 using System.Collections;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class ATMMachine : ObjectReal
 {
+	[SyncVar]
+	public bool didSpitOutMoney;
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -23,6 +27,7 @@ public class ATMMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.NetworkdidSpitOutMoney = false;
 	}
 
 	protected override void Awake()
@@ -99,7 +104,10 @@ public class ATMMachine : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("SpitOutMoney");
+			if (!this.didSpitOutMoney)
+			{
+				this.buttons.Add("SpitOutMoney");
+			}
 			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
@@ -368,7 +376,11 @@ public class ATMMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
+			this.NetworkdidSpitOutMoney = true;
 			InvItem invItem = new InvItem();
 			invItem.invItemName = "Money";
 			invItem.ItemSetup(false);
@@ -408,7 +420,11 @@ public class ATMMachine : ObjectReal
 		}
 		else
 		{
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
+			this.NetworkdidSpitOutMoney = true;
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SpitOutMoney");
 		}
 	}
@@ -429,15 +445,56 @@ public class ATMMachine : ObjectReal
 	{
 	}
 
+	public bool NetworkdidSpitOutMoney
+	{
+		get
+		{
+			return this.didSpitOutMoney;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.didSpitOutMoney, 1048576U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
+		if (forceAll)
+		{
+			writer.Write(this.didSpitOutMoney);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.didSpitOutMoney);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.didSpitOutMoney = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.didSpitOutMoney = reader.ReadBoolean();
+		}
 	}
 }

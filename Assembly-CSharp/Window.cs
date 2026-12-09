@@ -56,12 +56,19 @@ public class Window : ObjectReal
 		this.NetworkhitWindowOnce = false;
 		this.wallMaterial = wallMaterialType.None;
 		this.NetworkwindowHelperPosition = Vector3.zero;
-		this.windowHelper.tr.localPosition = Vector3.zero;
-		this.windowHelper.RevertAllVars();
+		try
+		{
+			this.windowHelper.tr.localPosition = Vector3.zero;
+			this.windowHelper.RevertAllVars();
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars windowHelper: ", this, " - ", this.windowHelper }));
+		}
 		this.NetworkwindowMeleeCanPass = false;
 		this.reallyDestroyedWindow = false;
 		this.tempNoNoise = false;
-		if (this.windowHelper)
+		if (this.windowHelper != null)
 		{
 			this.windowHelper.name = "WindowHelper";
 		}

@@ -29,6 +29,8 @@ public class StatusEffects : MonoBehaviour
 
 	public bool ignoreInvincible;
 
+	public bool hadSuperSpecialAbilityPossess;
+
 	public bool dontDoBloodExplosion;
 
 	public bool slaveHelmetGonnaBlow;
@@ -107,6 +109,7 @@ public class StatusEffects : MonoBehaviour
 		this.startedSpecialAbilityInterfaceCheck = false;
 		this.rechargesSpecialAbility = false;
 		this.startedRechargeSpecialAbility = false;
+		this.hadSuperSpecialAbilityPossess = false;
 		this.killProfiterAmmoCount = 0;
 		base.StopAllCoroutines();
 		base.CancelInvoke();
@@ -6766,6 +6769,11 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.RemoveStatusEffect("Shrunk");
 		}
+		if (this.agent.objectMultExtraVars.superSpecialAbility)
+		{
+			this.hadSuperSpecialAbilityPossess = true;
+			this.agent.objectMultExtraVars.NetworksuperSpecialAbility = false;
+		}
 		this.gc.spawnerMain.TransformAgent(this.agent, chosenAgent.agentName, "Possessing");
 		if (flag2)
 		{
@@ -6964,6 +6972,11 @@ public class StatusEffects : MonoBehaviour
 		if (this.agent.invisible)
 		{
 			flag = true;
+		}
+		if (this.hadSuperSpecialAbilityPossess)
+		{
+			this.hadSuperSpecialAbilityPossess = false;
+			this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
 		}
 		this.gc.spawnerMain.TransformAgent(this.agent, "ShapeShifter", "Possessing");
 		if (flag)

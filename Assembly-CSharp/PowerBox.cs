@@ -112,6 +112,10 @@ public class PowerBox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("HackPowerBox");
+			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				this.buttons.Add("HackExplode");
+			}
 		}
 		else
 		{

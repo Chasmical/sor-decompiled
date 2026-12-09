@@ -67,7 +67,7 @@ public class ExitPoint : ObjectReal
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
 						Agent agent = this.gc.agentList[j];
-						if (agent.isMayor && !agent.dead)
+						if (agent.isMayor && !agent.dead && !agent.zombified)
 						{
 							this.gc.unlocks.DoUnlock("NonViolentWin", "Extra");
 						}

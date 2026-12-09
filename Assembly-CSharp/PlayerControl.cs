@@ -359,6 +359,8 @@ public class PlayerControl : MonoBehaviour
 
 	public int[] cantPressGameplayButtonsDead;
 
+	public int[] cantPressGameplayButtonsFrozen;
+
 	public int[] cantPressGameplayButtonsEnraged;
 
 	public int[] cantPressGameplayButtonsDizzy;
@@ -435,13 +437,13 @@ public class PlayerControl : MonoBehaviour
 
 	private bool realStarted;
 
-	private bool analogNewsUpdating1;
+	public bool analogNewsUpdating1;
 
-	private bool analogNewsUpdating2;
+	public bool analogNewsUpdating2;
 
-	private bool analogNewsUpdating3;
+	public bool analogNewsUpdating3;
 
-	private bool analogNewsUpdating4;
+	public bool analogNewsUpdating4;
 
 	private Coroutine analogNewsUpdateHelperCoroutine;
 
@@ -596,6 +598,7 @@ public class PlayerControl : MonoBehaviour
 		this.cantPressGameplayButtonsP = new int[this.playersWithClients];
 		this.cantPressGameplayButtonsPB = new int[this.playersWithClients];
 		this.cantPressGameplayButtonsDead = new int[this.playersWithClients];
+		this.cantPressGameplayButtonsFrozen = new int[this.playersWithClients];
 		this.cantPressGameplayButtonsEnraged = new int[this.playersWithClients];
 		this.cantPressGameplayButtonsDizzy = new int[this.playersWithClients];
 		this.cantPressGameplayButtonsDizzyB = new int[this.playersWithClients];
@@ -1750,6 +1753,10 @@ public class PlayerControl : MonoBehaviour
 			this.cantPressGameplayButtonsDead[playerNum] = myStatus;
 			flag = true;
 			break;
+		case "Frozen":
+			this.cantPressGameplayButtonsFrozen[playerNum] = myStatus;
+			flag = true;
+			break;
 		case "Enraged":
 			this.cantPressGameplayButtonsEnraged[playerNum] = myStatus;
 			flag = true;
@@ -1823,6 +1830,10 @@ public class PlayerControl : MonoBehaviour
 		{
 			this.cantPressGameplayButtonsP[playerNum] = 0;
 			if (this.cantPressGameplayButtonsDead[playerNum] == 1)
+			{
+				this.cantPressGameplayButtonsP[playerNum] = 1;
+			}
+			if (this.cantPressGameplayButtonsFrozen[playerNum] == 1)
 			{
 				this.cantPressGameplayButtonsP[playerNum] = 1;
 			}

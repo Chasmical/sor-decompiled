@@ -86,6 +86,23 @@ public class Chatlog : NetworkBehaviour
 		this.timeUntilHide = this.standardTimeUntilHide;
 	}
 
+	public void ResetChatlog()
+	{
+		try
+		{
+			this.chatlogText.text = string.Empty;
+			this.chatting = false;
+			this.numLines = 0;
+			this.timeUntilHide = 0f;
+			this.scrollView.SetActive(false);
+			this.scrollBar.gameObject.SetActive(false);
+			this.inputField.gameObject.SetActive(false);
+		}
+		catch
+		{
+		}
+	}
+
 	private IEnumerator ScrollToBottom()
 	{
 		this.scrollBar.value = 0f;

@@ -148,6 +148,82 @@ public class CharacterSelect : MonoBehaviour
 
 	public bool didSetupCharacters2;
 
+	public bool setOriginalPositions;
+
+	private Vector3 player1OPCharacterSelectStats;
+
+	private Vector3 player1OPCharacterSelectDescription;
+
+	private Vector3 player1OPCharacterSelectBigSlot;
+
+	private Vector3 player1OPCharacterSelectQuestBig;
+
+	private Vector3 player1OPCharacterSelectUnlockInfo;
+
+	private Vector3 player1OPCharacterSelectSelectables;
+
+	private Vector3 player1OPAcceptButton;
+
+	private Vector3 player1OPInstructionText;
+
+	private Vector3 player2OPCharacterSelectStats;
+
+	private Vector3 player2OPCharacterSelectDescription;
+
+	private Vector3 player2OPCharacterSelectBigSlot;
+
+	private Vector3 player2OPCharacterSelectQuestBig;
+
+	private Vector3 player2OPCharacterSelectUnlockInfo;
+
+	private Vector3 player2OPCharacterSelectSelectables;
+
+	private Vector3 player2OPAcceptButton;
+
+	private Vector3 player2OPInstructionText;
+
+	private Vector3 player3OPCharacterSelectStats;
+
+	private Vector3 player3OPCharacterSelectDescription;
+
+	private Vector3 player3OPCharacterSelectBigSlot;
+
+	private Vector3 player3OPCharacterSelectQuestBig;
+
+	private Vector3 player3OPCharacterSelectUnlockInfo;
+
+	private Vector3 player3OPCharacterSelectSelectables;
+
+	private Vector3 player3OPAcceptButton;
+
+	private Vector3 player3OPInstructionText;
+
+	private Vector3 player4OPCharacterSelectStats;
+
+	private Vector3 player4OPCharacterSelectDescription;
+
+	private Vector3 player4OPCharacterSelectBigSlot;
+
+	private Vector3 player4OPCharacterSelectQuestBig;
+
+	private Vector3 player4OPCharacterSelectUnlockInfo;
+
+	private Vector3 player4OPCharacterSelectSelectables;
+
+	private Vector3 player4OPAcceptButton;
+
+	private Vector3 player4OPInstructionText;
+
+	private Vector3 characterBoxesOP;
+
+	private Color characterSelectStatsImageOP;
+
+	private Color characterSelectStatsPanelEdgesOP;
+
+	private Color characterSelectStatsImage2OP;
+
+	private Color characterSelectStatsPanelEdges2OP;
+
 	private bool removingCustomCharacter;
 
 	public float pauseCountdown;
@@ -809,6 +885,96 @@ public class CharacterSelect : MonoBehaviour
 				this.characterSelectDescriptionText[i].resizeTextForBestFit = false;
 				this.characterSelectQuestBigText[i].resizeTextForBestFit = false;
 			}
+		}
+		if (!this.setOriginalPositions)
+		{
+			this.setOriginalPositions = true;
+			this.player1OPCharacterSelectStats = this.player1Tr.Find("CharacterSelectStats").transform.localPosition;
+			this.player1OPCharacterSelectDescription = this.player1Tr.Find("CharacterSelectDescription").transform.localPosition;
+			this.player1OPCharacterSelectBigSlot = this.player1Tr.Find("CharacterSelectBigSlot").transform.localPosition;
+			this.player1OPCharacterSelectQuestBig = this.player1Tr.Find("CharacterSelectQuestBig").transform.localPosition;
+			this.player1OPCharacterSelectUnlockInfo = this.player1Tr.Find("CharacterSelectUnlockInfo").transform.localPosition;
+			this.player1OPCharacterSelectSelectables = this.player1Tr.Find("CharacterSelectSelectables").transform.localPosition;
+			this.player1OPAcceptButton = this.player1Tr.Find("AcceptButton").transform.localPosition;
+			this.player1OPInstructionText = this.player1Tr.Find("InstructionText").transform.localPosition;
+			this.player2OPCharacterSelectStats = this.player2Tr.Find("CharacterSelectStats").transform.localPosition;
+			this.player2OPCharacterSelectDescription = this.player2Tr.Find("CharacterSelectDescription").transform.localPosition;
+			this.player2OPCharacterSelectBigSlot = this.player2Tr.Find("CharacterSelectBigSlot").transform.localPosition;
+			this.player2OPCharacterSelectQuestBig = this.player2Tr.Find("CharacterSelectQuestBig").transform.localPosition;
+			this.player2OPCharacterSelectUnlockInfo = this.player2Tr.Find("CharacterSelectUnlockInfo").transform.localPosition;
+			this.player2OPCharacterSelectSelectables = this.player2Tr.Find("CharacterSelectSelectables").transform.localPosition;
+			this.player2OPAcceptButton = this.player2Tr.Find("AcceptButton").transform.localPosition;
+			this.player2OPInstructionText = this.player2Tr.Find("InstructionText").transform.localPosition;
+			this.player3OPCharacterSelectStats = this.player3Tr.Find("CharacterSelectStats").transform.localPosition;
+			this.player3OPCharacterSelectDescription = this.player3Tr.Find("CharacterSelectDescription").transform.localPosition;
+			this.player3OPCharacterSelectBigSlot = this.player3Tr.Find("CharacterSelectBigSlot").transform.localPosition;
+			this.player3OPCharacterSelectQuestBig = this.player3Tr.Find("CharacterSelectQuestBig").transform.localPosition;
+			this.player3OPCharacterSelectUnlockInfo = this.player3Tr.Find("CharacterSelectUnlockInfo").transform.localPosition;
+			this.player3OPCharacterSelectSelectables = this.player3Tr.Find("CharacterSelectSelectables").transform.localPosition;
+			this.player3OPAcceptButton = this.player3Tr.Find("AcceptButton").transform.localPosition;
+			this.player3OPInstructionText = this.player3Tr.Find("InstructionText").transform.localPosition;
+			this.player4OPCharacterSelectStats = this.player4Tr.Find("CharacterSelectStats").transform.localPosition;
+			this.player4OPCharacterSelectDescription = this.player4Tr.Find("CharacterSelectDescription").transform.localPosition;
+			this.player4OPCharacterSelectBigSlot = this.player4Tr.Find("CharacterSelectBigSlot").transform.localPosition;
+			this.player4OPCharacterSelectQuestBig = this.player4Tr.Find("CharacterSelectQuestBig").transform.localPosition;
+			this.player4OPCharacterSelectUnlockInfo = this.player4Tr.Find("CharacterSelectUnlockInfo").transform.localPosition;
+			this.player4OPCharacterSelectSelectables = this.player4Tr.Find("CharacterSelectSelectables").transform.localPosition;
+			this.player4OPAcceptButton = this.player4Tr.Find("AcceptButton").transform.localPosition;
+			this.player4OPInstructionText = this.player4Tr.Find("InstructionText").transform.localPosition;
+			this.characterBoxesOP = base.transform.Find("CharacterBoxes").transform.localPosition;
+			this.characterSelectStatsImageOP = this.player1Tr.Find("CharacterSelectStats").transform.Find("Image").GetComponent<Image>().color;
+			this.characterSelectStatsPanelEdgesOP = this.player1Tr.Find("CharacterSelectStats").transform.Find("PanelEdges").GetComponent<Image>().color;
+			this.characterSelectStatsImage2OP = this.player2Tr.Find("CharacterSelectStats").transform.Find("Image").GetComponent<Image>().color;
+			this.characterSelectStatsPanelEdges2OP = this.player2Tr.Find("CharacterSelectStats").transform.Find("PanelEdges").GetComponent<Image>().color;
+		}
+		else
+		{
+			this.player1Tr.Find("CharacterSelectStats").transform.localPosition = this.player1OPCharacterSelectStats;
+			this.player1Tr.Find("CharacterSelectDescription").transform.localPosition = this.player1OPCharacterSelectDescription;
+			this.player1Tr.Find("CharacterSelectBigSlot").transform.localPosition = this.player1OPCharacterSelectBigSlot;
+			this.player1Tr.Find("CharacterSelectQuestBig").transform.localPosition = this.player1OPCharacterSelectQuestBig;
+			this.player1Tr.Find("CharacterSelectUnlockInfo").transform.localPosition = this.player1OPCharacterSelectUnlockInfo;
+			this.player1Tr.Find("CharacterSelectSelectables").transform.localPosition = this.player1OPCharacterSelectSelectables;
+			this.player1Tr.Find("AcceptButton").transform.localPosition = this.player1OPAcceptButton;
+			this.player1Tr.Find("InstructionText").transform.localPosition = this.player1OPInstructionText;
+			this.player2Tr.Find("CharacterSelectStats").transform.localPosition = this.player2OPCharacterSelectStats;
+			this.player2Tr.Find("CharacterSelectDescription").transform.localPosition = this.player2OPCharacterSelectDescription;
+			this.player2Tr.Find("CharacterSelectBigSlot").transform.localPosition = this.player2OPCharacterSelectBigSlot;
+			this.player2Tr.Find("CharacterSelectQuestBig").transform.localPosition = this.player2OPCharacterSelectQuestBig;
+			this.player2Tr.Find("CharacterSelectUnlockInfo").transform.localPosition = this.player2OPCharacterSelectUnlockInfo;
+			this.player2Tr.Find("CharacterSelectSelectables").transform.localPosition = this.player2OPCharacterSelectSelectables;
+			this.player2Tr.Find("AcceptButton").transform.localPosition = this.player2OPAcceptButton;
+			this.player2Tr.Find("InstructionText").transform.localPosition = this.player2OPInstructionText;
+			this.player3Tr.Find("CharacterSelectStats").transform.localPosition = this.player3OPCharacterSelectStats;
+			this.player3Tr.Find("CharacterSelectDescription").transform.localPosition = this.player3OPCharacterSelectDescription;
+			this.player3Tr.Find("CharacterSelectBigSlot").transform.localPosition = this.player3OPCharacterSelectBigSlot;
+			this.player3Tr.Find("CharacterSelectQuestBig").transform.localPosition = this.player3OPCharacterSelectQuestBig;
+			this.player3Tr.Find("CharacterSelectUnlockInfo").transform.localPosition = this.player3OPCharacterSelectUnlockInfo;
+			this.player3Tr.Find("CharacterSelectSelectables").transform.localPosition = this.player3OPCharacterSelectSelectables;
+			this.player3Tr.Find("AcceptButton").transform.localPosition = this.player3OPAcceptButton;
+			this.player3Tr.Find("InstructionText").transform.localPosition = this.player3OPInstructionText;
+			this.player4Tr.Find("CharacterSelectStats").transform.localPosition = this.player4OPCharacterSelectStats;
+			this.player4Tr.Find("CharacterSelectDescription").transform.localPosition = this.player4OPCharacterSelectDescription;
+			this.player4Tr.Find("CharacterSelectBigSlot").transform.localPosition = this.player4OPCharacterSelectBigSlot;
+			this.player4Tr.Find("CharacterSelectQuestBig").transform.localPosition = this.player4OPCharacterSelectQuestBig;
+			this.player4Tr.Find("CharacterSelectUnlockInfo").transform.localPosition = this.player4OPCharacterSelectUnlockInfo;
+			this.player4Tr.Find("CharacterSelectSelectables").transform.localPosition = this.player4OPCharacterSelectSelectables;
+			this.player4Tr.Find("AcceptButton").transform.localPosition = this.player4OPAcceptButton;
+			this.player4Tr.Find("InstructionText").transform.localPosition = this.player4OPInstructionText;
+			base.transform.Find("CharacterBoxes").transform.localPosition = this.characterBoxesOP;
+			base.transform.Find("TitleText").gameObject.SetActive(true);
+			this.player1Tr.Find("CharacterSelectDescription").gameObject.SetActive(true);
+			this.player1Tr.Find("CharacterSelectQuestBig").gameObject.SetActive(true);
+			this.player1Tr.Find("CharacterSelectUnlockInfo").gameObject.SetActive(true);
+			this.player1Tr.Find("InstructionText").gameObject.SetActive(true);
+			this.player2Tr.Find("CharacterSelectDescription").gameObject.SetActive(true);
+			this.player2Tr.Find("CharacterSelectQuestBig").gameObject.SetActive(true);
+			this.player2Tr.Find("CharacterSelectUnlockInfo").gameObject.SetActive(true);
+			this.player2Tr.Find("InstructionText").gameObject.SetActive(true);
+			this.player1Tr.Find("CharacterSelectStats").transform.Find("Image").GetComponent<Image>().color = this.characterSelectStatsImageOP;
+			this.player1Tr.Find("CharacterSelectStats").transform.Find("PanelEdges").GetComponent<Image>().color = this.characterSelectStatsPanelEdgesOP;
+			this.player2Tr.Find("CharacterSelectStats").transform.Find("Image").GetComponent<Image>().color = this.characterSelectStatsImage2OP;
+			this.player2Tr.Find("CharacterSelectStats").transform.Find("PanelEdges").GetComponent<Image>().color = this.characterSelectStatsPanelEdges2OP;
 		}
 		if (this.gc.coopMode)
 		{

@@ -572,7 +572,12 @@ public class InvDatabase : MonoBehaviour
 									invItem.specificSector = door.startingSector;
 									invItem.chunks.Add(door.startingChunk);
 									invItem.sectors.Add(door.startingChunk);
-									invItem.contents.Add(door.startingChunkRealDescription);
+									string text = door.startingChunkRealDescription;
+									if (text == "Generic")
+									{
+										text = "GuardPost";
+									}
+									invItem.contents.Add(text);
 									door.distributedKey = this.agent;
 									num++;
 									flag = true;
@@ -613,7 +618,12 @@ public class InvDatabase : MonoBehaviour
 								invItem2.specificSector = door2.startingSector;
 								invItem2.chunks.Add(door2.startingChunk);
 								invItem2.sectors.Add(door2.startingChunk);
-								invItem2.contents.Add(door2.startingChunkRealDescription);
+								string text2 = door2.startingChunkRealDescription;
+								if (text2 == "Generic")
+								{
+									text2 = "GuardPost";
+								}
+								invItem2.contents.Add(text2);
 								door2.distributedKey = this.agent;
 								num++;
 								flag = true;

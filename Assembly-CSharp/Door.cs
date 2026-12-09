@@ -148,28 +148,52 @@ public class Door : ObjectReal
 		this.NetworkdoorHelper2Position = Vector3.zero;
 		this.NetworkdoorHelperScale = Vector3.zero;
 		this.NetworkdoorHelper2Scale = Vector3.zero;
-		this.doorHelper.tr.localScale = Vector3.one;
-		this.doorHelper.tr.localPosition = Vector3.zero;
-		this.doorHelper2.tr.localScale = Vector3.one;
-		this.doorHelper2.tr.localPosition = Vector3.zero;
-		this.doorHelper.gameObject.SetActive(true);
-		this.doorHelper2.gameObject.SetActive(true);
-		this.doorHelper.RevertAllVars();
-		this.doorHelper2.RevertAllVars();
-		this.cornerCombatHelper.RevertAllVars();
-		if (this.attachmentImage)
+		try
+		{
+			this.doorHelper.tr.localScale = Vector3.one;
+			this.doorHelper.tr.localPosition = Vector3.zero;
+			this.doorHelper.gameObject.SetActive(true);
+			this.doorHelper.RevertAllVars();
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars DoorHelper: ", this, " - ", this.doorHelper }));
+		}
+		try
+		{
+			this.doorHelper2.tr.localScale = Vector3.one;
+			this.doorHelper2.tr.localPosition = Vector3.zero;
+			this.doorHelper2.gameObject.SetActive(true);
+			this.doorHelper2.RevertAllVars();
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars DoorHelper2: ", this, " - ", this.doorHelper2 }));
+		}
+		try
+		{
+			this.cornerCombatHelper.RevertAllVars();
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "Error in RevertAllVars cornerCombatHelper: ", this, " - ", this.cornerCombatHelper }));
+		}
+		if (this.attachmentImage != null)
 		{
 			this.attachmentImage.gameObject.SetActive(false);
 		}
-		if (this.doorHelper)
+		if (this.doorHelper != null)
 		{
 			this.doorHelper.name = "DoorHelper";
 		}
-		if (this.doorHelper2)
+		if (this.doorHelper2 != null)
 		{
 			this.doorHelper2.name = "DoorHelper2";
 		}
-		this.objectHitbox.GetComponent<MeshRenderer>().enabled = true;
+		if (this.objectHitbox != null)
+		{
+			this.objectHitbox.GetComponent<MeshRenderer>().enabled = true;
+		}
 		this.interactingImmediate = false;
 		this.graphUpdateScene.setTag = 2;
 		base.StopAllCoroutines();

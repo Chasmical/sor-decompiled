@@ -4263,19 +4263,40 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (agent.onCamera)
 					{
-						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
+						try
+						{
+							this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[] { "Error in SpawnObjectInfo: ", agent, " - ", myAgent }));
+						}
 					}
 				}
 				else if (this.gc.fourPlayerMode && !this.gc.splitScreen)
 				{
 					if (agent.onCamera)
 					{
-						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
+						try
+						{
+							this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[] { "Error in SpawnObjectInfo2: ", agent, " - ", myAgent }));
+						}
 					}
 				}
 				else if (agent.onCamera)
 				{
-					this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
+					try
+					{
+						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[] { "Error in SpawnObjectInfo3: ", agent, " - ", myAgent }));
+					}
 				}
 			}
 		}

@@ -2642,7 +2642,7 @@ public class Agent : PlayfieldObject
 		{
 			this.objectMultExtraVars.NetworksuperSpecialAbility = false;
 		}
-		if ((this.isPlayer != 0 || this.isDummy) && (!this.gc.challenges.Contains("NewCharacterEveryLevel") || !this.gc.multiplayerMode) && this.gc.challenges.Contains("SuperSpecialCharacters") && ((this.gc.unlocks.isBigQuestCompleted(this.agentName) && (this.localPlayer || this.isDummy)) || this.canHaveSuperSpecialAbility))
+		if ((this.isPlayer != 0 || this.isDummy) && (!this.gc.challenges.Contains("NewCharacterEveryLevel") || !this.gc.multiplayerMode) && !this.statusEffects.hadSuperSpecialAbilityPossess && this.gc.challenges.Contains("SuperSpecialCharacters") && ((this.gc.unlocks.isBigQuestCompleted(this.agentName) && (this.localPlayer || this.isDummy)) || this.canHaveSuperSpecialAbility))
 		{
 			this.objectMultExtraVars.NetworksuperSpecialAbility = true;
 		}

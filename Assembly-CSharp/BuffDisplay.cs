@@ -31,6 +31,8 @@ public class BuffDisplay : MonoBehaviour
 
 	public List<EquippedItemSlot> myArmors = new List<EquippedItemSlot>();
 
+	public Vector3 originalPos;
+
 	private bool realStarted;
 
 	private void Awake()
@@ -38,6 +40,7 @@ public class BuffDisplay : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.weaponSlot = base.transform.Find("WeaponSlot").GetComponent<EquippedItemSlot>();
 		this.moneySlot = base.transform.Find("MoneySlot").GetComponent<MoneySlot>();
+		this.originalPos = base.transform.localPosition;
 	}
 
 	private void Start()
@@ -48,6 +51,7 @@ public class BuffDisplay : MonoBehaviour
 	{
 		this.realStarted = true;
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+		base.transform.localPosition = this.originalPos;
 		if (this.gc.fourPlayerMode)
 		{
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)

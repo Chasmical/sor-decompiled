@@ -92,13 +92,16 @@ public class SatelliteDish : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("AdjustSatellite");
+			if (!this.adjustedSatellite)
+			{
+				this.buttons.Add("AdjustSatellite");
+			}
 			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 			{
 				this.buttons.Add("HackExplode");
 			}
 		}
-		else if (this.interactingAgent.inventory.HasItem("Wrench"))
+		else if (this.interactingAgent.inventory.HasItem("Wrench") && !this.adjustedSatellite)
 		{
 			if (!this.startedFlashing)
 			{
@@ -211,7 +214,10 @@ public class SatelliteDish : ObjectReal
 				this.gc.audioHandler.Play(this, "SatelliteAdjust");
 			}
 			this.NetworkadjustedSatellite = true;
-			base.Networkhackable = false;
+			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			{
+				base.Networkhackable = false;
+			}
 			base.Networkinteractable = false;
 		}
 		else

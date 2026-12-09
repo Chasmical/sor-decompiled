@@ -252,6 +252,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool wasSwitch;
 
+	public bool hackExploding;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -445,6 +447,7 @@ public class ObjectReal : PlayfieldObject
 		this.noOwnCheck = false;
 		this.failedUseObject = false;
 		this.wasSwitch = false;
+		this.hackExploding = false;
 		this.fireDamage = 0;
 		this.destroying = false;
 		this.justDamaged = false;
@@ -2463,6 +2466,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
+			this.hackExploding = true;
 			bool flag = false;
 			if (causerAgent != null && causerAgent.isPlayer > 0 && !causerAgent.localPlayer)
 			{

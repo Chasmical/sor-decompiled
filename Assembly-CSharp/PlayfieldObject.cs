@@ -2739,12 +2739,15 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (this.gc.serverPlayer && !agent.possessingAndDestroying)
 		{
-			for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
+			if (this.gc.loadComplete && !this.gc.levelTransitioning)
 			{
-				InvItem invItem = agent.inventory.InvItemList[n];
-				if (invItem.questItem || invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+				for (int n = 0; n < agent.inventory.InvItemList.Count; n++)
 				{
-					agent.inventory.DropItem(invItem);
+					InvItem invItem = agent.inventory.InvItemList[n];
+					if (invItem.questItem || invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+					{
+						agent.inventory.DropItem(invItem);
+					}
 				}
 			}
 			if (agent.hoistingObject != null)
@@ -3210,6 +3213,10 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			break;
 		case "LoadoutMachine":
+			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				num = 0f;
+			}
 			flag2 = true;
 			break;
 		case "ATMMachine":
@@ -3229,6 +3236,10 @@ public class PlayfieldObject : NetworkBehaviour
 			else
 			{
 				num *= 0.75f;
+			}
+			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			{
+				num = 0f;
 			}
 			flag2 = true;
 			break;

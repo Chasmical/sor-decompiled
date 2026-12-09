@@ -1187,12 +1187,17 @@ public class ItemFunctions
 		{
 			if (combineType == "Combine")
 			{
+				bool flag2 = true;
+				if (agent.agentName == "Hacker" && (agent.objectMultExtraVars.superSpecialAbility || agent.statusEffects.hasTrait("HackImmediate")))
+				{
+					flag2 = false;
+				}
 				if (flag)
 				{
 					item.invInterface.HideTarget();
 					otherObject.InteractFar(agent);
 					otherObject.playfieldObjectAgent.agentInteractions.LaptopHack(otherObject.playfieldObjectAgent, agent);
-					if (otherObject.playfieldObjectAgent.copBot)
+					if (otherObject.playfieldObjectAgent.copBot && flag2)
 					{
 						Agent playfieldObjectAgent = otherObject.playfieldObjectAgent;
 						playfieldObjectAgent.job = "Follow";
@@ -1220,13 +1225,18 @@ public class ItemFunctions
 		{
 			if (combineType == "Combine")
 			{
+				bool flag3 = true;
+				if (agent.agentName == "Hacker" && (agent.objectMultExtraVars.superSpecialAbility || agent.statusEffects.hasTrait("HackImmediate")))
+				{
+					flag3 = false;
+				}
 				if (flag)
 				{
 					item.invInterface.HideTarget();
 					otherObject.InteractFar(agent);
 					otherObject.playfieldObjectAgent.agentInteractions.HackingToolHack(otherObject.playfieldObjectAgent, agent);
 					agent.interactingUsingItem = item;
-					if (otherObject.playfieldObjectAgent.copBot)
+					if (otherObject.playfieldObjectAgent.copBot && flag3)
 					{
 						Agent playfieldObjectAgent2 = otherObject.playfieldObjectAgent;
 						playfieldObjectAgent2.job = "Follow";

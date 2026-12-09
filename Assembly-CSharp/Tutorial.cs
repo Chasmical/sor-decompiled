@@ -2442,6 +2442,14 @@ public class Tutorial : MonoBehaviour
 					base.StartCoroutine(this.TutorialDroppedRocks());
 				}
 			}
+			if (this.tutorialAgent != null)
+			{
+				this.tutorialAgent.onCamera = true;
+				if (!this.tutorialAgent.brain.active)
+				{
+					this.tutorialAgent.AgentLateUpdate();
+				}
+			}
 		}
 	}
 }

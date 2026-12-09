@@ -673,7 +673,14 @@ public class PoolsScene : MonoBehaviour
 			int objectIterator = value.objectIterator;
 			for (int i = 0; i < objectIterator; i++)
 			{
-				this.ResetObjectReal(value.objectRealList[i], value);
+				try
+				{
+					this.ResetObjectReal(value.objectRealList[i], value);
+				}
+				catch
+				{
+					Debug.LogError("Error in ResetObjectReal: " + value.objectRealList[i]);
+				}
 			}
 			value.objectIterator = 0;
 		}
@@ -692,7 +699,14 @@ public class PoolsScene : MonoBehaviour
 				if (objectReal.simpleObject)
 				{
 					flag = true;
-					this.ResetObjectReal(objectReal, value);
+					try
+					{
+						this.ResetObjectReal(objectReal, value);
+					}
+					catch
+					{
+						Debug.LogError("Error in ResetObjectRealClient: " + objectReal);
+					}
 				}
 			}
 			if (flag)
@@ -1030,12 +1044,26 @@ public class PoolsScene : MonoBehaviour
 		int num = this.agentIterator;
 		for (int i = 0; i < num; i++)
 		{
-			this.ResetAgent(this.agentList[i]);
+			try
+			{
+				this.ResetAgent(this.agentList[i]);
+			}
+			catch
+			{
+				Debug.LogError("Error in ResetPoolAgent: " + this.agentList[i]);
+			}
 		}
 		num = this.objectAgentIterator;
 		for (int j = 0; j < num; j++)
 		{
-			this.ResetAgent(this.objectAgentList[j]);
+			try
+			{
+				this.ResetAgent(this.objectAgentList[j]);
+			}
+			catch
+			{
+				Debug.LogError("Error in ResetPoolAgent2: " + this.objectAgentList[j]);
+			}
 		}
 		this.objectAgentIterator = 0;
 	}

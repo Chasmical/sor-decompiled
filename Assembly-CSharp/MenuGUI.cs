@@ -10431,6 +10431,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.CloseYesNoScreen();
 			this.CloseMainMenu();
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{
 				this.gc.SetCursorVisible(true);

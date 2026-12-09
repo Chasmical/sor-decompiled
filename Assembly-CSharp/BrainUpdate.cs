@@ -204,12 +204,12 @@ public class BrainUpdate : MonoBehaviour
 		}
 		this.gc.loadLevel.totalAISpeedOffset += 0.016f;
 		this.startedBrain = true;
-		this.gc = GameController.gameController;
 		while (!this.gc.loadCompleteReally)
 		{
 			yield return null;
 		}
 		yield return new WaitForSeconds(0.1f);
+		this.gc = GameController.gameController;
 		if (this.agent != null)
 		{
 			this.gc.loadLevel.AIOffsetGroups[this.gc.loadLevel.curAIOffsetGroup].Add(this.agent);

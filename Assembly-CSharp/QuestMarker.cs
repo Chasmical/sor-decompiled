@@ -960,6 +960,7 @@ public class QuestMarker : NetworkBehaviour
 		{
 			global::UnityEngine.Object.Destroy(this.questMarkerText.gameObject);
 		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
 	public void LateUpdate()
