@@ -3086,7 +3086,7 @@ public class Agent : PlayfieldObject
 				{
 					this.gc.playerAgentList.Add(this);
 				}
-				if (base.name.Contains("AgentPlayer") || (this.playerUniqueID.Contains("Playerr") && this.isPlayer == 0))
+				if (this.playerUniqueID.Contains("Playerr") && this.isPlayer == 0)
 				{
 					this.isPlayer = this.playerColor + 2;
 					base.name = this.playerUniqueID;
