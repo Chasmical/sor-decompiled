@@ -11,9 +11,8 @@ public class Jukebox : ObjectReal
 
 	public Danger jukeboxDanger;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = true;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
@@ -24,6 +23,26 @@ public class Jukebox : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		base.Networkhackable = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkjukeboxPlaying = false;
+		this.jukeboxDanger = null;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

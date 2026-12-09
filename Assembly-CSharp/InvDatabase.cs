@@ -484,14 +484,14 @@ public class InvDatabase : MonoBehaviour
 		{
 			bool flag = false;
 			bool flag2 = false;
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if ((this.gc.levelShape == 0 && value.owner == this.agent.ownerID && value.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && value.startingSector == this.agent.startingSector))
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if ((this.gc.levelShape == 0 && objectReal.owner == this.agent.ownerID && objectReal.startingChunk == this.agent.startingChunk) || (this.gc.levelShape == 2 && objectReal.startingSector == this.agent.startingSector))
 				{
-					if (this.gc.levelShape == 0 && value.objectName == "Door" && value.prisonObject > 0)
+					if (this.gc.levelShape == 0 && objectReal.objectName == "Door" && objectReal.prisonObject > 0)
 					{
-						Door door = (Door)value;
+						Door door = (Door)objectReal;
 						if (!door.hasDetonator && door.extraVar != 10)
 						{
 							if (flag)
@@ -503,9 +503,9 @@ public class InvDatabase : MonoBehaviour
 								bool flag3 = true;
 								if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
 								{
-									for (int i = 0; i < this.gc.agentList.Count; i++)
+									for (int j = 0; j < this.gc.agentList.Count; j++)
 									{
-										Agent agent = this.gc.agentList[i];
+										Agent agent = this.gc.agentList[j];
 										if (agent != this.agent && agent.ownerID == this.agent.ownerID && agent.startingChunk == this.agent.startingChunk && agent.agentName != "Guard" && agent.agentName != "Bouncer" && agent.prisoner == 0 && !agent.objectAgent && (agent.prisoner == 0 || agent.prisoner != door.prisonObject))
 										{
 											flag3 = false;
@@ -528,9 +528,9 @@ public class InvDatabase : MonoBehaviour
 							}
 						}
 					}
-					else if (this.gc.levelShape == 2 && value.objectName == "Door" && value.prisonObject == 0)
+					else if (this.gc.levelShape == 2 && objectReal.objectName == "Door" && objectReal.prisonObject == 0)
 					{
-						Door door2 = (Door)value;
+						Door door2 = (Door)objectReal;
 						if (flag)
 						{
 							door2.distributedKey = this.agent;
@@ -544,9 +544,9 @@ public class InvDatabase : MonoBehaviour
 							}
 							if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
 							{
-								for (int j = 0; j < this.gc.agentList.Count; j++)
+								for (int k = 0; k < this.gc.agentList.Count; k++)
 								{
-									Agent agent2 = this.gc.agentList[j];
+									Agent agent2 = this.gc.agentList[k];
 									if (agent2 != this.agent && agent2.ownerID == this.agent.ownerID && agent2.startingSector == this.agent.startingSector && agent2.chunkFunctionType == "Key" && agent2.agentName != "Guard" && agent2.agentName != "Bouncer" && !agent2.objectAgent && (agent2.prisoner == 0 || agent2.prisoner != door2.prisonObject))
 									{
 										flag4 = false;
@@ -568,9 +568,9 @@ public class InvDatabase : MonoBehaviour
 							}
 						}
 					}
-					else if (value.objectName == "Safe")
+					else if (objectReal.objectName == "Safe")
 					{
-						Safe safe = (Safe)value;
+						Safe safe = (Safe)objectReal;
 						if (flag2)
 						{
 							safe.distributedKey = this.agent;
@@ -580,9 +580,9 @@ public class InvDatabase : MonoBehaviour
 							bool flag5 = true;
 							if (this.agent.agentName == "Guard" || this.agent.agentName == "Bouncer")
 							{
-								for (int k = 0; k < this.gc.agentList.Count; k++)
+								for (int l = 0; l < this.gc.agentList.Count; l++)
 								{
-									Agent agent3 = this.gc.agentList[k];
+									Agent agent3 = this.gc.agentList[l];
 									if (agent3 != this.agent && agent3.ownerID == this.agent.ownerID && agent3.startingChunk == this.agent.startingChunk && agent3.agentName != "Guard" && agent3.agentName != "Bouncer" && !agent3.objectAgent && (agent3.prisoner == 0 || agent3.prisoner != safe.prisonObject))
 									{
 										flag5 = false;
@@ -4011,12 +4011,19 @@ public class InvDatabase : MonoBehaviour
 
 	public bool HasItem(string itemName)
 	{
-		for (int i = 0; i < this.InvItemList.Count; i++)
+		try
 		{
-			if (this.InvItemList[i].invItemName == itemName)
+			for (int i = 0; i < this.InvItemList.Count; i++)
 			{
-				return true;
+				if (this.InvItemList[i].invItemName == itemName)
+				{
+					return true;
+				}
 			}
+		}
+		catch
+		{
+			Debug.LogError("HasItem didn't work: " + this.InvItemList);
 		}
 		return false;
 	}

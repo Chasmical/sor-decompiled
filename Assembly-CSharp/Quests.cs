@@ -145,12 +145,12 @@ public class Quests : MonoBehaviour
 					if (this.gc.levelType == "Tutorial")
 					{
 						text = "Destroy";
-						foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+						for (int i = 0; i < this.gc.objectRealList.Count; i++)
 						{
-							ObjectReal value = keyValuePair.Value;
-							if (value.objectName == "Generator")
+							ObjectReal objectReal4 = this.gc.objectRealList[i];
+							if (objectReal4.objectName == "Generator")
 							{
-								objectReal = value;
+								objectReal = objectReal4;
 								break;
 							}
 						}
@@ -195,9 +195,9 @@ public class Quests : MonoBehaviour
 										if (agent2.prisoner > 0 && agent2.ownerID == 0)
 										{
 											bool flag5 = false;
-											for (int i = 0; i < this.gc.agentList.Count; i++)
+											for (int j = 0; j < this.gc.agentList.Count; j++)
 											{
-												if (this.gc.agentList[i].startingChunk == agent2.startingChunk && this.gc.agentList[i].prisoner > 0 && this.gc.agentList[i].prisoner != agent2.prisoner)
+												if (this.gc.agentList[j].startingChunk == agent2.startingChunk && this.gc.agentList[j].prisoner > 0 && this.gc.agentList[j].prisoner != agent2.prisoner)
 												{
 													flag5 = true;
 													break;
@@ -214,9 +214,9 @@ public class Quests : MonoBehaviour
 													list.Add("PrisonBreak");
 												}
 												bool flag6 = true;
-												for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+												for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[j]) == "Hateful")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) == "Hateful")
 													{
 														flag6 = false;
 													}
@@ -230,9 +230,9 @@ public class Quests : MonoBehaviour
 													}
 												}
 												bool flag7 = true;
-												for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+												for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[k]) == "Aligned" || ((this.gc.playerAgentList[k].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[k].agentName == agent2.agentName))
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[l]) == "Aligned" || ((this.gc.playerAgentList[l].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[l].agentName == agent2.agentName))
 													{
 														flag7 = false;
 													}
@@ -250,9 +250,9 @@ public class Quests : MonoBehaviour
 											{
 												text = this.gc.Choose<string>("Rescue", "Rescue", new string[] { "Rescue" });
 												bool flag8 = true;
-												for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+												for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[l]) == "Hateful")
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[m]) == "Hateful")
 													{
 														flag8 = false;
 													}
@@ -267,9 +267,9 @@ public class Quests : MonoBehaviour
 													}
 												}
 												bool flag9 = true;
-												for (int m = 0; m < this.gc.playerAgentList.Count; m++)
+												for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[m]) == "Aligned" || ((this.gc.playerAgentList[m].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[m].agentName == agent2.agentName))
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Aligned" || ((this.gc.playerAgentList[n].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[n].agentName == agent2.agentName))
 													{
 														flag9 = false;
 													}
@@ -302,9 +302,9 @@ public class Quests : MonoBehaviour
 											{
 												text = this.gc.Choose<string>("Kill", "KillAll", new string[] { "KillAll", "KillAndRetrieve" });
 												bool flag11 = true;
-												for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+												for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
 												{
-													if (agent2.relationships.GetRel(this.gc.playerAgentList[n]) == "Aligned" || ((this.gc.playerAgentList[n].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[n].agentName == agent2.agentName))
+													if (agent2.relationships.GetRel(this.gc.playerAgentList[num6]) == "Aligned" || ((this.gc.playerAgentList[num6].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num6].agentName == agent2.agentName))
 													{
 														flag11 = false;
 													}
@@ -328,15 +328,15 @@ public class Quests : MonoBehaviour
 												}
 												if (agent2.ownerID != 0)
 												{
-													for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+													for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 													{
-														Agent agent3 = this.gc.agentList[num6];
+														Agent agent3 = this.gc.agentList[num7];
 														if (agent2 != agent3 && agent2.startingChunk == agent3.startingChunk && agent2.ownerID == agent3.ownerID && agent2.agentName != "Bouncer" && agent2.agentName != "Guard" && agent3.agentName != "Bouncer" && agent3.agentName != "Guard")
 														{
 															bool flag12 = true;
-															for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+															for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
 															{
-																if (agent2.relationships.GetRel(this.gc.playerAgentList[num7]) == "Aligned" || ((this.gc.playerAgentList[num7].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num7].agentName == agent2.agentName))
+																if (agent2.relationships.GetRel(this.gc.playerAgentList[num8]) == "Aligned" || ((this.gc.playerAgentList[num8].statusEffects.hasStatusEffect("DontHitOwnKind") || agent2.statusEffects.hasStatusEffect("DontHitOwnKind")) && this.gc.playerAgentList[num8].agentName == agent2.agentName))
 																{
 																	flag12 = false;
 																}
@@ -390,10 +390,10 @@ public class Quests : MonoBehaviour
 										}
 										else if (objectReal.usable)
 										{
-											foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.objectRealDic)
+											for (int num9 = 0; num9 < this.gc.objectRealList.Count; num9++)
 											{
-												ObjectReal value2 = keyValuePair2.Value;
-												if (objectReal != value2 && objectReal.startingChunk == value2.startingChunk && objectReal.objectName == value2.objectName)
+												ObjectReal objectReal5 = this.gc.objectRealList[num9];
+												if (objectReal != objectReal5 && objectReal.startingChunk == objectReal5.startingChunk && objectReal.objectName == objectReal5.objectName)
 												{
 													text = "UseAll";
 													objectReal.potentialQuestTypes.Add("UseAll");
@@ -413,10 +413,10 @@ public class Quests : MonoBehaviour
 											{
 												list.Add("Destroy");
 											}
-											foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.objectRealDic)
+											for (int num10 = 0; num10 < this.gc.objectRealList.Count; num10++)
 											{
-												ObjectReal value3 = keyValuePair3.Value;
-												if (objectReal != value3 && objectReal.startingChunk == value3.startingChunk && objectReal.objectName == value3.objectName)
+												ObjectReal objectReal6 = this.gc.objectRealList[num10];
+												if (objectReal != objectReal6 && objectReal.startingChunk == objectReal6.startingChunk && objectReal.objectName == objectReal6.objectName)
 												{
 													text = "DestroyAll";
 													objectReal.potentialQuestTypes.Add("DestroyAll");
@@ -433,15 +433,15 @@ public class Quests : MonoBehaviour
 							}
 							agent2 = null;
 							objectReal = null;
-							int num8 = 0;
+							int num11 = 0;
 							if (list.Count > 0)
 							{
 								do
 								{
 									text = list[global::UnityEngine.Random.Range(0, list.Count)];
-									num8++;
+									num11++;
 								}
-								while (num8 < 30 && this.levelQuestTypes.Contains(text));
+								while (num11 < 30 && this.levelQuestTypes.Contains(text));
 								this.levelQuestTypes.Add(text);
 								foreach (PlayfieldObject playfieldObject2 in this.chosenChunk.importantObjects)
 								{
@@ -469,75 +469,75 @@ public class Quests : MonoBehaviour
 					if (this.oneQuest != string.Empty && this.oneQuest == "FindBombs")
 					{
 						text = "FindBombs";
-						int num9 = 0;
+						int num12 = 0;
 						foreach (Chunk chunk3 in this.gc.loadLevel.levelChunks)
 						{
 							if (chunk3.giveQuest > 0 && !chunk3.quested)
 							{
-								foreach (KeyValuePair<int, ObjectReal> keyValuePair4 in this.gc.chestDic)
+								foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.chestDic)
 								{
-									ObjectReal value4 = keyValuePair4.Value;
-									if (value4.startingChunkReal == chunk3 && value4.canSpill && this.gc.tileInfo.IsIndoors(value4.tr.position) && value4.objectName != "WasteBasket")
+									ObjectReal value = keyValuePair.Value;
+									if (value.startingChunkReal == chunk3 && value.canSpill && this.gc.tileInfo.IsIndoors(value.tr.position) && value.objectName != "WasteBasket")
 									{
-										if (num9 == 0)
+										if (num12 == 0)
 										{
-											objectReal = value4;
+											objectReal = value;
 										}
-										else if (num9 == 1)
+										else if (num12 == 1)
 										{
-											objectReal2 = value4;
+											objectReal2 = value;
 										}
-										else if (num9 == 2)
+										else if (num12 == 2)
 										{
-											objectReal3 = value4;
+											objectReal3 = value;
 										}
-										num9++;
+										num12++;
 										chunk3.quested = true;
 										break;
 									}
 								}
-								if (num9 == 3)
+								if (num12 == 3)
 								{
 									break;
 								}
 							}
 						}
-						int num10 = 0;
-						while (num9 < 3 && num10 < 5)
+						int num13 = 0;
+						while (num12 < 3 && num13 < 5)
 						{
 							foreach (Chunk chunk4 in this.gc.loadLevel.levelChunks)
 							{
 								if (!chunk4.quested)
 								{
-									foreach (KeyValuePair<int, ObjectReal> keyValuePair5 in this.gc.chestDic)
+									foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.chestDic)
 									{
-										ObjectReal value5 = keyValuePair5.Value;
-										if (value5.startingChunkReal == chunk4 && value5.canSpill && this.gc.tileInfo.IsIndoors(value5.tr.position))
+										ObjectReal value2 = keyValuePair2.Value;
+										if (value2.startingChunkReal == chunk4 && value2.canSpill && this.gc.tileInfo.IsIndoors(value2.tr.position))
 										{
-											if (num9 == 0)
+											if (num12 == 0)
 											{
-												objectReal = value5;
+												objectReal = value2;
 											}
-											else if (num9 == 1)
+											else if (num12 == 1)
 											{
-												objectReal2 = value5;
+												objectReal2 = value2;
 											}
-											else if (num9 == 2)
+											else if (num12 == 2)
 											{
-												objectReal3 = value5;
+												objectReal3 = value2;
 											}
-											num9++;
+											num12++;
 											chunk4.quested = true;
 											break;
 										}
 									}
-									if (num9 == 3)
+									if (num12 == 3)
 									{
 										break;
 									}
 								}
 							}
-							num10++;
+							num13++;
 						}
 					}
 					if (text == string.Empty)
@@ -783,10 +783,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_1A05:
+					IL_19D8:
 					num++;
 					continue;
-					goto IL_1A05;
+					goto IL_19D8;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -1411,20 +1411,21 @@ public class Quests : MonoBehaviour
 				text = questTargetName;
 			}
 			List<ObjectReal> list = new List<ObjectReal>();
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
 			{
-				if (keyValuePair.Value.objectName == text)
+				ObjectReal objectReal = this.gc.objectRealList[j];
+				if (objectReal.objectName == text)
 				{
-					list.Add(keyValuePair.Value);
+					list.Add(objectReal);
 				}
 			}
 			if (list.Count > 0)
 			{
 				int num = global::UnityEngine.Random.Range(0, list.Count);
-				ObjectReal objectReal = list[num];
-				if (!this.CheckIfQuested(objectReal, questAgent, objectType) && this.IsChunkDangerous(objectReal))
+				ObjectReal objectReal2 = list[num];
+				if (!this.CheckIfQuested(objectReal2, questAgent, objectType) && this.IsChunkDangerous(objectReal2))
 				{
-					return objectReal;
+					return objectReal2;
 				}
 			}
 		}
@@ -2073,33 +2074,33 @@ public class Quests : MonoBehaviour
 		if (newQuest.questType == "UseAll")
 		{
 			ObjectReal objectReal4 = (ObjectReal)newQuest.questTarget1;
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.objectRealDic)
+			for (int k = 0; k < this.gc.objectRealList.Count; k++)
 			{
-				ObjectReal value2 = keyValuePair2.Value;
-				if (newQuest.chunkTarget == value2.startingChunk && value2.objectName == objectReal4.objectName)
+				ObjectReal objectReal5 = this.gc.objectRealList[k];
+				if (newQuest.chunkTarget == objectReal5.startingChunk && objectReal5.objectName == objectReal4.objectName)
 				{
-					if (value2.questObjectMarker == null)
+					if (objectReal5.questObjectMarker == null)
 					{
-						this.CreateQuestMarker(value2, newQuest, "QuestTarget");
+						this.CreateQuestMarker(objectReal5, newQuest, "QuestTarget");
 					}
-					value2.importantToClient = true;
+					objectReal5.importantToClient = true;
 					newQuest.totalTargets++;
 				}
 			}
 		}
 		if (newQuest.questType == "DestroyAll")
 		{
-			ObjectReal objectReal5 = (ObjectReal)newQuest.questTarget1;
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.objectRealDic)
+			ObjectReal objectReal6 = (ObjectReal)newQuest.questTarget1;
+			for (int l = 0; l < this.gc.objectRealList.Count; l++)
 			{
-				ObjectReal value3 = keyValuePair3.Value;
-				if (newQuest.chunkTarget == value3.startingChunk && value3.objectName == objectReal5.objectName && value3.important)
+				ObjectReal objectReal7 = this.gc.objectRealList[l];
+				if (newQuest.chunkTarget == objectReal7.startingChunk && objectReal7.objectName == objectReal6.objectName && objectReal7.important)
 				{
-					if (this.gc.serverPlayer || !value3.destroyed)
+					if (this.gc.serverPlayer || !objectReal7.destroyed)
 					{
-						if (value3.questObjectMarker == null)
+						if (objectReal7.questObjectMarker == null)
 						{
-							this.CreateQuestMarker(value3, newQuest, "QuestTarget");
+							this.CreateQuestMarker(objectReal7, newQuest, "QuestTarget");
 						}
 					}
 					newQuest.totalTargets++;
@@ -2108,9 +2109,9 @@ public class Quests : MonoBehaviour
 		}
 		if (newQuest.questType == "PrisonBreak")
 		{
-			for (int k = 0; k < this.gc.agentList.Count; k++)
+			for (int m = 0; m < this.gc.agentList.Count; m++)
 			{
-				Agent agent7 = this.gc.agentList[k];
+				Agent agent7 = this.gc.agentList[m];
 				if (newQuest.chunkTarget == agent7.startingChunk && agent7.prisoner > 0 && agent7.questObjectMarker == null)
 				{
 					this.CreateQuestMarker(agent7, newQuest, "QuestTarget");
@@ -3266,7 +3267,7 @@ public class Quests : MonoBehaviour
 			{
 				Agent agent = (Agent)quest.questTarget2;
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				if (quest.triggerPoint == 0 && !this.gc.objectRealDic.ContainsValue(objectReal))
+				if (quest.triggerPoint == 0 && !this.gc.objectRealList.Contains(objectReal))
 				{
 					quest.triggerPoint = 1;
 					for (int num8 = 0; num8 < this.gc.itemList.Count; num8++)

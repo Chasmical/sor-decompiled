@@ -2289,21 +2289,21 @@ public class InvInterface : MonoBehaviour
 	{
 		if (this.mainGUI.targetItem != null)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if (value.objectSprite != null)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectSprite != null)
 				{
-					value.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+					objectReal.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
 				}
-				if (this.mainGUI.targetItem.TargetObject(value, string.Empty))
+				if (this.mainGUI.targetItem.TargetObject(objectReal, string.Empty))
 				{
-					value.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					objectReal.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 				}
 			}
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
-				Agent agent = this.gc.agentList[i];
+				Agent agent = this.gc.agentList[j];
 				if (agent.objectSprite != null)
 				{
 					agent.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
@@ -2316,12 +2316,12 @@ public class InvInterface : MonoBehaviour
 		}
 		else if (this.mainGUI.targetObject != null)
 		{
-			foreach (KeyValuePair<int, PlayfieldObject> keyValuePair2 in this.gc.playfieldObjectDic)
+			foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
 			{
-				PlayfieldObject value2 = keyValuePair2.Value;
-				if (this.mainGUI.targetObject.TargetObject(value2, string.Empty))
+				PlayfieldObject value = keyValuePair.Value;
+				if (this.mainGUI.targetObject.TargetObject(value, string.Empty))
 				{
-					value2.objectSprite.SetHighlight("Target", this.mainGUI.agent);
+					value.objectSprite.SetHighlight("Target", this.mainGUI.agent);
 				}
 			}
 		}

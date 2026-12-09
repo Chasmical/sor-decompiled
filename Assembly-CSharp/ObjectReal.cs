@@ -238,8 +238,6 @@ public class ObjectReal : PlayfieldObject
 
 	public bool onPrisonEdge;
 
-	public bool dontRecycleOrDestroy;
-
 	public int fireDamage;
 
 	public bool destroying;
@@ -447,7 +445,6 @@ public class ObjectReal : PlayfieldObject
 		this.objectAgent = null;
 		this.hasObjectAgent = false;
 		this.dangerHelper = null;
-		this.pathingHelper = null;
 		this.activeObject = false;
 		this.myParticleSystem = null;
 		this.lightSprite = null;
@@ -485,7 +482,6 @@ public class ObjectReal : PlayfieldObject
 	{
 		base.Awake();
 		this.objectRealID = this.gc.objectRealCount++;
-		this.gc.objectRealDic.Add(this.objectRealID, this);
 		this.gc.objectRealList.Add(this);
 		this.gc.objectRealListWithDestroyed.Add(this);
 		this.isObjectReal = true;
@@ -530,7 +526,6 @@ public class ObjectReal : PlayfieldObject
 	{
 		base.RecycleAwake();
 		this.objectRealID = this.gc.objectRealCount++;
-		this.gc.objectRealDic.Add(this.objectRealID, this);
 		this.gc.objectRealList.Add(this);
 		this.gc.objectRealListWithDestroyed.Add(this);
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -1185,10 +1180,10 @@ public class ObjectReal : PlayfieldObject
 
 	public void SwitchLinkOperate(string type, string state, Agent myAgent)
 	{
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			ObjectReal value = keyValuePair.Value;
-			base.StartCoroutine(this.SwitchLinkOperate2(type, state, myAgent, value));
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			base.StartCoroutine(this.SwitchLinkOperate2(type, state, myAgent, objectReal));
 		}
 	}
 
@@ -1549,45 +1544,45 @@ public class ObjectReal : PlayfieldObject
 		{
 			yield return null;
 		}
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			ObjectReal value = keyValuePair.Value;
-			if (this.startingChunk == keyValuePair.Value.startingChunk || (this.startingSector == keyValuePair.Value.startingSector && this.startingSector != 0))
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0))
 			{
-				if (value.objectName == "DartTrap" && this.extraVar == value.extraVar)
+				if (objectReal.objectName == "DartTrap" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("DartTrap");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
-				else if (value.objectName == "Crusher" && this.extraVar == value.extraVar)
+				else if (objectReal.objectName == "Crusher" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("Crusher");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
-				else if (value.objectName == "TrapDoor" && this.extraVar == value.extraVar)
+				else if (objectReal.objectName == "TrapDoor" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("TrapDoor");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
-				else if (value.objectName == "Turret" && this.extraVar == value.extraVar)
+				else if (objectReal.objectName == "Turret" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("Turret");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
-				else if (value.objectName == "FireSpewer" && this.extraVar == value.extraVar)
+				else if (objectReal.objectName == "FireSpewer" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("FireSpewer");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
-				else if (value.objectName == "FlameGrate" && this.extraVar == value.extraVar)
+				else if (objectReal.objectName == "FlameGrate" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("FlameGrate");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
-				else if (value.objectName == "GasVent" && this.extraVar == value.extraVar)
+				else if (objectReal.objectName == "GasVent" && this.extraVar == objectReal.extraVar)
 				{
 					this.potentialTrapTypes.Add("GasVent");
-					this.potentialTraps.Add(value);
+					this.potentialTraps.Add(objectReal);
 				}
 			}
 		}
@@ -1830,7 +1825,6 @@ public class ObjectReal : PlayfieldObject
 	{
 		this.RemoveAgentInterests();
 		this.gc.playfieldObjectDic.Remove(this.UID);
-		this.gc.objectRealDic.Remove(this.objectRealID);
 		this.gc.objectRealList.Remove(this);
 		this.gc.objectRealListActive.Remove(this);
 		this.gc.objectRealListAnimator.Remove(this);
@@ -1862,7 +1856,6 @@ public class ObjectReal : PlayfieldObject
 	{
 		this.RemoveAgentInterests();
 		this.gc.playfieldObjectDic.Remove(this.UID);
-		this.gc.objectRealDic.Remove(this.objectRealID);
 		this.gc.objectRealList.Remove(this);
 		this.gc.objectRealListActive.Remove(this);
 		this.gc.objectRealListAnimator.Remove(this);

@@ -25,9 +25,8 @@ public class EventTriggerFloor : ObjectReal
 
 	public bool wallsBroken;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.notRealObject = true;
 		base.Networkinteractable = false;
 		this.mouseable = false;
@@ -45,6 +44,32 @@ public class EventTriggerFloor : ObjectReal
 		}
 		this.powerBoxShutDown = true;
 		this.importantToClient = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		base.StopAllCoroutines();
+		this.agentsOnEventTrigger = new List<Agent>();
+		this.NetworktriggerState = string.Empty;
+		this.NetworktriggerCount = 0;
+		this.triggerType = string.Empty;
+		this.triggerAgent = null;
+		this.canEnter = false;
+		this.canExit = false;
+		this.wallsBroken = false;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

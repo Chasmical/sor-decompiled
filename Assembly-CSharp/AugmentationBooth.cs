@@ -10,9 +10,8 @@ public class AugmentationBooth : ObjectReal
 
 	public List<string> finalTraitList = new List<string>();
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -22,6 +21,24 @@ public class AugmentationBooth : ObjectReal
 		this.buttonsHaveTooltips = true;
 		this.pickUppable = true;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.potentialTraitList = new List<string>();
+		this.finalTraitList = new List<string>();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

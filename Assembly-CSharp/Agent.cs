@@ -3680,20 +3680,20 @@ public class Agent : PlayfieldObject
 		}
 		if (this.defaultGoal == string.Empty || this.defaultGoalCode == goalType.ListenToJokeNPC)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int num4 = 0; num4 < this.gc.objectRealList.Count; num4++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if (value.objectName == "Bed" && this.gc.levelType != "HomeBase")
+				ObjectReal objectReal = this.gc.objectRealList[num4];
+				if (objectReal.objectName == "Bed" && this.gc.levelType != "HomeBase")
 				{
-					Bed bed = (Bed)value;
-					if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f && this.movement.HasLOSObject360(value))
+					Bed bed = (Bed)objectReal;
+					if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
 					{
 						string text5 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
 						text5 = "Sleep";
 						if (text5 == "Sleep")
 						{
 							this.SetDefaultGoal("Sleep");
-							base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
+							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
 							this.tr.position = this.startingPosition;
 							bed.sleeperAgent = this;
 							this.chosenBed = bed;
@@ -3701,10 +3701,10 @@ public class Agent : PlayfieldObject
 						break;
 					}
 				}
-				if ((value.objectName == "Chair" || value.objectName == "Chair2") && this.gc.levelType != "HomeBase")
+				if ((objectReal.objectName == "Chair" || objectReal.objectName == "Chair2") && this.gc.levelType != "HomeBase")
 				{
-					Chair chair = (Chair)value;
-					if (chair.sitterAgent == null && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f && this.movement.HasLOSObject360(value))
+					Chair chair = (Chair)objectReal;
+					if (chair.sitterAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
 					{
 						string text6 = this.gc.Choose<string>("NotSit", "Sit", new string[0]);
 						text6 = "Sit";
@@ -3718,9 +3718,9 @@ public class Agent : PlayfieldObject
 							{
 								this.SetDefaultGoal("Sit");
 							}
-							base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
+							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
 							this.tr.position = this.startingPosition;
-							string direction = value.direction;
+							string direction = objectReal.direction;
 							if (direction != null)
 							{
 								if (!(direction == "N"))

@@ -8,16 +8,32 @@ public class SwitchBasic : ObjectReal
 	[SyncVar]
 	public bool switchOn;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
-		this.shiftTowardWalls = true;
 		base.NetworkdamageThreshold = 30;
 		this.usable = true;
 		this.customShadow = true;
 		this.animates = true;
 		this.pickUppable = false;
 		base.NetworkfireProof = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkswitchOn = false;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

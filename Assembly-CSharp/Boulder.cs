@@ -4,9 +4,8 @@ using UnityEngine.Networking;
 
 public class Boulder : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 100;
 		base.NetworkdamageAccumulates = false;
@@ -18,6 +17,23 @@ public class Boulder : ObjectReal
 		this.blocksView = true;
 		base.NetworkcantMakeFollowersAttack = true;
 		this.alwaysVisibleRogueVision = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

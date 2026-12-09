@@ -5,9 +5,8 @@ using UnityEngine.Networking;
 
 public class Billboard : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = false;
 		this.chestMoneyTier = 1;
 		base.NetworkdamageThreshold = 30;
@@ -18,6 +17,23 @@ public class Billboard : ObjectReal
 		this.lightAlpha = 64;
 		this.blocksView = true;
 		this.alwaysVisibleRogueVision = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

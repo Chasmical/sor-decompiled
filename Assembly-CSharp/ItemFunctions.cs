@@ -403,7 +403,6 @@ public class ItemFunctions
 				{
 					item.database.SubtractFromItemCount(item, 1);
 					this.gc.mainGUI.invInterface.DirtySlots();
-					item.invItemCount--;
 					this.gc.audioHandler.Play(agent, "PourOil");
 					if (item.invItemCount <= 0)
 					{

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -62,9 +61,10 @@ public class BasicObject : MonoBehaviour
 			objectRealName = "SlimeBarrel";
 		}
 		int num = 0;
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (keyValuePair.Value.objectName == objectRealName)
+			ObjectReal objectReal2 = this.gc.objectRealList[i];
+			if (objectReal2.objectName == objectRealName)
 			{
 				num++;
 			}
@@ -116,7 +116,6 @@ public class BasicObject : MonoBehaviour
 			if (text == "No")
 			{
 				this.gc.playfieldObjectDic.Remove(component.UID);
-				this.gc.objectRealDic.Remove(component.objectRealID);
 				this.gc.objectRealList.Remove(component);
 				this.gc.objectRealListActive.Remove(component);
 				this.gc.objectRealListAnimator.Remove(component);
@@ -221,26 +220,26 @@ public class BasicObject : MonoBehaviour
 					if (direction == "N")
 					{
 						text2 = "N";
-						goto IL_094B;
+						goto IL_0928;
 					}
 					if (direction == "S")
 					{
 						text2 = "S";
-						goto IL_094B;
+						goto IL_0928;
 					}
 					if (direction == "E")
 					{
 						text2 = "E";
-						goto IL_094B;
+						goto IL_0928;
 					}
 					if (direction == "W")
 					{
 						text2 = "W";
-						goto IL_094B;
+						goto IL_0928;
 					}
 				}
 				text2 = "S";
-				IL_094B:
+				IL_0928:
 				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -355,7 +354,7 @@ public class BasicObject : MonoBehaviour
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0E84;
+							goto IL_0E61;
 						}
 						if (colliderSize == "Long")
 						{
@@ -366,7 +365,7 @@ public class BasicObject : MonoBehaviour
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0E84;
+							goto IL_0E61;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -380,7 +379,7 @@ public class BasicObject : MonoBehaviour
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0E84;
+							goto IL_0E61;
 						}
 					}
 					if (boxCollider2D != null)
@@ -390,7 +389,7 @@ public class BasicObject : MonoBehaviour
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0E84:;
+					IL_0E61:;
 				}
 				catch
 				{

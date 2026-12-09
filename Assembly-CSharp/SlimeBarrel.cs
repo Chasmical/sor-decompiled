@@ -5,9 +5,8 @@ public class SlimeBarrel : ObjectReal
 {
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		base.NetworkdamageThreshold = 5;
 		base.Networkinteractable = false;
@@ -16,8 +15,27 @@ public class SlimeBarrel : ObjectReal
 		this.aimAtObject = true;
 		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
+			base.NetworkobjectName = "SlimeBarrel";
 			base.RemoveMe();
 		}
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

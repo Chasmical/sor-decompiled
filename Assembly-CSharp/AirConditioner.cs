@@ -140,11 +140,12 @@ public class AirConditioner : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				if (keyValuePair.Value.objectName == "GasVent" && this.startingChunk == keyValuePair.Value.startingChunk)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "GasVent" && this.startingChunk == objectReal.startingChunk)
 				{
-					GasVent gasVent = (GasVent)keyValuePair.Value;
+					GasVent gasVent = (GasVent)objectReal;
 					if (item.invItemName.Contains("Syringe") || item.invItemName == "Cocktail")
 					{
 						gasVent.contents.Add(item.contents[0]);

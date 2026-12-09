@@ -16,9 +16,8 @@ public class FlameGrate : ObjectReal
 
 	public bool startedFlamePitSound;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -29,14 +28,32 @@ public class FlameGrate : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
-		if (this.gc.levelTheme != 1)
-		{
-			base.RemoveMe();
-		}
 		base.SetSDangerousToWalk(true);
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 		this.ambientAudio = "FireConstant";
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.myFire = null;
+		this.fireCycleCoroutine = null;
+		this.startedFlamePitSound = false;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()
@@ -53,6 +70,11 @@ public class FlameGrate : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.levelTheme != 1)
+		{
+			base.RemoveMe();
+			return;
+		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.incinerator = true;
 		this.TurnOn();

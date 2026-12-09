@@ -14,7 +14,6 @@ public class CornerCombatHelper : ObjectReal
 		this.noInterest = true;
 		base.NetworkobjectName = "CornerCombatHelper";
 		this.objectRealID = this.gc.objectRealCount++;
-		this.gc.objectRealDic.Add(this.objectRealID, this);
 		this.gc.objectRealList.Add(this);
 		this.tr.parent = this.gc.objectRealsNest.transform;
 	}

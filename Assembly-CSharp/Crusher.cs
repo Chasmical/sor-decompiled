@@ -65,9 +65,8 @@ public class Crusher : ObjectReal
 
 	public int stepCount;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -82,8 +81,6 @@ public class Crusher : ObjectReal
 		base.NetworkdamageThreshold = 300;
 		base.NetworkdamageAccumulates = false;
 		this.collidersDontDisappear = true;
-		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
-		this.movingObjectItemColliderRb = this.movingObjectItemCollider.GetComponent<Rigidbody2D>();
 		base.NetworkcantMakeFollowersAttack = true;
 		this.agentsCanMove = true;
 		this.timeToNextstate = this.state0Time;
@@ -91,15 +88,48 @@ public class Crusher : ObjectReal
 		this.state = 0;
 		this.state0Time = 3.5f;
 		this.state1Time = 2f;
+		this.crusherCoilOriginalPosition = this.crusherCoil.transform.position;
+		this.crushSpeed = 12f;
+		this.hasUpdate = true;
+		this.powerBoxShutDown = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.causerAgent = null;
+		this.crushing = false;
+		Vector3 zero = Vector3.zero;
+		Vector3 zero2 = Vector3.zero;
+		this.dangerHelperPosition = Vector3.zero;
+		this.myCollisionObjects = new List<PlayfieldObject>();
+		this.myBlocker = null;
+		this.NetworkblockerPos = Vector3.zero;
+		this.continuous = false;
+		this.NetworkcontinuousState = 0;
+		this.previousContinuousState = 0;
+		this.timeSinceLastPathChange = 0f;
+		this.stepCount = 0;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
+		this.movingObjectItemColliderRb = this.movingObjectItemCollider.GetComponent<Rigidbody2D>();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.crusherCoil = this.tr.Find("CrusherCoil").transform;
 		this.crusherCoilCollider = this.crusherCoil.GetComponent<BoxCollider2D>();
 		this.crusherCoilRenderer = this.crusherCoil.transform.Find("CrusherCoilSprite").GetComponent<MeshRenderer>();
-		this.crusherCoilOriginalPosition = this.crusherCoil.transform.position;
-		this.crushSpeed = 12f;
-		this.hasUpdate = true;
-		this.powerBoxShutDown = true;
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

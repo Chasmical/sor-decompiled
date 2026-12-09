@@ -3,9 +3,8 @@ using UnityEngine.Networking;
 
 public class StartingPoint : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.chestMoneyTier = 3;
 		base.Networkinteractable = false;
@@ -13,6 +12,23 @@ public class StartingPoint : ObjectReal
 		this.notRealObject = true;
 		base.NetworkdamageAccumulates = false;
 		base.NetworkdamageThreshold = 30;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private void UNetVersion()

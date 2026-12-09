@@ -158,7 +158,6 @@ public class GasVent : ObjectReal
 		{
 			base.RemoveAgentInterests();
 			this.gc.playfieldObjectDic.Remove(this.UID);
-			this.gc.objectRealDic.Remove(this.objectRealID);
 			this.gc.objectRealList.Remove(this);
 			global::UnityEngine.Object.Destroy(base.gameObject);
 		}

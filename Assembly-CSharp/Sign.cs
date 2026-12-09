@@ -7,9 +7,8 @@ public class Sign : ObjectReal
 	[SyncVar]
 	public int signLocation;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 15;
 		this.dontSpawn = true;
 		if (this.gc.sessionDataBig.curLevelEndless == 1 || this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 7)
@@ -18,6 +17,24 @@ public class Sign : ObjectReal
 		}
 		this.pickUppable = true;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworksignLocation = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

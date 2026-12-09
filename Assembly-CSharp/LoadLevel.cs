@@ -1392,7 +1392,7 @@ public class LoadLevel : MonoBehaviour
 		if (!this.hasSetLevelTheme)
 		{
 			this.hasSetLevelTheme = true;
-			if (this.gc.sessionDataBig.curLevel >= 0 && this.gc.sessionDataBig.curLevel <= 3)
+			if (this.gc.sessionDataBig.curLevel >= 0 && this.gc.sessionDataBig.curLevel <= 3 && !this.gc.debugMode)
 			{
 				this.gc.levelTheme = 0;
 			}
@@ -1564,7 +1564,6 @@ public class LoadLevel : MonoBehaviour
 			{
 				ObjectReal objectReal2 = objectRealListTemp[j];
 				this.gc.playfieldObjectDic.Remove(objectReal2.UID);
-				this.gc.objectRealDic.Remove(objectReal2.objectRealID);
 				this.gc.objectRealList.Remove(objectReal2);
 				this.gc.objectRealListActive.Remove(objectReal2);
 				this.gc.objectRealListAnimator.Remove(objectReal2);
@@ -4315,6 +4314,10 @@ public class LoadLevel : MonoBehaviour
 				RenderSettings.ambientLight = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			}
 			base.StartCoroutine(this.SetRogueVisionLighting());
+		}
+		else
+		{
+			RenderSettings.ambientLight = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		}
 		this.originalLightingRendererColor = RenderSettings.ambientLight;
 		this.originalLightingAmbientColor = GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color;

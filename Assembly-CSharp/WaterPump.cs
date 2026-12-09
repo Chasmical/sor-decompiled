@@ -9,14 +9,33 @@ public class WaterPump : ObjectReal
 
 	public List<Water> lakeList = new List<Water>();
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.destroyIfBetweenWalls = true;
 		this.pickUppable = true;
 		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.lake = null;
+		this.lakeList = new List<Water>();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

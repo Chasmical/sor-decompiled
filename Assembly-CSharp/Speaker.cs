@@ -4,9 +4,8 @@ using UnityEngine.Networking;
 
 public class Speaker : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		base.Networkinteractable = false;
 		this.pickUppable = true;
@@ -14,6 +13,24 @@ public class Speaker : ObjectReal
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

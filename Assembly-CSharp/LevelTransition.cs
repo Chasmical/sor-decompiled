@@ -119,7 +119,6 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.objectRealListWithDestroyed.Clear();
 		this.gc.objectRealList.Clear();
-		this.gc.objectRealDic.Clear();
 		this.gc.objectRealListActive.Clear();
 		this.gc.objectRealListAnimatedSprite.Clear();
 		this.gc.objectRealListAnimator.Clear();

@@ -17,9 +17,8 @@ public class Generator : ObjectReal
 
 	private int animationFrame;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 30;
 		this.noDestroySound = true;
 		this.customShadow = true;
@@ -33,6 +32,27 @@ public class Generator : ObjectReal
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.mustSpawnExplosionOnClients = false;
+		this.animateSpriteID = 0;
+		this.animateSpriteID2 = 0;
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

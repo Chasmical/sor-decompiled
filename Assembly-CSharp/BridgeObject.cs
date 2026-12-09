@@ -13,11 +13,30 @@ public class BridgeObject : ObjectReal
 	[SyncVar]
 	public bool facingNS;
 
+	public void SetVars()
+	{
+		this.notRealObject = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.mySprite = null;
+		this.NetworkhasDir = false;
+		this.NetworkfacingNS = false;
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();
-		this.notRealObject = true;
+		this.SetVars();
 		this.mySprite = base.GetComponent<tk2dSprite>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

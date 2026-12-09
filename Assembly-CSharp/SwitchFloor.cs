@@ -25,9 +25,8 @@ public class SwitchFloor : ObjectReal
 
 	private List<ObjectReal> myTraps = new List<ObjectReal>();
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		base.NetworkfireProof = true;
@@ -38,7 +37,6 @@ public class SwitchFloor : ObjectReal
 		this.collidersDontDisappear = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		base.StartCoroutine(base.FindTraps());
 		this.alwaysVisibleRogueVision = true;
 		if (this.gc.levelType == "Tutorial")
@@ -50,6 +48,32 @@ public class SwitchFloor : ObjectReal
 			this.spawnChanceSpecial = true;
 		}
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.moveNS = false;
+		this.stepCountN = 0;
+		this.stepCountS = 0;
+		this.stepCountE = 0;
+		this.stepCountW = 0;
+		this.originalPosition = Vector3.zero;
+		this.myTraps = new List<ObjectReal>();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()
@@ -207,6 +231,7 @@ public class SwitchFloor : ObjectReal
 		}
 		if (this.gc.levelTheme == 1)
 		{
+			base.NetworkobjectName = "Turret";
 			base.RemoveMe();
 		}
 	}

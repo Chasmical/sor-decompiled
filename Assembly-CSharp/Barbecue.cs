@@ -6,9 +6,8 @@ public class Barbecue : ObjectReal
 {
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 15;
 		this.pickUppable = true;
@@ -17,6 +16,23 @@ public class Barbecue : ObjectReal
 		this.fireDoesntDamage = true;
 		this.canStartFireInObject = true;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	public override void StartFireInObject()

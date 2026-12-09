@@ -27,6 +27,7 @@ public class PoolTable : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

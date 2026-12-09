@@ -24,9 +24,12 @@ public class Pipe : ObjectReal
 
 	private GameObject myBlocker;
 
-	protected override void Awake()
+	private bool foundWall;
+
+	private int stepCount;
+
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 50;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
@@ -38,15 +41,43 @@ public class Pipe : ObjectReal
 		base.NetworkfireProof = true;
 		this.noInterest = true;
 		this.attachedToWall = true;
-		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
+			base.NetworkobjectName = "Pipe";
 			base.RemoveMe();
 		}
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.timeSinceLastBullet = 0f;
+		this.timeSinceLastPipeFire = 0f;
+		this.timeSinceLastPathChange = 0f;
+		this.movementDirection = string.Empty;
+		this.originalPosition = Vector3.zero;
+		this.myBlocker = null;
+		this.foundWall = false;
+		this.stepCount = 0;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -87,36 +118,35 @@ public class Pipe : ObjectReal
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		bool flag = false;
-		int num2 = 0;
-		while (!flag && num2 < 100)
+		while (!this.foundWall && this.stepCount < 100)
 		{
-			num2++;
+			this.stepCount++;
 			Vector2 zero = Vector2.zero;
 			if (this.direction == "E")
 			{
-				zero = new Vector2(this.originalPosition.x + (float)num2 * 0.64f, this.originalPosition.y);
+				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "W")
 			{
-				zero = new Vector2(this.originalPosition.x - (float)num2 * 0.64f, this.originalPosition.y);
+				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "N")
 			{
-				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num2 * 0.64f + 0.08f);
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
 			else if (this.direction == "S")
 			{
-				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
 			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (this.myBlocker != null)
 			{
-				flag = true;
+				this.foundWall = true;
 			}
 		}
-		if (num2 > 6)
+		if (this.stepCount > 6)
 		{
+			this.stepCount = 6;
 		}
 	}
 

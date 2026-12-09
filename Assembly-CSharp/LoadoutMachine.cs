@@ -12,9 +12,8 @@ public class LoadoutMachine : ObjectReal
 
 	public InvDatabase inventory4;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -24,10 +23,39 @@ public class LoadoutMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.inventory1.RevertAllVars();
+		this.inventory2.RevertAllVars();
+		this.inventory3.RevertAllVars();
+		this.inventory4.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
 		this.inventory1 = this.tr.Find("SpecialInventory1").GetComponent<InvDatabase>();
 		this.inventory2 = this.tr.Find("SpecialInventory2").GetComponent<InvDatabase>();
 		this.inventory3 = this.tr.Find("SpecialInventory3").GetComponent<InvDatabase>();
 		this.inventory4 = this.tr.Find("SpecialInventory4").GetComponent<InvDatabase>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
+		this.inventory1.RecycleAwake();
+		this.inventory1.RecycleStart();
+		this.inventory2.RecycleAwake();
+		this.inventory2.RecycleStart();
+		this.inventory3.RecycleAwake();
+		this.inventory3.RecycleStart();
+		this.inventory4.RecycleAwake();
+		this.inventory4.RecycleStart();
 	}
 
 	protected override void Start()

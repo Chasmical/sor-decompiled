@@ -166,11 +166,12 @@ public class BarbedWire : ObjectReal
 		this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
 		this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
 		base.DestroyMe(damagerObject);
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (keyValuePair.Value.objectName == "Door")
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (objectReal.objectName == "Door")
 			{
-				Door door = (Door)keyValuePair.Value;
+				Door door = (Door)objectReal;
 				if (door.locked && door.prisonDoor == this.prisonObject && door.startingChunk == this.startingChunk)
 				{
 					if (door.prisonObject > 0 && !door.prisonWallDown)

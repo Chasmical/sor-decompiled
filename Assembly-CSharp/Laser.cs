@@ -27,9 +27,8 @@ public class Laser : ObjectReal
 
 	public bool clientFoundLaserEmitters;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -39,10 +38,34 @@ public class Laser : ObjectReal
 		this.noWreckage = true;
 		base.NetworkdamageAccumulates = false;
 		base.NetworkfireProof = true;
-		this.lightSprite = base.GetComponentInChildren<LightSprite>();
-		this.lightSprite.Sprite = this.lineLight;
 		this.noDestroySound = true;
 		this.collidersDontDisappear = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.laserEmitter = null;
+		this.laserEmitter2 = null;
+		this.NetworklaserEmitterID = NetworkInstanceId.Invalid;
+		this.NetworklaserEmitter2ID = NetworkInstanceId.Invalid;
+		this.NetworklaserScale = Vector3.zero;
+		this.clientFoundLaserEmitters = false;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.lightSprite = base.GetComponentInChildren<LightSprite>();
+		this.lightSprite.Sprite = this.lineLight;
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

@@ -48,9 +48,8 @@ public class Tube : ObjectReal
 
 	private float conveyorBeltDist;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -64,21 +63,55 @@ public class Tube : ObjectReal
 		this.noInterest = true;
 		this.attachedToWall = true;
 		base.NetworkcantMakeFollowersAttack = true;
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		this.agentsCanMove = true;
 		this.eastLimit = 99999f;
 		this.northLimit = 99999f;
+		this.westLimit = 0f;
+		this.southLimit = 0f;
 		this.objectCollider.enabled = false;
 		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
+			base.NetworkobjectName = "Tube";
 			base.RemoveMe();
 		}
 		this.hasUpdate = true;
 		this.powerBoxShutDown = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.timeSinceLastBullet = 0f;
+		this.timeSinceLastFlamethrowerFire = 0f;
+		this.timeSinceLastPathChange = 0f;
+		this.movementDirection = string.Empty;
+		this.movingDanger = null;
+		this.movingDangerPos = Vector3.zero;
+		this.originalPosition = Vector3.zero;
+		this.myBlocker = null;
+		this.myBlockerMoving1 = null;
+		this.myBlockerMoving2 = null;
+		this.conveyorBeltDist = 0f;
+		base.StopAllCoroutines();
+		base.CancelInvoke();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

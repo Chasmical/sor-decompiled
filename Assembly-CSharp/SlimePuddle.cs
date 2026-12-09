@@ -14,9 +14,8 @@ public class SlimePuddle : ObjectReal
 
 	public Coroutine fireCycleCoroutine;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -28,11 +27,31 @@ public class SlimePuddle : ObjectReal
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
 		this.onShadowLayer = true;
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.usingObjectColliderChild = true;
-		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 		base.SetSDangerousToWalk(true);
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.myFire = null;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

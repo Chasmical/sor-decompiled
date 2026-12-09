@@ -23,9 +23,8 @@ public class Train : ObjectReal
 
 	public static List<Agent> recentlyHitAgents;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -37,13 +36,11 @@ public class Train : ObjectReal
 		base.NetworkdamageThreshold = 50;
 		base.NetworkdamageAccumulates = false;
 		this.noInterest = true;
-		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
 		this.importantToClient = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
-		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		Train.recentlyHitAgents = new List<Agent>();
 		this.ambientAudio = "Train";
 		this.specialCaseAmbient = true;
@@ -52,6 +49,31 @@ public class Train : ObjectReal
 		{
 			base.StartCoroutine(this.SetLightingLater());
 		}
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		string empty = string.Empty;
+		this.NetworkoriginalPosition = Vector3.zero;
+		this.myBlocker = null;
+		this.pathingHelperOriginalPos = Vector3.zero;
+		this.dangerHelperOriginalPos = Vector3.zero;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private IEnumerator SetLightingLater()

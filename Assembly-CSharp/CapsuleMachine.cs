@@ -12,9 +12,8 @@ public class CapsuleMachine : ObjectReal
 
 	public int normalPrice;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.shiftAmountEW = 0.2f;
@@ -24,6 +23,25 @@ public class CapsuleMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkhacked = false;
+		this.NetworknumPurchases = 0;
+		this.normalPrice = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

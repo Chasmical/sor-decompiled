@@ -8,9 +8,8 @@ public class WasteBasket : ObjectReal
 	[SyncVar]
 	public bool itemPlanted;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		base.NetworkdamageThreshold = 15;
 		this.plantable = true;
@@ -20,6 +19,23 @@ public class WasteBasket : ObjectReal
 		{
 			base.Networkinteractable = false;
 		}
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkitemPlanted = false;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

@@ -32,9 +32,8 @@ public class FireballSpitter : ObjectReal
 
 	private static int kRpcRpcSpitFireball = -1125708905;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -48,8 +47,6 @@ public class FireballSpitter : ObjectReal
 		base.NetworkdamageThreshold = 200;
 		base.NetworkdamageAccumulates = false;
 		base.NetworkcantMakeFollowersAttack = true;
-		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
@@ -58,9 +55,37 @@ public class FireballSpitter : ObjectReal
 		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1)
 		{
+			base.NetworkobjectName = "FireballSpitter";
 			base.RemoveMe();
 		}
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.timeSinceLastBullet = 0f;
+		this.timeSinceLastFlamethrowerFire = 0f;
+		this.timeSinceLastPathChange = 0f;
+		this.movementDirection = string.Empty;
+		this.originalPosition = Vector3.zero;
+		this.myBlocker = null;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

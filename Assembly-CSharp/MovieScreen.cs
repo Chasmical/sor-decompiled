@@ -20,9 +20,8 @@ public class MovieScreen : ObjectReal
 
 	private int animationFrame;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.shiftAmountEW = 0.4f;
 		this.shiftAmountN = 0.68f;
@@ -47,6 +46,27 @@ public class MovieScreen : ObjectReal
 		this.doAnimate = true;
 		this.isMovieScreen = true;
 		this.powerBoxShutDown = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.doAnimate = false;
+		this.animateSpriteID = 0;
+		this.animateSpriteID2 = 0;
+		this.isFirstAnimator = false;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

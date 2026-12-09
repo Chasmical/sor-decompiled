@@ -11,13 +11,30 @@ public class Altar : ObjectReal
 
 	public int offeringLimit;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 30;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.offeringLimit = 3;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkofferingsMade = 0;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

@@ -20,9 +20,8 @@ public class SecurityBot : ObjectReal
 
 	public Rigidbody2D movingObjectItemColliderRb;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -43,8 +42,28 @@ public class SecurityBot : ObjectReal
 		this.itemObjectStatusEffect = "Frozen";
 		SecurityBot.recentlyHitAgents = new List<Agent>();
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkrunning = false;
+		this.timeRunning = 0f;
+		this.myCauserAgent = null;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
 		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
 		this.movingObjectItemColliderRb = this.movingObjectItemCollider.GetComponent<Rigidbody2D>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

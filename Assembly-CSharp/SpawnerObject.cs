@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -51,9 +50,10 @@ public class SpawnerObject : Spawner
 			objectRealName = "SlimeBarrel";
 		}
 		int num = 0;
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (keyValuePair.Value.objectName == objectRealName)
+			ObjectReal objectReal2 = this.gc.objectRealList[i];
+			if (objectReal2.objectName == objectRealName)
 			{
 				num++;
 			}
@@ -106,7 +106,6 @@ public class SpawnerObject : Spawner
 			if (text == "No")
 			{
 				this.gc.playfieldObjectDic.Remove(component.UID);
-				this.gc.objectRealDic.Remove(component.objectRealID);
 				this.gc.objectRealList.Remove(component);
 				this.gc.objectRealListActive.Remove(component);
 				this.gc.objectRealListAnimator.Remove(component);
@@ -211,26 +210,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_09DC;
+						goto IL_09B9;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_09DC;
+						goto IL_09B9;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_09DC;
+						goto IL_09B9;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_09DC;
+						goto IL_09B9;
 					}
 				}
 				text2 = "S";
-				IL_09DC:
+				IL_09B9:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -345,7 +344,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0F15;
+							goto IL_0EF2;
 						}
 						if (colliderSize == "Long")
 						{
@@ -356,7 +355,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0F15;
+							goto IL_0EF2;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -370,7 +369,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0F15;
+							goto IL_0EF2;
 						}
 					}
 					if (boxCollider2D != null)
@@ -380,7 +379,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0F15:;
+					IL_0EF2:;
 				}
 				catch
 				{

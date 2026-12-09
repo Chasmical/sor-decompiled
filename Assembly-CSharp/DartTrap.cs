@@ -7,9 +7,8 @@ public class DartTrap : ObjectReal
 {
 	private static int kRpcRpcFireDart = 2147281271;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -28,6 +27,24 @@ public class DartTrap : ObjectReal
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 15;
 		base.NetworkcantMakeFollowersAttack = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

@@ -254,6 +254,7 @@ public class QuestSlot : MonoBehaviour
 		this.agent = this.gc.playerAgent;
 		this.quest = null;
 		this.myQuest = null;
+		this.HideSlotAgent();
 	}
 
 	public void UpdateQuest()

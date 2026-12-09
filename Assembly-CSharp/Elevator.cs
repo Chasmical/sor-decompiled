@@ -8,9 +8,8 @@ public class Elevator : ObjectReal
 	[SyncVar]
 	public int elevatorLocation;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.colliderSize = "Wide";
 		base.NetworkdamageAccumulates = false;
 		base.NetworkdamageThreshold = 100;
@@ -18,6 +17,24 @@ public class Elevator : ObjectReal
 		base.NetworkfireProof = true;
 		this.customShadow = true;
 		this.importantToClient = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkelevatorLocation = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

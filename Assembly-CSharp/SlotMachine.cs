@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -195,12 +194,12 @@ public class SlotMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if (value.objectName == "SlotMachine")
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "SlotMachine")
 				{
-					value.MakeNonFunctional(null);
+					objectReal.MakeNonFunctional(null);
 				}
 			}
 		}

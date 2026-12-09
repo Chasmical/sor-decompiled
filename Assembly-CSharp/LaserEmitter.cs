@@ -40,9 +40,8 @@ public class LaserEmitter : ObjectReal
 
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.faceAwayFromWalls = true;
 		this.shiftTowardWalls = true;
 		this.noInterest = true;
@@ -61,6 +60,34 @@ public class LaserEmitter : ObjectReal
 		base.NetworkcantMakeFollowersAttack = true;
 		this.electronic = true;
 		base.NetworkfireProof = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkemittingLaser = true;
+		this.laser = null;
+		this.otherLaserEmitter = null;
+		this.originalLaserEmitter = null;
+		this.NetworksecurityType = string.Empty;
+		this.NetworkisOtherEmitter = false;
+		this.stepCount = 0;
+		this.NetworklaserID = NetworkInstanceId.Invalid;
+		this.NetworkotherLaserEmitterID = NetworkInstanceId.Invalid;
+		this.NetworkoriginalLaserEmitterID = NetworkInstanceId.Invalid;
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

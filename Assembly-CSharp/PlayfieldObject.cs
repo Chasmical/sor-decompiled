@@ -304,6 +304,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool isObjectReal;
 
+	public bool dontRecycleOrDestroy;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -405,7 +407,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.rogueVisionInvisible = false;
 		this.rogueVisionSeen = false;
 		this.lowInteractionPriority = false;
-		this.ambientAudio = string.Empty;
 		this.specialCaseAmbient = false;
 		this.curPosition = Vector2.zero;
 		this.hasDanger = false;
@@ -1905,7 +1906,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		if (base.CompareTag("ObjectReal"))
 		{
-			this.gc.objectRealDic.Remove(base.GetComponent<ObjectReal>().objectRealID);
 			base.StartCoroutine(this.RemoveObjectRealLate());
 			if (this.spr.CurrentSprite.name == "Clear" && !this.playfieldObjectReal.questChest && !this.playfieldObjectReal.destroyableForQuest && !this.playfieldObjectReal.importantToClient)
 			{
@@ -1949,7 +1949,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!base.CompareTag("ObjectReal"))
 			{
-				goto IL_0553;
+				goto IL_0537;
 			}
 		}
 		try
@@ -1961,7 +1961,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0553:
+		IL_0537:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -2200,7 +2200,6 @@ public class PlayfieldObject : NetworkBehaviour
 		if (base.CompareTag("ObjectReal"))
 		{
 			ObjectReal component = base.GetComponent<ObjectReal>();
-			this.gc.objectRealDic.Remove(component.objectRealID);
 			this.gc.objectRealList.Remove(component);
 			this.gc.objectRealListActive.Remove(component);
 			this.gc.objectRealListAnimator.Remove(component);
@@ -2532,7 +2531,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.objectSprite.curShader[3] = "Off";
 		this.objectSprite.curHighlight[3] = "Off";
 		this.objectSprite.RefreshRenderer();
-		this.gc.objectRealDic.Remove(component.objectRealID);
 		base.StartCoroutine(this.RemoveObjectRealLate());
 		if (this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
 		{

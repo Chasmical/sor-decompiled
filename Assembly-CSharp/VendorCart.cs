@@ -14,9 +14,8 @@ public class VendorCart : ObjectReal
 
 	public int animateSpriteID2;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -27,6 +26,23 @@ public class VendorCart : ObjectReal
 		this.customShadow = true;
 		this.noStrikesIfDestroyed = true;
 		base.Networkinteractable = false;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

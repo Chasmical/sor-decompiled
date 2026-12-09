@@ -11,9 +11,8 @@ public class CloneMachine : ObjectReal
 
 	public int itemLimit;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -25,6 +24,23 @@ public class CloneMachine : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		this.itemLimit = 3;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkitemsCloned = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

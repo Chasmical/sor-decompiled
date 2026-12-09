@@ -71,9 +71,8 @@ public class SecurityCam : ObjectReal
 
 	private int particleShapeTimer;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.numBeams = 8;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
@@ -107,6 +106,44 @@ public class SecurityCam : ObjectReal
 		this.electronic = true;
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.opponent = null;
+		this.stage = 0;
+		this.agentsInView = new List<Agent>();
+		this.turrets = new List<Turret>();
+		this.particles = new List<GameObject>();
+		this.particlesTr = new List<Transform>();
+		this.particleSystems = new List<ParticleSystem>();
+		this.beam = new List<Transform>();
+		this.beamDirHelper = new List<Transform>();
+		this.beamMovement = new List<Movement>();
+		this.beamDirection = new List<int>();
+		this.NetworkinitialRotation = 0f;
+		this.NetworksecurityType = string.Empty;
+		this.agentsPreviouslyInView = false;
+		this.countdownToNoise = 0f;
+		this.spottedSomeone = false;
+		this.NetworkcameraTurningState = 0;
+		this.zRot = 0f;
+		this.pauseTime = 0f;
+		this.rogueVisionOn = false;
+		this.stoppingPointDistance = 0f;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

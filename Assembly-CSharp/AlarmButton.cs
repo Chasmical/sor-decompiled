@@ -17,6 +17,10 @@ public class AlarmButton : ObjectReal
 
 	public static float lockdownTimer;
 
+	public static float lockdownTimerBig;
+
+	public static float lockdownTimerCooldown;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -29,6 +33,8 @@ public class AlarmButton : ObjectReal
 		base.Networkhackable = true;
 		this.noStrikesIfDestroyed = true;
 		AlarmButton.lockdownTimer = 15f;
+		AlarmButton.lockdownTimerBig = 40f;
+		AlarmButton.lockdownTimerCooldown = 0f;
 		base.StartCoroutine(this.RemoveIfNoPoliceBox());
 	}
 
@@ -299,6 +305,10 @@ public class AlarmButton : ObjectReal
 	{
 		if (this.gc.levelTheme == 4)
 		{
+			if (AlarmButton.lockdownTimerCooldown > 0f)
+			{
+				return;
+			}
 			if (this.gc.serverPlayer)
 			{
 				if (this.gc.lockdown)
@@ -308,6 +318,7 @@ public class AlarmButton : ObjectReal
 				else
 				{
 					AlarmButton.lockdownTimer = 15f;
+					AlarmButton.lockdownTimerBig = 40f;
 					if (!this.noLockdown)
 					{
 						this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "DoLockdown");
@@ -379,6 +390,8 @@ public class AlarmButton : ObjectReal
 		{
 			yield return new WaitForSeconds(0.1f);
 			AlarmButton.lockdownTimer -= 0.1f;
+			AlarmButton.lockdownTimerBig -= 0.1f;
+			Debug.LogError(AlarmButton.lockdownTimerBig);
 			keepGoing = false;
 			if (mustKeepGoing)
 			{
@@ -392,7 +405,7 @@ public class AlarmButton : ObjectReal
 					Agent agent = agentList[i];
 					if (agent.agentName == "Cop2" && agent.investigation != 4 && agent.investigation != 0 && !agent.dead)
 					{
-						if (AlarmButton.lockdownTimer > 0f || agent.inCombatRecently)
+						if ((AlarmButton.lockdownTimer > 0f && AlarmButton.lockdownTimerBig > 0f) || agent.inCombatRecently)
 						{
 							keepGoing = true;
 							break;
@@ -411,13 +424,17 @@ public class AlarmButton : ObjectReal
 				firstTick = false;
 			}
 		}
-		while (keepGoing && AlarmButton.lockdownTimer > 0f);
+		while (keepGoing && AlarmButton.lockdownTimer > 0f && AlarmButton.lockdownTimerBig > 0f);
 		this.EndLockdown();
 		yield break;
 	}
 
 	public void EndLockdown()
 	{
+		if (AlarmButton.lockdownTimerBig <= 0f)
+		{
+			base.StartCoroutine(this.LockdownCooldown());
+		}
 		if (this.gc.levelTheme == 4)
 		{
 			if (this.gc.serverPlayer)
@@ -462,6 +479,22 @@ public class AlarmButton : ObjectReal
 			}
 			base.StartCoroutine(this.JustEndedLockdown());
 		}
+	}
+
+	private IEnumerator LockdownCooldown()
+	{
+		AlarmButton.lockdownTimerCooldown = 5f;
+		while (AlarmButton.lockdownTimerCooldown > 0f)
+		{
+			AlarmButton.lockdownTimerCooldown -= 0.1f;
+			if (!this.gc.loadComplete)
+			{
+				AlarmButton.lockdownTimerCooldown = 0f;
+			}
+			yield return new WaitForSeconds(0.1f);
+		}
+		AlarmButton.lockdownTimerCooldown = 0f;
+		yield break;
 	}
 
 	private IEnumerator JustEndedLockdown()

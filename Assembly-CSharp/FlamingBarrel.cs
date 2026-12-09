@@ -6,9 +6,8 @@ public class FlamingBarrel : ObjectReal
 {
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 5;
 		base.Networkinteractable = false;
 		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
@@ -19,6 +18,32 @@ public class FlamingBarrel : ObjectReal
 		this.aimAtObject = true;
 		this.canStartFireInObject = true;
 		this.ambientAudio = "FlamingBarrelCrackle";
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		try
+		{
+			GameObject gameObject = this.tr.Find("LightTemp2(Clone)").gameObject;
+			gameObject.Recycle();
+			gameObject.transform.position = new Vector2(-100f, -100f);
+		}
+		catch
+		{
+		}
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

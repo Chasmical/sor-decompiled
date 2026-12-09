@@ -1606,27 +1606,27 @@ public class Door : ObjectReal
 				}
 			}
 		}
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
-			ObjectReal value = keyValuePair.Value;
-			if (value.startingChunk == this.startingChunk)
+			ObjectReal objectReal = this.gc.objectRealList[l];
+			if (objectReal.startingChunk == this.startingChunk)
 			{
-				TileData tileData2 = this.gc.tileInfo.GetTileData(value.tr.position);
-				if (tileData2.prison > 0 && value != this)
+				TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal.tr.position);
+				if (tileData2.prison > 0 && objectReal != this)
 				{
-					value.NetworkprisonObject = tileData2.prison;
+					objectReal.NetworkprisonObject = tileData2.prison;
 				}
 			}
 		}
-		foreach (KeyValuePair<int, Item> keyValuePair2 in this.gc.itemDic)
+		foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
 		{
-			Item value2 = keyValuePair2.Value;
-			if (value2.startingChunk == this.startingChunk)
+			Item value = keyValuePair.Value;
+			if (value.startingChunk == this.startingChunk)
 			{
-				TileData tileData3 = this.gc.tileInfo.GetTileData(value2.tr.position);
+				TileData tileData3 = this.gc.tileInfo.GetTileData(value.tr.position);
 				if (tileData3.prison > 0)
 				{
-					value2.prisonObject = tileData3.prison;
+					value.prisonObject = tileData3.prison;
 				}
 			}
 		}
@@ -1679,29 +1679,29 @@ public class Door : ObjectReal
 					}
 				}
 			}
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if (value.startingChunk == this.startingChunk && value.prisonObject == this.prisonObject && value != this)
+				ObjectReal objectReal = this.gc.objectRealList[j];
+				if (objectReal.startingChunk == this.startingChunk && objectReal.prisonObject == this.prisonObject && objectReal != this)
 				{
-					value.NetworkprisonObject = 0;
+					objectReal.NetworkprisonObject = 0;
 				}
 			}
-			foreach (KeyValuePair<int, Item> keyValuePair2 in this.gc.itemDic)
+			foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
 			{
-				Item value2 = keyValuePair2.Value;
-				if (value2.startingChunk == this.startingChunk && value2.prisonObject == this.prisonObject)
+				Item value = keyValuePair.Value;
+				if (value.startingChunk == this.startingChunk && value.prisonObject == this.prisonObject)
 				{
-					value2.prisonObject = 0;
+					value.prisonObject = 0;
 				}
 			}
-			for (int j = 0; j < this.gc.loadLevel.levelSizeAxis * 16; j++)
+			for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
 			{
-				for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
+				for (int l = 0; l < this.gc.loadLevel.levelSizeAxis * 16; l++)
 				{
-					if (this.gc.tileInfo.tileArray[j, k].prison == this.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == this.startingChunk)
+					if (this.gc.tileInfo.tileArray[k, l].prison == this.prisonObject && this.gc.tileInfo.tileArray[k, l].chunkID == this.startingChunk)
 					{
-						this.gc.tileInfo.tileArray[j, k].prisonOpened = true;
+						this.gc.tileInfo.tileArray[k, l].prisonOpened = true;
 					}
 				}
 			}
@@ -2235,9 +2235,7 @@ public class Door : ObjectReal
 		{
 			base.DestroyKeyItem("Key");
 		}
-		this.gc.objectRealDic.Remove(this.doorHelper.objectRealID);
 		this.gc.objectRealList.Remove(this.doorHelper);
-		this.gc.objectRealDic.Remove(this.doorHelper2.objectRealID);
 		this.gc.objectRealList.Remove(this.doorHelper2);
 		this.gc.objectRealListActive.Remove(this.doorHelper);
 		this.gc.objectRealListAnimator.Remove(this.doorHelper);

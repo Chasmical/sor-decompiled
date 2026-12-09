@@ -12,9 +12,8 @@ public class Manhole : ObjectReal
 
 	public Hole hole;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -26,9 +25,30 @@ public class Manhole : ObjectReal
 		this.noShadow = true;
 		if (this.gc.levelTheme != 3)
 		{
+			base.NetworkobjectName = "Manhole";
 			base.RemoveMe();
 		}
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkopened = false;
+		this.hole = null;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -13,9 +12,8 @@ public class ATMMachine : ObjectReal
 	[SyncVar]
 	private int advantage;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -24,6 +22,25 @@ public class ATMMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		ATMMachine.numPlays = 0;
+		ATMMachine.numPlaysPossible = 0;
+		this.Networkadvantage = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -177,12 +194,12 @@ public class ATMMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if (value.objectName == "SlotMachine")
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "SlotMachine")
 				{
-					value.MakeNonFunctional(null);
+					objectReal.MakeNonFunctional(null);
 				}
 			}
 		}

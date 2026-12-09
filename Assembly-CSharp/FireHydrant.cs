@@ -25,21 +25,50 @@ public class FireHydrant : ObjectReal
 
 	private GameObject myBlocker;
 
-	protected override void Awake()
+	private bool foundWall;
+
+	private int stepCount;
+
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 30;
 		base.Networkinteractable = false;
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
-		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.aimAtObject = true;
 		this.damageImmediateOnClient = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.timeSinceLastBullet = 0f;
+		this.timeSinceLastPathChange = 0f;
+		this.movementDirection = string.Empty;
+		this.originalPosition = Vector3.zero;
+		this.myBlocker = null;
+		this.foundWall = false;
+		this.stepCount = 0;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -82,48 +111,46 @@ public class FireHydrant : ObjectReal
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		bool flag = false;
-		int num3 = 0;
-		while (!flag && num3 < 100)
+		while (!this.foundWall && this.stepCount < 100)
 		{
-			num3++;
+			this.stepCount++;
 			Vector2 zero = Vector2.zero;
 			if (this.direction == "E")
 			{
-				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.64f, this.originalPosition.y);
+				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "NE")
 			{
-				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.32f, this.originalPosition.y + (float)num3 * 0.32f);
+				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.32f, this.originalPosition.y + (float)this.stepCount * 0.32f);
 			}
 			else if (this.direction == "N")
 			{
-				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num3 * 0.64f + 0.08f);
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
 			else if (this.direction == "NW")
 			{
-				zero = new Vector2(this.originalPosition.x - (float)num3 * 0.32f, this.originalPosition.y + (float)num3 * 0.32f);
+				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.32f, this.originalPosition.y + (float)this.stepCount * 0.32f);
 			}
 			else if (this.direction == "W")
 			{
-				zero = new Vector2(this.originalPosition.x - (float)num3 * 0.64f, this.originalPosition.y);
+				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "SW")
 			{
-				zero = new Vector2(this.originalPosition.x - (float)num3 * 0.32f, this.originalPosition.y - (float)num3 * 0.32f);
+				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.32f, this.originalPosition.y - (float)this.stepCount * 0.32f);
 			}
 			else if (this.direction == "S")
 			{
-				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num3 * 0.64f);
+				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
 			else if (this.direction == "SE")
 			{
-				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.32f, this.originalPosition.y - (float)num3 * 0.32f);
+				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.32f, this.originalPosition.y - (float)this.stepCount * 0.32f);
 			}
 			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (this.myBlocker != null)
 			{
-				flag = true;
+				this.foundWall = true;
 			}
 		}
 		this.SetupDanger();

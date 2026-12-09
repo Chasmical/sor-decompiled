@@ -9,9 +9,8 @@ public class Campfire : ObjectReal
 
 	public Fire myFire;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -23,6 +22,25 @@ public class Campfire : ObjectReal
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
 		base.SetSDangerousToWalk(true);
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.Networkstate = 0;
+		this.myFire = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

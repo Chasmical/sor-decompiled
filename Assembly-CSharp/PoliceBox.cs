@@ -6,9 +6,8 @@ public class PoliceBox : ObjectReal
 {
 	public bool hackedParameters;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -22,6 +21,24 @@ public class PoliceBox : ObjectReal
 		this.electronic = true;
 		base.NetworkfireProof = true;
 		base.NetworkcantMakeFollowersAttack = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.hackedParameters = false;
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

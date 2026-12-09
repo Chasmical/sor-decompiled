@@ -3,9 +3,8 @@ using UnityEngine.Networking;
 
 public class Crate : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.chestMoneyTier = 1;
 		this.chestReal = true;
@@ -14,6 +13,23 @@ public class Crate : ObjectReal
 		base.Networkinteractable = false;
 		this.pickUppable = true;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

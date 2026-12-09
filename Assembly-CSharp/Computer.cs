@@ -30,9 +30,8 @@ public class Computer : ObjectReal
 
 	private int animationFrame;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -51,6 +50,33 @@ public class Computer : ObjectReal
 			base.StartCoroutine(this.DetermineIfCanPoison());
 		}
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.justOpenedDoors = false;
+		this.justUnlockedSafe = false;
+		this.justTurnedOffSecuritySystem = false;
+		this.justTurnedOnSecuritySystem = false;
+		this.openedTutorialDoor = false;
+		this.NetworkcanPoison = false;
+		this.doAnimate = false;
+		this.animateSpriteID = 0;
+		this.animateSpriteID2 = 0;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -132,11 +158,12 @@ public class Computer : ObjectReal
 		base.DetermineButtons();
 		bool flag = false;
 		bool flag2 = false;
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (keyValuePair.Value.objectName == "Door" && !this.justOpenedDoors && (this.startingChunk == keyValuePair.Value.startingChunk || (this.startingSector == keyValuePair.Value.startingSector && this.startingSector != 0)))
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (objectReal.objectName == "Door" && !this.justOpenedDoors && (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0)))
 			{
-				Door door = (Door)keyValuePair.Value;
+				Door door = (Door)objectReal;
 				if (door.wasLocked)
 				{
 					if (!door.open)
@@ -161,11 +188,12 @@ public class Computer : ObjectReal
 		else if (flag || flag2)
 		{
 		}
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair2 in this.gc.objectRealDic)
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
-			if (keyValuePair2.Value != null && keyValuePair2.Value.objectName == "GasVent" && (this.startingChunk == keyValuePair2.Value.startingChunk || (this.startingSector == keyValuePair2.Value.startingSector && this.startingSector != 0)))
+			ObjectReal objectReal2 = this.gc.objectRealList[j];
+			if (objectReal2 != null && objectReal2.objectName == "GasVent" && (this.startingChunk == objectReal2.startingChunk || (this.startingSector == objectReal2.startingSector && this.startingSector != 0)))
 			{
-				GasVent gasVent = (GasVent)keyValuePair2.Value;
+				GasVent gasVent = (GasVent)objectReal2;
 				if (this.interactingAgent.statusEffects.hasTrait("TechExpert") && !gasVent.releasedGas)
 				{
 					this.buttons.Add("ReleaseGas");
@@ -182,32 +210,35 @@ public class Computer : ObjectReal
 		{
 			this.buttons.Add("PoisonWater");
 		}
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.objectRealDic)
+		for (int k = 0; k < this.gc.objectRealList.Count; k++)
 		{
-			if (keyValuePair3.Value.objectName == "TrapDoor" && (this.startingChunk == keyValuePair3.Value.startingChunk || (this.startingSector == keyValuePair3.Value.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			ObjectReal objectReal3 = this.gc.objectRealList[k];
+			if (objectReal3.objectName == "TrapDoor" && (this.startingChunk == objectReal3.startingChunk || (this.startingSector == objectReal3.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 			{
-				TrapDoor trapDoor = (TrapDoor)keyValuePair3.Value;
+				TrapDoor trapDoor = (TrapDoor)objectReal3;
 				this.buttons.Add("OpenTrapDoors");
 				break;
 			}
 		}
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair4 in this.gc.objectRealDic)
+		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
-			if (keyValuePair4.Value.objectName == "Crusher" && (this.startingChunk == keyValuePair4.Value.startingChunk || (this.startingSector == keyValuePair4.Value.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			ObjectReal objectReal4 = this.gc.objectRealList[l];
+			if (objectReal4.objectName == "Crusher" && (this.startingChunk == objectReal4.startingChunk || (this.startingSector == objectReal4.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 			{
-				Crusher crusher = (Crusher)keyValuePair4.Value;
+				Crusher crusher = (Crusher)objectReal4;
 				this.buttons.Add("OperateCrushers");
 				break;
 			}
 		}
 		bool flag3 = false;
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair5 in this.gc.objectRealDic)
+		for (int m = 0; m < this.gc.objectRealList.Count; m++)
 		{
-			if ((this.startingChunk == keyValuePair5.Value.startingChunk || (this.startingSector == keyValuePair5.Value.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
+			ObjectReal objectReal5 = this.gc.objectRealList[m];
+			if ((this.startingChunk == objectReal5.startingChunk || (this.startingSector == objectReal5.startingSector && this.startingSector != 0)) && this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 			{
-				if (keyValuePair5.Value.objectName == "LaserEmitter")
+				if (objectReal5.objectName == "LaserEmitter")
 				{
-					LaserEmitter laserEmitter = (LaserEmitter)keyValuePair5.Value;
+					LaserEmitter laserEmitter = (LaserEmitter)objectReal5;
 					if ((laserEmitter.emittingLaser || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
@@ -219,9 +250,9 @@ public class Computer : ObjectReal
 						flag3 = true;
 					}
 				}
-				else if (keyValuePair5.Value.objectName == "SecurityCam")
+				else if (objectReal5.objectName == "SecurityCam")
 				{
-					if ((keyValuePair5.Value.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
+					if ((objectReal5.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{
 						this.buttons.Add("TurnOffSecuritySystem");
 						flag3 = false;
@@ -238,11 +269,12 @@ public class Computer : ObjectReal
 		{
 			this.buttons.Add("TurnOnSecuritySystem");
 		}
-		foreach (KeyValuePair<int, ObjectReal> keyValuePair6 in this.gc.objectRealDic)
+		for (int n = 0; n < this.gc.objectRealList.Count; n++)
 		{
-			if (keyValuePair6.Value.objectName == "Safe" && !this.justUnlockedSafe && (this.startingChunk == keyValuePair6.Value.startingChunk || (this.startingSector == keyValuePair6.Value.startingSector && this.startingSector != 0)))
+			ObjectReal objectReal6 = this.gc.objectRealList[n];
+			if (objectReal6.objectName == "Safe" && !this.justUnlockedSafe && (this.startingChunk == objectReal6.startingChunk || (this.startingSector == objectReal6.startingSector && this.startingSector != 0)))
 			{
-				Safe safe = (Safe)keyValuePair6.Value;
+				Safe safe = (Safe)objectReal6;
 				if (safe.locked)
 				{
 					this.buttons.Add("UnlockSafe");
@@ -437,11 +469,12 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				if (keyValuePair.Value.objectName == "GasVent" && this.startingChunk == keyValuePair.Value.startingChunk)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "GasVent" && this.startingChunk == objectReal.startingChunk)
 				{
-					GasVent gasVent = (GasVent)keyValuePair.Value;
+					GasVent gasVent = (GasVent)objectReal;
 					gasVent.contents.Add("Poisoned");
 					gasVent.NetworkreleasedGas = true;
 				}
@@ -459,11 +492,12 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				if (keyValuePair.Value.objectName == "GasVent" && this.startingChunk == keyValuePair.Value.startingChunk)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "GasVent" && this.startingChunk == objectReal.startingChunk)
 				{
-					GasVent gasVent = (GasVent)keyValuePair.Value;
+					GasVent gasVent = (GasVent)objectReal;
 					if (!gasVent.stoppedGas)
 					{
 						gasVent.TurnOffGas();
@@ -551,11 +585,12 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				if (keyValuePair.Value.objectName == "Safe" && this.startingChunk == keyValuePair.Value.startingChunk)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "Safe" && this.startingChunk == objectReal.startingChunk)
 				{
-					Safe safe = (Safe)keyValuePair.Value;
+					Safe safe = (Safe)objectReal;
 					safe.UnlockSafe();
 				}
 			}

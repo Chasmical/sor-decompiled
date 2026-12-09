@@ -17,9 +17,8 @@ public class PowerBox : ObjectReal
 
 	private int animationFrame;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = true;
 		base.Networkhackable = true;
 		base.NetworkdamageThreshold = 50;
@@ -30,6 +29,26 @@ public class PowerBox : ObjectReal
 		this.pickUppable = false;
 		this.noStrikesIfHit = true;
 		this.noStrikesIfDestroyed = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.chunksAffected = new List<int>();
+		this.animateSpriteID = 0;
+		this.animateSpriteID2 = 0;
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()

@@ -10,9 +10,8 @@ public class Mine : ObjectReal
 
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -26,6 +25,26 @@ public class Mine : ObjectReal
 		this.electronic = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworksetOff = false;
+		this.savedDamagerObject = null;
+		base.CancelInvoke();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

@@ -304,8 +304,6 @@ public class GameController : MonoBehaviour
 
 	public Dictionary<int, InvItem> invItemDic = new Dictionary<int, InvItem>();
 
-	public Dictionary<int, ObjectReal> objectRealDic = new Dictionary<int, ObjectReal>();
-
 	public List<ObjectReal> objectRealList = new List<ObjectReal>();
 
 	public List<ObjectReal> objectRealListActive = new List<ObjectReal>();

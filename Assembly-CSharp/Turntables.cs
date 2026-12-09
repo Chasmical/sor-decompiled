@@ -12,9 +12,8 @@ public class Turntables : ObjectReal
 
 	public Danger badMusicDanger;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworknoLight = true;
 		this.shiftTowardWalls = true;
 		base.Networkinteractable = true;
@@ -25,6 +24,26 @@ public class Turntables : ObjectReal
 		this.fourDirection = true;
 		this.electronic = true;
 		this.noStrikesIfDestroyed = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.agentsSpun = new List<Agent>();
+		this.badMusicPlaying = false;
+		this.badMusicDanger = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void Interact(Agent agent)

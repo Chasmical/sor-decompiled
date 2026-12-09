@@ -3,9 +3,8 @@ using UnityEngine.Networking;
 
 public class CornStalk : ObjectReal
 {
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.lightAlpha = 64;
 		base.Networkinteractable = false;
 		this.chestMoneyTier = 1;
@@ -20,6 +19,23 @@ public class CornStalk : ObjectReal
 		this.specialDestroySound = "BushDestroy";
 		this.noDamageNoise = true;
 		this.noInterest = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

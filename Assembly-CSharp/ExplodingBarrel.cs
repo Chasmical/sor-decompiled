@@ -5,9 +5,8 @@ public class ExplodingBarrel : ObjectReal
 {
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 5;
@@ -15,6 +14,24 @@ public class ExplodingBarrel : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.dontDestroyImmediateOnClient = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void Interact(Agent agent)

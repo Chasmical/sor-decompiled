@@ -33,9 +33,8 @@ public class Turret : ObjectReal
 
 	private static int kRpcRpcFireGun = 1691583012;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.shiftAmountEW = 0.2f;
@@ -59,6 +58,32 @@ public class Turret : ObjectReal
 		this.electronic = true;
 		this.aimAtObject = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.opponent = null;
+		this.stage = 0;
+		this.timeSinceLastBullet = 0f;
+		this.timeSinceLastFlamethrowerFire = 0f;
+		this.NetworkinitialTurretRotation = 0f;
+		this.agentsWhoObjectHates = new List<Agent>();
+		this.agentsInView = new List<Agent>();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.movement = base.GetComponent<Movement>();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

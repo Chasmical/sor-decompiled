@@ -6,9 +6,8 @@ public class Fireplace : ObjectReal
 {
 	private PlayfieldObject savedDamagerObject;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.NetworkdamageThreshold = 30;
 		base.NetworkdamageAccumulates = false;
 		base.Networkinteractable = false;
@@ -16,6 +15,24 @@ public class Fireplace : ObjectReal
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.faceAwayFromWalls = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.savedDamagerObject = null;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

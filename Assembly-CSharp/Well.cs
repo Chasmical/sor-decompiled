@@ -9,15 +9,33 @@ public class Well : ObjectReal
 
 	public List<Agent> tossedAgents = new List<Agent>();
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = true;
 		base.NetworkdamageThreshold = 30;
 		this.pickUppable = false;
 		this.customShadow = true;
 		base.NetworkfireProof = true;
 		this.customShadow = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.hole = null;
+		this.tossedAgents = new List<Agent>();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

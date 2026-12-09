@@ -7,14 +7,31 @@ public class ExitPoint : ObjectReal
 {
 	public bool waitingForEveryoneFourPlayer;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = false;
 		this.mouseable = false;
 		this.gc.exitPoint = this;
 		base.GetComponent<BoxCollider2D>().enabled = false;
 		this.notRealObject = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)

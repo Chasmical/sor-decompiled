@@ -48,13 +48,16 @@ public class SawBlade : ObjectReal
 
 	public int animateSpriteID2;
 
+	private bool foundWall;
+
+	private int stepCount;
+
 	private float animationCountdown;
 
 	private int animationFrame;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
@@ -65,17 +68,14 @@ public class SawBlade : ObjectReal
 		this.damageOnTouch = true;
 		base.NetworkdamageThreshold = 30;
 		this.noInterest = true;
-		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.movingObject = true;
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
 		this.animates = true;
-		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
-		this.sawBladeTrack = this.tr.Find("SawBladeTrack").transform;
 		if (this.gc.levelTheme != 1)
 		{
+			base.NetworkobjectName = "SawBlade";
 			base.RemoveMe();
 		}
 		if (this.gc.serverPlayer)
@@ -88,6 +88,43 @@ public class SawBlade : ObjectReal
 		this.ambientAudio = "SawBladeRun";
 		this.hasUpdate = true;
 		this.powerBoxShutDown = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.movementDirection = string.Empty;
+		this.agentsCanMove = false;
+		Vector3 zero = Vector3.zero;
+		this.myBlocker = null;
+		this.pathingHelperOriginalPos = Vector3.zero;
+		this.dangerHelperOriginalPos = Vector3.zero;
+		this.NetworksawBladeTrackOriginalPos = Vector3.zero;
+		this.clientCanStartMoving = false;
+		this.NetworknorthLimit = 0f;
+		this.NetworksouthLimit = 0f;
+		this.NetworkeastLimit = 0f;
+		this.NetworkwestLimit = 0f;
+		this.doAnimate = false;
+		this.animateSpriteID = 0;
+		this.animateSpriteID2 = 0;
+		this.foundWall = false;
+		this.stepCount = 0;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.sawBladeTrack = this.tr.Find("SawBladeTrack").transform;
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
 	}
 
 	protected override void Start()
@@ -132,38 +169,36 @@ public class SawBlade : ObjectReal
 		this.movementDirection = this.direction;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		bool flag = false;
-		int num2 = 0;
 		Vector2 vector = Vector2.zero;
-		while (!flag && num2 < 100)
+		while (!this.foundWall && this.stepCount < 100)
 		{
-			num2++;
+			this.stepCount++;
 			vector = Vector2.zero;
 			if (this.direction == "E")
 			{
-				vector = new Vector2(this.originalPosition.x + (float)num2 * 0.64f, this.originalPosition.y);
+				vector = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "W")
 			{
-				vector = new Vector2(this.originalPosition.x - (float)num2 * 0.64f, this.originalPosition.y);
+				vector = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "N")
 			{
-				vector = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num2 * 0.64f + 0.08f);
+				vector = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
 			else if (this.direction == "S")
 			{
-				vector = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
+				vector = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
 			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(vector);
 			if (this.myBlocker != null)
 			{
-				flag = true;
+				this.foundWall = true;
 			}
 		}
-		if (num2 > 6)
+		if (this.stepCount > 6)
 		{
-			num2 = 6;
+			this.stepCount = 6;
 		}
 		if (this.direction == "E")
 		{
@@ -189,7 +224,7 @@ public class SawBlade : ObjectReal
 			this.NetworknorthLimit = this.originalPosition.y;
 			this.NetworksouthLimit = this.southLimit + 0.64f;
 		}
-		this.sawBladeTrack.localScale = new Vector3(1f, (float)num2 + 1f, 1f);
+		this.sawBladeTrack.localScale = new Vector3(1f, (float)this.stepCount + 1f, 1f);
 		this.sawBladeTrack.GetComponent<tk2dSprite>().SetSprite("SawBladeTrack");
 		if (this.direction == "N")
 		{

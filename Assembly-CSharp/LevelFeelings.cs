@@ -171,12 +171,12 @@ public class LevelFeelings : MonoBehaviour
 					}
 				}
 			}
-			foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
+			for (int k = 0; k < this.gc.objectRealList.Count; k++)
 			{
-				ObjectReal value = keyValuePair.Value;
-				if (value.objectName == "Door")
+				ObjectReal objectReal = this.gc.objectRealList[k];
+				if (objectReal.objectName == "Door")
 				{
-					Door door = (Door)value;
+					Door door = (Door)objectReal;
 					if (door.outsideDoor)
 					{
 						door.Lock();
@@ -187,7 +187,7 @@ public class LevelFeelings : MonoBehaviour
 		else if (this.gc.levelFeeling == "Riot")
 		{
 			int num = global::UnityEngine.Random.Range(30, 41);
-			for (int k = 0; k < 35; k++)
+			for (int l = 0; l < 35; l++)
 			{
 				Vector2 vector = Vector2.zero;
 				int num2 = 0;
@@ -208,7 +208,7 @@ public class LevelFeelings : MonoBehaviour
 		else if (this.gc.levelFeeling == "Zombies")
 		{
 			int num3 = global::UnityEngine.Random.Range(25, 36);
-			for (int l = 0; l < num3; l++)
+			for (int m = 0; m < num3; m++)
 			{
 				Vector2 vector2 = Vector2.zero;
 				int num4 = 0;
@@ -243,9 +243,9 @@ public class LevelFeelings : MonoBehaviour
 		}
 		else if (this.gc.levelFeeling == "PlanetOfApes")
 		{
-			for (int m = 0; m < this.gc.agentList.Count; m++)
+			for (int n = 0; n < this.gc.agentList.Count; n++)
 			{
-				Agent agent5 = this.gc.agentList[m];
+				Agent agent5 = this.gc.agentList[n];
 				agent5.agentHitboxScript.chooseSkinColor(agent5.agentName);
 				agent5.agentHitboxScript.chooseHairType(agent5.agentName);
 				agent5.agentHitboxScript.chooseHairColor(agent5.agentName, false);
@@ -260,10 +260,10 @@ public class LevelFeelings : MonoBehaviour
 			agent6.health = 1000f;
 			agent6.SetSpeed(0);
 			agent6.SetDefaultGoal("Idle");
-			for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+			for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
 			{
-				agent6.relationships.SetRelHate(this.gc.playerAgentList[n], 5);
-				this.gc.playerAgentList[n].relationships.SetRelHate(agent6, 5);
+				agent6.relationships.SetRelHate(this.gc.playerAgentList[num7], 5);
+				this.gc.playerAgentList[num7].relationships.SetRelHate(agent6, 5);
 			}
 		}
 		else if (this.gc.levelFeeling == "HarmAtIntervals")
@@ -278,28 +278,28 @@ public class LevelFeelings : MonoBehaviour
 			}
 			else if (this.gc.levelFeeling == "Mines")
 			{
-				int num7 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
-				for (int num8 = 0; num8 < num7; num8++)
+				int num8 = (int)((float)global::UnityEngine.Random.Range(50, 60) * this.gc.loadLevel.levelSizeModifier);
+				for (int num9 = 0; num9 < num8; num9++)
 				{
 					Vector2 vector5 = Vector2.zero;
-					int num9 = 0;
+					int num10 = 0;
 					do
 					{
 						vector5 = this.gc.tileInfo.FindRandLocationGeneral(1f);
-						num9++;
+						num10++;
 					}
-					while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num9 < 100);
-					num9 = 0;
+					while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num10 < 100);
+					num10 = 0;
 					if (vector5 == Vector2.zero)
 					{
 						do
 						{
 							vector5 = this.gc.tileInfo.FindRandLocationGeneral();
-							num9++;
+							num10++;
 						}
-						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num9 < 50);
+						while ((vector5 == Vector2.zero || Vector2.Distance(vector5, this.gc.playerAgent.tr.position) < 5f) && num10 < 50);
 					}
-					ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector5, null, "Mine");
+					ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector5, null, "Mine");
 				}
 			}
 		}

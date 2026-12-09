@@ -25,9 +25,8 @@ public class KillerPlant : ObjectReal
 
 	public bool didBiteAgent;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		base.Networkinteractable = false;
 		this.noInterest = true;
 		base.NetworkdamageThreshold = 30;
@@ -37,19 +36,41 @@ public class KillerPlant : ObjectReal
 		KillerPlant.recentlyHitAgents = new List<Agent>();
 		this.usingObjectColliderChild = true;
 		this.dangerousAttackable = true;
+		this.specialDamageSound = "BulletHitAgent";
+		this.needsObjectCollideStay = true;
+		base.InvokeRepeating("PlantUpdate", 0.01f, 0.1f);
+		base.StartCoroutine(this.WaitForLoadCompleteEarly());
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.snapping = false;
+		this.justBit = false;
+		this.snappingAtAgent = null;
+		base.CancelInvoke();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.plantHeadContainer = this.tr.Find("ExtraSpriteContainer").transform;
 		this.objectCollider = this.plantHeadContainer.Find("ExtraSprite").GetComponent<BoxCollider2D>();
 		this.plantHeadSprite = this.objectCollider.GetComponent<tk2dSprite>();
 		this.plantHeadAnimator = this.plantHeadContainer.GetComponent<Animator>();
 		this.movement = this.tr.Find("VisionHelper").GetComponent<Movement>();
-		this.specialDamageSound = "BulletHitAgent";
-		this.needsObjectCollideStay = true;
 		this.extraSprites.Add(this.objectSprite);
 		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		this.gc.extraObjectSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
-		base.InvokeRepeating("PlantUpdate", 0.01f, 0.1f);
-		base.StartCoroutine(this.WaitForLoadCompleteEarly());
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()

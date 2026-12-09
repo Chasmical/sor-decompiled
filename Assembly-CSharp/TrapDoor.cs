@@ -11,9 +11,8 @@ public class TrapDoor : ObjectReal
 
 	public float openTime;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.OnFloor = true;
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
@@ -28,6 +27,25 @@ public class TrapDoor : ObjectReal
 		base.NetworknoLight = true;
 		this.needsObjectCollideStay = true;
 		this.hasUpdate = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.opened = false;
+		this.openTime = 0f;
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
