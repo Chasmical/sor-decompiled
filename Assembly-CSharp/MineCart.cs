@@ -175,6 +175,7 @@ public class MineCart : ObjectReal
 		danger.GetComponent<GraphUpdateScene>().Apply();
 		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
 		danger.tr.position = this.dangerHelper.tr.position;
+		danger.curPosition = danger.tr.position;
 	}
 
 	public void DangerOff()

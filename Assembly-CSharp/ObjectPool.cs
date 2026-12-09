@@ -190,6 +190,7 @@ public sealed class ObjectPool : MonoBehaviour
 					{
 						GameObject gameObject10 = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
 						gameObject10.transform.position = new Vector2(-100f, -100f);
+						gameObject10.transform.SetParent(transform10);
 						list.Add(gameObject10);
 					}
 				}
@@ -621,6 +622,7 @@ public sealed class ObjectPool : MonoBehaviour
 				obj.GetComponent<LightTemp>().FakeSetInactive();
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);
 				ObjectPool.instance.spawnedObjects.Remove(obj);
+				obj.transform.SetParent(ObjectPool.instance.transform);
 			}
 			else if (prefab.GetComponent<Danger>())
 			{
@@ -683,6 +685,7 @@ public sealed class ObjectPool : MonoBehaviour
 			obj.GetComponent<LightTemp>().FakeSetInactive();
 			ObjectPool.instance.pooledObjects[prefab].Add(obj);
 			ObjectPool.instance.spawnedObjects.Remove(obj);
+			obj.transform.SetParent(ObjectPool.instance.transform);
 		}
 		else
 		{

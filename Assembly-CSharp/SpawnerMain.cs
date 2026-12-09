@@ -1984,6 +1984,7 @@ public class SpawnerMain : MonoBehaviour
 				{
 					Danger danger = this.SpawnDanger(fire3, "Fire", "ChunkSize");
 					danger.tr.position = fire3.startingChunkReal.transform.position;
+					danger.curPosition = danger.tr.position;
 					fire3.danger = danger;
 					fire3.getOut = true;
 				}
@@ -2073,6 +2074,7 @@ public class SpawnerMain : MonoBehaviour
 			try
 			{
 				danger.tr.position = sourceObject.startingChunkReal.transform.position;
+				danger.curPosition = danger.tr.position;
 			}
 			catch
 			{
@@ -2101,6 +2103,7 @@ public class SpawnerMain : MonoBehaviour
 		Danger danger = this.SpawnDanger(bombFalling, "Major", "Huge");
 		bombFalling.danger = null;
 		danger.tr.position = bombFalling.tr.position;
+		danger.curPosition = danger.tr.position;
 		danger.tr.parent = this.gc.dangersNest.transform;
 		danger.timer = 5f;
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)

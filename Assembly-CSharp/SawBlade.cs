@@ -346,6 +346,7 @@ public class SawBlade : ObjectReal
 		this.pathingHelperOriginalPos = this.pathingHelper.transform.position;
 		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
 		danger.tr.position = this.tr.position;
+		danger.curPosition = danger.tr.position;
 		this.pathingHelper.tr.position = this.tr.position;
 	}
 

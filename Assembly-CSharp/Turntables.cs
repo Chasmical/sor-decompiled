@@ -297,6 +297,7 @@ public class Turntables : ObjectReal
 			base.StartCoroutine(this.BadMusicPlayTime(false));
 			this.badMusicDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic1", "ChunkSize");
 			this.badMusicDanger.tr.position = this.startingChunkReal.transform.position;
+			this.badMusicDanger.curPosition = this.badMusicDanger.tr.position;
 		}
 		else
 		{
@@ -367,6 +368,7 @@ public class Turntables : ObjectReal
 			yield return new WaitForSeconds(0.2f);
 			this.badMusicDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic2", "ChunkSize");
 			this.badMusicDanger.tr.position = this.startingChunkReal.transform.position;
+			this.badMusicDanger.curPosition = this.badMusicDanger.tr.position;
 		}
 		yield return new WaitForSeconds(15f);
 		if (this.functional && !this.destroyed)

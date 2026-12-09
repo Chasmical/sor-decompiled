@@ -250,6 +250,7 @@ public class Pipe : ObjectReal
 			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 			danger.GetComponent<GraphUpdateScene>().setTag = 0;
 			danger.GetComponent<GraphUpdateScene>().Apply();
+			danger.curPosition = danger.tr.position;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}

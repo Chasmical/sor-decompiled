@@ -515,6 +515,7 @@ public class Tube : ObjectReal
 				this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 				danger.GetComponent<GraphUpdateScene>().setTag = 0;
 				danger.GetComponent<GraphUpdateScene>().Apply();
+				danger.curPosition = danger.tr.position;
 			}
 			if (this.movingObject)
 			{
@@ -939,6 +940,7 @@ public class Tube : ObjectReal
 				if (this.movingDanger != null)
 				{
 					this.movingDanger.tr.position = this.movingDangerPos;
+					this.movingDanger.curPosition = this.movingDanger.tr.position;
 					this.pathingHelper.tr.position = this.movingDangerPos;
 				}
 			}

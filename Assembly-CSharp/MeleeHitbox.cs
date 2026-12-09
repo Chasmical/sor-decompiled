@@ -459,7 +459,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
-			if (this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp)
+			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible)
 			{
 				if (invItem != null)
 				{
@@ -528,7 +528,7 @@ public class MeleeHitbox : MonoBehaviour
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
 						}
 						this.myMelee.agent.inventory.DontPlayPickupSounds(false);
-						if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned")
+						if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned" && otherAgent.isPlayer == 0)
 						{
 							this.gc.stats.AddToStat(this.myMelee.agent, "StoleItems", 1);
 							this.myMelee.agent.skillPoints.AddPoints("PickpocketPoints");

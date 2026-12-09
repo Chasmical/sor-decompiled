@@ -608,6 +608,21 @@ public class SaveGame : MonoBehaviour
 		catch
 		{
 			Debug.LogError("Error in IsValid2");
+			if (isMultiplayer)
+			{
+				if (!isClient)
+				{
+					this.gc.menuGUI.onlineHostSaveValid = 1;
+				}
+				else
+				{
+					this.gc.menuGUI.onlineClientSaveValid = 1;
+				}
+			}
+			else
+			{
+				this.gc.menuGUI.offlineSaveValid = 1;
+			}
 		}
 	}
 

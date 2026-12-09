@@ -3347,7 +3347,9 @@ public class BrainUpdate : MonoBehaviour
 				this.CancelSearchStaticStateIndicator();
 				this.SwitchGoal(new GoalWalkToExit
 				{
-					myObject = this.tempGoalWalkToExit.myObject
+					myObject = this.tempGoalWalkToExit.myObject,
+					escorting = this.tempGoalWalkToExit.escorting,
+					myFinalDestPosition = this.tempGoalWalkToExit.myFinalDestPosition
 				});
 				this.agent.agentActive = false;
 			}

@@ -275,6 +275,7 @@ public class Crusher : ObjectReal
 		this.UpdateDanger();
 		danger.noFlee = true;
 		this.pathingHelper.GetComponent<BoxCollider2D>().enabled = false;
+		danger.curPosition = danger.tr.position;
 	}
 
 	private IEnumerator ContinuousCrush()

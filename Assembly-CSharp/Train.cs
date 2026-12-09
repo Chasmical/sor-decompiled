@@ -190,6 +190,7 @@ public class Train : ObjectReal
 		danger.GetComponent<GraphUpdateScene>().setTag = 0;
 		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
 		danger.tr.position = this.dangerHelper.tr.position;
+		danger.curPosition = danger.tr.position;
 	}
 
 	public void DangerOff()

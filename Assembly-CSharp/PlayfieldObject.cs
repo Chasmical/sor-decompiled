@@ -3413,6 +3413,7 @@ public class PlayfieldObject : NetworkBehaviour
 		if (!this.tempNoOperating)
 		{
 			bool stoppedOperating = false;
+			bool doOwnCheck = true;
 			float originalTimeToUnlock = myAgent.FindOperatingTime(this, timeToUnlock);
 			timeToUnlock = originalTimeToUnlock;
 			float timeToOwnCheck = 0f;
@@ -3432,6 +3433,10 @@ public class PlayfieldObject : NetworkBehaviour
 			else
 			{
 				this.gc.audioHandler.Play(myAgent, "Operating");
+			}
+			if (barType == "Grilling")
+			{
+				doOwnCheck = false;
 			}
 			myAgent.NetworkisOperating = true;
 			if (!this.gc.serverPlayer)
@@ -3481,48 +3486,51 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						stoppedOperating = true;
 					}
-					timeToUnlock -= Time.deltaTime;
-					timeToOwnCheck -= Time.deltaTime;
-					if (timeToOwnCheck <= 0f)
+					if (doOwnCheck)
 					{
-						if (makeNoise && myAgent.prisoner == 0)
+						timeToUnlock -= Time.deltaTime;
+						timeToOwnCheck -= Time.deltaTime;
+						if (timeToOwnCheck <= 0f)
 						{
-							this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.5f, null, null, myAgent);
-						}
-						if (this.objectName == "Slave")
-						{
-							Agent agent = (Agent)this;
-							if (this.gc.serverPlayer)
+							if (makeNoise && myAgent.prisoner == 0)
 							{
-								base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent.operatingAgent));
+								this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.5f, null, null, myAgent);
 							}
-							else
+							if (this.objectName == "Slave")
 							{
-								myAgent.objectMult.CallCmdOwnCheckSlaveOwners(agent.objectNetID);
-							}
-						}
-						else if (barType == "Enslaving")
-						{
-							Agent agent2 = (Agent)this;
-							this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
-							for (int i = 0; i < this.gc.agentList.Count; i++)
-							{
-								Agent agent3 = this.gc.agentList[i];
-								if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
+								Agent agent = (Agent)this;
+								if (this.gc.serverPlayer)
 								{
-									string rel = agent3.relationships.GetRel(myAgent);
-									if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)
+									base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent.operatingAgent));
+								}
+								else
+								{
+									myAgent.objectMult.CallCmdOwnCheckSlaveOwners(agent.objectNetID);
+								}
+							}
+							else if (barType == "Enslaving")
+							{
+								Agent agent2 = (Agent)this;
+								this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
+								for (int i = 0; i < this.gc.agentList.Count; i++)
+								{
+									Agent agent3 = this.gc.agentList[i];
+									if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
 									{
-										agent3.relationships.SetStrikes(myAgent, 2);
+										string rel = agent3.relationships.GetRel(myAgent);
+										if (rel == "Neutral" && agent3.relationships.RelDic[myAgent.UID].hasLOS)
+										{
+											agent3.relationships.SetStrikes(myAgent, 2);
+										}
 									}
 								}
 							}
+							else if (!myAgent.underBox)
+							{
+								this.gc.OwnCheck(myAgent, this.go, "Operating", 0);
+							}
+							timeToOwnCheck = 0.1f;
 						}
-						else if (!myAgent.underBox)
-						{
-							this.gc.OwnCheck(myAgent, this.go, "Operating", 0);
-						}
-						timeToOwnCheck = 0.1f;
 					}
 					float num2 = timeToUnlock / originalTimeToUnlock;
 					myAgent.operatingBar.dTr.localScale = new Vector3(num2, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);

@@ -208,6 +208,7 @@ public class Jukebox : ObjectReal
 			{
 				this.jukeboxDanger = this.gc.spawnerMain.SpawnDanger(this, "BadMusic2", "ChunkSize");
 				this.jukeboxDanger.tr.position = this.startingChunkReal.transform.position;
+				this.jukeboxDanger.curPosition = this.jukeboxDanger.tr.position;
 			}
 		}
 		else if (isHacked)

@@ -1681,6 +1681,7 @@ public class Door : ObjectReal
 							if (danger != null)
 							{
 								danger.tr.position = this.startingChunkReal.transform.position;
+								danger.curPosition = danger.tr.position;
 							}
 							if (this.gc.percentChance(25) && agent.ownerID == 0 && !agent.dead)
 							{

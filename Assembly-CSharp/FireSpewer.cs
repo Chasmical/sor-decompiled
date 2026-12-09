@@ -478,6 +478,7 @@ public class FireSpewer : ObjectReal
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = this.movingDanger.GetComponent<BoxCollider2D>().transform.position;
 			}
 			this.objectCollider.offset = new Vector2(0f, -0.06f);
+			danger.curPosition = danger.tr.position;
 			if (!this.movingObject)
 			{
 				this.UpdateDanger();
@@ -1043,6 +1044,7 @@ public class FireSpewer : ObjectReal
 				if (this.movingDanger != null)
 				{
 					this.movingDanger.tr.position = this.movingDangerPos;
+					this.movingDanger.curPosition = this.movingDanger.tr.position;
 					this.pathingHelper.tr.position = this.movingDangerPos;
 				}
 			}

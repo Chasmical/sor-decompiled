@@ -174,6 +174,7 @@ public class WaterPump : ObjectReal
 				}
 				Danger danger = this.gc.spawnerMain.SpawnDanger(this.lakeList[0], "Water", "ChunkSize");
 				danger.tr.position = this.startingChunkReal.transform.position;
+				danger.curPosition = danger.tr.position;
 			}
 		}
 		else if (this.operatingItem.invItemName.Contains("Syringe") || this.operatingItem.invItemName == "Cocktail")

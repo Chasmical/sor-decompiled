@@ -1628,7 +1628,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && !this.agent.warZoneAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 			{
 				Agent agent = this.gc.spawnerMain.SpawnAgent(this.agent.tr.position, this.agent, "ShapeShifter", "SecretShapeshifter", this.agent);
 			}
@@ -1644,8 +1644,16 @@ public class StatusEffects : MonoBehaviour
 		this.agent.Networktripped = false;
 		this.agent.jumped = false;
 		this.agent.walking = false;
-		this.agent.objectMult.chargingSpecialLunge = false;
-		this.agent.objectMult.chargingSpecialCharge = false;
+		if (this.agent.objectMult.chargingSpecialLunge)
+		{
+			this.agent.objectMult.chargingSpecialLunge = false;
+			this.gc.audioHandler.FadeOnClients(this.agent, "LungePrepare");
+		}
+		if (this.agent.objectMult.chargingSpecialCharge)
+		{
+			this.agent.objectMult.chargingSpecialCharge = false;
+			this.gc.audioHandler.Stop(this.agent, "ChargePrepare");
+		}
 		this.agent.electrocuted = false;
 		if (this.agent.underWater)
 		{
