@@ -12403,7 +12403,7 @@ public class Agent : PlayfieldObject
 
 	private void OnCollisionEnter2D(Collision2D other)
 	{
-		if (this.wallDestroyDetector.rb.simulated && this.go.layer != 10)
+		if ((this.wallDestroyDetector.rb.simulated || this.oma.mindControlled) && this.go.layer != 10)
 		{
 			if (other.collider.CompareTag("Wall"))
 			{
