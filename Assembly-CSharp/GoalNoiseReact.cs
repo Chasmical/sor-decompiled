@@ -481,5 +481,6 @@ public class GoalNoiseReact : Goal
 		this.agent.answeringDoor = false;
 		this.agent.Networkdancing = false;
 		this.agent.SetTraversable("Normal");
+		this.agent.pathfindingAI.DoMustChangeDirection();
 	}
 }

@@ -461,6 +461,7 @@ public class Gun : MonoBehaviour
 	public void AimGun()
 	{
 		InvItem equippedWeapon = this.agent.inventory.equippedWeapon;
+		float z = this.gunContainerTr.eulerAngles.z;
 		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 		{
 			this.agent.agentSpriteContainer.rotation = Quaternion.identity;
@@ -471,8 +472,8 @@ public class Gun : MonoBehaviour
 			}
 			else if (this.agent.target.AttackTowardTarget())
 			{
-				this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
-				this.agent.tr.eulerAngles = new Vector3(0f, 0f, this.gunContainerTr.eulerAngles.z + 90f);
+				this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.tr.eulerAngles.z);
+				this.agent.tr.eulerAngles = new Vector3(0f, 0f, z + 90f);
 				this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 			}
@@ -491,7 +492,7 @@ public class Gun : MonoBehaviour
 				this.gunAnim.SetInteger("Dir", aimAngleString);
 			}
 			this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, num);
-			this.agent.movement.RotateToAngle(this.gunContainerTr.eulerAngles.z);
+			this.agent.movement.RotateToAngle(z);
 		}
 		else if (this.agent.isPlayer > 0 && !this.agent.outOfControl && !this.agent.localPlayer)
 		{
@@ -515,12 +516,12 @@ public class Gun : MonoBehaviour
 		{
 			if (!this.agent.dead)
 			{
-				if (this.agent.mostRecentGoal == "Flee")
+				if (this.agent.mostRecentGoalCode == goalType.Flee)
 				{
 					if (this.agent.combat.inGunRange && this.agent.combat.canSee)
 					{
 						this.fleeingAndCanFire = 1f;
-						if (this.agent.opponent != null)
+						if (this.agent.hasOpponent)
 						{
 							this.gunContainerMovement.RotateToObject(this.agent.opponent.gameObject);
 						}
@@ -542,17 +543,18 @@ public class Gun : MonoBehaviour
 			int aimAngleString3 = this.GetAimAngleString(this.tr.eulerAngles.z);
 			this.gunAnim.SetInteger("Dir", aimAngleString3);
 		}
-		if (this.gunContainerTr.eulerAngles.z > 91f && this.gunContainerTr.eulerAngles.z < 271f)
+		if (z > 91f && z < 271f)
 		{
 			this.gunContainerTr.localScale = new Vector3(1f, -1f, 1f);
 		}
 		else
 		{
-			this.gunContainerTr.localScale = new Vector3(1f, 1f, 1f);
+			this.gunContainerTr.localScale = Vector3.one;
 		}
 		if (this.agent.agentSpriteTransform.localScale.x > 0.65f && this.agent.agentSpriteTransform.localScale.x < 0.67f)
 		{
-			this.gunContainerTr.localScale = new Vector3(this.gunContainerTr.localScale.x * this.agent.melee.diminutiveScale.x, this.gunContainerTr.localScale.y * this.agent.melee.diminutiveScale.y, 1f);
+			Vector3 localScale = this.gunContainerTr.localScale;
+			this.gunContainerTr.localScale = new Vector3(localScale.x * this.agent.melee.diminutiveScale.x, localScale.y * this.agent.melee.diminutiveScale.y, 1f);
 		}
 	}
 
@@ -892,6 +894,7 @@ public class Gun : MonoBehaviour
 			{
 				Bullet bullet5 = this.spawnBullet("LeafBlower", invItem, bulletNetID, false);
 				bullet = bullet5;
+				bullet.needsOnTriggerStay = true;
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.05f);
 				this.SubtractBullets(1, invItem);
@@ -978,6 +981,8 @@ public class Gun : MonoBehaviour
 		this.meshRenderer.enabled = true;
 		this.meshRendererArm1.enabled = true;
 		this.meshRendererArm2.enabled = true;
+		this.gunAnim.enabled = true;
+		this.gunContainerAnim.enabled = true;
 		this.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = false;
 		this.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = false;
 		this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
@@ -990,6 +995,8 @@ public class Gun : MonoBehaviour
 		this.meshRenderer.enabled = false;
 		this.meshRendererArm1.enabled = false;
 		this.meshRendererArm2.enabled = false;
+		this.gunAnim.enabled = false;
+		this.gunContainerAnim.enabled = false;
 		this.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
 		this.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = true;
 		this.visibleTime = 0f;
@@ -1003,9 +1010,9 @@ public class Gun : MonoBehaviour
 	public float FindWeaponAngleGamepad()
 	{
 		float num = 0.19f;
-		float axis = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetAxis("MoveXJ");
-		float axis2 = this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetAxis("MoveYJ");
-		Vector2 vector = new Vector2(axis, axis2);
+		float num2 = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
+		float num3 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
+		Vector2 vector = new Vector2(num2, num3);
 		if (vector.magnitude < num)
 		{
 			vector = Vector2.zero;
@@ -1014,10 +1021,10 @@ public class Gun : MonoBehaviour
 		{
 			vector = vector.normalized * ((vector.magnitude - num) / (1f - num));
 		}
-		float num2 = Mathf.Atan2(vector.x, vector.y);
+		float num4 = Mathf.Atan2(vector.x, vector.y);
 		if (vector.magnitude >= num)
 		{
-			return -num2 * 57.29578f + 90f;
+			return -num4 * 57.29578f + 90f;
 		}
 		return this.agent.tr.eulerAngles.z;
 	}
@@ -1137,7 +1144,7 @@ public class Gun : MonoBehaviour
 				this.holdingAttack = false;
 				this.mainGUI.invInterface.justThrewItem = false;
 			}
-			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.gc.playerControl.keyCheckHeld("Attack", this.agent) && this.holdingAttack)
+			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.holdingAttack && this.gc.playerControl.keyCheckHeld("Attack", this.agent))
 			{
 				flag = true;
 			}
@@ -1149,7 +1156,7 @@ public class Gun : MonoBehaviour
 			}
 			if (this.thrownItemTarget != null)
 			{
-				if (this.agent.inventory.equippedWeapon.itemType == "WeaponThrown" && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead)
+				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead)
 				{
 					if (!this.agent.mainGUI.showingInterface && (float)this.agent.inventory.equippedWeapon.throwDistance < Vector2.Distance(this.agent.tr.position, this.mainGUI.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition)))
 					{
@@ -1206,14 +1213,14 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.weaponCooldown -= Time.deltaTime;
 		}
-		if ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.visibleGun == null && !this.agent.dead && this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile" && this.agent.mostRecentGoal == "Battle")
+		if ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.visibleGun == null && !this.agent.dead && this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && this.agent.mostRecentGoalCode == goalType.Battle)
 		{
 			this.ShowGun();
 		}
 		if (this.visibleTime > 0f)
 		{
 			this.visibleTime -= Time.deltaTime;
-			if (this.visibleTime <= 0f || this.agent.inventory.equippedWeapon != this.visibleGun || ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.agent.mostRecentGoal != "Battle" && this.agent.mostRecentGoal != "Flee" && this.agent.mostRecentGoal != "RobotFollow"))
+			if (this.visibleTime <= 0f || this.agent.inventory.equippedWeapon != this.visibleGun || ((this.agent.isPlayer == 0 || this.agent.outOfControl) && this.agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.RobotFollow))
 			{
 				this.HideGun();
 			}
@@ -1222,18 +1229,15 @@ public class Gun : MonoBehaviour
 		{
 			this.mainGUI.invInterface.TargetAnywhere(this.agent.target.tr.position, flag);
 		}
-		if (this.gc.playerControl.keyCheck("Interact", this.agent) && !this.agent.ghost && this.agent.controllerType != "Keyboard" && !this.mainGUI.showingInterface)
+		if (!this.agent.ghost && this.agent.controllerType != "Keyboard" && !this.mainGUI.showingInterface)
 		{
-			if (this.mainGUI.invInterface.thrownItem != null)
+			if (this.mainGUI.invInterface.thrownItem != null && this.gc.playerControl.keyCheck("Interact", this.agent))
 			{
 				this.ThrowItem();
 			}
-			if (this.agent.target != null)
+			if (this.agent.target != null && this.gc.playerControl.keyCheck("Interact", this.agent))
 			{
 				this.TargetObject();
-			}
-			if (this.agent.target != null && this.agent.controllerType != "Keyboard")
-			{
 				this.mainGUI.invInterface.TargetAnywhere(this.agent.target.tr.position, true);
 			}
 		}
@@ -1253,20 +1257,9 @@ public class Gun : MonoBehaviour
 		{
 			base.enabled = false;
 		}
-		else if (this.agent.brain.active)
+		else if (this.agent.brain.active && this.meshRenderer.enabled && Time.timeScale != 0f)
 		{
-			if (this.meshRenderer.enabled && Time.timeScale != 0f)
-			{
-				this.AimGun();
-			}
-			if (this.tr.eulerAngles.z >= 22.5f && this.tr.eulerAngles.z < 157.5f)
-			{
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agent.spr.transform.position.z + 0.0001f);
-			}
-			else
-			{
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agent.spr.transform.position.z - 0.0001f);
-			}
+			this.AimGun();
 		}
 		this.dontAttackOneFrame = false;
 	}

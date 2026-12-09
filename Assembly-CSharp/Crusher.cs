@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -33,6 +32,8 @@ public class Crusher : ObjectReal
 	private List<PlayfieldObject> myCollisionObjects = new List<PlayfieldObject>();
 
 	public Collider2D movingObjectItemCollider;
+
+	public Rigidbody2D movingObjectItemColliderRb;
 
 	private float crushSpeed;
 
@@ -78,6 +79,7 @@ public class Crusher : ObjectReal
 		base.NetworkdamageAccumulates = false;
 		this.collidersDontDisappear = true;
 		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
+		this.movingObjectItemColliderRb = this.movingObjectItemCollider.GetComponent<Rigidbody2D>();
 		base.NetworkcantMakeFollowersAttack = true;
 		this.agentsCanMove = true;
 		this.timeToNextstate = this.state0Time;
@@ -199,13 +201,6 @@ public class Crusher : ObjectReal
 		this.objectCollider.offset = new Vector2(0f, -0.06f);
 		this.UpdateDanger();
 		danger.noFlee = true;
-		danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-		danger.GetComponent<GraphUpdateScene>().Apply();
-		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
-		danger.GetComponent<GraphUpdateScene>().setTag = 0;
-		danger.GetComponent<GraphUpdateScene>().Apply();
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		this.pathingHelper.GetComponent<BoxCollider2D>().enabled = false;
 	}
 
@@ -259,7 +254,6 @@ public class Crusher : ObjectReal
 
 	private void UpdateDanger()
 	{
-		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
 	}
 
@@ -484,6 +478,7 @@ public class Crusher : ObjectReal
 			this.NetworkcontinuousState = 2;
 			this.timeSinceLastPathChange = 0f;
 			this.timeToNextstate = this.state1Time;
+			this.SimulateRb(true, true);
 			this.crushing = true;
 			this.state = 1;
 			this.damageOnTouch = true;
@@ -508,14 +503,12 @@ public class Crusher : ObjectReal
 		this.noBrokenSprite = true;
 		this.NetworkcontinuousState = 1;
 		this.timeToNextstate = this.state0Time;
+		this.SimulateRb(false, true);
 		this.crushing = false;
 		try
 		{
 			if (!this.continuous)
 			{
-				this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-				this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
-				this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 				this.dangerHelper.danger.DestroyMe(false);
 			}
 		}
@@ -549,6 +542,7 @@ public class Crusher : ObjectReal
 	{
 		this.StopCrushing();
 		base.DestroyMe();
+		this.SimulateRb(false, true);
 	}
 
 	public bool MustStop(Agent myAgent)
@@ -558,24 +552,26 @@ public class Crusher : ObjectReal
 			return false;
 		}
 		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		Vector3 position = myAgent.agentHelperTr.position;
+		Vector3 position2 = myAgent.tr.position;
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x - 0.96f)
+			if (position.x > this.curPosition.x && position2.x < this.curPosition.x - 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x + 0.96f)
+			if (position.x < this.curPosition.x && position2.x > this.curPosition.x + 0.96f)
 			{
 				return true;
 			}
 		}
 		else
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y - 0.96f)
+			if (position.y > this.curPosition.y && position2.y < this.curPosition.y - 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y + 0.96f)
+			if (position.y < this.curPosition.y && position2.y > this.curPosition.y + 0.96f)
 			{
 				return true;
 			}
@@ -613,20 +609,34 @@ public class Crusher : ObjectReal
 		}
 	}
 
+	public override void SimulateRb(bool isSimulated, bool changeStatus)
+	{
+		if (changeStatus)
+		{
+			this.simulatedRb = isSimulated;
+		}
+		this.movingObjectItemColliderRb.simulated = isSimulated;
+		if (!isSimulated)
+		{
+			this.movingObjectItemColliderRb.Sleep();
+		}
+		if (this.collidersDontDisappearActiveObject && !this.destroying && !this.destroyed)
+		{
+			this.rb.simulated = isSimulated;
+			this.objectSprite.rb.simulated = true;
+		}
+		else
+		{
+			this.rb.simulated = isSimulated;
+			this.objectSprite.rb.simulated = false;
+			this.rb.Sleep();
+			this.objectSprite.rb.Sleep();
+		}
+	}
+
 	public override void ObjectUpdate()
 	{
-		if (this.direction == "N")
-		{
-			this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f, (this.originalPosition.y + this.tr.position.y) / 2f - 0.16f, this.tr.position.z - 0.001f);
-		}
-		else if (this.direction == "E")
-		{
-			this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f - 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
-		}
-		else if (this.direction == "W")
-		{
-			this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f + 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
-		}
+		Vector3 vector = this.tr.position;
 		if (this.gc.serverPlayer && this.continuous && this.gc.loadComplete && !this.destroyed && !this.destroying && this.functional)
 		{
 			bool flag = false;
@@ -639,13 +649,15 @@ public class Crusher : ObjectReal
 				}
 				else if (this.timeToNextstate <= this.state0Time - 0.2f && !this.agentsCanMove)
 				{
-					for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+					List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+					for (int i = 0; i < colliderList.Count; i++)
 					{
-						if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+						Collider2D collider2D = colliderList[i];
+						if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 						{
-							Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-							component.SetTempDontMove(false);
-							component.tempRun = true;
+							Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+							agent.SetTempDontMove(false);
+							agent.tempRun = true;
 						}
 					}
 					this.agentsCanMove = true;
@@ -658,18 +670,23 @@ public class Crusher : ObjectReal
 				if (this.timeSinceLastPathChange <= 0f || flag)
 				{
 					this.timeSinceLastPathChange = 0.2f;
-					for (int j = 0; j < this.dangerHelper.danger.colliderList.Count; j++)
+					if (this.dangerHelper != null)
 					{
-						if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[j] != null && this.dangerHelper.danger.colliderList[j].CompareTag("AgentSprite"))
+						List<Collider2D> colliderList2 = this.dangerHelper.danger.colliderList;
+						for (int j = 0; j < colliderList2.Count; j++)
 						{
-							Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
-							if (this.MustStop(component2))
+							Collider2D collider2D2 = colliderList2[j];
+							if (collider2D2 != null && collider2D2.CompareTag("AgentSprite"))
 							{
-								component2.SetTempDontMove(true);
-							}
-							else
-							{
-								component2.SetTempDontMove(false);
+								Agent agent2 = collider2D2.GetComponent<ObjectSprite>().agent;
+								if (this.MustStop(agent2))
+								{
+									agent2.SetTempDontMove(true);
+								}
+								else
+								{
+									agent2.SetTempDontMove(false);
+								}
 							}
 						}
 					}
@@ -684,7 +701,7 @@ public class Crusher : ObjectReal
 		{
 			if (this.state == 1)
 			{
-				Vector2 vector = new Vector2(0f, 0f);
+				Vector2 vector2 = Vector2.zero;
 				string direction = this.direction;
 				if (direction != null)
 				{
@@ -696,26 +713,28 @@ public class Crusher : ObjectReal
 							{
 								if (direction == "W")
 								{
-									vector -= Vector2.right;
+									vector2 -= Vector2.right;
 								}
 							}
 							else
 							{
-								vector += Vector2.right;
+								vector2 += Vector2.right;
 							}
 						}
 						else
 						{
-							vector -= Vector2.up;
+							vector2 -= Vector2.up;
 						}
 					}
 					else
 					{
-						vector += Vector2.up;
+						vector2 += Vector2.up;
 					}
 				}
-				this.tr.Translate(vector * Time.deltaTime * this.crushSpeed);
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				this.tr.Translate(vector2 * Time.deltaTime * this.crushSpeed);
+				vector = this.tr.position;
+				this.tr.position = new Vector3(vector.x, vector.y, -2f + vector.y * 100f / 100000f);
+				vector = this.tr.position;
 				this.dangerHelper.tr.position = this.dangerHelperPosition;
 				string direction2 = this.direction;
 				if (direction2 != null)
@@ -728,9 +747,10 @@ public class Crusher : ObjectReal
 							{
 								if (direction2 == "W")
 								{
-									if (this.tr.position.x <= this.finalPosition.x)
+									if (vector.x <= this.finalPosition.x)
 									{
 										this.tr.position = this.finalPosition;
+										vector = this.tr.position;
 										this.state = 2;
 										this.damageOnTouch = false;
 										this.gc.audioHandler.Stop(this, "PushTrap");
@@ -738,27 +758,30 @@ public class Crusher : ObjectReal
 									}
 								}
 							}
-							else if (this.tr.position.x >= this.finalPosition.x)
+							else if (vector.x >= this.finalPosition.x)
 							{
 								this.tr.position = this.finalPosition;
+								vector = this.tr.position;
 								this.state = 2;
 								this.damageOnTouch = false;
 								this.gc.audioHandler.Stop(this, "PushTrap");
 								this.gc.audioHandler.Play(this, "PushTrapHitWall");
 							}
 						}
-						else if (this.tr.position.y <= this.finalPosition.y)
+						else if (vector.y <= this.finalPosition.y)
 						{
 							this.tr.position = this.finalPosition;
+							vector = this.tr.position;
 							this.state = 2;
 							this.damageOnTouch = false;
 							this.gc.audioHandler.Stop(this, "PushTrap");
 							this.gc.audioHandler.Play(this, "PushTrapHitWall");
 						}
 					}
-					else if (this.tr.position.y >= this.finalPosition.y)
+					else if (vector.y >= this.finalPosition.y)
 					{
 						this.tr.position = this.finalPosition;
+						vector = this.tr.position;
 						this.state = 2;
 						this.damageOnTouch = false;
 						this.gc.audioHandler.Stop(this, "PushTrap");
@@ -767,18 +790,18 @@ public class Crusher : ObjectReal
 				}
 				if (this.direction == "N")
 				{
-					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f, (this.originalPosition.y + this.tr.position.y) / 2f - 0.16f, this.tr.position.z - 0.001f);
-					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.y - this.originalPosition.y) / 0.64f + 0.64f, 1f);
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + vector.x) / 2f, (this.originalPosition.y + vector.y) / 2f - 0.16f, vector.z - 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (vector.y - this.originalPosition.y) / 0.64f + 0.64f, 1f);
 				}
 				else if (this.direction == "E")
 				{
-					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f - 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
-					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f + 0.96f, 1f);
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + vector.x) / 2f - 0.16f, (this.originalPosition.y + vector.y) / 2f, vector.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (vector.x - this.originalPosition.x) / 0.64f + 0.96f, 1f);
 				}
 				else if (this.direction == "W")
 				{
-					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f + 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
-					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f - 0.96f, 1f);
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + vector.x) / 2f + 0.16f, (this.originalPosition.y + vector.y) / 2f, vector.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (vector.x - this.originalPosition.x) / 0.64f - 0.96f, 1f);
 				}
 				if (this.direction == "N" || this.direction == "S")
 				{
@@ -804,14 +827,14 @@ public class Crusher : ObjectReal
 					{
 						if (playfieldObject.playfieldObjectType == "Agent")
 						{
-							Agent agent = (Agent)playfieldObject;
+							Agent agent3 = (Agent)playfieldObject;
 						}
 					}
 				}
 			}
 			else if (this.state == 3)
 			{
-				Vector2 vector2 = new Vector2(0f, 0f);
+				Vector2 vector3 = Vector2.zero;
 				string direction3 = this.direction;
 				if (direction3 != null)
 				{
@@ -823,26 +846,28 @@ public class Crusher : ObjectReal
 							{
 								if (direction3 == "W")
 								{
-									vector2 += Vector2.right;
+									vector3 += Vector2.right;
 								}
 							}
 							else
 							{
-								vector2 -= Vector2.right;
+								vector3 -= Vector2.right;
 							}
 						}
 						else
 						{
-							vector2 += Vector2.up;
+							vector3 += Vector2.up;
 						}
 					}
 					else
 					{
-						vector2 -= Vector2.up;
+						vector3 -= Vector2.up;
 					}
 				}
-				this.tr.Translate(vector2 * Time.deltaTime * this.crushSpeed);
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				this.tr.Translate(vector3 * Time.deltaTime * this.crushSpeed);
+				vector = this.tr.position;
+				this.tr.position = new Vector3(vector.x, vector.y, -2f + vector.y * 100f / 100000f);
+				vector = this.tr.position;
 				this.dangerHelper.tr.position = this.dangerHelperPosition;
 				string direction4 = this.direction;
 				if (direction4 != null)
@@ -855,45 +880,49 @@ public class Crusher : ObjectReal
 							{
 								if (direction4 == "W")
 								{
-									if (this.tr.position.x >= this.originalPosition.x)
+									if (vector.x >= this.originalPosition.x)
 									{
 										this.tr.position = this.originalPosition;
+										vector = this.tr.position;
 										this.state = 0;
 									}
 								}
 							}
-							else if (this.tr.position.x <= this.originalPosition.x)
+							else if (vector.x <= this.originalPosition.x)
 							{
 								this.tr.position = this.originalPosition;
+								vector = this.tr.position;
 								this.state = 0;
 							}
 						}
-						else if (this.tr.position.y >= this.originalPosition.y)
+						else if (vector.y >= this.originalPosition.y)
 						{
 							this.tr.position = this.originalPosition;
+							vector = this.tr.position;
 							this.state = 0;
 						}
 					}
-					else if (this.tr.position.y <= this.originalPosition.y)
+					else if (vector.y <= this.originalPosition.y)
 					{
 						this.tr.position = this.originalPosition;
+						vector = this.tr.position;
 						this.state = 0;
 					}
 				}
 				if (this.direction == "N")
 				{
-					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f, (this.originalPosition.y + this.tr.position.y) / 2f - 0.16f, this.tr.position.z - 0.001f);
-					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.y - this.originalPosition.y) / 0.64f + 0.64f, 1f);
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + vector.x) / 2f, (this.originalPosition.y + vector.y) / 2f - 0.16f, vector.z - 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (vector.y - this.originalPosition.y) / 0.64f + 0.64f, 1f);
 				}
 				else if (this.direction == "E")
 				{
-					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f - 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
-					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f + 0.96f, 1f);
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + vector.x) / 2f - 0.16f, (this.originalPosition.y + vector.y) / 2f, vector.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (vector.x - this.originalPosition.x) / 0.64f + 0.96f, 1f);
 				}
 				else if (this.direction == "W")
 				{
-					this.crusherCoil.position = new Vector3((this.originalPosition.x + this.tr.position.x) / 2f + 0.16f, (this.originalPosition.y + this.tr.position.y) / 2f, this.tr.position.z + 0.001f);
-					this.crusherCoil.localScale = new Vector3(1f, (this.tr.position.x - this.originalPosition.x) / 0.64f - 0.96f, 1f);
+					this.crusherCoil.position = new Vector3((this.originalPosition.x + vector.x) / 2f + 0.16f, (this.originalPosition.y + vector.y) / 2f, vector.z + 0.001f);
+					this.crusherCoil.localScale = new Vector3(1f, (vector.x - this.originalPosition.x) / 0.64f - 0.96f, 1f);
 				}
 				if (this.direction == "N" || this.direction == "S")
 				{

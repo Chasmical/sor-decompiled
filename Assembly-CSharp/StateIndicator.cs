@@ -55,6 +55,8 @@ public class StateIndicator : MonoBehaviour
 
 	public bool fakeActive;
 
+	public bool previouslyOnCamera;
+
 	private bool awoken;
 
 	private bool doTempAwake;
@@ -99,6 +101,7 @@ public class StateIndicator : MonoBehaviour
 
 	private void OnEnable()
 	{
+		this.previouslyOnCamera = false;
 		if (this.doTempAwake)
 		{
 			return;
@@ -136,6 +139,7 @@ public class StateIndicator : MonoBehaviour
 			this.highVolumeSpr = this.gr.stateIndicators[7];
 			this.tr = base.transform;
 			this.image = base.transform.GetChild(0).GetComponent<Image>();
+			this.image.enabled = false;
 			this.setupStateIndicator = true;
 		}
 	}
@@ -153,7 +157,21 @@ public class StateIndicator : MonoBehaviour
 				myAnim = "NoAnim";
 			}
 		}
-		this.image.enabled = true;
+		if (this.playfieldObject != null)
+		{
+			if (this.playfieldObject.onCamera)
+			{
+				this.image.enabled = true;
+			}
+			else
+			{
+				this.image.enabled = false;
+			}
+		}
+		else
+		{
+			this.image.enabled = true;
+		}
 		this.animator.Play("NoAnim", -1, 0f);
 		this.curAnim = myAnim;
 		if (this.gc.multiplayerMode)
@@ -333,7 +351,22 @@ public class StateIndicator : MonoBehaviour
 		{
 			return;
 		}
-		this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
-		this.tr.localScale = new Vector3(1f, 1f, 1f);
+		if (this.playfieldObject.onCamera)
+		{
+			if (!this.previouslyOnCamera)
+			{
+				this.image.enabled = true;
+				this.animator.enabled = true;
+				this.previouslyOnCamera = true;
+			}
+			this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
+			this.tr.localScale = new Vector3(1f, 1f, 1f);
+		}
+		else if (this.previouslyOnCamera)
+		{
+			this.image.enabled = false;
+			this.animator.enabled = false;
+			this.previouslyOnCamera = false;
+		}
 	}
 }

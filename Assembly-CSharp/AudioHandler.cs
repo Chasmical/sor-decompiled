@@ -977,20 +977,25 @@ public class AudioHandler : MonoBehaviour
 
 	public void Stop(PlayfieldObject playfieldObject, string clipName)
 	{
-		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
+		for (int i = 0; i < soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName == clipName && this.gc.soundHelperList[i].playfieldObject == playfieldObject)
+			SoundHelper soundHelper = soundHelperList[i];
+			if (soundHelper.clipName == clipName && soundHelper.playfieldObject == playfieldObject)
 			{
-				this.gc.soundHelperList[i].clipLength = -1f;
+				soundHelper.clipLength = -1f;
 				this.soundsPlaying.Remove(clipName);
-				this.soundsPlayingRecently.Remove(clipName);
-				if (this.gc.soundHelperList[i].playOnStop != string.Empty && this.gc.soundHelperList[i].fadeOut < 0f)
+				if (soundHelper.currentTime < 0.1f)
 				{
-					this.Play(playfieldObject, this.gc.soundHelperList[i].playOnStop);
+					this.soundsPlayingRecently.Remove(clipName);
 				}
-				if (!this.gc.soundHelperList[i].destroying)
+				if (soundHelper.playOnStop != string.Empty && soundHelper.fadeOut < 0f)
 				{
-					this.gc.soundHelperList[i].go.Recycle();
+					this.Play(playfieldObject, soundHelper.playOnStop);
+				}
+				if (!soundHelper.destroying)
+				{
+					soundHelper.go.Recycle();
 				}
 			}
 		}
@@ -998,20 +1003,22 @@ public class AudioHandler : MonoBehaviour
 
 	public void StopObjectSounds(PlayfieldObject playfieldObject)
 	{
-		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
+		for (int i = 0; i < soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].playfieldObject == playfieldObject)
+			SoundHelper soundHelper = soundHelperList[i];
+			if (soundHelper.playfieldObject == playfieldObject)
 			{
-				this.gc.soundHelperList[i].clipLength = -1f;
-				this.soundsPlaying.Remove(this.gc.soundHelperList[i].clipName);
-				this.soundsPlayingRecently.Remove(this.gc.soundHelperList[i].clipName);
-				if (this.gc.soundHelperList[i].playOnStop != string.Empty && this.gc.soundHelperList[i].fadeOut < 0f)
+				soundHelper.clipLength = -1f;
+				this.soundsPlaying.Remove(soundHelper.clipName);
+				this.soundsPlayingRecently.Remove(soundHelper.clipName);
+				if (soundHelper.playOnStop != string.Empty && soundHelper.fadeOut < 0f)
 				{
-					this.Play(playfieldObject, this.gc.soundHelperList[i].playOnStop);
+					this.Play(playfieldObject, soundHelper.playOnStop);
 				}
-				if (!this.gc.soundHelperList[i].destroying)
+				if (!soundHelper.destroying)
 				{
-					this.gc.soundHelperList[i].go.Recycle();
+					soundHelper.go.Recycle();
 				}
 			}
 		}
@@ -1035,24 +1042,29 @@ public class AudioHandler : MonoBehaviour
 
 	public void Fade(PlayfieldObject playfieldObject, string clipName)
 	{
-		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
+		for (int i = 0; i < soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].clipName == clipName && this.gc.soundHelperList[i].playfieldObject == playfieldObject)
+			SoundHelper soundHelper = soundHelperList[i];
+			if (soundHelper.clipName == clipName && soundHelper.playfieldObject == playfieldObject)
 			{
-				if (this.gc.soundHelperList[i].playOnStop != string.Empty)
+				if (soundHelper.playOnStop != string.Empty)
 				{
-					this.gc.soundHelperList[i].clipLength = -1f;
+					soundHelper.clipLength = -1f;
 					this.soundsPlaying.Remove(clipName);
-					this.soundsPlayingRecently.Remove(clipName);
-					this.Play(playfieldObject, this.gc.soundHelperList[i].playOnStop);
-					if (!this.gc.soundHelperList[i].destroying)
+					if (soundHelper.currentTime < 0.1f)
 					{
-						this.gc.soundHelperList[i].go.Recycle();
+						this.soundsPlayingRecently.Remove(clipName);
+					}
+					this.Play(playfieldObject, soundHelper.playOnStop);
+					if (!soundHelper.destroying)
+					{
+						soundHelper.go.Recycle();
 					}
 				}
-				else if (this.gc.soundHelperList[i].fadeOut == -1f)
+				else if (soundHelper.fadeOut == -1f)
 				{
-					this.gc.soundHelperList[i].fadeOut = 0f;
+					soundHelper.fadeOut = 0f;
 				}
 			}
 		}
@@ -1077,16 +1089,18 @@ public class AudioHandler : MonoBehaviour
 
 	public void StopSoundsOnDeath(PlayfieldObject myObject)
 	{
-		for (int i = 0; i < this.gc.soundHelperList.Count; i++)
+		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
+		for (int i = 0; i < soundHelperList.Count; i++)
 		{
-			if (this.gc.soundHelperList[i].playfieldObject == myObject && this.gc.soundHelperList[i].stopOnDeath)
+			SoundHelper soundHelper = soundHelperList[i];
+			if (soundHelper.playfieldObject == myObject && soundHelper.stopOnDeath)
 			{
-				this.gc.soundHelperList[i].clipLength = -1f;
-				this.soundsPlaying.Remove(this.gc.soundHelperList[i].clipName);
-				this.soundsPlayingRecently.Remove(this.gc.soundHelperList[i].clipName);
-				if (!this.gc.soundHelperList[i].destroying)
+				soundHelper.clipLength = -1f;
+				this.soundsPlaying.Remove(soundHelper.clipName);
+				this.soundsPlayingRecently.Remove(soundHelper.clipName);
+				if (!soundHelper.destroying)
 				{
-					this.gc.soundHelperList[i].go.Recycle();
+					soundHelper.go.Recycle();
 				}
 			}
 		}
@@ -2148,22 +2162,14 @@ public class AudioHandler : MonoBehaviour
 					break;
 				}
 			}
-			bool flag11 = false;
-			for (int k = 0; k < this.audioClipList.Count; k++)
-			{
-				if (this.audioClipList[k] == text)
-				{
-					flag11 = true;
-					break;
-				}
-			}
+			bool flag11 = true;
 			if ((!flag10 && flag11) || flag9)
 			{
 				bool flag12 = true;
 				bool flag13 = false;
-				for (int l = 0; l < this.soundsPlaying.Count; l++)
+				for (int k = 0; k < this.soundsPlaying.Count; k++)
 				{
-					if (this.soundsPlaying[l] == text)
+					if (this.soundsPlaying[k] == text)
 					{
 						flag13 = true;
 						break;
@@ -2171,9 +2177,9 @@ public class AudioHandler : MonoBehaviour
 				}
 				if (flag5 && flag13)
 				{
-					for (int m = 0; m < this.gc.soundHelperList.Count; m++)
+					for (int l = 0; l < this.gc.soundHelperList.Count; l++)
 					{
-						if (this.gc.soundHelperList[m].playfieldObject == playfieldObject && this.gc.soundHelperList[m].clipName == clipName && this.gc.soundHelperList[m].fadeOut == -1f)
+						if (this.gc.soundHelperList[l].playfieldObject == playfieldObject && this.gc.soundHelperList[l].clipName == clipName && this.gc.soundHelperList[l].fadeOut == -1f)
 						{
 							flag12 = false;
 						}
@@ -2181,9 +2187,9 @@ public class AudioHandler : MonoBehaviour
 				}
 				if (num3 > 0f)
 				{
-					for (int n = 0; n < this.gc.soundHelperList.Count; n++)
+					for (int m = 0; m < this.gc.soundHelperList.Count; m++)
 					{
-						if (this.gc.soundHelperList[n].playfieldObject == playfieldObject && this.gc.soundHelperList[n].clipName == clipName && this.gc.soundHelperList[n].fadeOut == -1f && this.gc.soundHelperList[n].delayBeforeOthersCanPlay > 0f)
+						if (this.gc.soundHelperList[m].playfieldObject == playfieldObject && this.gc.soundHelperList[m].clipName == clipName && this.gc.soundHelperList[m].fadeOut == -1f && this.gc.soundHelperList[m].delayBeforeOthersCanPlay > 0f)
 						{
 							flag12 = false;
 						}

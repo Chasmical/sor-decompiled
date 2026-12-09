@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,10 +9,14 @@ public class Fader : MonoBehaviour
 
 	public Image myImage;
 
-	private void Start()
+	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.myImage = base.GetComponent<Image>();
+		if (base.name == "Fader2")
+		{
+			base.GetComponent<Animator>().enabled = false;
+		}
 	}
 
 	public void SkipCinematic()
@@ -21,41 +26,59 @@ public class Fader : MonoBehaviour
 
 	public void FadeIn()
 	{
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().speed = 2.5f;
 		base.GetComponent<Animator>().Play("FadeIn", -1, 0f);
+		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
+		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsOpened", 0, 0f);
 	}
 
 	public void FadeOut()
 	{
 		this.AddLetterboxSides();
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().speed = 2.5f;
 		base.GetComponent<Animator>().Play("FadeOut", 0, 0f);
 	}
 
 	public void CurtainsOpen()
 	{
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().speed = 2.5f;
 		base.GetComponent<Animator>().Play("FadeInFake", -1, 0f);
+		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
+		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsOpen", 0, 0f);
 	}
 
 	public void CurtainsClose()
 	{
 		this.AddLetterboxSides();
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().speed = 2.5f;
 		base.GetComponent<Animator>().Play("FadeOutFake", -1, 0f);
+		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
+		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsClose", 0, 0f);
 	}
 
 	public void GiantExplosionFade()
 	{
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
 		base.GetComponent<Animator>().Play("GiantExplosionFade", 0, 0f);
 	}
 
 	public void FadedIn()
 	{
 		this.RemoveLetterboxSides();
+		this.gc.mainGUI.fader.GetComponent<Animator>().enabled = false;
+		this.gc.mainGUI.fader.GetComponent<Canvas>().enabled = false;
 	}
 
 	public void FadedOut()
@@ -63,8 +86,17 @@ public class Fader : MonoBehaviour
 		this.AddLetterboxSides();
 		this.gc.audioHandler.StopAllSounds();
 		base.StartCoroutine(this.gc.mainGUI.proTip.SetProTipLevelEnd());
+		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
+		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
 		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
 		this.gc.mainTimeScale = 1f;
+	}
+
+	public void FadeSplit()
+	{
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
+		base.GetComponent<Animator>().Play("FadeSplit", 0, 0f);
 	}
 
 	public void RemoveLetterboxSides()
@@ -175,5 +207,27 @@ public class Fader : MonoBehaviour
 				}
 			}
 		}
+	}
+
+	private IEnumerator StopFaderAnimLate()
+	{
+		yield return new WaitForSeconds(2f);
+		this.gc.mainGUI.fader.GetComponent<Animator>().enabled = false;
+		this.gc.mainGUI.fader.GetComponent<Canvas>().enabled = false;
+		yield break;
+	}
+
+	public void StopAnim()
+	{
+		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = false;
+		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = false;
+	}
+
+	private IEnumerator StopCurtainsAnimLate()
+	{
+		yield return new WaitForSeconds(2f);
+		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = false;
+		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = false;
+		yield break;
 	}
 }

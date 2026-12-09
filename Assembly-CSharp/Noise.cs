@@ -327,7 +327,7 @@ public class Noise : PlayfieldObject
 			for (int k = 0; k < activeBrainAgentList.Count; k++)
 			{
 				Agent agent = activeBrainAgentList[k];
-				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && agent.curTileData.floorMaterial != string.Empty)
+				if (agent.startingChunk == door.startingChunk && door.owner == agent.ownerID && !agent.dead && agent.curTileData.floorMaterial != floorMaterialType.None)
 				{
 					float num5 = Vector2.Distance(agent.tr.position, door.tr.position);
 					if (agent.questGiverQuest != null || agent.questEnderQuest != null)
@@ -353,7 +353,7 @@ public class Noise : PlayfieldObject
 			for (int l = 0; l < activeBrainAgentList2.Count; l++)
 			{
 				Agent agent2 = activeBrainAgentList2[l];
-				if (agent2.startingChunk == window2.startingChunk && window2.owner == agent2.ownerID && window2.prisonObject == agent2.prisoner && (!agent2.sleeping || this.volume >= 3f || !(this.type2 == "RapOnWindow")) && !agent2.dead && agent2.curTileData.floorMaterial != string.Empty)
+				if (agent2.startingChunk == window2.startingChunk && window2.owner == agent2.ownerID && window2.prisonObject == agent2.prisoner && (!agent2.sleeping || this.volume >= 3f || !(this.type2 == "RapOnWindow")) && !agent2.dead && agent2.curTileData.floorMaterial != floorMaterialType.None)
 				{
 					float num7 = Vector2.Distance(agent2.tr.position, window2.tr.position);
 					float num8 = Vector2.Distance(agent2.tr.position, windowHelper2.tr.position);

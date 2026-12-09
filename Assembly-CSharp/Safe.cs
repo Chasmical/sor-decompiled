@@ -201,7 +201,17 @@ public class Safe : ObjectReal
 
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
-		return this.locked && (myItem.invItemName == "SafeBuster" || myItem.invItemName == "SafeCrackingTool" || (myItem.invItemName == "SafeCombination" && myItem.chunks.Contains(this.startingChunk)));
+		if (this.locked && myItem.canBeUsedOnSafe)
+		{
+			for (int i = 0; i < myItem.chunks.Count; i++)
+			{
+				if (myItem.chunks[i] == this.startingChunk)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	public override void FinishedOperating()

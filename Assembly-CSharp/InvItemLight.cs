@@ -64,6 +64,18 @@ public class InvItemLight
 
 	public bool startingItem;
 
+	public bool canBeUsedOnDoor;
+
+	public bool canBeUsedOnWindow;
+
+	public bool canBeUsedOnSafe;
+
+	public bool canBeUsedOnComputer;
+
+	public bool isKey;
+
+	public bool isSafeCombination;
+
 	public bool rapidFire;
 
 	public bool noRefills;

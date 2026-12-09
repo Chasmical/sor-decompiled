@@ -12,6 +12,8 @@ public class ArcadeGUI : MonoBehaviour
 
 	public Agent agent;
 
+	public Canvas canvas;
+
 	public string gameState;
 
 	private float countdownTime;
@@ -52,6 +54,7 @@ public class ArcadeGUI : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
+		this.canvas = base.GetComponent<Canvas>();
 		this.pressStartHolder = this.tr.Find("PressStart").gameObject;
 		this.continueHolder = this.tr.Find("Continue").gameObject;
 		this.characterSelectHolder = this.tr.Find("CharacterSelect").gameObject;
@@ -327,7 +330,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.inactivePlayer = true;
 		this.agent.disappearedArcade = true;
 		this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1] = false;
-		this.agent.invisible = true;
+		this.agent.SetInvisible(true);
 		this.agent.statusEffects.Disappear(true);
 		this.agent.Networkdead = true;
 		this.gc.playerAgentList.Remove(this.agent);
@@ -392,7 +395,7 @@ public class ArcadeGUI : MonoBehaviour
 		{
 			this.agent.SetOverHole(false);
 			this.agent.NetworkfellInHole = false;
-			this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
+			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 		}
 		this.agent.cantShowHealthBar = 1f;
 		this.agent.objectSprite.SetRenderer("Off");
@@ -523,7 +526,7 @@ public class ArcadeGUI : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.agent == null)
+		if (this.agent == null || !this.canvas.enabled)
 		{
 			return;
 		}

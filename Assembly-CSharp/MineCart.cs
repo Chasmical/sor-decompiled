@@ -127,32 +127,35 @@ public class MineCart : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		base.SetMustStopAgentHelperPos(myAgent, this.direction);
 		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger")
 		{
 			return false;
 		}
+		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		Vector3 position = myAgent.agentHelperTr.position;
+		Vector3 position2 = myAgent.tr.position;
+		this.curPosition = this.tr.position;
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)
+			if (this.curPosition.x - position2.x > 0.5f || this.curPosition.x - position2.x < -0.5f)
 			{
-				if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
+				if (position.x > this.curPosition.x && position2.x < this.curPosition.x)
 				{
 					return true;
 				}
-				if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x)
+				if (position.x < this.curPosition.x && position2.x > this.curPosition.x)
 				{
 					return true;
 				}
 			}
 		}
-		else if (this.tr.position.y - myAgent.tr.position.y > 0.5f || this.tr.position.y - myAgent.tr.position.y < -0.5f)
+		else if (this.curPosition.y - position2.y > 0.5f || this.curPosition.y - position2.y < -0.5f)
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y)
+			if (position.y > this.curPosition.y && position2.y < this.curPosition.y)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y)
+			if (position.y < this.curPosition.y && position2.y > this.curPosition.y)
 			{
 				return true;
 			}
@@ -303,7 +306,7 @@ public class MineCart : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		Vector2 vector = new Vector2(0f, 0f);
+		Vector2 vector = Vector2.zero;
 		string text = this.movementDirection;
 		if (text != null)
 		{
@@ -334,10 +337,12 @@ public class MineCart : ObjectReal
 			}
 		}
 		this.tr.Translate(vector * Time.deltaTime * 10f);
-		this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+		Vector3 vector2 = this.tr.position;
+		this.tr.position = new Vector3(vector2.x, vector2.y, -2f + vector2.y * 100f / 100000f);
+		vector2 = this.tr.position;
 		if (this.movementDirection == "E")
 		{
-			if (this.tr.position.x >= 115.2f)
+			if (vector2.x >= 115.2f)
 			{
 				this.tr.position = this.originalPosition;
 				if (this.fire != null)
@@ -346,7 +351,7 @@ public class MineCart : ObjectReal
 				}
 			}
 		}
-		else if (this.movementDirection == "W" && this.tr.position.x <= -12.799999f)
+		else if (this.movementDirection == "W" && vector2.x <= -12.799999f)
 		{
 			this.tr.position = this.originalPosition;
 			if (this.fire != null)
@@ -356,18 +361,20 @@ public class MineCart : ObjectReal
 		}
 		if (this.gc.serverPlayer && !this.destroyed && !this.destroying && this.dangerHelper.danger != null)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			for (int i = 0; i < colliderList.Count; i++)
 			{
-				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				Collider2D collider2D = colliderList[i];
+				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					if (this.MustStop(component))
+					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					if (this.MustStop(agent))
 					{
-						component.SetTempDontMove(true);
+						agent.SetTempDontMove(true);
 					}
 					else
 					{
-						component.SetTempDontMove(false);
+						agent.SetTempDontMove(false);
 					}
 				}
 			}

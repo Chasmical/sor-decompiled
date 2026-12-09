@@ -53,7 +53,7 @@ public class GoalFleeDanger : Goal
 		}
 		else if (this.danger.dangerType == "Targeted" && this.agent.ownerID == 0 && this.agent.startingChunk == this.danger.startingChunk && this.gc.levelShape == 0 && (this.agent.defaultGoal == "Idle" || this.agent.defaultGoal == "CuriousObject" || this.agent.defaultGoal == "Guard"))
 		{
-			this.agent.defaultGoal = "WanderFar";
+			this.agent.SetDefaultGoal("WanderFar");
 		}
 		if (!flag)
 		{

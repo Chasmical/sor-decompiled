@@ -100,7 +100,7 @@ public class GoalDoJob : Goal
 		}
 		else if (this.assignedPos != Vector3.zero && this.agent.blockedByDoor == null && this.agent.finalDestPosition == Vector3.zero)
 		{
-			this.agent.finalDestPosition = this.assignedPos;
+			this.agent.SetFinalDestPosition(this.assignedPos);
 		}
 	}
 

@@ -383,11 +383,11 @@ public class Tutorial : MonoBehaviour
 		this.gc.playerAgent.statusEffects.Reappear();
 		yield return new WaitForSeconds(1f);
 		this.tutorialAgent.Networkinteractable = false;
-		this.tutorialAgent.finalDestPosition = new Vector2(56.4f, 37.5f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(56.4f, 37.5f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
-		this.gc.playerAgent.finalDestPosition = new Vector2(56.4f, 36.2f);
-		this.gc.playerAgent.finalDestObject = null;
+		this.gc.playerAgent.SetFinalDestPosition(new Vector2(56.4f, 36.2f));
+		this.gc.playerAgent.SetFinalDestObject(null);
 		this.gc.playerAgent.pathing = 1;
 		yield return new WaitForSeconds(0.5f);
 		base.StartCoroutine(this.FirstDialogue2AgentWalkAfter());
@@ -568,8 +568,8 @@ public class Tutorial : MonoBehaviour
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_RetrieveItemB_1", "Dialogue") + "  " + this.gc.nameDB.GetName("Tut_RetrieveItem_2", "Dialogue")));
 		}
 		this.tutorialPart = "RetrieveFromChest";
-		this.tutorialAgent.finalDestPosition = new Vector2(55.5f, 38.6f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(55.5f, 38.6f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
 		yield break;
 	}
@@ -596,8 +596,8 @@ public class Tutorial : MonoBehaviour
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_OpenDoor", "Dialogue")));
 		}
 		this.tutorialPart = "OpenDoor";
-		this.tutorialAgent.finalDestPosition = new Vector2(55.5f, 40.5f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(55.5f, 40.5f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
 		yield break;
 	}
@@ -681,8 +681,8 @@ public class Tutorial : MonoBehaviour
 			yield return null;
 		}
 		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_Combustion_6", "Dialogue")));
-		this.gc.playerAgent.finalDestPosition = new Vector2(50f, 40.5f);
-		this.gc.playerAgent.finalDestObject = null;
+		this.gc.playerAgent.SetFinalDestPosition(new Vector2(50f, 40.5f));
+		this.gc.playerAgent.SetFinalDestObject(null);
 		this.gc.playerAgent.pathing = 1;
 		base.StartCoroutine(this.PlayerWalkDuringCombustion());
 		while (!this.gc.dialogueBox.finished)
@@ -1122,8 +1122,8 @@ public class Tutorial : MonoBehaviour
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_OpenRedDoor", "Dialogue")));
 		}
 		this.tutorialPart = "OpenRedDoor";
-		this.tutorialAgent.finalDestPosition = new Vector2(32.1f, 55.9f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(32.1f, 55.9f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
 		yield break;
 	}
@@ -1458,8 +1458,8 @@ public class Tutorial : MonoBehaviour
 		}
 		this.tutorialPart = "UseKeyOnDoor";
 		this.beatUpAgent.SayDialogue("BeatUpAgentFinished");
-		this.tutorialAgent.finalDestPosition = new Vector2(41.7f, 61.6f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(41.7f, 61.6f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
 		yield break;
 	}
@@ -1494,8 +1494,8 @@ public class Tutorial : MonoBehaviour
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_LoseHealth", "Dialogue")));
 		}
 		this.tutorialPart = "LoseHealth";
-		this.tutorialAgent.finalDestPosition = new Vector2(43.4f, 62.9f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(43.4f, 62.9f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
 		yield break;
 	}
@@ -2003,8 +2003,8 @@ public class Tutorial : MonoBehaviour
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_CompleteMission", "Dialogue")));
 		}
 		this.tutorialPart = "CompleteMission";
-		this.tutorialAgent.finalDestPosition = new Vector2(43.4f, 70.4f);
-		this.tutorialAgent.finalDestObject = null;
+		this.tutorialAgent.SetFinalDestPosition(new Vector2(43.4f, 70.4f));
+		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
 		yield break;
 	}

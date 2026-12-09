@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
@@ -465,12 +466,14 @@ public class FireHydrant : ObjectReal
 		}
 		if (this.gc.serverPlayer)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			for (int i = 0; i < colliderList.Count; i++)
 			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				Collider2D collider2D = colliderList[i];
+				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.pathfindingAI.rePath = true;
+					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					agent.pathfindingAI.rePath = true;
 				}
 			}
 		}
@@ -513,13 +516,15 @@ public class FireHydrant : ObjectReal
 		this.gc.audioHandler.Fade(this, "WaterFire");
 		if (this.gc.serverPlayer)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			for (int i = 0; i < colliderList.Count; i++)
 			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				Collider2D collider2D = colliderList[i];
+				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.tempRun = false;
+					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.tempRun = false;
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;

@@ -78,6 +78,10 @@ public class QuestMarker : NetworkBehaviour
 
 	public Vector3 objectPos;
 
+	public Animator animator;
+
+	public bool previouslyOnCamera;
+
 	public int missionMarker;
 
 	public int missionComplete;
@@ -120,14 +124,37 @@ public class QuestMarker : NetworkBehaviour
 
 	public bool rescuePart2;
 
+	public questStatusType curQuestStatusCode;
+
+	public bool previousPlayerSeen;
+
+	public bool previousDiscovered;
+
+	public bool specialQuestCheck;
+
+	public bool colorVis;
+
+	public bool colorInvis;
+
+	public bool isHomeBaseMarker;
+
+	public bool hasRogueVision;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
 		this.go = base.gameObject;
+		this.animator = base.GetComponent<Animator>();
+		this.animator.enabled = false;
 		this.mySprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
 		this.gc.questMarkerList.Add(this);
+		this.curQuestStatusCode = questStatusType.None;
+		if (this.gc.challenges.Contains("RogueVision"))
+		{
+			this.hasRogueVision = true;
+		}
 	}
 
 	private void Start()
@@ -329,6 +356,8 @@ public class QuestMarker : NetworkBehaviour
 			this.mySprite.color = this.invis;
 			this.smallImage.color = this.invis;
 			this.smallImage2.color = this.invis;
+			this.colorVis = false;
+			this.colorInvis = true;
 			if (this.questMarkerText != null)
 			{
 				this.questMarkerText.canvasGroup.alpha = 0f;
@@ -336,8 +365,11 @@ public class QuestMarker : NetworkBehaviour
 		}
 		if (this.homeBaseMarkerType != string.Empty && this.homeBaseMarkerType != null)
 		{
+			this.isHomeBaseMarker = true;
 			this.mySprite.SetSprite(this.targetSpriteYellow);
 			this.mySprite.color = this.vis;
+			this.colorVis = true;
+			this.colorInvis = false;
 			this.smallImage.sprite = this.targetSmallYellow;
 			this.smallImage2.sprite = this.targetSmallYellow;
 			this.questMarkerText.myText.color = this.orangeish;
@@ -392,14 +424,14 @@ public class QuestMarker : NetworkBehaviour
 			if (!(this.gc.playerAgent == null))
 			{
 				bool flag = false;
-				if (this.gc.challenges.Contains("RogueVision") && this.quest == null)
+				if (this.hasRogueVision && this.quest == null)
 				{
 					if (this.myObject.rogueVisionSeen || this.playerSeen)
 					{
 						flag = true;
 					}
 				}
-				else if (Vector2.Distance(this.gc.playerAgent.transform.position, base.transform.position) < this.visDistance || this.playerSeen)
+				else if (Vector2.Distance(this.gc.playerAgent.curPosition, this.tr.position) < this.visDistance || this.playerSeen)
 				{
 					flag = true;
 				}
@@ -408,7 +440,7 @@ public class QuestMarker : NetworkBehaviour
 					this.playerSeen = true;
 					if (this.quest != null)
 					{
-						if (this.quest.questGiver != null)
+						if (this.quest.hasQuestGiver)
 						{
 							if (this.giver)
 							{
@@ -426,14 +458,14 @@ public class QuestMarker : NetworkBehaviour
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
 						bool flag2 = false;
-						if (this.gc.challenges.Contains("RogueVision") && this.quest == null)
+						if (this.hasRogueVision && this.quest == null)
 						{
 							if (this.myObject.rogueVisionSeen || this.playerSeen)
 							{
 								flag2 = true;
 							}
 						}
-						else if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < this.visDistance || this.playerSeen)
+						else if (Vector2.Distance(this.gc.playerAgentList[i].curPosition, this.tr.position) < this.visDistance || this.playerSeen)
 						{
 							flag2 = true;
 						}
@@ -451,6 +483,8 @@ public class QuestMarker : NetworkBehaviour
 				{
 					this.smallImage2.sprite = this.nonQuestSprite;
 					this.smallImage2.color = this.vis;
+					this.colorVis = true;
+					this.colorInvis = false;
 					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
 				}
 				else if (this.nonQuestAgent)
@@ -463,6 +497,8 @@ public class QuestMarker : NetworkBehaviour
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage.color = this.vis;
 						this.smallImage2.color = this.vis;
+						this.colorVis = true;
+						this.colorInvis = false;
 						this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
@@ -471,6 +507,8 @@ public class QuestMarker : NetworkBehaviour
 						this.nonQuestAgentSprite = this.gr.minimapImages[11];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
+						this.colorVis = true;
+						this.colorInvis = false;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
 					else if (this.myObject.objectName == "Bartender" && this.playerSeen)
@@ -478,6 +516,8 @@ public class QuestMarker : NetworkBehaviour
 						this.nonQuestAgentSprite = this.gr.minimapImages[12];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
+						this.colorVis = true;
+						this.colorInvis = false;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
 					else if (this.myObject.objectName == "DrugDealer" && this.playerSeen)
@@ -485,6 +525,8 @@ public class QuestMarker : NetworkBehaviour
 						this.nonQuestAgentSprite = this.gr.minimapImages[13];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
+						this.colorVis = true;
+						this.colorInvis = false;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
 				}
@@ -498,54 +540,37 @@ public class QuestMarker : NetworkBehaviour
 		if (this.giver)
 		{
 		}
-		if (this.quest.questStatus == "NotAccepted" && this.giver && this.playerSeen)
+		if (this.quest.questStatusCode != this.curQuestStatusCode || this.previousDiscovered != this.quest.discovered || this.previousPlayerSeen != this.playerSeen || this.specialQuestCheck)
 		{
-			this.mySprite.SetSprite(this.missionMarker);
-			this.mySprite.color = this.vis;
-			this.smallImage.sprite = this.missionMarkerSmall;
-			this.smallImage.color = this.vis;
-			this.smallImage2.sprite = this.missionMarkerSmall;
-			this.smallImage2.color = this.vis;
-		}
-		else if (this.quest.questStatus == "NotAccepted" && this.target && this.quest.questGiver != null && this.gc.quests.questSheet.otherAgent != null)
-		{
-			this.mySprite.SetSprite(this.targetSpriteYellow);
-			this.mySprite.color = this.vis;
-			this.smallImage.sprite = this.targetSmallYellow;
-			this.smallImage.color = this.vis;
-			this.smallImage2.sprite = this.targetSmallYellow;
-			this.smallImage2.color = this.vis;
-		}
-		else if (this.quest.questStatus == "Completed" && this.ender)
-		{
-			this.mySprite.SetSprite(this.missionComplete);
-			this.mySprite.color = this.vis;
-			this.smallImage.sprite = this.missionCompleteSmall;
-			this.smallImage.color = this.vis;
-			this.smallImage2.sprite = this.missionCompleteSmall;
-			this.smallImage2.color = this.vis;
-		}
-		else if (this.quest.questStatus == "Accepted" && this.quest.questType == "Deliver" && this.ender)
-		{
-			this.mySprite.SetSprite(this.missionComplete);
-			this.mySprite.color = this.vis;
-			this.smallImage.sprite = this.missionCompleteSmall;
-			this.smallImage.color = this.vis;
-			this.smallImage2.sprite = this.missionCompleteSmall;
-			this.smallImage2.color = this.vis;
-		}
-		else if (this.quest.questStatus == "Accepted" && this.quest.questType == "Escort" && this.ender)
-		{
-			this.mySprite.SetSprite(this.missionComplete);
-			this.mySprite.color = this.vis;
-			this.smallImage.sprite = this.missionCompleteSmall;
-			this.smallImage.color = this.vis;
-			this.smallImage2.sprite = this.missionCompleteSmall;
-			this.smallImage2.color = this.vis;
-		}
-		else if (this.quest.questStatus == "Accepted" && this.quest.questType == "Rescue" && this.quest.tookRetrieveTarget && this.ender)
-		{
-			if (Vector2.Distance(this.quest.questTarget1.transform.position, this.quest.questEnder.transform.position) < this.gc.loadLevel.halfChunkSize)
+			if (this.quest.questStatusCode == questStatusType.NotAccepted && this.giver && this.playerSeen)
+			{
+				this.mySprite.SetSprite(this.missionMarker);
+				this.mySprite.color = this.vis;
+				this.smallImage.sprite = this.missionMarkerSmall;
+				this.smallImage.color = this.vis;
+				this.smallImage2.sprite = this.missionMarkerSmall;
+				this.smallImage2.color = this.vis;
+				this.colorVis = true;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+			else if (this.quest.questStatusCode == questStatusType.NotAccepted && this.target && this.quest.hasQuestGiver && this.gc.quests.questSheet.otherAgent != null)
+			{
+				this.mySprite.SetSprite(this.targetSpriteYellow);
+				this.mySprite.color = this.vis;
+				this.smallImage.sprite = this.targetSmallYellow;
+				this.smallImage.color = this.vis;
+				this.smallImage2.sprite = this.targetSmallYellow;
+				this.smallImage2.color = this.vis;
+				this.colorVis = true;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+			else if (this.quest.questStatusCode == questStatusType.Completed && this.ender)
 			{
 				this.mySprite.SetSprite(this.missionComplete);
 				this.mySprite.color = this.vis;
@@ -553,136 +578,198 @@ public class QuestMarker : NetworkBehaviour
 				this.smallImage.color = this.vis;
 				this.smallImage2.sprite = this.missionCompleteSmall;
 				this.smallImage2.color = this.vis;
+				this.colorVis = true;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
 			}
-			else
+			else if (this.quest.questStatusCode == questStatusType.Accepted && this.quest.questType == "Deliver" && this.ender)
 			{
 				this.mySprite.SetSprite(this.missionComplete);
-				this.mySprite.color = this.transparent;
+				this.mySprite.color = this.vis;
 				this.smallImage.sprite = this.missionCompleteSmall;
-				this.smallImage.color = this.transparent;
+				this.smallImage.color = this.vis;
 				this.smallImage2.sprite = this.missionCompleteSmall;
-				this.smallImage2.color = this.transparent;
+				this.smallImage2.color = this.vis;
+				this.colorVis = true;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
 			}
-		}
-		else if (this.quest.questStatus == "Accepted" && this.target)
-		{
-			if (this.gc.quests.questSheet.questSlot.Length > 0)
+			else if (this.quest.questStatusCode == questStatusType.Accepted && this.quest.questType == "Escort" && this.ender)
 			{
-				if (this.quest == this.gc.quests.questSheet.questSlot[0].myQuest)
+				this.mySprite.SetSprite(this.missionComplete);
+				this.mySprite.color = this.vis;
+				this.smallImage.sprite = this.missionCompleteSmall;
+				this.smallImage.color = this.vis;
+				this.smallImage2.sprite = this.missionCompleteSmall;
+				this.smallImage2.color = this.vis;
+				this.colorVis = true;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+			else if (this.quest.questStatusCode == questStatusType.Accepted && this.quest.questType == "Rescue" && this.quest.tookRetrieveTarget && this.ender)
+			{
+				this.specialQuestCheck = true;
+				if (Vector2.Distance(this.quest.questTarget1.transform.position, this.quest.questEnder.transform.position) < this.gc.loadLevel.halfChunkSize)
 				{
-					this.mySprite.SetSprite(this.targetSprite);
-					this.smallImage.sprite = this.targetSmall;
-					this.smallImage2.sprite = this.targetSmall;
-				}
-				else if (this.quest == this.gc.quests.questSheet.questSlot[1].myQuest)
-				{
-					this.mySprite.SetSprite(this.targetSpriteBlue);
-					this.smallImage.sprite = this.targetSmallBlue;
-					this.smallImage2.sprite = this.targetSmallBlue;
-					this.questMarkerText.myText.color = Color.cyan;
-				}
-				else if (this.quest == this.gc.quests.questSheet.questSlot[2].myQuest)
-				{
-					this.mySprite.SetSprite(this.targetSpriteMagenta);
-					this.smallImage.sprite = this.targetSmallMagenta;
-					this.smallImage2.sprite = this.targetSmallMagenta;
-					this.questMarkerText.myText.color = Color.magenta;
-				}
-				else
-				{
-					this.mySprite.SetSprite(this.targetSpriteYellow);
-					this.smallImage.sprite = this.targetSmallYellow;
-					this.smallImage2.sprite = this.targetSmallYellow;
-					this.questMarkerText.myText.color = Color.yellow;
-				}
-				if (this.quest.discovered || (!this.gc.serverPlayer && this.playerSeen))
-				{
+					this.mySprite.SetSprite(this.missionComplete);
 					this.mySprite.color = this.vis;
+					this.smallImage.sprite = this.missionCompleteSmall;
 					this.smallImage.color = this.vis;
+					this.smallImage2.sprite = this.missionCompleteSmall;
 					this.smallImage2.color = this.vis;
+					this.colorVis = true;
+					this.colorInvis = false;
 				}
 				else
 				{
-					this.mySprite.color = this.transparentMore;
-					this.smallImage.color = this.transparentMore;
-					this.smallImage2.color = this.transparentMore;
+					this.mySprite.SetSprite(this.missionComplete);
+					this.mySprite.color = this.transparent;
+					this.smallImage.sprite = this.missionCompleteSmall;
+					this.smallImage.color = this.transparent;
+					this.smallImage2.sprite = this.missionCompleteSmall;
+					this.smallImage2.color = this.transparent;
+					this.colorVis = false;
+					this.colorInvis = false;
 				}
-				if (this.questMarkerText != null)
-				{
-					this.questMarkerText.canvasGroup.alpha = 1f;
-				}
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
 			}
-		}
-		else if (this.quest.questStatus == "Accepted")
-		{
-			this.mySprite.SetSprite(this.missionMarker);
-			this.mySprite.color = this.transparent;
-			this.smallImage.sprite = this.missionMarkerSmall;
-			this.smallImage.color = this.transparent;
-			this.smallImage2.sprite = this.missionMarkerSmall;
-			this.smallImage2.color = this.transparent;
-		}
-		else if (this.quest.questStatus == "Failed")
-		{
-			if (this.myObject.playfieldObjectType == "Agent")
+			else if (this.quest.questStatusCode == questStatusType.Accepted && this.target)
 			{
-				Agent agent = (Agent)this.myObject;
-				if (!agent.dead)
+				if (this.gc.quests.questSheet.questSlot.Length > 0)
 				{
-					this.myObject.SpawnNewMapMarker();
-				}
-			}
-			global::UnityEngine.Object.Destroy(base.gameObject);
-		}
-		else if (this.quest.questStatus == "Completed" && this.target)
-		{
-			if (this.myObject.playfieldObjectType == "Agent")
-			{
-				Agent agent2 = (Agent)this.myObject;
-				if (!agent2.dead)
-				{
-					this.myObject.SpawnNewMapMarker();
-				}
-			}
-			global::UnityEngine.Object.Destroy(base.gameObject);
-		}
-		else if (this.quest.questStatus == "Done")
-		{
-			if (this.myObject.playfieldObjectType == "Agent")
-			{
-				Agent agent3 = (Agent)this.myObject;
-				if (!agent3.dead)
-				{
-					this.myObject.SpawnNewMapMarker();
-				}
-			}
-			global::UnityEngine.Object.Destroy(base.gameObject);
-		}
-		else
-		{
-			this.mySprite.color = this.invis;
-			this.smallImage.color = this.invis;
-			this.smallImage2.color = this.invis;
-			if (this.questMarkerText != null)
-			{
-				this.questMarkerText.canvasGroup.alpha = 0f;
-			}
-		}
-		if (this.quest.player != null && this.quest.player.interactionHelper.interactionObject == null)
-		{
-			if (this.quest.player.mainGUI.questSheetScript.myQuest != this.quest || !(this.mySprite.color == this.vis))
-			{
-				if (!(this.quest.questStatus == "NotAccepted") || !(this.mySprite.color == this.vis))
-				{
-					if (this.mySprite.color == this.vis)
+					if (this.quest == this.gc.quests.questSheet.questSlot[0].myQuest)
+					{
+						this.mySprite.SetSprite(this.targetSprite);
+						this.smallImage.sprite = this.targetSmall;
+						this.smallImage2.sprite = this.targetSmall;
+					}
+					else if (this.quest == this.gc.quests.questSheet.questSlot[1].myQuest)
+					{
+						this.mySprite.SetSprite(this.targetSpriteBlue);
+						this.smallImage.sprite = this.targetSmallBlue;
+						this.smallImage2.sprite = this.targetSmallBlue;
+						this.questMarkerText.myText.color = Color.cyan;
+					}
+					else if (this.quest == this.gc.quests.questSheet.questSlot[2].myQuest)
+					{
+						this.mySprite.SetSprite(this.targetSpriteMagenta);
+						this.smallImage.sprite = this.targetSmallMagenta;
+						this.smallImage2.sprite = this.targetSmallMagenta;
+						this.questMarkerText.myText.color = Color.magenta;
+					}
+					else
+					{
+						this.mySprite.SetSprite(this.targetSpriteYellow);
+						this.smallImage.sprite = this.targetSmallYellow;
+						this.smallImage2.sprite = this.targetSmallYellow;
+						this.questMarkerText.myText.color = Color.yellow;
+					}
+					if (this.quest.discovered || (!this.gc.serverPlayer && this.playerSeen))
 					{
 						this.mySprite.color = this.vis;
 						this.smallImage.color = this.vis;
 						this.smallImage2.color = this.vis;
-						if (this.questMarkerText != null)
-						{
-							this.questMarkerText.canvasGroup.alpha = 1f;
-						}
+						this.colorVis = true;
+						this.colorInvis = false;
+					}
+					else
+					{
+						this.mySprite.color = this.transparentMore;
+						this.smallImage.color = this.transparentMore;
+						this.smallImage2.color = this.transparentMore;
+					}
+					if (this.questMarkerText != null)
+					{
+						this.questMarkerText.canvasGroup.alpha = 1f;
+					}
+				}
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+			else if (this.quest.questStatusCode == questStatusType.Accepted)
+			{
+				this.mySprite.SetSprite(this.missionMarker);
+				this.mySprite.color = this.transparent;
+				this.smallImage.sprite = this.missionMarkerSmall;
+				this.smallImage.color = this.transparent;
+				this.smallImage2.sprite = this.missionMarkerSmall;
+				this.smallImage2.color = this.transparent;
+				this.colorVis = false;
+				this.colorInvis = false;
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+			else if (this.quest.questStatusCode == questStatusType.Failed)
+			{
+				if (this.myObject.playfieldObjectType == "Agent")
+				{
+					Agent agent = (Agent)this.myObject;
+					if (!agent.dead)
+					{
+						this.myObject.SpawnNewMapMarker();
+					}
+				}
+				global::UnityEngine.Object.Destroy(base.gameObject);
+			}
+			else if (this.quest.questStatusCode == questStatusType.Completed && this.target)
+			{
+				if (this.myObject.playfieldObjectType == "Agent")
+				{
+					Agent agent2 = (Agent)this.myObject;
+					if (!agent2.dead)
+					{
+						this.myObject.SpawnNewMapMarker();
+					}
+				}
+				global::UnityEngine.Object.Destroy(base.gameObject);
+			}
+			else if (this.quest.questStatusCode == questStatusType.Done)
+			{
+				if (this.myObject.playfieldObjectType == "Agent")
+				{
+					Agent agent3 = (Agent)this.myObject;
+					if (!agent3.dead)
+					{
+						this.myObject.SpawnNewMapMarker();
+					}
+				}
+				global::UnityEngine.Object.Destroy(base.gameObject);
+			}
+			else
+			{
+				this.mySprite.color = this.invis;
+				this.smallImage.color = this.invis;
+				this.smallImage2.color = this.invis;
+				this.colorVis = false;
+				this.colorInvis = true;
+				if (this.questMarkerText != null)
+				{
+					this.questMarkerText.canvasGroup.alpha = 0f;
+				}
+				this.curQuestStatusCode = this.quest.questStatusCode;
+				this.previousDiscovered = this.quest.discovered;
+				this.previousPlayerSeen = this.playerSeen;
+			}
+		}
+		if (this.quest.player != null && this.quest.player.interactionHelper.interactionObject == null)
+		{
+			if (this.quest.player.mainGUI.questSheetScript.myQuest != this.quest || !this.colorVis)
+			{
+				if (this.quest.questStatusCode != questStatusType.NotAccepted || !this.colorVis)
+				{
+					if (this.colorVis && this.questMarkerText != null)
+					{
+						this.questMarkerText.canvasGroup.alpha = 1f;
 					}
 				}
 			}
@@ -735,11 +822,19 @@ public class QuestMarker : NetworkBehaviour
 
 	public void LateUpdate()
 	{
-		if (this.reallyStarted && this.tr.parent != null)
+		if (this.reallyStarted)
 		{
-			this.tr.rotation = Quaternion.identity;
+			bool flag = false;
+			if (this.myObject != null)
+			{
+				flag = true;
+			}
+			if (flag && this.myObject.onCamera)
+			{
+				this.tr.rotation = Quaternion.identity;
+			}
 			Vector3 position = this.tr.position;
-			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.myObject == null && !this.controlledByServer)
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && !flag && !this.controlledByServer)
 			{
 				position = this.objectPos;
 				for (int i = 0; i < this.gc.objectRealList.Count; i++)
@@ -750,22 +845,39 @@ public class QuestMarker : NetworkBehaviour
 					}
 				}
 			}
-			else if (this.tr.parent != this.gc.questMarkerNest)
+			else
 			{
-				bool flag = false;
-				if (this.myObject != null && this.myObject.playfieldObjectAgent != null)
+				Transform parent = this.tr.parent;
+				if (parent != this.gc.questMarkerNest)
 				{
-					position = new Vector3(this.myObject.objectSprite.tr.position.x, this.myObject.objectSprite.tr.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
-					flag = true;
+					bool flag2 = false;
+					if (flag && this.myObject.playfieldObjectAgent != null)
+					{
+						position = new Vector3(this.myObject.objectSprite.tr.position.x, this.myObject.objectSprite.tr.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+						flag2 = true;
+					}
+					if (!flag2)
+					{
+						position = new Vector3(parent.transform.position.x, parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+					}
+					this.objectPos = this.myObject.curPosition;
 				}
-				if (!flag)
-				{
-					position = new Vector3(this.tr.parent.transform.position.x, this.tr.parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
-				}
-				this.objectPos = this.myObject.tr.position;
 			}
 			this.tr.position = position;
-			if (!this.nonQuestObject && !this.nonQuestAgent && this.homeBaseMarkerType == string.Empty)
+			if (flag)
+			{
+				if (this.myObject.onCamera && !this.previouslyOnCamera)
+				{
+					this.animator.enabled = true;
+					this.previouslyOnCamera = true;
+				}
+				else if (!this.myObject.onCamera && this.previouslyOnCamera)
+				{
+					this.animator.enabled = false;
+					this.previouslyOnCamera = false;
+				}
+			}
+			if (!this.nonQuestObject && !this.nonQuestAgent && !this.isHomeBaseMarker)
 			{
 				this.QuestUpdate();
 			}
@@ -781,7 +893,7 @@ public class QuestMarker : NetworkBehaviour
 					global::UnityEngine.Object.Destroy(base.gameObject);
 				}
 			}
-			if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.myObject != null && !this.controlledByServer)
+			if (this.gc.multiplayerMode && !this.gc.serverPlayer && flag && !this.controlledByServer)
 			{
 				if (this.myObject.playfieldObjectType == "Agent")
 				{

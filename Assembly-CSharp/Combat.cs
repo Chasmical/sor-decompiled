@@ -362,13 +362,13 @@ public class Combat : NetworkBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.agent.finalDestPosition = relationship.lastSawPosition;
+				this.agent.SetFinalDestPosition(relationship.lastSawPosition);
 			}
 			else
 			{
-				this.agent.finalDestPosition = this.clientLastSawPosition;
+				this.agent.SetFinalDestPosition(this.clientLastSawPosition);
 			}
-			this.agent.finalDestObject = null;
+			this.agent.SetFinalDestObject(null);
 			if (this.agent.pathing != 2)
 			{
 				this.agent.pathing = 1;
@@ -435,8 +435,8 @@ public class Combat : NetworkBehaviour
 			bool flag2 = false;
 			if ((opponent.isPlayer == 0 || opponent.outOfControl) && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent)
 			{
-				this.agent.finalDestObject = opponent;
-				this.agent.finalDestPosition = opponent.curPosLateUpdate;
+				this.agent.SetFinalDestObject(opponent);
+				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
@@ -465,8 +465,8 @@ public class Combat : NetworkBehaviour
 			}
 			if (((num > this.distOffset * 3f && !this.inMeleeRange) || flag3) && !flag2)
 			{
-				this.agent.finalDestObject = opponent;
-				this.agent.finalDestPosition = opponent.curPosLateUpdate;
+				this.agent.SetFinalDestObject(opponent);
+				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
@@ -483,8 +483,8 @@ public class Combat : NetworkBehaviour
 			else if (((num > this.distOffset * 4f && this.inMeleeRange) || flag3) && !flag2)
 			{
 				this.inMeleeRange = false;
-				this.agent.finalDestObject = opponent;
-				this.agent.finalDestPosition = opponent.curPosLateUpdate;
+				this.agent.SetFinalDestObject(opponent);
+				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
@@ -501,8 +501,8 @@ public class Combat : NetworkBehaviour
 			else if (((!this.agent.movement.HasLOSCombat(opponent) && num > this.distOffset) || flag3) && !flag2)
 			{
 				this.inMeleeRange = false;
-				this.agent.finalDestObject = opponent;
-				this.agent.finalDestPosition = opponent.curPosLateUpdate;
+				this.agent.SetFinalDestObject(opponent);
+				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
@@ -830,8 +830,8 @@ public class Combat : NetworkBehaviour
 			}
 			if ((num > this.distOffset * 10f && !this.inGunRange) || flag8)
 			{
-				this.agent.finalDestObject = opponent;
-				this.agent.finalDestPosition = opponent.curPosLateUpdate;
+				this.agent.SetFinalDestObject(opponent);
+				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
@@ -849,8 +849,8 @@ public class Combat : NetworkBehaviour
 			else if (num > this.distOffset * 8f && this.inGunRange)
 			{
 				this.NetworkinGunRange = false;
-				this.agent.finalDestObject = opponent;
-				this.agent.finalDestPosition = opponent.curPosLateUpdate;
+				this.agent.SetFinalDestObject(opponent);
+				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
 				{
 					this.agent.pathing = 1;
@@ -1397,7 +1397,10 @@ public class Combat : NetworkBehaviour
 			{
 				try
 				{
-					this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
+					if (this.agent.isPlayer != 0)
+					{
+						this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
+					}
 				}
 				catch
 				{

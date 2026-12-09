@@ -70,7 +70,6 @@ public class Turret : ObjectReal
 			base.RemoveMe();
 			return;
 		}
-		this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
 		base.StartCoroutine(base.SpawnObjectAgentAtStart());
 		this.objectHitbox.offset = new Vector2(0.16f, 0f);
 		this.objectHitbox.size = new Vector2(0.8f, 0.8f);
@@ -103,12 +102,12 @@ public class Turret : ObjectReal
 					else
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-						if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty)
+						if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
 							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 						}
-						else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty)
+						else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
 							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
@@ -122,12 +121,12 @@ public class Turret : ObjectReal
 				else
 				{
 					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-					if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty)
+					if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
 						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
-					else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty)
+					else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
 						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);

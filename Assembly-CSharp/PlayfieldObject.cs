@@ -13,6 +13,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public int curChunk;
 
+	public int curOwnerTile;
+
 	public Chunk startingChunkReal;
 
 	public bool hasStartingChunkReal;
@@ -282,6 +284,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	protected bool noMoreObjectActions;
 
+	private bool removingObjectRealLate;
+
 	public Agent operatingAgent;
 
 	public InvItem operatingItem;
@@ -339,22 +343,9 @@ public class PlayfieldObject : NetworkBehaviour
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.Networkfunctional = true;
-		this.audioSource = base.GetComponent<AudioSource>();
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
 		{
 			this.gc.playerAgent.glowDirty = true;
-		}
-		if (this.audioSource == null && !base.name.Contains("Wreckage"))
-		{
-			this.audioSource = base.gameObject.AddComponent<AudioSource>();
-		}
-		if (this.audioSource != null)
-		{
-			this.audioSource.spatialBlend = 1f;
-			this.audioSource.rolloffMode = AudioRolloffMode.Linear;
-			this.audioSource.playOnAwake = false;
-			this.audioSource.dopplerLevel = 0f;
-			this.audioSource.maxDistance = 25f;
 		}
 		this.playfieldObjectInteractions = new PlayfieldObjectInteractions();
 		this.defaultColor = Color.white;
@@ -396,7 +387,10 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hasInteracted = true;
 		this.NetworksomeoneInteracting = true;
 		this.DetermineButtons();
-		this.gc.playerAgent.checkUseWithItemsAgain = true;
+		if (this.playfieldObjectReal != null)
+		{
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this.playfieldObjectReal);
+		}
 		if (!this.gc.serverPlayer && this.playfieldObjectType == "Agent")
 		{
 			agent.interactionHelper.boxCollider2D.size = new Vector2(1.7f, 1.7f);
@@ -424,7 +418,10 @@ public class PlayfieldObject : NetworkBehaviour
 		this.NetworksomeoneInteracting = true;
 		agent.interactionHelper.interactingFar = true;
 		this.DetermineButtons();
-		this.gc.playerAgent.checkUseWithItemsAgain = true;
+		if (this.playfieldObjectReal != null)
+		{
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this.playfieldObjectReal);
+		}
 		agent.interactionHelper.interactionObject = this.objectSprite.go;
 		agent.worldSpaceGUI.ShowObjectNameDisplay();
 		if (this.playfieldObjectType == "ObjectReal")
@@ -480,24 +477,30 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		Agent agent = null;
 		ObjectReal objectReal = null;
+		bool flag = false;
+		bool flag2 = false;
+		bool flag3 = false;
 		if (this.playfieldObjectType == "Agent" && !generic)
 		{
 			agent = (Agent)this;
+			flag = true;
 		}
 		else if (this.playfieldObjectType == "ObjectReal" && !generic)
 		{
 			objectReal = (ObjectReal)this;
+			flag3 = true;
 		}
 		Agent agent2 = null;
 		float num = 0f;
 		string text = string.Empty;
-		bool flag = false;
+		bool flag4 = false;
 		Item item = null;
-		bool flag2 = true;
+		bool flag5 = true;
 		if (damagerObject.CompareTag("Agent"))
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
 			agent2 = component;
+			flag2 = true;
 			if (agent2.statusEffects.hasStatusEffect("Giant"))
 			{
 				num = 30f;
@@ -505,7 +508,7 @@ public class PlayfieldObject : NetworkBehaviour
 			else if (agent2.statusEffects.hasStatusEffect("ElectroTouch"))
 			{
 				num = 15f;
-				if (agent != null)
+				if (flag)
 				{
 					if (agent.underWater)
 					{
@@ -520,7 +523,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (agent2.chargingForward)
 			{
-				if (agent != null)
+				if (flag)
 				{
 					num = 10f;
 					if (!agent.dead && !testOnly)
@@ -542,7 +545,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num = 30f;
 			}
-			if (agent != null && agent.shrunk && !agent2.shrunk)
+			if (flag && agent.shrunk && !agent2.shrunk)
 			{
 				num = 200f;
 				if (!agent.dead && !testOnly)
@@ -557,6 +560,10 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			Bullet component2 = damagerObject.GetComponent<Bullet>();
 			agent2 = component2.agent;
+			if (component2.agent != null)
+			{
+				flag2 = true;
+			}
 			num = (float)component2.damage;
 			text = "Bullet";
 			if (component2.bulletType == "Fire" || component2.bulletType == "Fireball")
@@ -565,17 +572,18 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (component2.bulletType == "Shotgun" && (this.tickEndObject == null || this.tickEndObject.bulletType == "Shotgun"))
 			{
-				flag = true;
+				flag4 = true;
 			}
-			if (agent != null)
+			if (flag)
 			{
-				if (agent2 != null)
+				if (flag2)
 				{
 					if (!agent2.objectAgent)
 					{
-						if (agent2.agentSpriteTransform.localScale.x <= 0.65f || agent2.agentSpriteTransform.localScale.x >= 0.67f)
+						float x = agent2.agentSpriteTransform.localScale.x;
+						if (x <= 0.65f || x >= 0.67f)
 						{
-							num *= agent2.agentSpriteTransform.localScale.x;
+							num *= x;
 						}
 						if (!agent.dead && !testOnly)
 						{
@@ -606,8 +614,9 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			Melee component3 = damagerObject.GetComponent<Melee>();
 			agent2 = component3.agent;
+			flag2 = true;
 			InvItem invItem;
-			if (component3.invItem.itemType != "WeaponMelee")
+			if (component3.invItem.weaponCode != weaponType.WeaponMelee)
 			{
 				invItem = agent2.inventory.fist;
 			}
@@ -617,12 +626,13 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			num = (float)invItem.meleeDamage;
 			num *= 1f + (float)agent2.strengthStatMod / 3f;
-			if (agent2.agentSpriteTransform.localScale.x <= 0.65f || agent2.agentSpriteTransform.localScale.x >= 0.67f)
+			float x2 = agent2.agentSpriteTransform.localScale.x;
+			if (x2 <= 0.65f || x2 >= 0.67f)
 			{
-				num *= agent2.agentSpriteTransform.localScale.x;
+				num *= x2;
 			}
 			text = "Melee";
-			if (agent2 != null && agent != null)
+			if (flag2 && flag)
 			{
 				if (!agent.dead && !testOnly)
 				{
@@ -632,7 +642,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.deathKiller = agent2.agentName;
 				}
 			}
-			else if (agent != null && !agent.dead && !testOnly)
+			else if (flag && !agent.dead && !testOnly)
 			{
 				agent.deathMethodItem = invItem.invItemName;
 				agent.deathMethodObject = invItem.invItemName;
@@ -644,9 +654,13 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			Explosion component4 = damagerObject.GetComponent<Explosion>();
 			agent2 = component4.agent;
+			if (component4.agent != null)
+			{
+				flag2 = true;
+			}
 			num = (float)component4.damage;
 			text = "Explosion";
-			if (agent2 != null && agent != null)
+			if (flag2 && flag)
 			{
 				if (!agent.dead && !testOnly)
 				{
@@ -661,7 +675,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			else if (agent != null && !agent.dead && !testOnly)
+			else if (flag && !agent.dead && !testOnly)
 			{
 				agent.deathMethod = "Explosion";
 				agent.deathKiller = "Nature";
@@ -671,11 +685,15 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			Fire component5 = damagerObject.GetComponent<Fire>();
 			agent2 = component5.agent;
+			if (component5.agent != null)
+			{
+				flag2 = true;
+			}
 			num = (float)component5.damage;
 			text = "Fire";
-			if (agent != null)
+			if (flag)
 			{
-				if (agent2 != null)
+				if (flag2)
 				{
 					if (!agent.dead && !testOnly)
 					{
@@ -695,7 +713,7 @@ public class PlayfieldObject : NetworkBehaviour
 			ObjectReal component6 = damagerObject.GetComponent<ObjectReal>();
 			num = (float)component6.hazardDamage;
 			text = "Hazard";
-			if (agent2 != null && agent != null)
+			if (flag2 && flag)
 			{
 				if (!agent.dead && !testOnly)
 				{
@@ -705,7 +723,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.deathKiller = agent2.agentName;
 				}
 			}
-			else if (agent != null)
+			else if (flag)
 			{
 				if (!agent.dead && !testOnly)
 				{
@@ -715,7 +733,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.deathKiller = "Nature";
 				}
 			}
-			else if (objectReal != null)
+			else if (flag3)
 			{
 				num = 30f;
 			}
@@ -728,10 +746,12 @@ public class PlayfieldObject : NetworkBehaviour
 				if (item.hitCauser != null)
 				{
 					agent2 = item.hitCauser;
+					flag2 = true;
 				}
-				else
+				else if (item.owner != null)
 				{
 					agent2 = item.owner;
+					flag2 = true;
 				}
 				num = (float)item.invItem.otherDamage;
 			}
@@ -740,10 +760,12 @@ public class PlayfieldObject : NetworkBehaviour
 				if (item.hitCauser != null)
 				{
 					agent2 = item.hitCauser;
+					flag2 = true;
 				}
-				else
+				else if (item.owner != null)
 				{
 					agent2 = item.owner;
+					flag2 = true;
 				}
 				num = (float)item.invItem.touchDamage;
 			}
@@ -752,16 +774,18 @@ public class PlayfieldObject : NetworkBehaviour
 				if (item.thrower != null && item.invItem.throwDamage != 0)
 				{
 					agent2 = item.thrower;
+					flag2 = true;
 				}
 				num = (float)item.invItem.throwDamage;
 				text = "Throw";
 			}
-			if (agent2 == null && item.thrower != null && item.thrower.statusEffects.hasTrait("KillerThrower"))
+			if (!flag2 && item.thrower != null && item.thrower.statusEffects.hasTrait("KillerThrower"))
 			{
 				agent2 = item.thrower;
+				flag2 = true;
 				text = "Throw";
 			}
-			if (agent2 != null && agent != null)
+			if (flag2 && flag)
 			{
 				if (!agent.dead && !testOnly)
 				{
@@ -771,7 +795,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.deathKiller = agent2.agentName;
 				}
 			}
-			else if (agent != null && !agent.dead && !testOnly)
+			else if (flag && !agent.dead && !testOnly)
 			{
 				agent.deathMethodItem = item.invItem.invItemName;
 				agent.deathMethodObject = item.invItem.invItemName;
@@ -779,16 +803,16 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		bool flag3 = false;
-		if (agent2 != null)
+		bool flag6 = false;
+		if (flag2)
 		{
 			if (agent2.isPlayer != 0 && !agent2.localPlayer)
 			{
-				flag3 = true;
+				flag6 = true;
 			}
-			if (agent != null && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
+			if (flag && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
 			{
-				flag2 = false;
+				flag5 = false;
 			}
 		}
 		if (text == "Melee")
@@ -821,7 +845,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (agent2.statusEffects.hasStatusEffect("ElectroTouch"))
 				{
 					num = Mathf.Clamp(num * 2f, 15f, 25f);
-					if (agent != null && agent.underWater)
+					if (flag && agent.underWater)
 					{
 						num *= 3f;
 					}
@@ -831,12 +855,12 @@ public class PlayfieldObject : NetworkBehaviour
 					num *= 1.4f;
 				}
 			}
-			if (!flag3 && flag2)
+			if (!flag6 && flag5)
 			{
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
 					InvItem equippedArmor = agent2.inventory.equippedArmor;
-					if (equippedArmor.armorDepletionType == "MeleeAttack" && agent != null)
+					if (equippedArmor.armorDepletionType == "MeleeAttack" && flag)
 					{
 						agent2.inventory.DepleteArmor("Normal", (int)(num / 2f));
 					}
@@ -844,16 +868,16 @@ public class PlayfieldObject : NetworkBehaviour
 				if (agent2.inventory.equippedArmorHead != null && !testOnly)
 				{
 					InvItem equippedArmorHead = agent2.inventory.equippedArmorHead;
-					if (equippedArmorHead.armorDepletionType == "MeleeAttack" && agent != null)
+					if (equippedArmorHead.armorDepletionType == "MeleeAttack" && flag)
 					{
 						agent2.inventory.DepleteArmor("Head", (int)(num / 2f));
 					}
 				}
 			}
-			if (agent != null)
+			if (flag)
 			{
 				float num2 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag3 && flag2)
+				if (!agent.dead && !testOnly && !flag6 && flag5)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num2, 0, 15));
 				}
@@ -861,7 +885,7 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					num = 200f;
 				}
-				if (agent2.statusEffects.hasTrait("Backstabber") && agent.mostRecentGoal != "Battle" && agent.mostRecentGoal != "Flee" && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
+				if (agent2.statusEffects.hasTrait("Backstabber") && agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee && !agent.movement.HasLOSObjectBehind(agent2) && !agent.sleeping && num != 200f && !agent.dead)
 				{
 					agent.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 					if (!this.gc.tileInfo.IsOverlapping(agent.agentHelperTr.position, "Wall"))
@@ -882,12 +906,12 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
 				{
-					bool flag4 = false;
-					if (agent != null && agent.dead)
+					bool flag7 = false;
+					if (flag && agent.dead)
 					{
-						flag4 = true;
+						flag7 = true;
 					}
-					if (!flag3 && !flag4)
+					if (!flag6 && !flag7)
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -896,7 +920,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else if (text == "Bullet")
 		{
-			if (agent != null)
+			if (flag)
 			{
 				if (agent.statusEffects.hasTrait("ResistBullets"))
 				{
@@ -910,20 +934,20 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else if (text == "Fire")
 		{
-			if (agent != null && agent.statusEffects.hasTrait("ResistFire"))
+			if (flag && agent.statusEffects.hasTrait("ResistFire"))
 			{
 				num /= 1.5f;
 			}
 		}
 		else if (text == "Throw")
 		{
-			if (agent2 != null)
+			if (flag2)
 			{
 				if (agent2.statusEffects.hasTrait("GoodThrower"))
 				{
 					num *= 2f;
 				}
-				if (agent2.statusEffects.hasTrait("KillerThrower") && item.throwerReal == item.thrower)
+				if (flag && agent2.statusEffects.hasTrait("KillerThrower") && item.throwerReal == item.thrower)
 				{
 					if (agent != item.thrower)
 					{
@@ -942,7 +966,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 			}
 		}
-		if (agent2 != null && agent != null && !testOnly)
+		if (flag2 && flag && !testOnly)
 		{
 			if (agent2.statusEffects.hasTrait("BloodyMess"))
 			{
@@ -951,18 +975,21 @@ public class PlayfieldObject : NetworkBehaviour
 			if (agent2.invisible && !agent2.objectMultExtra.hidden)
 			{
 				agent2.gc.spawnerMain.SpawnDanger(agent2, "Targeted", "Spooked", agent);
-				if (agent2.relationships.GetRel(agent) != "Aligned" && agent2.relationships.GetRel(agent) != "Loyal")
+				relStatus relCode = agent2.relationships.GetRelCode(agent);
+				if (relCode != relStatus.Aligned && relCode != relStatus.Loyal)
 				{
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					List<Agent> agentList = this.gc.agentList;
+					for (int i = 0; i < agentList.Count; i++)
 					{
-						Agent agent3 = this.gc.agentList[i];
+						Agent agent3 = agentList[i];
 						if (agent3.employer == agent2)
 						{
-							if (agent3.relationships.GetRel(agent) != "Aligned" && agent3.relationships.GetRel(agent) != "Loyal")
+							relStatus relCode2 = agent3.relationships.GetRelCode(agent);
+							if (relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal)
 							{
 								agent3.relationships.SetRelHate(agent, 5);
 							}
-							else if (agent3.relationships.GetRel(agent) == "Aligned" && agent3.relationships.GetRel(agent2) == "Loyal")
+							else if (relCode2 == relStatus.Aligned && agent3.relationships.GetRelCode(agent2) == relStatus.Loyal)
 							{
 								agent3.relationships.SetRelHate(agent2, 5);
 								agent2.agentInteractions.LetGo(agent3, agent2);
@@ -972,7 +999,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
-		if (agent != null)
+		if (flag)
 		{
 			if (agent.statusEffects.hasTrait("NumbToPain"))
 			{
@@ -1006,9 +1033,9 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 2f;
 			}
-			if (agent2 != null && flag2)
+			if (flag2 && flag5)
 			{
-				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2 != agent)
+				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
 				{
 					int num3 = (int)(agent2.healthMax / 4f);
 					if (agent2.health <= (float)num3)
@@ -1018,7 +1045,7 @@ public class PlayfieldObject : NetworkBehaviour
 						num += num4;
 					}
 				}
-				if (!testOnly && agent2 != agent)
+				if (!testOnly && agent2.agentID != agent.agentID)
 				{
 					int num5 = agent2.critChance;
 					if (agent2.inventory.HasItem("FourLeafClover"))
@@ -1048,7 +1075,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 				}
 			}
-			if (agent.inventory.equippedArmor != null && !testOnly && flag2)
+			if (agent.inventory.equippedArmor != null && !testOnly && flag5)
 			{
 				InvItem equippedArmor2 = agent.inventory.equippedArmor;
 				if (equippedArmor2.armorDepletionType == "Everything")
@@ -1064,7 +1091,7 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.inventory.DepleteArmor("Normal", (int)(num * 2f));
 				}
 			}
-			if (agent.inventory.equippedArmorHead != null && !testOnly && flag2)
+			if (agent.inventory.equippedArmorHead != null && !testOnly && flag5)
 			{
 				InvItem equippedArmorHead2 = agent.inventory.equippedArmorHead;
 				if (equippedArmorHead2.armorDepletionType == "Everything")
@@ -1094,38 +1121,39 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num6 = 0;
 		}
-		if (agent2 != null && agent != null && !testOnly)
+		if (flag2 && flag && !testOnly)
 		{
 			if ((float)num6 < agent.health)
 			{
-				bool flag5 = false;
+				bool flag8 = false;
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
-				string text2 = string.Empty;
-				bool flag6 = false;
+				relStatus relStatus = relStatus.Neutral;
+				bool flag9 = false;
 				if (relationship != null)
 				{
-					text2 = relationship.relType;
-					flag6 = relationship.sawBecomeHidden;
+					relStatus = relationship.relTypeCode;
+					flag9 = relationship.sawBecomeHidden;
 				}
-				if (!agent2.invisible || flag6)
+				if (!agent2.invisible || flag9)
 				{
-					if (text2 != "Hateful" && text2 != "Aligned")
+					if (relStatus != relStatus.Hostile && relStatus != relStatus.Aligned)
 					{
-						flag5 = true;
+						flag8 = true;
 					}
 					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
 					{
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num6, 5, 200));
 					}
-					if (flag5)
+					if (flag8)
 					{
-						for (int j = 0; j < this.gc.agentList.Count; j++)
+						List<Agent> agentList2 = this.gc.agentList;
+						for (int j = 0; j < agentList2.Count; j++)
 						{
-							Agent agent4 = this.gc.agentList[j];
-							if ((agent4.brain.active || agent4.isPlayer > 0) && agent != agent4 && !agent4.dead && !agent4.ghost && agent.prisoner == agent4.prisoner && Vector2.Distance(agent.tr.position, agent4.tr.position) < agent4.LOSRange / agent.hardToSeeFromDistance)
+							Agent agent4 = agentList2[j];
+							if ((agent4.brain.active || agent4.isPlayer > 0) && agent.agentID != agent4.agentID && !agent4.dead && !agent4.ghost && agent.prisoner == agent4.prisoner && Vector2.Distance(agent.curPosition, agent4.curPosition) < agent4.LOSRange / agent.hardToSeeFromDistance)
 							{
-								string rel = agent.relationships.GetRel(agent4);
-								if (rel == "Aligned" || rel == "Loyal")
+								relStatus relCode3 = agent.relationships.GetRelCode(agent4);
+								if (relCode3 == relStatus.Aligned || relCode3 == relStatus.Loyal)
 								{
 									agent4.relationships.AlignmentCheck(agent);
 								}
@@ -1161,12 +1189,12 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
 			}
-			if (agent.isPlayer == 0 && agent.employer == null)
+			if (agent.isPlayer == 0 && !agent.hasEmployer)
 			{
 				agent2.objectMult.NetworkhasAttacked = true;
 			}
 		}
-		if (agent2 != null && objectReal != null)
+		if (flag2 && flag3)
 		{
 			if (!testOnly)
 			{
@@ -1182,7 +1210,7 @@ public class PlayfieldObject : NetworkBehaviour
 				num6 = 99;
 			}
 		}
-		if (!flag || objectReal != null || fromClient)
+		if (!flag4 || flag3 || fromClient)
 		{
 			return num6;
 		}
@@ -1252,7 +1280,7 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		if (this.interactingAgent != null)
 		{
-			if (this.interactingAgent.localPlayer)
+			if (this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedChest)
 			{
 				this.interactingAgent.worldSpaceGUI.HideChest(this.interactingAgent);
 			}
@@ -1293,7 +1321,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideNPCChest()
 	{
-		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedNPCChest)
 		{
 			this.interactingAgent.worldSpaceGUI.HideNPCChest(this.interactingAgent);
 		}
@@ -1320,7 +1348,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideObjectButtons()
 	{
-		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedObjectButtons)
 		{
 			this.interactingAgent.worldSpaceGUI.HideObjectButtons();
 		}
@@ -1334,7 +1362,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideBigImage()
 	{
-		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer && this.interactingAgent.mainGUI.openedBigImage)
 		{
 			this.interactingAgent.mainGUI.HideBigImage();
 		}
@@ -1348,7 +1376,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void HideScrollingMenu()
 	{
-		if (this.interactingAgent != null && this.interactingAgent.localPlayer)
+		if (this.interactingAgent != null && this.interactingAgent.localPlayer && this.interactingAgent.mainGUI.openedScrollingMenu)
 		{
 			this.interactingAgent.mainGUI.HideScrollingMenu();
 		}
@@ -1564,24 +1592,37 @@ public class PlayfieldObject : NetworkBehaviour
 
 	private IEnumerator RemoveObjectRealLate()
 	{
-		while (this.objectSprite.flashTime > 0f)
+		if (!this.removingObjectRealLate)
 		{
-			yield return null;
-		}
-		ObjectReal myObjectReal = (ObjectReal)this;
-		this.gc.objectRealList.Remove(myObjectReal);
-		this.gc.objectRealListActive.Remove(myObjectReal);
-		this.gc.objectRealListAnimator.Remove(myObjectReal);
-		this.gc.objectRealListUpdate.Remove(myObjectReal);
-		if (this.playfieldObjectReal.extraSprites.Count > 0)
-		{
-			for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
+			this.removingObjectRealLate = true;
+			while (this.objectSprite.flashTime > 0f && this.onCamera)
 			{
-				if (this.playfieldObjectReal.extraSprites[i] != this.playfieldObjectReal.objectSprite)
+				yield return null;
+			}
+			if (!this.onCamera)
+			{
+				this.objectSprite.flashTime = 0f;
+				this.objectSprite.RefreshRenderer();
+			}
+			ObjectReal myObjectReal = (ObjectReal)this;
+			myObjectReal.onCamera = false;
+			this.gc.objectRealList.Remove(myObjectReal);
+			this.gc.objectRealListActive.Remove(myObjectReal);
+			this.gc.objectRealListAnimator.Remove(myObjectReal);
+			this.gc.objectRealListUpdate.Remove(myObjectReal);
+			this.gc.quests.RemoveObjectFromQuestLists(myObjectReal);
+			if (this.playfieldObjectReal.extraSprites.Count > 0)
+			{
+				for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
 				{
-					this.gc.extraObjectSprites.Remove(this.playfieldObjectReal.extraSprites[i]);
+					if (this.playfieldObjectReal.extraSprites[i] != this.playfieldObjectReal.objectSprite)
+					{
+						this.gc.extraObjectSprites.Remove(this.playfieldObjectReal.extraSprites[i]);
+					}
 				}
 			}
+			yield return new WaitForSeconds(1f);
+			this.removingObjectRealLate = false;
 		}
 		yield break;
 	}
@@ -1604,10 +1645,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (this.danger != null && this.danger.dangerType != "Prison")
 			{
-				this.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-				this.danger.GetComponent<GraphUpdateScene>().Apply();
-				this.gc.tileInfo.RefreshPenalties(this.danger.tr.position);
-				this.danger.DestroyMe(false);
+				this.danger.DestroyLate();
 			}
 			Agent agent = null;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -1661,6 +1699,7 @@ public class PlayfieldObject : NetworkBehaviour
 						if (relationship.agent == agent2)
 						{
 							agent2.relationships.RelList.Remove(relationship);
+							agent2.relationships.RelList2[agent2.agentID] = null;
 							agent2.relationships.RelDic.Remove(this.UID);
 							break;
 						}
@@ -1715,7 +1754,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (!base.CompareTag("ObjectReal"))
 			{
-				goto IL_0571;
+				goto IL_0548;
 			}
 		}
 		try
@@ -1727,7 +1766,7 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		IL_0571:
+		IL_0548:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -1942,6 +1981,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.gc.objectRealListActive.Remove(component);
 			this.gc.objectRealListAnimator.Remove(component);
 			this.gc.objectRealListUpdate.Remove(component);
+			this.gc.quests.RemoveObjectFromQuestLists(component);
 			if (this.playfieldObjectReal.extraSprites.Count > 0)
 			{
 				for (int i = 0; i < this.playfieldObjectReal.extraSprites.Count; i++)
@@ -2014,6 +2054,7 @@ public class PlayfieldObject : NetworkBehaviour
 							if (relationship.agent == component3)
 							{
 								agent.relationships.RelList.Remove(relationship);
+								agent.relationships.RelList2[component3.agentID] = null;
 								agent.relationships.RelDic.Remove(this.UID);
 								break;
 							}
@@ -2026,6 +2067,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.gc.agentList.Remove(component3);
 					this.gc.activeBrainAgentList.Remove(component3);
 					this.gc.activeBrainAgentListIDs.Remove(component3.agentID);
+					this.gc.agentFixedUpdateList.Remove(component3);
 					this.gc.lastSawAgentList.Remove(component3);
 					this.gc.audioHandler.StopObjectSounds(this);
 					QuestMarker componentInChildren2 = this.tr.GetComponentInChildren<QuestMarker>();
@@ -2079,10 +2121,11 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.agentListWithBackups.Remove(agent);
 		this.gc.activeBrainAgentList.Remove(agent);
 		this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
+		this.gc.agentFixedUpdateList.Remove(agent);
 		this.gc.lastSawAgentList.Remove(agent);
 		if (this.danger != null)
 		{
-			this.danger.DestroyMe(false);
+			this.danger.DestroyLate();
 		}
 		if (agent.dead)
 		{
@@ -2255,10 +2298,7 @@ public class PlayfieldObject : NetworkBehaviour
 		component.objectHitbox.enabled = false;
 		if (component.dangerHelper != null && component.dangerHelper.danger != null)
 		{
-			component.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-			component.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
-			this.gc.tileInfo.RefreshPenalties(component.dangerHelper.danger.tr.position);
-			component.dangerHelper.danger.DestroyMe(false);
+			component.dangerHelper.danger.DestroyLate();
 		}
 		if ((this.destroyedByFire != null || this.burnt) && !component.fireProof)
 		{
@@ -2285,7 +2325,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.audioHandler.StopSoundsOnDeath(this);
 		if (component.animator != null)
 		{
-			component.animator.Play("NoAnim", -1, 0f);
+			component.animator.enabled = false;
 		}
 		if (this.fire != null && !this.fire.destroying)
 		{
@@ -2526,7 +2566,7 @@ public class PlayfieldObject : NetworkBehaviour
 			myAgent.objectMult.CallCmdStartOperating();
 			myAgent.interactionHelper.clientInteracting = true;
 		}
-		myAgent.operatingBar.go.SetActive(true);
+		myAgent.operatingBar.go.GetComponent<Canvas>().enabled = true;
 		myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.ShowInterfaceAnim("OperatingBar"));
 		myAgent.operatingBar.myText.text = this.gc.nameDB.GetName(barType, "Interface");
 		myAgent.mainGUI.HideInventory();
@@ -2922,7 +2962,10 @@ public class PlayfieldObject : NetworkBehaviour
 			this.interactingAgent.interactionHelper.interactingCounter = false;
 			this.interactingAgent = null;
 		}
-		this.gc.playerAgent.checkUseWithItemsAgain = true;
+		if (this.playfieldObjectReal != null)
+		{
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this.playfieldObjectReal);
+		}
 		this.objectSprite.RefreshRenderer();
 	}
 

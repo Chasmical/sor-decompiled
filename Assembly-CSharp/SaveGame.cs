@@ -81,6 +81,12 @@ public class SaveGame : MonoBehaviour
 		invItem.rechargingItem = myItem.rechargingItem;
 		invItem.hasCharges = myItem.hasCharges;
 		invItem.startingItem = myItem.startingItem;
+		invItem.canBeUsedOnDoor = myItem.canBeUsedOnDoor;
+		invItem.canBeUsedOnWindow = myItem.canBeUsedOnWindow;
+		invItem.canBeUsedOnSafe = myItem.canBeUsedOnSafe;
+		invItem.canBeUsedOnComputer = myItem.canBeUsedOnComputer;
+		invItem.isKey = myItem.isKey;
+		invItem.isSafeCombination = myItem.isSafeCombination;
 		invItem.rechargeAmount = myItem.rechargeAmount;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
@@ -179,6 +185,12 @@ public class SaveGame : MonoBehaviour
 			rechargingItem = myItem.rechargingItem,
 			hasCharges = myItem.hasCharges,
 			startingItem = myItem.startingItem,
+			canBeUsedOnDoor = myItem.canBeUsedOnDoor,
+			canBeUsedOnWindow = myItem.canBeUsedOnWindow,
+			canBeUsedOnSafe = myItem.canBeUsedOnSafe,
+			canBeUsedOnComputer = myItem.canBeUsedOnComputer,
+			isKey = myItem.isKey,
+			isSafeCombination = myItem.isSafeCombination,
 			rechargeAmount = myItem.rechargeAmount,
 			addedToMoneyCount = myItem.addedToMoneyCount,
 			identifiedContents = myItem.identifiedContents,
@@ -358,6 +370,7 @@ public class SaveGame : MonoBehaviour
 					saveGameData.healthMax = this.gc.sessionData.healthMax;
 					saveGameData.ghost = this.gc.sessionData.ghost;
 					saveGameData.zombified = this.gc.sessionData.zombified;
+					saveGameData.loud = this.gc.sessionData.loud;
 					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
 					saveGameData.inhuman = this.gc.sessionData.inhuman;
 					saveGameData.enforcer = this.gc.sessionData.enforcer;
@@ -521,6 +534,7 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.health = saveGameData.health;
 			this.gc.sessionData.ghost = saveGameData.ghost;
 			this.gc.sessionData.zombified = saveGameData.zombified;
+			this.gc.sessionData.loud = saveGameData.loud;
 			this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;
 			this.gc.sessionData.inhuman = saveGameData.inhuman;
 			this.gc.sessionData.enforcer = saveGameData.enforcer;

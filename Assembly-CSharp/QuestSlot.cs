@@ -1155,8 +1155,4 @@ public class QuestSlot : MonoBehaviour
 			this.questSheet.lastOpenedByPlayer.mainGUI.invInterface.justClosedInterface = true;
 		}
 	}
-
-	private void Update()
-	{
-	}
 }

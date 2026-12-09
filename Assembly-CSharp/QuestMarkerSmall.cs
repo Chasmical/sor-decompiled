@@ -432,7 +432,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void Update()
 	{
-		if (this.reallyStarted)
+		if (this.reallyStarted && this.gc.mainGUI.openedQuestSheet)
 		{
 			if (!this.simpleMarker)
 			{
@@ -443,7 +443,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				}
 				if (this.myImage != null && this.questMarker != null)
 				{
-					if (this.myImage.color == this.questMarker.invis)
+					if (this.questMarker.colorInvis)
 					{
 						this.myImage.rectTransform.anchoredPosition = new Vector2(9000f, 9000f);
 					}
@@ -489,7 +489,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 						{
 							this.ModifyLine();
 						}
-						if (this.questSlot.questSheet.canvasGroup.alpha != 1f || this.questMarker.smallImage2.color == this.questMarker.invis)
+						if (this.questSlot.questSheet.canvasGroup.alpha != 1f || this.questMarker.colorInvis)
 						{
 							if (this.showingLine)
 							{

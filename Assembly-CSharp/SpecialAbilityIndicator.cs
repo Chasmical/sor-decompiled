@@ -56,6 +56,7 @@ public class SpecialAbilityIndicator : MonoBehaviour
 		this.tr = base.transform;
 		this.image = base.transform.GetChild(0).GetComponent<Image>();
 		this.image.enabled = false;
+		this.animator.enabled = false;
 	}
 
 	public void ShowIndicator(PlayfieldObject myObject, string specialAbilityType)
@@ -111,6 +112,7 @@ public class SpecialAbilityIndicator : MonoBehaviour
 			IL_020F:
 			this.image.enabled = true;
 			this.playfieldObject = myObject;
+			this.animator.enabled = true;
 			this.animator.Play("SpecialAbilityPopup", 0, 0f);
 		}
 	}
@@ -118,12 +120,13 @@ public class SpecialAbilityIndicator : MonoBehaviour
 	public void Revert()
 	{
 		this.image.enabled = false;
+		this.animator.enabled = false;
 		this.playfieldObject = null;
 	}
 
 	private void LateUpdate()
 	{
-		if (this.playfieldObject != null)
+		if (this.image.enabled)
 		{
 			if (this.playfieldObject.playfieldObjectType == "Agent")
 			{

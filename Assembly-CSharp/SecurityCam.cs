@@ -168,12 +168,12 @@ public class SecurityCam : ObjectReal
 					else
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 270f);
-						if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty)
+						if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 315f);
 							this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
 						}
-						else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty)
+						else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
 						{
 							this.tr.rotation = Quaternion.Euler(0f, 0f, 225f);
 							this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y + 0.14f, this.tr.position.z);
@@ -187,12 +187,12 @@ public class SecurityCam : ObjectReal
 				else
 				{
 					this.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
-					if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty)
+					if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 45f);
 						this.tr.position = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
 					}
-					else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty)
+					else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None)
 					{
 						this.tr.rotation = Quaternion.Euler(0f, 0f, 135f);
 						this.tr.position = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y - 0.16f, this.tr.position.z);
@@ -229,6 +229,7 @@ public class SecurityCam : ObjectReal
 			}
 			this.zRot = this.tr.eulerAngles.z;
 		}
+		this.curPosition = this.tr.position;
 		if (this.gc.challenges.Contains("RogueVision"))
 		{
 			this.rogueVisionOn = true;
@@ -411,9 +412,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map5B == null)
+			if (SecurityCam.<>f__switch$map5C == null)
 			{
-				SecurityCam.<>f__switch$map5B = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map5C = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -429,7 +430,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map5B.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map5C.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -571,10 +572,11 @@ public class SecurityCam : ObjectReal
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			if (raycastHit2D.collider.CompareTag("Wall"))
 			{
-				if (Vector2.Distance(this.curPosition, raycastHit2D.collider.transform.position) < num2)
+				Vector3 position = raycastHit2D.collider.transform.position;
+				if (Vector2.Distance(this.curPosition, position) < num2)
 				{
 					num2 = raycastHit2D.distance;
-					vector2 = raycastHit2D.collider.transform.position;
+					vector2 = position;
 				}
 			}
 			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
@@ -589,10 +591,11 @@ public class SecurityCam : ObjectReal
 				{
 					flag = true;
 				}
-				if (flag && Vector2.Distance(this.curPosition, raycastHit2D.collider.transform.position) < num2)
+				Vector3 position2 = raycastHit2D.collider.transform.position;
+				if (flag && Vector2.Distance(this.curPosition, position2) < num2)
 				{
 					num2 = raycastHit2D.distance;
-					vector2 = raycastHit2D.collider.transform.position;
+					vector2 = position2;
 				}
 			}
 		}
@@ -778,43 +781,39 @@ public class SecurityCam : ObjectReal
 	{
 		for (int i = 0; i < this.numBeams; i++)
 		{
-			Vector3 localEulerAngles = this.beam[i].localEulerAngles;
+			Transform transform = this.beam[i];
+			Vector3 localEulerAngles = transform.localEulerAngles;
 			float num = 0f;
 			float num2 = 5f;
-			if (i == 0)
+			switch (i)
 			{
+			case 0:
 				num = 270f + Mathf.Sin(num2 * Time.realtimeSinceStartup) * 50f / 2f;
-			}
-			else if (i == 1)
-			{
+				break;
+			case 1:
 				num = 270f - Mathf.Sin(num2 * Time.realtimeSinceStartup) * 50f / 2f;
-			}
-			else if (i == 2)
-			{
+				break;
+			case 2:
 				num = 270f + Mathf.Sin(num2 * Time.realtimeSinceStartup + 1.5f) * 50f / 2f;
-			}
-			else if (i == 3)
-			{
+				break;
+			case 3:
 				num = 270f - Mathf.Sin(num2 * Time.realtimeSinceStartup + 1.5f) * 50f / 2f;
-			}
-			else if (i == 4)
-			{
+				break;
+			case 4:
 				num = 270f + Mathf.Sin(num2 * Time.realtimeSinceStartup + 0.75f) * 50f / 2f;
-			}
-			else if (i == 5)
-			{
+				break;
+			case 5:
 				num = 270f - Mathf.Sin(num2 * Time.realtimeSinceStartup + 0.75f) * 50f / 2f;
-			}
-			else if (i == 6)
-			{
+				break;
+			case 6:
 				num = 270f + Mathf.Sin(num2 * Time.realtimeSinceStartup + 2.25f) * 50f / 2f;
-			}
-			else if (i == 7)
-			{
+				break;
+			case 7:
 				num = 270f - Mathf.Sin(num2 * Time.realtimeSinceStartup + 2.25f) * 50f / 2f;
+				break;
 			}
 			localEulerAngles = new Vector3(0f, 0f, num);
-			this.beam[i].localEulerAngles = localEulerAngles;
+			transform.localEulerAngles = localEulerAngles;
 		}
 	}
 
@@ -822,22 +821,25 @@ public class SecurityCam : ObjectReal
 	{
 		for (int i = 0; i < this.numBeams; i++)
 		{
-			this.beam[i].position = this.tr.position;
+			Transform transform = this.beam[i];
+			GameObject gameObject = this.particles[i];
+			ParticleSystem particleSystem = this.particleSystems[i];
+			transform.position = this.curPosition;
 			Vector2 vector = this.FindStoppingPoint(i);
 			if (vector != Vector2.zero)
 			{
-				this.beam[i].localScale = new Vector3(this.beam[i].localScale.x, this.stoppingPointDistance / 2f, this.beam[i].localScale.z);
-				this.particleSystems[i].emissionRate = this.stoppingPointDistance * 50f;
-				this.particleSystems[i].shape.length = this.stoppingPointDistance - this.blindSpotDistance;
+				transform.localScale = new Vector3(transform.localScale.x, this.stoppingPointDistance / 2f, transform.localScale.z);
+				particleSystem.emissionRate = this.stoppingPointDistance * 50f;
+				particleSystem.shape.length = this.stoppingPointDistance - this.blindSpotDistance;
 			}
 			else
 			{
-				this.beam[i].localScale = new Vector3(this.beam[i].localScale.x, 4.5f, this.beam[i].localScale.z);
-				this.particleSystems[i].emissionRate = 450f;
-				this.particleSystems[i].shape.length = 9f - this.blindSpotDistance;
+				transform.localScale = new Vector3(transform.localScale.x, 4.5f, transform.localScale.z);
+				particleSystem.emissionRate = 450f;
+				particleSystem.shape.length = 9f - this.blindSpotDistance;
 			}
-			this.particles[i].transform.position = this.beam[i].position;
-			this.particles[i].transform.Translate(Vector3.forward * this.blindSpotDistance, Space.Self);
+			gameObject.transform.position = transform.position;
+			gameObject.transform.Translate(Vector3.forward * this.blindSpotDistance, Space.Self);
 		}
 	}
 

@@ -238,6 +238,8 @@ public class GameController : MonoBehaviour
 
 	public List<Agent> activeBrainAgentList = new List<Agent>();
 
+	public List<Agent> agentFixedUpdateList = new List<Agent>();
+
 	public List<int> activeBrainAgentListIDs = new List<int>();
 
 	public List<Agent> lastSawAgentList = new List<Agent>();
@@ -281,6 +283,8 @@ public class GameController : MonoBehaviour
 	public List<ObjectReal> objectRealListAnimator = new List<ObjectReal>();
 
 	public List<ObjectReal> objectRealListUpdate = new List<ObjectReal>();
+
+	public List<ObjectReal> objectRealListLateUpdate = new List<ObjectReal>();
 
 	public List<ObjectReal> objectRealListWithDestroyed = new List<ObjectReal>();
 
@@ -860,6 +864,7 @@ public class GameController : MonoBehaviour
 		if (this.debugMode)
 		{
 			QualitySettings.vSyncCount = 0;
+			this.freezeFramesDisabled = true;
 		}
 		if (this.multiplayerMode && this.debugMode)
 		{
@@ -2060,6 +2065,45 @@ public class GameController : MonoBehaviour
 		this.agentDic.Remove(this.backupAgent4.agentID);
 		this.agentList.Remove(this.backupAgent4);
 		this.playfieldObjectDic.Remove(this.backupAgent4.UID);
+		List<Agent> list = new List<Agent>();
+		list.Add(component);
+		list.Add(this.backupAgent1);
+		list.Add(this.backupAgent2);
+		list.Add(this.backupAgent3);
+		list.Add(this.backupAgent4);
+		for (int i = 0; i < list.Count; i++)
+		{
+			Agent agent = list[i];
+			if (i == 0)
+			{
+				agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+				agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
+				agent.agentCollider.enabled = false;
+				agent.agentHitbox.enabled = false;
+				agent.agentItemCollider.enabled = false;
+				agent.dangerDetector.enabled = false;
+				agent.wallDestroyDetectorCollider.enabled = false;
+				agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
+				agent.rb.simulated = false;
+				agent.objectSprite.rb.simulated = false;
+				agent.agentItemColliderRb.simulated = false;
+				agent.wallDestroyDetector.rb.simulated = false;
+				agent.agentMouseBoxRb.simulated = false;
+				agent.agentSpriteAnimator.enabled = false;
+				agent.gun.gunAnim.enabled = false;
+				agent.gun.gunContainerAnim.enabled = false;
+				agent.melee.meleeContainerAnim.enabled = false;
+				agent.agentHitboxScript.headAnim.enabled = false;
+				agent.agentHitboxScript.bodyAnim.enabled = false;
+				agent.agentHitboxScript.armsAnim.enabled = false;
+				agent.agentHitboxScript.legsAnim.enabled = false;
+				agent.agentHitboxScript.wholeBodyAnim.enabled = false;
+			}
+			else
+			{
+				agent.gameObject.SetActive(false);
+			}
+		}
 	}
 
 	private void OnGameLobbyJoinRequested(GameLobbyJoinRequested_t pCallback)

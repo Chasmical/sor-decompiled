@@ -127,12 +127,12 @@ public class Generator2 : ObjectReal
 			this.MakeNonFunctional(this.interactingAgent);
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 			this.interactingAgent.skillPoints.AddPoints("TamperGeneratorPoints");
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 		}
 		else
 		{
 			base.Networkfunctional = false;
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
 		}
 	}

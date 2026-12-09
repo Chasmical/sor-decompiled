@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -16,6 +17,12 @@ public class ConveyorBelt : PlayfieldObject
 
 	public float beltSpeed;
 
+	public List<Agent> agentsOnBelt = new List<Agent>();
+
+	public List<Item> itemsOnBelt = new List<Item>();
+
+	public Vector2 moveDir;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -29,6 +36,35 @@ public class ConveyorBelt : PlayfieldObject
 		this.ambientAudio = "ConveyorBelt";
 		this.specialCaseAmbient = true;
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
+		string text = this.direction;
+		if (text != null)
+		{
+			if (!(text == "N"))
+			{
+				if (!(text == "S"))
+				{
+					if (!(text == "E"))
+					{
+						if (text == "W")
+						{
+							this.moveDir = Vector2.left.normalized;
+						}
+					}
+					else
+					{
+						this.moveDir = Vector2.right.normalized;
+					}
+				}
+				else
+				{
+					this.moveDir = Vector2.down.normalized;
+				}
+			}
+			else
+			{
+				this.moveDir = Vector2.up.normalized;
+			}
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)
@@ -38,7 +74,14 @@ public class ConveyorBelt : PlayfieldObject
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		this.EnterRange(other.gameObject);
+		if (other.CompareTag("Agent"))
+		{
+			this.AgentMove(other.GetComponent<Agent>());
+		}
+		else if (other.CompareTag("Item"))
+		{
+			this.ItemMove(other.GetComponent<Item>());
+		}
 	}
 
 	private void OnTriggerExit2D(Collider2D other)
@@ -65,38 +108,7 @@ public class ConveyorBelt : PlayfieldObject
 					}
 				}
 				component.SetOverHole(true);
-				Vector2 vector = Vector2.zero;
-				string text = this.direction;
-				if (text != null)
-				{
-					if (!(text == "N"))
-					{
-						if (!(text == "S"))
-						{
-							if (!(text == "E"))
-							{
-								if (text == "W")
-								{
-									vector = Vector2.left;
-								}
-							}
-							else
-							{
-								vector = Vector2.right;
-							}
-						}
-						else
-						{
-							vector = Vector2.down;
-						}
-					}
-					else
-					{
-						vector = Vector2.up;
-					}
-				}
-				component.rb.AddForce(vector.normalized * this.beltSpeed);
-				component.tempRun = true;
+				this.agentsOnBelt.Add(component);
 			}
 			else if (myObject.CompareTag("Item"))
 			{
@@ -106,38 +118,7 @@ public class ConveyorBelt : PlayfieldObject
 					return;
 				}
 				component2.overHole = true;
-				Vector2 vector2 = Vector2.zero;
-				new Vector2(0f, 0f);
-				string text2 = this.direction;
-				if (text2 != null)
-				{
-					if (!(text2 == "N"))
-					{
-						if (!(text2 == "S"))
-						{
-							if (!(text2 == "E"))
-							{
-								if (text2 == "W")
-								{
-									vector2 = Vector2.left;
-								}
-							}
-							else
-							{
-								vector2 = Vector2.right;
-							}
-						}
-						else
-						{
-							vector2 = Vector2.down;
-						}
-					}
-					else
-					{
-						vector2 = Vector2.up;
-					}
-				}
-				component2.rb.AddForce(vector2.normalized * this.beltSpeed);
+				this.itemsOnBelt.Add(component2);
 			}
 		}
 	}
@@ -147,12 +128,14 @@ public class ConveyorBelt : PlayfieldObject
 		if (myObject.CompareTag("Agent"))
 		{
 			Agent component = myObject.GetComponent<Agent>();
+			this.agentsOnBelt.Remove(component);
 			component.SetOverHole(false);
 			component.tempRun = false;
 		}
 		else if (myObject.CompareTag("Item"))
 		{
 			Item component2 = myObject.GetComponent<Item>();
+			this.itemsOnBelt.Remove(component2);
 			component2.overHole = false;
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
@@ -190,6 +173,17 @@ public class ConveyorBelt : PlayfieldObject
 			}
 			component2.rb.AddForce(vector.normalized * this.beltSpeed * 24f);
 		}
+	}
+
+	public void AgentMove(Agent myAgent)
+	{
+		myAgent.rb.AddForce(this.moveDir * this.beltSpeed);
+		myAgent.tempRun = true;
+	}
+
+	public void ItemMove(Item myItem)
+	{
+		myItem.rb.AddForce(this.moveDir * this.beltSpeed);
 	}
 
 	private void UNetVersion()

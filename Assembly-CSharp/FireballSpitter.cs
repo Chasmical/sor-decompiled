@@ -373,24 +373,26 @@ public class FireballSpitter : ObjectReal
 			return false;
 		}
 		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		Vector3 position = myAgent.agentHelperTr.position;
+		Vector3 position2 = myAgent.tr.position;
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x && this.tr.position.x - myAgent.tr.position.x > 0.96f)
+			if (position.x > this.curPosition.x && position2.x < this.curPosition.x && this.curPosition.x - position2.x > 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x && myAgent.tr.position.x - this.tr.position.x > 0.96f)
+			if (position.x < this.curPosition.x && position2.x > this.curPosition.x && position2.x - this.curPosition.x > 0.96f)
 			{
 				return true;
 			}
 		}
 		else
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y && this.tr.position.y - myAgent.tr.position.y > 0.96f)
+			if (position.y > this.curPosition.y && position2.y < this.curPosition.y && this.curPosition.y - position2.y > 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y && myAgent.tr.position.y - this.tr.position.y > 0.96f)
+			if (position.y < this.curPosition.y && position2.y > this.curPosition.y && position2.y - this.curPosition.y > 0.96f)
 			{
 				return true;
 			}

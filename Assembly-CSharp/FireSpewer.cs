@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -385,8 +385,6 @@ public class FireSpewer : ObjectReal
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num, this.tr.position.y);
 			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
 		else
 		{
@@ -435,21 +433,7 @@ public class FireSpewer : ObjectReal
 			{
 				this.UpdateDanger();
 				danger.noFlee = true;
-				danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-				danger.GetComponent<GraphUpdateScene>().Apply();
-				this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
-				danger.GetComponent<GraphUpdateScene>().setTag = 0;
-				danger.GetComponent<GraphUpdateScene>().Apply();
 			}
-			if (this.movingObject)
-			{
-				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
-			}
-			else
-			{
-				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 7;
-			}
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
 	}
 
@@ -523,6 +507,7 @@ public class FireSpewer : ObjectReal
 			}
 		}
 		this.FindColliderSize();
+		this.SimulateRb(true, true);
 	}
 
 	public new void ChangePathing()
@@ -626,26 +611,26 @@ public class FireSpewer : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		if (this.dangerHelper.danger != null)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			for (int i = 0; i < colliderList.Count; i++)
 			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				Collider2D collider2D = colliderList[i];
+				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.tempRun = false;
+					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.tempRun = false;
 				}
 			}
 		}
 		base.DestroyMe(damagerObject);
+		this.SimulateRb(false, true);
 	}
 
 	private void UpdateDanger()
 	{
-		this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
 	}
 
@@ -671,24 +656,26 @@ public class FireSpewer : ObjectReal
 			return false;
 		}
 		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		Vector3 position = myAgent.agentHelperTr.position;
+		Vector3 position2 = myAgent.tr.position;
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x && this.tr.position.x - myAgent.tr.position.x > 0.96f)
+			if (position.x > this.curPosition.x && position2.x < this.curPosition.x && this.curPosition.x - position2.x > 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x && myAgent.tr.position.x - this.tr.position.x > 0.96f)
+			if (position.x < this.curPosition.x && position2.x > this.curPosition.x && position2.x - this.curPosition.x > 0.96f)
 			{
 				return true;
 			}
 		}
 		else
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y && this.tr.position.y - myAgent.tr.position.y > 0.96f)
+			if (position.y > this.curPosition.y && position2.y < this.curPosition.y && this.curPosition.y - position2.y > 0.96f)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y && myAgent.tr.position.y - this.tr.position.y > 0.96f)
+			if (position.y < this.curPosition.y && position2.y > this.curPosition.y && position2.y - this.curPosition.y > 0.96f)
 			{
 				return true;
 			}
@@ -744,18 +731,17 @@ public class FireSpewer : ObjectReal
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
 		if (this.gc.serverPlayer)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			for (int i = 0; i < colliderList.Count; i++)
 			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				Collider2D collider2D = colliderList[i];
+				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.tempRun = false;
+					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.tempRun = false;
 				}
 			}
-			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
-			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 			this.dangerHelper.danger.DestroyMe(false);
 		}
 	}
@@ -763,6 +749,26 @@ public class FireSpewer : ObjectReal
 	public void SwitchOn()
 	{
 		this.SetupDanger();
+	}
+
+	public override void SimulateRb(bool isSimulated, bool changeStatus)
+	{
+		if (changeStatus)
+		{
+			this.simulatedRb = isSimulated;
+		}
+		if (this.activeObject && !this.destroying && !this.destroyed)
+		{
+			this.rb.simulated = true;
+			this.objectSprite.rb.simulated = true;
+		}
+		else
+		{
+			this.rb.simulated = false;
+			this.objectSprite.rb.simulated = false;
+			this.rb.Sleep();
+			this.objectSprite.rb.Sleep();
+		}
 	}
 
 	public override void ObjectUpdate()
@@ -781,28 +787,32 @@ public class FireSpewer : ObjectReal
 				}
 				if (this.gc.serverPlayer && this.timeToNextstate <= this.state0Time - 0.2f && !this.agentsCanMove && !this.movingObject)
 				{
-					for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+					List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+					for (int i = 0; i < colliderList.Count; i++)
 					{
-						if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+						Collider2D collider2D = colliderList[i];
+						if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 						{
-							Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-							component.SetTempDontMove(false);
-							component.tempRun = true;
+							Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+							agent.SetTempDontMove(false);
+							agent.tempRun = true;
 						}
 					}
 					this.agentsCanMove = true;
 				}
 				if (this.timeToNextstate < 0.5f && this.gc.serverPlayer && !this.movingObject)
 				{
-					for (int j = 0; j < this.dangerHelper.danger.colliderList.Count; j++)
+					List<Collider2D> colliderList2 = this.dangerHelper.danger.colliderList;
+					for (int j = 0; j < colliderList2.Count; j++)
 					{
-						if (this.dangerHelper.danger.colliderList[j] != null && this.dangerHelper.danger.colliderList[j].CompareTag("AgentSprite"))
+						Collider2D collider2D2 = colliderList2[j];
+						if (collider2D2 != null && collider2D2.CompareTag("AgentSprite"))
 						{
-							Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
-							component2.pathfindingAI.rePath = true;
-							if (this.MustStop(component2))
+							Agent agent2 = collider2D2.GetComponent<ObjectSprite>().agent;
+							agent2.pathfindingAI.rePath = true;
+							if (this.MustStop(agent2))
 							{
-								component2.SetTempDontMove(true);
+								agent2.SetTempDontMove(true);
 							}
 						}
 					}
@@ -860,14 +870,19 @@ public class FireSpewer : ObjectReal
 					if (this.timeSinceLastPathChange <= 0f)
 					{
 						this.timeSinceLastPathChange = 0.2f;
-						for (int k = 0; k < this.dangerHelper.danger.colliderList.Count; k++)
+						if (this.dangerHelper != null)
 						{
-							if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[k] != null && this.dangerHelper.danger.colliderList[k].CompareTag("AgentSprite"))
+							List<Collider2D> colliderList3 = this.dangerHelper.danger.colliderList;
+							for (int k = 0; k < colliderList3.Count; k++)
 							{
-								Agent component3 = this.dangerHelper.danger.colliderList[k].transform.parent.transform.parent.GetComponent<Agent>();
-								if (this.MustStop(component3))
+								Collider2D collider2D3 = colliderList3[k];
+								if (collider2D3 != null && collider2D3.CompareTag("AgentSprite"))
 								{
-									component3.SetTempDontMove(true);
+									Agent agent3 = collider2D3.GetComponent<ObjectSprite>().agent;
+									if (this.MustStop(agent3))
+									{
+										agent3.SetTempDontMove(true);
+									}
 								}
 							}
 						}
@@ -889,6 +904,10 @@ public class FireSpewer : ObjectReal
 			}
 			if (this.movingObject && this.gc.loadComplete)
 			{
+				if (!this.simulatedRb)
+				{
+					this.SimulateRb(true, true);
+				}
 				Vector2 vector = new Vector2(0f, 0f);
 				string text = this.movementDirection;
 				if (text != null)

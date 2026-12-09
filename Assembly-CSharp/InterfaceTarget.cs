@@ -83,8 +83,8 @@ public class InterfaceTarget : MonoBehaviour
 		}
 		while (canContinue)
 		{
-			float vectorX = this.gc.playerControl.rewiredPlayer[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1].GetAxis("MoveXJ");
-			float vectorY = this.gc.playerControl.rewiredPlayer[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1].GetAxis("MoveYJ");
+			float vectorX = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1];
+			float vectorY = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1];
 			Vector2 stickInput = new Vector2(vectorX, vectorY);
 			this.tr.position = this.tr.position + new Vector3(stickInput.x * 10f, stickInput.y * 10f, 0f);
 			if (this.tr.localPosition.x > 960f)
@@ -207,11 +207,11 @@ public class InterfaceTarget : MonoBehaviour
 					}
 				}
 			}
-			if (!showingTooltip && this.mainGUI.invInterface.tooltip.activeSelf)
+			if (!showingTooltip && this.mainGUI.invInterface.tooltipCanvas.enabled)
 			{
 				this.mainGUI.invInterface.HideTooltip();
 			}
-			if (!showingCursorText && this.mainGUI.invInterface.cursorText.activeSelf)
+			if (!showingCursorText && this.mainGUI.invInterface.cursorTextCanvas.enabled)
 			{
 				this.mainGUI.invInterface.HideCursorText();
 			}

@@ -14,6 +14,8 @@ public class ScrollingMenu : MonoBehaviour
 
 	public Transform tr;
 
+	public Canvas canvas;
+
 	public Agent agent;
 
 	public string menuType;
@@ -27,6 +29,8 @@ public class ScrollingMenu : MonoBehaviour
 	public Text titleText;
 
 	public ScrollRect scrollView;
+
+	public ScrollRect scrollViewDetails;
 
 	public GameObject content;
 
@@ -129,8 +133,13 @@ public class ScrollingMenu : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
+		this.canvas = base.GetComponent<Canvas>();
 		this.titleText = this.tr.Find("ScrollingMenuTitle").GetComponent<Text>();
 		this.scrollView = this.tr.Find("ScrollView").GetComponent<ScrollRect>();
+		if (this.tr.Find("ScrollViewDetails") != null)
+		{
+			this.scrollViewDetails = this.tr.Find("ScrollViewDetails").GetComponent<ScrollRect>();
+		}
 		this.content = this.scrollView.transform.Find("Content").gameObject;
 		this.scrollBar = this.tr.Find("Scrollbar").GetComponent<Scrollbar>();
 		if (base.name.Contains("Personal"))
@@ -604,6 +613,8 @@ public class ScrollingMenu : MonoBehaviour
 			component3.mainGUI = this.agent.mainGUI;
 			component3.worldSpaceGUI = this.agent.worldSpaceGUI;
 			component3.scrollingMenu = this;
+			component3.canvas = this.canvas;
+			component3.hasCanvas = true;
 			component3.myText.resizeTextForBestFit = true;
 			component3.scrollingButtonNum = num4;
 			component3.agent = this.agent;
@@ -776,10 +787,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_18FE:
+			IL_1913:
 			num4++;
 			continue;
-			goto IL_18FE;
+			goto IL_1913;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -2402,9 +2413,5 @@ public class ScrollingMenu : MonoBehaviour
 				}
 			}
 		}
-	}
-
-	private void Update()
-	{
 	}
 }

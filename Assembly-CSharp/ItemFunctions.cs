@@ -135,7 +135,7 @@ public class ItemFunctions
 			if (agent.localPlayer)
 			{
 				item.database.SubtractFromItemCount(item, 1);
-				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeSplit", 0, 0f);
+				this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 				this.gc.playerAgent.objectMult.SpawnScreenEffect("Blindenizer");
 				this.UseItemAnim(item, agent);
 			}
@@ -398,6 +398,10 @@ public class ItemFunctions
 				{
 					this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
 					this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+					for (int l = 0; l < this.gc.firesList.Count; l++)
+					{
+						this.gc.firesList[l].hasSpreadOil = false;
+					}
 				}
 				if (agent.localPlayer)
 				{
@@ -469,9 +473,9 @@ public class ItemFunctions
 			}
 			else
 			{
-				for (int l = 0; l < this.gc.agentList.Count; l++)
+				for (int m = 0; m < this.gc.agentList.Count; m++)
 				{
-					Agent agent6 = this.gc.agentList[l];
+					Agent agent6 = this.gc.agentList[m];
 					if (agent6.isPlayer == 0)
 					{
 						agent6.statusEffects.AddStatusEffect("HearingBlocked");
@@ -520,7 +524,7 @@ public class ItemFunctions
 		case "Necronomicon":
 		{
 			item.database.SubtractFromItemCount(item, 1);
-			for (int m = 0; m < 4; m++)
+			for (int n = 0; n < 4; n++)
 			{
 				Agent agent8 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, "Zombie", "Necronomicon", agent);
 			}
@@ -603,54 +607,54 @@ public class ItemFunctions
 			}
 			if (!flag2)
 			{
-				for (int n = 0; n < this.gc.agentList.Count; n++)
+				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 				{
-					InvItem invItem = this.gc.agentList[n].inventory.FindItem("SlaveHelmet");
-					if (invItem != null && this.gc.agentList[n].slaveOwners.Contains(agent))
+					InvItem invItem = this.gc.agentList[num5].inventory.FindItem("SlaveHelmet");
+					if (invItem != null && this.gc.agentList[num5].slaveOwners.Contains(agent))
 					{
 						bool flag3 = false;
-						if (this.gc.agentList[n].inventory.equippedArmorHead != null && this.gc.agentList[n].slaveOwners.Count > 0 && this.gc.agentList[n].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+						if (this.gc.agentList[num5].inventory.equippedArmorHead != null && this.gc.agentList[num5].slaveOwners.Count > 0 && this.gc.agentList[num5].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
-							if (this.gc.agentList[n].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num5].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[n].inventory.UnequipArmorHead();
-								this.gc.agentList[n].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[n].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num5].inventory.UnequipArmorHead();
+								this.gc.agentList[num5].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num5].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[n].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer && this.gc.multiplayerMode)
+							this.gc.agentList[num5].inventory.DestroyItem(invItem);
+							if (this.gc.serverPlayer && this.gc.agentList[num5].isPlayer != 0 && !this.gc.agentList[num5].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[n].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num5].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[n].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num5].statusEffects.ChangeHealth(-200f);
 							}
 							flag3 = true;
 							flag2 = true;
 						}
 						if (!flag3)
 						{
-							if (this.gc.agentList[n].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num5].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[n].inventory.UnequipArmorHead();
-								this.gc.agentList[n].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[n].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num5].inventory.UnequipArmorHead();
+								this.gc.agentList[num5].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num5].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[n].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer && this.gc.multiplayerMode)
+							this.gc.agentList[num5].inventory.DestroyItem(invItem);
+							if (this.gc.serverPlayer && this.gc.agentList[num5].isPlayer != 0 && !this.gc.agentList[num5].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[n].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num5].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[n].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num5].statusEffects.ChangeHealth(-200f);
 							}
-							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[n].tr.position, "Normal", true, -1, false, true);
+							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num5].tr.position, "Normal", true, -1, false, true);
 							flag2 = true;
 						}
-						this.gc.agentList[n].slaveOwners.Clear();
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[n]);
+						this.gc.agentList[num5].slaveOwners.Clear();
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num5]);
 					}
 				}
 			}
@@ -759,7 +763,7 @@ public class ItemFunctions
 			agent.agentHelperTr.localPosition = new Vector3(1.28f, 0f, 0f);
 			Vector3 position = agent.agentHelperTr.position;
 			TileData tileData = this.gc.tileInfo.GetTileData(agent.agentHelperTr.position);
-			if (!this.gc.tileInfo.IsOverlapping(position, "Anything") && !(tileData.wallMaterial != string.Empty))
+			if (!this.gc.tileInfo.IsOverlapping(position, "Anything") && tileData.wallMaterial == wallMaterialType.None)
 			{
 				agent.SpawnParticleEffect("Spawn", agent.tr.position);
 				agent.Teleport(new Vector3(position.x, position.y, agent.tr.position.z), false, true);

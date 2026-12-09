@@ -92,6 +92,8 @@ public class Item : PlayfieldObject
 
 	public tk2dSprite shadowImage;
 
+	public Transform itemImageRealTransform;
+
 	public Renderer shadowRenderer;
 
 	public ItemHitbox itemHitbox;
@@ -146,6 +148,8 @@ public class Item : PlayfieldObject
 
 	public bool isGiblet;
 
+	public bool isFactoryItem;
+
 	public bool hasItemObject;
 
 	public TileData curTileData;
@@ -155,6 +159,8 @@ public class Item : PlayfieldObject
 	public Vector2 previousPosTileDataCheck;
 
 	public bool hasLightTemp;
+
+	private bool cantExitWater;
 
 	public virtual void UseItem()
 	{
@@ -173,6 +179,7 @@ public class Item : PlayfieldObject
 		base.Awake();
 		this.itemImage = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageReal = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.itemImageRealTransform = this.itemImageReal.GetComponent<Transform>();
 		this.itemHitbox = base.transform.GetChild(0).GetComponent<ItemHitbox>();
 		this.movement = base.GetComponent<Movement>();
 		this.itemCollider = base.GetComponent<CircleCollider2D>();
@@ -198,6 +205,7 @@ public class Item : PlayfieldObject
 		this.playfieldObjectType = "Item";
 		this.objectMultItem = base.GetComponent<ObjectMultItem>();
 		this.playfieldObjectItem = this;
+		this.animator.enabled = false;
 		if (this.gc.activePooling)
 		{
 			this.animator.enabled = false;
@@ -336,6 +344,7 @@ public class Item : PlayfieldObject
 					this.objectSprite.itemHitbox.enabled = true;
 				}
 			}
+			this.animator.enabled = false;
 			this.belongsToUID = 0;
 			this.owner = null;
 			this.thrower = null;
@@ -381,6 +390,9 @@ public class Item : PlayfieldObject
 			this.cameFromTube = null;
 			this.onIce = false;
 			this.isRealItem = false;
+			this.isGiblet = false;
+			this.isWreckage = false;
+			this.isFactoryItem = false;
 			this.rb.drag = 5f;
 			this.danger = null;
 			this.hasDanger = false;
@@ -505,6 +517,7 @@ public class Item : PlayfieldObject
 				else
 				{
 					this.animator.enabled = false;
+					this.itemImageRealTransform.localPosition = Vector3.zero;
 				}
 				this.invItem.slotNum = -1;
 				if (this.dangerous && !this.invItem.dontFlash)
@@ -1350,6 +1363,7 @@ public class Item : PlayfieldObject
 	{
 		this.SetupDestroyStuff(true);
 		this.animator.enabled = false;
+		this.itemImageRealTransform.localPosition = Vector3.zero;
 		this.StopItemAudio();
 		if (this.stateIndicator != null)
 		{
@@ -1444,6 +1458,7 @@ public class Item : PlayfieldObject
 		}
 		if (this.fire != null && !this.fire.destroying)
 		{
+			this.fire.tr.SetParent(this.gc.firesNest.transform);
 			this.fire.timeLeft = 0f;
 			this.fire.DestroyMe();
 		}
@@ -1629,7 +1644,6 @@ public class Item : PlayfieldObject
 				this.gc.audioHandler.Play(this, "Boombox");
 				this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
 				this.animator.enabled = true;
-				this.animator.Play("BoomboxAnim", -1, 0f);
 				if (this.gc.serverPlayer)
 				{
 					this.SetCantPickUp(true);
@@ -1658,7 +1672,7 @@ public class Item : PlayfieldObject
 		{
 			this.previousPosTileDataCheck = this.curPosition;
 			this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
-			this.curTileDataLower = this.gc.tileInfo.GetTileData(new Vector3(this.curPosition.x, this.curPosition.y - 0.32f));
+			this.curTileDataLower = this.gc.tileInfo.GetTileData(new Vector3(this.curPosition.x, this.curPosition.y - 0.2f));
 		}
 		this.itemImage.transform.rotation = Quaternion.identity;
 		float magnitude = this.rb.velocity.magnitude;
@@ -1861,10 +1875,19 @@ public class Item : PlayfieldObject
 		}
 	}
 
+	private IEnumerator CantExitWater()
+	{
+		this.cantExitWater = true;
+		yield return new WaitForSeconds(0.1f);
+		this.cantExitWater = false;
+		yield break;
+	}
+
 	public void ExitWater()
 	{
 		this.underwater = false;
 		this.animator.enabled = false;
+		this.itemImageRealTransform.localPosition = Vector3.zero;
 		this.shadowGO.SetActive(true);
 		this.depthMask.SetActive(false);
 	}
@@ -1990,7 +2013,10 @@ public class Item : PlayfieldObject
 						num = Vector2.Distance(agent.tr.position, this.curPosition);
 					}
 				}
-				this.curPosition = this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false);
+				this.tr.position = this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false);
+				this.curPosition = this.tr.position;
+				this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
+				this.rb.velocity = Vector2.zero;
 				this.SetCantPickUp(false);
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.curPosition, 0f);
 				this.gc.audioHandler.Play(this, "Spawn");

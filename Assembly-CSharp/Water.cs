@@ -103,10 +103,6 @@ public class Water : PlayfieldObject
 		this.EnterRange(other.gameObject);
 	}
 
-	private void OnTriggerStay2D(Collider2D other)
-	{
-	}
-
 	private void OnTriggerExit2D(Collider2D other)
 	{
 		this.ExitRange(other.gameObject);
@@ -304,12 +300,14 @@ public class Water : PlayfieldObject
 			{
 				this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
 				this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) + 88);
+				this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
 				flag = true;
 			}
 			else if (tile >= 800 && tile <= 823 && !this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Contains(effectType))
 			{
 				this.gc.tileInfo.tileArray[posX, posY].poisonWaterType.Add(effectType);
 				this.gc.tileInfo.tilemapFloors4.SetTile(posX, posY, 0, this.gc.tileInfo.tilemapFloors4.GetTile(posX, posY, 0) - 24);
+				this.gc.tileInfo.tileArray[posX, posY].waterReal = this;
 				flag = true;
 			}
 			else if (firstSpread)

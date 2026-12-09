@@ -22,10 +22,11 @@ public class SpawnerFloor : Spawner
 		{
 			floorName = "Hole";
 		}
-		float x = base.transform.gameObject.GetComponent<Renderer>().bounds.min.x;
-		float x2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.x;
-		float y = base.transform.gameObject.GetComponent<Renderer>().bounds.min.y;
-		float y2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.y;
+		Renderer component = base.transform.gameObject.GetComponent<Renderer>();
+		float x = component.bounds.min.x;
+		float x2 = component.bounds.max.x;
+		float y = component.bounds.min.y;
+		float y2 = component.bounds.max.y;
 		int num = 0;
 		int num2 = 0;
 		List<TileData> list = new List<TileData>();
@@ -50,10 +51,12 @@ public class SpawnerFloor : Spawner
 					global::UnityEngine.Object.Destroy(base.gameObject);
 					return;
 				}
+				floorMaterialType floorMaterialType = floorMaterialType.None;
 				switch (floorName)
 				{
 
 					num5 = 0;
+					floorMaterialType = floorMaterialType.None;
 					break;
 				case "Normal":
 					if (this.gc.levelTheme >= 3)
@@ -64,39 +67,51 @@ public class SpawnerFloor : Spawner
 					{
 						num5 = 110;
 					}
+					floorMaterialType = floorMaterialType.Normal;
 					break;
 				case "MetalFloor":
 					num5 = 86;
+					floorMaterialType = floorMaterialType.MetalFloor;
 					break;
 				case "GreyTile":
 					num5 = 13;
+					floorMaterialType = floorMaterialType.GreyTile;
 					break;
 				case "PurpleRug":
 					num5 = 556;
+					floorMaterialType = floorMaterialType.PurpleRug;
 					break;
 				case "BlueRug":
 					num5 = 252;
+					floorMaterialType = floorMaterialType.BlueRug;
 					break;
 				case "DarkBlueRug":
 					num5 = 272;
+					floorMaterialType = floorMaterialType.DarkBlueRug;
 					break;
 				case "GreenRug":
 					num5 = 212;
+					floorMaterialType = floorMaterialType.GreenRug;
 					break;
 				case "RedRug":
 					num5 = 232;
+					floorMaterialType = floorMaterialType.RedRug;
 					break;
 				case "BathroomTile":
 					num5 = 46;
+					floorMaterialType = floorMaterialType.BathroomTile;
 					break;
 				case "Checkerboard":
 					num5 = 66;
+					floorMaterialType = floorMaterialType.Checkerboard;
 					break;
 				case "OfficeFloor":
 					num5 = 456;
+					floorMaterialType = floorMaterialType.OfficeFloor;
 					break;
 				case "CasinoFloor":
 					num5 = 152;
+					floorMaterialType = floorMaterialType.CasinoFloor;
 					break;
 				case "HideoutFloor":
 					num5 = 172;
@@ -104,71 +119,92 @@ public class SpawnerFloor : Spawner
 					{
 						num5 = 476;
 					}
+					floorMaterialType = floorMaterialType.HideoutFloor;
 					break;
 				case "BankFloor":
 					num5 = 172;
+					floorMaterialType = floorMaterialType.BankFloor;
 					break;
 				case "HospitalFloor":
 					num5 = 436;
+					floorMaterialType = floorMaterialType.HospitalFloor;
 					break;
 				case "ArmoryFloor":
 					num5 = 172;
+					floorMaterialType = floorMaterialType.ArmoryFloor;
 					break;
 				case "PoliceStationFloor":
 					num5 = 172;
+					floorMaterialType = floorMaterialType.PoliceStationFloor;
 					break;
 				case "FactoryFloor":
 					num5 = 476;
+					floorMaterialType = floorMaterialType.FactoryFloor;
 					break;
 				case "DrugDenFloor":
 					num5 = 496;
+					floorMaterialType = floorMaterialType.DrugDenFloor;
 					break;
 				case "PrisonFloor":
 					num5 = 536;
+					floorMaterialType = floorMaterialType.PrisonFloor;
 					break;
 				case "CaveFloor":
 					num5 = 736;
+					floorMaterialType = floorMaterialType.CaveFloor;
 					break;
 				case "DirtFloor":
 					num5 = 756;
+					floorMaterialType = floorMaterialType.DirtFloor;
 					break;
 				case "Bathhouse":
 					num5 = 824;
+					floorMaterialType = floorMaterialType.Bathhouse;
 					break;
 				case "DanceFloor":
 					num5 = 844;
+					floorMaterialType = floorMaterialType.DanceFloor;
 					break;
 				case "Gym":
 					num5 = 864;
+					floorMaterialType = floorMaterialType.Gym;
 					break;
 				case "Mall":
 					num5 = 884;
+					floorMaterialType = floorMaterialType.Mall;
 					break;
 				case "Posh":
 					num5 = 904;
+					floorMaterialType = floorMaterialType.Posh;
 					break;
 				case "WoodClean":
 					num5 = 924;
+					floorMaterialType = floorMaterialType.WoodClean;
 					break;
 				case "WoodSlats":
 					num5 = 944;
+					floorMaterialType = floorMaterialType.WoodSlats;
 					break;
 				case "Bridge":
 					num5 = 964;
+					floorMaterialType = floorMaterialType.Bridge;
 					break;
 				case "IceRink":
 					num5 = 984;
 					this.tileInfo.tileArray[num, num2].ice = true;
+					floorMaterialType = floorMaterialType.IceRink;
 					break;
 				case "Pool":
 					num5 = 1024;
 					this.tileInfo.tileArray[num, num2].water = true;
 					this.floorLayer = 0;
+					floorMaterialType = floorMaterialType.Pool;
 					break;
 				case "Canal":
 					num5 = 1004;
 					this.tileInfo.tileArray[num, num2].water = true;
 					this.floorLayer = 0;
+					floorMaterialType = floorMaterialType.Canal;
 					break;
 				case "Hole":
 					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
@@ -179,6 +215,7 @@ public class SpawnerFloor : Spawner
 					num5 = 192;
 					this.tileInfo.tileArray[num, num2].hole = true;
 					this.floorLayer = 2;
+					floorMaterialType = floorMaterialType.Hole;
 					break;
 				case "FlamePit":
 				{
@@ -191,6 +228,7 @@ public class SpawnerFloor : Spawner
 					objectReal.extraVar = 1;
 					this.floorLayer = -1;
 					this.tileInfo.tileArray[num, num2].dangerousToWalk = true;
+					floorMaterialType = floorMaterialType.FlamePit;
 					break;
 				}
 				case "ConveyorBelt":
@@ -204,31 +242,34 @@ public class SpawnerFloor : Spawner
 					list.Add(this.tileInfo.tileArray[num, num2]);
 					list2.Add(global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltImagePrefab, new Vector2((float)num * 0.64f, (float)num2 * 0.64f), Quaternion.Euler(0f, 0f, 0f)));
 					this.floorLayer = 2;
+					floorMaterialType = floorMaterialType.ConveyorBelt;
 					break;
 				case "Water":
 					num5 = 688;
 					this.tileInfo.tileArray[num, num2].water = true;
 					this.tileInfo.tileArray[num, num2].organic = true;
 					this.floorLayer = 2;
+					floorMaterialType = floorMaterialType.Water;
 					break;
 				case "Ice":
 					num5 = 712;
 					this.tileInfo.tileArray[num, num2].ice = true;
 					this.tileInfo.tileArray[num, num2].organic = true;
 					this.floorLayer = 2;
+					floorMaterialType = floorMaterialType.Ice;
 					break;
 				}
-				IL_092F:
+				IL_099C:
 				if (floorName == "ClearFloor")
 				{
 					this.ownedByID = 88;
-					this.SetExtraFloorParams(num, num2, floorName);
+					this.SetExtraFloorParams(num, num2, floorMaterialType);
 				}
 				else if (this.floorLayer == 0)
 				{
 					this.tilemapFloors.SetTile(num, num2, 0, 1);
 					this.tileInfo.tileArray[num, num2].floorMaterialOffset = num5;
-					this.SetExtraFloorParams(num, num2, floorName);
+					this.SetExtraFloorParams(num, num2, floorMaterialType);
 				}
 				else if (this.floorLayer == 1)
 				{
@@ -242,7 +283,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_092F;
+				goto IL_099C;
 			}
 		}
 		this.spawned = true;
@@ -275,26 +316,26 @@ public class SpawnerFloor : Spawner
 					if (text == "N")
 					{
 						text2 = "N";
-						goto IL_0C92;
+						goto IL_0D02;
 					}
 					if (text == "S")
 					{
 						text2 = "S";
-						goto IL_0C92;
+						goto IL_0D02;
 					}
 					if (text == "E")
 					{
 						text2 = "E";
-						goto IL_0C92;
+						goto IL_0D02;
 					}
 					if (text == "W")
 					{
 						text2 = "W";
-						goto IL_0C92;
+						goto IL_0D02;
 					}
 				}
 				text2 = "S";
-				IL_0C92:
+				IL_0D02:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -420,14 +461,14 @@ public class SpawnerFloor : Spawner
 				{
 					Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
 					GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.ownerPropertyColliderPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-					BoxCollider2D component = gameObject3.GetComponent<BoxCollider2D>();
+					BoxCollider2D component2 = gameObject3.GetComponent<BoxCollider2D>();
 					if (base.transform.rotation.z > 0f)
 					{
-						component.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
+						component2.size = new Vector2(base.transform.localScale.y * 0.64f, base.transform.localScale.x * 0.64f);
 					}
 					else
 					{
-						component.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
+						component2.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
 					}
 					gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
 				}
@@ -436,13 +477,14 @@ public class SpawnerFloor : Spawner
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 
-	public void SetExtraFloorParams(int xPosition, int yPosition, string floorName)
+	public void SetExtraFloorParams(int xPosition, int yPosition, floorMaterialType floorType)
 	{
-		if (this.tileInfo.tileArray[xPosition, yPosition].owner == 88 && this.ownedByID != 88)
+		TileData tileData = this.tileInfo.tileArray[xPosition, yPosition];
+		if (tileData.owner == 88 && this.ownedByID != 88)
 		{
-			this.tileInfo.tileArray[xPosition, yPosition].owner = 0;
+			tileData.owner = 0;
 		}
-		if (this.tileInfo.tileArray[xPosition, yPosition].owner != 0 && this.ownedByID == 88)
+		if (tileData.owner != 0 && this.ownedByID == 88)
 		{
 			return;
 		}
@@ -454,11 +496,11 @@ public class SpawnerFloor : Spawner
 		{
 			this.ownedByID = 1;
 		}
-		this.tileInfo.tileArray[xPosition, yPosition].owner = this.ownedByID;
-		if (this.tileInfo.tileArray[xPosition, yPosition].prison == 0)
+		tileData.owner = this.ownedByID;
+		if (tileData.prison == 0)
 		{
-			this.tileInfo.tileArray[xPosition, yPosition].prison = this.prison;
+			tileData.prison = this.prison;
 		}
-		this.tileInfo.tileArray[xPosition, yPosition].floorMaterial = floorName;
+		tileData.floorMaterial = floorType;
 	}
 }

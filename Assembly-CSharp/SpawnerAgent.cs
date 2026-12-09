@@ -74,7 +74,7 @@ public class SpawnerAgent : Spawner
 		{
 			component.ownerID = this.ownerID;
 		}
-		component.defaultGoal = this.defaultGoal;
+		component.SetDefaultGoal(this.defaultGoal);
 		component.patrolNum = this.patrolNum;
 		component.NetworkstartingChunk = this.startingChunk;
 		component.curChunk = this.startingChunk;
@@ -113,37 +113,37 @@ public class SpawnerAgent : Spawner
 				component.DestroyMe();
 				return;
 			}
-			if (this.tileInfo.tileArray[num2, num3 + 1].wallMaterial == string.Empty && this.tileInfo.tileArray[num2, num3 + 2].wallMaterial == string.Empty)
+			if (this.tileInfo.tileArray[num2, num3 + 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num2, num3 + 2].wallMaterial == wallMaterialType.None)
 			{
 				this.direction += "N";
 			}
-			if (this.tileInfo.tileArray[num2, num3 - 1].wallMaterial == string.Empty && this.tileInfo.tileArray[num2, num3 - 2].wallMaterial == string.Empty)
+			if (this.tileInfo.tileArray[num2, num3 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num2, num3 - 2].wallMaterial == wallMaterialType.None)
 			{
 				this.direction += "S";
 			}
-			if (this.tileInfo.tileArray[num2 + 1, num3].wallMaterial == string.Empty && this.tileInfo.tileArray[num2 + 2, num3].wallMaterial == string.Empty)
+			if (this.tileInfo.tileArray[num2 + 1, num3].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num2 + 2, num3].wallMaterial == wallMaterialType.None)
 			{
 				this.direction += "E";
 			}
-			if (this.tileInfo.tileArray[num2 - 1, num3].wallMaterial == string.Empty && this.tileInfo.tileArray[num2 - 2, num3].wallMaterial == string.Empty)
+			if (this.tileInfo.tileArray[num2 - 1, num3].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num2 - 2, num3].wallMaterial == wallMaterialType.None)
 			{
 				this.direction += "W";
 			}
 			if (this.direction == string.Empty)
 			{
-				if (this.tileInfo.tileArray[num2, num3 + 1].wallMaterial == string.Empty)
+				if (this.tileInfo.tileArray[num2, num3 + 1].wallMaterial == wallMaterialType.None)
 				{
 					this.direction += "N";
 				}
-				if (this.tileInfo.tileArray[num2, num3 - 1].wallMaterial == string.Empty)
+				if (this.tileInfo.tileArray[num2, num3 - 1].wallMaterial == wallMaterialType.None)
 				{
 					this.direction += "S";
 				}
-				if (this.tileInfo.tileArray[num2 + 1, num3].wallMaterial == string.Empty)
+				if (this.tileInfo.tileArray[num2 + 1, num3].wallMaterial == wallMaterialType.None)
 				{
 					this.direction += "E";
 				}
-				if (this.tileInfo.tileArray[num2 - 1, num3].wallMaterial == string.Empty)
+				if (this.tileInfo.tileArray[num2 - 1, num3].wallMaterial == wallMaterialType.None)
 				{
 					this.direction += "W";
 				}
@@ -154,16 +154,16 @@ public class SpawnerAgent : Spawner
 		{
 		case "N":
 			text = "N";
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "S":
 			text = "S";
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "E":
 			text = "E";
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "W":
 			text = "W";
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -180,7 +180,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -197,7 +197,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -214,7 +214,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -231,7 +231,7 @@ public class SpawnerAgent : Spawner
 				text = "S";
 				break;
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		case "NE":
 		{
 			int num5 = global::UnityEngine.Random.Range(0, 2);
@@ -250,7 +250,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		}
 		case "NW":
 		{
@@ -270,7 +270,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		}
 		case "SE":
 		{
@@ -290,7 +290,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		}
 		case "SW":
 		{
@@ -310,7 +310,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		}
 		case "NS":
 		{
@@ -330,7 +330,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		}
 		case "EW":
 		{
@@ -350,7 +350,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "E";
 			}
-			goto IL_0BAD;
+			goto IL_0B35;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -371,7 +371,7 @@ public class SpawnerAgent : Spawner
 			text = "N";
 			break;
 		}
-		IL_0BAD:
+		IL_0B35:
 		if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
 		{
 			if (!(text == "N"))

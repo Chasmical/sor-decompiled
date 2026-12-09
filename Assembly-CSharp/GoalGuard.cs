@@ -30,6 +30,8 @@ public class GoalGuard : Goal
 			GoalIdle goalIdle = new GoalIdle();
 			this.brain.AddSubgoal(this, goalIdle);
 		}
+		this.agent.needsCurAngle = true;
+		this.agent.curAngle = this.agent.tr.eulerAngles.z;
 	}
 
 	public override void Process()
@@ -40,7 +42,7 @@ public class GoalGuard : Goal
 		if (this.agent.pathing == 0)
 		{
 			this.agent.agentActive = false;
-			if ((float)this.agent.startingAngle != this.agent.tr.eulerAngles.z)
+			if ((float)this.agent.startingAngle != this.agent.curAngle)
 			{
 				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			}
@@ -51,5 +53,6 @@ public class GoalGuard : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		this.agent.needsCurAngle = false;
 	}
 }

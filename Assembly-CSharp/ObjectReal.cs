@@ -92,6 +92,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool hasUpdate;
 
+	public bool hasLateUpdate;
+
+	public bool beingAttacked;
+
 	public bool destroyedSimpleObject;
 
 	public bool objectWall;
@@ -197,6 +201,8 @@ public class ObjectReal : PlayfieldObject
 	public bool chargeSpecialDestroy;
 
 	public bool tempCanOwnCheck;
+
+	public bool simulatedRb;
 
 	public int fireDamage;
 
@@ -329,10 +335,15 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.gc.objectRealListUpdate.Add(this);
 		}
+		if (this.hasLateUpdate)
+		{
+			this.gc.objectRealListLateUpdate.Add(this);
+		}
 		this.animator = base.GetComponent<Animator>();
 		if (this.animator != null)
 		{
 			this.hasAnimator = true;
+			this.animator.enabled = false;
 			this.gc.objectRealListAnimator.Add(this);
 		}
 		if (this.objectSprite != null)
@@ -417,6 +428,7 @@ public class ObjectReal : PlayfieldObject
 				{
 					this.objectAgent = gameObject.GetComponent<Agent>();
 					this.hasObjectAgent = true;
+					base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 					this.objectAgent.assignedObjectReal = this;
 				}
 			}
@@ -1131,6 +1143,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void PlayAnim(string animType, Agent causerAgent)
 	{
+		this.animator.enabled = true;
 		this.animator.Play(animType, -1, 0f);
 		if (this.gc.multiplayerMode)
 		{
@@ -1144,6 +1157,11 @@ public class ObjectReal : PlayfieldObject
 			}
 			causerAgent.objectMult.PlayObjectAnim(this, animType);
 		}
+	}
+
+	public void StopAnim()
+	{
+		this.animator.enabled = false;
 	}
 
 	public void SetObjectSprite(string newSprite)
@@ -1200,8 +1218,11 @@ public class ObjectReal : PlayfieldObject
 	public void ChangeSprite(string newSprite)
 	{
 		this.spr.SetSprite(newSprite);
-		this.objectSprite.RefreshRenderer();
-		this.RefreshShader();
+		if (this.objectSprite.curHighlight[0] != "Off" || this.objectSprite.curHighlight[1] != "Off" || this.objectSprite.curHighlight[2] != "Off" || this.objectSprite.curHighlight[3] != "Off")
+		{
+			this.objectSprite.RefreshRenderer();
+			this.RefreshShader();
+		}
 	}
 
 	public void SpawnParticleEffect(string effectType, Vector3 particlePosition)
@@ -1373,19 +1394,19 @@ public class ObjectReal : PlayfieldObject
 		int num;
 		int num2;
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "S"))
+		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "S"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
 		}
-		if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "N"))
+		if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "N"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
 		}
-		if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "E"))
+		if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "E"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 		}
-		if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty && (myDir == string.Empty || myDir == "W"))
+		if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (myDir == string.Empty || myDir == "W"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 		}
@@ -1409,19 +1430,19 @@ public class ObjectReal : PlayfieldObject
 		int num;
 		int num2;
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != string.Empty && (tempDir == "N" || tempDir == "S"))
+		if (this.gc.tileInfo.tileArray[num, num2 + 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + this.shiftAmountN, base.transform.position.z);
 		}
-		else if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != string.Empty && (tempDir == "N" || tempDir == "S"))
+		else if (this.gc.tileInfo.tileArray[num, num2 - 1].wallMaterial != wallMaterialType.None && (tempDir == "N" || tempDir == "S"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
 		}
-		else if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != string.Empty && (tempDir == "E" || tempDir == "W"))
+		else if (this.gc.tileInfo.tileArray[num - 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x - this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 		}
-		else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != string.Empty && (tempDir == "E" || tempDir == "W"))
+		else if (this.gc.tileInfo.tileArray[num + 1, num2].wallMaterial != wallMaterialType.None && (tempDir == "E" || tempDir == "W"))
 		{
 			base.transform.position = new Vector3(base.transform.position.x + this.shiftAmountEW, base.transform.position.y, base.transform.position.z);
 		}
@@ -1551,6 +1572,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealListActive.Remove(this);
 		this.gc.objectRealListAnimator.Remove(this);
 		this.gc.objectRealListUpdate.Remove(this);
+		this.gc.quests.RemoveObjectFromQuestLists(this);
 		if (this.graphUpdateScene.GetBounds().center != Vector3.zero)
 		{
 			this.graphUpdateScene.Apply();
@@ -1567,6 +1589,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealListActive.Remove(this);
 		this.gc.objectRealListAnimator.Remove(this);
 		this.gc.objectRealListUpdate.Remove(this);
+		this.gc.quests.RemoveObjectFromQuestLists(this);
 		if (this.graphUpdateScene.GetBounds().size != Vector3.zero)
 		{
 			this.graphUpdateScene.Apply();
@@ -1666,6 +1689,7 @@ public class ObjectReal : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 			this.hasObjectAgent = true;
 		}
 		yield break;
@@ -1676,9 +1700,17 @@ public class ObjectReal : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			this.objectAgent = this.gc.spawnerMain.SpawnAgent(this.tr.position, this, "ObjectAgent", this);
+			base.StartCoroutine(this.SpawnObjectAgent2(this.objectAgent));
 			this.hasObjectAgent = true;
 		}
 		return this.objectAgent;
+	}
+
+	private IEnumerator SpawnObjectAgent2(Agent objectAgent)
+	{
+		yield return null;
+		objectAgent.brainUpdate.TurnOffCollision();
+		yield break;
 	}
 
 	public void RemoveObjectAgent()
@@ -1736,42 +1768,72 @@ public class ObjectReal : PlayfieldObject
 		{
 			if (myAgent.pathfindingAI.path != null)
 			{
-				if (myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint].x > myAgent.tr.position.x)
+				Vector3 position = myAgent.tr.position;
+				Vector3 vector = Vector3.zero;
+				try
 				{
-					myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x + 3f, myAgent.tr.position.y);
+					vector = myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint + 5];
+				}
+				catch
+				{
+					vector = myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint];
+				}
+				if (vector.x > position.x)
+				{
+					myAgent.agentHelperTr.position = new Vector3(position.x + 3f, position.y);
 				}
 				else
 				{
-					myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x - 3f, myAgent.tr.position.y);
+					myAgent.agentHelperTr.position = new Vector3(position.x - 3f, position.y);
 				}
-			}
-			else if (myAgent.tr.eulerAngles.z > 90f && myAgent.tr.eulerAngles.z < 270f)
-			{
-				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x - 3f, myAgent.tr.position.y);
 			}
 			else
 			{
-				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x + 3f, myAgent.tr.position.y);
+				Vector3 position2 = myAgent.tr.position;
+				float z = myAgent.tr.eulerAngles.z;
+				if (z > 90f && z < 270f)
+				{
+					myAgent.agentHelperTr.position = new Vector3(position2.x - 3f, position2.y);
+				}
+				else
+				{
+					myAgent.agentHelperTr.position = new Vector3(position2.x + 3f, position2.y);
+				}
 			}
 		}
 		else if (myAgent.pathfindingAI.path != null)
 		{
-			if (myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint].y > myAgent.tr.position.y)
+			Vector3 position3 = myAgent.tr.position;
+			Vector3 vector2 = Vector3.zero;
+			try
 			{
-				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y + 3f);
+				vector2 = myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint + 5];
+			}
+			catch
+			{
+				vector2 = myAgent.pathfindingAI.path.vectorPath[myAgent.pathfindingAI.currentWaypoint];
+			}
+			if (vector2.y > position3.y)
+			{
+				myAgent.agentHelperTr.position = new Vector3(position3.x, position3.y + 3f);
 			}
 			else
 			{
-				myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y - 3f);
+				myAgent.agentHelperTr.position = new Vector3(position3.x, position3.y - 3f);
 			}
-		}
-		else if (myAgent.tr.eulerAngles.z > 0f && myAgent.tr.eulerAngles.z < 180f)
-		{
-			myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y + 3f);
 		}
 		else
 		{
-			myAgent.agentHelperTr.position = new Vector3(myAgent.tr.position.x, myAgent.tr.position.y - 3f);
+			Vector3 position4 = myAgent.tr.position;
+			float z2 = myAgent.tr.eulerAngles.z;
+			if (z2 > 0f && z2 < 180f)
+			{
+				myAgent.agentHelperTr.position = new Vector3(position4.x, position4.y + 3f);
+			}
+			else
+			{
+				myAgent.agentHelperTr.position = new Vector3(position4.x, position4.y - 3f);
+			}
 		}
 	}
 
@@ -1920,6 +1982,10 @@ public class ObjectReal : PlayfieldObject
 				agent.pathfindingAI.rePath = true;
 			}
 		}
+	}
+
+	public virtual void SimulateRb(bool isSimulated, bool changeStatus)
+	{
 	}
 
 	public void SetLightBrightness()

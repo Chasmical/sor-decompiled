@@ -131,6 +131,7 @@
     <Compile Include="Billboard.cs" />
     <Compile Include="BlockManager.cs" />
     <Compile Include="BombFalling.cs" />
+    <Compile Include="borderType.cs" />
     <Compile Include="Boulder.cs" />
     <Compile Include="BoulderSmall.cs" />
     <Compile Include="Brain.cs" />
@@ -180,6 +181,7 @@
     <Compile Include="Counter.cs" />
     <Compile Include="Crate.cs" />
     <Compile Include="Crusher.cs" />
+    <Compile Include="Curtains.cs" />
     <Compile Include="Danger.cs" />
     <Compile Include="DangerDetector.cs" />
     <Compile Include="DangerRel.cs" />
@@ -214,6 +216,7 @@
     <Compile Include="FireSpewer.cs" />
     <Compile Include="FlameGrate.cs" />
     <Compile Include="FlamingBarrel.cs" />
+    <Compile Include="floorMaterialType.cs" />
     <Compile Include="FollowButtonHelper.cs" />
     <Compile Include="FPSCounter.cs" />
     <Compile Include="FreeItemMachine.cs" />
@@ -591,6 +594,7 @@
     <Compile Include="QuestSheet.cs" />
     <Compile Include="QuestSlot.cs" />
     <Compile Include="QuestSlotBig.cs" />
+    <Compile Include="questStatusType.cs" />
     <Compile Include="RandomAgentItems.cs" />
     <Compile Include="RandomAgents.cs" />
     <Compile Include="RandomAgentWeapons.cs" />
@@ -728,6 +732,7 @@
     <Compile Include="TestGamepads.cs" />
     <Compile Include="TestScript.cs" />
     <Compile Include="TileData.cs" />
+    <Compile Include="tileExistType.cs" />
     <Compile Include="TileInfo.cs" />
     <Compile Include="TileLogic.cs" />
     <Compile Include="tk2dAnimatedSprite.cs" />
@@ -908,6 +913,8 @@
     <Compile Include="Updater.cs" />
     <Compile Include="WallDestroyDetector.cs" />
     <Compile Include="WallDestroyDetector2.cs" />
+    <Compile Include="wallMaterialType.cs" />
+    <Compile Include="wallSideType.cs" />
     <Compile Include="WasteBasket.cs" />
     <Compile Include="Water.cs" />
     <Compile Include="WaterPump.cs" />

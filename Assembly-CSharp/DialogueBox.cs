@@ -37,6 +37,8 @@ public class DialogueBox : MonoBehaviour
 
 	public bool agentZoom;
 
+	public Canvas canvas;
+
 	public Transform instructionText;
 
 	public Text instructionText1;
@@ -49,6 +51,7 @@ public class DialogueBox : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
+		this.canvas = base.GetComponent<Canvas>();
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.textNormal = base.transform.Find("Text").GetComponent<Text>();
 		this.textFull = base.transform.Find("TextFull").GetComponent<Text>();
@@ -368,6 +371,10 @@ public class DialogueBox : MonoBehaviour
 
 	private void Update()
 	{
+		if (!this.canvas.enabled)
+		{
+			return;
+		}
 		if (this.gc.cinematic && !this.gc.menuGUI.onMenu)
 		{
 			if (this.gc.cinematics.cinematicPlayer == this.gc.playerAgent)
@@ -428,7 +435,7 @@ public class DialogueBox : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (this.agentZoom)
+		if (this.agentZoom && this.canvas.enabled)
 		{
 			this.slotAgent.transform.localScale = new Vector3(this.slotAgent.transform.localScale.x + 0.15f, this.slotAgent.transform.localScale.y + 0.15f, 1f);
 			if (this.slotAgent.transform.localScale.x >= 1f)

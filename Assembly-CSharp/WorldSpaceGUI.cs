@@ -103,6 +103,8 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	private bool destroyStartingInfo;
 
+	private bool dontPlayCloseSound;
+
 	public Transform worldSpaceGUIScalerTR;
 
 	public Transform worldSpaceGUIMainScalerTR;
@@ -249,11 +251,14 @@ public class WorldSpaceGUI : MonoBehaviour
 			{
 				this.agent.specialAbilityIndicator = this.worldSpaceGUIP4ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
 			}
-			this.chest.SetActive(false);
-			this.npcChest.SetActive(false);
+			this.chest.GetComponent<Canvas>().enabled = false;
+			this.chest.GetComponent<GraphicRaycaster>().enabled = false;
+			this.npcChest.GetComponent<Canvas>().enabled = false;
+			this.npcChest.GetComponent<GraphicRaycaster>().enabled = false;
 			this.useOn.SetActive(false);
-			this.objectButtons.SetActive(false);
-			this.objectNameDisplay.SetActive(false);
+			this.objectButtons.GetComponent<Canvas>().enabled = false;
+			this.objectButtons.GetComponent<GraphicRaycaster>().enabled = false;
+			this.objectNameDisplay.GetComponent<Canvas>().enabled = false;
 			this.chest = this.agent.mainGUI.transform.Find("2Player").Find("Chest").gameObject;
 			this.npcChest = this.agent.mainGUI.transform.Find("2Player").transform.Find("NPCChest").gameObject;
 			this.useOn = this.agent.mainGUI.transform.Find("2Player").transform.Find("UseOn").gameObject;
@@ -390,12 +395,8 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.useOn.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.objectButtons.GetComponent<CanvasGroup>().blocksRaycasts = false;
 		}
-		if (!this.gc.coopMode && !this.gc.fourPlayerMode && this.agent.controllerType != "Keyboard")
+		if (this.gc.coopMode || this.gc.fourPlayerMode || this.agent.controllerType != "Keyboard")
 		{
-			global::UnityEngine.Object.Destroy(this.chest.GetComponent<GraphicRaycaster>());
-			global::UnityEngine.Object.Destroy(this.chest.GetComponent<Canvas>());
-			global::UnityEngine.Object.Destroy(this.npcChest.GetComponent<GraphicRaycaster>());
-			global::UnityEngine.Object.Destroy(this.npcChest.GetComponent<Canvas>());
 		}
 		this.SetStartingInfo();
 	}
@@ -418,11 +419,26 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		catch
 		{
-			this.HideChest(this.gc.playerAgent);
-			this.HideNPCChest(this.gc.playerAgent);
-			this.HideUseOn(this.gc.playerAgent);
-			this.HideObjectButtons();
-			this.HideObjectNameDisplay();
+			if (this.openedChest)
+			{
+				this.HideChest(this.gc.playerAgent);
+			}
+			if (this.openedNPCChest)
+			{
+				this.HideNPCChest(this.gc.playerAgent);
+			}
+			if (this.openedUseOn)
+			{
+				this.HideUseOn(this.gc.playerAgent);
+			}
+			if (this.openedObjectButtons)
+			{
+				this.HideObjectButtons();
+			}
+			if (this.openedObjectNameDisplay)
+			{
+				this.HideObjectNameDisplay();
+			}
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -443,10 +459,22 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void HideEverything2()
 	{
-		this.HideChest(this.gc.playerAgent);
-		this.HideNPCChest(this.gc.playerAgent);
-		this.HideUseOn(this.gc.playerAgent);
-		this.HideObjectButtons();
+		if (this.openedChest)
+		{
+			this.HideChest(this.gc.playerAgent);
+		}
+		if (this.openedNPCChest)
+		{
+			this.HideNPCChest(this.gc.playerAgent);
+		}
+		if (this.openedUseOn)
+		{
+			this.HideUseOn(this.gc.playerAgent);
+		}
+		if (this.openedObjectButtons)
+		{
+			this.HideObjectButtons();
+		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			this.HideChest(this.gc.playerAgent2);
@@ -862,7 +890,11 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 			this.openedObjectButtons = true;
 			this.openedObjectButtons2 = true;
-			this.objectButtons.SetActive(true);
+			this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = true;
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = true;
+			}
 			this.ShowObjectNameDisplay();
 			base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("ObjectButtons"));
 			base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("ObjectNameDisplay"));
@@ -950,7 +982,7 @@ public class WorldSpaceGUI : MonoBehaviour
 					flag = false;
 				}
 			}
-			if (flag)
+			if (flag && !this.dontPlayCloseSound)
 			{
 				this.gc.audioHandler.Play(this.agent, "HideInterface");
 			}
@@ -976,7 +1008,8 @@ public class WorldSpaceGUI : MonoBehaviour
 					disposable.Dispose();
 				}
 			}
-			this.objectButtons.SetActive(false);
+			this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = false;
+			this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = false;
 		}
 		else if (!this.justClosedObjectButtons)
 		{
@@ -1036,7 +1069,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		if (!this.openedObjectNameDisplay)
 		{
 			this.openedObjectNameDisplay = true;
-			this.objectNameDisplay.SetActive(true);
+			this.objectNameDisplay.GetComponent<Canvas>().enabled = true;
 			base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("ObjectNameDisplay"));
 		}
 	}
@@ -1045,14 +1078,14 @@ public class WorldSpaceGUI : MonoBehaviour
 	{
 		if (!this.gc.loadComplete)
 		{
-			this.objectNameDisplay.SetActive(false);
+			this.objectNameDisplay.GetComponent<Canvas>().enabled = false;
 		}
 		if (this.openedObjectNameDisplay || !this.gc.loadComplete)
 		{
 			this.openedObjectNameDisplay = false;
 			if (!this.gc.loadComplete)
 			{
-				this.objectNameDisplay.SetActive(false);
+				this.objectNameDisplay.GetComponent<Canvas>().enabled = false;
 			}
 			base.StartCoroutine(this.mainGUI.HideInterfaceAnim("ObjectNameDisplay"));
 		}
@@ -1132,7 +1165,11 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void ShowChest()
 	{
-		this.chest.SetActive(true);
+		this.chest.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.chest.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 	}
 
 	public void ShowChest(GameObject go, InvDatabase invDatabase, Agent interactingAgent)
@@ -1162,7 +1199,11 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		interactingAgent.mainGUI.invInterface.justOpenedChest = true;
 		this.openedChest = true;
-		this.chest.SetActive(true);
+		this.chest.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.chest.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("Chest"));
 		this.HideUseOn(interactingAgent);
 		interactingAgent.mainGUI.invInterface.UpdateInvInterface();
@@ -1207,7 +1248,8 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.openedChest2 = false;
 			if (!this.gc.loadComplete)
 			{
-				this.chest.SetActive(false);
+				this.chest.GetComponent<Canvas>().enabled = false;
+				this.chest.GetComponent<GraphicRaycaster>().enabled = false;
 			}
 			else if (!this.justClosedChest)
 			{
@@ -1237,12 +1279,18 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public void ShowNPCChest()
 	{
-		this.npcChest.SetActive(true);
+		this.npcChest.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.npcChest.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 	}
 
 	public void ShowNPCChest(GameObject go, InvDatabase invDatabase, Agent interactingAgent)
 	{
-		this.openedObjectButtons = false;
+		this.dontPlayCloseSound = true;
+		this.HideObjectButtons();
+		this.dontPlayCloseSound = false;
 		if (!interactingAgent.mainGUI.openedInventory)
 		{
 			interactingAgent.mainGUI.ShowInventory();
@@ -1259,7 +1307,11 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		interactingAgent.mainGUI.invInterface.justOpenedChest = true;
 		this.openedNPCChest = true;
-		this.npcChest.SetActive(true);
+		this.npcChest.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.npcChest.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("NPCChest"));
 		interactingAgent.mainGUI.invInterface.UpdateInvInterface();
 		this.intObject = go;
@@ -1295,7 +1347,8 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.openedNPCChest = false;
 			if (!this.gc.loadComplete)
 			{
-				this.npcChest.SetActive(false);
+				this.npcChest.GetComponent<Canvas>().enabled = false;
+				this.npcChest.GetComponent<GraphicRaycaster>().enabled = false;
 			}
 			else if (!this.justClosedNPCChest)
 			{

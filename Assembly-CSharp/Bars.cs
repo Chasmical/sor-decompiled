@@ -18,7 +18,7 @@ public class Bars : ObjectReal
 		base.Networkinteractable = false;
 		this.bulletsCanPass = true;
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = "Bars";
+		tileData.wallSide = wallSideType.Bars;
 		base.NetworkdamageAccumulates = false;
 		base.NetworkdamageThreshold = 30;
 		base.NetworkcantMakeFollowersAttack = true;
@@ -32,7 +32,7 @@ public class Bars : ObjectReal
 		int num = 0;
 		int num2 = 0;
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
-		this.gc.tileInfo.tileArray[num, num2].wallMaterial = "Bars";
+		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.Bars;
 		this.alwaysVisibleRogueVision = true;
 		GameObject gameObject = this.gc.tileInfo.IsOverlappingObject(this.tr.position, "ObjectReal", "Bars");
 		if (gameObject != null && gameObject != base.gameObject)
@@ -148,7 +148,7 @@ public class Bars : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallMaterial = string.Empty;
+		tileData.wallMaterial = wallMaterialType.None;
 		this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
 		this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
 		base.DestroyMe(damagerObject);

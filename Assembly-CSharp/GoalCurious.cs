@@ -44,6 +44,7 @@ public class GoalCurious : Goal
 	public override void Terminate()
 	{
 		base.Terminate();
+		this.agent.pathfindingAI.DoMustChangeDirection();
 		this.brain.RemoveAllSubgoals(this);
 	}
 }

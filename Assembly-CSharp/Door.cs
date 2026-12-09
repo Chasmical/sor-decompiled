@@ -98,6 +98,7 @@ public class Door : ObjectReal
 		this.alwaysVisibleRogueVision = true;
 		this.needsObjectCollideStay = true;
 		this.hasUpdate = true;
+		this.hasLateUpdate = true;
 	}
 
 	protected override void Start()
@@ -401,7 +402,7 @@ public class Door : ObjectReal
 			yield return null;
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = "Door";
+		tileData.wallSide = wallSideType.Door;
 		this.gc.tileInfo.DestroyDoorAloneShadows(tileData.posX, tileData.posY);
 		if (!this.destroyed)
 		{
@@ -652,9 +653,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map57 == null)
+			if (Door.<>f__switch$map58 == null)
 			{
-				Door.<>f__switch$map57 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map58 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -670,7 +671,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map57.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map58.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -854,7 +855,7 @@ public class Door : ObjectReal
 					base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"));
 				}
 			}
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "AllowImmediateInteractions");
 		}
 		else if (!this.destroyingDoor)
@@ -979,6 +980,7 @@ public class Door : ObjectReal
 					this.objectShadowCustom.gameObject.SetActive(false);
 				}
 				base.GetComponent<BoxCollider2D>().enabled = false;
+				this.objectSprite.sprH.color = this.objectSprite.clearColor;
 				this.bulletsCanPass = true;
 				this.meleeCanPass = true;
 				this.doorCooldown = 0.25f;
@@ -1046,7 +1048,7 @@ public class Door : ObjectReal
 				{
 				}
 				TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-				tileData.wallSide = string.Empty;
+				tileData.wallSide = wallSideType.None;
 				base.StopInteraction();
 				if (this.fire != null && !this.fire.destroying)
 				{
@@ -1058,6 +1060,7 @@ public class Door : ObjectReal
 					if (this.gc.agentList[i].blockedByDoor == this)
 					{
 						this.gc.agentList[i].blockedByDoor = null;
+						this.gc.agentList[i].isBlockedByDoor = false;
 					}
 				}
 				if (this.gc.multiplayerMode && !this.gc.clientControlling)
@@ -1281,7 +1284,7 @@ public class Door : ObjectReal
 				{
 				}
 				TileData tileData2 = this.gc.tileInfo.GetTileData(this.tr.position);
-				tileData2.wallSide = "Door";
+				tileData2.wallSide = wallSideType.Door;
 				if (this.gc.multiplayerMode && !this.gc.clientControlling)
 				{
 					if (!this.gc.serverPlayer)
@@ -1424,7 +1427,7 @@ public class Door : ObjectReal
 							agent.prisonEscape = this.prisonObject;
 							agent.cantSleep = true;
 							agent.agentActive = true;
-							agent.defaultGoal = "WanderFar";
+							agent.SetDefaultGoal("WanderFar");
 							agent.canGoBetweenLevels = true;
 							Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Prison", "ChunkSizePlus");
 							if (danger != null)
@@ -1605,7 +1608,28 @@ public class Door : ObjectReal
 
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
-		return this.locked && (myItem.invItemName == "Lockpick" || myItem.invItemName == "SkeletonKey" || myItem.invItemName == "Crowbar" || myItem.invItemName == "DoorDetonator" || ((myItem.invItemName == "Key" || myItem.invItemName == "KeyCard") && (myItem.chunks.Contains(this.startingChunk) || (myItem.specificSector == this.startingSector && this.startingSector != 0))));
+		if (this.locked)
+		{
+			if (myItem.canBeUsedOnDoor)
+			{
+				return true;
+			}
+			if (myItem.isKey)
+			{
+				if (myItem.specificSector == this.startingSector && this.startingSector != 0)
+				{
+					return true;
+				}
+				for (int i = 0; i < myItem.chunks.Count; i++)
+				{
+					if (myItem.chunks[i] == this.startingChunk)
+					{
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	public void AttemptDisarm()
@@ -1903,6 +1927,7 @@ public class Door : ObjectReal
 							agent.movement.PathStop();
 							agent.blockedByDoorTime = 0.01f;
 							agent.blockedByDoor = this;
+							agent.isBlockedByDoor = true;
 						}
 					}
 				}
@@ -1970,7 +1995,7 @@ public class Door : ObjectReal
 		this.Unlock();
 		this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, true, true);
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = string.Empty;
+		tileData.wallSide = wallSideType.None;
 		if (this.wasLocked && !this.locked && flag)
 		{
 			base.DestroyKeyItem("Key");

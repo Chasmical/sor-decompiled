@@ -21,6 +21,8 @@ public class Gas : PlayfieldObject
 
 	public List<string> contents = new List<string>();
 
+	public List<Agent> agentsInGas = new List<Agent>();
+
 	public GameObject particles;
 
 	public InvItem syringe;
@@ -54,6 +56,7 @@ public class Gas : PlayfieldObject
 		this.damage = 0;
 		this.objectList.Clear();
 		this.contents.Clear();
+		this.agentsInGas.Clear();
 		this.syringe = null;
 		this.canCheck = false;
 		this.timeUntilCheck = 0.3f;
@@ -100,11 +103,13 @@ public class Gas : PlayfieldObject
 		this.EnterRange(other.gameObject);
 	}
 
-	private void OnTriggerStay2D(Collider2D other)
+	private void OnTriggerExit2D(Collider2D other)
 	{
-		if (this.canCheck)
+		GameObject gameObject = other.gameObject;
+		if (gameObject.CompareTag("Agent"))
 		{
-			this.EnterRange(other.gameObject);
+			Agent component = gameObject.GetComponent<Agent>();
+			this.agentsInGas.Remove(component);
 		}
 	}
 
@@ -125,25 +130,31 @@ public class Gas : PlayfieldObject
 			{
 				return;
 			}
-			if (!component.statusEffects.hasTrait("ResistGas") && !component.dead && !component.ghost && !component.objectAgent && !component.hologram)
+			this.agentsInGas.Add(component);
+			this.GasAgent(component);
+		}
+	}
+
+	public void GasAgent(Agent myAgent)
+	{
+		if (!myAgent.statusEffects.hasTrait("ResistGas") && !myAgent.dead && !myAgent.ghost && !myAgent.objectAgent && !myAgent.hologram)
+		{
+			foreach (string text in this.contents)
 			{
-				foreach (string text in this.contents)
+				bool flag = false;
+				foreach (StatusEffect statusEffect in myAgent.statusEffects.StatusEffectList)
 				{
-					bool flag = false;
-					foreach (StatusEffect statusEffect in component.statusEffects.StatusEffectList)
+					if (statusEffect.statusEffectName == text)
 					{
-						if (statusEffect.statusEffectName == text)
-						{
-							flag = true;
-						}
+						flag = true;
 					}
-					if (!flag && component.movement.HasLOSPosition360(this.tr.position))
+				}
+				if (!flag && myAgent.movement.HasLOSPosition360(this.tr.position))
+				{
+					myAgent.statusEffects.AddStatusEffectSpecial(text, null, this.agent);
+					if (this.syringe != null)
 					{
-						component.statusEffects.AddStatusEffectSpecial(text, null, this.agent);
-						if (this.syringe != null)
-						{
-							this.agent.statusEffects.IdentifySyringe(this.syringe.contents[0]);
-						}
+						this.agent.statusEffects.IdentifySyringe(this.syringe.contents[0]);
 					}
 				}
 			}
@@ -198,6 +209,10 @@ public class Gas : PlayfieldObject
 		{
 			this.timeUntilCheck = 0.3f;
 			this.canCheck = true;
+			for (int i = 0; i < this.agentsInGas.Count; i++)
+			{
+				this.GasAgent(this.agentsInGas[i]);
+			}
 		}
 	}
 

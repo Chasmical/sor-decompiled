@@ -49,8 +49,6 @@ public class AgentHealthBar : MonoBehaviour
 
 	private void Start()
 	{
-		this.canvas.overrideSorting = true;
-		this.canvas.sortingOrder = 2;
 		if (this.agent.npcFromPreviousLevel > 0 || this.agent.formerPossessor != null)
 		{
 			this.ChangeHealth();

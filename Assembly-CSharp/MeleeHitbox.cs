@@ -1075,7 +1075,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						num6 = 200;
 						TileData tileData = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if (tileData.wallMaterial != "Steel")
+						if (tileData.wallMaterial != wallMaterialType.Steel)
 						{
 							this.hitWall = false;
 						}
@@ -1087,7 +1087,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (num6 >= 30)
 					{
 						TileData tileData2 = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if ((tileData2.wallMaterial == "Wood" && num6 >= 30) || (tileData2.wallMaterial == "Normal" && num6 >= 50) || (num6 == 200 && tileData2.wallMaterial != "Steel"))
+						if ((tileData2.wallMaterial == wallMaterialType.Wood && num6 >= 30) || (tileData2.wallMaterial == wallMaterialType.Normal && num6 >= 50) || (num6 == 200 && tileData2.wallMaterial != wallMaterialType.Steel))
 						{
 							Door.freerAgent = this.myMelee.agent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, true, this.myMelee.agent);
@@ -1133,8 +1133,12 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void MeleeHitboxUpdate()
 	{
-		this.boxCollider2D.size = new Vector2(this.boxColliderDefaultSizeX * this.myMelee.tr.localScale.x, this.boxColliderDefaultSizeY * this.myMelee.tr.localScale.y);
-		this.boxCollider2D.offset = new Vector2(this.boxColliderDefaultOffsetX * this.myMelee.tr.localScale.x, this.boxColliderDefaultOffsetY * this.myMelee.tr.localScale.y);
+		if (this.myMelee.attackAnimPlaying)
+		{
+			Vector3 localScale = this.myMelee.tr.localScale;
+			this.boxCollider2D.size = new Vector2(this.boxColliderDefaultSizeX * localScale.x, this.boxColliderDefaultSizeY * localScale.y);
+			this.boxCollider2D.offset = new Vector2(this.boxColliderDefaultOffsetX * localScale.x, this.boxColliderDefaultOffsetY * localScale.y);
+		}
 		if (this.gc.multiplayerMode && this.myMelee.recentFakeHitObjects.Count > 0)
 		{
 			List<GameObject> list = new List<GameObject>();

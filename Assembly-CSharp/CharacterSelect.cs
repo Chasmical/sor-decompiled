@@ -16,6 +16,10 @@ public class CharacterSelect : MonoBehaviour
 
 	public GameObject acceptButton;
 
+	public Canvas canvas;
+
+	public bool justOpened;
+
 	public bool[] setSlotAgent;
 
 	public GameObject[] slotAgent;
@@ -188,6 +192,7 @@ public class CharacterSelect : MonoBehaviour
 		this.unlockedInFreeVersion.Add("ShapeShifter");
 		this.unlockedInFreeVersion.Add("Businessman");
 		this.unlockedInFreeVersion.Add("Werewolf");
+		this.canvas = base.GetComponent<Canvas>();
 	}
 
 	private void Start()
@@ -238,7 +243,11 @@ public class CharacterSelect : MonoBehaviour
 		{
 			this.slotAgentTypes.Add(list2[k]);
 		}
-		this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+		this.dummyAgent = this.gc.dummyAgent;
+		if (this.dummyAgent == null)
+		{
+			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+		}
 		for (int l = 0; l < 48; l++)
 		{
 			if (l < this.slotAgentTypes.Count)
@@ -2749,6 +2758,11 @@ public class CharacterSelect : MonoBehaviour
 				this.agent.agentHitboxScript.prevDir = string.Empty;
 				this.gc.mainGUI.curtains.SetActive(true);
 				this.gc.mainGUI.fader.SetActive(true);
+				this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = true;
+				this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = true;
+				this.gc.mainGUI.fader.GetComponent<Animator>().enabled = true;
+				this.gc.mainGUI.fader.GetComponent<Canvas>().enabled = true;
+				base.transform.Find("BlackBackground").gameObject.SetActive(false);
 				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
 				this.gc.loadLevel.SetupMore5();
 			}
@@ -2782,6 +2796,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.gc.mainGUI.doingInitialCharacterSelect)
 			{
+				this.gc.mainGUI.justClosedCharacterSelectMultiplayer = true;
 				this.gc.mainGUI.doingInitialCharacterSelect = false;
 				this.gc.mainGUI.HideCharacterSelect(false);
 			}
@@ -3075,7 +3090,7 @@ public class CharacterSelect : MonoBehaviour
 
 	private void Update()
 	{
-		if (!this.gc.gameEventsStarted || !this.gc.loadCompleteEarly)
+		if (!this.gc.gameEventsStarted || !this.gc.loadCompleteEarly || !this.canvas.enabled || this.justOpened)
 		{
 			return;
 		}

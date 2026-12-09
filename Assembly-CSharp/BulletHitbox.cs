@@ -45,7 +45,25 @@ public class BulletHitbox : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		this.HitObject(other.gameObject, false);
+		if (!this.myBullet.destroying)
+		{
+			if (other.CompareTag("Wall"))
+			{
+				this.CollideWithWall(other);
+			}
+			else if ((other.CompareTag("ObjectRealSprite") || other.CompareTag("AgentSprite") || other.CompareTag("ItemImage") || other.CompareTag("Fire")) && other != this.myBullet.cameFromCollider)
+			{
+				this.HitObject(other.gameObject, false);
+			}
+		}
+	}
+
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (!this.myBullet.destroying)
+		{
+			this.CollideWithWall(other);
+		}
 	}
 
 	public void DestroyBullet(GameObject hitObject)
@@ -279,7 +297,7 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 						this.gc.tileInfo.DirtyWalls();
-						Noise noise5 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+						Noise noise5 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 1f, agent, null, this.myBullet.agent);
 						noise5.transform.eulerAngles = this.myBullet.tr.eulerAngles;
 						noise5.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					}
@@ -1024,6 +1042,46 @@ public class BulletHitbox : MonoBehaviour
 				}
 			}
 			return;
+		}
+	}
+
+	public void CollideWithWall(Collider2D other)
+	{
+		if (!this.myBullet.fakeDestroyed && ((other.CompareTag("Wall") && this.myBullet.bulletType != "GhostBlaster") || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == "LeafBlower")))
+		{
+			bool flag = true;
+			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front") && this.myBullet.bulletType != "Fire")
+			{
+				flag = false;
+			}
+			if (this.myBullet.bulletType == "LeafBlower" && other.CompareTag("ObjectRealSprite"))
+			{
+				ObjectReal objectReal = other.GetComponent<ObjectSprite>().objectReal;
+				flag = objectReal.blocksView;
+				if (objectReal.objectName == "Door")
+				{
+					Door door = (Door)objectReal;
+					flag = !door.open;
+				}
+				else if (objectReal.objectName == "Window")
+				{
+					Window window = (Window)objectReal;
+					flag = !window.broken;
+				}
+			}
+			if (flag)
+			{
+				this.myBullet.BulletHitEffect(other.gameObject);
+				if (this.myBullet.bulletType == "Fire")
+				{
+					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
+					if (tileData.wallMaterial == wallMaterialType.Wood)
+					{
+						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
+					}
+				}
+				this.myBullet.DestroyMe();
+			}
 		}
 	}
 }

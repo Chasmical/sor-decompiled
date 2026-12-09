@@ -120,7 +120,10 @@ public class BrainUpdate : MonoBehaviour
 
 	public IEnumerator StartBrain(float AIOffset)
 	{
+		this.gc = GameController.gameController;
+		this.gc.loadLevel.totalAISpeedOffset += 0.016f;
 		this.startedBrain = true;
+		this.gc = GameController.gameController;
 		yield return new WaitForSeconds(0.1f);
 		this.gc.tileInfo.DirtyWalls();
 		base.StartCoroutine(this.MyUpdate());
@@ -150,14 +153,35 @@ public class BrainUpdate : MonoBehaviour
 				{
 					num = 10;
 				}
-				this.agent.curAngle = this.agent.tr.eulerAngles.z;
+				if (this.agent.onCamera || this.agent.needsCurAngle)
+				{
+					this.agent.curAngle = this.agent.tr.eulerAngles.z;
+					this.agent.curRightAngle = this.tr.right;
+				}
 				this.agent.curPosition = this.agent.tr.position;
 				this.agent.curPosX = this.agent.curPosition.x;
 				this.agent.curPosY = this.agent.curPosition.y;
-				this.agent.curRightAngle = this.tr.right;
-				if (this.agent.previousPosition == this.agent.curPosition && this.agent.previousAngle == this.agent.curAngle && this.agent.previousPreviousAngle == this.agent.curAngle && !this.gc.tileInfo.wallsDirtied && this.agent.previousActiveState && !this.agent.haterated && !this.agent.dead)
+				if (this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.dead)
 				{
-					this.agent.notMovedSinceLastAIUpdate = true;
+					this.agent.notMovedSinceLastAIUpdate = false;
+				}
+				else if (this.agent.previousPosition == this.agent.curPosition)
+				{
+					if (this.agent.previousAngle == this.agent.curAngle)
+					{
+						if (this.agent.previousPreviousAngle == this.agent.curAngle)
+						{
+							this.agent.notMovedSinceLastAIUpdate = true;
+						}
+						else
+						{
+							this.agent.notMovedSinceLastAIUpdate = false;
+						}
+					}
+					else
+					{
+						this.agent.notMovedSinceLastAIUpdate = false;
+					}
 				}
 				else
 				{
@@ -409,6 +433,7 @@ public class BrainUpdate : MonoBehaviour
 							this.agent.canWarn = null;
 							this.agent.canWarnBestDist = 100000f;
 							this.agent.curChunk = this.agent.curTileData.chunkID;
+							this.agent.curOwnerTile = this.agent.curTileData.owner;
 							if (this.slowAIWait > 0 && !this.agent.notMovedSinceLastAIUpdate)
 							{
 								this.agent.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this.agent);
@@ -452,7 +477,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 				if (this.brain.active)
 				{
-					if (this.agent.statusEffects.hasTrait("Loud") && !this.agent.ghost && this.agent.rb.velocity.magnitude > 2f && this.gc.serverPlayer)
+					if (this.agent.loud && !this.agent.ghost && this.agent.rb.velocity.magnitude > 2f && this.gc.serverPlayer)
 					{
 						this.gc.spawnerMain.SpawnNoise(this.agent.curPosition, 0.5f, this.agent, "Normal", this.agent);
 					}
@@ -625,6 +650,30 @@ public class BrainUpdate : MonoBehaviour
 							{
 								objectReal.objectHitbox.enabled = true;
 							}
+							if (objectReal.lightTemp != null)
+							{
+								objectReal.lightTemp.animator.enabled = true;
+							}
+							if (objectReal.rb != null)
+							{
+								objectReal.activeObject = true;
+								if (objectReal.simulatedRb)
+								{
+									objectReal.SimulateRb(true, false);
+								}
+								else
+								{
+									objectReal.SimulateRb(false, false);
+								}
+							}
+							if (objectReal.hasDanger)
+							{
+								objectReal.danger.myCollider.enabled = true;
+							}
+							if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+							{
+								objectReal.dangerHelper.danger.myCollider.enabled = true;
+							}
 							if (objectReal.myParticleSystem != null)
 							{
 								objectReal.myParticleSystem.emission.enabled = true;
@@ -638,15 +687,33 @@ public class BrainUpdate : MonoBehaviour
 					{
 						if (objectReal.activeObject || !objectReal.setInitialActiveness)
 						{
-							if (objectReal.hasHitbox)
+							if (objectReal.hasHitbox && !objectReal.beingAttacked)
 							{
 								objectReal.objectHitbox.enabled = false;
+							}
+							if (objectReal.lightTemp != null)
+							{
+								objectReal.lightTemp.animator.enabled = false;
+							}
+							if (objectReal.rb != null)
+							{
+								objectReal.activeObject = false;
+								objectReal.SimulateRb(false, false);
+							}
+							if (objectReal.hasDanger)
+							{
+								objectReal.danger.myCollider.enabled = false;
+							}
+							if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+							{
+								objectReal.dangerHelper.danger.myCollider.enabled = false;
 							}
 							if (objectReal.myParticleSystem != null)
 							{
 								objectReal.myParticleSystem.emission.enabled = false;
 							}
 							objectReal.setInitialActiveness = true;
+							objectReal.onCamera = false;
 							this.gc.objectRealListActive.Remove(objectReal);
 						}
 						objectReal.activeObject = false;
@@ -661,12 +728,41 @@ public class BrainUpdate : MonoBehaviour
 							if (!objectReal.collidersDontDisappearActiveObject)
 							{
 								objectReal.collidersDontDisappearActiveObject = true;
+								if (objectReal.simulatedRb)
+								{
+									objectReal.SimulateRb(true, false);
+								}
+								else
+								{
+									objectReal.SimulateRb(false, false);
+								}
+								if (objectReal.hasDanger)
+								{
+									objectReal.danger.myCollider.enabled = true;
+								}
+								if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+								{
+									objectReal.dangerHelper.danger.myCollider.enabled = true;
+								}
 								this.gc.objectRealListActive.Add(objectReal);
 							}
 						}
 						else if (objectReal.collidersDontDisappearActiveObject)
 						{
 							objectReal.collidersDontDisappearActiveObject = false;
+							if (objectReal.rb != null)
+							{
+								objectReal.SimulateRb(false, false);
+							}
+							if (objectReal.hasDanger)
+							{
+								objectReal.danger.myCollider.enabled = false;
+							}
+							if (objectReal.dangerHelper != null && objectReal.dangerHelper.hasDanger)
+							{
+								objectReal.dangerHelper.danger.myCollider.enabled = false;
+							}
+							objectReal.onCamera = false;
 							this.gc.objectRealListActive.Remove(objectReal);
 						}
 						if (!objectReal.activeObject)
@@ -691,8 +787,12 @@ public class BrainUpdate : MonoBehaviour
 			if (this.agent.hasRogueVision)
 			{
 				this.RogueVisionChecks();
+				yield return new WaitForSeconds(0.1f);
 			}
-			yield return new WaitForSeconds(0.1f);
+			else
+			{
+				yield return new WaitForSeconds(0.4f);
+			}
 		}
 		yield break;
 	}
@@ -1002,7 +1102,7 @@ public class BrainUpdate : MonoBehaviour
 	{
 		if (!this.agent.rogueVisionInvisible)
 		{
-			this.agent.rogueVisionInvisible = true;
+			this.agent.SetRogueVisionInvisible(true);
 			this.agent.objectSprite.SetRenderer("Off");
 			if (this.agent.lightReal != null)
 			{
@@ -1026,7 +1126,7 @@ public class BrainUpdate : MonoBehaviour
 	{
 		if (this.agent.rogueVisionInvisible)
 		{
-			this.agent.rogueVisionInvisible = false;
+			this.agent.SetRogueVisionInvisible(false);
 			this.agent.objectSprite.SetRenderer("Off");
 			if (this.agent.lightReal != null && !this.agent.objectMultExtra.hidden)
 			{
@@ -1066,7 +1166,33 @@ public class BrainUpdate : MonoBehaviour
 			this.agent.dangerDetector.enabled = false;
 			this.agent.wallDestroyDetectorCollider.enabled = false;
 			this.agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
+			this.agent.rb.simulated = false;
+			this.agent.objectSprite.rb.simulated = false;
+			this.agent.agentItemColliderRb.simulated = false;
+			this.agent.wallDestroyDetector.rb.simulated = false;
+			if (!this.gc.consoleVersion)
+			{
+				this.agent.agentMouseBoxRb.simulated = false;
+			}
+			base.StartCoroutine(this.TurnOffCollisionLate());
 		}
+	}
+
+	private IEnumerator TurnOffCollisionLate()
+	{
+		yield return new WaitForSeconds(1f);
+		if (!this.collidersEnabled)
+		{
+			this.agent.rb.Sleep();
+			this.agent.objectSprite.rb.Sleep();
+			this.agent.agentItemColliderRb.Sleep();
+			this.agent.wallDestroyDetector.rb.Sleep();
+			if (!this.gc.consoleVersion)
+			{
+				this.agent.agentMouseBoxRb.Sleep();
+			}
+		}
+		yield break;
 	}
 
 	public void TurnOnCollision()
@@ -1090,13 +1216,28 @@ public class BrainUpdate : MonoBehaviour
 			else
 			{
 				this.agent.wallDestroyDetectorCollider.enabled = false;
+				this.agent.wallDestroyDetector.rb.simulated = false;
 			}
 			this.agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
+			this.agent.rb.simulated = true;
+			this.agent.objectSprite.rb.simulated = true;
+			this.agent.agentItemColliderRb.simulated = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.agent.agentMouseBoxRb.simulated = true;
+			}
 		}
 		else if (this.agent.ghost)
 		{
 			this.agent.agentHitbox.enabled = true;
 			this.agent.dangerDetector.enabled = true;
+			this.agent.rb.simulated = true;
+			this.agent.objectSprite.rb.simulated = true;
+			this.agent.agentItemColliderRb.simulated = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.agent.agentMouseBoxRb.simulated = true;
+			}
 		}
 	}
 
@@ -2070,7 +2211,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.WaitForDangerEnd;
 			}
 		}
-		if (this.agent.defaultGoal == "Guard" && !this.agent.hasFled && num3 < 5f)
+		if (this.agent.defaultGoalCode == goalType.Guard && !this.agent.hasFled && num3 < 5f)
 		{
 			num = 5f;
 			if (num >= num3)
@@ -2079,7 +2220,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.Guard;
 			}
 		}
-		if (this.agent.defaultGoal == "Patrol" && !this.agent.hasFled && num3 < 5f)
+		if (this.agent.defaultGoalCode == goalType.Patrol && !this.agent.hasFled && num3 < 5f)
 		{
 			num = 5f;
 			PatrolPointInterest patrolPointInterest = null;
@@ -2100,7 +2241,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.Patrol;
 			}
 		}
-		if ((this.agent.defaultGoal == string.Empty || this.agent.defaultGoal == "CuriousObject") && this.agent.interests.Count > 0)
+		if ((this.agent.defaultGoalCode == goalType.None || this.agent.defaultGoalCode == goalType.CuriousObject) && this.agent.interests.Count > 0)
 		{
 			num = 0f;
 			float num26 = 0f;
@@ -2159,7 +2300,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.Investigate;
 			}
 		}
-		if (this.agent.defaultGoal == "Wander" && num3 < 2f)
+		if (this.agent.defaultGoalCode == goalType.Wander && num3 < 2f)
 		{
 			num = 2f;
 			if (num >= num3)
@@ -2168,7 +2309,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.Wander;
 			}
 		}
-		if ((this.agent.defaultGoal == "WanderFar" && num3 < 2f) || (this.agent.enraged && num < 7f))
+		if ((this.agent.defaultGoalCode == goalType.WanderFar && num3 < 2f) || (this.agent.enraged && num < 7f))
 		{
 			if (this.agent.enraged)
 			{
@@ -2184,7 +2325,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.WanderFar;
 			}
 		}
-		if (this.agent.defaultGoal == "WanderInOwnedProperty" && num3 < 2f)
+		if (this.agent.defaultGoalCode == goalType.WanderInOwnedProperty && num3 < 2f)
 		{
 			num = 2f;
 			if (num >= num3)
@@ -2193,11 +2334,11 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.WanderInOwnedProperty;
 			}
 		}
-		if (this.agent.defaultGoal == "Sleep" && num3 < 1.1f)
+		if (this.agent.defaultGoalCode == goalType.Sleep && num3 < 1.1f)
 		{
 			if (this.agent.cantSleep && this.agent.modLeashes == 1)
 			{
-				this.agent.defaultGoal = "Guard";
+				this.agent.SetDefaultGoal("Guard");
 			}
 			else if (!this.agent.cantSleep)
 			{

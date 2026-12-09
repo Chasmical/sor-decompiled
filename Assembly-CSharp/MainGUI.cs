@@ -160,6 +160,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool justClosedCharacterSheet;
 
+	public bool justClosedCharacterSelectMultiplayer;
+
 	public bool justClosedItemButtons;
 
 	public bool justClosedBigImage;
@@ -338,7 +340,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (base.name == "MainGUI")
 		{
 			this.dialogueBox = GameObject.Find("DialogueBox").gameObject;
-			GameObject.Find("DialogueBox2").gameObject.SetActive(false);
+			GameObject.Find("DialogueBox2").GetComponent<Canvas>().enabled = false;
 		}
 		this.characterSheetScript = this.characterSheet.GetComponent<CharacterSheet>();
 		this.questSheetScript = this.questSheet.GetComponent<QuestSheet>();
@@ -368,6 +370,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.invInterface.tooltip = base.transform.Find("TooltipParentUnder").transform.Find("Tooltip").gameObject;
 		}
+		this.invInterface.tooltipCanvas = this.invInterface.tooltip.GetComponent<Canvas>();
 		this.invInterface.tooltipParentOver = base.transform.Find("TooltipParentOver").transform;
 		this.invInterface.tooltipParentUnder = base.transform.Find("TooltipParentUnder").transform;
 		this.invInterface.tooltipParentUnderMask = base.transform.Find("TooltipParentUnderMask").transform.Find("TooltipParentUnderMask2").transform;
@@ -375,10 +378,29 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.invInterface.gc = this.gc;
 		this.invInterface.SetTooltipPosition("LowImmediate", "Under");
 		this.invInterface.cursorText = base.transform.Find("CursorTextHolder").transform.Find("CursorText").gameObject;
+		this.invInterface.cursorTextCanvas = this.invInterface.cursorText.GetComponent<Canvas>();
+		this.invInterface.cursorTextCanvas2 = this.invInterface.cursorText2.GetComponent<Canvas>();
+		this.invInterface.cursorTextCanvas3 = this.invInterface.cursorText3.GetComponent<Canvas>();
+		this.invInterface.cursorTextCanvas4 = this.invInterface.cursorText4.GetComponent<Canvas>();
+		this.invInterface.cursorTextBackgroundCanvas = this.invInterface.cursorTextBackground.GetComponent<Canvas>();
+		this.invInterface.cursorTextBackgroundCanvas2 = this.invInterface.cursorTextBackground2.GetComponent<Canvas>();
+		this.invInterface.cursorText.SetActive(true);
+		this.invInterface.cursorText2.SetActive(true);
+		this.invInterface.cursorText3.SetActive(true);
+		this.invInterface.cursorText4.SetActive(true);
+		this.invInterface.cursorTextBackground.SetActive(true);
+		this.invInterface.cursorTextBackground2.SetActive(true);
+		this.invInterface.cursorTextCanvas.enabled = false;
+		this.invInterface.cursorTextCanvas2.enabled = false;
+		this.invInterface.cursorTextCanvas3.enabled = false;
+		this.invInterface.cursorTextCanvas4.enabled = false;
+		this.invInterface.cursorTextBackgroundCanvas.enabled = false;
+		this.invInterface.cursorTextBackgroundCanvas2.enabled = false;
 		this.invInterface.itemButtons = base.transform.Find("ItemButtons").gameObject;
 		this.invInterface.draggedItem = base.transform.Find("DraggedItemIcon").gameObject;
 		this.invInterface.draggedItemImage = this.invInterface.draggedItem.GetComponent<Image>();
 		this.invInterface.draggedItemText = this.invInterface.draggedItem.transform.GetChild(0).GetComponent<Text>();
+		this.invInterface.draggedItemCanvas = this.invInterface.draggedItem.GetComponent<Canvas>();
 		this.invInterface.invBackground = base.transform.Find("InvBackground").gameObject;
 		if (base.name == "MainGUI")
 		{
@@ -527,14 +549,38 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideEverything()
 	{
-		this.HideInventory();
-		this.HideCharacterSheet();
-		this.HideQuestSheet();
-		this.HideBigImage();
-		this.HideCharacterSelect();
-		this.HideScrollingMenu();
-		this.HideScrollingMenuPersonal();
-		this.HideCharacterCreation();
+		if (this.openedInventory)
+		{
+			this.HideInventory();
+		}
+		if (this.openedCharacterSheet)
+		{
+			this.HideCharacterSheet();
+		}
+		if (this.openedQuestSheet)
+		{
+			this.HideQuestSheet();
+		}
+		if (this.openedBigImage)
+		{
+			this.HideBigImage();
+		}
+		if (this.openedCharacterSelect)
+		{
+			this.HideCharacterSelect();
+		}
+		if (this.openedScrollingMenu)
+		{
+			this.HideScrollingMenu();
+		}
+		if (this.openedScrollingMenuPersonal)
+		{
+			this.HideScrollingMenuPersonal();
+		}
+		if (this.openedCharacterCreation)
+		{
+			this.HideCharacterCreation();
+		}
 	}
 
 	public void ToggleInventory()
@@ -585,7 +631,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public void ToggleFromButton(string myButton)
 	{
 		bool flag = true;
-		if (this.questSheet.activeSelf && this.questSheetScript.openedByPlayer != null && (this.questSheetScript.openedByPlayer == this.gc.playerAgent2 || this.questSheetScript.openedByPlayer == this.gc.playerAgent3 || this.questSheetScript.openedByPlayer == this.gc.playerAgent4))
+		if (this.questSheetScript.canvas.enabled && this.questSheetScript.openedByPlayer != null && (this.questSheetScript.openedByPlayer == this.gc.playerAgent2 || this.questSheetScript.openedByPlayer == this.gc.playerAgent3 || this.questSheetScript.openedByPlayer == this.gc.playerAgent4))
 		{
 			flag = false;
 		}
@@ -661,9 +707,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		else
 		{
 			this.invInterface.HideTooltip();
-			this.HideQuestSheet();
-			this.HideCharacterSheet();
-			this.HideBigImage();
+			if (this.openedQuestSheet)
+			{
+				this.HideQuestSheet();
+			}
+			if (this.openedCharacterSheet)
+			{
+				this.HideCharacterSheet();
+			}
+			if (this.openedBigImage)
+			{
+				this.HideBigImage();
+			}
 			if (this.agent.worldSpaceGUI.openedObjectButtons && this.agent.worldSpaceGUI.openedChest2)
 			{
 				this.agent.worldSpaceGUI.HideObjectButtons();
@@ -678,7 +733,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.agent.mainGUI.invInterface.PutDraggedItemBack();
 		}
-		this.invContent.SetActive(true);
+		this.invContent.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.invContent.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.invInterface.UpdateInvInterface();
 		if (this.curSelected == null || this.curSelected.name == "TakeAllButton" || this.lastSelectedSlot == null)
 		{
@@ -738,7 +797,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.openedInventory)
 		{
-			this.invContent.SetActive(true);
+			this.invContent.GetComponent<Canvas>().enabled = true;
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				this.invContent.GetComponent<GraphicRaycaster>().enabled = true;
+			}
 		}
 		yield break;
 	}
@@ -779,8 +842,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.agent.worldSpaceGUI.openedChest || this.agent.worldSpaceGUI.openedNPCChest)
 		{
-			this.agent.worldSpaceGUI.HideChest(this.agent);
-			this.agent.worldSpaceGUI.HideNPCChest(this.agent);
+			if (this.agent.worldSpaceGUI.openedChest)
+			{
+				this.agent.worldSpaceGUI.HideChest(this.agent);
+			}
+			if (this.agent.worldSpaceGUI.openedNPCChest)
+			{
+				this.agent.worldSpaceGUI.HideNPCChest(this.agent);
+			}
 			try
 			{
 				this.invInterface.chestDatabase.objectReal.StopInteraction();
@@ -800,8 +869,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.invInterface.HideTarget();
 		}
-		foreach (InvSlot invSlot in this.AllSlots)
+		for (int i = 0; i < this.AllSlots.Count; i++)
 		{
+			InvSlot invSlot = this.AllSlots[i];
 			if (invSlot.overSlot && (invSlot.slotType == "Player" || invSlot.slotType == "Chest" || invSlot.slotType == "NPCChest"))
 			{
 				invSlot.ExitSlot();
@@ -851,7 +921,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (!this.openedInventory)
 		{
-			this.invContent.SetActive(false);
+			this.invContent.GetComponent<Canvas>().enabled = false;
+			this.invContent.GetComponent<GraphicRaycaster>().enabled = false;
 		}
 		yield break;
 	}
@@ -859,7 +930,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public IEnumerator HideInventory3()
 	{
 		yield return new WaitForSeconds(1f / this.interfaceFadeSpeed);
-		this.invContent.SetActive(false);
+		this.invContent.GetComponent<Canvas>().enabled = false;
+		this.invContent.GetComponent<GraphicRaycaster>().enabled = false;
 		yield break;
 	}
 
@@ -1049,7 +1121,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
 		this.agent.worldSpaceGUI.HideEverything();
-		this.characterSheet.SetActive(true);
+		this.characterSheet.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.characterSheet.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		this.characterSheetScript.scrollRect.enabled = true;
+		if (this.characterSheetScript.statsScreen != null)
+		{
+			this.characterSheetScript.statsScreen.scrollRect.enabled = true;
+		}
 		this.characterSheetScript.UpdateStats();
 		this.openedCharacterSheet = true;
 		this.characterSheetScript.scrollBar.size = 0.333f;
@@ -1084,7 +1165,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowQuestSheet(Agent questGiver)
 	{
-		Debug.Log("ShowQuestSheet");
 		if (questGiver == null)
 		{
 			this.HideEverything();
@@ -1096,7 +1176,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.HideCharacterSheet();
 			this.HideBigImage();
 		}
-		this.questSheet.SetActive(true);
+		this.questSheetScript.canvas.enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.questSheetScript.openedByPlayer = this.agent;
 		this.questSheetScript.lastOpenedByPlayer = this.agent;
 		this.questSheetScript.questSlotBig.GetQuestInfo();
@@ -1132,6 +1216,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.agent.objectMult.CallCmdOpenQuestSheet();
 		}
+		this.invInterface.DirtySlots();
 	}
 
 	public void HeldExtraInfo()
@@ -1325,8 +1410,9 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 			}
 		}
-		foreach (InvSlot invSlot in this.AllSlots)
+		for (int i = 0; i < this.AllSlots.Count; i++)
 		{
+			InvSlot invSlot = this.AllSlots[i];
 			if (invSlot.overSlot && invSlot.slotType == "QuestItem")
 			{
 				invSlot.ExitSlot();
@@ -1353,7 +1439,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.justClosedQuestSheet = true;
 			base.StartCoroutine(this.HideInterfaceAnim("QuestSheet"));
-			if (this.gc.loadComplete && this.questSheet.activeSelf)
+			if (this.gc.loadComplete && this.questSheetScript.canvas.enabled)
 			{
 				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && !this.gc.coopMode && !this.gc.fourPlayerMode)
 				{
@@ -1362,11 +1448,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				bool flag = true;
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
 				{
-					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 					{
-						if (this.gc.playerAgentList[i] != this.agent)
+						if (this.gc.playerAgentList[j] != this.agent)
 						{
-							Agent agent = this.gc.playerAgentList[i];
+							Agent agent = this.gc.playerAgentList[j];
 							if (agent.mainGUI.openedInventory || agent.mainGUI.openedCharacterSheet || agent.mainGUI.openedBigImage || agent.mainGUI.openedStatsScreen || agent.worldSpaceGUI.openedUseOn || agent.worldSpaceGUI.openedObjectButtons || (agent.mainGUI.invInterface.draggedInvItem != null && agent.mainGUI.invInterface.thrownItem != null && !agent.mainGUI.showingTarget))
 							{
 								flag = false;
@@ -1416,7 +1502,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
 		this.agent.worldSpaceGUI.HideEverything();
-		this.bigImage.SetActive(true);
+		this.bigImage.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.bigImage.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.bigImageScript.myText.text = textName;
 		if (imageName != string.Empty)
 		{
@@ -1471,7 +1561,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
 		this.agent.worldSpaceGUI.HideEverything();
-		this.bigMessage.SetActive(true);
+		this.bigMessage.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.bigMessage.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.bigMessageScript.myText.text = textName;
 		if (imageName != string.Empty)
 		{
@@ -1525,13 +1619,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.HideEverything();
 		this.agent.worldSpaceGUI.HideEverything();
-		this.arcadeGUI.SetActive(true);
+		this.arcadeGUI.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.openedArcadeGUI = true;
 	}
 
 	public void HideArcadeGUI()
 	{
-		this.arcadeGUI.SetActive(false);
+		this.arcadeGUI.GetComponent<Canvas>().enabled = false;
+		this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = false;
 		this.openedArcadeGUI = false;
 		if (!this.justClosedArcadeGUI)
 		{
@@ -1553,6 +1652,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowStatsScreen()
 	{
+		this.statsScreen.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.statsScreen.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		this.statsScreenScript.scrollRect.enabled = true;
 		this.statsScreen.SetActive(true);
 		this.openedStatsScreen = true;
 		if (this.gc.fourPlayerMode)
@@ -1619,6 +1724,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
+		base.StartCoroutine(this.ShowCharacterSelect2());
 		this.gc.nonClickableGUI.gameObject.SetActive(false);
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -1643,7 +1749,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.RemoveQuestNotificationEndGame();
 		this.agent.worldSpaceGUI.HideEverything();
-		this.characterSelect.SetActive(true);
+		this.characterSelectScript.canvas.enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.characterSelect.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.gc.mainGUI.openedCharacterSelect = true;
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -1684,6 +1794,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.characterSelectScript.SelectInitialAgent();
 		base.StartCoroutine(this.ShowInterfaceAnim("CharacterSelect"));
+	}
+
+	private IEnumerator ShowCharacterSelect2()
+	{
+		this.characterSelectScript.justOpened = true;
+		yield return null;
+		this.characterSelectScript.justOpened = false;
+		yield break;
 	}
 
 	public void HideCharacterSelect()
@@ -1761,7 +1879,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public IEnumerator InitialCharacterSelect()
 	{
-		this.agent.invisible = true;
+		this.agent.SetInvisible(true);
 		this.agent.statusEffects.Disappear(true);
 		Debug.Log("InitialCharacterSelect");
 		if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase" && !this.questNotification.gameIsOver)
@@ -1836,7 +1954,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
-		this.scrollingMenu.SetActive(true);
+		this.scrollingMenu.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.scrollingMenu.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		this.scrollingMenuScript.scrollView.enabled = true;
+		if (this.scrollingMenuScript.scrollViewDetails != null)
+		{
+			this.scrollingMenuScript.scrollViewDetails.enabled = true;
+		}
 		this.scrollingMenuScript.agent = this.agent;
 		this.scrollingMenuScript.otherObject = otherObject;
 		this.scrollingMenuScript.menuType = type;
@@ -1903,7 +2030,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
-		this.scrollingMenuPersonal.SetActive(true);
+		this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.scrollingMenuPersonal.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		this.scrollingMenuPersonalScript.scrollView.enabled = true;
+		this.scrollingMenuPersonalScript.scrollViewDetails.enabled = true;
 		this.scrollingMenuPersonalScript.otherObject = otherObject;
 		this.scrollingMenuPersonalScript.menuType = type;
 		this.scrollingMenuPersonalScript.agent = this.agent;
@@ -1974,7 +2107,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.playerAgentList[i].mainGUI.previousCurSelectedCharSelect = this.gc.playerAgentList[i].mainGUI.curSelected;
 		}
 		this.openedCharacterCreation = true;
-		this.characterCreation.SetActive(true);
+		this.characterCreation.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		this.characterCreationScript.scrollViewLoad.enabled = true;
+		this.characterCreationScript.scrollViewTraits.enabled = true;
+		this.characterCreationScript.scrollViewItems.enabled = true;
+		this.characterCreationScript.scrollViewAbilities.enabled = true;
 		this.characterCreationScript.agent = this.agent;
 		this.characterCreationScript.otherObject = otherObject;
 		this.characterCreationScript.agent = myAgent;
@@ -1992,7 +2133,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.curSelectedChild = 0;
 		this.characterCreationScript.OpenCharacterCreation();
-		this.characterCreation.SetActive(true);
+		this.characterCreation.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
+		}
+		this.characterCreationScript.scrollViewLoad.enabled = true;
+		this.characterCreationScript.scrollViewTraits.enabled = true;
+		this.characterCreationScript.scrollViewItems.enabled = true;
+		this.characterCreationScript.scrollViewAbilities.enabled = true;
 		base.StartCoroutine(this.characterCreationScript.ScrollingMenuCoroutine());
 		this.HideExtraInfoAndMinimap();
 		Cursor.visible = true;
@@ -2067,7 +2216,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (!this.justClosedCharacterCreation)
 		{
 			this.justClosedCharacterCreation = true;
-			this.characterCreation.SetActive(false);
+			this.characterCreation.GetComponent<Canvas>().enabled = false;
+			this.characterCreation.GetComponent<GraphicRaycaster>().enabled = false;
+			this.characterCreationScript.scrollViewLoad.enabled = false;
+			this.characterCreationScript.scrollViewTraits.enabled = false;
+			this.characterCreationScript.scrollViewItems.enabled = false;
+			this.characterCreationScript.scrollViewAbilities.enabled = false;
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
 			if (!this.gc.finishedLevel)
 			{
@@ -2091,7 +2245,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.HideEverything();
 		}
-		this.dialogueBox.SetActive(true);
+		this.dialogueBox.GetComponent<Canvas>().enabled = true;
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = true;
+		}
 		this.dialogueBoxScript.textNormal.text = string.Empty;
 		this.dialogueBoxScript.textFull.text = string.Empty;
 		if (this.gc.levelType != "Tutorial")
@@ -2245,16 +2403,38 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		switch (interfaceType)
 		{
 		case "Inventory":
-			this.invContent.SetActive(active);
+			this.invContent.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.invContent.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "QuestSheet":
-			this.questSheet.SetActive(active);
+			this.questSheetScript.canvas.enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "CharacterSheet":
-			this.characterSheet.SetActive(active);
+			this.characterSheet.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.characterSheet.GetComponent<GraphicRaycaster>().enabled = active;
+			}
+			this.characterSheetScript.scrollRect.enabled = active;
+			if (this.characterSheetScript.statsScreen != null)
+			{
+				this.characterSheetScript.statsScreen.scrollRect.enabled = active;
+			}
 			break;
 		case "StatsScreen":
-			this.statsScreen.SetActive(active);
+			this.statsScreen.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.statsScreen.GetComponent<GraphicRaycaster>().enabled = active;
+			}
+			this.statsScreenScript.scrollRect.enabled = active;
 			break;
 		case "ItemButtons":
 			this.invInterface.itemButtons.SetActive(active);
@@ -2267,7 +2447,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						object obj = enumerator.Current;
 						Transform transform = (Transform)obj;
-						transform.gameObject.SetActive(false);
+						transform.gameObject.GetComponent<Canvas>().enabled = false;
 					}
 				}
 				finally
@@ -2281,43 +2461,98 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			break;
 		case "BigImage":
-			this.bigImage.SetActive(active);
+			this.bigImage.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.bigImage.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "BigMessage":
-			this.bigMessage.SetActive(active);
+			this.bigMessage.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.bigMessage.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "ArcadeGUI":
-			this.arcadeGUI.SetActive(active);
+			this.arcadeGUI.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.arcadeGUI.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "CharacterSelect":
-			this.characterSelect.SetActive(active);
+			this.characterSelectScript.canvas.enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.characterSelect.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "ScrollingMenu":
-			this.scrollingMenu.SetActive(active);
+			this.scrollingMenu.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.scrollingMenu.GetComponent<GraphicRaycaster>().enabled = active;
+			}
+			this.scrollingMenuScript.scrollView.enabled = active;
 			break;
 		case "ScrollingMenuPersonal":
-			this.scrollingMenuPersonal.SetActive(active);
+			this.scrollingMenuPersonal.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.scrollingMenuPersonal.GetComponent<GraphicRaycaster>().enabled = active;
+			}
+			this.scrollingMenuPersonalScript.scrollView.enabled = active;
+			this.scrollingMenuPersonalScript.scrollViewDetails.enabled = active;
 			break;
 		case "CharacterCreation":
-			this.characterCreation.SetActive(active);
+			this.characterCreation.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.characterCreation.GetComponent<GraphicRaycaster>().enabled = active;
+			}
+			this.characterCreationScript.scrollViewLoad.enabled = active;
+			this.characterCreationScript.scrollViewTraits.enabled = active;
+			this.characterCreationScript.scrollViewItems.enabled = active;
+			this.characterCreationScript.scrollViewAbilities.enabled = active;
 			break;
 		case "DialogueBox":
-			this.dialogueBox.SetActive(active);
+			this.dialogueBox.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.dialogueBox.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "Minimap":
-			this.gc.minimap.gameObject.SetActive(active);
+			this.gc.minimap.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.gc.minimap.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "Chest":
-			this.agent.worldSpaceGUI.chest.SetActive(active);
+			this.agent.worldSpaceGUI.chest.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.agent.worldSpaceGUI.chest.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "NPCChest":
-			this.agent.worldSpaceGUI.npcChest.SetActive(active);
+			this.agent.worldSpaceGUI.npcChest.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.agent.worldSpaceGUI.npcChest.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			break;
 		case "UseOn":
 			this.agent.worldSpaceGUI.useOn.SetActive(active);
 			break;
 		case "ObjectButtons":
-			this.agent.worldSpaceGUI.objectButtons.SetActive(active);
+			this.agent.worldSpaceGUI.objectButtons.GetComponent<Canvas>().enabled = active;
+			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
+			{
+				this.agent.worldSpaceGUI.objectButtons.GetComponent<GraphicRaycaster>().enabled = active;
+			}
 			if (!active)
 			{
 				IEnumerator enumerator2 = this.agent.worldSpaceGUI.objectButtons.transform.GetChild(0).transform.GetEnumerator();
@@ -2341,10 +2576,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			break;
 		case "ObjectNameDisplay":
-			this.agent.worldSpaceGUI.objectNameDisplay.SetActive(active);
+			this.agent.worldSpaceGUI.objectNameDisplay.GetComponent<Canvas>().enabled = active;
 			break;
 		case "OperatingBar":
-			this.agent.operatingBar.go.SetActive(active);
+			this.agent.operatingBar.go.GetComponent<Canvas>().enabled = active;
 			break;
 		}
 	}
@@ -2368,12 +2603,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (!this.gc.loadComplete)
 			{
-				myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 1150f, myRectTransform.localPosition.z);
+				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 			}
 			float totalTime = 0.25f;
 			float elapsedTime = 0f;
-			Vector3 originalPosition = myRectTransform.localPosition;
-			Vector3 finalPosition = new Vector3(myRectTransform.localPosition.x, 0f, myRectTransform.localPosition.z);
+			Vector3 originalPosition = myRectTransform.anchoredPosition;
+			Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 			totalTime = (1150f - (1150f - originalPosition.y)) / 1150f * totalTime;
 			while (elapsedTime < totalTime && this.IsInterfaceOpened(interfaceType))
 			{
@@ -2389,19 +2624,19 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 					float num = elapsedTime / totalTime;
 					num = Mathf.Sin(num * 3.1415927f * 0.5f);
-					myRectTransform.localPosition = Vector3.Lerp(originalPosition, finalPosition, num);
+					myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, num);
 				}
 				catch
 				{
 					Debug.LogError("QUEST SHEET ISSUE");
 					elapsedTime = totalTime;
-					myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 0f, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 				}
 				yield return null;
 			}
 			if (this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
 			{
-				myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 0f, myRectTransform.localPosition.z);
+				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 0f);
 			}
 		}
 		else if (interfaceType == "Inventory")
@@ -2409,29 +2644,29 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			float totalTime2 = 0.17f;
 			float elapsedTime2 = 0f;
 			Vector3 previousPosition = Vector3.zero;
-			Vector3 originalPosition2 = myRectTransform.localPosition;
+			Vector3 originalPosition2 = myRectTransform.anchoredPosition;
 			Vector3 finalPosition2 = Vector3.zero;
 			if (!this.gc.fourPlayerMode)
 			{
 				if (this.agent.controllerType == "Keyboard")
 				{
-					finalPosition2 = new Vector3(myRectTransform.localPosition.x, -107.3f, myRectTransform.localPosition.z);
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
 					totalTime2 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime2;
 				}
 				else
 				{
-					finalPosition2 = new Vector3(myRectTransform.localPosition.x, -7.3f, myRectTransform.localPosition.z);
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
 					totalTime2 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime2;
 				}
 			}
 			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 			{
-				finalPosition2 = new Vector3(myRectTransform.localPosition.x, 725f, myRectTransform.localPosition.z);
+				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 725f);
 				totalTime2 = -(320.7f - (320.7f + (originalPosition2.y - 725f))) / 320.7f * totalTime2;
 			}
 			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 			{
-				finalPosition2 = new Vector3(myRectTransform.localPosition.x, -7.3f, myRectTransform.localPosition.z);
+				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
 				totalTime2 = -(320.7f - (320.7f - (originalPosition2.y + 107.3f))) / 320.7f * totalTime2;
 			}
 			while (elapsedTime2 < totalTime2 && this.IsInterfaceOpened(interfaceType))
@@ -2446,8 +2681,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				float t = elapsedTime2 / totalTime2;
 				t = Mathf.Sin(t * 3.1415927f * 0.5f);
-				previousPosition = myRectTransform.localPosition;
-				myRectTransform.localPosition = Vector3.Lerp(originalPosition2, finalPosition2, t);
+				previousPosition = myRectTransform.anchoredPosition;
+				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t);
 				this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
 				myCanvasGroup.alpha = 1f;
 				yield return null;
@@ -2458,20 +2693,20 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.agent.controllerType == "Keyboard")
 					{
-						myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, -107.3f, myRectTransform.localPosition.z);
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -107.3f);
 					}
 					else
 					{
-						myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, -7.3f, myRectTransform.localPosition.z);
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
 					}
 				}
 				else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 				{
-					myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 725f, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 725f);
 				}
 				else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 				{
-					myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, -7.3f, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -7.3f);
 				}
 			}
 		}
@@ -2479,7 +2714,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			float totalTime3 = 0.17f;
 			float elapsedTime3 = 0f;
-			Vector3 originalPosition3 = myRectTransform.localPosition;
+			Vector3 originalPosition3 = myRectTransform.anchoredPosition;
 			Vector3 finalPosition3 = Vector3.zero;
 			float rightSideXPos = 340f;
 			if (this.gc.fourPlayerMode && this.gc.arcadeMode)
@@ -2488,12 +2723,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 			{
-				finalPosition3 = new Vector3(-750f, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+				finalPosition3 = new Vector3(-750f, myRectTransform.anchoredPosition.y);
 				totalTime3 = -(840f - (840f - (originalPosition3.x + 750f))) / 840f * totalTime3;
 			}
 			else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 			{
-				finalPosition3 = new Vector3(rightSideXPos, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+				finalPosition3 = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
 				totalTime3 = (840f - (840f - (originalPosition3.x - rightSideXPos))) / 840f * totalTime3;
 			}
 			while (elapsedTime3 < totalTime3 && this.IsInterfaceOpened(interfaceType))
@@ -2508,7 +2743,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				float t2 = elapsedTime3 / totalTime3;
 				t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
-				myRectTransform.localPosition = Vector3.Lerp(originalPosition3, finalPosition3, t2);
+				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t2);
 				myCanvasGroup.alpha = 1f;
 				yield return null;
 			}
@@ -2516,11 +2751,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 				{
-					myRectTransform.localPosition = new Vector3(-750f, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(-750f, myRectTransform.anchoredPosition.y);
 				}
 				else if (this.agent == this.gc.playerAgent3 || this.agent == this.gc.playerAgent4)
 				{
-					myRectTransform.localPosition = new Vector3(rightSideXPos, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(rightSideXPos, myRectTransform.anchoredPosition.y);
 				}
 			}
 		}
@@ -2612,7 +2847,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.gc.mainTimeScale = 0f;
 				this.gc.playerControl.cantPressGameplayButtons = 1;
 			}
-			this.gc.playerAgent.mainGUI.invInterface.tooltip.SetActive(false);
+			this.gc.playerAgent.mainGUI.invInterface.tooltipCanvas.enabled = false;
 			if (this.questSheetScript.openedByPlayer == this.gc.playerAgent)
 			{
 				this.invInterface.SetTooltipPosition("LowImmediate", "Over");
@@ -2648,7 +2883,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.gc.mainTimeScale = 0f;
 			}
 			this.gc.playerControl.cantPressGameplayButtons = 1;
-			this.gc.playerAgent.mainGUI.invInterface.tooltip.SetActive(false);
+			this.gc.playerAgent.mainGUI.invInterface.tooltipCanvas.enabled = false;
 		}
 		if (((interfaceType == "Inventory" && this.openedInventory) || (interfaceType == "CharacterSheet" && this.openedCharacterSheet) || (interfaceType == "BigImage" && this.openedBigImage) || (interfaceType == "UseOn" && this.agent.worldSpaceGUI.openedUseOn) || (interfaceType == "ObjectButtons" && this.agent.worldSpaceGUI.openedObjectButtons)) && !this.gc.pauseOnMenus)
 		{
@@ -2701,12 +2936,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (!this.gc.loadComplete)
 			{
-				myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 1150f, myRectTransform.localPosition.z);
+				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 			}
 			float totalTime = 0.25f;
 			float elapsedTime = 0f;
-			Vector3 originalPosition = myRectTransform.localPosition;
-			Vector3 finalPosition = new Vector3(myRectTransform.localPosition.x, 1150f, myRectTransform.localPosition.z);
+			Vector3 originalPosition = myRectTransform.anchoredPosition;
+			Vector3 finalPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 			totalTime = (1150f - originalPosition.y) / 1150f * totalTime;
 			while (elapsedTime < totalTime && !this.IsInterfaceOpened(interfaceType))
 			{
@@ -2720,12 +2955,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				float t = elapsedTime / totalTime;
 				t = Mathf.Sin(t * 3.1415927f * 0.5f);
-				myRectTransform.localPosition = Vector3.Lerp(originalPosition, finalPosition, t);
+				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition, finalPosition, t);
 				yield return null;
 			}
 			if (!this.IsInterfaceOpened(interfaceType) && this.gc.loadComplete)
 			{
-				myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 1150f, myRectTransform.localPosition.z);
+				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1150f);
 			}
 		}
 		else if (interfaceType == "Inventory")
@@ -2733,16 +2968,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			float totalTime2 = 0.17f;
 			float elapsedTime2 = 0f;
 			Vector3 previousPosition = Vector3.zero;
-			Vector3 originalPosition2 = myRectTransform.localPosition;
+			Vector3 originalPosition2 = myRectTransform.anchoredPosition;
 			Vector3 finalPosition2 = Vector3.zero;
 			if (!this.gc.fourPlayerMode)
 			{
 				if (this.agent.controllerType == "Keyboard")
 				{
-					finalPosition2 = new Vector3(myRectTransform.localPosition.x, -428f, myRectTransform.localPosition.z);
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -428f);
 					if (!this.gc.loadComplete)
 					{
-						myRectTransform.localPosition = finalPosition2;
+						myRectTransform.anchoredPosition = finalPosition2;
 					}
 					else
 					{
@@ -2751,10 +2986,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				else
 				{
-					finalPosition2 = new Vector3(myRectTransform.localPosition.x, -448f, myRectTransform.localPosition.z);
+					finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 					if (!this.gc.loadComplete)
 					{
-						myRectTransform.localPosition = finalPosition2;
+						myRectTransform.anchoredPosition = finalPosition2;
 					}
 					else
 					{
@@ -2764,10 +2999,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 			{
-				finalPosition2 = new Vector3(myRectTransform.localPosition.x, 1145f, myRectTransform.localPosition.z);
+				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
 				if (!this.gc.loadComplete)
 				{
-					myRectTransform.localPosition = finalPosition2;
+					myRectTransform.anchoredPosition = finalPosition2;
 				}
 				else
 				{
@@ -2776,10 +3011,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 			{
-				finalPosition2 = new Vector3(myRectTransform.localPosition.x, -448f, myRectTransform.localPosition.z);
+				finalPosition2 = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 				if (!this.gc.loadComplete)
 				{
-					myRectTransform.localPosition = finalPosition2;
+					myRectTransform.anchoredPosition = finalPosition2;
 				}
 				else
 				{
@@ -2798,8 +3033,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				float t2 = elapsedTime2 / totalTime2;
 				t2 = Mathf.Sin(t2 * 3.1415927f * 0.5f);
-				previousPosition = myRectTransform.localPosition;
-				myRectTransform.localPosition = Vector3.Lerp(originalPosition2, finalPosition2, t2);
+				previousPosition = myRectTransform.anchoredPosition;
+				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition2, finalPosition2, t2);
 				this.panelEdgesK.localPosition += myRectTransform.localPosition - previousPosition;
 				myCanvasGroup.alpha = 1f;
 				yield return null;
@@ -2810,28 +3045,28 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					if (this.agent.controllerType == "Keyboard")
 					{
-						myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, -428f, myRectTransform.localPosition.z);
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -428f);
 					}
 					else
 					{
-						myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, -448f, myRectTransform.localPosition.z);
+						myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 					}
 				}
 			}
 			else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 			{
-				myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, 1145f, myRectTransform.localPosition.z);
+				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, 1145f);
 			}
 			else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 			{
-				myRectTransform.localPosition = new Vector3(myRectTransform.localPosition.x, -448f, myRectTransform.localPosition.z);
+				myRectTransform.anchoredPosition = new Vector3(myRectTransform.anchoredPosition.x, -448f);
 			}
 		}
 		else if (interfaceType == "CharacterSheet")
 		{
 			float totalTime3 = 0.17f;
 			float elapsedTime3 = 0f;
-			Vector3 originalPosition3 = myRectTransform.localPosition;
+			Vector3 originalPosition3 = myRectTransform.anchoredPosition;
 			Vector3 finalPosition3 = Vector3.zero;
 			float leftSideXPos = -1590f;
 			if (this.gc.fourPlayerMode && this.gc.arcadeMode)
@@ -2840,10 +3075,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 			{
-				finalPosition3 = new Vector3(leftSideXPos, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+				finalPosition3 = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
 				if (!this.gc.loadComplete)
 				{
-					myRectTransform.localPosition = finalPosition3;
+					myRectTransform.anchoredPosition = finalPosition3;
 				}
 				else
 				{
@@ -2852,10 +3087,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 			{
-				finalPosition3 = new Vector3(1180f, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+				finalPosition3 = new Vector3(1180f, myRectTransform.anchoredPosition.y);
 				if (!this.gc.loadComplete)
 				{
-					myRectTransform.localPosition = finalPosition3;
+					myRectTransform.anchoredPosition = finalPosition3;
 				}
 				else
 				{
@@ -2874,7 +3109,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				float t3 = elapsedTime3 / totalTime3;
 				t3 = Mathf.Sin(t3 * 3.1415927f * 0.5f);
-				myRectTransform.localPosition = Vector3.Lerp(originalPosition3, finalPosition3, t3);
+				myRectTransform.anchoredPosition = Vector3.Lerp(originalPosition3, finalPosition3, t3);
 				myCanvasGroup.alpha = 1f;
 				yield return null;
 			}
@@ -2882,17 +3117,22 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				if (this.agent == this.gc.playerAgent || this.agent == this.gc.playerAgent3)
 				{
-					myRectTransform.localPosition = new Vector3(leftSideXPos, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(leftSideXPos, myRectTransform.anchoredPosition.y);
 				}
 				else if (this.agent == this.gc.playerAgent2 || this.agent == this.gc.playerAgent4)
 				{
-					myRectTransform.localPosition = new Vector3(1180f, myRectTransform.localPosition.y, myRectTransform.localPosition.z);
+					myRectTransform.anchoredPosition = new Vector3(1180f, myRectTransform.anchoredPosition.y);
 				}
 			}
 		}
 		else
 		{
 			float totalTime4 = 0.1f;
+			if (this.justClosedCharacterSelectMultiplayer && interfaceType == "CharacterSelect")
+			{
+				totalTime4 = 0f;
+				this.justClosedCharacterSelectMultiplayer = false;
+			}
 			float elapsedTime4 = 0f;
 			if (this.menuGUI.onMenu && this.menuGUI.endedGame)
 			{
@@ -4817,7 +5057,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.noInterfaceControl = false;
 				}
-				if (this.gc.mainGUI.questNotification.isActiveAndEnabled && !this.characterSelect.activeSelf && Time.timeScale == 0f)
+				if (this.gc.mainGUI.questNotification.isActiveAndEnabled && !this.characterSelectScript.canvas.enabled && Time.timeScale == 0f)
 				{
 					this.noInterfaceControl = true;
 				}

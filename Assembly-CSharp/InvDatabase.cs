@@ -294,6 +294,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
+				this.AddItem("LeafBlower", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -2769,6 +2770,7 @@ public class InvDatabase : MonoBehaviour
 				{
 					this.agent.objectMult.EquipItem(item);
 				}
+				this.agent.melee.refreshWeapon = true;
 			}
 			else if (this.agent.isPlayer != 0 && this.agent.localPlayer && item != this.fist)
 			{
@@ -2986,6 +2988,7 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
+			this.agent.melee.refreshWeapon = true;
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.invInterface.draggedItem.activeSelf && this.invInterface.draggedInvItem.equipped && this.invInterface.draggedInvItem.isWeapon)
 			{
 				this.invInterface.draggedInvItem.equipped = false;
@@ -3298,7 +3301,6 @@ public class InvDatabase : MonoBehaviour
 				if (!this.agent.dead && !this.agent.ghost)
 				{
 					this.UpdateWeaponList();
-					this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 					int num = 0;
 					foreach (InvItem invItem in this.weaponList)
 					{

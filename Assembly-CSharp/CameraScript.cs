@@ -47,7 +47,7 @@ public class CameraScript : MonoBehaviour
 
 	public tk2dCamera worldSpaceCamera;
 
-	public Rigidbody2D containerRigidbody;
+	public Transform containerTr;
 
 	public Transform tr;
 
@@ -129,12 +129,12 @@ public class CameraScript : MonoBehaviour
 	public void RealAwake()
 	{
 		this.gc = GameController.gameController;
-		this.containerRigidbody = base.transform.parent.GetComponent<Rigidbody2D>();
+		this.containerTr = base.transform.parent.transform;
 		this.movement = base.GetComponent<Movement>();
 		this.actualCamera = base.GetComponent<tk2dCamera>();
 		this.worldSpaceCamera = base.transform.GetChild(1).GetComponent<tk2dCamera>();
 		this.originalCamera = base.GetComponent<Camera>();
-		this.shakeHelper = this.containerRigidbody.transform.Find("ShakeHelper").transform;
+		this.shakeHelper = this.containerTr.Find("ShakeHelper").transform;
 		this.dividerImage = this.gc.mainGUI.transform.Find("Divider").GetComponent<Image>();
 		this.audioListener = base.GetComponent<AudioListener>();
 		this.dividerImage.enabled = false;
@@ -647,12 +647,12 @@ public class CameraScript : MonoBehaviour
 			}
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 		}
-		else if (this.gc.mainGUI.questSheet.activeSelf && this.gc.mainGUI.questSheetScript.otherAgent != null && this.gc.mainGUI.questSheetScript.openedByPlayer == this.playerAgent)
+		else if (this.gc.mainGUI.questSheetScript.canvas.enabled && this.gc.mainGUI.questSheetScript.otherAgent != null && this.gc.mainGUI.questSheetScript.openedByPlayer == this.playerAgent)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.gc.mainGUI.questSheetScript.otherAgent.gameObject);
 		}
-		else if (this.playerAgent.interactionHelper.interactionObject != null && this.playerAgent.interactionHelper.interactingFar && !this.playerAgent.interactionHelper.interactingCounter && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheet.activeSelf && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
+		else if (this.playerAgent.interactionHelper.interactionObject != null && this.playerAgent.interactionHelper.interactingFar && !this.playerAgent.interactionHelper.interactingCounter && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.interactionHelper.interactionObject);
@@ -680,7 +680,7 @@ public class CameraScript : MonoBehaviour
 				this.zoomLevel = 0.6f;
 			}
 		}
-		else if (this.playerAgent.interactionHelper.interactionObject != null && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheet.activeSelf && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
+		else if (this.playerAgent.interactionHelper.interactionObject != null && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.interactionHelper.interactionObject);
@@ -695,7 +695,7 @@ public class CameraScript : MonoBehaviour
 				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x + num3, this.cameraHelperMovement.transform.position.y + num4, this.cameraHelperMovement.transform.position.z);
 			}
 		}
-		else if ((this.playerAgent.worldSpaceGUI.openedChest || this.playerAgent.worldSpaceGUI.openedNPCChest) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheet.activeSelf)
+		else if ((this.playerAgent.worldSpaceGUI.openedChest || this.playerAgent.worldSpaceGUI.openedNPCChest) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.mainGUI.invInterface.chestDatabase.gameObject);
@@ -705,7 +705,7 @@ public class CameraScript : MonoBehaviour
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 		}
-		else if ((this.playerAgent.mainGUI.openedCharacterSheet || this.playerAgent.mainGUI.openedInventory || this.playerAgent.mainGUI.openedBigImage || this.gc.mainGUI.openedCharacterSelect || this.playerAgent.mainGUI.openedCharacterCreation || this.playerAgent.mainGUI.openedScrollingMenu || this.playerAgent.mainGUI.openedScrollingMenuPersonal || this.playerAgent.dead) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheet.activeSelf)
+		else if ((this.playerAgent.mainGUI.openedCharacterSheet || this.playerAgent.mainGUI.openedInventory || this.playerAgent.mainGUI.openedBigImage || this.gc.mainGUI.openedCharacterSelect || this.playerAgent.mainGUI.openedCharacterCreation || this.playerAgent.mainGUI.openedScrollingMenu || this.playerAgent.mainGUI.openedScrollingMenuPersonal || this.playerAgent.dead) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
@@ -843,8 +843,8 @@ public class CameraScript : MonoBehaviour
 							this.cameraScriptS2.gameObject.SetActive(true);
 							this.cameraScriptS1.gameObject.SetActive(true);
 						}
-						this.cameraScriptS1.containerRigidbody.transform.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraScriptS1.transform.parent.transform.position.z);
-						this.cameraScriptS2.containerRigidbody.transform.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraScriptS2.transform.parent.transform.position.z);
+						this.cameraScriptS1.containerTr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y, this.cameraScriptS1.transform.parent.transform.position.z);
+						this.cameraScriptS2.containerTr.position = new Vector3(this.gc.playerAgent2.tr.position.x, this.gc.playerAgent2.tr.position.y, this.cameraScriptS2.transform.parent.transform.position.z);
 						this.gc.playerAgent.agentCamera = this.cameraScriptS1;
 						this.gc.playerAgent2.agentCamera = this.cameraScriptS2;
 						this.dividerImage.enabled = true;
@@ -859,7 +859,7 @@ public class CameraScript : MonoBehaviour
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
-							this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeSplit", 0, 0f);
+							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(0.6f));
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
@@ -924,7 +924,7 @@ public class CameraScript : MonoBehaviour
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);
 						this.cameraScriptS2.gameObject.SetActive(false);
-						this.cameraScript.containerRigidbody.transform.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraHelper.transform.position.z);
+						this.cameraScript.containerTr.position = new Vector3((this.gc.playerAgent.tr.position.x + this.gc.playerAgent2.tr.position.x) / 2f, (this.gc.playerAgent.tr.position.y + this.gc.playerAgent2.tr.position.y) / 2f, this.cameraHelper.transform.position.z);
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
 						this.dividerImage.enabled = false;
@@ -937,12 +937,12 @@ public class CameraScript : MonoBehaviour
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
-							this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeSplit", 0, 0f);
+							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
-						this.gc.playerAgent.playerIndicator.tr.position = new Vector3(this.cameraScript.containerRigidbody.transform.position.x - this.cameraScript.originalCamera.orthographicSize, this.cameraScript.containerRigidbody.transform.position.y - this.cameraScript.originalCamera.orthographicSize, this.gc.playerAgent.playerIndicator.tr.position.z);
+						this.gc.playerAgent.playerIndicator.tr.position = new Vector3(this.cameraScript.containerTr.position.x - this.cameraScript.originalCamera.orthographicSize, this.cameraScript.containerTr.position.y - this.cameraScript.originalCamera.orthographicSize, this.gc.playerAgent.playerIndicator.tr.position.z);
 						this.gc.playerAgent2.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
 					}
 					if (base.name == "Camera" && !this.gc.splitScreen)
@@ -1169,11 +1169,11 @@ public class CameraScript : MonoBehaviour
 						this.cameraScriptS2.gameObject.SetActive(false);
 						if (this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel)
 						{
-							this.cameraScript.containerRigidbody.transform.position = this.gc.playerAgent2.tr.position;
+							this.cameraScript.containerTr.position = this.gc.playerAgent2.tr.position;
 						}
 						else if (this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel)
 						{
-							this.cameraScript.containerRigidbody.transform.position = this.gc.playerAgent.tr.position;
+							this.cameraScript.containerTr.position = this.gc.playerAgent.tr.position;
 						}
 						this.gc.playerAgent.agentCamera = this.cameraScript;
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
@@ -1277,20 +1277,20 @@ public class CameraScript : MonoBehaviour
 			}
 			if (this.fastLerpTime > 0f || this.gc.debugMode)
 			{
-				this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, this.cameraHelper.transform.position, 0.1f * Time.deltaTime * 60f);
+				this.containerTr.position = Vector3.Lerp(this.containerTr.position, this.cameraHelper.transform.position, 0.1f * Time.deltaTime * 60f);
 			}
 			else
 			{
-				this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, this.cameraHelper.transform.position, num27 * Time.deltaTime * 60f);
+				this.containerTr.position = Vector3.Lerp(this.containerTr.position, this.cameraHelper.transform.position, num27 * Time.deltaTime * 60f);
 			}
 		}
 		else if (this.fastLerpTime > 0f)
 		{
-			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(this.playerAgent.target.tr.position.x + this.playerAgent.rb.velocity.x / num26, this.playerAgent.target.tr.position.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), 0.1f * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.playerAgent.target.tr.position.x + this.playerAgent.rb.velocity.x / num26, this.playerAgent.target.tr.position.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), 0.1f * Time.deltaTime * 60f);
 		}
 		else if (this.playerAgent.mainGUI.invInterface.thrownItem != null || this.playerAgent.mainGUI.showingTarget)
 		{
-			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), 0.1f * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), 0.1f * Time.deltaTime * 60f);
 		}
 		else if (this.playerAgent.inventory.equippedWeapon.itemType == "WeaponThrown")
 		{
@@ -1299,7 +1299,7 @@ public class CameraScript : MonoBehaviour
 			{
 				num28 = 0.025f;
 			}
-			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), num28 * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), num28 * Time.deltaTime * 60f);
 		}
 		else
 		{
@@ -1310,13 +1310,13 @@ public class CameraScript : MonoBehaviour
 				num29 = 0.025f;
 				vector2 = this.playerAgent.tr.position;
 			}
-			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num29 * Time.deltaTime * 60f);
+			this.containerTr.position = Vector3.Lerp(this.containerTr.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num29 * Time.deltaTime * 60f);
 		}
 		if (this.bumping)
 		{
 			if (this.bumpTime > 0f)
 			{
-				this.bumpHelperMovement.SetPositionToObject(this.containerRigidbody.gameObject);
+				this.bumpHelperMovement.SetPositionToObject(this.containerTr.gameObject);
 				if (this.bumpAgent.controllerType == "Keyboard")
 				{
 					this.bumpHelperMovement.RotateToMouse(this.actualCamera);
@@ -1331,7 +1331,7 @@ public class CameraScript : MonoBehaviour
 				}
 				this.bumpHelperMovement.MoveForwardTransform((float)(-(float)this.bumpAmount) * 0.01f);
 				this.bumpTime -= Time.deltaTime;
-				this.containerRigidbody.transform.position = this.bumpHelper.transform.position;
+				this.containerTr.position = this.bumpHelper.transform.position;
 				this.bumping = false;
 			}
 			else

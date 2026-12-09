@@ -151,6 +151,18 @@ public class InvItem : IComparable<InvItem>
 
 	public bool startingItem;
 
+	public bool canBeUsedOnDoor;
+
+	public bool canBeUsedOnWindow;
+
+	public bool canBeUsedOnSafe;
+
+	public bool canBeUsedOnComputer;
+
+	public bool isKey;
+
+	public bool isSafeCombination;
+
 	public int rechargeAmount;
 
 	public int treasureVal;
@@ -1185,6 +1197,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Supplies");
 			this.Categories.Add("Weapons");
+			this.canBeUsedOnDoor = true;
 			this.isWeapon = true;
 			this.hierarchy = 12f;
 			this.itemValue = 40;
@@ -1211,6 +1224,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnDoor = true;
 			this.hierarchy = 0f;
 			this.itemValue = 50;
 			this.initCount = 1;
@@ -1358,6 +1372,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.canBeUsedOnComputer = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
 			this.initCount = 1;
@@ -1480,6 +1495,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Key");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.isKey = true;
 			this.hierarchy = 0f;
 			this.itemValue = 0;
 			this.stackable = true;
@@ -1492,6 +1508,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("SkeletonKey");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnDoor = true;
 			this.hierarchy = 0f;
 			this.itemValue = 150;
 			this.stackable = false;
@@ -1502,6 +1519,7 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("KeyCard");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.isKey = true;
 			this.hierarchy = 0f;
 			this.itemValue = 0;
 			this.stackable = true;
@@ -1552,6 +1570,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Technology");
 			this.Categories.Add("Usable");
+			this.canBeUsedOnComputer = true;
 			this.hierarchy = 0f;
 			this.initCount = 1;
 			this.itemValue = 250;
@@ -1565,6 +1584,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnDoor = true;
 			this.hierarchy = 0f;
 			this.itemValue = 20;
 			this.initCount = 1;
@@ -1691,6 +1711,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnSafe = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
 			this.initCount = 1;
@@ -1703,6 +1724,8 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Note");
 			this.itemType = "Tool";
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnSafe = true;
+			this.isSafeCombination = true;
 			this.hierarchy = 0f;
 			this.itemValue = 0;
 			this.initCount = 1;
@@ -1718,6 +1741,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnSafe = true;
 			this.hierarchy = 0f;
 			this.itemValue = 200;
 			this.stackable = false;
@@ -1873,6 +1897,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Supplies");
 			this.Categories.Add("NonUsableTool");
+			this.canBeUsedOnWindow = true;
 			this.hierarchy = 0f;
 			this.itemValue = 30;
 			this.initCount = 1;

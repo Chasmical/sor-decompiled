@@ -13,13 +13,19 @@ public class Hole : PlayfieldObject
 
 	public BoxCollider2D noWalkZone;
 
+	public BoxCollider2D boxCollider;
+
 	public bool holeJustOpened;
 
 	public bool smallHole;
 
+	public Vector3 holePos;
+
 	protected override void Awake()
 	{
 		base.Awake();
+		this.holePos = base.transform.position;
+		this.boxCollider = base.GetComponent<BoxCollider2D>();
 	}
 
 	private void Start()
@@ -63,21 +69,22 @@ public class Hole : PlayfieldObject
 				}
 				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !this.holeJustOpened)
 				{
-					if (component.tr.position.y > this.tr.position.y + (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					Vector3 position = component.tr.position;
+					if (position.y > this.holePos.y && position.x > this.holePos.x - this.boxCollider.size.x / 2f + 0.08f && position.x < this.holePos.x + this.boxCollider.size.x / 2f - 0.08f)
 					{
-						component.tr.position = new Vector3(component.tr.position.x, component.previousPositionTick.y, component.tr.position.z);
+						component.tr.position = new Vector3(position.x, component.previousPositionTick.y, position.z);
 					}
-					if (component.tr.position.y < this.tr.position.y - (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					if (position.y < this.holePos.y && position.x > this.holePos.x - this.boxCollider.size.x / 2f + 0.08f && position.x < this.holePos.x + this.boxCollider.size.x / 2f - 0.08f)
 					{
-						component.tr.position = new Vector3(component.tr.position.x, component.previousPositionTick.y, component.tr.position.z);
+						component.tr.position = new Vector3(position.x, component.previousPositionTick.y, position.z);
 					}
-					if (component.tr.position.x > this.tr.position.x + (base.GetComponent<BoxCollider2D>().size.x / 2f - 0.16f))
+					if (position.x > this.holePos.x && position.y > this.holePos.y - this.boxCollider.size.y / 2f + 0.08f && position.y < this.holePos.y + this.boxCollider.size.y / 2f - 0.08f)
 					{
-						component.tr.position = new Vector3(component.previousPositionTick.x, component.tr.position.y, component.tr.position.z);
+						component.tr.position = new Vector3(component.previousPositionTick.x, position.y, position.z);
 					}
-					if (component.tr.position.x < this.tr.position.x - (base.GetComponent<BoxCollider2D>().size.x / 2f - 0.16f))
+					if (position.x < this.holePos.x && position.y > this.holePos.y - this.boxCollider.size.y / 2f + 0.08f && position.y < this.holePos.y + this.boxCollider.size.y / 2f - 0.08f)
 					{
-						component.tr.position = new Vector3(component.previousPositionTick.x, component.tr.position.y, component.tr.position.z);
+						component.tr.position = new Vector3(component.previousPositionTick.x, position.y, position.z);
 					}
 					return;
 				}

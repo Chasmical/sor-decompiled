@@ -110,7 +110,7 @@ public class Shelf : ObjectReal
 		int xPosition;
 		int yPosition;
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out xPosition, out yPosition);
-		if (this.gc.tileInfo.tileArray[xPosition, yPosition].wallMaterial != string.Empty)
+		if (this.gc.tileInfo.tileArray[xPosition, yPosition].wallMaterial != wallMaterialType.None)
 		{
 			this.objectSprite.tr.localScale = new Vector3(-1f, 1f, 1f);
 			if (this.objectShadow != null)

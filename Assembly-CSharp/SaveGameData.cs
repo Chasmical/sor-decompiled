@@ -30,6 +30,8 @@ internal class SaveGameData
 
 	public bool[] zombified;
 
+	public bool[] loud;
+
 	public bool[] shapeShifter;
 
 	public bool[] inhuman;

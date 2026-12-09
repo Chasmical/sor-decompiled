@@ -416,6 +416,8 @@ public class CharacterCreation : MonoBehaviour
 
 	public Selectable previousCurSelectedMainGUILoad;
 
+	public Canvas canvas;
+
 	public int slotNumber;
 
 	public bool showingCharacterCreation;
@@ -453,6 +455,7 @@ public class CharacterCreation : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
 		this.tr = base.transform;
+		this.canvas = base.GetComponent<Canvas>();
 		this.titleText = this.tr.Find("CharacterCreationTitle").GetComponent<Text>();
 		this.menuSelector = this.tr.Find("MenuSelector").transform;
 		this.menuSelectorText = this.menuSelector.Find("Text2").GetComponent<Text>();
@@ -4325,6 +4328,8 @@ public class CharacterCreation : MonoBehaviour
 		this.loadMenu.gameObject.SetActive(false);
 		this.SetDeleteMode(false);
 		this.selectedSpace = this.previousSelectedSpace;
+		this.deleteButton.mouseEnteredSlot = false;
+		this.cancelButton2.mouseEnteredSlot = false;
 		if (this.agent.controllerType == "Gamepad")
 		{
 			this.agent.mainGUI.curSelected = this.previousCurSelectedMainGUI;
@@ -4885,6 +4890,10 @@ public class CharacterCreation : MonoBehaviour
 
 	private void Update()
 	{
+		if (!this.canvas.enabled)
+		{
+			return;
+		}
 		if (this.gc.menuGUI.feedbackFormGo == null)
 		{
 			this.gc.menuGUI.Awake();

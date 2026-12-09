@@ -18,7 +18,7 @@ public class Window : ObjectReal
 	[SyncVar]
 	public bool hitWindowOnce;
 
-	public string wallMaterial;
+	public wallMaterialType wallMaterial;
 
 	[SyncVar]
 	public Vector3 windowHelperPosition;
@@ -73,7 +73,7 @@ public class Window : ObjectReal
 			}
 		}
 		base.StartCoroutine(this.SetWindowAsWall());
-		if (this.wallMaterial != "Wood")
+		if (this.wallMaterial != wallMaterialType.Wood)
 		{
 			base.NetworkfireProof = true;
 		}
@@ -206,7 +206,7 @@ public class Window : ObjectReal
 
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
-		return myItem.invItemName == "WindowCutter";
+		return myItem.canBeUsedOnWindow;
 	}
 
 	public override void FinishedOperating()
@@ -230,7 +230,7 @@ public class Window : ObjectReal
 			yield return null;
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = "Window";
+		tileData.wallSide = wallSideType.Window;
 		if (!this.destroyed)
 		{
 			this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, false);
@@ -328,7 +328,7 @@ public class Window : ObjectReal
 		this.gc.tileInfo.DestroyWallTileAtPosition(this.tr.position.x, this.tr.position.y, true, this.lastHitByAgent);
 		this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, true);
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallSide = string.Empty;
+		tileData.wallSide = wallSideType.None;
 		this.reallyDestroyedWindow = true;
 		this.gc.objectRealDic.Remove(this.windowHelper.objectRealID);
 		this.gc.objectRealList.Remove(this.windowHelper);

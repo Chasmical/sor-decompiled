@@ -53,6 +53,8 @@ public class FlameGrate : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		tileData.incinerator = true;
 		this.TurnOn();
 	}
 
@@ -93,8 +95,6 @@ public class FlameGrate : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			Danger danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
-			danger.noFlee = true;
 			if (this.extraVar == 0)
 			{
 				this.fireCycleCoroutine = base.StartCoroutine("FireCycle");
@@ -127,7 +127,6 @@ public class FlameGrate : ObjectReal
 				base.StopCoroutine(this.fireCycleCoroutine);
 			}
 			this.gc.audioHandler.Stop(this, "FireConstant");
-			this.danger.DestroyMe(false);
 		}
 	}
 
@@ -135,9 +134,6 @@ public class FlameGrate : ObjectReal
 	{
 		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position);
 		this.myFire.neverGoOut = true;
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.incinerator = true;
-		this.danger.GetComponent<GraphUpdateScene>().Apply();
 	}
 
 	public void StopFire()

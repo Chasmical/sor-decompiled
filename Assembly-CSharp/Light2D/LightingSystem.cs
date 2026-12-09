@@ -214,7 +214,10 @@ namespace Light2D
 					this.mediumLighting = true;
 				}
 				this.setMediumLighting = true;
-				return;
+				if (this.gc.loadComplete)
+				{
+					return;
+				}
 			}
 			this.LightCamera.enabled = false;
 			this.LightCamera.targetTexture = this._obstaclesTexture;

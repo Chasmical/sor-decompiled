@@ -35,10 +35,11 @@ public class SpawnerWall : Spawner
 		}
 		if (flag)
 		{
-			float x = base.transform.gameObject.GetComponent<Renderer>().bounds.min.x;
-			float x2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.x;
-			float y = base.transform.gameObject.GetComponent<Renderer>().bounds.min.y;
-			float y2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.y;
+			Renderer component = base.transform.gameObject.GetComponent<Renderer>();
+			float x = component.bounds.min.x;
+			float x2 = component.bounds.max.x;
+			float y = component.bounds.min.y;
+			float y2 = component.bounds.max.y;
 			int num = 0;
 			int num2 = 0;
 			float num3 = x2 - x;
@@ -120,13 +121,14 @@ public class SpawnerWall : Spawner
 					}
 					int num11 = 0;
 					int num12 = 0;
+					TileData tileData = this.tileInfo.tileArray[num9, num10];
 					if (wallName == null)
 					{
-						goto IL_0AFD;
+						goto IL_0881;
 					}
-					if (SpawnerWall.<>f__switch$map79 == null)
+					if (SpawnerWall.<>f__switch$map7A == null)
 					{
-						SpawnerWall.<>f__switch$map79 = new Dictionary<string, int>(10)
+						SpawnerWall.<>f__switch$map7A = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -144,9 +146,9 @@ public class SpawnerWall : Spawner
 						};
 					}
 					int num13;
-					if (!SpawnerWall.<>f__switch$map79.TryGetValue(wallName, out num13))
+					if (!SpawnerWall.<>f__switch$map7A.TryGetValue(wallName, out num13))
 					{
-						goto IL_0AFD;
+						goto IL_0881;
 					}
 					switch (num13)
 					{
@@ -178,9 +180,9 @@ public class SpawnerWall : Spawner
 							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						tileData.wallMaterialOffset = num11;
+						tileData.wallMaterialOffsetTop = num12;
+						tileData.wallMaterial = wallMaterialType.Normal;
 						break;
 					case 2:
 						switch (this.gc.levelTheme)
@@ -209,23 +211,23 @@ public class SpawnerWall : Spawner
 						if (this.gc.holeLevel && (!flag2 || (!flag3 && this.startingChunk == 0)))
 						{
 							int num14 = 192;
-							this.tileInfo.tileArray[num9, num10].hole = true;
+							tileData.hole = true;
 							this.tilemapFloors.SetTile(num9, num10, 0, 1);
-							this.tileInfo.tileArray[num9, num10].floorMaterialOffset = num14;
-							this.tileInfo.tileArray[num9, num10].floorMaterial = "Hole";
+							tileData.floorMaterialOffset = num14;
+							tileData.floorMaterial = floorMaterialType.Hole;
 						}
 						else
 						{
 							this.tilemapWalls.SetTile(num9, num10, 0, num11);
-							this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-							this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-							this.tileInfo.tileArray[num9, num10].wallFrontVariation = true;
+							tileData.wallMaterialOffset = num11;
+							tileData.wallMaterialOffsetTop = num12;
+							tileData.wallFrontVariation = true;
 							if (this.startingChunk == 0 && this.gc.holeLevel)
 							{
 								this.tilemapFloors2.SetTile(num9, num10, 0, 1);
 							}
 						}
-						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						tileData.wallMaterial = wallMaterialType.Border;
 						break;
 					case 3:
 						switch (this.gc.levelTheme)
@@ -252,9 +254,9 @@ public class SpawnerWall : Spawner
 							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						tileData.wallMaterialOffset = num11;
+						tileData.wallMaterialOffsetTop = num12;
+						tileData.wallMaterial = wallMaterialType.Wood;
 						break;
 					case 4:
 						switch (this.gc.levelTheme)
@@ -281,59 +283,59 @@ public class SpawnerWall : Spawner
 							break;
 						}
 						this.tilemapWalls.SetTile(num9, num10, 0, num11);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = num11;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = num12;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = wallName;
+						tileData.wallMaterialOffset = num11;
+						tileData.wallMaterialOffsetTop = num12;
+						tileData.wallMaterial = wallMaterialType.Steel;
 						break;
 					case 5:
 						this.tilemapWalls.SetTile(num9, num10, 0, 252);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 252;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1295;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = "Steel";
+						tileData.wallMaterialOffset = 252;
+						tileData.wallMaterialOffsetTop = 1295;
+						tileData.wallMaterial = wallMaterialType.Steel;
 						break;
 					case 6:
 						this.tilemapWalls.SetTile(num9, num10, 0, 260);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 260;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1365;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = "Wood";
+						tileData.wallMaterialOffset = 260;
+						tileData.wallMaterialOffsetTop = 1365;
+						tileData.wallMaterial = wallMaterialType.Wood;
 						break;
 					case 7:
 						this.tilemapWalls.SetTile(num9, num10, 0, 268);
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 268;
-						this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 1435;
-						this.tileInfo.tileArray[num9, num10].wallMaterial = "Glass";
+						tileData.wallMaterialOffset = 268;
+						tileData.wallMaterialOffsetTop = 1435;
+						tileData.wallMaterial = wallMaterialType.Glass;
 						this.gc.levelHasGlassWall = true;
 						break;
 					case 8:
 						if (this.gc.serverPlayer)
 						{
-							this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 0;
-							this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 0;
-							this.tileInfo.tileArray[num9, num10].wallMaterial = "Bars";
-							this.tileInfo.tileArray[num9, num10].barsOwner = this.ownedByID;
+							tileData.wallMaterialOffset = 0;
+							tileData.wallMaterialOffsetTop = 0;
+							tileData.wallMaterial = wallMaterialType.Bars;
+							tileData.barsOwner = this.ownedByID;
 						}
 						break;
 					case 9:
 						if (this.gc.serverPlayer)
 						{
-							this.tileInfo.tileArray[num9, num10].wallMaterialOffset = 0;
-							this.tileInfo.tileArray[num9, num10].wallMaterialOffsetTop = 0;
-							this.tileInfo.tileArray[num9, num10].wallMaterial = "BarbedWire";
-							this.tileInfo.tileArray[num9, num10].barsOwner = this.ownedByID;
+							tileData.wallMaterialOffset = 0;
+							tileData.wallMaterialOffsetTop = 0;
+							tileData.wallMaterial = wallMaterialType.BarbedWire;
+							tileData.barsOwner = this.ownedByID;
 						}
 						break;
 					case 10:
-						goto IL_0AFD;
+						goto IL_0881;
 					default:
-						goto IL_0AFD;
+						goto IL_0881;
 					}
-					IL_0B13:
+					IL_0897:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_0AFD:
+					IL_0881:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_0B13;
+					goto IL_0897;
 				}
 				num++;
 				num2 = 0;

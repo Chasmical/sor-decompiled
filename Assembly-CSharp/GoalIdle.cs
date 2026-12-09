@@ -22,6 +22,8 @@ public class GoalIdle : Goal
 			goalPathTo.pathToPosition = this.agent.startingPosition;
 			this.brain.AddSubgoal(this, goalPathTo);
 		}
+		this.agent.needsCurAngle = true;
+		this.agent.curAngle = this.agent.tr.eulerAngles.z;
 	}
 
 	public override void Process()
@@ -32,7 +34,7 @@ public class GoalIdle : Goal
 		if (this.agent.pathing == 0)
 		{
 			this.agent.agentActive = false;
-			if (this.agent.prisoner == 0 && this.agent.prisonEscape == 0 && (float)this.agent.startingAngle != this.agent.tr.eulerAngles.z)
+			if (this.agent.prisoner == 0 && this.agent.prisonEscape == 0 && (float)this.agent.startingAngle != this.agent.curAngle)
 			{
 				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			}
@@ -43,5 +45,6 @@ public class GoalIdle : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		this.agent.needsCurAngle = false;
 	}
 }

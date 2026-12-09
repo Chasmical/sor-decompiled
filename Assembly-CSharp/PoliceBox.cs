@@ -118,12 +118,12 @@ public class PoliceBox : ObjectReal
 			this.MakeNonFunctional(this.interactingAgent);
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 			this.interactingAgent.skillPoints.AddPoints("TamperPoliceBoxPoints");
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 		}
 		else
 		{
 			base.Networkfunctional = false;
-			this.gc.playerAgent.checkUseWithItemsAgain = true;
+			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
 		}
 	}
@@ -151,19 +151,19 @@ public class PoliceBox : ObjectReal
 		TileData tileData2 = this.gc.tileInfo.GetTileData(vector3);
 		TileData tileData3 = this.gc.tileInfo.GetTileData(vector4);
 		TileData tileData4 = this.gc.tileInfo.GetTileData(vector5);
-		if (tileData.wallMaterial == string.Empty)
+		if (tileData.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector2;
 		}
-		else if (tileData2.wallMaterial == string.Empty)
+		else if (tileData2.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector3;
 		}
-		else if (tileData3.wallMaterial == string.Empty)
+		else if (tileData3.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector4;
 		}
-		else if (tileData4.wallMaterial == string.Empty)
+		else if (tileData4.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector5;
 		}
@@ -173,7 +173,7 @@ public class PoliceBox : ObjectReal
 		{
 			agent.investigationTarget = criminal;
 			agent.investigatePosition = criminal.tr.position;
-			agent.defaultGoal = "Investigate";
+			agent.SetDefaultGoal("Investigate");
 			agent.investigation = 1;
 		}
 	}

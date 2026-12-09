@@ -14,12 +14,14 @@ public class GoalSleepReal : Goal
 		this.agent.LOSRange = 0f;
 		this.agent.LOSCone = 0f;
 		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Sleep");
+		this.agent.needsCurAngle = true;
+		this.agent.curAngle = this.agent.tr.eulerAngles.z;
 	}
 
 	public override void Process()
 	{
 		base.Process();
-		if (this.agent.pathing == 0 && (float)this.agent.startingAngle != this.agent.tr.eulerAngles.z)
+		if (this.agent.pathing == 0 && (float)this.agent.startingAngle != this.agent.curAngle)
 		{
 			this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			this.agent.agentActive = false;
@@ -33,5 +35,6 @@ public class GoalSleepReal : Goal
 		this.agent.LOSRange = 13.44f;
 		this.agent.LOSCone = 96f;
 		this.agent.Networksleeping = false;
+		this.agent.needsCurAngle = false;
 	}
 }

@@ -30,6 +30,8 @@ public class Agent : PlayfieldObject
 
 	public BoxCollider2D agentItemCollider;
 
+	public Rigidbody2D agentItemColliderRb;
+
 	public Collider2D myCollider2D;
 
 	public Transform agentItemColliderTr;
@@ -268,7 +270,15 @@ public class Agent : PlayfieldObject
 
 	public PlayfieldObject finalDestObject;
 
+	public bool hasFinalDestPosition;
+
+	public bool hasFinalDestObject;
+
+	public bool newTargetPosition;
+
 	public ObjectReal blockedByDoor;
+
+	public bool isBlockedByDoor;
 
 	public float blockedByDoorTime;
 
@@ -455,6 +465,14 @@ public class Agent : PlayfieldObject
 	public bool agentHealthBarIsActive;
 
 	public bool notMovedSinceLastAIUpdate;
+
+	public bool deadFiveSeconds;
+
+	public bool lightingTypeMedNon;
+
+	public bool loud;
+
+	public bool needsCurAngle;
 
 	public bool hasDangerMajorMinor;
 
@@ -742,6 +760,8 @@ public class Agent : PlayfieldObject
 
 	public string defaultGoal;
 
+	public goalType defaultGoalCode;
+
 	public Noise mostRecentNoise;
 
 	public int AISpeedOffset;
@@ -820,6 +840,8 @@ public class Agent : PlayfieldObject
 
 	public AgentMouseBox agentMouseBox;
 
+	public Rigidbody2D agentMouseBoxRb;
+
 	public Transform agentHelperTr;
 
 	public Seeker pathSeeker;
@@ -878,7 +900,11 @@ public class Agent : PlayfieldObject
 
 	public bool hasFollowing;
 
+	public int followingNum;
+
 	public bool checkUseWithItemsAgain;
+
+	public List<ObjectReal> objectRealCheckList = new List<ObjectReal>();
 
 	public List<InvItem> prevItemList = new List<InvItem>();
 
@@ -968,7 +994,11 @@ public class Agent : PlayfieldObject
 		this.finalDestPosition = Vector3.zero;
 		this.previousFinalDestPosition = Vector3.zero;
 		this.finalDestObject = null;
+		this.hasFinalDestPosition = false;
+		this.hasFinalDestObject = false;
+		this.newTargetPosition = false;
 		this.blockedByDoor = null;
+		this.isBlockedByDoor = false;
 		this.blockedByDoorTime = 0f;
 		this.assignedPos = Vector3.zero;
 		this.assignedAgent = null;
@@ -1146,6 +1176,9 @@ public class Agent : PlayfieldObject
 		this.nearWater = false;
 		this.agentHealthBarIsActive = false;
 		this.notMovedSinceLastAIUpdate = false;
+		this.deadFiveSeconds = false;
+		this.loud = false;
+		this.needsCurAngle = false;
 		this.curPosition = Vector2.zero;
 		this.curPosX = 0f;
 		this.curPosY = 0f;
@@ -1182,6 +1215,7 @@ public class Agent : PlayfieldObject
 		this.nearbyChunks.Clear();
 		this.startingAngle = 0;
 		this.defaultGoal = string.Empty;
+		this.defaultGoalCode = goalType.None;
 		this.mostRecentNoise = null;
 		this.AISpeedOffset = 0;
 		this.hue = 0;
@@ -1238,10 +1272,13 @@ public class Agent : PlayfieldObject
 		this.agentSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.agentSpriteTransform = this.agentSprite.transform;
 		this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
+		base.StartCoroutine(this.TurnOffAnimatorLate());
 		this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
+		this.agentMouseBoxRb = this.agentMouseBox.GetComponent<Rigidbody2D>();
 		this.agentHelperTr = this.tr.Find("AgentHelper").transform;
 		this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
 		this.agentItemCollider = this.tr.GetChild(2).GetComponent<BoxCollider2D>();
+		this.agentItemColliderRb = this.agentItemCollider.GetComponent<Rigidbody2D>();
 		this.agentItemColliderTr = this.tr.GetChild(2).transform;
 		this.myCollider2D = base.GetComponent<Collider2D>();
 		this.agentInteractions = new AgentInteractions();
@@ -1251,6 +1288,10 @@ public class Agent : PlayfieldObject
 		this.wasOnCamera = true;
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
+		if (this.gc.lightingType == "Med" || this.gc.lightingType == "None")
+		{
+			this.lightingTypeMedNon = true;
+		}
 		this.brain = base.GetComponent<Brain>();
 		this.brainUpdate = base.GetComponent<BrainUpdate>();
 		this.combat = base.GetComponent<Combat>();
@@ -1382,7 +1423,7 @@ public class Agent : PlayfieldObject
 				}
 				if (this.objectMultExtra.notReadyToEnterLevel)
 				{
-					this.invisible = true;
+					this.SetInvisible(true);
 					this.statusEffects.Disappear(true);
 				}
 			}
@@ -1617,7 +1658,18 @@ public class Agent : PlayfieldObject
 		{
 			this.gc.spawnerMain.SpawnStateIndicator(this, "Sleep");
 		}
+		this.objectSprite.agentColorDirty = true;
 		this.currentlySettingUpStats = false;
+	}
+
+	private IEnumerator TurnOffAnimatorLate()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.agentSpriteAnimator.enabled = false;
+		yield break;
 	}
 
 	private IEnumerator GetJustHitByAgentWhenPossible()
@@ -2017,7 +2069,7 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("BaseballBat", 0);
 				if (this.defaultGoal == string.Empty)
 				{
-					this.defaultGoal = "Guard";
+					this.SetDefaultGoal("Guard");
 				}
 				this.agentHitboxScript.legsColor = new Color32(68, 0, 68, byte.MaxValue);
 			}
@@ -2137,7 +2189,7 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "CopHat";
 				if (this.defaultGoal == string.Empty && this.ownerID == 0)
 				{
-					this.defaultGoal = "Wander";
+					this.SetDefaultGoal("Wander");
 				}
 				this.agentHitboxScript.legsColor = new Color32(18, 19, 105, byte.MaxValue);
 			}
@@ -2287,8 +2339,9 @@ public class Agent : PlayfieldObject
 				this.modToughness = 1;
 				this.modVigilant = 0;
 				this.AddDesire("Weird");
-				this.defaultGoal = "Wander";
+				this.SetDefaultGoal("Wander");
 				this.ghost = true;
+				this.objectSprite.agentColorDirty = true;
 				this.agentItemColliderTr.gameObject.SetActive(false);
 			}
 			else if (this.agentName == "Gorilla")
@@ -2332,7 +2385,7 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "Sunglasses";
 				if (this.defaultGoal == string.Empty)
 				{
-					this.defaultGoal = "Guard";
+					this.SetDefaultGoal("Guard");
 				}
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
 			}
@@ -2625,7 +2678,7 @@ public class Agent : PlayfieldObject
 				this.preventStatusEffects = true;
 				if (this.defaultGoal == string.Empty)
 				{
-					this.defaultGoal = "RobotFollow";
+					this.SetDefaultGoal("RobotFollow");
 				}
 				this.AddDesire("Supplies");
 				this.AddDesire("Technology");
@@ -2716,7 +2769,7 @@ public class Agent : PlayfieldObject
 				base.SetupSpecialInvDatabase();
 				if (this.defaultGoal == string.Empty)
 				{
-					this.defaultGoal = this.gc.Choose<string>("Guard", "CuriousObject", new string[0]);
+					this.SetDefaultGoal(this.gc.Choose<string>("Guard", "CuriousObject", new string[0]));
 				}
 				this.agentHitboxScript.legsColor = new Color32(66, 58, 24, byte.MaxValue);
 			}
@@ -2735,7 +2788,7 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "SlaveHelmet";
 				if (this.defaultGoal == string.Empty)
 				{
-					this.defaultGoal = "Guard";
+					this.SetDefaultGoal("Guard");
 				}
 				this.agentHitboxScript.legsColor = new Color32(20, 68, 64, byte.MaxValue);
 			}
@@ -2978,6 +3031,7 @@ public class Agent : PlayfieldObject
 				{
 					this.agentOriginalName = "Zombie";
 				}
+				this.objectSprite.agentColorDirty = true;
 				this.canGoBetweenLevels = true;
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
@@ -2998,7 +3052,7 @@ public class Agent : PlayfieldObject
 			}
 		}
 		this.health = this.healthMax;
-		if (this.gc.serverPlayer && this.hasDangerMajorMinor)
+		if (this.gc.serverPlayer && this.hasDangerMajorMinor && !this.isDummy)
 		{
 			base.StartCoroutine(this.SpawnDangerMajorMinorLate());
 		}
@@ -3159,7 +3213,7 @@ public class Agent : PlayfieldObject
 						string text5 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
 						if (text5 == "Sleep")
 						{
-							this.defaultGoal = "Sleep";
+							this.SetDefaultGoal("Sleep");
 							base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
 							this.tr.position = this.startingPosition;
 							bed.sleeperAgent = this;
@@ -3177,23 +3231,23 @@ public class Agent : PlayfieldObject
 		{
 			if (this.defaultGoal == string.Empty && this.ownerID > 0)
 			{
-				this.defaultGoal = this.gc.Choose<string>("Guard", "CuriousObject", new string[0]);
+				this.SetDefaultGoal(this.gc.Choose<string>("Guard", "CuriousObject", new string[0]));
 				if (this.startingChunkReal != null && this.startingChunkRealDescription == "Hideout")
 				{
-					this.defaultGoal = this.gc.Choose<string>("Guard", "CuriousObject", new string[0]);
+					this.SetDefaultGoal(this.gc.Choose<string>("Guard", "CuriousObject", new string[0]));
 				}
 			}
 			else if (this.defaultGoal == string.Empty && this.ownerID == 0 && this.gc.tileInfo.IsIndoors(this.tr.position))
 			{
-				this.defaultGoal = this.gc.Choose<string>("Idle", "CuriousObject", new string[0]);
+				this.SetDefaultGoal(this.gc.Choose<string>("Idle", "CuriousObject", new string[0]));
 			}
 			else if (this.defaultGoal == string.Empty && this.ownerID == 0 && this.gc.levelShape == 0)
 			{
-				this.defaultGoal = "WanderFar";
+				this.SetDefaultGoal("WanderFar");
 			}
 			else if (this.defaultGoal == string.Empty)
 			{
-				this.defaultGoal = "Idle";
+				this.SetDefaultGoal("Idle");
 			}
 			this.annoyedGetOut = this.gc.nameDB.GetName(this.agentName + "_AnnoyedGetOut", "Dialogue");
 			this.strike1 = this.gc.nameDB.GetName(this.agentName + "_Strike1", "Dialogue");
@@ -3219,6 +3273,68 @@ public class Agent : PlayfieldObject
 		}
 		this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
 		yield break;
+	}
+
+	public void SetDefaultGoal(string myGoal)
+	{
+		this.defaultGoal = myGoal;
+		this.defaultGoalCode = this.GetGoalCode(myGoal);
+	}
+
+	public goalType GetGoalCode(string myGoal)
+	{
+		switch (myGoal)
+		{
+
+			return goalType.None;
+		case "InitialGoal":
+			return goalType.InitialGoal;
+		case "Battle":
+			return goalType.Battle;
+		case "Flee":
+			return goalType.Flee;
+		case "FleeDanger":
+			return goalType.FleeDanger;
+		case "Tattle":
+			return goalType.Tattle;
+		case "Follow":
+			return goalType.Follow;
+		case "Interact":
+			return goalType.Interact;
+		case "WalkToExit":
+			return goalType.WalkToExit;
+		case "DoJob":
+			return goalType.DoJob;
+		case "NoiseReact":
+			return goalType.NoiseReact;
+		case "WaitForDangerEnd":
+			return goalType.WaitForDangerEnd;
+		case "Patrol":
+			return goalType.Patrol;
+		case "CuriousObject":
+			return goalType.CuriousObject;
+		case "Investigate":
+			return goalType.Investigate;
+		case "Wander":
+			return goalType.Wander;
+		case "Sleep":
+			return goalType.Sleep;
+		case "DoNothing":
+			return goalType.DoNothing;
+		case "RobotFollow":
+			return goalType.RobotFollow;
+		case "Idle":
+			return goalType.Idle;
+		case "Cinematic":
+			return goalType.Cinematic;
+		case "Guard":
+			return goalType.Guard;
+		case "WanderInOwnedProperty":
+			return goalType.WanderInOwnedProperty;
+		case "WanderFar":
+			return goalType.WanderFar;
+		}
+		return goalType.None;
 	}
 
 	public void AddDesire(string desireName)
@@ -3526,7 +3642,7 @@ public class Agent : PlayfieldObject
 					}
 					else
 					{
-						this.melee.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.target.transform.eulerAngles.z + 90f);
+						this.melee.meleeContainerTr.rotation = Quaternion.Euler(0f, 0f, this.target.tr.eulerAngles.z + 90f);
 					}
 				}
 				else if (playfieldObject != null)
@@ -3559,10 +3675,12 @@ public class Agent : PlayfieldObject
 		if (this.gettingArrestedByAgent != null && this.gettingArrestedByAgent.statusEffects.hasSpecialAbility("Handcuffs"))
 		{
 			this.melee.meleeContainerMovement.RotateToObject(this.gettingArrestedByAgent.go);
-			this.melee.tr.eulerAngles = new Vector3(this.melee.tr.eulerAngles.x, this.melee.tr.eulerAngles.y, this.melee.tr.eulerAngles.z + 180f);
+			Vector3 eulerAngles = this.melee.tr.eulerAngles;
+			this.melee.tr.eulerAngles = new Vector3(eulerAngles.x, eulerAngles.y, eulerAngles.z + 180f);
 			num = this.melee.tr.eulerAngles.z;
 			flag2 = true;
-			this.tr.eulerAngles = new Vector3(this.tr.eulerAngles.x, this.tr.eulerAngles.y, num);
+			Vector3 eulerAngles2 = this.tr.eulerAngles;
+			this.tr.eulerAngles = new Vector3(eulerAngles2.x, eulerAngles2.y, num);
 		}
 		if (!flag)
 		{
@@ -4264,6 +4382,7 @@ public class Agent : PlayfieldObject
 		if (!this.finishedLevel && this.isPlayer > 0 && this.localPlayer)
 		{
 			this.playerIndicator.GetComponent<CanvasGroup>().alpha = 1f;
+			this.playerIndicator.animator.enabled = true;
 			this.playerIndicator.lerpAmount = this.playerIndicator.standardLerp;
 			if (this.gc.multiplayerMode)
 			{
@@ -4324,6 +4443,7 @@ public class Agent : PlayfieldObject
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || !this.teleporting)
 			{
 				this.playerIndicator.GetComponent<CanvasGroup>().alpha = 0f;
+				this.playerIndicator.animator.enabled = false;
 			}
 		}
 		yield break;
@@ -4334,9 +4454,9 @@ public class Agent : PlayfieldObject
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Agent.<>f__switch$mapF == null)
+			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$mapF = new Dictionary<string, int>(35)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(35)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -4376,7 +4496,7 @@ public class Agent : PlayfieldObject
 				};
 			}
 			int num;
-			if (Agent.<>f__switch$mapF.TryGetValue(myAction, out num))
+			if (Agent.<>f__switch$map10.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -5355,6 +5475,27 @@ public class Agent : PlayfieldObject
 		this.teleportQuestNum = 0;
 	}
 
+	public void SetFinalDestPosition(Vector3 myPos)
+	{
+		this.finalDestPosition = myPos;
+		this.hasFinalDestPosition = true;
+		this.newTargetPosition = true;
+	}
+
+	public void SetFinalDestObject(PlayfieldObject myObject)
+	{
+		this.finalDestObject = myObject;
+		if (myObject == null)
+		{
+			this.hasFinalDestObject = false;
+		}
+		else
+		{
+			this.hasFinalDestObject = true;
+			this.newTargetPosition = true;
+		}
+	}
+
 	public IEnumerator JustTeleportedToOtherPlayer()
 	{
 		yield return new WaitForSeconds(0.1f);
@@ -5644,6 +5785,10 @@ public class Agent : PlayfieldObject
 				this.brain.active = true;
 				this.gc.activeBrainAgentListIDs.Add(this.agentID);
 				this.gc.activeBrainAgentList.Add(this);
+				if (!this.gc.agentFixedUpdateList.Contains(this))
+				{
+					this.gc.agentFixedUpdateList.Add(this);
+				}
 				this.gc.lastSawAgentList.Add(this);
 			}
 		}
@@ -5652,9 +5797,16 @@ public class Agent : PlayfieldObject
 			this.brain.active = false;
 			this.gc.activeBrainAgentListIDs.Remove(this.agentID);
 			this.gc.activeBrainAgentList.Remove(this);
+			if (!this.dead || this.deadFiveSeconds)
+			{
+				this.gc.agentFixedUpdateList.Remove(this);
+			}
 			if (!this.dead || this.teleporting || this.fellInHole)
 			{
-				this.gc.lastSawAgentList.Remove(this);
+				if (!this.frozen)
+				{
+					this.gc.lastSawAgentList.Remove(this);
+				}
 			}
 		}
 	}
@@ -5802,10 +5954,12 @@ public class Agent : PlayfieldObject
 		if (myFollowing == null)
 		{
 			this.hasFollowing = false;
+			this.followingNum = 0;
 		}
 		else
 		{
 			this.hasFollowing = true;
+			this.followingNum = myFollowing.agentID;
 		}
 		this.following = myFollowing;
 	}
@@ -6063,6 +6217,32 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public void SetInvisible(bool isInvisible)
+	{
+		if (isInvisible)
+		{
+			this.invisible = true;
+		}
+		else
+		{
+			this.invisible = false;
+		}
+		this.objectSprite.agentColorDirty = true;
+	}
+
+	public void SetRogueVisionInvisible(bool isInvisible)
+	{
+		if (isInvisible)
+		{
+			this.rogueVisionInvisible = true;
+		}
+		else
+		{
+			this.rogueVisionInvisible = false;
+		}
+		this.objectSprite.agentColorDirty = true;
+	}
+
 	public void SetOverHole(bool isOver)
 	{
 		if (isOver)
@@ -6107,6 +6287,11 @@ public class Agent : PlayfieldObject
 			flag = false;
 		}
 		return flag;
+	}
+
+	public void SetCheckUseWithItemsAgain(ObjectReal myObjectReal)
+	{
+		this.objectRealCheckList.Add(myObjectReal);
 	}
 
 	public void AgentUpdate()
@@ -6279,118 +6464,176 @@ public class Agent : PlayfieldObject
 			{
 				this.checkUseWithItemsAgain = true;
 			}
+			bool flag = false;
+			if (!this.checkUseWithItemsAgain && this.objectRealCheckList.Count != 0)
+			{
+				this.checkUseWithItemsAgain = true;
+				flag = true;
+			}
 			if (this.checkUseWithItemsAgain)
 			{
-				for (int num = 0; num < this.gc.objectRealList.Count; num++)
+				List<ObjectReal> objectRealList = this.gc.objectRealList;
+				int num = objectRealList.Count;
+				if (flag)
 				{
-					if (this.gc.objectRealList[num].objectSprite != null && !this.gc.objectRealList[num].destroyed)
+					objectRealList = this.objectRealCheckList;
+					num = this.objectRealCheckList.Count;
+				}
+				List<InvItem> invItemList = this.inventory.InvItemList;
+				int count = invItemList.Count;
+				for (int num2 = 0; num2 < num; num2++)
+				{
+					ObjectReal objectReal = objectRealList[num2];
+					if (objectReal.objectSprite != null && !objectReal.destroyed && objectReal.fire == null && objectReal.interactingAgent == null)
 					{
-						this.gc.objectRealList[num].objectSprite.useWithItem[0] = false;
-						this.gc.objectRealList[num].objectSprite.useWithItemB[0] = false;
-						this.gc.objectRealList[num].objectSprite.useWithItem[1] = false;
-						this.gc.objectRealList[num].objectSprite.useWithItemB[1] = false;
-						bool flag = false;
+						objectReal.objectSprite.useWithItem[0] = false;
+						objectReal.objectSprite.useWithItemB[0] = false;
+						objectReal.objectSprite.useWithItem[1] = false;
+						objectReal.objectSprite.useWithItemB[1] = false;
 						bool flag2 = false;
-						if (this.gc.objectRealList[num].interactingAgent == null)
+						bool flag3 = false;
+						bool flag4 = false;
+						bool flag5 = false;
+						if (objectReal.objectName == "Door")
 						{
-							for (int num2 = 0; num2 < this.inventory.InvItemList.Count; num2++)
+							flag4 = true;
+						}
+						else if (objectReal.objectName == "Safe")
+						{
+							flag5 = true;
+						}
+						for (int num3 = 0; num3 < count; num3++)
+						{
+							InvItem invItem = invItemList[num3];
+							if (objectReal.playerHasUsableItem(invItem))
 							{
-								if (this.gc.objectRealList[num].playerHasUsableItem(this.inventory.InvItemList[num2]) && this.gc.objectRealList[num].fire == null)
+								objectReal.objectSprite.useWithItem[0] = true;
+								flag2 = true;
+								if (flag4)
 								{
-									this.gc.objectRealList[num].objectSprite.useWithItem[0] = true;
-									flag = true;
-									if (!(this.gc.objectRealList[num].objectName == "Door") && !(this.gc.objectRealList[num].objectName == "Safe"))
+									if (invItem.isKey)
+									{
+										objectReal.objectSprite.useWithItemB[0] = true;
+										flag3 = true;
+										break;
+									}
+								}
+								else
+								{
+									if (!flag5)
 									{
 										break;
 									}
-									if (this.inventory.InvItemList[num2].invItemName == "Key" || this.inventory.InvItemList[num2].invItemName == "SafeCombination" || this.inventory.InvItemList[num2].invItemName == "KeyCard")
+									if (invItem.isSafeCombination)
 									{
-										this.gc.objectRealList[num].objectSprite.useWithItemB[0] = true;
-										flag2 = true;
+										objectReal.objectSprite.useWithItemB[0] = true;
+										flag3 = true;
 										break;
 									}
 								}
 							}
 						}
-						if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.objectRealList[num].interactingAgent == null)
+						if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
-							for (int num3 = 0; num3 < this.gc.playerAgentList.Count; num3++)
+							for (int num4 = 0; num4 < this.gc.playerAgentList.Count; num4++)
 							{
-								Agent agent2 = this.gc.playerAgentList[num3];
+								Agent agent2 = this.gc.playerAgentList[num4];
 								if (agent2.isPlayer != 1)
 								{
-									for (int num4 = 0; num4 < agent2.inventory.InvItemList.Count; num4++)
+									List<InvItem> invItemList2 = agent2.inventory.InvItemList;
+									int count2 = invItemList2.Count;
+									for (int num5 = 0; num5 < count2; num5++)
 									{
-										if (this.gc.objectRealList[num].playerHasUsableItem(agent2.inventory.InvItemList[num4]) && this.gc.objectRealList[num].fire == null)
+										InvItem invItem2 = invItemList2[num5];
+										if (objectReal.playerHasUsableItem(invItem2))
 										{
-											this.gc.objectRealList[num].objectSprite.useWithItem[1] = true;
-											flag = true;
-											if (!(this.gc.objectRealList[num].objectName == "Door") && !(this.gc.objectRealList[num].objectName == "Safe"))
+											objectReal.objectSprite.useWithItem[1] = true;
+											flag2 = true;
+											if (flag4)
 											{
-												break;
+												if (invItem2.isKey)
+												{
+													objectReal.objectSprite.useWithItemB[1] = true;
+													flag3 = true;
+													break;
+												}
 											}
-											if (this.inventory.InvItemList[num4].invItemName == "Key" || this.inventory.InvItemList[num4].invItemName == "SafeCombination" || this.inventory.InvItemList[num4].invItemName == "KeyCard")
+											else
 											{
-												this.gc.objectRealList[num].objectSprite.useWithItemB[1] = true;
-												flag2 = true;
-												break;
+												if (!flag5)
+												{
+													break;
+												}
+												if (invItem2.isSafeCombination)
+												{
+													objectReal.objectSprite.useWithItemB[1] = true;
+													flag3 = true;
+													break;
+												}
 											}
 										}
 									}
 								}
 							}
 						}
-						if ((this.gc.objectRealList[num].objectSprite.curShader[0] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[0] == "UseWithItemB") && !flag && !flag2)
+						if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[0] == "UseWithItem" || objectReal.objectSprite.curShader[0] == "UseWithItemB"))
 						{
-							this.gc.objectRealList[num].objectSprite.curShader[0] = "Off";
+							objectReal.objectSprite.curShader[0] = "Off";
+							objectReal.objectSprite.RefreshRenderer();
 						}
 						if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
-							if ((this.gc.objectRealList[num].objectSprite.curShader[1] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[1] == "UseWithItemB") && !flag && !flag2)
+							if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[1] == "UseWithItem" || objectReal.objectSprite.curShader[1] == "UseWithItemB"))
 							{
-								this.gc.objectRealList[num].objectSprite.curShader[1] = "Off";
+								objectReal.objectSprite.curShader[1] = "Off";
+								objectReal.objectSprite.RefreshRenderer();
 							}
 							if (this.gc.fourPlayerMode)
 							{
-								if ((this.gc.objectRealList[num].objectSprite.curShader[2] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[2] == "UseWithItemB") && !flag && !flag2)
+								if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[2] == "UseWithItem" || objectReal.objectSprite.curShader[2] == "UseWithItemB"))
 								{
-									this.gc.objectRealList[num].objectSprite.curShader[2] = "Off";
+									objectReal.objectSprite.curShader[2] = "Off";
+									objectReal.objectSprite.RefreshRenderer();
 								}
-								if ((this.gc.objectRealList[num].objectSprite.curShader[3] == "UseWithItem" || this.gc.objectRealList[num].objectSprite.curShader[3] == "UseWithItemB") && !flag && !flag2)
+								if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[3] == "UseWithItem" || objectReal.objectSprite.curShader[3] == "UseWithItemB"))
 								{
-									this.gc.objectRealList[num].objectSprite.curShader[3] = "Off";
+									objectReal.objectSprite.curShader[3] = "Off";
+									objectReal.objectSprite.RefreshRenderer();
 								}
 							}
 						}
-						this.gc.objectRealList[num].objectSprite.RefreshRenderer();
 					}
 				}
+			}
+			if (this.objectRealCheckList.Count != 0)
+			{
+				this.objectRealCheckList.Clear();
 			}
 			this.checkUseWithItemsAgain = false;
 			this.glowDirty = false;
 			this.prevItemList.Clear();
-			for (int num5 = 0; num5 < this.inventory.InvItemList.Count; num5++)
+			for (int num6 = 0; num6 < this.inventory.InvItemList.Count; num6++)
 			{
-				this.prevItemList.Add(this.inventory.InvItemList[num5]);
+				this.prevItemList.Add(this.inventory.InvItemList[num6]);
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.prevItemList2.Clear();
-				for (int num6 = 0; num6 < this.gc.playerAgent2.inventory.InvItemList.Count; num6++)
+				for (int num7 = 0; num7 < this.gc.playerAgent2.inventory.InvItemList.Count; num7++)
 				{
-					this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[num6]);
+					this.prevItemList2.Add(this.gc.playerAgent2.inventory.InvItemList[num7]);
 				}
 				if (this.gc.fourPlayerMode)
 				{
 					this.prevItemList3.Clear();
-					for (int num7 = 0; num7 < this.gc.playerAgent3.inventory.InvItemList.Count; num7++)
+					for (int num8 = 0; num8 < this.gc.playerAgent3.inventory.InvItemList.Count; num8++)
 					{
-						this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[num7]);
+						this.prevItemList3.Add(this.gc.playerAgent3.inventory.InvItemList[num8]);
 					}
 					this.prevItemList4.Clear();
-					for (int num8 = 0; num8 < this.gc.playerAgent4.inventory.InvItemList.Count; num8++)
+					for (int num9 = 0; num9 < this.gc.playerAgent4.inventory.InvItemList.Count; num9++)
 					{
-						this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[num8]);
+						this.prevItemList4.Add(this.gc.playerAgent4.inventory.InvItemList[num9]);
 					}
 				}
 			}
@@ -6423,11 +6666,16 @@ public class Agent : PlayfieldObject
 		if (this.gc.multiplayerMode && ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0) || (!this.gc.serverPlayer && !this.localPlayer && (!this.gc.clientControlling || this.isPlayer != 0))))
 		{
 			Quaternion quaternion = Quaternion.Euler(new Vector3(0f, 0f, this.movement.FindRotationFromByte(this.syncAngle)));
+			if (this.agentName == "Guard")
+			{
+				Debug.Log(quaternion);
+			}
 			this.tr.rotation = quaternion;
 			return;
 		}
 		if (this.jumped)
 		{
+			this.agentSpriteAnimator.enabled = true;
 			this.agentSpriteAnimator.Play("AgentSpriteJump");
 		}
 		else if (this.underWater && !this.depthMask.activeSelf && !this.jumped)
@@ -6443,44 +6691,57 @@ public class Agent : PlayfieldObject
 			this.agentHitboxScript.objectList.Clear();
 			this.agentHitboxScript.dontHitItems = false;
 		}
+		if (!this.setInitialJustHitByAgent)
+		{
+			if (this.justHitByAgent == null && this.gc.dummyAgent != null)
+			{
+				this.justHitByAgent = this.gc.dummyAgent;
+			}
+			this.setInitialJustHitByAgent = true;
+		}
 	}
 
 	public void AgentFixedUpdate()
 	{
-		if (this.brain.active || (this.dead && this.deadTime < 5f && !this.ghost))
+		if (this.brain.active || (this.dead && this.deadTime < 1f))
 		{
-			float magnitude = this.rb.velocity.magnitude;
-			if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
+			if (!this.ghost && (this.bouncy || this.chargingForward))
 			{
-				this.wallDestroyDetector.RaycastCollisions();
-			}
-			this.wallDestroyDetector.previousPreviousPosition = this.previousPosition;
-			this.wallDestroyDetector.previousPosition = this.tr.position;
-			if ((magnitude > 17f || this.chargingForward) && !this.melee.specialLunge)
-			{
-				if (!this.wallDestroyDetector.wallsStop)
+				float magnitude = this.rb.velocity.magnitude;
+				if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
 				{
-					this.go.layer = 10;
-					this.wallDestroyDetectorCollider.enabled = true;
-					this.wallDestroyDetector.mySmallerDetectorCollider.enabled = true;
-					if ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0 && this.recentlyKnockedBack > 0f) || (!this.gc.serverPlayer && !this.localPlayer && this.recentlyKnockedBack > 0f))
+					this.wallDestroyDetector.RaycastCollisions();
+				}
+				this.wallDestroyDetector.previousPreviousPosition = this.previousPosition;
+				this.wallDestroyDetector.previousPosition = this.tr.position;
+				if ((magnitude > 17f || this.chargingForward) && !this.melee.specialLunge)
+				{
+					if (!this.wallDestroyDetector.wallsStop)
 					{
-						this.agentCollider.enabled = true;
+						this.go.layer = 10;
+						this.wallDestroyDetectorCollider.enabled = true;
+						this.wallDestroyDetector.rb.simulated = true;
+						this.wallDestroyDetector.mySmallerDetectorCollider.enabled = true;
+						if ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0 && this.recentlyKnockedBack > 0f) || (!this.gc.serverPlayer && !this.localPlayer && this.recentlyKnockedBack > 0f))
+						{
+							this.agentCollider.enabled = true;
+						}
+						this.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+					}
+					else
+					{
+						this.go.layer = 20;
+						this.wallDestroyDetector.DisableIfPossible();
+						base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
 					}
 				}
-				else
+				else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10)
 				{
+					this.wallDestroyDetector.wallsStop = false;
 					this.go.layer = 20;
 					this.wallDestroyDetector.DisableIfPossible();
 					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
 				}
-			}
-			else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10)
-			{
-				this.wallDestroyDetector.wallsStop = false;
-				this.go.layer = 20;
-				this.wallDestroyDetector.DisableIfPossible();
-				base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector());
 			}
 			if (this.dizzy && !this.dead && !this.frozen && this.gc.serverPlayer)
 			{
@@ -6490,14 +6751,6 @@ public class Agent : PlayfieldObject
 			{
 				this.movement.PlayerMovement();
 			}
-		}
-		if (!this.setInitialJustHitByAgent)
-		{
-			if (this.justHitByAgent == null && this.gc.dummyAgent != null)
-			{
-				this.justHitByAgent = this.gc.dummyAgent;
-			}
-			this.setInitialJustHitByAgent = true;
 		}
 	}
 
@@ -6509,8 +6762,10 @@ public class Agent : PlayfieldObject
 		{
 			this.previousPosTileDataCheck = this.curPosLateUpdate;
 			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this);
+			this.curChunk = this.curTileData.chunkID;
+			this.curOwnerTile = this.curTileData.owner;
 		}
-		if (this.hasLight && !this.objectAgent)
+		if (this.hasLight && this.onCamera && !this.objectAgent && !this.lightingTypeMedNon)
 		{
 			this.SetLightBrightness();
 		}
@@ -6570,6 +6825,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y + 0.32f);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6581,6 +6837,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.32f);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6592,6 +6849,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x + 0.32f, this.curPosLateUpdate.y);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6603,6 +6861,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x - 0.32f, this.curPosLateUpdate.y);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6617,6 +6876,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y + 0.32f);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6628,6 +6888,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x, this.curPosLateUpdate.y - 0.32f);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6639,6 +6900,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x + 0.32f, this.curPosLateUpdate.y);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6650,6 +6912,7 @@ public class Agent : PlayfieldObject
 					if (this.justLanded)
 					{
 						this.curPosLateUpdate = new Vector3(this.curPosLateUpdate.x - 0.32f, this.curPosLateUpdate.y);
+						this.tr.position = this.curPosLateUpdate;
 					}
 					else
 					{
@@ -6740,9 +7003,9 @@ public class Agent : PlayfieldObject
 			this.justLanded = false;
 			if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && this.brainUpdate.collidersEnabled)
 			{
-				if (this.curTileData.wallMaterial != string.Empty && !this.curTileData.destroyedWall)
+				if (this.curTileData.wallMaterial != wallMaterialType.None && !this.curTileData.destroyedWall)
 				{
-					if (this.curTileData.wallMaterial == "Normal" || this.curTileData.wallMaterial == "Border" || this.curTileData.wallMaterial == "Wood" || this.curTileData.wallMaterial == "Steel")
+					if (this.curTileData.wallMaterial == wallMaterialType.Normal || this.curTileData.wallMaterial == wallMaterialType.Border || this.curTileData.wallMaterial == wallMaterialType.Wood || this.curTileData.wallMaterial == wallMaterialType.Steel)
 					{
 						bool flag4 = false;
 						if (this.curTileData.posY != 0 && this.gc.tileInfo.tileArray[this.curTileData.posX, this.curTileData.posY - 1].destroyedWindow)
@@ -6774,17 +7037,23 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		this.previousPositionTick = this.curPosLateUpdate;
-		if (!this.objectAgent)
+		if (!this.objectAgent && (this.onCamera || this.mostRecentGoalCode == goalType.Battle))
 		{
 			this.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agentSpriteTransform.rotation = Quaternion.identity;
 			this.agentItemColliderTr.rotation = Quaternion.identity;
-			this.agentMouseBox.tr.rotation = Quaternion.identity;
+			if (!this.gc.consoleVersion)
+			{
+				this.agentMouseBox.tr.rotation = Quaternion.identity;
+			}
 			if (this.isPlayer > 0)
 			{
 				this.interactionHelper.tr.rotation = Quaternion.identity;
 			}
+		}
+		this.previousPositionTick = this.curPosLateUpdate;
+		if (!this.objectAgent && this.onCamera)
+		{
 			try
 			{
 				float num = 0f;
@@ -6796,24 +7065,27 @@ public class Agent : PlayfieldObject
 				}
 				Vector3 vector = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.curPosLateUpdate.y - 0.08f) * 100f / 100000f);
 				this.agentSpriteContainer.position = vector;
-				if (this.agentSpriteTransform.localScale.x > 1f)
+				if (!this.gc.consoleVersion)
 				{
-					this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
-					this.agentMouseBox.tr.localScale = this.agentSpriteTransform.localScale;
-				}
-				else
-				{
-					this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2, this.agentMouseBox.tr.position.z);
-					this.agentMouseBox.tr.localScale = Vector3.one;
+					if (this.agentSpriteTransform.localScale.x > 1f)
+					{
+						this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
+						this.agentMouseBox.tr.localScale = this.agentSpriteTransform.localScale;
+					}
+					else
+					{
+						this.agentMouseBox.tr.position = new Vector3(this.curPosLateUpdate.x + num, this.curPosLateUpdate.y + 0.08f + num2, this.agentMouseBox.tr.position.z);
+						this.agentMouseBox.tr.localScale = Vector3.one;
+					}
 				}
 			}
 			catch
 			{
 			}
-			if (this.gc.loadComplete && !this.dead && this.brain.active)
-			{
-				this.SetImageAngle();
-			}
+		}
+		if (!this.objectAgent && (this.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !this.dead && this.brain.active)
+		{
+			this.SetImageAngle();
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.isPlayer == 0)
 		{

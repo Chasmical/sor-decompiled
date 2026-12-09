@@ -150,18 +150,6 @@ public class SoundHelper : MonoBehaviour
 		this.OnDisable();
 	}
 
-	public void FixedUpdateSoundHelper()
-	{
-		if (this.playOnEndTime > 0f)
-		{
-			this.playOnEndTime -= Time.deltaTime;
-			if (this.playOnEndTime <= 0f && this.fadeOut < 0f && base.gameObject.activeSelf)
-			{
-				this.gc.audioHandler.Play(this.playfieldObject, this.playOnEnd);
-			}
-		}
-	}
-
 	public void UpdateSoundHelper()
 	{
 		if (this.currentTime < 0.1f && Time.timeScale != 0f)
@@ -250,7 +238,10 @@ public class SoundHelper : MonoBehaviour
 				{
 					this.clipLength = -1f;
 					this.gc.audioHandler.soundsPlaying.Remove(this.clipName);
-					this.gc.audioHandler.soundsPlayingRecently.Remove(this.clipName);
+					if (this.currentTime < 0.1f)
+					{
+						this.gc.audioHandler.soundsPlayingRecently.Remove(this.clipName);
+					}
 					if (!this.destroying)
 					{
 						this.go.Recycle();
@@ -259,5 +250,13 @@ public class SoundHelper : MonoBehaviour
 			}
 		}
 		this.clipTicks++;
+		if (this.playOnEndTime > 0f)
+		{
+			this.playOnEndTime -= Time.deltaTime;
+			if (this.playOnEndTime <= 0f && this.fadeOut < 0f && base.gameObject.activeSelf)
+			{
+				this.gc.audioHandler.Play(this.playfieldObject, this.playOnEnd);
+			}
+		}
 	}
 }

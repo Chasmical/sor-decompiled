@@ -326,8 +326,8 @@ public class Cinematics : MonoBehaviour
 		}
 		this.gc.mainGUI.HideDialogueBox();
 		this.cameraFocus = myDoctor.tr;
-		myDoctor.finalDestPosition = new Vector2(15.85f, 5.03f);
-		myDoctor.finalDestObject = null;
+		myDoctor.SetFinalDestPosition(new Vector2(15.85f, 5.03f));
+		myDoctor.SetFinalDestObject(null);
 		myDoctor.pathing = 1;
 		yield return new WaitForSeconds(0.1f);
 		while (myDoctor.walking)
@@ -408,8 +408,8 @@ public class Cinematics : MonoBehaviour
 
 	public IEnumerator ResistanceLeaderIntro2(Agent myLeader)
 	{
-		this.gc.playerAgent.finalDestPosition = new Vector2(44.2f, 33.28f);
-		this.gc.playerAgent.finalDestObject = null;
+		this.gc.playerAgent.SetFinalDestPosition(new Vector2(44.2f, 33.28f));
+		this.gc.playerAgent.SetFinalDestObject(null);
 		this.gc.playerAgent.pathing = 1;
 		base.StartCoroutine(this.PlayerWalkDuringResistanceLeaderIntro(myLeader));
 		this.cameraFocus = myLeader.tr;
@@ -602,7 +602,7 @@ public class Cinematics : MonoBehaviour
 			}
 		}
 		this.gc.mainGUI.HideDialogueBox();
-		this.gc.cameraScript.containerRigidbody.transform.position = new Vector3(this.gc.playerAgent.transform.position.x, this.gc.playerAgent.transform.position.y, this.gc.cameraScript.containerRigidbody.transform.position.z);
+		this.gc.cameraScript.containerTr.position = new Vector3(this.gc.playerAgent.transform.position.x, this.gc.playerAgent.transform.position.y, this.gc.cameraScript.containerTr.position.z);
 		this.EndCinematic();
 	}
 

@@ -813,6 +813,10 @@ public class Quests : MonoBehaviour
 		quest.questFlavor = randQuestType;
 		quest.questText = "QT" + randQuestType;
 		quest.questGiver = questAgent;
+		if (questAgent != null)
+		{
+			quest.hasQuestGiver = true;
+		}
 		quest.chosenChunk = this.chosenChunk;
 		if (this.chosenChunk != null)
 		{
@@ -1108,6 +1112,10 @@ public class Quests : MonoBehaviour
 			quest.questTarget3.startingChunkReal.finalQuest = quest;
 			quest.ownerID = 9999;
 			break;
+		}
+		if (quest.questEnder != null)
+		{
+			quest.hasQuestEnder = true;
 		}
 		if (quest.questTarget1 != null)
 		{
@@ -2223,6 +2231,7 @@ public class Quests : MonoBehaviour
 			break;
 		case "HomeBaseMarker":
 		{
+			component.isHomeBaseMarker = true;
 			component.NetworkhomeBaseMarkerType = homeBaseMarkerType;
 			myObject.homeBaseMarker = component;
 			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
@@ -2290,6 +2299,7 @@ public class Quests : MonoBehaviour
 		{
 			myAgent.myQuests.Add(myQuest);
 			myQuest.questStatus = "Accepted";
+			myQuest.questStatusCode = questStatusType.Accepted;
 			myQuest.wasAccepted = true;
 			this.gc.audioHandler.Play(myAgent, "QuestAccept");
 			myQuest.player = myAgent;
@@ -2356,6 +2366,7 @@ public class Quests : MonoBehaviour
 	{
 		myAgent.myQuests.Add(myQuest);
 		myQuest.questStatus = "Accepted";
+		myQuest.questStatusCode = questStatusType.Accepted;
 		myQuest.wasAccepted = true;
 		myQuest.player = myAgent;
 		if (myQuest.questGiver != null)
@@ -2513,7 +2524,7 @@ public class Quests : MonoBehaviour
 				agent.SetEmployer(null);
 				agent.SetTraversable(string.Empty);
 				agent.prisonEscape = 0;
-				agent.defaultGoal = "Idle";
+				agent.SetDefaultGoal("Idle");
 				agent.NetworkstartingPosition = agent.tr.position;
 				agent.startingAngle = (int)agent.tr.eulerAngles.z;
 				agent.settingNewHealth = true;
@@ -2599,6 +2610,7 @@ public class Quests : MonoBehaviour
 				this.gc.clock.AddMoreTime(60, true, myAgent);
 			}
 			myQuest.questStatus = "Done";
+			myQuest.questStatusCode = questStatusType.Done;
 			this.RemoveQuest(myAgent, myQuest);
 			if (myQuest.questGiver != null)
 			{
@@ -2671,6 +2683,7 @@ public class Quests : MonoBehaviour
 		else
 		{
 			myQuest.questStatus = "NotAccepted";
+			myQuest.questStatusCode = questStatusType.NotAccepted;
 			myQuest.chooseQuestButton = null;
 			myQuest.chooseQuestButton2 = null;
 			myAgent.myQuests.Remove(myQuest);
@@ -2805,6 +2818,46 @@ public class Quests : MonoBehaviour
 		}
 	}
 
+	public void RemoveObjectFromQuestLists(ObjectReal myObject)
+	{
+		for (int i = 0; i < this.mainQuestList.Count; i++)
+		{
+			if (this.mainQuestList[i].questObjectList.Contains(myObject))
+			{
+				this.mainQuestList[i].questObjectList.Remove(myObject);
+				break;
+			}
+		}
+	}
+
+	public questStatusType GetQuestStatusCode(string myQuestStatus)
+	{
+		if (myQuestStatus != null)
+		{
+			if (myQuestStatus == "NotAccepted")
+			{
+				return questStatusType.NotAccepted;
+			}
+			if (myQuestStatus == "Accepted")
+			{
+				return questStatusType.Accepted;
+			}
+			if (myQuestStatus == "Done")
+			{
+				return questStatusType.Done;
+			}
+			if (myQuestStatus == "Failed")
+			{
+				return questStatusType.Failed;
+			}
+			if (myQuestStatus == "Completed")
+			{
+				return questStatusType.Completed;
+			}
+		}
+		return questStatusType.NotAccepted;
+	}
+
 	public void SetQuestProgress(Quest myQuest, string questStatus)
 	{
 		this.SetQuestProgress(myQuest, questStatus, null);
@@ -2815,6 +2868,7 @@ public class Quests : MonoBehaviour
 		if (questStatus == "Failed")
 		{
 			myQuest.questStatus = "Failed";
+			myQuest.questStatusCode = questStatusType.Failed;
 			myQuest.failureReason = extraDetails;
 			this.gc.audioHandler.Play(myQuest.player, "QuestFail");
 			Debug.Log("QUESTFAIL: " + myQuest.questType + " - " + extraDetails);
@@ -2824,11 +2878,13 @@ public class Quests : MonoBehaviour
 			if (myQuest.wasAccepted)
 			{
 				myQuest.questStatus = "Accepted";
+				myQuest.questStatusCode = questStatusType.Accepted;
 			}
 		}
 		else if (myQuest.questStatus != "NotAccepted")
 		{
 			myQuest.questStatus = questStatus;
+			myQuest.questStatusCode = this.GetQuestStatusCode(questStatus);
 			if (questStatus == "Completed" && myQuest.questGiver != null && !myQuest.setTeleportOnce)
 			{
 				myQuest.setTeleportOnce = true;
@@ -2957,12 +3013,23 @@ public class Quests : MonoBehaviour
 			case "Retrieve":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				if (quest.triggerPoint == 0 && !this.gc.objectRealDic.ContainsValue(objectReal))
+				if (!quest.createdLists)
+				{
+					for (int k = 0; k < this.gc.objectRealList.Count; k++)
+					{
+						if (this.gc.objectRealList[k] == objectReal)
+						{
+							quest.questObjectList.Add(this.gc.objectRealList[k]);
+						}
+					}
+					quest.createdLists = true;
+				}
+				if (quest.triggerPoint == 0 && !quest.questObjectList.Contains(objectReal))
 				{
 					quest.triggerPoint = 1;
-					for (int k = 0; k < this.gc.itemList.Count; k++)
+					for (int l = 0; l < this.gc.itemList.Count; l++)
 					{
-						Item item = this.gc.itemList[k];
+						Item item = this.gc.itemList[l];
 						if (item.invItem.invItemName == quest.questTargetName1)
 						{
 							this.CreateQuestMarker(item, quest, "QuestTarget");
@@ -2986,13 +3053,13 @@ public class Quests : MonoBehaviour
 				else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 				{
 					bool flag2 = false;
-					for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+					for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 					{
-						if (this.gc.playerAgentList[l].inventory.HasItem(quest.questTargetName1))
+						if (this.gc.playerAgentList[m].inventory.HasItem(quest.questTargetName1))
 						{
 							this.SetQuestProgress(quest, "Completed");
 							quest.tookRetrieveTarget = true;
-							quest.player = this.gc.playerAgentList[l];
+							quest.player = this.gc.playerAgentList[m];
 							if (quest.questGiver == null)
 							{
 								base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
@@ -3025,9 +3092,9 @@ public class Quests : MonoBehaviour
 				{
 					quest.triggerPoint = 1;
 					bool flag3 = false;
-					for (int m = 0; m < this.gc.itemList.Count; m++)
+					for (int n = 0; n < this.gc.itemList.Count; n++)
 					{
-						Item item2 = this.gc.itemList[m];
+						Item item2 = this.gc.itemList[n];
 						if (item2.invItem.invItemName == quest.questTargetName1)
 						{
 							this.CreateQuestMarker(item2, quest, "QuestTarget");
@@ -3038,9 +3105,9 @@ public class Quests : MonoBehaviour
 					if (!flag3)
 					{
 						bool flag4 = true;
-						for (int n = 0; n < this.gc.playerAgentList.Count; n++)
+						for (int num3 = 0; num3 < this.gc.playerAgentList.Count; num3++)
 						{
-							if (this.gc.playerAgentList[n].inventory.HasItem(quest.questTargetName1))
+							if (this.gc.playerAgentList[num3].inventory.HasItem(quest.questTargetName1))
 							{
 								flag4 = false;
 							}
@@ -3065,7 +3132,7 @@ public class Quests : MonoBehaviour
 						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
 					}
 				}
-				else if (quest.questStatus != "Failed")
+				else if (quest.questStatusCode != questStatusType.Failed)
 				{
 					if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
 					{
@@ -3074,13 +3141,13 @@ public class Quests : MonoBehaviour
 					else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 					{
 						bool flag5 = false;
-						for (int num3 = 0; num3 < this.gc.playerAgentList.Count; num3++)
+						for (int num4 = 0; num4 < this.gc.playerAgentList.Count; num4++)
 						{
-							if (this.gc.playerAgentList[num3].inventory.HasItem(quest.questTargetName1))
+							if (this.gc.playerAgentList[num4].inventory.HasItem(quest.questTargetName1))
 							{
 								this.SetQuestProgress(quest, "Completed");
 								quest.tookRetrieveTarget = true;
-								quest.player = this.gc.playerAgentList[num3];
+								quest.player = this.gc.playerAgentList[num4];
 								if (quest.questGiver == null)
 								{
 									base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
@@ -3104,9 +3171,9 @@ public class Quests : MonoBehaviour
 				if (quest.triggerPoint == 0 && !this.gc.objectRealDic.ContainsValue(objectReal))
 				{
 					quest.triggerPoint = 1;
-					for (int num4 = 0; num4 < this.gc.itemList.Count; num4++)
+					for (int num5 = 0; num5 < this.gc.itemList.Count; num5++)
 					{
-						Item item3 = this.gc.itemList[num4];
+						Item item3 = this.gc.itemList[num5];
 						if (item3.invItem.invItemName == quest.questTargetName1)
 						{
 							this.CreateQuestMarker(item3, quest, "QuestTarget");
@@ -3128,13 +3195,13 @@ public class Quests : MonoBehaviour
 					else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 					{
 						bool flag6 = false;
-						for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+						for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
 						{
-							if (this.gc.playerAgentList[num5].inventory.HasItem(quest.questTargetName1))
+							if (this.gc.playerAgentList[num6].inventory.HasItem(quest.questTargetName1))
 							{
 								this.SetQuestProgress(quest, "Completed");
 								quest.tookRetrieveTarget = true;
-								quest.player = this.gc.playerAgentList[num5];
+								quest.player = this.gc.playerAgentList[num6];
 								flag6 = true;
 								break;
 							}
@@ -3154,27 +3221,35 @@ public class Quests : MonoBehaviour
 			}
 			case "Destroy":
 			{
+				if (!quest.createdLists)
+				{
+					for (int num7 = 0; num7 < this.gc.objectRealList.Count; num7++)
+					{
+						if (this.gc.objectRealList[num7] == quest.questTarget1)
+						{
+							quest.questObjectList.Add(this.gc.objectRealList[num7]);
+						}
+					}
+					quest.createdLists = true;
+				}
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
 				bool flag7 = false;
-				for (int num6 = 0; num6 < this.gc.objectRealList.Count; num6++)
+				int num8 = 0;
+				if (num8 < quest.questObjectList.Count)
 				{
-					if (this.gc.objectRealList[num6] == quest.questTarget1)
-					{
-						this.SetQuestProgress(quest, "Accepted");
-						flag7 = true;
-						break;
-					}
+					this.SetQuestProgress(quest, "Accepted");
+					flag7 = true;
 				}
 				if (!flag7)
 				{
 					this.SetQuestProgress(quest, "Completed");
 					if (objectReal.lastHitByAgent != null)
 					{
-						for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
+						for (int num9 = 0; num9 < this.gc.playerAgentList.Count; num9++)
 						{
-							if (objectReal.lastHitByAgent == this.gc.playerAgentList[num7])
+							if (objectReal.lastHitByAgent == this.gc.playerAgentList[num9])
 							{
-								quest.player = this.gc.playerAgentList[num7];
+								quest.player = this.gc.playerAgentList[num9];
 							}
 						}
 					}
@@ -3188,16 +3263,24 @@ public class Quests : MonoBehaviour
 			case "DestroyAll":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				bool flag = false;
-				int num8 = 0;
-				for (int num9 = 0; num9 < this.gc.objectRealList.Count; num9++)
+				if (!quest.createdLists)
 				{
-					ObjectReal objectReal2 = this.gc.objectRealList[num9];
-					if (quest.chunkTarget == objectReal2.startingChunk && objectReal2.objectName == objectReal.objectName && objectReal2.important)
+					for (int num10 = 0; num10 < this.gc.objectRealList.Count; num10++)
 					{
-						num8++;
-						flag = true;
+						ObjectReal objectReal2 = this.gc.objectRealList[num10];
+						if (quest.chunkTarget == objectReal2.startingChunk && objectReal2.objectName == objectReal.objectName && objectReal2.important)
+						{
+							quest.questObjectList.Add(this.gc.objectRealList[num10]);
+						}
 					}
+					quest.createdLists = true;
+				}
+				bool flag = false;
+				int num11 = 0;
+				for (int num12 = 0; num12 < quest.questObjectList.Count; num12++)
+				{
+					num11++;
+					flag = true;
 				}
 				if (flag)
 				{
@@ -3217,23 +3300,31 @@ public class Quests : MonoBehaviour
 			case "DestroyAndRetrieve":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				bool flag8 = false;
-				for (int num10 = 0; num10 < this.gc.objectRealList.Count; num10++)
+				if (!quest.createdLists)
 				{
-					if (this.gc.objectRealList[num10].objectRealID == objectReal.objectRealID)
+					for (int num13 = 0; num13 < this.gc.objectRealList.Count; num13++)
 					{
-						this.SetQuestProgress(quest, "Accepted");
-						flag8 = true;
+						if (this.gc.objectRealList[num13].objectRealID == objectReal.objectRealID)
+						{
+							quest.questObjectList.Add(this.gc.objectRealList[num13]);
+						}
 					}
+					quest.createdLists = true;
+				}
+				bool flag8 = false;
+				for (int num14 = 0; num14 < quest.questObjectList.Count; num14++)
+				{
+					this.SetQuestProgress(quest, "Accepted");
+					flag8 = true;
 				}
 				if (!flag8)
 				{
 					if (quest.triggerPoint == 0)
 					{
 						quest.triggerPoint = 1;
-						for (int num11 = 0; num11 < this.gc.itemList.Count; num11++)
+						for (int num15 = 0; num15 < this.gc.itemList.Count; num15++)
 						{
-							Item item4 = this.gc.itemList[num11];
+							Item item4 = this.gc.itemList[num15];
 							if (item4.invItem.invItemName == quest.questTargetName1)
 							{
 								this.CreateQuestMarker(item4, quest, "QuestTarget");
@@ -3257,13 +3348,13 @@ public class Quests : MonoBehaviour
 					else if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 					{
 						bool flag9 = false;
-						for (int num12 = 0; num12 < this.gc.playerAgentList.Count; num12++)
+						for (int num16 = 0; num16 < this.gc.playerAgentList.Count; num16++)
 						{
-							if (this.gc.playerAgentList[num12].inventory.HasItem(quest.questTargetName1))
+							if (this.gc.playerAgentList[num16].inventory.HasItem(quest.questTargetName1))
 							{
 								this.SetQuestProgress(quest, "Completed");
 								quest.tookRetrieveTarget = true;
-								quest.player = this.gc.playerAgentList[num12];
+								quest.player = this.gc.playerAgentList[num16];
 								if (quest.questGiver == null)
 								{
 									base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
@@ -3283,23 +3374,31 @@ public class Quests : MonoBehaviour
 			case "UseObject":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				for (int num13 = 0; num13 < this.gc.objectRealList.Count; num13++)
+				if (!quest.createdLists)
 				{
-					if (this.gc.objectRealList[num13].objectRealID == objectReal.objectRealID)
+					for (int num17 = 0; num17 < this.gc.objectRealList.Count; num17++)
 					{
-						if (!objectReal.usedObject)
+						if (this.gc.objectRealList[num17].objectRealID == objectReal.objectRealID)
 						{
-							this.SetQuestProgress(quest, "Completed");
-							quest.player = objectReal.usedQuestObject;
-							if (quest.questGiver == null)
-							{
-								base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
-							}
+							quest.questObjectList.Add(this.gc.objectRealList[num17]);
 						}
-						else
+					}
+					quest.createdLists = true;
+				}
+				for (int num18 = 0; num18 < quest.questObjectList.Count; num18++)
+				{
+					if (!objectReal.usedObject)
+					{
+						this.SetQuestProgress(quest, "Completed");
+						quest.player = objectReal.usedQuestObject;
+						if (quest.questGiver == null)
 						{
-							this.SetQuestProgress(quest, "Accepted");
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
 						}
+					}
+					else
+					{
+						this.SetQuestProgress(quest, "Accepted");
 					}
 				}
 				break;
@@ -3307,23 +3406,32 @@ public class Quests : MonoBehaviour
 			case "UseAll":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				bool flag = false;
-				int num8 = 0;
-				for (int num14 = 0; num14 < this.gc.objectRealList.Count; num14++)
+				if (!quest.createdLists)
 				{
-					ObjectReal objectReal3 = this.gc.objectRealList[num14];
-					if (quest.chunkTarget == objectReal3.startingChunk && objectReal3.objectName == objectReal.objectName)
+					for (int num19 = 0; num19 < this.gc.objectRealList.Count; num19++)
 					{
-						num8++;
-						if (!objectReal3.usedObject)
+						ObjectReal objectReal3 = this.gc.objectRealList[num19];
+						if (quest.chunkTarget == objectReal3.startingChunk && objectReal3.objectName == objectReal.objectName)
 						{
-							flag = true;
+							quest.questObjectList.Add(this.gc.objectRealList[num19]);
 						}
-						else if (objectReal3.questTrigger == 0 && objectReal3.questObjectMarker != null)
-						{
-							objectReal3.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(objectReal3.questObjectMarker.gameObject);
-						}
+					}
+					quest.createdLists = true;
+				}
+				bool flag = false;
+				int num11 = 0;
+				for (int num20 = 0; num20 < quest.questObjectList.Count; num20++)
+				{
+					ObjectReal objectReal4 = quest.questObjectList[num20];
+					num11++;
+					if (!objectReal4.usedObject)
+					{
+						flag = true;
+					}
+					else if (objectReal4.questTrigger == 0 && objectReal4.questObjectMarker != null)
+					{
+						objectReal4.questTrigger = 1;
+						global::UnityEngine.Object.Destroy(objectReal4.questObjectMarker.gameObject);
 					}
 				}
 				if (!flag)
@@ -3357,22 +3465,22 @@ public class Quests : MonoBehaviour
 					{
 						if (agent.formerSlaveOwner.lastHitByAgent != null)
 						{
-							for (int num15 = 0; num15 < this.gc.playerAgentList.Count; num15++)
+							for (int num21 = 0; num21 < this.gc.playerAgentList.Count; num21++)
 							{
-								if (agent.formerSlaveOwner.lastHitByAgent == this.gc.playerAgentList[num15])
+								if (agent.formerSlaveOwner.lastHitByAgent == this.gc.playerAgentList[num21])
 								{
-									quest.player = this.gc.playerAgentList[num15];
+									quest.player = this.gc.playerAgentList[num21];
 								}
 							}
 						}
 					}
 					else
 					{
-						for (int num16 = 0; num16 < this.gc.playerAgentList.Count; num16++)
+						for (int num22 = 0; num22 < this.gc.playerAgentList.Count; num22++)
 						{
-							if (agent.formerSlaveOwner == this.gc.playerAgentList[num16])
+							if (agent.formerSlaveOwner == this.gc.playerAgentList[num22])
 							{
-								quest.player = this.gc.playerAgentList[num16];
+								quest.player = this.gc.playerAgentList[num22];
 							}
 						}
 					}
@@ -3383,9 +3491,9 @@ public class Quests : MonoBehaviour
 				}
 				else
 				{
-					for (int num17 = 0; num17 < this.gc.playerAgentList.Count; num17++)
+					for (int num23 = 0; num23 < this.gc.playerAgentList.Count; num23++)
 					{
-						if (agent.relationships.GetRel(this.gc.playerAgentList[num17]) == "Hateful")
+						if (agent.relationships.GetRel(this.gc.playerAgentList[num23]) == "Hateful")
 						{
 							this.SetQuestProgress(quest, "Failed", "FailSlaveHatesYou");
 							base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3397,6 +3505,18 @@ public class Quests : MonoBehaviour
 			case "Rescue":
 			{
 				Agent agent = (Agent)quest.questTarget1;
+				if (!quest.createdLists)
+				{
+					for (int num24 = 0; num24 < this.gc.agentList.Count; num24++)
+					{
+						Agent agent3 = this.gc.agentList[num24];
+						if (agent3.startingChunk == agent.startingChunk && agent3.ownerID != 0)
+						{
+							quest.questAgentList.Add(this.gc.agentList[num24]);
+						}
+					}
+					quest.createdLists = true;
+				}
 				if (quest.questGiver != null)
 				{
 					if (Vector2.Distance(agent.transform.position, quest.questEnder.transform.position) < this.loadLevel.halfChunkSize)
@@ -3430,46 +3550,46 @@ public class Quests : MonoBehaviour
 				{
 					this.SetQuestProgress(quest, "Accepted");
 				}
-				if (agent.prisoner == 0 && !quest.tookRetrieveTarget && quest.questStatus == "Accepted")
+				if (agent.prisoner == 0 && !quest.tookRetrieveTarget && quest.questStatusCode == questStatusType.Accepted)
 				{
-					Agent agent3 = this.gc.playerAgent;
+					Agent agent4 = this.gc.playerAgent;
 					if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
 					{
-						agent3 = this.gc.playerAgent;
+						agent4 = this.gc.playerAgent;
 					}
 					else
 					{
 						bool flag10 = false;
 						if (Door.freerAgent != null && Door.freerAgent.isPlayer > 0)
 						{
-							agent3 = Door.freerAgent;
+							agent4 = Door.freerAgent;
 							flag10 = true;
 						}
 						if (!flag10)
 						{
-							float num18 = 100000f;
-							for (int num19 = 0; num19 < this.gc.playerAgentList.Count; num19++)
+							float num25 = 100000f;
+							for (int num26 = 0; num26 < this.gc.playerAgentList.Count; num26++)
 							{
-								float num20 = Vector2.Distance(this.gc.playerAgentList[num19].tr.position, agent.tr.position);
-								if (num20 < num18)
+								float num27 = Vector2.Distance(this.gc.playerAgentList[num26].tr.position, agent.tr.position);
+								if (num27 < num25)
 								{
-									agent3 = this.gc.playerAgentList[num19];
-									num18 = num20;
+									agent4 = this.gc.playerAgentList[num26];
+									num25 = num27;
 								}
 							}
 						}
 					}
-					if (agent3.isPlayer > 0)
+					if (agent4.isPlayer > 0)
 					{
-						quest.playerTally[agent3.isPlayer - 1]++;
+						quest.playerTally[agent4.isPlayer - 1]++;
 					}
 					quest.tookRetrieveTarget = true;
-					agent.relationships.JoinParty(agent3);
+					agent.relationships.JoinParty(agent4);
 					agent.job = "Follow";
 					agent.jobCode = jobType.Follow;
-					agent.SetEmployer(agent3);
+					agent.SetEmployer(agent4);
 					agent.SetTraversable(string.Empty);
-					agent.SetFollowing(agent3);
+					agent.SetFollowing(agent4);
 					if (quest.questGiver == null)
 					{
 						agent.SayDialogue("RescueStart", true);
@@ -3494,16 +3614,13 @@ public class Quests : MonoBehaviour
 					{
 						agent.questObjectMarker.questMarkerText.SetText("RescueMarker3");
 					}
-					if (agent.startingChunkReal.description == "PoliceStation" && (agent3.enforcer || agent3.aboveTheLaw))
+					if (agent.startingChunkReal.description == "PoliceStation" && (agent4.enforcer || agent4.aboveTheLaw))
 					{
-						for (int num21 = 0; num21 < this.gc.agentList.Count; num21++)
+						for (int num28 = 0; num28 < quest.questAgentList.Count; num28++)
 						{
-							Agent agent4 = this.gc.agentList[num21];
-							if (agent4.startingChunk == agent.startingChunk && agent4.ownerID != 0)
-							{
-								agent4.relationships.SetRel(agent, "Neutral");
-								agent.relationships.SetRel(agent4, "Neutral");
-							}
+							Agent agent5 = quest.questAgentList[num28];
+							agent5.relationships.SetRel(agent, "Neutral");
+							agent.relationships.SetRel(agent5, "Neutral");
 						}
 					}
 				}
@@ -3512,9 +3629,9 @@ public class Quests : MonoBehaviour
 					this.SetQuestProgress(quest, "Failed", "FailKilledPrisoner");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
 				}
-				for (int num22 = 0; num22 < this.gc.playerAgentList.Count; num22++)
+				for (int num29 = 0; num29 < this.gc.playerAgentList.Count; num29++)
 				{
-					if (agent.relationships.GetRel(this.gc.playerAgentList[num22]) == "Hateful")
+					if (agent.relationships.GetRel(this.gc.playerAgentList[num29]) == "Hateful")
 					{
 						this.SetQuestProgress(quest, "Failed", "FailPrisonerHatesYou");
 						base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3542,9 +3659,9 @@ public class Quests : MonoBehaviour
 					this.SetQuestProgress(quest, "Failed", "FailKilledEscort");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
 				}
-				for (int num23 = 0; num23 < this.gc.playerAgentList.Count; num23++)
+				for (int num30 = 0; num30 < this.gc.playerAgentList.Count; num30++)
 				{
-					if (agent.relationships.GetRel(this.gc.playerAgentList[num23]) == "Hateful")
+					if (agent.relationships.GetRel(this.gc.playerAgentList[num30]) == "Hateful")
 					{
 						this.SetQuestProgress(quest, "Failed", "FailEscortHatesYou");
 						base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3560,11 +3677,11 @@ public class Quests : MonoBehaviour
 					quest.player = this.gc.playerAgent;
 					if (agent.lastHitByAgent != null)
 					{
-						for (int num24 = 0; num24 < this.gc.playerAgentList.Count; num24++)
+						for (int num31 = 0; num31 < this.gc.playerAgentList.Count; num31++)
 						{
-							if (agent.lastHitByAgent == this.gc.playerAgentList[num24])
+							if (agent.lastHitByAgent == this.gc.playerAgentList[num31])
 							{
-								quest.player = this.gc.playerAgentList[num24];
+								quest.player = this.gc.playerAgentList[num31];
 							}
 						}
 					}
@@ -3586,11 +3703,11 @@ public class Quests : MonoBehaviour
 					quest.player = this.gc.playerAgent;
 					if (agent.lastHitByAgent != null)
 					{
-						for (int num25 = 0; num25 < this.gc.playerAgentList.Count; num25++)
+						for (int num32 = 0; num32 < this.gc.playerAgentList.Count; num32++)
 						{
-							if (agent.lastHitByAgent == this.gc.playerAgentList[num25])
+							if (agent.lastHitByAgent == this.gc.playerAgentList[num32])
 							{
-								quest.player = this.gc.playerAgentList[num25];
+								quest.player = this.gc.playerAgentList[num32];
 							}
 						}
 					}
@@ -3599,7 +3716,7 @@ public class Quests : MonoBehaviour
 						base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
 					}
 				}
-				if (agent.dead && (!agent.resurrect || agent.zombified) && !agent.teleporting && quest.questStatus != "Completed")
+				if (agent.dead && (!agent.resurrect || agent.zombified) && !agent.teleporting && quest.questStatusCode != questStatusType.Completed)
 				{
 					this.SetQuestProgress(quest, "Failed");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3609,25 +3726,33 @@ public class Quests : MonoBehaviour
 			case "PlantItem":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				bool flag11 = false;
-				for (int num26 = 0; num26 < this.gc.objectRealList.Count; num26++)
+				if (!quest.createdLists)
 				{
-					if (this.gc.objectRealList[num26].objectRealID == objectReal.objectRealID)
+					for (int num33 = 0; num33 < this.gc.objectRealList.Count; num33++)
 					{
-						flag11 = true;
-						if (!objectReal.usedObject)
+						if (this.gc.objectRealList[num33].objectRealID == objectReal.objectRealID)
 						{
-							this.SetQuestProgress(quest, "Completed");
-							quest.player = objectReal.usedQuestObject;
-							if (quest.questGiver == null)
-							{
-								base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
-							}
+							quest.questObjectList.Add(this.gc.objectRealList[num33]);
 						}
-						else
+					}
+					quest.createdLists = true;
+				}
+				bool flag11 = false;
+				for (int num34 = 0; num34 < quest.questObjectList.Count; num34++)
+				{
+					flag11 = true;
+					if (!objectReal.usedObject)
+					{
+						this.SetQuestProgress(quest, "Completed");
+						quest.player = objectReal.usedQuestObject;
+						if (quest.questGiver == null)
 						{
-							this.SetQuestProgress(quest, "Accepted");
+							base.StartCoroutine(this.QuestUpdateBig(quest, "Completed"));
 						}
+					}
+					else
+					{
+						this.SetQuestProgress(quest, "Accepted");
 					}
 				}
 				if (!flag11)
@@ -3639,45 +3764,54 @@ public class Quests : MonoBehaviour
 			}
 			case "PrisonBreak":
 			{
+				if (!quest.createdLists)
+				{
+					for (int num35 = 0; num35 < this.gc.agentList.Count; num35++)
+					{
+						Agent agent6 = this.gc.agentList[num35];
+						if (quest.chunkTarget == agent6.startingChunk)
+						{
+							quest.questAgentList.Add(this.gc.agentList[num35]);
+						}
+					}
+					quest.createdLists = true;
+				}
 				bool flag = false;
 				bool flag12 = false;
-				for (int num27 = 0; num27 < this.gc.agentList.Count; num27++)
+				for (int num36 = 0; num36 < quest.questAgentList.Count; num36++)
 				{
-					Agent agent5 = this.gc.agentList[num27];
-					if (quest.chunkTarget == agent5.startingChunk)
+					Agent agent7 = quest.questAgentList[num36];
+					if (agent7.dead && !agent7.resurrect && !agent7.teleporting && agent7.questTrigger == 0 && (agent7.prisoner > 0 || agent7.prisonEscape > 0) && agent7.questObjectMarker != null)
 					{
-						if (agent5.dead && !agent5.resurrect && !agent5.teleporting && agent5.questTrigger == 0 && (agent5.prisoner > 0 || agent5.prisonEscape > 0) && agent5.questObjectMarker != null)
+						agent7.questTrigger = 1;
+						global::UnityEngine.Object.Destroy(agent7.questObjectMarker.gameObject);
+						if (!agent7.dead)
 						{
-							agent5.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(agent5.questObjectMarker.gameObject);
-							if (!agent5.dead)
-							{
-								agent5.SpawnNewMapMarker();
-							}
+							agent7.SpawnNewMapMarker();
 						}
-						if (!agent5.dead || agent5.resurrect || agent5.teleporting || agent5.prisoner <= 0)
+					}
+					if (!agent7.dead || agent7.resurrect || agent7.teleporting || agent7.prisoner <= 0)
+					{
+						if (agent7.prisoner > 0 || agent7.prisonEscape > 0)
 						{
-							if (agent5.prisoner > 0 || agent5.prisonEscape > 0)
-							{
-								flag12 = true;
-							}
+							flag12 = true;
 						}
-						if (agent5.prisoner > 0 && (!agent5.dead || agent5.teleporting || agent5.resurrect))
+					}
+					if (agent7.prisoner > 0 && (!agent7.dead || agent7.teleporting || agent7.resurrect))
+					{
+						flag = true;
+					}
+					else if (agent7.questTrigger == 0 && (!agent7.dead || agent7.teleporting || agent7.resurrect) && agent7.questObjectMarker != null)
+					{
+						agent7.questTrigger = 1;
+						global::UnityEngine.Object.Destroy(agent7.questObjectMarker.gameObject);
+						if (!agent7.dead)
 						{
-							flag = true;
+							agent7.SpawnNewMapMarker();
 						}
-						else if (agent5.questTrigger == 0 && (!agent5.dead || agent5.teleporting || agent5.resurrect) && agent5.questObjectMarker != null)
+						if (Door.freerAgent != null && Door.freerAgent.isPlayer > 0)
 						{
-							agent5.questTrigger = 1;
-							global::UnityEngine.Object.Destroy(agent5.questObjectMarker.gameObject);
-							if (!agent5.dead)
-							{
-								agent5.SpawnNewMapMarker();
-							}
-							if (Door.freerAgent != null && Door.freerAgent.isPlayer > 0)
-							{
-								quest.playerTally[Door.freerAgent.isPlayer - 1]++;
-							}
+							quest.playerTally[Door.freerAgent.isPlayer - 1]++;
 						}
 					}
 				}
@@ -3704,23 +3838,31 @@ public class Quests : MonoBehaviour
 			case "FindBombs":
 			{
 				ObjectReal objectReal = (ObjectReal)quest.questTarget1;
-				ObjectReal objectReal4 = (ObjectReal)quest.questTarget2;
-				ObjectReal objectReal5 = (ObjectReal)quest.questTarget3;
+				ObjectReal objectReal5 = (ObjectReal)quest.questTarget2;
+				ObjectReal objectReal6 = (ObjectReal)quest.questTarget3;
+				if (!quest.createdLists)
+				{
+					quest.questObjectList.Add(objectReal);
+					quest.questObjectList.Add(objectReal5);
+					quest.questObjectList.Add(objectReal6);
+					quest.createdLists = true;
+				}
 				int[] array = new int[10];
 				bool flag13 = false;
 				bool flag14 = false;
 				bool flag15 = false;
-				for (int num28 = 0; num28 < this.gc.objectRealList.Count; num28++)
+				for (int num37 = 0; num37 < quest.questObjectList.Count; num37++)
 				{
-					if (this.gc.objectRealList[num28].objectRealID == objectReal.objectRealID)
+					ObjectReal objectReal7 = quest.questObjectList[num37];
+					if (objectReal7.objectRealID == objectReal.objectRealID)
 					{
 						flag13 = true;
 					}
-					if (this.gc.objectRealList[num28].objectRealID == objectReal4.objectRealID)
+					if (objectReal7.objectRealID == objectReal5.objectRealID)
 					{
 						flag14 = true;
 					}
-					if (this.gc.objectRealList[num28].objectRealID == objectReal5.objectRealID)
+					if (objectReal7.objectRealID == objectReal6.objectRealID)
 					{
 						flag15 = true;
 					}
@@ -3733,9 +3875,9 @@ public class Quests : MonoBehaviour
 					{
 						global::UnityEngine.Object.Destroy(objectReal.questObjectMarker.gameObject);
 					}
-					for (int num29 = 0; num29 < this.gc.itemList.Count; num29++)
+					for (int num38 = 0; num38 < this.gc.itemList.Count; num38++)
 					{
-						Item item5 = this.gc.itemList[num29];
+						Item item5 = this.gc.itemList[num38];
 						if (item5.invItem.invItemName == quest.questTargetName1)
 						{
 							this.CreateQuestMarker(item5, quest, "QuestTarget");
@@ -3743,17 +3885,17 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				if (quest.triggerPoint2 == 0 && objectReal4 != null && (!flag14 || !objectReal4.objectInvDatabase.HasItem(quest.questTargetName2)))
+				if (quest.triggerPoint2 == 0 && objectReal5 != null && (!flag14 || !objectReal5.objectInvDatabase.HasItem(quest.questTargetName2)))
 				{
 					quest.triggerPoint2 = 1;
 					quest.targetItem.invItemCount--;
 					if (flag14)
 					{
-						global::UnityEngine.Object.Destroy(objectReal4.questObjectMarker.gameObject);
+						global::UnityEngine.Object.Destroy(objectReal5.questObjectMarker.gameObject);
 					}
-					for (int num30 = 0; num30 < this.gc.itemList.Count; num30++)
+					for (int num39 = 0; num39 < this.gc.itemList.Count; num39++)
 					{
-						Item item6 = this.gc.itemList[num30];
+						Item item6 = this.gc.itemList[num39];
 						if (item6.invItem.invItemName == quest.questTargetName2)
 						{
 							this.CreateQuestMarker(item6, quest, "QuestTarget");
@@ -3761,17 +3903,17 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				if (quest.triggerPoint3 == 0 && objectReal5 != null && (!flag15 || !objectReal5.objectInvDatabase.HasItem(quest.questTargetName3)))
+				if (quest.triggerPoint3 == 0 && objectReal6 != null && (!flag15 || !objectReal6.objectInvDatabase.HasItem(quest.questTargetName3)))
 				{
 					quest.triggerPoint3 = 1;
 					quest.targetItem.invItemCount--;
 					if (flag15)
 					{
-						global::UnityEngine.Object.Destroy(objectReal5.questObjectMarker.gameObject);
+						global::UnityEngine.Object.Destroy(objectReal6.questObjectMarker.gameObject);
 					}
-					for (int num31 = 0; num31 < this.gc.itemList.Count; num31++)
+					for (int num40 = 0; num40 < this.gc.itemList.Count; num40++)
 					{
-						Item item7 = this.gc.itemList[num31];
+						Item item7 = this.gc.itemList[num40];
 						if (item7.invItem.invItemName == quest.questTargetName3)
 						{
 							this.CreateQuestMarker(item7, quest, "QuestTarget");
@@ -3779,47 +3921,47 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				for (int num32 = 0; num32 < this.gc.playerAgentList.Count; num32++)
+				for (int num41 = 0; num41 < this.gc.playerAgentList.Count; num41++)
 				{
-					for (int num33 = 0; num33 < this.gc.playerAgentList[num32].inventory.InvItemList.Count; num33++)
+					for (int num42 = 0; num42 < this.gc.playerAgentList[num41].inventory.InvItemList.Count; num42++)
 					{
-						InvItem invItem = this.gc.playerAgentList[num32].inventory.InvItemList[num33];
+						InvItem invItem = this.gc.playerAgentList[num41].inventory.InvItemList[num42];
 						if (invItem.invItemName == quest.questTargetName1)
 						{
-							array[num32] += invItem.invItemCount;
+							array[num41] += invItem.invItemCount;
 						}
 					}
 				}
-				int num34 = 0;
-				for (int num35 = 0; num35 < array.Length; num35++)
+				int num43 = 0;
+				for (int num44 = 0; num44 < array.Length; num44++)
 				{
-					array[num35] += quest.itemsDestroyed[num35];
-					num34 += array[num35];
+					array[num44] += quest.itemsDestroyed[num44];
+					num43 += array[num44];
 				}
-				int num36 = 0;
+				int num45 = 0;
 				if (objectReal != null)
 				{
-					num36++;
-				}
-				if (objectReal4 != null)
-				{
-					num36++;
+					num45++;
 				}
 				if (objectReal5 != null)
 				{
-					num36++;
+					num45++;
 				}
-				if (num34 == num36)
+				if (objectReal6 != null)
+				{
+					num45++;
+				}
+				if (num43 == num45)
 				{
 					this.SetQuestProgress(quest, "Completed");
 					quest.tookRetrieveTarget = true;
-					int num37 = 0;
-					for (int num38 = 0; num38 < this.gc.playerAgentList.Count; num38++)
+					int num46 = 0;
+					for (int num47 = 0; num47 < this.gc.playerAgentList.Count; num47++)
 					{
-						if (array[num38] >= num37)
+						if (array[num47] >= num46)
 						{
-							quest.player = this.gc.playerAgentList[num38];
-							num37 = array[num38];
+							quest.player = this.gc.playerAgentList[num47];
+							num46 = array[num47];
 						}
 					}
 					if (quest.questGiver == null)
@@ -3834,23 +3976,24 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_268B:
-			if (quest.questGiver != null)
+			IL_2995:
+			if (quest.hasQuestGiver)
 			{
 				if (quest.questEnder.dead && (!quest.questEnder.resurrect || quest.questEnder.zombified) && !quest.questEnder.teleporting)
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledQuestGiver");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
 				}
-				if (quest.questGiver.dead && (!quest.questGiver.resurrect || quest.questGiver.zombified) && !quest.questGiver.teleporting && quest.questStatus == "NotAccepted")
+				if (quest.questGiver.dead && (!quest.questGiver.resurrect || quest.questGiver.zombified) && !quest.questGiver.teleporting && quest.questStatusCode == questStatusType.NotAccepted)
 				{
 					this.SetQuestProgress(quest, "Failed", "FailKilledQuestGiver");
 					base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
 				}
-				for (int num39 = 0; num39 < this.gc.playerAgentList.Count; num39++)
+				List<Agent> playerAgentList = this.gc.playerAgentList;
+				for (int num48 = 0; num48 < playerAgentList.Count; num48++)
 				{
-					Relationship relationship = quest.questGiver.relationships.RelDic[this.gc.playerAgentList[num39].UID];
-					if (relationship.relType == "Hateful" || (relationship.relType == "Annoyed" && relationship.relStrikes > 1))
+					Relationship relationship = quest.questGiver.relationships.RelList2[playerAgentList[num48].agentID];
+					if (relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && relationship.relStrikes > 1))
 					{
 						this.SetQuestProgress(quest, "Failed", "FailQuestGiverHatesYou");
 						base.StartCoroutine(this.QuestUpdateBig(quest, "Failed"));
@@ -3859,7 +4002,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_268B;
+			goto IL_2995;
 		}
 	}
 
@@ -4091,9 +4234,10 @@ public class Quests : MonoBehaviour
 				for (int i = 0; i < this.unchangingQuestList.Count; i++)
 				{
 					Quest quest = this.unchangingQuestList[i];
-					if (quest.questStatus != quest.previousQuestStatus)
+					if (quest.questStatusCode != quest.previousQuestStatusCode)
 					{
 						quest.previousQuestStatus = quest.questStatus;
+						quest.previousQuestStatusCode = quest.questStatusCode;
 						if (i == 0)
 						{
 							this.gc.playerAgent.objectMult.NetworkquestStatus1 = quest.questStatus;

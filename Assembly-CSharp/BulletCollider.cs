@@ -15,12 +15,18 @@ public class BulletCollider : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		this.CollideWithWall(other);
+		if (!this.myBullet.destroying)
+		{
+			this.CollideWithWall(other);
+		}
 	}
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		this.CollideWithWall(other);
+		if (!this.myBullet.destroying && this.myBullet.needsOnTriggerStay)
+		{
+			this.CollideWithWall(other);
+		}
 	}
 
 	public void CollideWithWall(Collider2D other)
@@ -53,7 +59,7 @@ public class BulletCollider : MonoBehaviour
 				if (this.myBullet.bulletType == "Fire")
 				{
 					TileData tileData = this.gc.tileInfo.GetTileData(other.transform.position);
-					if (tileData.wallMaterial == "Wood")
+					if (tileData.wallMaterial == wallMaterialType.Wood)
 					{
 						this.gc.spawnerMain.SpawnFire(this.myBullet, other.gameObject);
 					}

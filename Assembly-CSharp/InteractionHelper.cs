@@ -78,9 +78,20 @@ public class InteractionHelper : MonoBehaviour
 		if (myObject.CompareTag("ObjectRealSprite") || myObject.CompareTag("AgentSprite") || myObject.CompareTag("ItemImage"))
 		{
 			bool flag = true;
-			if (myObject.CompareTag("AgentSprite") && this.tr.parent.gameObject == myObject.transform.parent.transform.parent.gameObject)
+			if (myObject.CompareTag("AgentSprite"))
 			{
-				flag = false;
+				if (this.tr.parent.gameObject == myObject.transform.parent.transform.parent.gameObject)
+				{
+					flag = false;
+				}
+				else
+				{
+					Agent agent = myObject.GetComponent<ObjectSprite>().agent;
+					if (agent.inCombat || agent.inFleeCombat)
+					{
+						flag = false;
+					}
+				}
 			}
 			if (flag)
 			{
@@ -464,11 +475,16 @@ public class InteractionHelper : MonoBehaviour
 	private void OnTriggerExit2D(Collider2D other)
 	{
 		this.ExitRange(other.gameObject);
-		base.StartCoroutine(this.RefreshMe());
+		if (!this.agent.disappeared && this.go.activeSelf)
+		{
+			base.StartCoroutine(this.RefreshMe());
+		}
 	}
 
 	private IEnumerator RefreshMe()
 	{
+		this.doRefresh = true;
+		yield return null;
 		this.doRefresh = true;
 		yield return null;
 		this.doRefresh = false;
@@ -595,7 +611,7 @@ public class InteractionHelper : MonoBehaviour
 					this.agent.objectMult.InteractSuccess(objectReal);
 					myObject.interactingAgent = this.agent;
 					myObject.NetworksomeoneInteracting = true;
-					this.gc.playerAgent.checkUseWithItemsAgain = true;
+					this.gc.playerAgent.SetCheckUseWithItemsAgain(objectReal);
 					this.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 				}
 				else
@@ -611,7 +627,6 @@ public class InteractionHelper : MonoBehaviour
 					this.agent.objectMult.InteractSuccess(agent);
 					agent.interactingAgent = this.agent;
 					agent.NetworksomeoneInteracting = true;
-					this.gc.playerAgent.checkUseWithItemsAgain = true;
 					this.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 				}
 				else
@@ -686,8 +701,10 @@ public class InteractionHelper : MonoBehaviour
 				this.TriggerList.Remove(this.TriggerList[i]);
 			}
 		}
-		if (this.gc.playerControl.keyCheck("Interact", this.agent) && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && this.TriggerList.Count > 0 && !this.agent.dead)
+		bool flag2 = false;
+		if (!this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && this.TriggerList.Count > 0 && !this.agent.dead && this.gc.playerControl.keyCheck("Interact", this.agent))
 		{
+			flag2 = true;
 			if (this.closestItem != null)
 			{
 				PlayfieldObject component = this.closestItem.transform.parent.GetComponent<PlayfieldObject>();
@@ -711,6 +728,7 @@ public class InteractionHelper : MonoBehaviour
 						component.Interact(this.agent);
 					}
 					flag = true;
+					base.StartCoroutine(this.RefreshMe());
 				}
 			}
 			else if (this.closestObject != null)
@@ -718,28 +736,28 @@ public class InteractionHelper : MonoBehaviour
 				ObjectReal objectReal = null;
 				if (this.closestObject.CompareTag("ObjectRealSprite") || this.closestObject.CompareTag("AgentSprite"))
 				{
-					bool flag2 = false;
+					bool flag3 = false;
 					if (!(this.interactionObject != null) || !(this.closestObject == this.interactionObject))
 					{
 						if (this.closestObject.CompareTag("AgentSprite"))
 						{
 							if (this.closestObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().interactable)
 							{
-								flag2 = true;
+								flag3 = true;
 							}
 						}
 						else if (this.closestObject.transform.parent.GetComponent<PlayfieldObject>().interactable)
 						{
-							flag2 = true;
+							flag3 = true;
 						}
 					}
-					if (flag2)
+					if (flag3)
 					{
-						bool flag3 = true;
+						bool flag4 = true;
 						if (this.closestObject.CompareTag("AgentSprite"))
 						{
 							Agent component2 = this.closestObject.transform.parent.transform.parent.GetComponent<Agent>();
-							flag3 = this.CanInteractWithAgent(component2);
+							flag4 = this.CanInteractWithAgent(component2);
 						}
 						else if (this.closestObject.CompareTag("ObjectRealSprite"))
 						{
@@ -750,22 +768,22 @@ public class InteractionHelper : MonoBehaviour
 							}
 							if (objectReal.someoneInteracting || objectReal.interactingAgent != null || objectReal.tempNoInteractions || (objectReal.commander != null && objectReal.commander != this.agent) || (this.interactionObject != null && (objectReal.objectName == "Counter" || objectReal.objectName == "Bars")))
 							{
-								flag3 = false;
+								flag4 = false;
 							}
 						}
 						if (Vector2.Distance(this.agent.tr.position, this.closestObject.transform.position) > 1.5f)
 						{
-							flag3 = false;
+							flag4 = false;
 						}
 						if (this.agent.isHoisting)
 						{
-							flag3 = false;
+							flag4 = false;
 							if (objectReal != null && objectReal.objectName == "Door")
 							{
 								Door door = (Door)objectReal;
 								if (!door.locked && !door.hasDetonator)
 								{
-									flag3 = true;
+									flag4 = true;
 								}
 							}
 						}
@@ -776,20 +794,20 @@ public class InteractionHelper : MonoBehaviour
 								if (objectReal.objectName != "Elevator")
 								{
 									this.agent.SayDialogue("CantInteract");
-									flag3 = false;
+									flag4 = false;
 								}
 							}
 							else
 							{
 								this.agent.SayDialogue("CantInteract");
-								flag3 = false;
+								flag4 = false;
 							}
 						}
-						if (flag3 && objectReal != null && (objectReal.objectName == "Counter" || objectReal.objectName == "Bars"))
+						if (flag4 && objectReal != null && (objectReal.objectName == "Counter" || objectReal.objectName == "Bars"))
 						{
-							flag3 = this.canInteractCounter(objectReal);
+							flag4 = this.canInteractCounter(objectReal);
 						}
-						if (flag3)
+						if (flag4)
 						{
 							if (this.interactionObject != null && this.closestObject != this.interactionObject)
 							{
@@ -854,10 +872,22 @@ public class InteractionHelper : MonoBehaviour
 				}
 			}
 		}
-		if (!flag && this.gc.playerControl.keyCheck("Interact", this.agent) && this.agent.controllerType != "Keyboard" && this.agent.mainGUI.invInterface.transparentInventory && this.agent.mainGUI.openedInventory)
+		if (!flag && this.agent.controllerType != "Keyboard" && this.agent.mainGUI.invInterface.transparentInventory && this.agent.mainGUI.openedInventory)
 		{
-			this.agent.mainGUI.invInterface.transparentInventory = false;
-			this.agent.mainGUI.invInterface.justPressedInteract = true;
+			bool flag5 = false;
+			if (flag2)
+			{
+				flag5 = true;
+			}
+			else if (this.gc.playerControl.keyCheck("Interact", this.agent))
+			{
+				flag5 = true;
+			}
+			if (flag5)
+			{
+				this.agent.mainGUI.invInterface.transparentInventory = false;
+				this.agent.mainGUI.invInterface.justPressedInteract = true;
+			}
 		}
 		if (this.interactionObject != null)
 		{

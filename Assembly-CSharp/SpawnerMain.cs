@@ -309,7 +309,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		this.bulletPrefab.CreatePool(30);
 		this.explosionPrefab.CreatePool(10);
-		this.firePrefab.CreatePool(30);
+		this.firePrefab.CreatePool(50);
 		this.gasPrefab.CreatePool(10);
 		this.itemPrefab.CreatePool(50);
 		this.wreckagePrefab.CreatePool(100);
@@ -460,6 +460,7 @@ public class SpawnerMain : MonoBehaviour
 			global::UnityEngine.Object.Destroy(component.transform.Find("InteractionHelper").gameObject);
 		}
 		component.agentID = this.gc.agentCount++;
+		component.objectSprite.agentColorDirty = true;
 		if (fromPreviousLevel == 0 && !multPlayer)
 		{
 			component.SetupAgentStats(string.Empty);
@@ -496,7 +497,14 @@ public class SpawnerMain : MonoBehaviour
 			{
 				num = 0f;
 			}
-			base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(num));
+			if (this.gc.loadComplete)
+			{
+				base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(num));
+			}
+			else
+			{
+				base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+			}
 		}
 		component.SetBrainActive(true);
 		this.gc.tileInfo.DirtyWalls(1.5f);
@@ -649,7 +657,7 @@ public class SpawnerMain : MonoBehaviour
 						myAgent.relationships.SetRelHate(cameFromAgent, 5);
 						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 						this.gc.audioHandler.Play(myAgent, "Spawn");
-						myAgent.defaultGoal = "Wander";
+						myAgent.SetDefaultGoal("Wander");
 						ObjectReal objectReal = (ObjectReal)agentSource;
 						myAgent.ownerID = objectReal.owner;
 						myAgent.NetworkstartingChunk = objectReal.startingChunk;
@@ -692,7 +700,7 @@ public class SpawnerMain : MonoBehaviour
 				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 				this.gc.audioHandler.Play(myAgent, "Spawn");
 				myAgent.canGoBetweenLevels = true;
-				myAgent.defaultGoal = "WanderFar";
+				myAgent.SetDefaultGoal("WanderFar");
 			}
 		}
 	}
@@ -771,6 +779,14 @@ public class SpawnerMain : MonoBehaviour
 		}
 		bullet.agent = agent;
 		bullet.objectReal = objectReal;
+		if (agent != null)
+		{
+			bullet.cameFromCollider = agent.agentHitbox;
+		}
+		else if (objectReal != null)
+		{
+			bullet.cameFromCollider = objectReal.objectHitbox;
+		}
 		bullet.bulletType = bulletType;
 		bullet.tr.parent = this.bulletTransform;
 		bullet.spr.transform.localScale = Vector3.one;
@@ -1125,7 +1141,7 @@ public class SpawnerMain : MonoBehaviour
 			if (burningObject.CompareTag("Wall"))
 			{
 				TileData tileData = this.gc.tileInfo.GetTileData(burningObject.transform.position);
-				if (tileData.wallMaterial != "Wood")
+				if (tileData.wallMaterial != wallMaterialType.Wood)
 				{
 					flag = true;
 				}
@@ -1159,7 +1175,6 @@ public class SpawnerMain : MonoBehaviour
 				zero = new Vector3(burningObject.transform.position.x, burningObject.transform.position.y, -0.8f);
 			}
 			fire2 = this.firePrefab.Spawn(zero);
-			fire2.tr.parent = this.fireTransform;
 			fire2.agent = this.FindSourceAgent(sourceObject);
 			if (fire2.agent != null)
 			{
@@ -1172,6 +1187,19 @@ public class SpawnerMain : MonoBehaviour
 			if (fire2.burningObject != null)
 			{
 				fire2.hasBurningObject = true;
+				fire2.DetermineBurningObjectType();
+				if (burningObject.CompareTag("Agent") || burningObject.CompareTag("Item"))
+				{
+					fire2.tr.SetParent(burningObject.transform);
+				}
+				else
+				{
+					fire2.tr.SetParent(this.fireTransform);
+				}
+			}
+			else
+			{
+				fire2.tr.SetParent(this.fireTransform);
 			}
 			fire2.sourceObject = sourceObject;
 			if (burningObject != null && (burningObject.CompareTag("ObjectReal") || burningObject.CompareTag("Item") || burningObject.CompareTag("Agent")))
@@ -1182,6 +1210,10 @@ public class SpawnerMain : MonoBehaviour
 				}
 				burningObject.transform.GetComponent<PlayfieldObject>().fire = fire2;
 				burningObject.transform.GetComponent<PlayfieldObject>().burnt = true;
+				if (burningObject.CompareTag("Agent"))
+				{
+					burningObject.GetComponent<Agent>().objectSprite.agentColorDirty = true;
+				}
 				fire2.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
 			}
 			if (burningObject != null)
@@ -1195,6 +1227,7 @@ public class SpawnerMain : MonoBehaviour
 				{
 					fire2.tr.position = new Vector3(fire2.tr.position.x, fire2.tr.position.y - 0.1f, fire2.tr.position.z);
 					burningObject.GetComponent<Agent>().objectSprite.burnt = true;
+					base.StartCoroutine(this.SetAgentColorDirtyLate(burningObject.GetComponent<Agent>()));
 				}
 			}
 			if (sourceObject != null)
@@ -1326,6 +1359,13 @@ public class SpawnerMain : MonoBehaviour
 		return null;
 	}
 
+	private IEnumerator SetAgentColorDirtyLate(Agent myAgent)
+	{
+		yield return null;
+		myAgent.objectSprite.agentColorDirty = true;
+		yield break;
+	}
+
 	public Gas SpawnGas(PlayfieldObject sourceObject, Vector3 gasPos, List<string> contents, Agent myAgent)
 	{
 		return this.SpawnGas(sourceObject, gasPos, contents, myAgent, false);
@@ -1444,16 +1484,21 @@ public class SpawnerMain : MonoBehaviour
 		TileData tileData = this.gc.tileInfo.GetTileData(item2.tr.position);
 		if (tileData.water)
 		{
-			item2.itemHitbox.GetComponent<Animator>().Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+			item2.animator.enabled = true;
+			item2.animator.Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
 		}
 		else
 		{
-			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+			item2.animator.Play("ItemStop", -1, 0f);
 		}
 		item.slotNum = -1;
 		if (item.invItemName != "Wreckage" && item.invItemName != "Giblet")
 		{
 			item2.isRealItem = true;
+			if (item.invItemName == "FactoryObject")
+			{
+				item2.isFactoryItem = true;
+			}
 		}
 		else
 		{
@@ -1470,14 +1515,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_028D;
+				goto IL_02AB;
 			}
 		}
 		component2.radius = 0.16f;
 		component2.offset = new Vector2(0f, 0f);
 		component3.radius = 0.32f;
 		component3.offset = new Vector2(0f, 0f);
-		IL_028D:
+		IL_02AB:
 		if (actionsAfterDrop)
 		{
 			item2.ActionsAfterDrop();
@@ -1519,7 +1564,8 @@ public class SpawnerMain : MonoBehaviour
 		this.SpawnItemSprite(item, component, item2);
 		item2.NetworkspriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
-		item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 1", -1, 0f);
+		item2.animator.enabled = true;
+		item2.animator.Play("ItemJump 1", -1, 0f);
 		item2.NetworkjustSpilled = true;
 		int num = 40;
 		if (item.invItemName == "Wreckage" || item.invItemName == "Giblet")
@@ -1616,11 +1662,12 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (item.spriteName.Contains("Wall"))
 		{
-			item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 2", -1, 0f);
+			item2.animator.enabled = true;
+			item2.animator.Play("ItemJump 2", -1, 0f);
 		}
 		else
 		{
-			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+			item2.animator.Play("ItemStop", -1, 0f);
 		}
 		item2.NetworkjustSpilled = true;
 		item2.source = sourceObject;
@@ -1678,7 +1725,7 @@ public class SpawnerMain : MonoBehaviour
 			component.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
 		}
 		component.transform.localPosition = Vector3.zero;
-		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+		item2.animator.Play("ItemStop", -1, 0f);
 		if (this.gc.serverPlayer)
 		{
 			item2.ThrowAsWeapon();
@@ -1805,7 +1852,7 @@ public class SpawnerMain : MonoBehaviour
 		component.playfieldObject = playfieldObject;
 		if (spawnDanger)
 		{
-			this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
+			component.danger = this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
 		}
 		return component;
 	}
@@ -1925,6 +1972,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Danger danger = this.gc.spawnerMain.SpawnDanger(component, "ConveyorBelt", "ConveyorBeltSize");
 			danger.noFlee = true;
+			component.danger = danger;
 		}
 		return component;
 	}

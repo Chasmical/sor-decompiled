@@ -265,13 +265,15 @@ public class SawBlade : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			for (int i = 0; i < colliderList.Count; i++)
 			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				Collider2D collider2D = colliderList[i];
+				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.tempRun = false;
+					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.tempRun = false;
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
@@ -294,27 +296,30 @@ public class SawBlade : ObjectReal
 			return false;
 		}
 		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		Vector3 position = myAgent.agentHelperTr.position;
+		Vector3 position2 = myAgent.tr.position;
+		this.curPosition = this.tr.position;
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)
+			if (this.curPosition.x - position2.x > 0.5f || this.curPosition.x - position2.x < -0.5f)
 			{
-				if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
+				if (position.x > this.curPosition.x && position2.x < this.curPosition.x)
 				{
 					return true;
 				}
-				if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x)
+				if (position.x < this.curPosition.x && position2.x > this.curPosition.x)
 				{
 					return true;
 				}
 			}
 		}
-		else if (this.tr.position.y - myAgent.tr.position.y > 0.5f || this.tr.position.y - myAgent.tr.position.y < -0.5f)
+		else if (this.curPosition.y - position2.y > 0.5f || this.curPosition.y - position2.y < -0.5f)
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y)
+			if (position.y > this.curPosition.y && position2.y < this.curPosition.y)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y)
+			if (position.y < this.curPosition.y && position2.y > this.curPosition.y)
 			{
 				return true;
 			}
@@ -505,6 +510,7 @@ public class SawBlade : ObjectReal
 		if (!this.functional)
 		{
 			base.Networkfunctional = true;
+			this.SimulateRb(true, true);
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
 	}
@@ -515,7 +521,30 @@ public class SawBlade : ObjectReal
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
+			this.SimulateRb(false, true);
 			this.gc.audioHandler.Stop(this, "SawBladeRun");
+		}
+	}
+
+	public override void SimulateRb(bool isSimulated, bool changeStatus)
+	{
+		if (changeStatus)
+		{
+			this.simulatedRb = isSimulated;
+		}
+		this.rb.simulated = isSimulated;
+		if (!isSimulated)
+		{
+			this.rb.Sleep();
+		}
+		if (this.activeObject && !this.destroying && !this.destroyed)
+		{
+			this.objectSprite.rb.simulated = true;
+		}
+		else
+		{
+			this.objectSprite.rb.simulated = false;
+			this.objectSprite.rb.Sleep();
 		}
 	}
 
@@ -533,7 +562,12 @@ public class SawBlade : ObjectReal
 		{
 			if (this.functional)
 			{
-				Vector2 vector = new Vector2(0f, 0f);
+				if (!this.simulatedRb)
+				{
+					this.SimulateRb(true, true);
+				}
+				Vector3 vector = this.tr.position;
+				Vector2 vector2 = Vector2.zero;
 				string text = this.movementDirection;
 				if (text != null)
 				{
@@ -545,8 +579,8 @@ public class SawBlade : ObjectReal
 							{
 								if (text == "W")
 								{
-									vector -= Vector2.right;
-									if (this.tr.position.x < this.westLimit)
+									vector2 -= Vector2.right;
+									if (vector.x < this.westLimit)
 									{
 										this.MyCollision(null);
 									}
@@ -554,8 +588,8 @@ public class SawBlade : ObjectReal
 							}
 							else
 							{
-								vector += Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
+								vector2 += Vector2.right;
+								if (vector.x > this.eastLimit)
 								{
 									this.MyCollision(null);
 								}
@@ -563,8 +597,8 @@ public class SawBlade : ObjectReal
 						}
 						else
 						{
-							vector -= Vector2.up;
-							if (this.tr.position.y < this.southLimit)
+							vector2 -= Vector2.up;
+							if (vector.y < this.southLimit)
 							{
 								this.MyCollision(null);
 							}
@@ -572,32 +606,38 @@ public class SawBlade : ObjectReal
 					}
 					else
 					{
-						vector += Vector2.up;
-						if (this.tr.position.y > this.northLimit)
+						vector2 += Vector2.up;
+						if (vector.y > this.northLimit)
 						{
 							this.MyCollision(null);
 						}
 					}
 				}
-				this.tr.Translate(vector * Time.deltaTime * 3f, Space.World);
-				this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
+				this.tr.Translate(vector2 * Time.deltaTime * 3f, Space.World);
+				vector = this.tr.position;
+				this.tr.position = new Vector3(vector.x, vector.y, -2f + vector.y * 100f / 100000f);
 			}
 			this.sawBladeTrack.position = this.sawBladeTrackOriginalPos;
 		}
 		if (this.gc.serverPlayer && !this.destroyed && !this.destroying)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			if (this.dangerHelper != null)
 			{
-				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+				for (int i = 0; i < colliderList.Count; i++)
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					if (this.MustStop(component))
+					Collider2D collider2D = colliderList[i];
+					if (collider2D != null && collider2D.CompareTag("AgentSprite"))
 					{
-						component.SetTempDontMove(true);
-					}
-					else
-					{
-						component.SetTempDontMove(false);
+						Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+						if (this.MustStop(agent))
+						{
+							agent.SetTempDontMove(true);
+						}
+						else
+						{
+							agent.SetTempDontMove(false);
+						}
 					}
 				}
 			}
@@ -607,6 +647,12 @@ public class SawBlade : ObjectReal
 		{
 			this.AnimationSequence();
 		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		base.DestroyMe(damagerObject);
+		this.SimulateRb(false, true);
 	}
 
 	private void UNetVersion()

@@ -14,8 +14,8 @@ public class GoalPathTo : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		this.agent.finalDestPosition = this.pathToPosition;
-		this.agent.finalDestObject = null;
+		this.agent.SetFinalDestPosition(this.pathToPosition);
+		this.agent.SetFinalDestObject(null);
 		this.agent.pathing = 1;
 	}
 

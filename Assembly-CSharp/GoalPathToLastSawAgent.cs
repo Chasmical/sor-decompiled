@@ -17,7 +17,7 @@ public class GoalPathToLastSawAgent : Goal
 	{
 		base.Activate();
 		this.rel = this.agent.relationships.RelList2[this.pathToAgent.agentID];
-		this.agent.finalDestPosition = this.rel.lastSawPosition;
+		this.agent.SetFinalDestPosition(this.rel.lastSawPosition);
 		this.agent.pathing = 1;
 	}
 
@@ -26,12 +26,12 @@ public class GoalPathToLastSawAgent : Goal
 		base.Process();
 		try
 		{
-			this.agent.finalDestPosition = this.rel.lastSawPosition;
+			this.agent.SetFinalDestPosition(this.rel.lastSawPosition);
 		}
 		catch
 		{
 			this.rel.lastSawPosition = this.pathToAgent.tr.position;
-			this.agent.finalDestPosition = this.rel.lastSawPosition;
+			this.agent.SetFinalDestPosition(this.rel.lastSawPosition);
 		}
 		if (this.agent.pathing != 2)
 		{

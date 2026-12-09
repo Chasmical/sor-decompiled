@@ -50,9 +50,13 @@ public class PlayerIndicator : MonoBehaviour
 
 	private float cameraDown;
 
+	public Animator animator;
+
 	private void Awake()
 	{
 		this.go = base.gameObject;
+		this.animator = base.GetComponent<Animator>();
+		this.animator.enabled = false;
 	}
 
 	private void Start()

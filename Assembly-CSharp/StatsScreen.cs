@@ -11,6 +11,10 @@ public class StatsScreen : MonoBehaviour
 
 	public Agent agent;
 
+	public Canvas canvas;
+
+	public bool hasCanvas;
+
 	public Text top;
 
 	public Text killed;
@@ -61,6 +65,8 @@ public class StatsScreen : MonoBehaviour
 
 	public Scrollbar myScrollbar;
 
+	public ScrollRect scrollRect;
+
 	private RectTransform ContentRef;
 
 	private RectTransform TransRef;
@@ -104,6 +110,7 @@ public class StatsScreen : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
 		this.top = this.tr.Find("StatTop").GetComponent<Text>();
+		this.canvas = base.GetComponent<Canvas>();
 		this.killed = this.tr.Find("StatKilled").GetComponent<Text>();
 		this.knockedOut = this.tr.Find("StatKnockedOut").GetComponent<Text>();
 		this.innocentsKilled = this.tr.Find("StatInnocentsKilled").GetComponent<Text>();
@@ -120,6 +127,7 @@ public class StatsScreen : MonoBehaviour
 		this.backgroundImage = this.tr.Find("Image").GetComponent<Image>();
 		this.panelEdges = this.tr.Find("PanelEdges").GetComponent<Image>();
 		this.myScrollbar = base.transform.Find("ScrollbarStatsScreen").GetComponent<Scrollbar>();
+		this.scrollRect = base.transform.Find("ScrollViewStatsScreen").GetComponent<ScrollRect>();
 		this.firstTimeNormal = true;
 		this.firstTimeDeath = true;
 	}
@@ -860,6 +868,19 @@ public class StatsScreen : MonoBehaviour
 
 	private void Update()
 	{
+		if (!this.gc.loadComplete)
+		{
+			this.canvas = base.GetComponent<Canvas>();
+			if (this.canvas == null)
+			{
+				this.hasCanvas = true;
+				this.canvas = this.tr.parent.GetComponent<Canvas>();
+			}
+		}
+		if (!this.canvas.enabled)
+		{
+			return;
+		}
 		if (!this.dontChangeStats && this.gc.gameEventsStarted)
 		{
 			this.ShowStats();

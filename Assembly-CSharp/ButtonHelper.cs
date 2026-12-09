@@ -94,12 +94,25 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	public Sprite edgesNoBottom;
 
+	public Canvas canvas;
+
+	public bool hasCanvas;
+
 	private bool realStarted;
 
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
+		this.canvas = base.GetComponent<Canvas>();
+		if (this.canvas == null && base.transform.parent != null && base.transform.parent.transform.parent != null)
+		{
+			this.canvas = base.transform.parent.transform.parent.GetComponent<Canvas>();
+		}
+		if (this.canvas != null)
+		{
+			this.hasCanvas = true;
+		}
 		this.selectable = base.GetComponent<Selectable>();
 		this.button = base.GetComponent<Button>();
 		this.image = base.GetComponent<Image>();
@@ -380,6 +393,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	private void Update()
 	{
+		if (this.hasCanvas && !this.canvas.enabled)
+		{
+			return;
+		}
 		if ((!this.gc.gameEventsStarted || !this.realStarted || !this.gc.loadComplete) && !this.gc.mainGUI.openedCharacterCreation)
 		{
 			return;
@@ -440,7 +457,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 				{
 					this.EnteredSlot();
 				}
-				if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf && !this.gc.menuGUI.onMenu)
+				if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvas.enabled && !this.gc.menuGUI.onMenu)
 				{
 					if (this.worldSpaceGUI != null)
 					{
@@ -454,7 +471,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 						this.PushButton();
 					}
 				}
-				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
+				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvas.enabled && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
 				{
 					if (this.scrollingMenu != null && this.button.interactable)
 					{
@@ -542,6 +559,10 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	private void LateUpdate()
 	{
+		if (this.hasCanvas && !this.canvas.enabled)
+		{
+			return;
+		}
 		if (this.gc.gameEventsStarted)
 		{
 			if (!this.realStarted)

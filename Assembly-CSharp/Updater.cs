@@ -14,30 +14,16 @@ public class Updater : MonoBehaviour
 	public void FixedUpdate()
 	{
 		this.FixedUpdateAgents();
-		this.FixedUpdateOther();
 	}
 
 	public void FixedUpdateAgents()
 	{
-		List<Agent> agentList = this.gc.agentList;
-		for (int i = 0; i < agentList.Count; i++)
+		List<Agent> agentFixedUpdateList = this.gc.agentFixedUpdateList;
+		for (int i = 0; i < agentFixedUpdateList.Count; i++)
 		{
-			Agent agent = agentList[i];
-			if (agent.brain.active || (agent.dead && agent.deadTime < 5f && !agent.ghost))
-			{
-				agent.AgentFixedUpdate();
-				agent.combat.FixedUpdateCombat();
-			}
-		}
-	}
-
-	public void FixedUpdateOther()
-	{
-		List<SoundHelper> soundHelperList = this.gc.soundHelperList;
-		for (int i = 0; i < soundHelperList.Count; i++)
-		{
-			SoundHelper soundHelper = soundHelperList[i];
-			soundHelperList[i].FixedUpdateSoundHelper();
+			Agent agent = agentFixedUpdateList[i];
+			agent.AgentFixedUpdate();
+			agent.combat.FixedUpdateCombat();
 		}
 	}
 
@@ -60,28 +46,16 @@ public class Updater : MonoBehaviour
 			if (agent.onCamera && !agent.wasOnCamera)
 			{
 				agent.wasOnCamera = true;
-				agent.agentSpriteAnimator.enabled = true;
-				agent.gun.gunAnim.enabled = true;
-				agent.gun.gunContainerAnim.enabled = true;
-				agent.melee.meleeContainerAnim.enabled = true;
 				agent.agentHitboxScript.headAnim.enabled = true;
-				agent.agentHitboxScript.bodyAnim.enabled = true;
 				agent.agentHitboxScript.armsAnim.enabled = true;
 				agent.agentHitboxScript.legsAnim.enabled = true;
-				agent.agentHitboxScript.wholeBodyAnim.enabled = true;
 			}
 			else if (!agent.onCamera && agent.wasOnCamera)
 			{
 				agent.wasOnCamera = false;
-				agent.agentSpriteAnimator.enabled = false;
-				agent.gun.gunAnim.enabled = false;
-				agent.gun.gunContainerAnim.enabled = false;
-				agent.melee.meleeContainerAnim.enabled = true;
 				agent.agentHitboxScript.headAnim.enabled = false;
-				agent.agentHitboxScript.bodyAnim.enabled = false;
 				agent.agentHitboxScript.armsAnim.enabled = false;
 				agent.agentHitboxScript.legsAnim.enabled = false;
-				agent.agentHitboxScript.wholeBodyAnim.enabled = false;
 			}
 			agent.statusEffects.StatusEffectsUpdate();
 			if (agent.brain.active || agent.dead)
@@ -150,41 +124,6 @@ public class Updater : MonoBehaviour
 		}
 	}
 
-	public void Part1(ObjectReal myObjectReal)
-	{
-		myObjectReal.ObjectRealOnCamera();
-	}
-
-	public void Part2(ObjectReal myObjectReal)
-	{
-		if (myObjectReal.hasAnimator)
-		{
-			if (myObjectReal.onCamera && !myObjectReal.wasOnCamera)
-			{
-				myObjectReal.wasOnCamera = true;
-				myObjectReal.animator.enabled = true;
-			}
-			else if (!myObjectReal.onCamera && myObjectReal.wasOnCamera)
-			{
-				myObjectReal.wasOnCamera = false;
-				myObjectReal.animator.enabled = false;
-			}
-		}
-	}
-
-	public void Part3(ObjectReal myObjectReal)
-	{
-		myObjectReal.ObjectUpdate();
-	}
-
-	public void Part4(ObjectReal myObjectReal)
-	{
-		if (this.gc.multiplayerMode && !myObjectReal.notRealObject)
-		{
-			myObjectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
-		}
-	}
-
 	public void UpdateObjectReals()
 	{
 		List<ObjectReal> objectRealListActive = this.gc.objectRealListActive;
@@ -192,38 +131,20 @@ public class Updater : MonoBehaviour
 		{
 			objectRealListActive[i].ObjectRealOnCamera();
 		}
-		List<ObjectReal> objectRealListAnimator = this.gc.objectRealListAnimator;
-		for (int j = 0; j < objectRealListAnimator.Count; j++)
-		{
-			ObjectReal objectReal = objectRealListAnimator[j];
-			if (objectReal.hasAnimator)
-			{
-				if (objectReal.onCamera && !objectReal.wasOnCamera)
-				{
-					objectReal.wasOnCamera = true;
-					objectReal.animator.enabled = true;
-				}
-				else if (!objectReal.onCamera && objectReal.wasOnCamera)
-				{
-					objectReal.wasOnCamera = false;
-					objectReal.animator.enabled = false;
-				}
-			}
-		}
 		List<ObjectReal> objectRealListUpdate = this.gc.objectRealListUpdate;
-		for (int k = 0; k < objectRealListUpdate.Count; k++)
+		for (int j = 0; j < objectRealListUpdate.Count; j++)
 		{
-			objectRealListUpdate[k].ObjectUpdate();
+			objectRealListUpdate[j].ObjectUpdate();
 		}
 		if (this.gc.multiplayerMode)
 		{
 			List<ObjectReal> objectRealList = this.gc.objectRealList;
-			for (int l = 0; l < objectRealList.Count; l++)
+			for (int k = 0; k < objectRealList.Count; k++)
 			{
-				ObjectReal objectReal2 = objectRealList[l];
-				if (!objectReal2.notRealObject)
+				ObjectReal objectReal = objectRealList[k];
+				if (!objectReal.notRealObject)
 				{
-					objectReal2.objectMultPlayfield.UpdateObjectMultPlayfield();
+					objectReal.objectMultPlayfield.UpdateObjectMultPlayfield();
 				}
 			}
 		}
@@ -327,16 +248,19 @@ public class Updater : MonoBehaviour
 			{
 				agent.TickEndDamage();
 			}
-			if (agent.brain.active || agent.dead || agent.agentHitboxScript.mustRefresh)
+			if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh)
 			{
 				agent.AgentLateUpdate();
 			}
-			if (agent.brain.active && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+			if (agent.onCamera && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
 			{
 				agent.melee.MeleeLateUpdate();
 				agent.gun.GunLateUpdate();
 			}
-			agent.combat.LateUpdateCombat();
+			if (agent.onCamera)
+			{
+				agent.combat.LateUpdateCombat();
+			}
 			if (agent.agentHealthBarIsActive)
 			{
 				agent.agentHealthBar.LateUpdateAgentHealthBar();
@@ -350,24 +274,29 @@ public class Updater : MonoBehaviour
 
 	public void LateUpdateObjectReals()
 	{
-		List<ObjectReal> objectRealList = this.gc.objectRealList;
-		for (int i = 0; i < objectRealList.Count; i++)
+		List<ObjectReal> objectRealListLateUpdate = this.gc.objectRealListLateUpdate;
+		for (int i = 0; i < objectRealListLateUpdate.Count; i++)
 		{
-			ObjectReal objectReal = objectRealList[i];
+			ObjectReal objectReal = objectRealListLateUpdate[i];
 			objectReal.ObjectLateUpdate();
-			if (objectReal.tickEndDamage > 0)
+		}
+		List<ObjectReal> objectRealListActive = this.gc.objectRealListActive;
+		for (int j = 0; j < objectRealListActive.Count; j++)
+		{
+			ObjectReal objectReal2 = objectRealListActive[j];
+			if (objectReal2.tickEndDamage > 0)
 			{
-				objectReal.TickEndDamage();
+				objectReal2.TickEndDamage();
 			}
-			if ((!objectReal.notRealObject && objectReal.onCamera) || objectReal.destroying)
+			if ((!objectReal2.notRealObject && objectReal2.onCamera) || objectReal2.destroying)
 			{
-				objectReal.objectSprite.LateUpdateObjectSprite();
+				objectReal2.objectSprite.LateUpdateObjectSprite();
 			}
 		}
 		List<ObjectSprite> extraObjectSprites = this.gc.extraObjectSprites;
-		for (int j = 0; j < extraObjectSprites.Count; j++)
+		for (int k = 0; k < extraObjectSprites.Count; k++)
 		{
-			ObjectSprite objectSprite = extraObjectSprites[j];
+			ObjectSprite objectSprite = extraObjectSprites[k];
 			if (objectSprite.objectReal.onCamera)
 			{
 				objectSprite.LateUpdateObjectSprite();

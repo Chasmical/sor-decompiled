@@ -42,7 +42,7 @@ public class TileData
 
 	public int barsOwner;
 
-	public string wallMaterial = string.Empty;
+	public wallMaterialType wallMaterial;
 
 	public int wallTileBeforeOffset;
 
@@ -52,13 +52,13 @@ public class TileData
 
 	public int wallMaterialOffsetTop;
 
-	public string wallSide = string.Empty;
+	public wallSideType wallSide;
 
-	public string floorMaterial = string.Empty;
+	public floorMaterialType floorMaterial;
 
-	public string floorMaterial3 = string.Empty;
+	public floorMaterialType floorMaterial3;
 
-	public string floorMaterial4 = string.Empty;
+	public floorMaterialType floorMaterial4;
 
 	public int floorTileBeforeOffset;
 

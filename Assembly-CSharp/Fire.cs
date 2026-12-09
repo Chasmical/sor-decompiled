@@ -80,6 +80,16 @@ public class Fire : PlayfieldObject
 
 	public int wallStartingChunk;
 
+	public bool hasSpreadOil;
+
+	public bool burningObjectAgent;
+
+	public bool burningObjectItem;
+
+	public bool burningObjectObjectReal;
+
+	public bool burningObjectWall;
+
 	private static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -123,6 +133,11 @@ public class Fire : PlayfieldObject
 		this.canSpread = true;
 		this.sourceObject = null;
 		this.getOut = false;
+		this.hasSpreadOil = false;
+		this.burningObjectAgent = false;
+		this.burningObjectItem = false;
+		this.burningObjectObjectReal = false;
+		this.burningObjectWall = false;
 		this.wallOwner = -1;
 		this.wallStartingChunk = -1;
 		Fire.recentlyHitAgents = new List<Agent>();
@@ -151,7 +166,28 @@ public class Fire : PlayfieldObject
 			{
 				this.burningObject = ClientScene.FindLocalObject(this.burningObjectID);
 				this.hasBurningObject = true;
+				this.DetermineBurningObjectType();
 			}
+		}
+	}
+
+	public void DetermineBurningObjectType()
+	{
+		if (this.burningObject.CompareTag("Agent"))
+		{
+			this.burningObjectAgent = true;
+		}
+		else if (this.burningObject.CompareTag("Item"))
+		{
+			this.burningObjectItem = true;
+		}
+		else if (this.burningObject.CompareTag("ObjectReal"))
+		{
+			this.burningObjectObjectReal = true;
+		}
+		else if (this.burningObject.CompareTag("Wall"))
+		{
+			this.burningObjectWall = true;
 		}
 	}
 
@@ -181,55 +217,56 @@ public class Fire : PlayfieldObject
 
 	public IEnumerator FireSpread()
 	{
+		Vector2 myPosition = this.tr.position;
 		this.generation++;
 		float spreadOffset = 0.48f;
 		float spreadOffsetUp = 0.64f;
 		float spreadOffsetUp2 = 0.8f;
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x + spreadOffset, this.tr.position.y)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x + spreadOffset, myPosition.y)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x - spreadOffset, this.tr.position.y)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x - spreadOffset, myPosition.y)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y + spreadOffsetUp)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x, myPosition.y + spreadOffsetUp)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y + spreadOffsetUp2)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x, myPosition.y + spreadOffsetUp2)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y + spreadOffset)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x, myPosition.y + spreadOffset)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y - spreadOffsetUp)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x, myPosition.y - spreadOffsetUp)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y - spreadOffsetUp2)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x, myPosition.y - spreadOffsetUp2)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x, this.tr.position.y - spreadOffset)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x, myPosition.y - spreadOffset)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x + spreadOffset, this.tr.position.y + spreadOffsetUp)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x + spreadOffset, myPosition.y + spreadOffsetUp)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x - spreadOffset, this.tr.position.y - spreadOffsetUp)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x - spreadOffset, myPosition.y - spreadOffsetUp)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x + spreadOffset, this.tr.position.y - spreadOffsetUp)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x + spreadOffset, myPosition.y - spreadOffsetUp)))
 		{
 			yield return null;
 		}
-		if (this.SpreadFireIfPossible(new Vector2(this.tr.position.x - spreadOffset, this.tr.position.y + spreadOffsetUp)))
+		if (this.SpreadFireIfPossible(new Vector2(myPosition.x - spreadOffset, myPosition.y + spreadOffsetUp)))
 		{
 			yield return null;
 		}
@@ -272,14 +309,15 @@ public class Fire : PlayfieldObject
 
 	public void FireSpreadOil()
 	{
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y + 0.64f, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.64f, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y + 0.64f, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y - 0.64f, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y + 0.64f, 0f)), this);
-		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y - 0.64f, 0f)), this);
+		Vector2 vector = this.tr.position;
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x, vector.y + 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x, vector.y - 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x + 0.64f, vector.y, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x - 0.64f, vector.y, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x + 0.64f, vector.y + 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x + 0.64f, vector.y - 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x - 0.64f, vector.y + 0.64f, 0f)), this);
+		this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3(vector.x - 0.64f, vector.y - 0.64f, 0f)), this);
 	}
 
 	public override void DestroyMe()
@@ -300,47 +338,58 @@ public class Fire : PlayfieldObject
 		}
 		this.Networkdestroying = true;
 		this.gc.audioHandler.Stop(this, "FirePersist");
-		if (this.burningObject != null && this.gc.serverPlayer && (this.burningObject.CompareTag("ObjectReal") || this.burningObject.CompareTag("Item") || this.burningObject.CompareTag("Agent") || this.burningObject.CompareTag("Wall")))
+		if (this.burningObject != null && this.gc.serverPlayer)
 		{
-			if (this.burningObject.CompareTag("ObjectReal"))
+			if (this.burningObjectItem)
 			{
-				this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
-				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-				if (this.burningObject.transform.GetComponent<Window>() != null)
-				{
-					this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
-				}
-				else if (this.burningObject.transform.GetComponent<ObjectReal>().fireDoesntDestroy)
-				{
-					this.burningObject.transform.GetComponent<ObjectReal>().fire = null;
-					this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = null;
-				}
-				else
-				{
-					this.burningObject.transform.GetComponent<PlayfieldObject>().DestroyMe();
-				}
+				this.tr.SetParent(this.gc.firesNest.transform);
 			}
-			else if (this.burningObject.CompareTag("Agent"))
+			if (this.burningObjectObjectReal || this.burningObjectItem || this.burningObjectAgent || this.burningObjectWall)
 			{
-				this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
-				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-			}
-			if (this.burningObject.CompareTag("Item"))
-			{
-				this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
-				this.burningObject.GetComponent<Item>().DestroyMe();
-			}
-			else if (this.burningObject.CompareTag("Wall"))
-			{
-				Door.freerAgent = this.agent;
-				this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
-				this.gc.audioHandler.Play(this, "WallDestroy");
-				this.burningObject.gameObject.layer = 1;
-				this.burningObject.GetComponent<GraphUpdateScene>().Apply();
-				this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
-				if (this.agent != null && this.agent.isPlayer > 0 && this.agent.localPlayer)
+				if (this.burningObjectObjectReal)
 				{
-					this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+					this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
+					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+					if (this.burningObject.transform.GetComponent<Window>() != null)
+					{
+						this.burningObject.transform.GetComponent<Window>().SpecialWindowDestroy(null);
+					}
+					else if (this.burningObject.transform.GetComponent<ObjectReal>().fireDoesntDestroy)
+					{
+						this.burningObject.transform.GetComponent<ObjectReal>().fire = null;
+						this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = null;
+					}
+					else
+					{
+						this.burningObject.transform.GetComponent<PlayfieldObject>().DestroyMe();
+					}
+				}
+				else if (this.burningObjectAgent)
+				{
+					this.burningObject.transform.GetComponent<PlayfieldObject>().destroyedByFire = this;
+					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+				}
+				if (this.burningObjectItem)
+				{
+					this.burningObject.transform.GetComponent<PlayfieldObject>().fire = null;
+					Item component = this.burningObject.GetComponent<Item>();
+					if (!component.fellInHole)
+					{
+						component.DestroyMe();
+					}
+				}
+				else if (this.burningObjectWall)
+				{
+					Door.freerAgent = this.agent;
+					this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
+					this.gc.audioHandler.Play(this, "WallDestroy");
+					this.burningObject.gameObject.layer = 1;
+					this.burningObject.GetComponent<GraphUpdateScene>().Apply();
+					this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
+					if (this.agent != null && this.agent.isPlayer > 0 && this.agent.localPlayer)
+					{
+						this.gc.stats.AddToStat(this.agent, "Destruction", 1);
+					}
 				}
 			}
 		}
@@ -501,14 +550,6 @@ public class Fire : PlayfieldObject
 				{
 					if (this.hasBurningObject)
 					{
-						if (this.burningObject.CompareTag("Agent"))
-						{
-							this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
-						}
-						else
-						{
-							this.tr.position = this.burningObject.transform.position;
-						}
 					}
 				}
 				catch
@@ -540,10 +581,11 @@ public class Fire : PlayfieldObject
 				{
 					this.DestroyMe();
 				}
-				else if (this.timeToOilSpread <= 0f)
+				else if (this.timeToOilSpread <= 0f && !this.hasSpreadOil)
 				{
 					this.timeToOilSpread = this.timeToOilSpreadBase;
 					this.FireSpreadOil();
+					this.hasSpreadOil = true;
 				}
 			}
 		}
@@ -552,16 +594,8 @@ public class Fire : PlayfieldObject
 			this.clientDestroyed = true;
 			this.DestroyMe();
 		}
-		else if (!this.gc.serverPlayer && !this.destroying && this.burningObject != null)
+		else if (this.gc.serverPlayer || this.destroying || this.burningObject != null)
 		{
-			if (this.burningObject.CompareTag("Agent"))
-			{
-				this.tr.position = new Vector3(this.burningObject.transform.position.x, this.burningObject.transform.position.y - 0.1f, this.burningObject.transform.position.z);
-			}
-			else
-			{
-				this.tr.position = this.burningObject.transform.position;
-			}
 		}
 	}
 

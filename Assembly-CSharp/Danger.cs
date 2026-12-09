@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Pathfinding;
 using UnityEngine;
 
 public class Danger : MonoBehaviour
@@ -228,6 +229,22 @@ public class Danger : MonoBehaviour
 		{
 			this.colliderList.Remove(other);
 		}
+	}
+
+	public void DestroyLate()
+	{
+		this.tr.SetParent(this.gc.dangersNest.transform);
+		base.StartCoroutine(this.DestroyLate2());
+	}
+
+	private IEnumerator DestroyLate2()
+	{
+		yield return new WaitForSeconds(0.1f);
+		base.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+		base.GetComponent<GraphUpdateScene>().Apply();
+		this.gc.tileInfo.RefreshPenalties(this.tr.position);
+		this.DestroyMe(false);
+		yield break;
 	}
 
 	public void DestroyMe(bool noRecycle)

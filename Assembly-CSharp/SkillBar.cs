@@ -200,6 +200,7 @@ public class SkillBar : MonoBehaviour
 			this.ColorQueue.Add(myColor);
 			this.skillBarDynamicText.text = text;
 			this.skillBarDynamicText.color = myColor;
+			this.animator.enabled = true;
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				this.agent.skillBar.animator.Play("SkillPoints", -1, 0f);
@@ -239,6 +240,10 @@ public class SkillBar : MonoBehaviour
 				this.agent.skillBar.animator.Play("SkillPoints2", -1, 0f);
 			}
 		}
+		else
+		{
+			this.animator.enabled = false;
+		}
 	}
 
 	public void SetSkillBar()
@@ -272,7 +277,7 @@ public class SkillBar : MonoBehaviour
 
 	public void UpdateStuff()
 	{
-		if (!this.noChanges && this.gc.gameEventsStarted)
+		if (!this.noChanges && this.gc.gameEventsStarted && this.skillBarChanging)
 		{
 			this.SkillBarChange();
 		}

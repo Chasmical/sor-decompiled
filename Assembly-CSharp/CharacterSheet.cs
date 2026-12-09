@@ -19,6 +19,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 
 	public Scrollbar scrollBar;
 
+	public ScrollRect scrollRect;
+
 	public RectTransform rectTransform;
 
 	private Image backgroundImage;
@@ -39,9 +41,16 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 
 	private Image instructionTextImage1;
 
+	public Canvas canvas;
+
 	private float MinScroll = 395f;
 
 	private float MaxScroll;
+
+	private void Awake()
+	{
+		this.canvas = base.GetComponent<Canvas>();
+	}
 
 	private void Start()
 	{
@@ -63,6 +72,7 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.statsScreen.transform.localScale = Vector3.one;
 		this.statsScreen.transform.localPosition = new Vector3(407f, 0f, 0f);
 		this.scrollBar = base.transform.Find("Scrollbar").GetComponent<Scrollbar>();
+		this.scrollRect = base.transform.Find("ScrollView").GetComponent<ScrollRect>();
 		this.backgroundImage = base.transform.Find("Image").GetComponent<Image>();
 		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
 		this.TransRef = this.scrollBar.GetComponent<RectTransform>();
@@ -299,7 +309,7 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 
 	private void Update()
 	{
-		if (Time.frameCount % 30 == 0)
+		if (Time.frameCount % 30 == 0 && this.canvas.enabled)
 		{
 			this.UpdateStats();
 		}

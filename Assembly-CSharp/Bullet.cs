@@ -9,6 +9,8 @@ public class Bullet : PlayfieldObject
 
 	public ObjectReal objectReal;
 
+	public Collider2D cameFromCollider;
+
 	public int bulletID;
 
 	public int bulletNetID;
@@ -46,6 +48,8 @@ public class Bullet : PlayfieldObject
 	public bool silenced;
 
 	public bool destroying;
+
+	public bool needsOnTriggerStay;
 
 	private bool exploding;
 
@@ -167,6 +171,8 @@ public class Bullet : PlayfieldObject
 		this.bulletHitboxScript.objectList.Clear();
 		this.tr.SetParent(this.gc.bulletsNest.transform);
 		this.agent = null;
+		this.objectReal = null;
+		this.cameFromCollider = null;
 		this.bulletNetID = -1;
 		this.belongsToUID = 0;
 		this.damage = 0;
@@ -193,6 +199,7 @@ public class Bullet : PlayfieldObject
 		this.rogueVisionInvisible = false;
 		this.silenced = false;
 		this.destroying = false;
+		this.needsOnTriggerStay = false;
 	}
 
 	private void OnDisable()
@@ -813,7 +820,7 @@ public class Bullet : PlayfieldObject
 						else if (this.bulletType == "Tranquilizer")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "SilencedBulletHitWall");
+							this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
 						}
 						else if (this.bulletType == "Taser")
 						{
@@ -866,7 +873,7 @@ public class Bullet : PlayfieldObject
 						else if (this.bulletType == "WaterPistol")
 						{
 							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitTranquilizer", this.tr.position, this.tr.eulerAngles.z);
-							this.gc.audioHandler.Play(this, "SilencedBulletHitWall");
+							this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
 						}
 						else if (this.bulletType == "Fire")
 						{
@@ -1059,7 +1066,7 @@ public class Bullet : PlayfieldObject
 		}
 		if (!this.gc.splitScreen)
 		{
-			if (Vector2.Distance(this.gc.cameraContainer.transform.position, this.tr.position) > 13f && !flag)
+			if (!flag && Vector2.Distance(this.gc.cameraContainer.transform.position, this.tr.position) > 13f)
 			{
 				if (this.gc.activePooling)
 				{
@@ -1068,7 +1075,7 @@ public class Bullet : PlayfieldObject
 				base.DestroyMe();
 			}
 		}
-		else if (Vector2.Distance(this.gc.cameraContainerS1.transform.position, this.tr.position) > 13f && Vector2.Distance(this.gc.cameraContainerS2.transform.position, this.tr.position) > 13f && !flag)
+		else if (!flag && Vector2.Distance(this.gc.cameraContainerS1.transform.position, this.tr.position) > 13f && Vector2.Distance(this.gc.cameraContainerS2.transform.position, this.tr.position) > 13f)
 		{
 			if (this.gc.activePooling)
 			{

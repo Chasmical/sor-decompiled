@@ -236,7 +236,7 @@ public class ProTip : MonoBehaviour
 			generatingFloorText = string.Empty;
 			proTipText = string.Empty;
 		}
-		else if (!this.gc.sessionDataBig.startedGame)
+		else if (!this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
 		{
 			generatingFloorText = string.Empty;
 			proTipText = string.Empty;
@@ -251,7 +251,14 @@ public class ProTip : MonoBehaviour
 			{
 				generatingFloorText = generatingFloorText + " " + this.gc.floorNameNum;
 			}
-			proTipText = name + ": " + this.gc.nameDB.GetName(this.proTips[num], "Dialogue");
+			if (this.gc.debugMode)
+			{
+				proTipText = " ";
+			}
+			else
+			{
+				proTipText = name + ": " + this.gc.nameDB.GetName(this.proTips[num], "Dialogue");
+			}
 			this.proTips.Remove(this.proTips[num]);
 			if (this.proTips.Count == 0 && !this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.demoMode && !this.gc.debugMode)
 			{
@@ -332,7 +339,7 @@ public class ProTip : MonoBehaviour
 				base.gameObject.SetActive(false);
 			}
 		}
-		if (this.protipOnScreen && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Joystick1Button6)))
+		if (this.protipOnScreen && this.gc.multiplayerMode && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Joystick1Button6)))
 		{
 			base.StartCoroutine(this.QuitLate());
 		}

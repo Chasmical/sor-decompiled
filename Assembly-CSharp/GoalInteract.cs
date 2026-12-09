@@ -25,5 +25,6 @@ public class GoalInteract : Goal
 	public override void Terminate()
 	{
 		base.Terminate();
+		this.agent.pathfindingAI.DoMustChangeDirection();
 	}
 }

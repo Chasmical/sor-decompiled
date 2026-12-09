@@ -16,6 +16,10 @@ public class Refrigerator : ObjectReal
 
 	public static List<Agent> recentlyHitAgents;
 
+	public Collider2D movingObjectItemCollider;
+
+	public Rigidbody2D movingObjectItemColliderRb;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -40,6 +44,8 @@ public class Refrigerator : ObjectReal
 		this.itemObjectStatusEffect = "Frozen";
 		Refrigerator.recentlyHitAgents = new List<Agent>();
 		this.hasUpdate = true;
+		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
+		this.movingObjectItemColliderRb = this.movingObjectItemCollider.GetComponent<Rigidbody2D>();
 	}
 
 	protected override void Start()
@@ -163,6 +169,7 @@ public class Refrigerator : ObjectReal
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
 		this.Networkrunning = true;
+		this.SimulateRb(true, true);
 	}
 
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
@@ -180,7 +187,7 @@ public class Refrigerator : ObjectReal
 		if (this.movingObject)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(collidingObject.transform.position);
-			if (tileData.wallMaterial == "Normal" || tileData.wallMaterial == "Wood")
+			if (tileData.wallMaterial == wallMaterialType.Normal || tileData.wallMaterial == wallMaterialType.Wood)
 			{
 				this.gc.tileInfo.DestroyWallTileAtPosition(collidingObject.transform.position.x, collidingObject.transform.position.y, true, null);
 				this.gc.audioHandler.Play(this, "WallDestroy");
@@ -289,6 +296,37 @@ public class Refrigerator : ObjectReal
 		if (damageAmount >= (float)this.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe()
+	{
+		base.DestroyMe();
+		this.SimulateRb(false, true);
+	}
+
+	public override void SimulateRb(bool isSimulated, bool changeStatus)
+	{
+		if (changeStatus)
+		{
+			this.simulatedRb = isSimulated;
+		}
+		this.movingObjectItemColliderRb.simulated = isSimulated;
+		if (!isSimulated)
+		{
+			this.rb.Sleep();
+			this.movingObjectItemColliderRb.Sleep();
+		}
+		if (this.activeObject && !this.destroying && !this.destroyed)
+		{
+			this.rb.simulated = true;
+			this.objectSprite.rb.simulated = true;
+		}
+		else
+		{
+			this.rb.simulated = false;
+			this.objectSprite.rb.simulated = false;
+			this.objectSprite.rb.Sleep();
 		}
 	}
 

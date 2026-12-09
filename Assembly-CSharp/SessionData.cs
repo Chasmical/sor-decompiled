@@ -33,6 +33,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] zombified;
 
+	public bool[] loud;
+
 	public bool[] shapeShifter;
 
 	public bool[] inhuman;
@@ -211,6 +213,7 @@ public class SessionData : MonoBehaviour
 			this.healthMax = new float[30];
 			this.ghost = new bool[30];
 			this.zombified = new bool[30];
+			this.loud = new bool[30];
 			this.shapeShifter = new bool[30];
 			this.inhuman = new bool[30];
 			this.enforcer = new bool[30];
@@ -447,6 +450,7 @@ public class SessionData : MonoBehaviour
 		this.lastName[playerNum] = agent.lastName;
 		this.ghost[playerNum] = agent.ghost;
 		this.zombified[playerNum] = agent.zombified;
+		this.loud[playerNum] = agent.loud;
 		this.shapeShifter[playerNum] = agent.shapeShifter;
 		this.inhuman[playerNum] = agent.inhuman;
 		this.enforcer[playerNum] = agent.enforcer;
@@ -1064,6 +1068,7 @@ public class SessionData : MonoBehaviour
 		if (!gc.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 		{
 			myAgent.zombified = this.zombified[playerNum];
+			myAgent.loud = this.loud[playerNum];
 			myAgent.shapeShifter = this.shapeShifter[playerNum];
 			myAgent.inhuman = this.inhuman[playerNum];
 			myAgent.enforcer = this.enforcer[playerNum];
@@ -1228,6 +1233,7 @@ public class SessionData : MonoBehaviour
 		this.healthMax[i] = 0f;
 		this.ghost[i] = false;
 		this.zombified[i] = false;
+		this.loud[i] = false;
 		this.shapeShifter[i] = false;
 		this.inhuman[i] = false;
 		this.enforcer[i] = false;

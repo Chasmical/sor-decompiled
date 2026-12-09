@@ -231,7 +231,7 @@ public class LevelFeelings : MonoBehaviour
 			agent6.healthMax = 1000f;
 			agent6.health = 1000f;
 			agent6.SetSpeed(0);
-			agent6.defaultGoal = "Idle";
+			agent6.SetDefaultGoal("Idle");
 			for (int n = 0; n < this.gc.playerAgentList.Count; n++)
 			{
 				agent6.relationships.SetRelHate(this.gc.playerAgentList[n], 5);

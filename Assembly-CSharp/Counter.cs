@@ -54,7 +54,7 @@ public class Counter : ObjectReal
 				this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
 				if ((agent.agentName == "OfficeDrone" || agent.agentName == "Cop") && agent.ownerID > 0)
 				{
-					agent.defaultGoal = "Guard";
+					agent.SetDefaultGoal("Guard");
 				}
 				break;
 			}

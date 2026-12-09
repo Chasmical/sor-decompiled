@@ -103,6 +103,7 @@ public class SpawnerObject : Spawner
 				this.gc.objectRealListActive.Remove(component);
 				this.gc.objectRealListAnimator.Remove(component);
 				this.gc.objectRealListUpdate.Remove(component);
+				this.gc.quests.RemoveObjectFromQuestLists(component);
 				component.graphUpdateScene.Apply();
 				global::UnityEngine.Object.Destroy(gameObject);
 			}
@@ -149,19 +150,19 @@ public class SpawnerObject : Spawner
 					int num5;
 					int num6;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num5, out num6);
-					if (this.tileInfo.tileArray[num5, num6 + 1].wallMaterial != string.Empty)
+					if (this.tileInfo.tileArray[num5, num6 + 1].wallMaterial != wallMaterialType.None)
 					{
 						this.direction = "S";
 					}
-					else if (this.tileInfo.tileArray[num5, num6 - 1].wallMaterial != string.Empty)
+					else if (this.tileInfo.tileArray[num5, num6 - 1].wallMaterial != wallMaterialType.None)
 					{
 						this.direction = "N";
 					}
-					else if (this.tileInfo.tileArray[num5 - 1, num6].wallMaterial != string.Empty)
+					else if (this.tileInfo.tileArray[num5 - 1, num6].wallMaterial != wallMaterialType.None)
 					{
 						this.direction = "E";
 					}
-					else if (this.tileInfo.tileArray[num5 + 1, num6].wallMaterial != string.Empty)
+					else if (this.tileInfo.tileArray[num5 + 1, num6].wallMaterial != wallMaterialType.None)
 					{
 						this.direction = "W";
 					}
@@ -172,11 +173,11 @@ public class SpawnerObject : Spawner
 					int num7;
 					int num8;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num7, out num8);
-					if (this.tileInfo.tileArray[num7 - 1, num8].wallMaterial != string.Empty)
+					if (this.tileInfo.tileArray[num7 - 1, num8].wallMaterial != wallMaterialType.None)
 					{
 						this.direction = "E";
 					}
-					else if (this.tileInfo.tileArray[num7 + 1, num8].wallMaterial != string.Empty)
+					else if (this.tileInfo.tileArray[num7 + 1, num8].wallMaterial != wallMaterialType.None)
 					{
 						this.direction = "W";
 						component.transform.localScale = new Vector3(-component.transform.localScale.x, component.transform.localScale.y, component.transform.localScale.z);
@@ -201,26 +202,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_09C0;
+						goto IL_0996;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_09C0;
+						goto IL_0996;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_09C0;
+						goto IL_0996;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_09C0;
+						goto IL_0996;
 					}
 				}
 				text2 = "S";
-				IL_09C0:
+				IL_0996:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -335,7 +336,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0EF9;
+							goto IL_0ECF;
 						}
 						if (colliderSize == "Long")
 						{
@@ -346,7 +347,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0EF9;
+							goto IL_0ECF;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -360,7 +361,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0EF9;
+							goto IL_0ECF;
 						}
 					}
 					if (boxCollider2D != null)
@@ -370,7 +371,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0EF9:;
+					IL_0ECF:;
 				}
 				catch
 				{
@@ -409,7 +410,7 @@ public class SpawnerObject : Spawner
 					int num9;
 					int num10;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num9, out num10);
-					if (this.tileInfo.tileArray[num9, num10 - 1].wallMaterial != string.Empty)
+					if (this.tileInfo.tileArray[num9, num10 - 1].wallMaterial != wallMaterialType.None)
 					{
 						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - component.shiftAmountS, component.transform.position.z);
 					}
@@ -561,7 +562,7 @@ public class SpawnerObject : Spawner
 					this.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num11, out num12);
 					this.tileInfo.tileArray[num11, num12].wallMaterialOffset = 0;
 					this.tileInfo.tileArray[num11, num12].wallMaterialOffsetTop = 0;
-					this.tileInfo.tileArray[num11, num12].wallMaterial = "Door";
+					this.tileInfo.tileArray[num11, num12].wallMaterial = wallMaterialType.Door;
 				}
 				if (component.objectName == "Window")
 				{
@@ -599,7 +600,7 @@ public class SpawnerObject : Spawner
 					this.tileInfo.tileArray[num13, num14].wallMaterialOffset = 0;
 					this.tileInfo.tileArray[num13, num14].wallMaterialOffsetTop = 0;
 					window.wallMaterial = this.tileInfo.tileArray[num13, num14].wallMaterial;
-					this.tileInfo.tileArray[num13, num14].wallMaterial = "Window";
+					this.tileInfo.tileArray[num13, num14].wallMaterial = wallMaterialType.Window;
 				}
 				if (component.spr != null && component.objectName != "Door" && component.objectName != "Window")
 				{

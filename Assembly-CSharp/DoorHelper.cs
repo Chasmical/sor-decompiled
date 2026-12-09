@@ -6,9 +6,9 @@ public class DoorHelper : ObjectReal
 {
 	public Door door;
 
-	protected override void Start()
+	protected override void Awake()
 	{
-		base.Start();
+		base.Awake();
 		this.notRealObject = true;
 		base.Networkinteractable = false;
 		this.mouseable = false;
@@ -31,6 +31,7 @@ public class DoorHelper : ObjectReal
 				if (component2.tryToCloseDoorAgent == null)
 				{
 					component2.tryToCloseDoorAgent = component;
+					component2.hasTryToCloseDoorAgent = true;
 				}
 			}
 		}

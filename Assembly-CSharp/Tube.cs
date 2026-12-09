@@ -64,7 +64,6 @@ public class Tube : ObjectReal
 		this.noInterest = true;
 		this.attachedToWall = true;
 		base.NetworkcantMakeFollowersAttack = true;
-		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
@@ -98,13 +97,11 @@ public class Tube : ObjectReal
 						if (direction == "W")
 						{
 							num = 90f;
-							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 						}
 					}
 					else
 					{
 						num = 270f;
-						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
@@ -649,18 +646,6 @@ public class Tube : ObjectReal
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-		if (this.dangerHelper.danger != null)
-		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
-			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
-				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.tempRun = false;
-				}
-			}
-		}
 		base.CancelInvoke();
 		base.DestroyMe(damagerObject);
 	}
@@ -723,21 +708,6 @@ public class Tube : ObjectReal
 		{
 			this.Networkstate = 1;
 		}
-		if (this.gc.serverPlayer && !this.movingObject)
-		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
-			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
-				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.pathfindingAI.rePath = true;
-					if (this.MustStop(component))
-					{
-						component.SetTempDontMove(true);
-					}
-				}
-			}
-		}
 	}
 
 	public void ToggleFunctional()
@@ -775,22 +745,6 @@ public class Tube : ObjectReal
 	public void SwitchOff()
 	{
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		if (this.gc.serverPlayer)
-		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
-			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
-				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.tempRun = false;
-				}
-			}
-			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
-			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
-			this.dangerHelper.danger.DestroyMe(false);
-		}
 	}
 
 	public void SwitchOn()

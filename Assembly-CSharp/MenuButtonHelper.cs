@@ -72,6 +72,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public string scrollingButtonLevelFeeling;
 
+	public bool isCharacterCreation;
+
 	private Coroutine FindPingCoroutine;
 
 	private void Awake()
@@ -83,6 +85,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myRect = base.GetComponent<RectTransform>();
 		this.myTextRect = this.myText.GetComponent<RectTransform>();
+		if (base.transform.parent != null && (base.transform.parent.name == "CharacterCreation" || base.transform.parent.name == "LoadSelection"))
+		{
+			this.isCharacterCreation = true;
+		}
 	}
 
 	private void Start()
@@ -92,7 +98,21 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			this.mainGUI = this.gc.mainGUI;
 		}
 		this.agent = this.gc.playerAgent;
+		if (this.agent == null)
+		{
+			base.StartCoroutine(this.GetAgentInitial());
+		}
 		this.SetupText();
+	}
+
+	private IEnumerator GetAgentInitial()
+	{
+		while (this.gc.playerAgent == null)
+		{
+			yield return null;
+		}
+		this.agent = this.gc.playerAgent;
+		yield break;
 	}
 
 	private void OnEnable()
@@ -390,9 +410,16 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	private void LateUpdate()
 	{
 		bool flag = false;
-		if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterSelectScript.agent != null && this.gc.mainGUI.characterCreationScript.agent.controllerType == "Gamepad")
+		if (this.gc.mainGUI.openedCharacterCreation)
 		{
-			flag = true;
+			if (this.gc.mainGUI.characterSelectScript.agent != null && this.gc.mainGUI.characterCreationScript.agent.controllerType == "Gamepad")
+			{
+				flag = true;
+			}
+		}
+		else if (this.isCharacterCreation)
+		{
+			return;
 		}
 		if (this.agent != null)
 		{
@@ -412,7 +439,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					{
 						this.EnteredSlot();
 					}
-					if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheet.activeSelf)
+					if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvas.enabled)
 					{
 						this.PushButton();
 					}

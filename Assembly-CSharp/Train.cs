@@ -91,10 +91,8 @@ public class Train : ObjectReal
 		this.UpdateDanger();
 		danger.noFlee = true;
 		danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-		danger.GetComponent<GraphUpdateScene>().Apply();
 		this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 		danger.GetComponent<GraphUpdateScene>().setTag = 0;
-		danger.GetComponent<GraphUpdateScene>().Apply();
 		this.dangerHelperOriginalPos = this.dangerHelper.transform.position;
 		danger.tr.position = this.dangerHelper.tr.position;
 	}
@@ -113,7 +111,6 @@ public class Train : ObjectReal
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().Apply();
 			this.gc.tileInfo.RefreshPenalties(this.dangerHelper.danger.tr.position);
 			this.dangerHelper.danger.DestroyMe(false);
 		}
@@ -127,32 +124,35 @@ public class Train : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		base.SetMustStopAgentHelperPos(myAgent, this.direction);
 		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger")
 		{
 			return false;
 		}
+		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		Vector3 position = myAgent.agentHelperTr.position;
+		Vector3 position2 = myAgent.tr.position;
+		this.curPosition = this.tr.position;
 		if (this.direction == "N" || this.direction == "S")
 		{
-			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)
+			if (this.curPosition.x - position2.x > 0.5f || this.curPosition.x - position2.x < -0.5f)
 			{
-				if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
+				if (position.x > this.curPosition.x && position2.x < this.curPosition.x)
 				{
 					return true;
 				}
-				if (myAgent.agentHelperTr.position.x < this.tr.position.x && myAgent.tr.position.x > this.tr.position.x)
+				if (position.x < this.curPosition.x && position2.x > this.curPosition.x)
 				{
 					return true;
 				}
 			}
 		}
-		else if (this.tr.position.y - myAgent.tr.position.y > 0.5f || this.tr.position.y - myAgent.tr.position.y < -0.5f)
+		else if (this.curPosition.y - position2.y > 0.5f || this.curPosition.y - position2.y < -0.5f)
 		{
-			if (myAgent.agentHelperTr.position.y > this.tr.position.y && myAgent.tr.position.y < this.tr.position.y)
+			if (position.y > this.curPosition.y && position2.y < this.curPosition.y)
 			{
 				return true;
 			}
-			if (myAgent.agentHelperTr.position.y < this.tr.position.y && myAgent.tr.position.y > this.tr.position.y)
+			if (position.y < this.curPosition.y && position2.y > this.curPosition.y)
 			{
 				return true;
 			}

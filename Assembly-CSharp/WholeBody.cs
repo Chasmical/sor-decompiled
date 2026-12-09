@@ -48,4 +48,9 @@ public class WholeBody : MonoBehaviour
 			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
 		}
 	}
+
+	public void StopWholeBodyAnim()
+	{
+		this.agent.agentHitboxScript.wholeBodyAnim.enabled = false;
+	}
 }

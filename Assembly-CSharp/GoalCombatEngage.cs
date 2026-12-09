@@ -55,6 +55,6 @@ public class GoalCombatEngage : Goal
 		this.agent.combat.meleeJustHitCloseCooldown = 0f;
 		this.agent.combat.meleeJustBlockedCooldown = 0f;
 		this.agent.pathing = 0;
-		this.agent.finalDestObject = null;
+		this.agent.SetFinalDestObject(null);
 	}
 }

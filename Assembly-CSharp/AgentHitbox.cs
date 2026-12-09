@@ -7,6 +7,8 @@ public class AgentHitbox : MonoBehaviour
 {
 	public GameController gc;
 
+	public GameObject go;
+
 	public Agent agent;
 
 	public ObjectSprite objectSprite;
@@ -50,6 +52,8 @@ public class AgentHitbox : MonoBehaviour
 	public tk2dSprite gunWeapon;
 
 	public Transform wholeBodyContainer;
+
+	public GameObject wholeBodyGo;
 
 	public Transform hairTR;
 
@@ -340,6 +344,7 @@ public class AgentHitbox : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.go = base.gameObject;
 		if (!AgentHitbox.setColors)
 		{
 			AgentHitbox.setColors = true;
@@ -428,6 +433,7 @@ public class AgentHitbox : MonoBehaviour
 		this.legsAnim = base.transform.GetChild(3).GetComponent<Animator>();
 		this.wholeBodyAnim = base.transform.GetChild(4).GetComponent<Animator>();
 		this.wholeBodyContainer = base.transform.Find("WholeBody").transform.Find("WholeBodyContainer").transform;
+		this.wholeBodyGo = base.transform.Find("WholeBody").gameObject;
 		Transform transform3 = base.transform.GetChild(4).transform.GetChild(0).transform;
 		this.hairWB = transform3.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.facialHairWB = transform3.GetChild(0).transform.GetChild(1).GetComponent<tk2dSprite>();
@@ -1684,6 +1690,26 @@ public class AgentHitbox : MonoBehaviour
 		}
 	}
 
+	public void PlayWholeBodyAnim(string animType)
+	{
+		this.wholeBodyAnim.enabled = true;
+		this.wholeBodyAnim.Play(animType, -1, 0f);
+		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+		if ((animType == "Dead" || animType == "Sleep") && this.gc.loadCompleteReally && this.go.activeSelf)
+		{
+			base.StartCoroutine(this.PlayWholeBodyAnim2());
+		}
+	}
+
+	private IEnumerator PlayWholeBodyAnim2()
+	{
+		yield return null;
+		yield return null;
+		this.wholeBodyAnim.enabled = false;
+		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.CullCompletely;
+		yield break;
+	}
+
 	public void UpdateAnim()
 	{
 		if (!this.didSetup)
@@ -1828,7 +1854,7 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyH.gameObject.SetActive(false);
 				if (!this.agent.disappeared)
 				{
-					this.wholeBodyAnim.gameObject.SetActive(true);
+					this.wholeBodyGo.SetActive(true);
 				}
 				this.SetWBSprites();
 				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
@@ -1845,27 +1871,27 @@ public class AgentHitbox : MonoBehaviour
 					{
 						this.agent.playerIdentifier.SetActive(false);
 					}
-					this.wholeBodyAnim.gameObject.SetActive(true);
+					this.wholeBodyGo.SetActive(true);
 					this.wholeBodyAnim.speed = 0.5f;
-					this.wholeBodyAnim.Play("Falling", -1, 0f);
+					this.PlayWholeBodyAnim("Falling");
 				}
 				else if (this.agent.arrested)
 				{
 					this.wholeBodyAnim.speed = 1f;
 					if (this.agent.knockedOut)
 					{
-						this.wholeBodyAnim.Play("ArrestedJump", -1, 0f);
+						this.PlayWholeBodyAnim("ArrestedJump");
 					}
 					else
 					{
-						this.wholeBodyAnim.Play("Arrested", -1, 0f);
+						this.PlayWholeBodyAnim("Arrested");
 					}
 					this.ChangeHitBox("Dead");
 				}
 				else
 				{
 					this.wholeBodyAnim.speed = 1f;
-					this.wholeBodyAnim.Play("Dead");
+					this.PlayWholeBodyAnim("Dead");
 					this.ChangeHitBox("Dead");
 				}
 			}
@@ -1881,7 +1907,7 @@ public class AgentHitbox : MonoBehaviour
 				this.armsAnim.gameObject.SetActive(false);
 				this.legsAnim.gameObject.SetActive(false);
 				this.bodyH.gameObject.SetActive(false);
-				this.wholeBodyAnim.gameObject.SetActive(true);
+				this.wholeBodyGo.SetActive(true);
 				this.SetWBSprites();
 				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
 				{
@@ -1892,7 +1918,7 @@ public class AgentHitbox : MonoBehaviour
 					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
 				this.wholeBodyAnim.speed = 1f;
-				this.wholeBodyAnim.Play("Sleep", -1, 0f);
+				this.PlayWholeBodyAnim("Sleep");
 				this.ChangeHitBox("Dead");
 			}
 		}
@@ -1906,7 +1932,7 @@ public class AgentHitbox : MonoBehaviour
 				this.armsAnim.gameObject.SetActive(false);
 				this.legsAnim.gameObject.SetActive(false);
 				this.bodyH.gameObject.SetActive(false);
-				this.wholeBodyAnim.gameObject.SetActive(true);
+				this.wholeBodyGo.SetActive(true);
 				this.SetWBSprites();
 				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
 				{
@@ -1917,7 +1943,7 @@ public class AgentHitbox : MonoBehaviour
 					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
 				this.wholeBodyAnim.speed = 1f;
-				this.wholeBodyAnim.Play("BodyFly", -1, 0f);
+				this.PlayWholeBodyAnim("BodyFly");
 				this.ChangeHitBox("Dead");
 			}
 		}
@@ -1931,10 +1957,10 @@ public class AgentHitbox : MonoBehaviour
 				this.armsAnim.gameObject.SetActive(false);
 				this.legsAnim.gameObject.SetActive(false);
 				this.bodyH.gameObject.SetActive(false);
-				this.wholeBodyAnim.gameObject.SetActive(true);
+				this.wholeBodyGo.SetActive(true);
 				this.SetWBSprites();
 				this.wholeBodyAnim.speed = 0.5f;
-				this.wholeBodyAnim.Play("Dance", -1, 0f);
+				this.PlayWholeBodyAnim("Dance");
 			}
 		}
 		else if (this.agent.fellInHole)
@@ -1945,11 +1971,11 @@ public class AgentHitbox : MonoBehaviour
 			this.armsAnim.gameObject.SetActive(false);
 			this.legsAnim.gameObject.SetActive(false);
 			this.bodyH.gameObject.SetActive(false);
-			this.wholeBodyAnim.gameObject.SetActive(true);
-			this.wholeBodyAnim.gameObject.SetActive(true);
+			this.wholeBodyGo.SetActive(true);
+			this.wholeBodyGo.SetActive(true);
 			this.SetWBSprites();
 			this.wholeBodyAnim.speed = 0.5f;
-			this.wholeBodyAnim.Play("Falling");
+			this.PlayWholeBodyAnim("Falling");
 			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 			{
 				this.agent.playerIdentifier.SetActive(false);
@@ -1973,10 +1999,11 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyAnim.gameObject.SetActive(true);
 				this.armsAnim.gameObject.SetActive(true);
 				this.legsAnim.gameObject.SetActive(true);
-				this.wholeBodyAnim.gameObject.SetActive(false);
+				this.wholeBodyGo.SetActive(false);
 			}
 			this.legsAnim.SetBool("Walking", true);
 			this.headAnim.SetBool("Walking", true);
+			float walkSpeedAnim = this.GetWalkSpeedAnim();
 			if (this.agent.isOperating)
 			{
 				this.armsAnim.SetBool("Operating", true);
@@ -1987,10 +2014,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.armsAnim.SetBool("Operating", false);
 				this.armsAnim.SetBool("Walking", true);
-				this.armsAnim.speed = this.GetWalkSpeedAnim();
+				this.armsAnim.speed = walkSpeedAnim;
 			}
-			this.legsAnim.speed = this.GetWalkSpeedAnim();
-			this.headAnim.speed = this.GetWalkSpeedAnim();
+			this.legsAnim.speed = walkSpeedAnim;
+			this.headAnim.speed = walkSpeedAnim;
 			float num4 = 0f;
 			int num5 = 0;
 			string playerDir2 = this.agent.playerDir;
@@ -2042,7 +2069,7 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyAnim.gameObject.SetActive(true);
 				this.armsAnim.gameObject.SetActive(true);
 				this.legsAnim.gameObject.SetActive(true);
-				this.wholeBodyAnim.gameObject.SetActive(false);
+				this.wholeBodyGo.SetActive(false);
 			}
 			if (this.wholeBodyMode == 0)
 			{
@@ -2249,7 +2276,7 @@ public class AgentHitbox : MonoBehaviour
 			this.arm2WB.SetSprite(this.arm2.spriteId);
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
-			this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.eulerAngles = new Vector3(0f, 0f, 270f);
+			this.wholeBodyContainer.eulerAngles = new Vector3(0f, 0f, 270f);
 		}
 		else
 		{
@@ -2287,6 +2314,7 @@ public class AgentHitbox : MonoBehaviour
 			this.arm2WB.SetSprite(this.arm2.spriteId);
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
+			this.wholeBodyContainer.eulerAngles = new Vector3(0f, 0f, 90f);
 		}
 		if (this.agent.dead)
 		{
@@ -2444,12 +2472,13 @@ public class AgentHitbox : MonoBehaviour
 
 	public float GetWalkSpeedAnim()
 	{
+		float x = this.agent.agentSpriteTransform.localScale.x;
 		if ((this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && !this.agent.localPlayer && !this.gc.clientControlling)) && Time.deltaTime != 0f)
 		{
 			float num = Vector2.Distance(this.agent.tr.position, this.agent.previousPositionTick) / Time.deltaTime;
-			return 1f + 1f * num / this.agent.agentSpriteTransform.localScale.x;
+			return 1f + 1f * num / x;
 		}
-		return 1f + 1f * this.agent.rb.velocity.magnitude / this.agent.agentSpriteTransform.localScale.x;
+		return 1f + 1f * this.agent.rb.velocity.magnitude / x;
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)
@@ -2668,6 +2697,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.jumped = false;
 		this.agent.justGotUp = true;
 		this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
+		base.StartCoroutine(this.SetAgentSpritePosLate());
 		this.gc.audioHandler.Play(this.agent, "Land");
 		this.agent.justLanded = true;
 		this.agent.SetOverHole(false);
@@ -2698,6 +2728,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.depthMask.SetActive(true);
 		this.shadowGO.SetActive(false);
 		this.gc.audioHandler.Play(this.agent, "JumpIntoWater");
+		this.agent.agentSpriteAnimator.enabled = true;
 		if (this.agent.dead)
 		{
 			this.agent.agentSpriteAnimator.Play("AgentSpriteFloatDead");
@@ -2746,6 +2777,7 @@ public class AgentHitbox : MonoBehaviour
 		if (!this.agent.jumped)
 		{
 			this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
+			base.StartCoroutine(this.SetAgentSpritePosLate());
 		}
 		Vector3 localPosition = this.agent.depthMask.transform.localPosition;
 		if (this.agent.agentSpriteTransform.localScale.x > 1f)
@@ -2762,5 +2794,16 @@ public class AgentHitbox : MonoBehaviour
 			this.agent.gun.gunSprite.gameObject.layer = 5;
 			this.agent.melee.meleeHitbox.gameObject.layer = 23;
 		}
+	}
+
+	private IEnumerator SetAgentSpritePosLate()
+	{
+		yield return null;
+		yield return null;
+		if (!this.agent.jumped)
+		{
+			this.agent.agentSpriteAnimator.enabled = false;
+		}
+		yield break;
 	}
 }

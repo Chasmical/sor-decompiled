@@ -192,19 +192,19 @@ public class CloneMachine : ObjectReal
 		TileData tileData2 = this.gc.tileInfo.GetTileData(vector3);
 		TileData tileData3 = this.gc.tileInfo.GetTileData(vector4);
 		TileData tileData4 = this.gc.tileInfo.GetTileData(vector5);
-		if (tileData.wallMaterial == string.Empty)
+		if (tileData.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector2;
 		}
-		else if (tileData2.wallMaterial == string.Empty)
+		else if (tileData2.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector3;
 		}
-		else if (tileData3.wallMaterial == string.Empty)
+		else if (tileData3.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector4;
 		}
-		else if (tileData4.wallMaterial == string.Empty)
+		else if (tileData4.wallMaterial == wallMaterialType.None)
 		{
 			vector = vector5;
 		}

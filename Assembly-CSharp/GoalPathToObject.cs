@@ -14,16 +14,16 @@ public class GoalPathToObject : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		this.agent.finalDestPosition = this.pathToObject.tr.position;
-		this.agent.finalDestObject = this.pathToObject;
+		this.agent.SetFinalDestPosition(this.pathToObject.curPosition);
+		this.agent.SetFinalDestObject(this.pathToObject);
 		this.agent.pathing = 1;
 	}
 
 	public override void Process()
 	{
 		base.Process();
-		this.agent.finalDestPosition = this.pathToObject.tr.position;
-		this.agent.finalDestObject = this.pathToObject;
+		this.agent.SetFinalDestPosition(this.pathToObject.curPosition);
+		this.agent.SetFinalDestObject(this.pathToObject);
 		if (this.agent.pathing != 2)
 		{
 			this.agent.pathing = 1;

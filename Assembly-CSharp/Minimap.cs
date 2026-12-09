@@ -50,11 +50,21 @@ public class Minimap : MonoBehaviour
 
 	public Color windowColor;
 
+	public Canvas canvas;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
 		this.go = base.gameObject;
+		if (base.name == "Minimap")
+		{
+			this.canvas = base.GetComponent<Canvas>();
+		}
+		else
+		{
+			this.canvas = base.transform.parent.GetComponent<Canvas>();
+		}
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		this.loadLevel = this.gc.GetComponent<LoadLevel>();
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
@@ -270,12 +280,12 @@ public class Minimap : MonoBehaviour
 					Color black = Color.black;
 					this.texture.SetPixel(i, j, black);
 				}
-				else if (this.tileInfo.tileArray[i, j].wallMaterial == "Bars" || this.tileInfo.tileArray[i, j].wallMaterial == "BarbedWire")
+				else if (this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.Bars || this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.BarbedWire)
 				{
 					Color color = this.waterColor;
 					this.texture.SetPixel(i, j, color);
 				}
-				else if (this.tileInfo.tileArray[i, j].wallMaterial == "Window")
+				else if (this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.Window)
 				{
 					Color color2 = this.windowColor;
 					this.texture.SetPixel(i, j, color2);
@@ -344,7 +354,7 @@ public class Minimap : MonoBehaviour
 
 	public void Update()
 	{
-		if (!this.gc.gameEventsStarted)
+		if (!this.gc.gameEventsStarted || !this.canvas.enabled)
 		{
 			return;
 		}

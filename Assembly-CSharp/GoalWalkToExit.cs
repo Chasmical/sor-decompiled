@@ -18,16 +18,16 @@ public class GoalWalkToExit : Goal
 	{
 		base.Activate();
 		this.myFinalDestPosition = new Vector3(this.myObject.tr.position.x, this.myObject.tr.position.y - 0.32f, this.myObject.tr.position.z);
-		this.agent.finalDestPosition = this.myFinalDestPosition;
-		this.agent.finalDestObject = this.myObject;
+		this.agent.SetFinalDestPosition(this.myFinalDestPosition);
+		this.agent.SetFinalDestObject(this.myObject);
 		this.agent.pathing = 1;
 	}
 
 	public override void Process()
 	{
 		base.Process();
-		this.agent.finalDestPosition = this.myFinalDestPosition;
-		this.agent.finalDestObject = this.myObject;
+		this.agent.SetFinalDestPosition(this.myFinalDestPosition);
+		this.agent.SetFinalDestObject(this.myObject);
 		if (this.agent.pathing != 2)
 		{
 			this.agent.pathing = 1;

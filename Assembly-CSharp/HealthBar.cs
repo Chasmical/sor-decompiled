@@ -71,6 +71,10 @@ public class HealthBar : MonoBehaviour
 
 	public Sprite healthBarRed_P4Sprite;
 
+	private string healthName;
+
+	public Vector3 myLocalScale;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -111,6 +115,7 @@ public class HealthBar : MonoBehaviour
 			this.healthBarRed_P4Sprite = this.gr.gui[14];
 		}
 		this.SetHealthBarSprite();
+		this.healthName = this.gc.nameDB.GetName("Health", "Interface");
 	}
 
 	private void Start()
@@ -248,7 +253,7 @@ public class HealthBar : MonoBehaviour
 		float num = Mathf.Clamp(this.agent.health, 0f, 500f);
 		this.healthText.text = string.Concat(new object[]
 		{
-			this.gc.nameDB.GetName("Health", "Interface"),
+			this.healthName,
 			": ",
 			(int)num,
 			"/",
@@ -266,25 +271,28 @@ public class HealthBar : MonoBehaviour
 			this.dTr.localScale = new Vector3(1f, this.dTr.localScale.y, this.dTr.localScale.z);
 			this.dTr2.localScale = new Vector3(1f, this.dTr2.localScale.y, this.dTr2.localScale.z);
 		}
+		this.myLocalScale = this.dTr.localScale;
 	}
 
 	public void HealthBarChange()
 	{
 		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
-		float num2 = Mathf.Lerp(this.dTr.localScale.x, num * 1f, 0.2f);
-		this.dTr.localScale = new Vector3(num2, this.dTr.localScale.y, this.dTr.localScale.z);
-		if (this.dTr.localScale.x <= num * 1f + 0.001f && this.dTr.localScale.x >= num * 1f - 0.001f)
+		float num2 = Mathf.Lerp(this.myLocalScale.x, num * 1f, 0.2f);
+		this.dTr.localScale = new Vector3(num2, this.myLocalScale.y, this.myLocalScale.z);
+		this.myLocalScale = this.dTr.localScale;
+		if (this.myLocalScale.x <= num * 1f + 0.001f && this.myLocalScale.x >= num * 1f - 0.001f)
 		{
 			this.healthBarChanging = false;
 		}
-		if (this.dTr.localScale.x < 0f)
+		if (this.myLocalScale.x < 0f)
 		{
-			this.dTr.localScale = new Vector3(0f, this.dTr.localScale.y, this.dTr.localScale.z);
+			this.dTr.localScale = new Vector3(0f, this.myLocalScale.y, this.myLocalScale.z);
 		}
 		if (this.agent.statusEffects.hasTrait("SuperchargeHealth"))
 		{
-			this.dTr.localScale = new Vector3(1f, this.dTr.localScale.y, this.dTr.localScale.z);
+			this.dTr.localScale = new Vector3(1f, this.myLocalScale.y, this.myLocalScale.z);
 		}
+		this.myLocalScale = this.dTr.localScale;
 	}
 
 	public void HealthBar2Change()
@@ -331,7 +339,11 @@ public class HealthBar : MonoBehaviour
 		{
 			return;
 		}
-		this.HealthBarChange();
+		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+		if (this.myLocalScale.x > num * 1f + 0.001f || this.myLocalScale.x < num * 1f - 0.001f)
+		{
+			this.HealthBarChange();
+		}
 		if (!this.gc.loadComplete)
 		{
 			this.HealthBar2Set();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -9,9 +10,13 @@ public class DoorHelper2 : ObjectReal
 
 	public Agent tryToCloseDoorAgent;
 
-	protected override void Start()
+	public bool hasTryToCloseDoorAgent;
+
+	public List<Agent> agentsOnDoorHelper = new List<Agent>();
+
+	protected override void Awake()
 	{
-		base.Start();
+		base.Awake();
 		this.notRealObject = true;
 		base.Networkinteractable = false;
 		this.mouseable = false;
@@ -21,14 +26,16 @@ public class DoorHelper2 : ObjectReal
 		this.noShadow = true;
 		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
 		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
+		this.hasLateUpdate = true;
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (other.CompareTag("Agent") && this.door.open)
+		if (other.CompareTag("Agent"))
 		{
 			Agent component = other.GetComponent<Agent>();
-			if (!component.invisible && !component.ghost)
+			this.agentsOnDoorHelper.Add(component);
+			if (this.door.open && !component.invisible && !component.ghost)
 			{
 				float num = 0f;
 				float num2 = 0f;
@@ -62,19 +69,12 @@ public class DoorHelper2 : ObjectReal
 		}
 	}
 
-	private void OnTriggerStay2D(Collider2D other)
+	private void OnTriggerExit2D(Collider2D other)
 	{
-		if (other.CompareTag("Agent") && this.door.doorCooldown <= 0f)
+		if (other.CompareTag("Agent"))
 		{
 			Agent component = other.GetComponent<Agent>();
-			if (component.walking)
-			{
-				this.door.ObjectCollide(component, false);
-			}
-			if (this.tryToCloseDoorAgent != null && this.tryToCloseDoorAgent == component)
-			{
-				this.tryToCloseDoorAgent = null;
-			}
+			this.agentsOnDoorHelper.Remove(component);
 		}
 	}
 
@@ -86,19 +86,37 @@ public class DoorHelper2 : ObjectReal
 			this.door.doorCooldown = 0.25f;
 			this.door.CloseDoor(this.tryToCloseDoorAgent);
 			this.tryToCloseDoorAgent = null;
+			this.hasTryToCloseDoorAgent = false;
 		}
 		yield break;
 	}
 
 	public override void ObjectLateUpdate()
 	{
-		if (this.tryToCloseDoorAgent != null)
+		if (this.door.doorCooldown <= 0f)
+		{
+			for (int i = 0; i < this.agentsOnDoorHelper.Count; i++)
+			{
+				Agent agent = this.agentsOnDoorHelper[i];
+				if (agent.walking)
+				{
+					this.door.ObjectCollide(agent, false);
+					this.hasTryToCloseDoorAgent = false;
+				}
+				if (this.tryToCloseDoorAgent != null && this.tryToCloseDoorAgent == agent)
+				{
+					this.tryToCloseDoorAgent = null;
+				}
+			}
+		}
+		if (this.hasTryToCloseDoorAgent)
 		{
 			base.StartCoroutine(this.CloseDoorNextFrame());
 		}
 		else
 		{
 			this.tryToCloseDoorAgent = null;
+			this.hasTryToCloseDoorAgent = false;
 		}
 	}
 

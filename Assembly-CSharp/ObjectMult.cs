@@ -5289,7 +5289,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.statusEffects.FreeSlavesOnDeath();
 			if (this.gc.serverPlayer && this.agent.danger != null)
 			{
-				this.agent.danger.DestroyMe(false);
+				this.agent.danger.DestroyLate();
 			}
 		}
 		this.agent.killedOnClient = false;
@@ -5333,6 +5333,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
+			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;
 			this.agent.NetworkunderWater = false;
 			this.agent.depthMask.SetActive(false);
@@ -5412,6 +5413,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.bulletsCanPass = false;
 			this.agent.meleeCanPass = false;
 			this.agent.ghost = false;
+			this.agent.objectSprite.agentColorDirty = true;
 			this.gc.audioHandler.Play(this.agent, "AgentRevive");
 			this.agent.objectSprite.SetRenderer("Off");
 			this.agent.go.layer = 20;
@@ -5510,7 +5512,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.SetOverHole(false);
 				this.agent.NetworkfellInHole = false;
-				this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
+				this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 				this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 				if (flag)
 				{
@@ -5520,12 +5522,14 @@ public class ObjectMult : NetworkBehaviour
 			if (this.agent.zombified)
 			{
 				this.gc.audioHandler.Play(this.agent, "AgentReviveZombie");
+				this.agent.objectSprite.agentColorDirty = true;
 			}
 			else
 			{
 				this.gc.audioHandler.Play(this.agent, "AgentRevive");
 			}
 			this.agent.objectSprite.SetRenderer("Off");
+			this.agent.pathfindingAI.DoMustChangeDirection();
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 			if (this.agent.lightReal != null)
 			{
@@ -7132,7 +7136,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				else
 				{
-					this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeSplit", 0, 0f);
+					this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 				}
 			}
 			else
@@ -7780,6 +7784,10 @@ public class ObjectMult : NetworkBehaviour
 				else
 				{
 					newQuest.questEnder = myGo.GetComponent<Agent>();
+					if (newQuest.questEnder != null)
+					{
+						newQuest.hasQuestEnder = true;
+					}
 					this.retrievedQuestEnder[newQuest.questNum] = true;
 					myGo.GetComponent<Agent>().questEnderQuest = newQuest;
 				}
@@ -7787,6 +7795,10 @@ public class ObjectMult : NetworkBehaviour
 			else
 			{
 				newQuest.questGiver = myGo.GetComponent<Agent>();
+				if (newQuest.questGiver != null)
+				{
+					newQuest.hasQuestGiver = true;
+				}
 				this.retrievedQuestGiver[newQuest.questNum] = true;
 				myGo.GetComponent<Agent>().questGiverQuest = newQuest;
 			}
@@ -8746,7 +8758,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			yield return null;
 		}
-		this.agent.invisible = false;
+		this.agent.SetInvisible(false);
 		this.agent.statusEffects.Reappear();
 		this.agent.agentHitboxScript.hasSetup = false;
 		this.agent.agentHitboxScript.StartSetup2();
@@ -9224,6 +9236,7 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.customCharacterData.skinColorName = this.skinColor;
 			}
 			this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
+			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9237,6 +9250,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 			this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
+			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9249,6 +9263,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			this.agent.agentHitboxScript.SetUsesNewHead();
 			this.agent.agentHitboxScript.mustRefresh = true;
+			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9259,6 +9274,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.customCharacterData.facialHair = this.facialHairType;
 			}
+			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			if (this.facialHairType == "None")
@@ -9274,6 +9290,7 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworkbodyColor = setting;
 			this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
+			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9281,6 +9298,7 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworkbodyType = setting;
 			this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
+			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9288,6 +9306,7 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworklegsColor = setting;
 			this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
+			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9295,6 +9314,7 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworkeyesType = setting;
 			this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
+			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9302,6 +9322,7 @@ public class ObjectMult : NetworkBehaviour
 			this.objectMultExtra.NetworkeyesColor = setting;
 			this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
 			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
+			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9309,6 +9330,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.objectMultExtra.NetworkstartingHeadPiece = setting;
 			this.agent.customCharacterData.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
 			this.agent.inventory.AddStartingHeadPiece(this.objectMultExtra.startingHeadPiece);
+			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.mustRefresh = true;
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
@@ -9753,7 +9775,7 @@ public class ObjectMult : NetworkBehaviour
 					this.previousHidden = this.objectMultExtra.hidden;
 					if (this.objectMultExtra.hidden)
 					{
-						this.agent.invisible = true;
+						this.agent.SetInvisible(true);
 						if (this.agent.lightReal != null && this.agent.isPlayer == 0)
 						{
 							this.agent.lightReal.gameObject.SetActive(false);
@@ -9777,11 +9799,13 @@ public class ObjectMult : NetworkBehaviour
 						this.agent.objectSprite.frozen = false;
 						this.agent.objectSprite.SetRenderer("Off");
 					}
+					this.agent.objectSprite.agentColorDirty = true;
 				}
 				if (this.burnt != this.previousBurnt)
 				{
 					this.previousBurnt = this.burnt;
 					this.agent.objectSprite.burnt = this.burnt;
+					this.agent.objectSprite.agentColorDirty = true;
 				}
 				if (this.shrunk != this.previousShrunk)
 				{
@@ -9940,6 +9964,7 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.customCharacterData.skinColorName = this.skinColor;
 							}
 							this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
+							this.agent.objectSprite.agentColorDirty = true;
 							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
@@ -9953,6 +9978,7 @@ public class ObjectMult : NetworkBehaviour
 							}
 							this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
 							this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
+							this.agent.objectSprite.agentColorDirty = true;
 							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
@@ -9963,6 +9989,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.hairType = this.hairType;
 							}
+							this.agent.objectSprite.spriteRendererDirty = true;
 							this.agent.agentHitboxScript.SetUsesNewHead();
 							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
@@ -9974,6 +10001,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.facialHair = this.facialHairType;
 							}
+							this.agent.objectSprite.spriteRendererDirty = true;
 							this.agent.agentHitboxScript.mustRefresh = true;
 							this.agent.agentHitboxScript.UpdateAnim();
 							if (this.facialHairType == "None")
@@ -9991,6 +10019,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
+								this.agent.objectSprite.agentColorDirty = true;
 								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
@@ -9998,6 +10027,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
+								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
@@ -10005,6 +10035,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
+								this.agent.objectSprite.agentColorDirty = true;
 								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
@@ -10012,6 +10043,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
+								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
@@ -10019,6 +10051,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
 								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
+								this.agent.objectSprite.agentColorDirty = true;
 								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
@@ -10026,6 +10059,7 @@ public class ObjectMult : NetworkBehaviour
 							{
 								this.agent.customCharacterData.startingHeadPiece = this.agent.objectMultExtra.startingHeadPiece;
 								this.agent.inventory.AddStartingHeadPiece(this.agent.objectMultExtra.startingHeadPiece);
+								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.mustRefresh = true;
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
@@ -10043,21 +10077,25 @@ public class ObjectMult : NetworkBehaviour
 					{
 						this.previousQuestStatus1 = this.gc.hostPlayer.objectMult.questStatus1;
 						this.gc.quests.unchangingQuestList[0].questStatus = this.gc.hostPlayer.objectMult.questStatus1;
+						this.gc.quests.unchangingQuestList[0].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus1);
 					}
 					if (this.gc.hostPlayer.objectMult.questStatus2 != this.previousQuestStatus2 && this.gc.hostPlayer.objectMult.questStatus2 != string.Empty && this.gc.hostPlayer.objectMult.questStatus2 != null)
 					{
 						this.previousQuestStatus2 = this.gc.hostPlayer.objectMult.questStatus2;
 						this.gc.quests.unchangingQuestList[1].questStatus = this.gc.hostPlayer.objectMult.questStatus2;
+						this.gc.quests.unchangingQuestList[1].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus2);
 					}
 					if (this.gc.hostPlayer.objectMult.questStatus3 != this.previousQuestStatus3 && this.gc.hostPlayer.objectMult.questStatus3 != string.Empty && this.gc.hostPlayer.objectMult.questStatus3 != null)
 					{
 						this.previousQuestStatus3 = this.gc.hostPlayer.objectMult.questStatus3;
 						this.gc.quests.unchangingQuestList[2].questStatus = this.gc.hostPlayer.objectMult.questStatus3;
+						this.gc.quests.unchangingQuestList[2].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus3);
 					}
 					if (this.gc.hostPlayer.objectMult.questStatus4 != this.previousQuestStatus4 && this.gc.hostPlayer.objectMult.questStatus4 != string.Empty && this.gc.hostPlayer.objectMult.questStatus4 != null)
 					{
 						this.previousQuestStatus4 = this.gc.hostPlayer.objectMult.questStatus4;
 						this.gc.quests.unchangingQuestList[3].questStatus = this.gc.hostPlayer.objectMult.questStatus4;
+						this.gc.quests.unchangingQuestList[3].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus4);
 					}
 				}
 			}

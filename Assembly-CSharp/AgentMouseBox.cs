@@ -26,6 +26,10 @@ public class AgentMouseBox : MonoBehaviour
 		{
 			this.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y, -10.5f);
 		}
+		if (this.agent.gc.consoleVersion)
+		{
+			base.gameObject.SetActive(false);
+		}
 	}
 
 	private void OnMouseEnter()

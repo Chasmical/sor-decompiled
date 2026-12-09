@@ -121,6 +121,8 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public bool slotTypeQuestItem;
 
+	public Canvas canvas;
+
 	public Texture2D cursorTexture;
 
 	private bool realStarted;
@@ -193,6 +195,22 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		this.whiteTransparent = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 		this.yellowVisible = new Color32(byte.MaxValue, 237, 0, byte.MaxValue);
 		this.yellowTransparent = new Color32(byte.MaxValue, 237, 0, this.fadedItemAlpha);
+		if (base.name.Contains("Quest"))
+		{
+			this.canvas = this.tr.parent.transform.parent.GetComponent<Canvas>();
+		}
+		else if (base.name == "FakeSlot")
+		{
+			this.canvas = this.tr.parent.GetComponent<Canvas>();
+			if (this.canvas == null)
+			{
+				this.canvas = this.tr.parent.transform.parent.GetComponent<Canvas>();
+			}
+		}
+		else if (base.name == "CharacterSelectBigSlot" || base.name == "CharacterCreationBigSlot")
+		{
+			this.canvas = this.tr.parent.transform.parent.GetComponent<Canvas>();
+		}
 	}
 
 	private void Start()
@@ -1075,7 +1093,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable)
 				{
 					this.gc.playerAgent2.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-					if (this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMain.activeSelf)
+					if (this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 					{
 						this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2", -1, 0f);
 					}
@@ -1085,7 +1103,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable)
 					{
 						this.gc.playerAgent3.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-						if (this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMain.activeSelf)
+						if (this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 						{
 							this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3", -1, 0f);
 						}
@@ -1093,7 +1111,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable)
 					{
 						this.gc.playerAgent4.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-						if (this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMain.activeSelf)
+						if (this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 						{
 							this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4", -1, 0f);
 						}
@@ -1103,7 +1121,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable)
 			{
 				this.gc.playerAgent.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-				if (this.gc.playerAgent.mainGUI.invInterface.selectionBoxMain.activeSelf)
+				if (this.gc.playerAgent.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 				{
 					this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1", -1, 0f);
 				}
@@ -1167,22 +1185,22 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
-			if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMain.activeSelf)
+			if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 			{
 				this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2", -1, 0f);
 			}
 			if (this.gc.fourPlayerMode)
 			{
-				if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMain.activeSelf)
+				if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 				{
 					this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3", -1, 0f);
 				}
-				if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMain.activeSelf)
+				if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 				{
 					this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4", -1, 0f);
 				}
 			}
-			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent.mainGUI.invInterface.selectionBoxMain.activeSelf)
+			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent.mainGUI.invInterface.selectionBoxMainCanvas.enabled)
 			{
 				this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1", -1, 0f);
 			}
@@ -1281,6 +1299,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public bool rightClickSlot()
 	{
+		if (!this.canvas.enabled)
+		{
+			return false;
+		}
 		if (this.gc.playerControl.mouseButtonDown(1) && this.gc.playerControl.cantRightClick && this.agent.isPlayer == 1 && Time.timeScale > 0f)
 		{
 			return false;
@@ -1302,7 +1324,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.UseSlot();
 					return true;
 				}
-				if (this.gc.playerControl.keyCheck("Interact", this.mainGUI.agent) && this.mainGUI.agent.controllerType == "Gamepad" && this.gc.mainGUI.interfaceAnimsPlaying == 0 && this.overSlot && !this.invInterface.transparentInventory && this.mySelectable == this.mainGUI.curSelected && !this.mainGUI.invInterface.justPressedInteract)
+				if (this.gc.playerControl.pressedInteract[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.controllerType == "Gamepad" && this.gc.mainGUI.interfaceAnimsPlaying == 0 && this.overSlot && !this.invInterface.transparentInventory && this.mySelectable == this.mainGUI.curSelected && !this.mainGUI.invInterface.justPressedInteract)
 				{
 					if (this.mainGUI.invInterface.draggedInvItem != null)
 					{
@@ -1320,7 +1342,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.UseSlot();
 					}
 				}
-				else if (this.mainGUI.openedInventory && this.gc.playerControl.keyCheck("Attack", this.mainGUI.agent) && this.mainGUI.agent.controllerType == "Gamepad" && this.overSlot && !this.invInterface.transparentInventory && this.mySelectable == this.mainGUI.curSelected && !this.mainGUI.invInterface.justPressedInteract)
+				else if (this.mainGUI.openedInventory && this.gc.playerControl.pressedAttack[this.mainGUI.agent.isPlayer - 1] && this.mainGUI.agent.controllerType == "Gamepad" && this.overSlot && !this.invInterface.transparentInventory && this.mySelectable == this.mainGUI.curSelected && !this.mainGUI.invInterface.justPressedAttackOnInterface)
 				{
 					if (this.mainGUI.invInterface.draggedInvItem == null)
 					{
@@ -2200,7 +2222,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	private void LateUpdate()
 	{
-		if (this.gc.gameEventsStarted && this.realStarted && (this.gc.mainGUI.invInterface.slotsDirty || this.gc.mainGUI.openedCharacterSelect || this.mainGUI.openedInventory || !this.gc.loadComplete))
+		if (this.gc.gameEventsStarted && this.realStarted && this.canvas.enabled && (this.gc.mainGUI.invInterface.slotsDirty || this.gc.mainGUI.openedCharacterSelect || this.mainGUI.openedInventory || !this.gc.loadComplete))
 		{
 			this.UpdateInvSlot();
 		}

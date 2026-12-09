@@ -13,7 +13,11 @@ public class Quest
 
 	public Agent questGiver;
 
+	public bool hasQuestGiver;
+
 	public Agent questEnder;
+
+	public bool hasQuestEnder;
 
 	public Agent player;
 
@@ -55,6 +59,10 @@ public class Quest
 
 	public string questStatus = "NotAccepted";
 
+	public questStatusType questStatusCode;
+
+	public questStatusType previousQuestStatusCode;
+
 	public bool wasAccepted;
 
 	public string failureReason;
@@ -86,6 +94,12 @@ public class Quest
 	public bool setTeleportOnce;
 
 	public bool setupQuestMarkers;
+
+	public bool createdLists;
+
+	public List<Agent> questAgentList = new List<Agent>();
+
+	public List<ObjectReal> questObjectList = new List<ObjectReal>();
 
 	public Sprite targetAgentSprite;
 

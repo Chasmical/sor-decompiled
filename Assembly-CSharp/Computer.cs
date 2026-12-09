@@ -519,9 +519,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map55 == null)
+			if (Computer.<>f__switch$map56 == null)
 			{
-				Computer.<>f__switch$map55 = new Dictionary<string, int>(9)
+				Computer.<>f__switch$map56 = new Dictionary<string, int>(9)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -535,7 +535,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map55.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map56.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -629,7 +629,7 @@ public class Computer : ObjectReal
 
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
-		return myItem.invItemName == "Laptop" || myItem.invItemName == "HackingTool";
+		return myItem.canBeUsedOnComputer;
 	}
 
 	public void AnimationSequence()

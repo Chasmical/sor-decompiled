@@ -52,8 +52,6 @@ public class StatusText : MonoBehaviour
 
 	private void Start()
 	{
-		this.canvas.overrideSorting = true;
-		this.canvas.sortingOrder = 5;
 		if (this.gc.changeFont)
 		{
 			this.gc.SetFont(this.myText);

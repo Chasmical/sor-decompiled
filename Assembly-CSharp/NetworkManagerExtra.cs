@@ -517,7 +517,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			{
 				agent.GetComponent<ObjectMultExtra>().NetworkserverInitiallyFull = true;
 			}
-			agent.invisible = true;
+			agent.SetInvisible(true);
 			agent.statusEffects.Disappear(true);
 			NetworkServer.AddPlayerForConnection(conn, agent.gameObject, playerControllerId);
 			Debug.Log(string.Concat(new object[]
