@@ -638,10 +638,11 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent7 = this.agent.losCheckAtIntervalsList[num5];
 											Relationship relationship = this.agent.relationships.GetRelationship(agent7);
-											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && !agent7.mechEmpty && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.slaveOwners.Count == 0 && this.agent.prisoner == agent7.prisoner && !agent7.invisible && !agent7.disappeared && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID) && !agent7.hasGettingArrestedByAgent)
+											if (relationship.distance < 4f && !agent7.statusEffects.hasTrait("HonorAmongThieves") && !agent7.statusEffects.hasTrait("HonorAmongThieves2") && !agent7.mechEmpty && relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Loyal && relationship.relTypeCode != relStatus.Friendly && relationship.relTypeCode != relStatus.Hostile && this.agent.slaveOwners.Count == 0 && this.agent.prisoner == agent7.prisoner && !agent7.invisible && !agent7.disappeared && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent7.curTileData.chunkID) && !agent7.hasGettingArrestedByAgent && !this.agent.hectoredAgents.Contains(agent7.agentID))
 											{
 												this.agent.SetDefaultGoal("Steal");
 												this.agent.SetStealingFromAgent(agent7);
+												this.agent.hectoredAgents.Add(agent7.agentID);
 												this.agent.losCheckAtIntervals = false;
 												this.agent.noEnforcerAlert = true;
 												this.agent.oma.mustBeGuilty = true;
@@ -660,10 +661,11 @@ public class BrainUpdate : MonoBehaviour
 										{
 											Agent agent8 = this.agent.losCheckAtIntervalsList[num6];
 											Relationship relationship2 = this.agent.relationships.GetRelationship(agent8);
-											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent8.agentName != "Vampire" && !agent8.hasGettingBitByAgent && !agent8.mechEmpty && !agent8.mechFilled && !agent8.dizzy && (agent8.localPlayer || agent8.isPlayer == 0) && this.agent.prisoner == agent8.prisoner && !agent8.invisible && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent8.curTileData.chunkID) && !agent8.hasGettingArrestedByAgent && !agent8.dead && !agent8.ghost && !agent8.hologram && !agent8.disappeared && !agent8.inhuman && !agent8.beast && !agent8.zombified)
+											if (relationship2.distance < 5f && relationship2.relTypeCode != relStatus.Aligned && relationship2.relTypeCode != relStatus.Loyal && relationship2.relTypeCode != relStatus.Friendly && relationship2.relTypeCode != relStatus.Hostile && agent8.agentName != "Vampire" && !agent8.hasGettingBitByAgent && !agent8.mechEmpty && !agent8.mechFilled && !agent8.dizzy && (agent8.localPlayer || agent8.isPlayer == 0) && this.agent.prisoner == agent8.prisoner && !agent8.invisible && this.agent.slaveOwners.Count == 0 && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent8.curTileData.chunkID) && !agent8.hasGettingArrestedByAgent && !this.agent.hectoredAgents.Contains(agent8.agentID) && !agent8.dead && !agent8.ghost && !agent8.hologram && !agent8.disappeared && !agent8.inhuman && !agent8.beast && !agent8.zombified)
 											{
 												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 												this.agent.SetDefaultGoal("Bite");
+												this.agent.hectoredAgents.Add(agent8.agentID);
 												this.agent.SetBitingTarget(agent8);
 												this.agent.losCheckAtIntervals = false;
 												this.agent.noEnforcerAlert = true;

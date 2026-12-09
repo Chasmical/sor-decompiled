@@ -1290,12 +1290,21 @@ public class InteractionHelper : MonoBehaviour
 				{
 					this.agent.doorStuck = 0;
 				}
+				if (this.doorStuckDist > 1.28f)
+				{
+					this.agent.doorStuck = 0;
+					this.doorStuck = null;
+				}
 			}
 			else
 			{
 				this.agent.doorStuck = 0;
 			}
 			this.previousFixedPos = this.agent.tr.position;
+		}
+		else
+		{
+			this.agent.doorStuck = 0;
 		}
 	}
 }

@@ -943,6 +943,8 @@ public class Agent : PlayfieldObject
 
 	public List<Agent> playersReceivedPoints = new List<Agent>();
 
+	public List<int> hectoredAgents = new List<int>();
+
 	public Agent formerSlaveOwner;
 
 	public Vector3 podiumPos;
@@ -2089,6 +2091,7 @@ public class Agent : PlayfieldObject
 		this.formerSlaveOwners.Clear();
 		this.gangMembers.Clear();
 		this.playersReceivedPoints.Clear();
+		this.hectoredAgents.Clear();
 		this.formerSlaveOwner = null;
 		this.podiumPos = Vector3.zero;
 		this.gaveFreeSlave = false;

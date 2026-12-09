@@ -7252,6 +7252,7 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "BigCollider":
 				this.agent.bigCollider = false;
+				this.agent.doorStuck = 0;
 				break;
 			case "MindControlled":
 				this.agent.relationships.StopMindControl();
@@ -11382,6 +11383,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.inventory.SwitchOilContainer();
 		}
 		this.agent.gun.HideGun();
+		this.agent.doorStuck = 0;
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
