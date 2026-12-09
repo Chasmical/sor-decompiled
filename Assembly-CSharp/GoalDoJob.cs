@@ -54,6 +54,10 @@ public class GoalDoJob : Goal
 			this.agent.SetTraversable("NoDoors");
 			if (this.agent.assignedAgent.objectAgent)
 			{
+				if (this.agent.assignedAgent.assignedObjectReal != null && this.agent.assignedAgent.assignedObjectReal.dangerousAttackable)
+				{
+					this.agent.SetTraversable("AttackingDangerousObject");
+				}
 				GoalPathToObject goalPathToObject = new GoalPathToObject();
 				goalPathToObject.pathToObject = this.agent.assignedAgent.assignedObjectReal;
 				this.brain.AddSubgoal(this, goalPathToObject);

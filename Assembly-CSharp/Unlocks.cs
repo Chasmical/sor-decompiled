@@ -75,6 +75,7 @@ public class Unlocks : MonoBehaviour
 			SteamUserStats.ClearAchievement("Agent_Vampire");
 			SteamUserStats.ClearAchievement("Agent_Werewolf");
 			SteamUserStats.ClearAchievement("Agent_Wrestler");
+			SteamUserStats.ClearAchievement("Agent_Cannibal");
 			SteamUserStats.StoreStats();
 		}
 	}
@@ -470,6 +471,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Athlete", "Agent", false);
 		this.AddUnlock("Bartender", "Agent", false);
 		this.AddUnlock("Businessman", "Agent", false);
+		this.AddUnlock("Cannibal", "Agent", false);
 		this.AddUnlock("Comedian", "Agent", false);
 		this.AddUnlock("Cop", "Agent", false);
 		this.AddUnlock("Doctor", "Agent", true);
@@ -993,6 +995,9 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "Businessman":
 			text = this.gc.nameDB.GetName("Find", "Unlock") + ":\n$500\n" + this.gc.nameDB.GetName("InSingleGame", "Unlock");
+			break;
+		case "Cannibal":
+			text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n20 " + this.gc.nameDB.GetName("StatsKilled", "Interface");
 			break;
 		case "Comedian":
 			text = this.gc.nameDB.GetName("KillWithYourselfIncluded", "Unlock") + " " + this.gc.nameDB.GetName("BananaPeel", "Item");

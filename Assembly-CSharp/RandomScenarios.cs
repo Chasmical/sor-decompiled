@@ -152,5 +152,8 @@ public class RandomScenarios
 		component.CreateRandomElement(randomList, "ScenarioDifficulty5", 1);
 		randomList = component.CreateRandomList("ScenarioDifficultyLevel10Quest_4", "Scenarios", string.Empty);
 		component.CreateRandomElement(randomList, "ScenarioDifficulty5", 1);
+		randomList = component.CreateRandomList("Level3ChunkHuge", "Scenarios", string.Empty);
+		component.CreateRandomElement(randomList, "Hideout", 3);
+		component.CreateRandomElement(randomList, "NotHideout", 6);
 	}
 }

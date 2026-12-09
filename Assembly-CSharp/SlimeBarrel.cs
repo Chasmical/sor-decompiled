@@ -8,6 +8,7 @@ public class SlimeBarrel : ObjectReal
 	protected override void Awake()
 	{
 		base.Awake();
+		this.shiftTowardWalls = true;
 		base.NetworkdamageThreshold = 5;
 		base.Networkinteractable = false;
 		this.pickUppable = true;

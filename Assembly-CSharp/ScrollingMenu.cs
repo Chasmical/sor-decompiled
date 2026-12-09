@@ -126,42 +126,42 @@ public class ScrollingMenu : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
-		this.titleText = this.tr.FindChild("ScrollingMenuTitle").GetComponent<Text>();
-		this.scrollView = this.tr.FindChild("ScrollView").GetComponent<ScrollRect>();
-		this.content = this.scrollView.transform.FindChild("Content").gameObject;
-		this.scrollBar = this.tr.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.titleText = this.tr.Find("ScrollingMenuTitle").GetComponent<Text>();
+		this.scrollView = this.tr.Find("ScrollView").GetComponent<ScrollRect>();
+		this.content = this.scrollView.transform.Find("Content").gameObject;
+		this.scrollBar = this.tr.Find("Scrollbar").GetComponent<Scrollbar>();
 		if (base.name.Contains("Personal"))
 		{
 			this.isPersonal = true;
 		}
 		if (this.isPersonal)
 		{
-			this.scrollBarDetails = this.tr.FindChild("ScrollbarDetails").GetComponent<Scrollbar>();
-			this.controlInstructions = this.tr.FindChild("ControlInstructions").gameObject;
+			this.scrollBarDetails = this.tr.Find("ScrollbarDetails").GetComponent<Scrollbar>();
+			this.controlInstructions = this.tr.Find("ControlInstructions").gameObject;
 		}
-		this.details = this.tr.FindChild("Details").gameObject;
-		this.detailsTitle = this.details.transform.FindChild("DetailsTitle").GetComponent<Text>();
-		this.detailsText = this.details.transform.FindChild("DetailsText").GetComponent<Text>();
-		this.detailsImage = this.details.transform.FindChild("DetailsImage").GetComponent<Image>();
-		this.instructionText = this.tr.FindChild("InstructionText").transform;
-		this.instructionTextMain = this.tr.FindChild("InstructionTextMain").GetComponent<Text>();
-		this.instructionText1 = this.instructionText.FindChild("InstructionText1").GetComponent<Text>();
-		this.instructionText2 = this.instructionText.FindChild("InstructionText2").GetComponent<Text>();
-		this.instructionText3 = this.instructionText.FindChild("InstructionText3").GetComponent<Text>();
-		this.instructionTextImage1 = this.instructionText.FindChild("InstructionTextImage1").GetComponent<Image>();
-		this.instructionTextImage2 = this.instructionText.FindChild("InstructionTextImage2").GetComponent<Image>();
-		this.instructionTextImage3 = this.instructionText.FindChild("InstructionTextImage3").GetComponent<Image>();
-		this.instructionTextImage4 = this.instructionText.FindChild("InstructionTextImage4").GetComponent<Image>();
+		this.details = this.tr.Find("Details").gameObject;
+		this.detailsTitle = this.details.transform.Find("DetailsTitle").GetComponent<Text>();
+		this.detailsText = this.details.transform.Find("DetailsText").GetComponent<Text>();
+		this.detailsImage = this.details.transform.Find("DetailsImage").GetComponent<Image>();
+		this.instructionText = this.tr.Find("InstructionText").transform;
+		this.instructionTextMain = this.tr.Find("InstructionTextMain").GetComponent<Text>();
+		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
+		this.instructionText2 = this.instructionText.Find("InstructionText2").GetComponent<Text>();
+		this.instructionText3 = this.instructionText.Find("InstructionText3").GetComponent<Text>();
+		this.instructionTextImage1 = this.instructionText.Find("InstructionTextImage1").GetComponent<Image>();
+		this.instructionTextImage2 = this.instructionText.Find("InstructionTextImage2").GetComponent<Image>();
+		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
+		this.instructionTextImage4 = this.instructionText.Find("InstructionTextImage4").GetComponent<Image>();
 		if (this.isPersonal)
 		{
-			this.instructionText4 = this.instructionText.FindChild("InstructionText4").GetComponent<Text>();
-			this.instructionTextImage5 = this.instructionText.FindChild("InstructionTextImage5").GetComponent<Image>();
+			this.instructionText4 = this.instructionText.Find("InstructionText4").GetComponent<Text>();
+			this.instructionTextImage5 = this.instructionText.Find("InstructionTextImage5").GetComponent<Image>();
 		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese")
 		{
 			this.detailsText.resizeTextForBestFit = false;
 		}
-		this.nuggetSlot = this.tr.FindChild("NuggetSlot").GetComponent<NuggetSlot>();
+		this.nuggetSlot = this.tr.Find("NuggetSlot").GetComponent<NuggetSlot>();
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 12f;
 		this.canPressButtons = true;
@@ -353,7 +353,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)this.gc.mainGUI.characterSelectScript.slotAgentTypes.Count;
 			this.detailsText.text = string.Empty;
-			this.detailsText = this.tr.FindChild("ScrollViewDetails").transform.FindChild("DetailsText").GetComponent<Text>();
+			this.detailsText = this.tr.Find("ScrollViewDetails").transform.Find("DetailsText").GetComponent<Text>();
 			this.scrollBarDetails.gameObject.SetActive(true);
 			this.scrollBarDetails.value = 1f;
 			RectTransform component = this.detailsText.GetComponent<RectTransform>();
@@ -1443,6 +1443,18 @@ public class ScrollingMenu : MonoBehaviour
 					else
 					{
 						this.gc.sessionDataBig.elevatorLevel = 1;
+					}
+				}
+				if (this.gc.multiplayerMode)
+				{
+					if (this.gc.serverPlayer)
+					{
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("WantsToGo", myButton.scrollingButtonType, string.Empty);
+						this.gc.playerAgent.objectMult.CallRpcForceShowCharacterSelect();
+					}
+					else
+					{
+						this.gc.playerAgent.objectMult.CallCmdForceShowCharacterSelect(myButton.scrollingButtonType);
 					}
 				}
 			}

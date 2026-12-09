@@ -206,7 +206,7 @@ public class Combat : NetworkBehaviour
 						}
 						flag3 = true;
 					}
-					if ((this.agent.opponent.inventory.equippedWeapon.itemType == "WeaponProjectile" || this.agent.opponent.inventory.equippedWeapon.itemType == "WeaponThrown") && !flag3)
+					if ((this.agent.opponent.inventory.equippedWeapon.itemType == "WeaponProjectile" || this.agent.opponent.inventory.equippedWeapon.itemType == "WeaponThrown" || this.agent.opponent.objectAgent) && !flag3)
 					{
 						if (this.meleeJustHitCloseCooldown <= 0f)
 						{
@@ -670,19 +670,39 @@ public class Combat : NetworkBehaviour
 					{
 						if (this.meleeJustHitCloseCooldown <= 0f)
 						{
-							if (this.agent.modMeleeSkill == 0)
+							if (opponent.objectAgent && this.agent.assignedAgent.assignedObjectReal != null && this.agent.assignedAgent.assignedObjectReal.dangerousAttackable)
 							{
-								flag = this.gc.percentChance(20);
+								this.agent.SetTraversable("AttackingDangerousObject");
+								if (this.agent.modMeleeSkill == 0)
+								{
+									flag = this.gc.percentChance(40);
+								}
+								else if (this.agent.modMeleeSkill == 1)
+								{
+									flag = this.gc.percentChance(60);
+								}
+								else
+								{
+									flag = this.gc.percentChance(80);
+								}
+								flag4 = true;
 							}
-							else if (this.agent.modMeleeSkill == 1)
+							if (!flag4)
 							{
-								flag = this.gc.percentChance(30);
+								if (this.agent.modMeleeSkill == 0)
+								{
+									flag = this.gc.percentChance(20);
+								}
+								else if (this.agent.modMeleeSkill == 1)
+								{
+									flag = this.gc.percentChance(30);
+								}
+								else
+								{
+									flag = this.gc.percentChance(40);
+								}
+								flag4 = true;
 							}
-							else
-							{
-								flag = this.gc.percentChance(40);
-							}
-							flag4 = true;
 						}
 						else
 						{

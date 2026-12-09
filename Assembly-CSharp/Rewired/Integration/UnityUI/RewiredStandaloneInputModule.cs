@@ -13,7 +13,7 @@ namespace Rewired.Integration.UnityUI
 
 		private const string DEFAULT_ACTION_MOVE_VERTICAL = "UIVertical";
 
-		private const string DEFAULT_ACTION_SUBMIT = "UISubmouse.it";
+		private const string DEFAULT_ACTION_SUBMIT = "UISubmit";
 
 		private const string DEFAULT_ACTION_CANCEL = "UICancel";
 
@@ -62,7 +62,7 @@ namespace Rewired.Integration.UnityUI
 
 		[SerializeField]
 		[Tooltip("Name of the action used to submit.")]
-		private string m_SubmitButton = "UISubmouse.it";
+		private string m_SubmitButton = "UISubmit";
 
 		[SerializeField]
 		[Tooltip("Name of the action used to cancel.")]

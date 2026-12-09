@@ -15,6 +15,8 @@ public class Hole : PlayfieldObject
 
 	public bool holeJustOpened;
 
+	public bool smallHole;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -126,7 +128,7 @@ public class Hole : PlayfieldObject
 					component.justDied = true;
 					component.justDied2 = true;
 					component.statusEffects.StartCoroutine(component.statusEffects.JustDiedChange());
-					component.gun.gunContainerTr.transform.FindChild("GunContainer2").transform.localPosition = Vector3.zero;
+					component.gun.gunContainerTr.transform.Find("GunContainer2").transform.localPosition = Vector3.zero;
 					component.gun.HideGun();
 					component.statusEffects.ExitBox(false);
 					component.statusEffects.RemoveInvisibleLimited();
@@ -147,7 +149,12 @@ public class Hole : PlayfieldObject
 					this.gc.audioHandler.Fade(component, "LeafBlowerFire");
 					this.gc.audioHandler.Fade(component, "LeafBlowerLoop");
 					Vector2 vector = new Vector2(0f, 0f);
-					if (component.tr.position.y > this.tr.position.y + (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
+					if (this.smallHole)
+					{
+						component.tr.position = new Vector2(this.tr.position.x, this.tr.position.y - 0.28f);
+						component.rb.velocity = Vector2.zero;
+					}
+					else if (component.tr.position.y > this.tr.position.y + (base.GetComponent<BoxCollider2D>().size.y / 2f - 0.16f))
 					{
 						vector -= Vector2.up;
 						component.rb.AddForce(vector.normalized * 250f * component.agentSpriteTransform.localScale.x);
@@ -277,7 +284,7 @@ public class Hole : PlayfieldObject
 				myAgent.melee.enabled = true;
 				myAgent.Networkdead = false;
 				myAgent.bodyVanished = false;
-				myAgent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
+				myAgent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 				myAgent.SetOverHole(false);
 				myAgent.NetworkfellInHole = false;
 				myAgent.tr.position = myAgent.mostRecentLandPos2;

@@ -147,7 +147,15 @@ public class MeleeHitbox : MonoBehaviour
 	{
 		if (hitObject.CompareTag("ObjectRealSprite"))
 		{
-			ObjectReal objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+			ObjectReal objectReal;
+			if (hitObject.name.Contains("ExtraSprite"))
+			{
+				objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+			}
+			else
+			{
+				objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+			}
 			if (this.myMelee.recentFakeHitObjects.Contains(objectReal.go))
 			{
 				return;
@@ -317,7 +325,15 @@ public class MeleeHitbox : MonoBehaviour
 	{
 		if (hitObject.CompareTag("ObjectRealSprite"))
 		{
-			ObjectReal objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+			ObjectReal objectReal;
+			if (hitObject.name.Contains("ExtraSprite"))
+			{
+				objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+			}
+			else
+			{
+				objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+			}
 			if (!this.HasLOSMelee(objectReal))
 			{
 				return;
@@ -487,7 +503,15 @@ public class MeleeHitbox : MonoBehaviour
 				bool flag = true;
 				if (hitObject.CompareTag("ObjectRealSprite"))
 				{
-					ObjectReal objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+					ObjectReal objectReal;
+					if (hitObject.name.Contains("ExtraSprite"))
+					{
+						objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+					}
+					else
+					{
+						objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+					}
 					if (objectReal.objectName == "Window")
 					{
 						Window window = (Window)objectReal;
@@ -527,7 +551,15 @@ public class MeleeHitbox : MonoBehaviour
 			if (hitObject.CompareTag("ObjectRealSprite") && !this.myMelee.invItem.meleeNoHit)
 			{
 				this.objectList.Add(hitObject);
-				ObjectReal objectReal2 = hitObject.GetComponent<ObjectSprite>().objectReal;
+				ObjectReal objectReal2;
+				if (hitObject.name.Contains("ExtraSprite"))
+				{
+					objectReal2 = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal2 = hitObject.GetComponent<ObjectSprite>().objectReal;
+				}
 				if (!this.gc.serverPlayer && !this.myMelee.agent.localPlayer && objectReal2.objectSprite.meshRenderer.enabled && !objectReal2.notRealObject && !objectReal2.OnFloor && !objectReal2.meleeCanPass && !objectReal2.tempNoMeleeHits)
 				{
 					this.FakeHit(hitObject);

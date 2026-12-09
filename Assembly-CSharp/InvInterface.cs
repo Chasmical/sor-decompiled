@@ -317,53 +317,53 @@ public class InvInterface : MonoBehaviour
 		}
 		try
 		{
-			this.selectionBoxMain = this.mainGUI.transform.FindChild("SelectionBox").gameObject;
+			this.selectionBoxMain = this.mainGUI.transform.Find("SelectionBox").gameObject;
 		}
 		catch
 		{
-			this.selectionBoxMain = this.gc.mainGUI.transform.FindChild("SelectionBox2").gameObject;
+			this.selectionBoxMain = this.gc.mainGUI.transform.Find("SelectionBox2").gameObject;
 			this.selectionBoxMain.GetComponent<Canvas>().overrideSorting = false;
 			if (this.gc.fourPlayerMode)
 			{
 				if (this.mainGUI.agent.isPlayer == 3)
 				{
-					this.selectionBoxMain = this.gc.mainGUI.transform.FindChild("SelectionBox3").gameObject;
+					this.selectionBoxMain = this.gc.mainGUI.transform.Find("SelectionBox3").gameObject;
 				}
 				else if (this.mainGUI.agent.isPlayer == 4)
 				{
-					this.selectionBoxMain = this.gc.mainGUI.transform.FindChild("SelectionBox4").gameObject;
+					this.selectionBoxMain = this.gc.mainGUI.transform.Find("SelectionBox4").gameObject;
 				}
 			}
 		}
 		if (this.gc.coopMode)
 		{
-			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.FindChild("SelectionBox3").gameObject);
-			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.FindChild("SelectionBox4").gameObject);
+			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.Find("SelectionBox3").gameObject);
+			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.Find("SelectionBox4").gameObject);
 		}
 		else if (!this.gc.fourPlayerMode)
 		{
-			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.FindChild("SelectionBox2").gameObject);
-			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.FindChild("SelectionBox3").gameObject);
-			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.FindChild("SelectionBox4").gameObject);
+			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.Find("SelectionBox2").gameObject);
+			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.Find("SelectionBox3").gameObject);
+			global::UnityEngine.Object.Destroy(this.gc.mainGUI.transform.Find("SelectionBox4").gameObject);
 		}
-		this.selectionBoxWorldSpace = this.worldSpaceGUI.transform.FindChild("Scaler").transform.FindChild("SelectionBox").gameObject;
-		this.selectionBoxCharSelect = this.gc.mainGUI.transform.FindChild("SelectionBoxCharSelect").gameObject;
+		this.selectionBoxWorldSpace = this.worldSpaceGUI.transform.Find("Scaler").transform.Find("SelectionBox").gameObject;
+		this.selectionBoxCharSelect = this.gc.mainGUI.transform.Find("SelectionBoxCharSelect").gameObject;
 		this.selectionBoxMainTr = this.selectionBoxMain.transform;
 		this.selectionBoxWorldSpaceTr = this.selectionBoxWorldSpace.transform;
 		this.selectionBoxCharSelectTr = this.selectionBoxCharSelect.transform;
-		this.interfaceTarget = this.gc.mainGUI.transform.FindChild("InterfaceTarget").GetComponent<InterfaceTarget>();
-		this.tooltipWorldSpace = this.worldSpaceGUI.transform.FindChild("Scaler").transform.FindChild("Tooltip").gameObject;
+		this.interfaceTarget = this.gc.mainGUI.transform.Find("InterfaceTarget").GetComponent<InterfaceTarget>();
+		this.tooltipWorldSpace = this.worldSpaceGUI.transform.Find("Scaler").transform.Find("Tooltip").gameObject;
 		this.draggedInvItem = null;
 		this.thrownItem = null;
 		if (this.mainGUI.agent.controllerType != "Keyboard")
 		{
 			this.tooltip.SetActive(true);
 		}
-		this.instructionText = this.mainGUI.invContent.transform.FindChild("InstructionText").transform;
-		this.instructionText1 = this.instructionText.FindChild("InstructionText1").GetComponent<Text>();
-		this.instructionText2 = this.instructionText.FindChild("InstructionText2").GetComponent<Text>();
-		this.instructionText3 = this.instructionText.FindChild("InstructionText3").GetComponent<Text>();
-		this.instructionText4 = this.instructionText.FindChild("InstructionText4").GetComponent<Text>();
+		this.instructionText = this.mainGUI.invContent.transform.Find("InstructionText").transform;
+		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
+		this.instructionText2 = this.instructionText.Find("InstructionText2").GetComponent<Text>();
+		this.instructionText3 = this.instructionText.Find("InstructionText3").GetComponent<Text>();
+		this.instructionText4 = this.instructionText.Find("InstructionText4").GetComponent<Text>();
 		this.tooltipText0 = new Text[2];
 		this.tooltipText1 = new Text[2];
 		this.tooltipText2 = new Text[2];
@@ -417,19 +417,19 @@ public class InvInterface : MonoBehaviour
 				this.tooltipText4[j].rectTransform.localPosition = new Vector2(160f, this.tooltipText4[j].rectTransform.localPosition.y);
 			}
 		}
-		this.instructionTextImage1 = this.instructionText.FindChild("InstructionTextImage1").GetComponent<Image>();
-		this.instructionTextImage2 = this.instructionText.FindChild("InstructionTextImage2").GetComponent<Image>();
-		this.instructionTextImage3 = this.instructionText.FindChild("InstructionTextImage3").GetComponent<Image>();
-		this.instructionTextImage4 = this.instructionText.FindChild("InstructionTextImage4").GetComponent<Image>();
-		this.tooltipButtonImage[0] = this.tooltip.transform.FindChild("ItemActionImage").GetComponent<Image>();
-		this.tooltipButtonImage2[0] = this.tooltip.transform.FindChild("ItemActionImage2").GetComponent<Image>();
-		this.tooltipButtonImage3[0] = this.tooltip.transform.FindChild("ItemActionImage3").GetComponent<Image>();
+		this.instructionTextImage1 = this.instructionText.Find("InstructionTextImage1").GetComponent<Image>();
+		this.instructionTextImage2 = this.instructionText.Find("InstructionTextImage2").GetComponent<Image>();
+		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
+		this.instructionTextImage4 = this.instructionText.Find("InstructionTextImage4").GetComponent<Image>();
+		this.tooltipButtonImage[0] = this.tooltip.transform.Find("ItemActionImage").GetComponent<Image>();
+		this.tooltipButtonImage2[0] = this.tooltip.transform.Find("ItemActionImage2").GetComponent<Image>();
+		this.tooltipButtonImage3[0] = this.tooltip.transform.Find("ItemActionImage3").GetComponent<Image>();
 		this.tooltipButtonImageGo[0] = this.tooltipButtonImage[0].gameObject;
 		this.tooltipButtonImage2Go[0] = this.tooltipButtonImage2[0].gameObject;
 		this.tooltipButtonImage3Go[0] = this.tooltipButtonImage3[0].gameObject;
-		this.tooltipButtonImage[1] = this.tooltipWorldSpace.transform.FindChild("ItemActionImage").GetComponent<Image>();
-		this.tooltipButtonImage2[1] = this.tooltipWorldSpace.transform.FindChild("ItemActionImage2").GetComponent<Image>();
-		this.tooltipButtonImage3[1] = this.tooltipWorldSpace.transform.FindChild("ItemActionImage3").GetComponent<Image>();
+		this.tooltipButtonImage[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage").GetComponent<Image>();
+		this.tooltipButtonImage2[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage2").GetComponent<Image>();
+		this.tooltipButtonImage3[1] = this.tooltipWorldSpace.transform.Find("ItemActionImage3").GetComponent<Image>();
 		this.tooltipButtonImageGo[1] = this.tooltipButtonImage[1].gameObject;
 		this.tooltipButtonImage2Go[1] = this.tooltipButtonImage2[1].gameObject;
 		this.tooltipButtonImage3Go[1] = this.tooltipButtonImage3[1].gameObject;
@@ -466,14 +466,14 @@ public class InvInterface : MonoBehaviour
 				gameObject.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject.GetComponent<InvSlot>().realTotalSlotNumber = num3;
 				gameObject.GetComponent<InvSlot>().slotType = "Player";
-				gameObject.transform.FindChild("ToolbarSlotNum").gameObject.SetActive(false);
+				gameObject.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 				if (num > 19 && (!(this.mainGUI.agent.controllerTypeSpecific != "Keyboard") || num - 19 != 5))
 				{
 					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 					{
-						gameObject.transform.FindChild("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
+						gameObject.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
 					}
-					GameObject gameObject2 = gameObject.transform.FindChild("ToolbarArrowImage").gameObject;
+					GameObject gameObject2 = gameObject.transform.Find("ToolbarArrowImage").gameObject;
 					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 					{
 						gameObject2.SetActive(true);
@@ -536,12 +536,12 @@ public class InvInterface : MonoBehaviour
 				gameObject3.GetComponent<InvSlot>().slotType = "Toolbar";
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
-					gameObject3.transform.FindChild("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
+					gameObject3.transform.Find("ToolbarSlotNum").GetComponent<Text>().text = string.Empty + (num - 19);
 				}
 				this.Slots.Add(gameObject3.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject3.GetComponent<InvSlot>());
 				gameObject3.name = "ToolbarSlot (" + n + ")";
-				gameObject3.transform.SetParent(this.mainGUI.transform.FindChild("Toolbar").transform);
+				gameObject3.transform.SetParent(this.mainGUI.transform.Find("Toolbar").transform);
 				gameObject3.GetComponent<RectTransform>().localPosition = new Vector3((float)this.slotXPos, (float)this.slotYPos, 0f);
 				this.slotXPos += 80;
 				gameObject3.transform.localScale = new Vector3(1f, 1f, 1f);
@@ -582,8 +582,8 @@ public class InvInterface : MonoBehaviour
 				gameObject4.GetComponent<InvSlot>().slotNumber = num;
 				gameObject4.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject4.GetComponent<InvSlot>().slotType = "Toolbar";
-				gameObject4.transform.FindChild("ToolbarSlotNum").gameObject.SetActive(false);
-				GameObject gameObject5 = gameObject4.transform.FindChild("ToolbarArrowImage").gameObject;
+				gameObject4.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
+				GameObject gameObject5 = gameObject4.transform.Find("ToolbarArrowImage").gameObject;
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
 					gameObject5.SetActive(true);
@@ -603,7 +603,7 @@ public class InvInterface : MonoBehaviour
 				this.Slots.Add(gameObject4.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject4.GetComponent<InvSlot>());
 				gameObject4.name = "ToolbarSlot (" + num4 + ")";
-				gameObject4.transform.SetParent(this.mainGUI.transform.FindChild("Toolbar").transform);
+				gameObject4.transform.SetParent(this.mainGUI.transform.Find("Toolbar").transform);
 				int num5 = 0;
 				if (this.mainGUI.agent.controllerType != "Keyboard" || (this.gc.fourPlayerMode && this.mainGUI.fourPlayerNoToolbar))
 				{
@@ -684,7 +684,7 @@ public class InvInterface : MonoBehaviour
 			gameObject7.GetComponent<InvSlot>().slotNumber = num7;
 			gameObject7.GetComponent<InvSlot>().totalSlotNumber = num2;
 			gameObject7.GetComponent<InvSlot>().slotType = "Chest";
-			gameObject7.transform.FindChild("ToolbarSlotNum").gameObject.SetActive(false);
+			gameObject7.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 			this.Slots.Add(gameObject7.GetComponent<InvSlot>());
 			this.mainGUI.AllSlots.Add(gameObject7.GetComponent<InvSlot>());
 			gameObject7.name = "ChestSlot (" + num7 + ")";
@@ -710,7 +710,7 @@ public class InvInterface : MonoBehaviour
 				gameObject8.GetComponent<InvSlot>().slotNumber = num;
 				gameObject8.GetComponent<InvSlot>().totalSlotNumber = num2;
 				gameObject8.GetComponent<InvSlot>().slotType = "UseOn";
-				gameObject8.transform.FindChild("ToolbarSlotNum").gameObject.SetActive(false);
+				gameObject8.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
 				this.Slots.Add(gameObject8.GetComponent<InvSlot>());
 				this.mainGUI.AllSlots.Add(gameObject8.GetComponent<InvSlot>());
 				gameObject8.name = string.Concat(new object[]
@@ -757,9 +757,9 @@ public class InvInterface : MonoBehaviour
 					gameObject9.GetComponent<InvSlot>().slotNumber = num;
 					gameObject9.GetComponent<InvSlot>().totalSlotNumber = num2;
 					gameObject9.GetComponent<InvSlot>().slotType = "CharacterSelect";
-					gameObject9.transform.FindChild("ToolbarSlotNum").gameObject.SetActive(false);
-					gameObject9.transform.FindChild("InvItemIcon").gameObject.SetActive(false);
-					gameObject9.transform.FindChild("InvItemCount").gameObject.SetActive(false);
+					gameObject9.transform.Find("ToolbarSlotNum").gameObject.SetActive(false);
+					gameObject9.transform.Find("InvItemIcon").gameObject.SetActive(false);
+					gameObject9.transform.Find("InvItemCount").gameObject.SetActive(false);
 					this.Slots.Add(gameObject9.GetComponent<InvSlot>());
 					this.mainGUI.AllSlots.Add(gameObject9.GetComponent<InvSlot>());
 					if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -782,7 +782,7 @@ public class InvInterface : MonoBehaviour
 						num11 + 1,
 						")"
 					});
-					gameObject9.transform.SetParent(this.mainGUI.characterSelect.transform.FindChild("CharacterBoxes").transform);
+					gameObject9.transform.SetParent(this.mainGUI.characterSelect.transform.Find("CharacterBoxes").transform);
 					gameObject9.GetComponent<RectTransform>().localPosition = new Vector3((float)this.slotXPos, (float)this.slotYPos, 0f);
 					component.slotAgent[num] = global::UnityEngine.Object.Instantiate<GameObject>(this.slotAgent);
 					component.slotAgent[num].transform.position = gameObject9.transform.position;
@@ -1026,6 +1026,11 @@ public class InvInterface : MonoBehaviour
 				{
 					this.cursorTextString2.color = Color.red;
 					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Unlock") + ")";
+				}
+				else if (myText2.Contains("Steam"))
+				{
+					this.cursorTextString2.color = Color.red;
+					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Interface") + ")";
 				}
 				else if (myText2 != string.Empty && myText2 != null)
 				{

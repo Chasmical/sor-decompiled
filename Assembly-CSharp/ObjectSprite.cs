@@ -126,6 +126,8 @@ public class ObjectSprite : MonoBehaviour
 
 	public string player4Text;
 
+	public bool extraSprite;
+
 	private string cursorObjectRealRealName = string.Empty;
 
 	private void Awake()
@@ -174,9 +176,9 @@ public class ObjectSprite : MonoBehaviour
 			this.objectRenderer = this.spr.GetComponent<Renderer>();
 			this.sprGo = this.spr.gameObject;
 			this.sprTr = this.spr.transform;
-			if (this.tr.FindChild("Highlight"))
+			if (this.tr.Find("Highlight"))
 			{
-				this.sprH = this.tr.FindChild("Highlight").GetComponent<tk2dSprite>();
+				this.sprH = this.tr.Find("Highlight").GetComponent<tk2dSprite>();
 				this.objectRendererH = this.sprH.GetComponent<Renderer>();
 				this.sprGoH = this.sprH.gameObject;
 				this.sprTrH = this.sprH.transform;
@@ -192,13 +194,13 @@ public class ObjectSprite : MonoBehaviour
 			this.objectRenderer = this.spr.GetComponent<Renderer>();
 			this.sprGo = this.spr.gameObject;
 			this.sprTr = this.spr.transform;
-			if (this.tr.FindChild("Highlight"))
+			if (this.tr.Find("Highlight"))
 			{
-				this.sprH = this.tr.FindChild("Highlight").GetComponent<tk2dSprite>();
+				this.sprH = this.tr.Find("Highlight").GetComponent<tk2dSprite>();
 			}
-			else if (this.tr.parent.transform.FindChild("Highlight"))
+			else if (this.tr.parent.transform.Find("Highlight"))
 			{
-				this.sprH = this.tr.parent.transform.FindChild("Highlight").GetComponent<tk2dSprite>();
+				this.sprH = this.tr.parent.transform.Find("Highlight").GetComponent<tk2dSprite>();
 			}
 			else
 			{
@@ -220,6 +222,10 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.objectReal = this.tr.parent.GetComponent<ObjectReal>();
 			this.objectHitbox = base.GetComponent<BoxCollider2D>();
+			if (this.objectReal == null && this.tr.parent.transform.parent != null)
+			{
+				this.objectReal = this.tr.parent.transform.parent.GetComponent<ObjectReal>();
+			}
 		}
 		else if (base.CompareTag("AgentSprite"))
 		{
@@ -236,6 +242,10 @@ public class ObjectSprite : MonoBehaviour
 		this.player2Text = this.gc.nameDB.GetName("PlayerMarker2", "Interface");
 		this.player3Text = this.gc.nameDB.GetName("PlayerMarker3", "Interface");
 		this.player4Text = this.gc.nameDB.GetName("PlayerMarker4", "Interface");
+		if (base.name.Contains("ExtraSprite"))
+		{
+			this.extraSprite = true;
+		}
 	}
 
 	private void Start()
@@ -313,6 +323,24 @@ public class ObjectSprite : MonoBehaviour
 			this.invInterface = this.mainGUI.invInterface;
 		}
 		yield break;
+	}
+
+	public void AnimationEvent(string eventName)
+	{
+		if (eventName != null)
+		{
+			if (!(eventName == "PlantSnapClose"))
+			{
+				if (eventName == "PlantStopSnap")
+				{
+					this.objectReal.GetComponent<KillerPlant>().StopSnap();
+				}
+			}
+			else
+			{
+				this.objectReal.GetComponent<KillerPlant>().Bite();
+			}
+		}
 	}
 
 	public void CursorHighlight(MainGUI myMainGUI, bool highlightOn)
@@ -836,9 +864,18 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.objectRendererH.sharedMaterial = this.objectLightUp;
 		}
-		this.sprTrH.localPosition = new Vector3(this.sprTr.localPosition.x, this.sprTr.localPosition.y, this.sprTr.localPosition.z - 1E-05f);
-		this.sprTrH.localRotation = this.sprTr.localRotation;
-		this.sprTrH.localScale = this.sprTr.localScale;
+		if (this.extraSprite)
+		{
+			this.sprTrH.position = new Vector3(this.sprTr.position.x, this.sprTr.position.y, this.sprTr.position.z - 1E-05f);
+			this.sprTrH.rotation = this.sprTr.rotation;
+			this.sprTrH.localScale = this.sprTr.localScale;
+		}
+		else
+		{
+			this.sprTrH.localPosition = new Vector3(this.sprTr.localPosition.x, this.sprTr.localPosition.y, this.sprTr.localPosition.z - 1E-05f);
+			this.sprTrH.localRotation = this.sprTr.localRotation;
+			this.sprTrH.localScale = this.sprTr.localScale;
+		}
 		if (this.objectRenderer.enabled)
 		{
 			this.objectRendererH.enabled = true;
@@ -1471,6 +1508,16 @@ public class ObjectSprite : MonoBehaviour
 			else
 			{
 				this.flashTime = 0.05f;
+			}
+			if (this.objectReal != null && this.objectReal.extraSprites.Count > 0)
+			{
+				for (int i = 0; i < this.objectReal.extraSprites.Count; i++)
+				{
+					if (this.objectReal.extraSprites[i] != this && this.objectReal.extraSprites[i].flashTime != this.flashTime)
+					{
+						this.objectReal.extraSprites[i].Flash(type);
+					}
+				}
 			}
 		}
 	}

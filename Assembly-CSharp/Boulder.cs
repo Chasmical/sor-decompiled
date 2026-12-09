@@ -15,6 +15,9 @@ public class Boulder : ObjectReal
 		base.NetworkfireProof = true;
 		this.lightAlpha = 64;
 		this.simpleObject = true;
+		this.blocksView = true;
+		base.NetworkcantMakeFollowersAttack = true;
+		this.alwaysVisibleRogueVision = true;
 	}
 
 	protected override void Start()
@@ -32,6 +35,12 @@ public class Boulder : ObjectReal
 		{
 			this.DestroyMe(damagerObject);
 		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		base.DestroyMe(damagerObject);
+		this.tr.Find("BoulderWall").gameObject.SetActive(false);
 	}
 
 	private void UNetVersion()

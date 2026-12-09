@@ -103,23 +103,23 @@ public class StatsScreen : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
-		this.top = this.tr.FindChild("StatTop").GetComponent<Text>();
-		this.killed = this.tr.FindChild("StatKilled").GetComponent<Text>();
-		this.knockedOut = this.tr.FindChild("StatKnockedOut").GetComponent<Text>();
-		this.innocentsKilled = this.tr.FindChild("StatInnocentsKilled").GetComponent<Text>();
-		this.angered = this.tr.FindChild("StatAngered").GetComponent<Text>();
-		this.damageTaken = this.tr.FindChild("StatDamageTaken").GetComponent<Text>();
-		this.timeTaken = this.tr.FindChild("StatTimeTaken").GetComponent<Text>();
-		this.destruction = this.tr.FindChild("StatDestruction").GetComponent<Text>();
-		this.stoleItems = this.tr.FindChild("StatStoleItems").GetComponent<Text>();
-		this.floorNum = this.tr.FindChild("StatFloorNum").GetComponent<Text>();
-		this.totalDeaths = this.tr.FindChild("StatTotalDeaths").GetComponent<Text>();
-		this.deathMethod = this.tr.FindChild("StatDeathMethod").GetComponent<Text>();
-		this.deathKiller = this.tr.FindChild("StatDeathKiller").GetComponent<Text>();
-		this.instructionText = this.tr.FindChild("InstructionText").GetComponent<Text>();
-		this.backgroundImage = this.tr.FindChild("Image").GetComponent<Image>();
-		this.panelEdges = this.tr.FindChild("PanelEdges").GetComponent<Image>();
-		this.myScrollbar = base.transform.FindChild("ScrollbarStatsScreen").GetComponent<Scrollbar>();
+		this.top = this.tr.Find("StatTop").GetComponent<Text>();
+		this.killed = this.tr.Find("StatKilled").GetComponent<Text>();
+		this.knockedOut = this.tr.Find("StatKnockedOut").GetComponent<Text>();
+		this.innocentsKilled = this.tr.Find("StatInnocentsKilled").GetComponent<Text>();
+		this.angered = this.tr.Find("StatAngered").GetComponent<Text>();
+		this.damageTaken = this.tr.Find("StatDamageTaken").GetComponent<Text>();
+		this.timeTaken = this.tr.Find("StatTimeTaken").GetComponent<Text>();
+		this.destruction = this.tr.Find("StatDestruction").GetComponent<Text>();
+		this.stoleItems = this.tr.Find("StatStoleItems").GetComponent<Text>();
+		this.floorNum = this.tr.Find("StatFloorNum").GetComponent<Text>();
+		this.totalDeaths = this.tr.Find("StatTotalDeaths").GetComponent<Text>();
+		this.deathMethod = this.tr.Find("StatDeathMethod").GetComponent<Text>();
+		this.deathKiller = this.tr.Find("StatDeathKiller").GetComponent<Text>();
+		this.instructionText = this.tr.Find("InstructionText").GetComponent<Text>();
+		this.backgroundImage = this.tr.Find("Image").GetComponent<Image>();
+		this.panelEdges = this.tr.Find("PanelEdges").GetComponent<Image>();
+		this.myScrollbar = base.transform.Find("ScrollbarStatsScreen").GetComponent<Scrollbar>();
 		this.firstTimeNormal = true;
 		this.firstTimeDeath = true;
 	}
@@ -128,23 +128,23 @@ public class StatsScreen : MonoBehaviour
 	{
 		if (this.gc.fourPlayerMode)
 		{
-			Transform transform = this.tr.FindChild("ScrollViewStatsScreen").transform.FindChild("Content").transform;
+			Transform transform = this.tr.Find("ScrollViewStatsScreen").transform.Find("Content").transform;
 			this.ContentRef = transform.GetComponent<RectTransform>();
 			this.TransRef = this.myScrollbar.GetComponent<RectTransform>();
 			this.ScrollSpeed = 100f;
-			this.top = transform.transform.FindChild("StatTop").GetComponent<Text>();
-			this.killed = transform.transform.FindChild("StatKilled").GetComponent<Text>();
-			this.knockedOut = transform.transform.FindChild("StatKnockedOut").GetComponent<Text>();
-			this.innocentsKilled = transform.transform.FindChild("StatInnocentsKilled").GetComponent<Text>();
-			this.angered = transform.transform.FindChild("StatAngered").GetComponent<Text>();
-			this.damageTaken = transform.transform.FindChild("StatDamageTaken").GetComponent<Text>();
-			this.timeTaken = transform.transform.FindChild("StatTimeTaken").GetComponent<Text>();
-			this.destruction = transform.transform.FindChild("StatDestruction").GetComponent<Text>();
-			this.stoleItems = transform.transform.FindChild("StatStoleItems").GetComponent<Text>();
-			this.floorNum = transform.transform.FindChild("StatFloorNum").GetComponent<Text>();
-			this.totalDeaths = transform.transform.FindChild("StatTotalDeaths").GetComponent<Text>();
-			this.deathMethod = transform.transform.FindChild("StatDeathMethod").GetComponent<Text>();
-			this.deathKiller = transform.transform.FindChild("StatDeathKiller").GetComponent<Text>();
+			this.top = transform.transform.Find("StatTop").GetComponent<Text>();
+			this.killed = transform.transform.Find("StatKilled").GetComponent<Text>();
+			this.knockedOut = transform.transform.Find("StatKnockedOut").GetComponent<Text>();
+			this.innocentsKilled = transform.transform.Find("StatInnocentsKilled").GetComponent<Text>();
+			this.angered = transform.transform.Find("StatAngered").GetComponent<Text>();
+			this.damageTaken = transform.transform.Find("StatDamageTaken").GetComponent<Text>();
+			this.timeTaken = transform.transform.Find("StatTimeTaken").GetComponent<Text>();
+			this.destruction = transform.transform.Find("StatDestruction").GetComponent<Text>();
+			this.stoleItems = transform.transform.Find("StatStoleItems").GetComponent<Text>();
+			this.floorNum = transform.transform.Find("StatFloorNum").GetComponent<Text>();
+			this.totalDeaths = transform.transform.Find("StatTotalDeaths").GetComponent<Text>();
+			this.deathMethod = transform.transform.Find("StatDeathMethod").GetComponent<Text>();
+			this.deathKiller = transform.transform.Find("StatDeathKiller").GetComponent<Text>();
 			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(376f, 432f);
 			this.backgroundImage.GetComponent<RectTransform>().localPosition = new Vector2(10f, 186f);
@@ -232,6 +232,10 @@ public class StatsScreen : MonoBehaviour
 		if (this.gc.stats.destruction[agentNum] >= 75)
 		{
 			this.gc.unlocks.DoUnlock("Athlete", "Agent");
+		}
+		if (this.gc.stats.killed[agentNum] >= 20)
+		{
+			this.gc.unlocks.DoUnlock("Cannibal", "Agent");
 		}
 		this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
 		if (this.gc.sessionDataBig.curLevelEndless == 3)
@@ -331,9 +335,9 @@ public class StatsScreen : MonoBehaviour
 				this.myScrollbar.value = 1f;
 				if (this.agent.controllerTypeSpecific != "Keyboard")
 				{
-					this.instructionTextFourPlayer = base.transform.FindChild("InstructionTextFourPlayer").gameObject;
-					this.instructionText1FourPlayer = base.transform.FindChild("InstructionTextFourPlayer").transform.FindChild("InstructionText1").GetComponent<Text>();
-					this.instructionTextImage1FourPlayer = base.transform.FindChild("InstructionTextFourPlayer").transform.FindChild("InstructionTextImage1").GetComponent<Image>();
+					this.instructionTextFourPlayer = base.transform.Find("InstructionTextFourPlayer").gameObject;
+					this.instructionText1FourPlayer = base.transform.Find("InstructionTextFourPlayer").transform.Find("InstructionText1").GetComponent<Text>();
+					this.instructionTextImage1FourPlayer = base.transform.Find("InstructionTextFourPlayer").transform.Find("InstructionTextImage1").GetComponent<Image>();
 					this.instructionTextFourPlayer.SetActive(true);
 					this.instructionText1FourPlayer.gameObject.SetActive(true);
 					this.instructionTextImage1FourPlayer.gameObject.SetActive(true);

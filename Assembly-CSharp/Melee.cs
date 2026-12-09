@@ -147,7 +147,7 @@ public class Melee : PlayfieldObject
 		this.meleeContainerMovement = base.transform.parent.transform.parent.GetComponent<Movement>();
 		this.meleeHelperTr = base.transform.parent.transform.parent.transform.GetChild(0).transform;
 		this.meleeHitbox = base.GetComponentInChildren<MeleeHitbox>();
-		this.hitParticles = this.arm1Sprite.transform.FindChild("HitParticles").gameObject;
+		this.hitParticles = this.arm1Sprite.transform.Find("HitParticles").gameObject;
 		this.hitParticlesTr = this.hitParticles.transform;
 		this.heldItemScale = new Vector3(0.7f, 0.7f, 1f);
 		this.diminutiveScale = new Vector3(1.5f, 1.5f, 1f);
@@ -836,6 +836,7 @@ public class Melee : PlayfieldObject
 
 	public void ShowMelee(bool specialAbility)
 	{
+		this.meleeHitbox.objectList.Clear();
 		InvItem invItem;
 		if (specialAbility)
 		{

@@ -21,7 +21,7 @@ public class BombFalling : PlayfieldObject
 	private void OnEnable()
 	{
 		this.bombID = 0;
-		this.bombImageTr = base.transform.FindChild("BombFallingImage").transform;
+		this.bombImageTr = base.transform.Find("BombFallingImage").transform;
 		this.bombImageTr.localPosition = new Vector3(0f, 30f, 0f);
 		this.lightSprite = base.transform.GetComponentInChildren<LightSprite>();
 		this.lightSprite.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);

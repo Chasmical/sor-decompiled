@@ -76,18 +76,18 @@ public class HealthBar : MonoBehaviour
 
 	public void RealAwake()
 	{
-		this.healthBarStaticImage = base.transform.FindChild("HealthBarStatic").GetComponent<Image>();
+		this.healthBarStaticImage = base.transform.Find("HealthBarStatic").GetComponent<Image>();
 		this.healthBarStaticColor = this.healthBarStaticImage.color;
-		this.healthBarDynamic = base.transform.FindChild("HealthBarDynamic").gameObject;
-		this.healthBarDynamicImage = base.transform.FindChild("HealthBarDynamic").GetComponent<Image>();
+		this.healthBarDynamic = base.transform.Find("HealthBarDynamic").gameObject;
+		this.healthBarDynamicImage = base.transform.Find("HealthBarDynamic").GetComponent<Image>();
 		this.dTr = this.healthBarDynamic.transform;
-		this.healthBarDynamic2 = base.transform.FindChild("HealthBarDynamic2").gameObject;
-		this.healthBarDynamic2Image = base.transform.FindChild("HealthBarDynamic2").GetComponent<Image>();
+		this.healthBarDynamic2 = base.transform.Find("HealthBarDynamic2").gameObject;
+		this.healthBarDynamic2Image = base.transform.Find("HealthBarDynamic2").GetComponent<Image>();
 		this.healthBarDynamic2Color = this.healthBarDynamic2Image.color;
 		this.dTr2 = this.healthBarDynamic2.transform;
-		this.healthText = base.transform.FindChild("HealthBarText").GetComponent<Text>();
+		this.healthText = base.transform.Find("HealthBarText").GetComponent<Text>();
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
-		this.face = base.transform.parent.transform.FindChild("HealthBarFace").gameObject;
+		this.face = base.transform.parent.transform.Find("HealthBarFace").gameObject;
 		this.agent.healthBar = this;
 		this.healthBarYellowSprite = Resources.Load<Sprite>("HealthBarYellow");
 		this.healthBarOrangeSprite = Resources.Load<Sprite>("HealthBarOrange");
@@ -177,31 +177,31 @@ public class HealthBar : MonoBehaviour
 
 	public void SetupFace()
 	{
-		this.face.transform.FindChild("Head").GetComponent<Image>().color = this.agent.agentHitboxScript.skinColor;
-		this.face.transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.agent.agentHitboxScript.hairType + "S");
-		this.face.transform.FindChild("Hair").GetComponent<Image>().color = this.agent.agentHitboxScript.hairColor;
+		this.face.transform.Find("Head").GetComponent<Image>().color = this.agent.agentHitboxScript.skinColor;
+		this.face.transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.agent.agentHitboxScript.hairType + "S");
+		this.face.transform.Find("Hair").GetComponent<Image>().color = this.agent.agentHitboxScript.hairColor;
 		if (this.agent.agentHitboxScript.hairType != null)
 		{
 			Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.agent.agentHitboxScript.hairType + "S").width, (float)Resources.Load<Texture>(this.agent.agentHitboxScript.hairType + "S").height);
-			this.face.transform.FindChild("Hair").GetComponent<RectTransform>().sizeDelta = vector;
+			this.face.transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		}
 		if (this.agent.agentHitboxScript.facialHairType == string.Empty || this.agent.agentHitboxScript.facialHairType == "None")
 		{
-			this.face.transform.FindChild("FacialHair").gameObject.SetActive(false);
+			this.face.transform.Find("FacialHair").gameObject.SetActive(false);
 		}
 		else
 		{
-			this.face.transform.FindChild("FacialHair").gameObject.SetActive(true);
-			this.face.transform.FindChild("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.agent.agentHitboxScript.facialHairType + "S");
+			this.face.transform.Find("FacialHair").gameObject.SetActive(true);
+			this.face.transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.agent.agentHitboxScript.facialHairType + "S");
 		}
-		this.face.transform.FindChild("FacialHair").GetComponent<Image>().color = this.agent.agentHitboxScript.facialHairColor;
+		this.face.transform.Find("FacialHair").GetComponent<Image>().color = this.agent.agentHitboxScript.facialHairColor;
 		if (this.agent.agentName == "ShapeShifter")
 		{
-			this.face.transform.FindChild("Eyes").GetComponent<Image>().color = Color.red;
+			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 		}
 		else
 		{
-			this.face.transform.FindChild("Eyes").GetComponent<Image>().color = Color.white;
+			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.white;
 		}
 	}
 

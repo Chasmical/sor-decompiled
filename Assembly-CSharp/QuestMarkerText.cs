@@ -44,7 +44,7 @@ public class QuestMarkerText : NetworkBehaviour
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
 		this.go = base.gameObject;
-		this.myText = this.tr.FindChild("QuestMarkerTextReal").GetComponent<Text>();
+		this.myText = this.tr.Find("QuestMarkerTextReal").GetComponent<Text>();
 		this.canvasGroup = this.myText.GetComponent<CanvasGroup>();
 	}
 

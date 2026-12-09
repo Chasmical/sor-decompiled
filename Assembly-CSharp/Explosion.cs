@@ -444,7 +444,16 @@ public class Explosion : PlayfieldObject
 	{
 		if (hitObject.CompareTag("ObjectRealSprite"))
 		{
-			if (hitObject.GetComponent<ObjectSprite>().objectReal.damageAccumulates)
+			ObjectReal objectReal;
+			if (hitObject.name.Contains("ExtraSprite"))
+			{
+				objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+			}
+			else
+			{
+				objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+			}
+			if (objectReal.damageAccumulates)
 			{
 				hitObject.GetComponent<ObjectSprite>().Flash();
 			}
@@ -513,7 +522,15 @@ public class Explosion : PlayfieldObject
 			}
 			if (hitObject.CompareTag("ObjectRealSprite"))
 			{
-				ObjectReal objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				ObjectReal objectReal;
+				if (hitObject.name.Contains("ExtraSprite"))
+				{
+					objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				}
 				if (this.agent != null && !this.gc.serverPlayer && !this.agent.localPlayer && !this.mustHitOnServer)
 				{
 					this.FakeHit(hitObject);

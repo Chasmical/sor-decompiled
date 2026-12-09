@@ -84,7 +84,7 @@ public class Bullet : PlayfieldObject
 		base.Awake();
 		this.movement = base.GetComponent<Movement>();
 		this.hitsAlloc = new RaycastHit2D[20];
-		this.dirHelper = this.tr.FindChild("DirHelper").transform;
+		this.dirHelper = this.tr.Find("DirHelper").transform;
 		base.NetworkobjectName = "Bullet";
 		this.playfieldObjectType = "Bullet";
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
@@ -198,15 +198,23 @@ public class Bullet : PlayfieldObject
 			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
 			{
 				bool flag2 = true;
-				ObjectReal component = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
+				ObjectReal objectReal = null;
+				if (raycastHit2D.collider.name.Contains("ExtraSprite"))
+				{
+					this.objectReal = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
+				}
 				if (!this.gc.serverPlayer && !this.agent.localPlayer)
 				{
 					flag = false;
 				}
-				if (component.bulletsCanPass)
+				if (objectReal.bulletsCanPass)
 				{
 					flag2 = false;
-					if (component.objectName == "Window")
+					if (objectReal.objectName == "Window")
 					{
 						if (this.bulletType == "GhostBlaster")
 						{
@@ -214,7 +222,7 @@ public class Bullet : PlayfieldObject
 						}
 						else
 						{
-							Window window2 = (Window)component;
+							Window window2 = (Window)objectReal;
 							if (!window2.hitWindowOnce)
 							{
 								window = window2;
@@ -227,40 +235,40 @@ public class Bullet : PlayfieldObject
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = raycastHit2D.collider.transform.position;
-					this.stoppingPointObject = component;
+					this.stoppingPointObject = objectReal;
 				}
 			}
 			else if (raycastHit2D.collider.CompareTag("AgentSprite") && raycastHit2D.collider.gameObject != this.agent.agentSprite.gameObject)
 			{
-				Agent component2 = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<Agent>();
+				Agent component = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<Agent>();
 				if (this.gc.multiplayerMode)
 				{
-					if (this.gc.serverPlayer && this.agent.localPlayer && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
+					if (this.gc.serverPlayer && this.agent.localPlayer && component.isPlayer > 0 && !component.localPlayer && component != this.agent)
 					{
 						flag = false;
 					}
-					if (this.gc.serverPlayer && this.agent.isPlayer == 0 && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
+					if (this.gc.serverPlayer && this.agent.isPlayer == 0 && component.isPlayer > 0 && !component.localPlayer && component != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && !component2.localPlayer && component2 != this.agent)
+					if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && !component.localPlayer && component != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer && !component2.localPlayer && component2 != this.agent)
+					if (!this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer && !component.localPlayer && component != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.localPlayer && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
+					if (!this.gc.serverPlayer && this.agent.localPlayer && component.isPlayer > 0 && !component.localPlayer && component != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer && component2.isPlayer != 0 && !component2.localPlayer && component2 != this.agent)
+					if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer && component.isPlayer != 0 && !component.localPlayer && component != this.agent)
 					{
 						flag = false;
 					}
 				}
-				if ((!component2.bulletsCanPass || component2.ghost) && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if ((!component.bulletsCanPass || component.ghost) && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = raycastHit2D.collider.transform.position;
@@ -388,15 +396,23 @@ public class Bullet : PlayfieldObject
 			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
 			{
 				bool flag = true;
-				ObjectReal component = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
-				if (this.objectReal == component)
+				ObjectReal objectReal = null;
+				if (raycastHit2D.collider.name.Contains("ExtraSprite"))
+				{
+					this.objectReal = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
+				}
+				if (this.objectReal == objectReal)
 				{
 					flag = false;
 				}
-				if (component.bulletsCanPass)
+				if (objectReal.bulletsCanPass)
 				{
 					flag = false;
-					if (component.objectName == "Window")
+					if (objectReal.objectName == "Window")
 					{
 						if (this.bulletType == "LeafBlower")
 						{
@@ -404,7 +420,7 @@ public class Bullet : PlayfieldObject
 						}
 						else
 						{
-							Window window2 = (Window)component;
+							Window window2 = (Window)objectReal;
 							if (!window2.hitWindowOnce)
 							{
 								window = window2;
@@ -417,7 +433,7 @@ public class Bullet : PlayfieldObject
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = raycastHit2D.collider.transform.position;
-					this.stoppingPointObject = component;
+					this.stoppingPointObject = objectReal;
 				}
 			}
 		}
@@ -632,7 +648,14 @@ public class Bullet : PlayfieldObject
 			ObjectReal objectReal = null;
 			if (hitObject.CompareTag("ObjectRealSprite"))
 			{
-				objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				if (hitObject.name.Contains("ExtraSprite"))
+				{
+					objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				}
 			}
 			GameObject gameObject = null;
 			if (!(this.bulletType == "Fire"))
@@ -658,7 +681,7 @@ public class Bullet : PlayfieldObject
 								{
 									if (objectReal.specialDamageSound != string.Empty && objectReal.specialDamageSound != null)
 									{
-										this.gc.audioHandler.Play(objectReal, this.objectReal.specialDamageSound);
+										this.gc.audioHandler.Play(objectReal, objectReal.specialDamageSound);
 									}
 									else
 									{
@@ -817,14 +840,14 @@ public class Bullet : PlayfieldObject
 		this.bulletSprite.SetSprite(this.bulletSprite.GetSpriteIdByName("Clear"));
 		try
 		{
-			this.tr.FindChild("LightTemp(Clone)").gameObject.Recycle();
+			this.tr.Find("LightTemp(Clone)").gameObject.Recycle();
 		}
 		catch
 		{
 		}
 		try
 		{
-			this.tr.FindChild("LightTemp2(Clone)").gameObject.Recycle();
+			this.tr.Find("LightTemp2(Clone)").gameObject.Recycle();
 		}
 		catch
 		{

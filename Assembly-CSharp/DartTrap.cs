@@ -35,9 +35,9 @@ public class DartTrap : ObjectReal
 		base.Start();
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (myAction == "FireDart")
@@ -134,11 +134,11 @@ public class DartTrap : ObjectReal
 				}
 				if (myAgent != null)
 				{
-					myAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", string.Empty, (float)bullet.bulletNetID);
+					myAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", string.Empty, (float)bullet.bulletNetID, NetworkInstanceId.Invalid);
 				}
 				else
 				{
-					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", string.Empty, (float)bullet.bulletNetID);
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", string.Empty, (float)bullet.bulletNetID, NetworkInstanceId.Invalid);
 				}
 			}
 			else if (canSendCmd)
@@ -147,7 +147,7 @@ public class DartTrap : ObjectReal
 				{
 					Debug.Log("Do CmdFireDart");
 					bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", string.Empty, (float)bullet.bulletNetID);
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireDart", string.Empty, (float)bullet.bulletNetID, NetworkInstanceId.Invalid);
 				}
 				else
 				{

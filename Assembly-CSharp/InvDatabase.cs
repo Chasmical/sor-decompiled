@@ -138,29 +138,29 @@ public class InvDatabase : MonoBehaviour
 	{
 		if (base.CompareTag("Agent") && this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
-			GameObject gameObject = this.agent.worldSpaceGUI.transform.FindChild("Scaler").transform.FindChild("WeaponSelection").gameObject;
+			GameObject gameObject = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("WeaponSelection").gameObject;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				if (this.agent.isPlayer == 1)
 				{
-					gameObject.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform);
+					gameObject.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
 					gameObject.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
 				}
 				else if (this.agent.isPlayer == 2)
 				{
-					gameObject.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform);
+					gameObject.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
 					gameObject.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
 				}
 				else if (this.gc.fourPlayerMode)
 				{
 					if (this.agent.isPlayer == 3)
 					{
-						gameObject.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform);
+						gameObject.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
 						gameObject.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
 					}
 					else if (this.agent.isPlayer == 4)
 					{
-						gameObject.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform);
+						gameObject.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
 						gameObject.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
 					}
 				}
@@ -179,7 +179,7 @@ public class InvDatabase : MonoBehaviour
 					}
 					else
 					{
-						this.weaponSelectText = transform.transform.FindChild("Text").GetComponent<Text>();
+						this.weaponSelectText = transform.transform.Find("Text").GetComponent<Text>();
 					}
 				}
 			}
@@ -2225,7 +2225,7 @@ public class InvDatabase : MonoBehaviour
 			num = Vector2.Distance(this.tr.position, this.agent.targetImage.transform.position);
 		}
 		Physics2D.IgnoreCollision(item2.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), true);
-		Physics2D.IgnoreCollision(item2.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.tr.FindChild("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
+		Physics2D.IgnoreCollision(item2.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.tr.Find("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
 		component.Throw(num);
 		this.agent.melee.Throw();
 		if (this.agent.isPlayer > 0)
@@ -2397,7 +2397,7 @@ public class InvDatabase : MonoBehaviour
 				num2 += 3f;
 			}
 			Physics2D.IgnoreCollision(item.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), true);
-			Physics2D.IgnoreCollision(item.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.tr.FindChild("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
+			Physics2D.IgnoreCollision(item.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.agent.tr.Find("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
 			component.Throw(num2);
 		}
 		this.agent.melee.Throw(flag, invItem);
@@ -3392,7 +3392,7 @@ public class InvDatabase : MonoBehaviour
 			List<InvItem> list = new List<InvItem>();
 			foreach (InvItem invItem in this.InvItemList)
 			{
-				if (invItem.itemType == "Food" || invItem.Categories.Contains("Health"))
+				if ((!this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth") || !invItem.Categories.Contains("Food")) && (invItem.itemType == "Food" || invItem.Categories.Contains("Health")))
 				{
 					list.Add(invItem);
 				}

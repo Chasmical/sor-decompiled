@@ -42,9 +42,9 @@ public class ProTip : MonoBehaviour
 		this.animator = this.tr.GetChild(0).GetComponent<Animator>();
 		this.myText = this.tr.GetChild(0).transform.GetChild(0).GetComponent<Text>();
 		this.proTips = this.gc.sessionDataBig.proTips;
-		this.protipEscText = this.tr.GetChild(0).FindChild("ProTipEscText").GetComponent<Text>();
-		this.protipEscTextJ = this.tr.GetChild(0).FindChild("ProTipEscTextJ").GetComponent<Text>();
-		this.protipEscImage = this.tr.GetChild(0).FindChild("ProTipEscImage").GetComponent<Image>();
+		this.protipEscText = this.tr.GetChild(0).Find("ProTipEscText").GetComponent<Text>();
+		this.protipEscTextJ = this.tr.GetChild(0).Find("ProTipEscTextJ").GetComponent<Text>();
+		this.protipEscImage = this.tr.GetChild(0).Find("ProTipEscImage").GetComponent<Image>();
 		if (!this.gc.sessionDataBig.finishedEarlyProTips && !this.gc.debugMode)
 		{
 			this.proTips = this.gc.sessionDataBig.earlyProTips;

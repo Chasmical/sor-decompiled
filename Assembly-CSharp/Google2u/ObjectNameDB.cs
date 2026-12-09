@@ -25,7 +25,8 @@ namespace Google2u
 			"DrugDen", "Factory", "Farm", "FireStation", "Fortress", "GarbagePlant", "Graveyard", "GovernmentBuilding", "Gym", "Hideout",
 			"Hospital", "House", "Lab", "Library", "Mall", "Marketplace", "MilitaryBase", "Motel", "MovieTheater", "Museum",
 			"NightClub", "OfficeBuilding", "PoliceStation", "Pool", "PowerPlant", "Prison", "ResistanceBase", "Restaurant", "Shack", "Shop",
-			"SlaveShop", "Stadium", "Tunnel", "TVStation", "Warehouse", "Zoo", "Empty"
+			"SlaveShop", "Stadium", "Tunnel", "TVStation", "Warehouse", "Zoo", "Empty", "MilitaryOutpost", "Greenhouse", "Cabin",
+			"HedgeMaze"
 		};
 
 		public List<ObjectNameDBRow> Rows = new List<ObjectNameDBRow>();
@@ -274,7 +275,11 @@ namespace Google2u
 			TVStation,
 			Warehouse,
 			Zoo,
-			Empty
+			Empty,
+			MilitaryOutpost,
+			Greenhouse,
+			Cabin,
+			HedgeMaze
 		}
 	}
 }

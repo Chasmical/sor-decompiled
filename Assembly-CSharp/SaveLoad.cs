@@ -336,11 +336,11 @@ public class SaveLoad : MonoBehaviour
 				{
 					if (this.gc.demoMode)
 					{
-						GameObject.Find("MainGUI").transform.FindChild("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;
+						GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;
 					}
 					else
 					{
-						GameObject.Find("MainGUI").transform.FindChild("MainMenu").GetComponent<MenuGUI>().firstStartup = true;
+						GameObject.Find("MainGUI").transform.Find("MainMenu").GetComponent<MenuGUI>().firstStartup = true;
 					}
 				}
 			}
@@ -545,11 +545,11 @@ public class SaveLoad : MonoBehaviour
 		this.LoadTechSettings();
 		if (this.gc.demoMode)
 		{
-			GameObject.Find("MainGUI").transform.FindChild("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;
+			GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;
 		}
 		else
 		{
-			GameObject.Find("MainGUI").transform.FindChild("MainMenu").GetComponent<MenuGUI>().firstStartup = true;
+			GameObject.Find("MainGUI").transform.Find("MainMenu").GetComponent<MenuGUI>().firstStartup = true;
 		}
 		this.gc.playerControl.resetControls = true;
 	}

@@ -16,6 +16,8 @@ public class Tree : ObjectReal
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.lightAlpha = 64;
+		this.blocksView = true;
+		this.alwaysVisibleRogueVision = true;
 	}
 
 	protected override void Start()
@@ -48,6 +50,7 @@ public class Tree : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		base.DestroyMe(damagerObject);
+		this.tr.Find("TreeWall").gameObject.SetActive(false);
 	}
 
 	private void UNetVersion()

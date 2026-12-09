@@ -153,7 +153,7 @@ public class Gun : MonoBehaviour
 		this.gunLightUp = this.gc.spawnerMain.gunLightUp;
 		if (this.agent.controllerTypeSpecific == "Keyboard")
 		{
-			this.thrownItemTarget = this.agent.worldSpaceGUI.transform.FindChild("Scaler").transform.FindChild("ThrownItemTarget").gameObject;
+			this.thrownItemTarget = this.agent.worldSpaceGUI.transform.Find("Scaler").transform.Find("ThrownItemTarget").gameObject;
 			this.thrownItemTargetTr = this.thrownItemTarget.transform;
 			this.thrownItemTargetMovement = this.thrownItemTarget.GetComponent<Movement>();
 		}

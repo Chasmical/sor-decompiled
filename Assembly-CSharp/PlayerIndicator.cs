@@ -62,7 +62,7 @@ public class PlayerIndicator : MonoBehaviour
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.canvas = base.GetComponent<Canvas>();
 		this.rectTransform = base.GetComponent<RectTransform>();
-		this.myText = base.transform.FindChild("Text").GetComponent<Text>();
+		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.defaultActiveTime = 5f;
 		this.curScale = 0.72f;
 		this.tr.localScale = Vector3.one;

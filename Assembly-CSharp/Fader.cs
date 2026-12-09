@@ -71,8 +71,8 @@ public class Fader : MonoBehaviour
 	{
 		if (this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f && !this.gc.sessionDataBig.mustSelectCharacter && !this.gc.mainGUI.openedCharacterSelect)
 		{
-			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxLeft").gameObject.SetActive(false);
-			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxRight").gameObject.SetActive(false);
+			this.gc.mainGUI.transform.Find("Letterbox").transform.Find("LetterboxLeft").gameObject.SetActive(false);
+			this.gc.mainGUI.transform.Find("Letterbox").transform.Find("LetterboxRight").gameObject.SetActive(false);
 			this.gc.mainGUI.GetComponent<Mask>().enabled = true;
 			this.gc.mainGUI.GetComponent<Image>().enabled = true;
 			if (this.gc.mainGUI2 != null)
@@ -114,8 +114,8 @@ public class Fader : MonoBehaviour
 	{
 		if (this.gc.cameraScript.GetComponent<Camera>().aspect > 1.8f)
 		{
-			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxLeft").gameObject.SetActive(true);
-			this.gc.mainGUI.transform.FindChild("Letterbox").transform.FindChild("LetterboxRight").gameObject.SetActive(true);
+			this.gc.mainGUI.transform.Find("Letterbox").transform.Find("LetterboxLeft").gameObject.SetActive(true);
+			this.gc.mainGUI.transform.Find("Letterbox").transform.Find("LetterboxRight").gameObject.SetActive(true);
 			this.gc.mainGUI.GetComponent<Mask>().enabled = false;
 			this.gc.mainGUI.GetComponent<Image>().enabled = false;
 			if (this.gc.mainGUI2 != null)

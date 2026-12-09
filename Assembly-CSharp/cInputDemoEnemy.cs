@@ -15,8 +15,8 @@ public class cInputDemoEnemy : MonoBehaviour
 
 	private void Start()
 	{
-		this._mesh = base.transform.FindChild("Mesh");
-		this._turret = base.transform.FindChild("Turret");
+		this._mesh = base.transform.Find("Mesh");
+		this._turret = base.transform.Find("Turret");
 	}
 
 	private void Update()

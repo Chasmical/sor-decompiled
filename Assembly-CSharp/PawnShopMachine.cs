@@ -85,9 +85,9 @@ public class PawnShopMachine : ObjectReal
 		base.StopInteraction();
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (myAction == "IncreasePawnShopMachinePrices")

@@ -37,6 +37,10 @@ public class GoalBattle : Goal
 			this.brain.AddSubgoal(this, goalCombatEngage);
 		}
 		this.agent.SetTraversable("AttackFlee");
+		if (this.battlingAgent.objectAgent && this.battlingAgent.assignedObjectReal != null && this.battlingAgent.assignedObjectReal.dangerousAttackable)
+		{
+			this.agent.SetTraversable("AttackingDangerousObject");
+		}
 	}
 
 	public override void Process()

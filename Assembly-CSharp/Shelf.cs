@@ -21,6 +21,7 @@ public class Shelf : ObjectReal
 		base.NetworkdamageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.alwaysVisibleRogueVision = true;
 	}
 
 	protected override void Start()

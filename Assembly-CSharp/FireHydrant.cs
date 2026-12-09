@@ -31,8 +31,8 @@ public class FireHydrant : ObjectReal
 		base.Networkinteractable = false;
 		this.hazardType = "NoFlee";
 		base.NetworkfireProof = true;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.originalPosition = this.tr.position;
 		this.pickUppable = false;
@@ -431,9 +431,9 @@ public class FireHydrant : ObjectReal
 		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (myAction == "BreakHydrant")

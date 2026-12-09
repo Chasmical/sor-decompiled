@@ -154,18 +154,18 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
 		this.myImage = base.GetComponent<Image>();
 		this.mySelectable = base.GetComponent<Selectable>();
-		this.toolbarNumText = base.transform.FindChild("ToolbarSlotNum").GetComponent<Text>();
+		this.toolbarNumText = base.transform.Find("ToolbarSlotNum").GetComponent<Text>();
 		this.toolbarNumTextGo = this.toolbarNumText.gameObject;
-		if (base.transform.FindChild("ToolbarArrowImage"))
+		if (base.transform.Find("ToolbarArrowImage"))
 		{
-			this.toolbarArrowImage = base.transform.FindChild("ToolbarArrowImage").GetComponent<Image>();
+			this.toolbarArrowImage = base.transform.Find("ToolbarArrowImage").GetComponent<Image>();
 			this.toolbarArrowImageGo = this.toolbarArrowImage.gameObject;
 		}
-		this.itemImage = base.gameObject.transform.FindChild("InvItemIcon").GetComponent<Image>();
-		this.itemText = base.gameObject.transform.FindChild("InvItemCount").GetComponent<Text>();
+		this.itemImage = base.gameObject.transform.Find("InvItemIcon").GetComponent<Image>();
+		this.itemText = base.gameObject.transform.Find("InvItemCount").GetComponent<Text>();
 		try
 		{
-			this.itemNameText = base.gameObject.transform.FindChild("ItemName").GetComponent<Text>();
+			this.itemNameText = base.gameObject.transform.Find("ItemName").GetComponent<Text>();
 		}
 		catch
 		{
@@ -621,7 +621,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		else if (this.slotType == "CharacterSelect" && !this.mainGUI.interfaceAnimPlaying && this.characterSelectType != string.Empty && this.characterSelectType != null)
 		{
-			if (!this.gc.unlocks.IsUnlocked(this.characterSelectType, "Agent"))
+			if (this.gc.freeVersion && !this.gc.mainGUI.characterSelectScript.unlockedInFreeVersion.Contains(this.characterSelectType))
+			{
+				this.invInterface.ShowCursorText(this.gc.nameDB.GetName(this.characterSelectType, "Agent"), "SteamOnlyShort");
+			}
+			else if (!this.gc.freeVersion && !this.gc.unlocks.IsUnlocked(this.characterSelectType, "Agent"))
 			{
 				this.invInterface.ShowCursorText(this.gc.nameDB.GetName(this.characterSelectType, "Agent"), "ClickForRequirements");
 			}

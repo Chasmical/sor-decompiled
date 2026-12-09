@@ -56,19 +56,19 @@ public class OperatingBar : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
 		this.tr2 = base.transform.GetChild(0).transform;
-		this.operatingBarStatic = this.tr2.FindChild("OperatingBarStatic").gameObject;
-		this.operatingBarDynamic = this.tr2.FindChild("OperatingBarDynamic").gameObject;
+		this.operatingBarStatic = this.tr2.Find("OperatingBarStatic").gameObject;
+		this.operatingBarDynamic = this.tr2.Find("OperatingBarDynamic").gameObject;
 		this.dTr = this.operatingBarDynamic.transform;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.canvas = base.GetComponent<Canvas>();
 		this.rectTransform = base.GetComponent<RectTransform>();
-		this.myText = this.tr2.FindChild("Text").GetComponent<Text>();
+		this.myText = this.tr2.Find("Text").GetComponent<Text>();
 		this.defaultActiveTime = 5f;
 		this.curScale = 0.72f;
 		this.tr2.localScale = Vector3.one;
-		this.operatingBarStaticImage = this.tr2.FindChild("OperatingBarStatic").GetComponent<Image>();
-		this.operatingBarDynamicImage = this.tr2.FindChild("OperatingBarDynamic").GetComponent<Image>();
-		this.panelEdgesImage = this.tr2.FindChild("PanelEdges").GetComponent<Image>();
+		this.operatingBarStaticImage = this.tr2.Find("OperatingBarStatic").GetComponent<Image>();
+		this.operatingBarDynamicImage = this.tr2.Find("OperatingBarDynamic").GetComponent<Image>();
+		this.panelEdgesImage = this.tr2.Find("PanelEdges").GetComponent<Image>();
 		if (this.agent.isPlayer == 2)
 		{
 			this.operatingBarStaticImage.color = new Color32(0, 84, 77, 128);

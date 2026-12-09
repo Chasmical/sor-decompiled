@@ -84,8 +84,6 @@ public class ObjectReal : PlayfieldObject
 
 	public bool canStartFireInObject;
 
-	public bool simpleObject;
-
 	public bool destroyedSimpleObject;
 
 	public bool objectWall;
@@ -180,6 +178,10 @@ public class ObjectReal : PlayfieldObject
 
 	public bool usingObjectColliderChild;
 
+	public bool alwaysVisibleRogueVision;
+
+	public bool dangerousAttackable;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -236,6 +238,8 @@ public class ObjectReal : PlayfieldObject
 
 	public string itemObjectStatusEffect;
 
+	public Agent agentHiding;
+
 	public string objectType;
 
 	public string colliderSize;
@@ -243,6 +247,8 @@ public class ObjectReal : PlayfieldObject
 	public string objectRealRealName;
 
 	public string objectRealRealName2;
+
+	public List<ObjectSprite> extraSprites = new List<ObjectSprite>();
 
 	public int mult_ID;
 
@@ -405,7 +411,7 @@ public class ObjectReal : PlayfieldObject
 		{
 			yield return null;
 		}
-		this.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+		this.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
 		yield break;
 	}
 
@@ -472,14 +478,22 @@ public class ObjectReal : PlayfieldObject
 			}
 			else if (collider2D.CompareTag("ObjectRealSprite"))
 			{
-				ObjectReal component3 = collider2D.transform.parent.GetComponent<ObjectReal>();
+				ObjectReal objectReal;
+				if (collider2D.name.Contains("ExtraSprite"))
+				{
+					objectReal = collider2D.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = collider2D.transform.parent.GetComponent<ObjectReal>();
+				}
 				if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 				{
 					return;
 				}
-				if (component3 != this)
+				if (objectReal != this)
 				{
-					this.ObjectCollide(component3, isTrigger);
+					this.ObjectCollide(objectReal, isTrigger);
 				}
 			}
 		}
@@ -573,9 +587,9 @@ public class ObjectReal : PlayfieldObject
 	{
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (myAction != null)
 		{
 			if (!(myAction == "MakeNonFunctional"))
@@ -1175,7 +1189,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void AddAttachmentImage(string spriteName, Vector3 pos)
 	{
-		this.attachmentImage = this.tr.FindChild("AttachmentImage").GetComponent<tk2dSprite>();
+		this.attachmentImage = this.tr.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.attachmentImage.gameObject.SetActive(true);
 		this.attachmentImage.SetSprite(this.attachmentImage.GetSpriteIdByName(spriteName));
 		this.attachmentImage.transform.localPosition = pos;

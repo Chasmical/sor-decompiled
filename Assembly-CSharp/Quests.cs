@@ -3042,7 +3042,7 @@ public class Quests : MonoBehaviour
 				foreach (KeyValuePair<int, ObjectReal> keyValuePair4 in this.gc.objectRealDic)
 				{
 					ObjectReal value4 = keyValuePair4.Value;
-					if (quest.chunkTarget == value4.startingChunk && value4.objectName == objectReal.objectName)
+					if (quest.chunkTarget == value4.startingChunk && value4.objectName == objectReal.objectName && value4.important)
 					{
 						num3++;
 						flag = true;
@@ -3627,7 +3627,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_2319:
+			IL_2325:
 			if (quest.questGiver != null)
 			{
 				if (quest.questEnder.dead && !quest.questEnder.resurrect)
@@ -3652,7 +3652,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_2319;
+			goto IL_2325;
 		}
 	}
 

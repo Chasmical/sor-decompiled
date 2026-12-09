@@ -36,7 +36,7 @@ public class MineCart : ObjectReal
 		base.NetworkdamageThreshold = 50;
 		base.NetworkdamageAccumulates = false;
 		this.noInterest = true;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		if (this.gc.serverPlayer)
 		{
@@ -45,7 +45,7 @@ public class MineCart : ObjectReal
 		this.collidersDontDisappear = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
-		this.objectCollider = this.tr.FindChild("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 		MineCart.recentlyHitAgents = new List<Agent>();
 	}
 

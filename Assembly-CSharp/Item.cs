@@ -163,15 +163,15 @@ public class Item : PlayfieldObject
 		this.animator = this.itemImage.GetComponent<Animator>();
 		this.itemHitboxCollider = base.transform.GetChild(0).GetComponent<CircleCollider2D>();
 		this.myCollider2D = base.GetComponent<Collider2D>();
-		this.depthMask = this.itemImage.transform.FindChild("DepthMask").gameObject;
+		this.depthMask = this.itemImage.transform.Find("DepthMask").gameObject;
 		if (base.CompareTag("Item"))
 		{
-			this.itemHelperTr = this.tr.FindChild("ItemHelper").transform;
+			this.itemHelperTr = this.tr.Find("ItemHelper").transform;
 		}
 		this.spriteTr = this.spr.transform;
 		this.spriteRealTr = this.spr.transform.GetChild(0).transform;
-		this.shadowTr = this.spr.transform.FindChild("Shadow").transform;
-		this.shadowGO = this.spr.transform.FindChild("Shadow").gameObject;
+		this.shadowTr = this.spr.transform.Find("Shadow").transform;
+		this.shadowGO = this.spr.transform.Find("Shadow").gameObject;
 		this.originalShadowPos = this.shadowTr.localPosition.y;
 		this.playfieldObjectType = "Item";
 		this.objectMultItem = base.GetComponent<ObjectMultItem>();
@@ -405,7 +405,7 @@ public class Item : PlayfieldObject
 				if (this.owner != null)
 				{
 					Physics2D.IgnoreCollision(base.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.owner.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), true);
-					Physics2D.IgnoreCollision(base.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.owner.tr.FindChild("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
+					Physics2D.IgnoreCollision(base.GetComponent<CircleCollider2D>().GetComponent<Collider2D>(), this.owner.tr.Find("AgentItemCollider").GetComponent<BoxCollider2D>().GetComponent<Collider2D>(), true);
 				}
 				if (this.clientActionsAfterDrop)
 				{
@@ -792,6 +792,7 @@ public class Item : PlayfieldObject
 			{
 				WaterPump waterPump = (WaterPump)damagerObject;
 				waterPump.SpreadPoisonStart(this.invItem, false);
+				waterPump.lake.SpreadPoisonStart(this.invItem, false);
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 				this.DestroyMeFromClient();
 			}

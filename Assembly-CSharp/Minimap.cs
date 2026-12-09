@@ -55,18 +55,18 @@ public class Minimap : MonoBehaviour
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 		if (!this.gc.multiplayerMode)
 		{
-			this.playerMarker = base.transform.FindChild("PlayerMarker").GetComponent<RectTransform>();
+			this.playerMarker = base.transform.Find("PlayerMarker").GetComponent<RectTransform>();
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
-				this.playerMarker2 = base.transform.FindChild("PlayerMarker2").GetComponent<RectTransform>();
+				this.playerMarker2 = base.transform.Find("PlayerMarker2").GetComponent<RectTransform>();
 				if (this.gc.fourPlayerMode)
 				{
-					this.playerMarker3 = base.transform.FindChild("PlayerMarker3").GetComponent<RectTransform>();
-					this.playerMarker4 = base.transform.FindChild("PlayerMarker4").GetComponent<RectTransform>();
+					this.playerMarker3 = base.transform.Find("PlayerMarker3").GetComponent<RectTransform>();
+					this.playerMarker4 = base.transform.Find("PlayerMarker4").GetComponent<RectTransform>();
 					if (base.name.Contains("Big"))
 					{
-						this.playerMarker3.transform.FindChild("Image1").GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition3");
-						this.playerMarker4.transform.FindChild("Image1").GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition4");
+						this.playerMarker3.transform.Find("Image1").GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition3");
+						this.playerMarker4.transform.Find("Image1").GetComponent<Image>().sprite = Resources.Load<Sprite>("PlayerPosition4");
 					}
 					else
 					{
@@ -77,29 +77,29 @@ public class Minimap : MonoBehaviour
 			}
 			else
 			{
-				global::UnityEngine.Object.Destroy(base.transform.FindChild("PlayerMarker2").gameObject);
+				global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker2").gameObject);
 			}
 		}
 		if (this.gc.multiplayerMode || (!this.gc.sessionData.gotData && !this.gc.debugMode && !this.gc.sessionDataBig.startedGame))
 		{
-			this.playerMarker = base.transform.FindChild("PlayerMarker").GetComponent<RectTransform>();
-			this.playerMarker3 = base.transform.FindChild("PlayerMarker3").GetComponent<RectTransform>();
-			this.playerMarker4 = base.transform.FindChild("PlayerMarker4").GetComponent<RectTransform>();
-			this.playerMarker5 = base.transform.FindChild("PlayerMarker5").GetComponent<RectTransform>();
+			this.playerMarker = base.transform.Find("PlayerMarker").GetComponent<RectTransform>();
+			this.playerMarker3 = base.transform.Find("PlayerMarker3").GetComponent<RectTransform>();
+			this.playerMarker4 = base.transform.Find("PlayerMarker4").GetComponent<RectTransform>();
+			this.playerMarker5 = base.transform.Find("PlayerMarker5").GetComponent<RectTransform>();
 			this.playerMarker3.gameObject.SetActive(false);
 			this.playerMarker4.gameObject.SetActive(false);
 			this.playerMarker5.gameObject.SetActive(false);
-			global::UnityEngine.Object.Destroy(base.transform.FindChild("PlayerMarker2").gameObject);
+			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker2").gameObject);
 		}
 		else if (this.gc.fourPlayerMode)
 		{
-			global::UnityEngine.Object.Destroy(base.transform.FindChild("PlayerMarker5").gameObject);
+			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker5").gameObject);
 		}
 		else
 		{
-			global::UnityEngine.Object.Destroy(base.transform.FindChild("PlayerMarker3").gameObject);
-			global::UnityEngine.Object.Destroy(base.transform.FindChild("PlayerMarker4").gameObject);
-			global::UnityEngine.Object.Destroy(base.transform.FindChild("PlayerMarker5").gameObject);
+			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker3").gameObject);
+			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker4").gameObject);
+			global::UnityEngine.Object.Destroy(base.transform.Find("PlayerMarker5").gameObject);
 		}
 	}
 
@@ -112,7 +112,7 @@ public class Minimap : MonoBehaviour
 		}
 		if (!this.isMinimapBig)
 		{
-			this.image = base.transform.FindChild("MinimapImage").GetComponent<Image>();
+			this.image = base.transform.Find("MinimapImage").GetComponent<Image>();
 		}
 		else
 		{
@@ -120,8 +120,8 @@ public class Minimap : MonoBehaviour
 		}
 		this.texture = new Texture2D(160, 160);
 		this.texture.filterMode = FilterMode.Point;
-		this.startingChunk = base.transform.FindChild("StartingChunk").GetComponent<Image>();
-		this.endingChunk = base.transform.FindChild("EndingChunk").GetComponent<Image>();
+		this.startingChunk = base.transform.Find("StartingChunk").GetComponent<Image>();
+		this.endingChunk = base.transform.Find("EndingChunk").GetComponent<Image>();
 		this.startingChunk.GetComponent<QuestMarkerSmall>().NetworkmarkerName = this.gc.nameDB.GetName(this.startingChunk.name, "Interface");
 		this.endingChunk.GetComponent<QuestMarkerSmall>().NetworkmarkerName = this.gc.nameDB.GetName(this.endingChunk.name, "Interface");
 		if (this.isMinimapBig)
@@ -225,10 +225,15 @@ public class Minimap : MonoBehaviour
 					Color black = Color.black;
 					this.texture.SetPixel(i, j, black);
 				}
-				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice)
+				else if (this.tileInfo.tileArray[i, j].wallMaterial == "Bars" || this.tileInfo.tileArray[i, j].wallMaterial == "BarbedWire")
 				{
 					Color color = this.waterColor;
 					this.texture.SetPixel(i, j, color);
+				}
+				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice)
+				{
+					Color color2 = this.waterColor;
+					this.texture.SetPixel(i, j, color2);
 				}
 				else
 				{

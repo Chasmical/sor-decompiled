@@ -858,6 +858,9 @@ public class InvItem : IComparable<InvItem>
 		case "Bite":
 			this.LoadItemSprite("Bite");
 			break;
+		case "Cannibalize":
+			this.LoadItemSprite("Cannibalize");
+			break;
 		case "Charge":
 			this.LoadItemSprite("Charge");
 			break;
@@ -2379,7 +2382,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.throwDistance = 4;
-			this.touchDamage = 20;
+			this.touchDamage = 15;
 			this.noSoundOnAgentHit = true;
 			this.specialDamage = true;
 			this.statusEffect = "Slow";
@@ -2398,7 +2401,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.throwDistance = 4;
-			this.touchDamage = 20;
+			this.touchDamage = 15;
 			this.noSoundOnAgentHit = true;
 			this.specialDamage = true;
 			this.statusEffect = "Slow";

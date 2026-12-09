@@ -48,8 +48,8 @@ public class FireballSpitter : ObjectReal
 		base.NetworkdamageThreshold = 200;
 		base.NetworkdamageAccumulates = false;
 		base.NetworkcantMakeFollowersAttack = true;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;

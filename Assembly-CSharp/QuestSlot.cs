@@ -130,53 +130,53 @@ public class QuestSlot : MonoBehaviour
 		this.agent = this.gc.playerAgent;
 		this.quest = null;
 		this.myQuest = null;
-		this.questBackground = base.transform.FindChild("QuestBackground").GetComponent<Image>();
-		this.questColorIndicator = base.transform.FindChild("QuestColorIndicator").GetComponent<Image>();
+		this.questBackground = base.transform.Find("QuestBackground").GetComponent<Image>();
+		this.questColorIndicator = base.transform.Find("QuestColorIndicator").GetComponent<Image>();
 		this.questColorIndicatorTr = this.questColorIndicator.transform;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
-		this.questTitle = base.transform.FindChild("QuestTitle").GetComponent<Text>();
-		this.questDescription = base.transform.FindChild("QuestDescription").GetComponent<Text>();
-		this.fakeSlot = base.transform.FindChild("FakeSlot").GetComponent<InvSlot>();
-		this.panelEdges = base.transform.FindChild("PanelEdges").GetComponent<Image>();
-		this.questInstruction1 = base.transform.FindChild("QuestInstruction1").GetComponent<Text>();
-		this.questInstruction2 = base.transform.FindChild("QuestInstruction2").GetComponent<Text>();
-		this.questInstruction3 = base.transform.FindChild("QuestInstruction3").GetComponent<Text>();
-		this.questImage1 = base.transform.FindChild("QuestImage1").GetComponent<Image>();
-		this.questImage2 = base.transform.FindChild("QuestImage2").GetComponent<Image>();
-		this.questImage3 = base.transform.FindChild("QuestImage3").GetComponent<Image>();
-		this.questInstructionItem1 = base.transform.FindChild("QuestInstructionItem1").GetComponent<InvSlot>();
+		this.questTitle = base.transform.Find("QuestTitle").GetComponent<Text>();
+		this.questDescription = base.transform.Find("QuestDescription").GetComponent<Text>();
+		this.fakeSlot = base.transform.Find("FakeSlot").GetComponent<InvSlot>();
+		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
+		this.questInstruction1 = base.transform.Find("QuestInstruction1").GetComponent<Text>();
+		this.questInstruction2 = base.transform.Find("QuestInstruction2").GetComponent<Text>();
+		this.questInstruction3 = base.transform.Find("QuestInstruction3").GetComponent<Text>();
+		this.questImage1 = base.transform.Find("QuestImage1").GetComponent<Image>();
+		this.questImage2 = base.transform.Find("QuestImage2").GetComponent<Image>();
+		this.questImage3 = base.transform.Find("QuestImage3").GetComponent<Image>();
+		this.questInstructionItem1 = base.transform.Find("QuestInstructionItem1").GetComponent<InvSlot>();
 		this.gc.mainGUI.AllSlots.Add(this.questInstructionItem1);
-		this.questInstructionItem1Go = base.transform.FindChild("QuestInstructionItem1").gameObject;
+		this.questInstructionItem1Go = base.transform.Find("QuestInstructionItem1").gameObject;
 		this.questInstructionItem1.slotType = "QuestItem";
-		this.questInstructionItem2 = base.transform.FindChild("QuestInstructionItem2").GetComponent<InvSlot>();
+		this.questInstructionItem2 = base.transform.Find("QuestInstructionItem2").GetComponent<InvSlot>();
 		this.gc.mainGUI.AllSlots.Add(this.questInstructionItem2);
-		this.questInstructionItem2Go = base.transform.FindChild("QuestInstructionItem2").gameObject;
+		this.questInstructionItem2Go = base.transform.Find("QuestInstructionItem2").gameObject;
 		this.questInstructionItem2.slotType = "QuestItem";
-		this.optionalText = base.transform.FindChild("OptionalText").GetComponent<Text>();
-		this.questStartingItems = base.transform.FindChild("QuestStartingItems").GetComponent<Text>();
-		this.questStartingItem1 = base.transform.FindChild("QuestStartingItem1").GetComponent<InvSlot>();
+		this.optionalText = base.transform.Find("OptionalText").GetComponent<Text>();
+		this.questStartingItems = base.transform.Find("QuestStartingItems").GetComponent<Text>();
+		this.questStartingItem1 = base.transform.Find("QuestStartingItem1").GetComponent<InvSlot>();
 		this.gc.mainGUI.AllSlots.Add(this.questStartingItem1);
-		this.questStartingItem1Go = base.transform.FindChild("QuestStartingItem1").gameObject;
+		this.questStartingItem1Go = base.transform.Find("QuestStartingItem1").gameObject;
 		this.questStartingItem1.slotType = "QuestItem";
-		this.questStartingItem2 = base.transform.FindChild("QuestStartingItem2").GetComponent<InvSlot>();
+		this.questStartingItem2 = base.transform.Find("QuestStartingItem2").GetComponent<InvSlot>();
 		this.gc.mainGUI.AllSlots.Add(this.questStartingItem2);
-		this.questStartingItem2Go = base.transform.FindChild("QuestStartingItem2").gameObject;
+		this.questStartingItem2Go = base.transform.Find("QuestStartingItem2").gameObject;
 		this.questStartingItem2.slotType = "QuestItem";
-		this.questRewards = base.transform.FindChild("QuestRewards").GetComponent<Text>();
-		this.questReward1 = base.transform.FindChild("QuestReward1").GetComponent<InvSlot>();
+		this.questRewards = base.transform.Find("QuestRewards").GetComponent<Text>();
+		this.questReward1 = base.transform.Find("QuestReward1").GetComponent<InvSlot>();
 		this.gc.mainGUI.AllSlots.Add(this.questReward1);
-		this.questReward1Go = base.transform.FindChild("QuestReward1").gameObject;
+		this.questReward1Go = base.transform.Find("QuestReward1").gameObject;
 		this.questReward1.slotType = "QuestItem";
-		this.questReward2 = base.transform.FindChild("QuestReward2").GetComponent<InvSlot>();
+		this.questReward2 = base.transform.Find("QuestReward2").GetComponent<InvSlot>();
 		this.gc.mainGUI.AllSlots.Add(this.questReward2);
-		this.questReward2Go = base.transform.FindChild("QuestReward2").gameObject;
+		this.questReward2Go = base.transform.Find("QuestReward2").gameObject;
 		this.questReward2.slotType = "QuestItem";
-		this.questStatus = base.transform.FindChild("QuestStatus").GetComponent<Text>();
-		this.buttonText = base.transform.FindChild("QuestActionButton").transform.GetChild(0).GetComponent<Text>();
-		this.questActionButton = base.transform.FindChild("QuestActionButton").GetComponent<Button>();
-		this.questActionButtonGo = base.transform.FindChild("QuestActionButton").gameObject;
-		this.questActionButtonImage = this.questActionButtonGo.transform.FindChild("ButtonImage").GetComponent<Image>();
-		this.questActionButtonReplacementTextGo = base.transform.FindChild("QuestActionButtonReplacementText").gameObject;
+		this.questStatus = base.transform.Find("QuestStatus").GetComponent<Text>();
+		this.buttonText = base.transform.Find("QuestActionButton").transform.GetChild(0).GetComponent<Text>();
+		this.questActionButton = base.transform.Find("QuestActionButton").GetComponent<Button>();
+		this.questActionButtonGo = base.transform.Find("QuestActionButton").gameObject;
+		this.questActionButtonImage = this.questActionButtonGo.transform.Find("ButtonImage").GetComponent<Image>();
+		this.questActionButtonReplacementTextGo = base.transform.Find("QuestActionButtonReplacementText").gameObject;
 		this.questActionButtonReplacementText = this.questActionButtonReplacementTextGo.GetComponent<Text>();
 		this.questActionButtonReplacementTextGo.SetActive(false);
 		BoxCollider2D boxCollider2D = this.questInstructionItem1.gameObject.AddComponent<BoxCollider2D>();
@@ -797,47 +797,47 @@ public class QuestSlot : MonoBehaviour
 			{
 				agent.SetupAgentStats(string.Empty);
 				this.slotAgent[n].gameObject.SetActive(true);
-				this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentName + "S");
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentName + "S");
 				Color32 color = agent.agentHitboxScript.chooseSkinColor(agent.agentName);
 				if (agent.shirtless)
 				{
-					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = color;
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = color;
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = Color.white;
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = Color.white;
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").GetComponent<Image>().color = color;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = color;
 				string text = agent.agentHitboxScript.chooseHairType(agent.agentName);
 				Color32 color2 = agent.agentHitboxScript.chooseHairColor(agent.agentName, true);
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S");
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().color = color2;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color2;
 				Vector2 vector = new Vector2((float)Resources.Load<Texture>(text + "S").width, (float)Resources.Load<Texture>(text + "S").height);
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<RectTransform>().sizeDelta = vector;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 				string text2 = agent.agentHitboxScript.chooseFacialHairType(agent.agentName);
 				if (text2 == string.Empty || text2 == "None")
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(false);
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(true);
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().color = agent.agentHitboxScript.facialHairColor;
-				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm1").GetComponent<Image>().color = color;
-				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm2").GetComponent<Image>().color = color;
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = agent.agentHitboxScript.facialHairColor;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = color;
 				if (agent.pantsless)
 				{
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = color;
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = color;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = color;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = color;
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
 				bool flag2 = false;
 				foreach (RandomElement randomElement in agent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
 				{
@@ -847,45 +847,45 @@ public class QuestSlot : MonoBehaviour
 						break;
 					}
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").gameObject.SetActive(true);
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(false);
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(false);
 				if (agent.inventory.equippedArmorHead == null && agent.inventory.defaultArmorHead != null)
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(true);
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.defaultArmorHead.invItemName + "S");
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.defaultArmorHead.invItemName + "S");
 					if (agent.inventory.defaultArmorHead.behindHair)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
 					}
 					else
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
 					}
 					if (agent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
 					}
 					else if (flag2 && agent.inventory.defaultArmorHead.cantShowHair)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
 					}
 				}
 			}
@@ -894,50 +894,50 @@ public class QuestSlot : MonoBehaviour
 				this.slotAgent[n].gameObject.SetActive(true);
 				try
 				{
-					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentName + "S");
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentName + "S");
 				}
 				catch
 				{
 					this.slotAgent[n].gameObject.SetActive(false);
 					return;
 				}
-				this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = agent.agentHitboxScript.bodyColor;
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = agent.agentHitboxScript.bodyColor;
 				if (agent.shirtless)
 				{
-					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Body").GetComponent<Image>().color = Color.white;
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = Color.white;
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S");
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().color = agent.agentHitboxScript.hairColor;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = agent.agentHitboxScript.hairColor;
 				Vector2 vector2 = new Vector2((float)Resources.Load<Texture>(agent.agentHitboxScript.hairType + "S").width, (float)Resources.Load<Texture>(agent.agentHitboxScript.hairType + "S").height);
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
 				if (agent.agentHitboxScript.facialHairType == string.Empty || agent.agentHitboxScript.facialHairType == "None")
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(false);
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").gameObject.SetActive(true);
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.facialHairType + "S");
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.facialHairType + "S");
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").GetComponent<Image>().color = agent.agentHitboxScript.facialHairColor;
-				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm1").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
-				this.slotAgent[n].transform.FindChild("Arms").transform.FindChild("Arm2").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = agent.agentHitboxScript.facialHairColor;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
 				if (agent.pantsless)
 				{
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.skinColor;
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
-					this.slotAgent[n].transform.FindChild("Legs").transform.FindChild("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
+					this.slotAgent[n].transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = agent.agentHitboxScript.legsColor;
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
 				bool flag3 = false;
 				foreach (RandomElement randomElement2 in agent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
 				{
@@ -947,87 +947,87 @@ public class QuestSlot : MonoBehaviour
 						break;
 					}
 				}
-				this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").gameObject.SetActive(true);
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").gameObject.SetActive(true);
 				if (agent.inventory.equippedArmorHead == null && agent.inventory.defaultArmorHead == null)
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(false);
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(false);
 				}
 				else if (agent.inventory.equippedArmorHead == null && agent.inventory.defaultArmorHead != null)
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(true);
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.defaultArmorHead.invItemName + "S");
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.defaultArmorHead.invItemName + "S");
 					if (agent.inventory.defaultArmorHead.behindHair)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
 					}
 					else
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
 					}
 					if (agent.inventory.defaultArmorHead.cantShowHairAtAll)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
 					}
 					else if (flag3 && agent.inventory.defaultArmorHead.cantShowHair)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
 					}
 				}
 				else
 				{
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").gameObject.SetActive(true);
-					this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.equippedArmorHead.invItemName + "S");
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").gameObject.SetActive(true);
+					this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.inventory.equippedArmorHead.invItemName + "S");
 					if (agent.inventory.equippedArmorHead.behindHair)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
 					}
 					else
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Head").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Eyes").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("Hair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("FacialHair").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Body").transform);
-						this.slotAgent[n].transform.FindChild("Body").transform.FindChild("HeadPiece").transform.SetParent(this.slotAgent[n].transform.FindChild("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Head").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Eyes").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("Hair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("FacialHair").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
+						this.slotAgent[n].transform.Find("Head").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Body").transform);
+						this.slotAgent[n].transform.Find("Body").transform.Find("HeadPiece").transform.SetParent(this.slotAgent[n].transform.Find("Head").transform);
 					}
 					if (agent.inventory.equippedArmorHead.cantShowHairAtAll)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>("Clear");
 					}
 					else if (flag3 && agent.inventory.equippedArmorHead.cantShowHair)
 					{
-						this.slotAgent[n].transform.FindChild("Head").transform.FindChild("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
+						this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(agent.agentHitboxScript.hairType + "S_U");
 					}
 				}
 			}

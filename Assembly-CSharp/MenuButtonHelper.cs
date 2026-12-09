@@ -78,7 +78,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		this.selectable = base.GetComponent<Selectable>();
 		this.button = base.GetComponent<Button>();
 		this.image = base.GetComponent<Image>();
-		this.myText = base.transform.FindChild("Text").GetComponent<Text>();
+		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myRect = base.GetComponent<RectTransform>();
 		this.myTextRect = this.myText.GetComponent<RectTransform>();
 	}
@@ -173,11 +173,11 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	{
 		if (this.gc.networkManagerExtra.usingSteam)
 		{
-			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.FindChild("VersionNum").GetComponent<Text>().text);
+			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
 		}
 		else
 		{
-			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.FindChild("VersionNum").GetComponent<Text>().text);
+			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
 		}
 	}
 

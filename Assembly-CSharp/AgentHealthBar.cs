@@ -37,8 +37,8 @@ public class AgentHealthBar : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
-		this.healthBarStatic = base.transform.FindChild("HealthBarStatic").gameObject;
-		this.healthBarDynamic = base.transform.FindChild("HealthBarDynamic").gameObject;
+		this.healthBarStatic = base.transform.Find("HealthBarStatic").gameObject;
+		this.healthBarDynamic = base.transform.Find("HealthBarDynamic").gameObject;
 		this.dTr = this.healthBarDynamic.transform;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.canvas = base.GetComponent<Canvas>();

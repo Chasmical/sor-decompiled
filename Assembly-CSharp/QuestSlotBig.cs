@@ -23,9 +23,9 @@ public class QuestSlotBig : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
 		this.questSheet = base.transform.parent.GetComponent<QuestSheet>();
-		this.questBackground = base.transform.FindChild("QuestBackground").GetComponent<Image>();
-		this.questTitle = base.transform.FindChild("QuestTitle").GetComponent<Text>();
-		this.questDescription = base.transform.FindChild("QuestDescription").GetComponent<Text>();
+		this.questBackground = base.transform.Find("QuestBackground").GetComponent<Image>();
+		this.questTitle = base.transform.Find("QuestTitle").GetComponent<Text>();
+		this.questDescription = base.transform.Find("QuestDescription").GetComponent<Text>();
 	}
 
 	public void GetQuestInfo()

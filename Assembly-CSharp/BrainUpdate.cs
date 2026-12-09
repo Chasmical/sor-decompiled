@@ -385,12 +385,12 @@ public class BrainUpdate : MonoBehaviour
 			{
 				this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 0.5f, this.agent, "Normal", this.agent);
 			}
-			if (this.gc.serverPlayer && this.agent.objectMultExtra.hidden)
+			if (this.gc.serverPlayer && this.agent.objectMultExtra.hidden && this.agent.isPlayer == 0)
 			{
 				for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
 				{
 					Agent agent3 = this.gc.playerAgentList[num5];
-					if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < 3f)
+					if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < 3f && this.agent.movement.HasLOSObject360(agent3))
 					{
 						this.agent.statusEffects.BecomeNotHidden();
 						this.agent.relationships.AddRelHate(agent3, 5);
@@ -552,7 +552,7 @@ public class BrainUpdate : MonoBehaviour
 							bullet.spr.GetComponent<MeshRenderer>().enabled = true;
 							if (bullet.lightTemp != null)
 							{
-								bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+								bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
 							}
 							if (bullet.lightReal != null)
 							{
@@ -569,7 +569,7 @@ public class BrainUpdate : MonoBehaviour
 							bullet.spr.GetComponent<MeshRenderer>().enabled = false;
 							if (bullet.lightTemp != null)
 							{
-								bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+								bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
 							}
 							if (bullet.lightReal != null)
 							{
@@ -594,7 +594,7 @@ public class BrainUpdate : MonoBehaviour
 					if (this.gc.playerAgentList[num2].localPlayer)
 					{
 						ObjectReal objectReal = this.gc.objectRealList[num];
-						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.objectName == "Door" || objectReal.objectName == "Window" || objectReal.objectName == "SwitchFloor" || objectReal.objectName == "Shelf" || objectReal.objectName == "Bars" || objectReal.objectName == "BarbedWire")
+						if (this.gc.playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.alwaysVisibleRogueVision)
 						{
 							flag5 = true;
 							this.gc.objectRealList[num].rogueVisionSeen = true;
@@ -612,7 +612,7 @@ public class BrainUpdate : MonoBehaviour
 								}
 								if (objectReal.lightTemp != null && !objectReal.destroyed)
 								{
-									objectReal.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+									objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
 									objectReal.lightTemp.SetupLight();
 								}
 								if (objectReal.lightReal != null && !objectReal.destroyed)
@@ -635,7 +635,7 @@ public class BrainUpdate : MonoBehaviour
 							}
 							if (objectReal.lightTemp != null && !objectReal.destroyed)
 							{
-								objectReal.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+								objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
 							}
 							if (objectReal.lightReal != null && !objectReal.destroyed)
 							{
@@ -680,11 +680,14 @@ public class BrainUpdate : MonoBehaviour
 		{
 			this.agent.rogueVisionInvisible = false;
 			this.agent.objectSprite.SetRenderer("Off");
-			if (this.agent.lightReal != null)
+			if (this.agent.lightReal != null && !this.agent.objectMultExtra.hidden)
 			{
 				this.agent.lightReal.gameObject.SetActive(true);
 			}
-			this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			if (!this.agent.underWater)
+			{
+				this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			}
 			if (this.agent.questObjectMarker != null)
 			{
 				this.agent.questObjectMarker.mySprite.gameObject.SetActive(true);
@@ -1778,6 +1781,15 @@ public class BrainUpdate : MonoBehaviour
 				text = "WanderFar";
 			}
 		}
+		if (this.agent.defaultGoal == "WanderInOwnedProperty" && num3 < 2f)
+		{
+			num = 2f;
+			if (num >= num3)
+			{
+				num3 = num;
+				text = "WanderInOwnedProperty";
+			}
+		}
 		if (this.agent.defaultGoal == "Sleep" && num3 < 1.1f)
 		{
 			if (this.agent.cantSleep && this.agent.modLeashes == 1)
@@ -2032,6 +2044,15 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.agent.agentActive = true;
 				}
+			}
+			break;
+		case "WanderInOwnedProperty":
+			if (text != this.brain.Goals[0].goalName)
+			{
+				this.CancelSearchStaticStateIndicator();
+				GoalWanderInOwnedProperty goalWanderInOwnedProperty = new GoalWanderInOwnedProperty();
+				this.SwitchGoal(goalWanderInOwnedProperty);
+				this.agent.agentActive = false;
 			}
 			break;
 		case "WalkToExit":
@@ -2414,6 +2435,9 @@ public class BrainUpdate : MonoBehaviour
 		case "Cinematic":
 			this.agent.NetworkmostRecentGoalByte = 20;
 			return;
+		case "WanderInOwnedProperty":
+			this.agent.NetworkmostRecentGoalByte = 21;
+			return;
 		}
 		this.agent.NetworkmostRecentGoalByte = 0;
 	}
@@ -2484,6 +2508,9 @@ public class BrainUpdate : MonoBehaviour
 			break;
 		case 20:
 			this.agent.mostRecentGoal = "Cinematic";
+			break;
+		case 21:
+			this.agent.mostRecentGoal = "WanderInOwnedProperty";
 			break;
 		default:
 			this.agent.mostRecentGoal = string.Empty;

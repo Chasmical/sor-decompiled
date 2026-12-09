@@ -28,6 +28,8 @@ public class SpecialAbilityIndicator : MonoBehaviour
 
 	public static Sprite biteSpr;
 
+	public static Sprite cannibalizeSpr;
+
 	public static Sprite tossSpr;
 
 	public static Sprite possessSpr;
@@ -40,6 +42,7 @@ public class SpecialAbilityIndicator : MonoBehaviour
 		SpecialAbilityIndicator.chloroformSpr = Resources.Load<Sprite>("ChloroformHankie");
 		SpecialAbilityIndicator.arrestSpr = Resources.Load<Sprite>("Handcuffs");
 		SpecialAbilityIndicator.biteSpr = Resources.Load<Sprite>("Bite");
+		SpecialAbilityIndicator.cannibalizeSpr = Resources.Load<Sprite>("Cannibalize");
 		SpecialAbilityIndicator.tossSpr = Resources.Load<Sprite>("Toss");
 		SpecialAbilityIndicator.possessSpr = Resources.Load<Sprite>("Possess");
 		SpecialAbilityIndicator.stealSpr = Resources.Load<Sprite>("StealingGlove");
@@ -58,63 +61,45 @@ public class SpecialAbilityIndicator : MonoBehaviour
 	{
 		if (this.playfieldObject != myObject || !this.image.enabled)
 		{
-			if (specialAbilityType != null)
+			switch (specialAbilityType)
 			{
-				if (!(specialAbilityType == "Chloroform"))
-				{
-					if (!(specialAbilityType == "Handcuffs"))
-					{
-						if (!(specialAbilityType == "Bite"))
-						{
-							if (!(specialAbilityType == "Toss"))
-							{
-								if (!(specialAbilityType == "Possess"))
-								{
-									if (specialAbilityType == "Steal")
-									{
-										this.image.sprite = SpecialAbilityIndicator.stealSpr;
-									}
-								}
-								else
-								{
-									this.image.sprite = SpecialAbilityIndicator.possessSpr;
-								}
-							}
-							else
-							{
-								this.image.sprite = SpecialAbilityIndicator.tossSpr;
-							}
-						}
-						else
-						{
-							this.image.sprite = SpecialAbilityIndicator.biteSpr;
-						}
-					}
-					else
-					{
-						this.image.sprite = SpecialAbilityIndicator.arrestSpr;
-					}
-				}
-				else
-				{
-					this.image.sprite = SpecialAbilityIndicator.chloroformSpr;
-				}
+			case "Chloroform":
+				this.image.sprite = SpecialAbilityIndicator.chloroformSpr;
+				break;
+			case "Handcuffs":
+				this.image.sprite = SpecialAbilityIndicator.arrestSpr;
+				break;
+			case "Bite":
+				this.image.sprite = SpecialAbilityIndicator.biteSpr;
+				break;
+			case "Cannibalize":
+				this.image.sprite = SpecialAbilityIndicator.cannibalizeSpr;
+				break;
+			case "Toss":
+				this.image.sprite = SpecialAbilityIndicator.tossSpr;
+				break;
+			case "Possess":
+				this.image.sprite = SpecialAbilityIndicator.possessSpr;
+				break;
+			case "Steal":
+				this.image.sprite = SpecialAbilityIndicator.stealSpr;
+				break;
 			}
 			if (extraInfo != null)
 			{
 				if (extraInfo == "Innocent")
 				{
 					this.image.color = new Color32(byte.MaxValue, 128, 128, byte.MaxValue);
-					goto IL_0192;
+					goto IL_01EA;
 				}
 				if (extraInfo == "Guilty")
 				{
 					this.image.color = Color.white;
-					goto IL_0192;
+					goto IL_01EA;
 				}
 			}
 			this.image.color = Color.white;
-			IL_0192:
+			IL_01EA:
 			this.image.enabled = true;
 			this.playfieldObject = myObject;
 			this.animator.Play("SpecialAbilityPopup", 0, 0f);

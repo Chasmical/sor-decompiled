@@ -23,19 +23,19 @@ public class BigImage : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		this.myText = base.transform.FindChild("Text").GetComponent<Text>();
-		this.myImage = base.transform.FindChild("Image").GetComponent<Image>();
+		this.myText = base.transform.Find("Text").GetComponent<Text>();
+		this.myImage = base.transform.Find("Image").GetComponent<Image>();
 		this.myText.text = string.Empty;
 	}
 
 	public void RealStart()
 	{
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
-		this.backgroundImage = base.transform.FindChild("Background").GetComponent<Image>();
-		this.panelEdges = base.transform.FindChild("PanelEdges").GetComponent<Image>();
+		this.backgroundImage = base.transform.Find("Background").GetComponent<Image>();
+		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
 		if (this.gc.fourPlayerMode)
 		{
-			this.myText = base.transform.FindChild("ScrollViewBigImage").transform.FindChild("DetailsText").GetComponent<Text>();
+			this.myText = base.transform.Find("ScrollViewBigImage").transform.Find("DetailsText").GetComponent<Text>();
 			this.backgroundImage.GetComponent<RectTransform>().sizeDelta = new Vector2(this.backgroundImage.GetComponent<RectTransform>().sizeDelta.x, 504f);
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(this.panelEdges.GetComponent<RectTransform>().sizeDelta.x, 504f);
 			this.backgroundImage.GetComponent<RectTransform>().localPosition = new Vector2(this.backgroundImage.GetComponent<RectTransform>().localPosition.x, 210f);
@@ -53,8 +53,8 @@ public class BigImage : MonoBehaviour
 		}
 		else
 		{
-			base.transform.FindChild("ScrollViewBigImage").gameObject.SetActive(false);
-			base.transform.FindChild("ScrollbarBigImage").gameObject.SetActive(false);
+			base.transform.Find("ScrollViewBigImage").gameObject.SetActive(false);
+			base.transform.Find("ScrollbarBigImage").gameObject.SetActive(false);
 		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese")
 		{

@@ -51,8 +51,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 	public void RealStart()
 	{
 		this.gc = GameController.gameController;
-		this.charText = base.gameObject.transform.FindChild("ScrollView").transform.FindChild("Text").GetComponent<Text>();
-		this.rectTransform = base.gameObject.transform.FindChild("ScrollView").GetComponent<RectTransform>();
+		this.charText = base.gameObject.transform.Find("ScrollView").transform.Find("Text").GetComponent<Text>();
+		this.rectTransform = base.gameObject.transform.Find("ScrollView").GetComponent<RectTransform>();
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.statsScreenGO, base.transform.position, base.transform.rotation);
@@ -63,14 +63,14 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.statsScreen.agent = this.agent;
 		this.statsScreen.transform.localScale = Vector3.one;
 		this.statsScreen.transform.localPosition = new Vector3(407f, 0f, 0f);
-		this.scrollBar = base.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
-		this.backgroundImage = base.transform.FindChild("Image").GetComponent<Image>();
-		this.panelEdges = base.transform.FindChild("PanelEdges").GetComponent<Image>();
+		this.scrollBar = base.transform.Find("Scrollbar").GetComponent<Scrollbar>();
+		this.backgroundImage = base.transform.Find("Image").GetComponent<Image>();
+		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
 		this.TransRef = this.scrollBar.GetComponent<RectTransform>();
 		this.ContentRef = this.charText.GetComponent<RectTransform>();
-		this.instructionText = base.transform.FindChild("InstructionText").gameObject;
-		this.instructionText1 = base.transform.FindChild("InstructionText").transform.FindChild("InstructionText1").GetComponent<Text>();
-		this.instructionTextImage1 = base.transform.FindChild("InstructionText").transform.FindChild("InstructionTextImage1").GetComponent<Image>();
+		this.instructionText = base.transform.Find("InstructionText").gameObject;
+		this.instructionText1 = base.transform.Find("InstructionText").transform.Find("InstructionText1").GetComponent<Text>();
+		this.instructionTextImage1 = base.transform.Find("InstructionText").transform.Find("InstructionTextImage1").GetComponent<Image>();
 		if (this.agent.controllerTypeSpecific != "Keyboard")
 		{
 			this.instructionText.SetActive(true);
@@ -96,12 +96,12 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 			this.panelEdges.GetComponent<RectTransform>().sizeDelta = new Vector2(405f, 432f);
 			this.rectTransform.sizeDelta = new Vector2(365f, 370f);
 			this.rectTransform.localPosition = new Vector2(0f, 255f);
-			this.rectTransform.FindChild("Text").GetComponent<RectTransform>().localPosition = new Vector2(0f, 185f);
+			this.rectTransform.Find("Text").GetComponent<RectTransform>().localPosition = new Vector2(0f, 185f);
 			this.MinScroll = 185f;
 			this.TransRef.localPosition = new Vector2(this.TransRef.localPosition.x, 244f);
 			this.TransRef.sizeDelta = new Vector2(this.TransRef.sizeDelta.x, 430f);
-			RectTransform component = this.TransRef.FindChild("Background").GetComponent<RectTransform>();
-			RectTransform component2 = this.TransRef.FindChild("PanelEdges").GetComponent<RectTransform>();
+			RectTransform component = this.TransRef.Find("Background").GetComponent<RectTransform>();
+			RectTransform component2 = this.TransRef.Find("PanelEdges").GetComponent<RectTransform>();
 			component.localPosition = Vector2.zero;
 			component.sizeDelta = new Vector2(40f, 430f);
 			component2.localPosition = Vector2.zero;

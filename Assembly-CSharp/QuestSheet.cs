@@ -129,24 +129,24 @@ public class QuestSheet : MonoBehaviour
 		this.questSlot = new QuestSlot[this.numQuestSlots];
 		for (int i = 0; i < this.numQuestSlots; i++)
 		{
-			this.questSlot[i] = base.transform.FindChild("QuestSlot" + (i + 1)).GetComponent<QuestSlot>();
+			this.questSlot[i] = base.transform.Find("QuestSlot" + (i + 1)).GetComponent<QuestSlot>();
 		}
-		this.questSlotBig = base.transform.FindChild("QuestSlotBig").GetComponent<QuestSlotBig>();
+		this.questSlotBig = base.transform.Find("QuestSlotBig").GetComponent<QuestSlotBig>();
 		this.quests = this.gc.GetComponent<Quests>();
 		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
 		this.agent = this.gc.playerAgent;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.canvas = base.GetComponent<Canvas>();
-		this.blocker = base.transform.FindChild("Blocker").gameObject;
-		this.instructionText = base.transform.FindChild("InstructionText").transform;
-		this.instructionText1 = this.instructionText.FindChild("InstructionText1").GetComponent<Text>();
-		this.instructionText2 = this.instructionText.FindChild("InstructionText2").GetComponent<Text>();
-		this.instructionText3 = this.instructionText.FindChild("InstructionText3").GetComponent<Text>();
-		this.instructionTextImage1 = this.instructionText.FindChild("InstructionTextImage1").GetComponent<Image>();
-		this.instructionTextImage2 = this.instructionText.FindChild("InstructionTextImage2").GetComponent<Image>();
-		this.instructionTextImage3 = this.instructionText.FindChild("InstructionTextImage3").GetComponent<Image>();
-		this.levelNumtr = base.transform.FindChild("LevelNumText").transform;
-		this.levelNumText = this.levelNumtr.transform.FindChild("Text").GetComponent<Text>();
+		this.blocker = base.transform.Find("Blocker").gameObject;
+		this.instructionText = base.transform.Find("InstructionText").transform;
+		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
+		this.instructionText2 = this.instructionText.Find("InstructionText2").GetComponent<Text>();
+		this.instructionText3 = this.instructionText.Find("InstructionText3").GetComponent<Text>();
+		this.instructionTextImage1 = this.instructionText.Find("InstructionTextImage1").GetComponent<Image>();
+		this.instructionTextImage2 = this.instructionText.Find("InstructionTextImage2").GetComponent<Image>();
+		this.instructionTextImage3 = this.instructionText.Find("InstructionTextImage3").GetComponent<Image>();
+		this.levelNumtr = base.transform.Find("LevelNumText").transform;
+		this.levelNumText = this.levelNumtr.transform.Find("Text").GetComponent<Text>();
 	}
 
 	public void SetupInstructionText()
@@ -358,7 +358,7 @@ public class QuestSheet : MonoBehaviour
 				}
 				else if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.cancelStr[this.lastOpenedByPlayer.isPlayer - 1], this.lastOpenedByPlayer))
 				{
-					if (this.lastOpenedByPlayer.mainGUI.curSelected != this.questSlot[0].transform.FindChild("FakeSlot").GetComponent<Selectable>())
+					if (this.lastOpenedByPlayer.mainGUI.curSelected != this.questSlot[0].transform.Find("FakeSlot").GetComponent<Selectable>())
 					{
 						this.gc.playerAgent.mainGUI.invInterface.HideTooltip();
 						this.lastOpenedByPlayer.mainGUI.curSelected = this.questSlot[0].fakeSlot.GetComponent<Selectable>();

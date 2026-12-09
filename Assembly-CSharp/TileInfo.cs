@@ -56,6 +56,8 @@ public class TileInfo : MonoBehaviour
 
 	public List<Vector2> changedLakeColorTiles = new List<Vector2>();
 
+	public List<byte> changedLakeColor = new List<byte>();
+
 	public List<Vector2> oilTiles = new List<Vector2>();
 
 	public List<Vector2> waterTiles = new List<Vector2>();
@@ -1242,7 +1244,7 @@ public class TileInfo : MonoBehaviour
 				{
 					try
 					{
-						SpriteRenderer component = collider2D4.transform.FindChild("LightObstacle").GetComponent<SpriteRenderer>();
+						SpriteRenderer component = collider2D4.transform.Find("LightObstacle").GetComponent<SpriteRenderer>();
 						component.sprite = this.LightObstacleNearDoor;
 						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - 0.16f, component.transform.position.z);
 					}
@@ -2130,7 +2132,7 @@ public class TileInfo : MonoBehaviour
 		{
 			num2 = 159;
 		}
-		return this.tilemapFloors.GetTile(num, num2, 0) > 0;
+		return this.tilemapFloors.GetTile(num, num2, 0) > 0 || this.tileArray[num, num2].floorMaterial == "ClearFloor";
 	}
 
 	public GameObject IsOverlapping(Vector2 pos, string myTag)
@@ -2491,11 +2493,19 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID && !includeOwned)
+			else if (tileData.owner == 88 && searcher.ownerID == 0)
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk && !includeOwned)
+			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
 			{
 				flag = true;
 			}
@@ -2775,11 +2785,19 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			else if (tileData.owner == 88 && searcher.ownerID == 0)
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
 			{
 				flag = true;
 			}
@@ -2831,6 +2849,11 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindWanderLocation(Agent searcher)
 	{
+		return this.FindWanderLocation(searcher, false);
+	}
+
+	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors)
+	{
 		searcher.finalDestObject = null;
 		bool flag = false;
 		if (searcher.brain.Goals[0].SubGoals.Count > 0 && searcher.brain.Goals[0].SubGoals[0].goalName == "Search")
@@ -2838,7 +2861,7 @@ public class TileInfo : MonoBehaviour
 			flag = true;
 		}
 		bool flag2 = false;
-		if (this.gc.levelFeeling == "HarmAtIntervals")
+		if (this.gc.levelFeeling == "HarmAtIntervals" || mustStayIndoors)
 		{
 			flag2 = true;
 		}
@@ -2869,11 +2892,19 @@ public class TileInfo : MonoBehaviour
 			{
 				flag3 = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			else if (tileData.owner == 88 && searcher.ownerID == 0)
 			{
 				flag3 = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+			{
+				flag3 = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+			{
+				flag3 = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
 			{
 				flag3 = true;
 			}
@@ -3024,11 +3055,19 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			else if (tileData.owner == 88 && searcher.ownerID == 0)
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
 			{
 				flag = true;
 			}
@@ -3099,11 +3138,19 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner != searcher.ownerID)
+			else if (tileData.owner == 88 && searcher.ownerID == 0)
 			{
 				flag = true;
 			}
-			else if (tileData.owner > 0 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+			{
+				flag = true;
+			}
+			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
 			{
 				flag = true;
 			}
@@ -3334,6 +3381,7 @@ public class TileInfo : MonoBehaviour
 			return false;
 		}
 		ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(pos, null, "Bush");
+		objectReal.NetworknoLight = true;
 		return true;
 	}
 

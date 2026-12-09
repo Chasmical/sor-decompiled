@@ -96,21 +96,21 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		this.selectable = base.GetComponent<Selectable>();
 		this.button = base.GetComponent<Button>();
 		this.image = base.GetComponent<Image>();
-		this.myText = base.transform.FindChild("Text").GetComponent<Text>();
+		this.myText = base.transform.Find("Text").GetComponent<Text>();
 		this.myRect = base.GetComponent<RectTransform>();
 		this.myTextRect = this.myText.GetComponent<RectTransform>();
-		this.buttonEdgesRect = base.transform.FindChild("ButtonEdges").GetComponent<RectTransform>();
-		if (base.transform.FindChild("ButtonEdges2"))
+		this.buttonEdgesRect = base.transform.Find("ButtonEdges").GetComponent<RectTransform>();
+		if (base.transform.Find("ButtonEdges2"))
 		{
-			this.buttonEdges2Rect = base.transform.FindChild("ButtonEdges2").GetComponent<RectTransform>();
-			this.buttonEdges2Image = base.transform.FindChild("ButtonEdges2").GetComponent<Image>();
+			this.buttonEdges2Rect = base.transform.Find("ButtonEdges2").GetComponent<RectTransform>();
+			this.buttonEdges2Image = base.transform.Find("ButtonEdges2").GetComponent<Image>();
 		}
 		else
 		{
 			this.buttonEdges2Rect = null;
 			this.buttonEdges2Image = null;
 		}
-		this.buttonEdgesImage = base.transform.FindChild("ButtonEdges").GetComponent<Image>();
+		this.buttonEdgesImage = base.transform.Find("ButtonEdges").GetComponent<Image>();
 		this.solidObjectButton = Resources.Load<Sprite>("SolidObjectButton");
 		this.solidObjectButton2 = Resources.Load<Sprite>("SolidObjectButton2");
 		this.solidObjectButton3 = Resources.Load<Sprite>("SolidObjectButton3");

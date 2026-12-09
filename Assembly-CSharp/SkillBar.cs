@@ -66,22 +66,22 @@ public class SkillBar : MonoBehaviour
 	public void RealAwake()
 	{
 		this.gc = GameController.gameController;
-		this.skillBarStaticImage = base.transform.FindChild("SkillBarStatic").GetComponent<Image>();
+		this.skillBarStaticImage = base.transform.Find("SkillBarStatic").GetComponent<Image>();
 		this.skillBarStaticColor = this.skillBarStaticImage.color;
-		this.skillBarDynamic = base.transform.FindChild("SkillBarDynamic").gameObject;
-		this.skillBarDynamicImage = base.transform.FindChild("SkillBarDynamic").GetComponent<Image>();
+		this.skillBarDynamic = base.transform.Find("SkillBarDynamic").gameObject;
+		this.skillBarDynamicImage = base.transform.Find("SkillBarDynamic").GetComponent<Image>();
 		this.skillBarDynamicColor = this.skillBarDynamicImage.color;
 		this.dTr = this.skillBarDynamic.transform;
-		this.skillText = base.transform.FindChild("SkillBarText").GetComponent<Text>();
-		this.skillBarLevelNum = base.transform.parent.transform.FindChild("SkillBarLevelNum").GetComponent<Text>();
-		this.skillBarDynamicText = base.transform.FindChild("SkillBarDynamicTextHolder").transform.FindChild("SkillBarDynamicText").transform.FindChild("Text").GetComponent<Text>();
+		this.skillText = base.transform.Find("SkillBarText").GetComponent<Text>();
+		this.skillBarLevelNum = base.transform.parent.transform.Find("SkillBarLevelNum").GetComponent<Text>();
+		this.skillBarDynamicText = base.transform.Find("SkillBarDynamicTextHolder").transform.Find("SkillBarDynamicText").transform.Find("Text").GetComponent<Text>();
 		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.face = base.transform.GetChild(0).gameObject;
 		this.agent.skillBar = this;
 		this.skillBarYellowSprite = Resources.Load<Sprite>("SkillBarYellow");
 		this.skillBarOrangeSprite = Resources.Load<Sprite>("HealthBarOrange");
 		this.skillBarRedSprite = Resources.Load<Sprite>("SkillBarRed");
-		this.animator = base.transform.FindChild("SkillBarDynamicTextHolder").transform.FindChild("SkillBarDynamicText").GetComponent<Animator>();
+		this.animator = base.transform.Find("SkillBarDynamicTextHolder").transform.Find("SkillBarDynamicText").GetComponent<Animator>();
 		if (this.agent.isPlayer == 2)
 		{
 			this.skillBarDynamicText.alignment = TextAnchor.UpperRight;

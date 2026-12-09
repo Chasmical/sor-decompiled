@@ -253,6 +253,7 @@
     <Compile Include="GoalWalkToExit.cs" />
     <Compile Include="GoalWander.cs" />
     <Compile Include="GoalWanderFar.cs" />
+    <Compile Include="GoalWanderInOwnedProperty.cs" />
     <Compile Include="Google2u\AgentNameDB.cs" />
     <Compile Include="Google2u\AgentNameDBRow.cs" />
     <Compile Include="Google2u\DescriptionNameDB.cs" />

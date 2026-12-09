@@ -1215,21 +1215,31 @@ public class Movement : MonoBehaviour
 
 	public bool HasShotLineGlassWall(PlayfieldObject playfieldObject)
 	{
+		return this.HasShotLineGlassWall(playfieldObject, 0f);
+	}
+
+	public bool HasShotLineGlassWall(PlayfieldObject playfieldObject, float yOffset)
+	{
 		GameObject gameObject = playfieldObject.gameObject;
 		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
 		{
 			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
 		Vector2 vector = playfieldObject.transform.position - this.tr.position;
-		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskGlassWall);
-		float num2 = 1000000f;
-		for (int i = 0; i < num; i++)
+		float num = 10f;
+		if (this.agent != null)
+		{
+			num = this.agent.LOSRange;
+		}
+		int num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, num, this.myLayerMaskGlassWall);
+		float num3 = Vector2.Distance(this.tr.position, gameObject.transform.position);
+		for (int i = 0; i < num2; i++)
 		{
 			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
 			this.myCollider = raycastHit2D.collider;
-			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2 && this.myCollider.name.Contains("Glass"))
+			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num3 && this.myCollider.name.Contains("Glass"))
 			{
-				num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
+				num3 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 				return false;
 			}
 		}
@@ -1365,6 +1375,10 @@ public class Movement : MonoBehaviour
 		}
 		if (this.agent.jumped)
 		{
+			if (this.agent.bouncy || this.agent.melee.attackAnimPlaying)
+			{
+				this.agent.jumpSpeed = 0f;
+			}
 			this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
 			this.agent.tr.eulerAngles = this.agent.jumpEuler;
 			return;
@@ -1438,6 +1452,10 @@ public class Movement : MonoBehaviour
 				this.agent.walking = true;
 			}
 		}
+		if (this.agent.confused)
+		{
+			vector = new Vector2(-vector.x, -vector.y);
+		}
 		if (this.agent.walking && !this.agent.jumped)
 		{
 			this.agent.jumpDirection = vector;
@@ -1445,7 +1463,7 @@ public class Movement : MonoBehaviour
 			{
 				this.agent.jumpSpeed = 54f;
 			}
-			else if (this.agent.bouncy)
+			else if (this.agent.bouncy || this.agent.melee.attackAnimPlaying)
 			{
 				this.agent.jumpSpeed = 0f;
 			}
@@ -1463,10 +1481,6 @@ public class Movement : MonoBehaviour
 				}
 			}
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
-		}
-		if (this.agent.confused)
-		{
-			vector = new Vector2(-vector.x, -vector.y);
 		}
 		if (this.agent.melee.canMove)
 		{

@@ -9,8 +9,6 @@ public class Barbecue : ObjectReal
 	protected override void Awake()
 	{
 		base.Awake();
-		base.NetworknoLight = true;
-		this.bulletsCanPass = true;
 		base.Networkinteractable = false;
 		base.NetworkdamageThreshold = 15;
 		this.pickUppable = true;
@@ -18,6 +16,7 @@ public class Barbecue : ObjectReal
 		base.NetworkfireProof = false;
 		this.fireDoesntDamage = true;
 		this.canStartFireInObject = true;
+		this.customShadow = true;
 	}
 
 	public override void StartFireInObject()

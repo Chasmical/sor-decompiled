@@ -426,7 +426,7 @@ public class SpawnerMain : MonoBehaviour
 		component2.SetupInterests();
 		if (!multPlayer)
 		{
-			global::UnityEngine.Object.Destroy(component.transform.FindChild("InteractionHelper").gameObject);
+			global::UnityEngine.Object.Destroy(component.transform.Find("InteractionHelper").gameObject);
 		}
 		component.agentID = this.gc.agentCount++;
 		if (fromPreviousLevel == 0 && !multPlayer)
@@ -912,7 +912,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet.spr.GetComponent<MeshRenderer>().enabled = true;
 				if (bullet.lightTemp != null)
 				{
-					bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+					bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
 				}
 				if (bullet.lightReal != null)
 				{
@@ -928,7 +928,7 @@ public class SpawnerMain : MonoBehaviour
 				bullet.spr.GetComponent<MeshRenderer>().enabled = false;
 				if (bullet.lightTemp != null)
 				{
-					bullet.lightTemp.tr.FindChild("LightFancy").GetComponent<MeshRenderer>().enabled = false;
+					bullet.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = false;
 				}
 				if (bullet.lightReal != null)
 				{
@@ -1429,7 +1429,13 @@ public class SpawnerMain : MonoBehaviour
 	public void SpawnItemSprite(InvItem item, tk2dSprite itemImage, Item newItem)
 	{
 		itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
-		itemImage.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
+		try
+		{
+			itemImage.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
+		}
+		catch
+		{
+		}
 		if (item.invItemName == "Money")
 		{
 			if (item.invItemCount == 1)
@@ -1661,7 +1667,7 @@ public class SpawnerMain : MonoBehaviour
 			component2.size = new Vector2(holeScale.x * 0.64f - 0.64f, holeScale.y * 0.64f - 0.48f);
 		}
 		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
-		BoxCollider2D component3 = gameObject.transform.FindChild("HoleNoWalkZone").GetComponent<BoxCollider2D>();
+		BoxCollider2D component3 = gameObject.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
 		component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
 		component.noWalkZone = component3;
 		component.transform.parent = this.gc.holesNest.transform;
@@ -1688,7 +1694,7 @@ public class SpawnerMain : MonoBehaviour
 			component2.size = new Vector2(waterScale.x * 0.64f + 1.28f, waterScale.y * 0.64f + 0.64f);
 		}
 		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
-		BoxCollider2D component3 = gameObject.transform.FindChild("WaterNoWalkZone").GetComponent<BoxCollider2D>();
+		BoxCollider2D component3 = gameObject.transform.Find("WaterNoWalkZone").GetComponent<BoxCollider2D>();
 		component3.gameObject.SetActive(false);
 		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
@@ -1711,7 +1717,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
 		component.direction = myDir;
-		BoxCollider2D component3 = gameObject.transform.FindChild("BeltNoWalkZone").GetComponent<BoxCollider2D>();
+		BoxCollider2D component3 = gameObject.transform.Find("BeltNoWalkZone").GetComponent<BoxCollider2D>();
 		string direction = component.direction;
 		if (direction != null)
 		{
@@ -1918,6 +1924,9 @@ public class SpawnerMain : MonoBehaviour
 			case "Normal":
 				danger2.GetComponent<CircleCollider2D>().radius = 0.76f;
 				break;
+			case "Medium":
+				danger2.GetComponent<CircleCollider2D>().radius = 1f;
+				break;
 			case "Large":
 				danger2.GetComponent<CircleCollider2D>().radius = 1.6f;
 				break;
@@ -2111,7 +2120,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (playfieldObject.playfieldObjectType == "Agent")
 			{
-				component.tr.SetParent(playfieldObject.tr.GetChild(0).transform.FindChild("AgentSprite").transform);
+				component.tr.SetParent(playfieldObject.tr.GetChild(0).transform.Find("AgentSprite").transform);
 			}
 			else
 			{
@@ -2150,7 +2159,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				if (lightType == "Item")
 				{
-					lightTemp.tr.SetParent(playfieldObject.tr.FindChild("ItemImage").transform.FindChild("RealImage").transform);
+					lightTemp.tr.SetParent(playfieldObject.tr.Find("ItemImage").transform.Find("RealImage").transform);
 				}
 				else
 				{

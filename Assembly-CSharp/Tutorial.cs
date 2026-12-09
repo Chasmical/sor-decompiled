@@ -97,13 +97,13 @@ public class Tutorial : MonoBehaviour
 	{
 		if (boxType == "Small")
 		{
-			this.gc.dialogueBox = this.gc.mainGUI.transform.FindChild("DialogueBox2").GetComponent<DialogueBox>();
+			this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox2").GetComponent<DialogueBox>();
 			this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
 			this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
 		}
 		else
 		{
-			this.gc.dialogueBox = this.gc.mainGUI.transform.FindChild("DialogueBox").GetComponent<DialogueBox>();
+			this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox").GetComponent<DialogueBox>();
 			this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
 			this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
 		}
@@ -250,7 +250,7 @@ public class Tutorial : MonoBehaviour
 	public IEnumerator BlackScreenDialogue2()
 	{
 		this.gc.cinematics.cameraFocus = this.gc.playerAgent.tr;
-		Text introText = this.gc.mainGUI.transform.FindChild("IntroText").GetComponent<Text>();
+		Text introText = this.gc.mainGUI.transform.Find("IntroText").GetComponent<Text>();
 		introText.gameObject.SetActive(true);
 		introText.text = "tinyBuild Presents";
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
@@ -339,14 +339,14 @@ public class Tutorial : MonoBehaviour
 		}
 		this.gc.audioHandler.MusicPlay();
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
-		this.gc.mainGUI.transform.FindChild("AnimatedLogo").gameObject.SetActive(true);
-		this.gc.mainGUI.transform.FindChild("AnimatedLogo").GetComponent<Animator>().Play("AnimatedLogo", 0, 0f);
+		this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(true);
+		this.gc.mainGUI.transform.Find("AnimatedLogo").GetComponent<Animator>().Play("AnimatedLogo", 0, 0f);
 		yield break;
 	}
 
 	public void LogoFinished()
 	{
-		this.gc.mainGUI.transform.FindChild("AnimatedLogo").gameObject.SetActive(false);
+		this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(false);
 		base.StartCoroutine(this.LogoFinished2());
 	}
 

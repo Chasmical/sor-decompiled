@@ -89,7 +89,7 @@ public class Elevator : ObjectReal
 					}
 					else
 					{
-						this.gc.playerAgent.objectMult.CallCmdForceShowCharacterSelect();
+						this.gc.playerAgent.objectMult.CallCmdForceShowCharacterSelect(string.Empty);
 					}
 				}
 			}

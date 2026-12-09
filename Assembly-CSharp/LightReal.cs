@@ -29,6 +29,8 @@ public class LightReal : MonoBehaviour
 
 	public LightSprite fancyLight;
 
+	public Sprite pointLightSpecial;
+
 	public int startingChunk;
 
 	public Color lightReal2Color;

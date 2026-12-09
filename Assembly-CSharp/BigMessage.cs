@@ -31,19 +31,19 @@ public class BigMessage : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		this.myText = base.transform.FindChild("Text").GetComponent<Text>();
-		this.myImage = base.transform.FindChild("Image").GetComponent<Image>();
+		this.myText = base.transform.Find("Text").GetComponent<Text>();
+		this.myImage = base.transform.Find("Image").GetComponent<Image>();
 		this.myText.text = string.Empty;
-		this.instructionText = base.transform.FindChild("InstructionText").transform;
-		this.instructionText1 = this.instructionText.FindChild("InstructionText1").GetComponent<Text>();
-		this.instructionTextImage1 = this.instructionText.FindChild("InstructionTextImage1").GetComponent<Image>();
+		this.instructionText = base.transform.Find("InstructionText").transform;
+		this.instructionText1 = this.instructionText.Find("InstructionText1").GetComponent<Text>();
+		this.instructionTextImage1 = this.instructionText.Find("InstructionTextImage1").GetComponent<Image>();
 	}
 
 	public void RealStart()
 	{
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
-		this.backgroundImage = base.transform.FindChild("Background").GetComponent<Image>();
-		this.panelEdges = base.transform.FindChild("PanelEdges").GetComponent<Image>();
+		this.backgroundImage = base.transform.Find("Background").GetComponent<Image>();
+		this.panelEdges = base.transform.Find("PanelEdges").GetComponent<Image>();
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
 			ControllerMap firstMapInCategory = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Keyboard, 0, "Keyboard");

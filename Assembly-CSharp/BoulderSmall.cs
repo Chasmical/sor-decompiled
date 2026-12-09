@@ -15,6 +15,7 @@ public class BoulderSmall : ObjectReal
 		base.NetworkfireProof = true;
 		this.lightAlpha = 64;
 		this.simpleObject = true;
+		base.NetworkcantMakeFollowersAttack = true;
 	}
 
 	protected override void Start()
@@ -26,6 +27,8 @@ public class BoulderSmall : ObjectReal
 		}
 		this.objectCollider.size = new Vector2(0.4f, 0.2f);
 		this.objectCollider.offset = new Vector2(0f, 0.12f);
+		this.objectHitbox.size = new Vector2(0.56f, 0.56f);
+		this.objectHitbox.offset = new Vector2(0f, 0f);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

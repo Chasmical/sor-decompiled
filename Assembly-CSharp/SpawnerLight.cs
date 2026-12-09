@@ -26,6 +26,10 @@ public class SpawnerLight : Spawner
 
 	private Color32 cyanColor;
 
+	private Color32 greenColor;
+
+	private Color32 cyanGreenColor;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -45,6 +49,8 @@ public class SpawnerLight : Spawner
 		this.purpleColor = new Color32(111, 0, 159, 200);
 		this.blueColor = new Color32(62, 62, byte.MaxValue, 200);
 		this.cyanColor = new Color32(0, 113, 159, 200);
+		this.greenColor = new Color32(0, 159, 60, 200);
+		this.cyanGreenColor = new Color32(0, 180, 143, 200);
 		if (!this.gc.serverPlayer)
 		{
 			this.spawned = true;
@@ -106,6 +112,12 @@ public class SpawnerLight : Spawner
 				break;
 			case "CyanLight":
 				component.lightReal2Color = this.cyanColor;
+				break;
+			case "GreenLight":
+				component.lightReal2Color = this.greenColor;
+				break;
+			case "CyanGreenLight":
+				component.lightReal2Color = this.cyanGreenColor;
 				break;
 			case "LabLight":
 				component.lightReal2Color = this.labColor;

@@ -56,8 +56,8 @@ public class SawBlade : ObjectReal
 		base.NetworkhazardDamage = 10;
 		base.NetworkdamageThreshold = 30;
 		this.noInterest = true;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		if (this.gc.serverPlayer)
 		{
@@ -67,8 +67,8 @@ public class SawBlade : ObjectReal
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
 		this.animates = true;
-		this.objectCollider = this.tr.FindChild("ObjectColliderChild").GetComponent<BoxCollider2D>();
-		this.sawBladeTrack = this.tr.FindChild("SawBladeTrack").transform;
+		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.sawBladeTrack = this.tr.Find("SawBladeTrack").transform;
 		if (this.gc.levelTheme != 1)
 		{
 			base.RemoveMe();
@@ -333,9 +333,9 @@ public class SawBlade : ObjectReal
 		base.Interact(agent);
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (myAction == "StartMoving")

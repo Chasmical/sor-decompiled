@@ -275,6 +275,8 @@ public class GameController : MonoBehaviour
 
 	public List<Fire> firesList = new List<Fire>();
 
+	public List<Water> watersList = new List<Water>();
+
 	public List<ObjectInfo> objectInfoList = new List<ObjectInfo>();
 
 	public List<StatusText> statusTextList = new List<StatusText>();
@@ -622,11 +624,11 @@ public class GameController : MonoBehaviour
 		this.nonClickableGUI = GameObject.Find("NonClickableGUI").GetComponent<NonClickableGUI>();
 		if (this.demoMode)
 		{
-			this.menuGUI = this.mainGUI.transform.FindChild("DemoMenu").GetComponent<MenuGUI>();
+			this.menuGUI = this.mainGUI.transform.Find("DemoMenu").GetComponent<MenuGUI>();
 		}
 		else
 		{
-			this.menuGUI = this.mainGUI.transform.FindChild("MainMenu").GetComponent<MenuGUI>();
+			this.menuGUI = this.mainGUI.transform.Find("MainMenu").GetComponent<MenuGUI>();
 		}
 		try
 		{
@@ -675,8 +677,8 @@ public class GameController : MonoBehaviour
 		this.DialogueNames = gameObject.GetComponent<DialogueNameDB>();
 		this.DescriptionNames = gameObject.GetComponent<DescriptionNameDB>();
 		this.UnlockNames = gameObject.GetComponent<UnlockNameDB>();
-		this.movie = this.mainGUI.transform.FindChild("Movie").GetComponent<Movie>();
-		this.chatLog = this.mainGUI.transform.FindChild("Chatlog").GetComponent<Chatlog>();
+		this.movie = this.mainGUI.transform.Find("Movie").GetComponent<Movie>();
+		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		this.agentsNest = GameObject.Find("Agents");
 		this.itemsNest = GameObject.Find("Items");
 		this.wreckageNest = GameObject.Find("Wreckages");
@@ -699,10 +701,10 @@ public class GameController : MonoBehaviour
 		this.floorPenaltiesNest = GameObject.Find("FloorPenalties");
 		this.edgeColliders = GameObject.Find("EdgeColliders");
 		this.edgeColliders.SetActive(false);
-		this.objectInfoNestP1 = this.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
-		this.objectInfoNestP2 = this.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
-		this.objectInfoNestP3 = this.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
-		this.objectInfoNestP4 = this.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform.FindChild("ObjectInfoNest").gameObject;
+		this.objectInfoNestP1 = this.worldSpaceGUIP1Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
+		this.objectInfoNestP2 = this.worldSpaceGUIP2Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
+		this.objectInfoNestP3 = this.worldSpaceGUIP3Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
+		this.objectInfoNestP4 = this.worldSpaceGUIP4Tr.transform.Find("Scaler").transform.Find("ObjectInfoNest").gameObject;
 		this.questMarkerNest = GameObject.Find("QuestMarkerNest");
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
 		this.operatingBarNest = GameObject.Find("OperatingBarNest");
@@ -818,7 +820,7 @@ public class GameController : MonoBehaviour
 			this.playerAgent.inventory = this.playerAgent.GetComponent<InvDatabase>();
 			this.playerAgent.worldSpaceGUI = this.worldSpaceGUI;
 			this.mainGUI.menuGUI = this.menuGUI;
-			this.mainGUI.invInterface = this.mainGUI.transform.FindChild("Inventory").GetComponent<InvInterface>();
+			this.mainGUI.invInterface = this.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
 			this.playerControl.RealAwake();
 			this.playerControl.RealStart();
 			base.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
@@ -1153,24 +1155,24 @@ public class GameController : MonoBehaviour
 		}
 		this.playerAgent.healthBar = this.nonClickableGUI.GetComponentInChildren<HealthBar>();
 		this.playerAgent.skillBar = this.nonClickableGUI.GetComponentInChildren<SkillBar>();
-		this.playerAgent.statusEffects.myStatusEffectDisplay = this.nonClickableGUI.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
-		this.playerAgent.statusEffects.myTraitDisplay = this.nonClickableGUI.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+		this.playerAgent.statusEffects.myStatusEffectDisplay = this.nonClickableGUI.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+		this.playerAgent.statusEffects.myTraitDisplay = this.nonClickableGUI.transform.Find("TraitDisplay").GetComponent<StatusEffectDisplay>();
 		if (this.coopMode || this.fourPlayerMode)
 		{
 			this.playerAgent2.healthBar = this.nonClickableGUI2.GetComponentInChildren<HealthBar>();
 			this.playerAgent2.skillBar = this.nonClickableGUI2.GetComponentInChildren<SkillBar>();
-			this.playerAgent2.statusEffects.myStatusEffectDisplay = this.nonClickableGUI2.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
-			this.playerAgent2.statusEffects.myTraitDisplay = this.nonClickableGUI2.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+			this.playerAgent2.statusEffects.myStatusEffectDisplay = this.nonClickableGUI2.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+			this.playerAgent2.statusEffects.myTraitDisplay = this.nonClickableGUI2.transform.Find("TraitDisplay").GetComponent<StatusEffectDisplay>();
 			if (this.fourPlayerMode)
 			{
 				this.playerAgent3.healthBar = this.nonClickableGUI3.GetComponentInChildren<HealthBar>();
 				this.playerAgent3.skillBar = this.nonClickableGUI3.GetComponentInChildren<SkillBar>();
-				this.playerAgent3.statusEffects.myStatusEffectDisplay = this.nonClickableGUI3.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
-				this.playerAgent3.statusEffects.myTraitDisplay = this.nonClickableGUI3.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+				this.playerAgent3.statusEffects.myStatusEffectDisplay = this.nonClickableGUI3.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+				this.playerAgent3.statusEffects.myTraitDisplay = this.nonClickableGUI3.transform.Find("TraitDisplay").GetComponent<StatusEffectDisplay>();
 				this.playerAgent4.healthBar = this.nonClickableGUI4.GetComponentInChildren<HealthBar>();
 				this.playerAgent4.skillBar = this.nonClickableGUI4.GetComponentInChildren<SkillBar>();
-				this.playerAgent4.statusEffects.myStatusEffectDisplay = this.nonClickableGUI4.transform.FindChild("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
-				this.playerAgent4.statusEffects.myTraitDisplay = this.nonClickableGUI4.transform.FindChild("TraitDisplay").GetComponent<StatusEffectDisplay>();
+				this.playerAgent4.statusEffects.myStatusEffectDisplay = this.nonClickableGUI4.transform.Find("StatusEffectDisplay").GetComponentInChildren<StatusEffectDisplay>();
+				this.playerAgent4.statusEffects.myTraitDisplay = this.nonClickableGUI4.transform.Find("TraitDisplay").GetComponent<StatusEffectDisplay>();
 			}
 		}
 		this.playerControl.RealAwake();
@@ -1255,15 +1257,15 @@ public class GameController : MonoBehaviour
 		this.playerAgent.skillBar.RealStart();
 		if (this.coopMode)
 		{
-			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
 		}
 		if (this.fourPlayerMode)
 		{
-			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
-			this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
-			this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
+			this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
 		}
-		this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.FindChild("MoneySlot").GetComponent<MoneySlot>().RealStart();
+		this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
 		GameObject.Find("MoneySlot").GetComponent<MoneySlot>().RealStart();
 		if (this.coopMode)
 		{
@@ -1846,7 +1848,7 @@ public class GameController : MonoBehaviour
 		{
 			if (this.menuGUI.mutatorList == null)
 			{
-				this.menuGUI.mutatorList = this.menuGUI.transform.FindChild("MutatorList").GetComponent<Text>();
+				this.menuGUI.mutatorList = this.menuGUI.transform.Find("MutatorList").GetComponent<Text>();
 			}
 			this.menuGUI.mutatorList.text = string.Empty;
 		}

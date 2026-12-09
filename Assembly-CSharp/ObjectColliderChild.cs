@@ -8,6 +8,10 @@ public class ObjectColliderChild : MonoBehaviour
 	private void Awake()
 	{
 		this.myObjectReal = base.transform.parent.GetComponent<ObjectReal>();
+		if (this.myObjectReal == null && base.transform.parent.transform.parent != null)
+		{
+			this.myObjectReal = base.transform.parent.transform.parent.GetComponent<ObjectReal>();
+		}
 	}
 
 	private void OnCollisionEnter2D(Collision2D other)
@@ -20,10 +24,7 @@ public class ObjectColliderChild : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (this.myObjectReal.danger == null)
-		{
-			this.myObjectReal.CollisionEnter(other, true);
-		}
+		this.myObjectReal.CollisionEnter(other, true);
 	}
 
 	private void OnCollisionStay2D(Collision2D other)
@@ -33,10 +34,7 @@ public class ObjectColliderChild : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (this.myObjectReal.danger == null)
-		{
-			this.myObjectReal.CollisionStay(other, true);
-		}
+		this.myObjectReal.CollisionStay(other, true);
 	}
 
 	private void OnCollisionExit2D(Collision2D other)
@@ -46,10 +44,7 @@ public class ObjectColliderChild : MonoBehaviour
 
 	private void OnTriggerExit2D(Collider2D other)
 	{
-		if (this.myObjectReal.danger == null)
-		{
-			this.myObjectReal.CollisionExit(other, true);
-		}
+		this.myObjectReal.CollisionExit(other, true);
 	}
 
 	private void Update()

@@ -68,8 +68,8 @@ public class FireSpewer : ObjectReal
 		base.NetworkfireProof = true;
 		this.noInterest = true;
 		this.attachedToWall = true;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.state0Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
@@ -456,9 +456,9 @@ public class FireSpewer : ObjectReal
 		base.Interact(agent);
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (myAction == "StartMoving")

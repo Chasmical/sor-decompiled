@@ -45,10 +45,10 @@ public class FeedbackForm : MonoBehaviour
 
 	public void JustOpened()
 	{
-		this.feedbackStatus = base.transform.FindChild("FeedbackStatus").GetComponent<Text>();
+		this.feedbackStatus = base.transform.Find("FeedbackStatus").GetComponent<Text>();
 		this.feedbackName = base.transform.Find("FeedbackName").GetComponent<InputField>();
 		this.feedbackEmail = base.transform.Find("FeedbackEmail").GetComponent<InputField>();
-		this.feedbackText = base.transform.FindChild("Scroll View").transform.FindChild("Viewport").transform.Find("FeedbackInput").GetComponent<InputField>();
+		this.feedbackText = base.transform.Find("Scroll View").transform.Find("Viewport").transform.Find("FeedbackInput").GetComponent<InputField>();
 		this.sendButton = base.transform.Find("FeedbackSendButton").GetComponent<Button>();
 		this.closeButton = base.transform.Find("FeedbackCloseButton").GetComponent<Button>();
 		this.sendButton.interactable = true;

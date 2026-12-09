@@ -18,6 +18,10 @@ public class SpawnerFloor : Spawner
 
 	public override void spawn(string floorName)
 	{
+		if (this.gc.levelTheme == 2 && floorName == "FirePit")
+		{
+			floorName = "Hole";
+		}
 		float x = base.transform.gameObject.GetComponent<Renderer>().bounds.min.x;
 		float x2 = base.transform.gameObject.GetComponent<Renderer>().bounds.max.x;
 		float y = base.transform.gameObject.GetComponent<Renderer>().bounds.min.y;
@@ -121,7 +125,7 @@ public class SpawnerFloor : Spawner
 					num5 = 756;
 					break;
 				case "Hole":
-					if (this.gc.levelTheme != 1)
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -144,7 +148,7 @@ public class SpawnerFloor : Spawner
 					break;
 				}
 				case "ConveyorBelt":
-					if (this.gc.levelTheme != 1)
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -167,7 +171,7 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					break;
 				}
-				IL_06CF:
+				IL_0719:
 				if (floorName == "ClearFloor")
 				{
 					this.ownedByID = 88;
@@ -191,7 +195,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_06CF;
+				goto IL_0719;
 			}
 		}
 		this.spawned = true;
@@ -224,26 +228,26 @@ public class SpawnerFloor : Spawner
 					if (text == "N")
 					{
 						text2 = "N";
-						goto IL_0A32;
+						goto IL_0A7C;
 					}
 					if (text == "S")
 					{
 						text2 = "S";
-						goto IL_0A32;
+						goto IL_0A7C;
 					}
 					if (text == "E")
 					{
 						text2 = "E";
-						goto IL_0A32;
+						goto IL_0A7C;
 					}
 					if (text == "W")
 					{
 						text2 = "W";
-						goto IL_0A32;
+						goto IL_0A7C;
 					}
 				}
 				text2 = "S";
-				IL_0A32:
+				IL_0A7C:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -15,6 +16,9 @@ public class Computer : ObjectReal
 	private bool justTurnedOnSecuritySystem;
 
 	public bool openedTutorialDoor;
+
+	[SyncVar]
+	public bool canPoison;
 
 	private float animationCountdown;
 
@@ -34,6 +38,23 @@ public class Computer : ObjectReal
 		{
 			base.Networkinteractable = false;
 		}
+		if (this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.DetermineIfCanPoison());
+		}
+	}
+
+	private IEnumerator DetermineIfCanPoison()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if ((this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory") && this.gc.watersList.Count > 0 && this.gc.levelTheme == 2)
+		{
+			this.NetworkcanPoison = true;
+		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)
@@ -118,6 +139,10 @@ public class Computer : ObjectReal
 					break;
 				}
 			}
+		}
+		if (this.canPoison)
+		{
+			this.buttons.Add("PoisonWater");
 		}
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair3 in this.gc.objectRealDic)
 		{
@@ -209,6 +234,10 @@ public class Computer : ObjectReal
 			return;
 		case "CloseDoors":
 			this.CloseDoors(this.interactingAgent);
+			base.RefreshButtons();
+			return;
+		case "PoisonWater":
+			this.PoisonWater(this.interactingAgent);
 			base.RefreshButtons();
 			return;
 		case "ReleaseGas":
@@ -306,6 +335,59 @@ public class Computer : ObjectReal
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoors");
 		}
+	}
+
+	public void PoisonWater(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			foreach (Water water in this.gc.watersList)
+			{
+				if (!water.effectContents.Contains("Poisoned") && !water.syringeContents.Contains("Poisoned"))
+				{
+					if (water.waterTiles.Count == 0)
+					{
+						water.SpreadPoisonStart(null, false);
+					}
+					water.effectContents.Add("Poisoned");
+					water.poisonedWholeLevel = true;
+				}
+			}
+			for (int i = 0; i < this.gc.loadLevel.levelSizeAxis * 16; i++)
+			{
+				for (int j = 0; j < this.gc.loadLevel.levelSizeAxis * 16; j++)
+				{
+					int tile = this.gc.tileInfo.tilemapFloors4.GetTile(i, j, 0);
+					if (tile >= 688 && tile <= 711)
+					{
+						this.gc.tileInfo.tilemapFloors4.SetTile(i, j, 0, this.gc.tileInfo.tilemapFloors4.GetTile(i, j, 0) + 112);
+						bool flag = false;
+						for (int k = 0; k < this.gc.tileInfo.changedLakeColorTiles.Count; k++)
+						{
+							if (this.gc.tileInfo.changedLakeColorTiles[k].x == (float)i && this.gc.tileInfo.changedLakeColorTiles[k].y == (float)j)
+							{
+								this.gc.tileInfo.changedLakeColor[k] = 2;
+								flag = true;
+								break;
+							}
+						}
+						if (!flag)
+						{
+							this.gc.tileInfo.changedLakeColorTiles.Add(new Vector2((float)i, (float)j));
+							this.gc.tileInfo.changedLakeColor.Add(2);
+						}
+					}
+				}
+			}
+			this.gc.playerAgent.objectMult.ChangeLakeColor2();
+			this.gc.tileInfo.tilemapFloors4.Build();
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "PoisonWater");
+		}
+		this.NetworkcanPoison = false;
 	}
 
 	public void ReleaseGas(Agent causerAgent)
@@ -431,23 +513,24 @@ public class Computer : ObjectReal
 		yield break;
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (Computer.<>f__switch$map4F == null)
 			{
-				Computer.<>f__switch$map4F = new Dictionary<string, int>(8)
+				Computer.<>f__switch$map4F = new Dictionary<string, int>(9)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
-					{ "ReleaseGas", 2 },
-					{ "OpenTrapDoors", 3 },
-					{ "OperateCrushers", 4 },
-					{ "TurnOffSecuritySystem", 5 },
-					{ "TurnOnSecuritySystem", 6 },
-					{ "UnlockSafe", 7 }
+					{ "PoisonWater", 2 },
+					{ "ReleaseGas", 3 },
+					{ "OpenTrapDoors", 4 },
+					{ "OperateCrushers", 5 },
+					{ "TurnOffSecuritySystem", 6 },
+					{ "TurnOnSecuritySystem", 7 },
+					{ "UnlockSafe", 8 }
 				};
 			}
 			int num;
@@ -462,21 +545,24 @@ public class Computer : ObjectReal
 					this.CloseDoors(causerAgent);
 					break;
 				case 2:
-					this.ReleaseGas(causerAgent);
+					this.PoisonWater(causerAgent);
 					break;
 				case 3:
-					this.OpenTrapDoors(causerAgent);
+					this.ReleaseGas(causerAgent);
 					break;
 				case 4:
-					this.OperateCrushers(causerAgent);
+					this.OpenTrapDoors(causerAgent);
 					break;
 				case 5:
-					this.TurnOffSecuritySystem(causerAgent);
+					this.OperateCrushers(causerAgent);
 					break;
 				case 6:
-					this.TurnOnSecuritySystem(causerAgent);
+					this.TurnOffSecuritySystem(causerAgent);
 					break;
 				case 7:
+					this.TurnOnSecuritySystem(causerAgent);
+					break;
+				case 8:
 					this.UnlockSafe(causerAgent);
 					break;
 				}
@@ -579,15 +665,56 @@ public class Computer : ObjectReal
 	{
 	}
 
+	public bool NetworkcanPoison
+	{
+		get
+		{
+			return this.canPoison;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.canPoison, 1048576U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
+		if (forceAll)
+		{
+			writer.Write(this.canPoison);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.canPoison);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.canPoison = reader.ReadBoolean();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1048576) != 0)
+		{
+			this.canPoison = reader.ReadBoolean();
+		}
 	}
 }

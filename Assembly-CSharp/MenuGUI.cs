@@ -354,77 +354,77 @@ public class MenuGUI : MonoBehaviour
 			base.StartCoroutine(this.StartDemoInitial());
 		}
 		this.forNow = false;
-		this.startNewGame = base.transform.FindChild("StartNewGame").gameObject;
-		this.readThis = base.transform.FindChild("ReadThis").gameObject;
-		this.feedbackInfo = base.transform.FindChild("FeedbackInfo").gameObject;
-		this.settings = base.transform.FindChild("Settings").gameObject;
-		this.settingsContent = this.settings.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
+		this.startNewGame = base.transform.Find("StartNewGame").gameObject;
+		this.readThis = base.transform.Find("ReadThis").gameObject;
+		this.feedbackInfo = base.transform.Find("FeedbackInfo").gameObject;
+		this.settings = base.transform.Find("Settings").gameObject;
+		this.settingsContent = this.settings.transform.Find("ScrollView").transform.Find("Content").gameObject;
 		if (!this.gc.demoMode)
 		{
-			this.gameStartMenu = base.transform.FindChild("GameStartMenu").gameObject;
-			this.gameStartMenuContent = this.gameStartMenu.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.dailyRunScreen = base.transform.FindChild("DailyRunScreen").gameObject;
-			this.dailyRunScreenContent = this.dailyRunScreen.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.multiplayerMenu = base.transform.FindChild("MultiplayerMenu").gameObject;
-			this.multiplayerMenuContent = this.multiplayerMenu.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.multiplayerHost = base.transform.FindChild("MultiplayerHost").gameObject;
-			this.multiplayerHostContent = this.multiplayerHost.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.multiplayerJoin = base.transform.FindChild("MultiplayerJoin").gameObject;
-			this.multiplayerJoinContent = this.multiplayerJoin.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.multiplayerLAN = base.transform.FindChild("MultiplayerLAN").gameObject;
-			this.multiplayerLANContent = this.multiplayerLAN.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.multiplayerSettings = base.transform.FindChild("MultiplayerSettings").gameObject;
-			this.multiplayerSettingsContent = this.multiplayerSettings.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.gameBrowser = this.multiplayerJoinContent.transform.FindChild("GameBrowser").gameObject;
-			this.gameBrowserContent = this.gameBrowser.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-			this.gameBrowserMessage = this.gameBrowser.transform.FindChild("GameBrowserMessage").GetComponent<Text>();
-			this.multBetaNotification = base.transform.FindChild("MultBetaNotification").gameObject;
-			this.passwordEntry = base.transform.FindChild("PasswordEntry").gameObject;
-			this.connecting = base.transform.FindChild("Connecting").gameObject;
-			this.firstLanguageSelect = base.transform.FindChild("FirstLanguageSelect").gameObject;
-			this.mailingList = base.transform.FindChild("MailingList").transform.FindChild("MailChimpBlob").GetComponent<MailingList>();
-			this.twitchSignIn = base.transform.FindChild("TwitchSignIn").gameObject;
-			this.firstGraphicsSelect = base.transform.FindChild("FirstGraphicsSelect").gameObject;
-			this.nuggetSlot = base.transform.FindChild("NuggetSlot").gameObject;
-			this.mutatorList = base.transform.FindChild("MutatorList").GetComponent<Text>();
+			this.gameStartMenu = base.transform.Find("GameStartMenu").gameObject;
+			this.gameStartMenuContent = this.gameStartMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.dailyRunScreen = base.transform.Find("DailyRunScreen").gameObject;
+			this.dailyRunScreenContent = this.dailyRunScreen.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.multiplayerMenu = base.transform.Find("MultiplayerMenu").gameObject;
+			this.multiplayerMenuContent = this.multiplayerMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.multiplayerHost = base.transform.Find("MultiplayerHost").gameObject;
+			this.multiplayerHostContent = this.multiplayerHost.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.multiplayerJoin = base.transform.Find("MultiplayerJoin").gameObject;
+			this.multiplayerJoinContent = this.multiplayerJoin.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.multiplayerLAN = base.transform.Find("MultiplayerLAN").gameObject;
+			this.multiplayerLANContent = this.multiplayerLAN.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.multiplayerSettings = base.transform.Find("MultiplayerSettings").gameObject;
+			this.multiplayerSettingsContent = this.multiplayerSettings.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.gameBrowser = this.multiplayerJoinContent.transform.Find("GameBrowser").gameObject;
+			this.gameBrowserContent = this.gameBrowser.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.gameBrowserMessage = this.gameBrowser.transform.Find("GameBrowserMessage").GetComponent<Text>();
+			this.multBetaNotification = base.transform.Find("MultBetaNotification").gameObject;
+			this.passwordEntry = base.transform.Find("PasswordEntry").gameObject;
+			this.connecting = base.transform.Find("Connecting").gameObject;
+			this.firstLanguageSelect = base.transform.Find("FirstLanguageSelect").gameObject;
+			this.mailingList = base.transform.Find("MailingList").transform.Find("MailChimpBlob").GetComponent<MailingList>();
+			this.twitchSignIn = base.transform.Find("TwitchSignIn").gameObject;
+			this.firstGraphicsSelect = base.transform.Find("FirstGraphicsSelect").gameObject;
+			this.nuggetSlot = base.transform.Find("NuggetSlot").gameObject;
+			this.mutatorList = base.transform.Find("MutatorList").GetComponent<Text>();
 		}
-		this.settingsGraphics = base.transform.FindChild("SettingsGraphics").gameObject;
-		this.settingsGraphicsContent = this.settingsGraphics.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-		this.settingsAudio = base.transform.FindChild("SettingsAudio").gameObject;
-		this.settingsAudioContent = this.settingsAudio.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-		this.settingsGameplay = base.transform.FindChild("SettingsGameplay").gameObject;
-		this.settingsGameplayContent = this.settingsGameplay.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-		this.settingsLanguages = base.transform.FindChild("SettingsLanguages").gameObject;
-		this.settingsLanguagesContent = this.settingsLanguages.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-		this.settingsTwitch = base.transform.FindChild("SettingsTwitch").gameObject;
-		this.settingsTwitchContent = this.settingsTwitch.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-		this.yesNoScreen = base.transform.FindChild("YesNoScreen").gameObject;
-		this.notification = base.transform.FindChild("Notification").gameObject;
-		this.firstControllerSelect = base.transform.FindChild("FirstControllerSelect").gameObject;
-		this.controlSetup = base.transform.FindChild("ControlSetup").gameObject;
-		this.controlSetupContent = this.controlSetup.transform.FindChild("ScrollView").transform.FindChild("Content").gameObject;
-		this.controlSetupOld = base.transform.FindChild("ControlSetup-Old").gameObject;
-		this.screenBlocker = this.controlSetupOld.transform.FindChild("ScreenBlocker").gameObject;
-		this.characterSelect = base.transform.FindChild("CharacterSelect").gameObject;
-		this.blackScreen = base.transform.FindChild("BlackScreen").gameObject;
-		this.feedbackFormGo = base.transform.FindChild("Feedback").gameObject;
-		this.feedbackForm = base.transform.FindChild("Feedback").GetComponent<FeedbackForm>();
+		this.settingsGraphics = base.transform.Find("SettingsGraphics").gameObject;
+		this.settingsGraphicsContent = this.settingsGraphics.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.settingsAudio = base.transform.Find("SettingsAudio").gameObject;
+		this.settingsAudioContent = this.settingsAudio.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.settingsGameplay = base.transform.Find("SettingsGameplay").gameObject;
+		this.settingsGameplayContent = this.settingsGameplay.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.settingsLanguages = base.transform.Find("SettingsLanguages").gameObject;
+		this.settingsLanguagesContent = this.settingsLanguages.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.settingsTwitch = base.transform.Find("SettingsTwitch").gameObject;
+		this.settingsTwitchContent = this.settingsTwitch.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.yesNoScreen = base.transform.Find("YesNoScreen").gameObject;
+		this.notification = base.transform.Find("Notification").gameObject;
+		this.firstControllerSelect = base.transform.Find("FirstControllerSelect").gameObject;
+		this.controlSetup = base.transform.Find("ControlSetup").gameObject;
+		this.controlSetupContent = this.controlSetup.transform.Find("ScrollView").transform.Find("Content").gameObject;
+		this.controlSetupOld = base.transform.Find("ControlSetup-Old").gameObject;
+		this.screenBlocker = this.controlSetupOld.transform.Find("ScreenBlocker").gameObject;
+		this.characterSelect = base.transform.Find("CharacterSelect").gameObject;
+		this.blackScreen = base.transform.Find("BlackScreen").gameObject;
+		this.feedbackFormGo = base.transform.Find("Feedback").gameObject;
+		this.feedbackForm = base.transform.Find("Feedback").GetComponent<FeedbackForm>();
 		if (!this.gc.demoMode)
 		{
 			this.mailingList.transform.parent.gameObject.SetActive(false);
-			this.websiteCTA = base.transform.FindChild("Website CTA").gameObject;
-			this.websiteCTABeta = base.transform.FindChild("Website CTA Beta").gameObject;
-			this.devlogCTA = base.transform.FindChild("Devlog CTA").gameObject;
-			this.steamButton = base.transform.FindChild("SteamButton").gameObject;
-			this.soundtrackButton = base.transform.FindChild("GetSoundtrack").gameObject;
-			this.creditsTitle = base.transform.FindChild("CreditsTitle").gameObject;
-			this.creditsTitle2 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle2").gameObject;
-			this.creditsTitle3 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle3").gameObject;
-			this.creditsTitle4 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle4").gameObject;
-			this.creditsTitle5 = base.transform.FindChild("Credits").transform.FindChild("CreditsTitle5").gameObject;
-			this.copyrightText = base.transform.FindChild("CopyrightText").gameObject;
-			this.tinyBuildLogo = base.transform.FindChild("tinyBuildLogo").gameObject;
-			this.followButtons = base.transform.FindChild("FollowButtons").gameObject;
+			this.websiteCTA = base.transform.Find("Website CTA").gameObject;
+			this.websiteCTABeta = base.transform.Find("Website CTA Beta").gameObject;
+			this.devlogCTA = base.transform.Find("Devlog CTA").gameObject;
+			this.steamButton = base.transform.Find("SteamButton").gameObject;
+			this.soundtrackButton = base.transform.Find("GetSoundtrack").gameObject;
+			this.creditsTitle = base.transform.Find("CreditsTitle").gameObject;
+			this.creditsTitle2 = base.transform.Find("Credits").transform.Find("CreditsTitle2").gameObject;
+			this.creditsTitle3 = base.transform.Find("Credits").transform.Find("CreditsTitle3").gameObject;
+			this.creditsTitle4 = base.transform.Find("Credits").transform.Find("CreditsTitle4").gameObject;
+			this.creditsTitle5 = base.transform.Find("Credits").transform.Find("CreditsTitle5").gameObject;
+			this.copyrightText = base.transform.Find("CopyrightText").gameObject;
+			this.tinyBuildLogo = base.transform.Find("tinyBuildLogo").gameObject;
+			this.followButtons = base.transform.Find("FollowButtons").gameObject;
 			if (this.gc.freeVersion)
 			{
 				this.followButtons.transform.localPosition = new Vector2(this.followButtons.transform.localPosition.x, -32f);
@@ -468,14 +468,14 @@ public class MenuGUI : MonoBehaviour
 				this.websiteCTABeta.SetActive(false);
 			}
 		}
-		this.resumeGame = base.transform.FindChild("ResumeGame").gameObject;
-		this.mainInstructionText = base.transform.FindChild("InstructionText").transform;
-		this.mainInstructionText1 = this.mainInstructionText.FindChild("InstructionText1").GetComponent<Text>();
-		this.mainInstructionText2 = this.mainInstructionText.FindChild("InstructionText2").GetComponent<Text>();
-		this.mainInstructionText3 = this.mainInstructionText.FindChild("InstructionText3").GetComponent<Text>();
-		this.mainInstructionTextImage1 = this.mainInstructionText.FindChild("InstructionTextImage1").GetComponent<Image>();
-		this.mainInstructionTextImage2 = this.mainInstructionText.FindChild("InstructionTextImage2").GetComponent<Image>();
-		this.mainInstructionTextImage3 = this.mainInstructionText.FindChild("InstructionTextImage3").GetComponent<Image>();
+		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
+		this.mainInstructionText = base.transform.Find("InstructionText").transform;
+		this.mainInstructionText1 = this.mainInstructionText.Find("InstructionText1").GetComponent<Text>();
+		this.mainInstructionText2 = this.mainInstructionText.Find("InstructionText2").GetComponent<Text>();
+		this.mainInstructionText3 = this.mainInstructionText.Find("InstructionText3").GetComponent<Text>();
+		this.mainInstructionTextImage1 = this.mainInstructionText.Find("InstructionTextImage1").GetComponent<Image>();
+		this.mainInstructionTextImage2 = this.mainInstructionText.Find("InstructionTextImage2").GetComponent<Image>();
+		this.mainInstructionTextImage3 = this.mainInstructionText.Find("InstructionTextImage3").GetComponent<Image>();
 		if (this.gc.sessionDataBig.player1Controller != string.Empty)
 		{
 			this.player1Controller = this.gc.sessionDataBig.player1Controller;
@@ -495,8 +495,8 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.controlMapper = GameObject.Find("ControlMapper").GetComponent<ControlMapper>();
 		this.controlMapper2 = GameObject.Find("ControlMapper2").GetComponent<ControlMapper>();
-		this.controlMapperCanvas = this.controlMapper.transform.FindChild("Canvas").transform;
-		this.controlMapper2Canvas = this.controlMapper2.transform.FindChild("Canvas").transform;
+		this.controlMapperCanvas = this.controlMapper.transform.Find("Canvas").transform;
+		this.controlMapper2Canvas = this.controlMapper2.transform.Find("Canvas").transform;
 		this.SetupMenuText();
 		this.newCharacter = "Hobo";
 		this.newCharacter2 = "Soldier";
@@ -506,15 +506,15 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (!this.gc.demoMode)
 		{
-			this.gameStartMenu.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("GameStartMenu", "Interface") + " -";
-			this.dailyRunScreen.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("DailyRun", "Interface") + " -";
-			this.multiplayerMenu.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerMenu", "Interface") + " -";
-			this.multiplayerHost.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerHost", "Interface") + " -";
-			this.multiplayerJoin.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerJoin", "Interface") + " -";
-			this.multiplayerLAN.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerLAN", "Interface") + " -";
-			this.multiplayerSettings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
-			this.firstControllerSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
-			this.firstLanguageSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
+			this.gameStartMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("GameStartMenu", "Interface") + " -";
+			this.dailyRunScreen.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("DailyRun", "Interface") + " -";
+			this.multiplayerMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerMenu", "Interface") + " -";
+			this.multiplayerHost.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerHost", "Interface") + " -";
+			this.multiplayerJoin.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerJoin", "Interface") + " -";
+			this.multiplayerLAN.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerLAN", "Interface") + " -";
+			this.multiplayerSettings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
+			this.firstControllerSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
+			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
 			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana")
 			{
 				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
@@ -529,14 +529,14 @@ public class MenuGUI : MonoBehaviour
 				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
 				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
 			}
-			this.soundtrackButton.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
+			this.soundtrackButton.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
 		}
-		this.settings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
-		this.settingsGraphics.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
-		this.settingsAudio.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Audio", "Interface") + " -";
-		this.settingsGameplay.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
-		this.settingsLanguages.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
-		this.settingsTwitch.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
+		this.settings.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
+		this.settingsGraphics.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Graphics", "Interface") + " -";
+		this.settingsAudio.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Audio", "Interface") + " -";
+		this.settingsGameplay.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Gameplay", "Interface") + " -";
+		this.settingsLanguages.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Languages", "Interface") + " -";
+		this.settingsTwitch.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Twitch", "Interface") + " -";
 	}
 
 	private void Start()
@@ -577,7 +577,7 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator GetNewBuild()
 	{
-		Text ctaText = this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>();
+		Text ctaText = this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>();
 		ctaText.text = "Checking for new versions...";
 		WWW www = new WWW("http://streetsofrogue.com/currentBuild.html");
 		WWW wwwBeta = new WWW("http://streetsofrogue.com/currentBuildBeta.html");
@@ -607,7 +607,7 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator GetNewBuildBeta()
 	{
-		Text ctaText = this.websiteCTABeta.transform.FindChild("CTAtext").GetComponent<Text>();
+		Text ctaText = this.websiteCTABeta.transform.Find("CTAtext").GetComponent<Text>();
 		ctaText.text = "Checking for new dev builds...";
 		WWW www = new WWW("http://streetsofrogue.com/currentBuildBeta.html");
 		yield return www;
@@ -633,15 +633,15 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (this.gc.freeVersion)
 		{
-			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = string.Empty;
+			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = string.Empty;
 		}
 		else if (!this.gc.betaBranch)
 		{
-			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "Your version is up-to-date";
+			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "Your version is up-to-date";
 		}
 		else
 		{
-			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "No new stable versions available";
+			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "No new stable versions available";
 		}
 	}
 
@@ -649,25 +649,25 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (!this.gc.betaBranch)
 		{
-			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "New version available!";
+			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "New version available!";
 		}
 		else
 		{
-			this.websiteCTA.transform.FindChild("CTAtext").GetComponent<Text>().text = "New stable version available!";
+			this.websiteCTA.transform.Find("CTAtext").GetComponent<Text>().text = "New stable version available!";
 		}
-		this.websiteCTA.transform.FindChild("DownloadButton").gameObject.SetActive(true);
-		this.devlogCTA.transform.FindChild("LatestDevlogButton").gameObject.SetActive(false);
+		this.websiteCTA.transform.Find("DownloadButton").gameObject.SetActive(true);
+		this.devlogCTA.transform.Find("LatestDevlogButton").gameObject.SetActive(false);
 	}
 
 	public void DisplayNoNewBuildBeta()
 	{
-		this.websiteCTABeta.transform.FindChild("CTAtext").GetComponent<Text>().text = "No new dev builds available";
+		this.websiteCTABeta.transform.Find("CTAtext").GetComponent<Text>().text = "No new dev builds available";
 	}
 
 	public void DisplayNewBuildBeta()
 	{
-		this.websiteCTABeta.transform.FindChild("CTAtext").GetComponent<Text>().text = "Current Dev Build:\n" + this.gc.sessionDataBig.checkedNewBuildBeta;
-		this.websiteCTABeta.transform.FindChild("DownloadBetaButton").gameObject.SetActive(true);
+		this.websiteCTABeta.transform.Find("CTAtext").GetComponent<Text>().text = "Current Dev Build:\n" + this.gc.sessionDataBig.checkedNewBuildBeta;
+		this.websiteCTABeta.transform.Find("DownloadBetaButton").gameObject.SetActive(true);
 	}
 
 	private IEnumerator GetLatestDevlog()
@@ -690,9 +690,9 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (this.gc.sessionDataBig.checkedNewBuild != 2)
 		{
-			this.devlogCTA.transform.FindChild("LatestDevlogButton").gameObject.SetActive(true);
-			this.devlogCTA.transform.FindChild("LatestDevlogButton").transform.FindChild("Text").GetComponent<Text>().text = "Devlog Updated " + this.gc.sessionDataBig.latestDevlog;
-			this.devlogCTA.transform.FindChild("LatestDevlogButton").transform.SetParent(this.followButtons.transform);
+			this.devlogCTA.transform.Find("LatestDevlogButton").gameObject.SetActive(true);
+			this.devlogCTA.transform.Find("LatestDevlogButton").transform.Find("Text").GetComponent<Text>().text = "Devlog Updated " + this.gc.sessionDataBig.latestDevlog;
+			this.devlogCTA.transform.Find("LatestDevlogButton").transform.SetParent(this.followButtons.transform);
 		}
 	}
 
@@ -815,15 +815,15 @@ public class MenuGUI : MonoBehaviour
 			if ((!this.gc.saveGame.IsValid() || this.gc.freeVersion) && !this.gc.demoMode)
 			{
 				this.resumeGame.GetComponent<Button>().interactable = false;
-				Color color = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
-				this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 0.5f);
+				Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
+				this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 0.5f);
 			}
 			else if (this.gc.saveGame.isValidMultiplayerCheck)
 			{
 				this.canResumeSavedMultGame = true;
 				this.resumeGame.GetComponent<Button>().interactable = false;
-				Color color2 = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
-				this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color2.r, color2.g, color2.b, 0.5f);
+				Color color2 = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
+				this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color2.r, color2.g, color2.b, 0.5f);
 			}
 			else
 			{
@@ -836,8 +836,8 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
 			{
 				this.startNewGame.GetComponent<Button>().interactable = false;
-				Color color3 = this.startNewGame.transform.FindChild("Text").GetComponent<Text>().color;
-				this.startNewGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 0.5f);
+				Color color3 = this.startNewGame.transform.Find("Text").GetComponent<Text>().color;
+				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 0.5f);
 			}
 		}
 		if (!this.gc.multiplayerMode)
@@ -866,11 +866,11 @@ public class MenuGUI : MonoBehaviour
 		{
 			if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
 			{
-				this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+				this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 			}
 			else
 			{
-				this.curSelected = base.transform.FindChild("ResumeGame").GetComponent<Selectable>();
+				this.curSelected = base.transform.Find("ResumeGame").GetComponent<Selectable>();
 			}
 		}
 		this.startNewGame.GetComponent<MenuButtonHelper>().SetupText();
@@ -1083,12 +1083,12 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.playerAgent.mainGUI.invInterface.justClosedMainMenu = true;
 			}
-			base.transform.FindChild("ResumeGame").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			base.transform.FindChild("StartNewGame").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			base.transform.FindChild("Quit").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			base.transform.FindChild("ReadThisButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			base.transform.FindChild("GiveFeedback").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.Find("ResumeGame").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.Find("StartNewGame").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.Find("Quit").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			base.transform.Find("GiveFeedback").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			if (this.gc.playerAgent != null && ((this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode) || this.gc.hideCursor))
 			{
 				Cursor.visible = false;
@@ -1132,7 +1132,7 @@ public class MenuGUI : MonoBehaviour
 				text = GameObject.Find("HostPasswordField").GetComponent<InputField>().text;
 				break;
 			case "ClientPlayerNameButton":
-				text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
+				text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 				break;
 			case "LANPlayerNameButton":
 				text = GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text;
@@ -1188,7 +1188,7 @@ public class MenuGUI : MonoBehaviour
 				GameObject.Find("HostPasswordField").GetComponent<InputField>().text = text;
 				break;
 			case "ClientPlayerNameButton":
-				this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text = text;
+				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = text;
 				break;
 			case "LANPlayerNameButton":
 				GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = text;
@@ -1270,14 +1270,14 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.readThis.SetActive(true);
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.readThis.transform.FindChild("ReadThisCloseButton").GetComponent<Selectable>();
+			this.curSelected = this.readThis.transform.Find("ReadThisCloseButton").GetComponent<Selectable>();
 			if (this.gc.freeVersion)
 			{
-				this.readThis.transform.FindChild("FreeText").gameObject.SetActive(true);
+				this.readThis.transform.Find("FreeText").gameObject.SetActive(true);
 			}
 			else
 			{
-				this.readThis.transform.FindChild("SteamText").gameObject.SetActive(true);
+				this.readThis.transform.Find("SteamText").gameObject.SetActive(true);
 			}
 		}
 	}
@@ -1307,7 +1307,7 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = base.transform.FindChild("ReadThisButton").GetComponent<Selectable>();
+		this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>();
 	}
 
 	public void OpenFeedbackInfo()
@@ -1327,10 +1327,10 @@ public class MenuGUI : MonoBehaviour
 			return;
 		}
 		this.gameStartMenu.SetActive(true);
-		this.instructionText = this.gameStartMenu.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText = this.gameStartMenu.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.gameStartMenuContent.transform.FindChild("QuickStartButton").GetComponent<Selectable>();
+		this.curSelected = this.gameStartMenuContent.transform.Find("QuickStartButton").GetComponent<Selectable>();
 	}
 
 	public void CloseGameStartMenu()
@@ -1360,15 +1360,15 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+		this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 	}
 
 	public void OpenDailyRunScreen()
 	{
 		this.dailyRunScreen.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.dailyRunScreenContent.transform.FindChild("StartDailyRunButton").GetComponent<Selectable>();
-		this.instructionText = this.dailyRunScreen.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.dailyRunScreenContent.transform.Find("StartDailyRunButton").GetComponent<Selectable>();
+		this.instructionText = this.dailyRunScreen.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.dailyRunDate = DateTime.UtcNow.ToUniversalTime().ToString("MM/dd/yyyy");
 		this.dailyRunSeed = this.dailyRunDate;
@@ -1403,8 +1403,8 @@ public class MenuGUI : MonoBehaviour
 			while (this.dailyRunMutator3 == this.dailyRunMutator || unlock2.cancellations.Contains(this.dailyRunMutator) || this.dailyRunMutator3 == this.dailyRunMutator2 || unlock2.cancellations.Contains(this.dailyRunMutator2));
 		}
 		this.dailyRunClockCoroutine = base.StartCoroutine(this.DailyRunClock());
-		Text component = this.dailyRunScreenContent.transform.FindChild("DailyRunInfoText").GetComponent<Text>();
-		Text component2 = this.dailyRunScreenContent.transform.FindChild("DailyRunMutatorDetailsText").GetComponent<Text>();
+		Text component = this.dailyRunScreenContent.transform.Find("DailyRunInfoText").GetComponent<Text>();
+		Text component2 = this.dailyRunScreenContent.transform.Find("DailyRunMutatorDetailsText").GetComponent<Text>();
 		component.text = string.Concat(new string[]
 		{
 			this.gc.nameDB.GetName("Date", "Interface"),
@@ -1448,7 +1448,7 @@ public class MenuGUI : MonoBehaviour
 	private IEnumerator DailyRunClock()
 	{
 		string myText = this.gc.nameDB.GetName("NextDailyRun", "Interface") + ": <color=yellow>";
-		Text dailyRunClockText = this.dailyRunScreenContent.transform.FindChild("DailyRunClockText").GetComponent<Text>();
+		Text dailyRunClockText = this.dailyRunScreenContent.transform.Find("DailyRunClockText").GetComponent<Text>();
 		do
 		{
 			string hoursLeft = (23 - DateTime.UtcNow.ToUniversalTime().Hour).ToString("00");
@@ -1498,7 +1498,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gameStartMenuContent != null)
 		{
-			this.curSelected = this.gameStartMenuContent.transform.FindChild("DailyRunButton").GetComponent<Selectable>();
+			this.curSelected = this.gameStartMenuContent.transform.Find("DailyRunButton").GetComponent<Selectable>();
 		}
 		base.StopCoroutine(this.dailyRunClockCoroutine);
 	}
@@ -1506,10 +1506,10 @@ public class MenuGUI : MonoBehaviour
 	public void OpenMultiplayerMenu()
 	{
 		this.multiplayerMenu.SetActive(true);
-		this.instructionText = this.multiplayerMenu.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText = this.multiplayerMenu.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerHostButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerHostButton").GetComponent<Selectable>();
 	}
 
 	public void CloseMultiplayerMenu()
@@ -1541,7 +1541,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gameStartMenuContent != null)
 		{
-			this.curSelected = this.gameStartMenuContent.transform.FindChild("MultiplayerMenuButton").GetComponent<Selectable>();
+			this.curSelected = this.gameStartMenuContent.transform.Find("MultiplayerMenuButton").GetComponent<Selectable>();
 		}
 	}
 
@@ -1582,18 +1582,18 @@ public class MenuGUI : MonoBehaviour
 			base.StartCoroutine(this.FindExternalIP());
 		}
 		this.multiplayerHost.SetActive(true);
-		this.instructionText = this.multiplayerHost.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText = this.multiplayerHost.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
-		GameObject.Find("HostNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNamePlaceholder", "Interface");
-		GameObject.Find("HostPlayerNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPlayerNamePlaceholder", "Interface");
-		GameObject.Find("HostPasswordField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPasswordPlaceholder", "Interface");
+		GameObject.Find("HostNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNamePlaceholder", "Interface");
+		GameObject.Find("HostPlayerNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPlayerNamePlaceholder", "Interface");
+		GameObject.Find("HostPasswordField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("HostPasswordPlaceholder", "Interface");
 		if (GameObject.Find("HostNameField").GetComponent<InputField>().text == string.Empty)
 		{
 			GameObject.Find("HostNameField").GetComponent<InputField>().text = "Game " + global::UnityEngine.Random.Range(0, 1000);
 		}
 		this.SetPlayerLimitText();
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.multiplayerHostContent.transform.FindChild("HostNameButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerHostContent.transform.Find("HostNameButton").GetComponent<Selectable>();
 		if (!this.canResumeSavedMultGame)
 		{
 			this.levelSettingHost = "NewGame";
@@ -1646,18 +1646,18 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerHostButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerHostButton").GetComponent<Selectable>();
 	}
 
 	public void OpenMultiplayerJoin()
 	{
 		this.multiplayerJoin.SetActive(true);
-		this.instructionText = this.multiplayerJoin.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText = this.multiplayerJoin.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		if (this.gc.freeVersion || this.forNow)
 		{
 			this.SetRegionText();
-			this.multiplayerJoinContent.transform.FindChild("FilterButton").gameObject.SetActive(false);
+			this.multiplayerJoinContent.transform.Find("FilterButton").gameObject.SetActive(false);
 		}
 		else
 		{
@@ -1670,31 +1670,31 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.SetRegionText();
 		}
-		this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("ClientPlayerNamePlaceholder", "Interface");
+		this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("ClientPlayerNamePlaceholder", "Interface");
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		if (this.gc.freeVersion)
 		{
-			this.curSelected = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").GetComponent<Selectable>();
+			this.curSelected = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").GetComponent<Selectable>();
 		}
 		else
 		{
-			this.curSelected = this.multiplayerJoinContent.transform.FindChild("RegionButton").GetComponent<Selectable>();
+			this.curSelected = this.multiplayerJoinContent.transform.Find("RegionButton").GetComponent<Selectable>();
 		}
-		Transform transform = this.gameBrowser.transform.FindChild("GameBrowserHeadings").transform;
-		transform.FindChild("PasswordProtectedHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PasswordProtectedHeading", "Interface");
-		transform.FindChild("NumPlayersHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("NumPlayersHeading", "Interface");
-		transform.FindChild("GameNameHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
-		transform.FindChild("HostNameHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
-		transform.FindChild("LevelNameHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("LevelNameHeading", "Interface");
-		transform.FindChild("MutatorsHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
-		transform.FindChild("VersionNumHeading").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
+		Transform transform = this.gameBrowser.transform.Find("GameBrowserHeadings").transform;
+		transform.Find("PasswordProtectedHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PasswordProtectedHeading", "Interface");
+		transform.Find("NumPlayersHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("NumPlayersHeading", "Interface");
+		transform.Find("GameNameHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GameNameHeading", "Interface");
+		transform.Find("HostNameHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
+		transform.Find("LevelNameHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("LevelNameHeading", "Interface");
+		transform.Find("MutatorsHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
+		transform.Find("VersionNumHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
 		base.StartCoroutine(this.SetGameBrowserHeadingsSize(transform));
 		this.RefreshMatches();
-		if (this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
+		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.networkManagerExtra.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
-				this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
 			}
 			else
 			{
@@ -1702,27 +1702,27 @@ public class MenuGUI : MonoBehaviour
 				this.notificationType = "NotLoggedIntoSteam";
 				this.OpenNotification();
 			}
-			this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
+			this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().interactable = false;
 		}
 	}
 
 	private IEnumerator SetGameBrowserHeadingsSize(Transform gameBrowserHeadings)
 	{
 		yield return null;
-		RectTransform myRect = gameBrowserHeadings.FindChild("PasswordProtectedHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.FindChild("NumPlayersHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.FindChild("GameNameHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.FindChild("HostNameHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.FindChild("LevelNameHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.FindChild("MutatorsHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
-		myRect = gameBrowserHeadings.FindChild("VersionNumHeading").GetComponent<RectTransform>();
-		myRect.sizeDelta = new Vector2(myRect.transform.FindChild("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		RectTransform myRect = gameBrowserHeadings.Find("PasswordProtectedHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.Find("NumPlayersHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.Find("GameNameHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.Find("HostNameHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.Find("LevelNameHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.Find("MutatorsHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
+		myRect = gameBrowserHeadings.Find("VersionNumHeading").GetComponent<RectTransform>();
+		myRect.sizeDelta = new Vector2(myRect.transform.Find("Text").GetComponent<RectTransform>().sizeDelta.x * 0.5f + 20f, myRect.sizeDelta.y);
 		yield break;
 	}
 
@@ -1936,13 +1936,13 @@ public class MenuGUI : MonoBehaviour
 		this.matchesGo.Add(gameListingInstance);
 		this.matchHelpers.Add(gameListingInstance.GetComponent<MenuButtonHelper>());
 		component.sizeDelta = new Vector2(component.rect.width, (float)((i + 1) * 60));
-		Text component3 = gameListingInstance.transform.FindChild("PasswordProtected").GetComponent<Text>();
-		Text component4 = gameListingInstance.transform.FindChild("NumPlayers").GetComponent<Text>();
-		Text component5 = gameListingInstance.transform.FindChild("GameName").GetComponent<Text>();
-		Text component6 = gameListingInstance.transform.FindChild("HostName").GetComponent<Text>();
-		Text component7 = gameListingInstance.transform.FindChild("LevelName").GetComponent<Text>();
-		Text component8 = gameListingInstance.transform.FindChild("MutatorName").GetComponent<Text>();
-		Text component9 = gameListingInstance.transform.FindChild("VersionNum").GetComponent<Text>();
+		Text component3 = gameListingInstance.transform.Find("PasswordProtected").GetComponent<Text>();
+		Text component4 = gameListingInstance.transform.Find("NumPlayers").GetComponent<Text>();
+		Text component5 = gameListingInstance.transform.Find("GameName").GetComponent<Text>();
+		Text component6 = gameListingInstance.transform.Find("HostName").GetComponent<Text>();
+		Text component7 = gameListingInstance.transform.Find("LevelName").GetComponent<Text>();
+		Text component8 = gameListingInstance.transform.Find("MutatorName").GetComponent<Text>();
+		Text component9 = gameListingInstance.transform.Find("VersionNum").GetComponent<Text>();
 		if (myPassword != string.Empty)
 		{
 			component3.text = this.gc.nameDB.GetName("YesButton", "Interface");
@@ -1979,7 +1979,7 @@ public class MenuGUI : MonoBehaviour
 	private IEnumerator SetGameListingScrolling()
 	{
 		yield return null;
-		this.curScrollBar = this.gameBrowser.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.gameBrowser.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		yield break;
 	}
@@ -2015,14 +2015,14 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.multiplayerMenuContent != null)
 		{
-			this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerJoinButton").GetComponent<Selectable>();
+			this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerJoinButton").GetComponent<Selectable>();
 		}
 	}
 
 	public void OpenMultiplayerLAN()
 	{
 		this.multiplayerLAN.SetActive(true);
-		this.instructionText = this.multiplayerLAN.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText = this.multiplayerLAN.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		GameObject.Find("LANHostText").GetComponent<Text>().text = this.gc.nameDB.GetName("LANHostText", "Interface");
 		GameObject.Find("LANJoinText").GetComponent<Text>().text = this.gc.nameDB.GetName("LANJoinText", "Interface");
@@ -2031,7 +2031,7 @@ public class MenuGUI : MonoBehaviour
 		GameObject.Find("LANClientAddressField").GetComponent<InputField>().text = "192.168.0.2";
 		this.SetPlayerLimitText();
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.multiplayerLANContent.transform.FindChild("LANPlayerNameButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerLANContent.transform.Find("LANPlayerNameButton").GetComponent<Selectable>();
 		if (!this.canResumeSavedMultGame)
 		{
 			this.levelSettingLAN = "NewGame";
@@ -2070,16 +2070,16 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerLANButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerLANButton").GetComponent<Selectable>();
 	}
 
 	public void OpenMultiplayerSettings()
 	{
 		this.multiplayerSettings.SetActive(true);
-		this.instructionText = this.multiplayerSettings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.instructionText = this.multiplayerSettings.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.multiplayerSettingsContent.transform.FindChild("GameplayButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerSettingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 	}
 
 	public void CloseMultiplayerSettings()
@@ -2106,7 +2106,7 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.multiplayerMenuContent.transform.FindChild("MultiplayerSettingsButton").GetComponent<Selectable>();
+		this.curSelected = this.multiplayerMenuContent.transform.Find("MultiplayerSettingsButton").GetComponent<Selectable>();
 	}
 
 	public void OpenSettings()
@@ -2120,10 +2120,10 @@ public class MenuGUI : MonoBehaviour
 		else
 		{
 			this.settings.SetActive(true);
-			this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+			this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 			this.instructionText.text = string.Empty;
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.settingsContent.transform.FindChild("GameplayButton").GetComponent<Selectable>();
+			this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 		}
 	}
 
@@ -2151,18 +2151,18 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = base.transform.FindChild("SettingsButton").GetComponent<Selectable>();
+		this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
 	}
 
 	public void OpenSettingsGraphics()
 	{
 		this.settingsGraphics.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.settingsGraphicsContent.transform.FindChild("ResolutionButton").GetComponent<Selectable>();
-		this.instructionText = this.settingsGraphics.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsGraphicsContent.transform.Find("ResolutionButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsGraphics.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curNumChoices = 7f;
-		this.curScrollBar = this.settingsGraphics.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.settingsGraphics.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.SetLightingTypeText();
 		this.SetVSyncText();
@@ -2216,8 +2216,8 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.settingsContent.transform.FindChild("GraphicsButton").GetComponent<Selectable>();
-		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsContent.transform.Find("GraphicsButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void ResetDefaultsGraphics()
@@ -2326,11 +2326,11 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.settingsAudio.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.settingsAudioContent.transform.FindChild("MusicVolumeButton").GetComponent<Selectable>();
-		this.instructionText = this.settingsAudio.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsAudioContent.transform.Find("MusicVolumeButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsAudio.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curNumChoices = 4f;
-		this.curScrollBar = this.settingsAudio.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.settingsAudio.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.SetMusicVolText();
 		this.SetSFXVolText();
@@ -2365,8 +2365,8 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.settingsContent.transform.FindChild("AudioButton").GetComponent<Selectable>();
-		this.instructionText = this.settingsAudio.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsContent.transform.Find("AudioButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsAudio.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void ResetDefaultsAudio()
@@ -2386,11 +2386,11 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.settingsGameplay.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.settingsGameplayContent.transform.FindChild("ScreenShakeButton").GetComponent<Selectable>();
-		this.instructionText = this.settingsGameplay.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsGameplayContent.transform.Find("ScreenShakeButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsGameplay.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curNumChoices = 14f;
-		this.curScrollBar = this.settingsGameplay.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.SetScreenShakeText();
 		this.SetBloodTypeText();
@@ -2435,8 +2435,8 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.settingsContent.transform.FindChild("GameplayButton").GetComponent<Selectable>();
-		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void ResetDefaultsGameplay()
@@ -2480,13 +2480,13 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.settingsLanguages.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.settingsLanguagesContent.transform.FindChild("EnglishButton").GetComponent<Selectable>();
-		this.instructionText = this.settingsLanguages.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsLanguagesContent.transform.Find("EnglishButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsLanguages.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 		this.curNumChoices = 10f;
-		this.curScrollBar = this.settingsLanguages.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.settingsLanguages.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
-		this.settingsLanguagesContent.transform.FindChild("FanTranslationsOnButton").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface") + ")";
+		this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").transform.Find("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface") + ")";
 		this.SetFanTranslationsOnText();
 	}
 
@@ -2519,8 +2519,8 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.settingsContent.transform.FindChild("LanguagesButton").GetComponent<Selectable>();
-		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsContent.transform.Find("LanguagesButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 		this.gc.proTip.SetProTipEscText();
 	}
 
@@ -2528,11 +2528,11 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.settingsTwitch.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.settingsTwitchContent.transform.FindChild("TwitchOnButton").GetComponent<Selectable>();
-		this.instructionText = this.settingsTwitch.transform.FindChild("InstructionText").GetComponent<Text>();
-		GameObject.Find("TwitchNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
-		GameObject.Find("TwitchChannelField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
-		GameObject.Find("TwitchOAuthField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchOAuth", "Interface");
+		this.curSelected = this.settingsTwitchContent.transform.Find("TwitchOnButton").GetComponent<Selectable>();
+		this.instructionText = this.settingsTwitch.transform.Find("InstructionText").GetComponent<Text>();
+		GameObject.Find("TwitchNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
+		GameObject.Find("TwitchChannelField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
+		GameObject.Find("TwitchOAuthField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchOAuth", "Interface");
 		if (this.gc.sessionDataBig.twitchName != string.Empty)
 		{
 			GameObject.Find("TwitchNameField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchName;
@@ -2545,10 +2545,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			GameObject.Find("TwitchOAuthField").GetComponent<InputField>().text = this.gc.sessionDataBig.twitchOAuth;
 		}
-		this.settingsTwitchContent.transform.FindChild("ResetDefaultsButtonTwitch").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("OfflineOnly", "Interface") + ")";
+		this.settingsTwitchContent.transform.Find("ResetDefaultsButtonTwitch").transform.Find("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("OfflineOnly", "Interface") + ")";
 		this.instructionText.text = string.Empty;
 		this.curNumChoices = 10f;
-		this.curScrollBar = this.settingsTwitch.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.settingsTwitch.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.SetTwitchOnText();
 		this.SetTwitchVoteDurationText();
@@ -2598,8 +2598,8 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.settingsContent.transform.FindChild("TwitchButton").GetComponent<Selectable>();
-		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsContent.transform.Find("TwitchButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void ResetDefaultsTwitch()
@@ -2624,11 +2624,11 @@ public class MenuGUI : MonoBehaviour
 		this.controlSetup.SetActive(true);
 		this.SetControllerTypeText();
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
-		this.controlSetupContent.transform.FindChild("ControlSetup2Button").transform.FindChild("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("P2MustUseGamepad", "Interface") + ")";
-		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.controlSetupContent.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
+		this.controlSetupContent.transform.Find("ControlSetup2Button").transform.Find("Text3").GetComponent<Text>().text = "(" + this.gc.nameDB.GetName("P2MustUseGamepad", "Interface") + ")";
+		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
 		this.curNumChoices = 18f;
-		this.curScrollBar = this.controlSetup.transform.FindChild("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar = this.controlSetup.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
 		this.instructionText.text = string.Empty;
 		this.SetCameraSpeedKeyboardText();
@@ -2653,15 +2653,15 @@ public class MenuGUI : MonoBehaviour
 		this.SetControllerTypeText();
 		this.SetControlText();
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.controlSetup.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
-		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.controlSetup.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
 		this.instructionText.text = string.Empty;
 	}
 
 	public void OpenControlSetup2()
 	{
 		this.controlMapper.Open();
-		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(true);
+		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(true);
 		if (!this.translatedControlMapper)
 		{
 			this.translatedControlMapper = true;
@@ -2679,7 +2679,7 @@ public class MenuGUI : MonoBehaviour
 	public void OpenControlSetup3()
 	{
 		this.controlMapper2.Open();
-		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(true);
+		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(true);
 		if (!this.translatedControlMapper2)
 		{
 			this.translatedControlMapper2 = true;
@@ -2694,11 +2694,11 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.player1Controller == "Keyboard")
 		{
-			this.controlMapper2.transform.FindChild("Canvas").transform.FindChild("MainPageGroup").transform.FindChild("MainContent").transform.FindChild("MainContentInner").transform.FindChild("PlayersGroup").transform.FindChild("ButtonLayoutGroup").transform.FindChild("Player1Button").GetComponent<CustomButton>().onClick.Invoke();
+			this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player1Button").GetComponent<CustomButton>().onClick.Invoke();
 		}
 		else
 		{
-			this.controlMapper2.transform.FindChild("Canvas").transform.FindChild("MainPageGroup").transform.FindChild("MainContent").transform.FindChild("MainContentInner").transform.FindChild("PlayersGroup").transform.FindChild("ButtonLayoutGroup").transform.FindChild("Player0Button").GetComponent<CustomButton>().onClick.Invoke();
+			this.controlMapper2.transform.Find("Canvas").transform.Find("MainPageGroup").transform.Find("MainContent").transform.Find("MainContentInner").transform.Find("PlayersGroup").transform.Find("ButtonLayoutGroup").transform.Find("Player0Button").GetComponent<CustomButton>().onClick.Invoke();
 		}
 	}
 
@@ -2729,8 +2729,8 @@ public class MenuGUI : MonoBehaviour
 				disposable.Dispose();
 			}
 		}
-		this.curSelected = this.settingsContent.transform.FindChild("ControlSetupButton").GetComponent<Selectable>();
-		this.instructionText = this.settings.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.curSelected = this.settingsContent.transform.Find("ControlSetupButton").GetComponent<Selectable>();
+		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 		this.gc.proTip.SetProTipEscText();
 	}
 
@@ -2800,17 +2800,17 @@ public class MenuGUI : MonoBehaviour
 	public void CloseControlSetup2()
 	{
 		this.controlMapper.Close(true);
-		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
-		this.curSelected = this.controlSetupContent.transform.FindChild("ControlSetup2Button").GetComponent<Selectable>();
-		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
+		this.curSelected = this.controlSetupContent.transform.Find("ControlSetup2Button").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void CloseControlSetup3()
 	{
 		this.controlMapper2.Close(true);
-		this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
-		this.curSelected = this.controlSetupContent.transform.FindChild("ControlSetup3Button").GetComponent<Selectable>();
-		this.instructionText = this.controlSetup.transform.FindChild("InstructionText").GetComponent<Text>();
+		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
+		this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
+		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
 	}
 
 	public void OpenCharSelect(string menuType)
@@ -2819,10 +2819,10 @@ public class MenuGUI : MonoBehaviour
 		this.charSelectType = menuType;
 		this.previousCurSelected = this.curSelected;
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		this.controllerSelectText1 = this.characterSelect.transform.FindChild("ControllerSelect1").GetComponentInChildren<Text>();
-		this.controllerSelectText2 = this.characterSelect.transform.FindChild("ControllerSelect2").GetComponentInChildren<Text>();
-		this.characterSelectText1 = this.characterSelect.transform.FindChild("CharacterSelectText1").GetComponent<Text>();
-		this.characterSelectText2 = this.characterSelect.transform.FindChild("CharacterSelectText2").GetComponent<Text>();
+		this.controllerSelectText1 = this.characterSelect.transform.Find("ControllerSelect1").GetComponentInChildren<Text>();
+		this.controllerSelectText2 = this.characterSelect.transform.Find("ControllerSelect2").GetComponentInChildren<Text>();
+		this.characterSelectText1 = this.characterSelect.transform.Find("CharacterSelectText1").GetComponent<Text>();
+		this.characterSelectText2 = this.characterSelect.transform.Find("CharacterSelectText2").GetComponent<Text>();
 		this.characterSelectText1.text = this.newCharacter;
 		if (this.player2Controller != "None")
 		{
@@ -2833,17 +2833,17 @@ public class MenuGUI : MonoBehaviour
 			this.characterSelectText2.text = this.gc.nameDB.GetName("None", "Interface");
 		}
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.characterSelect.transform.FindChild("StartButton").GetComponent<Selectable>();
+		this.curSelected = this.characterSelect.transform.Find("StartButton").GetComponent<Selectable>();
 		if (this.gc.freeVersion)
 		{
-			GameObject gameObject = this.characterSelect.transform.FindChild("StartButton3").gameObject;
-			GameObject gameObject2 = this.characterSelect.transform.FindChild("StartButton4").gameObject;
+			GameObject gameObject = this.characterSelect.transform.Find("StartButton3").gameObject;
+			GameObject gameObject2 = this.characterSelect.transform.Find("StartButton4").gameObject;
 			gameObject.GetComponent<Selectable>().interactable = false;
 			gameObject2.GetComponent<Selectable>().interactable = false;
-			gameObject.transform.FindChild("Text").GetComponent<Text>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 90);
-			gameObject2.transform.FindChild("Text").GetComponent<Text>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 90);
-			GameObject gameObject3 = this.characterSelect.transform.FindChild("SteamOnlyText3").gameObject;
-			GameObject gameObject4 = this.characterSelect.transform.FindChild("SteamOnlyText4").gameObject;
+			gameObject.transform.Find("Text").GetComponent<Text>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 90);
+			gameObject2.transform.Find("Text").GetComponent<Text>().color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 90);
+			GameObject gameObject3 = this.characterSelect.transform.Find("SteamOnlyText3").gameObject;
+			GameObject gameObject4 = this.characterSelect.transform.Find("SteamOnlyText4").gameObject;
 			gameObject3.SetActive(true);
 			gameObject4.SetActive(true);
 			gameObject3.GetComponent<Text>().text = this.gc.nameDB.GetName("Steam", "Interface");
@@ -2890,7 +2890,7 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.freeVersion && !this.gc.betaBranch)
 		{
 			this.feedbackForm.gameObject.SetActive(true);
-			base.transform.FindChild("FeedbackFree").gameObject.SetActive(true);
+			base.transform.Find("FeedbackFree").gameObject.SetActive(true);
 		}
 		else
 		{
@@ -2904,7 +2904,7 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.freeVersion && !this.gc.betaBranch)
 		{
 			this.feedbackForm.gameObject.SetActive(false);
-			base.transform.FindChild("FeedbackFree").gameObject.SetActive(false);
+			base.transform.Find("FeedbackFree").gameObject.SetActive(false);
 		}
 		else
 		{
@@ -2916,8 +2916,8 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.yesNoScreen.gameObject.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.yesNoScreen.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.yesNoType, "Interface");
-		this.curSelected = this.yesNoScreen.transform.FindChild("NoButton").GetComponent<Selectable>();
+		this.yesNoScreen.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.yesNoType, "Interface");
+		this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
 	}
 
 	public void CloseYesNoScreen()
@@ -2946,57 +2946,57 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.yesNoType == "EndGame")
 		{
-			this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+			this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "QuitGame")
 		{
-			this.curSelected = base.transform.FindChild("Quit").GetComponent<Selectable>();
+			this.curSelected = base.transform.Find("Quit").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "QuitToMainMenu")
 		{
-			this.curSelected = base.transform.FindChild("SettingsButton").GetComponent<Selectable>();
+			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "RestartDemo")
 		{
-			this.curSelected = base.transform.FindChild("ReadThisButton").GetComponent<Selectable>();
+			this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "PlayerLeave")
 		{
-			this.curSelected = base.transform.FindChild("SettingsButton").GetComponent<Selectable>();
+			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "ControllerTypeWarning")
 		{
-			this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "ResetControlsWarning")
 		{
-			this.curSelected = this.controlSetupContent.transform.FindChild("ResetControlsButton").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("ResetControlsButton").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "ChangeControlsWarning")
 		{
-			this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "ResolutionRevert")
 		{
 			base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
-			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty;
+			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Empty;
 			if (!this.dontRevertResolution)
 			{
 				this.SetResolution(1024, 768, false);
 			}
 			this.dontRevertResolution = false;
-			this.curSelected = this.firstGraphicsSelect.transform.FindChild("DoneButtonGraphics").GetComponent<Selectable>();
+			this.curSelected = this.firstGraphicsSelect.transform.Find("DoneButtonGraphics").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "CantDoSplitScreen")
 		{
 			this.CloseCharSelect();
 			if (this.charSelectType == "HomeBase")
 			{
-				this.curSelected = this.gameStartMenuContent.transform.FindChild("HomeBaseButton").GetComponent<Selectable>();
+				this.curSelected = this.gameStartMenuContent.transform.Find("HomeBaseButton").GetComponent<Selectable>();
 			}
 			else
 			{
-				this.curSelected = this.gameStartMenuContent.transform.FindChild("QuickStartButton").GetComponent<Selectable>();
+				this.curSelected = this.gameStartMenuContent.transform.Find("QuickStartButton").GetComponent<Selectable>();
 			}
 		}
 		this.yesNoType = string.Empty;
@@ -3015,13 +3015,13 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.notificationType == "TakesEffectNextLevel")
 		{
-			this.notification.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface");
+			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("FanTranslationsOnButton2", "Interface");
 		}
 		else
 		{
-			this.notification.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.notificationType, "Interface");
+			this.notification.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName(this.notificationType, "Interface");
 		}
-		this.curSelected = this.notification.transform.FindChild("OKButton").GetComponent<Selectable>();
+		this.curSelected = this.notification.transform.Find("OKButton").GetComponent<Selectable>();
 	}
 
 	public void CloseNotification()
@@ -3050,19 +3050,19 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.notificationType == "CantChangeControls")
 		{
-			this.curSelected = this.controlSetupContent.transform.FindChild("ControllerTypeButton").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("ControllerTypeButton").GetComponent<Selectable>();
 		}
 		else if (this.notificationType == "CantChangeControlsSpecific")
 		{
-			this.curSelected = this.controlSetupContent.transform.FindChild("PlayerNumButton").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("PlayerNumButton").GetComponent<Selectable>();
 		}
 		else if (this.notificationType == "CantChangeControlsBroken")
 		{
-			this.curSelected = this.controlSetupContent.transform.FindChild("PlayerNumButton").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("PlayerNumButton").GetComponent<Selectable>();
 		}
 		else if (this.notificationType == "CantChangeAutoSort")
 		{
-			this.curSelected = this.settingsGameplayContent.transform.FindChild("AutoSortInventoryButton").GetComponent<Selectable>();
+			this.curSelected = this.settingsGameplayContent.transform.Find("AutoSortInventoryButton").GetComponent<Selectable>();
 		}
 		else if (this.notificationType == "JoinMatchFailed")
 		{
@@ -3091,9 +3091,9 @@ public class MenuGUI : MonoBehaviour
 		this.previousCurSelected = this.curSelected;
 		this.passwordEntry.gameObject.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.passwordEntry.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("EnterPassword", "Interface");
-		this.curSelected = this.passwordEntry.transform.FindChild("SubmitPasswordButton").GetComponent<Selectable>();
-		this.passwordEntry.transform.FindChild("PasswordEntryField").GetComponent<InputField>().Select();
+		this.passwordEntry.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("EnterPassword", "Interface");
+		this.curSelected = this.passwordEntry.transform.Find("SubmitPasswordButton").GetComponent<Selectable>();
+		this.passwordEntry.transform.Find("PasswordEntryField").GetComponent<InputField>().Select();
 		this.virtualKeyboardType = "EnterPassword";
 		this.AccessVirtualKeyboard();
 	}
@@ -3130,7 +3130,7 @@ public class MenuGUI : MonoBehaviour
 		this.previousCurSelected = this.curSelected;
 		this.multBetaNotification.gameObject.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.curSelected = this.multBetaNotification.transform.FindChild("NoThanksButton").GetComponent<Selectable>();
+		this.curSelected = this.multBetaNotification.transform.Find("NoThanksButton").GetComponent<Selectable>();
 	}
 
 	public void CloseMultBetaNotification()
@@ -3168,8 +3168,8 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		}
-		this.connecting.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Connecting", "Interface");
-		this.curSelected = this.connecting.transform.FindChild("CancelConnectingButton").GetComponent<Selectable>();
+		this.connecting.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Connecting", "Interface");
+		this.curSelected = this.connecting.transform.Find("CancelConnectingButton").GetComponent<Selectable>();
 	}
 
 	public void CloseConnecting()
@@ -3206,9 +3206,9 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.twitchSignIn.gameObject.SetActive(true);
 		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-		this.twitchSignIn.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchSignIn", "Interface");
-		GameObject.Find("TwitchNameField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
-		GameObject.Find("TwitchChannelField").transform.FindChild("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
+		this.twitchSignIn.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchSignIn", "Interface");
+		GameObject.Find("TwitchNameField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchName", "Interface");
+		GameObject.Find("TwitchChannelField").transform.Find("Placeholder").GetComponent<Text>().text = this.gc.nameDB.GetName("TwitchChannel", "Interface");
 	}
 
 	public void CloseTwitchSignIn()
@@ -3241,8 +3241,8 @@ public class MenuGUI : MonoBehaviour
 	public void OpenFirstControllerSelect()
 	{
 		this.firstControllerSelect.gameObject.SetActive(true);
-		this.firstControllerSelect.transform.FindChild("KeyboardButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
-		this.firstControllerSelect.transform.FindChild("GamepadButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
+		this.firstControllerSelect.transform.Find("KeyboardButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Keyboard", "Interface");
+		this.firstControllerSelect.transform.Find("GamepadButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Gamepad", "Interface");
 		this.gc.ChangeFont();
 	}
 
@@ -3282,7 +3282,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		}
-		this.curSelected = this.firstGraphicsSelect.transform.FindChild("ResolutionButton").GetComponent<Selectable>();
+		this.curSelected = this.firstGraphicsSelect.transform.Find("ResolutionButton").GetComponent<Selectable>();
 		this.SetMonitorNumText();
 		this.fullScreen = this.gc.sessionDataBig.fullScreen;
 		this.SetFullScreenText();
@@ -3317,7 +3317,7 @@ public class MenuGUI : MonoBehaviour
 		int countdownNumber = 10;
 		while (countdownNumber > 0)
 		{
-			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty + countdownNumber;
+			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Empty + countdownNumber;
 			countdownNumber--;
 			yield return new WaitForSeconds(1f);
 		}
@@ -3369,7 +3369,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.genericJustClosed = true;
 			base.StartCoroutine(this.GenericJustClosed());
-			this.curSelected = base.transform.FindChild("StartNewGame").GetComponent<Selectable>();
+			this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 		}
 		yield break;
 	}
@@ -3384,8 +3384,8 @@ public class MenuGUI : MonoBehaviour
 	public void OpenFirstLanguageSelect()
 	{
 		this.firstLanguageSelect.gameObject.SetActive(true);
-		this.firstLanguageSelect.transform.FindChild("EnglishButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("English", "Interface");
-		this.firstLanguageSelect.transform.FindChild("TranslationFilesButton").transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("TranslationFiles", "Interface");
+		this.firstLanguageSelect.transform.Find("EnglishButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("English", "Interface");
+		this.firstLanguageSelect.transform.Find("TranslationFilesButton").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("TranslationFiles", "Interface");
 	}
 
 	public void CloseFirstLanguageSelect()
@@ -3439,7 +3439,7 @@ public class MenuGUI : MonoBehaviour
 					{
 						this.controlMapperJustClosed2 = true;
 						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
-						this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+						this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
 						this.SetJoystickAssignments();
 					}
 					this.controlMapperWasJustOpen2 = false;
@@ -3484,9 +3484,9 @@ public class MenuGUI : MonoBehaviour
 							GameObject.Find("HostPasswordField").GetComponent<InputField>().DeactivateInputField();
 						}
 					}
-					if (this.multiplayerJoin.activeSelf && Input.GetKeyDown(KeyCode.Tab) && this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().isFocused)
+					if (this.multiplayerJoin.activeSelf && Input.GetKeyDown(KeyCode.Tab) && this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().isFocused)
 					{
-						this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().DeactivateInputField();
+						this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().DeactivateInputField();
 					}
 					if (this.multiplayerLAN.activeSelf && Input.GetKeyDown(KeyCode.Tab))
 					{
@@ -4198,8 +4198,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.proTip.IncreaseLoadAmount();
 		this.gc.proTip.SetupEscText();
 		this.resumeGame.GetComponent<Button>().interactable = true;
-		Color color = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
-		this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
+		Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
+		this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
 		this.resumeGame.SetActive(true);
 		this.gc.sessionData.ClearData();
 		this.gc.sessionData.ClearNPCData();
@@ -4257,8 +4257,8 @@ public class MenuGUI : MonoBehaviour
 		Debug.Log("STARTING MATCH ");
 		this.gc.networkManagerExtra.gameObject.SetActive(true);
 		this.gc.sessionDataBig.startedFirstGame = true;
-		base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
-		base.transform.FindChild("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
+		base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
+		base.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
 		if (!this.gc.freeVersion && !this.gc.demoMode)
 		{
 			this.nuggetSlot.SetActive(true);
@@ -4285,7 +4285,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatchUnet(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion)
 	{
-		string text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
+		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatch = myMatch;
 		if (!myMatch.isPrivate)
 		{
@@ -4297,7 +4297,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatchSteam(CSteamID myMatch, string myMatchPassword, string myMatchVersion)
 	{
-		string text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
+		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentMatchSteam = myMatch;
 		this.previousCurSelected = this.curSelected;
 		this.PressedJoinMatch(myMatchPassword, myMatchVersion);
@@ -4305,7 +4305,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedJoinMatch(string myMatchPassword, string myMatchVersion)
 	{
-		string text = this.multiplayerJoinContent.transform.FindChild("ClientPlayerNameButton").transform.FindChild("ClientPlayerNameField").GetComponent<InputField>().text;
+		string text = this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text;
 		this.myCurrentPassword = myMatchPassword;
 		if (!this.gc.networkManagerExtra.usingSteam)
 		{
@@ -4509,8 +4509,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.proTip.IncreaseLoadAmount();
 		this.gc.proTip.SetupEscText();
 		this.resumeGame.GetComponent<Button>().interactable = true;
-		Color color = this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color;
-		this.resumeGame.transform.FindChild("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
+		Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
+		this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
 		this.resumeGame.SetActive(true);
 		this.gc.sessionData.ClearData();
 		this.gc.sessionData.ClearNPCData();
@@ -4543,8 +4543,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.networkManagerExtra.gameObject.SetActive(true);
 		this.gc.sessionDataBig.startedFirstGame = true;
 		this.gc.serverPlayer = false;
-		base.transform.FindChild("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
-		base.transform.FindChild("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
+		base.transform.Find("SettingsButton").GetComponent<MenuButtonHelper>().SetupText();
+		base.transform.Find("ReadThisButton").GetComponent<MenuButtonHelper>().SetupText();
 		if (!this.gc.freeVersion && !this.gc.demoMode)
 		{
 			this.nuggetSlot.SetActive(true);
@@ -4641,7 +4641,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetRegionText()
 	{
-		Text component = this.multiplayerJoinContent.transform.FindChild("RegionButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.multiplayerJoinContent.transform.Find("RegionButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.freeVersion)
 		{
 			string text = this.matchRegion;
@@ -4781,7 +4781,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetFilterText()
 	{
-		Text component = this.multiplayerJoinContent.transform.FindChild("FilterButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.multiplayerJoinContent.transform.Find("FilterButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.multFilter == "None" || this.multFilter == "Mutators")
 		{
 			component.text = this.gc.nameDB.GetName(this.multFilter, "Interface");
@@ -4934,20 +4934,20 @@ public class MenuGUI : MonoBehaviour
 			this.gc.musicOn = false;
 			this.gc.sessionDataBig.musicOn = false;
 			this.gc.musicPlayer.Stop();
-			base.transform.FindChild("MusicSetting").GetComponentInChildren<Text>().text = "Music: Off";
+			base.transform.Find("MusicSetting").GetComponentInChildren<Text>().text = "Music: Off";
 		}
 		else
 		{
 			this.gc.musicOn = true;
 			this.gc.sessionDataBig.musicOn = true;
 			this.gc.audioHandler.MusicPlay();
-			base.transform.FindChild("MusicSetting").GetComponentInChildren<Text>().text = "Music: On";
+			base.transform.Find("MusicSetting").GetComponentInChildren<Text>().text = "Music: On";
 		}
 	}
 
 	public void SetPlayerLimitText()
 	{
-		Text component = this.multiplayerHostContent.transform.FindChild("PlayerLimitButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.multiplayerHostContent.transform.Find("PlayerLimitButton").transform.Find("Text2").GetComponent<Text>();
 		component.text = string.Empty + this.playerLimitSetting;
 	}
 
@@ -5001,7 +5001,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetLevelTextHost()
 	{
-		Text component = this.multiplayerHostContent.transform.FindChild("LevelHostButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.multiplayerHostContent.transform.Find("LevelHostButton").transform.Find("Text2").GetComponent<Text>();
 		this.SetLevelTextGeneral(component, this.levelSettingHost);
 	}
 
@@ -5142,7 +5142,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetLevelTextLAN()
 	{
-		Text component = this.multiplayerLANContent.transform.FindChild("LevelLANButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.multiplayerLANContent.transform.Find("LevelLANButton").transform.Find("Text2").GetComponent<Text>();
 		this.SetLevelTextGeneral(component, this.levelSettingLAN);
 	}
 
@@ -5283,10 +5283,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetResolutionText()
 	{
-		Text text = this.settingsGraphicsContent.transform.FindChild("ResolutionButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text text = this.settingsGraphicsContent.transform.Find("ResolutionButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.firstGraphicsSelect.activeSelf)
 		{
-			text = this.firstGraphicsSelect.transform.FindChild("ResolutionButton").transform.FindChild("Text2").GetComponent<Text>();
+			text = this.firstGraphicsSelect.transform.Find("ResolutionButton").transform.Find("Text2").GetComponent<Text>();
 		}
 		text.text = this.resolutions[this.resNum].width + "x" + this.resolutions[this.resNum].height;
 	}
@@ -5315,10 +5315,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetFullScreenText()
 	{
-		Text text = this.settingsGraphicsContent.transform.FindChild("FullScreenButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text text = this.settingsGraphicsContent.transform.Find("FullScreenButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.firstGraphicsSelect.activeSelf)
 		{
-			text = this.firstGraphicsSelect.transform.FindChild("FullScreenButton").transform.FindChild("Text2").GetComponent<Text>();
+			text = this.firstGraphicsSelect.transform.Find("FullScreenButton").transform.Find("Text2").GetComponent<Text>();
 		}
 		if (this.gc.sessionDataBig.fullScreen)
 		{
@@ -5346,7 +5346,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetMusicVolText()
 	{
-		Text component = this.settingsAudioContent.transform.FindChild("MusicVolumeButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsAudioContent.transform.Find("MusicVolumeButton").transform.Find("Text2").GetComponent<Text>();
 		component.text = string.Empty + this.musicVol;
 	}
 
@@ -5378,7 +5378,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetSFXVolText()
 	{
-		Text component = this.settingsAudioContent.transform.FindChild("SFXVolumeButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsAudioContent.transform.Find("SFXVolumeButton").transform.Find("Text2").GetComponent<Text>();
 		component.text = string.Empty + this.SFXVol;
 	}
 
@@ -5408,7 +5408,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetScreenShakeText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("ScreenShakeButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("ScreenShakeButton").transform.Find("Text2").GetComponent<Text>();
 		bool screenShakeDisabled = this.gc.screenShakeDisabled;
 		if (!screenShakeDisabled)
 		{
@@ -5455,7 +5455,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetBloodTypeText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("BloodButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("BloodButton").transform.Find("Text2").GetComponent<Text>();
 		bool bloodEnabled = this.gc.bloodEnabled;
 		if (!bloodEnabled)
 		{
@@ -5502,7 +5502,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void Set2PlayerCameraText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("CoopCameraButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("CoopCameraButton").transform.Find("Text2").GetComponent<Text>();
 		string splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
 		if (splitScreenMode != null)
 		{
@@ -5570,7 +5570,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetFreezeFrameText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("FreezeFrameButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("FreezeFrameButton").transform.Find("Text2").GetComponent<Text>();
 		bool freezeFramesDisabled = this.gc.freezeFramesDisabled;
 		if (!freezeFramesDisabled)
 		{
@@ -5617,7 +5617,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetDamageNumbersText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("DamageNumbersButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("DamageNumbersButton").transform.Find("Text2").GetComponent<Text>();
 		bool damageNumbersDisabled = this.gc.damageNumbersDisabled;
 		if (!damageNumbersDisabled)
 		{
@@ -5664,7 +5664,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetObjectGlowText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("ObjectGlowButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("ObjectGlowButton").transform.Find("Text2").GetComponent<Text>();
 		bool objectGlowDisabled = this.gc.objectGlowDisabled;
 		if (!objectGlowDisabled)
 		{
@@ -5768,7 +5768,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetMinimapText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("MinimapButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("MinimapButton").transform.Find("Text2").GetComponent<Text>();
 		string minimapSetting = this.gc.sessionDataBig.minimapSetting;
 		if (minimapSetting != null)
 		{
@@ -5828,7 +5828,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetAutoSortInventoryText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("AutoSortInventoryButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("AutoSortInventoryButton").transform.Find("Text2").GetComponent<Text>();
 		bool autoSortInventory = this.gc.autoSortInventory;
 		if (!autoSortInventory)
 		{
@@ -5893,7 +5893,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetAutoEquipWeaponsText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("AutoEquipWeaponsButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("AutoEquipWeaponsButton").transform.Find("Text2").GetComponent<Text>();
 		bool autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
 		if (!autoEquipWeapons)
 		{
@@ -5924,7 +5924,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetPvpText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("PvpButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("PvpButton").transform.Find("Text2").GetComponent<Text>();
 		bool pvp = this.gc.sessionDataBig.pvp;
 		if (!pvp)
 		{
@@ -5956,7 +5956,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.pvp = this.gc.sessionDataBig.pvp;
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
-				Text component = this.settingsGameplayContent.transform.FindChild("PvpButton").transform.FindChild("Text2").GetComponent<Text>();
+				Text component = this.settingsGameplayContent.transform.Find("PvpButton").transform.Find("Text2").GetComponent<Text>();
 				this.gc.playerAgent.objectMult.SendChatAnnouncement("ChangedPVPMode", component.text, string.Empty);
 			}
 		}
@@ -5964,7 +5964,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetSlowMotionMenusText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("SlowMotionMenus1PButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("SlowMotionMenus1PButton").transform.Find("Text2").GetComponent<Text>();
 		bool slowMotionMenus = this.gc.sessionDataBig.slowMotionMenus;
 		if (!slowMotionMenus)
 		{
@@ -5995,7 +5995,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetSlowMotionCinematicText()
 	{
-		Text component = this.settingsGameplayContent.transform.FindChild("SlowMotionCinematic1PButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGameplayContent.transform.Find("SlowMotionCinematic1PButton").transform.Find("Text2").GetComponent<Text>();
 		bool slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
 		if (!slowMotionCinematic)
 		{
@@ -6026,7 +6026,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetLightingTypeText()
 	{
-		Text component = this.settingsGraphicsContent.transform.FindChild("LightingButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGraphicsContent.transform.Find("LightingButton").transform.Find("Text2").GetComponent<Text>();
 		string text = this.lightingType;
 		if (text != null)
 		{
@@ -6082,7 +6082,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetVSyncText()
 	{
-		Text component = this.settingsGraphicsContent.transform.FindChild("VSyncButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsGraphicsContent.transform.Find("VSyncButton").transform.Find("Text2").GetComponent<Text>();
 		int vSyncCount = QualitySettings.vSyncCount;
 		if (vSyncCount != 1)
 		{
@@ -6115,10 +6115,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetMonitorNumText()
 	{
-		Text text = this.settingsGraphicsContent.transform.FindChild("MonitorNumButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text text = this.settingsGraphicsContent.transform.Find("MonitorNumButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.firstGraphicsSelect.activeSelf)
 		{
-			text = this.firstGraphicsSelect.transform.FindChild("MonitorNumButton").transform.FindChild("Text2").GetComponent<Text>();
+			text = this.firstGraphicsSelect.transform.Find("MonitorNumButton").transform.Find("Text2").GetComponent<Text>();
 		}
 		text.text = string.Empty + (this.gc.sessionDataBig.monitorNum + 1);
 	}
@@ -6176,7 +6176,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetCameraSpeedKeyboardText()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedKeyboardButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("CameraSpeedKeyboardButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
@@ -6241,7 +6241,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetCameraSpeedG1Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG1Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("CameraSpeedG1Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
@@ -6306,7 +6306,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetCameraSpeedG2Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG2Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("CameraSpeedG2Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
@@ -6371,7 +6371,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetCameraSpeedG3Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG3Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("CameraSpeedG3Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
@@ -6436,7 +6436,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetCameraSpeedG4Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("CameraSpeedG4Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("CameraSpeedG4Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
 		{
 			component.text = this.gc.nameDB.GetName("Fast", "Interface");
@@ -6501,7 +6501,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetVibrationG1Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("VibrationG1Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("VibrationG1Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.vibrationG1 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
@@ -6546,7 +6546,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetVibrationG2Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("VibrationG2Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("VibrationG2Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.vibrationG2 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
@@ -6591,7 +6591,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetVibrationG3Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("VibrationG3Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("VibrationG3Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.vibrationG3 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
@@ -6636,7 +6636,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetVibrationG4Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("VibrationG4Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("VibrationG4Button").transform.Find("Text2").GetComponent<Text>();
 		if (this.gc.sessionDataBig.vibrationG4 == 100)
 		{
 			component.text = this.gc.nameDB.GetName("High", "Interface");
@@ -6681,7 +6681,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetButtonImagesG1Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG1Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("ButtonImagesG1Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG1;
 		if (buttonImagesG != null)
 		{
@@ -6744,7 +6744,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetButtonImagesG2Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG2Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("ButtonImagesG2Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG2;
 		if (buttonImagesG != null)
 		{
@@ -6807,7 +6807,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetButtonImagesG3Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG3Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("ButtonImagesG3Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG3;
 		if (buttonImagesG != null)
 		{
@@ -6870,7 +6870,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetButtonImagesG4Text()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("ButtonImagesG4Button").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("ButtonImagesG4Button").transform.Find("Text2").GetComponent<Text>();
 		string buttonImagesG = this.gc.sessionDataBig.buttonImagesG4;
 		if (buttonImagesG != null)
 		{
@@ -6986,7 +6986,7 @@ public class MenuGUI : MonoBehaviour
 	public IEnumerator SetFanTranslationsOnText2()
 	{
 		yield return null;
-		Text myText = this.settingsLanguagesContent.transform.FindChild("FanTranslationsOnButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text myText = this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").transform.Find("Text2").GetComponent<Text>();
 		bool fanTranslationsOn = this.gc.sessionDataBig.fanTranslationsOn;
 		if (!fanTranslationsOn)
 		{
@@ -7030,7 +7030,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetTwitchOnText()
 	{
-		Text component = this.settingsTwitchContent.transform.FindChild("TwitchOnButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsTwitchContent.transform.Find("TwitchOnButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchOn = this.gc.sessionDataBig.twitchOn;
 		if (!twitchOn)
 		{
@@ -7072,7 +7072,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetTwitchVoteDurationText()
 	{
-		Text component = this.settingsTwitchContent.transform.FindChild("TwitchVoteDurationButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsTwitchContent.transform.Find("TwitchVoteDurationButton").transform.Find("Text2").GetComponent<Text>();
 		component.text = string.Empty + this.gc.sessionDataBig.twitchVoteDuration;
 	}
 
@@ -7092,7 +7092,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetTwitchTraitsText()
 	{
-		Text component = this.settingsTwitchContent.transform.FindChild("TwitchTraitsButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsTwitchContent.transform.Find("TwitchTraitsButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchTraits = this.gc.sessionDataBig.twitchTraits;
 		if (!twitchTraits)
 		{
@@ -7123,7 +7123,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetTwitchLevelFeelingsText()
 	{
-		Text component = this.settingsTwitchContent.transform.FindChild("TwitchLevelFeelingsButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsTwitchContent.transform.Find("TwitchLevelFeelingsButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchLevelFeelings = this.gc.sessionDataBig.twitchLevelFeelings;
 		if (!twitchLevelFeelings)
 		{
@@ -7154,7 +7154,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetTwitchRewardsText()
 	{
-		Text component = this.settingsTwitchContent.transform.FindChild("TwitchRewardsButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.settingsTwitchContent.transform.Find("TwitchRewardsButton").transform.Find("Text2").GetComponent<Text>();
 		bool twitchRewards = this.gc.sessionDataBig.twitchRewards;
 		if (!twitchRewards)
 		{
@@ -7219,19 +7219,19 @@ public class MenuGUI : MonoBehaviour
 			this.screenBlocker.SetActive(true);
 			if (this.playerNum == 1 && this.player1Controller == "Keyboard")
 			{
-				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeKey", "Interface");
+				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeKey", "Interface");
 			}
 			else if (this.playerNum == 2 && this.player1Controller == "Keyboard")
 			{
-				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
 			}
 			else if (this.playerNum == 1)
 			{
-				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
 			}
 			else if (this.playerNum == 2)
 			{
-				this.screenBlocker.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton2", "Interface");
+				this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton2", "Interface");
 			}
 			cInput.ChangeKey(keyName + text);
 		}
@@ -7494,8 +7494,8 @@ public class MenuGUI : MonoBehaviour
 		{
 			Debug.Log(string.Concat(new string[] { inputAction.positiveDescriptiveName, " - ", inputAction.negativeDescriptiveName, " - ", inputAction.name }));
 		}
-		Transform transform = this.controlSetup.transform.FindChild("KeyboardControls").transform;
-		Transform transform2 = this.controlSetup.transform.FindChild("GamepadControls").transform;
+		Transform transform = this.controlSetup.transform.Find("KeyboardControls").transform;
+		Transform transform2 = this.controlSetup.transform.Find("GamepadControls").transform;
 		if (this.playerNum == 1)
 		{
 			if (this.gc.sessionDataBig.player1Controller == "Keyboard")
@@ -7522,30 +7522,30 @@ public class MenuGUI : MonoBehaviour
 			{
 				list.Add(actionElementMap.elementIdentifierName);
 			}
-			transform.FindChild("KeyUp").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[3]);
-			transform.FindChild("KeyDown").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[2]);
-			transform.FindChild("KeyLeft").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[0]);
-			transform.FindChild("KeyRight").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[1]);
-			transform.FindChild("KeyInteract").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[10]);
-			transform.FindChild("KeyUseHealth").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[9]);
-			transform.FindChild("KeyInventory").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[11]);
-			transform.FindChild("KeyQuests").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[12]);
-			transform.FindChild("KeyStats").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[13]);
-			transform.FindChild("KeyItem1").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[4]);
-			transform.FindChild("KeyItem2").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[5]);
-			transform.FindChild("KeyItem3").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[6]);
-			transform.FindChild("KeyItem4").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[7]);
-			transform.FindChild("KeyItem5").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[8]);
+			transform.Find("KeyUp").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[3]);
+			transform.Find("KeyDown").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[2]);
+			transform.Find("KeyLeft").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[0]);
+			transform.Find("KeyRight").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[1]);
+			transform.Find("KeyInteract").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[10]);
+			transform.Find("KeyUseHealth").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[9]);
+			transform.Find("KeyInventory").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[11]);
+			transform.Find("KeyQuests").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[12]);
+			transform.Find("KeyStats").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[13]);
+			transform.Find("KeyItem1").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[4]);
+			transform.Find("KeyItem2").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[5]);
+			transform.Find("KeyItem3").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[6]);
+			transform.Find("KeyItem4").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[7]);
+			transform.Find("KeyItem5").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[8]);
 			controllerMap = this.gc.playerControl.rewiredPlayer[0].controllers.maps.GetFirstMapInCategory(ControllerType.Mouse, 0, 0);
 			list.Clear();
 			foreach (ActionElementMap actionElementMap2 in controllerMap.AllMaps)
 			{
 				list.Add(actionElementMap2.elementIdentifierName);
 			}
-			transform.FindChild("KeyAttack").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[0]);
-			transform.FindChild("KeyCancel").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[1]);
-			transform.FindChild("KeySelectPrev").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[2]);
-			transform.FindChild("KeySelectNext").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list[3]);
+			transform.Find("KeyAttack").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[0]);
+			transform.Find("KeyCancel").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[1]);
+			transform.Find("KeySelectPrev").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[2]);
+			transform.Find("KeySelectNext").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list[3]);
 		}
 		else if (this.playerNum == 1)
 		{
@@ -7555,21 +7555,21 @@ public class MenuGUI : MonoBehaviour
 			{
 				list2.Add(actionElementMap3.elementIdentifierName);
 			}
-			transform2.FindChild("KeyAttack").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[18]);
-			transform2.FindChild("KeyCancel").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[7]);
-			transform2.FindChild("KeyInteract").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[6]);
-			transform2.FindChild("KeyUseHealth").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[17]);
-			transform2.FindChild("KeyInventory").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[8]);
-			transform2.FindChild("KeyQuests").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[9]);
-			transform2.FindChild("KeyStats").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[10]);
-			transform2.FindChild("KeySelectUp").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[0]);
-			transform2.FindChild("KeySelectDown").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[1]);
-			transform2.FindChild("KeySelectLeft").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[2]);
-			transform2.FindChild("KeySelectRight").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[3]);
-			transform2.FindChild("KeyUseItem").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem"));
-			transform2.FindChild("KeyMenuJ").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[11]);
-			transform2.FindChild("KeySelectPrev").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[4]);
-			transform2.FindChild("KeySelectNext").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list2[5]);
+			transform2.Find("KeyAttack").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[18]);
+			transform2.Find("KeyCancel").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[7]);
+			transform2.Find("KeyInteract").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[6]);
+			transform2.Find("KeyUseHealth").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[17]);
+			transform2.Find("KeyInventory").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[8]);
+			transform2.Find("KeyQuests").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[9]);
+			transform2.Find("KeyStats").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[10]);
+			transform2.Find("KeySelectUp").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[0]);
+			transform2.Find("KeySelectDown").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[1]);
+			transform2.Find("KeySelectLeft").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[2]);
+			transform2.Find("KeySelectRight").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[3]);
+			transform2.Find("KeyUseItem").transform.Find("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem"));
+			transform2.Find("KeyMenuJ").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[11]);
+			transform2.Find("KeySelectPrev").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[4]);
+			transform2.Find("KeySelectNext").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[5]);
 		}
 		else
 		{
@@ -7579,21 +7579,21 @@ public class MenuGUI : MonoBehaviour
 			{
 				list3.Add(actionElementMap4.elementIdentifierName);
 			}
-			transform2.FindChild("KeyAttack").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[18]);
-			transform2.FindChild("KeyCancel").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[7]);
-			transform2.FindChild("KeyInteract").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[6]);
-			transform2.FindChild("KeyUseHealth").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[17]);
-			transform2.FindChild("KeyInventory").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[8]);
-			transform2.FindChild("KeyQuests").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[9]);
-			transform2.FindChild("KeyStats").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[10]);
-			transform2.FindChild("KeySelectUp").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[0]);
-			transform2.FindChild("KeySelectDown").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[1]);
-			transform2.FindChild("KeySelectLeft").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[2]);
-			transform2.FindChild("KeySelectRight").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[3]);
-			transform2.FindChild("KeyUseItem").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem2"));
-			transform2.FindChild("KeyMenuJ").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[11]);
-			transform2.FindChild("KeySelectPrev").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[4]);
-			transform2.FindChild("KeySelectNext").transform.FindChild("Text2").GetComponent<Text>().text = this.FixText(list3[5]);
+			transform2.Find("KeyAttack").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[18]);
+			transform2.Find("KeyCancel").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[7]);
+			transform2.Find("KeyInteract").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[6]);
+			transform2.Find("KeyUseHealth").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[17]);
+			transform2.Find("KeyInventory").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[8]);
+			transform2.Find("KeyQuests").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[9]);
+			transform2.Find("KeyStats").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[10]);
+			transform2.Find("KeySelectUp").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[0]);
+			transform2.Find("KeySelectDown").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[1]);
+			transform2.Find("KeySelectLeft").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[2]);
+			transform2.Find("KeySelectRight").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[3]);
+			transform2.Find("KeyUseItem").transform.Find("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem2"));
+			transform2.Find("KeyMenuJ").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[11]);
+			transform2.Find("KeySelectPrev").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[4]);
+			transform2.Find("KeySelectNext").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[5]);
 		}
 		this.changingKey = false;
 		this.screenBlocker.SetActive(false);
@@ -7631,10 +7631,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetPlayerNumText()
 	{
-		Text component = this.controlSetup.transform.FindChild("PlayerNumButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetup.transform.Find("PlayerNumButton").transform.Find("Text2").GetComponent<Text>();
 		component.text = string.Empty + this.playerNum;
-		GameObject gameObject = this.controlSetup.transform.FindChild("ControllerTypeButton").transform.FindChild("Button").gameObject;
-		GameObject gameObject2 = this.controlSetup.transform.FindChild("ControllerTypeButton").transform.FindChild("Button2").gameObject;
+		GameObject gameObject = this.controlSetup.transform.Find("ControllerTypeButton").transform.Find("Button").gameObject;
+		GameObject gameObject2 = this.controlSetup.transform.Find("ControllerTypeButton").transform.Find("Button2").gameObject;
 		if (this.playerNum == 1)
 		{
 			gameObject.SetActive(true);
@@ -7665,7 +7665,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void SetControllerTypeText()
 	{
-		Text component = this.controlSetupContent.transform.FindChild("ControllerTypeButton").transform.FindChild("Text2").GetComponent<Text>();
+		Text component = this.controlSetupContent.transform.Find("ControllerTypeButton").transform.Find("Text2").GetComponent<Text>();
 		if (this.playerNum == 1)
 		{
 			component.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.player1Controller, "Interface");
@@ -7889,7 +7889,7 @@ public class MenuGUI : MonoBehaviour
 				this.gc.sessionDataBig.player1Controller = "Gamepad";
 				this.gc.sessionDataBig.startedGame = true;
 				this.gc.sessionDataBig.nextLevelType = "HomeBase";
-				base.transform.FindChild("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+				base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
 				if (this.gc.sessionData != null)
 				{
 					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
@@ -7903,7 +7903,7 @@ public class MenuGUI : MonoBehaviour
 					this.gc.sessionDataBig.nextLevelType = "Attract";
 					this.gc.sessionDataBig.passedAttract = true;
 				}
-				this.gc.mainGUI.proTip = this.gc.mainGUI.transform.FindChild("ProTip").GetComponent<ProTip>();
+				this.gc.mainGUI.proTip = this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>();
 				if (this.gc.levelType == "Attract")
 				{
 					this.gc.loadLevel.RestartGame(1);
@@ -7974,7 +7974,7 @@ public class MenuGUI : MonoBehaviour
 					NetworkManagerExtra.networkManagerExtra = null;
 					if (this.gc.sessionDataBig.dailyRun)
 					{
-						this.gc.StartCoroutine(this.gc.mainGUI.transform.FindChild("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+						this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
 					}
 					else
 					{
@@ -8003,7 +8003,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
 			NetworkManagerExtra.networkManagerExtra = null;
-			this.gc.StartCoroutine(this.gc.mainGUI.transform.FindChild("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+			this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
 		}
 	}
 
@@ -8199,7 +8199,7 @@ public class MenuGUI : MonoBehaviour
 		else if (this.yesNoType == "ResolutionRevert")
 		{
 			base.StopCoroutine(this.resolutionRevertCountdownCoroutine);
-			this.yesNoScreen.transform.FindChild("CountdownText").GetComponent<Text>().text = string.Empty;
+			this.yesNoScreen.transform.Find("CountdownText").GetComponent<Text>().text = string.Empty;
 			this.dontRevertResolution = true;
 			this.CloseYesNoScreen();
 			base.StartCoroutine(this.CloseFirstGraphicsSelect2());
@@ -8351,7 +8351,7 @@ public class MenuGUI : MonoBehaviour
 		if (this.controlMapper.isOpen || this.controlMapper2.isOpen)
 		{
 			this.controlMapperWasJustOpen = true;
-			if (this.controlMapperCanvas.FindChild("Window") != null)
+			if (this.controlMapperCanvas.Find("Window") != null)
 			{
 				this.controlMapperWindowWasJustOpen = true;
 			}
@@ -8359,7 +8359,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.controlMapperWindowWasJustOpen = false;
 			}
-			if (this.controlMapper2Canvas.FindChild("Window") != null)
+			if (this.controlMapper2Canvas.Find("Window") != null)
 			{
 				this.controlMapper2WindowWasJustOpen = true;
 			}
@@ -8374,7 +8374,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.controlMapperJustClosed = true;
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
-				this.controlSetup.transform.FindChild("ControlSetup2").gameObject.SetActive(false);
+				this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
 			}
 			this.controlMapperWasJustOpen = false;
 		}
@@ -9166,75 +9166,75 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (text2 == "Home")
 				{
-					this.curSelected = base.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = base.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "GameStartMenu")
 				{
-					this.curSelected = this.gameStartMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.gameStartMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "DailyRun")
 				{
-					this.curSelected = this.dailyRunScreenContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.dailyRunScreenContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerMenu")
 				{
-					this.curSelected = this.multiplayerMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerHost")
 				{
-					this.curSelected = this.multiplayerHostContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerHostContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerJoin")
 				{
-					this.curSelected = this.multiplayerJoinContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerJoinContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerLAN")
 				{
-					this.curSelected = this.multiplayerLANContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerLANContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerSettings")
 				{
-					this.curSelected = this.multiplayerSettingsContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerSettingsContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Settings")
 				{
-					this.curSelected = this.settingsContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "ControlSetup")
 				{
-					this.curSelected = this.controlSetupContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.controlSetupContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Gamepad")
 				{
-					this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Graphics")
 				{
-					this.curSelected = this.settingsGraphicsContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsGraphicsContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "FirstGraphics")
 				{
-					this.curSelected = this.firstGraphicsSelect.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.firstGraphicsSelect.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Audio")
 				{
-					this.curSelected = this.settingsAudioContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsAudioContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Gameplay")
 				{
-					this.curSelected = this.settingsGameplayContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsGameplayContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Languages")
 				{
-					this.curSelected = this.settingsLanguagesContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsLanguagesContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Twitch")
 				{
-					this.curSelected = this.settingsTwitchContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsTwitchContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "CharacterSelect")
 				{
-					this.curSelected = this.characterSelect.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
 				}
 				if (!this.gc.demoMode && this.curSelected.transform.position.y / (float)Screen.height < 0.17f && this.curScrollBar != null)
 				{
@@ -9910,75 +9910,75 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (text2 == "Home")
 				{
-					this.curSelected = base.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = base.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "GameStartMenu")
 				{
-					this.curSelected = this.gameStartMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.gameStartMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "DailyRun")
 				{
-					this.curSelected = this.dailyRunScreenContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.dailyRunScreenContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerMenu")
 				{
-					this.curSelected = this.multiplayerMenuContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerHost")
 				{
-					this.curSelected = this.multiplayerHostContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerHostContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerJoin")
 				{
-					this.curSelected = this.multiplayerJoinContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerJoinContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerLAN")
 				{
-					this.curSelected = this.multiplayerLANContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerLANContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerSettings")
 				{
-					this.curSelected = this.multiplayerSettingsContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.multiplayerSettingsContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Settings")
 				{
-					this.curSelected = this.settingsContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "ControlSetup")
 				{
-					this.curSelected = this.controlSetupContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.controlSetupContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Gamepad")
 				{
-					this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Graphics")
 				{
-					this.curSelected = this.settingsGraphicsContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsGraphicsContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "FirstGraphics")
 				{
-					this.curSelected = this.firstGraphicsSelect.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.firstGraphicsSelect.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Audio")
 				{
-					this.curSelected = this.settingsAudioContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsAudioContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Gameplay")
 				{
-					this.curSelected = this.settingsGameplayContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsGameplayContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Languages")
 				{
-					this.curSelected = this.settingsLanguagesContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsLanguagesContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "Twitch")
 				{
-					this.curSelected = this.settingsTwitchContent.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.settingsTwitchContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "CharacterSelect")
 				{
-					this.curSelected = this.characterSelect.transform.FindChild(text).GetComponent<Selectable>();
+					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
 				}
 				if (this.curSelected.transform.position.y / (float)Screen.height > 0.83f && this.curScrollBar != null)
 				{
@@ -10067,7 +10067,7 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "NoButton":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.yesNoScreen.transform.FindChild("YesButton").GetComponent<Selectable>();
+			this.curSelected = this.yesNoScreen.transform.Find("YesButton").GetComponent<Selectable>();
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			break;
 		case "PlayerNumButton":
@@ -10136,31 +10136,31 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "KeySelectUp":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyAttack").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyAttack").GetComponent<Selectable>();
 			break;
 		case "KeySelectDown":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyCancel").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyCancel").GetComponent<Selectable>();
 			break;
 		case "KeySelectLeft":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyInteract").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyInteract").GetComponent<Selectable>();
 			break;
 		case "KeySelectRight":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyUseHealth").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyUseHealth").GetComponent<Selectable>();
 			break;
 		case "KeySelectNext":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyInventory").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyInventory").GetComponent<Selectable>();
 			break;
 		case "KeySelectPrev":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyQuests").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyQuests").GetComponent<Selectable>();
 			break;
 		case "KeyMenuJ":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyStats").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyStats").GetComponent<Selectable>();
 			break;
 		}
 	}
@@ -10244,7 +10244,7 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "YesButton":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.yesNoScreen.transform.FindChild("NoButton").GetComponent<Selectable>();
+			this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			break;
 		case "PlayerNumButton":
@@ -10313,31 +10313,31 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "KeyAttack":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectUp").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectUp").GetComponent<Selectable>();
 			break;
 		case "KeyCancel":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectDown").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectDown").GetComponent<Selectable>();
 			break;
 		case "KeyInteract":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectLeft").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectLeft").GetComponent<Selectable>();
 			break;
 		case "KeyUseHealth":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectRight").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectRight").GetComponent<Selectable>();
 			break;
 		case "KeyInventory":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectNext").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectNext").GetComponent<Selectable>();
 			break;
 		case "KeyQuests":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeySelectPrev").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeySelectPrev").GetComponent<Selectable>();
 			break;
 		case "KeyStats":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.controlSetupContent.transform.FindChild("GamepadControls").transform.FindChild("KeyMenuJ").GetComponent<Selectable>();
+			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyMenuJ").GetComponent<Selectable>();
 			break;
 		}
 	}

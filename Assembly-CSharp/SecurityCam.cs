@@ -94,8 +94,8 @@ public class SecurityCam : ObjectReal
 		}
 		for (int i = 0; i < this.numBeams; i++)
 		{
-			this.beam.Add(this.tr.FindChild("Beam" + i).transform);
-			this.beamDirHelper.Add(this.beam[i].FindChild("BeamDirHelper").transform);
+			this.beam.Add(this.tr.Find("Beam" + i).transform);
+			this.beamDirHelper.Add(this.beam[i].Find("BeamDirHelper").transform);
 			this.beamMovement.Add(this.beam[i].GetComponent<Movement>());
 			this.beamDirection.Add(0);
 		}
@@ -380,9 +380,9 @@ public class SecurityCam : ObjectReal
 		base.StopInteraction();
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (SecurityCam.<>f__switch$map55 == null)
@@ -554,8 +554,12 @@ public class SecurityCam : ObjectReal
 			else if (raycastHit2D.collider.CompareTag("ObjectRealSprite"))
 			{
 				bool flag = false;
-				ObjectReal component = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
-				if ((component.objectName == "Door" && component.objectSprite.meshRenderer.enabled) || component.objectName == "Window" || component.blocksView)
+				ObjectReal objectReal = raycastHit2D.collider.transform.parent.GetComponent<ObjectReal>();
+				if (objectReal == null)
+				{
+					objectReal = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				if ((objectReal.objectName == "Door" && objectReal.objectSprite.meshRenderer.enabled) || objectReal.objectName == "Window" || objectReal.blocksView)
 				{
 					flag = true;
 				}

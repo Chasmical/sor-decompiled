@@ -153,71 +153,71 @@ public class WorldSpaceGUI : MonoBehaviour
 		}));
 		this.statusEffectTextNest = GameObject.Find("StatusEffectTextNest");
 		this.talkTextNest = GameObject.Find("TalkTextNest");
-		this.objectInfoNest = this.gc.worldSpaceGUIMainTr.transform.FindChild("Scaler").FindChild("ObjectInfoNest").gameObject;
+		this.objectInfoNest = this.gc.worldSpaceGUIMainTr.transform.Find("Scaler").Find("ObjectInfoNest").gameObject;
 		this.stateIndicatorNest = GameObject.Find("StateIndicatorNest");
 		this.questMarkerTextNest = GameObject.Find("QuestMarkerTextNest");
 		this.agentHealthBarNest = GameObject.Find("AgentHealthBarNest");
 		this.operatingBarNest = GameObject.Find("OperatingBarNest");
 		this.playerIndicatorNest = GameObject.Find("PlayerIndicatorNest");
-		this.chest = base.transform.FindChild("Scaler").transform.FindChild("Chest").gameObject;
-		this.npcChest = base.transform.FindChild("Scaler").transform.FindChild("NPCChest").gameObject;
-		this.useOn = base.transform.FindChild("Scaler").transform.FindChild("UseOn").gameObject;
+		this.chest = base.transform.Find("Scaler").transform.Find("Chest").gameObject;
+		this.npcChest = base.transform.Find("Scaler").transform.Find("NPCChest").gameObject;
+		this.useOn = base.transform.Find("Scaler").transform.Find("UseOn").gameObject;
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
-			this.useOn = this.agent.mainGUI.transform.FindChild("2Player").transform.FindChild("UseOn").gameObject;
+			this.useOn = this.agent.mainGUI.transform.Find("2Player").transform.Find("UseOn").gameObject;
 		}
-		this.objectButtons = base.transform.FindChild("Scaler").transform.FindChild("ObjectButtons").gameObject;
-		this.objectNameDisplay = base.transform.FindChild("Scaler").transform.FindChild("ObjectNameDisplay").gameObject;
+		this.objectButtons = base.transform.Find("Scaler").transform.Find("ObjectButtons").gameObject;
+		this.objectNameDisplay = base.transform.Find("Scaler").transform.Find("ObjectNameDisplay").gameObject;
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			if (this.agent.isPlayer == 1)
 			{
-				this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform);
+				this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
 				this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
-				this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform);
+				this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform);
 				this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP1Tr.gameObject.layer;
 			}
 			else if (this.agent.isPlayer == 2)
 			{
-				this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform);
+				this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
 				this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
-				this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform);
+				this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform);
 				this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP2Tr.gameObject.layer;
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				if (this.agent.isPlayer == 3)
 				{
-					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform);
+					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
 					this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
-					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform);
+					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform);
 					this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP3Tr.gameObject.layer;
 				}
 				else if (this.agent.isPlayer == 4)
 				{
-					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform);
+					this.objectButtons.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
 					this.objectButtons.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
-					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform);
+					this.objectNameDisplay.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform);
 					this.objectNameDisplay.gameObject.layer = this.gc.worldSpaceGUIP4Tr.gameObject.layer;
 				}
 			}
 		}
 		this.objectNameDisplayText = this.objectNameDisplay.transform.GetChild(0).GetComponentInChildren<Text>();
 		this.objectNameDisplayTextRect = this.objectNameDisplayText.GetComponent<RectTransform>();
-		this.objectNameDisplayBackgroundRect = this.objectNameDisplay.transform.GetChild(0).transform.FindChild("Background").GetComponent<RectTransform>();
-		this.objectNameDisplayPanelEdgesRect = this.objectNameDisplay.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<RectTransform>();
-		this.objectNameDisplayBackgroundImage = this.objectNameDisplay.transform.GetChild(0).transform.FindChild("Background").GetComponent<Image>();
-		this.objectNameDisplayPanelEdgesImage = this.objectNameDisplay.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>();
-		this.worldSpaceGUIScalerTR = base.transform.FindChild("Scaler").transform;
-		this.worldSpaceGUIMainScalerTR = this.gc.worldSpaceGUIMainTr.FindChild("Scaler").transform;
-		this.worldSpaceGUIP1ScalerTR = this.gc.worldSpaceGUIP1Tr.FindChild("Scaler").transform;
-		this.worldSpaceGUIP2ScalerTR = this.gc.worldSpaceGUIP2Tr.FindChild("Scaler").transform;
-		this.worldSpaceGUIP3ScalerTR = this.gc.worldSpaceGUIP3Tr.FindChild("Scaler").transform;
-		this.worldSpaceGUIP4ScalerTR = this.gc.worldSpaceGUIP4Tr.FindChild("Scaler").transform;
-		this.worldSpaceGUIAltScalerTR = this.gc.worldSpaceGUIAltTr.FindChild("Scaler").transform;
+		this.objectNameDisplayBackgroundRect = this.objectNameDisplay.transform.GetChild(0).transform.Find("Background").GetComponent<RectTransform>();
+		this.objectNameDisplayPanelEdgesRect = this.objectNameDisplay.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<RectTransform>();
+		this.objectNameDisplayBackgroundImage = this.objectNameDisplay.transform.GetChild(0).transform.Find("Background").GetComponent<Image>();
+		this.objectNameDisplayPanelEdgesImage = this.objectNameDisplay.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>();
+		this.worldSpaceGUIScalerTR = base.transform.Find("Scaler").transform;
+		this.worldSpaceGUIMainScalerTR = this.gc.worldSpaceGUIMainTr.Find("Scaler").transform;
+		this.worldSpaceGUIP1ScalerTR = this.gc.worldSpaceGUIP1Tr.Find("Scaler").transform;
+		this.worldSpaceGUIP2ScalerTR = this.gc.worldSpaceGUIP2Tr.Find("Scaler").transform;
+		this.worldSpaceGUIP3ScalerTR = this.gc.worldSpaceGUIP3Tr.Find("Scaler").transform;
+		this.worldSpaceGUIP4ScalerTR = this.gc.worldSpaceGUIP4Tr.Find("Scaler").transform;
+		this.worldSpaceGUIAltScalerTR = this.gc.worldSpaceGUIAltTr.Find("Scaler").transform;
 		if (this.agent == this.gc.playerAgent)
 		{
-			this.agent.specialAbilityIndicator = this.worldSpaceGUIP1ScalerTR.FindChild("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+			this.agent.specialAbilityIndicator = this.worldSpaceGUIP1ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -239,24 +239,24 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 			if (this.agent == this.gc.playerAgent2)
 			{
-				this.agent.specialAbilityIndicator = this.worldSpaceGUIP2ScalerTR.FindChild("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+				this.agent.specialAbilityIndicator = this.worldSpaceGUIP2ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
 			}
 			else if (this.agent == this.gc.playerAgent3)
 			{
-				this.agent.specialAbilityIndicator = this.worldSpaceGUIP3ScalerTR.FindChild("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+				this.agent.specialAbilityIndicator = this.worldSpaceGUIP3ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
 			}
 			else if (this.agent == this.gc.playerAgent4)
 			{
-				this.agent.specialAbilityIndicator = this.worldSpaceGUIP4ScalerTR.FindChild("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
+				this.agent.specialAbilityIndicator = this.worldSpaceGUIP4ScalerTR.Find("SpecialAbilityIndicator").GetComponent<SpecialAbilityIndicator>();
 			}
 			this.chest.SetActive(false);
 			this.npcChest.SetActive(false);
 			this.useOn.SetActive(false);
 			this.objectButtons.SetActive(false);
 			this.objectNameDisplay.SetActive(false);
-			this.chest = this.agent.mainGUI.transform.FindChild("2Player").FindChild("Chest").gameObject;
-			this.npcChest = this.agent.mainGUI.transform.FindChild("2Player").transform.FindChild("NPCChest").gameObject;
-			this.useOn = this.agent.mainGUI.transform.FindChild("2Player").transform.FindChild("UseOn").gameObject;
+			this.chest = this.agent.mainGUI.transform.Find("2Player").Find("Chest").gameObject;
+			this.npcChest = this.agent.mainGUI.transform.Find("2Player").transform.Find("NPCChest").gameObject;
+			this.useOn = this.agent.mainGUI.transform.Find("2Player").transform.Find("UseOn").gameObject;
 			if (this.gc.coopMode)
 			{
 				if (this.agent == this.gc.playerAgent)
@@ -272,8 +272,8 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 			else if (this.gc.fourPlayerMode)
 			{
-				this.chest.transform.FindChild("Chest2").transform.localScale = new Vector3(0.9f, 0.9f, 1f);
-				this.npcChest.transform.FindChild("NPCChest2").transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+				this.chest.transform.Find("Chest2").transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+				this.npcChest.transform.Find("NPCChest2").transform.localScale = new Vector3(0.9f, 0.9f, 1f);
 				if (this.agent == this.gc.playerAgent)
 				{
 					this.chest.transform.localPosition = new Vector2(-752f, 84f);
@@ -295,7 +295,7 @@ public class WorldSpaceGUI : MonoBehaviour
 					this.npcChest.transform.localPosition = new Vector2(-178f, -106f);
 				}
 			}
-			this.agent.mainGUI.transform.FindChild("2Player").FindChild("ObjectButtons").gameObject.SetActive(false);
+			this.agent.mainGUI.transform.Find("2Player").Find("ObjectButtons").gameObject.SetActive(false);
 			if (this.agent.isPlayer == 2)
 			{
 				this.objectNameDisplayPanelEdgesImage.color = new Color32(77, byte.MaxValue, 122, byte.MaxValue);
@@ -314,32 +314,32 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		else
 		{
-			this.agent.mainGUI.transform.FindChild("2Player").FindChild("Chest").gameObject.SetActive(false);
-			this.agent.mainGUI.transform.FindChild("2Player").FindChild("NPCChest").gameObject.SetActive(false);
-			this.agent.mainGUI.transform.FindChild("2Player").FindChild("UseOn").gameObject.SetActive(false);
-			this.agent.mainGUI.transform.FindChild("2Player").FindChild("ObjectButtons").gameObject.SetActive(false);
+			this.agent.mainGUI.transform.Find("2Player").Find("Chest").gameObject.SetActive(false);
+			this.agent.mainGUI.transform.Find("2Player").Find("NPCChest").gameObject.SetActive(false);
+			this.agent.mainGUI.transform.Find("2Player").Find("UseOn").gameObject.SetActive(false);
+			this.agent.mainGUI.transform.Find("2Player").Find("ObjectButtons").gameObject.SetActive(false);
 		}
 		this.startingInfo = GameObject.Find("StartingInfo");
 		this.startingInfo2 = GameObject.Find("StartingInfo2");
 		this.tr = base.transform;
-		this.takeAllButton = this.chest.transform.GetChild(0).transform.FindChild("TakeAllButton").GetComponent<Button>();
+		this.takeAllButton = this.chest.transform.GetChild(0).transform.Find("TakeAllButton").GetComponent<Button>();
 		if (this.agent.isPlayer == 1)
 		{
 			Color32 color = new Color32(77, 159, byte.MaxValue, byte.MaxValue);
-			this.chest.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>().color = color;
-			this.npcChest.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>().color = color;
+			this.chest.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>().color = color;
+			this.npcChest.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>().color = color;
 		}
 		else if (this.agent.isPlayer == 3)
 		{
 			Color32 color2 = new Color32(byte.MaxValue, 77, 147, byte.MaxValue);
-			this.chest.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>().color = color2;
-			this.npcChest.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>().color = color2;
+			this.chest.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>().color = color2;
+			this.npcChest.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>().color = color2;
 		}
 		else if (this.agent.isPlayer == 4)
 		{
 			Color32 color3 = new Color32(byte.MaxValue, 199, 77, byte.MaxValue);
-			this.chest.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>().color = color3;
-			this.npcChest.transform.GetChild(0).transform.FindChild("PanelEdges").GetComponent<Image>().color = color3;
+			this.chest.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>().color = color3;
+			this.npcChest.transform.GetChild(0).transform.Find("PanelEdges").GetComponent<Image>().color = color3;
 		}
 	}
 
@@ -354,8 +354,8 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.agent = this.gc.playerAgent;
 		}
 		this.mainGUI = this.agent.mainGUI;
-		this.mainGUI.invInterface.tooltipParentChest = this.chest.transform.GetChild(0).transform.FindChild("TooltipParentChest").transform.FindChild("TooltipParentChest2");
-		this.mainGUI.invInterface.tooltipParentNPCChest = this.npcChest.transform.GetChild(0).transform.FindChild("TooltipParentNPCChest").transform.FindChild("TooltipParentNPCChest2");
+		this.mainGUI.invInterface.tooltipParentChest = this.chest.transform.GetChild(0).transform.Find("TooltipParentChest").transform.Find("TooltipParentChest2");
+		this.mainGUI.invInterface.tooltipParentNPCChest = this.npcChest.transform.GetChild(0).transform.Find("TooltipParentNPCChest").transform.Find("TooltipParentNPCChest2");
 		this.HideObjectButtons();
 		this.HideObjectNameDisplay();
 		for (int i = 0; i < 8; i++)
@@ -531,33 +531,33 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		if (myStartingInfo != null)
 		{
-			Text component = myStartingInfo.transform.FindChild("InstructionText1").GetComponent<Text>();
-			Text component2 = myStartingInfo.transform.FindChild("InstructionText2").GetComponent<Text>();
-			Text component3 = myStartingInfo.transform.FindChild("InstructionText3").GetComponent<Text>();
-			Text component4 = myStartingInfo.transform.FindChild("InstructionText4").GetComponent<Text>();
-			Text component5 = myStartingInfo.transform.FindChild("InstructionText5").GetComponent<Text>();
-			Text component6 = myStartingInfo.transform.FindChild("InstructionText6").GetComponent<Text>();
-			Text component7 = myStartingInfo.transform.FindChild("InstructionText7").GetComponent<Text>();
-			Text component8 = myStartingInfo.transform.FindChild("InstructionText8").GetComponent<Text>();
-			Text component9 = myStartingInfo.transform.FindChild("InstructionText9").GetComponent<Text>();
-			Text component10 = myStartingInfo.transform.FindChild("InstructionText10").GetComponent<Text>();
-			Text component11 = myStartingInfo.transform.FindChild("InstructionText11").GetComponent<Text>();
-			Text component12 = myStartingInfo.transform.FindChild("InstructionText12").GetComponent<Text>();
-			Text component13 = myStartingInfo.transform.FindChild("InstructionText13").GetComponent<Text>();
-			Image component14 = myStartingInfo.transform.FindChild("InstructionTextImage1").GetComponent<Image>();
-			Image component15 = myStartingInfo.transform.FindChild("InstructionTextImage2").GetComponent<Image>();
-			Image component16 = myStartingInfo.transform.FindChild("InstructionTextImage3").GetComponent<Image>();
-			Image component17 = myStartingInfo.transform.FindChild("InstructionTextImage4").GetComponent<Image>();
-			Image component18 = myStartingInfo.transform.FindChild("InstructionTextImage5").GetComponent<Image>();
-			Image component19 = myStartingInfo.transform.FindChild("InstructionTextImage6").GetComponent<Image>();
-			Image component20 = myStartingInfo.transform.FindChild("InstructionTextImage7").GetComponent<Image>();
-			Image component21 = myStartingInfo.transform.FindChild("InstructionTextImage8").GetComponent<Image>();
-			Image component22 = myStartingInfo.transform.FindChild("InstructionTextImage9").GetComponent<Image>();
-			Image component23 = myStartingInfo.transform.FindChild("InstructionTextImage10").GetComponent<Image>();
-			Image component24 = myStartingInfo.transform.FindChild("InstructionTextImage11").GetComponent<Image>();
-			Image component25 = myStartingInfo.transform.FindChild("InstructionTextImage12").GetComponent<Image>();
-			Image component26 = myStartingInfo.transform.FindChild("InstructionTextImage13").GetComponent<Image>();
-			Image component27 = myStartingInfo.transform.FindChild("InstructionTextImage14").GetComponent<Image>();
+			Text component = myStartingInfo.transform.Find("InstructionText1").GetComponent<Text>();
+			Text component2 = myStartingInfo.transform.Find("InstructionText2").GetComponent<Text>();
+			Text component3 = myStartingInfo.transform.Find("InstructionText3").GetComponent<Text>();
+			Text component4 = myStartingInfo.transform.Find("InstructionText4").GetComponent<Text>();
+			Text component5 = myStartingInfo.transform.Find("InstructionText5").GetComponent<Text>();
+			Text component6 = myStartingInfo.transform.Find("InstructionText6").GetComponent<Text>();
+			Text component7 = myStartingInfo.transform.Find("InstructionText7").GetComponent<Text>();
+			Text component8 = myStartingInfo.transform.Find("InstructionText8").GetComponent<Text>();
+			Text component9 = myStartingInfo.transform.Find("InstructionText9").GetComponent<Text>();
+			Text component10 = myStartingInfo.transform.Find("InstructionText10").GetComponent<Text>();
+			Text component11 = myStartingInfo.transform.Find("InstructionText11").GetComponent<Text>();
+			Text component12 = myStartingInfo.transform.Find("InstructionText12").GetComponent<Text>();
+			Text component13 = myStartingInfo.transform.Find("InstructionText13").GetComponent<Text>();
+			Image component14 = myStartingInfo.transform.Find("InstructionTextImage1").GetComponent<Image>();
+			Image component15 = myStartingInfo.transform.Find("InstructionTextImage2").GetComponent<Image>();
+			Image component16 = myStartingInfo.transform.Find("InstructionTextImage3").GetComponent<Image>();
+			Image component17 = myStartingInfo.transform.Find("InstructionTextImage4").GetComponent<Image>();
+			Image component18 = myStartingInfo.transform.Find("InstructionTextImage5").GetComponent<Image>();
+			Image component19 = myStartingInfo.transform.Find("InstructionTextImage6").GetComponent<Image>();
+			Image component20 = myStartingInfo.transform.Find("InstructionTextImage7").GetComponent<Image>();
+			Image component21 = myStartingInfo.transform.Find("InstructionTextImage8").GetComponent<Image>();
+			Image component22 = myStartingInfo.transform.Find("InstructionTextImage9").GetComponent<Image>();
+			Image component23 = myStartingInfo.transform.Find("InstructionTextImage10").GetComponent<Image>();
+			Image component24 = myStartingInfo.transform.Find("InstructionTextImage11").GetComponent<Image>();
+			Image component25 = myStartingInfo.transform.Find("InstructionTextImage12").GetComponent<Image>();
+			Image component26 = myStartingInfo.transform.Find("InstructionTextImage13").GetComponent<Image>();
+			Image component27 = myStartingInfo.transform.Find("InstructionTextImage14").GetComponent<Image>();
 			if (this.agent.controllerType != "Keyboard")
 			{
 				component.text = this.gc.nameDB.GetName("StartingMove", "Interface");
@@ -885,7 +885,7 @@ public class WorldSpaceGUI : MonoBehaviour
 				{
 					component.buttonEdgesImage.sprite = component.edgesNoTopOrBottom;
 				}
-				Text component2 = this.objectButtons.transform.GetChild(0).transform.GetChild(num).gameObject.transform.FindChild("Text").GetComponent<Text>();
+				Text component2 = this.objectButtons.transform.GetChild(0).transform.GetChild(num).gameObject.transform.Find("Text").GetComponent<Text>();
 				component2.text = this.gc.nameDB.GetName(text, "Interface");
 				if (buttonsExtra.Count > 0 && num <= buttonsExtra.Count - 1)
 				{

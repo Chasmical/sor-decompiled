@@ -47,6 +47,10 @@ public class ItemFunctions
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
 			}
+			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+			}
 			else
 			{
 				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
@@ -63,6 +67,10 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+			}
+			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyCannibalizeGivesHealth");
 			}
 			else
 			{
@@ -337,6 +345,10 @@ public class ItemFunctions
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
 			}
+			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyCannibalizeGivesHealth");
+			}
 			else
 			{
 				agent.statusEffects.ChangeHealth((float)this.DetermineHealthChange(item, agent));
@@ -383,6 +395,10 @@ public class ItemFunctions
 			if (agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				agent.SayDialogue("OnlyBloodGivesHealth");
+			}
+			else if (agent.statusEffects.hasTrait("CannibalizeRestoresHealth"))
+			{
+				agent.SayDialogue("OnlyCannibalizeGivesHealth");
 			}
 			else
 			{

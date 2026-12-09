@@ -77,7 +77,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		{
 			this.pieceXPosition = 515f;
 			this.pieceXPosition2 = 70f;
-			this.tr.FindChild("Mask").transform.localPosition = new Vector3(60f, 0f, 0f);
+			this.tr.Find("Mask").transform.localPosition = new Vector3(60f, 0f, 0f);
 		}
 		if (base.name == "TraitDisplay")
 		{
@@ -155,7 +155,7 @@ public class StatusEffectDisplay : MonoBehaviour
 		statusEffectDisplayPiece.go = gameObject;
 		statusEffectDisplayPiece.myText = gameObject.GetComponent<Text>();
 		statusEffectDisplayPiece.tr = gameObject.GetComponent<Transform>();
-		statusEffectDisplayPiece.tr.SetParent(this.tr.FindChild("Mask").transform);
+		statusEffectDisplayPiece.tr.SetParent(this.tr.Find("Mask").transform);
 		this.textPieces.Add(statusEffectDisplayPiece);
 		statusEffectDisplayPiece.tr.localPosition = new Vector3(this.pieceXPosition, this.pieceYPosition + (float)this.textPieces.Count * -this.pieceYSeparation, 0f);
 		statusEffectDisplayPiece.tr.localScale = new Vector3(0.5f, 0.5f, 1f);

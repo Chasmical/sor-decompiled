@@ -47,9 +47,9 @@ public class TwitchFunctions : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.twitchVote = GameObject.Find("TwitchVote").gameObject;
-		this.twitchCountText = this.twitchVote.transform.FindChild("TwitchCountText").GetComponent<Text>();
-		this.twitchVoteText = this.twitchVote.transform.FindChild("TwitchVoteText").GetComponent<Text>();
-		this.twitchBackground = this.twitchVote.transform.FindChild("Image").GetComponent<Image>();
+		this.twitchCountText = this.twitchVote.transform.Find("TwitchCountText").GetComponent<Text>();
+		this.twitchVoteText = this.twitchVote.transform.Find("TwitchVoteText").GetComponent<Text>();
+		this.twitchBackground = this.twitchVote.transform.Find("Image").GetComponent<Image>();
 		if (this.gc.debugMode)
 		{
 			this.twitchCountdownLimit = 10;

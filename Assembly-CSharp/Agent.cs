@@ -420,9 +420,13 @@ public class Agent : PlayfieldObject
 
 	public int bloodTaken;
 
+	public int cannibalizedAmount;
+
 	public int countdownToInvisible;
 
 	public float timeSinceLastTookDrugs;
+
+	public ObjectReal hiddenInObject;
 
 	public InvItem interactingUsingItem;
 
@@ -926,8 +930,10 @@ public class Agent : PlayfieldObject
 		this.glowDirty = false;
 		this.currentlySettingUpStats = false;
 		this.bloodTaken = 0;
+		this.cannibalizedAmount = 0;
 		this.countdownToInvisible = 0;
 		this.timeSinceLastTookDrugs = 0f;
+		this.hiddenInObject = null;
 		this.interactingUsingItem = null;
 		this.bitingAgent = null;
 		this.arrestingAgent = null;
@@ -1090,8 +1096,8 @@ public class Agent : PlayfieldObject
 		this.skillPoints = base.GetComponent<SkillPoints>();
 		this.agentHitboxScript = this.tr.GetChild(0).transform.GetChild(0).GetComponent<AgentHitbox>();
 		this.agentHitbox = this.tr.GetChild(0).transform.GetChild(0).GetComponent<BoxCollider2D>();
-		this.dangerDetector = this.tr.FindChild("DangerDetector").GetComponent<CircleCollider2D>();
-		this.wallDestroyDetectorCollider = this.tr.FindChild("WallDestroyDetector").GetComponent<CircleCollider2D>();
+		this.dangerDetector = this.tr.Find("DangerDetector").GetComponent<CircleCollider2D>();
+		this.wallDestroyDetectorCollider = this.tr.Find("WallDestroyDetector").GetComponent<CircleCollider2D>();
 		this.agentCollider = base.GetComponent<CircleCollider2D>();
 		this.wallDestroyDetector = base.GetComponentInChildren<WallDestroyDetector>();
 		this.agentSpriteContainer = this.tr.GetChild(0);
@@ -1099,15 +1105,15 @@ public class Agent : PlayfieldObject
 		this.agentSpriteTransform = this.agentSprite.transform;
 		this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
 		this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
-		this.agentHelperTr = this.tr.FindChild("AgentHelper").transform;
+		this.agentHelperTr = this.tr.Find("AgentHelper").transform;
 		this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
 		this.agentItemCollider = this.tr.GetChild(2).GetComponent<BoxCollider2D>();
 		this.agentItemColliderTr = this.tr.GetChild(2).transform;
 		this.myCollider2D = base.GetComponent<Collider2D>();
 		this.agentInteractions = new AgentInteractions();
 		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
-		this.rogueLight = this.agentHitboxScript.transform.FindChild("RogueLight").GetComponent<LightSprite>();
-		this.depthMask = this.tr.GetChild(0).FindChild("DepthMask").gameObject;
+		this.rogueLight = this.agentHitboxScript.transform.Find("RogueLight").GetComponent<LightSprite>();
+		this.depthMask = this.tr.GetChild(0).Find("DepthMask").gameObject;
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
 		this.brain = base.GetComponent<Brain>();
@@ -1119,9 +1125,9 @@ public class Agent : PlayfieldObject
 		this.melee = base.GetComponentInChildren<Melee>();
 		this.rigidBody2D = base.GetComponent<Rigidbody2D>();
 		this.pathSeeker = base.GetComponent<Seeker>();
-		this.noiseSeeker = this.tr.FindChild("NoiseSeeker").GetComponent<Seeker>();
+		this.noiseSeeker = this.tr.Find("NoiseSeeker").GetComponent<Seeker>();
 		this.noiseSeekerScript = this.noiseSeeker.GetComponent<NoiseSeeker>();
-		this.wholeBody = this.agentHitbox.transform.FindChild("WholeBody").GetComponent<WholeBody>();
+		this.wholeBody = this.agentHitbox.transform.Find("WholeBody").GetComponent<WholeBody>();
 		this.wholeBody.gc = this.gc;
 		this.wholeBody.agent = this;
 		this.rotationThreshold = 1f;
@@ -1265,7 +1271,7 @@ public class Agent : PlayfieldObject
 		}
 		this.tr.parent = this.gc.agentsNest.transform;
 		this.description = this.gc.nameDB.GetName(this.agentName, "Description");
-		this.playerIdentifier = this.spr.transform.FindChild("PlayerIdentifier").gameObject;
+		this.playerIdentifier = this.spr.transform.Find("PlayerIdentifier").gameObject;
 		this.playerIdentifierTr = this.playerIdentifier.transform;
 		tk2dSprite component = this.playerIdentifier.GetComponent<tk2dSprite>();
 		if (this.isPlayer > 0)
@@ -1351,24 +1357,24 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.isPlayer == 1)
 			{
-				gameObject2.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+				gameObject2.transform.SetParent(this.gc.worldSpaceGUIP1Tr.transform.Find("Scaler").transform.Find("OperatingBarNest"));
 				gameObject2.layer = 1;
 			}
 			else if (this.isPlayer == 2)
 			{
-				gameObject2.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+				gameObject2.transform.SetParent(this.gc.worldSpaceGUIP2Tr.transform.Find("Scaler").transform.Find("OperatingBarNest"));
 				gameObject2.layer = 2;
 			}
 			else if (this.gc.fourPlayerMode)
 			{
 				if (this.isPlayer == 3)
 				{
-					gameObject2.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+					gameObject2.transform.SetParent(this.gc.worldSpaceGUIP3Tr.transform.Find("Scaler").transform.Find("OperatingBarNest"));
 					gameObject2.layer = 2;
 				}
 				else if (this.isPlayer == 4)
 				{
-					gameObject2.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.FindChild("Scaler").transform.FindChild("OperatingBarNest"));
+					gameObject2.transform.SetParent(this.gc.worldSpaceGUIP4Tr.transform.Find("Scaler").transform.Find("OperatingBarNest"));
 					gameObject2.layer = 2;
 				}
 			}
@@ -1385,52 +1391,52 @@ public class Agent : PlayfieldObject
 			{
 				if (this.playerColor == 1)
 				{
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.cyan;
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
-					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowBlue");
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.cyan;
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowBlue");
 				}
 				else if (this.playerColor == 2)
 				{
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.green;
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
-					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowGreen");
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.green;
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowGreen");
 				}
 				else if (this.playerColor == 3)
 				{
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.magenta;
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
-					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowMagenta");
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.magenta;
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowMagenta");
 				}
 				else if (this.playerColor == 4)
 				{
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.yellow;
-					this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.playerUniqueID;
-					this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowYellow");
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.yellow;
+					this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.playerUniqueID;
+					this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowYellow");
 				}
 			}
 			else if (this.isPlayer == 2)
 			{
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.green;
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player2", "Interface");
-				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowGreen");
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.green;
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player2", "Interface");
+				this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowGreen");
 			}
 			else if (this.isPlayer == 3)
 			{
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.magenta;
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player3", "Interface");
-				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowMagenta");
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.magenta;
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player3", "Interface");
+				this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowMagenta");
 			}
 			else if (this.isPlayer == 4)
 			{
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.yellow;
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player4", "Interface");
-				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowYellow");
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.yellow;
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player4", "Interface");
+				this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowYellow");
 			}
 			else
 			{
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().color = Color.cyan;
-				this.playerIndicator.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player1", "Interface");
-				this.playerIndicator.transform.FindChild("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowBlue");
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().color = Color.cyan;
+				this.playerIndicator.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Player1", "Interface");
+				this.playerIndicator.transform.Find("Image").GetComponent<Image>().sprite = Resources.Load<Sprite>("ArrowBlue");
 			}
 		}
 		if (this.gc.multiplayerMode)
@@ -1514,7 +1520,7 @@ public class Agent : PlayfieldObject
 	public void SetPlayerIdentifier()
 	{
 		Debug.Log(string.Concat(new object[] { "SetPlayerIdentifier ", this, " - ", this.playerColor }));
-		tk2dSprite component = this.spr.transform.FindChild("PlayerIdentifier").GetComponent<tk2dSprite>();
+		tk2dSprite component = this.spr.transform.Find("PlayerIdentifier").GetComponent<tk2dSprite>();
 		component.gameObject.SetActive(true);
 		switch (this.playerColor)
 		{
@@ -1622,6 +1628,7 @@ public class Agent : PlayfieldObject
 						}
 					}
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
+					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
 				}
 				flag = false;
 			}
@@ -1810,13 +1817,16 @@ public class Agent : PlayfieldObject
 				this.SetEndurance(1);
 				this.SetAccuracy(0);
 				this.SetSpeed(1);
-				this.statusEffects.AddTrait("StrongLunge");
-				this.statusEffects.AddTrait("Dumb");
+				this.statusEffects.GiveSpecialAbility("Cannibalize");
+				this.statusEffects.AddTrait("CannibalizeRestoresHealth");
+				this.statusEffects.AddTrait("Suspicious");
+				this.statusEffects.AddTrait("NoFollowers");
 				this.modMeleeSkill = 1;
 				this.modGunSkill = 1;
 				this.modToughness = 2;
 				this.modVigilant = 2;
-				this.inventory.AddItemPlayerStart("Axe", 300);
+				this.inventory.AddItemPlayerStart("Axe", 0);
+				this.inventory.AddItemPlayerStart("BearTrap", 5);
 			}
 			else if (this.agentName == "Caveman")
 			{
@@ -3076,7 +3086,7 @@ public class Agent : PlayfieldObject
 		{
 			num = 0f;
 		}
-		else if (this.underWater)
+		else if (this.underWater && !this.ghost)
 		{
 			num *= 0.6f;
 		}
@@ -3196,7 +3206,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isPlayer > 0)
 		{
-			if (this.interactionHelper.interactionObject != null && !this.interactionHelper.interactingFar)
+			if (this.interactionHelper.interactionObject != null && !this.interactionHelper.interactingFar && !this.objectMultExtra.hidden)
 			{
 				this.melee.meleeContainerMovement.RotateToObject(this.interactionHelper.interactionObject);
 				num = this.melee.tr.eulerAngles.z;
@@ -3954,9 +3964,9 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (Agent.<>f__switch$mapF == null)
@@ -4266,7 +4276,7 @@ public class Agent : PlayfieldObject
 		this.justDied = true;
 		this.justDied2 = true;
 		this.statusEffects.StartCoroutine(this.statusEffects.JustDiedChange());
-		this.gun.gunContainerTr.transform.FindChild("GunContainer2").transform.localPosition = Vector3.zero;
+		this.gun.gunContainerTr.transform.Find("GunContainer2").transform.localPosition = Vector3.zero;
 		this.gun.HideGun();
 		this.statusEffects.ExitBox(false);
 		this.statusEffects.RemoveInvisibleLimited();
@@ -4295,7 +4305,7 @@ public class Agent : PlayfieldObject
 		this.melee.enabled = true;
 		this.bodyVanished = false;
 		this.agentHitboxScript.wholeBodyMode = 1;
-		this.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
+		this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 		this.fakeDead = false;
 		this.teleporting = false;
 		this.Networktripped = false;
@@ -5238,6 +5248,10 @@ public class Agent : PlayfieldObject
 
 	public void SetTraversable(string type)
 	{
+		if (this.mostRecentGoal == "DoJob")
+		{
+			Debug.Log(this + " - " + type);
+		}
 		int num = 1;
 		int num2 = 2;
 		int num3 = 4;
@@ -5249,7 +5263,8 @@ public class Agent : PlayfieldObject
 		int num9 = 256;
 		int num10 = 512;
 		int num11 = 1024;
-		int num12 = 0;
+		int num12 = 2048;
+		int num13 = 0;
 		if (type == string.Empty && (this.curTraversable == string.Empty || this.curTraversable == null))
 		{
 			type = "Normal";
@@ -5264,63 +5279,66 @@ public class Agent : PlayfieldObject
 		case "Normal":
 			if (this.ownerID == 0 && this.employer == null && (this.prisoner != 0 || this.spawnedInChunk))
 			{
-				num12 = num | num2 | num3 | num11;
+				num13 = num | num2 | num3 | num11;
 			}
 			else if (this.ownerID == 0 && this.employer == null)
 			{
-				num12 = num | num2 | num3;
+				num13 = num | num2 | num3;
 			}
 			else if (this.employer != null)
 			{
-				num12 = num | num2 | num3 | num9 | num8 | num11;
+				num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
 			}
 			else
 			{
-				num12 = num | num2 | num3 | num9 | num5 | num11;
+				num13 = num | num2 | num3 | num9 | num5 | num11;
 			}
 			break;
 		case "IgnoreFireSpewer":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num12 = num | num2 | num3 | num9 | num8 | num10 | num11;
+				num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
 			}
 			else
 			{
-				num12 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
+				num13 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
 			}
 			break;
 		case "AttackFlee":
-			num12 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
+			num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
 			break;
 		case "NoLasers":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num12 = num | num2 | num3 | num9 | num4 | num7 | num8 | num10 | num11;
+				num13 = num | num2 | num3 | num9 | num4 | num7 | num8 | num10 | num11 | num12;
 			}
 			else
 			{
-				num12 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8 | num10 | num11;
+				num13 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8 | num10 | num11 | num12;
 			}
 			break;
 		case "NoDoors":
-			num12 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
+			num13 = num | num2 | num3 | num9 | num5 | num8 | num10 | num11;
+			break;
+		case "AttackingDangerousObject":
+			num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11 | num12;
 			break;
 		case "TraverseAll":
-			num12 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6 | num10 | num11;
+			num13 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6 | num10 | num11 | num12;
 			break;
 		case "AvoidFireSpewer":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num12 = num | num2 | num3 | num9 | num4 | num7 | num10 | num11;
+				num13 = num | num2 | num3 | num9 | num4 | num7 | num10 | num11 | num12;
 			}
 			else
 			{
-				num12 = num | num2 | num3 | num9 | num5 | num4 | num7 | num10 | num11;
+				num13 = num | num2 | num3 | num9 | num5 | num4 | num7 | num10 | num11 | num12;
 			}
 			break;
 		}
 		TagMask tagMask = new TagMask();
-		tagMask.tagsChange = num12;
+		tagMask.tagsChange = num13;
 		this.pathSeeker.traversableTags = tagMask;
 	}
 
@@ -5706,6 +5724,10 @@ public class Agent : PlayfieldObject
 		this.overWall = false;
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		bool flag = true;
+		if (this.ghost && this.isPlayer != 0)
+		{
+			flag = false;
+		}
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && this.isPlayer != 0 && !this.localPlayer && !this.combat.clientBattle)
@@ -5721,12 +5743,18 @@ public class Agent : PlayfieldObject
 		{
 			if (tileData.water && !this.underWater)
 			{
-				this.agentHitboxScript.EnterWater();
+				if (!this.ghost || this.isPlayer == 0)
+				{
+					this.agentHitboxScript.EnterWater();
+				}
 				this.SetOverHole(true);
 			}
 			else if (!tileData.water && this.underWater)
 			{
-				this.agentHitboxScript.ExitWater();
+				if (!this.ghost || this.isPlayer == 0)
+				{
+					this.agentHitboxScript.ExitWater();
+				}
 				this.SetOverHole(false);
 			}
 		}
@@ -5875,12 +5903,12 @@ public class Agent : PlayfieldObject
 		{
 			this.SetOverHole(true);
 		}
-		if (tileData.ice && !this.onIce)
+		if (tileData.ice && !this.onIce && !this.ghost)
 		{
 			this.onIce = true;
 			this.movement.SetPhysics("Ice");
 		}
-		else if (!tileData.ice && this.onIce)
+		else if ((!tileData.ice || this.ghost) && this.onIce)
 		{
 			this.onIce = false;
 			this.movement.SetPhysics("Normal");
@@ -5935,7 +5963,7 @@ public class Agent : PlayfieldObject
 			{
 				float num = 0f;
 				float num2 = 0f;
-				if (this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust)
+				if (this.objectMult.chargingSpecialLunge || (this.objectMult.gettingBitByAgent != null && !this.dead) || this.aboutToCombust)
 				{
 					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);

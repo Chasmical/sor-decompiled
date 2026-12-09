@@ -93,8 +93,9 @@ public class Door : ObjectReal
 		this.hasLightObstacle = true;
 		this.hitsAlloc = new Collider2D[100];
 		this.collidersDontDisappear = true;
-		this.attachmentImage = this.tr.FindChild("AttachmentImage").GetComponent<tk2dSprite>();
+		this.attachmentImage = this.tr.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.importantToClient = true;
+		this.alwaysVisibleRogueVision = true;
 	}
 
 	protected override void Start()
@@ -125,18 +126,18 @@ public class Door : ObjectReal
 		this.attachmentImage.transform.position = new Vector3(this.tr.position.x, this.tr.position.y, this.objectSprite.tr.position.z - 0.0001f);
 		if (!this.gc.serverPlayer && !this.gc.clientControlling)
 		{
-			if (this.tr.FindChild("DoorHelper") != null)
+			if (this.tr.Find("DoorHelper") != null)
 			{
-				this.doorHelper = this.tr.FindChild("DoorHelper").GetComponent<ObjectReal>();
+				this.doorHelper = this.tr.Find("DoorHelper").GetComponent<ObjectReal>();
 				this.doorHelper.GetComponent<DoorHelper>().door = this;
 				this.doorHelper.tr.position = this.doorHelperPosition;
 				this.doorHelper.tr.localScale = this.doorHelperScale;
 				this.doorHelper.NetworkstartingChunk = this.startingChunk;
 				this.doorHelper.startingChunkReal = this.startingChunkReal;
 			}
-			if (this.tr.FindChild("DoorHelper2") != null)
+			if (this.tr.Find("DoorHelper2") != null)
 			{
-				this.doorHelper2 = this.tr.FindChild("DoorHelper2").GetComponent<ObjectReal>();
+				this.doorHelper2 = this.tr.Find("DoorHelper2").GetComponent<ObjectReal>();
 				this.doorHelper2.GetComponent<DoorHelper2>().door = this;
 				this.doorHelper2.tr.position = this.doorHelper2Position;
 				this.doorHelper2.tr.localScale = this.doorHelper2Scale;
@@ -206,7 +207,7 @@ public class Door : ObjectReal
 				this.objectHitbox.GetComponent<MeshRenderer>().enabled = false;
 				if (this.lightObstacle == null)
 				{
-					this.lightObstacle = this.tr.FindChild("LightObstacle").gameObject;
+					this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 				}
 				this.bulletsCanPass = true;
 				this.meleeCanPass = true;
@@ -233,7 +234,7 @@ public class Door : ObjectReal
 			this.customShadow = true;
 		}
 		this.DetermineIfOutsideDoor();
-		if (this.doorType == "Normal" && this.outsideDoor && (this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory" || this.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
+		if (this.doorType == "Normal" && this.outsideDoor && (this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory" || this.startingChunkRealDescription == "Greenhouse" || this.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
 		{
 			string text2 = string.Empty;
 			if (this.direction == "E" || this.direction == "W")
@@ -266,7 +267,7 @@ public class Door : ObjectReal
 			}
 		}
 		this.noStrikesIfDestroyed = true;
-		this.lightObstacle = this.tr.FindChild("LightObstacle").gameObject;
+		this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 		if (this.direction == "E" || this.direction == "W")
 		{
 			this.objectSprite.objectHitbox.size = new Vector2(0.56f, 1.04f);
@@ -474,7 +475,7 @@ public class Door : ObjectReal
 			Agent interactingAgent = this.interactingAgent;
 			if (this.locked && !this.placedDetonatorInitial)
 			{
-				if (agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.FindChild("ObjectSprite").gameObject) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+				if (agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					if (!this.open)
 					{
@@ -631,9 +632,9 @@ public class Door : ObjectReal
 		base.StopInteraction();
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (Door.<>f__switch$map51 == null)
@@ -1018,7 +1019,7 @@ public class Door : ObjectReal
 				{
 					if (this.lightObstacle == null)
 					{
-						this.lightObstacle = this.tr.FindChild("LightObstacle").gameObject;
+						this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 					}
 					if (this.hasLightObstacle && this.lightObstacle.activeSelf)
 					{
@@ -1118,7 +1119,7 @@ public class Door : ObjectReal
 			{
 				if (this.lightObstacle == null)
 				{
-					this.lightObstacle = this.tr.FindChild("LightObstacle").gameObject;
+					this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 				}
 				if (this.hasLightObstacle && this.lightObstacle.activeSelf)
 				{
@@ -1253,7 +1254,7 @@ public class Door : ObjectReal
 				{
 					if (this.lightObstacle == null)
 					{
-						this.lightObstacle = this.tr.FindChild("LightObstacle").gameObject;
+						this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 					}
 					if (this.hasLightObstacle && this.lightObstacle != null)
 					{
@@ -1321,7 +1322,7 @@ public class Door : ObjectReal
 			{
 				if (this.lightObstacle == null)
 				{
-					this.lightObstacle = this.tr.FindChild("LightObstacle").gameObject;
+					this.lightObstacle = this.tr.Find("LightObstacle").gameObject;
 				}
 				if (this.hasLightObstacle && this.lightObstacle != null)
 				{

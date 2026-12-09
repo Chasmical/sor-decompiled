@@ -23,7 +23,7 @@ public class cInputDemoTurret : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.target && base.transform.FindChild("Box10").GetComponent<Renderer>().isVisible)
+		if (this.target && base.transform.Find("Box10").GetComponent<Renderer>().isVisible)
 		{
 			Quaternion quaternion = Quaternion.LookRotation(this.target.position - base.transform.position);
 			base.transform.rotation = Quaternion.Slerp(base.transform.rotation, quaternion, Time.deltaTime * this.damping);

@@ -42,6 +42,7 @@ public class Window : ObjectReal
 		this.collidersDontDisappear = true;
 		this.damageImmediateOnClient = true;
 		this.importantToClient = true;
+		this.alwaysVisibleRogueVision = true;
 	}
 
 	protected override void Start()
@@ -49,9 +50,9 @@ public class Window : ObjectReal
 		base.Start();
 		if (!this.gc.serverPlayer)
 		{
-			if (this.tr.FindChild("WindowHelper") != null)
+			if (this.tr.Find("WindowHelper") != null)
 			{
-				this.windowHelper = this.tr.FindChild("WindowHelper").GetComponent<WindowHelper>();
+				this.windowHelper = this.tr.Find("WindowHelper").GetComponent<WindowHelper>();
 				this.windowHelper.window = this;
 				this.windowHelper.tr.position = this.windowHelperPosition;
 				this.windowHelper.NetworkstartingChunk = this.startingChunk;
@@ -91,7 +92,7 @@ public class Window : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (!this.interactingAgent.interactionHelper.TriggerList.Contains(this.windowHelper.tr.FindChild("ObjectSprite").gameObject))
+		if (!this.interactingAgent.interactionHelper.TriggerList.Contains(this.windowHelper.tr.Find("ObjectSprite").gameObject))
 		{
 			this.buttons.Add("RapOnWindow");
 			this.buttonsExtra.Add(string.Empty);
@@ -128,9 +129,9 @@ public class Window : ObjectReal
 		base.StopInteraction();
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (!(myAction == "RapOnWindow"))

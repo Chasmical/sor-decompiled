@@ -44,7 +44,7 @@ public class WallDestroyDetector : MonoBehaviour
 		this.circleCollider = base.GetComponent<CircleCollider2D>();
 		this.previousMagnitude = -1f;
 		this.previousPreviousMagnitude = -1f;
-		this.mySmallerDetectorCollider = base.transform.parent.transform.FindChild("WallDestroyDetector2").GetComponent<CircleCollider2D>();
+		this.mySmallerDetectorCollider = base.transform.parent.transform.Find("WallDestroyDetector2").GetComponent<CircleCollider2D>();
 	}
 
 	public void RaycastCollisions()

@@ -511,6 +511,7 @@ public class Relationships : MonoBehaviour
 				relationship10.didAnger = relationship11.didAnger;
 				relationship10.didHostile = relationship11.didHostile;
 				relationship10.sawUnderBox = relationship11.sawUnderBox;
+				relationship10.sawBecomeHidden = relationship11.sawBecomeHidden;
 				relationship10.hitNumberOfTimes = relationship11.hitNumberOfTimes;
 				relationship10.hitNumberOfTimesInCombat = relationship11.hitNumberOfTimesInCombat;
 				relationship10.damageDone = relationship11.damageDone;
@@ -649,6 +650,7 @@ public class Relationships : MonoBehaviour
 				relationship9.didAnger = relationship10.didAnger;
 				relationship9.didHostile = relationship10.didHostile;
 				relationship9.sawUnderBox = relationship10.sawUnderBox;
+				relationship9.sawBecomeHidden = relationship10.sawBecomeHidden;
 				relationship9.hitNumberOfTimes = relationship10.hitNumberOfTimes;
 				relationship9.hitNumberOfTimesInCombat = relationship10.hitNumberOfTimesInCombat;
 				relationship9.damageDone = relationship10.damageDone;
@@ -1559,7 +1561,7 @@ public class Relationships : MonoBehaviour
 			relationship.didLOS360Check = false;
 			relationship.LOS360CheckResult = false;
 			relationship.distance = Vector2.Distance(this.agent.tr.position, otherAgent.tr.position);
-			if (relationship.distance < this.agent.LOSRange / otherAgent.hardToSeeFromDistance && this.agent.movement.InVisionBounds(otherAgent) && !otherAgent.invisible && !otherAgent.ghost && (!otherAgent.underBox || relationship.sawUnderBox || otherAgent.walking))
+			if (relationship.distance < this.agent.LOSRange / otherAgent.hardToSeeFromDistance && this.agent.movement.InVisionBounds(otherAgent) && (!otherAgent.invisible || relationship.sawBecomeHidden) && !otherAgent.ghost && (!otherAgent.underBox || relationship.sawUnderBox || otherAgent.walking))
 			{
 				if (this.agent.mostRecentGoal == "Battle" || this.agent.mostRecentGoal == "Flee" || this.agent.mostRecentGoal == "RobotFollow")
 				{
@@ -1608,9 +1610,13 @@ public class Relationships : MonoBehaviour
 						otherAgent.relationships.SetRelHate(this.agent, 5);
 						this.agent.haterated = false;
 					}
-					if (otherAgent.underBox && (relationship.relType == "Hateful" || (relationship.relType == "Annoyed" && this.agent.mostRecentGoal == "Follow")))
+					if ((relationship.relType == "Hateful" || (relationship.relType == "Annoyed" && this.agent.mostRecentGoal == "Follow")) && otherAgent.underBox)
 					{
 						relationship.sawUnderBox = true;
+					}
+					if (otherAgent.objectMultExtra.hidden)
+					{
+						relationship.sawBecomeHidden = true;
 					}
 				}
 				if (otherAgent.objectAgent)
@@ -2008,7 +2014,14 @@ public class Relationships : MonoBehaviour
 		{
 			if (affectedGameObject.CompareTag("ObjectRealSprite"))
 			{
-				objectReal = affectedGameObject.transform.parent.GetComponent<ObjectReal>();
+				if (affectedGameObject.name.Contains("ExtraSprite"))
+				{
+					objectReal = affectedGameObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = affectedGameObject.transform.parent.GetComponent<ObjectReal>();
+				}
 			}
 			else if (affectedGameObject.CompareTag("ObjectReal"))
 			{

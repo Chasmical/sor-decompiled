@@ -19,7 +19,7 @@ public class WallDestroyDetector2 : MonoBehaviour
 		this.agent = base.transform.parent.GetComponent<Agent>();
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.circleCollider = base.GetComponent<CircleCollider2D>();
-		this.myWallDestroyDetector = base.transform.parent.transform.FindChild("WallDestroyDetector").GetComponent<WallDestroyDetector>();
+		this.myWallDestroyDetector = base.transform.parent.transform.Find("WallDestroyDetector").GetComponent<WallDestroyDetector>();
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)

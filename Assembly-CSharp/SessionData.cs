@@ -548,12 +548,14 @@ public class SessionData : MonoBehaviour
 			if (gameController.multiplayerMode)
 			{
 				myAgent.NetworkagentName = this.agentName[playerNum];
+				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
 			}
 			myAgent.agentHitboxScript.SetupBodyStrings();
 		}
 		else
 		{
 			myAgent.NetworkagentName = this.agentName[playerNum];
+			myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
 		}
 		myAgent.gender = this.gender[playerNum];
 		myAgent.firstName = this.firstName[playerNum];

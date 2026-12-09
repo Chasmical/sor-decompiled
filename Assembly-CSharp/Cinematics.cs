@@ -66,8 +66,8 @@ public class Cinematics : MonoBehaviour
 		this.gc.cinematic = true;
 		GameObject gameObject = this.gc.mainGUI.skipCutscene.gameObject;
 		gameObject.SetActive(true);
-		Text component = gameObject.transform.FindChild("InstructionText1").GetComponent<Text>();
-		Image component2 = gameObject.transform.FindChild("InstructionTextImage1").GetComponent<Image>();
+		Text component = gameObject.transform.Find("InstructionText1").GetComponent<Text>();
+		Image component2 = gameObject.transform.Find("InstructionTextImage1").GetComponent<Image>();
 		gameObject.SetActive(true);
 		if (this.cinematicPlayer.controllerType == "Keyboard")
 		{
@@ -255,27 +255,27 @@ public class Cinematics : MonoBehaviour
 			this.gc.mainGUI.toolbar.SetActive(true);
 			if (this.gc.playerAgent.controllerType == "Gamepad")
 			{
-				this.gc.mainGUI.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
-				this.gc.mainGUI.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+				this.gc.mainGUI.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+				this.gc.mainGUI.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.nonClickableGUI2.gameObject.SetActive(true);
 				this.gc.mainGUI2.toolbar.SetActive(true);
-				this.gc.mainGUI2.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
-				this.gc.mainGUI2.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+				this.gc.mainGUI2.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+				this.gc.mainGUI2.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 				if (this.gc.fourPlayerMode)
 				{
 					this.gc.nonClickableGUI3.gameObject.SetActive(true);
 					this.gc.mainGUI3.toolbar.SetActive(true);
-					this.gc.mainGUI3.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
-					this.gc.mainGUI3.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+					this.gc.mainGUI3.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+					this.gc.mainGUI3.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
 						this.gc.nonClickableGUI4.gameObject.SetActive(true);
 						this.gc.mainGUI4.toolbar.SetActive(true);
-						this.gc.mainGUI4.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
-						this.gc.mainGUI4.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+						this.gc.mainGUI4.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
+						this.gc.mainGUI4.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 					}
 				}
 			}

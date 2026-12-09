@@ -6,8 +6,7 @@ public class Bush : ObjectReal
 	protected override void Awake()
 	{
 		base.Awake();
-		base.NetworknoLight = true;
-		base.Networkinteractable = false;
+		base.Networkinteractable = true;
 		this.chestMoneyTier = 1;
 		this.bulletsCanPass = true;
 		base.NetworkdamageThreshold = 5;
@@ -21,9 +20,11 @@ public class Bush : ObjectReal
 		this.noDamageNoise = true;
 	}
 
-	protected override void Start()
+	public override void Interact(Agent agent)
 	{
-		base.Start();
+		base.Interact(agent);
+		this.interactingAgent.statusEffects.BecomeHidden(this);
+		base.StopInteraction();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

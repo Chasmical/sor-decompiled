@@ -130,8 +130,8 @@ public class CameraScript : MonoBehaviour
 		this.actualCamera = base.GetComponent<tk2dCamera>();
 		this.worldSpaceCamera = base.transform.GetChild(1).GetComponent<tk2dCamera>();
 		this.originalCamera = base.GetComponent<Camera>();
-		this.shakeHelper = this.containerRigidbody.transform.FindChild("ShakeHelper").transform;
-		this.dividerImage = this.gc.mainGUI.transform.FindChild("Divider").GetComponent<Image>();
+		this.shakeHelper = this.containerRigidbody.transform.Find("ShakeHelper").transform;
+		this.dividerImage = this.gc.mainGUI.transform.Find("Divider").GetComponent<Image>();
 		this.audioListener = base.GetComponent<AudioListener>();
 		this.dividerImage.enabled = false;
 		this.targetHome1 = true;
@@ -152,8 +152,8 @@ public class CameraScript : MonoBehaviour
 		}
 		if (base.name == "Camera")
 		{
-			this.cameraHelper = base.transform.parent.transform.parent.transform.FindChild("CameraHelper").gameObject;
-			this.bumpHelper = base.transform.parent.transform.parent.transform.FindChild("CameraBumpHelper").gameObject;
+			this.cameraHelper = base.transform.parent.transform.parent.transform.Find("CameraHelper").gameObject;
+			this.bumpHelper = base.transform.parent.transform.parent.transform.Find("CameraBumpHelper").gameObject;
 			this.playerAgent = this.gc.playerAgent;
 			this.gc.playerAgent.agentCamera = this;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -165,13 +165,13 @@ public class CameraScript : MonoBehaviour
 					this.gc.playerAgent4.agentCamera = this;
 				}
 			}
-			this.targetTr = base.transform.parent.transform.parent.transform.FindChild("Target1").transform;
+			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target1").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
 		}
 		else if (base.name == "CameraS1")
 		{
-			this.cameraHelper = base.transform.parent.transform.parent.transform.FindChild("CameraHelperS1").gameObject;
-			this.bumpHelper = base.transform.parent.transform.parent.transform.FindChild("CameraBumpHelperS1").gameObject;
+			this.cameraHelper = base.transform.parent.transform.parent.transform.Find("CameraHelperS1").gameObject;
+			this.bumpHelper = base.transform.parent.transform.parent.transform.Find("CameraBumpHelperS1").gameObject;
 			this.playerAgent = this.gc.playerAgent;
 			if (base.gameObject.activeSelf)
 			{
@@ -182,13 +182,13 @@ public class CameraScript : MonoBehaviour
 				this.zoomLevel = 0.8f;
 				this.actualCamera.ZoomFactor = 0.8f;
 			}
-			this.targetTr = base.transform.parent.transform.parent.transform.FindChild("Target1").transform;
+			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target1").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
 		}
 		else if (base.name == "CameraS2" && this.gc.coopMode)
 		{
-			this.cameraHelper = base.transform.parent.transform.parent.transform.FindChild("CameraHelperS2").gameObject;
-			this.bumpHelper = base.transform.parent.transform.parent.transform.FindChild("CameraBumpHelperS2").gameObject;
+			this.cameraHelper = base.transform.parent.transform.parent.transform.Find("CameraHelperS2").gameObject;
+			this.bumpHelper = base.transform.parent.transform.parent.transform.Find("CameraBumpHelperS2").gameObject;
 			this.playerAgent = this.gc.playerAgent2;
 			if (base.gameObject.activeSelf)
 			{
@@ -199,7 +199,7 @@ public class CameraScript : MonoBehaviour
 				this.zoomLevel = 0.8f;
 				this.actualCamera.ZoomFactor = 0.8f;
 			}
-			this.targetTr = base.transform.parent.transform.parent.transform.FindChild("Target2").transform;
+			this.targetTr = base.transform.parent.transform.parent.transform.Find("Target2").transform;
 			this.targetMovement = this.targetTr.GetComponent<Movement>();
 		}
 		this.cameraHelperMovement = this.cameraHelper.GetComponent<Movement>();
@@ -218,11 +218,11 @@ public class CameraScript : MonoBehaviour
 		this.tr = base.transform;
 		this.bumpHelperMovement = this.bumpHelper.GetComponent<Movement>();
 		this.otherObject = this.gc.playerAgent.gameObject;
-		this.cameraScript = this.tr.parent.transform.parent.transform.FindChild("CameraContainer").transform.GetChild(0).GetComponent<CameraScript>();
+		this.cameraScript = this.tr.parent.transform.parent.transform.Find("CameraContainer").transform.GetChild(0).GetComponent<CameraScript>();
 		if (this.gc.coopMode)
 		{
-			this.cameraScriptS1 = this.tr.parent.transform.parent.transform.FindChild("CameraContainerS1").transform.GetChild(0).GetComponent<CameraScript>();
-			this.cameraScriptS2 = this.tr.parent.transform.parent.transform.FindChild("CameraContainerS2").transform.GetChild(0).GetComponent<CameraScript>();
+			this.cameraScriptS1 = this.tr.parent.transform.parent.transform.Find("CameraContainerS1").transform.GetChild(0).GetComponent<CameraScript>();
+			this.cameraScriptS2 = this.tr.parent.transform.parent.transform.Find("CameraContainerS2").transform.GetChild(0).GetComponent<CameraScript>();
 		}
 	}
 

@@ -68,13 +68,13 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		this.invInterface = this.gc.mainGUI.transform.FindChild("Inventory").GetComponent<InvInterface>();
+		this.invInterface = this.gc.mainGUI.transform.Find("Inventory").GetComponent<InvInterface>();
 		this.myImage = base.GetComponent<Image>();
 		this.tr = base.transform;
 		this.circleCollider2D = base.GetComponent<CircleCollider2D>();
 		this.myText = this.tr.GetChild(0).GetComponent<Text>();
 		this.myTextGo = this.myText.gameObject;
-		this.questSheet = this.gc.mainGUI.transform.FindChild("QuestSheet").GetComponent<QuestSheet>();
+		this.questSheet = this.gc.mainGUI.transform.Find("QuestSheet").GetComponent<QuestSheet>();
 		if (base.name.Contains("PlayerMarker") || base.name.Contains("StartingChunk") || base.name.Contains("EndingChunk"))
 		{
 			this.simpleMarker = true;
@@ -177,7 +177,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		}
 		if (this.minimapBig)
 		{
-			this.myImageH = base.transform.FindChild("ImageH").GetComponent<Image>();
+			this.myImageH = base.transform.Find("ImageH").GetComponent<Image>();
 		}
 		this.minimap = this.tr.parent.GetComponent<Minimap>();
 	}

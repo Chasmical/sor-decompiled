@@ -54,6 +54,8 @@ public class Relationship
 
 	public bool sawUnderBox;
 
+	public bool sawBecomeHidden;
+
 	public int hitNumberOfTimes;
 
 	public int hitNumberOfTimesInCombat;

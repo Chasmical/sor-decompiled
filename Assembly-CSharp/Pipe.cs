@@ -38,11 +38,11 @@ public class Pipe : ObjectReal
 		base.NetworkfireProof = true;
 		this.noInterest = true;
 		this.attachedToWall = true;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.originalPosition = this.tr.position;
-		if (this.gc.levelTheme != 1)
+		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
 			base.RemoveMe();
 		}

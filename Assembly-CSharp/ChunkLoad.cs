@@ -396,6 +396,16 @@ public class ChunkLoad : MonoBehaviour
 				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Farm";
 				this.chunkList.Add(Resources.Load<GameObject>("Farm_Huge_002"));
 				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Farm";
+				this.chunkList.Add(Resources.Load<GameObject>("Greenhouse_001"));
+				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Greenhouse";
+				this.chunkList.Add(Resources.Load<GameObject>("Greenhouse_002"));
+				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Greenhouse";
+				this.chunkList.Add(Resources.Load<GameObject>("Greenhouse_003"));
+				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Greenhouse";
+				this.chunkList.Add(Resources.Load<GameObject>("Greenhouse_Long_001"));
+				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Greenhouse";
+				this.chunkList.Add(Resources.Load<GameObject>("Greenhouse_Huge_001"));
+				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Greenhouse";
 			}
 		}
 		else if (this.gc.levelShape == 2)

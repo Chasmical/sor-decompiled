@@ -46,11 +46,9 @@ public class SpawnerObject : Spawner
 				objectRealName = "Generator2";
 			}
 		}
-		if (this.gc.levelTheme != 2 && objectRealName == "SlimeBarrel" && (chunk.description == "Hideout" || chunk.description == "Factory"))
+		if (objectRealName == "SwitchBasic" && this.gc.levelTheme == 2 && (chunk.description == "Hideout" || chunk.description == "Factory"))
 		{
-			this.spawned = true;
-			global::UnityEngine.Object.Destroy(base.gameObject);
-			return;
+			objectRealName = "SlimeBarrel";
 		}
 		int num = 0;
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
@@ -196,26 +194,26 @@ public class SpawnerObject : Spawner
 					if (text3 == "N")
 					{
 						text2 = "N";
-						goto IL_0974;
+						goto IL_0968;
 					}
 					if (text3 == "S")
 					{
 						text2 = "S";
-						goto IL_0974;
+						goto IL_0968;
 					}
 					if (text3 == "E")
 					{
 						text2 = "E";
-						goto IL_0974;
+						goto IL_0968;
 					}
 					if (text3 == "W")
 					{
 						text2 = "W";
-						goto IL_0974;
+						goto IL_0968;
 					}
 				}
 				text2 = "S";
-				IL_0974:
+				IL_0968:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))
@@ -309,7 +307,7 @@ public class SpawnerObject : Spawner
 				{
 					if (boxCollider2D == null)
 					{
-						boxCollider2D = component.transform.FindChild("ObjectColliderChild").GetComponent<BoxCollider2D>();
+						boxCollider2D = component.transform.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
 					}
 				}
 				catch
@@ -330,7 +328,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 0.64f);
 							component2.offset = new Vector2(0f, 0f);
-							goto IL_0EAD;
+							goto IL_0EA1;
 						}
 						if (colliderSize == "Long")
 						{
@@ -341,7 +339,7 @@ public class SpawnerObject : Spawner
 							}
 							component2.size = new Vector2(0.56f, 1f);
 							component2.offset = new Vector2(0f, -0.08f);
-							goto IL_0EAD;
+							goto IL_0EA1;
 						}
 						if (colliderSize == "Huge")
 						{
@@ -355,7 +353,7 @@ public class SpawnerObject : Spawner
 							Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 							component.transform.position = vector2;
 							component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-							goto IL_0EAD;
+							goto IL_0EA1;
 						}
 					}
 					if (boxCollider2D != null)
@@ -365,7 +363,7 @@ public class SpawnerObject : Spawner
 					}
 					component2.size = new Vector2(0.56f, 0.56f);
 					component2.offset = new Vector2(0f, 0f);
-					IL_0EAD:;
+					IL_0EA1:;
 				}
 				catch
 				{
@@ -484,7 +482,7 @@ public class SpawnerObject : Spawner
 				component.Networkdirection = text2;
 				if (component.objectName == "Door")
 				{
-					DoorHelper component4 = component.transform.FindChild("DoorHelper").GetComponent<DoorHelper>();
+					DoorHelper component4 = component.transform.Find("DoorHelper").GetComponent<DoorHelper>();
 					component4.transform.position = zero;
 					component4.name = "DoorHelper (" + component.UID + ")";
 					component4.NetworkobjectName = "DoorHelper";
@@ -492,7 +490,7 @@ public class SpawnerObject : Spawner
 					component4.NetworkstartingChunk = this.startingChunk;
 					component4.NetworkstartingPosition = base.transform.position;
 					component4.transform.parent = component.transform;
-					DoorHelper2 component5 = component.transform.FindChild("DoorHelper2").GetComponent<DoorHelper2>();
+					DoorHelper2 component5 = component.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
 					component5.transform.position = zero2;
 					component5.name = "DoorHelper2 (" + component.UID + ")";
 					component5.NetworkobjectName = "DoorHelper2";
@@ -560,7 +558,7 @@ public class SpawnerObject : Spawner
 				}
 				if (component.objectName == "Window")
 				{
-					WindowHelper component6 = component.transform.FindChild("WindowHelper").GetComponent<WindowHelper>();
+					WindowHelper component6 = component.transform.Find("WindowHelper").GetComponent<WindowHelper>();
 					component6.transform.position = zero;
 					component6.name = "WindowHelper (" + component.UID + ")";
 					component6.NetworkobjectName = "WindowHelper";

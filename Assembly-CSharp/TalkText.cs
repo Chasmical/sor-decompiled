@@ -64,9 +64,9 @@ public class TalkText : MonoBehaviour
 		this.setTalkTextTime = false;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();
 		this.canvas = base.GetComponent<Canvas>();
-		this.textCanvasGroup = this.tr2.FindChild("TalkTextReal").GetComponent<CanvasGroup>();
-		this.panelEdgesTr = this.tr2.FindChild("PanelEdges").transform;
-		this.backgroundTr = this.tr2.FindChild("Background").transform;
+		this.textCanvasGroup = this.tr2.Find("TalkTextReal").GetComponent<CanvasGroup>();
+		this.panelEdgesTr = this.tr2.Find("PanelEdges").transform;
+		this.backgroundTr = this.tr2.Find("Background").transform;
 		this.backgroundGo = this.backgroundTr.gameObject;
 		this.panelEdgesRect = this.panelEdgesTr.GetComponent<RectTransform>();
 		this.backgroundRect = this.backgroundTr.GetComponent<RectTransform>();

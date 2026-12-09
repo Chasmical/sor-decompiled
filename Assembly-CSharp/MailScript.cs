@@ -47,15 +47,15 @@ public class MailScript : MonoBehaviour
 	private void Awake()
 	{
 		string text = "Fields/";
-		this.nameField = base.transform.FindChild(text + "NameField").GetComponent<InputField>();
-		this.emailField = base.transform.FindChild(text + "EmailField").GetComponent<InputField>();
-		this.subjectField = base.transform.FindChild(text + "SubjectField").GetComponent<InputField>();
-		this.messageField = base.transform.FindChild(text + "MessageField").GetComponent<InputField>();
-		this.captchaField = base.transform.FindChild(text + "CaptchaField").GetComponent<InputField>();
-		this.captchaText = base.transform.FindChild("CaptchaText").GetComponent<Text>();
-		this.charsLeftText = base.transform.FindChild("CharsLeftText").GetComponent<Text>();
-		this.statusText = base.transform.FindChild("StatusText").GetComponent<Text>();
-		this.submitButton = base.transform.FindChild("SubmitButton").GetComponent<Button>();
+		this.nameField = base.transform.Find(text + "NameField").GetComponent<InputField>();
+		this.emailField = base.transform.Find(text + "EmailField").GetComponent<InputField>();
+		this.subjectField = base.transform.Find(text + "SubjectField").GetComponent<InputField>();
+		this.messageField = base.transform.Find(text + "MessageField").GetComponent<InputField>();
+		this.captchaField = base.transform.Find(text + "CaptchaField").GetComponent<InputField>();
+		this.captchaText = base.transform.Find("CaptchaText").GetComponent<Text>();
+		this.charsLeftText = base.transform.Find("CharsLeftText").GetComponent<Text>();
+		this.statusText = base.transform.Find("StatusText").GetComponent<Text>();
+		this.submitButton = base.transform.Find("SubmitButton").GetComponent<Button>();
 		this.antiSpam = this.getCaptcha(5);
 		this.captchaText.text = this.antiSpam.ToUpper();
 	}

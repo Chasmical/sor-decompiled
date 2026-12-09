@@ -33,8 +33,8 @@ public class InterfaceTarget : MonoBehaviour
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.myImage = base.GetComponent<Image>();
-		this.myText = this.tr.FindChild("InterfaceTargetText").GetComponent<Text>();
-		this.myText2 = this.tr.FindChild("InterfaceTargetText2").GetComponent<Text>();
+		this.myText = this.tr.Find("InterfaceTargetText").GetComponent<Text>();
+		this.myText2 = this.tr.Find("InterfaceTargetText2").GetComponent<Text>();
 		this.mainGUI = this.gc.playerAgent.mainGUI;
 		if (!InterfaceTarget.spritesLoaded)
 		{

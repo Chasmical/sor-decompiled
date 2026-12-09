@@ -12,10 +12,26 @@ public class Fireplace : ObjectReal
 		base.NetworkdamageThreshold = 30;
 		base.NetworkdamageAccumulates = false;
 		base.Networkinteractable = false;
-		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
 		this.canStartFireInObject = true;
 		this.pickUppable = false;
 		this.customShadow = true;
+		this.faceAwayFromWalls = true;
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.direction != "S")
+		{
+			base.RemoveMe();
+			Debug.Log("REMOVED");
+		}
+		else
+		{
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.4f, base.transform.position.z);
+			this.objectCollider.size = new Vector2(0.64f, 0.24f);
+			this.objectCollider.offset = new Vector2(0f, 0.04f);
+		}
 	}
 
 	public override void StartFireInObject()
@@ -23,7 +39,7 @@ public class Fireplace : ObjectReal
 		if (this.attachedParticleEffect == null)
 		{
 			base.StartFireInObject();
-			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.24f, this.tr.position.z);
+			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, this.tr.position.z);
 			this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect("FireBarrel", vector, 0f).GetComponent<ParticleEffect>();
 			this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
 			this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();

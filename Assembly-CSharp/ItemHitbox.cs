@@ -97,39 +97,47 @@ public class ItemHitbox : MonoBehaviour
 			}
 			else if (other.CompareTag("ObjectRealSprite"))
 			{
-				ObjectReal component2 = other.transform.parent.GetComponent<ObjectReal>();
+				ObjectReal objectReal;
+				if (other.name.Contains("ExtraSprite"))
+				{
+					objectReal = other.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = other.transform.parent.GetComponent<ObjectReal>();
+				}
 				if (!this.item.gc.serverPlayer)
 				{
 					return;
 				}
-				if (component2.spr.GetComponent<MeshRenderer>().enabled && component2.gameObject.layer == 30 && !component2.notRealObject && (!component2.bulletsCanPass || !(component2.objectName != "Window")))
+				if (objectReal.spr.GetComponent<MeshRenderer>().enabled && objectReal.gameObject.layer == 30 && !objectReal.notRealObject && (!objectReal.bulletsCanPass || !(objectReal.objectName != "Window")))
 				{
-					this.item.TouchMe(component2);
+					this.item.TouchMe(objectReal);
 					if (this.item.go.layer == 19)
 					{
-						component2.Damage(this.item);
+						objectReal.Damage(this.item);
 						if (this.item.rb.velocity.magnitude > 4f)
 						{
 							this.item.gc.audioHandler.Play(this.item, "ItemHitItem");
 						}
-						if (!component2.noDamageNoise)
+						if (!objectReal.noDamageNoise)
 						{
-							this.item.gc.spawnerMain.SpawnNoise(component2.FindDamageNoisePos(base.transform.position), (float)component2.noiseHitVol, null, null, this.item.thrower);
+							this.item.gc.spawnerMain.SpawnNoise(objectReal.FindDamageNoisePos(base.transform.position), (float)objectReal.noiseHitVol, null, null, this.item.thrower);
 						}
-						if (component2.destroying || component2.justDamaged)
+						if (objectReal.destroying || objectReal.justDamaged)
 						{
-							this.item.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", component2.tr.position, this.item.tr.eulerAngles.z);
+							this.item.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", objectReal.tr.position, this.item.tr.eulerAngles.z);
 							if (this.item.thrower != null && this.item.thrower.isPlayer > 0 && this.item.thrower.localPlayer)
 							{
 								this.item.gc.ScreenShake(0.2f, 80f, Vector2.zero, this.item.thrower);
 								this.item.gc.FreezeFrames(1);
 							}
 						}
-						if (!component2.bulletsCanPass)
+						if (!objectReal.bulletsCanPass)
 						{
 							this.item.Damage(null);
 						}
-						if (this.item.thrower != null && component2.destroying)
+						if (this.item.thrower != null && objectReal.destroying)
 						{
 							this.item.gc.OwnCheck(this.item.thrower, other.gameObject, "Normal", 1);
 						}

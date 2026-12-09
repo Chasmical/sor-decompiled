@@ -52,18 +52,18 @@ public class ArcadeGUI : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
-		this.pressStartHolder = this.tr.FindChild("PressStart").gameObject;
-		this.continueHolder = this.tr.FindChild("Continue").gameObject;
-		this.characterSelectHolder = this.tr.FindChild("CharacterSelect").gameObject;
-		this.pressStartText = this.pressStartHolder.transform.FindChild("PressStartText").GetComponent<Text>();
-		this.continueText = this.continueHolder.transform.FindChild("ContinueText").GetComponent<Text>();
-		this.continueCountText = this.continueHolder.transform.FindChild("ContinueCountText").GetComponent<Text>();
+		this.pressStartHolder = this.tr.Find("PressStart").gameObject;
+		this.continueHolder = this.tr.Find("Continue").gameObject;
+		this.characterSelectHolder = this.tr.Find("CharacterSelect").gameObject;
+		this.pressStartText = this.pressStartHolder.transform.Find("PressStartText").GetComponent<Text>();
+		this.continueText = this.continueHolder.transform.Find("ContinueText").GetComponent<Text>();
+		this.continueCountText = this.continueHolder.transform.Find("ContinueCountText").GetComponent<Text>();
 		this.pressStartMessage = this.gc.nameDB.GetName("PressStart", "Interface") + " - " + this.gc.nameDB.GetName("ArcadeFreePlay", "Interface");
 		this.waitMessage = this.gc.nameDB.GetName("ArcadeWait", "Interface");
 		this.continueMessage = this.gc.nameDB.GetName("ArcadeContinue", "Interface");
 		this.pressStartText.text = this.pressStartMessage;
 		this.continueText.text = this.continueMessage;
-		this.bigPressStartText = this.gc.mainGUI.transform.FindChild("PressStart").GetComponent<Text>();
+		this.bigPressStartText = this.gc.mainGUI.transform.Find("PressStart").GetComponent<Text>();
 		this.gameTimeOutStandard = 60f;
 	}
 

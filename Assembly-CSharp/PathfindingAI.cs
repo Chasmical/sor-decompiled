@@ -213,7 +213,7 @@ public class PathfindingAI : MonoBehaviour
 							this.rb.AddForce(normalized * this.agent.GetCurSpeed());
 						}
 					}
-					else if (!this.agent.alwaysRun && !this.agent.enraged && !flag && ((mostRecentGoal == "Patrol" && !this.agent.runBackToPosition) || (mostRecentGoal == "CuriousObject" && (!this.agent.runBackToPosition || this.agent.ownerID <= 0)) || (mostRecentGoal == "Wander" && !this.agent.runBackToPosition) || mostRecentGoal == "WanderFar"))
+					else if (!this.agent.alwaysRun && !this.agent.enraged && !flag && ((mostRecentGoal == "Patrol" && !this.agent.runBackToPosition) || (mostRecentGoal == "CuriousObject" && (!this.agent.runBackToPosition || this.agent.ownerID <= 0)) || (mostRecentGoal == "Wander" && !this.agent.runBackToPosition) || mostRecentGoal == "WanderFar" || mostRecentGoal == "WanderInOwnedProperty"))
 					{
 						this.rb.AddForce(normalized * (this.agent.GetCurSpeed() / 2f));
 					}

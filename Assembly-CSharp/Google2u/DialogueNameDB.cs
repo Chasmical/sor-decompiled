@@ -58,7 +58,8 @@ namespace Google2u
 			"Hobo_InteractHB_1", "Shopkeeper_InteractHB_1", "Cop_InteractHB_1", "Wrestler_InteractHB_1", "Athlete_InteractHB_1", "Comedian_InteractHB_1", "InvestmentBanker_InteractHB_1", "NA_InteractHB_1", "Intro_1", "Intro_2",
 			"Intro_3", "Intro_4", "Intro_5", "Intro_6", "Intro_7", "Intro_8", "Intro_9", "Intro_10", "Intro_11", "CompletedAllLevels",
 			"CompletedAllLevels2", "CompletedAllLevels3", "CompletedAllLevelsDemo", "CompletedAllLevelsDemo2", "CompletedAllLevelsDemo3", "NEWSTUFF", "Tut_TranquilizedResistanceLeader", "Tut_RockedResistanceLeader", "Tut_BananaPeeledResistanceLeader", "Tut_DidntTakeLaserDamage",
-			"Tut_BlewUpTV", "ResistanceLeaderGiveTutorialHB", "Vampire_BloodTappedOut", "Businessman_DrugsTooWeak", "NA_CantUseCigaretteLighter", "Sign_Park", "Sign_Park2", "Sign_Park3"
+			"Tut_BlewUpTV", "Cannibal_OnlyCannibalizeGivesHealth", "Cannibal_CannibalizeFull", "ResistanceLeaderGiveTutorialHB", "Cannibal_Interact_1", "Assassin_Interact_1", "Businessman_Interact_1", "Comedian_Interact_1", "Vampire_BloodTappedOut", "Businessman_DrugsTooWeak",
+			"Soldier_Joined", "NA_CantUseCigaretteLighter", "Sign_Park", "Sign_Park2", "Sign_Park3", "NA_CantTossAnotherCoin", "Cannibal_FullOfHumanMeat", "Blorg", "Blaa"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -632,13 +633,24 @@ namespace Google2u
 			Tut_BananaPeeledResistanceLeader,
 			Tut_DidntTakeLaserDamage,
 			Tut_BlewUpTV,
+			Cannibal_OnlyCannibalizeGivesHealth,
+			Cannibal_CannibalizeFull,
 			ResistanceLeaderGiveTutorialHB,
+			Cannibal_Interact_1,
+			Assassin_Interact_1,
+			Businessman_Interact_1,
+			Comedian_Interact_1,
 			Vampire_BloodTappedOut,
 			Businessman_DrugsTooWeak,
+			Soldier_Joined,
 			NA_CantUseCigaretteLighter,
 			Sign_Park,
 			Sign_Park2,
-			Sign_Park3
+			Sign_Park3,
+			NA_CantTossAnotherCoin,
+			Cannibal_FullOfHumanMeat,
+			Blorg,
+			Blaa
 		}
 	}
 }

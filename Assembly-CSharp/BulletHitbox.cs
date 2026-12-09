@@ -65,7 +65,16 @@ public class BulletHitbox : MonoBehaviour
 			this.myBullet.fakeDestroyed = true;
 			if (hitObject.CompareTag("ObjectRealSprite"))
 			{
-				if (hitObject.GetComponent<ObjectSprite>().objectReal.damageAccumulates)
+				ObjectReal objectReal;
+				if (hitObject.name.Contains("ExtraSprite"))
+				{
+					objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				}
+				if (objectReal.damageAccumulates)
 				{
 					hitObject.GetComponent<ObjectSprite>().Flash();
 				}
@@ -375,7 +384,15 @@ public class BulletHitbox : MonoBehaviour
 		{
 			if (hitObject.CompareTag("ObjectRealSprite") && this.myBullet.bulletType != "LeafBlower")
 			{
-				ObjectReal objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				ObjectReal objectReal;
+				if (hitObject.name.Contains("ExtraSprite"))
+				{
+					objectReal = hitObject.transform.parent.transform.parent.GetComponent<ObjectReal>();
+				}
+				else
+				{
+					objectReal = hitObject.GetComponent<ObjectSprite>().objectReal;
+				}
 				if (!this.gc.serverPlayer && !flag)
 				{
 					this.myBullet.doingFakeHit = true;
@@ -479,7 +496,14 @@ public class BulletHitbox : MonoBehaviour
 								{
 									if (this.myBullet.bulletType == "Fire")
 									{
-										this.gc.OwnCheck(this.myBullet.agent, hitObject, "Normal", 0);
+										if (objectReal.fireProof)
+										{
+											this.gc.OwnCheck(this.myBullet.agent, hitObject, "Normal", 1);
+										}
+										else
+										{
+											this.gc.OwnCheck(this.myBullet.agent, hitObject, "Normal", 0);
+										}
 									}
 									else if (this.myBullet.bulletType == "Shotgun")
 									{

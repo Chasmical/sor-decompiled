@@ -29,6 +29,11 @@ public class Bars : ObjectReal
 		this.simpleObject = true;
 		this.objectWall = true;
 		this.noStrikesIfDestroyed = true;
+		int num = 0;
+		int num2 = 0;
+		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+		this.gc.tileInfo.tileArray[num, num2].wallMaterial = "Bars";
+		this.alwaysVisibleRogueVision = true;
 	}
 
 	protected override void Start()
@@ -135,6 +140,7 @@ public class Bars : ObjectReal
 	{
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallMaterial = string.Empty;
+		this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
 		this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
 		base.DestroyMe(damagerObject);
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)

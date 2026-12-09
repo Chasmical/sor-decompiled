@@ -368,35 +368,35 @@ public class AgentHitbox : MonoBehaviour
 		this.heldItem2 = this.arm2.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.leg1 = base.transform.GetChild(3).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.leg2 = base.transform.GetChild(3).transform.GetChild(1).GetComponent<tk2dSprite>();
-		Transform transform = base.transform.FindChild("MeleeContainer").transform.FindChild("MeleeContainer2").transform.FindChild("Melee").transform;
-		this.meleeArm1 = transform.FindChild("MeleeArm1").GetComponent<tk2dSprite>();
-		this.meleeArm2 = transform.FindChild("MeleeArm2").GetComponent<tk2dSprite>();
-		this.meleeWeapon = this.meleeArm1.transform.FindChild("MeleeHitbox").GetComponent<tk2dSprite>();
-		Transform transform2 = base.transform.FindChild("GunContainer").transform.FindChild("GunContainer2").transform.FindChild("Gun").transform;
-		this.gunArm1 = transform2.FindChild("GunArm1").GetComponent<tk2dSprite>();
-		this.gunArm2 = transform2.FindChild("GunArm2").GetComponent<tk2dSprite>();
-		this.gunWeapon = transform2.FindChild("GunSprite").GetComponent<tk2dSprite>();
-		this.shadowGO = base.transform.FindChild("Shadow").gameObject;
+		Transform transform = base.transform.Find("MeleeContainer").transform.Find("MeleeContainer2").transform.Find("Melee").transform;
+		this.meleeArm1 = transform.Find("MeleeArm1").GetComponent<tk2dSprite>();
+		this.meleeArm2 = transform.Find("MeleeArm2").GetComponent<tk2dSprite>();
+		this.meleeWeapon = this.meleeArm1.transform.Find("MeleeHitbox").GetComponent<tk2dSprite>();
+		Transform transform2 = base.transform.Find("GunContainer").transform.Find("GunContainer2").transform.Find("Gun").transform;
+		this.gunArm1 = transform2.Find("GunArm1").GetComponent<tk2dSprite>();
+		this.gunArm2 = transform2.Find("GunArm2").GetComponent<tk2dSprite>();
+		this.gunWeapon = transform2.Find("GunSprite").GetComponent<tk2dSprite>();
+		this.shadowGO = base.transform.Find("Shadow").gameObject;
 		this.shadowTr = this.shadowGO.transform;
 		this.shadow = this.shadowGO.GetComponent<tk2dSprite>();
-		this.hairH = base.transform.GetChild(0).transform.FindChild("HairH").GetComponent<tk2dSprite>();
-		this.headH = base.transform.GetChild(0).transform.FindChild("HeadH").GetComponent<tk2dSprite>();
-		this.facialHairH = base.transform.GetChild(0).transform.FindChild("FacialHairH").GetComponent<tk2dSprite>();
-		this.headPieceH = base.transform.GetChild(0).transform.FindChild("HeadPieceH").GetComponent<tk2dSprite>();
-		this.eyesH = base.transform.GetChild(0).transform.FindChild("EyesH").GetComponent<tk2dSprite>();
-		this.bodyH = base.transform.FindChild("BodyH").GetComponent<tk2dSprite>();
-		this.arm1H = base.transform.GetChild(2).transform.FindChild("Arm1H").GetComponent<tk2dSprite>();
-		this.arm2H = base.transform.GetChild(2).transform.FindChild("Arm2H").GetComponent<tk2dSprite>();
-		this.heldItemH = this.arm1H.transform.FindChild("HeldItemH").GetComponent<tk2dSprite>();
-		this.heldItem2H = this.arm2H.transform.FindChild("HeldItem2H").GetComponent<tk2dSprite>();
-		this.leg1H = base.transform.GetChild(3).transform.FindChild("Leg1H").GetComponent<tk2dSprite>();
-		this.leg2H = base.transform.GetChild(3).transform.FindChild("Leg2H").GetComponent<tk2dSprite>();
-		this.meleeArm1H = transform.FindChild("MeleeArm1H").GetComponent<tk2dSprite>();
-		this.meleeArm2H = transform.FindChild("MeleeArm2H").GetComponent<tk2dSprite>();
-		this.meleeWeaponH = this.meleeArm1H.transform.FindChild("MeleeHitboxH").GetComponent<tk2dSprite>();
-		this.gunArm1H = transform2.FindChild("GunArm1H").GetComponent<tk2dSprite>();
-		this.gunArm2H = transform2.FindChild("GunArm2H").GetComponent<tk2dSprite>();
-		this.gunWeaponH = transform2.FindChild("GunSpriteH").GetComponent<tk2dSprite>();
+		this.hairH = base.transform.GetChild(0).transform.Find("HairH").GetComponent<tk2dSprite>();
+		this.headH = base.transform.GetChild(0).transform.Find("HeadH").GetComponent<tk2dSprite>();
+		this.facialHairH = base.transform.GetChild(0).transform.Find("FacialHairH").GetComponent<tk2dSprite>();
+		this.headPieceH = base.transform.GetChild(0).transform.Find("HeadPieceH").GetComponent<tk2dSprite>();
+		this.eyesH = base.transform.GetChild(0).transform.Find("EyesH").GetComponent<tk2dSprite>();
+		this.bodyH = base.transform.Find("BodyH").GetComponent<tk2dSprite>();
+		this.arm1H = base.transform.GetChild(2).transform.Find("Arm1H").GetComponent<tk2dSprite>();
+		this.arm2H = base.transform.GetChild(2).transform.Find("Arm2H").GetComponent<tk2dSprite>();
+		this.heldItemH = this.arm1H.transform.Find("HeldItemH").GetComponent<tk2dSprite>();
+		this.heldItem2H = this.arm2H.transform.Find("HeldItem2H").GetComponent<tk2dSprite>();
+		this.leg1H = base.transform.GetChild(3).transform.Find("Leg1H").GetComponent<tk2dSprite>();
+		this.leg2H = base.transform.GetChild(3).transform.Find("Leg2H").GetComponent<tk2dSprite>();
+		this.meleeArm1H = transform.Find("MeleeArm1H").GetComponent<tk2dSprite>();
+		this.meleeArm2H = transform.Find("MeleeArm2H").GetComponent<tk2dSprite>();
+		this.meleeWeaponH = this.meleeArm1H.transform.Find("MeleeHitboxH").GetComponent<tk2dSprite>();
+		this.gunArm1H = transform2.Find("GunArm1H").GetComponent<tk2dSprite>();
+		this.gunArm2H = transform2.Find("GunArm2H").GetComponent<tk2dSprite>();
+		this.gunWeaponH = transform2.Find("GunSpriteH").GetComponent<tk2dSprite>();
 		this.skinColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		this.hairColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		this.facialHairColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
@@ -408,7 +408,7 @@ public class AgentHitbox : MonoBehaviour
 		this.armsAnim = base.transform.GetChild(2).GetComponent<Animator>();
 		this.legsAnim = base.transform.GetChild(3).GetComponent<Animator>();
 		this.wholeBodyAnim = base.transform.GetChild(4).GetComponent<Animator>();
-		this.wholeBodyContainer = base.transform.FindChild("WholeBody").transform.FindChild("WholeBodyContainer").transform;
+		this.wholeBodyContainer = base.transform.Find("WholeBody").transform.Find("WholeBodyContainer").transform;
 		Transform transform3 = base.transform.GetChild(4).transform.GetChild(0).transform;
 		this.hairWB = transform3.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.facialHairWB = transform3.GetChild(0).transform.GetChild(1).GetComponent<tk2dSprite>();
@@ -420,19 +420,19 @@ public class AgentHitbox : MonoBehaviour
 		this.arm2WB = transform3.GetChild(2).transform.GetChild(1).GetComponent<tk2dSprite>();
 		this.leg1WB = transform3.GetChild(3).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.leg2WB = transform3.GetChild(3).transform.GetChild(1).GetComponent<tk2dSprite>();
-		this.heldItemWB = this.arm1WB.transform.FindChild("HeldItem").GetComponent<tk2dSprite>();
-		this.hairWBH = transform3.GetChild(0).transform.FindChild("HairH").GetComponent<tk2dSprite>();
-		this.facialHairWBH = transform3.GetChild(0).transform.FindChild("FacialHairH").GetComponent<tk2dSprite>();
-		this.headPieceWBH = transform3.GetChild(0).transform.FindChild("HeadPieceH").GetComponent<tk2dSprite>();
-		this.eyesWBH = transform3.GetChild(0).transform.FindChild("EyesH").GetComponent<tk2dSprite>();
-		this.headWBH = transform3.GetChild(0).transform.FindChild("HeadH").GetComponent<tk2dSprite>();
-		this.bodyWBH = transform3.FindChild("BodyH").GetComponent<tk2dSprite>();
-		this.arm1WBH = transform3.GetChild(2).transform.FindChild("Arm1H").GetComponent<tk2dSprite>();
-		this.arm2WBH = transform3.GetChild(2).transform.FindChild("Arm2H").GetComponent<tk2dSprite>();
-		this.leg1WBH = transform3.GetChild(3).transform.FindChild("Leg1H").GetComponent<tk2dSprite>();
-		this.leg2WBH = transform3.GetChild(3).transform.FindChild("Leg2H").GetComponent<tk2dSprite>();
-		this.heldItemWBH = this.arm1WBH.transform.FindChild("HeldItemH").GetComponent<tk2dSprite>();
-		this.attachmentImage = base.transform.FindChild("AttachmentImage").GetComponent<tk2dSprite>();
+		this.heldItemWB = this.arm1WB.transform.Find("HeldItem").GetComponent<tk2dSprite>();
+		this.hairWBH = transform3.GetChild(0).transform.Find("HairH").GetComponent<tk2dSprite>();
+		this.facialHairWBH = transform3.GetChild(0).transform.Find("FacialHairH").GetComponent<tk2dSprite>();
+		this.headPieceWBH = transform3.GetChild(0).transform.Find("HeadPieceH").GetComponent<tk2dSprite>();
+		this.eyesWBH = transform3.GetChild(0).transform.Find("EyesH").GetComponent<tk2dSprite>();
+		this.headWBH = transform3.GetChild(0).transform.Find("HeadH").GetComponent<tk2dSprite>();
+		this.bodyWBH = transform3.Find("BodyH").GetComponent<tk2dSprite>();
+		this.arm1WBH = transform3.GetChild(2).transform.Find("Arm1H").GetComponent<tk2dSprite>();
+		this.arm2WBH = transform3.GetChild(2).transform.Find("Arm2H").GetComponent<tk2dSprite>();
+		this.leg1WBH = transform3.GetChild(3).transform.Find("Leg1H").GetComponent<tk2dSprite>();
+		this.leg2WBH = transform3.GetChild(3).transform.Find("Leg2H").GetComponent<tk2dSprite>();
+		this.heldItemWBH = this.arm1WBH.transform.Find("HeldItemH").GetComponent<tk2dSprite>();
+		this.attachmentImage = base.transform.Find("AttachmentImage").GetComponent<tk2dSprite>();
 		this.eyesWBGO = this.eyesWB.gameObject;
 		this.heldItemRenderer = this.heldItem.GetComponent<Renderer>();
 		this.heldItem2Renderer = this.heldItem2.GetComponent<Renderer>();
@@ -499,78 +499,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			base.StartCoroutine(this.SetupStringsLate());
 		}
-		string text = string.Empty;
-		for (int i = 0; i < 8; i++)
-		{
-			switch (i)
-			{
-			case 0:
-				text = "N";
-				break;
-			case 1:
-				text = "NE";
-				break;
-			case 2:
-				text = "E";
-				break;
-			case 3:
-				text = "SE";
-				break;
-			case 4:
-				text = "S";
-				break;
-			case 5:
-				text = "SW";
-				break;
-			case 6:
-				text = "W";
-				break;
-			case 7:
-				text = "NW";
-				break;
-			}
-			this.agentBodyStrings.Add(this.agent.agentName + text);
-			if (this.agent.agentName == "Cannibal")
-			{
-				this.headStrings.Add("HeadCannibal" + text);
-			}
-			else
-			{
-				this.headStrings.Add("Head" + text);
-			}
-			if (this.agent.agentName == "Cannibal")
-			{
-				this.eyesStrings.Add("EyesCannibal" + text);
-			}
-			else
-			{
-				this.eyesStrings.Add("Eyes" + text);
-			}
-			if (this.agent.agentName == "Cannibal")
-			{
-				this.eyesDeadStrings.Add("EyesCannibal" + text);
-			}
-			else
-			{
-				this.eyesDeadStrings.Add("EyesDead" + text);
-			}
-			if (this.agent.agentName == "Cannibal")
-			{
-				this.eyesNarrowStrings.Add("EyesCannibal" + text);
-			}
-			else
-			{
-				this.eyesNarrowStrings.Add("EyesNarrow" + text);
-			}
-			if (this.agent.agentName == "Cannibal")
-			{
-				this.eyesWideStrings.Add("EyesCannibal" + text);
-			}
-			else
-			{
-				this.eyesWideStrings.Add("EyesWide" + text);
-			}
-		}
+		this.SetupBodyStrings();
 		base.StartCoroutine(this.SpawnMaterialsLate());
 		this.SetWBSprites();
 	}
@@ -1136,6 +1065,8 @@ public class AgentHitbox : MonoBehaviour
 	{
 		string text = string.Empty;
 		this.agentBodyStrings.Clear();
+		this.eyesStrings.Clear();
+		this.headStrings.Clear();
 		for (int i = 0; i < 8; i++)
 		{
 			switch (i)
@@ -1166,6 +1097,46 @@ public class AgentHitbox : MonoBehaviour
 				break;
 			}
 			this.agentBodyStrings.Add(this.agent.agentName + text);
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.headStrings.Add("HeadCannibal" + text);
+			}
+			else
+			{
+				this.headStrings.Add("Head" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesStrings.Add("Eyes" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesDeadStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesDeadStrings.Add("EyesDead" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesNarrowStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesNarrowStrings.Add("EyesNarrow" + text);
+			}
+			if (this.agent.agentName == "Cannibal")
+			{
+				this.eyesWideStrings.Add("EyesCannibal" + text);
+			}
+			else
+			{
+				this.eyesWideStrings.Add("EyesWide" + text);
+			}
 		}
 	}
 
@@ -2032,7 +2003,7 @@ public class AgentHitbox : MonoBehaviour
 			this.arm2WB.SetSprite(this.arm2.spriteId);
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
-			this.agent.wholeBody.transform.FindChild("WholeBodyContainer").transform.eulerAngles = new Vector3(0f, 0f, 270f);
+			this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.eulerAngles = new Vector3(0f, 0f, 270f);
 		}
 		else
 		{
@@ -2485,7 +2456,10 @@ public class AgentHitbox : MonoBehaviour
 	{
 		this.agent.NetworkunderWater = false;
 		this.agent.depthMask.SetActive(false);
-		this.shadowGO.SetActive(true);
+		if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
+		{
+			this.shadowGO.SetActive(true);
+		}
 		if (!this.agent.jumped)
 		{
 			this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");

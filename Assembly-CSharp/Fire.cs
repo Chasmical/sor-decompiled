@@ -77,7 +77,7 @@ public class Fire : PlayfieldObject
 		base.Awake();
 		this.playfieldObjectType = "Fire";
 		base.NetworkobjectName = "Fire";
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 	}
 
 	private void OnEnable()
@@ -98,7 +98,7 @@ public class Fire : PlayfieldObject
 		this.Networkdestroying = false;
 		this.particles = null;
 		this.gc.firesList.Add(this);
-		this.ownCheckWallHelper = this.tr.FindChild("OwnCheckWallHelper").transform;
+		this.ownCheckWallHelper = this.tr.Find("OwnCheckWallHelper").transform;
 		this.noObject = false;
 		this.objectReal = null;
 		this.mustDestroy = false;
@@ -398,26 +398,34 @@ public class Fire : PlayfieldObject
 		}
 		if (other.CompareTag("ObjectRealSprite") && !this.destroying)
 		{
-			ObjectReal component2 = other.transform.parent.GetComponent<ObjectReal>();
+			ObjectReal objectReal;
+			if (base.GetComponent<Collider2D>().name.Contains("ExtraSprite"))
+			{
+				objectReal = base.GetComponent<Collider2D>().transform.parent.transform.parent.GetComponent<ObjectReal>();
+			}
+			else
+			{
+				objectReal = base.GetComponent<Collider2D>().transform.parent.GetComponent<ObjectReal>();
+			}
 			if (!this.gc.serverPlayer)
 			{
 				return;
 			}
-			if (component2.spr.GetComponent<MeshRenderer>().enabled && !component2.destroyed && !component2.destroying && component2.fire == null && component2.destroyedByFire == null && !component2.fireProof && component2.movingObject)
+			if (objectReal.spr.GetComponent<MeshRenderer>().enabled && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && objectReal.destroyedByFire == null && !objectReal.fireProof && objectReal.movingObject)
 			{
-				Fire fire = this.gc.spawnerMain.SpawnFire(this, component2.go);
+				Fire fire = this.gc.spawnerMain.SpawnFire(this, objectReal.go);
 			}
 		}
 		if (other.CompareTag("ItemImage") && !this.destroying)
 		{
-			Item component3 = other.transform.parent.GetComponent<Item>();
+			Item component2 = other.transform.parent.GetComponent<Item>();
 			if (!this.gc.serverPlayer)
 			{
 				return;
 			}
-			if (component3.invItem.canCatchFire && !component3.destroying && component3.fire == null)
+			if (component2.invItem.canCatchFire && !component2.destroying && component2.fire == null)
 			{
-				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component3.go, component3.tr.position, true);
+				Fire fire2 = this.gc.spawnerMain.SpawnFire(this, component2.go, component2.tr.position, true);
 			}
 		}
 	}

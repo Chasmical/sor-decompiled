@@ -77,16 +77,16 @@ public class Crusher : ObjectReal
 		base.NetworkdamageThreshold = 100;
 		base.NetworkdamageAccumulates = false;
 		this.collidersDontDisappear = true;
-		this.movingObjectItemCollider = this.tr.FindChild("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
+		this.movingObjectItemCollider = this.tr.Find("MovingObjectItemCollider").GetComponent<BoxCollider2D>();
 		base.NetworkcantMakeFollowersAttack = true;
 		this.agentsCanMove = true;
 		this.timeToNextstate = this.state0Time;
 		this.state = 0;
 		this.state0Time = 3.5f;
 		this.state1Time = 2f;
-		this.dangerHelper = this.tr.FindChild("DangerHelper").GetComponent<PlayfieldObject>();
-		this.pathingHelper = this.tr.FindChild("PathingHelper").GetComponent<PlayfieldObject>();
-		this.crusherCoil = this.tr.FindChild("CrusherCoil").transform;
+		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
+		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+		this.crusherCoil = this.tr.Find("CrusherCoil").transform;
 		this.crusherCoilOriginalPosition = this.crusherCoil.transform.position;
 		this.crushSpeed = 12f;
 	}
@@ -260,9 +260,9 @@ public class Crusher : ObjectReal
 		base.StartCoroutine(this.gc.spawnerMain.UpdateDangerAfterLoad(this.dangerHelper.danger));
 	}
 
-	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
-		base.ObjectAction(myAction, extraString, extraFloat, causerAgent);
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
 			if (myAction == "Crush")

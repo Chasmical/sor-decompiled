@@ -236,20 +236,20 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.agent = this.gc.playerAgent4;
 			}
 		}
-		this.inventory = base.transform.FindChild("Inventory").gameObject;
-		this.invContent = this.inventory.transform.FindChild("Mask").transform.FindChild("InvContent").gameObject;
+		this.inventory = base.transform.Find("Inventory").gameObject;
+		this.invContent = this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
 		if (this.gc.fourPlayerMode)
 		{
-			this.inventory.transform.FindChild("Mask").GetComponent<Mask>().enabled = false;
-			this.inventory.transform.FindChild("Mask").GetComponent<Image>().enabled = false;
+			this.inventory.transform.Find("Mask").GetComponent<Mask>().enabled = false;
+			this.inventory.transform.Find("Mask").GetComponent<Image>().enabled = false;
 		}
-		this.toolbar = base.transform.FindChild("Toolbar").gameObject;
+		this.toolbar = base.transform.Find("Toolbar").gameObject;
 		if (this.agent.controllerTypeSpecific != "Keyboard" || this.gc.fourPlayerMode)
 		{
 			this.inventory.transform.localPosition = new Vector3(this.inventory.transform.localPosition.x, this.inventory.transform.localPosition.y - 100f, this.inventory.transform.localPosition.z);
-			this.invContent.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
-			this.toolbar.transform.FindChild("Mask").gameObject.SetActive(false);
-			Transform transform = this.toolbar.transform.FindChild("PanelEdgesJ").transform;
+			this.invContent.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
+			this.toolbar.transform.Find("Mask").gameObject.SetActive(false);
+			Transform transform = this.toolbar.transform.Find("PanelEdgesJ").transform;
 			if (this.agent == this.gc.playerAgent2)
 			{
 				transform.localPosition = new Vector3(transform.localPosition.x + 443f, transform.localPosition.y, transform.localPosition.z);
@@ -257,11 +257,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		else
 		{
-			this.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
+			this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
 		}
 		if (this.gc.fourPlayerMode)
 		{
-			Transform transform2 = this.toolbar.transform.FindChild("PanelEdgesJ").transform;
+			Transform transform2 = this.toolbar.transform.Find("PanelEdgesJ").transform;
 			if (this.agent.isPlayer == 1)
 			{
 				this.toolbar.transform.localPosition = new Vector2(this.toolbar.transform.localPosition.x, 220f);
@@ -281,46 +281,46 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				transform2.localPosition = new Vector3(-57f, transform2.localPosition.y, transform2.localPosition.z);
 			}
 		}
-		this.characterSheet = base.transform.FindChild("CharacterSheet").gameObject;
+		this.characterSheet = base.transform.Find("CharacterSheet").gameObject;
 		this.questSheet = GameObject.Find("QuestSheet").gameObject;
-		this.bigImage = base.transform.FindChild("BigImage").gameObject;
+		this.bigImage = base.transform.Find("BigImage").gameObject;
 		this.bigMessage = GameObject.Find("BigMessage").gameObject;
-		this.arcadeGUI = base.transform.FindChild("ArcadeGUI").gameObject;
-		this.panelEdgesK = this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdgesK").transform;
+		this.arcadeGUI = base.transform.Find("ArcadeGUI").gameObject;
+		this.panelEdgesK = this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").transform;
 		if (this.agent == this.gc.playerAgent)
 		{
-			this.statsScreen = base.transform.FindChild("StatsScreen").gameObject;
+			this.statsScreen = base.transform.Find("StatsScreen").gameObject;
 		}
 		else if (this.agent == this.gc.playerAgent2)
 		{
-			this.statsScreen = GameObject.Find("MainGUI").transform.FindChild("StatsScreen2").gameObject;
+			this.statsScreen = GameObject.Find("MainGUI").transform.Find("StatsScreen2").gameObject;
 		}
 		else if (this.agent == this.gc.playerAgent3)
 		{
-			this.statsScreen = GameObject.Find("MainGUI").transform.FindChild("StatsScreen3").gameObject;
+			this.statsScreen = GameObject.Find("MainGUI").transform.Find("StatsScreen3").gameObject;
 		}
 		else if (this.agent == this.gc.playerAgent4)
 		{
-			this.statsScreen = GameObject.Find("MainGUI").transform.FindChild("StatsScreen4").gameObject;
+			this.statsScreen = GameObject.Find("MainGUI").transform.Find("StatsScreen4").gameObject;
 		}
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
-			GameObject.Find("MainGUI").transform.FindChild("StatsScreen2").gameObject.SetActive(false);
-			GameObject.Find("MainGUI").transform.FindChild("StatsScreen3").gameObject.SetActive(false);
-			GameObject.Find("MainGUI").transform.FindChild("StatsScreen4").gameObject.SetActive(false);
+			GameObject.Find("MainGUI").transform.Find("StatsScreen2").gameObject.SetActive(false);
+			GameObject.Find("MainGUI").transform.Find("StatsScreen3").gameObject.SetActive(false);
+			GameObject.Find("MainGUI").transform.Find("StatsScreen4").gameObject.SetActive(false);
 		}
 		else if (this.gc.coopMode && this.agent.isPlayer == 1)
 		{
-			GameObject.Find("MainGUI").transform.FindChild("StatsScreen3").gameObject.SetActive(false);
-			GameObject.Find("MainGUI").transform.FindChild("StatsScreen4").gameObject.SetActive(false);
+			GameObject.Find("MainGUI").transform.Find("StatsScreen3").gameObject.SetActive(false);
+			GameObject.Find("MainGUI").transform.Find("StatsScreen4").gameObject.SetActive(false);
 		}
 		else if (this.gc.fourPlayerMode && this.agent.isPlayer == 1 && this.gc.sessionDataBig.threePlayer)
 		{
-			GameObject.Find("MainGUI").transform.FindChild("StatsScreen4").gameObject.SetActive(false);
+			GameObject.Find("MainGUI").transform.Find("StatsScreen4").gameObject.SetActive(false);
 		}
 		this.characterSelect = GameObject.Find("CharacterSelectMenu").gameObject;
 		this.scrollingMenu = GameObject.Find("ScrollingMenu").gameObject;
-		this.scrollingMenuPersonal = base.transform.FindChild("ScrollingMenuPersonal").gameObject;
+		this.scrollingMenuPersonal = base.transform.Find("ScrollingMenuPersonal").gameObject;
 		if (base.name == "MainGUI")
 		{
 			this.dialogueBox = GameObject.Find("DialogueBox").gameObject;
@@ -347,44 +347,44 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.agent.isPlayer == 1)
 		{
-			this.invInterface.tooltip = base.transform.FindChild("Tooltip").gameObject;
+			this.invInterface.tooltip = base.transform.Find("Tooltip").gameObject;
 		}
 		else
 		{
-			this.invInterface.tooltip = base.transform.FindChild("TooltipParentUnder").transform.FindChild("Tooltip").gameObject;
+			this.invInterface.tooltip = base.transform.Find("TooltipParentUnder").transform.Find("Tooltip").gameObject;
 		}
-		this.invInterface.tooltipParentOver = base.transform.FindChild("TooltipParentOver").transform;
-		this.invInterface.tooltipParentUnder = base.transform.FindChild("TooltipParentUnder").transform;
-		this.invInterface.tooltipParentUnderMask = base.transform.FindChild("TooltipParentUnderMask").transform.FindChild("TooltipParentUnderMask2").transform;
+		this.invInterface.tooltipParentOver = base.transform.Find("TooltipParentOver").transform;
+		this.invInterface.tooltipParentUnder = base.transform.Find("TooltipParentUnder").transform;
+		this.invInterface.tooltipParentUnderMask = base.transform.Find("TooltipParentUnderMask").transform.Find("TooltipParentUnderMask2").transform;
 		this.invInterface.mainGUI = this;
 		this.invInterface.gc = this.gc;
 		this.invInterface.SetTooltipPosition("LowImmediate", "Under");
-		this.invInterface.cursorText = base.transform.FindChild("CursorTextHolder").transform.FindChild("CursorText").gameObject;
-		this.invInterface.itemButtons = base.transform.FindChild("ItemButtons").gameObject;
-		this.invInterface.draggedItem = base.transform.FindChild("DraggedItemIcon").gameObject;
+		this.invInterface.cursorText = base.transform.Find("CursorTextHolder").transform.Find("CursorText").gameObject;
+		this.invInterface.itemButtons = base.transform.Find("ItemButtons").gameObject;
+		this.invInterface.draggedItem = base.transform.Find("DraggedItemIcon").gameObject;
 		this.invInterface.draggedItemImage = this.invInterface.draggedItem.GetComponent<Image>();
 		this.invInterface.draggedItemText = this.invInterface.draggedItem.transform.GetChild(0).GetComponent<Text>();
-		this.invInterface.invBackground = base.transform.FindChild("InvBackground").gameObject;
+		this.invInterface.invBackground = base.transform.Find("InvBackground").gameObject;
 		if (base.name == "MainGUI")
 		{
-			this.fader = base.transform.FindChild("Fader").gameObject;
+			this.fader = base.transform.Find("Fader").gameObject;
 			this.fader.GetComponent<CanvasGroup>().alpha = 1f;
-			this.fader2 = base.transform.FindChild("Fader2").gameObject;
+			this.fader2 = base.transform.Find("Fader2").gameObject;
 			this.fader2.GetComponent<CanvasGroup>().alpha = 0f;
 			this.fader2.GetComponent<Animator>().Play("FadedIn", -1, 0f);
-			this.curtains = base.transform.FindChild("Curtains").gameObject;
+			this.curtains = base.transform.Find("Curtains").gameObject;
 			this.curtains.GetComponent<CanvasGroup>().alpha = 1f;
 			if (this.gc.demoMode)
 			{
-				this.menuGUI = base.transform.FindChild("DemoMenu").GetComponent<MenuGUI>();
+				this.menuGUI = base.transform.Find("DemoMenu").GetComponent<MenuGUI>();
 			}
 			else
 			{
-				this.menuGUI = base.transform.FindChild("MainMenu").GetComponent<MenuGUI>();
+				this.menuGUI = base.transform.Find("MainMenu").GetComponent<MenuGUI>();
 			}
-			this.skipCutscene = base.transform.FindChild("SkipCutscene").gameObject;
-			this.questNotification = base.transform.FindChild("QuestNotification").GetComponent<QuestNotification>();
-			this.proTip = base.transform.FindChild("ProTip").GetComponent<ProTip>();
+			this.skipCutscene = base.transform.Find("SkipCutscene").gameObject;
+			this.questNotification = base.transform.Find("QuestNotification").GetComponent<QuestNotification>();
+			this.proTip = base.transform.Find("ProTip").GetComponent<ProTip>();
 			if (this.gc.mainGUI2 != null)
 			{
 				this.gc.mainGUI2.menuGUI = this.menuGUI;
@@ -402,28 +402,28 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			Color32 color = new Color32(33, 73, 101, byte.MaxValue);
 			Color32 color2 = new Color32(77, 159, byte.MaxValue, byte.MaxValue);
-			this.invContent.transform.FindChild("PanelEdgesJ").GetComponent<Image>().color = color;
-			this.toolbar.transform.FindChild("PanelEdgesJ").GetComponent<Image>().color = color;
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdgesK").GetComponent<Image>().color = color;
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdges").GetComponent<Image>().color = color;
+			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color;
+			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").GetComponent<Image>().color = color;
 		}
 		else if (this.agent.isPlayer == 3)
 		{
 			Color32 color3 = new Color32(101, 33, 99, byte.MaxValue);
 			Color32 color4 = new Color32(byte.MaxValue, 77, 147, byte.MaxValue);
-			this.invContent.transform.FindChild("PanelEdgesJ").GetComponent<Image>().color = color3;
-			this.toolbar.transform.FindChild("PanelEdgesJ").GetComponent<Image>().color = color3;
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdgesK").GetComponent<Image>().color = color3;
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdges").GetComponent<Image>().color = color3;
+			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color3;
+			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color3;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color3;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").GetComponent<Image>().color = color3;
 		}
 		if (this.agent.isPlayer == 4)
 		{
 			Color32 color5 = new Color32(101, 88, 33, byte.MaxValue);
 			Color32 color6 = new Color32(byte.MaxValue, 199, 77, byte.MaxValue);
-			this.invContent.transform.FindChild("PanelEdgesJ").GetComponent<Image>().color = color5;
-			this.toolbar.transform.FindChild("PanelEdgesJ").GetComponent<Image>().color = color5;
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdgesK").GetComponent<Image>().color = color5;
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdges").GetComponent<Image>().color = color5;
+			this.invContent.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color5;
+			this.toolbar.transform.Find("PanelEdgesJ").GetComponent<Image>().color = color5;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").GetComponent<Image>().color = color5;
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").GetComponent<Image>().color = color5;
 		}
 	}
 
@@ -458,8 +458,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.controlMapper = GameObject.Find("ControlMapper");
 			this.controlMapper2 = GameObject.Find("ControlMapper2");
-			this.controlMapperCanvas = this.controlMapper.transform.FindChild("Canvas").transform;
-			this.controlMapper2Canvas = this.controlMapper2.transform.FindChild("Canvas").transform;
+			this.controlMapperCanvas = this.controlMapper.transform.Find("Canvas").transform;
+			this.controlMapper2Canvas = this.controlMapper2.transform.Find("Canvas").transform;
 			this.menuGUI.controlMapper = this.controlMapper.GetComponent<ControlMapper>();
 			this.menuGUI.controlMapper2 = this.controlMapper2.GetComponent<ControlMapper>();
 			this.menuGUI.controlMapperCanvas = this.controlMapperCanvas;
@@ -740,7 +740,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					if (!this.gc.serverPlayer)
 					{
 						Debug.Log("CmdStopInteract " + this);
-						this.agent.objectMult.CallCmdStopInteract(component.objectNetID);
+						if (component.simpleObject)
+						{
+							this.agent.objectMult.CallCmdStopInteractSimpleObject(component.tr.position);
+						}
+						else
+						{
+							this.agent.objectMult.CallCmdStopInteract(component.objectNetID);
+						}
 					}
 				}
 			}
@@ -841,32 +848,32 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowToolbar()
 	{
-		this.toolbar.transform.FindChild("ToolbarSlot (0)").gameObject.SetActive(true);
-		this.toolbar.transform.FindChild("ToolbarSlot (1)").gameObject.SetActive(true);
-		this.toolbar.transform.FindChild("ToolbarSlot (2)").gameObject.SetActive(true);
-		this.toolbar.transform.FindChild("ToolbarSlot (3)").gameObject.SetActive(true);
-		this.toolbar.transform.FindChild("ToolbarSlot (4)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(true);
+		this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(true);
 		if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
 		{
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdges").gameObject.SetActive(true);
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdgesK").gameObject.SetActive(true);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(true);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(true);
 		}
-		this.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(true);
+		this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(true);
 	}
 
 	public void HideToolbar()
 	{
-		this.toolbar.transform.FindChild("ToolbarSlot (0)").gameObject.SetActive(false);
-		this.toolbar.transform.FindChild("ToolbarSlot (1)").gameObject.SetActive(false);
-		this.toolbar.transform.FindChild("ToolbarSlot (2)").gameObject.SetActive(false);
-		this.toolbar.transform.FindChild("ToolbarSlot (3)").gameObject.SetActive(false);
-		this.toolbar.transform.FindChild("ToolbarSlot (4)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (0)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (1)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (2)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (3)").gameObject.SetActive(false);
+		this.toolbar.transform.Find("ToolbarSlot (4)").gameObject.SetActive(false);
 		if (this.agent.controllerType == "Keyboard" && this.gc.fourPlayerMode && this.fourPlayerNoToolbar)
 		{
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdges").gameObject.SetActive(false);
-			this.toolbar.transform.FindChild("Mask").transform.FindChild("PanelEdgesK").gameObject.SetActive(false);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdges").gameObject.SetActive(false);
+			this.toolbar.transform.Find("Mask").transform.Find("PanelEdgesK").gameObject.SetActive(false);
 		}
-		this.toolbar.transform.FindChild("PanelEdgesJ").gameObject.SetActive(false);
+		this.toolbar.transform.Find("PanelEdgesJ").gameObject.SetActive(false);
 	}
 
 	public void ShowToolbarAndOtherInfo()
@@ -916,11 +923,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.invInterface.Slots[i].formerToolbarNumText = this.invInterface.Slots[i].toolbarNumText.text;
 			if (this.invInterface.Slots[i].slotType == "Toolbar")
 			{
-				this.invInterface.Slots[i].tr.FindChild("ToolbarSlotNum").gameObject.SetActive(false);
+				this.invInterface.Slots[i].tr.Find("ToolbarSlotNum").gameObject.SetActive(false);
 			}
 			if (i >= 20 && i < 25)
 			{
-				this.invInterface.Slots[i].tr.FindChild("ToolbarArrowImage").gameObject.SetActive(false);
+				this.invInterface.Slots[i].tr.Find("ToolbarArrowImage").gameObject.SetActive(false);
 			}
 			this.invInterface.Slots[i].slotType = "UseOn";
 			this.invInterface.Slots[i].objectReal = go.GetComponent<ObjectReal>();
@@ -954,7 +961,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			}
 			else if (this.agent.controllerType != "Keyboard" && i >= 20 && i < 25)
 			{
-				this.invInterface.Slots[i].tr.FindChild("ToolbarArrowImage").gameObject.SetActive(true);
+				this.invInterface.Slots[i].tr.Find("ToolbarArrowImage").gameObject.SetActive(true);
 			}
 			this.invInterface.Slots[i].previousPrice = -1;
 			if (this.invInterface.Slots[i].slotType == "Player")
@@ -1951,7 +1958,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		switch (interfaceType)
 		{
 		case "Inventory":
-			return this.inventory.transform.FindChild("Mask").transform.FindChild("InvContent").gameObject;
+			return this.inventory.transform.Find("Mask").transform.Find("InvContent").gameObject;
 		case "QuestSheet":
 			return this.questSheet.gameObject;
 		case "CharacterSheet":
@@ -3050,19 +3057,19 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				if (this.agent.isPlayer == 1)
 				{
-					return this.characterSelectScript.player1Tr.FindChild("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					return this.characterSelectScript.player1Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
 				}
 				if (this.agent.isPlayer == 2)
 				{
-					return this.characterSelectScript.player2Tr.FindChild("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					return this.characterSelectScript.player2Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
 				}
 				if (this.agent.isPlayer == 3)
 				{
-					return this.characterSelectScript.player3Tr.FindChild("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					return this.characterSelectScript.player3Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
 				}
 				if (this.agent.isPlayer == 4)
 				{
-					return this.characterSelectScript.player4Tr.FindChild("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					return this.characterSelectScript.player4Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
 				}
 			}
 			else if (this.curSelected.GetComponent<InvSlot>().slotType == "Chest")
@@ -3493,18 +3500,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 															{
 																if (myDir == "W")
 																{
-																	this.curSelected = transform4.FindChild("QuestReward1").GetComponent<Selectable>();
+																	this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 																}
 															}
 														}
 													}
-													else if (transform4.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+													else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
 													{
-														this.curSelected = transform4.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+														this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
 													}
 													else
 													{
-														this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 													}
 												}
 											}
@@ -3519,18 +3526,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 													{
 														if (myDir == "W")
 														{
-															this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+															this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 														}
 													}
 													else
 													{
-														this.curSelected = transform4.FindChild("QuestReward2").GetComponent<Selectable>();
+														this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
 													}
 												}
 											}
 											else
 											{
-												this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
 									}
@@ -3544,17 +3551,17 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 												{
 													if (myDir == "W")
 													{
-														this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 													}
 												}
 											}
-											else if (transform4.FindChild("QuestReward2").gameObject.activeSelf)
+											else if (transform4.Find("QuestReward2").gameObject.activeSelf)
 											{
-												this.curSelected = transform4.FindChild("QuestReward2").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestReward2").GetComponent<Selectable>();
 											}
 											else
 											{
-												this.curSelected = transform4.FindChild("QuestReward1").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 											}
 										}
 									}
@@ -3569,17 +3576,17 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 											{
 												if (myDir == "W")
 												{
-													this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 												}
 											}
-											else if (transform4.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+											else if (transform4.Find("QuestInstructionItem2").gameObject.activeSelf)
 											{
-												this.curSelected = transform4.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestInstructionItem2").GetComponent<Selectable>();
 											}
 										}
 										else
 										{
-											this.curSelected = transform4.FindChild("QuestReward1").GetComponent<Selectable>();
+											this.curSelected = transform4.Find("QuestReward1").GetComponent<Selectable>();
 										}
 									}
 								}
@@ -3609,22 +3616,22 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 														{
 															if (myDir == "W")
 															{
-																this.curSelected = transform3.FindChild("QuestReward1").GetComponent<Selectable>();
+																this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
 															}
 														}
-														else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+														else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 														{
-															this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+															this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 														}
 													}
 												}
-												else if (transform3.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+												else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
 												{
-													this.curSelected = transform3.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+													this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
 												}
 												else
 												{
-													this.curSelected = transform3.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 												}
 											}
 										}
@@ -3641,19 +3648,19 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 													{
 													}
 												}
-												else if (transform3.FindChild("QuestReward2").gameObject.activeSelf)
+												else if (transform3.Find("QuestReward2").gameObject.activeSelf)
 												{
-													this.curSelected = transform3.FindChild("QuestReward2").GetComponent<Selectable>();
+													this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
 												}
-												else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+												else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 												{
-													this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 												}
 											}
 										}
 										else
 										{
-											this.curSelected = transform3.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
 								}
@@ -3667,30 +3674,30 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 											{
 												if (myDir == "W")
 												{
-													this.curSelected = transform3.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 												}
 											}
-											else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 											{
-												this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
-										else if (transform3.FindChild("QuestReward2").gameObject.activeSelf)
+										else if (transform3.Find("QuestReward2").gameObject.activeSelf)
 										{
-											this.curSelected = transform3.FindChild("QuestReward2").GetComponent<Selectable>();
+											this.curSelected = transform3.Find("QuestReward2").GetComponent<Selectable>();
 										}
 										else
 										{
-											this.curSelected = transform3.FindChild("QuestReward1").GetComponent<Selectable>();
+											this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
 										}
 									}
-									else if (transform2.FindChild("QuestReward2").gameObject.activeSelf)
+									else if (transform2.Find("QuestReward2").gameObject.activeSelf)
 									{
-										this.curSelected = transform2.FindChild("QuestReward2").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
 									}
 									else
 									{
-										this.curSelected = transform2.FindChild("QuestReward1").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 									}
 								}
 							}
@@ -3706,23 +3713,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 											{
 											}
 										}
-										else if (transform3.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+										else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
 										{
-											this.curSelected = transform3.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+											this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
 										}
-										else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 										{
-											this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
 									else
 									{
-										this.curSelected = transform3.FindChild("QuestReward1").GetComponent<Selectable>();
+										this.curSelected = transform3.Find("QuestReward1").GetComponent<Selectable>();
 									}
 								}
 								else
 								{
-									this.curSelected = transform2.FindChild("QuestReward1").GetComponent<Selectable>();
+									this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 								}
 							}
 						}
@@ -3751,30 +3758,30 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 													{
 														if (myDir == "W")
 														{
-															this.curSelected = transform2.FindChild("QuestReward1").GetComponent<Selectable>();
+															this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 														}
 													}
-													else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+													else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 													{
-														this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+														this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 													}
 												}
-												else if (transform3.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+												else if (transform3.Find("QuestInstructionItem2").gameObject.activeSelf)
 												{
-													this.curSelected = transform3.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+													this.curSelected = transform3.Find("QuestInstructionItem2").GetComponent<Selectable>();
 												}
 												else
 												{
-													this.curSelected = transform3.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 												}
 											}
-											else if (transform2.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+											else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
 											{
-												this.curSelected = transform2.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+												this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
 											}
 											else
 											{
-												this.curSelected = transform2.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
 									}
@@ -3791,23 +3798,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 												{
 												}
 											}
-											else if (transform2.FindChild("QuestReward2").gameObject.activeSelf)
+											else if (transform2.Find("QuestReward2").gameObject.activeSelf)
 											{
-												this.curSelected = transform2.FindChild("QuestReward2").GetComponent<Selectable>();
+												this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
 											}
-											else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 											{
-												this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
 										else
 										{
-											this.curSelected = transform3.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform3.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
 									else
 									{
-										this.curSelected = transform2.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
 								}
 							}
@@ -3821,30 +3828,30 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 										{
 											if (myDir == "W")
 											{
-												this.curSelected = transform2.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
-										else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 										{
-											this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else if (transform2.FindChild("QuestReward2").gameObject.activeSelf)
+									else if (transform2.Find("QuestReward2").gameObject.activeSelf)
 									{
-										this.curSelected = transform2.FindChild("QuestReward2").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestReward2").GetComponent<Selectable>();
 									}
 									else
 									{
-										this.curSelected = transform2.FindChild("QuestReward1").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 									}
 								}
-								else if (transform.FindChild("QuestReward2").gameObject.activeSelf)
+								else if (transform.Find("QuestReward2").gameObject.activeSelf)
 								{
-									this.curSelected = transform.FindChild("QuestReward2").GetComponent<Selectable>();
+									this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
 								}
 								else
 								{
-									this.curSelected = transform.FindChild("QuestReward1").GetComponent<Selectable>();
+									this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 								}
 							}
 						}
@@ -3860,23 +3867,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 										{
 										}
 									}
-									else if (transform2.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+									else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
 									{
-										this.curSelected = transform2.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
 									}
-									else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+									else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 									{
-										this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+										this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
 								}
 								else
 								{
-									this.curSelected = transform2.FindChild("QuestReward1").GetComponent<Selectable>();
+									this.curSelected = transform2.Find("QuestReward1").GetComponent<Selectable>();
 								}
 							}
 							else
 							{
-								this.curSelected = transform.FindChild("QuestReward1").GetComponent<Selectable>();
+								this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 							}
 						}
 					}
@@ -3907,22 +3914,22 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 													{
 														if (myDir == "W")
 														{
-															this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+															this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 														}
 													}
 													else
 													{
-														this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+														this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 													}
 												}
 												else
 												{
-													this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+													this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 												}
 											}
 											else
 											{
-												this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
 									}
@@ -3937,26 +3944,26 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 											{
 												if (myDir == "W")
 												{
-													this.curSelected = transform.FindChild("QuestReward1").GetComponent<Selectable>();
+													this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 												}
 											}
-											else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+											else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 											{
-												this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+												this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 											}
 										}
-										else if (transform2.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+										else if (transform2.Find("QuestInstructionItem2").gameObject.activeSelf)
 										{
-											this.curSelected = transform2.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+											this.curSelected = transform2.Find("QuestInstructionItem2").GetComponent<Selectable>();
 										}
 										else
 										{
-											this.curSelected = transform2.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else if (transform.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+									else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
 									{
-										this.curSelected = transform.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+										this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
 									}
 								}
 							}
@@ -3972,23 +3979,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 											{
 											}
 										}
-										else if (transform.FindChild("QuestReward2").gameObject.activeSelf)
+										else if (transform.Find("QuestReward2").gameObject.activeSelf)
 										{
-											this.curSelected = transform.FindChild("QuestReward2").GetComponent<Selectable>();
+											this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
 										}
-										else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+										else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 										{
-											this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
 									else
 									{
-										this.curSelected = transform2.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+										this.curSelected = transform2.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
 								}
 								else
 								{
-									this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+									this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 								}
 							}
 						}
@@ -4002,21 +4009,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 									{
 										if (myDir == "W")
 										{
-											this.curSelected = transform.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+											this.curSelected = transform.Find("QuestInstructionItem1").GetComponent<Selectable>();
 										}
 									}
-									else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+									else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 									{
-										this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+										this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 									}
 								}
-								else if (transform.FindChild("QuestReward2").gameObject.activeSelf)
+								else if (transform.Find("QuestReward2").gameObject.activeSelf)
 								{
-									this.curSelected = transform.FindChild("QuestReward2").GetComponent<Selectable>();
+									this.curSelected = transform.Find("QuestReward2").GetComponent<Selectable>();
 								}
 								else
 								{
-									this.curSelected = transform.FindChild("QuestReward1").GetComponent<Selectable>();
+									this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 								}
 							}
 						}
@@ -4033,18 +4040,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 									{
 									}
 								}
-								else if (transform.FindChild("QuestInstructionItem2").gameObject.activeSelf)
+								else if (transform.Find("QuestInstructionItem2").gameObject.activeSelf)
 								{
-									this.curSelected = transform.FindChild("QuestInstructionItem2").GetComponent<Selectable>();
+									this.curSelected = transform.Find("QuestInstructionItem2").GetComponent<Selectable>();
 								}
-								else if (transform4.FindChild("QuestInstructionItem1").gameObject.activeSelf)
+								else if (transform4.Find("QuestInstructionItem1").gameObject.activeSelf)
 								{
-									this.curSelected = transform4.FindChild("QuestInstructionItem1").GetComponent<Selectable>();
+									this.curSelected = transform4.Find("QuestInstructionItem1").GetComponent<Selectable>();
 								}
 							}
 							else
 							{
-								this.curSelected = transform.FindChild("QuestReward1").GetComponent<Selectable>();
+								this.curSelected = transform.Find("QuestReward1").GetComponent<Selectable>();
 							}
 						}
 					}

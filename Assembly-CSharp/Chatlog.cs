@@ -36,12 +36,12 @@ public class Chatlog : NetworkBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
-		this.scrollView = base.transform.FindChild("ChatlogScrollView").gameObject;
-		this.chatlogText = base.transform.FindChild("ChatlogScrollView").transform.FindChild("ChatlogContent").transform.FindChild("ChatlogText").GetComponent<Text>();
-		this.scrollBarGo = base.transform.FindChild("ChatlogScrollbar").gameObject;
-		this.scrollBar = base.transform.FindChild("ChatlogScrollbar").GetComponent<Scrollbar>();
-		this.inputFieldGo = base.transform.FindChild("ChatlogInput").gameObject;
-		this.inputField = base.transform.FindChild("ChatlogInput").GetComponent<InputField>();
+		this.scrollView = base.transform.Find("ChatlogScrollView").gameObject;
+		this.chatlogText = base.transform.Find("ChatlogScrollView").transform.Find("ChatlogContent").transform.Find("ChatlogText").GetComponent<Text>();
+		this.scrollBarGo = base.transform.Find("ChatlogScrollbar").gameObject;
+		this.scrollBar = base.transform.Find("ChatlogScrollbar").GetComponent<Scrollbar>();
+		this.inputFieldGo = base.transform.Find("ChatlogInput").gameObject;
+		this.inputField = base.transform.Find("ChatlogInput").GetComponent<InputField>();
 		this.standardTimeUntilHide = 12f;
 		this.timeUntilHide = this.standardTimeUntilHide;
 	}

@@ -238,7 +238,7 @@ public class Spawner : MonoBehaviour
 						text = this.scenarioChunk;
 					}
 				}
-				if (base.transform.parent.transform.parent.transform.FindChild(text))
+				if (base.transform.parent.transform.parent.transform.Find(text))
 				{
 					flag3 = true;
 				}
@@ -278,7 +278,7 @@ public class Spawner : MonoBehaviour
 				{
 					text = this.scenarioScene;
 				}
-				if (base.transform.parent.transform.parent.transform.FindChild(text))
+				if (base.transform.parent.transform.parent.transform.Find(text))
 				{
 					flag4 = true;
 				}
@@ -344,9 +344,21 @@ public class Spawner : MonoBehaviour
 		{
 			this.type = base.name;
 		}
-		if (this.gc.levelTheme == 1 && base.name == "HideoutAgent" && base.transform.parent.transform.parent.GetComponent<Chunk>().description == "Hideout")
+		if (this.gc.levelTheme == 1)
 		{
-			this.type = "HideoutAgentIndustrial";
+			if (base.name == "HideoutAgent" && base.transform.parent.transform.parent.GetComponent<Chunk>().description == "Hideout")
+			{
+				this.type = "HideoutAgentIndustrial";
+			}
+		}
+		else if (this.gc.levelTheme == 2 && base.name == "ShadyInteriorLight")
+		{
+			Chunk component4 = base.transform.parent.GetComponent<Chunk>();
+			Debug.Log("SHADY1 " + component4.description);
+			if (component4.description == "Hideout" || component4.description == "Factory")
+			{
+				this.type = "ShadyInteriorLightLevel3";
+			}
 		}
 		if (flag)
 		{

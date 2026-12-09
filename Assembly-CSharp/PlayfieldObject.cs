@@ -168,6 +168,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool mouseable = true;
 
+	public bool simpleObject;
+
 	public bool tempNoInteractions;
 
 	public bool tempNoMeleeHits;
@@ -857,7 +859,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				agent.bloodyMessed = true;
 			}
-			if (agent2.invisible)
+			if (agent2.invisible && !agent2.objectMultExtra.hidden)
 			{
 				agent2.gc.spawnerMain.SpawnDanger(agent2, "Targeted", "Spooked", agent);
 				if (agent2.relationships.GetRel(agent) != "Aligned" && agent2.relationships.GetRel(agent) != "LightAligned")
@@ -1005,29 +1007,39 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (agent2 != null && agent != null && !testOnly)
 		{
-			if (!agent2.invisible && (float)num6 < agent.health)
+			if ((float)num6 < agent.health)
 			{
 				bool flag3 = false;
-				string rel = agent.relationships.GetRel(agent2);
-				if (rel != "Hateful" && rel != "Aligned")
+				Relationship relationship = agent.relationships.GetRelationship(agent2);
+				string text2 = string.Empty;
+				bool flag4 = false;
+				if (relationship != null)
 				{
-					flag3 = true;
+					text2 = relationship.relType;
+					flag4 = relationship.sawBecomeHidden;
 				}
-				if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
+				if (!agent2.invisible || flag4)
 				{
-					agent.relationships.AddRelHate(agent2, Mathf.Clamp(num6, 5, 200));
-				}
-				if (flag3)
-				{
-					for (int j = 0; j < this.gc.agentList.Count; j++)
+					if (text2 != "Hateful" && text2 != "Aligned")
 					{
-						Agent agent4 = this.gc.agentList[j];
-						if ((agent4.brain.active || agent4.isPlayer > 0) && agent != agent4 && !agent4.dead && !agent4.ghost && agent.prisoner == agent4.prisoner && Vector2.Distance(agent.tr.position, agent4.tr.position) < agent4.LOSRange / agent.hardToSeeFromDistance)
+						flag3 = true;
+					}
+					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.CompareTag("Item") || damagerObject.CompareTag("Explosion"))
+					{
+						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num6, 5, 200));
+					}
+					if (flag3)
+					{
+						for (int j = 0; j < this.gc.agentList.Count; j++)
 						{
-							string rel2 = agent.relationships.GetRel(agent4);
-							if (rel2 == "Aligned" || rel2 == "LightAligned")
+							Agent agent4 = this.gc.agentList[j];
+							if ((agent4.brain.active || agent4.isPlayer > 0) && agent != agent4 && !agent4.dead && !agent4.ghost && agent.prisoner == agent4.prisoner && Vector2.Distance(agent.tr.position, agent4.tr.position) < agent4.LOSRange / agent.hardToSeeFromDistance)
 							{
-								agent4.relationships.AlignmentCheck(agent);
+								string rel = agent.relationships.GetRel(agent4);
+								if (rel == "Aligned" || rel == "LightAligned")
+								{
+									agent4.relationships.AlignmentCheck(agent);
+								}
 							}
 						}
 					}
@@ -1446,7 +1458,7 @@ public class PlayfieldObject : NetworkBehaviour
 		return vector;
 	}
 
-	public virtual void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent)
+	public virtual void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 	}
 
@@ -1703,14 +1715,14 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			try
 			{
-				this.tr.FindChild("LightTemp(Clone)").gameObject.Recycle();
+				this.tr.Find("LightTemp(Clone)").gameObject.Recycle();
 			}
 			catch
 			{
 			}
 			try
 			{
-				this.tr.FindChild("LightTemp2(Clone)").gameObject.Recycle();
+				this.tr.Find("LightTemp2(Clone)").gameObject.Recycle();
 			}
 			catch
 			{
@@ -1975,14 +1987,14 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		try
 		{
-			this.tr.FindChild("LightTemp(Clone)").gameObject.Recycle();
+			this.tr.Find("LightTemp(Clone)").gameObject.Recycle();
 		}
 		catch
 		{
 		}
 		try
 		{
-			this.tr.FindChild("LightTemp2(Clone)").gameObject.Recycle();
+			this.tr.Find("LightTemp2(Clone)").gameObject.Recycle();
 		}
 		catch
 		{
@@ -2048,9 +2060,9 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			component.objectCollider.enabled = false;
 		}
-		if (component.tr.FindChild("MovingObjectItemCollider") != null)
+		if (component.tr.Find("MovingObjectItemCollider") != null)
 		{
-			component.tr.FindChild("MovingObjectItemCollider").gameObject.SetActive(false);
+			component.tr.Find("MovingObjectItemCollider").gameObject.SetActive(false);
 		}
 		component.objectHitbox.enabled = false;
 		if (component.dangerHelper != null && component.dangerHelper.danger != null)
@@ -2099,16 +2111,57 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			global::UnityEngine.Object.Destroy(component.objectShadowCustom);
 		}
+		if (component.pathingHelper != null)
+		{
+			component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
+		else if (this.tr.Find("PathingHelper") != null)
+		{
+			component.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+			component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
+		if (component.extraSprites.Count > 0)
+		{
+			for (int i = 0; i < component.extraSprites.Count; i++)
+			{
+				if (component.extraSprites[i] != component.objectSprite)
+				{
+					component.extraSprites[i].spr.SetSprite("Clear");
+					component.extraSprites[i].SetHighlight("Off");
+					component.extraSprites[i].flashingRepeatedly = false;
+					component.extraSprites[i].dangerous = false;
+					component.extraSprites[i].useWithItem[0] = false;
+					component.extraSprites[i].useWithItemB[0] = false;
+					component.extraSprites[i].useWithItem[1] = false;
+					component.extraSprites[i].useWithItemB[1] = false;
+					component.extraSprites[i].useWithItem[2] = false;
+					component.extraSprites[i].useWithItemB[2] = false;
+					component.extraSprites[i].useWithItem[3] = false;
+					component.extraSprites[i].useWithItemB[3] = false;
+					component.extraSprites[i].curShader[0] = "Off";
+					component.extraSprites[i].curHighlight[0] = "Off";
+					component.extraSprites[i].curShader[1] = "Off";
+					component.extraSprites[i].curHighlight[1] = "Off";
+					component.extraSprites[i].curShader[2] = "Off";
+					component.extraSprites[i].curHighlight[2] = "Off";
+					component.extraSprites[i].curShader[3] = "Off";
+					component.extraSprites[i].curHighlight[3] = "Off";
+					component.extraSprites[i].RefreshRenderer();
+				}
+			}
+		}
 		component.Networkdestroyed = true;
 		this.go.isStatic = true;
 		if (component.simpleObject && !component.destroyedSimpleObject && this.gc.multiplayerMode)
 		{
 			int num = -1;
-			for (int i = 0; i < this.gc.tileInfo.simpleObjectPositions.Count; i++)
+			for (int j = 0; j < this.gc.tileInfo.simpleObjectPositions.Count; j++)
 			{
-				if (this.gc.tileInfo.simpleObjectPositions[i] == new Vector2(this.originalLocation.x, this.originalLocation.y))
+				if (this.gc.tileInfo.simpleObjectPositions[j] == new Vector2(this.originalLocation.x, this.originalLocation.y))
 				{
-					num = i;
+					num = j;
 					break;
 				}
 			}
@@ -2583,7 +2636,14 @@ public class PlayfieldObject : NetworkBehaviour
 			if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !dontSend)
 			{
 				Debug.Log("CmdStopInteract " + this);
-				this.interactingAgent.objectMult.CallCmdStopInteract(this.objectNetID);
+				if (this.simpleObject)
+				{
+					this.interactingAgent.objectMult.CallCmdStopInteractSimpleObject(this.tr.position);
+				}
+				else
+				{
+					this.interactingAgent.objectMult.CallCmdStopInteract(this.objectNetID);
+				}
 			}
 			if (this.interactingAgent.localPlayer)
 			{
