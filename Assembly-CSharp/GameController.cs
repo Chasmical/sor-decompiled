@@ -2938,7 +2938,7 @@ public class GameController : MonoBehaviour
 				break;
 			case 15:
 				this.floorNameNum = "5-3";
-				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
+				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 3";
 				break;
 			}
 			if (this.challenges.Contains("NoSlums") || this.challenges.Contains("NoIndustrial") || this.challenges.Contains("NoPark") || this.challenges.Contains("NoDowntown") || this.challenges.Contains("NoUptown") || this.challenges.Contains("RandomLevelThemes"))
