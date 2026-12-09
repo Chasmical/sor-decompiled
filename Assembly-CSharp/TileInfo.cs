@@ -2286,7 +2286,8 @@ public class TileInfo : MonoBehaviour
 		{
 			num2 = 159;
 		}
-		return this.tileArray[num, num2].floorMaterial != floorMaterialType.Canal && this.tileArray[num, num2].floorMaterial != floorMaterialType.Pool && (this.tilemapFloors.GetTile(num, num2, 0) > 0 || (this.tileArray[num, num2].floorMaterial == floorMaterialType.ClearFloor && includeClearFloors));
+		floorMaterialType floorMaterial = this.tileArray[num, num2].floorMaterial;
+		return floorMaterial != floorMaterialType.Canal && floorMaterial != floorMaterialType.Pool && floorMaterial != floorMaterialType.CityParkFloor && (this.tilemapFloors.GetTile(num, num2, 0) > 0 || (floorMaterial == floorMaterialType.ClearFloor && includeClearFloors));
 	}
 
 	public GameObject IsOverlapping(Vector2 pos, string myTag)

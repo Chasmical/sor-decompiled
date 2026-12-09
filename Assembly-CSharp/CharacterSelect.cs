@@ -1909,6 +1909,17 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.dummyAgent.customCharacterData.characterDescription;
 			}
+			else if (this.gc.chineseVersion)
+			{
+				if (this.dummyAgent.agentName == "Slave" || this.dummyAgent.agentName == "FormerSlave" || this.dummyAgent.agentName == "Slavemaster" || this.dummyAgent.agentName == "Cop" || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "Cannibal" || this.dummyAgent.agentName == "Zombie" || this.dummyAgent.agentName == "Gangbanger" || this.dummyAgent.agentName == "GangbangerB" || this.dummyAgent.agentName == "Thief")
+				{
+					this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_Chinese", "Description") + "\n";
+				}
+				else
+				{
+					this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
+				}
+			}
 			else
 			{
 				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
@@ -2698,6 +2709,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else
 			{
+				this.gc.sessionDataBig.customData1 = null;
 				this.gc.sessionDataBig.newCharacter = this.curSelected[0];
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -2709,6 +2721,7 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else
 				{
+					this.gc.sessionDataBig.customData2 = null;
 					this.gc.sessionDataBig.newCharacter2 = this.curSelected[1];
 				}
 				if (this.gc.fourPlayerMode)
@@ -2720,6 +2733,7 @@ public class CharacterSelect : MonoBehaviour
 					}
 					else
 					{
+						this.gc.sessionDataBig.customData3 = null;
 						this.gc.sessionDataBig.newCharacter3 = this.curSelected[2];
 					}
 					if (!this.gc.sessionDataBig.threePlayer)
@@ -2731,6 +2745,7 @@ public class CharacterSelect : MonoBehaviour
 						}
 						else
 						{
+							this.gc.sessionDataBig.customData4 = null;
 							this.gc.sessionDataBig.newCharacter4 = this.curSelected[3];
 						}
 					}

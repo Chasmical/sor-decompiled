@@ -6784,6 +6784,7 @@ public class LoadLevel : MonoBehaviour
 				if (this.gc.sessionDataBig.customData1.exceededPoints)
 				{
 					this.gc.sessionData.charactersExceed = true;
+					Debug.LogError("EXCEED2");
 				}
 			}
 			else if (this.gc.sessionDataBig.customData2 != null)

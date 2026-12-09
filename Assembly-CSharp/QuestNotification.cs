@@ -702,6 +702,8 @@ public class QuestNotification : MonoBehaviour
 		{
 			this.gameIsOver = true;
 			this.gc.mainGUI.doingInitialCharacterSelect = false;
+			this.gc.sessionData.charactersExceed = false;
+			this.gc.SetDailyRunText();
 			this.gc.audioHandler.MusicStop();
 			this.gc.alienFX.Death();
 			this.gc.saveGame.Invalidate();

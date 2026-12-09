@@ -59,6 +59,9 @@ public class GoalDance : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.agent.needsCurAngle = false;
-		this.agent.Networkdancing = false;
+		if (!this.agent.dead)
+		{
+			this.agent.Networkdancing = false;
+		}
 	}
 }

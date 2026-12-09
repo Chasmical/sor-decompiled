@@ -480,7 +480,14 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("BusinessmanS", this.bodyList[4]);
 		this.bodyDic.Add("CannibalS", this.bodyList[5]);
 		this.bodyDic.Add("ComedianS", this.bodyList[6]);
-		this.bodyDic.Add("CopS", this.bodyList[7]);
+		if (this.gc.chineseVersion)
+		{
+			this.bodyDic.Add("CopS", this.bodyList[74]);
+		}
+		else
+		{
+			this.bodyDic.Add("CopS", this.bodyList[7]);
+		}
 		this.bodyDic.Add("DoctorS", this.bodyList[8]);
 		this.bodyDic.Add("DrugDealerS", this.bodyList[9]);
 		this.bodyDic.Add("GangbangerS", this.bodyList[10]);
@@ -500,7 +507,14 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("SlaveS", this.bodyList[24]);
 		this.bodyDic.Add("SlavemasterS", this.bodyList[25]);
 		this.bodyDic.Add("SoldierS", this.bodyList[26]);
-		this.bodyDic.Add("ThiefS", this.bodyList[27]);
+		if (this.gc.chineseVersion)
+		{
+			this.bodyDic.Add("ThiefS", this.bodyList[78]);
+		}
+		else
+		{
+			this.bodyDic.Add("ThiefS", this.bodyList[27]);
+		}
 		this.bodyDic.Add("VampireS", this.bodyList[28]);
 		this.bodyDic.Add("WerewolfS", this.bodyList[29]);
 		this.bodyDic.Add("WerewolfBS", this.bodyList[30]);
@@ -514,7 +528,14 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("BusinessmanSE", this.bodyList[38]);
 		this.bodyDic.Add("CannibalSE", this.bodyList[39]);
 		this.bodyDic.Add("ComedianSE", this.bodyList[40]);
-		this.bodyDic.Add("CopSE", this.bodyList[41]);
+		if (this.gc.chineseVersion)
+		{
+			this.bodyDic.Add("CopSE", this.bodyList[75]);
+		}
+		else
+		{
+			this.bodyDic.Add("CopSE", this.bodyList[41]);
+		}
 		this.bodyDic.Add("DoctorSE", this.bodyList[42]);
 		this.bodyDic.Add("DrugDealerSE", this.bodyList[43]);
 		this.bodyDic.Add("GangbangerSE", this.bodyList[44]);
@@ -534,7 +555,14 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("SlaveSE", this.bodyList[58]);
 		this.bodyDic.Add("SlavemasterSE", this.bodyList[59]);
 		this.bodyDic.Add("SoldierSE", this.bodyList[60]);
-		this.bodyDic.Add("ThiefSE", this.bodyList[61]);
+		if (this.gc.chineseVersion)
+		{
+			this.bodyDic.Add("ThiefSE", this.bodyList[79]);
+		}
+		else
+		{
+			this.bodyDic.Add("ThiefSE", this.bodyList[61]);
+		}
 		this.bodyDic.Add("VampireSE", this.bodyList[62]);
 		this.bodyDic.Add("WerewolfSE", this.bodyList[63]);
 		this.bodyDic.Add("WerewolfBSE", this.bodyList[64]);
@@ -543,8 +571,16 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("ZombieSE", this.bodyList[67]);
 		this.bodyDic.Add("MafiaS", this.bodyList[68]);
 		this.bodyDic.Add("MafiaSE", this.bodyList[69]);
-		this.bodyDic.Add("Cop2S", this.bodyList[70]);
-		this.bodyDic.Add("Cop2SE", this.bodyList[71]);
+		if (this.gc.chineseVersion)
+		{
+			this.bodyDic.Add("Cop2S", this.bodyList[76]);
+			this.bodyDic.Add("Cop2SE", this.bodyList[77]);
+		}
+		else
+		{
+			this.bodyDic.Add("Cop2S", this.bodyList[70]);
+			this.bodyDic.Add("Cop2SE", this.bodyList[71]);
+		}
 		this.bodyDic.Add("UpperCrusterS", this.bodyList[72]);
 		this.bodyDic.Add("UpperCrusterSE", this.bodyList[73]);
 		this.bodyGDic.Add("G_AssassinS", this.bodyGList[0]);
@@ -692,7 +728,14 @@ public class GameResources : MonoBehaviour
 		this.eyesDic.Add("EyesZombieSE", this.eyesList[9]);
 		this.eyesDic.Add("EyesNarrowS", this.eyesList[10]);
 		this.eyesDic.Add("EyesNarrowSE", this.eyesList[11]);
-		this.headPiecesDic.Add("CopHatS", this.headPiecesList[0]);
+		if (this.gc.chineseVersion)
+		{
+			this.headPiecesDic.Add("CopHatS", this.headPiecesList[26]);
+		}
+		else
+		{
+			this.headPiecesDic.Add("CopHatS", this.headPiecesList[0]);
+		}
 		this.headPiecesDic.Add("DoctorHeadLampS", this.headPiecesList[1]);
 		this.headPiecesDic.Add("GasMaskS", this.headPiecesList[2]);
 		this.headPiecesDic.Add("HackerGlassesS", this.headPiecesList[3]);
@@ -703,7 +746,14 @@ public class GameResources : MonoBehaviour
 		this.headPiecesDic.Add("SoldierHelmetS", this.headPiecesList[8]);
 		this.headPiecesDic.Add("SunglassesS", this.headPiecesList[9]);
 		this.headPiecesDic.Add("ThiefHatS", this.headPiecesList[10]);
-		this.headPiecesDic.Add("CopHatSE", this.headPiecesList[11]);
+		if (this.gc.chineseVersion)
+		{
+			this.headPiecesDic.Add("CopHatSE", this.headPiecesList[27]);
+		}
+		else
+		{
+			this.headPiecesDic.Add("CopHatSE", this.headPiecesList[11]);
+		}
 		this.headPiecesDic.Add("DoctorHeadLampSE", this.headPiecesList[12]);
 		this.headPiecesDic.Add("GasMaskSE", this.headPiecesList[13]);
 		this.headPiecesDic.Add("HackerGlassesSE", this.headPiecesList[14]);

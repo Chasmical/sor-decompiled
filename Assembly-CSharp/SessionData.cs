@@ -619,7 +619,7 @@ public class SessionData : MonoBehaviour
 			if (gameController.multiplayerMode)
 			{
 				myAgent.NetworkagentName = this.agentName[playerNum];
-				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
+				myAgent.agentRealName = myAgent.GetRealName(this.agentName[playerNum]);
 			}
 			myAgent.agentHitboxScript.SetupBodyStrings();
 		}
@@ -628,7 +628,7 @@ public class SessionData : MonoBehaviour
 			myAgent.NetworkagentName = this.agentName[playerNum];
 			if (myAgent.agentName != "Custom")
 			{
-				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
+				myAgent.agentRealName = myAgent.GetRealName(this.agentName[playerNum]);
 			}
 		}
 		myAgent.agentOriginalName = this.agentOriginalName[playerNum];
@@ -1182,7 +1182,6 @@ public class SessionData : MonoBehaviour
 		this.syringeColorsAvailable.Clear();
 		this.questItemsGiven.Clear();
 		this.availableAgentsNewCharacterEveryLevel.Clear();
-		this.charactersExceed = false;
 	}
 
 	public void ClearDataIndividual(int i)

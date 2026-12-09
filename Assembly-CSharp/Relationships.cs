@@ -839,6 +839,8 @@ public class Relationships : MonoBehaviour
 		this.agent.interests = otherAgent.interests;
 		this.agent.patrolPointInterests = otherAgent.patrolPointInterests;
 		this.agent.curPatrolPoint = otherAgent.curPatrolPoint;
+		this.agent.startingDir = otherAgent.startingDir;
+		this.agent.sitAndListenToJoke = otherAgent.sitAndListenToJoke;
 		this.CopyLooks(otherAgent);
 		this.agent.agentHitboxScript.hasSetup = true;
 		this.agent.health = otherAgent.health;

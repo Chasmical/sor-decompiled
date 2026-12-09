@@ -1167,7 +1167,21 @@ public class AgentHitbox : MonoBehaviour
 			}
 			else
 			{
-				this.agentBodyStrings.Add(this.agent.agentName + text);
+				if (this.gc.chineseVersion)
+				{
+					if (this.agent.agentName == "Cop" || this.agent.agentName == "Cop2" || this.agent.agentName == "Thief")
+					{
+						this.agentBodyStrings.Add(this.agent.agentName + "_Chinese" + text);
+					}
+					else
+					{
+						this.agentBodyStrings.Add(this.agent.agentName + text);
+					}
+				}
+				else
+				{
+					this.agentBodyStrings.Add(this.agent.agentName + text);
+				}
 				if (this.agent.agentName == "Cannibal")
 				{
 					text2 = "EyesCannibal";
@@ -1738,7 +1752,21 @@ public class AgentHitbox : MonoBehaviour
 					}
 					else
 					{
-						this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + this.agent.playerDir));
+						if (this.gc.chineseVersion)
+						{
+							if (this.agent.inventory.defaultArmorHead.invItemName == "CopHat")
+							{
+								this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + "_Chinese" + this.agent.playerDir));
+							}
+							else
+							{
+								this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + this.agent.playerDir));
+							}
+						}
+						else
+						{
+							this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + this.agent.playerDir));
+						}
 						if (this.agent.inventory.defaultArmorHead.behindHair && !this.notHairStyle2)
 						{
 							this.headPieceTr.position = new Vector3(this.headPieceTr.position.x, this.headPieceTr.position.y, this.hairTR.position.z + 1E-06f);
@@ -1864,6 +1892,8 @@ public class AgentHitbox : MonoBehaviour
 					this.wholeBodyGo.SetActive(true);
 				}
 				this.SetWBSprites();
+				this.agent.Networkdancing = false;
+				this.agent.objectMultExtra.NetworksittingDir = 0;
 				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
 				{
 					this.wholeBodyAnim.transform.localScale = new Vector3(-1f, 1f, 1f);
@@ -2985,7 +3015,7 @@ public class AgentHitbox : MonoBehaviour
 		}
 		this.agent.NetworkunderWater = false;
 		this.agent.depthMask.SetActive(false);
-		if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
+		if ((!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible) && !this.agent.invisible)
 		{
 			this.shadowGO.SetActive(true);
 		}

@@ -1953,7 +1953,7 @@ public class Agent : PlayfieldObject
 		this.setupStats = true;
 		if (this.agentName != "Custom")
 		{
-			this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+			this.agentRealName = this.GetRealName(this.agentName);
 		}
 		if (this.objectMult.firstCharacter == string.Empty || this.objectMult.firstCharacter == null)
 		{
@@ -2030,7 +2030,7 @@ public class Agent : PlayfieldObject
 						}
 					}
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
-					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+					this.agentRealName = this.GetRealName(this.agentName);
 					if (!this.gc.fourPlayerMode || !this.gc.sessionDataBig.threePlayer || this.isPlayer != 4)
 					{
 						this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Remove(this.agentName);
@@ -3518,6 +3518,19 @@ public class Agent : PlayfieldObject
 		}
 		this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
 		yield break;
+	}
+
+	public string GetRealName(string myAgentName)
+	{
+		if (!this.gc.chineseVersion)
+		{
+			return this.gc.nameDB.GetName(myAgentName, "Agent");
+		}
+		if (myAgentName == "Slave" || myAgentName == "FormerSlave" || myAgentName == "Slavemaster" || myAgentName == "Cop" || myAgentName == "Cop2" || myAgentName == "Cannibal" || myAgentName == "Zombie" || myAgentName == "Gangbanger" || myAgentName == "GangbangerB" || myAgentName == "Thief")
+		{
+			return this.gc.nameDB.GetName(myAgentName + "_Chinese", "Agent");
+		}
+		return this.gc.nameDB.GetName(myAgentName, "Agent");
 	}
 
 	public void SetDefaultGoal(string myGoal)

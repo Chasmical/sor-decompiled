@@ -336,7 +336,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.colorsAvailable[0] = false;
 			Debug.Log("IsPlayer (Host): " + component.isPlayer);
 			component.NetworkagentName = this.nextCharacter[0];
-			component.agentRealName = this.gc.nameDB.GetName(component.agentName, "Agent");
+			component.agentRealName = component.GetRealName(component.agentName);
 			component.GetComponent<ObjectMult>().NetworkhostPlayer = true;
 			this.currentNum++;
 			this.networkConnectionList[0] = conn;

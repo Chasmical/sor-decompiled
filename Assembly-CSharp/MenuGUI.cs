@@ -512,78 +512,84 @@ public class MenuGUI : MonoBehaviour
 		this.SetupMenuText();
 		this.newCharacter = "Hobo";
 		this.newCharacter2 = "Soldier";
+		if (this.gc.chineseVersion)
+		{
+			base.transform.Find("FollowButtons").gameObject.SetActive(false);
+			this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
+			this.settingsContent.transform.Find("LanguagesButton").gameObject.SetActive(false);
+			if (!this.gc.consoleVersion)
+			{
+				this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
+				this.settingsContent.transform.Find("LanguagesButton").gameObject.SetActive(false);
+				this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition = new Vector2(this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.x, this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.y + 160f);
+				IEnumerator enumerator = this.settingsContent.transform.GetEnumerator();
+				try
+				{
+					while (enumerator.MoveNext())
+					{
+						object obj = enumerator.Current;
+						Transform transform = (Transform)obj;
+						if (transform.GetComponent<MenuButtonHelper>())
+						{
+							transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 80f);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable;
+					if ((disposable = enumerator as IDisposable) != null)
+					{
+						disposable.Dispose();
+					}
+				}
+			}
+			this.settingsGameplayContent.transform.Find("BloodButton").gameObject.SetActive(false);
+			if (!this.gc.consoleVersion)
+			{
+				bool flag = false;
+				IEnumerator enumerator2 = this.settingsGameplayContent.transform.GetEnumerator();
+				try
+				{
+					while (enumerator2.MoveNext())
+					{
+						object obj2 = enumerator2.Current;
+						Transform transform2 = (Transform)obj2;
+						if (transform2.name == "AlienFXButton")
+						{
+							flag = true;
+						}
+						if (transform2.GetComponent<MenuButtonHelper>() && flag)
+						{
+							transform2.transform.localPosition = new Vector2(transform2.transform.localPosition.x, transform2.transform.localPosition.y + 80f);
+						}
+					}
+				}
+				finally
+				{
+					IDisposable disposable2;
+					if ((disposable2 = enumerator2 as IDisposable) != null)
+					{
+						disposable2.Dispose();
+					}
+				}
+			}
+		}
 		if (this.gc.consoleVersion)
 		{
 			base.transform.Find("FollowButtons").gameObject.SetActive(false);
 			base.transform.Find("GiveFeedback").gameObject.SetActive(false);
 			base.transform.Find("Quit").gameObject.SetActive(false);
-			IEnumerator enumerator = base.transform.GetEnumerator();
-			try
-			{
-				while (enumerator.MoveNext())
-				{
-					object obj = enumerator.Current;
-					Transform transform = (Transform)obj;
-					if (transform.GetComponent<MenuButtonHelper>())
-					{
-						transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 70f);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = enumerator as IDisposable) != null)
-				{
-					disposable.Dispose();
-				}
-			}
-			base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
-				.sizeDelta = new Vector2(500f, 355f);
-			base.transform.Find("MainButtons").Find("PanelEdges").GetComponent<RectTransform>()
-				.sizeDelta = new Vector2(510f, 365f);
-			this.settingsContent.transform.Find("GraphicsButton").gameObject.SetActive(false);
-			this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
-			this.settingsContent.transform.Find("AudioButton").transform.localPosition = new Vector2(this.settingsContent.transform.Find("AudioButton").transform.localPosition.x, this.settingsContent.transform.Find("AudioButton").transform.localPosition.y + 80f);
-			this.settingsContent.transform.Find("LanguagesButton").transform.localPosition = new Vector2(this.settingsContent.transform.Find("LanguagesButton").transform.localPosition.x, this.settingsContent.transform.Find("LanguagesButton").transform.localPosition.y + 160f);
-			this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition = new Vector2(this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.x, this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.y + 160f);
-			IEnumerator enumerator2 = this.settingsContent.transform.GetEnumerator();
-			try
-			{
-				while (enumerator2.MoveNext())
-				{
-					object obj2 = enumerator2.Current;
-					Transform transform2 = (Transform)obj2;
-					if (transform2.GetComponent<MenuButtonHelper>())
-					{
-						transform2.transform.localPosition = new Vector2(transform2.transform.localPosition.x, transform2.transform.localPosition.y - 80f);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable2;
-				if ((disposable2 = enumerator2 as IDisposable) != null)
-				{
-					disposable2.Dispose();
-				}
-			}
-			this.settingsGameplayContent.transform.Find("AlienFXButton").gameObject.SetActive(false);
-			bool flag = false;
-			IEnumerator enumerator3 = this.settingsGameplayContent.transform.GetEnumerator();
+			IEnumerator enumerator3 = base.transform.GetEnumerator();
 			try
 			{
 				while (enumerator3.MoveNext())
 				{
 					object obj3 = enumerator3.Current;
 					Transform transform3 = (Transform)obj3;
-					if (transform3.name == "CoopCameraButton")
+					if (transform3.GetComponent<MenuButtonHelper>())
 					{
-						flag = true;
-					}
-					if (transform3.GetComponent<MenuButtonHelper>() && flag)
-					{
-						transform3.transform.localPosition = new Vector2(transform3.transform.localPosition.x, transform3.transform.localPosition.y + 80f);
+						transform3.transform.localPosition = new Vector2(transform3.transform.localPosition.x, transform3.transform.localPosition.y - 70f);
 					}
 				}
 			}
@@ -595,15 +601,23 @@ public class MenuGUI : MonoBehaviour
 					disposable3.Dispose();
 				}
 			}
-			this.controlSetupContent.transform.Find("ControllerTypeButton").gameObject.SetActive(false);
-			this.controlSetupContent.transform.Find("ControlSetup2Button").gameObject.SetActive(false);
-			this.controlSetupContent.transform.Find("CameraSpeedKeyboardButton").gameObject.SetActive(false);
-			this.controlSetupContent.transform.Find("ButtonImagesG1Button").gameObject.SetActive(false);
-			this.controlSetupContent.transform.Find("ButtonImagesG2Button").gameObject.SetActive(false);
-			this.controlSetupContent.transform.Find("ButtonImagesG3Button").gameObject.SetActive(false);
-			this.controlSetupContent.transform.Find("ButtonImagesG4Button").gameObject.SetActive(false);
-			int num = 0;
-			IEnumerator enumerator4 = this.controlSetupContent.transform.GetEnumerator();
+			base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
+				.sizeDelta = new Vector2(500f, 355f);
+			base.transform.Find("MainButtons").Find("PanelEdges").GetComponent<RectTransform>()
+				.sizeDelta = new Vector2(510f, 365f);
+			this.settingsContent.transform.Find("GraphicsButton").gameObject.SetActive(false);
+			this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
+			this.settingsContent.transform.Find("AudioButton").transform.localPosition = new Vector2(this.settingsContent.transform.Find("AudioButton").transform.localPosition.x, this.settingsContent.transform.Find("AudioButton").transform.localPosition.y + 80f);
+			this.settingsContent.transform.Find("LanguagesButton").transform.localPosition = new Vector2(this.settingsContent.transform.Find("LanguagesButton").transform.localPosition.x, this.settingsContent.transform.Find("LanguagesButton").transform.localPosition.y + 160f);
+			if (this.gc.chineseVersion)
+			{
+				this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition = new Vector2(this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.x, this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.y + 240f);
+			}
+			else
+			{
+				this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition = new Vector2(this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.x, this.settingsContent.transform.Find("DoneButtonSettings").transform.localPosition.y + 160f);
+			}
+			IEnumerator enumerator4 = this.settingsContent.transform.GetEnumerator();
 			try
 			{
 				while (enumerator4.MoveNext())
@@ -612,53 +626,13 @@ public class MenuGUI : MonoBehaviour
 					Transform transform4 = (Transform)obj4;
 					if (transform4.GetComponent<MenuButtonHelper>())
 					{
-						if (transform4.name == "ControlSetup3Button")
+						if (this.gc.chineseVersion)
 						{
-							num = 0;
+							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y - 120f);
 						}
-						else if (transform4.name == "CameraSpeedG1Button")
+						else
 						{
-							num = 1;
-						}
-						else if (transform4.name == "CameraSpeedG2Button")
-						{
-							num = 2;
-						}
-						else if (transform4.name == "CameraSpeedG3Button")
-						{
-							num = 3;
-						}
-						else if (transform4.name == "CameraSpeedG4Button")
-						{
-							num = 4;
-						}
-						else if (transform4.name == "ResetDefaultsButtonControlSetup")
-						{
-							num = 5;
-						}
-						if (num == 0)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 160f);
-						}
-						else if (num == 1)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 240f);
-						}
-						else if (num == 2)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 320f);
-						}
-						else if (num == 3)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 400f);
-						}
-						else if (num == 4)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 480f);
-						}
-						else if (num == 5)
-						{
-							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y + 560f);
+							transform4.transform.localPosition = new Vector2(transform4.transform.localPosition.x, transform4.transform.localPosition.y - 80f);
 						}
 					}
 				}
@@ -671,6 +645,116 @@ public class MenuGUI : MonoBehaviour
 					disposable4.Dispose();
 				}
 			}
+			this.settingsGameplayContent.transform.Find("AlienFXButton").gameObject.SetActive(false);
+			bool flag2 = false;
+			IEnumerator enumerator5 = this.settingsGameplayContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator5.MoveNext())
+				{
+					object obj5 = enumerator5.Current;
+					Transform transform5 = (Transform)obj5;
+					if (transform5.name == "CoopCameraButton")
+					{
+						flag2 = true;
+					}
+					if (transform5.GetComponent<MenuButtonHelper>() && flag2)
+					{
+						if (this.gc.chineseVersion)
+						{
+							transform5.transform.localPosition = new Vector2(transform5.transform.localPosition.x, transform5.transform.localPosition.y + 160f);
+						}
+						else
+						{
+							transform5.transform.localPosition = new Vector2(transform5.transform.localPosition.x, transform5.transform.localPosition.y + 80f);
+						}
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable5;
+				if ((disposable5 = enumerator5 as IDisposable) != null)
+				{
+					disposable5.Dispose();
+				}
+			}
+			this.controlSetupContent.transform.Find("ControllerTypeButton").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ControlSetup2Button").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("CameraSpeedKeyboardButton").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ButtonImagesG1Button").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ButtonImagesG2Button").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ButtonImagesG3Button").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ButtonImagesG4Button").gameObject.SetActive(false);
+			int num = 0;
+			IEnumerator enumerator6 = this.controlSetupContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator6.MoveNext())
+				{
+					object obj6 = enumerator6.Current;
+					Transform transform6 = (Transform)obj6;
+					if (transform6.GetComponent<MenuButtonHelper>())
+					{
+						if (transform6.name == "ControlSetup3Button")
+						{
+							num = 0;
+						}
+						else if (transform6.name == "CameraSpeedG1Button")
+						{
+							num = 1;
+						}
+						else if (transform6.name == "CameraSpeedG2Button")
+						{
+							num = 2;
+						}
+						else if (transform6.name == "CameraSpeedG3Button")
+						{
+							num = 3;
+						}
+						else if (transform6.name == "CameraSpeedG4Button")
+						{
+							num = 4;
+						}
+						else if (transform6.name == "ResetDefaultsButtonControlSetup")
+						{
+							num = 5;
+						}
+						if (num == 0)
+						{
+							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y + 160f);
+						}
+						else if (num == 1)
+						{
+							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y + 240f);
+						}
+						else if (num == 2)
+						{
+							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y + 320f);
+						}
+						else if (num == 3)
+						{
+							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y + 400f);
+						}
+						else if (num == 4)
+						{
+							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y + 480f);
+						}
+						else if (num == 5)
+						{
+							transform6.transform.localPosition = new Vector2(transform6.transform.localPosition.x, transform6.transform.localPosition.y + 560f);
+						}
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable6;
+				if ((disposable6 = enumerator6 as IDisposable) != null)
+				{
+					disposable6.Dispose();
+				}
+			}
 			this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("FanTranslationsInstructions").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition = new Vector2(this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.x, this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.y + 80f);
@@ -681,6 +765,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			base.transform.Find("GameLogo").transform.Find("LogoSprite").gameObject.SetActive(false);
 			base.transform.Find("GameLogo").transform.Find("LogoChinese").gameObject.SetActive(true);
+			this.gc.mainGUI.transform.Find("AnimatedLogo").GetComponent<Image>().sprite = Resources.Load<Sprite>("LogoChinese");
 		}
 	}
 
@@ -699,10 +784,20 @@ public class MenuGUI : MonoBehaviour
 			this.firstLanguageSelect.transform.Find("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
 			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana")
 			{
-				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				if (this.gc.chineseVersion)
+				{
+					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski";
+					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes";
+					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes";
+					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				}
+				else
+				{
+					this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+					this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+					this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+					this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+				}
 			}
 			else
 			{
@@ -2627,6 +2722,17 @@ public class MenuGUI : MonoBehaviour
 		this.instructionText.text = string.Empty;
 		if (this.gc.consoleVersion)
 		{
+			if (this.gc.chineseVersion)
+			{
+				this.curNumChoices = 14f;
+			}
+			else
+			{
+				this.curNumChoices = 15f;
+			}
+		}
+		else if (this.gc.chineseVersion)
+		{
 			this.curNumChoices = 15f;
 		}
 		else
@@ -2689,7 +2795,14 @@ public class MenuGUI : MonoBehaviour
 		this.gc.screenShakeDisabled = false;
 		this.gc.sessionDataBig.screenShakeDisabled = this.gc.screenShakeDisabled;
 		this.SetScreenShakeText();
-		this.gc.bloodEnabled = true;
+		if (this.gc.chineseVersion)
+		{
+			this.gc.bloodEnabled = false;
+		}
+		else
+		{
+			this.gc.bloodEnabled = true;
+		}
 		this.gc.sessionDataBig.bloodEnabled = this.gc.bloodEnabled;
 		this.SetBloodTypeText();
 		this.gc.sessionDataBig.alienFXEnabled = true;
@@ -9334,7 +9447,11 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Settings";
 			break;
 		case "AudioButton":
-			if (this.gc.consoleVersion)
+			if (this.gc.chineseVersion)
+			{
+				text = "DoneButtonSettings";
+			}
+			else if (this.gc.consoleVersion)
 			{
 				text = "LanguagesButton";
 			}
@@ -9439,7 +9556,21 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "FreezeFrameButton":
-			text = "BloodButton";
+			if (this.gc.chineseVersion)
+			{
+				if (this.gc.consoleVersion)
+				{
+					text = "CoopCameraButton";
+				}
+				else
+				{
+					text = "AlienFXButton";
+				}
+			}
+			else
+			{
+				text = "BloodButton";
+			}
 			text2 = "Gameplay";
 			break;
 		case "BloodButton":
@@ -10284,7 +10415,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Settings";
 			break;
 		case "DoneButtonSettings":
-			text = "LanguagesButton";
+			if (this.gc.chineseVersion)
+			{
+				text = "AudioButton";
+			}
+			else
+			{
+				text = "LanguagesButton";
+			}
 			text2 = "Settings";
 			break;
 		case "ControlBindingsButton":
@@ -10379,11 +10517,29 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "AlienFXButton":
-			text = "BloodButton";
+			if (this.gc.chineseVersion)
+			{
+				text = "FreezeFrameButton";
+			}
+			else
+			{
+				text = "BloodButton";
+			}
 			text2 = "Gameplay";
 			break;
 		case "CoopCameraButton":
-			if (this.gc.consoleVersion)
+			if (this.gc.chineseVersion)
+			{
+				if (this.gc.consoleVersion)
+				{
+					text = "FreezeFrameButton";
+				}
+				else
+				{
+					text = "AlienFXButton";
+				}
+			}
+			else if (this.gc.consoleVersion)
 			{
 				text = "BloodButton";
 			}

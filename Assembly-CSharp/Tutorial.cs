@@ -254,12 +254,14 @@ public class Tutorial : MonoBehaviour
 		this.gc.cinematics.cameraFocus = this.gc.playerAgent.tr;
 		Text introText = this.gc.mainGUI.transform.Find("IntroText").GetComponent<Text>();
 		introText.gameObject.SetActive(true);
-		introText.text = "tinyBuild Presents";
+		introText.text = this.gc.nameDB.GetName("TinyBuildPresents", "Interface");
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
 		yield return new WaitForSeconds(1.7f);
 		introText.text = string.Empty;
 		yield return new WaitForSeconds(0.3f);
-		introText.text = "A Game By\nMatt Dabrowski";
+		introText.text = this.gc.nameDB.GetName("AGameBy", "Interface");
+		Text text = introText;
+		text.text += "\nMatt Dabrowski";
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
 		yield return new WaitForSeconds(1.7f);
 		introText.gameObject.SetActive(false);

@@ -178,7 +178,7 @@ public class Unlocks : MonoBehaviour
 		{
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				if (this.gc.playerAgentList[i].agentName == "Custom" && this.gc.playerAgentList[i].customCharacterData != null && this.gc.playerAgentList[i].customCharacterData.exceededPoints)
+				if (this.gc.playerAgentList[i].customCharacterData != null && this.gc.playerAgentList[i].customCharacterData.exceededPoints)
 				{
 					return true;
 				}

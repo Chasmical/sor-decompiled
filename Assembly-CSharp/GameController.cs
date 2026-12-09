@@ -840,7 +840,11 @@ public class GameController : MonoBehaviour
 		}
 		this.sessionDataBig.RealAwake();
 		this.sessionData.RealAwake();
-		if (this.menuGUI.firstStartup)
+		if (this.chineseVersion)
+		{
+			this.sessionDataBig.gameLanguage = "schinese";
+		}
+		else if (this.menuGUI.firstStartup)
 		{
 			if (this.consoleVersion)
 			{
@@ -850,17 +854,17 @@ public class GameController : MonoBehaviour
 					this.switchStartup.SetInitialLanguage();
 				}
 			}
-			else if (SteamManager.Initialized)
-			{
-				this.sessionDataBig.gameLanguage = SteamApps.GetCurrentGameLanguage();
-				Debug.Log(this.sessionDataBig.gameLanguage);
-				if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
-				{
-					this.sessionDataBig.gameLanguage = "english";
-				}
-			}
 			else
 			{
+				if (SteamManager.Initialized)
+				{
+					this.sessionDataBig.gameLanguage = SteamApps.GetCurrentGameLanguage();
+					Debug.Log(this.sessionDataBig.gameLanguage);
+					if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
+					{
+						this.sessionDataBig.gameLanguage = "english";
+					}
+				}
 				this.sessionDataBig.gameLanguage = "english";
 			}
 		}
@@ -894,7 +898,14 @@ public class GameController : MonoBehaviour
 			this.damageNumbersDisabled = this.sessionDataBig.damageNumbersDisabled;
 			this.objectGlowDisabled = this.sessionDataBig.objectGlowDisabled;
 			this.autoSortInventory = this.sessionDataBig.autoSortInventory;
-			this.bloodEnabled = this.sessionDataBig.bloodEnabled;
+			if (this.chineseVersion)
+			{
+				this.bloodEnabled = false;
+			}
+			else
+			{
+				this.bloodEnabled = this.sessionDataBig.bloodEnabled;
+			}
 			if (this.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.cameraScript.GetComponent<Camera>().aspect > 1.8f)
 			{
 				this.splitScreenMode = "Full";
@@ -2024,6 +2035,10 @@ public class GameController : MonoBehaviour
 			if (this.version == "Alpha E3")
 			{
 				this.versionText2.text = "Streets of Rogue";
+			}
+			else if (this.chineseVersion)
+			{
+				this.versionText2.text = "地痞街区 " + this.version;
 			}
 			else
 			{

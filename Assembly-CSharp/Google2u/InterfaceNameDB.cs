@@ -114,7 +114,7 @@ namespace Google2u
 			"RightClickToChangeCharacter", "EditCharacter", "ExceededPoints", "CharacterExceeded", "Randomize", "CantSaveCharacterData", "CantLoadCharacterData", "CantCreateCharacterFile", "Endurance_D", "Strength_D",
 			"Speed_D", "Accuracy_D", "Cancels", "Recommends", "SortByButton", "ClearCharacterButton", "SortByName", "SortByPointValue", "CharacterCreation", "LoadCharacterTitle",
 			"OnlyPasswordProtected", "LeaveWeaponsBehind", "UseWrenchToDeactivate", "AllAccessAlarmButton", "HackTeleporterParameters", "MugMoney", "MugItem", "MugSlave", "MakeOffering", "PayEntranceFee",
-			"SignUpToFight", "PayOutFight", "BecomeUpperCruster"
+			"SignUpToFight", "PayOutFight", "BecomeUpperCruster", "TinyBuildPresents", "AGameBy"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1249,7 +1249,9 @@ namespace Google2u
 			PayEntranceFee,
 			SignUpToFight,
 			PayOutFight,
-			BecomeUpperCruster
+			BecomeUpperCruster,
+			TinyBuildPresents,
+			AGameBy
 		}
 	}
 }

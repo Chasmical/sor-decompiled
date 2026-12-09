@@ -60,7 +60,10 @@ public class GoalSitReal : Goal
 	public override void Terminate()
 	{
 		base.Terminate();
-		this.agent.objectMultExtra.NetworksittingDir = 0;
+		if (!this.agent.dead)
+		{
+			this.agent.objectMultExtra.NetworksittingDir = 0;
+		}
 		this.agent.needsCurAngle = false;
 	}
 }

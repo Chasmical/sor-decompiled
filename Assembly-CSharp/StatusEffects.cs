@@ -1289,6 +1289,36 @@ public class StatusEffects : MonoBehaviour
 		}
 	}
 
+	public void SetInvisibleGraphics()
+	{
+		if (this.agent.isPlayer == 0)
+		{
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(false);
+			}
+			this.agent.agentHitboxScript.shadowGO.SetActive(false);
+			if (this.agent.questObjectMarker != null)
+			{
+				this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
+				this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+			}
+			if (this.agent.nonQuestObjectMarker != null)
+			{
+				this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
+				if (this.agent.nonQuestObjectMarker.questMarkerText != null)
+				{
+					this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
+				}
+			}
+		}
+		else
+		{
+			this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14-Invis"));
+		}
+		this.agent.objectSprite.RefreshRenderer();
+	}
+
 	private IEnumerator UpdateAnim()
 	{
 		yield return new WaitForEndOfFrame();
@@ -3642,32 +3672,7 @@ public class StatusEffects : MonoBehaviour
 				this.ExitBox(false);
 				this.RemoveInvisibleLimited();
 				this.agent.SetInvisible(true);
-				if (this.agent.isPlayer == 0)
-				{
-					if (this.agent.lightReal != null)
-					{
-						this.agent.lightReal.gameObject.SetActive(false);
-					}
-					this.agent.agentHitboxScript.shadowGO.SetActive(false);
-					if (this.agent.questObjectMarker != null)
-					{
-						this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
-						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
-					}
-					if (this.agent.nonQuestObjectMarker != null)
-					{
-						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
-						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
-						{
-							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
-						}
-					}
-				}
-				else
-				{
-					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14-Invis"));
-				}
-				this.agent.objectSprite.RefreshRenderer();
+				this.SetInvisibleGraphics();
 				break;
 			case "InvisibleLimited":
 				this.gc.audioHandler.Play(this.agent, "GoInvisible");
@@ -3676,32 +3681,7 @@ public class StatusEffects : MonoBehaviour
 				this.ExitBox(false);
 				this.RemoveInvisibleLimited();
 				this.agent.SetInvisible(true);
-				if (this.agent.isPlayer == 0)
-				{
-					if (this.agent.lightReal != null)
-					{
-						this.agent.lightReal.gameObject.SetActive(false);
-					}
-					this.agent.agentHitboxScript.shadowGO.SetActive(false);
-					if (this.agent.questObjectMarker != null)
-					{
-						this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
-						this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
-					}
-					if (this.agent.nonQuestObjectMarker != null)
-					{
-						this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
-						if (this.agent.nonQuestObjectMarker.questMarkerText != null)
-						{
-							this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
-						}
-					}
-				}
-				else
-				{
-					this.agent.agentHitboxScript.shadow.SetSprite(this.agent.agentHitboxScript.shadow.GetSpriteIdByName("Shadow14-Invis"));
-				}
-				this.agent.objectSprite.RefreshRenderer();
+				this.SetInvisibleGraphics();
 				break;
 			case "InvisiblePermanent":
 				if (this.gc.loadComplete)
@@ -3712,25 +3692,7 @@ public class StatusEffects : MonoBehaviour
 				this.RemoveStatusEffect("Invisible", false);
 				this.agent.objectSprite.SetRenderer("Off");
 				this.agent.SetInvisible(true);
-				if (this.agent.lightReal != null)
-				{
-					this.agent.lightReal.gameObject.SetActive(false);
-				}
-				this.agent.agentHitboxScript.shadowGO.SetActive(false);
-				if (this.agent.questObjectMarker != null)
-				{
-					this.agent.questObjectMarker.mySprite.gameObject.SetActive(false);
-					this.agent.questObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
-				}
-				if (this.agent.nonQuestObjectMarker != null)
-				{
-					this.agent.nonQuestObjectMarker.mySprite.gameObject.SetActive(false);
-					if (this.agent.nonQuestObjectMarker.questMarkerText != null)
-					{
-						this.agent.nonQuestObjectMarker.questMarkerText.myText.gameObject.SetActive(false);
-					}
-				}
-				this.agent.objectSprite.RefreshRenderer();
+				this.SetInvisibleGraphics();
 				break;
 			case "KnockbackLess":
 				this.RemoveTrait("KnockbackMore");
@@ -6944,7 +6906,7 @@ public class StatusEffects : MonoBehaviour
 					if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
 					{
 						Agent component5 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component5.dead && !component5.ghost && !this.agent.ghost && !component5.hologram && !component5.inhuman && (!component5.movement.HasLOSObjectBehind(this.agent) || component5.sleeping) && component5.isPlayer == 0 && component5.bitingAgent == null && component5.agentName != "WerewolfB" && (!(component5.mostRecentGoal == "Battle") || !(component5.opponent == this.agent)) && (this.agent.movement.HasLOSObject360IncludingObjects(component5) || component5.sleeping))
+						if (!component5.dead && !component5.ghost && !this.agent.ghost && !component5.hologram && !component5.inhuman && (!component5.movement.HasLOSObjectBehind(this.agent) || component5.sleeping) && component5.isPlayer == 0 && component5.bitingAgent == null && component5.agentName != "WerewolfB" && (!(component5.mostRecentGoal == "Battle") || !(component5.opponent == this.agent)) && (this.agent.movement.HasLOSObject360IncludingObjects(component5) || component5.sleeping || component5.objectMultExtra.sittingDir != 0))
 						{
 							component5.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
 							if (!this.gc.tileInfo.IsOverlapping(component5.agentHelperTr.position, "Wall") || component5.sleeping)
