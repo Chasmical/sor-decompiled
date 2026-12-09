@@ -4,28 +4,6 @@ namespace Pathfinding.Util
 {
 	public static class Memory
 	{
-		public static void MemSet(byte[] array, byte value)
-		{
-			if (array == null)
-			{
-				throw new ArgumentNullException("array");
-			}
-			int num = 32;
-			int i = 0;
-			int num2 = Math.Min(num, array.Length);
-			while (i < num2)
-			{
-				array[i++] = value;
-			}
-			num2 = array.Length;
-			while (i < num2)
-			{
-				Buffer.BlockCopy(array, 0, array, i, Math.Min(num, num2 - i));
-				i += num;
-				num *= 2;
-			}
-		}
-
 		public static void MemSet<T>(T[] array, T value, int byteSize) where T : struct
 		{
 			if (array == null)
@@ -69,6 +47,14 @@ namespace Pathfinding.Util
 				i += num;
 				num *= 2;
 			}
+		}
+
+		public static T[] ShrinkArray<T>(T[] arr, int newLength)
+		{
+			newLength = Math.Min(newLength, arr.Length);
+			T[] array = new T[newLength];
+			Array.Copy(arr, array, newLength);
+			return array;
 		}
 	}
 }

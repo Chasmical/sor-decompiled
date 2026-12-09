@@ -1,132 +1,117 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using UnityEngine;
 
 namespace Pathfinding
 {
 	[Serializable]
 	[AddComponentMenu("Pathfinding/Modifiers/Raycast Simplifier")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_raycast_modifier.php")]
+	[RequireComponent(typeof(Seeker))]
 	public class RaycastModifier : MonoModifier
 	{
-		[HideInInspector]
 		public bool useRaycasting = true;
 
-		[HideInInspector]
 		public LayerMask mask = -1;
 
-		[HideInInspector]
+		[Tooltip("Checks around the line between two points, not just the exact line.\nMake sure the ground is either too far below or is not inside the mask since otherwise the raycast might always hit the ground.")]
 		public bool thickRaycast;
 
-		[HideInInspector]
+		[Tooltip("Distance from the ray which will be checked for colliders")]
 		public float thickRaycastRadius;
 
-		[HideInInspector]
+		[Tooltip("Offset from the original positions to perform the raycast.\nCan be useful to avoid the raycast intersecting the ground or similar things you do not want to it intersect")]
 		public Vector3 raycastOffset = Vector3.zero;
 
-		[HideInInspector]
+		[Tooltip("Subdivides the path every iteration to be able to find shorter paths")]
 		public bool subdivideEveryIter;
 
+		[Tooltip("How many iterations to try to simplify the path. If the path is changed in one iteration, the next iteration may find more simplification oppourtunities")]
 		public int iterations = 2;
 
-		[HideInInspector]
+		[Tooltip("Use raycasting on the graphs. Only currently works with GridGraph and NavmeshGraph and RecastGraph. This is a pro version feature.")]
 		public bool useGraphRaycasting;
 
-		private static List<Vector3> nodes;
-
-		public override ModifierData input
+		public override int Order
 		{
 			get
 			{
-				return ModifierData.Vector;
+				return 40;
 			}
 		}
 
-		public override ModifierData output
-		{
-			get
-			{
-				return ModifierData.VectorPath;
-			}
-		}
-
-		public override void Apply(Path p, ModifierData source)
+		public override void Apply(Path p)
 		{
 			if (this.iterations <= 0)
 			{
 				return;
 			}
-			if (RaycastModifier.nodes == null)
+			if (!this.useRaycasting && !this.useGraphRaycasting)
 			{
-				RaycastModifier.nodes = new List<Vector3>(p.vectorPath.Count);
+				Debug.LogWarning("RaycastModifier is configured to not use either raycasting or graph raycasting. This would simplify the path to a straight line. The modifier will not be applied.");
+				return;
 			}
-			else
-			{
-				RaycastModifier.nodes.Clear();
-			}
-			RaycastModifier.nodes.AddRange(p.vectorPath);
+			List<Vector3> vectorPath = p.vectorPath;
 			for (int i = 0; i < this.iterations; i++)
 			{
 				if (this.subdivideEveryIter && i != 0)
 				{
-					if (RaycastModifier.nodes.Capacity < RaycastModifier.nodes.Count * 3)
-					{
-						RaycastModifier.nodes.Capacity = RaycastModifier.nodes.Count * 3;
-					}
-					int count = RaycastModifier.nodes.Count;
-					for (int j = 0; j < count - 1; j++)
-					{
-						RaycastModifier.nodes.Add(Vector3.zero);
-						RaycastModifier.nodes.Add(Vector3.zero);
-					}
-					for (int k = count - 1; k > 0; k--)
-					{
-						Vector3 vector = RaycastModifier.nodes[k];
-						Vector3 vector2 = RaycastModifier.nodes[k + 1];
-						RaycastModifier.nodes[k * 3] = RaycastModifier.nodes[k];
-						if (k != count - 1)
-						{
-							RaycastModifier.nodes[k * 3 + 1] = Vector3.Lerp(vector, vector2, 0.33f);
-							RaycastModifier.nodes[k * 3 + 2] = Vector3.Lerp(vector, vector2, 0.66f);
-						}
-					}
+					RaycastModifier.Subdivide(vectorPath);
 				}
-				int l = 0;
-				while (l < RaycastModifier.nodes.Count - 2)
+				int j = 0;
+				while (j < vectorPath.Count - 2)
 				{
-					Vector3 vector3 = RaycastModifier.nodes[l];
-					Vector3 vector4 = RaycastModifier.nodes[l + 2];
-					Stopwatch stopwatch = new Stopwatch();
-					stopwatch.Start();
-					if (this.ValidateLine(null, null, vector3, vector4))
+					Vector3 vector = vectorPath[j];
+					Vector3 vector2 = vectorPath[j + 2];
+					if (this.ValidateLine(null, null, vector, vector2))
 					{
-						RaycastModifier.nodes.RemoveAt(l + 1);
+						vectorPath.RemoveAt(j + 1);
 					}
 					else
 					{
-						l++;
+						j++;
 					}
-					stopwatch.Stop();
 				}
 			}
-			p.vectorPath.Clear();
-			p.vectorPath.AddRange(RaycastModifier.nodes);
+		}
+
+		private static void Subdivide(List<Vector3> points)
+		{
+			if (points.Capacity < points.Count * 3)
+			{
+				points.Capacity = points.Count * 3;
+			}
+			int count = points.Count;
+			for (int i = 0; i < count - 1; i++)
+			{
+				points.Add(Vector3.zero);
+				points.Add(Vector3.zero);
+			}
+			for (int j = count - 1; j > 0; j--)
+			{
+				Vector3 vector = points[j];
+				Vector3 vector2 = points[j + 1];
+				points[j * 3] = points[j];
+				if (j != count - 1)
+				{
+					points[j * 3 + 1] = Vector3.Lerp(vector, vector2, 0.33f);
+					points[j * 3 + 2] = Vector3.Lerp(vector, vector2, 0.66f);
+				}
+			}
 		}
 
 		public bool ValidateLine(GraphNode n1, GraphNode n2, Vector3 v1, Vector3 v2)
 		{
 			if (this.useRaycasting)
 			{
-				RaycastHit raycastHit2;
 				if (this.thickRaycast && this.thickRaycastRadius > 0f)
 				{
-					RaycastHit raycastHit;
-					if (Physics.SphereCast(v1 + this.raycastOffset, this.thickRaycastRadius, v2 - v1, out raycastHit, (v2 - v1).magnitude, this.mask))
+					if (Physics.SphereCast(new Ray(v1 + this.raycastOffset, v2 - v1), this.thickRaycastRadius, (v2 - v1).magnitude, this.mask))
 					{
 						return false;
 					}
 				}
-				else if (Physics.Linecast(v1 + this.raycastOffset, v2 + this.raycastOffset, out raycastHit2, this.mask))
+				else if (Physics.Linecast(v1 + this.raycastOffset, v2 + this.raycastOffset, this.mask))
 				{
 					return false;
 				}
@@ -147,9 +132,9 @@ namespace Pathfinding
 				if (graph != null)
 				{
 					IRaycastableGraph raycastableGraph = graph as IRaycastableGraph;
-					if (raycastableGraph != null && raycastableGraph.Linecast(v1, v2, n1))
+					if (raycastableGraph != null)
 					{
-						return false;
+						return !raycastableGraph.Linecast(v1, v2, n1);
 					}
 				}
 			}

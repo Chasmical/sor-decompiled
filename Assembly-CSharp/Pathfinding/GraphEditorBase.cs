@@ -1,5 +1,5 @@
 ﻿using System;
-using Pathfinding.Serialization.JsonFx;
+using Pathfinding.Serialization;
 
 namespace Pathfinding
 {

@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using Pathfinding.Serialization;
+using Pathfinding.Util;
 using UnityEngine;
 
 namespace Pathfinding
 {
 	[AddComponentMenu("Pathfinding/Link2")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_node_link2.php")]
 	public class NodeLink2 : GraphModifier
 	{
 		protected static Dictionary<GraphNode, NodeLink2> reference = new Dictionary<GraphNode, NodeLink2>();
@@ -15,13 +18,9 @@ namespace Pathfinding
 
 		public bool oneWay;
 
-		private PointNode startNode;
+		private GraphNode connectedNode1;
 
-		private PointNode endNode;
-
-		private MeshNode connectedNode1;
-
-		private MeshNode connectedNode2;
+		private GraphNode connectedNode2;
 
 		private Vector3 clamped1;
 
@@ -56,6 +55,11 @@ namespace Pathfinding
 			}
 		}
 
+		public PointNode startNode { get; private set; }
+
+		public PointNode endNode { get; private set; }
+
+		[Obsolete("Use startNode instead (lowercase s)")]
 		public GraphNode StartNode
 		{
 			get
@@ -64,6 +68,7 @@ namespace Pathfinding
 			}
 		}
 
+		[Obsolete("Use endNode instead (lowercase e)")]
 		public GraphNode EndNode
 		{
 			get
@@ -74,18 +79,7 @@ namespace Pathfinding
 
 		public override void OnPostScan()
 		{
-			if (AstarPath.active.isScanning)
-			{
-				this.InternalOnPostScan();
-			}
-			else
-			{
-				AstarPath.active.AddWorkItem(new AstarPath.AstarWorkItem(delegate(bool force)
-				{
-					this.InternalOnPostScan();
-					return true;
-				}));
-			}
+			this.InternalOnPostScan();
 		}
 
 		public void InternalOnPostScan()
@@ -94,22 +88,29 @@ namespace Pathfinding
 			{
 				return;
 			}
-			if (AstarPath.active.astarData.pointGraph == null)
+			if (AstarPath.active.data.pointGraph == null)
 			{
-				AstarPath.active.astarData.AddGraph(new PointGraph());
+				PointGraph pointGraph = AstarPath.active.data.AddGraph(typeof(PointGraph)) as PointGraph;
+				pointGraph.name = "PointGraph (used for node links)";
 			}
-			NodeLink2 nodeLink;
-			if (this.startNode != null && NodeLink2.reference.TryGetValue(this.startNode, out nodeLink) && nodeLink == this)
+			if (this.startNode != null && this.startNode.Destroyed)
 			{
 				NodeLink2.reference.Remove(this.startNode);
+				this.startNode = null;
 			}
-			NodeLink2 nodeLink2;
-			if (this.endNode != null && NodeLink2.reference.TryGetValue(this.endNode, out nodeLink2) && nodeLink2 == this)
+			if (this.endNode != null && this.endNode.Destroyed)
 			{
 				NodeLink2.reference.Remove(this.endNode);
+				this.endNode = null;
 			}
-			this.startNode = AstarPath.active.astarData.pointGraph.AddNode((Int3)this.StartTransform.position);
-			this.endNode = AstarPath.active.astarData.pointGraph.AddNode((Int3)this.EndTransform.position);
+			if (this.startNode == null)
+			{
+				this.startNode = AstarPath.active.data.pointGraph.AddNode((Int3)this.StartTransform.position);
+			}
+			if (this.endNode == null)
+			{
+				this.endNode = AstarPath.active.data.pointGraph.AddNode((Int3)this.EndTransform.position);
+			}
 			this.connectedNode1 = null;
 			this.connectedNode2 = null;
 			if (this.startNode == null || this.endNode == null)
@@ -126,33 +127,34 @@ namespace Pathfinding
 
 		public override void OnGraphsPostUpdate()
 		{
-			if (!AstarPath.active.isScanning)
+			if (AstarPath.active.isScanning)
 			{
-				if (this.connectedNode1 != null && this.connectedNode1.Destroyed)
-				{
-					this.connectedNode1 = null;
-				}
-				if (this.connectedNode2 != null && this.connectedNode2.Destroyed)
-				{
-					this.connectedNode2 = null;
-				}
-				if (!this.postScanCalled)
-				{
-					this.OnPostScan();
-				}
-				else
-				{
-					this.Apply(false);
-				}
+				return;
+			}
+			if (this.connectedNode1 != null && this.connectedNode1.Destroyed)
+			{
+				this.connectedNode1 = null;
+			}
+			if (this.connectedNode2 != null && this.connectedNode2.Destroyed)
+			{
+				this.connectedNode2 = null;
+			}
+			if (!this.postScanCalled)
+			{
+				this.OnPostScan();
+			}
+			else
+			{
+				this.Apply(false);
 			}
 		}
 
 		protected override void OnEnable()
 		{
 			base.OnEnable();
-			if (AstarPath.active != null && AstarPath.active.astarData != null && AstarPath.active.astarData.pointGraph != null)
+			if (Application.isPlaying && AstarPath.active != null && AstarPath.active.data != null && AstarPath.active.data.pointGraph != null && !AstarPath.active.isScanning)
 			{
-				this.OnGraphsPostUpdate();
+				AstarPath.active.AddWorkItem(new Action(this.OnGraphsPostUpdate));
 			}
 		}
 
@@ -160,13 +162,11 @@ namespace Pathfinding
 		{
 			base.OnDisable();
 			this.postScanCalled = false;
-			NodeLink2 nodeLink;
-			if (this.startNode != null && NodeLink2.reference.TryGetValue(this.startNode, out nodeLink) && nodeLink == this)
+			if (this.startNode != null)
 			{
 				NodeLink2.reference.Remove(this.startNode);
 			}
-			NodeLink2 nodeLink2;
-			if (this.endNode != null && NodeLink2.reference.TryGetValue(this.endNode, out nodeLink2) && nodeLink2 == this)
+			if (this.endNode != null)
 			{
 				NodeLink2.reference.Remove(this.endNode);
 			}
@@ -217,14 +217,14 @@ namespace Pathfinding
 			if (this.connectedNode1 == null || forceNewCheck)
 			{
 				NNInfo nearest = AstarPath.active.GetNearest(this.StartTransform.position, none);
-				this.connectedNode1 = nearest.node as MeshNode;
-				this.clamped1 = nearest.clampedPosition;
+				this.connectedNode1 = nearest.node;
+				this.clamped1 = nearest.position;
 			}
 			if (this.connectedNode2 == null || forceNewCheck)
 			{
 				NNInfo nearest2 = AstarPath.active.GetNearest(this.EndTransform.position, none);
-				this.connectedNode2 = nearest2.node as MeshNode;
-				this.clamped2 = nearest2.clampedPosition;
+				this.connectedNode2 = nearest2.node;
+				this.clamped2 = nearest2.position;
 			}
 			if (this.connectedNode2 == null || this.connectedNode1 == null)
 			{
@@ -242,41 +242,6 @@ namespace Pathfinding
 			this.endNode.AddConnection(this.connectedNode2, (uint)Mathf.RoundToInt((float)((Int3)(this.clamped2 - this.EndTransform.position)).costMagnitude * this.costFactor));
 		}
 
-		private void DrawCircle(Vector3 o, float r, int detail, Color col)
-		{
-			Vector3 vector = new Vector3(Mathf.Cos(0f) * r, 0f, Mathf.Sin(0f) * r) + o;
-			Gizmos.color = col;
-			for (int i = 0; i <= detail; i++)
-			{
-				float num = (float)i * 3.1415927f * 2f / (float)detail;
-				Vector3 vector2 = new Vector3(Mathf.Cos(num) * r, 0f, Mathf.Sin(num) * r) + o;
-				Gizmos.DrawLine(vector, vector2);
-				vector = vector2;
-			}
-		}
-
-		private void DrawGizmoBezier(Vector3 p1, Vector3 p2)
-		{
-			Vector3 vector = p2 - p1;
-			if (vector == Vector3.zero)
-			{
-				return;
-			}
-			Vector3 vector2 = Vector3.Cross(Vector3.up, vector);
-			Vector3 vector3 = Vector3.Cross(vector, vector2).normalized;
-			vector3 *= vector.magnitude * 0.1f;
-			Vector3 vector4 = p1 + vector3;
-			Vector3 vector5 = p2 + vector3;
-			Vector3 vector6 = p1;
-			for (int i = 1; i <= 20; i++)
-			{
-				float num = (float)i / 20f;
-				Vector3 vector7 = AstarMath.CubicBezier(p1, vector4, vector5, p2, num);
-				Gizmos.DrawLine(vector6, vector7);
-				vector6 = vector7;
-			}
-		}
-
 		public virtual void OnDrawGizmosSelected()
 		{
 			this.OnDrawGizmos(true);
@@ -292,22 +257,87 @@ namespace Pathfinding
 			Color color = ((!selected) ? NodeLink2.GizmosColor : NodeLink2.GizmosColorSelected);
 			if (this.StartTransform != null)
 			{
-				this.DrawCircle(this.StartTransform.position, 0.4f, 10, color);
+				Draw.Gizmos.CircleXZ(this.StartTransform.position, 0.4f, color, 0f, 6.2831855f, 10);
 			}
 			if (this.EndTransform != null)
 			{
-				this.DrawCircle(this.EndTransform.position, 0.4f, 10, color);
+				Draw.Gizmos.CircleXZ(this.EndTransform.position, 0.4f, color, 0f, 6.2831855f, 10);
 			}
 			if (this.StartTransform != null && this.EndTransform != null)
 			{
-				Gizmos.color = color;
-				this.DrawGizmoBezier(this.StartTransform.position, this.EndTransform.position);
+				Draw.Gizmos.Bezier(this.StartTransform.position, this.EndTransform.position, color);
 				if (selected)
 				{
 					Vector3 normalized = Vector3.Cross(Vector3.up, this.EndTransform.position - this.StartTransform.position).normalized;
-					this.DrawGizmoBezier(this.StartTransform.position + normalized * 0.1f, this.EndTransform.position + normalized * 0.1f);
-					this.DrawGizmoBezier(this.StartTransform.position - normalized * 0.1f, this.EndTransform.position - normalized * 0.1f);
+					Draw.Gizmos.Bezier(this.StartTransform.position + normalized * 0.1f, this.EndTransform.position + normalized * 0.1f, color);
+					Draw.Gizmos.Bezier(this.StartTransform.position - normalized * 0.1f, this.EndTransform.position - normalized * 0.1f, color);
 				}
+			}
+		}
+
+		internal static void SerializeReferences(GraphSerializationContext ctx)
+		{
+			List<NodeLink2> modifiersOfType = GraphModifier.GetModifiersOfType<NodeLink2>();
+			ctx.writer.Write(modifiersOfType.Count);
+			foreach (NodeLink2 nodeLink in modifiersOfType)
+			{
+				ctx.writer.Write(nodeLink.uniqueID);
+				ctx.SerializeNodeReference(nodeLink.startNode);
+				ctx.SerializeNodeReference(nodeLink.endNode);
+				ctx.SerializeNodeReference(nodeLink.connectedNode1);
+				ctx.SerializeNodeReference(nodeLink.connectedNode2);
+				ctx.SerializeVector3(nodeLink.clamped1);
+				ctx.SerializeVector3(nodeLink.clamped2);
+				ctx.writer.Write(nodeLink.postScanCalled);
+			}
+		}
+
+		internal static void DeserializeReferences(GraphSerializationContext ctx)
+		{
+			int num = ctx.reader.ReadInt32();
+			for (int i = 0; i < num; i++)
+			{
+				ulong num2 = ctx.reader.ReadUInt64();
+				GraphNode graphNode = ctx.DeserializeNodeReference();
+				GraphNode graphNode2 = ctx.DeserializeNodeReference();
+				GraphNode graphNode3 = ctx.DeserializeNodeReference();
+				GraphNode graphNode4 = ctx.DeserializeNodeReference();
+				Vector3 vector = ctx.DeserializeVector3();
+				Vector3 vector2 = ctx.DeserializeVector3();
+				bool flag = ctx.reader.ReadBoolean();
+				GraphModifier graphModifier;
+				if (!GraphModifier.usedIDs.TryGetValue(num2, out graphModifier))
+				{
+					throw new Exception("Tried to deserialize a NodeLink2 reference, but the link could not be found in the scene.\nIf a NodeLink2 is included in serialized graph data, the same NodeLink2 component must be present in the scene when loading the graph data.");
+				}
+				NodeLink2 nodeLink = graphModifier as NodeLink2;
+				if (!(nodeLink != null))
+				{
+					throw new Exception("Tried to deserialize a NodeLink2 reference, but the link was not of the correct type or it has been destroyed.\nIf a NodeLink2 is included in serialized graph data, the same NodeLink2 component must be present in the scene when loading the graph data.");
+				}
+				if (graphNode != null)
+				{
+					NodeLink2.reference[graphNode] = nodeLink;
+				}
+				if (graphNode2 != null)
+				{
+					NodeLink2.reference[graphNode2] = nodeLink;
+				}
+				if (nodeLink.startNode != null)
+				{
+					NodeLink2.reference.Remove(nodeLink.startNode);
+				}
+				if (nodeLink.endNode != null)
+				{
+					NodeLink2.reference.Remove(nodeLink.endNode);
+				}
+				nodeLink.startNode = graphNode as PointNode;
+				nodeLink.endNode = graphNode2 as PointNode;
+				nodeLink.connectedNode1 = graphNode3;
+				nodeLink.connectedNode2 = graphNode4;
+				nodeLink.postScanCalled = flag;
+				nodeLink.clamped1 = vector;
+				nodeLink.clamped2 = vector2;
 			}
 		}
 	}

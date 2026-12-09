@@ -1,9 +1,11 @@
 ﻿using System;
+using Pathfinding.Util;
 using UnityEngine;
 
 namespace Pathfinding
 {
 	[AddComponentMenu("Pathfinding/Link")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_node_link.php")]
 	public class NodeLink : GraphModifier
 	{
 		public Transform end;
@@ -38,7 +40,7 @@ namespace Pathfinding
 			}
 			else
 			{
-				AstarPath.active.AddWorkItem(new AstarPath.AstarWorkItem(delegate(bool force)
+				AstarPath.active.AddWorkItem(new AstarWorkItem(delegate(bool force)
 				{
 					this.InternalOnPostScan();
 					return true;
@@ -55,7 +57,7 @@ namespace Pathfinding
 		{
 			if (!AstarPath.active.isScanning)
 			{
-				AstarPath.active.AddWorkItem(new AstarPath.AstarWorkItem(delegate(bool force)
+				AstarPath.active.AddWorkItem(new AstarWorkItem(delegate(bool force)
 				{
 					this.InternalOnPostScan();
 					return true;
@@ -100,32 +102,7 @@ namespace Pathfinding
 			{
 				return;
 			}
-			Vector3 position = this.Start.position;
-			Vector3 position2 = this.End.position;
-			Gizmos.color = ((!this.deleteConnection) ? Color.green : Color.red);
-			this.DrawGizmoBezier(position, position2);
-		}
-
-		private void DrawGizmoBezier(Vector3 p1, Vector3 p2)
-		{
-			Vector3 vector = p2 - p1;
-			if (vector == Vector3.zero)
-			{
-				return;
-			}
-			Vector3 vector2 = Vector3.Cross(Vector3.up, vector);
-			Vector3 vector3 = Vector3.Cross(vector, vector2).normalized;
-			vector3 *= vector.magnitude * 0.1f;
-			Vector3 vector4 = p1 + vector3;
-			Vector3 vector5 = p2 + vector3;
-			Vector3 vector6 = p1;
-			for (int i = 1; i <= 20; i++)
-			{
-				float num = (float)i / 20f;
-				Vector3 vector7 = AstarMath.CubicBezier(p1, vector4, vector5, p2, num);
-				Gizmos.DrawLine(vector6, vector7);
-				vector6 = vector7;
-			}
+			Draw.Gizmos.Bezier(this.Start.position, this.End.position, (!this.deleteConnection) ? Color.green : Color.red);
 		}
 	}
 }

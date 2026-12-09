@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Pathfinding.Ionic.Zip;
-using Pathfinding.Serialization.JsonFx;
 using Pathfinding.Util;
 using UnityEngine;
 
@@ -12,19 +12,19 @@ namespace Pathfinding.Serialization
 	{
 		private AstarData data;
 
-		public JsonWriterSettings writerSettings;
-
-		public JsonReaderSettings readerSettings;
-
 		private ZipFile zip;
 
-		private MemoryStream str;
+		private MemoryStream zipStream;
 
 		private GraphMeta meta;
 
 		private SerializeSettings settings;
 
 		private NavGraph[] graphs;
+
+		private Dictionary<NavGraph, int> graphIndexInZip;
+
+		private int graphIndexOffset;
 
 		private const string binaryExt = ".binary";
 
@@ -54,9 +54,19 @@ namespace Pathfinding.Serialization
 			return AstarSerializer._stringBuilder;
 		}
 
-		public void AddChecksum(byte[] bytes)
+		public void SetGraphIndexOffset(int offset)
+		{
+			this.graphIndexOffset = offset;
+		}
+
+		private void AddChecksum(byte[] bytes)
 		{
 			this.checksum = Checksum.GetChecksum(bytes, this.checksum);
+		}
+
+		private void AddEntry(string name, byte[] bytes)
+		{
+			this.zip.AddEntry(name, bytes);
 		}
 
 		public uint GetChecksum()
@@ -66,17 +76,10 @@ namespace Pathfinding.Serialization
 
 		public void OpenSerialize()
 		{
+			this.zipStream = new MemoryStream();
 			this.zip = new ZipFile();
 			this.zip.AlternateEncoding = Encoding.UTF8;
 			this.zip.AlternateEncodingUsage = ZipOption.Always;
-			this.writerSettings = new JsonWriterSettings();
-			this.writerSettings.AddTypeConverter(new VectorConverter());
-			this.writerSettings.AddTypeConverter(new BoundsConverter());
-			this.writerSettings.AddTypeConverter(new LayerMaskConverter());
-			this.writerSettings.AddTypeConverter(new MatrixConverter());
-			this.writerSettings.AddTypeConverter(new GuidConverter());
-			this.writerSettings.AddTypeConverter(new UnityObjectConverter());
-			this.writerSettings.PrettyPrint = this.settings.prettyPrint;
 			this.meta = new GraphMeta();
 		}
 
@@ -84,13 +87,20 @@ namespace Pathfinding.Serialization
 		{
 			byte[] array = this.SerializeMeta();
 			this.AddChecksum(array);
-			this.zip.AddEntry("meta.json", array);
-			MemoryStream memoryStream = new MemoryStream();
-			this.zip.Save(memoryStream);
-			array = memoryStream.ToArray();
-			memoryStream.Dispose();
+			this.AddEntry("meta.json", array);
+			DateTime dateTime = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			foreach (ZipEntry zipEntry in this.zip.Entries)
+			{
+				zipEntry.AccessedTime = dateTime;
+				zipEntry.CreationTime = dateTime;
+				zipEntry.LastModified = dateTime;
+				zipEntry.ModifiedTime = dateTime;
+			}
+			this.zip.Save(this.zipStream);
 			this.zip.Dispose();
+			array = this.zipStream.ToArray();
 			this.zip = null;
+			this.zipStream = null;
 			return array;
 		}
 
@@ -115,85 +125,120 @@ namespace Pathfinding.Serialization
 				{
 					byte[] array = this.Serialize(this.graphs[i]);
 					this.AddChecksum(array);
-					this.zip.AddEntry("graph" + i + ".json", array);
+					this.AddEntry("graph" + i + ".json", array);
 				}
 			}
-		}
-
-		public void SerializeUserConnections(UserConnection[] conns)
-		{
-			if (conns == null)
-			{
-				conns = new UserConnection[0];
-			}
-			StringBuilder stringBuilder = AstarSerializer.GetStringBuilder();
-			JsonWriter jsonWriter = new JsonWriter(stringBuilder, this.writerSettings);
-			jsonWriter.Write(conns);
-			byte[] bytes = this.encoding.GetBytes(stringBuilder.ToString());
-			if (bytes.Length <= 2)
-			{
-				return;
-			}
-			this.AddChecksum(bytes);
-			this.zip.AddEntry("connections.json", bytes);
 		}
 
 		private byte[] SerializeMeta()
 		{
-			this.meta.version = AstarPath.Version;
-			this.meta.graphs = this.data.graphs.Length;
-			this.meta.guids = new string[this.data.graphs.Length];
-			this.meta.typeNames = new string[this.data.graphs.Length];
-			this.meta.nodeCounts = new int[this.data.graphs.Length];
-			for (int i = 0; i < this.data.graphs.Length; i++)
+			if (this.graphs == null)
 			{
-				if (this.data.graphs[i] != null)
+				throw new Exception("No call to SerializeGraphs has been done");
+			}
+			this.meta.version = AstarPath.Version;
+			this.meta.graphs = this.graphs.Length;
+			this.meta.guids = new List<string>();
+			this.meta.typeNames = new List<string>();
+			for (int i = 0; i < this.graphs.Length; i++)
+			{
+				if (this.graphs[i] != null)
 				{
-					this.meta.guids[i] = this.data.graphs[i].guid.ToString();
-					this.meta.typeNames[i] = this.data.graphs[i].GetType().FullName;
+					this.meta.guids.Add(this.graphs[i].guid.ToString());
+					this.meta.typeNames.Add(this.graphs[i].GetType().FullName);
+				}
+				else
+				{
+					this.meta.guids.Add(null);
+					this.meta.typeNames.Add(null);
 				}
 			}
 			StringBuilder stringBuilder = AstarSerializer.GetStringBuilder();
-			JsonWriter jsonWriter = new JsonWriter(stringBuilder, this.writerSettings);
-			jsonWriter.Write(this.meta);
+			TinyJsonSerializer.Serialize(this.meta, stringBuilder);
 			return this.encoding.GetBytes(stringBuilder.ToString());
 		}
 
 		public byte[] Serialize(NavGraph graph)
 		{
 			StringBuilder stringBuilder = AstarSerializer.GetStringBuilder();
-			JsonWriter jsonWriter = new JsonWriter(stringBuilder, this.writerSettings);
-			jsonWriter.Write(graph);
+			TinyJsonSerializer.Serialize(graph, stringBuilder);
 			return this.encoding.GetBytes(stringBuilder.ToString());
 		}
 
+		[Obsolete("Not used anymore. You can safely remove the call to this function.")]
 		public void SerializeNodes()
 		{
-			if (!this.settings.nodes)
-			{
-				return;
-			}
-			if (this.graphs == null)
-			{
-				throw new InvalidOperationException("Cannot serialize nodes with no serialized graphs (call SerializeGraphs first)");
-			}
-			for (int i = 0; i < this.graphs.Length; i++)
-			{
-				byte[] array = this.SerializeNodes(i);
-				this.AddChecksum(array);
-				this.zip.AddEntry("graph" + i + "_nodes.binary", array);
-			}
-			for (int j = 0; j < this.graphs.Length; j++)
-			{
-				byte[] array2 = this.SerializeNodeConnections(j);
-				this.AddChecksum(array2);
-				this.zip.AddEntry("graph" + j + "_conns.binary", array2);
-			}
 		}
 
-		private byte[] SerializeNodes(int index)
+		private static int GetMaxNodeIndexInAllGraphs(NavGraph[] graphs)
 		{
-			return new byte[0];
+			int maxIndex = 0;
+			for (int i = 0; i < graphs.Length; i++)
+			{
+				if (graphs[i] != null)
+				{
+					graphs[i].GetNodes(delegate(GraphNode node)
+					{
+						maxIndex = Math.Max(node.NodeIndex, maxIndex);
+						if (node.NodeIndex == -1)
+						{
+							Debug.LogError("Graph contains destroyed nodes. This is a bug.");
+						}
+					});
+				}
+			}
+			return maxIndex;
+		}
+
+		private static byte[] SerializeNodeIndices(NavGraph[] graphs)
+		{
+			MemoryStream memoryStream = new MemoryStream();
+			BinaryWriter writer = new BinaryWriter(memoryStream);
+			int maxNodeIndexInAllGraphs = AstarSerializer.GetMaxNodeIndexInAllGraphs(graphs);
+			writer.Write(maxNodeIndexInAllGraphs);
+			int maxNodeIndex2 = 0;
+			for (int i = 0; i < graphs.Length; i++)
+			{
+				if (graphs[i] != null)
+				{
+					graphs[i].GetNodes(delegate(GraphNode node)
+					{
+						maxNodeIndex2 = Math.Max(node.NodeIndex, maxNodeIndex2);
+						writer.Write(node.NodeIndex);
+					});
+				}
+			}
+			if (maxNodeIndex2 != maxNodeIndexInAllGraphs)
+			{
+				throw new Exception("Some graphs are not consistent in their GetNodes calls, sequential calls give different results.");
+			}
+			byte[] array = memoryStream.ToArray();
+			writer.Close();
+			return array;
+		}
+
+		private static byte[] SerializeGraphExtraInfo(NavGraph graph)
+		{
+			MemoryStream memoryStream = new MemoryStream();
+			BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+			GraphSerializationContext graphSerializationContext = new GraphSerializationContext(binaryWriter);
+			graph.SerializeExtraInfo(graphSerializationContext);
+			byte[] array = memoryStream.ToArray();
+			binaryWriter.Close();
+			return array;
+		}
+
+		private static byte[] SerializeGraphNodeReferences(NavGraph graph)
+		{
+			MemoryStream memoryStream = new MemoryStream();
+			BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+			GraphSerializationContext ctx = new GraphSerializationContext(binaryWriter);
+			graph.GetNodes(delegate(GraphNode node)
+			{
+				node.SerializeReferences(ctx);
+			});
+			binaryWriter.Close();
+			return memoryStream.ToArray();
 		}
 
 		public void SerializeExtraInfo()
@@ -202,77 +247,37 @@ namespace Pathfinding.Serialization
 			{
 				return;
 			}
-			int totCount = 0;
+			if (this.graphs == null)
+			{
+				throw new InvalidOperationException("Cannot serialize extra info with no serialized graphs (call SerializeGraphs first)");
+			}
+			byte[] array = AstarSerializer.SerializeNodeIndices(this.graphs);
+			this.AddChecksum(array);
+			this.AddEntry("graph_references.binary", array);
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
 				if (this.graphs[i] != null)
 				{
-					this.graphs[i].GetNodes(delegate(GraphNode node)
-					{
-						totCount = Math.Max(node.NodeIndex, totCount);
-						if (node.NodeIndex == -1)
-						{
-							Debug.LogError("Graph contains destroyed nodes. This is a bug.");
-						}
-						return true;
-					});
+					array = AstarSerializer.SerializeGraphExtraInfo(this.graphs[i]);
+					this.AddChecksum(array);
+					this.AddEntry("graph" + i + "_extra.binary", array);
+					array = AstarSerializer.SerializeGraphNodeReferences(this.graphs[i]);
+					this.AddChecksum(array);
+					this.AddEntry("graph" + i + "_references.binary", array);
 				}
 			}
-			MemoryStream memoryStream = new MemoryStream();
-			BinaryWriter wr = new BinaryWriter(memoryStream);
-			wr.Write(totCount);
-			int c = 0;
-			for (int j = 0; j < this.graphs.Length; j++)
-			{
-				if (this.graphs[j] != null)
-				{
-					this.graphs[j].GetNodes(delegate(GraphNode node)
-					{
-						c = Math.Max(node.NodeIndex, c);
-						wr.Write(node.NodeIndex);
-						return true;
-					});
-				}
-			}
-			if (c != totCount)
-			{
-				throw new Exception("Some graphs are not consistent in their GetNodes calls, sequential calls give different results.");
-			}
-			byte[] array = memoryStream.ToArray();
-			wr.Close();
+			array = this.SerializeNodeLinks();
 			this.AddChecksum(array);
-			this.zip.AddEntry("graph_references.binary", array);
-			for (int k = 0; k < this.graphs.Length; k++)
-			{
-				if (this.graphs[k] != null)
-				{
-					MemoryStream memoryStream2 = new MemoryStream();
-					BinaryWriter binaryWriter = new BinaryWriter(memoryStream2);
-					GraphSerializationContext ctx = new GraphSerializationContext(binaryWriter);
-					this.graphs[k].SerializeExtraInfo(ctx);
-					byte[] array2 = memoryStream2.ToArray();
-					binaryWriter.Close();
-					this.AddChecksum(array2);
-					this.zip.AddEntry("graph" + k + "_extra.binary", array2);
-					memoryStream2 = new MemoryStream();
-					binaryWriter = new BinaryWriter(memoryStream2);
-					ctx = new GraphSerializationContext(binaryWriter);
-					this.graphs[k].GetNodes(delegate(GraphNode node)
-					{
-						node.SerializeReferences(ctx);
-						return true;
-					});
-					binaryWriter.Close();
-					array2 = memoryStream2.ToArray();
-					this.AddChecksum(array2);
-					this.zip.AddEntry("graph" + k + "_references.binary", array2);
-				}
-			}
+			this.AddEntry("node_link2.binary", array);
 		}
 
-		private byte[] SerializeNodeConnections(int index)
+		private byte[] SerializeNodeLinks()
 		{
-			return new byte[0];
+			MemoryStream memoryStream = new MemoryStream();
+			BinaryWriter binaryWriter = new BinaryWriter(memoryStream);
+			GraphSerializationContext graphSerializationContext = new GraphSerializationContext(binaryWriter);
+			NodeLink2.SerializeReferences(graphSerializationContext);
+			return memoryStream.ToArray();
 		}
 
 		public void SerializeEditorSettings(GraphEditorBase[] editors)
@@ -288,165 +293,230 @@ namespace Pathfinding.Serialization
 					return;
 				}
 				StringBuilder stringBuilder = AstarSerializer.GetStringBuilder();
-				JsonWriter jsonWriter = new JsonWriter(stringBuilder, this.writerSettings);
-				jsonWriter.Write(editors[i]);
+				TinyJsonSerializer.Serialize(editors[i], stringBuilder);
 				byte[] bytes = this.encoding.GetBytes(stringBuilder.ToString());
 				if (bytes.Length > 2)
 				{
 					this.AddChecksum(bytes);
-					this.zip.AddEntry("graph" + i + "_editor.json", bytes);
+					this.AddEntry("graph" + i + "_editor.json", bytes);
 				}
 			}
 		}
 
+		private ZipEntry GetEntry(string name)
+		{
+			return this.zip[name];
+		}
+
+		private bool ContainsEntry(string name)
+		{
+			return this.GetEntry(name) != null;
+		}
+
 		public bool OpenDeserialize(byte[] bytes)
 		{
-			this.readerSettings = new JsonReaderSettings();
-			this.readerSettings.AddTypeConverter(new VectorConverter());
-			this.readerSettings.AddTypeConverter(new BoundsConverter());
-			this.readerSettings.AddTypeConverter(new LayerMaskConverter());
-			this.readerSettings.AddTypeConverter(new MatrixConverter());
-			this.readerSettings.AddTypeConverter(new GuidConverter());
-			this.readerSettings.AddTypeConverter(new UnityObjectConverter());
-			this.str = new MemoryStream();
-			this.str.Write(bytes, 0, bytes.Length);
-			this.str.Position = 0L;
+			this.zipStream = new MemoryStream();
+			this.zipStream.Write(bytes, 0, bytes.Length);
+			this.zipStream.Position = 0L;
 			try
 			{
-				this.zip = ZipFile.Read(this.str);
+				this.zip = ZipFile.Read(this.zipStream);
 			}
 			catch (Exception ex)
 			{
-				Debug.LogWarning("Caught exception when loading from zip\n" + ex);
-				this.str.Dispose();
+				Debug.LogError("Caught exception when loading from zip\n" + ex);
+				this.zipStream.Dispose();
 				return false;
 			}
-			this.meta = this.DeserializeMeta(this.zip["meta.json"]);
-			if (this.meta.version > AstarPath.Version)
+			if (this.ContainsEntry("meta.json"))
+			{
+				this.meta = this.DeserializeMeta(this.GetEntry("meta.json"));
+			}
+			else
+			{
+				if (!this.ContainsEntry("meta.binary"))
+				{
+					throw new Exception("No metadata found in serialized data.");
+				}
+				this.meta = this.DeserializeBinaryMeta(this.GetEntry("meta.binary"));
+			}
+			if (AstarSerializer.FullyDefinedVersion(this.meta.version) > AstarSerializer.FullyDefinedVersion(AstarPath.Version))
 			{
 				Debug.LogWarning(string.Concat(new object[]
 				{
 					"Trying to load data from a newer version of the A* Pathfinding Project\nCurrent version: ",
 					AstarPath.Version,
 					" Data version: ",
-					this.meta.version
+					this.meta.version,
+					"\nThis is usually fine as the stored data is usually backwards and forwards compatible.\nHowever node data (not settings) can get corrupted between versions (even though I try my best to keep compatibility), so it is recommended to recalculate any caches (those for faster startup) and resave any files. Even if it seems to load fine, it might cause subtle bugs.\n"
 				}));
 			}
-			else if (this.meta.version < AstarPath.Version)
+			else if (AstarSerializer.FullyDefinedVersion(this.meta.version) < AstarSerializer.FullyDefinedVersion(AstarPath.Version))
 			{
 				Debug.LogWarning(string.Concat(new object[]
 				{
-					"Trying to load data from an older version of the A* Pathfinding Project\nCurrent version: ",
-					AstarPath.Version,
-					" Data version: ",
+					"Upgrading serialized pathfinding data from version ",
 					this.meta.version,
-					"\nThis is usually fine, it just means you have upgraded to a new version.\nHowever node data (not settings) can get corrupted between versions, so it is recommendedto recalculate any caches (those for faster startup) and resave any files. Even if it seems to load fine, it might cause subtle bugs.\n"
+					" to ",
+					AstarPath.Version,
+					"\nThis is usually fine, it just means you have upgraded to a new version.\nHowever node data (not settings) can get corrupted between versions (even though I try my best to keep compatibility), so it is recommended to recalculate any caches (those for faster startup) and resave any files. Even if it seems to load fine, it might cause subtle bugs.\n"
 				}));
 			}
 			return true;
 		}
 
+		private static Version FullyDefinedVersion(Version v)
+		{
+			return new Version(Mathf.Max(v.Major, 0), Mathf.Max(v.Minor, 0), Mathf.Max(v.Build, 0), Mathf.Max(v.Revision, 0));
+		}
+
 		public void CloseDeserialize()
 		{
-			this.str.Dispose();
+			this.zipStream.Dispose();
 			this.zip.Dispose();
 			this.zip = null;
-			this.str = null;
+			this.zipStream = null;
+		}
+
+		private NavGraph DeserializeGraph(int zipIndex, int graphIndex)
+		{
+			Type graphType = this.meta.GetGraphType(zipIndex);
+			if (object.Equals(graphType, null))
+			{
+				return null;
+			}
+			NavGraph navGraph = this.data.CreateGraph(graphType);
+			navGraph.graphIndex = (uint)graphIndex;
+			string text = "graph" + zipIndex + ".json";
+			string text2 = "graph" + zipIndex + ".binary";
+			if (this.ContainsEntry(text))
+			{
+				TinyJsonDeserializer.Deserialize(AstarSerializer.GetString(this.GetEntry(text)), graphType, navGraph);
+			}
+			else
+			{
+				if (!this.ContainsEntry(text2))
+				{
+					throw new FileNotFoundException(string.Concat(new object[] { "Could not find data for graph ", zipIndex, " in zip. Entry 'graph", zipIndex, ".json' does not exist" }));
+				}
+				BinaryReader binaryReader = AstarSerializer.GetBinaryReader(this.GetEntry(text2));
+				GraphSerializationContext graphSerializationContext = new GraphSerializationContext(binaryReader, null, navGraph.graphIndex, this.meta);
+				navGraph.DeserializeSettingsCompatibility(graphSerializationContext);
+			}
+			if (navGraph.guid.ToString() != this.meta.guids[zipIndex])
+			{
+				throw new Exception(string.Concat(new object[]
+				{
+					"Guid in graph file not equal to guid defined in meta file. Have you edited the data manually?\n",
+					navGraph.guid,
+					" != ",
+					this.meta.guids[zipIndex]
+				}));
+			}
+			return navGraph;
 		}
 
 		public NavGraph[] DeserializeGraphs()
 		{
-			this.graphs = new NavGraph[this.meta.graphs];
-			int num = 0;
+			List<NavGraph> list = new List<NavGraph>();
+			this.graphIndexInZip = new Dictionary<NavGraph, int>();
 			for (int i = 0; i < this.meta.graphs; i++)
 			{
-				Type graphType = this.meta.GetGraphType(i);
-				if (!object.Equals(graphType, null))
+				int num = list.Count + this.graphIndexOffset;
+				NavGraph navGraph = this.DeserializeGraph(i, num);
+				if (navGraph != null)
 				{
-					num++;
-					ZipEntry zipEntry = this.zip["graph" + i + ".json"];
-					if (zipEntry == null)
-					{
-						throw new FileNotFoundException(string.Concat(new object[] { "Could not find data for graph ", i, " in zip. Entry 'graph+", i, ".json' does not exist" }));
-					}
-					NavGraph navGraph = this.data.CreateGraph(graphType);
-					string @string = this.GetString(zipEntry);
-					JsonReader jsonReader = new JsonReader(@string, this.readerSettings);
-					jsonReader.PopulateObject<NavGraph>(ref navGraph);
-					this.graphs[i] = navGraph;
-					if (this.graphs[i].guid.ToString() != this.meta.guids[i])
-					{
-						throw new Exception("Guid in graph file not equal to guid defined in meta file. Have you edited the data manually?\n" + this.graphs[i].guid.ToString() + " != " + this.meta.guids[i]);
-					}
+					list.Add(navGraph);
+					this.graphIndexInZip[navGraph] = i;
 				}
 			}
-			NavGraph[] array = new NavGraph[num];
-			num = 0;
-			for (int j = 0; j < this.graphs.Length; j++)
-			{
-				if (this.graphs[j] != null)
-				{
-					array[num] = this.graphs[j];
-					num++;
-				}
-			}
-			this.graphs = array;
+			this.graphs = list.ToArray();
 			return this.graphs;
 		}
 
-		public UserConnection[] DeserializeUserConnections()
+		private bool DeserializeExtraInfo(NavGraph graph)
 		{
-			ZipEntry zipEntry = this.zip["connections.json"];
-			if (zipEntry == null)
+			int num = this.graphIndexInZip[graph];
+			ZipEntry entry = this.GetEntry("graph" + num + "_extra.binary");
+			if (entry == null)
 			{
-				return new UserConnection[0];
+				return false;
 			}
-			string @string = this.GetString(zipEntry);
-			JsonReader jsonReader = new JsonReader(@string, this.readerSettings);
-			return (UserConnection[])jsonReader.Deserialize(typeof(UserConnection[]));
+			BinaryReader binaryReader = AstarSerializer.GetBinaryReader(entry);
+			GraphSerializationContext graphSerializationContext = new GraphSerializationContext(binaryReader, null, graph.graphIndex, this.meta);
+			graph.DeserializeExtraInfo(graphSerializationContext);
+			return true;
 		}
 
-		public void DeserializeNodes()
+		private bool AnyDestroyedNodesInGraphs()
 		{
+			bool result = false;
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
-				if (this.graphs[i] != null)
+				this.graphs[i].GetNodes(delegate(GraphNode node)
 				{
-					if (this.zip.ContainsEntry("graph" + i + "_nodes.binary"))
+					if (node.Destroyed)
 					{
+						result = true;
 					}
-				}
+				});
 			}
-			for (int j = 0; j < this.graphs.Length; j++)
+			return result;
+		}
+
+		private GraphNode[] DeserializeNodeReferenceMap()
+		{
+			ZipEntry entry = this.GetEntry("graph_references.binary");
+			if (entry == null)
 			{
-				if (this.graphs[j] != null)
-				{
-					ZipEntry zipEntry = this.zip["graph" + j + "_nodes.binary"];
-					if (zipEntry != null)
-					{
-						MemoryStream memoryStream = new MemoryStream();
-						zipEntry.Extract(memoryStream);
-						memoryStream.Position = 0L;
-						BinaryReader binaryReader = new BinaryReader(memoryStream);
-						this.DeserializeNodes(j, binaryReader);
-					}
-				}
+				throw new Exception("Node references not found in the data. Was this loaded from an older version of the A* Pathfinding Project?");
 			}
-			for (int k = 0; k < this.graphs.Length; k++)
+			BinaryReader reader = AstarSerializer.GetBinaryReader(entry);
+			int num = reader.ReadInt32();
+			GraphNode[] int2Node = new GraphNode[num + 1];
+			try
 			{
-				if (this.graphs[k] != null)
+				for (int i = 0; i < this.graphs.Length; i++)
 				{
-					ZipEntry zipEntry2 = this.zip["graph" + k + "_conns.binary"];
-					if (zipEntry2 != null)
+					this.graphs[i].GetNodes(delegate(GraphNode node)
 					{
-						MemoryStream memoryStream2 = new MemoryStream();
-						zipEntry2.Extract(memoryStream2);
-						memoryStream2.Position = 0L;
-						BinaryReader binaryReader2 = new BinaryReader(memoryStream2);
-						this.DeserializeNodeConnections(k, binaryReader2);
-					}
+						int num2 = reader.ReadInt32();
+						int2Node[num2] = node;
+					});
 				}
 			}
+			catch (Exception ex)
+			{
+				throw new Exception("Some graph(s) has thrown an exception during GetNodes, or some graph(s) have deserialized more or fewer nodes than were serialized", ex);
+			}
+			if (reader.BaseStream.Position != reader.BaseStream.Length)
+			{
+				throw new Exception(string.Concat(new object[]
+				{
+					reader.BaseStream.Length / 4L,
+					" nodes were serialized, but only data for ",
+					reader.BaseStream.Position / 4L,
+					" nodes was found. The data looks corrupt."
+				}));
+			}
+			reader.Close();
+			return int2Node;
+		}
+
+		private void DeserializeNodeReferences(NavGraph graph, GraphNode[] int2Node)
+		{
+			int num = this.graphIndexInZip[graph];
+			ZipEntry entry = this.GetEntry("graph" + num + "_references.binary");
+			if (entry == null)
+			{
+				throw new Exception("Node references for graph " + num + " not found in the data. Was this loaded from an older version of the A* Pathfinding Project?");
+			}
+			BinaryReader binaryReader = AstarSerializer.GetBinaryReader(entry);
+			GraphSerializationContext ctx = new GraphSerializationContext(binaryReader, int2Node, graph.graphIndex, this.meta);
+			graph.GetNodes(delegate(GraphNode node)
+			{
+				node.DeserializeReferences(ctx);
+			});
 		}
 
 		public void DeserializeExtraInfo()
@@ -454,108 +524,42 @@ namespace Pathfinding.Serialization
 			bool flag = false;
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
-				ZipEntry zipEntry = this.zip["graph" + i + "_extra.binary"];
-				if (zipEntry != null)
-				{
-					flag = true;
-					MemoryStream memoryStream = new MemoryStream();
-					zipEntry.Extract(memoryStream);
-					memoryStream.Seek(0L, SeekOrigin.Begin);
-					BinaryReader binaryReader = new BinaryReader(memoryStream);
-					GraphSerializationContext graphSerializationContext = new GraphSerializationContext(binaryReader, null, i);
-					this.graphs[i].DeserializeExtraInfo(graphSerializationContext);
-				}
+				flag |= this.DeserializeExtraInfo(this.graphs[i]);
 			}
 			if (!flag)
 			{
 				return;
 			}
-			int totCount = 0;
+			if (this.AnyDestroyedNodesInGraphs())
+			{
+				Debug.LogError("Graph contains destroyed nodes. This is a bug.");
+			}
+			GraphNode[] array = this.DeserializeNodeReferenceMap();
 			for (int j = 0; j < this.graphs.Length; j++)
 			{
-				if (this.graphs[j] != null)
-				{
-					this.graphs[j].GetNodes(delegate(GraphNode node)
-					{
-						totCount = Math.Max(node.NodeIndex, totCount);
-						if (node.NodeIndex == -1)
-						{
-							Debug.LogError("Graph contains destroyed nodes. This is a bug.");
-						}
-						return true;
-					});
-				}
+				this.DeserializeNodeReferences(this.graphs[j], array);
 			}
-			ZipEntry zipEntry2 = this.zip["graph_references.binary"];
-			if (zipEntry2 == null)
+			this.DeserializeNodeLinks(array);
+		}
+
+		private void DeserializeNodeLinks(GraphNode[] int2Node)
+		{
+			ZipEntry entry = this.GetEntry("node_link2.binary");
+			if (entry == null)
 			{
-				throw new Exception("Node references not found in the data. Was this loaded from an older version of the A* Pathfinding Project?");
+				return;
 			}
-			MemoryStream memoryStream2 = new MemoryStream();
-			zipEntry2.Extract(memoryStream2);
-			memoryStream2.Seek(0L, SeekOrigin.Begin);
-			BinaryReader reader = new BinaryReader(memoryStream2);
-			int num = reader.ReadInt32();
-			GraphNode[] int2Node = new GraphNode[num + 1];
-			try
-			{
-				for (int k = 0; k < this.graphs.Length; k++)
-				{
-					if (this.graphs[k] != null)
-					{
-						this.graphs[k].GetNodes(delegate(GraphNode node)
-						{
-							int2Node[reader.ReadInt32()] = node;
-							return true;
-						});
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				throw new Exception("Some graph(s) has thrown an exception during GetNodes, or some graph(s) have deserialized more or fewer nodes than were serialized", ex);
-			}
-			reader.Close();
-			for (int l = 0; l < this.graphs.Length; l++)
-			{
-				if (this.graphs[l] != null)
-				{
-					zipEntry2 = this.zip["graph" + l + "_references.binary"];
-					if (zipEntry2 == null)
-					{
-						throw new Exception("Node references for graph " + l + " not found in the data. Was this loaded from an older version of the A* Pathfinding Project?");
-					}
-					memoryStream2 = new MemoryStream();
-					zipEntry2.Extract(memoryStream2);
-					memoryStream2.Seek(0L, SeekOrigin.Begin);
-					reader = new BinaryReader(memoryStream2);
-					GraphSerializationContext ctx = new GraphSerializationContext(reader, int2Node, l);
-					this.graphs[l].GetNodes(delegate(GraphNode node)
-					{
-						node.DeserializeReferences(ctx);
-						return true;
-					});
-				}
-			}
+			BinaryReader binaryReader = AstarSerializer.GetBinaryReader(entry);
+			GraphSerializationContext graphSerializationContext = new GraphSerializationContext(binaryReader, int2Node, 0U, this.meta);
+			NodeLink2.DeserializeReferences(graphSerializationContext);
 		}
 
 		public void PostDeserialization()
 		{
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
-				if (this.graphs[i] != null)
-				{
-					this.graphs[i].PostDeserialization();
-				}
+				this.graphs[i].PostDeserialization();
 			}
-		}
-
-		private void DeserializeNodes(int index, BinaryReader reader)
-		{
-		}
-
-		private void DeserializeNodeConnections(int index, BinaryReader reader)
-		{
 		}
 
 		public void DeserializeEditorSettings(GraphEditorBase[] graphEditors)
@@ -570,16 +574,13 @@ namespace Pathfinding.Serialization
 				{
 					for (int j = 0; j < this.graphs.Length; j++)
 					{
-						if (this.graphs[j] != null && graphEditors[i].target == this.graphs[j])
+						if (graphEditors[i].target == this.graphs[j])
 						{
-							ZipEntry zipEntry = this.zip["graph" + j + "_editor.json"];
-							if (zipEntry != null)
+							int num = this.graphIndexInZip[this.graphs[j]];
+							ZipEntry entry = this.GetEntry("graph" + num + "_editor.json");
+							if (entry != null)
 							{
-								string @string = this.GetString(zipEntry);
-								JsonReader jsonReader = new JsonReader(@string, this.readerSettings);
-								GraphEditorBase graphEditorBase = graphEditors[i];
-								jsonReader.PopulateObject<GraphEditorBase>(ref graphEditorBase);
-								graphEditors[i] = graphEditorBase;
+								TinyJsonDeserializer.Deserialize(AstarSerializer.GetString(entry), graphEditors[i].GetType(), graphEditors[i]);
 								break;
 							}
 						}
@@ -588,27 +589,76 @@ namespace Pathfinding.Serialization
 			}
 		}
 
-		private string GetString(ZipEntry entry)
+		private static BinaryReader GetBinaryReader(ZipEntry entry)
+		{
+			MemoryStream memoryStream = new MemoryStream();
+			entry.Extract(memoryStream);
+			memoryStream.Position = 0L;
+			return new BinaryReader(memoryStream);
+		}
+
+		private static string GetString(ZipEntry entry)
 		{
 			MemoryStream memoryStream = new MemoryStream();
 			entry.Extract(memoryStream);
 			memoryStream.Position = 0L;
 			StreamReader streamReader = new StreamReader(memoryStream);
 			string text = streamReader.ReadToEnd();
-			memoryStream.Position = 0L;
 			streamReader.Dispose();
 			return text;
 		}
 
 		private GraphMeta DeserializeMeta(ZipEntry entry)
 		{
-			if (entry == null)
+			return TinyJsonDeserializer.Deserialize(AstarSerializer.GetString(entry), typeof(GraphMeta), null) as GraphMeta;
+		}
+
+		private GraphMeta DeserializeBinaryMeta(ZipEntry entry)
+		{
+			GraphMeta graphMeta = new GraphMeta();
+			BinaryReader binaryReader = AstarSerializer.GetBinaryReader(entry);
+			if (binaryReader.ReadString() != "A*")
 			{
-				throw new Exception("No metadata found in serialized data.");
+				throw new Exception("Invalid magic number in saved data");
 			}
-			string @string = this.GetString(entry);
-			JsonReader jsonReader = new JsonReader(@string, this.readerSettings);
-			return (GraphMeta)jsonReader.Deserialize(typeof(GraphMeta));
+			int num = binaryReader.ReadInt32();
+			int num2 = binaryReader.ReadInt32();
+			int num3 = binaryReader.ReadInt32();
+			int num4 = binaryReader.ReadInt32();
+			if (num < 0)
+			{
+				graphMeta.version = new Version(0, 0);
+			}
+			else if (num2 < 0)
+			{
+				graphMeta.version = new Version(num, 0);
+			}
+			else if (num3 < 0)
+			{
+				graphMeta.version = new Version(num, num2);
+			}
+			else if (num4 < 0)
+			{
+				graphMeta.version = new Version(num, num2, num3);
+			}
+			else
+			{
+				graphMeta.version = new Version(num, num2, num3, num4);
+			}
+			graphMeta.graphs = binaryReader.ReadInt32();
+			graphMeta.guids = new List<string>();
+			int num5 = binaryReader.ReadInt32();
+			for (int i = 0; i < num5; i++)
+			{
+				graphMeta.guids.Add(binaryReader.ReadString());
+			}
+			graphMeta.typeNames = new List<string>();
+			num5 = binaryReader.ReadInt32();
+			for (int j = 0; j < num5; j++)
+			{
+				graphMeta.typeNames.Add(binaryReader.ReadString());
+			}
+			return graphMeta;
 		}
 
 		public static void SaveToFile(string path, byte[] data)

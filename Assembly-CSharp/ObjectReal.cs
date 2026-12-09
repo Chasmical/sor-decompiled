@@ -1501,7 +1501,10 @@ public class ObjectReal : PlayfieldObject
 		this.gc.playfieldObjectDic.Remove(this.UID);
 		this.gc.objectRealDic.Remove(this.objectRealID);
 		this.gc.objectRealList.Remove(this);
-		this.graphUpdateScene.Apply();
+		if (this.graphUpdateScene.GetBounds().center != Vector3.zero)
+		{
+			this.graphUpdateScene.Apply();
+		}
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}
 

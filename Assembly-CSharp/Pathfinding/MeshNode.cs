@@ -1,17 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using Pathfinding.Serialization;
+using Pathfinding.Util;
 using UnityEngine;
 
 namespace Pathfinding
 {
 	public abstract class MeshNode : GraphNode
 	{
-		public GraphNode[] connections;
+		public Connection[] connections;
 
-		public uint[] connectionCosts;
-
-		public MeshNode(AstarPath astar)
+		protected MeshNode(AstarPath astar)
 			: base(astar)
 		{
 		}
@@ -30,14 +29,16 @@ namespace Pathfinding
 			{
 				for (int i = 0; i < this.connections.Length; i++)
 				{
-					this.connections[i].RemoveConnection(this);
+					if (this.connections[i].node != null)
+					{
+						this.connections[i].node.RemoveConnection(this);
+					}
 				}
 			}
-			this.connections = null;
-			this.connectionCosts = null;
+			ArrayPool<Connection>.Release(ref this.connections, true);
 		}
 
-		public override void GetConnections(GraphNodeDelegate del)
+		public override void GetConnections(Action<GraphNode> action)
 		{
 			if (this.connections == null)
 			{
@@ -45,7 +46,7 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				del(this.connections[i]);
+				action(this.connections[i].node);
 			}
 		}
 
@@ -57,11 +58,11 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				GraphNode graphNode = this.connections[i];
-				if (graphNode.Area != region)
+				GraphNode node = this.connections[i].node;
+				if (node.Area != region)
 				{
-					graphNode.Area = region;
-					stack.Push(graphNode);
+					node.Area = region;
+					stack.Push(node);
 				}
 			}
 		}
@@ -70,7 +71,7 @@ namespace Pathfinding
 		{
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				if (this.connections[i] == node)
+				if (this.connections[i].node == node)
 				{
 					return true;
 				}
@@ -81,43 +82,51 @@ namespace Pathfinding
 		public override void UpdateRecursiveG(Path path, PathNode pathNode, PathHandler handler)
 		{
 			base.UpdateG(path, pathNode);
-			handler.PushNode(pathNode);
+			handler.heap.Add(pathNode);
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				GraphNode graphNode = this.connections[i];
-				PathNode pathNode2 = handler.GetPathNode(graphNode);
+				GraphNode node = this.connections[i].node;
+				PathNode pathNode2 = handler.GetPathNode(node);
 				if (pathNode2.parent == pathNode && pathNode2.pathID == handler.PathID)
 				{
-					graphNode.UpdateRecursiveG(path, pathNode2, handler);
+					node.UpdateRecursiveG(path, pathNode2, handler);
 				}
 			}
 		}
 
 		public override void AddConnection(GraphNode node, uint cost)
 		{
+			if (node == null)
+			{
+				throw new ArgumentNullException();
+			}
 			if (this.connections != null)
 			{
 				for (int i = 0; i < this.connections.Length; i++)
 				{
-					if (this.connections[i] == node)
+					if (this.connections[i].node == node)
 					{
-						this.connectionCosts[i] = cost;
+						this.connections[i].cost = cost;
 						return;
 					}
 				}
 			}
 			int num = ((this.connections == null) ? 0 : this.connections.Length);
-			GraphNode[] array = new GraphNode[num + 1];
-			uint[] array2 = new uint[num + 1];
+			Connection[] array = ArrayPool<Connection>.ClaimWithExactLength(num + 1);
 			for (int j = 0; j < num; j++)
 			{
 				array[j] = this.connections[j];
-				array2[j] = this.connectionCosts[j];
 			}
-			array[num] = node;
-			array2[num] = cost;
+			array[num] = new Connection
+			{
+				node = node,
+				cost = cost
+			};
+			if (this.connections != null)
+			{
+				ArrayPool<Connection>.Release(ref this.connections, true);
+			}
 			this.connections = array;
-			this.connectionCosts = array2;
 		}
 
 		public override void RemoveConnection(GraphNode node)
@@ -128,23 +137,23 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				if (this.connections[i] == node)
+				if (this.connections[i].node == node)
 				{
 					int num = this.connections.Length;
-					GraphNode[] array = new GraphNode[num - 1];
-					uint[] array2 = new uint[num - 1];
+					Connection[] array = ArrayPool<Connection>.ClaimWithExactLength(num - 1);
 					for (int j = 0; j < i; j++)
 					{
 						array[j] = this.connections[j];
-						array2[j] = this.connectionCosts[j];
 					}
 					for (int k = i + 1; k < num; k++)
 					{
 						array[k - 1] = this.connections[k];
-						array2[k - 1] = this.connectionCosts[k];
+					}
+					if (this.connections != null)
+					{
+						ArrayPool<Connection>.Release(ref this.connections, true);
 					}
 					this.connections = array;
-					this.connectionCosts = array2;
 					return;
 				}
 			}
@@ -167,6 +176,19 @@ namespace Pathfinding
 			return flag;
 		}
 
+		public override int GetGizmoHashCode()
+		{
+			int num = base.GetGizmoHashCode();
+			if (this.connections != null)
+			{
+				for (int i = 0; i < this.connections.Length; i++)
+				{
+					num ^= 17 * this.connections[i].GetHashCode();
+				}
+			}
+			return num;
+		}
+
 		public override void SerializeReferences(GraphSerializationContext ctx)
 		{
 			if (this.connections == null)
@@ -178,8 +200,8 @@ namespace Pathfinding
 				ctx.writer.Write(this.connections.Length);
 				for (int i = 0; i < this.connections.Length; i++)
 				{
-					ctx.writer.Write(ctx.GetNodeIdentifier(this.connections[i]));
-					ctx.writer.Write(this.connectionCosts[i]);
+					ctx.SerializeNodeReference(this.connections[i].node);
+					ctx.writer.Write(this.connections[i].cost);
 				}
 			}
 		}
@@ -190,16 +212,17 @@ namespace Pathfinding
 			if (num == -1)
 			{
 				this.connections = null;
-				this.connectionCosts = null;
 			}
 			else
 			{
-				this.connections = new GraphNode[num];
-				this.connectionCosts = new uint[num];
+				this.connections = ArrayPool<Connection>.ClaimWithExactLength(num);
 				for (int i = 0; i < num; i++)
 				{
-					this.connections[i] = ctx.GetNodeFromIdentifier(ctx.reader.ReadInt32());
-					this.connectionCosts[i] = ctx.reader.ReadUInt32();
+					this.connections[i] = new Connection
+					{
+						node = ctx.DeserializeNodeReference(),
+						cost = ctx.reader.ReadUInt32()
+					};
 				}
 			}
 		}

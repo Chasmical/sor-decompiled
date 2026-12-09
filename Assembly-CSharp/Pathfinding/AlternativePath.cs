@@ -1,142 +1,97 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pathfinding
 {
 	[Serializable]
 	[AddComponentMenu("Pathfinding/Modifiers/Alternative Path")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_alternative_path.php")]
 	public class AlternativePath : MonoModifier
 	{
 		public int penalty = 1000;
 
 		public int randomStep = 10;
 
-		private GraphNode[] prevNodes;
-
-		private int prevSeed;
+		private List<GraphNode> prevNodes = new List<GraphNode>();
 
 		private int prevPenalty;
 
-		private bool waitingForApply;
-
-		private object lockObject = new object();
-
-		private global::System.Random rnd = new global::System.Random();
-
-		private global::System.Random seedGenerator = new global::System.Random();
+		private readonly global::System.Random rnd = new global::System.Random();
 
 		private bool destroyed;
 
-		private GraphNode[] toBeApplied;
-
-		public override ModifierData input
+		public override int Order
 		{
 			get
 			{
-				return ModifierData.Original;
+				return 10;
 			}
 		}
 
-		public override ModifierData output
-		{
-			get
-			{
-				return ModifierData.All;
-			}
-		}
-
-		public override void Apply(Path p, ModifierData source)
+		public override void Apply(Path p)
 		{
 			if (this == null)
 			{
 				return;
 			}
-			object obj = this.lockObject;
-			lock (obj)
-			{
-				this.toBeApplied = p.path.ToArray();
-				if (!this.waitingForApply)
-				{
-					this.waitingForApply = true;
-					AstarPath.OnPathPreSearch = (OnPathDelegate)Delegate.Combine(AstarPath.OnPathPreSearch, new OnPathDelegate(this.ApplyNow));
-				}
-			}
+			this.ApplyNow(p.path);
 		}
 
-		public new void OnDestroy()
+		public override void OnDestroy()
 		{
 			this.destroyed = true;
-			object obj = this.lockObject;
-			lock (obj)
-			{
-				if (!this.waitingForApply)
-				{
-					this.waitingForApply = true;
-					AstarPath.OnPathPreSearch = (OnPathDelegate)Delegate.Combine(AstarPath.OnPathPreSearch, new OnPathDelegate(this.ClearOnDestroy));
-				}
-			}
-			this.OnDestroy();
+			this.ClearOnDestroy();
+			base.OnDestroy();
 		}
 
-		private void ClearOnDestroy(Path p)
+		private void ClearOnDestroy()
 		{
-			object obj = this.lockObject;
-			lock (obj)
-			{
-				AstarPath.OnPathPreSearch = (OnPathDelegate)Delegate.Remove(AstarPath.OnPathPreSearch, new OnPathDelegate(this.ClearOnDestroy));
-				this.waitingForApply = false;
-				this.InversePrevious();
-			}
+			this.InversePrevious();
 		}
 
 		private void InversePrevious()
 		{
-			int num = this.prevSeed;
-			this.rnd = new global::System.Random(num);
 			if (this.prevNodes != null)
 			{
 				bool flag = false;
-				int num2 = this.rnd.Next(this.randomStep);
-				for (int i = num2; i < this.prevNodes.Length; i += this.rnd.Next(1, this.randomStep))
+				for (int i = 0; i < this.prevNodes.Count; i++)
 				{
 					if ((ulong)this.prevNodes[i].Penalty < (ulong)((long)this.prevPenalty))
 					{
 						flag = true;
+						this.prevNodes[i].Penalty = 0U;
 					}
-					this.prevNodes[i].Penalty = (uint)((ulong)this.prevNodes[i].Penalty - (ulong)((long)this.prevPenalty));
+					else
+					{
+						this.prevNodes[i].Penalty = (uint)((ulong)this.prevNodes[i].Penalty - (ulong)((long)this.prevPenalty));
+					}
 				}
 				if (flag)
 				{
-					Debug.LogWarning("Penalty for some nodes has been reset while this modifier was active. Penalties might not be correctly set.");
+					Debug.LogWarning("Penalty for some nodes has been reset while the AlternativePath modifier was active (possibly because of a graph update). Some penalties might be incorrect (they may be lower than expected for the affected nodes)");
 				}
 			}
 		}
 
-		private void ApplyNow(Path somePath)
+		private void ApplyNow(List<GraphNode> nodes)
 		{
-			object obj = this.lockObject;
-			lock (obj)
+			this.InversePrevious();
+			this.prevNodes.Clear();
+			if (this.destroyed)
 			{
-				this.waitingForApply = false;
-				AstarPath.OnPathPreSearch = (OnPathDelegate)Delegate.Remove(AstarPath.OnPathPreSearch, new OnPathDelegate(this.ApplyNow));
-				this.InversePrevious();
-				if (!this.destroyed)
+				return;
+			}
+			if (nodes != null)
+			{
+				int num = this.rnd.Next(this.randomStep);
+				for (int i = num; i < nodes.Count; i += this.rnd.Next(1, this.randomStep))
 				{
-					int num = this.seedGenerator.Next();
-					this.rnd = new global::System.Random(num);
-					if (this.toBeApplied != null)
-					{
-						int num2 = this.rnd.Next(this.randomStep);
-						for (int i = num2; i < this.toBeApplied.Length; i += this.rnd.Next(1, this.randomStep))
-						{
-							this.toBeApplied[i].Penalty = (uint)((ulong)this.toBeApplied[i].Penalty + (ulong)((long)this.penalty));
-						}
-					}
-					this.prevPenalty = this.penalty;
-					this.prevSeed = num;
-					this.prevNodes = this.toBeApplied;
+					nodes[i].Penalty = (uint)((ulong)nodes[i].Penalty + (ulong)((long)this.penalty));
+					this.prevNodes.Add(nodes[i]);
 				}
 			}
+			this.prevPenalty = this.penalty;
 		}
 	}
 }

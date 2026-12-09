@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using Pathfinding.Serialization;
-using Pathfinding.Serialization.JsonFx;
 using UnityEngine;
 
 namespace Pathfinding
@@ -38,44 +37,45 @@ namespace Pathfinding
 		public bool recursive = true;
 
 		[JsonMember]
-		public bool autoLinkNodes = true;
-
-		[JsonMember]
 		public LayerMask mask;
 
 		public PointNode[] nodes;
 
-		public int nodeCount;
+		public int nodeCount { get; private set; }
 
-		public override void GetNodes(GraphNodeDelegateCancelable del)
+		public override int CountNodes()
+		{
+			return this.nodeCount;
+		}
+
+		public override void GetNodes(Action<GraphNode> action)
 		{
 			if (this.nodes == null)
 			{
 				return;
 			}
-			int num = 0;
-			while (num < this.nodeCount && del(this.nodes[num]))
+			int nodeCount = this.nodeCount;
+			for (int i = 0; i < nodeCount; i++)
 			{
-				num++;
+				action(this.nodes[i]);
 			}
 		}
 
-		public override NNInfo GetNearest(Vector3 position, NNConstraint constraint, GraphNode hint)
+		public override NNInfoInternal GetNearest(Vector3 position, NNConstraint constraint, GraphNode hint)
 		{
-			return this.GetNearestForce(position, constraint);
+			return this.GetNearestForce(position, null);
 		}
 
-		public override NNInfo GetNearestForce(Vector3 position, NNConstraint constraint)
+		public override NNInfoInternal GetNearestForce(Vector3 position, NNConstraint constraint)
 		{
 			if (this.nodes == null)
 			{
-				return default(NNInfo);
+				return default(NNInfoInternal);
 			}
-			float num = ((!constraint.constrainDistance) ? float.PositiveInfinity : AstarPath.active.maxNearestNodeDistanceSqr);
+			float num = ((constraint != null && !constraint.constrainDistance) ? float.PositiveInfinity : AstarPath.active.maxNearestNodeDistanceSqr);
+			NNInfoInternal nninfoInternal = new NNInfoInternal(null);
 			float num2 = float.PositiveInfinity;
-			GraphNode graphNode = null;
 			float num3 = float.PositiveInfinity;
-			GraphNode graphNode2 = null;
 			for (int i = 0; i < this.nodeCount; i++)
 			{
 				PointNode pointNode = this.nodes[i];
@@ -83,26 +83,16 @@ namespace Pathfinding
 				if (sqrMagnitude < num2)
 				{
 					num2 = sqrMagnitude;
-					graphNode = pointNode;
+					nninfoInternal.node = pointNode;
 				}
-				if (constraint == null || (sqrMagnitude < num3 && sqrMagnitude < num && constraint.Suitable(pointNode)))
+				if (sqrMagnitude < num3 && sqrMagnitude < num && (constraint == null || constraint.Suitable(pointNode)))
 				{
 					num3 = sqrMagnitude;
-					graphNode2 = pointNode;
+					nninfoInternal.constrainedNode = pointNode;
 				}
 			}
-			NNInfo nninfo = new NNInfo(graphNode);
-			nninfo.constrainedNode = graphNode2;
-			if (graphNode2 != null)
-			{
-				nninfo.constClampedPosition = (Vector3)graphNode2.position;
-			}
-			else if (graphNode != null)
-			{
-				nninfo.constrainedNode = graphNode;
-				nninfo.constClampedPosition = (Vector3)graphNode.position;
-			}
-			return nninfo;
+			nninfoInternal.UpdateInfo();
+			return nninfoInternal;
 		}
 
 		public PointNode AddNode(Int3 position)
@@ -110,7 +100,7 @@ namespace Pathfinding
 			return this.AddNode<PointNode>(new PointNode(this.active), position);
 		}
 
-		public T AddNode<T>(T nd, Int3 position) where T : PointNode
+		public T AddNode<T>(T node, Int3 position) where T : PointNode
 		{
 			if (this.nodes == null || this.nodeCount == this.nodes.Length)
 			{
@@ -121,16 +111,16 @@ namespace Pathfinding
 				}
 				this.nodes = array;
 			}
-			nd.SetPosition(position);
-			nd.GraphIndex = this.graphIndex;
-			nd.Walkable = true;
-			this.nodes[this.nodeCount] = nd;
+			node.SetPosition(position);
+			node.GraphIndex = this.graphIndex;
+			node.Walkable = true;
+			this.nodes[this.nodeCount] = node;
 			this.nodeCount++;
-			this.AddToLookup(nd);
-			return nd;
+			this.AddToLookup(node);
+			return node;
 		}
 
-		public static int CountChildren(Transform tr)
+		protected static int CountChildren(Transform tr)
 		{
 			int num = 0;
 			IEnumerator enumerator = tr.GetEnumerator();
@@ -155,7 +145,7 @@ namespace Pathfinding
 			return num;
 		}
 
-		public void AddChildren(ref int c, Transform tr)
+		protected void AddChildren(ref int c, Transform tr)
 		{
 			IEnumerator enumerator = tr.GetEnumerator();
 			try
@@ -185,41 +175,43 @@ namespace Pathfinding
 		{
 		}
 
-		public void AddToLookup(PointNode node)
+		private void AddToLookup(PointNode node)
 		{
 		}
 
-		public override void ScanInternal(OnScanStatus statusCallback)
+		public override IEnumerable<Progress> ScanInternal()
 		{
+			yield return new Progress(0f, "Searching for GameObjects");
 			if (this.root == null)
 			{
-				GameObject[] array = GameObject.FindGameObjectsWithTag(this.searchTag);
-				if (array == null)
+				GameObject[] gos = ((this.searchTag == null) ? null : GameObject.FindGameObjectsWithTag(this.searchTag));
+				if (gos == null)
 				{
 					this.nodes = new PointNode[0];
 					this.nodeCount = 0;
-					return;
+					yield break;
 				}
-				this.nodes = new PointNode[array.Length];
+				yield return new Progress(0.1f, "Creating nodes");
+				this.nodes = new PointNode[gos.Length];
 				this.nodeCount = this.nodes.Length;
-				for (int i = 0; i < this.nodes.Length; i++)
+				for (int j = 0; j < this.nodes.Length; j++)
 				{
-					this.nodes[i] = new PointNode(this.active);
+					this.nodes[j] = new PointNode(this.active);
 				}
-				for (int j = 0; j < array.Length; j++)
+				for (int k = 0; k < gos.Length; k++)
 				{
-					this.nodes[j].SetPosition((Int3)array[j].transform.position);
-					this.nodes[j].Walkable = true;
-					this.nodes[j].gameObject = array[j].gameObject;
+					this.nodes[k].SetPosition((Int3)gos[k].transform.position);
+					this.nodes[k].Walkable = true;
+					this.nodes[k].gameObject = gos[k].gameObject;
 				}
 			}
 			else if (!this.recursive)
 			{
 				this.nodes = new PointNode[this.root.childCount];
 				this.nodeCount = this.nodes.Length;
-				for (int k = 0; k < this.nodes.Length; k++)
+				for (int l = 0; l < this.nodes.Length; l++)
 				{
-					this.nodes[k] = new PointNode(this.active);
+					this.nodes[l] = new PointNode(this.active);
 				}
 				int num = 0;
 				IEnumerator enumerator = this.root.GetEnumerator();
@@ -248,39 +240,53 @@ namespace Pathfinding
 			{
 				this.nodes = new PointNode[PointGraph.CountChildren(this.root)];
 				this.nodeCount = this.nodes.Length;
-				for (int l = 0; l < this.nodes.Length; l++)
+				for (int m = 0; m < this.nodes.Length; m++)
 				{
-					this.nodes[l] = new PointNode(this.active);
+					this.nodes[m] = new PointNode(this.active);
 				}
 				int num2 = 0;
 				this.AddChildren(ref num2, this.root);
 			}
 			if (this.maxDistance >= 0f)
 			{
-				List<PointNode> list = new List<PointNode>(3);
-				List<uint> list2 = new List<uint>(3);
-				for (int m = 0; m < this.nodes.Length; m++)
+				List<Connection> connections = new List<Connection>();
+				if (this.maxDistance == 0f && (this.limits.x == 0f || this.limits.y == 0f || this.limits.z == 0f))
 				{
-					list.Clear();
-					list2.Clear();
-					PointNode pointNode = this.nodes[m];
+					long maxPossibleSqrRange = long.MaxValue;
+				}
+				else
+				{
+					long maxPossibleSqrRange = (long)(Mathf.Max(this.limits.x, Mathf.Max(this.limits.y, Mathf.Max(this.limits.z, this.maxDistance))) * 1000f) + 1L;
+					maxPossibleSqrRange *= maxPossibleSqrRange;
+				}
+				for (int i = 0; i < this.nodes.Length; i++)
+				{
+					if (i % 512 == 0)
+					{
+						yield return new Progress(Mathf.Lerp(0.15f, 1f, (float)i / (float)this.nodes.Length), "Connecting nodes");
+					}
+					connections.Clear();
+					PointNode node = this.nodes[i];
 					for (int n = 0; n < this.nodes.Length; n++)
 					{
-						if (m != n)
+						if (i != n)
 						{
-							PointNode pointNode2 = this.nodes[n];
-							float num3 = 0f;
-							if (this.IsValidConnection(pointNode, pointNode2, out num3))
+							PointNode pointNode = this.nodes[n];
+							float num3;
+							if (this.IsValidConnection(node, pointNode, out num3))
 							{
-								list.Add(pointNode2);
-								list2.Add((uint)Mathf.RoundToInt(num3 * 1000f));
+								connections.Add(new Connection
+								{
+									node = pointNode,
+									cost = (uint)Mathf.RoundToInt(num3 * 1000f)
+								});
 							}
 						}
 					}
-					pointNode.connections = list.ToArray();
-					pointNode.connectionCosts = list2.ToArray();
+					node.connections = connections.ToArray();
 				}
 			}
+			yield break;
 		}
 
 		public virtual bool IsValidConnection(GraphNode a, GraphNode b, out float dist)
@@ -290,47 +296,38 @@ namespace Pathfinding
 			{
 				return false;
 			}
-			Vector3 vector = (Vector3)(a.position - b.position);
+			Vector3 vector = (Vector3)(b.position - a.position);
 			if ((!Mathf.Approximately(this.limits.x, 0f) && Mathf.Abs(vector.x) > this.limits.x) || (!Mathf.Approximately(this.limits.y, 0f) && Mathf.Abs(vector.y) > this.limits.y) || (!Mathf.Approximately(this.limits.z, 0f) && Mathf.Abs(vector.z) > this.limits.z))
 			{
 				return false;
 			}
 			dist = vector.magnitude;
-			if (this.maxDistance == 0f || dist < this.maxDistance)
+			if (this.maxDistance != 0f && dist >= this.maxDistance)
 			{
-				if (!this.raycast)
-				{
-					return true;
-				}
-				Ray ray = new Ray((Vector3)a.position, (Vector3)(b.position - a.position));
-				Ray ray2 = new Ray((Vector3)b.position, (Vector3)(a.position - b.position));
-				if (this.use2DPhysics)
-				{
-					if (this.thickRaycast)
-					{
-						if (!Physics2D.CircleCast(ray.origin, this.thickRaycastRadius, ray.direction, dist, this.mask) && !Physics2D.CircleCast(ray2.origin, this.thickRaycastRadius, ray2.direction, dist, this.mask))
-						{
-							return true;
-						}
-					}
-					else if (!Physics2D.Linecast((Vector3)a.position, (Vector3)b.position, this.mask) && !Physics2D.Linecast((Vector3)b.position, (Vector3)a.position, this.mask))
-					{
-						return true;
-					}
-				}
-				else if (this.thickRaycast)
-				{
-					if (!Physics.SphereCast(ray, this.thickRaycastRadius, dist, this.mask) && !Physics.SphereCast(ray2, this.thickRaycastRadius, dist, this.mask))
-					{
-						return true;
-					}
-				}
-				else if (!Physics.Linecast((Vector3)a.position, (Vector3)b.position, this.mask) && !Physics.Linecast((Vector3)b.position, (Vector3)a.position, this.mask))
-				{
-					return true;
-				}
+				return false;
 			}
-			return false;
+			if (!this.raycast)
+			{
+				return true;
+			}
+			Ray ray = new Ray((Vector3)a.position, vector);
+			Ray ray2 = new Ray((Vector3)b.position, -vector);
+			if (this.use2DPhysics)
+			{
+				if (this.thickRaycast)
+				{
+					return !Physics2D.CircleCast(ray.origin, this.thickRaycastRadius, ray.direction, dist, this.mask) && !Physics2D.CircleCast(ray2.origin, this.thickRaycastRadius, ray2.direction, dist, this.mask);
+				}
+				return !Physics2D.Linecast((Vector3)a.position, (Vector3)b.position, this.mask) && !Physics2D.Linecast((Vector3)b.position, (Vector3)a.position, this.mask);
+			}
+			else
+			{
+				if (this.thickRaycast)
+				{
+					return !Physics.SphereCast(ray, this.thickRaycastRadius, dist, this.mask) && !Physics.SphereCast(ray2, this.thickRaycastRadius, dist, this.mask);
+				}
+				return !Physics.Linecast((Vector3)a.position, (Vector3)b.position, this.mask) && !Physics.Linecast((Vector3)b.position, (Vector3)a.position, this.mask);
+			}
 		}
 
 		public override void PostDeserialization()
@@ -338,10 +335,26 @@ namespace Pathfinding
 			this.RebuildNodeLookup();
 		}
 
-		public override void RelocateNodes(Matrix4x4 oldMatrix, Matrix4x4 newMatrix)
+		public override void RelocateNodes(Matrix4x4 deltaMatrix)
 		{
-			base.RelocateNodes(oldMatrix, newMatrix);
+			base.RelocateNodes(deltaMatrix);
 			this.RebuildNodeLookup();
+		}
+
+		public override void DeserializeSettingsCompatibility(GraphSerializationContext ctx)
+		{
+			base.DeserializeSettingsCompatibility(ctx);
+			this.root = ctx.DeserializeUnityObject() as Transform;
+			this.searchTag = ctx.reader.ReadString();
+			this.maxDistance = ctx.reader.ReadSingle();
+			this.limits = ctx.DeserializeVector3();
+			this.raycast = ctx.reader.ReadBoolean();
+			this.use2DPhysics = ctx.reader.ReadBoolean();
+			this.thickRaycast = ctx.reader.ReadBoolean();
+			this.thickRaycastRadius = ctx.reader.ReadSingle();
+			this.recursive = ctx.reader.ReadBoolean();
+			ctx.reader.ReadBoolean();
+			this.mask = ctx.reader.ReadInt32();
 		}
 
 		public override void SerializeExtraInfo(GraphSerializationContext ctx)

@@ -4486,6 +4486,10 @@ public class StatusEffects : MonoBehaviour
 		else if (this.agent.health >= this.agent.healthMax)
 		{
 			this.agent.SayDialogue("CannibalizeFull");
+			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			{
+				this.agent.objectMult.SpecialAbility("StopCannibalizingNoGibs", chosenAgent);
+			}
 		}
 		else if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
@@ -4514,7 +4518,14 @@ public class StatusEffects : MonoBehaviour
 		{
 			if (myTime == 0 && this.agent.bitingAgent == myBitingAgent && ((Vector2.Distance(this.agent.tr.position, agentPosition) < maxDist && Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) < maxDist) || !foundPositions))
 			{
-				this.ChangeHealth(2f);
+				if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+				{
+					this.agent.objectMult.CallRpcChangeHealthFromServer(2);
+				}
+				else
+				{
+					this.ChangeHealth(2f);
+				}
 				myBitingAgent.lastHitByAgent = this.agent;
 				myBitingAgent.justHitByAgent2 = this.agent;
 				this.gc.audioHandler.Play(myBitingAgent, "BiteCannibal");

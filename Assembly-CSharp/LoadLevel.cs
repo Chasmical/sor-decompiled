@@ -2756,7 +2756,7 @@ public class LoadLevel : MonoBehaviour
 			Debug.Log("SETUPMORE4_6");
 			try
 			{
-				GameObject.Find("A*").GetComponent<AstarPath>().Scan();
+				GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
 			}
 			catch
 			{

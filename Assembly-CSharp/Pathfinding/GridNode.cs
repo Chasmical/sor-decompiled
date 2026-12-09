@@ -5,27 +5,15 @@ using UnityEngine;
 
 namespace Pathfinding
 {
-	public class GridNode : GraphNode
+	public class GridNode : GridNodeBase
 	{
 		private static GridGraph[] _gridGraphs = new GridGraph[0];
-
-		protected int nodeInGridIndex;
-
-		protected ushort gridFlags;
 
 		private const int GridFlagsConnectionOffset = 0;
 
 		private const int GridFlagsConnectionBit0 = 1;
 
 		private const int GridFlagsConnectionMask = 255;
-
-		private const int GridFlagsWalkableErosionOffset = 8;
-
-		private const int GridFlagsWalkableErosionMask = 256;
-
-		private const int GridFlagsWalkableTmpOffset = 9;
-
-		private const int GridFlagsWalkableTmpMask = 512;
 
 		private const int GridFlagsEdgeNodeOffset = 10;
 
@@ -55,12 +43,6 @@ namespace Pathfinding
 			GridNode._gridGraphs[graphIndex] = graph;
 		}
 
-		[Obsolete("This method has been deprecated. Please use NodeInGridIndex instead.", true)]
-		public int GetIndex()
-		{
-			return 0;
-		}
-
 		internal ushort InternalGridFlags
 		{
 			get
@@ -73,14 +55,33 @@ namespace Pathfinding
 			}
 		}
 
-		public bool GetConnectionInternal(int dir)
+		public override bool HasConnectionsToAllEightNeighbours
+		{
+			get
+			{
+				return (this.InternalGridFlags & 255) == 255;
+			}
+		}
+
+		public bool HasConnectionInDirection(int dir)
 		{
 			return ((this.gridFlags >> dir) & 1) != 0;
+		}
+
+		[Obsolete("Use HasConnectionInDirection")]
+		public bool GetConnectionInternal(int dir)
+		{
+			return this.HasConnectionInDirection(dir);
 		}
 
 		public void SetConnectionInternal(int dir, bool value)
 		{
 			this.gridFlags = (ushort)(((int)this.gridFlags & ~(1 << dir)) | (((!value) ? 0 : 1) << 0 << (dir & 31)));
+		}
+
+		public void SetAllConnectionInternal(int connections)
+		{
+			this.gridFlags = (ushort)(((int)this.gridFlags & -256) | (connections << 0));
 		}
 
 		public void ResetConnectionsInternal()
@@ -100,75 +101,63 @@ namespace Pathfinding
 			}
 		}
 
-		public bool WalkableErosion
+		public override GridNodeBase GetNeighbourAlongDirection(int direction)
 		{
-			get
+			if (this.HasConnectionInDirection(direction))
 			{
-				return (this.gridFlags & 256) != 0;
+				GridGraph gridGraph = GridNode.GetGridGraph(base.GraphIndex);
+				return gridGraph.nodes[base.NodeInGridIndex + gridGraph.neighbourOffsets[direction]];
 			}
-			set
-			{
-				this.gridFlags = (ushort)(((int)this.gridFlags & -257) | ((!value) ? 0 : 256));
-			}
-		}
-
-		public bool TmpWalkable
-		{
-			get
-			{
-				return (this.gridFlags & 512) != 0;
-			}
-			set
-			{
-				this.gridFlags = (ushort)(((int)this.gridFlags & -513) | ((!value) ? 0 : 512));
-			}
-		}
-
-		public int NodeInGridIndex
-		{
-			get
-			{
-				return this.nodeInGridIndex;
-			}
-			set
-			{
-				this.nodeInGridIndex = value;
-			}
+			return null;
 		}
 
 		public override void ClearConnections(bool alsoReverse)
 		{
 			if (alsoReverse)
 			{
-				GridGraph gridGraph = GridNode.GetGridGraph(base.GraphIndex);
 				for (int i = 0; i < 8; i++)
 				{
-					GridNode nodeConnection = gridGraph.GetNodeConnection(this, i);
-					if (nodeConnection != null)
+					GridNode gridNode = this.GetNeighbourAlongDirection(i) as GridNode;
+					if (gridNode != null)
 					{
-						nodeConnection.SetConnectionInternal((i >= 4) ? 7 : ((i + 2) % 4), false);
+						gridNode.SetConnectionInternal((i >= 4) ? ((i - 2) % 4 + 4) : ((i + 2) % 4), false);
 					}
 				}
 			}
 			this.ResetConnectionsInternal();
+			base.ClearConnections(alsoReverse);
 		}
 
-		public override void GetConnections(GraphNodeDelegate del)
+		public override void GetConnections(Action<GraphNode> action)
 		{
 			GridGraph gridGraph = GridNode.GetGridGraph(base.GraphIndex);
 			int[] neighbourOffsets = gridGraph.neighbourOffsets;
 			GridNode[] nodes = gridGraph.nodes;
 			for (int i = 0; i < 8; i++)
 			{
-				if (this.GetConnectionInternal(i))
+				if (this.HasConnectionInDirection(i))
 				{
-					GridNode gridNode = nodes[this.nodeInGridIndex + neighbourOffsets[i]];
+					GridNode gridNode = nodes[base.NodeInGridIndex + neighbourOffsets[i]];
 					if (gridNode != null)
 					{
-						del(gridNode);
+						action(gridNode);
 					}
 				}
 			}
+			base.GetConnections(action);
+		}
+
+		public Vector3 ClosestPointOnNode(Vector3 p)
+		{
+			GridGraph gridGraph = GridNode.GetGridGraph(base.GraphIndex);
+			p = gridGraph.transform.InverseTransform(p);
+			float num = (float)this.position.x - 0.5f;
+			float num2 = (float)this.position.z - 0.5f;
+			int num3 = base.NodeInGridIndex % gridGraph.width;
+			int num4 = base.NodeInGridIndex / gridGraph.width;
+			float y = gridGraph.transform.InverseTransform((Vector3)this.position).y;
+			Vector3 vector = new Vector3(Mathf.Clamp(num, (float)num3 - 0.5f, (float)num3 + 0.5f) + 0.5f, y, Mathf.Clamp(num2, (float)num4 - 0.5f, (float)num4 + 0.5f) + 0.5f);
+			return gridGraph.transform.Transform(vector);
 		}
 
 		public override bool GetPortal(GraphNode other, List<Vector3> left, List<Vector3> right, bool backwards)
@@ -182,7 +171,7 @@ namespace Pathfinding
 			GridNode[] nodes = gridGraph.nodes;
 			for (int i = 0; i < 4; i++)
 			{
-				if (this.GetConnectionInternal(i) && other == nodes[this.nodeInGridIndex + neighbourOffsets[i]])
+				if (this.HasConnectionInDirection(i) && other == nodes[base.NodeInGridIndex + neighbourOffsets[i]])
 				{
 					Vector3 vector = (Vector3)(this.position + other.position) * 0.5f;
 					Vector3 vector2 = Vector3.Cross(gridGraph.collision.up, (Vector3)(other.position - this.position));
@@ -195,22 +184,22 @@ namespace Pathfinding
 			}
 			for (int j = 4; j < 8; j++)
 			{
-				if (this.GetConnectionInternal(j) && other == nodes[this.nodeInGridIndex + neighbourOffsets[j]])
+				if (this.HasConnectionInDirection(j) && other == nodes[base.NodeInGridIndex + neighbourOffsets[j]])
 				{
 					bool flag = false;
 					bool flag2 = false;
-					if (this.GetConnectionInternal(j - 4))
+					if (this.HasConnectionInDirection(j - 4))
 					{
-						GridNode gridNode = nodes[this.nodeInGridIndex + neighbourOffsets[j - 4]];
-						if (gridNode.Walkable && gridNode.GetConnectionInternal((j - 4 + 1) % 4))
+						GridNode gridNode = nodes[base.NodeInGridIndex + neighbourOffsets[j - 4]];
+						if (gridNode.Walkable && gridNode.HasConnectionInDirection((j - 4 + 1) % 4))
 						{
 							flag = true;
 						}
 					}
-					if (this.GetConnectionInternal((j - 4 + 1) % 4))
+					if (this.HasConnectionInDirection((j - 4 + 1) % 4))
 					{
-						GridNode gridNode2 = nodes[this.nodeInGridIndex + neighbourOffsets[(j - 4 + 1) % 4]];
-						if (gridNode2.Walkable && gridNode2.GetConnectionInternal(j - 4))
+						GridNode gridNode2 = nodes[base.NodeInGridIndex + neighbourOffsets[(j - 4 + 1) % 4]];
+						if (gridNode2.Walkable && gridNode2.HasConnectionInDirection(j - 4))
 						{
 							flag2 = true;
 						}
@@ -232,11 +221,12 @@ namespace Pathfinding
 			GridGraph gridGraph = GridNode.GetGridGraph(base.GraphIndex);
 			int[] neighbourOffsets = gridGraph.neighbourOffsets;
 			GridNode[] nodes = gridGraph.nodes;
+			int nodeInGridIndex = base.NodeInGridIndex;
 			for (int i = 0; i < 8; i++)
 			{
-				if (this.GetConnectionInternal(i))
+				if (this.HasConnectionInDirection(i))
 				{
-					GridNode gridNode = nodes[this.nodeInGridIndex + neighbourOffsets[i]];
+					GridNode gridNode = nodes[nodeInGridIndex + neighbourOffsets[i]];
 					if (gridNode != null && gridNode.Area != region)
 					{
 						gridNode.Area = region;
@@ -244,16 +234,7 @@ namespace Pathfinding
 					}
 				}
 			}
-		}
-
-		public override void AddConnection(GraphNode node, uint cost)
-		{
-			throw new NotImplementedException("GridNodes do not have support for adding manual connections");
-		}
-
-		public override void RemoveConnection(GraphNode node)
-		{
-			throw new NotImplementedException("GridNodes do not have support for adding manual connections");
+			base.FloodFill(stack, region);
 		}
 
 		public override void UpdateRecursiveG(Path path, PathNode pathNode, PathHandler handler)
@@ -262,13 +243,14 @@ namespace Pathfinding
 			int[] neighbourOffsets = gridGraph.neighbourOffsets;
 			GridNode[] nodes = gridGraph.nodes;
 			base.UpdateG(path, pathNode);
-			handler.PushNode(pathNode);
+			handler.heap.Add(pathNode);
 			ushort pathID = handler.PathID;
+			int nodeInGridIndex = base.NodeInGridIndex;
 			for (int i = 0; i < 8; i++)
 			{
-				if (this.GetConnectionInternal(i))
+				if (this.HasConnectionInDirection(i))
 				{
-					GridNode gridNode = nodes[this.nodeInGridIndex + neighbourOffsets[i]];
+					GridNode gridNode = nodes[nodeInGridIndex + neighbourOffsets[i]];
 					PathNode pathNode2 = handler.GetPathNode(gridNode);
 					if (pathNode2.parent == pathNode && pathNode2.pathID == pathID)
 					{
@@ -276,6 +258,7 @@ namespace Pathfinding
 					}
 				}
 			}
+			base.UpdateRecursiveG(path, pathNode, handler);
 		}
 
 		public override void Open(Path path, PathNode pathNode, PathHandler handler)
@@ -285,15 +268,16 @@ namespace Pathfinding
 			int[] neighbourOffsets = gridGraph.neighbourOffsets;
 			uint[] neighbourCosts = gridGraph.neighbourCosts;
 			GridNode[] nodes = gridGraph.nodes;
+			int nodeInGridIndex = base.NodeInGridIndex;
 			for (int i = 0; i < 8; i++)
 			{
-				if (this.GetConnectionInternal(i))
+				if (this.HasConnectionInDirection(i))
 				{
-					GridNode gridNode = nodes[this.nodeInGridIndex + neighbourOffsets[i]];
+					GridNode gridNode = nodes[nodeInGridIndex + neighbourOffsets[i]];
 					if (path.CanTraverse(gridNode))
 					{
 						PathNode pathNode2 = handler.GetPathNode(gridNode);
-						uint num = neighbourCosts[i] * (256U + path.GetTraversalCost(this) + path.GetTraversalCost(gridNode)) / 128U;
+						uint num = neighbourCosts[i];
 						if (pathNode2.pathID != pathID)
 						{
 							pathNode2.parent = pathNode;
@@ -301,15 +285,15 @@ namespace Pathfinding
 							pathNode2.cost = num;
 							pathNode2.H = path.CalculateHScore(gridNode);
 							gridNode.UpdateG(path, pathNode2);
-							handler.PushNode(pathNode2);
+							handler.heap.Add(pathNode2);
 						}
-						else if (pathNode.G + num < pathNode2.G)
+						else if (pathNode.G + num + path.GetTraversalCost(gridNode) < pathNode2.G)
 						{
 							pathNode2.cost = num;
 							pathNode2.parent = pathNode;
 							gridNode.UpdateRecursiveG(path, pathNode2, handler);
 						}
-						else if (pathNode2.G + num < pathNode.G)
+						else if (pathNode2.G + num + path.GetTraversalCost(this) < pathNode.G)
 						{
 							pathNode.parent = pathNode2;
 							pathNode.cost = num;
@@ -318,21 +302,20 @@ namespace Pathfinding
 					}
 				}
 			}
+			base.Open(path, pathNode, handler);
 		}
 
 		public override void SerializeNode(GraphSerializationContext ctx)
 		{
 			base.SerializeNode(ctx);
-			ctx.writer.Write(this.position.x);
-			ctx.writer.Write(this.position.y);
-			ctx.writer.Write(this.position.z);
+			ctx.SerializeInt3(this.position);
 			ctx.writer.Write(this.gridFlags);
 		}
 
 		public override void DeserializeNode(GraphSerializationContext ctx)
 		{
 			base.DeserializeNode(ctx);
-			this.position = new Int3(ctx.reader.ReadInt32(), ctx.reader.ReadInt32(), ctx.reader.ReadInt32());
+			this.position = ctx.DeserializeInt3();
 			this.gridFlags = ctx.reader.ReadUInt16();
 		}
 	}

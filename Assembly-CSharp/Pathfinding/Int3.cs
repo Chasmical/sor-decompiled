@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Pathfinding
 {
-	public struct Int3
+	public struct Int3 : IEquatable<Int3>
 	{
 		public int x;
 
@@ -16,8 +16,6 @@ namespace Pathfinding
 		public const float FloatPrecision = 1000f;
 
 		public const float PrecisionFactor = 0.001f;
-
-		private static Int3 _zero = new Int3(0, 0, 0);
 
 		public Int3(Vector3 position)
 		{
@@ -37,7 +35,7 @@ namespace Pathfinding
 		{
 			get
 			{
-				return Int3._zero;
+				return default(Int3);
 			}
 		}
 
@@ -109,28 +107,12 @@ namespace Pathfinding
 			return lhs;
 		}
 
-		public static Int3 operator *(Int3 lhs, Vector3 rhs)
-		{
-			lhs.x = (int)Math.Round((double)((float)lhs.x * rhs.x));
-			lhs.y = (int)Math.Round((double)((float)lhs.y * rhs.y));
-			lhs.z = (int)Math.Round((double)((float)lhs.z * rhs.z));
-			return lhs;
-		}
-
 		public static Int3 operator /(Int3 lhs, float rhs)
 		{
 			lhs.x = (int)Math.Round((double)((float)lhs.x / rhs));
 			lhs.y = (int)Math.Round((double)((float)lhs.y / rhs));
 			lhs.z = (int)Math.Round((double)((float)lhs.z / rhs));
 			return lhs;
-		}
-
-		public Int3 DivBy2()
-		{
-			this.x >>= 1;
-			this.y >>= 1;
-			this.z >>= 1;
-			return this;
 		}
 
 		public int this[int i]
@@ -178,22 +160,6 @@ namespace Pathfinding
 			return new Int3(this.z, this.y, -this.x);
 		}
 
-		public Int3 NormalizeTo(int newMagn)
-		{
-			float magnitude = this.magnitude;
-			if (magnitude == 0f)
-			{
-				return this;
-			}
-			this.x *= newMagn;
-			this.y *= newMagn;
-			this.z *= newMagn;
-			this.x = (int)Math.Round((double)((float)this.x / magnitude));
-			this.y = (int)Math.Round((double)((float)this.y / magnitude));
-			this.z = (int)Math.Round((double)((float)this.z / magnitude));
-			return this;
-		}
-
 		public float magnitude
 		{
 			get
@@ -213,6 +179,7 @@ namespace Pathfinding
 			}
 		}
 
+		[Obsolete("This property is deprecated. Use magnitude or cast to a Vector3")]
 		public float worldMagnitude
 		{
 			get
@@ -246,41 +213,9 @@ namespace Pathfinding
 			}
 		}
 
-		public int unsafeSqrMagnitude
+		public static implicit operator string(Int3 obj)
 		{
-			get
-			{
-				return this.x * this.x + this.y * this.y + this.z * this.z;
-			}
-		}
-
-		[Obsolete("Same implementation as .magnitude")]
-		public float safeMagnitude
-		{
-			get
-			{
-				double num = (double)this.x;
-				double num2 = (double)this.y;
-				double num3 = (double)this.z;
-				return (float)Math.Sqrt(num * num + num2 * num2 + num3 * num3);
-			}
-		}
-
-		[Obsolete(".sqrMagnitude is now per default safe (.unsafeSqrMagnitude can be used for unsafe operations)")]
-		public float safeSqrMagnitude
-		{
-			get
-			{
-				float num = (float)this.x * 0.001f;
-				float num2 = (float)this.y * 0.001f;
-				float num3 = (float)this.z * 0.001f;
-				return num * num + num2 * num2 + num3 * num3;
-			}
-		}
-
-		public static implicit operator string(Int3 ob)
-		{
-			return ob.ToString();
+			return obj.ToString();
 		}
 
 		public override string ToString()
@@ -288,14 +223,19 @@ namespace Pathfinding
 			return string.Concat(new object[] { "( ", this.x, ", ", this.y, ", ", this.z, ")" });
 		}
 
-		public override bool Equals(object o)
+		public override bool Equals(object obj)
 		{
-			if (o == null)
+			if (obj == null)
 			{
 				return false;
 			}
-			Int3 @int = (Int3)o;
+			Int3 @int = (Int3)obj;
 			return this.x == @int.x && this.y == @int.y && this.z == @int.z;
+		}
+
+		public bool Equals(Int3 other)
+		{
+			return this.x == other.x && this.y == other.y && this.z == other.z;
 		}
 
 		public override int GetHashCode()

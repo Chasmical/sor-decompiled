@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pathfinding
@@ -12,94 +13,122 @@ namespace Pathfinding
 
 		public StartEndModifier.Exactness exactEndPoint = StartEndModifier.Exactness.ClosestOnNode;
 
+		public Func<Vector3> adjustStartPoint;
+
 		public bool useRaycasting;
 
 		public LayerMask mask = -1;
 
 		public bool useGraphRaycasting;
 
-		public override ModifierData input
+		private List<GraphNode> connectionBuffer;
+
+		private Action<GraphNode> connectionBufferAddDelegate;
+
+		public override int Order
 		{
 			get
 			{
-				return ModifierData.Vector;
+				return 0;
 			}
 		}
 
-		public override ModifierData output
-		{
-			get
-			{
-				return ((!this.addPoints) ? ModifierData.StrictVectorPath : ModifierData.None) | ModifierData.VectorPath;
-			}
-		}
-
-		public override void Apply(Path _p, ModifierData source)
+		public override void Apply(Path _p)
 		{
 			ABPath abpath = _p as ABPath;
-			if (abpath == null)
+			if (abpath == null || abpath.vectorPath.Count == 0)
 			{
 				return;
 			}
-			if (abpath.vectorPath.Count == 0)
-			{
-				return;
-			}
-			if (abpath.vectorPath.Count < 2 && !this.addPoints)
+			if (abpath.vectorPath.Count == 1 && !this.addPoints)
 			{
 				abpath.vectorPath.Add(abpath.vectorPath[0]);
 			}
-			Vector3 vector = Vector3.zero;
-			Vector3 vector2 = Vector3.zero;
-			if (this.exactStartPoint == StartEndModifier.Exactness.Original)
+			bool flag;
+			Vector3 vector = this.Snap(abpath, this.exactStartPoint, true, out flag);
+			bool flag2;
+			Vector3 vector2 = this.Snap(abpath, this.exactEndPoint, false, out flag2);
+			if ((flag || this.addPoints) && this.exactStartPoint != StartEndModifier.Exactness.SnapToNode)
 			{
-				vector = this.GetClampedPoint((Vector3)abpath.path[0].position, abpath.originalStartPoint, abpath.path[0]);
-			}
-			else if (this.exactStartPoint == StartEndModifier.Exactness.ClosestOnNode)
-			{
-				vector = this.GetClampedPoint((Vector3)abpath.path[0].position, abpath.startPoint, abpath.path[0]);
-			}
-			else if (this.exactStartPoint == StartEndModifier.Exactness.Interpolate)
-			{
-				vector = this.GetClampedPoint((Vector3)abpath.path[0].position, abpath.originalStartPoint, abpath.path[0]);
-				vector = AstarMath.NearestPointStrict((Vector3)abpath.path[0].position, (Vector3)abpath.path[(1 < abpath.path.Count) ? 1 : 0].position, vector);
+				abpath.vectorPath.Insert(0, vector);
 			}
 			else
-			{
-				vector = (Vector3)abpath.path[0].position;
-			}
-			if (this.exactEndPoint == StartEndModifier.Exactness.Original)
-			{
-				vector2 = this.GetClampedPoint((Vector3)abpath.path[abpath.path.Count - 1].position, abpath.originalEndPoint, abpath.path[abpath.path.Count - 1]);
-			}
-			else if (this.exactEndPoint == StartEndModifier.Exactness.ClosestOnNode)
-			{
-				vector2 = this.GetClampedPoint((Vector3)abpath.path[abpath.path.Count - 1].position, abpath.endPoint, abpath.path[abpath.path.Count - 1]);
-			}
-			else if (this.exactEndPoint == StartEndModifier.Exactness.Interpolate)
-			{
-				vector2 = this.GetClampedPoint((Vector3)abpath.path[abpath.path.Count - 1].position, abpath.originalEndPoint, abpath.path[abpath.path.Count - 1]);
-				vector2 = AstarMath.NearestPointStrict((Vector3)abpath.path[abpath.path.Count - 1].position, (Vector3)abpath.path[(abpath.path.Count - 2 >= 0) ? (abpath.path.Count - 2) : 0].position, vector2);
-			}
-			else
-			{
-				vector2 = (Vector3)abpath.path[abpath.path.Count - 1].position;
-			}
-			if (!this.addPoints)
 			{
 				abpath.vectorPath[0] = vector;
-				abpath.vectorPath[abpath.vectorPath.Count - 1] = vector2;
+			}
+			if ((flag2 || this.addPoints) && this.exactEndPoint != StartEndModifier.Exactness.SnapToNode)
+			{
+				abpath.vectorPath.Add(vector2);
 			}
 			else
 			{
-				if (this.exactStartPoint != StartEndModifier.Exactness.SnapToNode)
+				abpath.vectorPath[abpath.vectorPath.Count - 1] = vector2;
+			}
+		}
+
+		private Vector3 Snap(ABPath path, StartEndModifier.Exactness mode, bool start, out bool forceAddPoint)
+		{
+			int num = ((!start) ? (path.path.Count - 1) : 0);
+			GraphNode graphNode = path.path[num];
+			Vector3 vector = (Vector3)graphNode.position;
+			forceAddPoint = false;
+			switch (mode)
+			{
+			case StartEndModifier.Exactness.SnapToNode:
+				return vector;
+			case StartEndModifier.Exactness.Original:
+			case StartEndModifier.Exactness.Interpolate:
+			case StartEndModifier.Exactness.NodeConnection:
+			{
+				Vector3 vector2;
+				if (start)
 				{
-					abpath.vectorPath.Insert(0, vector);
+					vector2 = ((this.adjustStartPoint == null) ? path.originalStartPoint : this.adjustStartPoint());
 				}
-				if (this.exactEndPoint != StartEndModifier.Exactness.SnapToNode)
+				else
 				{
-					abpath.vectorPath.Add(vector2);
+					vector2 = path.originalEndPoint;
 				}
+				switch (mode)
+				{
+				case StartEndModifier.Exactness.Original:
+					return this.GetClampedPoint(vector, vector2, graphNode);
+				case StartEndModifier.Exactness.Interpolate:
+				{
+					Vector3 clampedPoint = this.GetClampedPoint(vector, vector2, graphNode);
+					GraphNode graphNode2 = path.path[Mathf.Clamp(num + ((!start) ? (-1) : 1), 0, path.path.Count - 1)];
+					return VectorMath.ClosestPointOnSegment(vector, (Vector3)graphNode2.position, clampedPoint);
+				}
+				case StartEndModifier.Exactness.NodeConnection:
+				{
+					this.connectionBuffer = this.connectionBuffer ?? new List<GraphNode>();
+					this.connectionBufferAddDelegate = this.connectionBufferAddDelegate ?? new Action<GraphNode>(this.connectionBuffer.Add);
+					GraphNode graphNode2 = path.path[Mathf.Clamp(num + ((!start) ? (-1) : 1), 0, path.path.Count - 1)];
+					graphNode.GetConnections(this.connectionBufferAddDelegate);
+					Vector3 vector3 = vector;
+					float num2 = float.PositiveInfinity;
+					for (int i = this.connectionBuffer.Count - 1; i >= 0; i--)
+					{
+						GraphNode graphNode3 = this.connectionBuffer[i];
+						Vector3 vector4 = VectorMath.ClosestPointOnSegment(vector, (Vector3)graphNode3.position, vector2);
+						float sqrMagnitude = (vector4 - vector2).sqrMagnitude;
+						if (sqrMagnitude < num2)
+						{
+							vector3 = vector4;
+							num2 = sqrMagnitude;
+							forceAddPoint = graphNode3 != graphNode2;
+						}
+					}
+					this.connectionBuffer.Clear();
+					return vector3;
+				}
+				}
+				throw new ArgumentException("Cannot reach this point, but the compiler is not smart enough to realize that.");
+			}
+			case StartEndModifier.Exactness.ClosestOnNode:
+				return this.GetClampedPoint(vector, (!start) ? path.endPoint : path.startPoint, graphNode);
+			default:
+				throw new ArgumentException("Invalid mode");
 			}
 		}
 
@@ -113,15 +142,11 @@ namespace Pathfinding
 			}
 			if (this.useGraphRaycasting && hint != null)
 			{
-				NavGraph graph = AstarData.GetGraph(hint);
-				if (graph != null)
+				IRaycastableGraph raycastableGraph = AstarData.GetGraph(hint) as IRaycastableGraph;
+				GraphHitInfo graphHitInfo;
+				if (raycastableGraph != null && raycastableGraph.Linecast(from, vector, hint, out graphHitInfo))
 				{
-					IRaycastableGraph raycastableGraph = graph as IRaycastableGraph;
-					GraphHitInfo graphHitInfo;
-					if (raycastableGraph != null && raycastableGraph.Linecast(from, vector, hint, out graphHitInfo))
-					{
-						vector = graphHitInfo.point;
-					}
+					vector = graphHitInfo.point;
 				}
 			}
 			return vector;
@@ -132,7 +157,8 @@ namespace Pathfinding
 			SnapToNode,
 			Original,
 			Interpolate,
-			ClosestOnNode
+			ClosestOnNode,
+			NodeConnection
 		}
 	}
 }

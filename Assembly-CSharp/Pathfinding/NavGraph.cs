@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
 using Pathfinding.Serialization;
-using Pathfinding.Serialization.JsonFx;
 using Pathfinding.Util;
 using UnityEngine;
 
@@ -8,9 +8,10 @@ namespace Pathfinding
 {
 	public abstract class NavGraph
 	{
-		public byte[] _sguid;
-
 		public AstarPath active;
+
+		[JsonMember]
+		public Pathfinding.Util.Guid guid;
 
 		[JsonMember]
 		public uint initialPenalty;
@@ -29,78 +30,78 @@ namespace Pathfinding
 		[JsonMember]
 		public bool infoScreenOpen;
 
-		[JsonMember]
-		public Matrix4x4 matrix;
+		[Obsolete("Use the transform field (only available on some graph types) instead", true)]
+		public Matrix4x4 matrix = Matrix4x4.identity;
 
-		public Matrix4x4 inverseMatrix;
+		[Obsolete("Use the transform field (only available on some graph types) instead", true)]
+		public Matrix4x4 inverseMatrix = Matrix4x4.identity;
 
-		[JsonMember]
-		public Pathfinding.Util.Guid guid
+		internal bool exists
 		{
 			get
 			{
-				if (this._sguid == null || this._sguid.Length != 16)
-				{
-					this._sguid = Pathfinding.Util.Guid.NewGuid().ToByteArray();
-				}
-				return new Pathfinding.Util.Guid(this._sguid);
-			}
-			set
-			{
-				this._sguid = value.ToByteArray();
+				return this.active != null;
 			}
 		}
 
 		public virtual int CountNodes()
 		{
 			int count = 0;
-			GraphNodeDelegateCancelable graphNodeDelegateCancelable = delegate(GraphNode node)
+			this.GetNodes(delegate(GraphNode node)
 			{
 				count++;
-				return true;
-			};
-			this.GetNodes(graphNodeDelegateCancelable);
+			});
 			return count;
 		}
 
-		public abstract void GetNodes(GraphNodeDelegateCancelable del);
+		public void GetNodes(Func<GraphNode, bool> action)
+		{
+			bool cont = true;
+			this.GetNodes(delegate(GraphNode node)
+			{
+				if (cont)
+				{
+					cont &= action(node);
+				}
+			});
+		}
 
+		public abstract void GetNodes(Action<GraphNode> action);
+
+		[Obsolete("Use the transform field (only available on some graph types) instead", true)]
 		public void SetMatrix(Matrix4x4 m)
 		{
 			this.matrix = m;
 			this.inverseMatrix = m.inverse;
 		}
 
-		public virtual void CreateNodes(int number)
+		[Obsolete("Use RelocateNodes(Matrix4x4) instead. To keep the same behavior you can call RelocateNodes(newMatrix * oldMatrix.inverse).")]
+		public void RelocateNodes(Matrix4x4 oldMatrix, Matrix4x4 newMatrix)
 		{
-			throw new NotSupportedException();
+			this.RelocateNodes(newMatrix * oldMatrix.inverse);
 		}
 
-		public virtual void RelocateNodes(Matrix4x4 oldMatrix, Matrix4x4 newMatrix)
+		public virtual void RelocateNodes(Matrix4x4 deltaMatrix)
 		{
-			Matrix4x4 inverse = oldMatrix.inverse;
-			Matrix4x4 m = inverse * newMatrix;
 			this.GetNodes(delegate(GraphNode node)
 			{
-				node.position = (Int3)m.MultiplyPoint((Vector3)node.position);
-				return true;
+				node.position = (Int3)deltaMatrix.MultiplyPoint((Vector3)node.position);
 			});
-			this.SetMatrix(newMatrix);
 		}
 
-		public NNInfo GetNearest(Vector3 position)
+		public NNInfoInternal GetNearest(Vector3 position)
 		{
 			return this.GetNearest(position, NNConstraint.None);
 		}
 
-		public NNInfo GetNearest(Vector3 position, NNConstraint constraint)
+		public NNInfoInternal GetNearest(Vector3 position, NNConstraint constraint)
 		{
 			return this.GetNearest(position, constraint, null);
 		}
 
-		public virtual NNInfo GetNearest(Vector3 position, NNConstraint constraint, GraphNode hint)
+		public virtual NNInfoInternal GetNearest(Vector3 position, NNConstraint constraint, GraphNode hint)
 		{
-			float maxDistSqr = ((!constraint.constrainDistance) ? float.PositiveInfinity : AstarPath.active.maxNearestNodeDistanceSqr);
+			float maxDistSqr = ((constraint != null && !constraint.constrainDistance) ? float.PositiveInfinity : AstarPath.active.maxNearestNodeDistanceSqr);
 			float minDist = float.PositiveInfinity;
 			GraphNode minNode = null;
 			float minConstDist = float.PositiveInfinity;
@@ -113,47 +114,41 @@ namespace Pathfinding
 					minDist = sqrMagnitude;
 					minNode = node;
 				}
-				if (sqrMagnitude < minConstDist && sqrMagnitude < maxDistSqr && constraint.Suitable(node))
+				if (sqrMagnitude < minConstDist && sqrMagnitude < maxDistSqr && (constraint == null || constraint.Suitable(node)))
 				{
 					minConstDist = sqrMagnitude;
 					minConstNode = node;
 				}
-				return true;
 			});
-			NNInfo nninfo = new NNInfo(minNode);
-			nninfo.constrainedNode = minConstNode;
+			NNInfoInternal nninfoInternal = new NNInfoInternal(minNode);
+			nninfoInternal.constrainedNode = minConstNode;
 			if (minConstNode != null)
 			{
-				nninfo.constClampedPosition = (Vector3)minConstNode.position;
+				nninfoInternal.constClampedPosition = (Vector3)minConstNode.position;
 			}
 			else if (minNode != null)
 			{
-				nninfo.constrainedNode = minNode;
-				nninfo.constClampedPosition = (Vector3)minNode.position;
+				nninfoInternal.constrainedNode = minNode;
+				nninfoInternal.constClampedPosition = (Vector3)minNode.position;
 			}
-			return nninfo;
+			return nninfoInternal;
 		}
 
-		public virtual NNInfo GetNearestForce(Vector3 position, NNConstraint constraint)
+		public virtual NNInfoInternal GetNearestForce(Vector3 position, NNConstraint constraint)
 		{
 			return this.GetNearest(position, constraint);
 		}
 
-		public virtual void Awake()
-		{
-		}
-
-		public void SafeOnDestroy()
-		{
-			AstarPath.RegisterSafeUpdate(new OnVoidDelegate(this.OnDestroy));
-		}
-
 		public virtual void OnDestroy()
+		{
+			this.DestroyAllNodesInternal();
+		}
+
+		internal virtual void DestroyAllNodesInternal()
 		{
 			this.GetNodes(delegate(GraphNode node)
 			{
 				node.Destroy();
-				return true;
 			});
 		}
 
@@ -167,7 +162,10 @@ namespace Pathfinding
 			{
 				AstarPath.OnGraphPreScan(this);
 			}
-			this.ScanInternal();
+			IEnumerator<Progress> enumerator = this.ScanInternal().GetEnumerator();
+			while (enumerator.MoveNext())
+			{
+			}
 			if (AstarPath.OnGraphPostScan != null)
 			{
 				AstarPath.OnGraphPostScan(this);
@@ -184,73 +182,7 @@ namespace Pathfinding
 			throw new Exception("This method is deprecated. Please use AstarPath.active.Scan or if you really want this.ScanInternal which has the same functionality as this method had.");
 		}
 
-		public void ScanInternal()
-		{
-			this.ScanInternal(null);
-		}
-
-		public abstract void ScanInternal(OnScanStatus statusCallback);
-
-		public virtual Color NodeColor(GraphNode node, PathHandler data)
-		{
-			Color color = AstarColor.NodeConnection;
-			bool flag = false;
-			if (node == null)
-			{
-				return AstarColor.NodeConnection;
-			}
-			GraphDebugMode debugMode = AstarPath.active.debugMode;
-			if (debugMode != GraphDebugMode.Areas)
-			{
-				if (debugMode != GraphDebugMode.Penalty)
-				{
-					if (debugMode == GraphDebugMode.Tags)
-					{
-						color = AstarMath.IntToColor((int)node.Tag, 0.5f);
-						flag = true;
-					}
-				}
-				else
-				{
-					color = Color.Lerp(AstarColor.ConnectionLowLerp, AstarColor.ConnectionHighLerp, node.Penalty / AstarPath.active.debugRoof);
-					flag = true;
-				}
-			}
-			else
-			{
-				color = AstarColor.GetAreaColor(node.Area);
-				flag = true;
-			}
-			if (!flag)
-			{
-				if (data == null)
-				{
-					return AstarColor.NodeConnection;
-				}
-				PathNode pathNode = data.GetPathNode(node);
-				GraphDebugMode debugMode2 = AstarPath.active.debugMode;
-				if (debugMode2 != GraphDebugMode.G)
-				{
-					if (debugMode2 != GraphDebugMode.H)
-					{
-						if (debugMode2 == GraphDebugMode.F)
-						{
-							color = Color.Lerp(AstarColor.ConnectionLowLerp, AstarColor.ConnectionHighLerp, pathNode.F / AstarPath.active.debugRoof);
-						}
-					}
-					else
-					{
-						color = Color.Lerp(AstarColor.ConnectionLowLerp, AstarColor.ConnectionHighLerp, pathNode.H / AstarPath.active.debugRoof);
-					}
-				}
-				else
-				{
-					color = Color.Lerp(AstarColor.ConnectionLowLerp, AstarColor.ConnectionHighLerp, pathNode.G / AstarPath.active.debugRoof);
-				}
-			}
-			color.a *= 0.5f;
-			return color;
-		}
+		public abstract IEnumerable<Progress> ScanInternal();
 
 		public virtual void SerializeExtraInfo(GraphSerializationContext ctx)
 		{
@@ -264,47 +196,54 @@ namespace Pathfinding
 		{
 		}
 
-		public bool InSearchTree(GraphNode node, Path path)
+		public virtual void DeserializeSettingsCompatibility(GraphSerializationContext ctx)
 		{
-			if (path == null || path.pathHandler == null)
-			{
-				return true;
-			}
-			PathNode pathNode = path.pathHandler.GetPathNode(node);
-			return pathNode.pathID == path.pathID;
+			this.guid = new Pathfinding.Util.Guid(ctx.reader.ReadBytes(16));
+			this.initialPenalty = ctx.reader.ReadUInt32();
+			this.open = ctx.reader.ReadBoolean();
+			this.name = ctx.reader.ReadString();
+			this.drawGizmos = ctx.reader.ReadBoolean();
+			this.infoScreenOpen = ctx.reader.ReadBoolean();
 		}
 
-		public virtual void OnDrawGizmos(bool drawNodes)
+		public virtual void OnDrawGizmos(RetainedGizmos gizmos, bool drawNodes)
 		{
 			if (!drawNodes)
 			{
 				return;
 			}
-			PathHandler data = AstarPath.active.debugPathData;
-			GraphNode node = null;
-			GraphNodeDelegate del = delegate(GraphNode o)
+			RetainedGizmos.Hasher hasher = new RetainedGizmos.Hasher(this.active);
+			this.GetNodes(delegate(GraphNode node)
 			{
-				Gizmos.DrawLine((Vector3)node.position, (Vector3)o.position);
-			};
-			this.GetNodes(delegate(GraphNode _node)
-			{
-				node = _node;
-				Gizmos.color = this.NodeColor(node, AstarPath.active.debugPathData);
-				if (AstarPath.active.showSearchTree && !this.InSearchTree(node, AstarPath.active.debugPath))
-				{
-					return true;
-				}
-				PathNode pathNode = ((data == null) ? null : data.GetPathNode(node));
-				if (AstarPath.active.showSearchTree && pathNode != null && pathNode.parent != null)
-				{
-					Gizmos.DrawLine((Vector3)node.position, (Vector3)pathNode.parent.node.position);
-				}
-				else
-				{
-					node.GetConnections(del);
-				}
-				return true;
+				hasher.HashNode(node);
 			});
+			if (!gizmos.Draw(hasher))
+			{
+				using (GraphGizmoHelper gizmoHelper = gizmos.GetGizmoHelper(this.active, hasher))
+				{
+					this.GetNodes(new Action<GraphNode>(gizmoHelper.DrawConnections));
+				}
+			}
+			if (this.active.showUnwalkableNodes)
+			{
+				this.DrawUnwalkableNodes(this.active.unwalkableNodeDebugSize);
+			}
+		}
+
+		protected void DrawUnwalkableNodes(float size)
+		{
+			Gizmos.color = AstarColor.UnwalkableNode;
+			this.GetNodes(delegate(GraphNode node)
+			{
+				if (!node.Walkable)
+				{
+					Gizmos.DrawCube((Vector3)node.position, Vector3.one * size);
+				}
+			});
+		}
+
+		internal virtual void UnloadGizmoMeshes()
+		{
 		}
 	}
 }

@@ -8,9 +8,9 @@ namespace Pathfinding
 	{
 		private const bool PROFILE_MEM = false;
 
-		public string name;
+		public readonly string name;
 
-		private Stopwatch w;
+		private readonly Stopwatch watch;
 
 		private int counter;
 
@@ -20,12 +20,12 @@ namespace Pathfinding
 
 		private int control = 1073741824;
 
-		private bool dontCountFirst;
+		private const bool dontCountFirst = false;
 
 		public Profile(string name)
 		{
 			this.name = name;
-			this.w = new Stopwatch();
+			this.watch = new Stopwatch();
 		}
 
 		public int ControlValue()
@@ -33,25 +33,26 @@ namespace Pathfinding
 			return this.control;
 		}
 
+		public static void WriteCSV(string path, params Profile[] profiles)
+		{
+		}
+
+		public void Run(Action action)
+		{
+			action();
+		}
+
 		[Conditional("PROFILE")]
 		public void Start()
 		{
-			if (this.dontCountFirst && this.counter == 1)
-			{
-				return;
-			}
-			this.w.Start();
+			this.watch.Start();
 		}
 
 		[Conditional("PROFILE")]
 		public void Stop()
 		{
 			this.counter++;
-			if (this.dontCountFirst && this.counter == 1)
-			{
-				return;
-			}
-			this.w.Stop();
+			this.watch.Stop();
 		}
 
 		[Conditional("PROFILE")]
@@ -70,11 +71,7 @@ namespace Pathfinding
 		public void Stop(int control)
 		{
 			this.counter++;
-			if (this.dontCountFirst && this.counter == 1)
-			{
-				return;
-			}
-			this.w.Stop();
+			this.watch.Stop();
 			if (this.control == 1073741824)
 			{
 				this.control = control;
@@ -112,9 +109,9 @@ namespace Pathfinding
 				" #",
 				this.counter,
 				" ",
-				this.w.Elapsed.TotalMilliseconds.ToString("0.0 ms"),
+				this.watch.Elapsed.TotalMilliseconds.ToString("0.0 ms"),
 				" avg: ",
-				(this.w.Elapsed.TotalMilliseconds / (double)this.counter).ToString("0.00 ms")
+				(this.watch.Elapsed.TotalMilliseconds / (double)this.counter).ToString("0.00 ms")
 			});
 		}
 	}

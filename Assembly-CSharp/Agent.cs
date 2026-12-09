@@ -5339,7 +5339,7 @@ public class Agent : PlayfieldObject
 		}
 		TagMask tagMask = new TagMask();
 		tagMask.tagsChange = num13;
-		this.pathSeeker.traversableTags = tagMask;
+		this.pathSeeker.traversableTags = tagMask.tagsChange;
 	}
 
 	public void EnableColliderIfPossible()

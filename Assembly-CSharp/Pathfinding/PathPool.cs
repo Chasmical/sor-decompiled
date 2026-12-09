@@ -1,70 +1,78 @@
 ﻿using System;
 using System.Collections.Generic;
-using Pathfinding.Util;
-using UnityEngine;
 
 namespace Pathfinding
 {
-	public static class PathPool<T> where T : Path, new()
+	public static class PathPool
 	{
-		private static Stack<T> pool = new Stack<T>();
+		private static readonly Dictionary<Type, Stack<Path>> pool = new Dictionary<Type, Stack<Path>>();
 
-		private static int totalCreated;
+		private static readonly Dictionary<Type, int> totalCreated = new Dictionary<Type, int>();
 
-		public static void Recycle(T path)
+		public static void Pool(Path path)
 		{
-			object obj = PathPool<T>.pool;
+			object obj = PathPool.pool;
 			lock (obj)
 			{
-				path.recycled = true;
-				path.OnEnterPool();
-				PathPool<T>.pool.Push(path);
+				if (((IPathInternals)path).Pooled)
+				{
+					throw new ArgumentException("The path is already pooled.");
+				}
+				Stack<Path> stack;
+				if (!PathPool.pool.TryGetValue(path.GetType(), out stack))
+				{
+					stack = new Stack<Path>();
+					PathPool.pool[path.GetType()] = stack;
+				}
+				((IPathInternals)path).Pooled = true;
+				((IPathInternals)path).OnEnterPool();
+				stack.Push(path);
 			}
 		}
 
-		public static void Warmup(int count, int length)
+		public static int GetTotalCreated(Type type)
 		{
-			ListPool<GraphNode>.Warmup(count, length);
-			ListPool<Vector3>.Warmup(count, length);
-			Path[] array = new Path[count];
-			for (int i = 0; i < count; i++)
+			int num;
+			if (PathPool.totalCreated.TryGetValue(type, out num))
 			{
-				array[i] = PathPool<T>.GetPath();
-				array[i].Claim(array);
+				return num;
 			}
-			for (int j = 0; j < count; j++)
+			return 0;
+		}
+
+		public static int GetSize(Type type)
+		{
+			Stack<Path> stack;
+			if (PathPool.pool.TryGetValue(type, out stack))
 			{
-				array[j].Release(array);
+				return stack.Count;
 			}
+			return 0;
 		}
 
-		public static int GetTotalCreated()
+		public static T GetPath<T>() where T : Path, new()
 		{
-			return PathPool<T>.totalCreated;
-		}
-
-		public static int GetSize()
-		{
-			return PathPool<T>.pool.Count;
-		}
-
-		public static T GetPath()
-		{
-			object obj = PathPool<T>.pool;
+			object obj = PathPool.pool;
 			T t2;
 			lock (obj)
 			{
+				Stack<Path> stack;
 				T t;
-				if (PathPool<T>.pool.Count > 0)
+				if (PathPool.pool.TryGetValue(typeof(T), out stack) && stack.Count > 0)
 				{
-					t = PathPool<T>.pool.Pop();
+					t = stack.Pop() as T;
 				}
 				else
 				{
 					t = new T();
-					PathPool<T>.totalCreated++;
+					if (!PathPool.totalCreated.ContainsKey(typeof(T)))
+					{
+						PathPool.totalCreated[typeof(T)] = 0;
+					}
+					Dictionary<Type, int> dictionary;
+					(dictionary = PathPool.totalCreated)[typeof(T)] = dictionary[typeof(T)] + 1;
 				}
-				t.recycled = false;
+				t.Pooled = false;
 				t.Reset();
 				t2 = t;
 			}

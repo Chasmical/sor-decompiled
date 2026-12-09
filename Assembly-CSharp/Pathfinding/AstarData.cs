@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.Reflection;
 using Pathfinding.Serialization;
 using Pathfinding.Util;
+using Pathfinding.WindowsStore;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pathfinding
 {
@@ -12,28 +14,14 @@ namespace Pathfinding
 	public class AstarData
 	{
 		[NonSerialized]
-		public NavMeshGraph navmesh;
-
-		[NonSerialized]
-		public GridGraph gridGraph;
-
-		[NonSerialized]
-		public PointGraph pointGraph;
-
-		public Type[] graphTypes;
-
-		[NonSerialized]
 		public NavGraph[] graphs = new NavGraph[0];
 
-		[NonSerialized]
-		public UserConnection[] userConnections = new UserConnection[0];
-
-		public bool hasBeenReverted;
-
 		[SerializeField]
-		private byte[] data;
+		private string dataString;
 
-		public uint dataChecksum;
+		[FormerlySerializedAs("data")]
+		[SerializeField]
+		private byte[] upgradeData;
 
 		public byte[] data_backup;
 
@@ -44,11 +32,36 @@ namespace Pathfinding
 		[SerializeField]
 		public bool cacheStartup;
 
-		public AstarPath active
+		public static AstarPath active
 		{
 			get
 			{
 				return AstarPath.active;
+			}
+		}
+
+		public NavMeshGraph navmesh { get; private set; }
+
+		public GridGraph gridGraph { get; private set; }
+
+		public PointGraph pointGraph { get; private set; }
+
+		public Type[] graphTypes { get; private set; }
+
+		private byte[] data
+		{
+			get
+			{
+				if (this.upgradeData != null && this.upgradeData.Length > 0)
+				{
+					this.data = this.upgradeData;
+					this.upgradeData = null;
+				}
+				return (this.dataString == null) ? null : Convert.FromBase64String(this.dataString);
+			}
+			set
+			{
+				this.dataString = ((value == null) ? null : Convert.ToBase64String(value));
 			}
 		}
 
@@ -57,15 +70,13 @@ namespace Pathfinding
 			return this.data;
 		}
 
-		public void SetData(byte[] data, uint checksum)
+		public void SetData(byte[] data)
 		{
 			this.data = data;
-			this.dataChecksum = checksum;
 		}
 
 		public void Awake()
 		{
-			this.userConnections = new UserConnection[0];
 			this.graphs = new NavGraph[0];
 			if (this.cacheStartup && this.file_cachedStartup != null)
 			{
@@ -86,7 +97,7 @@ namespace Pathfinding
 
 		public void LoadFromCache()
 		{
-			AstarPath.active.BlockUntilPathQueueBlocked();
+			PathProcessor.GraphUpdateLock graphUpdateLock = AstarData.active.PausePathfinding();
 			if (this.file_cachedStartup != null)
 			{
 				byte[] bytes = this.file_cachedStartup.bytes;
@@ -97,6 +108,7 @@ namespace Pathfinding
 			{
 				Debug.LogError("Can't load from cache since the cache is empty");
 			}
+			graphUpdateLock.Release();
 		}
 
 		public byte[] SerializeGraphs()
@@ -112,20 +124,19 @@ namespace Pathfinding
 
 		public byte[] SerializeGraphs(SerializeSettings settings, out uint checksum)
 		{
-			AstarPath.active.BlockUntilPathQueueBlocked();
+			PathProcessor.GraphUpdateLock graphUpdateLock = AstarData.active.PausePathfinding();
 			AstarSerializer astarSerializer = new AstarSerializer(this, settings);
 			astarSerializer.OpenSerialize();
 			this.SerializeGraphsPart(astarSerializer);
 			byte[] array = astarSerializer.CloseSerialize();
 			checksum = astarSerializer.GetChecksum();
+			graphUpdateLock.Release();
 			return array;
 		}
 
 		public void SerializeGraphsPart(AstarSerializer sr)
 		{
 			sr.SerializeGraphs(this.graphs);
-			sr.SerializeUserConnections(this.userConnections);
-			sr.SerializeNodes();
 			sr.SerializeExtraInfo();
 		}
 
@@ -148,6 +159,7 @@ namespace Pathfinding
 				if (this.graphs[i] != null)
 				{
 					this.graphs[i].OnDestroy();
+					this.graphs[i].active = null;
 				}
 			}
 			this.graphs = null;
@@ -161,41 +173,20 @@ namespace Pathfinding
 
 		public void DeserializeGraphs(byte[] bytes)
 		{
-			AstarPath.active.BlockUntilPathQueueBlocked();
-			try
-			{
-				if (bytes == null)
-				{
-					throw new ArgumentNullException("Bytes should not be null when passed to DeserializeGraphs");
-				}
-				AstarSerializer astarSerializer = new AstarSerializer(this);
-				if (astarSerializer.OpenDeserialize(bytes))
-				{
-					this.DeserializeGraphsPart(astarSerializer);
-					astarSerializer.CloseDeserialize();
-					this.UpdateShortcuts();
-				}
-				else
-				{
-					Debug.Log("Invalid data file (cannot read zip).\nThe data is either corrupt or it was saved using a 3.0.x or earlier version of the system");
-				}
-				this.active.VerifyIntegrity();
-			}
-			catch (Exception ex)
-			{
-				Debug.LogWarning("Caught exception while deserializing data.\n" + ex);
-				this.data_backup = bytes;
-			}
+			PathProcessor.GraphUpdateLock graphUpdateLock = AstarData.active.PausePathfinding();
+			this.ClearGraphs();
+			this.DeserializeGraphsAdditive(bytes);
+			graphUpdateLock.Release();
 		}
 
 		public void DeserializeGraphsAdditive(byte[] bytes)
 		{
-			AstarPath.active.BlockUntilPathQueueBlocked();
+			PathProcessor.GraphUpdateLock graphUpdateLock = AstarData.active.PausePathfinding();
 			try
 			{
 				if (bytes == null)
 				{
-					throw new ArgumentNullException("Bytes should not be null when passed to DeserializeGraphs");
+					throw new ArgumentNullException("bytes");
 				}
 				AstarSerializer astarSerializer = new AstarSerializer(this);
 				if (astarSerializer.OpenDeserialize(bytes))
@@ -205,45 +196,24 @@ namespace Pathfinding
 				}
 				else
 				{
-					Debug.Log("Invalid data file (cannot read zip).");
+					Debug.Log("Invalid data file (cannot read zip).\nThe data is either corrupt or it was saved using a 3.0.x or earlier version of the system");
 				}
-				this.active.VerifyIntegrity();
+				AstarData.active.VerifyIntegrity();
 			}
 			catch (Exception ex)
 			{
-				Debug.LogWarning("Caught exception while deserializing data.\n" + ex);
+				Debug.LogError("Caught exception while deserializing data.\n" + ex);
+				this.graphs = new NavGraph[0];
+				this.data_backup = bytes;
 			}
+			this.UpdateShortcuts();
+			graphUpdateLock.Release();
 		}
 
 		public void DeserializeGraphsPart(AstarSerializer sr)
 		{
 			this.ClearGraphs();
-			this.graphs = sr.DeserializeGraphs();
-			if (this.graphs != null)
-			{
-				for (int j = 0; j < this.graphs.Length; j++)
-				{
-					if (this.graphs[j] != null)
-					{
-						this.graphs[j].graphIndex = (uint)j;
-					}
-				}
-			}
-			this.userConnections = sr.DeserializeUserConnections();
-			sr.DeserializeExtraInfo();
-			int i;
-			for (i = 0; i < this.graphs.Length; i++)
-			{
-				if (this.graphs[i] != null)
-				{
-					this.graphs[i].GetNodes(delegate(GraphNode node)
-					{
-						node.GraphIndex = (uint)i;
-						return true;
-					});
-				}
-			}
-			sr.PostDeserialization();
+			this.DeserializeGraphsPartAdditive(sr);
 		}
 
 		public void DeserializeGraphsPartAdditive(AstarSerializer sr)
@@ -252,27 +222,11 @@ namespace Pathfinding
 			{
 				this.graphs = new NavGraph[0];
 			}
-			if (this.userConnections == null)
-			{
-				this.userConnections = new UserConnection[0];
-			}
 			List<NavGraph> list = new List<NavGraph>(this.graphs);
+			sr.SetGraphIndexOffset(list.Count);
 			list.AddRange(sr.DeserializeGraphs());
 			this.graphs = list.ToArray();
-			if (this.graphs != null)
-			{
-				for (int l = 0; l < this.graphs.Length; l++)
-				{
-					if (this.graphs[l] != null)
-					{
-						this.graphs[l].graphIndex = (uint)l;
-					}
-				}
-			}
-			List<UserConnection> list2 = new List<UserConnection>(this.userConnections);
-			list2.AddRange(sr.DeserializeUserConnections());
-			this.userConnections = list2.ToArray();
-			sr.DeserializeNodes();
+			sr.DeserializeExtraInfo();
 			int i;
 			for (i = 0; i < this.graphs.Length; i++)
 			{
@@ -281,29 +235,27 @@ namespace Pathfinding
 					this.graphs[i].GetNodes(delegate(GraphNode node)
 					{
 						node.GraphIndex = (uint)i;
-						return true;
 					});
 				}
 			}
-			sr.DeserializeExtraInfo();
-			sr.PostDeserialization();
-			for (int j = 0; j < this.graphs.Length; j++)
+			for (int k = 0; k < this.graphs.Length; k++)
 			{
-				for (int k = j + 1; k < this.graphs.Length; k++)
+				for (int j = k + 1; j < this.graphs.Length; j++)
 				{
-					if (this.graphs[j] != null && this.graphs[k] != null && this.graphs[j].guid == this.graphs[k].guid)
+					if (this.graphs[k] != null && this.graphs[j] != null && this.graphs[k].guid == this.graphs[j].guid)
 					{
 						Debug.LogWarning("Guid Conflict when importing graphs additively. Imported graph will get a new Guid.\nThis message is (relatively) harmless.");
-						this.graphs[j].guid = Pathfinding.Util.Guid.NewGuid();
+						this.graphs[k].guid = Pathfinding.Util.Guid.NewGuid();
 						break;
 					}
 				}
 			}
+			sr.PostDeserialization();
 		}
 
 		public void FindGraphTypes()
 		{
-			Assembly assembly = Assembly.GetAssembly(typeof(AstarPath));
+			Assembly assembly = WindowsStoreCompatibility.GetTypeInfo(typeof(AstarPath)).Assembly;
 			Type[] types = assembly.GetTypes();
 			List<Type> list = new List<Type>();
 			foreach (Type type in types)
@@ -320,6 +272,7 @@ namespace Pathfinding
 			this.graphTypes = list.ToArray();
 		}
 
+		[Obsolete("If really necessary. Use System.Type.GetType instead.")]
 		public Type GetGraphType(string type)
 		{
 			for (int i = 0; i < this.graphTypes.Length; i++)
@@ -332,6 +285,7 @@ namespace Pathfinding
 			return null;
 		}
 
+		[Obsolete("Use CreateGraph(System.Type) instead")]
 		public NavGraph CreateGraph(string type)
 		{
 			Debug.Log("Creating Graph of type '" + type + "'");
@@ -346,13 +300,14 @@ namespace Pathfinding
 			return null;
 		}
 
-		public NavGraph CreateGraph(Type type)
+		internal NavGraph CreateGraph(Type type)
 		{
 			NavGraph navGraph = Activator.CreateInstance(type) as NavGraph;
-			navGraph.active = this.active;
+			navGraph.active = AstarData.active;
 			return navGraph;
 		}
 
+		[Obsolete("Use AddGraph(System.Type) instead")]
 		public NavGraph AddGraph(string type)
 		{
 			NavGraph navGraph = null;
@@ -398,50 +353,49 @@ namespace Pathfinding
 			return navGraph;
 		}
 
-		public void AddGraph(NavGraph graph)
+		private void AddGraph(NavGraph graph)
 		{
-			AstarPath.active.BlockUntilPathQueueBlocked();
+			PathProcessor.GraphUpdateLock graphUpdateLock = AstarData.active.PausePathfinding();
+			AstarData.active.FlushWorkItems();
+			bool flag = false;
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
 				if (this.graphs[i] == null)
 				{
 					this.graphs[i] = graph;
-					graph.active = this.active;
-					graph.Awake();
 					graph.graphIndex = (uint)i;
-					this.UpdateShortcuts();
-					return;
+					flag = true;
+					break;
 				}
 			}
-			if (this.graphs != null && (long)this.graphs.Length >= 255L)
+			if (!flag)
 			{
-				throw new Exception("Graph Count Limit Reached. You cannot have more than " + 255U + " graphs. Some compiler directives can change this limit, e.g ASTAR_MORE_AREAS, look under the 'Optimizations' tab in the A* Inspector");
+				if (this.graphs != null && (long)this.graphs.Length >= 255L)
+				{
+					throw new Exception("Graph Count Limit Reached. You cannot have more than " + 255U + " graphs.");
+				}
+				this.graphs = new List<NavGraph>(this.graphs ?? new NavGraph[0]) { graph }.ToArray();
+				graph.graphIndex = (uint)(this.graphs.Length - 1);
 			}
-			this.graphs = new List<NavGraph>(this.graphs) { graph }.ToArray();
 			this.UpdateShortcuts();
-			graph.active = this.active;
-			graph.Awake();
-			graph.graphIndex = (uint)(this.graphs.Length - 1);
+			graph.active = AstarData.active;
+			graphUpdateLock.Release();
 		}
 
 		public bool RemoveGraph(NavGraph graph)
 		{
-			graph.SafeOnDestroy();
-			int i;
-			for (i = 0; i < this.graphs.Length; i++)
+			PathProcessor.GraphUpdateLock graphUpdateLock = AstarData.active.PausePathfinding();
+			AstarData.active.FlushWorkItems();
+			graph.OnDestroy();
+			graph.active = null;
+			int num = Array.IndexOf<NavGraph>(this.graphs, graph);
+			if (num != -1)
 			{
-				if (this.graphs[i] == graph)
-				{
-					break;
-				}
+				this.graphs[num] = null;
 			}
-			if (i == this.graphs.Length)
-			{
-				return false;
-			}
-			this.graphs[i] = null;
 			this.UpdateShortcuts();
-			return true;
+			graphUpdateLock.Release();
+			return num != -1;
 		}
 
 		public static NavGraph GetGraph(GraphNode node)
@@ -455,31 +409,17 @@ namespace Pathfinding
 			{
 				return null;
 			}
-			AstarData astarData = active.astarData;
-			if (astarData == null)
-			{
-				return null;
-			}
-			if (astarData.graphs == null)
+			AstarData data = active.data;
+			if (data == null || data.graphs == null)
 			{
 				return null;
 			}
 			uint graphIndex = node.GraphIndex;
-			if ((ulong)graphIndex >= (ulong)((long)astarData.graphs.Length))
+			if ((ulong)graphIndex >= (ulong)((long)data.graphs.Length))
 			{
 				return null;
 			}
-			return astarData.graphs[(int)graphIndex];
-		}
-
-		public GraphNode GetNode(int graphIndex, int nodeIndex)
-		{
-			return this.GetNode(graphIndex, nodeIndex, this.graphs);
-		}
-
-		public GraphNode GetNode(int graphIndex, int nodeIndex, NavGraph[] graphs)
-		{
-			throw new NotImplementedException();
+			return data.graphs[(int)graphIndex];
 		}
 
 		public NavGraph FindGraphOfType(Type type)
@@ -521,7 +461,7 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
-				if (this.graphs[i] != null && this.graphs[i] is IUpdatableGraph)
+				if (this.graphs[i] is IUpdatableGraph)
 				{
 					yield return this.graphs[i];
 				}
@@ -529,6 +469,7 @@ namespace Pathfinding
 			yield break;
 		}
 
+		[Obsolete("Obsolete because it is not used by the package internally and the use cases are few. Iterate through the graphs array instead.")]
 		public IEnumerable GetRaycastableGraphs()
 		{
 			if (this.graphs == null)
@@ -537,7 +478,7 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.graphs.Length; i++)
 			{
-				if (this.graphs[i] != null && this.graphs[i] is IRaycastableGraph)
+				if (this.graphs[i] is IRaycastableGraph)
 				{
 					yield return this.graphs[i];
 				}
@@ -551,56 +492,16 @@ namespace Pathfinding
 			{
 				throw new ArgumentNullException("graph");
 			}
+			int num = -1;
 			if (this.graphs != null)
 			{
-				for (int i = 0; i < this.graphs.Length; i++)
+				num = Array.IndexOf<NavGraph>(this.graphs, graph);
+				if (num == -1)
 				{
-					if (graph == this.graphs[i])
-					{
-						return i;
-					}
+					Debug.LogError("Graph doesn't exist");
 				}
 			}
-			Debug.LogError("Graph doesn't exist");
-			return -1;
-		}
-
-		public int GuidToIndex(Pathfinding.Util.Guid guid)
-		{
-			if (this.graphs == null)
-			{
-				return -1;
-			}
-			for (int i = 0; i < this.graphs.Length; i++)
-			{
-				if (this.graphs[i] != null)
-				{
-					if (this.graphs[i].guid == guid)
-					{
-						return i;
-					}
-				}
-			}
-			return -1;
-		}
-
-		public NavGraph GuidToGraph(Pathfinding.Util.Guid guid)
-		{
-			if (this.graphs == null)
-			{
-				return null;
-			}
-			for (int i = 0; i < this.graphs.Length; i++)
-			{
-				if (this.graphs[i] != null)
-				{
-					if (this.graphs[i].guid == guid)
-					{
-						return this.graphs[i];
-					}
-				}
-			}
-			return null;
+			return num;
 		}
 	}
 }

@@ -7,65 +7,39 @@ using UnityEngine;
 
 namespace Pathfinding
 {
-	public abstract class Path
+	public abstract class Path : IPathInternals
 	{
-		public PathHandler pathHandler;
+		protected PathHandler pathHandler;
 
 		public OnPathDelegate callback;
 
 		public OnPathDelegate immediateCallback;
 
-		private PathState state;
-
 		private object stateLock = new object();
 
-		private PathCompleteState pathCompleteState;
+		public ITraversalProvider traversalProvider;
 
 		private string _errorLog = string.Empty;
-
-		private GraphNode[] _path;
-
-		private Vector3[] _vectorPath;
 
 		public List<GraphNode> path;
 
 		public List<Vector3> vectorPath;
 
-		protected float maxFrameTime;
-
 		protected PathNode currentR;
 
-		public float duration;
+		internal float duration;
 
-		public int searchIterations;
-
-		public int searchedNodes;
-
-		public DateTime callTime;
-
-		public bool recycled;
+		protected int searchedNodes;
 
 		protected bool hasBeenReset;
 
 		public NNConstraint nnConstraint = PathNNConstraint.Default;
 
-		public Path next;
-
-		public int radius;
-
-		public int walkabilityMask = -1;
-
-		public int height;
-
-		public int turnRadius;
-
-		public int speed;
+		internal Path next;
 
 		public Heuristic heuristic;
 
 		public float heuristicScale = 1f;
-
-		public ushort pathID;
 
 		protected GraphNode hTargetNode;
 
@@ -83,17 +57,9 @@ namespace Pathfinding
 
 		private bool releasedNotSilent;
 
-		public PathCompleteState CompleteState
-		{
-			get
-			{
-				return this.pathCompleteState;
-			}
-			protected set
-			{
-				this.pathCompleteState = value;
-			}
-		}
+		internal PathState PipelineState { get; private set; }
+
+		public PathCompleteState CompleteState { get; protected set; }
 
 		public bool error
 		{
@@ -110,6 +76,19 @@ namespace Pathfinding
 				return this._errorLog;
 			}
 		}
+
+		bool IPathInternals.Pooled { get; set; }
+
+		[Obsolete("Has been renamed to 'Pooled' to use more widely underestood terminology", true)]
+		internal bool recycled
+		{
+			get
+			{
+				return false;
+			}
+		}
+
+		internal ushort pathID { get; private set; }
 
 		public int[] tagPenalties
 		{
@@ -132,7 +111,7 @@ namespace Pathfinding
 			}
 		}
 
-		public virtual bool FloodingPath
+		internal virtual bool FloodingPath
 		{
 			get
 			{
@@ -156,18 +135,23 @@ namespace Pathfinding
 
 		public IEnumerator WaitForPath()
 		{
-			if (this.GetState() == PathState.Created)
+			if (this.PipelineState == PathState.Created)
 			{
 				throw new InvalidOperationException("This path has not been started yet");
 			}
-			while (this.GetState() != PathState.Returned)
+			while (this.PipelineState != PathState.Returned)
 			{
 				yield return null;
 			}
 			yield break;
 		}
 
-		public uint CalculateHScore(GraphNode node)
+		public void BlockUntilCalculated()
+		{
+			AstarPath.BlockUntilCalculated(this);
+		}
+
+		internal uint CalculateHScore(GraphNode node)
 		{
 			Heuristic heuristic = this.heuristic;
 			if (heuristic == Heuristic.Euclidean)
@@ -192,27 +176,35 @@ namespace Pathfinding
 			return (uint)((float)(14 * num / 10 + (num2 - num) + @int.y) * this.heuristicScale);
 		}
 
-		public uint GetTagPenalty(int tag)
+		internal uint GetTagPenalty(int tag)
 		{
 			return (uint)this.internalTagPenalties[tag];
 		}
 
-		public Int3 GetHTarget()
+		internal Int3 GetHTarget()
 		{
 			return this.hTarget;
 		}
 
-		public bool CanTraverse(GraphNode node)
+		internal bool CanTraverse(GraphNode node)
 		{
+			if (this.traversalProvider != null)
+			{
+				return this.traversalProvider.CanTraverse(this, node);
+			}
 			return node.Walkable && ((this.enabledTags >> (int)node.Tag) & 1) != 0;
 		}
 
-		public uint GetTraversalCost(GraphNode node)
+		internal uint GetTraversalCost(GraphNode node)
 		{
+			if (this.traversalProvider != null)
+			{
+				return this.traversalProvider.GetTraversalCost(this, node);
+			}
 			return this.GetTagPenalty((int)node.Tag) + node.Penalty;
 		}
 
-		public virtual uint GetConnectionSpecialCost(GraphNode a, GraphNode b, uint currentCost)
+		internal virtual uint GetConnectionSpecialCost(GraphNode a, GraphNode b, uint currentCost)
 		{
 			return currentCost;
 		}
@@ -222,23 +214,24 @@ namespace Pathfinding
 			return this.CompleteState != PathCompleteState.NotCalculated;
 		}
 
-		public void AdvanceState(PathState s)
+		void IPathInternals.AdvanceState(PathState s)
 		{
 			object obj = this.stateLock;
 			lock (obj)
 			{
-				this.state = (PathState)Math.Max((int)this.state, (int)s);
+				this.PipelineState = (PathState)Math.Max((int)this.PipelineState, (int)s);
 			}
 		}
 
+		[Obsolete("Use the 'PipelineState' property instead")]
 		public PathState GetState()
 		{
-			return this.state;
+			return this.PipelineState;
 		}
 
-		public void LogError(string msg)
+		internal void LogError(string msg)
 		{
-			if (AstarPath.isEditor || AstarPath.active.logPathResults != PathLog.None)
+			if (AstarPath.active.logPathResults != PathLog.None)
 			{
 				this._errorLog += msg;
 			}
@@ -248,16 +241,16 @@ namespace Pathfinding
 			}
 		}
 
-		public void ForceLogError(string msg)
+		internal void ForceLogError(string msg)
 		{
 			this.Error();
 			this._errorLog += msg;
 			Debug.LogError(msg);
 		}
 
-		public void Log(string msg)
+		internal void Log(string msg)
 		{
-			if (AstarPath.isEditor || AstarPath.active.logPathResults != PathLog.None)
+			if (AstarPath.active.logPathResults != PathLog.None)
 			{
 				this._errorLog += msg;
 			}
@@ -272,9 +265,9 @@ namespace Pathfinding
 		{
 			if (!this.hasBeenReset)
 			{
-				throw new Exception("The path has never been reset. Use pooling API or call Reset() after creating the path with the default constructor.");
+				throw new Exception("The path has never been reset. Use the static Construct call, do not use the normal constructors.");
 			}
-			if (this.recycled)
+			if (((IPathInternals)this).Pooled)
 			{
 				throw new Exception("The path is currently in a path pool. Are you sending the path for calculation twice?");
 			}
@@ -282,13 +275,13 @@ namespace Pathfinding
 			{
 				throw new Exception("Field pathHandler is not set. Please report this bug.");
 			}
-			if (this.GetState() > PathState.Processing)
+			if (this.PipelineState > PathState.Processing)
 			{
 				throw new Exception("This path has already been processed. Do not request a path with the same path object twice.");
 			}
 		}
 
-		public virtual void OnEnterPool()
+		protected virtual void OnEnterPool()
 		{
 			if (this.vectorPath != null)
 			{
@@ -300,51 +293,41 @@ namespace Pathfinding
 			}
 			this.vectorPath = null;
 			this.path = null;
+			this.callback = null;
+			this.immediateCallback = null;
+			this.traversalProvider = null;
 		}
 
-		public virtual void Reset()
+		protected virtual void Reset()
 		{
 			if (object.ReferenceEquals(AstarPath.active, null))
 			{
 				throw new NullReferenceException("No AstarPath object found in the scene. Make sure there is one or do not create paths in Awake");
 			}
 			this.hasBeenReset = true;
-			this.state = PathState.Created;
+			this.PipelineState = PathState.Created;
 			this.releasedNotSilent = false;
 			this.pathHandler = null;
 			this.callback = null;
+			this.immediateCallback = null;
 			this._errorLog = string.Empty;
-			this.pathCompleteState = PathCompleteState.NotCalculated;
+			this.CompleteState = PathCompleteState.NotCalculated;
 			this.path = ListPool<GraphNode>.Claim();
 			this.vectorPath = ListPool<Vector3>.Claim();
 			this.currentR = null;
 			this.duration = 0f;
-			this.searchIterations = 0;
 			this.searchedNodes = 0;
 			this.nnConstraint = PathNNConstraint.Default;
 			this.next = null;
-			this.radius = 0;
-			this.walkabilityMask = -1;
-			this.height = 0;
-			this.turnRadius = 0;
-			this.speed = 0;
 			this.heuristic = AstarPath.active.heuristic;
 			this.heuristicScale = AstarPath.active.heuristicScale;
-			this.pathID = 0;
 			this.enabledTags = -1;
 			this.tagPenalties = null;
-			this.callTime = DateTime.UtcNow;
 			this.pathID = AstarPath.active.GetNextPathID();
 			this.hTarget = Int3.zero;
 			this.hTargetNode = null;
+			this.traversalProvider = null;
 		}
-
-		protected bool HasExceededTime(int searchedNodes, long targetTime)
-		{
-			return DateTime.UtcNow.Ticks >= targetTime;
-		}
-
-		protected abstract void Recycle();
 
 		public void Claim(object o)
 		{
@@ -356,38 +339,19 @@ namespace Pathfinding
 			{
 				if (object.ReferenceEquals(this.claimed[i], o))
 				{
-					throw new ArgumentException("You have already claimed the path with that object (" + o.ToString() + "). Are you claiming the path with the same object twice?");
+					throw new ArgumentException("You have already claimed the path with that object (" + o + "). Are you claiming the path with the same object twice?");
 				}
 			}
 			this.claimed.Add(o);
 		}
 
-		public void ReleaseSilent(object o)
+		[Obsolete("Use Release(o, true) instead")]
+		internal void ReleaseSilent(object o)
 		{
-			if (o == null)
-			{
-				throw new ArgumentNullException("o");
-			}
-			for (int i = 0; i < this.claimed.Count; i++)
-			{
-				if (object.ReferenceEquals(this.claimed[i], o))
-				{
-					this.claimed.RemoveAt(i);
-					if (this.releasedNotSilent && this.claimed.Count == 0)
-					{
-						this.Recycle();
-					}
-					return;
-				}
-			}
-			if (this.claimed.Count == 0)
-			{
-				throw new ArgumentException("You are releasing a path which is not claimed at all (most likely it has been pooled already). Are you releasing the path with the same object (" + o.ToString() + ") twice?");
-			}
-			throw new ArgumentException("You are releasing a path which has not been claimed with this object (" + o.ToString() + "). Are you releasing the path with the same object twice?");
+			this.Release(o, true);
 		}
 
-		public void Release(object o)
+		public void Release(object o, bool silent = false)
 		{
 			if (o == null)
 			{
@@ -398,32 +362,35 @@ namespace Pathfinding
 				if (object.ReferenceEquals(this.claimed[i], o))
 				{
 					this.claimed.RemoveAt(i);
-					this.releasedNotSilent = true;
-					if (this.claimed.Count == 0)
+					if (!silent)
 					{
-						this.Recycle();
+						this.releasedNotSilent = true;
+					}
+					if (this.claimed.Count == 0 && this.releasedNotSilent)
+					{
+						PathPool.Pool(this);
 					}
 					return;
 				}
 			}
 			if (this.claimed.Count == 0)
 			{
-				throw new ArgumentException("You are releasing a path which is not claimed at all (most likely it has been pooled already). Are you releasing the path with the same object (" + o.ToString() + ") twice?");
+				throw new ArgumentException("You are releasing a path which is not claimed at all (most likely it has been pooled already). Are you releasing the path with the same object (" + o + ") twice?\nCheck out the documentation on path pooling for help.");
 			}
-			throw new ArgumentException("You are releasing a path which has not been claimed with this object (" + o.ToString() + "). Are you releasing the path with the same object twice?");
+			throw new ArgumentException("You are releasing a path which has not been claimed with this object (" + o + "). Are you releasing the path with the same object twice?\nCheck out the documentation on path pooling for help.");
 		}
 
 		protected virtual void Trace(PathNode from)
 		{
-			int num = 0;
 			PathNode pathNode = from;
+			int num = 0;
 			while (pathNode != null)
 			{
 				pathNode = pathNode.parent;
 				num++;
-				if (num > 1024)
+				if (num > 2048)
 				{
-					Debug.LogWarning("Inifinity loop? >1024 node path. Remove this message if you really have that long paths (Path.cs, Trace function)");
+					Debug.LogWarning("Infinite loop? >2048 node path. Remove this message if you really have that long paths (Path.cs, Trace method)");
 					break;
 				}
 			}
@@ -454,7 +421,41 @@ namespace Pathfinding
 			}
 		}
 
-		public virtual string DebugString(PathLog logMode)
+		protected void DebugStringPrefix(PathLog logMode, StringBuilder text)
+		{
+			text.Append((!this.error) ? "Path Completed : " : "Path Failed : ");
+			text.Append("Computation Time ");
+			text.Append(this.duration.ToString((logMode != PathLog.Heavy) ? "0.00 ms " : "0.000 ms "));
+			text.Append("Searched Nodes ").Append(this.searchedNodes);
+			if (!this.error)
+			{
+				text.Append(" Path Length ");
+				text.Append((this.path != null) ? this.path.Count.ToString() : "Null");
+			}
+		}
+
+		protected void DebugStringSuffix(PathLog logMode, StringBuilder text)
+		{
+			if (this.error)
+			{
+				text.Append("\nError: ").Append(this.errorLog);
+			}
+			if (logMode == PathLog.Heavy && !AstarPath.active.IsUsingMultithreading)
+			{
+				text.Append("\nCallback references ");
+				if (this.callback != null)
+				{
+					text.Append(this.callback.Target.GetType().FullName).AppendLine();
+				}
+				else
+				{
+					text.AppendLine("NULL");
+				}
+			}
+			text.Append("\nPath Number ").Append(this.pathID).Append(" (unique id)");
+		}
+
+		internal virtual string DebugString(PathLog logMode)
 		{
 			if (logMode == PathLog.None || (!this.error && logMode == PathLog.OnlyErrors))
 			{
@@ -462,43 +463,12 @@ namespace Pathfinding
 			}
 			StringBuilder debugStringBuilder = this.pathHandler.DebugStringBuilder;
 			debugStringBuilder.Length = 0;
-			debugStringBuilder.Append((!this.error) ? "Path Completed : " : "Path Failed : ");
-			debugStringBuilder.Append("Computation Time ");
-			debugStringBuilder.Append(this.duration.ToString((logMode != PathLog.Heavy) ? "0.00 ms " : "0.000 ms "));
-			debugStringBuilder.Append("Searched Nodes ");
-			debugStringBuilder.Append(this.searchedNodes);
-			if (!this.error)
-			{
-				debugStringBuilder.Append(" Path Length ");
-				debugStringBuilder.Append((this.path != null) ? this.path.Count.ToString() : "Null");
-				if (logMode == PathLog.Heavy)
-				{
-					debugStringBuilder.Append("\nSearch Iterations " + this.searchIterations);
-				}
-			}
-			if (this.error)
-			{
-				debugStringBuilder.Append("\nError: ");
-				debugStringBuilder.Append(this.errorLog);
-			}
-			if (logMode == PathLog.Heavy && !AstarPath.IsUsingMultithreading)
-			{
-				debugStringBuilder.Append("\nCallback references ");
-				if (this.callback != null)
-				{
-					debugStringBuilder.Append(this.callback.Target.GetType().FullName).AppendLine();
-				}
-				else
-				{
-					debugStringBuilder.AppendLine("NULL");
-				}
-			}
-			debugStringBuilder.Append("\nPath Number ");
-			debugStringBuilder.Append(this.pathID);
+			this.DebugStringPrefix(logMode, debugStringBuilder);
+			this.DebugStringSuffix(logMode, debugStringBuilder);
 			return debugStringBuilder.ToString();
 		}
 
-		public virtual void ReturnPath()
+		protected virtual void ReturnPath()
 		{
 			if (this.callback != null)
 			{
@@ -506,7 +476,7 @@ namespace Pathfinding
 			}
 		}
 
-		public void PrepareBase(PathHandler pathHandler)
+		protected void PrepareBase(PathHandler pathHandler)
 		{
 			if (pathHandler.PathID > this.pathID)
 			{
@@ -524,24 +494,66 @@ namespace Pathfinding
 			}
 			catch (Exception ex)
 			{
-				this.ForceLogError(string.Concat(new object[]
-				{
-					"Exception in path ",
-					this.pathID,
-					"\n",
-					ex.ToString()
-				}));
+				this.ForceLogError(string.Concat(new object[] { "Exception in path ", this.pathID, "\n", ex }));
 			}
 		}
 
-		public abstract void Prepare();
+		protected abstract void Prepare();
 
-		public virtual void Cleanup()
+		protected virtual void Cleanup()
 		{
 		}
 
-		public abstract void Initialize();
+		protected abstract void Initialize();
 
-		public abstract void CalculateStep(long targetTick);
+		protected abstract void CalculateStep(long targetTick);
+
+		PathHandler IPathInternals.PathHandler
+		{
+			get
+			{
+				return this.pathHandler;
+			}
+		}
+
+		void IPathInternals.OnEnterPool()
+		{
+			this.OnEnterPool();
+		}
+
+		void IPathInternals.Reset()
+		{
+			this.Reset();
+		}
+
+		void IPathInternals.ReturnPath()
+		{
+			this.ReturnPath();
+		}
+
+		void IPathInternals.PrepareBase(PathHandler handler)
+		{
+			this.PrepareBase(handler);
+		}
+
+		void IPathInternals.Prepare()
+		{
+			this.Prepare();
+		}
+
+		void IPathInternals.Cleanup()
+		{
+			this.Cleanup();
+		}
+
+		void IPathInternals.Initialize()
+		{
+			this.Initialize();
+		}
+
+		void IPathInternals.CalculateStep(long targetTick)
+		{
+			this.CalculateStep(targetTick);
+		}
 	}
 }

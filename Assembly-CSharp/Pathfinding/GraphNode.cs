@@ -35,9 +35,9 @@ namespace Pathfinding
 
 		private const uint FlagsTagMask = 16252928U;
 
-		public GraphNode(AstarPath astar)
+		protected GraphNode(AstarPath astar)
 		{
-			if (astar != null)
+			if (!object.ReferenceEquals(astar, null))
 			{
 				this.nodeIndex = astar.GetNewNodeIndex();
 				astar.InitializeNode(this);
@@ -46,57 +46,9 @@ namespace Pathfinding
 			throw new Exception("No active AstarPath object to bind to");
 		}
 
-		[Obsolete("This attribute is deprecated. Please use .position (not a capital P)")]
-		public Int3 Position
+		internal void Destroy()
 		{
-			get
-			{
-				return this.position;
-			}
-		}
-
-		[Obsolete("This attribute is deprecated. Please use .Walkable (with a capital W)")]
-		public bool walkable
-		{
-			get
-			{
-				return this.Walkable;
-			}
-			set
-			{
-				this.Walkable = value;
-			}
-		}
-
-		[Obsolete("This attribute is deprecated. Please use .Tag (with a capital T)")]
-		public uint tags
-		{
-			get
-			{
-				return this.Tag;
-			}
-			set
-			{
-				this.Tag = value;
-			}
-		}
-
-		[Obsolete("This attribute is deprecated. Please use .GraphIndex (with a capital G)")]
-		public uint graphIndex
-		{
-			get
-			{
-				return this.GraphIndex;
-			}
-			set
-			{
-				this.GraphIndex = value;
-			}
-		}
-
-		public void Destroy()
-		{
-			if (this.nodeIndex == -1)
+			if (this.Destroyed)
 			{
 				return;
 			}
@@ -202,13 +154,13 @@ namespace Pathfinding
 
 		public void UpdateG(Path path, PathNode pathNode)
 		{
-			pathNode.G = pathNode.parent.G + pathNode.cost;
+			pathNode.G = pathNode.parent.G + pathNode.cost + path.GetTraversalCost(this);
 		}
 
 		public virtual void UpdateRecursiveG(Path path, PathNode pathNode, PathHandler handler)
 		{
 			this.UpdateG(path, pathNode);
-			handler.PushNode(pathNode);
+			handler.heap.Add(pathNode);
 			this.GetConnections(delegate(GraphNode other)
 			{
 				PathNode pathNode2 = handler.GetPathNode(other);
@@ -231,7 +183,7 @@ namespace Pathfinding
 			});
 		}
 
-		public abstract void GetConnections(GraphNodeDelegate del);
+		public abstract void GetConnections(Action<GraphNode> action);
 
 		public abstract void AddConnection(GraphNode node, uint cost);
 
@@ -242,12 +194,9 @@ namespace Pathfinding
 		public virtual bool ContainsConnection(GraphNode node)
 		{
 			bool contains = false;
-			this.GetConnections(delegate(GraphNode n)
+			this.GetConnections(delegate(GraphNode neighbour)
 			{
-				if (n == node)
-				{
-					contains = true;
-				}
+				contains |= neighbour == node;
 			});
 			return contains;
 		}
@@ -263,6 +212,21 @@ namespace Pathfinding
 
 		public abstract void Open(Path path, PathNode pathNode, PathHandler handler);
 
+		public virtual float SurfaceArea()
+		{
+			return 0f;
+		}
+
+		public virtual Vector3 RandomPointOnSurface()
+		{
+			return (Vector3)this.position;
+		}
+
+		public virtual int GetGizmoHashCode()
+		{
+			return this.position.GetHashCode() ^ (int)(19U * this.Penalty) ^ (int)(41U * this.flags);
+		}
+
 		public virtual void SerializeNode(GraphSerializationContext ctx)
 		{
 			ctx.writer.Write(this.Penalty);
@@ -273,6 +237,7 @@ namespace Pathfinding
 		{
 			this.Penalty = ctx.reader.ReadUInt32();
 			this.Flags = ctx.reader.ReadUInt32();
+			this.GraphIndex = ctx.graphIndex;
 		}
 
 		public virtual void SerializeReferences(GraphSerializationContext ctx)

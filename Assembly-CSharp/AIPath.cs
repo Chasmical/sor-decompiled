@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using Pathfinding;
+using Pathfinding.Util;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-[AddComponentMenu("Pathfinding/AI/AIPath (generic)")]
+[AddComponentMenu("Pathfinding/AI/AIPath (2D,3D)")]
+[HelpURL("http://arongranberg.com/astar/docs/class_a_i_path.php")]
 [RequireComponent(typeof(Seeker))]
-public class AIPath : MonoBehaviour
+public class AIPath : AIBase
 {
 	public float repathRate = 0.5f;
 
@@ -18,95 +20,74 @@ public class AIPath : MonoBehaviour
 
 	public float speed = 3f;
 
-	public float turningSpeed = 5f;
+	[FormerlySerializedAs("turningSpeed")]
+	public float rotationSpeed = 360f;
 
 	public float slowdownDistance = 0.6f;
 
 	public float pickNextWaypointDist = 2f;
 
-	public float forwardLook = 1f;
-
 	public float endReachedDistance = 0.2f;
 
-	public bool closestOnPathCheck = true;
-
-	protected float minMoveScale = 0.05f;
-
-	protected Seeker seeker;
-
-	protected Transform tr;
+	public bool alwaysDrawGizmos;
 
 	protected float lastRepath = -9999f;
 
 	protected Path path;
 
-	protected CharacterController controller;
-
-	protected NavmeshController navController;
-
-	protected Rigidbody rigid;
-
-	protected int currentWaypointIndex;
-
-	protected bool targetReached;
+	protected PathInterpolator interpolator = new PathInterpolator();
 
 	protected bool canSearchAgain = true;
-
-	protected Vector3 lastFoundWaypointPosition;
-
-	protected float lastFoundWaypointTime = -9999f;
 
 	private bool startHasRun;
 
 	protected Vector3 targetPoint;
 
-	protected Vector3 targetDirection;
+	protected Vector3 velocity;
 
-	public bool TargetReached
+	public bool TargetReached { get; protected set; }
+
+	[Obsolete("This field has been renamed to #rotationSpeed and is now in degrees per second instead of a damping factor")]
+	public float turningSpeed
 	{
 		get
 		{
-			return this.targetReached;
+			return this.rotationSpeed / 90f;
 		}
-	}
-
-	protected virtual void Awake()
-	{
-		this.seeker = base.GetComponent<Seeker>();
-		this.tr = base.transform;
-		this.controller = base.GetComponent<CharacterController>();
-		this.navController = base.GetComponent<NavmeshController>();
-		this.rigid = base.GetComponent<Rigidbody>();
+		set
+		{
+			this.rotationSpeed = value * 90f;
+		}
 	}
 
 	protected virtual void Start()
 	{
 		this.startHasRun = true;
-		this.OnEnable();
+		this.Init();
 	}
 
 	protected virtual void OnEnable()
 	{
-		this.lastRepath = -9999f;
-		this.canSearchAgain = true;
-		this.lastFoundWaypointPosition = this.GetFeetPosition();
+		Seeker seeker = this.seeker;
+		seeker.pathCallback = (OnPathDelegate)Delegate.Combine(seeker.pathCallback, new OnPathDelegate(this.OnPathComplete));
+		this.Init();
+	}
+
+	private void Init()
+	{
 		if (this.startHasRun)
 		{
-			Seeker seeker = this.seeker;
-			seeker.pathCallback = (OnPathDelegate)Delegate.Combine(seeker.pathCallback, new OnPathDelegate(this.OnPathComplete));
+			this.lastRepath = float.NegativeInfinity;
 			base.StartCoroutine(this.RepeatTrySearchPath());
 		}
 	}
 
 	public void OnDisable()
 	{
-		if (this.seeker != null && !this.seeker.IsDone())
-		{
-			this.seeker.GetCurrentPath().Error();
-		}
+		this.seeker.CancelCurrentPathRequest(true);
 		if (this.path != null)
 		{
-			this.path.Release(this);
+			this.path.Release(this, false);
 		}
 		this.path = null;
 		Seeker seeker = this.seeker;
@@ -117,8 +98,7 @@ public class AIPath : MonoBehaviour
 	{
 		for (;;)
 		{
-			float v = this.TrySearchPath();
-			yield return new WaitForSeconds(v);
+			yield return new WaitForSeconds(this.TrySearchPath());
 		}
 		yield break;
 	}
@@ -161,164 +141,92 @@ public class AIPath : MonoBehaviour
 		abpath.Claim(this);
 		if (abpath.error)
 		{
-			abpath.Release(this);
+			abpath.Release(this, false);
 			return;
 		}
 		if (this.path != null)
 		{
-			this.path.Release(this);
+			this.path.Release(this, false);
 		}
 		this.path = abpath;
-		this.currentWaypointIndex = 0;
-		this.targetReached = false;
-		if (this.closestOnPathCheck)
+		if (this.path.vectorPath.Count == 1)
 		{
-			Vector3 vector = ((Time.time - this.lastFoundWaypointTime >= 0.3f) ? abpath.originalStartPoint : this.lastFoundWaypointPosition);
-			Vector3 feetPosition = this.GetFeetPosition();
-			Vector3 vector2 = feetPosition - vector;
-			float magnitude = vector2.magnitude;
-			vector2 /= magnitude;
-			int num = (int)(magnitude / this.pickNextWaypointDist);
-			for (int i = 0; i <= num; i++)
-			{
-				this.CalculateVelocity(vector);
-				vector += vector2;
-			}
+			this.path.vectorPath.Add(this.path.vectorPath[0]);
 		}
+		this.interpolator.SetPath(this.path.vectorPath);
+		ITransformedGraph transformedGraph = AstarData.GetGraph(this.path.path[0]) as ITransformedGraph;
+		this.movementPlane = ((transformedGraph == null) ? GraphTransform.identityTransform : transformedGraph.transform);
+		this.TargetReached = false;
+		this.interpolator.MoveToLocallyClosestPoint((this.GetFeetPosition() + abpath.originalStartPoint) * 0.5f, true, true);
+		this.interpolator.MoveToLocallyClosestPoint(this.GetFeetPosition(), true, true);
 	}
 
 	public virtual Vector3 GetFeetPosition()
 	{
-		if (this.controller != null)
+		if (this.controller != null && this.controller.enabled)
 		{
-			return this.tr.position - Vector3.up * this.controller.height * 0.5f;
+			return this.tr.TransformPoint(this.controller.center) - Vector3.up * this.controller.height * 0.5f;
 		}
 		return this.tr.position;
 	}
 
-	public virtual void Update()
+	protected override void MovementUpdate(float deltaTime)
 	{
 		if (!this.canMove)
 		{
 			return;
 		}
-		Vector3 vector = this.CalculateVelocity(this.GetFeetPosition());
-		this.RotateTowards(this.targetDirection);
-		if (!(this.navController != null))
+		if (!this.interpolator.valid)
 		{
-			if (this.controller != null)
+			this.velocity2D = Vector3.zero;
+		}
+		else
+		{
+			Vector3 position = this.tr.position;
+			this.interpolator.MoveToLocallyClosestPoint(position, true, false);
+			this.interpolator.MoveToCircleIntersection2D(position, this.pickNextWaypointDist, this.movementPlane);
+			this.targetPoint = this.interpolator.position;
+			Vector2 vector = this.movementPlane.ToPlane(this.targetPoint - position);
+			float num = vector.magnitude + this.interpolator.remainingDistance;
+			float num2 = ((this.slowdownDistance <= 0f) ? 1f : (num / this.slowdownDistance));
+			float num3 = this.speed / 0.4f;
+			this.velocity2D += MovementUtilities.CalculateAccelerationToReachPoint(vector, vector.normalized * this.speed, this.velocity2D, num3, this.speed) * deltaTime;
+			this.velocity2D = MovementUtilities.ClampVelocity(this.velocity2D, this.speed, num2, true, this.movementPlane.ToPlane((!this.rotationIn2D) ? this.tr.forward : this.tr.up));
+			base.ApplyGravity(deltaTime);
+			if (num <= this.endReachedDistance && !this.TargetReached)
 			{
-				this.controller.SimpleMove(vector);
+				this.TargetReached = true;
+				this.OnTargetReached();
 			}
-			else if (this.rigid != null)
-			{
-				this.rigid.AddForce(vector);
-			}
-			else
-			{
-				base.transform.Translate(vector * Time.deltaTime, Space.World);
-			}
+			float num4 = this.rotationSpeed * Mathf.Clamp01((Mathf.Sqrt(num2) - 0.3f) / 0.7f);
+			this.RotateTowards(this.velocity2D, num4 * deltaTime);
+			Vector2 vector2 = base.CalculateDeltaToMoveThisFrame(this.movementPlane.ToPlane(position), num, deltaTime);
+			base.Move(position, this.movementPlane.ToWorld(vector2, this.verticalVelocity * deltaTime));
+			this.velocity = this.movementPlane.ToWorld(this.velocity2D, this.verticalVelocity);
 		}
 	}
 
-	protected float XZSqrMagnitude(Vector3 a, Vector3 b)
+	[Obsolete("Only exists for compatibility reasons.")]
+	public Vector3 targetDirection
 	{
-		float num = b.x - a.x;
-		float num2 = b.z - a.z;
-		return num * num + num2 * num2;
+		get
+		{
+			return (this.targetPoint - this.tr.position).normalized;
+		}
 	}
 
-	protected Vector3 CalculateVelocity(Vector3 currentPosition)
+	[Obsolete("This method no longer calculates the velocity. Use the velocity property instead")]
+	public Vector3 CalculateVelocity(Vector3 position)
 	{
-		if (this.path == null || this.path.vectorPath == null || this.path.vectorPath.Count == 0)
-		{
-			return Vector3.zero;
-		}
-		List<Vector3> vectorPath = this.path.vectorPath;
-		if (vectorPath.Count == 1)
-		{
-			vectorPath.Insert(0, currentPosition);
-		}
-		if (this.currentWaypointIndex >= vectorPath.Count)
-		{
-			this.currentWaypointIndex = vectorPath.Count - 1;
-		}
-		if (this.currentWaypointIndex <= 1)
-		{
-			this.currentWaypointIndex = 1;
-		}
-		while (this.currentWaypointIndex < vectorPath.Count - 1)
-		{
-			float num = this.XZSqrMagnitude(vectorPath[this.currentWaypointIndex], currentPosition);
-			if (num < this.pickNextWaypointDist * this.pickNextWaypointDist)
-			{
-				this.lastFoundWaypointPosition = currentPosition;
-				this.lastFoundWaypointTime = Time.time;
-				this.currentWaypointIndex++;
-			}
-			else
-			{
-				IL_00FB:
-				Vector3 vector = vectorPath[this.currentWaypointIndex] - vectorPath[this.currentWaypointIndex - 1];
-				Vector3 vector2 = this.CalculateTargetPoint(currentPosition, vectorPath[this.currentWaypointIndex - 1], vectorPath[this.currentWaypointIndex]);
-				vector = vector2 - currentPosition;
-				vector.y = 0f;
-				float magnitude = vector.magnitude;
-				float num2 = Mathf.Clamp01(magnitude / this.slowdownDistance);
-				this.targetDirection = vector;
-				this.targetPoint = vector2;
-				if (this.currentWaypointIndex == vectorPath.Count - 1 && magnitude <= this.endReachedDistance)
-				{
-					if (!this.targetReached)
-					{
-						this.targetReached = true;
-						this.OnTargetReached();
-					}
-					return Vector3.zero;
-				}
-				Vector3 forward = this.tr.forward;
-				float num3 = Vector3.Dot(vector.normalized, forward);
-				float num4 = this.speed * Mathf.Max(num3, this.minMoveScale) * num2;
-				if (Time.deltaTime > 0f)
-				{
-					num4 = Mathf.Clamp(num4, 0f, magnitude / (Time.deltaTime * 2f));
-				}
-				return forward * num4;
-			}
-		}
-		goto IL_00FB;
+		return this.velocity;
 	}
 
-	protected virtual void RotateTowards(Vector3 dir)
+	protected override int OnUpgradeSerializedData(int version)
 	{
-		if (dir == Vector3.zero)
+		if (version < 1)
 		{
-			return;
+			this.rotationSpeed *= 90f;
 		}
-		Quaternion quaternion = this.tr.rotation;
-		Quaternion quaternion2 = Quaternion.LookRotation(dir);
-		Vector3 eulerAngles = Quaternion.Slerp(quaternion, quaternion2, this.turningSpeed * Time.deltaTime).eulerAngles;
-		eulerAngles.z = 0f;
-		eulerAngles.x = 0f;
-		quaternion = Quaternion.Euler(eulerAngles);
-		this.tr.rotation = quaternion;
-	}
-
-	protected Vector3 CalculateTargetPoint(Vector3 p, Vector3 a, Vector3 b)
-	{
-		a.y = p.y;
-		b.y = p.y;
-		float magnitude = (a - b).magnitude;
-		if (magnitude == 0f)
-		{
-			return a;
-		}
-		float num = AstarMath.Clamp01(AstarMath.NearestPointFactor(a, b, p));
-		Vector3 vector = (b - a) * num + a;
-		float magnitude2 = (vector - p).magnitude;
-		float num2 = Mathf.Clamp(this.forwardLook - magnitude2, 0f, this.forwardLook);
-		float num3 = num2 / magnitude;
-		num3 = Mathf.Clamp(num3 + num, 0f, 1f);
-		return (b - a) * num3 + a;
+		return 1;
 	}
 }

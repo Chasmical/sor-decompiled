@@ -1,66 +1,61 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pathfinding
 {
 	[AddComponentMenu("Pathfinding/GraphUpdateScene")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_graph_update_scene.php")]
 	public class GraphUpdateScene : GraphModifier
 	{
 		public Vector3[] points;
 
 		private Vector3[] convexPoints;
 
-		[HideInInspector]
 		public bool convex = true;
 
-		[HideInInspector]
 		public float minBoundsHeight = 1f;
 
-		[HideInInspector]
 		public int penaltyDelta;
 
-		[HideInInspector]
 		public bool modifyWalkability;
 
-		[HideInInspector]
 		public bool setWalkability;
 
-		[HideInInspector]
 		public bool applyOnStart = true;
 
-		[HideInInspector]
 		public bool applyOnScan = true;
 
-		[HideInInspector]
-		public bool useWorldSpace;
-
-		[HideInInspector]
 		public bool updatePhysics;
 
-		[HideInInspector]
 		public bool resetPenaltyOnPhysics = true;
 
-		[HideInInspector]
 		public bool updateErosion = true;
 
-		[HideInInspector]
-		public bool lockToY;
-
-		[HideInInspector]
-		public float lockToYValue;
-
-		[HideInInspector]
 		public bool modifyTag;
 
-		[HideInInspector]
 		public int setTag;
+
+		[HideInInspector]
+		public bool legacyMode;
 
 		private int setTagInvert;
 
 		private bool firstApplied;
 
+		[SerializeField]
+		private int serializedVersion;
+
+		[FormerlySerializedAs("useWorldSpace")]
+		[SerializeField]
+		private bool legacyUseWorldSpace;
+
 		public void Start()
 		{
+			if (!Application.isPlaying)
+			{
+				return;
+			}
 			if (!this.firstApplied && this.applyOnStart)
 			{
 				this.Apply();
@@ -93,138 +88,108 @@ namespace Pathfinding
 
 		public void RecalcConvex()
 		{
-			if (this.convex)
-			{
-				this.convexPoints = Polygon.ConvexHull(this.points);
-			}
-			else
-			{
-				this.convexPoints = null;
-			}
+			this.convexPoints = ((!this.convex) ? null : Polygon.ConvexHullXZ(this.points));
 		}
 
-		public void ToggleUseWorldSpace()
+		[Obsolete("World space can no longer be used as it does not work well with rotated graphs. Use transform.InverseTransformPoint to transform points to local space.", true)]
+		private void ToggleUseWorldSpace()
 		{
-			this.useWorldSpace = !this.useWorldSpace;
-			if (this.points == null)
-			{
-				return;
-			}
-			this.convexPoints = null;
-			Matrix4x4 matrix4x = ((!this.useWorldSpace) ? base.transform.worldToLocalMatrix : base.transform.localToWorldMatrix);
-			for (int i = 0; i < this.points.Length; i++)
-			{
-				this.points[i] = matrix4x.MultiplyPoint3x4(this.points[i]);
-			}
 		}
 
+		[Obsolete("The Y coordinate is no longer important. Use the position of the object instead", true)]
 		public void LockToY()
 		{
-			if (this.points == null)
-			{
-				return;
-			}
-			for (int i = 0; i < this.points.Length; i++)
-			{
-				this.points[i].z = this.lockToYValue;
-			}
-		}
-
-		public void Apply(AstarPath active)
-		{
-			if (this.applyOnScan)
-			{
-				this.Apply();
-			}
 		}
 
 		public Bounds GetBounds()
 		{
-			Bounds bounds;
 			if (this.points == null || this.points.Length == 0)
 			{
-				if (base.GetComponent<Collider2D>() != null)
+				Collider component = base.GetComponent<Collider>();
+				Collider2D component2 = base.GetComponent<Collider2D>();
+				Renderer component3 = base.GetComponent<Renderer>();
+				Bounds bounds;
+				if (component != null)
 				{
-					bounds = base.GetComponent<Collider2D>().bounds;
-					bounds.size = new Vector3(bounds.size.x, bounds.size.y, 300f);
+					bounds = component.bounds;
+				}
+				else if (component2 != null)
+				{
+					bounds = component2.bounds;
+					bounds.size = new Vector3(bounds.size.x, bounds.size.y, Mathf.Max(bounds.size.z, 300f));
 				}
 				else
 				{
-					if (!(base.GetComponent<Renderer>() != null))
+					if (!(component3 != null))
 					{
 						return new Bounds(Vector3.zero, Vector3.zero);
 					}
-					bounds = base.GetComponent<Renderer>().bounds;
+					bounds = component3.bounds;
 				}
-			}
-			else
-			{
-				Matrix4x4 matrix4x = Matrix4x4.identity;
-				if (!this.useWorldSpace)
+				if (this.legacyMode && bounds.size.y < this.minBoundsHeight)
 				{
-					matrix4x = base.transform.localToWorldMatrix;
+					bounds.size = new Vector3(bounds.size.x, this.minBoundsHeight, bounds.size.z);
 				}
-				Vector3 vector = matrix4x.MultiplyPoint3x4(this.points[0]);
-				Vector3 vector2 = matrix4x.MultiplyPoint3x4(this.points[0]);
-				for (int i = 0; i < this.points.Length; i++)
-				{
-					Vector3 vector3 = matrix4x.MultiplyPoint3x4(this.points[i]);
-					vector = Vector3.Min(vector, vector3);
-					vector2 = Vector3.Max(vector2, vector3);
-				}
-				bounds = new Bounds((vector + vector2) * 0.5f, vector2 - vector);
+				return bounds;
 			}
-			bounds.size = new Vector3(bounds.size.x, bounds.size.y, 300f);
-			return bounds;
+			return GraphUpdateShape.GetBounds((!this.convex) ? this.points : this.convexPoints, (!this.legacyMode || !this.legacyUseWorldSpace) ? base.transform.localToWorldMatrix : Matrix4x4.identity, this.minBoundsHeight);
 		}
 
 		public void Apply()
 		{
 			if (AstarPath.active == null)
 			{
-				Debug.LogError("There is no AstarPath object in the scene");
+				Debug.LogError("There is no AstarPath object in the scene", this);
 				return;
 			}
 			GraphUpdateObject graphUpdateObject;
 			if (this.points == null || this.points.Length == 0)
 			{
-				Bounds bounds;
-				if (base.GetComponent<Collider2D>() != null)
+				PolygonCollider2D component = base.GetComponent<PolygonCollider2D>();
+				if (component != null)
 				{
-					bounds = base.GetComponent<Collider2D>().bounds;
-					bounds.size = new Vector3(bounds.size.x, bounds.size.y, 300f);
+					Vector2[] array = component.points;
+					Vector3[] array2 = new Vector3[array.Length];
+					for (int i = 0; i < array2.Length; i++)
+					{
+						Vector2 vector = array[i] + component.offset;
+						array2[i] = new Vector3(vector.x, 0f, vector.y);
+					}
+					Matrix4x4 matrix4x = base.transform.localToWorldMatrix * Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(-90f, 0f, 0f), Vector3.one);
+					GraphUpdateShape graphUpdateShape = new GraphUpdateShape(this.points, this.convex, matrix4x, this.minBoundsHeight);
+					graphUpdateObject = new GraphUpdateObject(this.GetBounds());
+					graphUpdateObject.shape = graphUpdateShape;
 				}
 				else
 				{
-					if (!(base.GetComponent<Renderer>() != null))
+					Bounds bounds = this.GetBounds();
+					if (bounds.center == Vector3.zero && bounds.size == Vector3.zero)
 					{
-						Debug.LogWarning("Cannot apply GraphUpdateScene, no points defined and no renderer or collider attached");
+						Debug.LogError("Cannot apply GraphUpdateScene, no points defined and no renderer or collider attached", this);
 						return;
 					}
-					bounds = base.GetComponent<Renderer>().bounds;
+					graphUpdateObject = new GraphUpdateObject(bounds);
 				}
-				bounds.size = new Vector3(bounds.size.x, bounds.size.y, 300f);
-				graphUpdateObject = new GraphUpdateObject(bounds);
 			}
 			else
 			{
-				GraphUpdateShape graphUpdateShape = new GraphUpdateShape();
-				graphUpdateShape.convex = this.convex;
-				Vector3[] array = this.points;
-				if (!this.useWorldSpace)
+				GraphUpdateShape graphUpdateShape2;
+				if (this.legacyMode && !this.legacyUseWorldSpace)
 				{
-					array = new Vector3[this.points.Length];
-					Matrix4x4 localToWorldMatrix = base.transform.localToWorldMatrix;
-					for (int i = 0; i < array.Length; i++)
+					Vector3[] array3 = new Vector3[this.points.Length];
+					for (int j = 0; j < this.points.Length; j++)
 					{
-						array[i] = localToWorldMatrix.MultiplyPoint3x4(this.points[i]);
+						array3[j] = base.transform.TransformPoint(this.points[j]);
 					}
+					graphUpdateShape2 = new GraphUpdateShape(array3, this.convex, Matrix4x4.identity, this.minBoundsHeight);
 				}
-				graphUpdateShape.points = array;
-				Bounds bounds2 = graphUpdateShape.GetBounds();
-				bounds2.size = new Vector3(bounds2.size.x, bounds2.size.y, 300f);
+				else
+				{
+					graphUpdateShape2 = new GraphUpdateShape(this.points, this.convex, (!this.legacyMode || !this.legacyUseWorldSpace) ? base.transform.localToWorldMatrix : Matrix4x4.identity, this.minBoundsHeight);
+				}
+				Bounds bounds2 = graphUpdateShape2.GetBounds();
 				graphUpdateObject = new GraphUpdateObject(bounds2);
-				graphUpdateObject.shape = graphUpdateShape;
+				graphUpdateObject.shape = graphUpdateShape2;
 			}
 			this.firstApplied = true;
 			graphUpdateObject.modifyWalkability = this.modifyWalkability;
@@ -238,17 +203,17 @@ namespace Pathfinding
 			AstarPath.active.UpdateGraphs(graphUpdateObject);
 		}
 
-		public void OnDrawGizmos()
+		private void OnDrawGizmos()
 		{
 			this.OnDrawGizmos(false);
 		}
 
-		public void OnDrawGizmosSelected()
+		private void OnDrawGizmosSelected()
 		{
 			this.OnDrawGizmos(true);
 		}
 
-		public void OnDrawGizmos(bool selected)
+		private void OnDrawGizmos(bool selected)
 		{
 			Color color = ((!selected) ? new Color(0.8901961f, 0.23921569f, 0.08627451f, 0.9f) : new Color(0.8901961f, 0.23921569f, 0.08627451f, 1f));
 			if (selected)
@@ -267,7 +232,7 @@ namespace Pathfinding
 				color.a *= 0.5f;
 			}
 			Gizmos.color = color;
-			Matrix4x4 matrix4x = ((!this.useWorldSpace) ? base.transform.localToWorldMatrix : Matrix4x4.identity);
+			Matrix4x4 matrix4x = ((!this.legacyMode || !this.legacyUseWorldSpace) ? base.transform.localToWorldMatrix : Matrix4x4.identity);
 			if (this.convex)
 			{
 				color.r -= 0.1f;
@@ -294,6 +259,62 @@ namespace Pathfinding
 					Gizmos.DrawLine(matrix4x.MultiplyPoint3x4(this.convexPoints[j]), matrix4x.MultiplyPoint3x4(this.convexPoints[(j + 1) % this.convexPoints.Length]));
 				}
 			}
+			Vector3[] array = ((!this.convex) ? this.points : this.convexPoints);
+			if (selected && array != null && array.Length > 0)
+			{
+				Gizmos.color = new Color(1f, 1f, 1f, 0.2f);
+				float num = array[0].y;
+				float num2 = array[0].y;
+				for (int k = 0; k < array.Length; k++)
+				{
+					num = Mathf.Min(num, array[k].y);
+					num2 = Mathf.Max(num2, array[k].y);
+				}
+				float num3 = Mathf.Max(this.minBoundsHeight - (num2 - num), 0f) * 0.5f;
+				num -= num3;
+				num2 += num3;
+				for (int l = 0; l < array.Length; l++)
+				{
+					int num4 = (l + 1) % array.Length;
+					Vector3 vector = matrix4x.MultiplyPoint3x4(array[l] + Vector3.up * (num - array[l].y));
+					Vector3 vector2 = matrix4x.MultiplyPoint3x4(array[l] + Vector3.up * (num2 - array[l].y));
+					Vector3 vector3 = matrix4x.MultiplyPoint3x4(array[num4] + Vector3.up * (num - array[num4].y));
+					Vector3 vector4 = matrix4x.MultiplyPoint3x4(array[num4] + Vector3.up * (num2 - array[num4].y));
+					Gizmos.DrawLine(vector, vector2);
+					Gizmos.DrawLine(vector, vector3);
+					Gizmos.DrawLine(vector2, vector4);
+				}
+			}
+		}
+
+		public void DisableLegacyMode()
+		{
+			if (this.legacyMode)
+			{
+				this.legacyMode = false;
+				if (this.legacyUseWorldSpace)
+				{
+					this.legacyUseWorldSpace = false;
+					for (int i = 0; i < this.points.Length; i++)
+					{
+						this.points[i] = base.transform.InverseTransformPoint(this.points[i]);
+					}
+					this.RecalcConvex();
+				}
+			}
+		}
+
+		protected override void Awake()
+		{
+			if (this.serializedVersion == 0)
+			{
+				if (this.points != null && this.points.Length > 0)
+				{
+					this.legacyMode = true;
+				}
+				this.serializedVersion = 1;
+			}
+			base.Awake();
 		}
 	}
 }

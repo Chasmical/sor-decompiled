@@ -4,14 +4,19 @@ namespace Pathfinding
 {
 	public struct Progress
 	{
-		public float progress;
+		public readonly float progress;
 
-		public string description;
+		public readonly string description;
 
 		public Progress(float p, string d)
 		{
 			this.progress = p;
 			this.description = d;
+		}
+
+		public override string ToString()
+		{
+			return this.progress.ToString("0.0") + " " + this.description;
 		}
 	}
 }

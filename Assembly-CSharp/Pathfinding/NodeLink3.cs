@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using Pathfinding.Util;
 using UnityEngine;
 
 namespace Pathfinding
 {
 	[AddComponentMenu("Pathfinding/Link3")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_node_link3.php")]
 	public class NodeLink3 : GraphModifier
 	{
 		protected static Dictionary<GraphNode, NodeLink3> reference = new Dictionary<GraphNode, NodeLink3>();
@@ -80,7 +82,7 @@ namespace Pathfinding
 			}
 			else
 			{
-				AstarPath.active.AddWorkItem(new AstarPath.AstarWorkItem(delegate(bool force)
+				AstarPath.active.AddWorkItem(new AstarWorkItem(delegate(bool force)
 				{
 					this.InternalOnPostScan();
 					return true;
@@ -90,13 +92,13 @@ namespace Pathfinding
 
 		public void InternalOnPostScan()
 		{
-			if (AstarPath.active.astarData.pointGraph == null)
+			if (AstarPath.active.data.pointGraph == null)
 			{
-				AstarPath.active.astarData.AddGraph(new PointGraph());
+				AstarPath.active.data.AddGraph(typeof(PointGraph));
 			}
-			this.startNode = AstarPath.active.astarData.pointGraph.AddNode<NodeLink3Node>(new NodeLink3Node(AstarPath.active), (Int3)this.StartTransform.position);
+			this.startNode = AstarPath.active.data.pointGraph.AddNode<NodeLink3Node>(new NodeLink3Node(AstarPath.active), (Int3)this.StartTransform.position);
 			this.startNode.link = this;
-			this.endNode = AstarPath.active.astarData.pointGraph.AddNode<NodeLink3Node>(new NodeLink3Node(AstarPath.active), (Int3)this.EndTransform.position);
+			this.endNode = AstarPath.active.data.pointGraph.AddNode<NodeLink3Node>(new NodeLink3Node(AstarPath.active), (Int3)this.EndTransform.position);
 			this.endNode.link = this;
 			this.connectedNode1 = null;
 			this.connectedNode2 = null;
@@ -138,7 +140,7 @@ namespace Pathfinding
 		protected override void OnEnable()
 		{
 			base.OnEnable();
-			if (AstarPath.active != null && AstarPath.active.astarData != null && AstarPath.active.astarData.pointGraph != null)
+			if (Application.isPlaying && AstarPath.active != null && AstarPath.active.data != null && AstarPath.active.data.pointGraph != null)
 			{
 				this.OnGraphsPostUpdate();
 			}
@@ -198,7 +200,7 @@ namespace Pathfinding
 			NNInfo nearest = AstarPath.active.GetNearest(this.StartTransform.position, none);
 			flag &= nearest.node == this.connectedNode1 && nearest.node != null;
 			this.connectedNode1 = nearest.node as MeshNode;
-			this.clamped1 = nearest.clampedPosition;
+			this.clamped1 = nearest.position;
 			if (this.connectedNode1 != null)
 			{
 				Debug.DrawRay((Vector3)this.connectedNode1.position, Vector3.up * 5f, Color.red);
@@ -206,7 +208,7 @@ namespace Pathfinding
 			NNInfo nearest2 = AstarPath.active.GetNearest(this.EndTransform.position, none);
 			flag &= nearest2.node == this.connectedNode2 && nearest2.node != null;
 			this.connectedNode2 = nearest2.node as MeshNode;
-			this.clamped2 = nearest2.clampedPosition;
+			this.clamped2 = nearest2.position;
 			if (this.connectedNode2 != null)
 			{
 				Debug.DrawRay((Vector3)this.connectedNode2.position, Vector3.up * 5f, Color.cyan);
@@ -243,8 +245,8 @@ namespace Pathfinding
 							{
 								float num2 = 0f;
 								float num3 = 1f;
-								num3 = Math.Min(num3, AstarMath.NearestPointFactor(vertex, vertex2, vertex3));
-								num2 = Math.Max(num2, AstarMath.NearestPointFactor(vertex, vertex2, vertex4));
+								num3 = Math.Min(num3, VectorMath.ClosestPointOnLineFactor(vertex, vertex2, vertex3));
+								num2 = Math.Max(num2, VectorMath.ClosestPointOnLineFactor(vertex, vertex2, vertex4));
 								if (num3 >= num2)
 								{
 									Vector3 vector = (Vector3)(vertex2 - vertex) * num2 + (Vector3)vertex;
@@ -261,48 +263,13 @@ namespace Pathfinding
 								}
 								Debug.LogError(string.Concat(new object[]
 								{
-									"Wait wut!? ", num2, " ", num3, " ", vertex, " ", vertex2, " ", vertex3,
-									" ", vertex4, "\nTODO, fix this error"
+									"Something went wrong! ", num2, " ", num3, " ", vertex, " ", vertex2, " ", vertex3,
+									" ", vertex4, "\nTODO, how can this happen?"
 								}));
 							}
 						}
 					}
 				}
-			}
-		}
-
-		private void DrawCircle(Vector3 o, float r, int detail, Color col)
-		{
-			Vector3 vector = new Vector3(Mathf.Cos(0f) * r, 0f, Mathf.Sin(0f) * r) + o;
-			Gizmos.color = col;
-			for (int i = 0; i <= detail; i++)
-			{
-				float num = (float)i * 3.1415927f * 2f / (float)detail;
-				Vector3 vector2 = new Vector3(Mathf.Cos(num) * r, 0f, Mathf.Sin(num) * r) + o;
-				Gizmos.DrawLine(vector, vector2);
-				vector = vector2;
-			}
-		}
-
-		private void DrawGizmoBezier(Vector3 p1, Vector3 p2)
-		{
-			Vector3 vector = p2 - p1;
-			if (vector == Vector3.zero)
-			{
-				return;
-			}
-			Vector3 vector2 = Vector3.Cross(Vector3.up, vector);
-			Vector3 vector3 = Vector3.Cross(vector, vector2).normalized;
-			vector3 *= vector.magnitude * 0.1f;
-			Vector3 vector4 = p1 + vector3;
-			Vector3 vector5 = p2 + vector3;
-			Vector3 vector6 = p1;
-			for (int i = 1; i <= 20; i++)
-			{
-				float num = (float)i / 20f;
-				Vector3 vector7 = AstarMath.CubicBezier(p1, vector4, vector5, p2, num);
-				Gizmos.DrawLine(vector6, vector7);
-				vector6 = vector7;
 			}
 		}
 
@@ -321,21 +288,20 @@ namespace Pathfinding
 			Color color = ((!selected) ? NodeLink3.GizmosColor : NodeLink3.GizmosColorSelected);
 			if (this.StartTransform != null)
 			{
-				this.DrawCircle(this.StartTransform.position, 0.4f, 10, color);
+				Draw.Gizmos.CircleXZ(this.StartTransform.position, 0.4f, color, 0f, 6.2831855f, 10);
 			}
 			if (this.EndTransform != null)
 			{
-				this.DrawCircle(this.EndTransform.position, 0.4f, 10, color);
+				Draw.Gizmos.CircleXZ(this.EndTransform.position, 0.4f, color, 0f, 6.2831855f, 10);
 			}
 			if (this.StartTransform != null && this.EndTransform != null)
 			{
-				Gizmos.color = color;
-				this.DrawGizmoBezier(this.StartTransform.position, this.EndTransform.position);
+				Draw.Gizmos.Bezier(this.StartTransform.position, this.EndTransform.position, color);
 				if (selected)
 				{
 					Vector3 normalized = Vector3.Cross(Vector3.up, this.EndTransform.position - this.StartTransform.position).normalized;
-					this.DrawGizmoBezier(this.StartTransform.position + normalized * 0.1f, this.EndTransform.position + normalized * 0.1f);
-					this.DrawGizmoBezier(this.StartTransform.position - normalized * 0.1f, this.EndTransform.position - normalized * 0.1f);
+					Draw.Gizmos.Bezier(this.StartTransform.position + normalized * 0.1f, this.EndTransform.position + normalized * 0.1f, color);
+					Draw.Gizmos.Bezier(this.StartTransform.position - normalized * 0.1f, this.EndTransform.position - normalized * 0.1f, color);
 				}
 			}
 		}

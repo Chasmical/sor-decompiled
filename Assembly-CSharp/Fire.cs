@@ -411,6 +411,10 @@ public class Fire : PlayfieldObject
 			{
 				return;
 			}
+			if (objectReal.spr == null)
+			{
+				return;
+			}
 			if (objectReal.spr.GetComponent<MeshRenderer>().enabled && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && objectReal.destroyedByFire == null && !objectReal.fireProof && objectReal.movingObject)
 			{
 				Fire fire = this.gc.spawnerMain.SpawnFire(this, objectReal.go);

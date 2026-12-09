@@ -4,15 +4,9 @@ namespace Pathfinding
 {
 	public interface IPathModifier
 	{
-		int Priority { get; set; }
+		int Order { get; }
 
-		ModifierData input { get; }
-
-		ModifierData output { get; }
-
-		void ApplyOriginal(Path p);
-
-		void Apply(Path p, ModifierData source);
+		void Apply(Path p);
 
 		void PreProcess(Path p);
 	}

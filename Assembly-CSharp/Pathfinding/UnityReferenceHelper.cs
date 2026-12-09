@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Pathfinding
 {
 	[ExecuteInEditMode]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_unity_reference_helper.php")]
 	public class UnityReferenceHelper : MonoBehaviour
 	{
 		[HideInInspector]
@@ -23,7 +24,7 @@ namespace Pathfinding
 
 		public void Reset()
 		{
-			if (this.guid == null || this.guid == string.Empty)
+			if (string.IsNullOrEmpty(this.guid))
 			{
 				this.guid = Pathfinding.Util.Guid.NewGuid().ToString();
 				Debug.Log("Created new GUID - " + this.guid);

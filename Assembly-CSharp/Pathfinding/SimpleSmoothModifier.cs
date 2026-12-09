@@ -7,48 +7,45 @@ namespace Pathfinding
 {
 	[Serializable]
 	[AddComponentMenu("Pathfinding/Modifiers/Simple Smooth")]
+	[HelpURL("http://arongranberg.com/astar/docs/class_pathfinding_1_1_simple_smooth_modifier.php")]
+	[RequireComponent(typeof(Seeker))]
 	public class SimpleSmoothModifier : MonoModifier
 	{
 		public SimpleSmoothModifier.SmoothType smoothType;
 
+		[Tooltip("The number of times to subdivide (divide in half) the path segments. [0...inf] (recommended [1...10])")]
 		public int subdivisions = 2;
 
+		[Tooltip("Number of times to apply smoothing")]
 		public int iterations = 2;
 
+		[Tooltip("Determines how much smoothing to apply in each smooth iteration. 0.5 usually produces the nicest looking curves")]
 		public float strength = 0.5f;
 
+		[Tooltip("Toggle to divide all lines in equal length segments")]
 		public bool uniformLength = true;
 
+		[Tooltip("The length of each segment in the smoothed path. A high value yields rough paths and low value yields very smooth paths, but is slower")]
 		public float maxSegmentLength = 2f;
 
+		[Tooltip("Length factor of the bezier curves' tangents")]
 		public float bezierTangentLength = 0.4f;
 
+		[Tooltip("Offset to apply in each smoothing iteration when using Offset Simple")]
 		public float offset = 0.2f;
 
+		[Tooltip("How much to smooth the path. A higher value will give a smoother path, but might take the character far off the optimal path.")]
 		public float factor = 0.1f;
 
-		public override ModifierData input
+		public override int Order
 		{
 			get
 			{
-				return ModifierData.All;
+				return 50;
 			}
 		}
 
-		public override ModifierData output
-		{
-			get
-			{
-				ModifierData modifierData = ModifierData.VectorPath;
-				if (this.iterations == 0 && this.smoothType == SimpleSmoothModifier.SmoothType.Simple && !this.uniformLength)
-				{
-					modifierData |= ModifierData.StrictVectorPath;
-				}
-				return modifierData;
-			}
-		}
-
-		public override void Apply(Path p, ModifierData source)
+		public override void Apply(Path p)
 		{
 			if (p.vectorPath == null)
 			{
@@ -157,7 +154,6 @@ namespace Pathfinding
 				List<Vector3> list3 = list;
 				list = list2;
 				list2 = list3;
-				float num3 = 1f;
 				for (int l = 0; l < num2 - 1; l++)
 				{
 					Vector3 vector = list2[l];
@@ -167,19 +163,19 @@ namespace Pathfinding
 					bool flag2 = false;
 					bool flag3 = false;
 					bool flag4 = false;
-					if (l != 0 && !Polygon.IsColinear(vector, vector2, list2[l - 1]))
+					if (l != 0 && !VectorMath.IsColinearXZ(vector, vector2, list2[l - 1]))
 					{
 						flag3 = true;
-						flag = Polygon.Left(vector, vector2, list2[l - 1]);
+						flag = VectorMath.RightOrColinearXZ(vector, vector2, list2[l - 1]);
 					}
-					if (l < num2 - 1 && !Polygon.IsColinear(vector, vector2, list2[l + 2]))
+					if (l < num2 - 1 && !VectorMath.IsColinearXZ(vector, vector2, list2[l + 2]))
 					{
 						flag4 = true;
-						flag2 = Polygon.Left(vector, vector2, list2[l + 2]);
+						flag2 = VectorMath.RightOrColinearXZ(vector, vector2, list2[l + 2]);
 					}
 					if (flag3)
 					{
-						list[l * 2] = vector + ((!flag) ? (-normalized * this.offset * num3) : (normalized * this.offset * num3));
+						list[l * 2] = vector + ((!flag) ? (-normalized * this.offset * 1f) : (normalized * this.offset * 1f));
 					}
 					else
 					{
@@ -187,7 +183,7 @@ namespace Pathfinding
 					}
 					if (flag4)
 					{
-						list[l * 2 + 1] = vector2 + ((!flag2) ? (-normalized * this.offset * num3) : (normalized * this.offset * num3));
+						list[l * 2 + 1] = vector2 + ((!flag2) ? (-normalized * this.offset * 1f) : (normalized * this.offset * 1f));
 					}
 					else
 					{
@@ -206,71 +202,64 @@ namespace Pathfinding
 			{
 				return path;
 			}
+			List<Vector3> list;
 			if (this.uniformLength)
 			{
-				int num = 0;
-				this.maxSegmentLength = ((this.maxSegmentLength >= 0.005f) ? this.maxSegmentLength : 0.005f);
+				this.maxSegmentLength = Mathf.Max(this.maxSegmentLength, 0.005f);
+				float num = 0f;
 				for (int i = 0; i < path.Count - 1; i++)
 				{
-					float num2 = Vector3.Distance(path[i], path[i + 1]);
-					num += Mathf.FloorToInt(num2 / this.maxSegmentLength);
+					num += Vector3.Distance(path[i], path[i + 1]);
 				}
-				List<Vector3> list = ListPool<Vector3>.Claim(num + 1);
-				int num3 = 0;
-				float num4 = 0f;
+				int num2 = Mathf.FloorToInt(num / this.maxSegmentLength);
+				list = ListPool<Vector3>.Claim(num2 + 2);
+				float num3 = 0f;
 				for (int j = 0; j < path.Count - 1; j++)
 				{
-					float num5 = Vector3.Distance(path[j], path[j + 1]);
-					int num6 = Mathf.FloorToInt((num5 + num4) / this.maxSegmentLength);
-					float num7 = num4 / num5;
-					Vector3 vector = path[j + 1] - path[j];
-					for (int k = 0; k < num6; k++)
+					Vector3 vector = path[j];
+					Vector3 vector2 = path[j + 1];
+					float num4 = Vector3.Distance(vector, vector2);
+					while (num3 < num4)
 					{
-						list.Add(vector * Math.Max(0f, (float)k / (float)num6 - num7) + path[j]);
-						num3++;
+						list.Add(Vector3.Lerp(vector, vector2, num3 / num4));
+						num3 += this.maxSegmentLength;
 					}
-					num4 = (num5 + num4) % this.maxSegmentLength;
+					num3 -= num4;
 				}
-				list.Add(path[path.Count - 1]);
-				if (this.strength != 0f)
+			}
+			else
+			{
+				this.subdivisions = Mathf.Max(this.subdivisions, 0);
+				if (this.subdivisions > 10)
 				{
-					for (int l = 0; l < this.iterations; l++)
+					Debug.LogWarning("Very large number of subdivisions. Cowardly refusing to subdivide every segment into more than " + (1 << this.subdivisions) + " subsegments");
+					this.subdivisions = 10;
+				}
+				int num5 = 1 << this.subdivisions;
+				list = ListPool<Vector3>.Claim((path.Count - 1) * num5 + 1);
+				for (int k = 0; k < path.Count - 1; k++)
+				{
+					for (int l = 0; l < num5; l++)
 					{
-						Vector3 vector2 = list[0];
-						for (int m = 1; m < list.Count - 1; m++)
-						{
-							Vector3 vector3 = list[m];
-							list[m] = Vector3.Lerp(vector3, (vector2 + list[m + 1]) / 2f, this.strength);
-							vector2 = vector3;
-						}
+						list.Add(Vector3.Lerp(path[k], path[k + 1], (float)l / (float)num5));
 					}
 				}
-				return list;
 			}
-			List<Vector3> list2 = ListPool<Vector3>.Claim();
-			if (this.subdivisions < 0)
+			list.Add(path[path.Count - 1]);
+			if (this.strength > 0f)
 			{
-				this.subdivisions = 0;
-			}
-			int num8 = 1 << this.subdivisions;
-			for (int n = 0; n < path.Count - 1; n++)
-			{
-				for (int num9 = 0; num9 < num8; num9++)
+				for (int m = 0; m < this.iterations; m++)
 				{
-					list2.Add(Vector3.Lerp(path[n], path[n + 1], (float)num9 / (float)num8));
+					Vector3 vector3 = list[0];
+					for (int n = 1; n < list.Count - 1; n++)
+					{
+						Vector3 vector4 = list[n];
+						list[n] = Vector3.Lerp(vector4, (vector3 + list[n + 1]) / 2f, this.strength);
+						vector3 = vector4;
+					}
 				}
 			}
-			for (int num10 = 0; num10 < this.iterations; num10++)
-			{
-				Vector3 vector4 = list2[0];
-				for (int num11 = 1; num11 < list2.Count - 1; num11++)
-				{
-					Vector3 vector5 = list2[num11];
-					list2[num11] = Vector3.Lerp(vector5, (vector4 + list2[num11 + 1]) / 2f, this.strength);
-					vector4 = vector5;
-				}
-			}
-			return list2;
+			return list;
 		}
 
 		public List<Vector3> SmoothBezier(List<Vector3> path)
@@ -283,8 +272,7 @@ namespace Pathfinding
 			List<Vector3> list = ListPool<Vector3>.Claim();
 			for (int i = 0; i < path.Count - 1; i++)
 			{
-				Vector3 vector = Vector3.zero;
-				Vector3 vector2 = Vector3.zero;
+				Vector3 vector;
 				if (i == 0)
 				{
 					vector = path[i + 1] - path[i];
@@ -293,6 +281,7 @@ namespace Pathfinding
 				{
 					vector = path[i + 1] - path[i - 1];
 				}
+				Vector3 vector2;
 				if (i == path.Count - 2)
 				{
 					vector2 = path[i] - path[i + 1];
@@ -309,7 +298,7 @@ namespace Pathfinding
 				Vector3 vector6 = vector5 + vector2;
 				for (int j = 0; j < num; j++)
 				{
-					list.Add(AstarMath.CubicBezier(vector3, vector4, vector6, vector5, (float)j / (float)num));
+					list.Add(AstarSplines.CubicBezier(vector3, vector4, vector6, vector5, (float)j / (float)num));
 				}
 			}
 			list.Add(path[path.Count - 1]);

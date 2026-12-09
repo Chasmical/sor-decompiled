@@ -3,15 +3,15 @@ using System.Threading;
 
 namespace Pathfinding
 {
-	public class ThreadControlQueue
+	internal class ThreadControlQueue
 	{
 		private Path head;
 
 		private Path tail;
 
-		private object lockObj = new object();
+		private readonly object lockObj = new object();
 
-		private int numReceivers;
+		private readonly int numReceivers;
 
 		private bool blocked;
 
@@ -78,68 +78,72 @@ namespace Pathfinding
 		{
 			get
 			{
-				return this.blocked && this.blockedReceivers == this.numReceivers;
+				object obj = this.lockObj;
+				bool flag;
+				lock (obj)
+				{
+					flag = this.blocked && this.blockedReceivers == this.numReceivers;
+				}
+				return flag;
 			}
 		}
 
 		public void PushFront(Path p)
 		{
-			if (this.terminate)
-			{
-				return;
-			}
 			object obj = this.lockObj;
 			lock (obj)
 			{
-				if (this.tail == null)
+				if (!this.terminate)
 				{
-					this.head = p;
-					this.tail = p;
-					if (this.starving && !this.blocked)
+					if (this.tail == null)
 					{
-						this.starving = false;
-						this.block.Set();
+						this.head = p;
+						this.tail = p;
+						if (this.starving && !this.blocked)
+						{
+							this.starving = false;
+							this.block.Set();
+						}
+						else
+						{
+							this.starving = false;
+						}
 					}
 					else
 					{
-						this.starving = false;
+						p.next = this.head;
+						this.head = p;
 					}
-				}
-				else
-				{
-					p.next = this.head;
-					this.head = p;
 				}
 			}
 		}
 
 		public void Push(Path p)
 		{
-			if (this.terminate)
-			{
-				return;
-			}
 			object obj = this.lockObj;
 			lock (obj)
 			{
-				if (this.tail == null)
+				if (!this.terminate)
 				{
-					this.head = p;
-					this.tail = p;
-					if (this.starving && !this.blocked)
+					if (this.tail == null)
 					{
-						this.starving = false;
-						this.block.Set();
+						this.head = p;
+						this.tail = p;
+						if (this.starving && !this.blocked)
+						{
+							this.starving = false;
+							this.block.Set();
+						}
+						else
+						{
+							this.starving = false;
+						}
 					}
 					else
 					{
-						this.starving = false;
+						this.tail.next = p;
+						this.tail = p;
 					}
-				}
-				else
-				{
-					this.tail.next = p;
-					this.tail = p;
 				}
 			}
 		}
@@ -152,8 +156,12 @@ namespace Pathfinding
 
 		public void TerminateReceivers()
 		{
-			this.terminate = true;
-			this.block.Set();
+			object obj = this.lockObj;
+			lock (obj)
+			{
+				this.terminate = true;
+				this.block.Set();
+			}
 		}
 
 		public Path Pop()
@@ -173,20 +181,17 @@ namespace Pathfinding
 				while (this.blocked || this.starving)
 				{
 					this.blockedReceivers++;
-					if (this.terminate)
+					if (this.blockedReceivers > this.numReceivers)
 					{
-						throw new ThreadControlQueue.QueueTerminationException();
-					}
-					if (this.blockedReceivers != this.numReceivers)
-					{
-						if (this.blockedReceivers > this.numReceivers)
-						{
-							throw new InvalidOperationException(string.Concat(new object[] { "More receivers are blocked than specified in constructor (", this.blockedReceivers, " > ", this.numReceivers, ")" }));
-						}
+						throw new InvalidOperationException(string.Concat(new object[] { "More receivers are blocked than specified in constructor (", this.blockedReceivers, " > ", this.numReceivers, ")" }));
 					}
 					Monitor.Exit(this.lockObj);
 					this.block.WaitOne();
 					Monitor.Enter(this.lockObj);
+					if (this.terminate)
+					{
+						throw new ThreadControlQueue.QueueTerminationException();
+					}
 					this.blockedReceivers--;
 					if (this.head == null)
 					{

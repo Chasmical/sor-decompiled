@@ -2,7 +2,7 @@
 
 namespace Pathfinding.WindowsStore
 {
-	public class WindowsStoreCompatibility
+	public static class WindowsStoreCompatibility
 	{
 		public static Type GetTypeFromInfo(Type type)
 		{

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Pathfinding.Serialization;
+using Pathfinding.Util;
 using UnityEngine;
 
 namespace Pathfinding
@@ -46,9 +47,9 @@ namespace Pathfinding
 
 		public const float RaycastErrorMargin = 0.005f;
 
-		public void Initialize(Matrix4x4 matrix, float scale)
+		public void Initialize(GraphTransform transform, float scale)
 		{
-			this.up = matrix.MultiplyVector(Vector3.up);
+			this.up = (transform.Transform(Vector3.up) - transform.Transform(Vector3.zero)).normalized;
 			this.upheight = this.up * this.height;
 			this.finalRadius = this.diameter * scale * 0.5f;
 			this.finalRaycastRadius = this.thickRaycastDiameter * scale * 0.5f;
@@ -65,7 +66,7 @@ namespace Pathfinding
 				ColliderType colliderType = this.type;
 				if (colliderType == ColliderType.Capsule)
 				{
-					throw new Exception("Capsule mode cannot be used with 2D since capsules don't exist in 2D");
+					throw new Exception("Capsule mode cannot be used with 2D since capsules don't exist in 2D. Please change the Physics Testing -> Collider Type setting.");
 				}
 				if (colliderType != ColliderType.Sphere)
 				{
@@ -118,12 +119,9 @@ namespace Pathfinding
 				Ray ray = new Ray(position + this.up * this.fromHeight, -this.up);
 				if (Physics.SphereCast(ray, this.finalRaycastRadius, out hit, this.fromHeight + 0.005f, this.heightMask))
 				{
-					return AstarMath.NearestPoint(ray.origin, ray.origin + ray.direction, hit.point);
+					return VectorMath.ClosestPointOnLine(ray.origin, ray.origin + ray.direction, hit.point);
 				}
-				if (this.unwalkableWhenNoGround)
-				{
-					walkable = false;
-				}
+				walkable &= !this.unwalkableWhenNoGround;
 			}
 			else
 			{
@@ -131,10 +129,7 @@ namespace Pathfinding
 				{
 					return hit.point;
 				}
-				if (this.unwalkableWhenNoGround)
-				{
-					walkable = false;
-				}
+				walkable &= !this.unwalkableWhenNoGround;
 			}
 			return position;
 		}
@@ -152,12 +147,9 @@ namespace Pathfinding
 				Ray ray = new Ray(origin, -this.up);
 				if (Physics.SphereCast(ray, this.finalRaycastRadius, out hit, this.fromHeight + 0.005f, this.heightMask))
 				{
-					return AstarMath.NearestPoint(ray.origin, ray.origin + ray.direction, hit.point);
+					return VectorMath.ClosestPointOnLine(ray.origin, ray.origin + ray.direction, hit.point);
 				}
-				if (this.unwalkableWhenNoGround)
-				{
-					walkable = false;
-				}
+				walkable &= !this.unwalkableWhenNoGround;
 			}
 			else
 			{
@@ -165,10 +157,7 @@ namespace Pathfinding
 				{
 					return hit.point;
 				}
-				if (this.unwalkableWhenNoGround)
-				{
-					walkable = false;
-				}
+				walkable &= !this.unwalkableWhenNoGround;
 			}
 			return origin - this.up * this.fromHeight;
 		}
@@ -188,17 +177,16 @@ namespace Pathfinding
 			}
 			if (this.thickRaycast)
 			{
-				Debug.LogWarning("Thick raycast cannot be used with CheckHeightAll. Disabling thick raycast...");
-				this.thickRaycast = false;
+				return new RaycastHit[0];
 			}
 			List<RaycastHit> list = new List<RaycastHit>();
-			bool flag = true;
 			Vector3 vector = position + this.up * this.fromHeight;
 			Vector3 vector2 = Vector3.zero;
 			int num = 0;
 			for (;;)
 			{
 				RaycastHit raycastHit;
+				bool flag;
 				this.Raycast(vector, out raycastHit, out flag);
 				if (raycastHit.transform == null)
 				{
@@ -221,32 +209,14 @@ namespace Pathfinding
 					}
 				}
 			}
-			goto IL_0166;
+			goto IL_015A;
 			Block_5:
 			Debug.LogError(string.Concat(new object[] { "Infinite Loop when raycasting. Please report this error (arongranberg.com)\n", vector, " : ", vector2 }));
-			IL_0166:
+			IL_015A:
 			return list.ToArray();
 		}
 
-		public void SerializeSettings(GraphSerializationContext ctx)
-		{
-			ctx.writer.Write((int)this.type);
-			ctx.writer.Write(this.diameter);
-			ctx.writer.Write(this.height);
-			ctx.writer.Write(this.collisionOffset);
-			ctx.writer.Write((int)this.rayDirection);
-			ctx.writer.Write(this.mask);
-			ctx.writer.Write(this.heightMask);
-			ctx.writer.Write(this.fromHeight);
-			ctx.writer.Write(this.thickRaycast);
-			ctx.writer.Write(this.thickRaycastDiameter);
-			ctx.writer.Write(this.unwalkableWhenNoGround);
-			ctx.writer.Write(this.use2D);
-			ctx.writer.Write(this.collisionCheck);
-			ctx.writer.Write(this.heightCheck);
-		}
-
-		public void DeserializeSettings(GraphSerializationContext ctx)
+		public void DeserializeSettingsCompatibility(GraphSerializationContext ctx)
 		{
 			this.type = (ColliderType)ctx.reader.ReadInt32();
 			this.diameter = ctx.reader.ReadSingle();

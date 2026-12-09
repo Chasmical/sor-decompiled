@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pathfinding
 {
-	public abstract class GraphModifier : MonoBehaviour
+	[ExecuteInEditMode]
+	public abstract class GraphModifier : VersionedMonoBehaviour
 	{
 		private static GraphModifier root;
 
@@ -11,12 +13,37 @@ namespace Pathfinding
 
 		private GraphModifier next;
 
+		[HideInInspector]
+		[SerializeField]
+		protected ulong uniqueID;
+
+		protected static Dictionary<ulong, GraphModifier> usedIDs = new Dictionary<ulong, GraphModifier>();
+
+		protected static List<T> GetModifiersOfType<T>() where T : GraphModifier
+		{
+			GraphModifier graphModifier = GraphModifier.root;
+			List<T> list = new List<T>();
+			while (graphModifier != null)
+			{
+				T t = graphModifier as T;
+				if (t != null)
+				{
+					list.Add(t);
+				}
+				graphModifier = graphModifier.next;
+			}
+			return list;
+		}
+
 		public static void FindAllModifiers()
 		{
 			GraphModifier[] array = global::UnityEngine.Object.FindObjectsOfType(typeof(GraphModifier)) as GraphModifier[];
 			for (int i = 0; i < array.Length; i++)
 			{
-				array[i].OnEnable();
+				if (array[i].enabled)
+				{
+					array[i].OnEnable();
+				}
 			}
 		}
 
@@ -83,7 +110,34 @@ namespace Pathfinding
 
 		protected virtual void OnEnable()
 		{
-			this.OnDisable();
+			this.RemoveFromLinkedList();
+			this.AddToLinkedList();
+			this.ConfigureUniqueID();
+		}
+
+		protected virtual void OnDisable()
+		{
+			this.RemoveFromLinkedList();
+		}
+
+		protected override void Awake()
+		{
+			base.Awake();
+			this.ConfigureUniqueID();
+		}
+
+		private void ConfigureUniqueID()
+		{
+			GraphModifier graphModifier;
+			if (GraphModifier.usedIDs.TryGetValue(this.uniqueID, out graphModifier) && graphModifier != this)
+			{
+				this.Reset();
+			}
+			GraphModifier.usedIDs[this.uniqueID] = this;
+		}
+
+		private void AddToLinkedList()
+		{
 			if (GraphModifier.root == null)
 			{
 				GraphModifier.root = this;
@@ -96,7 +150,7 @@ namespace Pathfinding
 			}
 		}
 
-		protected virtual void OnDisable()
+		private void RemoveFromLinkedList()
 		{
 			if (GraphModifier.root == this)
 			{
@@ -121,6 +175,11 @@ namespace Pathfinding
 			this.next = null;
 		}
 
+		protected virtual void OnDestroy()
+		{
+			GraphModifier.usedIDs.Remove(this.uniqueID);
+		}
+
 		public virtual void OnPostScan()
 		{
 		}
@@ -143,6 +202,14 @@ namespace Pathfinding
 
 		public virtual void OnGraphsPostUpdate()
 		{
+		}
+
+		private void Reset()
+		{
+			ulong num = (ulong)((long)global::UnityEngine.Random.Range(0, int.MaxValue));
+			ulong num2 = (ulong)((ulong)((long)global::UnityEngine.Random.Range(0, int.MaxValue)) << 32);
+			this.uniqueID = num | num2;
+			GraphModifier.usedIDs[this.uniqueID] = this;
 		}
 
 		public enum EventType

@@ -19,13 +19,6 @@ namespace Pathfinding
 			this.tagsSet = set;
 		}
 
-		public void SetValues(object boxedTagMask)
-		{
-			TagMask tagMask = (TagMask)boxedTagMask;
-			this.tagsChange = tagMask.tagsChange;
-			this.tagsSet = tagMask.tagsSet;
-		}
-
 		public override string ToString()
 		{
 			return string.Empty + Convert.ToString(this.tagsChange, 2) + "\n" + Convert.ToString(this.tagsSet, 2);

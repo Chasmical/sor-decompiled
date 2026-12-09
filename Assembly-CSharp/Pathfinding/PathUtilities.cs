@@ -18,6 +18,10 @@ namespace Pathfinding
 
 		public static bool IsPathPossible(List<GraphNode> nodes)
 		{
+			if (nodes.Count == 0)
+			{
+				return true;
+			}
 			uint area = nodes[0].Area;
 			for (int i = 0; i < nodes.Count; i++)
 			{
@@ -29,15 +33,43 @@ namespace Pathfinding
 			return true;
 		}
 
+		public static bool IsPathPossible(List<GraphNode> nodes, int tagMask)
+		{
+			if (nodes.Count == 0)
+			{
+				return true;
+			}
+			if (((tagMask >> (int)nodes[0].Tag) & 1) == 0)
+			{
+				return false;
+			}
+			if (!PathUtilities.IsPathPossible(nodes))
+			{
+				return false;
+			}
+			List<GraphNode> reachableNodes = PathUtilities.GetReachableNodes(nodes[0], tagMask);
+			bool flag = true;
+			for (int i = 1; i < nodes.Count; i++)
+			{
+				if (!reachableNodes.Contains(nodes[i]))
+				{
+					flag = false;
+					break;
+				}
+			}
+			ListPool<GraphNode>.Release(reachableNodes);
+			return flag;
+		}
+
 		public static List<GraphNode> GetReachableNodes(GraphNode seed, int tagMask = -1)
 		{
 			Stack<GraphNode> stack = StackPool<GraphNode>.Claim();
 			List<GraphNode> list = ListPool<GraphNode>.Claim();
 			HashSet<GraphNode> map = new HashSet<GraphNode>();
-			GraphNodeDelegate graphNodeDelegate;
+			Action<GraphNode> action;
 			if (tagMask == -1)
 			{
-				graphNodeDelegate = delegate(GraphNode node)
+				action = delegate(GraphNode node)
 				{
 					if (node.Walkable && map.Add(node))
 					{
@@ -48,7 +80,7 @@ namespace Pathfinding
 			}
 			else
 			{
-				graphNodeDelegate = delegate(GraphNode node)
+				action = delegate(GraphNode node)
 				{
 					if (node.Walkable && ((tagMask >> (int)node.Tag) & 1) != 0 && map.Add(node))
 					{
@@ -57,10 +89,10 @@ namespace Pathfinding
 					}
 				};
 			}
-			graphNodeDelegate(seed);
+			action(seed);
 			while (stack.Count > 0)
 			{
-				stack.Pop().GetConnections(graphNodeDelegate);
+				stack.Pop().GetConnections(action);
 			}
 			StackPool<GraphNode>.Release(stack);
 			return list;
@@ -68,24 +100,18 @@ namespace Pathfinding
 
 		public static List<GraphNode> BFS(GraphNode seed, int depth, int tagMask = -1)
 		{
-			if (PathUtilities.BFSQueue == null)
-			{
-				PathUtilities.BFSQueue = new Queue<GraphNode>();
-			}
+			PathUtilities.BFSQueue = PathUtilities.BFSQueue ?? new Queue<GraphNode>();
 			Queue<GraphNode> que = PathUtilities.BFSQueue;
-			if (PathUtilities.BFSMap == null)
-			{
-				PathUtilities.BFSMap = new Dictionary<GraphNode, int>();
-			}
+			PathUtilities.BFSMap = PathUtilities.BFSMap ?? new Dictionary<GraphNode, int>();
 			Dictionary<GraphNode, int> map = PathUtilities.BFSMap;
 			que.Clear();
 			map.Clear();
 			List<GraphNode> result = ListPool<GraphNode>.Claim();
 			int currentDist = -1;
-			GraphNodeDelegate graphNodeDelegate;
+			Action<GraphNode> action;
 			if (tagMask == -1)
 			{
-				graphNodeDelegate = delegate(GraphNode node)
+				action = delegate(GraphNode node)
 				{
 					if (node.Walkable && !map.ContainsKey(node))
 					{
@@ -97,7 +123,7 @@ namespace Pathfinding
 			}
 			else
 			{
-				graphNodeDelegate = delegate(GraphNode node)
+				action = delegate(GraphNode node)
 				{
 					if (node.Walkable && ((tagMask >> (int)node.Tag) & 1) != 0 && !map.ContainsKey(node))
 					{
@@ -107,7 +133,7 @@ namespace Pathfinding
 					}
 				};
 			}
-			graphNodeDelegate(seed);
+			action(seed);
 			while (que.Count > 0)
 			{
 				GraphNode graphNode = que.Dequeue();
@@ -116,7 +142,7 @@ namespace Pathfinding
 				{
 					break;
 				}
-				graphNode.GetConnections(graphNodeDelegate);
+				graphNode.GetConnections(action);
 			}
 			que.Clear();
 			map.Clear();
@@ -190,7 +216,7 @@ namespace Pathfinding
 			{
 				throw new ArgumentException("g is not a NavGraph");
 			}
-			NNInfo nearestForce = navGraph.GetNearestForce(p, NNConstraint.Default);
+			NNInfoInternal nearestForce = navGraph.GetNearestForce(p, NNConstraint.Default);
 			p = nearestForce.clampedPosition;
 			if (nearestForce.node == null)
 			{
@@ -198,7 +224,8 @@ namespace Pathfinding
 			}
 			radius = Mathf.Max(radius, 1.4142f * clearanceRadius * Mathf.Sqrt((float)previousPoints.Count));
 			clearanceRadius *= clearanceRadius;
-			for (int i = 0; i < previousPoints.Count; i++)
+			int i = 0;
+			while (i < previousPoints.Count)
 			{
 				Vector3 vector = previousPoints[i];
 				float magnitude = vector.magnitude;
@@ -208,19 +235,31 @@ namespace Pathfinding
 				}
 				float num = radius;
 				vector *= num;
-				bool flag = false;
 				int num2 = 0;
-				do
+				Vector3 vector2;
+				for (;;)
 				{
-					Vector3 vector2 = p + vector;
+					vector2 = p + vector;
 					GraphHitInfo graphHitInfo;
 					if (g.Linecast(p, vector2, nearestForce.node, out graphHitInfo))
 					{
-						vector2 = graphHitInfo.point;
+						if (graphHitInfo.point == Vector3.zero)
+						{
+							num2++;
+							if (num2 > 8)
+							{
+								goto Block_7;
+							}
+						}
+						else
+						{
+							vector2 = graphHitInfo.point;
+						}
 					}
+					bool flag = false;
 					for (float num3 = 0.1f; num3 <= 1f; num3 += 0.05f)
 					{
-						Vector3 vector3 = (vector2 - p) * num3 + p;
+						Vector3 vector3 = Vector3.Lerp(p, vector2, num3);
 						flag = true;
 						for (int j = 0; j < i; j++)
 						{
@@ -230,28 +269,28 @@ namespace Pathfinding
 								break;
 							}
 						}
-						if (flag)
+						if (flag || num2 > 8)
 						{
+							flag = true;
 							previousPoints[i] = vector3;
 							break;
 						}
 					}
-					if (!flag)
+					if (flag)
 					{
-						if (num2 > 8)
-						{
-							flag = true;
-						}
-						else
-						{
-							clearanceRadius *= 0.9f;
-							vector = global::UnityEngine.Random.onUnitSphere * Mathf.Lerp(num, radius, (float)(num2 / 5));
-							vector.y = 0f;
-							num2++;
-						}
+						break;
 					}
+					clearanceRadius *= 0.9f;
+					vector = global::UnityEngine.Random.onUnitSphere * Mathf.Lerp(num, radius, (float)(num2 / 5));
+					vector.y = 0f;
+					num2++;
 				}
-				while (!flag);
+				IL_01E2:
+				i++;
+				continue;
+				Block_7:
+				previousPoints[i] = vector2;
+				goto IL_01E2;
 			}
 		}
 
@@ -265,94 +304,50 @@ namespace Pathfinding
 			{
 				throw new ArgumentException("no nodes passed");
 			}
-			global::System.Random random = new global::System.Random();
 			List<Vector3> list = ListPool<Vector3>.Claim(count);
 			clearanceRadius *= clearanceRadius;
-			if (nodes[0] is TriangleMeshNode || nodes[0] is GridNode)
+			if (clearanceRadius > 0f || nodes[0] is TriangleMeshNode || nodes[0] is GridNode)
 			{
 				List<float> list2 = ListPool<float>.Claim(nodes.Count);
 				float num = 0f;
 				for (int i = 0; i < nodes.Count; i++)
 				{
-					TriangleMeshNode triangleMeshNode = nodes[i] as TriangleMeshNode;
-					if (triangleMeshNode != null)
-					{
-						float num2 = (float)Math.Abs(Polygon.TriangleArea(triangleMeshNode.GetVertex(0), triangleMeshNode.GetVertex(1), triangleMeshNode.GetVertex(2)));
-						num += num2;
-						list2.Add(num);
-					}
-					else
-					{
-						GridNode gridNode = nodes[i] as GridNode;
-						if (gridNode != null)
-						{
-							GridGraph gridGraph = GridNode.GetGridGraph(gridNode.GraphIndex);
-							float num3 = gridGraph.nodeSize * gridGraph.nodeSize;
-							num += num3;
-							list2.Add(num);
-						}
-						else
-						{
-							list2.Add(num);
-						}
-					}
+					float num2 = nodes[i].SurfaceArea();
+					num2 += 0.001f;
+					num += num2;
+					list2.Add(num);
 				}
 				for (int j = 0; j < count; j++)
 				{
-					int num4 = 0;
-					int num5 = 10;
+					int num3 = 0;
+					int num4 = 10;
 					bool flag = false;
 					while (!flag)
 					{
 						flag = true;
-						if (num4 >= num5)
+						if (num3 >= num4)
 						{
-							clearanceRadius *= 0.8f;
-							num5 += 10;
-							if (num5 > 100)
+							clearanceRadius *= 0.80999994f;
+							num4 += 10;
+							if (num4 > 100)
 							{
 								clearanceRadius = 0f;
 							}
 						}
-						float num6 = (float)random.NextDouble() * num;
-						int num7 = list2.BinarySearch(num6);
-						if (num7 < 0)
+						float num5 = global::UnityEngine.Random.value * num;
+						int num6 = list2.BinarySearch(num5);
+						if (num6 < 0)
 						{
-							num7 = ~num7;
+							num6 = ~num6;
 						}
-						if (num7 >= nodes.Count)
+						if (num6 >= nodes.Count)
 						{
 							flag = false;
 						}
 						else
 						{
-							TriangleMeshNode triangleMeshNode2 = nodes[num7] as TriangleMeshNode;
-							Vector3 vector;
-							if (triangleMeshNode2 != null)
-							{
-								float num8;
-								float num9;
-								do
-								{
-									num8 = (float)random.NextDouble();
-									num9 = (float)random.NextDouble();
-								}
-								while (num8 + num9 > 1f);
-								vector = (Vector3)(triangleMeshNode2.GetVertex(1) - triangleMeshNode2.GetVertex(0)) * num8 + (Vector3)(triangleMeshNode2.GetVertex(2) - triangleMeshNode2.GetVertex(0)) * num9 + (Vector3)triangleMeshNode2.GetVertex(0);
-							}
-							else
-							{
-								GridNode gridNode2 = nodes[num7] as GridNode;
-								if (gridNode2 == null)
-								{
-									list.Add((Vector3)nodes[num7].position);
-									break;
-								}
-								GridGraph gridGraph2 = GridNode.GetGridGraph(gridNode2.GraphIndex);
-								float num10 = (float)random.NextDouble();
-								float num11 = (float)random.NextDouble();
-								vector = (Vector3)gridNode2.position + new Vector3(num10 - 0.5f, 0f, num11 - 0.5f) * gridGraph2.nodeSize;
-							}
+							GraphNode graphNode = nodes[num6];
+							Vector3 vector = graphNode.RandomPointOnSurface();
 							if (clearanceRadius > 0f)
 							{
 								for (int k = 0; k < list.Count; k++)
@@ -369,7 +364,7 @@ namespace Pathfinding
 								list.Add(vector);
 								break;
 							}
-							num4++;
+							num3++;
 						}
 					}
 				}
@@ -379,7 +374,7 @@ namespace Pathfinding
 			{
 				for (int l = 0; l < count; l++)
 				{
-					list.Add((Vector3)nodes[random.Next(nodes.Count)].position);
+					list.Add(nodes[global::UnityEngine.Random.Range(0, nodes.Count)].RandomPointOnSurface());
 				}
 			}
 			return list;

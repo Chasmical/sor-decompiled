@@ -1,57 +1,19 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace Pathfinding.Util
 {
 	public static class ObjectPool<T> where T : class, IAstarPooledObject, new()
 	{
-		private static List<T> pool = new List<T>();
-
 		public static T Claim()
 		{
-			if (ObjectPool<T>.pool.Count > 0)
-			{
-				T t = ObjectPool<T>.pool[ObjectPool<T>.pool.Count - 1];
-				ObjectPool<T>.pool.RemoveAt(ObjectPool<T>.pool.Count - 1);
-				return t;
-			}
-			return new T();
+			return ObjectPoolSimple<T>.Claim();
 		}
 
-		public static void Warmup(int count)
+		public static void Release(ref T obj)
 		{
-			T[] array = new T[count];
-			for (int i = 0; i < count; i++)
-			{
-				array[i] = ObjectPool<T>.Claim();
-			}
-			for (int j = 0; j < count; j++)
-			{
-				ObjectPool<T>.Release(array[j]);
-			}
-		}
-
-		public static void Release(T obj)
-		{
-			for (int i = 0; i < ObjectPool<T>.pool.Count; i++)
-			{
-				if (ObjectPool<T>.pool[i] == obj)
-				{
-					throw new InvalidOperationException("The object is released even though it is in the pool. Are you releasing it twice?");
-				}
-			}
-			obj.OnEnterPool();
-			ObjectPool<T>.pool.Add(obj);
-		}
-
-		public static void Clear()
-		{
-			ObjectPool<T>.pool.Clear();
-		}
-
-		public static int GetSize()
-		{
-			return ObjectPool<T>.pool.Count;
+			T t = obj;
+			ObjectPoolSimple<T>.Release(ref obj);
+			t.OnEnterPool();
 		}
 	}
 }

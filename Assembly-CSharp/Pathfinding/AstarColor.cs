@@ -18,8 +18,6 @@ namespace Pathfinding
 
 		public Color _MeshEdgeColor;
 
-		public Color _MeshColor;
-
 		public Color[] _AreaColors;
 
 		public static Color NodeConnection = new Color(1f, 1f, 1f, 0.9f);
@@ -34,8 +32,6 @@ namespace Pathfinding
 
 		public static Color MeshEdgeColor = new Color(0f, 0f, 0f, 0.5f);
 
-		public static Color MeshColor = new Color(0f, 0f, 0f, 0.5f);
-
 		private static Color[] AreaColors;
 
 		public AstarColor()
@@ -46,7 +42,6 @@ namespace Pathfinding
 			this._ConnectionLowLerp = new Color(0f, 1f, 0f, 0.5f);
 			this._ConnectionHighLerp = new Color(1f, 0f, 0f, 0.5f);
 			this._MeshEdgeColor = new Color(0f, 0f, 0f, 0.5f);
-			this._MeshColor = new Color(0.125f, 0.686f, 0f, 0.19f);
 		}
 
 		public static Color GetAreaColor(uint area)
@@ -66,7 +61,6 @@ namespace Pathfinding
 			AstarColor.ConnectionLowLerp = this._ConnectionLowLerp;
 			AstarColor.ConnectionHighLerp = this._ConnectionHighLerp;
 			AstarColor.MeshEdgeColor = this._MeshEdgeColor;
-			AstarColor.MeshColor = this._MeshColor;
 			AstarColor.AreaColors = this._AreaColors;
 		}
 	}

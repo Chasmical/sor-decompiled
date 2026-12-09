@@ -4,28 +4,17 @@ namespace Pathfinding
 {
 	public struct PathThreadInfo
 	{
-		public int threadIndex;
+		public readonly int threadIndex;
 
-		public AstarPath astar;
+		public readonly AstarPath astar;
 
-		public PathHandler runData;
-
-		private object _lock;
+		public readonly PathHandler runData;
 
 		public PathThreadInfo(int index, AstarPath astar, PathHandler runData)
 		{
 			this.threadIndex = index;
 			this.astar = astar;
 			this.runData = runData;
-			this._lock = new object();
-		}
-
-		public object Lock
-		{
-			get
-			{
-				return this._lock;
-			}
 		}
 	}
 }

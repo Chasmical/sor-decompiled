@@ -1982,7 +1982,7 @@ public class TileInfo : MonoBehaviour
 
 	public void Regen()
 	{
-		GameObject.Find("A*").GetComponent<AstarPath>().Scan();
+		GameObject.Find("A*").GetComponent<AstarPath>().Scan(null);
 		this.cantRegen = false;
 	}
 

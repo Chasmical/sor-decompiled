@@ -1,23 +1,26 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [AddComponentMenu("Pathfinding/Seeker")]
-public class Seeker : MonoBehaviour
+[HelpURL("http://arongranberg.com/astar/docs/class_seeker.php")]
+public class Seeker : VersionedMonoBehaviour
 {
 	public bool drawGizmos = true;
 
 	public bool detailedGizmos;
 
-	[HideInInspector]
-	public bool saveGetNearestHints = true;
-
 	public StartEndModifier startEndModifier = new StartEndModifier();
 
 	[HideInInspector]
-	public TagMask traversableTags = new TagMask(-1, -1);
+	public int traversableTags = -1;
+
+	[HideInInspector]
+	[FormerlySerializedAs("traversableTags")]
+	[SerializeField]
+	protected TagMask traversableTagsCompatibility = new TagMask(-1, -1);
 
 	[HideInInspector]
 	public int[] tagPenalties = new int[32];
@@ -26,42 +29,55 @@ public class Seeker : MonoBehaviour
 
 	public OnPathDelegate preProcessPath;
 
-	public OnPathDelegate postProcessOriginalPath;
-
 	public OnPathDelegate postProcessPath;
 
 	[NonSerialized]
-	public List<Vector3> lastCompletedVectorPath;
+	private List<Vector3> lastCompletedVectorPath;
 
 	[NonSerialized]
-	public List<GraphNode> lastCompletedNodePath;
+	private List<GraphNode> lastCompletedNodePath;
 
 	[NonSerialized]
 	protected Path path;
 
+	[NonSerialized]
 	private Path prevPath;
 
-	private GraphNode startHint;
-
-	private GraphNode endHint;
-
-	private OnPathDelegate onPathDelegate;
+	private readonly OnPathDelegate onPathDelegate;
 
 	private OnPathDelegate tmpPathCallback;
 
 	protected uint lastPathID;
 
-	private List<IPathModifier> modifiers = new List<IPathModifier>();
+	private readonly List<IPathModifier> modifiers = new List<IPathModifier>();
+
+	public Seeker()
+	{
+		this.onPathDelegate = new OnPathDelegate(this.OnPathComplete);
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.startEndModifier.Awake(this);
+	}
 
 	public Path GetCurrentPath()
 	{
 		return this.path;
 	}
 
-	public void Awake()
+	public void CancelCurrentPathRequest(bool pool = true)
 	{
-		this.onPathDelegate = new OnPathDelegate(this.OnPathComplete);
-		this.startEndModifier.Awake(this);
+		if (!this.IsDone())
+		{
+			this.path.Error();
+			if (pool)
+			{
+				this.path.Claim(this.path);
+				this.path.Release(this.path, false);
+			}
+		}
 	}
 
 	public void OnDestroy()
@@ -74,27 +90,20 @@ public class Seeker : MonoBehaviour
 	{
 		if (this.prevPath != null)
 		{
-			this.prevPath.ReleaseSilent(this);
+			this.prevPath.Release(this, true);
 			this.prevPath = null;
 		}
 	}
 
-	public void RegisterModifier(IPathModifier mod)
+	public void RegisterModifier(IPathModifier modifier)
 	{
-		if (this.modifiers == null)
-		{
-			this.modifiers = new List<IPathModifier>(1);
-		}
-		this.modifiers.Add(mod);
+		this.modifiers.Add(modifier);
+		this.modifiers.Sort((IPathModifier a, IPathModifier b) => a.Order.CompareTo(b.Order));
 	}
 
-	public void DeregisterModifier(IPathModifier mod)
+	public void DeregisterModifier(IPathModifier modifier)
 	{
-		if (this.modifiers == null)
-		{
-			return;
-		}
-		this.modifiers.Remove(mod);
+		this.modifiers.Remove(modifier);
 	}
 
 	public void PostProcess(Path p)
@@ -104,92 +113,26 @@ public class Seeker : MonoBehaviour
 
 	public void RunModifiers(Seeker.ModifierPass pass, Path p)
 	{
-		bool flag = true;
-		while (flag)
-		{
-			flag = false;
-			for (int i = 0; i < this.modifiers.Count - 1; i++)
-			{
-				if (this.modifiers[i].Priority < this.modifiers[i + 1].Priority)
-				{
-					IPathModifier pathModifier = this.modifiers[i];
-					this.modifiers[i] = this.modifiers[i + 1];
-					this.modifiers[i + 1] = pathModifier;
-					flag = true;
-				}
-			}
-		}
-		if (pass != Seeker.ModifierPass.PreProcess)
-		{
-			if (pass != Seeker.ModifierPass.PostProcessOriginal)
-			{
-				if (pass == Seeker.ModifierPass.PostProcess)
-				{
-					if (this.postProcessPath != null)
-					{
-						this.postProcessPath(p);
-					}
-				}
-			}
-			else if (this.postProcessOriginalPath != null)
-			{
-				this.postProcessOriginalPath(p);
-			}
-		}
-		else if (this.preProcessPath != null)
+		if (pass == Seeker.ModifierPass.PreProcess && this.preProcessPath != null)
 		{
 			this.preProcessPath(p);
 		}
-		if (this.modifiers.Count == 0)
+		else if (pass == Seeker.ModifierPass.PostProcess && this.postProcessPath != null)
 		{
-			return;
+			this.postProcessPath(p);
 		}
-		ModifierData modifierData = ModifierData.All;
-		IPathModifier pathModifier2 = this.modifiers[0];
-		for (int j = 0; j < this.modifiers.Count; j++)
+		for (int i = 0; i < this.modifiers.Count; i++)
 		{
-			MonoModifier monoModifier = this.modifiers[j] as MonoModifier;
+			MonoModifier monoModifier = this.modifiers[i] as MonoModifier;
 			if (!(monoModifier != null) || monoModifier.enabled)
 			{
-				if (pass != Seeker.ModifierPass.PreProcess)
+				if (pass == Seeker.ModifierPass.PreProcess)
 				{
-					if (pass != Seeker.ModifierPass.PostProcessOriginal)
-					{
-						if (pass == Seeker.ModifierPass.PostProcess)
-						{
-							ModifierData modifierData2 = ModifierConverter.Convert(p, modifierData, this.modifiers[j].input);
-							if (modifierData2 != ModifierData.None)
-							{
-								this.modifiers[j].Apply(p, modifierData2);
-								modifierData = this.modifiers[j].output;
-							}
-							else
-							{
-								Debug.Log(string.Concat(new string[]
-								{
-									"Error converting ",
-									(j <= 0) ? "original" : pathModifier2.GetType().Name,
-									"'s output to ",
-									this.modifiers[j].GetType().Name,
-									"'s input.\nTry rearranging the modifier priorities on the Seeker."
-								}));
-								modifierData = ModifierData.None;
-							}
-							pathModifier2 = this.modifiers[j];
-						}
-					}
-					else
-					{
-						this.modifiers[j].ApplyOriginal(p);
-					}
+					this.modifiers[i].PreProcess(p);
 				}
-				else
+				else if (pass == Seeker.ModifierPass.PostProcess)
 				{
-					this.modifiers[j].PreProcess(p);
-				}
-				if (modifierData == ModifierData.None)
-				{
-					break;
+					this.modifiers[i].Apply(p);
 				}
 			}
 		}
@@ -197,15 +140,15 @@ public class Seeker : MonoBehaviour
 
 	public bool IsDone()
 	{
-		return this.path == null || this.path.GetState() >= PathState.Returned;
+		return this.path == null || this.path.PipelineState >= PathState.Returned;
 	}
 
-	public void OnPathComplete(Path p)
+	private void OnPathComplete(Path p)
 	{
 		this.OnPathComplete(p, true, true);
 	}
 
-	public void OnPathComplete(Path p, bool runModifiers, bool sendCallbacks)
+	private void OnPathComplete(Path p, bool runModifiers, bool sendCallbacks)
 	{
 		if (p != null && p != this.path && sendCallbacks)
 		{
@@ -217,7 +160,6 @@ public class Seeker : MonoBehaviour
 		}
 		if (!this.path.error && runModifiers)
 		{
-			this.RunModifiers(Seeker.ModifierPass.PostProcessOriginal, this.path);
 			this.RunModifiers(Seeker.ModifierPass.PostProcess, this.path);
 		}
 		if (sendCallbacks)
@@ -235,7 +177,7 @@ public class Seeker : MonoBehaviour
 			}
 			if (this.prevPath != null)
 			{
-				this.prevPath.ReleaseSilent(this);
+				this.prevPath.Release(this, true);
 			}
 			this.prevPath = p;
 			if (!this.drawGizmos)
@@ -245,6 +187,7 @@ public class Seeker : MonoBehaviour
 		}
 	}
 
+	[Obsolete("Use ABPath.Construct(start, end, null) instead")]
 	public ABPath GetNewPath(Vector3 start, Vector3 end)
 	{
 		return ABPath.Construct(start, end, null);
@@ -262,35 +205,31 @@ public class Seeker : MonoBehaviour
 
 	public Path StartPath(Vector3 start, Vector3 end, OnPathDelegate callback, int graphMask)
 	{
-		Path newPath = this.GetNewPath(start, end);
-		return this.StartPath(newPath, callback, graphMask);
+		return this.StartPath(ABPath.Construct(start, end, null), callback, graphMask);
 	}
 
 	public Path StartPath(Path p, OnPathDelegate callback = null, int graphMask = -1)
 	{
-		p.enabledTags = this.traversableTags.tagsChange;
+		p.callback = (OnPathDelegate)Delegate.Combine(p.callback, this.onPathDelegate);
+		p.enabledTags = this.traversableTags;
 		p.tagPenalties = this.tagPenalties;
-		if (this.path != null && this.path.GetState() <= PathState.Processing && this.lastPathID == (uint)this.path.pathID)
+		p.nnConstraint.graphMask = graphMask;
+		this.StartPathInternal(p, callback);
+		return p;
+	}
+
+	private void StartPathInternal(Path p, OnPathDelegate callback)
+	{
+		if (this.path != null && this.path.PipelineState <= PathState.Processing && this.path.CompleteState != PathCompleteState.Error && this.lastPathID == (uint)this.path.pathID)
 		{
 			this.path.Error();
 			this.path.LogError("Canceled path because a new one was requested.\nThis happens when a new path is requested from the seeker when one was already being calculated.\nFor example if a unit got a new order, you might request a new path directly instead of waiting for the now invalid path to be calculated. Which is probably what you want.\nIf you are getting this a lot, you might want to consider how you are scheduling path requests.");
 		}
 		this.path = p;
-		Path path = this.path;
-		path.callback = (OnPathDelegate)Delegate.Combine(path.callback, this.onPathDelegate);
 		this.tmpPathCallback = callback;
 		this.lastPathID = (uint)this.path.pathID;
 		this.RunModifiers(Seeker.ModifierPass.PreProcess, this.path);
 		AstarPath.StartPath(this.path, false);
-		return this.path;
-	}
-
-	public IEnumerator DelayPathStart(Path p)
-	{
-		yield return null;
-		this.RunModifiers(Seeker.ModifierPass.PreProcess, p);
-		AstarPath.StartPath(p, false);
-		yield break;
 	}
 
 	public void OnDrawGizmos()
@@ -320,10 +259,19 @@ public class Seeker : MonoBehaviour
 		}
 	}
 
+	protected override int OnUpgradeSerializedData(int version)
+	{
+		if (version == 0 && this.traversableTagsCompatibility != null && this.traversableTagsCompatibility.tagsChange != -1)
+		{
+			this.traversableTags = this.traversableTagsCompatibility.tagsChange;
+			this.traversableTagsCompatibility = new TagMask(-1, -1);
+		}
+		return 1;
+	}
+
 	public enum ModifierPass
 	{
 		PreProcess,
-		PostProcessOriginal,
-		PostProcess
+		PostProcess = 2
 	}
 }

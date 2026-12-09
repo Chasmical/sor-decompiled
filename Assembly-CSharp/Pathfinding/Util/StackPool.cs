@@ -6,7 +6,7 @@ namespace Pathfinding.Util
 {
 	public static class StackPool<T>
 	{
-		private static List<Stack<T>> pool = new List<Stack<T>>();
+		private static readonly List<Stack<T>> pool = new List<Stack<T>>();
 
 		public static Stack<T> Claim()
 		{

@@ -8,7 +8,7 @@ namespace Pathfinding
 {
 	public class AstarProfiler
 	{
-		private static Dictionary<string, AstarProfiler.ProfilePoint> profiles = new Dictionary<string, AstarProfiler.ProfilePoint>();
+		private static readonly Dictionary<string, AstarProfiler.ProfilePoint> profiles = new Dictionary<string, AstarProfiler.ProfilePoint>();
 
 		private static DateTime startTime = DateTime.UtcNow;
 
@@ -48,7 +48,7 @@ namespace Pathfinding
 			profilePoint.watch.Stop();
 		}
 
-		[Conditional("UNITY_PRO_PROFILER")]
+		[Conditional("ASTAR_UNITY_PRO_PROFILER")]
 		public static void EndProfile()
 		{
 		}
@@ -98,6 +98,10 @@ namespace Pathfinding
 		[Conditional("ProfileAstar")]
 		public static void PrintFastResults()
 		{
+			if (AstarProfiler.fastProfiles == null)
+			{
+				return;
+			}
 			for (int i = 0; i < 1000; i++)
 			{
 			}

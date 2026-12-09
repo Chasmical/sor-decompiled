@@ -2,7 +2,7 @@
 
 namespace Pathfinding
 {
-	public struct Int2
+	public struct Int2 : IEquatable<Int2>
 	{
 		public int x;
 
@@ -18,14 +18,6 @@ namespace Pathfinding
 		{
 			this.x = x;
 			this.y = y;
-		}
-
-		public int sqrMagnitude
-		{
-			get
-			{
-				return this.x * this.x + this.y * this.y;
-			}
 		}
 
 		public long sqrMagnitudeLong
@@ -56,11 +48,6 @@ namespace Pathfinding
 			return a.x != b.x || a.y != b.y;
 		}
 
-		public static int Dot(Int2 a, Int2 b)
-		{
-			return a.x * b.x + a.y * b.y;
-		}
-
 		public static long DotLong(Int2 a, Int2 b)
 		{
 			return (long)a.x * (long)b.x + (long)a.y * (long)b.y;
@@ -76,11 +63,17 @@ namespace Pathfinding
 			return this.x == @int.x && this.y == @int.y;
 		}
 
+		public bool Equals(Int2 other)
+		{
+			return this.x == other.x && this.y == other.y;
+		}
+
 		public override int GetHashCode()
 		{
 			return this.x * 49157 + this.y * 98317;
 		}
 
+		[Obsolete("Deprecated becuase it is not used by any part of the A* Pathfinding Project")]
 		public static Int2 Rotate(Int2 v, int r)
 		{
 			r %= 4;

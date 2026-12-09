@@ -6,13 +6,9 @@ namespace Pathfinding
 {
 	public class PointNode : GraphNode
 	{
-		public GraphNode[] connections;
-
-		public uint[] connectionCosts;
+		public Connection[] connections;
 
 		public GameObject gameObject;
-
-		public PointNode next;
 
 		public PointNode(AstarPath astar)
 			: base(astar)
@@ -24,7 +20,7 @@ namespace Pathfinding
 			this.position = value;
 		}
 
-		public override void GetConnections(GraphNodeDelegate del)
+		public override void GetConnections(Action<GraphNode> action)
 		{
 			if (this.connections == null)
 			{
@@ -32,7 +28,7 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				del(this.connections[i]);
+				action(this.connections[i].node);
 			}
 		}
 
@@ -42,24 +38,23 @@ namespace Pathfinding
 			{
 				for (int i = 0; i < this.connections.Length; i++)
 				{
-					this.connections[i].RemoveConnection(this);
+					this.connections[i].node.RemoveConnection(this);
 				}
 			}
 			this.connections = null;
-			this.connectionCosts = null;
 		}
 
 		public override void UpdateRecursiveG(Path path, PathNode pathNode, PathHandler handler)
 		{
 			base.UpdateG(path, pathNode);
-			handler.PushNode(pathNode);
+			handler.heap.Add(pathNode);
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				GraphNode graphNode = this.connections[i];
-				PathNode pathNode2 = handler.GetPathNode(graphNode);
+				GraphNode node = this.connections[i].node;
+				PathNode pathNode2 = handler.GetPathNode(node);
 				if (pathNode2.parent == pathNode && pathNode2.pathID == handler.PathID)
 				{
-					graphNode.UpdateRecursiveG(path, pathNode2, handler);
+					node.UpdateRecursiveG(path, pathNode2, handler);
 				}
 			}
 		}
@@ -68,7 +63,7 @@ namespace Pathfinding
 		{
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				if (this.connections[i] == node)
+				if (this.connections[i].node == node)
 				{
 					return true;
 				}
@@ -78,29 +73,33 @@ namespace Pathfinding
 
 		public override void AddConnection(GraphNode node, uint cost)
 		{
+			if (node == null)
+			{
+				throw new ArgumentNullException();
+			}
 			if (this.connections != null)
 			{
 				for (int i = 0; i < this.connections.Length; i++)
 				{
-					if (this.connections[i] == node)
+					if (this.connections[i].node == node)
 					{
-						this.connectionCosts[i] = cost;
+						this.connections[i].cost = cost;
 						return;
 					}
 				}
 			}
 			int num = ((this.connections == null) ? 0 : this.connections.Length);
-			GraphNode[] array = new GraphNode[num + 1];
-			uint[] array2 = new uint[num + 1];
+			Connection[] array = new Connection[num + 1];
 			for (int j = 0; j < num; j++)
 			{
 				array[j] = this.connections[j];
-				array2[j] = this.connectionCosts[j];
 			}
-			array[num] = node;
-			array2[num] = cost;
+			array[num] = new Connection
+			{
+				node = node,
+				cost = cost
+			};
 			this.connections = array;
-			this.connectionCosts = array2;
 		}
 
 		public override void RemoveConnection(GraphNode node)
@@ -111,23 +110,19 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				if (this.connections[i] == node)
+				if (this.connections[i].node == node)
 				{
 					int num = this.connections.Length;
-					GraphNode[] array = new GraphNode[num - 1];
-					uint[] array2 = new uint[num - 1];
+					Connection[] array = new Connection[num - 1];
 					for (int j = 0; j < i; j++)
 					{
 						array[j] = this.connections[j];
-						array2[j] = this.connectionCosts[j];
 					}
 					for (int k = i + 1; k < num; k++)
 					{
 						array[k - 1] = this.connections[k];
-						array2[k - 1] = this.connectionCosts[k];
 					}
 					this.connections = array;
-					this.connectionCosts = array2;
 					return;
 				}
 			}
@@ -141,32 +136,32 @@ namespace Pathfinding
 			}
 			for (int i = 0; i < this.connections.Length; i++)
 			{
-				GraphNode graphNode = this.connections[i];
-				if (path.CanTraverse(graphNode))
+				GraphNode node = this.connections[i].node;
+				if (path.CanTraverse(node))
 				{
-					PathNode pathNode2 = handler.GetPathNode(graphNode);
+					PathNode pathNode2 = handler.GetPathNode(node);
 					if (pathNode2.pathID != handler.PathID)
 					{
 						pathNode2.parent = pathNode;
 						pathNode2.pathID = handler.PathID;
-						pathNode2.cost = this.connectionCosts[i];
-						pathNode2.H = path.CalculateHScore(graphNode);
-						graphNode.UpdateG(path, pathNode2);
-						handler.PushNode(pathNode2);
+						pathNode2.cost = this.connections[i].cost;
+						pathNode2.H = path.CalculateHScore(node);
+						node.UpdateG(path, pathNode2);
+						handler.heap.Add(pathNode2);
 					}
 					else
 					{
-						uint num = this.connectionCosts[i];
-						if (pathNode.G + num + path.GetTraversalCost(graphNode) < pathNode2.G)
+						uint cost = this.connections[i].cost;
+						if (pathNode.G + cost + path.GetTraversalCost(node) < pathNode2.G)
 						{
-							pathNode2.cost = num;
+							pathNode2.cost = cost;
 							pathNode2.parent = pathNode;
-							graphNode.UpdateRecursiveG(path, pathNode2, handler);
+							node.UpdateRecursiveG(path, pathNode2, handler);
 						}
-						else if (pathNode2.G + num + path.GetTraversalCost(this) < pathNode.G && graphNode.ContainsConnection(this))
+						else if (pathNode2.G + cost + path.GetTraversalCost(this) < pathNode.G && node.ContainsConnection(this))
 						{
 							pathNode.parent = pathNode2;
-							pathNode.cost = num;
+							pathNode.cost = cost;
 							this.UpdateRecursiveG(path, pathNode, handler);
 						}
 					}
@@ -174,18 +169,29 @@ namespace Pathfinding
 			}
 		}
 
+		public override int GetGizmoHashCode()
+		{
+			int num = base.GetGizmoHashCode();
+			if (this.connections != null)
+			{
+				for (int i = 0; i < this.connections.Length; i++)
+				{
+					num ^= 17 * this.connections[i].GetHashCode();
+				}
+			}
+			return num;
+		}
+
 		public override void SerializeNode(GraphSerializationContext ctx)
 		{
 			base.SerializeNode(ctx);
-			ctx.writer.Write(this.position.x);
-			ctx.writer.Write(this.position.y);
-			ctx.writer.Write(this.position.z);
+			ctx.SerializeInt3(this.position);
 		}
 
 		public override void DeserializeNode(GraphSerializationContext ctx)
 		{
 			base.DeserializeNode(ctx);
-			this.position = new Int3(ctx.reader.ReadInt32(), ctx.reader.ReadInt32(), ctx.reader.ReadInt32());
+			this.position = ctx.DeserializeInt3();
 		}
 
 		public override void SerializeReferences(GraphSerializationContext ctx)
@@ -199,8 +205,8 @@ namespace Pathfinding
 				ctx.writer.Write(this.connections.Length);
 				for (int i = 0; i < this.connections.Length; i++)
 				{
-					ctx.writer.Write(ctx.GetNodeIdentifier(this.connections[i]));
-					ctx.writer.Write(this.connectionCosts[i]);
+					ctx.SerializeNodeReference(this.connections[i].node);
+					ctx.writer.Write(this.connections[i].cost);
 				}
 			}
 		}
@@ -211,16 +217,17 @@ namespace Pathfinding
 			if (num == -1)
 			{
 				this.connections = null;
-				this.connectionCosts = null;
 			}
 			else
 			{
-				this.connections = new GraphNode[num];
-				this.connectionCosts = new uint[num];
+				this.connections = new Connection[num];
 				for (int i = 0; i < num; i++)
 				{
-					this.connections[i] = ctx.GetNodeFromIdentifier(ctx.reader.ReadInt32());
-					this.connectionCosts[i] = ctx.reader.ReadUInt32();
+					this.connections[i] = new Connection
+					{
+						node = ctx.DeserializeNodeReference(),
+						cost = ctx.reader.ReadUInt32()
+					};
 				}
 			}
 		}

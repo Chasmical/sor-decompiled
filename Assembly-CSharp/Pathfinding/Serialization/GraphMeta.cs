@@ -1,26 +1,26 @@
 ﻿using System;
+using System.Collections.Generic;
+using Pathfinding.WindowsStore;
 
 namespace Pathfinding.Serialization
 {
-	internal class GraphMeta
+	public class GraphMeta
 	{
 		public Version version;
 
 		public int graphs;
 
-		public string[] guids;
+		public List<string> guids;
 
-		public string[] typeNames;
-
-		public int[] nodeCounts;
+		public List<string> typeNames;
 
 		public Type GetGraphType(int i)
 		{
-			if (this.typeNames[i] == null)
+			if (string.IsNullOrEmpty(this.typeNames[i]))
 			{
 				return null;
 			}
-			Type type = Type.GetType(this.typeNames[i]);
+			Type type = WindowsStoreCompatibility.GetTypeInfo(typeof(AstarPath)).Assembly.GetType(this.typeNames[i]);
 			if (!object.Equals(type, null))
 			{
 				return type;

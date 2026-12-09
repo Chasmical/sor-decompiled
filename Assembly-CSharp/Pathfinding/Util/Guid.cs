@@ -11,9 +11,9 @@ namespace Pathfinding.Util
 
 		public static readonly string zeroString;
 
-		private ulong _a;
+		private readonly ulong _a;
 
-		private ulong _b;
+		private readonly ulong _b;
 
 		private static Random random;
 
@@ -21,8 +21,10 @@ namespace Pathfinding.Util
 
 		public Guid(byte[] bytes)
 		{
-			this._a = ((ulong)bytes[0] << 0) | ((ulong)bytes[1] << 8) | ((ulong)bytes[2] << 16) | ((ulong)bytes[3] << 24) | ((ulong)bytes[4] << 32) | ((ulong)bytes[5] << 40) | ((ulong)bytes[6] << 48) | ((ulong)bytes[7] << 56);
-			this._b = ((ulong)bytes[8] << 0) | ((ulong)bytes[9] << 8) | ((ulong)bytes[10] << 16) | ((ulong)bytes[11] << 24) | ((ulong)bytes[12] << 32) | ((ulong)bytes[13] << 40) | ((ulong)bytes[14] << 48) | ((ulong)bytes[15] << 56);
+			ulong num = ((ulong)bytes[0] << 0) | ((ulong)bytes[1] << 8) | ((ulong)bytes[2] << 16) | ((ulong)bytes[3] << 24) | ((ulong)bytes[4] << 32) | ((ulong)bytes[5] << 40) | ((ulong)bytes[6] << 48) | ((ulong)bytes[7] << 56);
+			ulong num2 = ((ulong)bytes[8] << 0) | ((ulong)bytes[9] << 8) | ((ulong)bytes[10] << 16) | ((ulong)bytes[11] << 24) | ((ulong)bytes[12] << 32) | ((ulong)bytes[13] << 40) | ((ulong)bytes[14] << 48) | ((ulong)bytes[15] << 56);
+			this._a = ((!BitConverter.IsLittleEndian) ? Guid.SwapEndianness(num) : num);
+			this._b = ((!BitConverter.IsLittleEndian) ? Guid.SwapEndianness(num2) : num2);
 		}
 
 		public Guid(string str)
@@ -84,11 +86,24 @@ namespace Pathfinding.Util
 			return new Guid(input);
 		}
 
+		private static ulong SwapEndianness(ulong value)
+		{
+			ulong num = (value >> 0) & 255UL;
+			ulong num2 = (value >> 8) & 255UL;
+			ulong num3 = (value >> 16) & 255UL;
+			ulong num4 = (value >> 24) & 255UL;
+			ulong num5 = (value >> 32) & 255UL;
+			ulong num6 = (value >> 40) & 255UL;
+			ulong num7 = (value >> 48) & 255UL;
+			ulong num8 = (value >> 56) & 255UL;
+			return (num << 56) | (num2 << 48) | (num3 << 40) | (num4 << 32) | (num5 << 24) | (num6 << 16) | (num7 << 8) | (num8 << 0);
+		}
+
 		public byte[] ToByteArray()
 		{
 			byte[] array = new byte[16];
-			byte[] bytes = BitConverter.GetBytes(this._a);
-			byte[] bytes2 = BitConverter.GetBytes(this._b);
+			byte[] bytes = BitConverter.GetBytes(BitConverter.IsLittleEndian ? this._a : Guid.SwapEndianness(this._a));
+			byte[] bytes2 = BitConverter.GetBytes(BitConverter.IsLittleEndian ? this._b : Guid.SwapEndianness(this._b));
 			for (int i = 0; i < 8; i++)
 			{
 				array[i] = bytes[i];

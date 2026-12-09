@@ -12,7 +12,7 @@ namespace Pathfinding
 
 		public readonly int totalThreadCount;
 
-		private BinaryHeapM heap = new BinaryHeapM(128);
+		public readonly BinaryHeap heap = new BinaryHeap(128);
 
 		private const int BucketSizeLog2 = 10;
 
@@ -46,31 +46,6 @@ namespace Pathfinding
 			}
 		}
 
-		public void PushNode(PathNode node)
-		{
-			this.heap.Add(node);
-		}
-
-		public PathNode PopNode()
-		{
-			return this.heap.Remove();
-		}
-
-		public BinaryHeapM GetHeap()
-		{
-			return this.heap;
-		}
-
-		public void RebuildHeap()
-		{
-			this.heap.Rebuild();
-		}
-
-		public bool HeapEmpty()
-		{
-			return this.heap.numberOfItems <= 0;
-		}
-
 		public void InitializeForPath(Path p)
 		{
 			this.pathID = p.pathID;
@@ -82,6 +57,9 @@ namespace Pathfinding
 			PathNode pathNode = this.GetPathNode(node);
 			pathNode.node = null;
 			pathNode.parent = null;
+			pathNode.pathID = 0;
+			pathNode.G = 0U;
+			pathNode.H = 0U;
 		}
 
 		public void InitializeNode(GraphNode node)
@@ -153,7 +131,7 @@ namespace Pathfinding
 			for (int i = 0; i < this.nodes.Length; i++)
 			{
 				PathNode[] array = this.nodes[i];
-				if (this.nodes[i] != null)
+				if (array != null)
 				{
 					for (int j = 0; j < 1024; j++)
 					{

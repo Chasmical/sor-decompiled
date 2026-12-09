@@ -1390,6 +1390,7 @@ public class AudioHandler : MonoBehaviour
 			case "BiteCannibal":
 			{
 				text = "UseFood";
+				flag7 = true;
 				Agent agent3 = (Agent)playfieldObject;
 				agent3.cannibalizedAmount++;
 				break;
