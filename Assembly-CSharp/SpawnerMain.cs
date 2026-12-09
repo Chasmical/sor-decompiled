@@ -1307,7 +1307,14 @@ public class SpawnerMain : MonoBehaviour
 				{
 					bullet.tr.localScale *= 2f;
 				}
-				bullet.cameFromWeapon = agent.inventory.equippedWeapon.invItemName;
+				if (bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.ZombieSpit)
+				{
+					bullet.cameFromWeapon = agent.inventory.equippedSpecialAbility.invItemName;
+				}
+				else
+				{
+					bullet.cameFromWeapon = agent.inventory.equippedWeapon.invItemName;
+				}
 			}
 			else if (myPlayfieldObject.playfieldObjectType == "ObjectReal")
 			{
@@ -1349,7 +1356,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (flag)
 			{
-				float x = agent.spr.transform.localScale.x;
+				float x = agent.sprTr.localScale.x;
 				if (x != 1f && !flag2)
 				{
 					gameObject.transform.localScale = new Vector3(x, x, x);
@@ -1407,7 +1414,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x2 = agent.spr.transform.localScale.x;
+				float x2 = agent.sprTr.localScale.x;
 				if (x2 != 1f && !flag2)
 				{
 					gameObject2.transform.localScale = new Vector3(x2, x2, x2);
@@ -1458,7 +1465,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x3 = agent.spr.transform.localScale.x;
+				float x3 = agent.sprTr.localScale.x;
 				if (x3 != 1f && !flag2)
 				{
 					gameObject3.transform.localScale = new Vector3(x3, x3, x3);
@@ -1509,7 +1516,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x4 = agent.spr.transform.localScale.x;
+				float x4 = agent.sprTr.localScale.x;
 				if (x4 != 1f && !flag2)
 				{
 					gameObject4.transform.localScale = new Vector3(x4, x4, x4);
@@ -1540,7 +1547,7 @@ public class SpawnerMain : MonoBehaviour
 			gameObject5.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 			if (agent != null)
 			{
-				float x5 = agent.spr.transform.localScale.x;
+				float x5 = agent.sprTr.localScale.x;
 				if (x5 != 1f && !flag2)
 				{
 					gameObject5.transform.localScale = new Vector3(x5, x5, x5);
@@ -1585,7 +1592,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x6 = agent.spr.transform.localScale.x;
+				float x6 = agent.sprTr.localScale.x;
 				gameObject6.transform.localScale = Vector3.one;
 				if (x6 != 1f && !flag2)
 				{
@@ -1634,7 +1641,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x7 = agent.spr.transform.localScale.x;
+				float x7 = agent.sprTr.localScale.x;
 				if (x7 != 1f && !flag2)
 				{
 					gameObject7.transform.localScale = new Vector3(x7, x7, x7);
@@ -1782,7 +1789,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (agent != null)
 			{
-				float x8 = agent.spr.transform.localScale.x;
+				float x8 = agent.sprTr.localScale.x;
 				if (x8 != 1f && !flag2)
 				{
 					gameObject9.transform.localScale = new Vector3(x8, x8, x8);
@@ -2544,7 +2551,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 		}
 		CircleCollider2D component2 = item2.GetComponent<CircleCollider2D>();
-		CircleCollider2D component3 = item2.spr.GetComponent<CircleCollider2D>();
+		CircleCollider2D component3 = item2.spriteTr.GetComponent<CircleCollider2D>();
 		string colliderSize = item2.invItem.colliderSize;
 		if (colliderSize != null)
 		{
@@ -3238,6 +3245,10 @@ public class SpawnerMain : MonoBehaviour
 				dangerStatus = dangerStatus.FireSpewer;
 				num = 0.06f;
 				break;
+			case "SawBlade":
+				dangerStatus = dangerStatus.SawBlade;
+				num = 0.06f;
+				break;
 			}
 			switch (dangerSize)
 			{
@@ -3516,6 +3527,10 @@ public class SpawnerMain : MonoBehaviour
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "FireSpewer":
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
+			case "SawBlade":
 				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
@@ -4779,7 +4794,7 @@ public class SpawnerMain : MonoBehaviour
 			Item item = (Item)myObject;
 			if (!this.setItemLightingMaterials)
 			{
-				this.normalItemShaderMaterial = item.spr.GetComponent<Renderer>().material;
+				this.normalItemShaderMaterial = item.spriteTr.GetComponent<Renderer>().material;
 				this.normalItemShaderMaterial.shader = this.gc.normalShader;
 				this.litItemShaderMaterial = global::UnityEngine.Object.Instantiate<Material>(this.normalItemShaderMaterial);
 				this.litItemShaderMaterial.shader = this.gc.litShader;
@@ -4787,22 +4802,21 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 			{
-				myObject.spr.color = this.gc.normalColor;
 				if (item.invItem.itemType != "NonItem")
 				{
-					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+					item.spriteTr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
 					LightTemp lightTemp = this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
 					myObject.defaultShader = this.gc.normalShader;
 				}
 				else
 				{
-					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+					item.spriteTr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
 					myObject.defaultShader = this.gc.litShader;
 				}
 			}
 			else
 			{
-				myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
+				item.spriteTr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
 				myObject.defaultShader = this.gc.normalShader;
 			}
 		}

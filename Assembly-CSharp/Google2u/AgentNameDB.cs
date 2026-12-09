@@ -16,7 +16,7 @@ namespace Google2u
 			"SecretAgent", "Slavemaster", "Soldier", "Spy", "Thief", "Vampire", "Vigilante", "Werewolf", "WerewolfB", "Worker",
 			"Wrestler", "Zombie", "Mafia", "UpperCruster", "Slave_Chinese", "FormerSlave_Chinese", "Slavemaster_Chinese", "Cop_Chinese", "Cop2_Chinese", "Cannibal_Chinese",
 			"Zombie_Chinese", "Gangbanger_Chinese", "GangbangerB_Chinese", "DrugDealer_Chinese", "Clerk", "CopBot", "Nature", "Self", "ButlerBot", "Mayor",
-			"Guard2", "fdfds", "CopBot_Chinese"
+			"Guard2", "Dealer", "CopBot_Chinese"
 		};
 
 		public List<AgentNameDBRow> Rows = new List<AgentNameDBRow>();
@@ -170,7 +170,7 @@ namespace Google2u
 			ButlerBot,
 			Mayor,
 			Guard2,
-			fdfds,
+			Dealer,
 			CopBot_Chinese
 		}
 	}

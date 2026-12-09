@@ -55,7 +55,7 @@ public class AgentInteractions
 			switch (agentName)
 			{
 			case "Hobo":
-				agent.SayDialogue("Interact");
+				agent.SayDialogue("InteractHB");
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "Gangbanger":
@@ -142,7 +142,7 @@ public class AgentInteractions
 				}
 				return;
 			case "Athlete":
-				agent.SayDialogue("Interact");
+				agent.SayDialogue("InteractHB");
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "Gorilla":
@@ -150,11 +150,11 @@ public class AgentInteractions
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "Vampire":
-				agent.SayDialogue("Interact");
+				agent.SayDialogue("InteractHB");
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "ShapeShifter":
-				agent.SayDialogue("Interact");
+				agent.SayDialogue("InteractHB");
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "WerewolfB":
@@ -182,11 +182,11 @@ public class AgentInteractions
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "GangbangerB":
-				agent.SayDialogue("Interact");
+				agent.SayDialogue("InteractHB");
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			}
-			agent.SayDialogue("Interact");
+			agent.SayDialogue("InteractHB");
 			agent.gc.audioHandler.Play(agent, "AgentTalk");
 			return;
 		}
@@ -713,13 +713,13 @@ public class AgentInteractions
 							}
 							if (interactingAgent.statusEffects.hasTrait("CanBorrowMoney"))
 							{
-								agent.SayDialogue("Interact");
+								agent.SayDialogue("GenericTalk");
 								this.AddButton("BorrowMoney");
 							}
 						}
 						else if (agent.startingChunkRealDescription == "Bank")
 						{
-							agent.SayDialogue("Interact");
+							agent.SayDialogue("GenericTalk");
 							this.AddButton("BorrowMoney");
 							if (interactingAgent.statusEffects.hasStatusEffect("InDebt") || interactingAgent.statusEffects.hasStatusEffect("InDebt2") || interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
 							{
@@ -732,12 +732,12 @@ public class AgentInteractions
 						}
 						else if (agent.startingChunkRealDescription == "Hospital")
 						{
-							agent.SayDialogue("Interact");
+							agent.SayDialogue("HospitalTalk");
 							this.AddButton("GiveBlood", " - 20HP/$20");
 						}
 						else if (agent.startingChunkRealDescription == "MovieTheater")
 						{
-							agent.SayDialogue("Interact");
+							agent.SayDialogue("MovieTheaterTalk");
 							if (agent.hasSpecialInvDatabase)
 							{
 								this.AddButton("Buy");
@@ -749,7 +749,7 @@ public class AgentInteractions
 						}
 						else if (agent.startingChunkRealDescription == "Hotel")
 						{
-							agent.SayDialogue("Interact");
+							agent.SayDialogue("GenericTalk");
 							if (flag3)
 							{
 								this.AddButton("BuyKeyHotel", agent.determineMoneyCost("BuyKey"));
@@ -757,7 +757,7 @@ public class AgentInteractions
 						}
 						else if (agent.startingChunkRealDescription == "OfficeBuilding")
 						{
-							agent.SayDialogue("Interact");
+							agent.SayDialogue("OfficeBuildingTalk");
 						}
 						else if (agent.startingChunkRealDescription == "MayorOffice")
 						{
@@ -791,7 +791,7 @@ public class AgentInteractions
 							}
 							else
 							{
-								agent.SayDialogue("Interact");
+								agent.SayDialogue("GenericTalk");
 								EventTriggerFloor eventTrigger2 = this.GetEventTrigger("MayorElectionResultsPosition");
 								if (eventTrigger2.triggerState != "ElectionDonePlayer" && eventTrigger2.triggerState != "ElectionDoneMayor")
 								{
@@ -5272,7 +5272,7 @@ public class AgentInteractions
 		{
 			agent.gettingArrestedByAgent.skillPoints.AddPoints("Enslaved");
 		}
-		if (!agent.mutinous && agent.gc.percentChance(17) && !agent.zombified && !agent.gettingArrestedByAgent.objectMultExtraVars.superSpecialAbility && !agent.gettingArrestedByAgent.statusEffects.hasTrait("SlavesDontMutiny"))
+		if (!agent.mutinous && agent.gc.percentChance(17) && !agent.zombified && !agent.gettingArrestedByAgent.objectMultExtraVars.superSpecialAbility && !agent.gettingArrestedByAgent.statusEffects.hasTrait("SlavesDontMutiny") && !agent.isMayor)
 		{
 			agent.mutinous = true;
 			this.MutinousTimer(agent);

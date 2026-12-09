@@ -35,6 +35,8 @@ public class LightReal : MonoBehaviour
 
 	public int startingChunk;
 
+	public Chunk startingChunkReal;
+
 	public Color lightReal2Color;
 
 	public int lightSize;
@@ -79,9 +81,39 @@ public class LightReal : MonoBehaviour
 		{
 			this.fancyLight.Color = this.lightReal2Color;
 		}
-		if (this.lightSize == 2 && this.gc.lightingType == "Med")
+		if (this.gc.lightingType == "Med")
 		{
-			this.tr.localScale = new Vector3(9f, 9f, 1f);
+			if (this.gc.tileInfo.IsIndoors(this.tr.position))
+			{
+				string text = string.Empty;
+				if (this.startingChunkReal != null)
+				{
+					text = this.startingChunkReal.description;
+				}
+				if (text == "Greenhouse")
+				{
+					if (this.lightSize == 2)
+					{
+						this.tr.localScale = new Vector3(9f, 9f, 1f);
+					}
+					else if (this.lightSize == 1)
+					{
+						this.tr.localScale = new Vector3(6f, 6f, 1f);
+					}
+				}
+				else if (this.lightSize == 2)
+				{
+					this.tr.localScale = new Vector3(7f, 7f, 1f);
+				}
+				else if (this.lightSize == 1)
+				{
+					this.tr.localScale = new Vector3(4f, 4f, 1f);
+				}
+			}
+			else if (this.lightSize != -1)
+			{
+				this.tr.localScale = new Vector3((float)(this.lightSize * 6), (float)(this.lightSize * 6), 1f);
+			}
 		}
 		else if (this.lightSize != -1)
 		{

@@ -127,6 +127,10 @@ public class Melee : PlayfieldObject
 
 	public string animClass;
 
+	public string weaponSpriteName;
+
+	public string specialAbilityName;
+
 	public bool specialLunge;
 
 	public bool attackAnimPlaying;
@@ -166,6 +170,8 @@ public class Melee : PlayfieldObject
 		this.meleeHitbox.SetDisabled();
 		this.agent.agentHitboxScript.heldItem.GetComponent<Renderer>().enabled = false;
 		this.agent.agentHitboxScript.heldItem2.GetComponent<Renderer>().enabled = false;
+		this.weaponSpriteName = string.Empty;
+		this.specialAbilityName = string.Empty;
 	}
 
 	protected override void Awake()
@@ -1057,7 +1063,7 @@ public class Melee : PlayfieldObject
 			}
 			if (this.particles != null)
 			{
-				float x = this.agent.spr.transform.localScale.x;
+				float x = this.agent.sprTr.localScale.x;
 				this.particles.transform.localScale = new Vector3(x, x, x);
 			}
 			this.nonLethal = invItem.nonLethal;
@@ -1210,7 +1216,7 @@ public class Melee : PlayfieldObject
 			base.enabled = false;
 			this.agent.agentHitboxScript.heldItemWBRenderer.enabled = false;
 		}
-		else if (this.agent.brain.active || !this.gc.loadCompleteReally)
+		else if ((this.agent.brain.active && (this.agent.inCombat || this.agent.inFleeCombat || this.agent.onCamera)) || !this.gc.loadCompleteReally)
 		{
 			bool flag = false;
 			if (this.agent.inventory.equippedWeapon != this.agent.inventory.fist || this.refreshWeapon)
@@ -1285,19 +1291,27 @@ public class Melee : PlayfieldObject
 						}
 						if (this.agent.inventory.equippedWeapon.specialMeleeTexture)
 						{
-							this.agent.agentHitboxScript.heldItem.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName + "Melee"));
-							if (this.agent.agentHitboxScript.wholeBodyMode == 1 && !this.agent.dead)
+							if (this.agent.inventory.equippedWeapon.invItemName != this.weaponSpriteName)
 							{
-								this.agent.agentHitboxScript.heldItemWB.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName + "Melee"));
+								this.weaponSpriteName = this.agent.inventory.equippedWeapon.invItemName;
+								this.agent.agentHitboxScript.heldItem.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName + "Melee"));
+								if (this.agent.agentHitboxScript.wholeBodyMode == 1 && !this.agent.dead)
+								{
+									this.agent.agentHitboxScript.heldItemWB.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName + "Melee"));
+								}
 							}
 							this.realArm1.enabled = false;
 						}
 						else
 						{
-							this.agent.agentHitboxScript.heldItem.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
-							if (this.agent.agentHitboxScript.wholeBodyMode == 1)
+							if (this.agent.inventory.equippedWeapon.invItemName != this.weaponSpriteName)
 							{
-								this.agent.agentHitboxScript.heldItemWB.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+								this.weaponSpriteName = this.agent.inventory.equippedWeapon.invItemName;
+								this.agent.agentHitboxScript.heldItem.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+								if (this.agent.agentHitboxScript.wholeBodyMode == 1)
+								{
+									this.agent.agentHitboxScript.heldItemWB.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+								}
 							}
 							this.realArm1.enabled = true;
 						}
@@ -1313,18 +1327,18 @@ public class Melee : PlayfieldObject
 								{
 									num = 0.12f;
 									num2 = 0.02f;
-									goto IL_06DB;
+									goto IL_078B;
 								}
 								if (invItemName == "MachineGun")
 								{
 									num = 0.08f;
 									num2 = 0.02f;
-									goto IL_06DB;
+									goto IL_078B;
 								}
 							}
 							num = 0.16f;
 							num2 = 0.08f;
-							IL_06DB:
+							IL_078B:
 							if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
 							{
 								heldItemTR.localPosition = new Vector3(-num, -num2, this.arm1Tr.localPosition.z + 5E-05f);
@@ -1429,13 +1443,21 @@ public class Melee : PlayfieldObject
 						{
 							if (this.agent.inventory.equippedWeapon.weaponCode != weaponType.WeaponThrown)
 							{
-								this.agent.agentHitboxScript.heldItem2.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
+								if (this.agent.inventory.equippedSpecialAbility.invItemName != this.specialAbilityName)
+								{
+									this.specialAbilityName = this.agent.inventory.equippedSpecialAbility.invItemName;
+									this.agent.agentHitboxScript.heldItem2.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
+								}
 								this.realArm2.enabled = false;
 							}
 						}
 						else
 						{
-							this.agent.agentHitboxScript.heldItem2.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName));
+							if (this.agent.inventory.equippedSpecialAbility.invItemName != this.specialAbilityName)
+							{
+								this.specialAbilityName = this.agent.inventory.equippedSpecialAbility.invItemName;
+								this.agent.agentHitboxScript.heldItem2.SetSprite(this.meleeSprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName));
+							}
 							this.realArm2.enabled = true;
 						}
 						Transform heldItem2TR2 = this.agent.agentHitboxScript.heldItem2TR;

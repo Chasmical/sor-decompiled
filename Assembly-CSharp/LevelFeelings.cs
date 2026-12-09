@@ -159,12 +159,16 @@ public class LevelFeelings : MonoBehaviour
 				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
 					Agent agent3 = this.gc.playerAgentList[k];
-					if (agent3.agentName == "ShapeShifter" || agent3.agentName == "Slavemaster")
+					if (agent3.agentName == "ShapeShifter" || agent3.agentName == "Slavemaster" || agent3.agentName == "Zombie")
+					{
+						flag = false;
+					}
+					if (agent3.statusEffects.hasTrait("EveryoneHatesZombie") || agent3.statusEffects.hasTrait("Naked") || agent3.statusEffects.hasTrait("RandomPeopleSecretHate"))
 					{
 						flag = false;
 					}
 				}
-				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("ShapeShifter") || this.gc.networkManagerExtra.nextCharacter.Contains("Slavemaster")))
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && (this.gc.networkManagerExtra.nextCharacter.Contains("ShapeShifter") || this.gc.networkManagerExtra.nextCharacter.Contains("Slavemaster") || this.gc.networkManagerExtra.nextCharacter.Contains("Zombie")))
 				{
 					flag = false;
 				}
@@ -288,6 +292,7 @@ public class LevelFeelings : MonoBehaviour
 				{
 					try
 					{
+						this.gc.policeLockdown = true;
 						this.RemoveOutdoorAgents("Lockdown");
 						for (int i = 0; i < this.gc.agentList.Count; i++)
 						{

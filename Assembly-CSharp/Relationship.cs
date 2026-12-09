@@ -82,6 +82,8 @@ public class Relationship
 
 	public bool randomPeopleAligned;
 
+	public int lastSawTimer;
+
 	public bool HasLOS(string LOStype)
 	{
 		if (LOStype == "360")

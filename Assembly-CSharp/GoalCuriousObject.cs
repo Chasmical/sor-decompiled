@@ -56,7 +56,7 @@ public class GoalCuriousObject : Goal
 			}
 			if (Vector2.Distance(this.agent.tr.position, this.playfieldObject.tr.position) <= num)
 			{
-				if (this.agent.movement.HasLOSObject(this.playfieldObject, "360") || this.playfieldObject.blocksView)
+				if (this.agent.movement.HasLOSObject360(this.playfieldObject) || this.playfieldObject.blocksView)
 				{
 					this.brain.TerminateSubgoalType(this, "PathTo");
 					this.brain.RemoveSubgoalType(this, "PathTo");

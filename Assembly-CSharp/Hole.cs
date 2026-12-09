@@ -183,7 +183,7 @@ public class Hole : PlayfieldObject
 						return;
 					}
 				}
-				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !this.holeJustOpened)
+				if (component.isPlayer == 0 && !component.bouncy && !component.dead && !component.frozen && !component.dizzy && !component.electrocuted && !this.holeJustOpened)
 				{
 					Vector3 position = component.tr.position;
 					if (position.y > this.holePos.y && position.x > this.holePos.x - this.boxCollider.size.x / 2f + 0.08f && position.x < this.holePos.x + this.boxCollider.size.x / 2f - 0.08f)
@@ -235,8 +235,8 @@ public class Hole : PlayfieldObject
 					this.gc.audioHandler.Play(component, "FallInHole");
 					component.Say(string.Empty);
 					component.NetworkfellInHole = true;
-					component.Networktripped = false;
-					component.jumped = false;
+					component.UnTrip();
+					component.UnJump();
 					if (component.isPlayer > 0 && component.localPlayer)
 					{
 						this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, component.isPlayer - 1);
@@ -263,7 +263,7 @@ public class Hole : PlayfieldObject
 					component.bulletsCanPass = true;
 					component.meleeCanPass = true;
 					component.fakeDead = true;
-					component.agentSprite.gameObject.SetActive(true);
+					component.agentSpriteTransform.gameObject.SetActive(true);
 					if (component.fire != null)
 					{
 						component.fire.DestroyMe();
@@ -312,7 +312,7 @@ public class Hole : PlayfieldObject
 					{
 						this.gc.unlocks.DoUnlockEarly("FallOffLevelEdge", "Extra");
 					}
-					base.StartCoroutine(this.AgentFell(component));
+					component.StartCoroutine(component.AgentFell(this, this.trapDoor));
 				}
 			}
 			else if (myObject.CompareTag("Item"))
@@ -372,153 +372,6 @@ public class Hole : PlayfieldObject
 		this.holeJustOpened = true;
 		yield return new WaitForSeconds(0.1f);
 		this.holeJustOpened = false;
-		yield break;
-	}
-
-	public IEnumerator AgentFell(Agent myAgent)
-	{
-		bool canTakeHealth = true;
-		if (myAgent.health <= 0f && myAgent.resurrect)
-		{
-			canTakeHealth = false;
-		}
-		yield return new WaitForSeconds(1.5f);
-		this.agentsInHole--;
-		if (myAgent.isPlayer > 0)
-		{
-			if (myAgent.health > 0f)
-			{
-				myAgent.deathMethod = "FellInHole";
-				myAgent.deathKiller = "Self";
-			}
-			if (canTakeHealth)
-			{
-				if (this.gc.challenges.Contains("LowHealth"))
-				{
-					myAgent.statusEffects.ChangeHealth(-15f);
-				}
-				else
-				{
-					myAgent.statusEffects.ChangeHealth(-30f);
-				}
-			}
-			myAgent.fakeDead = false;
-			if (myAgent.ghost)
-			{
-				myAgent.SetOverHole(false);
-				myAgent.NetworkfellInHole = false;
-			}
-			if (myAgent.health > 0f && !this.gc.mainGUI.questNotification.gameIsOver)
-			{
-				myAgent.bulletsCanPass = false;
-				myAgent.meleeCanPass = false;
-				myAgent.GetComponent<Rigidbody2D>().isKinematic = false;
-				myAgent.EnableColliderIfPossible();
-				myAgent.spr.GetComponent<BoxCollider2D>().enabled = true;
-				myAgent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-				myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-				myAgent.Networkdisappeared = false;
-				myAgent.agentSprite.gameObject.SetActive(true);
-				myAgent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
-				myAgent.agentHitboxScript.shadowGO.SetActive(true);
-				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && myAgent.isPlayer > 0 && myAgent.playerIdentifier != null)
-				{
-					myAgent.playerIdentifier.SetActive(true);
-				}
-				if (myAgent.lightReal != null)
-				{
-					myAgent.lightReal.gameObject.SetActive(true);
-				}
-				myAgent.gun.enabled = true;
-				myAgent.melee.enabled = true;
-				myAgent.Networkdead = false;
-				myAgent.bodyVanished = false;
-				myAgent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
-				myAgent.SetOverHole(false);
-				myAgent.NetworkfellInHole = false;
-				if (this.trapDoor != null)
-				{
-					if (this.gc.serverPlayer)
-					{
-						for (int i = 0; i < this.trapDoor.switchFloor.myTraps.Count; i++)
-						{
-							TrapDoor trapDoor = (TrapDoor)this.trapDoor.switchFloor.myTraps[i];
-							if (trapDoor.opened && this.agentsInHole == 0)
-							{
-								trapDoor.CloseTrapDoor();
-							}
-						}
-					}
-					else
-					{
-						for (int j = 0; j < this.gc.objectRealList.Count; j++)
-						{
-							if (this.gc.objectRealList[j].objectName == "TrapDoor")
-							{
-								TrapDoor trapDoor2 = (TrapDoor)this.gc.objectRealList[j];
-								if (trapDoor2.opened && this.agentsInHole == 0)
-								{
-									trapDoor2.CloseTrapDoor();
-								}
-							}
-						}
-					}
-				}
-				if (this.gc.tileInfo.GetTileData(myAgent.mostRecentLandPos2).hole || this.gc.tileInfo.IsOverlapping(myAgent.mostRecentLandPos2, "Hole"))
-				{
-					myAgent.tr.position = this.gc.tileInfo.FindLocationNearLocation(myAgent.mostRecentLandPos2, myAgent, 2f, 5f, true, false);
-				}
-				else
-				{
-					myAgent.tr.position = myAgent.mostRecentLandPos2;
-				}
-				if (canTakeHealth)
-				{
-					this.gc.spawnerMain.SpawnParticleEffect("Spawn", myAgent.tr.position, 0f);
-					this.gc.audioHandler.Play(myAgent, "Spawn");
-				}
-			}
-		}
-		else if (myAgent.go != null && myAgent.go.activeSelf)
-		{
-			if (myAgent.health > 0f)
-			{
-				myAgent.deathMethod = "FellInHole";
-				myAgent.deathKiller = "Self";
-			}
-			myAgent.justHitByAgent2 = myAgent.lastHitByAgent;
-			if (myAgent.health > 0f)
-			{
-				myAgent.statusEffects.ChangeHealth(-2000f);
-			}
-			myAgent.fakeDead = false;
-			if (myAgent.butlerBot)
-			{
-				this.gc.butlerBotList.Remove(myAgent);
-				this.gc.spawnerMain.SpawnButlerBot();
-			}
-			for (int k = 0; k < myAgent.inventory.InvItemList.Count; k++)
-			{
-				InvItem invItem = myAgent.inventory.InvItemList[k];
-				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
-				{
-					float num = 1000000f;
-					Agent agent = this.gc.playerAgent;
-					for (int l = 0; l < this.gc.playerAgentList.Count; l++)
-					{
-						if (Vector2.Distance(this.gc.playerAgentList[l].tr.position, this.tr.position) < num && !this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
-						{
-							agent = this.gc.playerAgentList[l];
-							num = Vector2.Distance(agent.tr.position, this.tr.position);
-						}
-					}
-					Item item = this.gc.spawnerMain.SpawnItem(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), invItem);
-					item.SetCantPickUp(false);
-					this.gc.spawnerMain.SpawnParticleEffect("Spawn", item.tr.position, 0f);
-					this.gc.audioHandler.Play(item, "Spawn");
-				}
-			}
-		}
 		yield break;
 	}
 

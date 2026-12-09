@@ -180,8 +180,12 @@ public class BulletHitbox : MonoBehaviour
 					{
 						Relationship relationship = agent.relationships.GetRelationship(this.myBullet.agent);
 						relationship.waterHitNumberOfTimes++;
-						if (relationship.waterHitNumberOfTimes > 20 || (flag3 && relationship.waterHitNumberOfTimes > 5))
+						if (relationship.waterHitNumberOfTimes > 20 || (flag3 && relationship.waterHitNumberOfTimes > 5) || agent.objectMultExtra.hidden)
 						{
+							if (agent.objectMultExtra.hidden)
+							{
+								agent.statusEffects.BecomeNotHidden();
+							}
 							agent.relationships.AddRelHate(this.myBullet.agent, 5);
 							this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 						}
@@ -213,8 +217,12 @@ public class BulletHitbox : MonoBehaviour
 					{
 						Relationship relationship2 = agent.relationships.GetRelationship(this.myBullet.agent);
 						relationship2.waterHitNumberOfTimes++;
-						if (relationship2.waterHitNumberOfTimes > 20)
+						if (relationship2.waterHitNumberOfTimes > 20 || agent.objectMultExtra.hidden)
 						{
+							if (agent.objectMultExtra.hidden)
+							{
+								agent.statusEffects.BecomeNotHidden();
+							}
 							agent.relationships.AddRelHate(this.myBullet.agent, 5);
 							this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 						}

@@ -141,6 +141,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public tk2dSprite spr;
 
+	public Transform sprTr;
+
 	public ObjectSprite objectSprite;
 
 	public Danger danger;
@@ -569,6 +571,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.defaultColor = Color.white;
 		try
 		{
+			this.sprTr = this.tr.GetChild(0).transform;
 			this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
 			this.objectSprite = this.tr.GetChild(0).GetComponent<ObjectSprite>();
 		}
@@ -583,6 +586,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (base.CompareTag("Agent"))
 			{
+				this.sprTr = this.tr.GetChild(0).transform.GetChild(0).transform;
 				this.spr = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 				this.objectSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<ObjectSprite>();
 			}

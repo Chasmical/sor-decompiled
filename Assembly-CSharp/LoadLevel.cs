@@ -1598,6 +1598,14 @@ public class LoadLevel : MonoBehaviour
 		{
 			global::UnityEngine.Object.Destroy(gameObject5);
 		}
+		if (this.gc.lightingType == "Full")
+		{
+			this.gc.poolsScene.NLWalls = false;
+		}
+		else
+		{
+			this.gc.poolsScene.NLWalls = true;
+		}
 		for (int i4 = 0; i4 < this.gc.tileInfo.tileArray.GetLength(0); i4++)
 		{
 			for (int j2 = 0; j2 < this.gc.tileInfo.tileArray.GetLength(1); j2++)
@@ -4563,13 +4571,13 @@ public class LoadLevel : MonoBehaviour
 						{
 							potentialMayorLocations.Add("Swimming");
 						}
+						potentialMayorLocations.Add("Wandering");
 					}
 					for (int num41 = 0; num41 < potentialMayorLocations.Count; num41++)
 					{
 						Debug.Log("Potential Location: " + potentialMayorLocations[num41]);
 					}
-					string mayorLocation = "Wandering";
-					mayorLocation = potentialMayorLocations[global::UnityEngine.Random.Range(0, potentialMayorLocations.Count)];
+					string mayorLocation = potentialMayorLocations[global::UnityEngine.Random.Range(0, potentialMayorLocations.Count)];
 					Debug.Log("CHOSENLOCATION: " + mayorLocation);
 					if (mayorLocation == "Wandering")
 					{
@@ -5256,6 +5264,10 @@ public class LoadLevel : MonoBehaviour
 								}
 								Agent myAgent4 = this.gc.spawnerMain.SpawnAgent(myCopLocation, null, agentType4);
 								myAgent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+								if ((agentType4 == "Cop" || agentType4 == "Cop2") && this.gc.levelFeeling == "Lockdown")
+								{
+									myAgent4.objectMult.NetworkmodProtectsProperty = 1;
+								}
 								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 								{
 									yield return null;
@@ -5309,6 +5321,10 @@ public class LoadLevel : MonoBehaviour
 								else if (curSecurityType == "Weapons")
 								{
 									curSecurityType = "Normal";
+								}
+								if (this.gc.levelFeeling == "Lockdown")
+								{
+									myAgent5.objectMult.NetworkmodProtectsProperty = 1;
 								}
 								if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 								{
@@ -5599,6 +5615,7 @@ public class LoadLevel : MonoBehaviour
 		yield return null;
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
+		this.gc.SetDailyRunText();
 		List<ObjectReal> objectRealList = this.gc.objectRealList;
 		for (int i = 0; i < objectRealList.Count; i++)
 		{
@@ -6032,6 +6049,10 @@ public class LoadLevel : MonoBehaviour
 					agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 					agent.guardingSomething = true;
 					agent.SetDefaultGoal("Wander");
+					if ((text == "Cop" || text == "Cop2") && this.gc.levelFeeling == "Lockdown")
+					{
+						agent.objectMult.NetworkmodProtectsProperty = 1;
+					}
 				}
 			}
 		}
@@ -6397,7 +6418,7 @@ public class LoadLevel : MonoBehaviour
 			yield return null;
 		}
 		while (!this.gc.loadComplete && !this.gc.challenges.Contains("RogueVision"));
-		if (this.gc.challenges.Contains("RogueVision") && this.gc.levelType != "HomeBase")
+		if (this.gc.challenges.Contains("RogueVision") && this.gc.levelType != "HomeBase" && this.gc.lightingType == "Full")
 		{
 			SpriteRenderer component = GameObject.Find("Ambient").GetComponent<SpriteRenderer>();
 			component.color = new Color(component.color.r, component.color.g, component.color.b, 0.5f);
@@ -10763,14 +10784,6 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.restartingGame = true;
-		this.QuitToMainMenuClearStuff();
-		this.ResetStatics();
-		this.gc.sessionDataBig.newCharacter = string.Empty;
-		this.gc.sessionDataBig.newCharacter2 = string.Empty;
-		this.gc.sessionDataBig.customData1 = null;
-		this.gc.sessionDataBig.customData2 = null;
-		this.gc.sessionDataBig.customData3 = null;
-		this.gc.sessionDataBig.customData4 = null;
 		this.gc.sessionDataBig.quitToMainMenuReason = quitReason;
 		if (!this.gc.sessionDataBig.finishedTutorial)
 		{
@@ -10786,6 +10799,10 @@ public class LoadLevel : MonoBehaviour
 		}
 		try
 		{
+			if (!this.gc.menuGUI.onMenu)
+			{
+				this.gc.menuGUI.OpenMainMenu();
+			}
 			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
 			this.gc.menuGUI.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
 			this.gc.audioHandler.StopAllSounds();
@@ -10829,6 +10846,14 @@ public class LoadLevel : MonoBehaviour
 		{
 			yield return null;
 		}
+		this.QuitToMainMenuClearStuff();
+		this.ResetStatics();
+		this.gc.sessionDataBig.newCharacter = string.Empty;
+		this.gc.sessionDataBig.newCharacter2 = string.Empty;
+		this.gc.sessionDataBig.customData1 = null;
+		this.gc.sessionDataBig.customData2 = null;
+		this.gc.sessionDataBig.customData3 = null;
+		this.gc.sessionDataBig.customData4 = null;
 		if (!this.gc.multiplayerMode)
 		{
 			Debug.Log("Instantiate NetworkManager (LoadLevel)");

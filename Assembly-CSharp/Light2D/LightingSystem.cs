@@ -209,7 +209,7 @@ namespace Light2D
 			if (!this.setMediumLighting)
 			{
 				this.gc = GameController.gameController;
-				if (this.gc.lightingType == "Med")
+				if (this.gc.lightingType == "Med" || this.gc.consoleVersion)
 				{
 					this.mediumLighting = true;
 				}

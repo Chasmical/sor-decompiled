@@ -1536,13 +1536,6 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (this.gc.levelFeeling == "Lockdown" && otherAgent.isPlayer != 0 && !otherAgent.enforcer)
-			{
-				this.SetRelInitial(otherAgent, "Hateful");
-				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
-				this.SetRelHate(otherAgent, 5);
-				otherAgent.relationships.SetRelHate(this.agent, 5);
-			}
 			else if (otherAgent.agentName == "Cop2" && otherAgent.enforcer)
 			{
 				if (this.agent.isPlayer == 0 && !this.agent.canGoBetweenLevels)
@@ -1594,13 +1587,6 @@ public class Relationships : MonoBehaviour
 					otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
 				}
 			}
-			else if (this.gc.levelFeeling == "Lockdown" && otherAgent.isPlayer != 0 && !otherAgent.enforcer)
-			{
-				this.SetRelInitial(otherAgent, "Hateful");
-				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
-				this.SetRelHate(otherAgent, 5);
-				otherAgent.relationships.SetRelHate(this.agent, 5);
-			}
 			else if (otherAgent.agentName == "CopBot")
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
@@ -1637,13 +1623,6 @@ public class Relationships : MonoBehaviour
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
-			}
-			else if (this.gc.levelFeeling == "Lockdown" && otherAgent.isPlayer != 0 && !otherAgent.enforcer)
-			{
-				this.SetRelInitial(otherAgent, "Hateful");
-				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
-				this.SetRelHate(otherAgent, 5);
-				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 			else if (otherAgent.agentName == "UpperCruster" && this.agent.isPlayer == 0)
 			{
@@ -1848,7 +1827,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			if (otherAgent.statusEffects.hasTrait("CannibalsNeutral"))
+			else if (otherAgent.statusEffects.hasTrait("CannibalsNeutral"))
 			{
 				this.SetRelHate(otherAgent, 0);
 				this.SetRelInitial(otherAgent, "Neutral", true);
@@ -1976,6 +1955,10 @@ public class Relationships : MonoBehaviour
 			string rel3 = this.agent.relationships.GetRel(otherAgent);
 			if (otherAgent != this.agent && (rel3 == "Neutral" || rel3 == "Annoyed" || rel3 == "Friendly") && this.agent.agentName != "Slave" && (!otherAgent.statusEffects.hasTrait("GenericAgentsAligned") || !(this.agent.agentName == "Hobo")) && (!otherAgent.statusEffects.hasTrait("MafiaAligned") || !(this.agent.agentName == "Mafia")) && (!otherAgent.statusEffects.hasTrait("CannibalsNeutral") || !(this.agent.agentName == "Cannibal")))
 			{
+				if (this.agent.agentName == "Cannibal" && otherAgent.agentName == "Cannibal - " + rel3)
+				{
+					Debug.LogError("HERE");
+				}
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 				this.SetRelHate(otherAgent, 5);
@@ -2647,6 +2630,11 @@ public class Relationships : MonoBehaviour
 			{
 				return;
 			}
+			relationship.lastSawTimer++;
+			if (relationship.lastSawTimer >= 3)
+			{
+				relationship.lastSawTimer = 0;
+			}
 			relationship.didLOS360Check = false;
 			relationship.LOS360CheckResult = false;
 			bool flag2 = false;
@@ -2656,7 +2644,7 @@ public class Relationships : MonoBehaviour
 			}
 			if ((!otherAgent.invisible || relationship.sawBecomeHidden) && !otherAgent.ghost && !flag2 && this.agent.movement.InVisionBoundsAgent(otherAgent))
 			{
-				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || (this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99 || otherAgent.curChunk == this.agent.startingChunk))) || (this.agent.objectMult.modProtectsProperty != 0 && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || ((relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Loyal) && ((otherAgent.dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f) || otherAgent.hasJustHitByAgent)) || this.agent.losCheckAtIntervalsTime == 9 || otherAgent.frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.dead || this.agent.followingNum == otherAgent.agentID))
+				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99 || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.objectMult.modProtectsProperty != 0 && (((otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || (this.agent.enforcer && this.gc.policeLockdown))) || ((relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Loyal) && ((otherAgent.dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f) || otherAgent.hasJustHitByAgent)) || this.agent.losCheckAtIntervalsTime == 9 || otherAgent.frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.dead || this.agent.followingNum == otherAgent.agentID) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || this.agent.isBattling || this.agent.inCombat || this.agent.inFleeCombat))
 				{
 					relationship.distance = Vector2.Distance(this.agent.curPosition, otherAgent.curPosition);
 					if (relationship.distance < this.agent.LOSRange / otherAgent.hardToSeeFromDistance)
@@ -3193,7 +3181,7 @@ public class Relationships : MonoBehaviour
 	{
 		relStatus relTypeCode = myRelationship.relTypeCode;
 		TileData curTileData = otherAgent.curTileData;
-		if (relTypeCode != relStatus.Aligned && relTypeCode != relStatus.Loyal && relTypeCode != relStatus.Friendly && relTypeCode != relStatus.Submissive && relTypeCode != relStatus.Hostile && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && !otherAgent.inventory.HasItem("PropertyDeed") && curTileData.wallSide == wallSideType.None)
+		if (relTypeCode != relStatus.Aligned && relTypeCode != relStatus.Loyal && relTypeCode != relStatus.Friendly && relTypeCode != relStatus.Submissive && relTypeCode != relStatus.Hostile && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2 || (this.agent.enforcer && !this.gc.tileInfo.IsIndoors(otherAgent.curPosition) && this.gc.policeLockdown)) && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && !otherAgent.inventory.HasItem("PropertyDeed") && curTileData.wallSide == wallSideType.None)
 		{
 			this.SetRelHate(otherAgent, 5);
 		}

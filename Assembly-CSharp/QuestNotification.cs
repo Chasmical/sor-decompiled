@@ -427,7 +427,7 @@ public class QuestNotification : MonoBehaviour
 				if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
 				{
 					this.showedFloorComplete = true;
-					base.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
+					this.gc.StartCoroutine(this.gc.mainGUI.questNotification.FloorComplete());
 				}
 			}
 		}

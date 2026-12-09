@@ -310,7 +310,7 @@ public class SawBlade : ObjectReal
 
 	public void SetupDanger()
 	{
-		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
+		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "SawBlade", "Varied");
 		this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
 		this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 		if (this.direction == "N")
@@ -373,7 +373,6 @@ public class SawBlade : ObjectReal
 				{
 					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
-					agent.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;

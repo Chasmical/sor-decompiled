@@ -1037,6 +1037,8 @@ public class CameraScript : MonoBehaviour
 				this.justTargetedWithGamepad = true;
 			}
 			vector2 = myAgent.target.tr.position;
+			bool flag6 = false;
+			float num14 = 0f;
 			if (magnitude >= num5)
 			{
 				if (!myAgent.mainGUI.showingTarget)
@@ -1047,6 +1049,8 @@ public class CameraScript : MonoBehaviour
 						this.targetHelperItemPos = myAgent.target.tr.position;
 						myAgent.target.tr.position = new Vector3(position2.x, position2.y, vector2.z);
 						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + magnitude * (float)myAgent.inventory.equippedWeapon.throwDistance, 0.2f));
+						num14 = magnitude * (float)myAgent.inventory.equippedWeapon.throwDistance;
+						flag6 = true;
 					}
 					else
 					{
@@ -1128,18 +1132,18 @@ public class CameraScript : MonoBehaviour
 					this.targetHome4 = true;
 				}
 			}
-			float num14 = vector2.x;
-			float num15 = vector2.y;
+			float num15 = vector2.x;
+			float num16 = vector2.y;
 			if (myAgent.inventory.equippedWeapon.itemType == "WeaponMelee" && myAgent.mainGUI.invInterface.thrownItem == null && !myAgent.mainGUI.showingTarget)
 			{
-				num14 = (vector2.x + position2.x) / 2f;
-				num15 = (vector2.y + position2.y) / 2f;
+				num15 = (vector2.x + position2.x) / 2f;
+				num16 = (vector2.y + position2.y) / 2f;
 			}
 			if (Time.timeScale > 0f)
 			{
 				if (magnitude > num5 || myAgent.mainGUI.showingTarget || myAgent.mainGUI.invInterface.thrownItem != null)
 				{
-					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num14, num15, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num15, num16, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
 				}
 				else
 				{
@@ -1161,6 +1165,11 @@ public class CameraScript : MonoBehaviour
 			else
 			{
 				myAgent.targetImageThrow.meshRenderer.enabled = false;
+			}
+			if (flag6)
+			{
+				myAgent.target.tr.position = new Vector3(position2.x, position2.y, vector2.z);
+				myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + Mathf.Clamp(num14, 0f, 12f), 0.2f));
 			}
 		}
 	}

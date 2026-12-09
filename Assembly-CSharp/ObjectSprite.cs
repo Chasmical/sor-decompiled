@@ -1979,6 +1979,7 @@ public class ObjectSprite : MonoBehaviour
 			else if (!this.didSetRendererOffInitial)
 			{
 				this.SetRenderer("Off");
+				this.didSetRendererOffInitial = true;
 			}
 		}
 		else if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -2148,6 +2149,7 @@ public class ObjectSprite : MonoBehaviour
 				else if (!this.didSetRendererOffInitial)
 				{
 					this.SetRenderer("Off");
+					this.didSetRendererOffInitial = true;
 				}
 			}
 		}

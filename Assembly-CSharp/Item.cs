@@ -95,6 +95,8 @@ public class Item : PlayfieldObject
 
 	public tk2dSprite shadowImage;
 
+	public Transform itemImageTransform;
+
 	public Transform itemImageRealTransform;
 
 	public Renderer shadowRenderer;
@@ -202,10 +204,10 @@ public class Item : PlayfieldObject
 		{
 			this.isWreckage = true;
 		}
-		this.itemImage = base.transform.GetChild(0).GetComponent<tk2dSprite>();
-		this.itemImageReal = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+		this.itemImageTransform = base.transform.GetChild(0).transform;
+		this.itemImageReal = this.itemImageTransform.GetChild(0).GetComponent<tk2dSprite>();
 		this.itemImageRealTransform = this.itemImageReal.GetComponent<Transform>();
-		this.itemHitbox = base.transform.GetChild(0).GetComponent<ItemHitbox>();
+		this.itemHitbox = this.itemImageTransform.GetComponent<ItemHitbox>();
 		this.itemHitboxStay = this.itemHitbox.GetComponent<ItemHitboxStay>();
 		this.movement = base.GetComponent<Movement>();
 		this.itemCollider = base.GetComponent<CircleCollider2D>();
@@ -213,18 +215,18 @@ public class Item : PlayfieldObject
 		{
 			this.itemCollider.enabled = false;
 		}
-		this.animator = this.itemImage.GetComponent<Animator>();
+		this.animator = base.transform.GetChild(0).GetComponent<Animator>();
 		this.itemHitboxCollider = base.transform.GetChild(0).GetComponent<CircleCollider2D>();
 		this.myCollider2D = base.GetComponent<Collider2D>();
-		this.depthMask = this.itemImage.transform.Find("DepthMask").gameObject;
+		this.depthMask = base.transform.GetChild(0).transform.Find("DepthMask").gameObject;
 		if (this.isRealItem)
 		{
 			this.itemHelperTr = this.tr.Find("ItemHelper").transform;
 		}
-		this.spriteTr = this.spr.transform;
-		this.spriteRealTr = this.spr.transform.GetChild(0).transform;
-		this.shadowTr = this.spr.transform.Find("Shadow").transform;
-		this.shadowGO = this.spr.transform.Find("Shadow").gameObject;
+		this.spriteTr = base.transform.GetChild(0).transform;
+		this.spriteRealTr = this.spriteTr.GetChild(0).transform;
+		this.shadowTr = this.spriteTr.Find("Shadow").transform;
+		this.shadowGO = this.spriteTr.Find("Shadow").gameObject;
 		this.shadowImage = this.shadowGO.GetComponent<tk2dSprite>();
 		try
 		{
@@ -271,7 +273,7 @@ public class Item : PlayfieldObject
 			this.animator.Play("ItemStop", -1, 0f);
 		}
 		CircleCollider2D component = base.GetComponent<CircleCollider2D>();
-		CircleCollider2D component2 = this.spr.GetComponent<CircleCollider2D>();
+		CircleCollider2D component2 = this.spriteTr.GetComponent<CircleCollider2D>();
 		string colliderSize = this.invItem.colliderSize;
 		if (colliderSize != null)
 		{
@@ -595,7 +597,7 @@ public class Item : PlayfieldObject
 				{
 					this.gc.spawnerMain.SpawnItemSprite(this.invItem, this.itemImageReal, this);
 				}
-				this.itemImage.transform.localPosition = Vector3.zero;
+				this.itemImageTransform.localPosition = Vector3.zero;
 				if (this.justSpilled && base.CompareTag("Item") && !this.underwater)
 				{
 					this.animator.enabled = true;
@@ -1147,7 +1149,6 @@ public class Item : PlayfieldObject
 				{
 					this.stateIndicator.StateIndicatorOff();
 				}
-				this.itemImage.SetSprite(this.itemImage.GetSpriteIdByName("BoomboxBroken"));
 				for (int j = 0; j < this.gc.noiseList.Count; j++)
 				{
 					if (this.gc.noiseList[j].playfieldObject != null && this.gc.noiseList[j].playfieldObject.objectName == "Boombox")
@@ -1496,7 +1497,7 @@ public class Item : PlayfieldObject
 										}
 									}
 								}
-								else if (!this.airborne && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
+								else if (!this.airborne && this.cantPickUp && (playfieldObject.playfieldObjectType == "Agent" || playfieldObject.playfieldObjectType == "Item"))
 								{
 									this.Explode();
 								}
@@ -1539,7 +1540,10 @@ public class Item : PlayfieldObject
 			{
 				if (invItemName == "MolotovCocktail")
 				{
-					this.Explode();
+					if (this.cantPickUp)
+					{
+						this.Explode();
+					}
 				}
 			}
 		}
@@ -1554,7 +1558,10 @@ public class Item : PlayfieldObject
 			{
 				if (invItemName == "MolotovCocktail")
 				{
-					this.Explode();
+					if (this.cantPickUp)
+					{
+						this.Explode();
+					}
 				}
 			}
 		}
@@ -1704,7 +1711,7 @@ public class Item : PlayfieldObject
 		{
 			this.gc.objectModifyEnvironmentList.Remove(this);
 		}
-		this.itemImage.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
+		this.itemImageTransform.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.itemsMaterial;
 		if (this.itemHitbox != null)
 		{
 			this.itemHitbox.objectList.Clear();
@@ -1984,7 +1991,7 @@ public class Item : PlayfieldObject
 			this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
 			this.curTileDataLower = this.gc.tileInfo.GetTileData(new Vector3(this.curPosition.x, this.curPosition.y - 0.2f));
 		}
-		this.itemImage.transform.rotation = Quaternion.identity;
+		this.itemImageTransform.rotation = Quaternion.identity;
 		float magnitude = this.rb.velocity.magnitude;
 		if (this.hasItemObject)
 		{
@@ -2391,7 +2398,7 @@ public class Item : PlayfieldObject
 			{
 				zero = new Vector3(this.curPosition.x, this.curPosition.y + 0.08f, -2f + (this.curPosition.y + 0.16f * num2) * 100f / 100000f);
 			}
-			this.itemImage.transform.position = zero;
+			this.itemImageTransform.position = zero;
 		}
 		this.wasAirborne = false;
 	}

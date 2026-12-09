@@ -440,7 +440,7 @@ public class Turret : ObjectReal
 		}
 	}
 
-	public bool HasLOSObject360(PlayfieldObject playfieldObject)
+	public bool HasLOSObject360(PlayfieldObject playfieldObject, float myDist)
 	{
 		Vector2 vector = playfieldObject.tr.position - this.tr.position;
 		float num = Vector2.Angle(vector, this.tr.right);
@@ -488,30 +488,35 @@ public class Turret : ObjectReal
 		{
 			this.agentsInView.Clear();
 			this.opponent = null;
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 			{
-				bool flag = this.isOpponent(this.gc.agentList[i], true);
-				if (flag && this.HasLOSObject360(this.gc.agentList[i]))
+				Agent agent = this.gc.agentList[i];
+				bool flag = this.isOpponent(agent, true);
+				if (flag && agent.curTileData.floorMaterial != floorMaterialType.None)
 				{
-					this.agentsInView.Add(this.gc.agentList[i]);
+					float num = Vector2.Distance(agent.curPosition, this.curPosition);
+					if (num < 9f && this.HasLOSObject360(agent, num))
+					{
+						this.agentsInView.Add(agent);
+					}
 				}
 			}
 		}
 		this.opponent = null;
-		Agent agent = null;
-		float num = 100000f;
+		Agent agent2 = null;
+		float num2 = 100000f;
 		for (int j = 0; j < this.agentsInView.Count; j++)
 		{
-			float num2 = Vector2.Distance(this.tr.position, this.agentsInView[j].tr.position);
-			if (num2 < num)
+			float num3 = Vector2.Distance(this.tr.position, this.agentsInView[j].tr.position);
+			if (num3 < num2)
 			{
-				agent = this.agentsInView[j];
-				num = num2;
+				agent2 = this.agentsInView[j];
+				num2 = num3;
 			}
 		}
-		if (agent != null)
+		if (agent2 != null)
 		{
-			this.opponent = agent;
+			this.opponent = agent2;
 		}
 	}
 

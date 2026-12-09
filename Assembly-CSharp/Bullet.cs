@@ -379,7 +379,7 @@ public class Bullet : PlayfieldObject
 					this.stoppingPointObject = objectReal;
 				}
 			}
-			else if (raycastHit2D.collider.CompareTag("AgentSprite") && raycastHit2D.collider.gameObject != this.agent.agentSprite.gameObject)
+			else if (raycastHit2D.collider.CompareTag("AgentSprite") && raycastHit2D.collider.gameObject != this.agent.agentSpriteTransform.gameObject)
 			{
 				Agent component = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<Agent>();
 				if (this.gc.multiplayerMode)
@@ -1135,7 +1135,7 @@ public class Bullet : PlayfieldObject
 				float num = 1f;
 				if (!this.agent.objectAgent)
 				{
-					num = this.agent.spr.transform.localScale.x;
+					num = this.agent.sprTr.localScale.x;
 				}
 				if (num != 1f)
 				{
@@ -1214,7 +1214,7 @@ public class Bullet : PlayfieldObject
 		}
 		else if (this.bulletType == bulletStatus.Water || this.bulletType == bulletStatus.Water2)
 		{
-			this.dirHelper.localPosition = new Vector3(0f, -0.16f, 0f);
+			this.dirHelper.localPosition = new Vector3(0f, -0.4f, 0f);
 			this.gc.tileInfo.ExpandLiquid(this.dirHelper.position, "Water", 0);
 		}
 		if (this.particles != null && !this.fakeDestroyed && (this.bulletType == bulletStatus.Fire || this.bulletType == bulletStatus.Water || this.bulletType == bulletStatus.Water2 || this.bulletType == bulletStatus.LeafBlower || this.bulletType == bulletStatus.ResearchGun || this.bulletType == bulletStatus.FireExtinguisher) && !this.bulletFireStopped)

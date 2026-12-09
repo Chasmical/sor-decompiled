@@ -1316,6 +1316,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.hideCursor = false;
 		this.gc.levelHasGlassWall = false;
 		this.gc.lockdown = false;
+		this.gc.policeLockdown = false;
 		this.gc.wanderersNeedRepath = false;
 		this.gc.justEndedLockdown = false;
 		this.gc.stopThreeDSounds = false;

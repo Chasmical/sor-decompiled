@@ -421,11 +421,11 @@ public class ArcadeGUI : MonoBehaviour
 			this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
 		}
 		this.agent.EnableColliderIfPossible();
-		this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.Networkdisappeared = false;
-		this.agent.agentSprite.gameObject.SetActive(true);
+		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.shadowGO.SetActive(true);
 		if (this.agent.lightReal != null)
 		{
@@ -451,7 +451,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.relationships.alignedLoyalList.Clear();
 		this.agent.agentHitboxScript.hasSetup = false;
 		this.gc.spawnerMain.TransformAgent(this.agent, characterClass);
-		this.agent.agentSprite.gameObject.SetActive(true);
+		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.hasSetup = false;
 		this.agent.agentHitboxScript.StartSetup2();
 		this.agent.agentHitboxScript.prevDir = string.Empty;

@@ -135,18 +135,30 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgentList[i].statusEffects.ExitBox(false);
 			}
 		}
+		for (int j = 0; j < this.gc.agentList.Count; j++)
+		{
+			Agent agent = this.gc.agentList[j];
+			if (agent.isMayor)
+			{
+				if (agent.slaveOwners.Count > 0 && !agent.dead)
+				{
+					this.SetMayorTurnover("Enslaved");
+				}
+				break;
+			}
+		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
-			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
-				if (this.gc.playerAgentList[j] != this.winnerAgent)
+				if (this.gc.playerAgentList[k] != this.winnerAgent)
 				{
-					this.gc.playerAgentList[j].networkVisibilityPlayer.agent = this.winnerAgent;
+					this.gc.playerAgentList[k].networkVisibilityPlayer.agent = this.winnerAgent;
 				}
 			}
-			for (int k = 0; k < this.gc.objectRealList.Count; k++)
+			for (int l = 0; l < this.gc.objectRealList.Count; l++)
 			{
-				ObjectReal objectReal = this.gc.objectRealList[k];
+				ObjectReal objectReal = this.gc.objectRealList[l];
 				if (objectReal.objectName == "SecurityCam" || objectReal.objectName == "LaserEmitter" || objectReal.objectName == "FireSpewer")
 				{
 					if (!objectReal.destroyed && objectReal.functional)
@@ -172,9 +184,9 @@ public class Ending : MonoBehaviour
 				}
 				this.gc.firesList.Remove(fire);
 			}
-			for (int l = 0; l < this.gc.itemList.Count; l++)
+			for (int m = 0; m < this.gc.itemList.Count; m++)
 			{
-				Item item = this.gc.itemList[l];
+				Item item = this.gc.itemList[m];
 				if (item.stateIndicator != null)
 				{
 					item.stateIndicator.StateIndicatorOff();
@@ -184,26 +196,26 @@ public class Ending : MonoBehaviour
 				item.objectSprite.dangerous = false;
 			}
 		}
-		for (int m = 0; m < this.gc.agentList.Count; m++)
+		for (int n = 0; n < this.gc.agentList.Count; n++)
 		{
-			if (this.gc.agentList[m].interactingAgent != null)
+			if (this.gc.agentList[n].interactingAgent != null)
 			{
-				Agent interactingAgent = this.gc.agentList[m].interactingAgent;
+				Agent interactingAgent = this.gc.agentList[n].interactingAgent;
 				if (interactingAgent.localPlayer)
 				{
-					this.gc.agentList[m].StopInteraction();
+					this.gc.agentList[n].StopInteraction();
 					interactingAgent.mainGUI.invInterface.justPressedInteract = false;
 				}
 			}
 		}
-		for (int n = 0; n < this.gc.objectRealList.Count; n++)
+		for (int num = 0; num < this.gc.objectRealList.Count; num++)
 		{
-			if (this.gc.objectRealList[n].interactingAgent != null)
+			if (this.gc.objectRealList[num].interactingAgent != null)
 			{
-				Agent interactingAgent2 = this.gc.objectRealList[n].interactingAgent;
+				Agent interactingAgent2 = this.gc.objectRealList[num].interactingAgent;
 				if (interactingAgent2.localPlayer)
 				{
-					this.gc.objectRealList[n].StopInteraction();
+					this.gc.objectRealList[num].StopInteraction();
 					interactingAgent2.mainGUI.invInterface.justPressedInteract = false;
 				}
 			}
@@ -226,13 +238,13 @@ public class Ending : MonoBehaviour
 		this.gc.cinematics.StartCinematic();
 		this.gc.cinematics.currentCinematic = "Ending";
 		this.gc.cinematics.HideInterface();
-		for (int num = 0; num < this.gc.playerAgentList.Count; num++)
+		for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
 		{
-			if (this.gc.playerAgentList[num].localPlayer)
+			if (this.gc.playerAgentList[num2].localPlayer)
 			{
-				this.gc.playerAgentList[num].inventory.buffDisplay.RemoveSpecialAbility();
-				this.gc.playerAgentList[num].inventory.buffDisplay.RemoveArmor("Armor");
-				this.gc.playerAgentList[num].inventory.buffDisplay.RemoveArmor("ArmorHead");
+				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveSpecialAbility();
+				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 		}
 		yield break;
@@ -1088,7 +1100,7 @@ public class Ending : MonoBehaviour
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent != this.winnerAgent && !agent.dead && !agent.objectAgent && !agent.hologram && agent.prisoner == 0 && (agent.brain.active || (agent.isPlayer != 0 && agent.localPlayer)) && !this.crowdAgents.Contains(agent) && (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) < myDist || (agent.isPlayer != 0 && agent.localPlayer)))
+			if (agent != this.winnerAgent && !agent.dead && !agent.objectAgent && !agent.hologram && agent.prisoner == 0 && !agent.slaveOwners.Contains(this.winnerAgent) && (agent.brain.active || (agent.isPlayer != 0 && agent.localPlayer)) && !this.crowdAgents.Contains(agent) && (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) < myDist || (agent.isPlayer != 0 && agent.localPlayer)))
 			{
 				this.crowdAgents.Add(agent);
 			}

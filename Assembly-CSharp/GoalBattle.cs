@@ -49,6 +49,7 @@ public class GoalBattle : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
+		this.agent.isBattling = true;
 		if (this.SubGoals.Count > 0)
 		{
 			bool flag = false;
@@ -155,6 +156,7 @@ public class GoalBattle : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		this.agent.isBattling = false;
 		this.agent.combat.onSearch = false;
 		this.agent.combat.clientSaysStop = false;
 		this.agent.SetTraversable("Normal");

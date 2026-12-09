@@ -293,81 +293,33 @@ public class ConveyorBelt : PlayfieldObject
 					{
 					case 0:
 						this.meshRendererList[i * 8].enabled = true;
-						this.meshRendererList[i * 8 + 1].enabled = false;
-						this.meshRendererList[i * 8 + 2].enabled = false;
-						this.meshRendererList[i * 8 + 3].enabled = false;
-						this.meshRendererList[i * 8 + 4].enabled = false;
-						this.meshRendererList[i * 8 + 5].enabled = false;
-						this.meshRendererList[i * 8 + 6].enabled = false;
 						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 1:
 						this.meshRendererList[i * 8].enabled = false;
 						this.meshRendererList[i * 8 + 1].enabled = true;
-						this.meshRendererList[i * 8 + 2].enabled = false;
-						this.meshRendererList[i * 8 + 3].enabled = false;
-						this.meshRendererList[i * 8 + 4].enabled = false;
-						this.meshRendererList[i * 8 + 5].enabled = false;
-						this.meshRendererList[i * 8 + 6].enabled = false;
-						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 2:
-						this.meshRendererList[i * 8].enabled = false;
 						this.meshRendererList[i * 8 + 1].enabled = false;
 						this.meshRendererList[i * 8 + 2].enabled = true;
-						this.meshRendererList[i * 8 + 3].enabled = false;
-						this.meshRendererList[i * 8 + 4].enabled = false;
-						this.meshRendererList[i * 8 + 5].enabled = false;
-						this.meshRendererList[i * 8 + 6].enabled = false;
-						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 3:
-						this.meshRendererList[i * 8].enabled = false;
-						this.meshRendererList[i * 8 + 1].enabled = false;
 						this.meshRendererList[i * 8 + 2].enabled = false;
 						this.meshRendererList[i * 8 + 3].enabled = true;
-						this.meshRendererList[i * 8 + 4].enabled = false;
-						this.meshRendererList[i * 8 + 5].enabled = false;
-						this.meshRendererList[i * 8 + 6].enabled = false;
-						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 4:
-						this.meshRendererList[i * 8].enabled = false;
-						this.meshRendererList[i * 8 + 1].enabled = false;
-						this.meshRendererList[i * 8 + 2].enabled = false;
 						this.meshRendererList[i * 8 + 3].enabled = false;
 						this.meshRendererList[i * 8 + 4].enabled = true;
-						this.meshRendererList[i * 8 + 5].enabled = false;
-						this.meshRendererList[i * 8 + 6].enabled = false;
-						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 5:
-						this.meshRendererList[i * 8].enabled = false;
-						this.meshRendererList[i * 8 + 1].enabled = false;
-						this.meshRendererList[i * 8 + 2].enabled = false;
-						this.meshRendererList[i * 8 + 3].enabled = false;
 						this.meshRendererList[i * 8 + 4].enabled = false;
 						this.meshRendererList[i * 8 + 5].enabled = true;
-						this.meshRendererList[i * 8 + 6].enabled = false;
-						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 6:
-						this.meshRendererList[i * 8].enabled = false;
-						this.meshRendererList[i * 8 + 1].enabled = false;
-						this.meshRendererList[i * 8 + 2].enabled = false;
-						this.meshRendererList[i * 8 + 3].enabled = false;
-						this.meshRendererList[i * 8 + 4].enabled = false;
 						this.meshRendererList[i * 8 + 5].enabled = false;
 						this.meshRendererList[i * 8 + 6].enabled = true;
-						this.meshRendererList[i * 8 + 7].enabled = false;
 						break;
 					case 7:
-						this.meshRendererList[i * 8].enabled = false;
-						this.meshRendererList[i * 8 + 1].enabled = false;
-						this.meshRendererList[i * 8 + 2].enabled = false;
-						this.meshRendererList[i * 8 + 3].enabled = false;
-						this.meshRendererList[i * 8 + 4].enabled = false;
-						this.meshRendererList[i * 8 + 5].enabled = false;
 						this.meshRendererList[i * 8 + 6].enabled = false;
 						this.meshRendererList[i * 8 + 7].enabled = true;
 						break;
@@ -382,83 +334,35 @@ public class ConveyorBelt : PlayfieldObject
 					{
 					case 0:
 						this.meshRendererList[j * 8].enabled = false;
-						this.meshRendererList[j * 8 + 1].enabled = false;
-						this.meshRendererList[j * 8 + 2].enabled = false;
-						this.meshRendererList[j * 8 + 3].enabled = false;
-						this.meshRendererList[j * 8 + 4].enabled = false;
-						this.meshRendererList[j * 8 + 5].enabled = false;
-						this.meshRendererList[j * 8 + 6].enabled = false;
 						this.meshRendererList[j * 8 + 7].enabled = true;
 						break;
 					case 1:
-						this.meshRendererList[j * 8].enabled = false;
-						this.meshRendererList[j * 8 + 1].enabled = false;
-						this.meshRendererList[j * 8 + 2].enabled = false;
-						this.meshRendererList[j * 8 + 3].enabled = false;
-						this.meshRendererList[j * 8 + 4].enabled = false;
-						this.meshRendererList[j * 8 + 5].enabled = false;
 						this.meshRendererList[j * 8 + 6].enabled = true;
 						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					case 2:
-						this.meshRendererList[j * 8].enabled = false;
-						this.meshRendererList[j * 8 + 1].enabled = false;
-						this.meshRendererList[j * 8 + 2].enabled = false;
-						this.meshRendererList[j * 8 + 3].enabled = false;
-						this.meshRendererList[j * 8 + 4].enabled = false;
 						this.meshRendererList[j * 8 + 5].enabled = true;
 						this.meshRendererList[j * 8 + 6].enabled = false;
-						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					case 3:
-						this.meshRendererList[j * 8].enabled = false;
-						this.meshRendererList[j * 8 + 1].enabled = false;
-						this.meshRendererList[j * 8 + 2].enabled = false;
-						this.meshRendererList[j * 8 + 3].enabled = false;
 						this.meshRendererList[j * 8 + 4].enabled = true;
 						this.meshRendererList[j * 8 + 5].enabled = false;
-						this.meshRendererList[j * 8 + 6].enabled = false;
-						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					case 4:
-						this.meshRendererList[j * 8].enabled = false;
-						this.meshRendererList[j * 8 + 1].enabled = false;
-						this.meshRendererList[j * 8 + 2].enabled = false;
 						this.meshRendererList[j * 8 + 3].enabled = true;
 						this.meshRendererList[j * 8 + 4].enabled = false;
-						this.meshRendererList[j * 8 + 5].enabled = false;
-						this.meshRendererList[j * 8 + 6].enabled = false;
-						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					case 5:
-						this.meshRendererList[j * 8].enabled = false;
-						this.meshRendererList[j * 8 + 1].enabled = false;
 						this.meshRendererList[j * 8 + 2].enabled = true;
 						this.meshRendererList[j * 8 + 3].enabled = false;
-						this.meshRendererList[j * 8 + 4].enabled = false;
-						this.meshRendererList[j * 8 + 5].enabled = false;
-						this.meshRendererList[j * 8 + 6].enabled = false;
-						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					case 6:
-						this.meshRendererList[j * 8].enabled = false;
 						this.meshRendererList[j * 8 + 1].enabled = true;
 						this.meshRendererList[j * 8 + 2].enabled = false;
-						this.meshRendererList[j * 8 + 3].enabled = false;
-						this.meshRendererList[j * 8 + 4].enabled = false;
-						this.meshRendererList[j * 8 + 5].enabled = false;
-						this.meshRendererList[j * 8 + 6].enabled = false;
-						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					case 7:
 						this.meshRendererList[j * 8].enabled = true;
 						this.meshRendererList[j * 8 + 1].enabled = false;
-						this.meshRendererList[j * 8 + 2].enabled = false;
-						this.meshRendererList[j * 8 + 3].enabled = false;
-						this.meshRendererList[j * 8 + 4].enabled = false;
-						this.meshRendererList[j * 8 + 5].enabled = false;
-						this.meshRendererList[j * 8 + 6].enabled = false;
-						this.meshRendererList[j * 8 + 7].enabled = false;
 						break;
 					}
 				}

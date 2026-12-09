@@ -1539,7 +1539,7 @@ public class ObjectMult : NetworkBehaviour
 				" - ",
 				component.tr.position
 			}));
-			this.agent.melee.meleeHitbox.HitObject(component.agentSprite.gameObject, true);
+			this.agent.melee.meleeHitbox.HitObject(component.agentSpriteTransform.gameObject, true);
 			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
 		}
 	}
@@ -1685,7 +1685,7 @@ public class ObjectMult : NetworkBehaviour
 				vector.Normalize();
 				float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 				Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
-				bullet.bulletHitboxScript.HitObject(component.agentSprite.gameObject, true);
+				bullet.bulletHitboxScript.HitObject(component.agentSpriteTransform.gameObject, true);
 				if (knockBackStrength != 0)
 				{
 					component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
@@ -5039,6 +5039,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				networkInstanceId = damagerObject.objectNetID;
 				text = damagerObject.objectName;
+				if (damagerObject.bulletType == bulletStatus.ZombieSpit)
+				{
+					text = "ZombieSpit";
+				}
 			}
 			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
 			{
@@ -5082,7 +5086,7 @@ public class ObjectMult : NetworkBehaviour
 				component.SetJustHitByAgent(component2);
 				component.justHitByAgent2 = component2;
 				component.lastHitByAgent = component2;
-				if (damagerObjectName == "Melee" && component2.zombified && component.isPlayer == 0)
+				if (((damagerObjectName == "Melee" && component2.zombified) || damagerObjectName == "ZombieSpit") && component.isPlayer == 0)
 				{
 					component.zombieWhenDead = true;
 				}
@@ -5905,8 +5909,8 @@ public class ObjectMult : NetworkBehaviour
 			}
 			this.agent.melee.meleeHitbox.SetDisabled();
 			this.agent.agentItemColliderTr.gameObject.SetActive(false);
-			this.agent.Networktripped = false;
-			this.agent.jumped = false;
+			this.agent.UnTrip();
+			this.agent.UnJump();
 			this.agent.statusEffects.FreeSlavesOnDeath();
 			if (this.gc.serverPlayer && this.agent.danger != null)
 			{
@@ -6000,11 +6004,11 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentItemColliderTr.gameObject.SetActive(false);
 			this.agent.GetComponent<Rigidbody2D>().isKinematic = false;
 			this.agent.EnableColliderIfPossible();
-			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.Networkdisappeared = false;
-			this.agent.agentSprite.gameObject.SetActive(true);
+			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 			{
 				this.agent.playerIdentifier.gameObject.SetActive(true);
@@ -6214,11 +6218,11 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
 			}
 			this.agent.EnableColliderIfPossible();
-			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.Networkdisappeared = false;
-			this.agent.agentSprite.gameObject.SetActive(true);
+			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			if (this.agent.RogueVisionCheck())
 			{
 				if (!this.agent.underWater)

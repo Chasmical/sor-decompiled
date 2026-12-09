@@ -66,7 +66,7 @@ public class KillerPlant : ObjectReal
 		this.originalBoxColliderSize = this.objectCollider.size;
 		this.originalBoxColliderOffset = this.objectCollider.offset;
 		this.originalBoxColliderActive = this.objectCollider.enabled;
-		this.plantHeadSprite = this.objectCollider.GetComponent<tk2dSprite>();
+		this.plantHeadSprite = this.objectCollider.transform.Find("ExtraSpriteReal").GetComponent<tk2dSprite>();
 		this.plantHeadAnimator = this.plantHeadContainer.GetComponent<Animator>();
 		this.plantHeadRb = this.objectCollider.GetComponent<Rigidbody2D>();
 		this.rb = this.plantHeadRb;

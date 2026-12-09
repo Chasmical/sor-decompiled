@@ -2074,7 +2074,7 @@ public class AgentHitbox : MonoBehaviour
 		int num3 = this.wholeBodyMode;
 		if (this.agent.dead)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.objectMultExtra.sittingDir != 0)))
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.tripped || this.agent.objectMultExtra.sittingDir != 0)))
 			{
 				this.headAnim.gameObject.SetActive(false);
 				this.bodyAnim.gameObject.SetActive(false);
@@ -2087,6 +2087,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 				this.SetWBSprites();
 				this.agent.Networkdancing = false;
+				this.agent.Networktripped = false;
 				this.agent.objectMultExtra.NetworksittingDir = 0;
 				if (this.agent.tr.eulerAngles.z >= 90f && this.agent.tr.eulerAngles.z < 270f)
 				{
@@ -2539,7 +2540,17 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
 			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
-			this.arm2WB.SetSprite(this.arm2.spriteId);
+			bool flag = false;
+			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+			{
+				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
+				this.arm2WB.color = Color.white;
+				flag = true;
+			}
+			if (!flag)
+			{
+				this.arm2WB.SetSprite(this.arm2.spriteId);
+			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
 		}
@@ -2640,7 +2651,17 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + text2));
 			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
-			this.arm2WB.SetSprite(this.arm2.spriteId);
+			bool flag2 = false;
+			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+			{
+				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
+				this.arm2WB.color = Color.white;
+				flag2 = true;
+			}
+			if (!flag2)
+			{
+				this.arm2WB.SetSprite(this.arm2.spriteId);
+			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
 		}
@@ -2714,7 +2735,17 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "E"));
 			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
-			this.arm2WB.SetSprite(this.arm2.spriteId);
+			bool flag3 = false;
+			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+			{
+				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
+				this.arm2WB.color = Color.white;
+				flag3 = true;
+			}
+			if (!flag3)
+			{
+				this.arm2WB.SetSprite(this.arm2.spriteId);
+			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
 			this.wholeBodyContainer.eulerAngles = new Vector3(0f, 0f, 270f);
@@ -2784,7 +2815,17 @@ public class AgentHitbox : MonoBehaviour
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "SE"));
 			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
-			this.arm2WB.SetSprite(this.arm2.spriteId);
+			bool flag4 = false;
+			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+			{
+				this.arm2WB.SetSprite(this.arm2WB.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee"));
+				this.arm2WB.color = Color.white;
+				flag4 = true;
+			}
+			if (!flag4)
+			{
+				this.arm2WB.SetSprite(this.arm2.spriteId);
+			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
 			this.wholeBodyContainer.eulerAngles = new Vector3(0f, 0f, 90f);

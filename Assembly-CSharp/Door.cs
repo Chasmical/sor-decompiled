@@ -826,7 +826,7 @@ public class Door : ObjectReal
 					this.buttons.Add("Knock");
 					this.buttonsExtra.Add(string.Empty);
 				}
-				if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
+				if (this.doorType == "DoorNoEntry" && this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
 				{
 					this.buttons.Add("PlaceDetonator");
 					this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
@@ -858,6 +858,11 @@ public class Door : ObjectReal
 					{
 						this.buttons.Add("UseCrowbar");
 						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Crowbar").invItemCount + ") -30");
+					}
+					if (this.interactingAgent.inventory.HasItem("DoorDetonator") && !this.hasDetonator)
+					{
+						this.buttons.Add("PlaceDetonator");
+						this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("DoorDetonator").invItemCount + ")");
 					}
 				}
 			}

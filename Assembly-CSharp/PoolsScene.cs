@@ -48,6 +48,26 @@ public class PoolsScene : MonoBehaviour
 
 	public GameObject wallPrefab10;
 
+	public GameObject wallPrefab1_NL;
+
+	public GameObject wallPrefab2_NL;
+
+	public GameObject wallPrefab3_NL;
+
+	public GameObject wallPrefab4_NL;
+
+	public GameObject wallPrefab5_NL;
+
+	public GameObject wallPrefab6_NL;
+
+	public GameObject wallPrefab7_NL;
+
+	public GameObject wallPrefab8_NL;
+
+	public GameObject wallPrefab9_NL;
+
+	public GameObject wallPrefab10_NL;
+
 	public GameObject wallNormalPrefab;
 
 	public GameObject wallNormalFrontPrefab;
@@ -199,6 +219,8 @@ public class PoolsScene : MonoBehaviour
 	public NetworkHash128[] objectRealAssetId;
 
 	public Dictionary<string, GameObject> objectRealAssetIDDic = new Dictionary<string, GameObject>();
+
+	public bool NLWalls;
 
 	public Dictionary<string, ObjectRealPool> objectRealPoolDic = new Dictionary<string, ObjectRealPool>();
 
@@ -362,34 +384,104 @@ public class PoolsScene : MonoBehaviour
 			switch (i)
 			{
 			case 0:
-				myPrefab = this.wallPrefab1;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab1_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab1;
+				}
 				break;
 			case 1:
-				myPrefab = this.wallPrefab2;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab2_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab2;
+				}
 				break;
 			case 2:
-				myPrefab = this.wallPrefab3;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab3_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab3;
+				}
 				break;
 			case 3:
-				myPrefab = this.wallPrefab4;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab4_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab4;
+				}
 				break;
 			case 4:
-				myPrefab = this.wallPrefab5;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab5_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab5;
+				}
 				break;
 			case 5:
-				myPrefab = this.wallPrefab6;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab6_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab6;
+				}
 				break;
 			case 6:
-				myPrefab = this.wallPrefab7;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab7_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab7;
+				}
 				break;
 			case 7:
-				myPrefab = this.wallPrefab8;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab8_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab8;
+				}
 				break;
 			case 8:
-				myPrefab = this.wallPrefab9;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab9_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab9;
+				}
 				break;
 			case 9:
-				myPrefab = this.wallPrefab10;
+				if (this.gc.consoleVersion || this.NLWalls)
+				{
+					myPrefab = this.wallPrefab10_NL;
+				}
+				else
+				{
+					myPrefab = this.wallPrefab10;
+				}
 				break;
 			}
 			for (int j = 0; j < this.wallInitial[i]; j++)
@@ -419,58 +511,135 @@ public class PoolsScene : MonoBehaviour
 		int num;
 		if (vector == this.wallSize[0])
 		{
-			gameObject = this.wallPrefab1;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab1_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab1;
+			}
 			num = 0;
 		}
 		else if (vector == this.wallSize[3])
 		{
-			gameObject = this.wallPrefab4;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab4_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab4;
+			}
 			num = 3;
 		}
 		else if (vector == this.wallSize[5])
 		{
-			gameObject = this.wallPrefab6;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab6_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab6;
+			}
 			num = 5;
 		}
 		else if (vector == this.wallSize[2])
 		{
-			gameObject = this.wallPrefab3;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab3_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab3;
+			}
 			num = 2;
 		}
 		else if (vector == this.wallSize[1])
 		{
-			gameObject = this.wallPrefab2;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab2_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab2;
+			}
 			num = 1;
 		}
 		else if (vector == this.wallSize[7])
 		{
-			gameObject = this.wallPrefab8;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab8_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab8;
+			}
 			num = 7;
 		}
 		else if (vector == this.wallSize[4])
 		{
-			gameObject = this.wallPrefab5;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab5_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab5;
+			}
 			num = 4;
 		}
 		else if (vector == this.wallSize[6])
 		{
-			gameObject = this.wallPrefab7;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab7_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab7;
+			}
 			num = 6;
 		}
 		else if (vector == this.wallSize[8])
 		{
-			gameObject = this.wallPrefab9;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab9_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab9;
+			}
 			num = 8;
 		}
 		else if (vector == this.wallSize[9])
 		{
-			gameObject = this.wallPrefab10;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab10_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab10;
+			}
 			num = 9;
 		}
 		else
 		{
 			Debug.LogError("NEW WALL: " + vector);
-			gameObject = this.wallPrefab1;
+			if (this.gc.consoleVersion || this.NLWalls)
+			{
+				gameObject = this.wallPrefab1_NL;
+			}
+			else
+			{
+				gameObject = this.wallPrefab1;
+			}
 			num = 0;
 		}
 		GameObject gameObject2;
@@ -478,7 +647,10 @@ public class PoolsScene : MonoBehaviour
 		{
 			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, myPos, Quaternion.identity, this.wallsPoolTr);
 			this.wallList[num].Add(gameObject2);
-			this.wallLightObstacleList[num].Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			if (!this.gc.consoleVersion && !this.NLWalls)
+			{
+				this.wallLightObstacleList[num].Add(gameObject2.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+			}
 			this.wallCount[num]++;
 		}
 		gameObject2 = this.wallList[num][this.wallIterator[num]];
@@ -554,8 +726,11 @@ public class PoolsScene : MonoBehaviour
 			for (int j = 0; j < this.wallIterator[i]; j++)
 			{
 				this.wallList[i][j].SetActive(false);
-				this.wallLightObstacleList[i][j].sprite = this.LightObstacle;
-				this.wallLightObstacleList[i][j].transform.localPosition = vector;
+				if (!this.gc.consoleVersion && !this.NLWalls)
+				{
+					this.wallLightObstacleList[i][j].sprite = this.LightObstacle;
+					this.wallLightObstacleList[i][j].transform.localPosition = vector;
+				}
 			}
 			this.wallIterator[i] = 0;
 		}
@@ -1171,10 +1346,10 @@ public class PoolsScene : MonoBehaviour
 				myAgent.lightReal.gameObject.SetActive(true);
 			}
 			myAgent.EnableColliderIfPossible();
-			myAgent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			myAgent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			myAgent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-			myAgent.agentSprite.gameObject.SetActive(true);
+			myAgent.agentSpriteTransform.gameObject.SetActive(true);
 			myAgent.agentHitboxScript.shadowGO.SetActive(true);
 			if (!this.gc.levelTransitioning)
 			{

@@ -1337,6 +1337,24 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list2.Count == 0);
 					}
+					if (list2.Count == 0)
+					{
+						do
+						{
+							list2.Clear();
+							num5 = this.FindTraitTier(num4);
+							for (int m = 0; m < this.gc.sessionDataBig.traitUnlocks.Count; m++)
+							{
+								Unlock unlock5 = this.gc.sessionDataBig.traitUnlocks[m];
+								if (unlock5.specialAbilities.Count == 0 && unlock5.cost3 == num5 && this.TraitOK(unlock5))
+								{
+									list2.Add(unlock5);
+								}
+							}
+							num2++;
+						}
+						while (num2 < 500 && list2.Count == 0);
+					}
 					if (list2.Count > 0)
 					{
 						do
@@ -1375,12 +1393,12 @@ public class ScrollingMenu : MonoBehaviour
 						{
 							num8 = this.FindTraitTier(num4);
 						}
-						for (int m = 0; m < this.gc.sessionDataBig.traitUnlocks.Count; m++)
+						for (int n = 0; n < this.gc.sessionDataBig.traitUnlocks.Count; n++)
 						{
-							Unlock unlock5 = this.gc.sessionDataBig.traitUnlocks[m];
-							if (unlock5.specialAbilities.Count == 0 && unlock5.cost3 == num8 && this.TraitOK(unlock5) && (unlock5.categories.Contains(category) || unlock5.categories.Contains(category2) || unlock5.categories.Contains(category3)))
+							Unlock unlock6 = this.gc.sessionDataBig.traitUnlocks[n];
+							if (unlock6.specialAbilities.Count == 0 && unlock6.cost3 == num8 && this.TraitOK(unlock6) && (unlock6.categories.Contains(category) || unlock6.categories.Contains(category2) || unlock6.categories.Contains(category3)))
 							{
-								list3.Add(unlock5);
+								list3.Add(unlock6);
 							}
 						}
 						num2++;
@@ -1399,12 +1417,30 @@ public class ScrollingMenu : MonoBehaviour
 							{
 								int num9 = this.FindTraitTier(num4);
 							}
-							for (int n = 0; n < this.gc.sessionDataBig.traitUnlocks.Count; n++)
+							for (int num10 = 0; num10 < this.gc.sessionDataBig.traitUnlocks.Count; num10++)
 							{
-								Unlock unlock6 = this.gc.sessionDataBig.traitUnlocks[n];
-								if (unlock6.specialAbilities.Count == 0 && unlock6.cost3 == num5 && this.TraitOK(unlock6))
+								Unlock unlock7 = this.gc.sessionDataBig.traitUnlocks[num10];
+								if (unlock7.specialAbilities.Count == 0 && unlock7.cost3 == num5 && this.TraitOK(unlock7))
 								{
-									list3.Add(unlock6);
+									list3.Add(unlock7);
+								}
+							}
+							num2++;
+						}
+						while (num2 < 500 && list3.Count == 0);
+					}
+					if (list3.Count == 0)
+					{
+						do
+						{
+							list3.Clear();
+							num5 = this.FindTraitTier(num4);
+							for (int num11 = 0; num11 < this.gc.sessionDataBig.traitUnlocks.Count; num11++)
+							{
+								Unlock unlock8 = this.gc.sessionDataBig.traitUnlocks[num11];
+								if (unlock8.specialAbilities.Count == 0 && unlock8.cost3 == num5 && this.TraitOK(unlock8))
+								{
+									list3.Add(unlock8);
 								}
 							}
 							num2++;
@@ -1438,12 +1474,12 @@ public class ScrollingMenu : MonoBehaviour
 			else if (traitNum == 1 && list.Count > 0)
 			{
 				string text2 = list[global::UnityEngine.Random.Range(0, list.Count)];
-				for (int num10 = 0; num10 < this.gc.sessionDataBig.unlocks.Count; num10++)
+				for (int num12 = 0; num12 < this.gc.sessionDataBig.unlocks.Count; num12++)
 				{
-					Unlock unlock7 = this.gc.sessionDataBig.unlocks[num10];
-					if (unlock7.unlockName == text2)
+					Unlock unlock9 = this.gc.sessionDataBig.unlocks[num12];
+					if (unlock9.unlockName == text2)
 					{
-						unlock = unlock7;
+						unlock = unlock9;
 						break;
 					}
 				}
@@ -1462,26 +1498,44 @@ public class ScrollingMenu : MonoBehaviour
 				do
 				{
 					list4.Clear();
-					int num11;
+					int num13;
 					if (num2 < 10)
 					{
-						num11 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
+						num13 = this.FindRealTraitCost(int.Parse(this.gc.rnd.RandomSelect("TraitTierSpecial", "Others")));
 					}
 					else
 					{
-						num11 = this.FindTraitTier(num4);
+						num13 = this.FindTraitTier(num4);
 					}
-					for (int num12 = 0; num12 < this.gc.sessionDataBig.traitUnlocks.Count; num12++)
+					for (int num14 = 0; num14 < this.gc.sessionDataBig.traitUnlocks.Count; num14++)
 					{
-						Unlock unlock8 = this.gc.sessionDataBig.traitUnlocks[num12];
-						if (unlock8.specialAbilities.Count == 0 && unlock8.cost3 == num11 && this.TraitOK(unlock8))
+						Unlock unlock10 = this.gc.sessionDataBig.traitUnlocks[num14];
+						if (unlock10.specialAbilities.Count == 0 && unlock10.cost3 == num13 && this.TraitOK(unlock10))
 						{
-							list4.Add(unlock8);
+							list4.Add(unlock10);
 						}
 					}
 					num2++;
 				}
 				while (num2 < 500 && list4.Count == 0);
+				if (list4.Count == 0)
+				{
+					do
+					{
+						list4.Clear();
+						num5 = this.FindTraitTier(num4);
+						for (int num15 = 0; num15 < this.gc.sessionDataBig.traitUnlocks.Count; num15++)
+						{
+							Unlock unlock11 = this.gc.sessionDataBig.traitUnlocks[num15];
+							if (unlock11.specialAbilities.Count == 0 && unlock11.cost3 == num5 && this.TraitOK(unlock11))
+							{
+								list4.Add(unlock11);
+							}
+						}
+						num2++;
+					}
+					while (num2 < 500 && list4.Count == 0);
+				}
 				if (list4.Count > 0)
 				{
 					do
@@ -1516,12 +1570,12 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					list5.Clear();
 					num5 = this.FindTraitTier(num4);
-					for (int num13 = 0; num13 < this.gc.sessionDataBig.traitUnlocks.Count; num13++)
+					for (int num16 = 0; num16 < this.gc.sessionDataBig.traitUnlocks.Count; num16++)
 					{
-						Unlock unlock9 = this.gc.sessionDataBig.traitUnlocks[num13];
-						if (unlock9.specialAbilities.Count == 0 && unlock9.cost3 == num5 && this.TraitOK(unlock9) && (unlock9.categories.Contains(category) || unlock9.categories.Contains(category2)))
+						Unlock unlock12 = this.gc.sessionDataBig.traitUnlocks[num16];
+						if (unlock12.specialAbilities.Count == 0 && unlock12.cost3 == num5 && this.TraitOK(unlock12) && (unlock12.categories.Contains(category) || unlock12.categories.Contains(category2)))
 						{
-							list5.Add(unlock9);
+							list5.Add(unlock12);
 						}
 					}
 					num2++;
@@ -1533,12 +1587,12 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						list5.Clear();
 						num5 = this.FindTraitTier(num4);
-						for (int num14 = 0; num14 < this.gc.sessionDataBig.traitUnlocks.Count; num14++)
+						for (int num17 = 0; num17 < this.gc.sessionDataBig.traitUnlocks.Count; num17++)
 						{
-							Unlock unlock10 = this.gc.sessionDataBig.traitUnlocks[num14];
-							if (unlock10.specialAbilities.Count == 0 && unlock10.cost3 == num5 && this.TraitOK(unlock10))
+							Unlock unlock13 = this.gc.sessionDataBig.traitUnlocks[num17];
+							if (unlock13.specialAbilities.Count == 0 && unlock13.cost3 == num5 && this.TraitOK(unlock13))
 							{
-								list5.Add(unlock10);
+								list5.Add(unlock13);
 							}
 						}
 						num2++;
@@ -1574,12 +1628,12 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					list5.Clear();
 					num5 = this.FindTraitTier(num4);
-					for (int num15 = 0; num15 < this.gc.sessionDataBig.traitUnlocks.Count; num15++)
+					for (int num18 = 0; num18 < this.gc.sessionDataBig.traitUnlocks.Count; num18++)
 					{
-						Unlock unlock11 = this.gc.sessionDataBig.traitUnlocks[num15];
-						if (unlock11.specialAbilities.Count == 0 && unlock11.cost3 == num5 && this.TraitOK(unlock11) && (unlock11.categories.Contains(category) || unlock11.categories.Contains(category2) || unlock11.categories.Contains(category3)))
+						Unlock unlock14 = this.gc.sessionDataBig.traitUnlocks[num18];
+						if (unlock14.specialAbilities.Count == 0 && unlock14.cost3 == num5 && this.TraitOK(unlock14) && (unlock14.categories.Contains(category) || unlock14.categories.Contains(category2) || unlock14.categories.Contains(category3)))
 						{
-							list5.Add(unlock11);
+							list5.Add(unlock14);
 						}
 					}
 					num2++;
@@ -1591,12 +1645,12 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						list5.Clear();
 						num5 = this.FindTraitTier(num4);
-						for (int num16 = 0; num16 < this.gc.sessionDataBig.traitUnlocks.Count; num16++)
+						for (int num19 = 0; num19 < this.gc.sessionDataBig.traitUnlocks.Count; num19++)
 						{
-							Unlock unlock12 = this.gc.sessionDataBig.traitUnlocks[num16];
-							if (unlock12.specialAbilities.Count == 0 && unlock12.cost3 == num5 && this.TraitOK(unlock12))
+							Unlock unlock15 = this.gc.sessionDataBig.traitUnlocks[num19];
+							if (unlock15.specialAbilities.Count == 0 && unlock15.cost3 == num5 && this.TraitOK(unlock15))
 							{
-								list5.Add(unlock12);
+								list5.Add(unlock15);
 							}
 						}
 						num2++;
@@ -1631,25 +1685,25 @@ public class ScrollingMenu : MonoBehaviour
 				bool flag2 = false;
 				if (this.gc.sessionDataBig.newTraitQueue.Count > 0)
 				{
-					int num17 = 0;
-					while (num17 < this.gc.sessionDataBig.newTraitQueue.Count)
+					int num20 = 0;
+					while (num20 < this.gc.sessionDataBig.newTraitQueue.Count)
 					{
-						Unlock unlock13 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[num17], "Trait");
-						if (!this.agent.statusEffects.hasTrait(unlock13.unlockName) && this.CanHaveTrait(unlock13))
+						Unlock unlock16 = this.gc.unlocks.GetUnlock(this.gc.sessionDataBig.newTraitQueue[num20], "Trait");
+						if (!this.agent.statusEffects.hasTrait(unlock16.unlockName) && this.CanHaveTrait(unlock16))
 						{
-							if (unlock13.notActive)
+							if (unlock16.notActive)
 							{
-								this.gc.sessionDataBig.newTraitQueue.RemoveAt(num17);
+								this.gc.sessionDataBig.newTraitQueue.RemoveAt(num20);
 								break;
 							}
-							unlock = unlock13;
-							this.gc.sessionDataBig.newTraitQueue.RemoveAt(num17);
+							unlock = unlock16;
+							this.gc.sessionDataBig.newTraitQueue.RemoveAt(num20);
 							flag2 = true;
 							break;
 						}
 						else
 						{
-							num17++;
+							num20++;
 						}
 					}
 					if (unlock != null && !this.TraitOK(unlock))
@@ -1672,12 +1726,12 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						list5.Clear();
 						num5 = this.FindTraitTier(num4);
-						for (int num18 = 0; num18 < this.gc.sessionDataBig.traitUnlocks.Count; num18++)
+						for (int num21 = 0; num21 < this.gc.sessionDataBig.traitUnlocks.Count; num21++)
 						{
-							Unlock unlock14 = this.gc.sessionDataBig.traitUnlocks[num18];
-							if (unlock14.specialAbilities.Count == 0 && unlock14.cost3 == num5 && this.TraitOK(unlock14) && !unlock14.categories.Contains(category) && !unlock14.categories.Contains(category2) && !unlock14.categories.Contains(category3))
+							Unlock unlock17 = this.gc.sessionDataBig.traitUnlocks[num21];
+							if (unlock17.specialAbilities.Count == 0 && unlock17.cost3 == num5 && this.TraitOK(unlock17) && !unlock17.categories.Contains(category) && !unlock17.categories.Contains(category2) && !unlock17.categories.Contains(category3))
 							{
-								list5.Add(unlock14);
+								list5.Add(unlock17);
 							}
 						}
 						num2++;

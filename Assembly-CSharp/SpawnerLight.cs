@@ -108,6 +108,11 @@ public class SpawnerLight : Spawner
 
 	public override void spawn(string lightRealName)
 	{
+		Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+		if (chunk == null)
+		{
+			chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
+		}
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.5f);
 		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 		{
@@ -116,6 +121,7 @@ public class SpawnerLight : Spawner
 			gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
 			component.transform.SetParent(this.gc.lightsNest.transform);
 			component.startingChunk = this.startingChunk;
+			component.startingChunkReal = chunk;
 			this.gc.lightRealsAmbientList.Add(component);
 			component.curPosition = component.transform.position;
 			component.curPosX = component.curPosition.x;

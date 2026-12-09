@@ -2631,22 +2631,29 @@ public class InvDatabase : MonoBehaviour
 		this.InvItemList[slotNum].invItemCount = this.InvItemList[slotNum].invItemCount - amount;
 		if (this.InvItemList[slotNum].invItemCount < 1)
 		{
-			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isWeapon)
+			try
 			{
-				this.UnequipWeapon();
-				this.SpecificWeaponsOut(this.InvItemList[slotNum]);
+				if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isWeapon)
+				{
+					this.UnequipWeapon();
+					this.SpecificWeaponsOut(this.InvItemList[slotNum]);
+				}
+				if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmor)
+				{
+					this.UnequipArmor();
+				}
+				if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmorHead)
+				{
+					this.UnequipArmorHead();
+				}
+				if (this.agent.underBox && this.InvItemList[slotNum].invItemName == "CardboardBox")
+				{
+					this.agent.statusEffects.ExitBox(false);
+				}
 			}
-			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmor)
+			catch
 			{
-				this.UnequipArmor();
-			}
-			if (this.InvItemList[slotNum].equipped && this.InvItemList[slotNum].isArmorHead)
-			{
-				this.UnequipArmorHead();
-			}
-			if (this.agent.underBox && this.InvItemList[slotNum].invItemName == "CardboardBox")
-			{
-				this.agent.statusEffects.ExitBox(false);
+				Debug.LogError("Error in SubtractFromItemCount 1: " + this.InvItemList[slotNum].invItemName);
 			}
 			this.DestroyItem(slotNum, toolbarMove);
 			this.MoneyCheck();
@@ -2671,21 +2678,28 @@ public class InvDatabase : MonoBehaviour
 			}
 			if (invItem.invItemCount < 1)
 			{
-				if (invItem.equipped && invItem.isWeapon)
+				try
 				{
-					this.UnequipWeapon();
+					if (invItem.equipped && invItem.isWeapon)
+					{
+						this.UnequipWeapon();
+					}
+					if (invItem.equipped && invItem.isArmor)
+					{
+						this.UnequipArmor();
+					}
+					if (invItem.equipped && invItem.isArmorHead)
+					{
+						this.UnequipArmorHead();
+					}
+					if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
+					{
+						this.agent.statusEffects.ExitBox(false);
+					}
 				}
-				if (invItem.equipped && invItem.isArmor)
+				catch
 				{
-					this.UnequipArmor();
-				}
-				if (invItem.equipped && invItem.isArmorHead)
-				{
-					this.UnequipArmorHead();
-				}
-				if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
-				{
-					this.agent.statusEffects.ExitBox(false);
+					Debug.LogError("Error in SubtractFromItemCount 2: " + invItem.invItemName);
 				}
 				this.DestroyItem(invItem, toolbarMove);
 				this.MoneyCheck();
@@ -3318,22 +3332,29 @@ public class InvDatabase : MonoBehaviour
 	{
 		this.gc.mainGUI.invInterface.DirtySlots();
 		InvItem invItem = this.InvItemList[slotNum];
-		if (invItem.equipped && invItem.isWeapon)
+		try
 		{
-			this.UnequipWeapon();
+			if (invItem.equipped && invItem.isWeapon)
+			{
+				this.UnequipWeapon();
+			}
+			if (invItem.equipped && invItem.isArmor)
+			{
+				this.UnequipArmor();
+			}
+			if (invItem.equipped && invItem.isArmorHead)
+			{
+				this.UnequipArmorHead();
+			}
+			if (this.lastEquippedWeapon == invItem)
+			{
+				this.lastEquippedWeapon = this.fist;
+				this.lastEquippedWeaponType = this.fist.itemType;
+			}
 		}
-		if (invItem.equipped && invItem.isArmor)
+		catch
 		{
-			this.UnequipArmor();
-		}
-		if (invItem.equipped && invItem.isArmorHead)
-		{
-			this.UnequipArmorHead();
-		}
-		if (this.lastEquippedWeapon == invItem)
-		{
-			this.lastEquippedWeapon = this.fist;
-			this.lastEquippedWeaponType = this.fist.itemType;
+			Debug.LogError("Error in DestroyItem 1");
 		}
 		if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
 		{
@@ -3403,22 +3424,29 @@ public class InvDatabase : MonoBehaviour
 		{
 			return;
 		}
-		if (item.equipped && item.isWeapon)
+		try
 		{
-			this.UnequipWeapon();
+			if (item.equipped && item.isWeapon)
+			{
+				this.UnequipWeapon();
+			}
+			if (item.equipped && item.isArmor)
+			{
+				this.UnequipArmor();
+			}
+			if (item.equipped && item.isArmorHead)
+			{
+				this.UnequipArmorHead();
+			}
+			if (this.lastEquippedWeapon == item)
+			{
+				this.lastEquippedWeapon = this.fist;
+				this.lastEquippedWeaponType = this.fist.itemType;
+			}
 		}
-		if (item.equipped && item.isArmor)
+		catch
 		{
-			this.UnequipArmor();
-		}
-		if (item.equipped && item.isArmorHead)
-		{
-			this.UnequipArmorHead();
-		}
-		if (this.lastEquippedWeapon == item)
-		{
-			this.lastEquippedWeapon = this.fist;
-			this.lastEquippedWeaponType = this.fist.itemType;
+			Debug.LogError("Error in DestroyItem 2");
 		}
 		if (this.agent != null && this.agent.underBox && item.invItemName == "CardboardBox")
 		{
@@ -3996,6 +4024,7 @@ public class InvDatabase : MonoBehaviour
 				}
 				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
 				this.agent.agentHitboxScript.prevDir = string.Empty;
+				this.agent.agentHitboxScript.SetWBSprites();
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 				{
 					this.buffDisplay.RemoveArmor("ArmorHead");
@@ -4414,7 +4443,7 @@ public class InvDatabase : MonoBehaviour
 				num2 = invItem3.hierarchy;
 			}
 		}
-		if (invItem != null && (this.agent.isPlayer <= 0 || !(this.equippedWeapon.itemType == "WeaponMelee") || this.equippedWeapon == this.fist))
+		if (invItem != null && (this.agent.isPlayer <= 0 || !(this.equippedWeapon.itemType == "WeaponMelee") || this.equippedWeapon == this.fist) && !this.equippedWeapon.Categories.Contains("NonViolent"))
 		{
 			this.EquipWeapon(invItem);
 		}

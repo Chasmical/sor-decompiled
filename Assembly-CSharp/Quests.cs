@@ -5471,6 +5471,10 @@ public class Quests : MonoBehaviour
 		{
 			return true;
 		}
+		if ((myPlayer.bigQuest == "Wrestler" || myPlayer.bigQuest == "ShapeShifter" || myPlayer.bigQuest == "Cannibal" || myPlayer.bigQuest == "Slavemaster" || myPlayer.bigQuest == "Shopkeeper" || myPlayer.bigQuest == "Scientist") && myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
+		{
+			return true;
+		}
 		if (this.CanHaveBigQuest(myPlayer.agentName))
 		{
 			if (this.BigQuestBasedOnTotal(myPlayer))
@@ -5537,7 +5541,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "ShapeShifter":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			if ((myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0) || myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
 			{
 				return true;
 			}
@@ -5573,7 +5577,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Wrestler":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			if ((myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0) || myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
 			{
 				return true;
 			}
@@ -5591,7 +5595,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Slavemaster":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			if ((myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0) || myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
 			{
 				return true;
 			}
@@ -5615,13 +5619,13 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Cannibal":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			if ((myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0) || myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
 			{
 				return true;
 			}
 			break;
 		case "Shopkeeper":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			if ((myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0) || myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
 			{
 				return true;
 			}
@@ -5633,7 +5637,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Scientist":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0)
+			if ((myPlayer.objectMultExtraVars.bigQuestObjectCount >= myPlayer.objectMultExtraVars.bigQuestObjectCountTotal && myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0) || myPlayer.objectMultExtraVars.bigQuestTarget1 == "x")
 			{
 				return true;
 			}

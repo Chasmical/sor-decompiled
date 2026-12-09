@@ -95,6 +95,8 @@ public class GameController : MonoBehaviour
 
 	public bool noSceneChangeReturn;
 
+	public bool testMe;
+
 	public int __________________;
 
 	public float musicVolume;
@@ -696,6 +698,8 @@ public class GameController : MonoBehaviour
 	public bool levelHasGlassWall;
 
 	public bool lockdown;
+
+	public bool policeLockdown;
 
 	public bool wanderersNeedRepath;
 
@@ -1867,7 +1871,11 @@ public class GameController : MonoBehaviour
 				this.player2Joy = true;
 			}
 		}
-		if (this.sessionDataBig.lightingType == "Med")
+		if (this.consoleVersion)
+		{
+			this.lightingType = "Med";
+		}
+		else if (this.sessionDataBig.lightingType == "Med")
 		{
 			this.lightingType = "Med";
 		}
@@ -3148,6 +3156,10 @@ public class GameController : MonoBehaviour
 
 	public void SetDailyRunText()
 	{
+		if (this.version.Contains("special"))
+		{
+			return;
+		}
 		this.dailyRunText.text = string.Empty;
 		if (!this.demoMode)
 		{
@@ -3157,7 +3169,7 @@ public class GameController : MonoBehaviour
 			}
 			this.menuGUI.mutatorList.text = string.Empty;
 		}
-		if (this.sessionDataBig.dailyRun || this.sessionDataBig.challenges.Count > 0 || this.sessionData.charactersExceed || (this.sessionDataBig.userSetSeed != string.Empty && this.sessionDataBig.userSetSeed != null))
+		if (this.sessionDataBig.startedGame)
 		{
 			this.dailyRunText.gameObject.SetActive(true);
 			this.dailyRunText.GetComponent<Canvas>().sortingOrder = 15;
@@ -3215,33 +3227,46 @@ public class GameController : MonoBehaviour
 					}
 					num++;
 				}
-				this.menuGUI.mutatorList.text = string.Empty;
-				if (this.sessionDataBig.userSetSeed != string.Empty && this.sessionDataBig.userSetSeed != null)
-				{
-					Text mutatorList = this.menuGUI.mutatorList;
-					string text10 = mutatorList.text;
-					mutatorList.text = string.Concat(new string[]
-					{
-						text10,
-						this.nameDB.GetName("Seed", "Interface"),
-						": ",
-						this.sessionDataBig.userSetSeed,
-						"\n"
-					});
-				}
-				if (this.sessionData.charactersExceed)
-				{
-					Text mutatorList2 = this.menuGUI.mutatorList;
-					mutatorList2.text = mutatorList2.text + this.nameDB.GetName("CharacterExceeded", "Interface") + "\n";
-				}
-				for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
-				{
-					Text mutatorList3 = this.menuGUI.mutatorList;
-					mutatorList3.text = mutatorList3.text + this.unlocks.GetChallengeName(this.sessionDataBig.challenges[i]) + "\n";
-				}
-				Text mutatorList4 = this.menuGUI.mutatorList;
-				mutatorList4.text += "\n";
 			}
+			this.menuGUI.mutatorList.text = string.Empty;
+			if (this.sessionDataBig.userSetSeed != string.Empty && this.sessionDataBig.userSetSeed != null)
+			{
+				Text mutatorList = this.menuGUI.mutatorList;
+				string text10 = mutatorList.text;
+				mutatorList.text = string.Concat(new string[]
+				{
+					text10,
+					this.nameDB.GetName("Seed", "Interface"),
+					": ",
+					this.sessionDataBig.userSetSeed,
+					"\n"
+				});
+			}
+			else if (this.levelType != "HomeBase" && this.levelType != "Tutorial")
+			{
+				Text mutatorList2 = this.menuGUI.mutatorList;
+				string text10 = mutatorList2.text;
+				mutatorList2.text = string.Concat(new string[]
+				{
+					text10,
+					this.nameDB.GetName("Seed", "Interface"),
+					": ",
+					this.loadLevel.randomSeedLetter,
+					"\n"
+				});
+			}
+			if (this.sessionData.charactersExceed)
+			{
+				Text mutatorList3 = this.menuGUI.mutatorList;
+				mutatorList3.text = mutatorList3.text + this.nameDB.GetName("CharacterExceeded", "Interface") + "\n";
+			}
+			for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
+			{
+				Text mutatorList4 = this.menuGUI.mutatorList;
+				mutatorList4.text = mutatorList4.text + this.unlocks.GetChallengeName(this.sessionDataBig.challenges[i]) + "\n";
+			}
+			Text mutatorList5 = this.menuGUI.mutatorList;
+			mutatorList5.text += "\n";
 		}
 	}
 

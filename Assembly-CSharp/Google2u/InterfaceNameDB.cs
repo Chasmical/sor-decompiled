@@ -138,8 +138,8 @@ namespace Google2u
 			"QualityAssurance", "SpecialThanks", "StatsElectionFloor", "StatsElectionMain", "ElectionBribe", "ElectabilityBonus", "PressInteractConsoleTextInstr", "WonElectionPoints", "UpgradeTrait", "UpgradeTraitInstr",
 			"RemoveTrait", "RemoveTraitInstr", "ChangeTraitRandom", "ChangeTraitRandomInstr", "WrongPassword", "SplitStack", "SplitStack2", "SplitStack3", "HelloEmote", "Emote",
 			"FollowMeEmote", "LetsGoEmote", "TakeItEmote", "WaitHereEmote", "HelpEmote", "NeedHealingEmote", "NeedWeaponEmote", "ThankYouEmote", "YesEmote", "NoEmote",
-			"WaitingForHostGenerateFloor", "EnslaveBringEntrance", "ReRollLoadouts", "RefillWaterCannon", "ObjectsBurnt", "ClearSeed", "MultMsg_AddedSeed", "MultMsg_RemovedSeed", "NotLoggedIntoXbox", "NotLoggedIntoSwitch",
-			"NotLoggedIntoPS4", "GameCredits", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
+			"BanEmote", "KickEmote", "WaitingForHostGenerateFloor", "EnslaveBringEntrance", "ReRollLoadouts", "RefillWaterCannon", "ObjectsBurnt", "ClearSeed", "MultMsg_AddedSeed", "MultMsg_RemovedSeed",
+			"CurrentSeed", "NotLoggedIntoXbox", "NotLoggedIntoSwitch", "NotLoggedIntoPS4", "GameCredits", "CreditsMenu", "SlipThroughWindow", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1512,6 +1512,8 @@ namespace Google2u
 			ThankYouEmote,
 			YesEmote,
 			NoEmote,
+			BanEmote,
+			KickEmote,
 			WaitingForHostGenerateFloor,
 			EnslaveBringEntrance,
 			ReRollLoadouts,
@@ -1520,14 +1522,13 @@ namespace Google2u
 			ClearSeed,
 			MultMsg_AddedSeed,
 			MultMsg_RemovedSeed,
+			CurrentSeed,
 			NotLoggedIntoXbox,
 			NotLoggedIntoSwitch,
 			NotLoggedIntoPS4,
 			GameCredits,
-			yyuyuyuyu,
-			bvbnbb,
-			aartrrsdrf,
-			hghyuy,
+			CreditsMenu,
+			SlipThroughWindow,
 			CannibalEat_Chinese
 		}
 	}

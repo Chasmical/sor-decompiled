@@ -112,7 +112,7 @@ public class ProTip : MonoBehaviour
 			{
 				string text = "Protip_Early_" + i;
 				string name = this.gc.nameDB.GetName(text, "Dialogue");
-				if (!name.Contains("E_"))
+				if (!name.Contains("E_") && (!this.gc.consoleVersion || !(text == "Protip_Early_4")))
 				{
 					this.proTips.Add(text);
 				}
@@ -124,7 +124,7 @@ public class ProTip : MonoBehaviour
 			{
 				string text2 = "Protip_" + j;
 				string name2 = this.gc.nameDB.GetName(text2, "Dialogue");
-				if (!name2.Contains("E_"))
+				if (!name2.Contains("E_") && (!this.gc.consoleVersion || (!(text2 == "Protip_4") && !(text2 == "Protip_31"))))
 				{
 					this.proTips.Add(text2);
 				}

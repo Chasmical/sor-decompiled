@@ -204,6 +204,10 @@ public class Danger : MonoBehaviour
 				{
 					component.SetTempRun(true, 0f);
 				}
+				if (this.dangerType == "SawBlade")
+				{
+					component.SetTempRun(true, 1.2f);
+				}
 			}
 		}
 		else if (objectCollider.CompareTag("ObjectReal"))
@@ -243,6 +247,10 @@ public class Danger : MonoBehaviour
 			{
 				component.SetTempDontMove(false);
 				component.SetTempRun(false, 0f);
+			}
+			if (this.dangerType == "SawBlade")
+			{
+				component.SetTempDontMove(false);
 			}
 		}
 		else if (other.CompareTag("ObjectReal"))

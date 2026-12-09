@@ -13,12 +13,12 @@ public class Sign : ObjectReal
 		this.dontSpawn = true;
 		if (this.gc.challenges.Contains("QuickGame"))
 		{
-			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.levelTheme == 4) || this.gc.levelTheme == 5)
+			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 3 && this.gc.levelTheme == 1) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 3) || (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.levelTheme == 4) || this.gc.levelTheme == 5)
 			{
 				this.dontSpawn = false;
 			}
 		}
-		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.levelTheme == 4) || this.gc.levelTheme == 5)
+		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 4 && this.gc.levelTheme == 1) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 10 && this.gc.levelTheme == 3) || (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.levelTheme == 4) || this.gc.levelTheme == 5)
 		{
 			this.dontSpawn = false;
 		}
@@ -120,6 +120,10 @@ public class Sign : ObjectReal
 					this.gc.nameDB.GetName("Sign_CopRules9", "Dialogue")
 				});
 			}
+			else if ((!flag && this.gc.sessionDataBig.curLevelEndless == 4) || (flag && this.gc.sessionDataBig.curLevelEndless == 3))
+			{
+				text = this.gc.nameDB.GetName("Sign_Industrial", "Dialogue") + "\n\n" + this.gc.nameDB.GetName("Sign_Industrial2", "Dialogue");
+			}
 			else if ((!flag && this.gc.sessionDataBig.curLevelEndless == 7) || (flag && this.gc.sessionDataBig.curLevelEndless == 5))
 			{
 				text = string.Concat(new string[]
@@ -129,6 +133,17 @@ public class Sign : ObjectReal
 					this.gc.nameDB.GetName("Sign_Park2", "Dialogue"),
 					"\n\n",
 					this.gc.nameDB.GetName("Sign_Park3", "Dialogue")
+				});
+			}
+			else if ((!flag && this.gc.sessionDataBig.curLevelEndless == 10) || (flag && this.gc.sessionDataBig.curLevelEndless == 7))
+			{
+				text = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("Sign_Downtown", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_Downtown2", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_Downtown3", "Dialogue")
 				});
 			}
 			else if ((!flag && this.gc.sessionDataBig.curLevelEndless == 13) || (flag && this.gc.sessionDataBig.curLevelEndless == 9))

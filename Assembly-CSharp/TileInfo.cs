@@ -4038,7 +4038,7 @@ public class TileInfo : MonoBehaviour
 		{
 			return false;
 		}
-		if (this.GetTileData(new Vector2(pos.x, pos.y + 1f)).lake || this.GetTileData(new Vector2(pos.x + 1f, pos.y + 1f)).lake || this.GetTileData(new Vector2(pos.x + 1f, pos.y)).lake || this.GetTileData(new Vector2(pos.x + 1f, pos.y - 1f)).lake || this.GetTileData(new Vector2(pos.x, pos.y - 1f)).lake || this.GetTileData(new Vector2(pos.x - 1f, pos.y - 1f)).lake || this.GetTileData(new Vector2(pos.x - 1f, pos.y)).lake || this.GetTileData(new Vector2(pos.x - 1f, pos.y + 1f)).lake)
+		if (this.GetTileData(new Vector2(pos.x, pos.y + 1f)).lake || this.GetTileData(new Vector2(pos.x + 1f, pos.y + 1f)).lake || this.GetTileData(new Vector2(pos.x + 1f, pos.y)).lake || this.GetTileData(new Vector2(pos.x + 1f, pos.y - 1f)).lake || this.GetTileData(new Vector2(pos.x, pos.y - 1f)).lake || this.GetTileData(new Vector2(pos.x - 1f, pos.y - 1f)).lake || this.GetTileData(new Vector2(pos.x - 1f, pos.y)).lake || this.GetTileData(new Vector2(pos.x - 1f, pos.y + 1f)).lake || this.IsIndoors(pos))
 		{
 			return false;
 		}
@@ -4132,7 +4132,7 @@ public class TileInfo : MonoBehaviour
 			return;
 		}
 		TileData tileData = this.GetTileData(pos);
-		if (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall)
+		if ((tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall) || this.IsIndoors(pos))
 		{
 			return;
 		}

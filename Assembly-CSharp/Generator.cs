@@ -42,6 +42,8 @@ public class Generator : ObjectReal
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
 		this.savedDamagerObject = null;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 		base.CancelInvoke();
 	}
 

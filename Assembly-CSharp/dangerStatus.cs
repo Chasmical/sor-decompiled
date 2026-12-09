@@ -18,5 +18,6 @@ public enum dangerStatus
 	FireSpewer,
 	BadMusic1,
 	BadMusic2,
-	Tracks
+	Tracks,
+	SawBlade
 }

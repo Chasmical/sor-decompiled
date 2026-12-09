@@ -326,6 +326,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("SettingsButton", "Interface");
 		}
+		else if (base.name == "ReadThisButton")
+		{
+			this.myText.text = this.gc.nameDB.GetName("Credits", "Interface");
+		}
 		else if (base.name == "GiveFeedback" && this.gc.menuGUI.titleScreen && this.gc.xboxVersion)
 		{
 			string userName = this.gc.consoleFunctions.GetUserName();

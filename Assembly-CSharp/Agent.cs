@@ -651,6 +651,8 @@ public class Agent : PlayfieldObject
 
 	public bool mustSpillMoney;
 
+	public bool dontPickUpWeapons;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -876,6 +878,8 @@ public class Agent : PlayfieldObject
 	public bool inCombatRecently;
 
 	public float inCombatRecentlyTime;
+
+	public bool isBattling;
 
 	public bool inFleeCombat;
 
@@ -1144,8 +1148,6 @@ public class Agent : PlayfieldObject
 	public WallDestroyDetector wallDestroyDetector;
 
 	public AgentHitbox agentHitboxScript;
-
-	public tk2dSprite agentSprite;
 
 	public Transform agentSpriteTransform;
 
@@ -1494,6 +1496,7 @@ public class Agent : PlayfieldObject
 		this.didArson = false;
 		this.hasSpecialAbilityArm2 = false;
 		this.mustSpillMoney = false;
+		this.dontPickUpWeapons = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -1622,6 +1625,7 @@ public class Agent : PlayfieldObject
 		this.inCombat = false;
 		this.inCombatRecently = false;
 		this.inCombatRecentlyTime = 0f;
+		this.isBattling = true;
 		this.inFleeCombat = false;
 		this.wontFlee = false;
 		this.mustFlee = false;
@@ -1790,9 +1794,8 @@ public class Agent : PlayfieldObject
 		if (!this.objectAgent)
 		{
 			base.GetComponent<Rigidbody2D>().isKinematic = false;
-			this.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-			this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = true;
 			this.agentSpriteTransform.localScale = Vector3.one;
 			this.extraLight = null;
 			this.myCollider2D.enabled = true;
@@ -1867,7 +1870,6 @@ public class Agent : PlayfieldObject
 			this.dangerDetector = this.tr.Find("DangerDetector").GetComponent<CircleCollider2D>();
 			this.wallDestroyDetectorCollider = this.tr.Find("WallDestroyDetector").GetComponent<CircleCollider2D>();
 			this.agentSpriteContainer = this.tr.GetChild(0);
-			this.agentSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 			this.wallDestroyDetector = base.GetComponentInChildren<WallDestroyDetector>();
 			this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
 			this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
@@ -1881,10 +1883,10 @@ public class Agent : PlayfieldObject
 			this.wholeBody = this.agentHitbox.transform.Find("WholeBody").GetComponent<WholeBody>();
 			this.wholeBody.gc = this.gc;
 			this.wholeBody.agent = this;
-			this.playerIdentifier = this.spr.transform.Find("PlayerIdentifier").gameObject;
+			this.playerIdentifier = this.sprTr.Find("PlayerIdentifier").gameObject;
 			this.playerIdentifierTr = this.playerIdentifier.transform;
-			this.agentSpriteTransform = this.agentSprite.transform;
-			this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
+			this.agentSpriteTransform = this.tr.GetChild(0).transform.GetChild(0).transform;
+			this.agentSpriteAnimator = this.agentSpriteTransform.GetComponent<Animator>();
 			base.StartCoroutine(this.TurnOffAnimatorLate());
 			this.agentMouseBoxRb = this.agentMouseBox.GetComponent<Rigidbody2D>();
 			this.simpleSmoothModifier = base.GetComponent<SimpleSmoothModifier>();
@@ -1963,7 +1965,6 @@ public class Agent : PlayfieldObject
 				this.objectSprite.agentColorDirty = true;
 				this.objectSprite.SetRenderer("Off");
 			}
-			this.melee.boxCollider2D.enabled = false;
 			this.melee.meleeColliders.go.SetActive(false);
 			if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 			{
@@ -2519,7 +2520,7 @@ public class Agent : PlayfieldObject
 			if (!this.objectAgent)
 			{
 				base.GetComponent<Rigidbody2D>().isKinematic = true;
-				this.spr.GetComponent<BoxCollider2D>().enabled = false;
+				this.sprTr.GetComponent<BoxCollider2D>().enabled = false;
 				this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
 				this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = false;
 			}
@@ -2810,7 +2811,7 @@ public class Agent : PlayfieldObject
 	public void SetPlayerIdentifier()
 	{
 		Debug.Log(string.Concat(new object[] { "SetPlayerIdentifier ", this, " - ", this.playerColor }));
-		tk2dSprite component = this.spr.transform.Find("PlayerIdentifier").GetComponent<tk2dSprite>();
+		tk2dSprite component = this.sprTr.Find("PlayerIdentifier").GetComponent<tk2dSprite>();
 		component.gameObject.SetActive(true);
 		switch (this.playerColor)
 		{
@@ -7359,7 +7360,7 @@ public class Agent : PlayfieldObject
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
 		this.fakeDead = true;
-		this.agentSprite.gameObject.SetActive(true);
+		this.agentSpriteTransform.gameObject.SetActive(true);
 		this.teleporting = true;
 	}
 
@@ -7394,8 +7395,8 @@ public class Agent : PlayfieldObject
 		this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 		this.fakeDead = false;
 		this.teleporting = false;
-		this.Networktripped = false;
-		this.jumped = false;
+		this.UnTrip();
+		this.UnJump();
 		this.SetOverHole(false);
 		this.NetworkfellInHole = false;
 		this.overWall = false;
@@ -8480,6 +8481,30 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public void UnTrip()
+	{
+		if (this.tripped)
+		{
+			this.Networktripped = false;
+			if (this.isPlayer > 0 && this.localPlayer)
+			{
+				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
+			}
+		}
+	}
+
+	public void UnJump()
+	{
+		if (this.jumped)
+		{
+			this.jumped = false;
+			if (this.isPlayer > 0 && this.localPlayer)
+			{
+				this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
+			}
+		}
+	}
+
 	public void Jump()
 	{
 		if (this.jumped)
@@ -9435,6 +9460,163 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public IEnumerator AgentFell(Hole myHole, TrapDoor trapDoor)
+	{
+		bool canTakeHealth = true;
+		if (this.health <= 0f && this.resurrect)
+		{
+			canTakeHealth = false;
+		}
+		yield return new WaitForSeconds(1.5f);
+		if (myHole != null)
+		{
+			myHole.agentsInHole--;
+		}
+		if (this.isPlayer > 0)
+		{
+			if (this.health > 0f)
+			{
+				this.deathMethod = "FellInHole";
+				this.deathKiller = "Self";
+			}
+			if (canTakeHealth)
+			{
+				if (this.gc.challenges.Contains("LowHealth"))
+				{
+					this.statusEffects.ChangeHealth(-15f);
+				}
+				else
+				{
+					this.statusEffects.ChangeHealth(-30f);
+				}
+			}
+			this.fakeDead = false;
+			if (this.ghost)
+			{
+				this.SetOverHole(false);
+				this.NetworkfellInHole = false;
+			}
+			if (this.health > 0f && !this.gc.mainGUI.questNotification.gameIsOver)
+			{
+				this.bulletsCanPass = false;
+				this.meleeCanPass = false;
+				this.GetComponent<Rigidbody2D>().isKinematic = false;
+				this.EnableColliderIfPossible();
+				this.sprTr.GetComponent<BoxCollider2D>().enabled = true;
+				this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+				this.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+				this.Networkdisappeared = false;
+				this.agentSpriteTransform.gameObject.SetActive(true);
+				this.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
+				this.agentHitboxScript.shadowGO.SetActive(true);
+				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.isPlayer > 0 && this.playerIdentifier != null)
+				{
+					this.playerIdentifier.SetActive(true);
+				}
+				if (this.lightReal != null)
+				{
+					this.lightReal.gameObject.SetActive(true);
+				}
+				this.gun.enabled = true;
+				this.melee.enabled = true;
+				this.Networkdead = false;
+				this.bodyVanished = false;
+				this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
+				this.SetOverHole(false);
+				this.NetworkfellInHole = false;
+				try
+				{
+					if (trapDoor != null && myHole != null)
+					{
+						if (this.gc.serverPlayer)
+						{
+							for (int i = 0; i < trapDoor.switchFloor.myTraps.Count; i++)
+							{
+								TrapDoor trapDoor2 = (TrapDoor)trapDoor.switchFloor.myTraps[i];
+								if (trapDoor2.opened && myHole.agentsInHole == 0)
+								{
+									trapDoor2.CloseTrapDoor();
+								}
+							}
+						}
+						else
+						{
+							for (int j = 0; j < this.gc.objectRealList.Count; j++)
+							{
+								if (this.gc.objectRealList[j].objectName == "TrapDoor")
+								{
+									TrapDoor trapDoor3 = (TrapDoor)this.gc.objectRealList[j];
+									if (trapDoor3.opened && myHole.agentsInHole == 0)
+									{
+										trapDoor3.CloseTrapDoor();
+									}
+								}
+							}
+						}
+					}
+				}
+				catch
+				{
+					Debug.LogError("Trap Door FellInHole Error");
+				}
+				if (this.gc.tileInfo.GetTileData(this.mostRecentLandPos2).hole || this.gc.tileInfo.IsOverlapping(this.mostRecentLandPos2, "Hole"))
+				{
+					this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.mostRecentLandPos2, this, 2f, 5f, true, false);
+				}
+				else
+				{
+					this.tr.position = this.mostRecentLandPos2;
+				}
+				if (canTakeHealth)
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
+					this.gc.audioHandler.Play(this, "Spawn");
+				}
+			}
+		}
+		else if (this.go != null && this.go.activeSelf)
+		{
+			if (this.health > 0f)
+			{
+				this.deathMethod = "FellInHole";
+				this.deathKiller = "Self";
+			}
+			this.justHitByAgent2 = this.lastHitByAgent;
+			if (this.health > 0f)
+			{
+				this.statusEffects.ChangeHealth(-2000f);
+			}
+			this.fakeDead = false;
+			if (this.butlerBot)
+			{
+				this.gc.butlerBotList.Remove(this);
+				this.gc.spawnerMain.SpawnButlerBot();
+			}
+			for (int k = 0; k < this.inventory.InvItemList.Count; k++)
+			{
+				InvItem invItem = this.inventory.InvItemList[k];
+				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination")
+				{
+					float num = 1000000f;
+					Agent agent = this.gc.playerAgent;
+					for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+					{
+						if (Vector2.Distance(this.gc.playerAgentList[l].tr.position, this.tr.position) < num && !this.gc.playerAgentList[l].dead && !this.gc.playerAgentList[l].ghost)
+						{
+							agent = this.gc.playerAgentList[l];
+							num = Vector2.Distance(agent.tr.position, this.tr.position);
+						}
+					}
+					Item item = this.gc.spawnerMain.SpawnItem(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), invItem);
+					item.SetCantPickUp(false);
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", item.tr.position, 0f);
+					this.gc.audioHandler.Play(item, "Spawn");
+				}
+			}
+		}
+		yield break;
+	}
+
 	public bool DontHitAlignedCheck(Agent otherAgent)
 	{
 		return this.DontHitAlignedCheck(otherAgent, bulletStatus.None);
@@ -9453,6 +9635,10 @@ public class Agent : PlayfieldObject
 			flag4 = true;
 		}
 		if (bulletType == bulletStatus.Taser && this.objectMultExtraVars.bigQuestTarget1 == otherAgent.agentName && this.objectMultExtraVars.bigQuestObjectCount == 0)
+		{
+			return true;
+		}
+		if ((otherAgent.arsonist && this.firefighter) || (otherAgent.firefighter && this.arsonist))
 		{
 			return true;
 		}
@@ -9594,7 +9780,7 @@ public class Agent : PlayfieldObject
 						{
 							Agent agent = this.gc.activeBrainAgentList[i];
 							relStatus relCode = agent.relationships.GetRelCode(this);
-							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
+							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.objectMult.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.objectMultExtra.hidden && !agent.arsonist && !agent.objectMultExtraVars.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && (!this.gc.serverPlayer || agent.onCamera) && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
 							{
 								list.Add(agent);
 							}

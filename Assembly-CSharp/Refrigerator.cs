@@ -51,7 +51,14 @@ public class Refrigerator : ObjectReal
 		this.Networkrunning = false;
 		this.timeRunning = 0f;
 		this.myCauserAgent = null;
+		this.movingObject = false;
+		this.damageOnTouch = false;
+		this.go.isStatic = true;
+		this.objectCollider.isTrigger = false;
 		this.go.layer = 21;
+		this.noBrokenSprite = false;
+		this.Networkrunning = false;
+		this.collidersDontDisappear = false;
 	}
 
 	protected override void Awake()

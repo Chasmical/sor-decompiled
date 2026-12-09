@@ -107,7 +107,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 	public void SetupParticleStuff()
 	{
 		this.hitsAlloc = new RaycastHit2D[20];
-		this.numBeams = 8;
+		this.numBeams = 4;
 		this.blindSpotDistance = 0.96f;
 		if (this.gc.serverPlayer)
 		{
@@ -150,7 +150,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		this.SwitchOff();
 	}
 
-	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject)
+	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject, float myDist)
 	{
 		Vector2 vector = playfieldObject.tr.position - this.tr.position;
 		float num = Vector2.Angle(vector, this.tr.right);
@@ -482,12 +482,12 @@ public class AgentSecurityBeams : NetworkBehaviour
 			{
 				this.SpawnParticles(false);
 				this.particleShapeTimer++;
-				if (this.particleShapeTimer % 2 == 0)
+				if (this.particleShapeTimer % 4 == 0)
 				{
-					int num = this.particleShapeTimer / 2;
+					int num = this.particleShapeTimer / 4;
 					this.RotateParticles(num);
 					this.FindParticleShape(num);
-					if (this.particleShapeTimer == this.numBeams * 2 - 2)
+					if (this.particleShapeTimer == this.numBeams * 4 - 4)
 					{
 						this.particleShapeTimer = -1;
 					}
@@ -566,7 +566,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (flag)
 		{
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);
-			if (num < 7f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner)
+			if (num < 7f && this.HasLOSObjectNormal(myAgent, num) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner)
 			{
 				if (this.securityType == "Normal" || this.securityType == "ID" || this.securityType == "Weapons")
 				{

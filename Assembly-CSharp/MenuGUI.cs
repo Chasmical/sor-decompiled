@@ -35,6 +35,10 @@ public class MenuGUI : MonoBehaviour
 
 	public GameObject dailyRunScreenContent;
 
+	public GameObject creditsMenu;
+
+	public GameObject creditsMenuContent;
+
 	public GameObject multiplayerMenu;
 
 	public GameObject multiplayerMenuContent;
@@ -287,6 +291,8 @@ public class MenuGUI : MonoBehaviour
 
 	public float timePassed;
 
+	public float creditsSize;
+
 	public bool noTitleMusic;
 
 	public bool accessingVirtualKeyboard;
@@ -430,6 +436,8 @@ public class MenuGUI : MonoBehaviour
 			this.gameStartMenuContent = this.gameStartMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
 			this.dailyRunScreen = base.transform.Find("DailyRunScreen").gameObject;
 			this.dailyRunScreenContent = this.dailyRunScreen.transform.Find("ScrollView").transform.Find("Content").gameObject;
+			this.creditsMenu = base.transform.Find("CreditsMenu").gameObject;
+			this.creditsMenuContent = this.creditsMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
 			this.multiplayerMenu = base.transform.Find("MultiplayerMenu").gameObject;
 			this.multiplayerMenuContent = this.multiplayerMenu.transform.Find("ScrollView").transform.Find("Content").gameObject;
 			this.multiplayerHost = base.transform.Find("MultiplayerHost").gameObject;
@@ -970,6 +978,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gameStartMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("GameStartMenu", "Interface") + " -";
 			this.dailyRunScreen.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("DailyRun", "Interface") + " -";
+			this.creditsMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("CreditsMenu", "Interface") + " -";
 			this.multiplayerMenu.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerMenu", "Interface") + " -";
 			this.multiplayerHost.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerHost", "Interface") + " -";
 			this.multiplayerJoin.transform.Find("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerJoin", "Interface") + " -";
@@ -1668,6 +1677,12 @@ public class MenuGUI : MonoBehaviour
 			}
 			this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
 		}
+		if (this.titleScreen && !this.gc.demoMode)
+		{
+			Text component = base.transform.Find("CreditsTextFake").GetComponent<Text>();
+			component.text = GameObject.Find("CreditsList").GetComponent<CreditsList>().GetCreditsList();
+			base.StartCoroutine(this.GetCreditsTextSize(component));
+		}
 		try
 		{
 			if (this.gc.playerControl.GetAnalogNEWS(1) != "None")
@@ -1787,6 +1802,17 @@ public class MenuGUI : MonoBehaviour
 				this.gc.mainGUI.StartCoroutine(this.gc.mainGUI.JustOpenedClosedMenuYield(false));
 			}
 		}
+	}
+
+	private IEnumerator GetCreditsTextSize(Text creditsTextFake)
+	{
+		yield return null;
+		this.creditsSize = creditsTextFake.GetComponent<RectTransform>().sizeDelta.y;
+		Text creditsText = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
+		this.creditsMenuContent.GetComponent<RectTransform>().sizeDelta = creditsTextFake.GetComponent<RectTransform>().sizeDelta / 2f;
+		creditsText.rectTransform.localPosition = new Vector2(0f, creditsTextFake.GetComponent<RectTransform>().sizeDelta.y / 4f);
+		creditsTextFake.enabled = false;
+		yield break;
 	}
 
 	public void AccessVirtualKeyboard()
@@ -1989,21 +2015,9 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.player1Controller = "Gamepad";
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.PressedStartGame(2);
+			return;
 		}
-		else
-		{
-			this.readThis.SetActive(true);
-			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.readThis.transform.Find("ReadThisCloseButton").GetComponent<Selectable>();
-			if (this.gc.freeVersion)
-			{
-				this.readThis.transform.Find("FreeText").gameObject.SetActive(true);
-			}
-			else
-			{
-				this.readThis.transform.Find("SteamText").gameObject.SetActive(true);
-			}
-		}
+		this.OpenCreditsMenu();
 	}
 
 	public void CloseReadThis()
@@ -2301,6 +2315,48 @@ public class MenuGUI : MonoBehaviour
 			this.curSelected = this.gameStartMenuContent.transform.Find("DailyRunButton").GetComponent<Selectable>();
 		}
 		base.StopCoroutine(this.dailyRunClockCoroutine);
+	}
+
+	public void OpenCreditsMenu()
+	{
+		this.creditsMenu.SetActive(true);
+		this.instructionText = this.creditsMenu.transform.Find("InstructionText").GetComponent<Text>();
+		this.instructionText.text = string.Empty;
+		Text component = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
+		component.text = GameObject.Find("CreditsList").GetComponent<CreditsList>().GetCreditsList();
+		this.curNumChoices = 20f;
+		this.curScrollBar = this.creditsMenu.transform.Find("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		this.curSelected = this.creditsMenu.transform.Find("DoneButtonCreditsMenu").GetComponent<Selectable>();
+	}
+
+	private IEnumerator OpenCreditsMenu2()
+	{
+		yield return new WaitForEndOfFrame();
+		Text creditsText = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
+		this.creditsMenuContent.GetComponent<RectTransform>().sizeDelta = creditsText.GetComponent<RectTransform>().sizeDelta / 2f;
+		creditsText.rectTransform.localPosition = new Vector2(0f, creditsText.GetComponent<RectTransform>().sizeDelta.y / 4f);
+		this.curScrollBar = this.creditsMenu.transform.Find("Scrollbar").GetComponent<Scrollbar>();
+		this.curScrollBar.value = 1f;
+		yield return null;
+		this.curScrollBar.value = 1f;
+		yield return null;
+		this.curScrollBar.value = 1f;
+		yield break;
+	}
+
+	public void CloseCreditsMenu()
+	{
+		if (this.creditsMenu != null)
+		{
+			this.creditsMenu.SetActive(false);
+			this.creditsMenu.transform.Find("DoneButtonCreditsMenu").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+		}
+		if (this.gameStartMenuContent != null)
+		{
+			this.curSelected = (this.curSelected = base.transform.Find("ReadThisButton").GetComponent<Selectable>());
+		}
 	}
 
 	public void OpenMultiplayerMenu()
@@ -3136,7 +3192,14 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.sessionDataBig.fullScreen = true;
 		this.SetFullScreenText();
-		this.lightingType = "Full";
+		if (this.gc.consoleVersion)
+		{
+			this.lightingType = "Med";
+		}
+		else
+		{
+			this.lightingType = "Full";
+		}
 		this.SetLightingTypeText();
 		QualitySettings.vSyncCount = 1;
 		this.gc.sessionDataBig.vSyncEnabled = true;
@@ -4889,6 +4952,10 @@ public class MenuGUI : MonoBehaviour
 						{
 							this.CloseMultiplayerMenu();
 						}
+						else if (this.creditsMenu.activeSelf)
+						{
+							this.CloseCreditsMenu();
+						}
 						else if (this.dailyRunScreen.activeSelf)
 						{
 							this.CloseDailyRunScreen();
@@ -4997,6 +5064,12 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 		}
+	}
+
+	public void PressedCreditsMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.OpenCreditsMenu();
 	}
 
 	public void PressedMultiplayerMenu()
@@ -6355,7 +6428,14 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.multFilter == "PasswordProtected")
 		{
-			this.multFilter = "Friends";
+			if (this.gc.consoleVersion)
+			{
+				this.multFilter = "Friends";
+			}
+			else
+			{
+				this.multFilter = "NumPlayers";
+			}
 		}
 		else if (this.multFilter == "Friends")
 		{
@@ -6403,7 +6483,14 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.multFilter == "NumPlayers")
 		{
-			this.multFilter = "Friends";
+			if (this.gc.consoleVersion)
+			{
+				this.multFilter = "Friends";
+			}
+			else
+			{
+				this.multFilter = "PasswordProtected";
+			}
 		}
 		else if (this.multFilter == "Friends")
 		{
@@ -10232,6 +10319,12 @@ public class MenuGUI : MonoBehaviour
 		this.CloseGameStartMenu();
 	}
 
+	public void PressedCloseCreditsMenu()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		this.CloseCreditsMenu();
+	}
+
 	public void PressedCloseMultiplayerMenu()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
@@ -10885,7 +10978,10 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = string.Empty;
 		string text2 = string.Empty;
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.curSelected.name != "DoneButtonCreditsMenu")
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		}
 		if (this.curSelected.name.Contains("GameListing"))
 		{
 			int i = 0;
@@ -11793,6 +11889,9 @@ public class MenuGUI : MonoBehaviour
 			text = "CharacterName";
 			text2 = "CharacterCreationBasicDetails";
 			break;
+		case "DoneButtonCreditsMenu":
+			this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
+			break;
 		}
 		if (text != string.Empty)
 		{
@@ -11821,6 +11920,10 @@ public class MenuGUI : MonoBehaviour
 				else if (text2 == "DailyRun")
 				{
 					this.curSelected = this.dailyRunScreenContent.transform.Find(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "CreditsMenu")
+				{
+					this.curSelected = this.creditsMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerMenu")
 				{
@@ -11909,7 +12012,10 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = string.Empty;
 		string text2 = string.Empty;
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.curSelected.name != "DoneButtonCreditsMenu")
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		}
 		if (this.curSelected.name.Contains("GameListing"))
 		{
 			int i = 0;
@@ -12806,6 +12912,9 @@ public class MenuGUI : MonoBehaviour
 			text = "CharacterName";
 			text2 = "CharacterCreationBasicDetails";
 			break;
+		case "DoneButtonCreditsMenu":
+			this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
+			break;
 		}
 		if (text != string.Empty)
 		{
@@ -12841,6 +12950,10 @@ public class MenuGUI : MonoBehaviour
 				else if (text2 == "DailyRun")
 				{
 					this.curSelected = this.dailyRunScreenContent.transform.Find(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "CreditsMenu")
+				{
+					this.curSelected = this.creditsMenuContent.transform.Find(text).GetComponent<Selectable>();
 				}
 				else if (text2 == "MultiplayerMenu")
 				{
@@ -13657,6 +13770,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "GoBackButtonMultiplayerSettings":
 			this.PressedCloseMultiplayerSettings();
+			break;
+		case "DoneButtonCreditsMenu":
+			this.PressedCloseCreditsMenu();
 			break;
 		case "DoneButtonSettings":
 			this.PressedCloseSettings();

@@ -648,7 +648,14 @@ public class SaveLoad : MonoBehaviour
 	public void LoadSettingsNoFile()
 	{
 		this.gc = GameController.gameController;
-		this.gc.sessionDataBig.lightingType = "Full";
+		if (this.gc.consoleVersion)
+		{
+			this.gc.sessionDataBig.lightingType = "Med";
+		}
+		else
+		{
+			this.gc.sessionDataBig.lightingType = "Full";
+		}
 		this.gc.sessionDataBig.musicVolume = 60;
 		this.gc.sessionDataBig.SFXVolume = 70;
 		this.gc.sessionDataBig.gameLanguage = string.Empty;
@@ -735,7 +742,14 @@ public class SaveLoad : MonoBehaviour
 	public void LoadTechSettingsNoFile()
 	{
 		this.gc = GameController.gameController;
-		this.gc.sessionDataBig.lightingType = "Full";
+		if (this.gc.consoleVersion)
+		{
+			this.gc.sessionDataBig.lightingType = "Med";
+		}
+		else
+		{
+			this.gc.sessionDataBig.lightingType = "Full";
+		}
 		this.gc.sessionDataBig.vSyncEnabled = true;
 		this.gc.sessionDataBig.monitorNum = 0;
 		Resolution[] resolutions = Screen.resolutions;
@@ -950,7 +964,14 @@ public class SaveLoad : MonoBehaviour
 		try
 		{
 			TechSettingsSaveData techSettingsSaveData = new TechSettingsSaveData();
-			techSettingsSaveData.lightingType = "Full";
+			if (this.gc.consoleVersion)
+			{
+				techSettingsSaveData.lightingType = "Med";
+			}
+			else
+			{
+				techSettingsSaveData.lightingType = "Full";
+			}
 			techSettingsSaveData.vSyncEnabled = true;
 			techSettingsSaveData.monitorNum = 0;
 			techSettingsSaveData.fullScreen = true;

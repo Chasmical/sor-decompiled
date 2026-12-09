@@ -73,7 +73,7 @@ public class SecurityCam : ObjectReal
 
 	public void SetVars()
 	{
-		this.numBeams = 8;
+		this.numBeams = 4;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.shiftAmountEW = 0.2f;
@@ -621,7 +621,7 @@ public class SecurityCam : ObjectReal
 		}
 	}
 
-	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject)
+	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject, float myDist)
 	{
 		Vector2 vector = playfieldObject.tr.position - this.tr.position;
 		float num = Vector2.Angle(vector, this.tr.right);
@@ -1041,12 +1041,12 @@ public class SecurityCam : ObjectReal
 						this.RotateCamera();
 					}
 					this.particleShapeTimer++;
-					if (this.particleShapeTimer % 2 == 0)
+					if (this.particleShapeTimer % 4 == 0)
 					{
-						int num = this.particleShapeTimer / 2;
+						int num = this.particleShapeTimer / 4;
 						this.RotateParticles(num);
 						this.FindParticleShape(num);
-						if (this.particleShapeTimer == this.numBeams * 2 - 2)
+						if (this.particleShapeTimer == this.numBeams * 4 - 4)
 						{
 							this.particleShapeTimer = -1;
 						}
@@ -1071,10 +1071,10 @@ public class SecurityCam : ObjectReal
 			if (this.functional && !this.destroyed && this.activeObject)
 			{
 				this.agentsInView.Clear();
-				for (int i = 0; i < this.gc.agentList.Count; i++)
+				for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 				{
 					bool flag = false;
-					Agent agent = this.gc.agentList[i];
+					Agent agent = this.gc.activeBrainAgentList[i];
 					if (agent.brain.active && !agent.invisible && !agent.ghost && !agent.objectAgent && !agent.dead && (agent.prisoner <= 0 || agent.ownerID != 0) && !agent.underBox)
 					{
 						if (this.targets == "NonOwners")
@@ -1096,10 +1096,10 @@ public class SecurityCam : ObjectReal
 							flag = true;
 						}
 					}
-					if (flag)
+					if (flag && agent.curTileData.chunkID == this.startingChunk && agent.curTileData.floorMaterial != floorMaterialType.None)
 					{
 						float num = Vector2.Distance(agent.tr.position, this.tr.position);
-						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent) && agent.curOwnerTile == this.owner && agent.curTileData.chunkID == this.startingChunk && !agent.statusEffects.hasTrait("InvisibleToCameras"))
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent, num) && agent.curOwnerTile == this.owner && !agent.statusEffects.hasTrait("InvisibleToCameras"))
 						{
 							this.agentsInView.Add(agent);
 						}

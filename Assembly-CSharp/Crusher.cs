@@ -332,7 +332,7 @@ public class Crusher : ObjectReal
 			yield return new WaitForSeconds(waitTime);
 			for (;;)
 			{
-				if (this.functional && !this.destroying && !this.destroyed)
+				if (this.functional && !this.destroying && !this.destroyed && this.collidersDontDisappearActiveObject)
 				{
 					this.Crush(null);
 				}

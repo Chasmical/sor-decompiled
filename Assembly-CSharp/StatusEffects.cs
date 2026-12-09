@@ -626,9 +626,16 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.health <= 0f && !flag9 && flag7)
 		{
-			if ((this.agent.knockedOut || this.agent.arrested) && this.hasStatusEffect("Resurrection") && this.agent.isPlayer == 0)
+			if ((this.agent.knockedOut || this.agent.arrested || this.agent.fellInHole) && this.hasStatusEffect("Resurrection") && this.agent.isPlayer == 0)
 			{
-				this.RemoveStatusEffect("Resurrection");
+				if (this.agent.fellInHole)
+				{
+					this.RemoveStatusEffect("Resurrection", false);
+				}
+				else
+				{
+					this.RemoveStatusEffect("Resurrection");
+				}
 			}
 			if ((this.hasStatusEffect("Resurrection") || this.hasStatusEffect("ExtraLife") || this.agent.possessing) && !this.gc.mainGUI.menuGUI.endedGame && !flag8 && !this.agent.suicided)
 			{
@@ -1438,11 +1445,11 @@ public class StatusEffects : MonoBehaviour
 		this.agent.Say(string.Empty, true);
 		this.agent.GetComponent<Rigidbody2D>().isKinematic = true;
 		this.agent.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
-		this.agent.spr.GetComponent<BoxCollider2D>().enabled = false;
+		this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = false;
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = false;
 		this.agent.Networkdisappeared = true;
-		this.agent.agentSprite.gameObject.SetActive(false);
+		this.agent.agentSpriteTransform.gameObject.SetActive(false);
 		this.agent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
 		this.agent.agentHitboxScript.shadowGO.SetActive(false);
 		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
@@ -1501,11 +1508,11 @@ public class StatusEffects : MonoBehaviour
 	{
 		base.GetComponent<Rigidbody2D>().isKinematic = false;
 		this.agent.EnableColliderIfPossible();
-		this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.Networkdisappeared = false;
-		this.agent.agentSprite.gameObject.SetActive(true);
+		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
 		this.agent.agentHitboxScript.shadowGO.SetActive(true);
 		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
@@ -1555,9 +1562,9 @@ public class StatusEffects : MonoBehaviour
 		this.gc.audioHandler.Play(this.agent, "Hide");
 		if (this.gc.loadComplete)
 		{
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 			{
-				Agent agent = this.gc.agentList[i];
+				Agent agent = this.gc.activeBrainAgentList[i];
 				if (agent != this.agent)
 				{
 					Relationship relationship = agent.relationships.GetRelationship(this.agent);
@@ -1769,8 +1776,8 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.melee.meleeHitbox.SetDisabled();
 		this.agent.agentItemColliderTr.gameObject.SetActive(false);
-		this.agent.Networktripped = false;
-		this.agent.jumped = false;
+		this.agent.UnTrip();
+		this.agent.UnJump();
 		this.agent.walking = false;
 		if (this.agent.objectMult.chargingSpecialLunge)
 		{
@@ -2205,7 +2212,10 @@ public class StatusEffects : MonoBehaviour
 							agent4.bigQuestMarkerAlwaysSeen = true;
 							agent4.SpawnNewMapMarker();
 							agent4.bigQuestObjectCountTotalTemp++;
-							this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent4.objectNetID, "Assassin");
+							if (this.gc.multiplayerMode)
+							{
+								this.gc.playerAgent.objectMult.CallRpcCreateBigQuestMarker(agent4.objectNetID, "Assassin");
+							}
 						}
 					}
 				}
@@ -2726,11 +2736,11 @@ public class StatusEffects : MonoBehaviour
 			this.agent.agentItemColliderTr.gameObject.SetActive(false);
 			this.agent.GetComponent<Rigidbody2D>().isKinematic = false;
 			this.agent.EnableColliderIfPossible();
-			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.Networkdisappeared = false;
-			this.agent.agentSprite.gameObject.SetActive(true);
+			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			this.agent.agentHitboxScript.shadowGO.SetActive(true);
 			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 			{
@@ -2922,12 +2932,12 @@ public class StatusEffects : MonoBehaviour
 			this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
 		}
 		this.agent.EnableColliderIfPossible();
-		this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentItemColliderTr.gameObject.SetActive(true);
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.Networkdisappeared = false;
-		this.agent.agentSprite.gameObject.SetActive(true);
+		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		if (this.agent.RogueVisionCheck())
 		{
 			if (!this.agent.underWater)
@@ -3054,6 +3064,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.AddTrait("Diminutive", true);
 				}
+				this.agent.melee.realArm2.enabled = true;
 				this.agent.agentHitboxScript.SetupBodyStrings();
 				this.agent.transforming = false;
 			}
@@ -4035,6 +4046,18 @@ public class StatusEffects : MonoBehaviour
 				}
 				firstTick = false;
 				yield return new WaitForSeconds(countSpeed);
+				string statusEffectName2 = myStatusEffect.statusEffectName;
+				if (statusEffectName2 != null)
+				{
+					if (statusEffectName2 == "FeelingGood")
+					{
+						showTextOnRemoval = false;
+						if (this.hasStatusEffect("Nicotine") && myStatusEffect.curTime == 0)
+						{
+							myStatusEffect.curTime++;
+						}
+					}
+				}
 			}
 			if (!myStatusEffect.infiniteTime && (!this.agent.disappeared || this.agent.fellInHole || this.agent.teleporting) && (!this.agent.dead || !(myStatusEffect.statusEffectName == "Resurrection")))
 			{
@@ -5963,9 +5986,9 @@ public class StatusEffects : MonoBehaviour
 				this.agent.agentHitboxScript.attachmentImage.transform.localScale = Vector3.one;
 			}
 			this.agent.gun.HideGun();
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 			{
-				Agent agent = this.gc.agentList[i];
+				Agent agent = this.gc.activeBrainAgentList[i];
 				if (agent != this.agent)
 				{
 					Relationship relationship = agent.relationships.GetRelationship(this.agent);
@@ -6076,13 +6099,13 @@ public class StatusEffects : MonoBehaviour
 	public void StartInvisibleLimited()
 	{
 		bool flag = true;
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
+			Agent agent = this.gc.activeBrainAgentList[i];
 			if (agent != this.agent && !agent.dead)
 			{
 				Relationship relationship = agent.relationships.GetRelationship(this.agent);
-				if (relationship.HasLOS(string.Empty) && relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent.employer != this.agent)
+				if (relationship.relType != "Aligned" && relationship.relType != "Loyal" && agent.employer != this.agent && agent.movement.HasLOSAgent(this.agent))
 				{
 					flag = false;
 					Debug.Log(string.Concat(new object[]
@@ -9154,9 +9177,9 @@ public class StatusEffects : MonoBehaviour
 						else if (this.CanShowSpecialAbilityIndicator())
 						{
 							bool flag6 = true;
-							for (int i = 0; i < this.gc.agentList.Count; i++)
+							for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 							{
-								Agent agent6 = this.gc.agentList[i];
+								Agent agent6 = this.gc.activeBrainAgentList[i];
 								if (agent6 != this.agent && !agent6.dead)
 								{
 									Relationship relationship = agent6.relationships.GetRelationship(this.agent);

@@ -85,6 +85,8 @@ public class Gun : MonoBehaviour
 
 	public float fleeingAndCanFire;
 
+	public float timeSinceLastBulletSpawn;
+
 	public List<int> bulletNetIDList = new List<int>();
 
 	public bool stopHoldAttack;
@@ -115,6 +117,7 @@ public class Gun : MonoBehaviour
 		this.holdingAttack = false;
 		this.holdingAttackSpecial = false;
 		this.timeSinceLastExtendedFire = 0f;
+		this.timeSinceLastBulletSpawn = 0f;
 		this.fleeingAndCanFire = 0f;
 		this.bulletNetIDList = new List<int>();
 		this.stopHoldAttack = false;
@@ -297,7 +300,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.AutoAim(this.agent, playfieldObject, bullet);
 				}
 				bool flag4 = true;
-				if (myWeapon != null && myWeapon.rapidFire && this.heldFire)
+				if (myWeapon != null && myWeapon.rapidFire && (this.heldFire || this.timeSinceLastBulletSpawn < 0.4f))
 				{
 					flag4 = false;
 				}
@@ -488,6 +491,7 @@ public class Gun : MonoBehaviour
 				}
 			}
 		}
+		this.timeSinceLastBulletSpawn = 0f;
 		return bullet;
 	}
 
@@ -506,6 +510,8 @@ public class Gun : MonoBehaviour
 			myWeapon.invItemCount -= numBullets;
 			if (myWeapon.invItemCount <= 0)
 			{
+				this.holdingAttack = false;
+				this.holdingAttackSpecial = false;
 				this.gc.spawnerMain.SpawnStatusText(this.agent, "OutOfAmmo", myWeapon.invItemRealName);
 				if (!this.gc.serverPlayer && this.agent.isPlayer > 0)
 				{
@@ -1373,6 +1379,10 @@ public class Gun : MonoBehaviour
 		{
 			vector = vector.normalized * ((vector.magnitude - num) / (1f - num));
 		}
+		if (this.agent.statusEffects.hasStatusEffect("Confused"))
+		{
+			vector = new Vector2(-vector.x, -vector.y);
+		}
 		float num4 = Mathf.Atan2(vector.x, vector.y);
 		if (vector.magnitude >= num)
 		{
@@ -1637,6 +1647,10 @@ public class Gun : MonoBehaviour
 		if (this.timeSinceLastExtendedFire < 5f)
 		{
 			this.timeSinceLastExtendedFire += Time.deltaTime;
+		}
+		if (this.timeSinceLastBulletSpawn < 1f)
+		{
+			this.timeSinceLastBulletSpawn += Time.deltaTime;
 		}
 		if (this.fleeingAndCanFire > 0f)
 		{

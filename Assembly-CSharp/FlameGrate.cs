@@ -55,6 +55,7 @@ public class FlameGrate : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.pathingHelper.RecycleAwake();
+		this.pathingHelper.go.SetActive(true);
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()
@@ -91,6 +92,14 @@ public class FlameGrate : ObjectReal
 		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		myTileData.incinerator = true;
 		this.TurnOn();
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.extraVar == 1)
+		{
+			this.pathingHelper.go.SetActive(false);
+		}
 		yield break;
 	}
 

@@ -1340,14 +1340,15 @@ public class Movement : MonoBehaviour
 
 	public bool HasLOSAgent360(Agent otherAgent)
 	{
+		Vector2 vector = otherAgent.tr.position - this.tr.position;
 		return !Physics2D.Linecast(this.agent.curPosition, otherAgent.curPosition, this.myLayerMaskEfficient);
 	}
 
-	public bool HasLOSObjectNormal(PlayfieldObject playfieldObject)
+	public bool HasLOSObjectNormal(PlayfieldObject otherObject)
 	{
-		Vector2 vector = playfieldObject.tr.position - this.tr.position;
+		Vector2 vector = otherObject.tr.position - this.tr.position;
 		float num = Vector2.Angle(vector, this.agent.curRightAngle);
-		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, playfieldObject.tr.position, this.myLayerMaskEfficient);
+		return num < this.agent.LOSCone * 0.5f && !Physics2D.Linecast(this.tr.position, otherObject.tr.position, this.myLayerMaskEfficient);
 	}
 
 	public bool HasLOSAgent(Agent otherAgent)

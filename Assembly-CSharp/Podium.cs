@@ -65,7 +65,7 @@ public class Podium : ObjectReal
 	{
 		base.DetermineButtons();
 		bool flag = false;
-		if (this.interactingAgent.inventory.equippedArmorHead != null && this.interactingAgent.inventory.equippedArmorHead.invItemName == "MayorHat")
+		if (this.interactingAgent.inventory.HasItem("MayorHat"))
 		{
 			this.buttons.Add("MakeSpeech");
 			flag = true;
@@ -105,6 +105,22 @@ public class Podium : ObjectReal
 
 	public void MakeSpeech()
 	{
+		if (this.interactingAgent.localPlayer)
+		{
+			bool flag = true;
+			if (this.interactingAgent.inventory.equippedArmorHead != null && this.interactingAgent.inventory.equippedArmorHead.invItemName == "MayorHat")
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				InvItem invItem = this.interactingAgent.inventory.FindItem("MayorHat");
+				if (invItem != null)
+				{
+					this.interactingAgent.inventory.EquipArmorHead(invItem);
+				}
+			}
+		}
 		if (this.interactingAgent.localPlayer && this.gc.multiplayerMode)
 		{
 			this.interactingAgent.objectMult.SendChatAnnouncement("WonGame", this.interactingAgent.playerUniqueID, string.Empty);
