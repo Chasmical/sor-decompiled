@@ -8,6 +8,26 @@ namespace Unity
 	[StructLayout(LayoutKind.Auto, CharSet = CharSet.Auto)]
 	public class GeneratedNetworkCode
 	{
+		public static void _ReadStructSyncListLongWrapper_None(NetworkReader reader, SyncListLongWrapper instance)
+		{
+			ushort num = reader.ReadUInt16();
+			instance.Clear();
+			for (ushort num2 = 0; num2 < num; num2 += 1)
+			{
+				instance.AddInternal(instance.DeserializeItem(reader));
+			}
+		}
+
+		public static void _WriteStructSyncListLongWrapper_None(NetworkWriter writer, SyncListLongWrapper value)
+		{
+			ushort count = value.Count;
+			writer.Write(count);
+			for (ushort num = 0; num < count; num += 1)
+			{
+				value.SerializeItem(writer, value.GetItem((int)num));
+			}
+		}
+
 		public static Vector2[] _ReadArrayVector2_None(NetworkReader reader)
 		{
 			int num = (int)reader.ReadUInt16();

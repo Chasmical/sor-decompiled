@@ -257,6 +257,7 @@
     <Compile Include="Fan.cs" />
     <Compile Include="FanMoving.cs" />
     <Compile Include="FeedbackForm.cs" />
+    <Compile Include="FieldInfoAndObject.cs" />
     <Compile Include="Fire.cs" />
     <Compile Include="FireballSpitter.cs" />
     <Compile Include="FireHydrant.cs" />
@@ -452,6 +453,7 @@
     <Compile Include="LoadoutMachine.cs" />
     <Compile Include="LockdownWall.cs" />
     <Compile Include="LogoMenu.cs" />
+    <Compile Include="LongWrapper.cs" />
     <Compile Include="MailChimpCore.cs" />
     <Compile Include="MailChimpUI.cs" />
     <Compile Include="MailingList.cs" />
@@ -503,6 +505,7 @@
     <Compile Include="ObjectInfo.cs" />
     <Compile Include="ObjectMouseBox.cs" />
     <Compile Include="ObjectMult.cs" />
+    <Compile Include="ObjectMultAgent.cs" />
     <Compile Include="ObjectMultExtra.cs" />
     <Compile Include="ObjectMultExtraVars.cs" />
     <Compile Include="ObjectMultItem.cs" />
@@ -856,6 +859,9 @@
     <Compile Include="SwitchBasic.cs" />
     <Compile Include="SwitchFloor.cs" />
     <Compile Include="SwitchFunctions.cs" />
+    <Compile Include="SyncListLongWrapper.cs" />
+    <Compile Include="SyncVarLimitWorkaround.cs" />
+    <Compile Include="SyncVar_Attribute.cs" />
     <Compile Include="SyringeReference.cs" />
     <Compile Include="System\Half.cs" />
     <Compile Include="System\HalfHelper.cs" />

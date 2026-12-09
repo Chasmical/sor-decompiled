@@ -99,31 +99,6 @@ public class ObjectMultExtra : NetworkBehaviour
 	[SyncVar]
 	public bool effectsOnSpawn;
 
-	public bool didSetRelPlayer2;
-
-	public bool didSetRelPlayer3;
-
-	public bool didSetRelPlayer4;
-
-	public void SetRelPlayer(int myPlayerNum, int myRel)
-	{
-		if (myPlayerNum == 2)
-		{
-			this.NetworkrelPlayer2 = myRel;
-			this.didSetRelPlayer2 = true;
-		}
-		if (myPlayerNum == 3)
-		{
-			this.NetworkrelPlayer3 = myRel;
-			this.didSetRelPlayer3 = true;
-		}
-		if (myPlayerNum == 4)
-		{
-			this.NetworkrelPlayer4 = myRel;
-			this.didSetRelPlayer4 = true;
-		}
-	}
-
 	public void RevertAllVars()
 	{
 		this.NetworkrandomSeedLetter = string.Empty;
@@ -157,9 +132,6 @@ public class ObjectMultExtra : NetworkBehaviour
 		this.NetworkstartingHeadPiece = string.Empty;
 		this.NetworkrealName = string.Empty;
 		this.NetworkeffectsOnSpawn = false;
-		this.didSetRelPlayer2 = false;
-		this.didSetRelPlayer3 = false;
-		this.didSetRelPlayer4 = false;
 	}
 
 	private void UNetVersion()

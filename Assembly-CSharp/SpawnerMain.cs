@@ -767,17 +767,17 @@ public class SpawnerMain : MonoBehaviour
 		this.gc.tileInfo.DirtyWalls(1.5f);
 		if (this.gc.multiplayerMode && !multPlayer)
 		{
-			if (!component.objectMultExtra.didSetRelPlayer2)
+			if (!component.objectMult.didSetRelPlayer2)
 			{
-				component.objectMultExtra.SetRelPlayer(2, 4);
+				component.objectMult.SetRelPlayer(2, 4);
 			}
-			if (!component.objectMultExtra.didSetRelPlayer3)
+			if (!component.objectMult.didSetRelPlayer3)
 			{
-				component.objectMultExtra.SetRelPlayer(3, 4);
+				component.objectMult.SetRelPlayer(3, 4);
 			}
-			if (!component.objectMultExtra.didSetRelPlayer4)
+			if (!component.objectMult.didSetRelPlayer4)
 			{
-				component.objectMultExtra.SetRelPlayer(4, 4);
+				component.objectMult.SetRelPlayer(4, 4);
 			}
 			if (this.gc.serverPlayer && this.gc.levelType != "HomeBase")
 			{

@@ -256,6 +256,12 @@ public class ObjectMult : NetworkBehaviour
 
 	private int timeLimitForPing = 30;
 
+	public bool didSetRelPlayer2;
+
+	public bool didSetRelPlayer3;
+
+	public bool didSetRelPlayer4;
+
 	private static int kCmdCmdProvideWalkingToServer = -1245200475;
 
 	private static int kCmdCmdProvideRotationToServer;
@@ -983,6 +989,9 @@ public class ObjectMult : NetworkBehaviour
 		this.setupRetrieveLoadLevelStuff4 = false;
 		base.CancelInvoke();
 		base.StopAllCoroutines();
+		this.didSetRelPlayer2 = false;
+		this.didSetRelPlayer3 = false;
+		this.didSetRelPlayer4 = false;
 	}
 
 	private void Awake()
@@ -7975,7 +7984,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				if (otherAgent.playerColor > 1)
 				{
-					this.agent.objectMultExtra.SetRelPlayer(otherAgent.playerColor, num);
+					this.agent.objectMult.SetRelPlayer(otherAgent.playerColor, num);
 				}
 				this.CallRpcSetRel(otherAgent.objectNetID, num);
 			}
@@ -11885,6 +11894,25 @@ public class ObjectMult : NetworkBehaviour
 	public void CmdSetMayorTurnover(string myTurnover)
 	{
 		this.gc.ending.SetMayorTurnover(myTurnover);
+	}
+
+	public void SetRelPlayer(int myPlayerNum, int myRel)
+	{
+		if (myPlayerNum == 2)
+		{
+			this.objectMultExtra.NetworkrelPlayer2 = myRel;
+			this.didSetRelPlayer2 = true;
+		}
+		if (myPlayerNum == 3)
+		{
+			this.objectMultExtra.NetworkrelPlayer3 = myRel;
+			this.didSetRelPlayer3 = true;
+		}
+		if (myPlayerNum == 4)
+		{
+			this.objectMultExtra.NetworkrelPlayer4 = myRel;
+			this.didSetRelPlayer4 = true;
+		}
 	}
 
 	public void UpdateObjectMult()

@@ -540,17 +540,17 @@ public class SpawnerAgent : Spawner
 		component.startingAngle = num;
 		if (this.gc.multiplayerMode)
 		{
-			if (!component.objectMultExtra.didSetRelPlayer2)
+			if (!component.objectMult.didSetRelPlayer2)
 			{
-				component.objectMultExtra.SetRelPlayer(2, 4);
+				component.objectMult.SetRelPlayer(2, 4);
 			}
-			if (!component.objectMultExtra.didSetRelPlayer3)
+			if (!component.objectMult.didSetRelPlayer3)
 			{
-				component.objectMultExtra.SetRelPlayer(3, 4);
+				component.objectMult.SetRelPlayer(3, 4);
 			}
-			if (!component.objectMultExtra.didSetRelPlayer4)
+			if (!component.objectMult.didSetRelPlayer4)
 			{
-				component.objectMultExtra.SetRelPlayer(4, 4);
+				component.objectMult.SetRelPlayer(4, 4);
 			}
 			if (this.gc.levelType != "HomeBase")
 			{

@@ -1319,16 +1319,20 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list2.Count == 0);
 					}
-					string text4 = list[global::UnityEngine.Random.Range(0, list.Count)];
-					if (list2.Count == 0)
+					string text4 = string.Empty;
+					if (list.Count > 0)
 					{
-						for (int l = 0; l < this.gc.sessionDataBig.unlocks.Count; l++)
+						text4 = list[global::UnityEngine.Random.Range(0, list.Count)];
+						if (list2.Count == 0)
 						{
-							Unlock unlock5 = this.gc.sessionDataBig.unlocks[l];
-							if (unlock5.unlockName == text4)
+							for (int l = 0; l < this.gc.sessionDataBig.unlocks.Count; l++)
 							{
-								list2.Add(unlock5);
-								break;
+								Unlock unlock5 = this.gc.sessionDataBig.unlocks[l];
+								if (unlock5.unlockName == text4)
+								{
+									list2.Add(unlock5);
+									break;
+								}
 							}
 						}
 					}
@@ -1478,16 +1482,20 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						while (num2 < 500 && list3.Count == 0);
 					}
-					string text5 = list[global::UnityEngine.Random.Range(0, list.Count)];
-					if (list3.Count == 0)
+					string text5 = string.Empty;
+					if (list.Count > 0)
 					{
-						for (int num9 = 0; num9 < this.gc.sessionDataBig.unlocks.Count; num9++)
+						text5 = list[global::UnityEngine.Random.Range(0, list.Count)];
+						if (list3.Count == 0)
 						{
-							Unlock unlock12 = this.gc.sessionDataBig.unlocks[num9];
-							if (unlock12.unlockName == text5)
+							for (int num9 = 0; num9 < this.gc.sessionDataBig.unlocks.Count; num9++)
 							{
-								list3.Add(unlock12);
-								break;
+								Unlock unlock12 = this.gc.sessionDataBig.unlocks[num9];
+								if (unlock12.unlockName == text5)
+								{
+									list3.Add(unlock12);
+									break;
+								}
 							}
 						}
 					}
