@@ -390,6 +390,7 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent.SetFinalDestPosition(new Vector2(56.4f, 37.5f));
 		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
+		this.gc.playerAgent.pathfindingAI.DoMustChangeDirection();
 		this.gc.playerAgent.SetFinalDestPosition(new Vector2(56.4f, 36.2f));
 		this.gc.playerAgent.SetFinalDestObject(null);
 		this.gc.playerAgent.pathing = 1;

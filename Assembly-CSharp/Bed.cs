@@ -6,6 +6,8 @@ public class Bed : ObjectReal
 {
 	public Agent sleeperAgent;
 
+	public bool hasSleeperAgent;
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -27,6 +29,7 @@ public class Bed : ObjectReal
 	{
 		base.RevertAllVars();
 		this.sleeperAgent = null;
+		this.hasSleeperAgent = false;
 	}
 
 	protected override void Awake()
@@ -47,6 +50,12 @@ public class Bed : ObjectReal
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -2f + (base.transform.position.y + 1.28f) * 100f / 100000f);
 		base.transform.position = vector;
 		base.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
+	}
+
+	public void SetSleeperAgent(Agent myAgent)
+	{
+		this.sleeperAgent = myAgent;
+		this.hasSleeperAgent = true;
 	}
 
 	public override void Interact(Agent agent)
@@ -110,7 +119,7 @@ public class Bed : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (this.sleeperAgent != null)
+		if (this.hasSleeperAgent)
 		{
 			if (this.sleeperAgent.sleeping)
 			{

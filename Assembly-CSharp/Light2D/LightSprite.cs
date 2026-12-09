@@ -26,9 +26,9 @@ namespace Light2D
 
 		public bool rogueLight;
 
-		protected override void OnEnable()
+		protected override void Start()
 		{
-			base.OnEnable();
+			base.Start();
 			GameController.gameController.lightSprites.Add(base.gameObject);
 			GameController.gameController.lightSpritePositions.Add(base.transform.position);
 		}

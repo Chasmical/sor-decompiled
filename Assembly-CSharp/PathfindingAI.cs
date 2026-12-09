@@ -56,6 +56,8 @@ public class PathfindingAI : MonoBehaviour
 
 	protected float lastFoundWaypointTime = -9999f;
 
+	private Vector2 dir;
+
 	public void RevertAllVars()
 	{
 		this.myFinalDestPosition = Vector2.zero;
@@ -188,6 +190,31 @@ public class PathfindingAI : MonoBehaviour
 				this.confusedDirTime = global::UnityEngine.Random.Range(1f, 2.5f);
 			}
 		}
+		if (this.hasPath && !this.agent.jumped)
+		{
+			if (this.agent.onCamera || this.gc.multiplayerMode)
+			{
+				float num = Mathf.Atan2(this.dir.y, this.dir.x) * 57.29578f;
+				if (!this.previousOnCamera)
+				{
+					this.DoMustChangeDirection();
+				}
+				if (Mathf.Abs(num - this.previousRot_z) > 0.0001f || !this.previousOnCamera || this.mustChangeDirection || this.gc.multiplayerMode)
+				{
+					this.previousRot_z = num;
+					Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+					if (!this.agent.turning)
+					{
+						this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num, Time.deltaTime * 10f);
+					}
+				}
+				this.previousOnCamera = true;
+			}
+			else
+			{
+				this.previousOnCamera = false;
+			}
+		}
 	}
 
 	protected float XYSqrMagnitude(Vector2 a, Vector2 b)
@@ -261,7 +288,7 @@ public class PathfindingAI : MonoBehaviour
 				}
 				Vector2 vector = this.path.vectorPath[this.currentWaypoint] - this.myPosition;
 				vector = new Vector2(vector.x, vector.y);
-				Vector2 normalized = vector.normalized;
+				this.dir = vector.normalized;
 				if (!this.agent.bouncy && !this.agent.dead && this.agent.melee.canMove)
 				{
 					goalType mostRecentGoalCode = this.agent.mostRecentGoalCode;
@@ -272,35 +299,35 @@ public class PathfindingAI : MonoBehaviour
 					}
 					if (this.agent.confused)
 					{
-						normalized = new Vector2(this.confusedDir.x, this.confusedDir.y);
+						this.dir = new Vector2(this.confusedDir.x, this.confusedDir.y);
 					}
 					if (mostRecentGoalCode == goalType.Follow && this.agent.hasFollowing)
 					{
 						if (Vector2.Distance(this.agent.curPosition, this.agent.following.curPosition) < 2.56f && this.agent.speedMax > this.agent.following.speedMax)
 						{
-							this.rb.AddForce(normalized * this.agent.following.GetCurSpeed());
+							this.rb.AddForce(this.dir * this.agent.following.GetCurSpeed());
 						}
 						else
 						{
-							this.rb.AddForce(normalized * this.agent.GetCurSpeed());
+							this.rb.AddForce(this.dir * this.agent.GetCurSpeed());
 						}
 					}
 					else if (!this.agent.alwaysRun && !this.agent.enraged && !flag && ((mostRecentGoalCode == goalType.Patrol && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.CuriousObject && (!this.agent.runBackToPosition || this.agent.ownerID <= 0)) || (mostRecentGoalCode == goalType.Wander && !this.agent.runBackToPosition) || (mostRecentGoalCode == goalType.WanderFar && !this.agent.warZoneAgent) || mostRecentGoalCode == goalType.WanderInOwnedProperty))
 					{
-						this.rb.AddForce(normalized * (this.agent.GetCurSpeed() / 2f));
+						this.rb.AddForce(this.dir * (this.agent.GetCurSpeed() / 2f));
 					}
 					else
 					{
-						this.rb.AddForce(normalized * this.agent.GetCurSpeed());
+						this.rb.AddForce(this.dir * this.agent.GetCurSpeed());
 					}
 				}
 				if (!this.agent.walking)
 				{
 					this.agent.walking = true;
 				}
-				if (this.agent.walking && !this.agent.jumped)
+				if (!this.agent.jumped)
 				{
-					this.agent.jumpDirection = normalized;
+					this.agent.jumpDirection = this.dir;
 					if (this.agent.chargingForward)
 					{
 						this.agent.jumpSpeed = 54f;
@@ -322,28 +349,6 @@ public class PathfindingAI : MonoBehaviour
 							this.agent.NetworkunderWater = true;
 						}
 					}
-				}
-				if (this.agent.onCamera || this.gc.multiplayerMode)
-				{
-					float num2 = Mathf.Atan2(normalized.y, normalized.x) * 57.29578f;
-					if (!this.previousOnCamera)
-					{
-						this.DoMustChangeDirection();
-					}
-					if (Mathf.Abs(num2 - this.previousRot_z) > 0.0001f || !this.previousOnCamera || this.mustChangeDirection || this.gc.multiplayerMode)
-					{
-						this.previousRot_z = num2;
-						Quaternion quaternion = Quaternion.Euler(0f, 0f, num2);
-						if (!this.agent.turning)
-						{
-							this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num2, Time.deltaTime * 10f);
-						}
-					}
-					this.previousOnCamera = true;
-				}
-				else
-				{
-					this.previousOnCamera = false;
 				}
 				if (this.currentWaypoint >= this.path.vectorPath.Count - 1 && Vector2.Distance(this.myPosition, this.targetPosition) < 0.32f)
 				{

@@ -5,6 +5,8 @@ public class Chair : ObjectReal
 {
 	public Agent sitterAgent;
 
+	public bool hasSitterAgent;
+
 	public void SetVars()
 	{
 		base.NetworknoLight = true;
@@ -24,6 +26,7 @@ public class Chair : ObjectReal
 	{
 		base.RevertAllVars();
 		this.sitterAgent = null;
+		this.hasSitterAgent = false;
 	}
 
 	protected override void Awake()
@@ -45,6 +48,12 @@ public class Chair : ObjectReal
 		{
 			base.NetworkdamageThreshold = 5;
 		}
+	}
+
+	public void SetSitterAgent(Agent myAgent)
+	{
+		this.sitterAgent = myAgent;
+		this.hasSitterAgent = true;
 	}
 
 	public override void TossObjectPickUp()
@@ -90,7 +99,7 @@ public class Chair : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (this.sitterAgent != null)
+		if (this.hasSitterAgent)
 		{
 			if (this.sitterAgent.objectMultExtra.sittingDir != 0)
 			{

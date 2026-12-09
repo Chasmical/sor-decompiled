@@ -194,56 +194,8 @@ public class StatsScreen : MonoBehaviour
 
 	public void DoStatsScreenUnlocks(int agentNum)
 	{
-		bool flag = false;
+		bool flag = this.gc.challenges.Contains("QuickGame");
 		bool flag2 = false;
-		if (!this.gc.stats.gunsUsed[agentNum])
-		{
-			this.agent.skillPoints.AddPoints("NoGuns");
-		}
-		if (!this.gc.stats.meleeUsed[agentNum] && !this.gc.stats.gunsUsed[agentNum])
-		{
-			this.agent.skillPoints.AddPoints("OnlyFists");
-			flag2 = true;
-		}
-		if (this.gc.stats.destruction[agentNum] >= 30)
-		{
-			this.agent.skillPoints.AddPoints("Destruction");
-		}
-		if (this.gc.stats.destruction[agentNum] == 0)
-		{
-			this.agent.skillPoints.AddPoints("NoDestruction");
-		}
-		if (this.gc.stats.stoleItems[agentNum] >= 15)
-		{
-			this.agent.skillPoints.AddPoints("StoleLots");
-		}
-		if (this.gc.stats.angered[agentNum] == 0)
-		{
-			this.agent.skillPoints.AddPoints("NoAngerLevel");
-		}
-		if (this.gc.stats.killed[agentNum] == 0 && this.gc.stats.indirectlyKilled[agentNum] == 0)
-		{
-			this.agent.skillPoints.AddPoints("NoKillLevel");
-			flag = true;
-		}
-		if (this.gc.stats.killed[agentNum] >= 20)
-		{
-			this.agent.skillPoints.AddPoints("Massacre");
-		}
-		if (this.gc.stats.knockedOut[agentNum] >= 20)
-		{
-			this.agent.skillPoints.AddPoints("ManySleeping");
-		}
-		if (this.gc.stats.damageTaken[agentNum] == 0)
-		{
-			this.agent.skillPoints.AddPoints("NoDamageTaken");
-		}
-		if (this.gc.stats.timeTaken[agentNum] < 120f)
-		{
-			this.agent.skillPoints.AddPoints("TimeBonus");
-		}
-		bool flag3 = this.gc.challenges.Contains("QuickGame");
-		bool flag4 = false;
 		if (this.gc.quests.CanHaveBigQuest(this.agent.agentName))
 		{
 			if (this.gc.quests.BigQuestBasedOnTotal(this.agent))
@@ -252,9 +204,9 @@ public class StatsScreen : MonoBehaviour
 				{
 					this.agent.skillPoints.AddPoints("BigQuestBonusFloor");
 				}
-				if (((!flag3 && (this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || this.gc.sessionDataBig.curLevel == 15)) || (flag3 && (this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10))) && this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
+				if (((!flag && (this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || this.gc.sessionDataBig.curLevel == 15)) || (flag && (this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10))) && this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 				{
-					flag4 = true;
+					flag2 = true;
 				}
 			}
 			else if (this.agent.objectMultExtraVars.bigQuestObjectCountTotal != 0)
@@ -264,10 +216,10 @@ public class StatsScreen : MonoBehaviour
 					this.agent.skillPoints.AddPoints("BigQuestBonusFloor");
 					if (this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 					{
-						flag4 = true;
+						flag2 = true;
 					}
-					bool flag5 = false;
-					if (flag5 && this.agent.agentName != "Custom")
+					bool flag3 = false;
+					if (flag3 && this.agent.agentName != "Custom")
 					{
 						this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
 						this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
@@ -287,9 +239,9 @@ public class StatsScreen : MonoBehaviour
 			}
 			else if (this.gc.quests.CheckIfBigQuestCompleteTheme(this.agent, false))
 			{
-				flag4 = true;
+				flag2 = true;
 			}
-			if (flag4)
+			if (flag2)
 			{
 				switch (this.gc.levelTheme)
 				{
@@ -315,6 +267,54 @@ public class StatsScreen : MonoBehaviour
 				this.gc.sessionData.bigQuestCountGame[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
 				this.gc.sessionData.bigQuestCountTheme[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
 			}
+		}
+		bool flag4 = false;
+		bool flag5 = false;
+		if (!this.gc.stats.gunsUsed[agentNum])
+		{
+			this.agent.skillPoints.AddPoints("NoGuns");
+		}
+		if (!this.gc.stats.meleeUsed[agentNum] && !this.gc.stats.gunsUsed[agentNum])
+		{
+			this.agent.skillPoints.AddPoints("OnlyFists");
+			flag5 = true;
+		}
+		if (this.gc.stats.destruction[agentNum] >= 30)
+		{
+			this.agent.skillPoints.AddPoints("Destruction");
+		}
+		if (this.gc.stats.destruction[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoDestruction");
+		}
+		if (this.gc.stats.stoleItems[agentNum] >= 15)
+		{
+			this.agent.skillPoints.AddPoints("StoleLots");
+		}
+		if (this.gc.stats.angered[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoAngerLevel");
+		}
+		if (this.gc.stats.killed[agentNum] == 0 && this.gc.stats.indirectlyKilled[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoKillLevel");
+			flag4 = true;
+		}
+		if (this.gc.stats.killed[agentNum] >= 20)
+		{
+			this.agent.skillPoints.AddPoints("Massacre");
+		}
+		if (this.gc.stats.knockedOut[agentNum] >= 20)
+		{
+			this.agent.skillPoints.AddPoints("ManySleeping");
+		}
+		if (this.gc.stats.damageTaken[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoDamageTaken");
+		}
+		if (this.gc.stats.timeTaken[agentNum] < 120f)
+		{
+			this.agent.skillPoints.AddPoints("TimeBonus");
 		}
 		this.gc.unlocks.DoUnlock("CompleteAnyLevel", "Extra");
 		if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes") && !this.gc.challenges.Contains("QuickGame"))
@@ -358,7 +358,7 @@ public class StatsScreen : MonoBehaviour
 			}
 		}
 		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
-		if (flag && this.gc.stats.hostiled[agentNum] == 0)
+		if (flag4 && this.gc.stats.hostiled[agentNum] == 0)
 		{
 			this.gc.unlocks.DoUnlock("Assassin", "Agent");
 		}
@@ -375,25 +375,25 @@ public class StatsScreen : MonoBehaviour
 			this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
 			if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes"))
 			{
-				if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag3)
+				if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag)
 				{
 					this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 6 && !flag3)
+				else if (this.gc.sessionDataBig.curLevelEndless == 6 && !flag)
 				{
 					this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready && !flag3)
+				else if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready && !flag)
 				{
 					this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", this.agent.agentName);
 				}
-				else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready && !flag3)
+				else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready && !flag)
 				{
 					this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
 				}
 			}
 		}
-		if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 15 && !flag3)) && this.gc.challenges.Contains("TimeLimit"))
+		if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 15 && !flag)) && this.gc.challenges.Contains("TimeLimit"))
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}
@@ -401,9 +401,9 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.gc.unlocks.DoUnlock("TimeLimitQuestsGiveMoreTime", "Challenge");
 		}
-		if (flag2)
+		if (flag5)
 		{
-			if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3 && !flag3)
+			if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3 && !flag)
 			{
 				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer]++;
 				if (this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] == 3)
@@ -411,12 +411,12 @@ public class StatsScreen : MonoBehaviour
 					this.gc.unlocks.DoUnlock("Wrestler", "Agent");
 				}
 			}
-			if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag3)
+			if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag)
 			{
 				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] = 0;
 			}
 		}
-		if (this.agent.agentName == "Vampire" && this.gc.sessionDataBig.curLevelEndless == 3 && !flag3)
+		if (this.agent.agentName == "Vampire" && this.gc.sessionDataBig.curLevelEndless == 3 && !flag)
 		{
 			this.gc.unlocks.DoUnlock("Zombie", "Agent");
 		}

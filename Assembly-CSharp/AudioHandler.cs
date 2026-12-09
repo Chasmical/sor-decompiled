@@ -1855,6 +1855,10 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
+			case "MeleeHitAgentLarge":
+				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
+				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
+				break;
 			case "MeleeHitAgentCutSmall":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);

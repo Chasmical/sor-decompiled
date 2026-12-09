@@ -72,6 +72,15 @@ public class MovieScreen : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		if (this.gc.serverPlayer)
 		{
 			this.SetMovieScreenSprite();
@@ -80,7 +89,7 @@ public class MovieScreen : ObjectReal
 		{
 			this.SetMovieScreenSpriteClient();
 		}
-		bool flag = true;
+		bool firstScreen = true;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (this.gc.objectRealList[i].isMovieScreen && this.gc.objectRealList[i])
@@ -88,15 +97,16 @@ public class MovieScreen : ObjectReal
 				MovieScreen movieScreen = (MovieScreen)this.gc.objectRealList[i];
 				if (movieScreen.isFirstAnimator)
 				{
-					flag = false;
+					firstScreen = false;
 					break;
 				}
 			}
 		}
-		if (flag)
+		if (firstScreen)
 		{
 			this.isFirstAnimator = true;
 		}
+		yield break;
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)

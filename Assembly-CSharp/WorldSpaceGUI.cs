@@ -1372,7 +1372,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 	}
 
-	public void ShowNPCChest(GameObject go, InvDatabase invDatabase, Agent interactingAgent)
+	public void ShowNPCChest(GameObject go, InvDatabase invDatabase, Agent interactingAgent, bool isSpecialDatabase)
 	{
 		this.dontPlayCloseSound = true;
 		this.HideObjectButtons();
@@ -1399,6 +1399,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.npcChest.GetComponent<GraphicRaycaster>().enabled = true;
 		}
 		base.StartCoroutine(this.mainGUI.ShowInterfaceAnim("NPCChest"));
+		this.agent.NPCChestIsSpecial = isSpecialDatabase;
 		interactingAgent.mainGUI.invInterface.UpdateInvInterface();
 		this.intObject = go;
 		this.agent.statusEffects.TempExitBox();

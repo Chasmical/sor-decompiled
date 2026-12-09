@@ -900,7 +900,7 @@ public class PlayfieldObject : NetworkBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		else if (this.isFire)
+		else if (damagerObject.isFire)
 		{
 			Fire fire = damagerObject.playfieldObjectFire;
 			agent2 = fire.agent;
@@ -1568,12 +1568,12 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void ShowNPCChest()
 	{
-		this.ShowNPCChest(this.specialInvDatabase);
+		this.ShowNPCChest(this.specialInvDatabase, true);
 	}
 
-	public void ShowNPCChest(InvDatabase myDatabase)
+	public void ShowNPCChest(InvDatabase myDatabase, bool isSpecialDatabase)
 	{
-		this.interactingAgent.worldSpaceGUI.ShowNPCChest(this.go, myDatabase, this.interactingAgent);
+		this.interactingAgent.worldSpaceGUI.ShowNPCChest(this.go, myDatabase, this.interactingAgent, isSpecialDatabase);
 		this.HideObjectButtons();
 	}
 

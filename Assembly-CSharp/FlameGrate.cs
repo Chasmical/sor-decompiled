@@ -78,9 +78,19 @@ public class FlameGrate : ObjectReal
 			base.RemoveMe();
 			return;
 		}
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.incinerator = true;
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		myTileData.incinerator = true;
 		this.TurnOn();
+		yield break;
 	}
 
 	public override void Trap(Agent myAgent)

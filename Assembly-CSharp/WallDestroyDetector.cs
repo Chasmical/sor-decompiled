@@ -94,7 +94,7 @@ public class WallDestroyDetector : MonoBehaviour
 	public void SetBreakModifier(float magnitude)
 	{
 		this.breakSpeedModifier = 0;
-		if (magnitude > 9f && this.agent != null && this.agent.knockedByObject != null && this.agent.lastHitByAgent != null && this.agent.knockedByObject.playfieldObjectType == "Agent" && this.agent.lastHitByAgent.isPlayer > 0 && this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
+		if (magnitude > 9f && this.agent.knockedByObject != null && this.agent.lastHitByAgent != null && this.agent.knockedByObject.isAgent && this.agent.lastHitByAgent.isPlayer > 0 && this.agent.lastHitByAgent.statusEffects.hasTrait("MoreKnockingThroughWalls"))
 		{
 			this.breakSpeedModifier = 8;
 		}
@@ -146,9 +146,6 @@ public class WallDestroyDetector : MonoBehaviour
 				if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && this.agent.recentlyKnockedBack <= 1.6f)
 				{
 					return;
-				}
-				if (this.agent.agentName == "Playerr")
-				{
 				}
 				if (magnitude > (float)(17 - this.breakSpeedModifier) || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
 				{

@@ -1583,7 +1583,7 @@ public class AgentInteractions
 			}
 			return;
 		case "BuyItem":
-			agent.ShowNPCChest(agent.inventory);
+			agent.ShowNPCChest(agent.inventory, false);
 			return;
 		case "Bribe":
 			this.Bribe(agent, interactingAgent, "Money", buttonPrice);

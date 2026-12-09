@@ -55,7 +55,7 @@ public class SkillPoints : MonoBehaviour
 		}
 		else
 		{
-			yield return base.StartCoroutine(CoroutineUtil.WaitForRealSeconds(0.3f));
+			yield return new WaitForSeconds(0.3f);
 		}
 		if (Time.timeScale == 0f && !this.gc.multiplayerMode)
 		{

@@ -4936,7 +4936,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Cop":
-			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9 && !ignoreFloor))
+			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
 			{
 				if (myPlayer.agentName == "Cop2")
 				{
@@ -5090,7 +5090,7 @@ public class Quests : MonoBehaviour
 		case "Zombie":
 			return this.StandardRunCheck(myPlayer);
 		case "Cop":
-			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9 && !ignoreFloor))
+			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
 			{
 				if (myPlayer.agentName == "Cop2")
 				{
@@ -5198,7 +5198,7 @@ public class Quests : MonoBehaviour
 				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{
 					Agent agent2 = this.gc.agentList[j];
-					if (agent2.objectMultExtraVars.bigQuestObjectCountTotal == 0 && agent2.isPlayer == 0 && !agent2.dead && !agent2.objectAgent && !agent2.ghost && !agent2.inhuman && !agent2.zombified && !agent2.warZoneAgent)
+					if (agent2.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent2.isPlayer == 0 && !agent2.dead && !agent2.objectAgent && !agent2.ghost && !agent2.inhuman && !agent2.zombified && !agent2.warZoneAgent)
 					{
 						num3 += 1f;
 					}
@@ -5605,7 +5605,7 @@ public class Quests : MonoBehaviour
 					for (int num21 = 0; num21 < this.gc.agentList.Count; num21++)
 					{
 						Agent agent9 = this.gc.agentList[num21];
-						if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.cantChallengeToFight && agent9.objectMult.modProtectsProperty != 1 && agent9.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent9.prisoner == 0 && !agent9.QuestInvolvementFull())
+						if (agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.cantChallengeToFight && agent9.objectMult.modProtectsProperty != 1 && agent9.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent9.prisoner == 0 && (!agent9.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent9.QuestInvolvementFull())
 						{
 							if (!list6.Contains(agent9.agentName))
 							{
@@ -5715,7 +5715,7 @@ public class Quests : MonoBehaviour
 				for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
 				{
 					Agent agent10 = this.gc.agentList[num32];
-					if (agent10.objectMultExtraVars.bigQuestObjectCountTotal == 0 && agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.zombified && !agent10.warZoneAgent)
+					if (agent10.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.zombified && !agent10.warZoneAgent)
 					{
 						num31 += 1f;
 					}
@@ -5817,7 +5817,7 @@ public class Quests : MonoBehaviour
 					for (int num40 = 0; num40 < this.gc.agentList.Count; num40++)
 					{
 						Agent agent16 = this.gc.agentList[num40];
-						if (agent16.isPlayer == 0 && !agent16.dead && !agent16.objectAgent && !agent16.ghost && !agent16.QuestInvolvementFull())
+						if (agent16.isPlayer == 0 && !agent16.dead && !agent16.objectAgent && !agent16.ghost && !agent16.inhuman && !agent16.zombified && agent16.slaveOwners.Count == 0 && agent16.agentName != "Slave" && !agent16.QuestInvolvementFull())
 						{
 							if (!list12.Contains(agent16.agentName))
 							{

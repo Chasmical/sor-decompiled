@@ -568,6 +568,8 @@ public class Agent : PlayfieldObject
 
 	public bool AICanGo;
 
+	public bool NPCChestIsSpecial;
+
 	public string bigQuest;
 
 	public int bigQuestObjectCountTemp;
@@ -1275,6 +1277,8 @@ public class Agent : PlayfieldObject
 		this.secretWerewolf = false;
 		this.originalWerewolf = false;
 		this.cantCannibalize = false;
+		this.AICanGo = false;
+		this.NPCChestIsSpecial = false;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -4113,7 +4117,7 @@ public class Agent : PlayfieldObject
 							this.SetDefaultGoal("Sleep");
 							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
 							this.tr.position = this.startingPosition;
-							bed.sleeperAgent = this;
+							bed.SetSleeperAgent(this);
 							this.chosenBed = bed;
 						}
 						break;
@@ -4167,7 +4171,7 @@ public class Agent : PlayfieldObject
 									this.startingAngle = 90;
 								}
 							}
-							chair.sitterAgent = this;
+							chair.SetSitterAgent(this);
 							this.chosenChair = chair;
 							this.startingDir = chair.direction;
 						}

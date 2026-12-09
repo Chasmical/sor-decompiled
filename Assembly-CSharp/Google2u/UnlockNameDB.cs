@@ -31,7 +31,8 @@ namespace Google2u
 			"D2_Thief_BQ", "Wrestler_BQ", "D_Wrestler_BQ", "D2_Wrestler_BQ", "Athlete_BQ", "D_Athlete_BQ", "D2_Athlete_BQ", "Comedian_BQ", "D_Comedian_BQ", "D2_Comedian_BQ",
 			"Slavemaster_BQ", "D_Slavemaster_BQ", "D2_Slavemaster_BQ", "Soldier_BQ", "D_Soldier_BQ", "D2_Soldier_BQ", "Vampire_BQ_LATER", "D_Vampire_BQ_LATER", "D2_Vampire_BQ_LATER", "Cannibal_BQ",
 			"D_Cannibal_BQ", "D2_Cannibal_BQ", "Shopkeeper_BQ_LATER", "D_Shopkeeper_BQ_LATER", "D2_Shopkeeper_BQ_LATER", "Hobo_BQ_LATER", "D_Hobo_BQ_LATER", "D2_Hobo_BQ_LATER", "GangbangerB_BQ_LATER", "D_GangbangerB_BQ_LATER",
-			"D2_GangbangerB_BQ_LATER", "NoCops_Chinese", "D_NoCops_Chinese", "D_Cannibal_BQ_Chinese", "D2_Cannibal_BQ_Chinese"
+			"D2_GangbangerB_BQ_LATER", "Assassin_BQ_LATER", "D_Assassin_BQ_LATER", "D2_Assassin_BQ_LATER", "Scientist_BQ_LATER", "D_Scientist_BQ_LATER", "D2_Scientist_BQ_LATER", "NoCops_Chinese", "D_NoCops_Chinese", "D_Cannibal_BQ_Chinese",
+			"D2_Cannibal_BQ_Chinese"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -335,6 +336,12 @@ namespace Google2u
 			GangbangerB_BQ_LATER,
 			D_GangbangerB_BQ_LATER,
 			D2_GangbangerB_BQ_LATER,
+			Assassin_BQ_LATER,
+			D_Assassin_BQ_LATER,
+			D2_Assassin_BQ_LATER,
+			Scientist_BQ_LATER,
+			D_Scientist_BQ_LATER,
+			D2_Scientist_BQ_LATER,
 			NoCops_Chinese,
 			D_NoCops_Chinese,
 			D_Cannibal_BQ_Chinese,

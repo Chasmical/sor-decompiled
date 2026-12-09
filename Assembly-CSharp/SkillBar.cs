@@ -88,7 +88,6 @@ public class SkillBar : MonoBehaviour
 		this.skillBarRedSprite = this.gr.gui[49];
 		this.dynamicTextHolder = base.transform.Find("SkillBarDynamicTextHolder").gameObject;
 		this.animator = this.dynamicTextHolder.transform.Find("SkillBarDynamicText").GetComponent<Animator>();
-		this.dynamicTextHolder.SetActive(false);
 		if (this.agent.isPlayer == 2)
 		{
 			this.skillBarDynamicText.alignment = TextAnchor.UpperRight;
@@ -201,7 +200,6 @@ public class SkillBar : MonoBehaviour
 
 	public void StartAnim(int myPoints, string pointsType, Color32 myColor)
 	{
-		this.dynamicTextHolder.SetActive(true);
 		string text = this.gc.nameDB.GetName(pointsType, "Interface");
 		if (myPoints >= 0)
 		{
@@ -260,7 +258,6 @@ public class SkillBar : MonoBehaviour
 		else
 		{
 			this.animator.enabled = false;
-			this.dynamicTextHolder.SetActive(false);
 		}
 	}
 

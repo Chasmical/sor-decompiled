@@ -2460,10 +2460,10 @@ public class MenuGUI : MonoBehaviour
 		string text2 = "-";
 		if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1") != string.Empty)
 		{
-			text2 = this.gc.nameDB.GetName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1"), "Unlock");
+			text2 = this.gc.unlocks.GetChallengeName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator1"));
 			if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2") != string.Empty)
 			{
-				text2 = text2 + ", " + this.gc.nameDB.GetName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2"), "Unlock");
+				text2 = text2 + ", " + this.gc.unlocks.GetChallengeName(SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator2"));
 				if (SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "mutator3") != string.Empty)
 				{
 					text2 += "...";

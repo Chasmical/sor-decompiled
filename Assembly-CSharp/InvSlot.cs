@@ -1538,7 +1538,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				if (this.agent.interactionHelper.interactionAgent.moneySuccess(this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, "AgentItemSale")))
 				{
 					bool flag = false;
-					if (this.item.database == this.agent.specialInvDatabase)
+					if (this.agent.NPCChestIsSpecial)
 					{
 						flag = true;
 					}

@@ -339,6 +339,14 @@ public class AgentHitbox : MonoBehaviour
 
 	public bool mustRefresh;
 
+	public bool headpieceClear;
+
+	public bool hairClear;
+
+	public bool eyesClear;
+
+	public bool facialHairClear;
+
 	private string hitBoxType = "Normal";
 
 	private RandomSelection rnd;
@@ -505,6 +513,10 @@ public class AgentHitbox : MonoBehaviour
 		this.wholeBodyMode = 0;
 		this.didSetup = false;
 		this.mustRefresh = false;
+		this.headpieceClear = false;
+		this.hairClear = false;
+		this.eyesClear = false;
+		this.facialHairClear = false;
 		this.hitBoxType = "Normal";
 		this.skinColorChoice = string.Empty;
 		this.objectList = new List<GameObject>();
@@ -1830,18 +1842,35 @@ public class AgentHitbox : MonoBehaviour
 		if (!this.agent.dead && (this.prevDir != this.agent.playerDir || this.mustRefresh))
 		{
 			this.prevDir = this.agent.playerDir;
-			this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir));
-			this.facialHair.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + this.agent.playerDir));
+			if (this.facialHairType == "None")
+			{
+				if (!this.facialHairClear)
+				{
+					this.facialHair.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + this.agent.playerDir));
+					this.facialHairClear = true;
+				}
+			}
+			else
+			{
+				this.facialHair.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + this.agent.playerDir));
+				this.facialHairClear = false;
+			}
+			bool flag = false;
 			try
 			{
 				if (this.agent.inventory.equippedArmorHead == null)
 				{
 					if (this.agent.inventory.defaultArmorHead == null)
 					{
-						this.headPiece.SetSprite("Clear");
+						if (!this.headpieceClear)
+						{
+							this.headPiece.SetSprite("Clear");
+							this.headpieceClear = true;
+						}
 					}
 					else
 					{
+						this.headpieceClear = false;
 						if (this.gc.chineseVersion)
 						{
 							if (this.agent.inventory.defaultArmorHead.invItemName == "CopHat" || this.agent.inventory.defaultArmorHead.invItemName == "Cop2Hat")
@@ -1867,10 +1896,17 @@ public class AgentHitbox : MonoBehaviour
 						}
 						if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
 						{
-							this.hair.SetSprite("Clear");
+							if (!this.hairClear)
+							{
+								this.hair.SetSprite("Clear");
+								this.hairClear = true;
+								flag = true;
+							}
 						}
 						else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 						{
+							this.hairClear = false;
+							flag = true;
 							if (this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U") == 0)
 							{
 								this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir));
@@ -1884,10 +1920,15 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.headPiece.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + this.agent.playerDir) == 0)
 				{
-					this.headPiece.SetSprite("Clear");
+					if (!this.headpieceClear)
+					{
+						this.headPiece.SetSprite("Clear");
+						this.headpieceClear = true;
+					}
 				}
 				else
 				{
+					this.headpieceClear = false;
 					this.headPiece.SetSprite(this.headPiece.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + this.agent.playerDir));
 					if (this.agent.inventory.equippedArmorHead.behindHair && !this.notHairStyle2)
 					{
@@ -1899,10 +1940,17 @@ public class AgentHitbox : MonoBehaviour
 					}
 					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
 					{
-						this.hair.SetSprite("Clear");
+						if (!this.hairClear)
+						{
+							this.hair.SetSprite("Clear");
+							this.hairClear = true;
+							flag = true;
+						}
 					}
 					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
 					{
+						this.hairClear = false;
+						flag = true;
 						this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir + "_U"));
 					}
 				}
@@ -1910,6 +1958,10 @@ public class AgentHitbox : MonoBehaviour
 			catch
 			{
 				Debug.Log("CATCH?");
+			}
+			if (!flag)
+			{
+				this.hair.SetSprite(this.hair.GetSpriteIdByName(this.hairType + this.agent.playerDir));
 			}
 			int num = 0;
 			string playerDir = this.agent.playerDir;
@@ -1945,27 +1997,28 @@ public class AgentHitbox : MonoBehaviour
 				if (this.agent.objectMult.gettingBitByAgent != null || this.agent.aboutToCombust || this.agent.electrocuted)
 				{
 					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesWideStrings[num]));
+					this.eyesClear = false;
 				}
 				else if (this.agent.bitingAgent != null || this.agent.gettingArrestedByAgent != null)
 				{
 					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesNarrowStrings[num]));
+					this.eyesClear = false;
 				}
 				else
 				{
 					this.eyes.SetSprite(this.eyes.GetSpriteIdByName(this.eyesStrings[num]));
+					this.eyesClear = false;
 				}
-				if (this.agent.playerDir == "NE" || this.agent.playerDir == "NW" || this.agent.playerDir == "N")
+				if ((this.agent.playerDir == "NE" || this.agent.playerDir == "NW" || this.agent.playerDir == "N") && !this.eyesClear)
 				{
 					this.eyes.SetSprite(this.eyes.GetSpriteIdByName("Clear"));
+					this.eyesClear = true;
 				}
 				this.head.SetSprite(this.head.GetSpriteIdByName(this.headStrings[num]));
 				this.body.SetSprite(this.body.GetSpriteIdByName(this.agentBodyStrings[num]));
-				if (this.agent.agentName.Contains("Playerr"))
+				if (this.gc.debugMode && this.agent.agentName.Contains("Playerr"))
 				{
 					this.body.SetSprite(this.body.GetSpriteIdByName("Generic" + this.agent.playerDir));
-				}
-				if (this.agent.playerDir != string.Empty)
-				{
 				}
 				this.ChangeHitBox("Normal");
 			}
