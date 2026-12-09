@@ -195,7 +195,7 @@ public class GoalDetails : MonoBehaviour
 								if (!this.agent.assignedObject.destroyed && this.agent.assignedObject.functional)
 								{
 									this.agent.assignedObject.hiredHackerHacking = true;
-									this.agent.assignedAgent.operatingBarType = string.Empty;
+									this.agent.assignedObject.operatingBarType = string.Empty;
 									this.agent.assignedObject.TempNoOperating();
 									this.agent.assignedObject.InteractFar(this.agent.employer);
 									this.agent.assignedObject.FinishedOperating();

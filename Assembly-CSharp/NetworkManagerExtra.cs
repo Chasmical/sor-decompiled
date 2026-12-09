@@ -1595,11 +1595,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public override void OnDoneConnectingToFacilitator(ulong guid)
 	{
-		if (guid == 0UL)
-		{
-			Debug.Log("Failed to connect to Facilitator");
-		}
-		else
+		if (guid != 0UL)
 		{
 			Debug.Log("Facilitator connected");
 		}

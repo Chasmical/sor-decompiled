@@ -478,6 +478,10 @@ public class BasicObject : MonoBehaviour
 			component.originalSpawnerPos = zero;
 			component.originalPosReal = vector;
 			component.prefabName = text;
+			if (this.gc.streamingWorld)
+			{
+				component.streamingChunkObjectID = this.gc.streamingWorldController.streamingChunkObjectID;
+			}
 			if (this.gc.streamingWorldController.spawningStreamingObjectReal)
 			{
 				component.spawningStreamingObjectReal = true;
@@ -662,26 +666,26 @@ public class BasicObject : MonoBehaviour
 					if (direction2 == "N")
 					{
 						text4 = "N";
-						goto IL_1CFA;
+						goto IL_1D21;
 					}
 					if (direction2 == "S")
 					{
 						text4 = "S";
-						goto IL_1CFA;
+						goto IL_1D21;
 					}
 					if (direction2 == "E")
 					{
 						text4 = "E";
-						goto IL_1CFA;
+						goto IL_1D21;
 					}
 					if (direction2 == "W")
 					{
 						text4 = "W";
-						goto IL_1CFA;
+						goto IL_1D21;
 					}
 				}
 				text4 = "S";
-				IL_1CFA:
+				IL_1D21:
 				if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text4 != null)
 				{
 					if (!(text4 == "N"))
@@ -805,7 +809,7 @@ public class BasicObject : MonoBehaviour
 								}
 								component2.size = new Vector2(0.56f, 0.64f);
 								component2.offset = new Vector2(0f, 0f);
-								goto IL_22C2;
+								goto IL_22E9;
 							}
 							if (colliderSize == "Long")
 							{
@@ -816,7 +820,7 @@ public class BasicObject : MonoBehaviour
 								}
 								component2.size = new Vector2(0.56f, 1f);
 								component2.offset = new Vector2(0f, -0.08f);
-								goto IL_22C2;
+								goto IL_22E9;
 							}
 							if (colliderSize == "Huge")
 							{
@@ -830,11 +834,11 @@ public class BasicObject : MonoBehaviour
 								Vector3 vector4 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + (component.transform.position.y + 0.4f) * 100f / 100000f);
 								component.transform.position = vector4;
 								component.transform.GetChild(0).transform.localPosition = new Vector3(0f, 0f, -1E-06f);
-								goto IL_22C2;
+								goto IL_22E9;
 							}
 							if (colliderSize == "InPrefab")
 							{
-								goto IL_22C2;
+								goto IL_22E9;
 							}
 						}
 						if (boxCollider2D != null)
@@ -845,7 +849,7 @@ public class BasicObject : MonoBehaviour
 						component2.size = new Vector2(0.56f, 0.56f);
 						component2.offset = new Vector2(0f, 0f);
 					}
-					IL_22C2:;
+					IL_22E9:;
 				}
 				catch
 				{

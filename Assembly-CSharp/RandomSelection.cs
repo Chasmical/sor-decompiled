@@ -106,7 +106,7 @@ public class RandomSelection : MonoBehaviour
 		else
 		{
 			bool flag = false;
-			if (this.gc.streamingWorld && (rCategory == "RandomFloorsWalls" || rCategory == "Basic"))
+			if (this.gc.streamingWorld)
 			{
 				flag = true;
 			}

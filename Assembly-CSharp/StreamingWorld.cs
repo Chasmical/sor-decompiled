@@ -198,6 +198,8 @@ public class StreamingWorld : MonoBehaviour
 
 	public int curWallType;
 
+	public int streamingChunkObjectID;
+
 	public bool usePools;
 
 	public bool useWorldGen;
@@ -228,7 +230,7 @@ public class StreamingWorld : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.gr = GameResources.gameResources;
-		this.useWorldGen = true;
+		this.useWorldGen = false;
 		this.RevertAllVars();
 		if (this.gc.streamingWorld && this.useWorldGen)
 		{
@@ -2050,11 +2052,13 @@ public class StreamingWorld : MonoBehaviour
 				this.spawnerListOtherPositions[num29] = new Vector2(-this.spawnerListOtherPositions[num29].y, this.spawnerListOtherPositions[num29].x);
 			}
 		}
+		this.streamingChunkObjectID = int.Parse(worldChunkPosX.ToString() + worldChunkPosY.ToString()) * 10;
 		for (int l = 0; l < otherSpawnerList.Count; l++)
 		{
 			SpawnerBasic mySpawner3 = otherSpawnerList[l];
 			global::UnityEngine.Random.InitState(randomSeedNum + l);
 			this.spawningStreamingObjectReal = true;
+			this.streamingChunkObjectID++;
 			this.gc.basicSpawn.DetermineSpawnType(mySpawner3);
 			this.spawningStreamingObjectReal = false;
 			this.spawnersBasic.Remove(mySpawner3);

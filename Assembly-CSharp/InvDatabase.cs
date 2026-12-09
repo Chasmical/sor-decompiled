@@ -679,7 +679,14 @@ public class InvDatabase : MonoBehaviour
 		{
 			return;
 		}
-		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+		if (this.gc.streamingWorld)
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.streamingChunkObjectID);
+		}
+		else
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
+		}
 		int num = 0;
 		if (this.agent.ownerID > 0 && this.agent.prisoner == 0 && (!this.gc.loadComplete || (this.gc.streamingWorld && !this.gc.streamingWorldController.StreamingLoaded(this.agent.startingChunk, this.agent.startingChunkReal))))
 		{
@@ -896,7 +903,14 @@ public class InvDatabase : MonoBehaviour
 	public void FillChest(bool afterQuestAssigned)
 	{
 		ObjectReal component = base.GetComponent<ObjectReal>();
-		global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.objectRealID);
+		if (this.gc.streamingWorld)
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.streamingChunkObjectID);
+		}
+		else
+		{
+			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + component.objectRealID);
+		}
 		if (!this.gc.serverPlayer)
 		{
 			bool flag = false;

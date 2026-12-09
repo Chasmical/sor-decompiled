@@ -9,6 +9,8 @@ public class ObjectReal : PlayfieldObject
 {
 	public int objectRealID;
 
+	public int streamingChunkObjectID;
+
 	public int chestID;
 
 	public string prefabName;
@@ -551,6 +553,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		base.RevertAllVars();
 		this.objectRealID = 0;
+		this.streamingChunkObjectID = 0;
 		this.chestID = 0;
 		if (this.direction != string.Empty)
 		{

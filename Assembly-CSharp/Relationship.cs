@@ -140,6 +140,57 @@ public class Relationship
 		this.lastHomeCheckDistance = 0f;
 	}
 
+	public Relationship CopyRelationship()
+	{
+		return new Relationship
+		{
+			agent = this.agent,
+			thisAgent = this.thisAgent,
+			relType = this.relType,
+			initialRelType = this.initialRelType,
+			relBeforeRage = this.relBeforeRage,
+			relBeforeRageOtherAgent = this.relBeforeRageOtherAgent,
+			relTypeCode = this.relTypeCode,
+			initialRelTypeCode = this.initialRelTypeCode,
+			relBeforeRageCode = this.relBeforeRageCode,
+			relBeforeRageOtherAgentCode = this.relBeforeRageOtherAgentCode,
+			relHate = this.relHate,
+			relHateBeforeRage = this.relHateBeforeRage,
+			relStrikes = this.relStrikes,
+			lastSawPosition = this.lastSawPosition,
+			lastSawAngle = this.lastSawAngle,
+			annoyedCountdown = this.annoyedCountdown,
+			distance = this.distance,
+			hasLOS = this.hasLOS,
+			hasLOS360 = this.hasLOS360,
+			checkedLOS = this.checkedLOS,
+			checkedLOS360 = this.checkedLOS360,
+			didLOS360Check = this.didLOS360Check,
+			LOS360CheckResult = this.LOS360CheckResult,
+			didDeadBodySearch = this.didDeadBodySearch,
+			sawProjectileWeapon = this.sawProjectileWeapon,
+			saidStrike1 = this.saidStrike1,
+			saidStrike2 = this.saidStrike2,
+			didAnger = this.didAnger,
+			didHostile = this.didHostile,
+			sawUnderBox = this.sawUnderBox,
+			sawBecomeHidden = this.sawBecomeHidden,
+			secretHate = this.secretHate,
+			mechHate = this.mechHate,
+			didCologne = this.didCologne,
+			hitNumberOfTimes = this.hitNumberOfTimes,
+			hitNumberOfTimesInCombat = this.hitNumberOfTimesInCombat,
+			waterHitNumberOfTimes = this.waterHitNumberOfTimes,
+			damageDone = this.damageDone,
+			canBeSetBack = this.canBeSetBack,
+			toldJoke = this.toldJoke,
+			randomPeopleAligned = this.randomPeopleAligned,
+			lastSawTimer = this.lastSawTimer,
+			brainCyclesSinceLastHomeCheck = this.brainCyclesSinceLastHomeCheck,
+			lastHomeCheckDistance = this.lastHomeCheckDistance
+		};
+	}
+
 	public bool HasLOS(string LOStype)
 	{
 		if (LOStype == "360")

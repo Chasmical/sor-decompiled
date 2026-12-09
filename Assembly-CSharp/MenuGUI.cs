@@ -3601,7 +3601,7 @@ public class MenuGUI : MonoBehaviour
 			{
 			}
 			this.matchRegion = this.gc.sessionDataBig.regionSetting;
-			if ((this.gc.usingUWP || this.gc.usingUNetMatchmaking) && this.matchRegion == "Far")
+			if ((this.gc.usingUWP || this.gc.usingUNetMatchmaking) && (this.matchRegion == "Far" || this.matchRegion == "Close" || this.matchRegion == "Worldwide"))
 			{
 				this.matchRegion = "ClosestRegion";
 			}
@@ -3788,6 +3788,10 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 			Debug.Log("REGION: " + this.matchRegion + " - " + text);
+			if (text != "mm.unet.unity3d.com" && text != "us1-mm.unet.unity3d.com" && text != "eu1-mm.unet.unity3d.com" && text != "ap1-mm.unet.unity3d.com")
+			{
+				text = "mm.unet.unity3d.com";
+			}
 			this.gc.networkManagerExtra.SetMatchHost(text, this.gc.networkManagerExtra.matchPort, true);
 		}
 		this.gameBrowserMessage.text = this.gc.nameDB.GetName("SearchingForGames", "Interface");

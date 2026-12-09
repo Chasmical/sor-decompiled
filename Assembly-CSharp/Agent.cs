@@ -133,6 +133,8 @@ public class Agent : PlayfieldObject
 
 	public int agentID;
 
+	public int streamingChunkObjectID;
+
 	public string agentRealName;
 
 	public bool agentActive;
@@ -1884,6 +1886,7 @@ public class Agent : PlayfieldObject
 		{
 			this.clientPing = 0;
 		}
+		this.streamingChunkObjectID = 0;
 		this.agentRealName = string.Empty;
 		this.agentActive = false;
 		this.npcFromPreviousLevel = 0;
