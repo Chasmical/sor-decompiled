@@ -45,7 +45,11 @@ public class PawnShopMachine : ObjectReal
 		this.electronic = true;
 		int num = Mathf.Clamp(this.gc.sessionDataBig.curLevelEndless, 1, 15);
 		float num2 = 1f + (float)(num - 1) * 0.05f;
-		this.moneyLimit = (int)(170f * num2);
+		this.moneyLimit = (int)(240f * num2);
+		if (this.gc.challenges.Contains("NoLimits"))
+		{
+			this.moneyLimit = 999999;
+		}
 	}
 
 	public override void RevertAllVars()

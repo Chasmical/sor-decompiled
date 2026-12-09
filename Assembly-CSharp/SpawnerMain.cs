@@ -870,6 +870,11 @@ public class SpawnerMain : MonoBehaviour
 				}
 			}
 		}
+		if (spawnType == "DepossessedAgent" && cameFromAgent != null && cameFromAgent.oma.defaultSwimming)
+		{
+			component2.oma.defaultSwimming = true;
+			component2.SetDefaultGoal("Swim");
+		}
 		component2.SetBrainActive(true);
 		this.gc.tileInfo.DirtyWalls(1.5f);
 		if (this.gc.multiplayerMode && !multPlayer)
@@ -3319,22 +3324,21 @@ public class SpawnerMain : MonoBehaviour
 			if (item.invItemCount == 1)
 			{
 				itemImage.SetSprite(itemImage.GetSpriteIdByName("MoneyA"));
+				item.shadowOffset = 6;
 			}
 			else if (item.invItemCount > 1 && item.invItemCount <= 5)
 			{
 				itemImage.SetSprite(itemImage.GetSpriteIdByName("MoneyB"));
+				item.shadowOffset = 4;
 			}
 			else if (item.invItemCount > 5 && item.invItemCount < 10)
 			{
 				itemImage.SetSprite(itemImage.GetSpriteIdByName("MoneyC"));
-			}
-			if (item.invItemCount < 10)
-			{
-				item.shadowOffset = 5;
+				item.shadowOffset = 4;
 			}
 			else
 			{
-				item.shadowOffset = 4;
+				item.shadowOffset = 3;
 			}
 		}
 	}

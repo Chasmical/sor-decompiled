@@ -697,16 +697,6 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void HitObject(GameObject hitObject, bool fromClient)
 	{
-		if (!this.gc.serverPlayer && hitObject.CompareTag("AgentSprite"))
-		{
-			Debug.Log(string.Concat(new object[]
-			{
-				"MeleeHit: ",
-				hitObject.GetComponent<ObjectSprite>().agent,
-				" - ",
-				this.myMelee.agent
-			}));
-		}
 		if ((!this.ObjectListContains(hitObject) && this.myMelee.canDamage && this.canHitMore) || fromClient)
 		{
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && !fromClient)
@@ -1443,7 +1433,14 @@ public class MeleeHitbox : MonoBehaviour
 									this.myMelee.depletedDuringThisAttack = false;
 									this.myMelee.agent.inventory.equippedWeapon.invItemCount += this.myMelee.depletedDuringThisAttackAmount;
 								}
-								this.myMelee.agent.inventory.DepleteMelee(20);
+								if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2"))
+								{
+									this.myMelee.agent.inventory.DepleteMelee(10);
+								}
+								else
+								{
+									this.myMelee.agent.inventory.DepleteMelee(20);
+								}
 							}
 						}
 					}

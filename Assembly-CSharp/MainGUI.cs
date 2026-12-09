@@ -3847,6 +3847,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 				}
 			}
+			if (this.gc.chatLog.overChatlog)
+			{
+				flag5 = true;
+			}
 			if (!flag5)
 			{
 				this.overInterface = false;
@@ -5235,19 +5239,29 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuUpJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
-							if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+							if ((!this.openedScrollingMenuPersonal && !this.openedScrollingMenu) || !this.interfaceAnimPlaying)
 							{
-								Selectable selectable = this.findSelectable("N");
-								if (this.curSelected != selectable)
+								if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 								{
-									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+									try
+									{
+										Selectable selectable = this.findSelectable("N");
+										if (this.curSelected != selectable)
+										{
+											this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+										}
+										if (this.curSelected != selectable)
+										{
+											this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+										}
+										this.curSelected = selectable;
+										this.CharacterCreationCurSelected();
+									}
+									catch
+									{
+										Debug.LogError("Selection Error N");
+									}
 								}
-								if (this.curSelected != selectable)
-								{
-									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
-								}
-								this.curSelected = selectable;
-								this.CharacterCreationCurSelected();
 							}
 						}
 					}
@@ -5273,15 +5287,25 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						if (!this.openedScrollingMenuPersonal || !this.gc.playerControl.rewiredPlayer[this.agent.isPlayer - 1].GetButton("MenuDownJ") || !(this.scrollingMenuPersonalScript.menuType == "CharacterSelect"))
 						{
-							if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
+							if ((!this.openedScrollingMenuPersonal && !this.openedScrollingMenu) || !this.interfaceAnimPlaying)
 							{
-								Selectable selectable2 = this.findSelectable("S");
-								if (this.curSelected != selectable2)
+								if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 								{
-									this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+									try
+									{
+										Selectable selectable2 = this.findSelectable("S");
+										if (this.curSelected != selectable2)
+										{
+											this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+										}
+										this.curSelected = selectable2;
+										this.CharacterCreationCurSelected();
+									}
+									catch
+									{
+										Debug.LogError("Selection Error S");
+									}
 								}
-								this.curSelected = selectable2;
-								this.CharacterCreationCurSelected();
 							}
 						}
 					}
@@ -5308,7 +5332,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 						{
-							if (!this.openedCharacterCreation || this.characterCreationScript.selectedSpace == "CancelPrompt" || this.characterCreationScript.selectedSpace == "SavePrompt" || this.characterCreationScript.selectedSpace == "DeletePrompt")
+							if (this.openedCharacterCreation && !(this.characterCreationScript.selectedSpace == "CancelPrompt") && !(this.characterCreationScript.selectedSpace == "SavePrompt"))
+							{
+								if (!(this.characterCreationScript.selectedSpace == "DeletePrompt"))
+								{
+									goto IL_08CD;
+								}
+							}
+							try
 							{
 								Selectable selectable3 = this.findSelectable("W");
 								if (this.curSelected != selectable3)
@@ -5318,7 +5349,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 								this.curSelected = selectable3;
 								this.CharacterCreationCurSelected();
 							}
+							catch
+							{
+								Debug.LogError("Selection Error W");
+							}
 						}
+						IL_08CD:;
 					}
 					else if (this.openedQuestSheet)
 					{
@@ -5343,7 +5379,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						if (!this.openedCharacterCreation || (!(this.characterCreationScript.agent != this.agent) && !(this.characterCreationScript.selectedSpace == "BasicDetails") && !(this.characterCreationScript.selectedSpace == "Attributes") && !(this.characterCreationScript.selectedSpace == "Appearance")))
 						{
-							if (!this.openedCharacterCreation || this.characterCreationScript.selectedSpace == "CancelPrompt" || this.characterCreationScript.selectedSpace == "SavePrompt" || this.characterCreationScript.selectedSpace == "DeletePrompt")
+							if (this.openedCharacterCreation && !(this.characterCreationScript.selectedSpace == "CancelPrompt") && !(this.characterCreationScript.selectedSpace == "SavePrompt"))
+							{
+								if (!(this.characterCreationScript.selectedSpace == "DeletePrompt"))
+								{
+									goto IL_0B87;
+								}
+							}
+							try
 							{
 								Selectable selectable4 = this.findSelectable("E");
 								if (this.curSelected != selectable4)
@@ -5353,7 +5396,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 								this.curSelected = selectable4;
 								this.CharacterCreationCurSelected();
 							}
+							catch
+							{
+								Debug.LogError("Selection Error E");
+							}
 						}
+						IL_0B87:;
 					}
 					else if (this.openedQuestSheet)
 					{

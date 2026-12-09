@@ -280,6 +280,11 @@ public class AlarmButton : ObjectReal
 					base.Say("AlarmAlreadyActive");
 					base.StopInteraction();
 				}
+				else if (causerAgent.spawnedSupercops >= 3 && !this.gc.challenges.Contains("NoLimits"))
+				{
+					base.Say("AlarmLimitReached");
+					base.StopInteraction();
+				}
 				else
 				{
 					this.gc.audioHandler.Play(this, "AlarmButton");
@@ -380,6 +385,7 @@ public class AlarmButton : ObjectReal
 		{
 			PoliceBox policeBox = (PoliceBox)objectReal;
 			this.gc.spawnerMain.SpawnEnforcer(criminal, causerAgent, policeBox, "PoliceBox", Vector3.zero);
+			causerAgent.spawnedSupercops++;
 		}
 	}
 

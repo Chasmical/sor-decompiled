@@ -397,7 +397,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.healthChange = 5;
-			this.shadowOffset = 1;
+			this.shadowOffset = -1;
 			break;
 		case "HotFud":
 			this.LoadItemSprite("HotFud");
@@ -408,7 +408,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.healthChange = 15;
-			this.shadowOffset = 1;
+			this.shadowOffset = -1;
 			break;
 		case "FirstAidKit":
 			this.LoadItemSprite("FirstAidKit");
@@ -445,7 +445,7 @@ public class InvItem : IComparable<InvItem>
 			this.specialDamage = true;
 			this.throwDamage = 0;
 			this.healthChange = 15;
-			this.shadowOffset = 4;
+			this.shadowOffset = 3;
 			break;
 		case "Cigarettes":
 			this.LoadItemSprite("Cigarettes");
@@ -525,6 +525,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
+			this.shadowOffset = 2;
 			this.statusEffect = "AlwaysCrit";
 			this.goesInToolbar = true;
 			break;
@@ -540,7 +541,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "Cyanide";
-			this.shadowOffset = 0;
+			this.shadowOffset = 4;
 			this.goesInToolbar = false;
 			break;
 		case "ElectroPill":
@@ -554,6 +555,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
+			this.shadowOffset = 4;
 			this.statusEffect = "ElectroTouch";
 			this.goesInToolbar = true;
 			break;
@@ -579,7 +581,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "Giant";
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			this.goesInToolbar = true;
 			break;
 		case "KillerThrower":
@@ -593,7 +595,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "KillerThrower";
-			this.shadowOffset = 0;
+			this.shadowOffset = 3;
 			this.goesInToolbar = true;
 			break;
 		case "RagePoison":
@@ -638,7 +640,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.statusEffect = "Shrunk";
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			break;
 		case "Steroids":
 			this.LoadItemSprite("Steroids");
@@ -880,7 +882,7 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 100;
 			this.stackable = false;
 			this.throwDamage = 0;
-			this.shadowOffset = 5;
+			this.shadowOffset = 4;
 			this.chanceToWear = 40;
 			this.armorDepletionType = "Everything";
 			if (!this.contents.Contains("ResistDamageSmall"))
@@ -1205,17 +1207,13 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("GunAccessory");
 			this.Categories.Add("Guns");
 			this.hierarchy = 0f;
-			this.itemValue = 5;
+			this.itemValue = 50;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
-			this.hasCharges = true;
-			this.stackable = true;
-			this.initCount = 10;
-			this.rewardCount = 10;
 			break;
 		case "AmmoStealer":
 			this.LoadItemSprite("AmmoStealer");
@@ -1300,7 +1298,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			this.goesInToolbar = true;
 			break;
 		case "CardboardBox":
@@ -1357,7 +1355,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemValue = 5;
 			this.stackable = false;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 1;
 			this.cantBeCloned = true;
 			this.notInLoadoutMachine = true;
 			this.hasCharges = true;
@@ -1377,7 +1375,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 2;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			break;
 		case "DrinkMixer":
 			this.LoadItemSprite("DrinkMixer");
@@ -1397,17 +1395,13 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Technology");
 			this.hierarchy = 0f;
-			this.itemValue = 5;
+			this.itemValue = 60;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
-			this.hasCharges = true;
-			this.stackable = true;
-			this.initCount = 10;
-			this.rewardCount = 10;
 			break;
 		case "FourLeafClover":
 			this.LoadItemSprite("FourLeafClover");
@@ -1485,7 +1479,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			this.notInLoadoutMachine = true;
 			break;
 		case "HiringVoucher":
@@ -1499,7 +1493,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 2;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			this.notInLoadoutMachine = true;
 			break;
 		case "FriendPhone":
@@ -1991,7 +1985,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = false;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 1;
 			break;
 		case "Teleporter":
 			this.LoadItemSprite("Teleporter");
@@ -2017,7 +2011,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 1;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 0;
+			this.shadowOffset = 2;
 			this.incendiaryDamage = true;
 			this.goesInToolbar = true;
 			break;
@@ -2147,7 +2141,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemValue = 50;
 			this.stackable = true;
 			this.throwDamage = 0;
-			this.shadowOffset = 5;
+			this.shadowOffset = 4;
 			break;
 		case "BFG":
 			this.LoadItemSprite("BFG");
@@ -2228,7 +2222,7 @@ public class InvItem : IComparable<InvItem>
 			this.longerRapidFire = true;
 			this.hierarchy = 25f;
 			this.itemValue = 120;
-			this.initCount = 80;
+			this.initCount = 100;
 			this.initCountAI = 60;
 			this.stackable = true;
 			this.throwDamage = 0;
@@ -2320,8 +2314,8 @@ public class InvItem : IComparable<InvItem>
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 22f;
-			this.itemValue = 100;
-			this.initCount = 40;
+			this.itemValue = 110;
+			this.initCount = 50;
 			this.initCountAI = 30;
 			this.stackable = true;
 			this.throwDamage = 0;
@@ -2827,7 +2821,7 @@ public class InvItem : IComparable<InvItem>
 			this.statusEffect = "Slow";
 			this.dontAutomaticallySelect = true;
 			this.thiefCantSteal = true;
-			this.shadowOffset = 4;
+			this.shadowOffset = 2;
 			break;
 		case "BearTrapPark":
 			this.LoadItemSprite("BearTrapPark");
@@ -2847,7 +2841,7 @@ public class InvItem : IComparable<InvItem>
 			this.specialDamage = true;
 			this.statusEffect = "Slow";
 			this.dontAutomaticallySelect = true;
-			this.shadowOffset = 4;
+			this.shadowOffset = 2;
 			this.dontFlash = true;
 			this.noShadow = true;
 			break;
@@ -2950,7 +2944,7 @@ public class InvItem : IComparable<InvItem>
 			this.incendiaryDamage = true;
 			this.dontAutomaticallySelect = true;
 			this.thiefCantSteal = true;
-			this.shadowOffset = 4;
+			this.shadowOffset = 3;
 			this.reactOnTouch = true;
 			this.specialDamage = true;
 			break;
@@ -2990,7 +2984,7 @@ public class InvItem : IComparable<InvItem>
 			this.specialDamage = true;
 			this.statusEffect = "Paralyzed";
 			this.dontAutomaticallySelect = true;
-			this.shadowOffset = 4;
+			this.shadowOffset = 1;
 			break;
 		case "Rock":
 			this.LoadItemSprite("Rock");
@@ -3035,7 +3029,7 @@ public class InvItem : IComparable<InvItem>
 			this.noSoundOnAgentHit = true;
 			this.dontAutomaticallySelect = true;
 			this.specialDamage = true;
-			this.shadowOffset = 4;
+			this.shadowOffset = 2;
 			break;
 		case "StickyMine":
 			this.LoadItemSprite("NoImage");

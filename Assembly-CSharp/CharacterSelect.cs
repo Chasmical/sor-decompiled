@@ -48,6 +48,8 @@ public class CharacterSelect : MonoBehaviour
 
 	public List<string> slotAgentTypes = new List<string>();
 
+	public List<string> slotAgentTypesComplete = new List<string>();
+
 	public List<string> skinColors = new List<string>();
 
 	public List<string> skinColorsZombie = new List<string>();
@@ -275,6 +277,12 @@ public class CharacterSelect : MonoBehaviour
 		this.unlockedInFreeVersion.Add("Wrestler");
 		this.unlockedInFreeVersion.Add("Assassin");
 		this.unlockedInFreeVersion.Add("ShapeShifter");
+		for (int i = 0; i < this.slotAgentTypes.Count; i++)
+		{
+			this.slotAgentTypesComplete.Add(this.slotAgentTypes[i]);
+		}
+		this.slotAgentTypesComplete.Add("UpperCruster");
+		this.slotAgentTypesComplete.Add("Cop2");
 		this.canvas = base.GetComponent<Canvas>();
 		this.characterLoaded = new bool[16];
 		this.attemptedCharacterLoad = new bool[16];

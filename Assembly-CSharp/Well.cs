@@ -60,7 +60,7 @@ public class Well : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
-		if (this.tossedAgents.Contains(this.interactingAgent))
+		if (this.tossedAgents.Contains(this.interactingAgent) && !this.gc.challenges.Contains("NoLimits"))
 		{
 			this.interactingAgent.SayDialogue("CantTossAnotherCoin");
 			this.gc.audioHandler.Play(this, "CantDo");

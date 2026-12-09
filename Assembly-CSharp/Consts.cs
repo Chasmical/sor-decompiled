@@ -297,4 +297,14 @@ public class Consts
 	public const int agentIDLimit = 150;
 
 	public const int nuggetLimit = 99;
+
+	public const int playerInvSlotsTotal = 25;
+
+	public const int playerInvSlots = 20;
+
+	public const int toolbarSlots = 5;
+
+	public const int playerSlotRows = 5;
+
+	public const int playerSlotCols = 5;
 }

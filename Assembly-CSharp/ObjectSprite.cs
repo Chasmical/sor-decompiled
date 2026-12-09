@@ -593,7 +593,17 @@ public class ObjectSprite : MonoBehaviour
 					{
 						if (!this.objectReal.rogueVisionInvisible)
 						{
-							this.SetHighlight("Normal", myAgent);
+							if (this.objectReal.extraSprites.Count > 0)
+							{
+								for (int i = 0; i < this.objectReal.extraSprites.Count; i++)
+								{
+									this.objectReal.extraSprites[i].SetHighlight("Normal", myAgent);
+								}
+							}
+							else
+							{
+								this.SetHighlight("Normal", myAgent);
+							}
 							if (this.objectReal.objectRealRealName2 == null)
 							{
 								invInterface.ShowCursorText(this.objectReal.objectRealRealName, string.Empty, this.objectReal);
@@ -664,7 +674,17 @@ public class ObjectSprite : MonoBehaviour
 			this.CursorHighlight(mainGUI, false);
 			if (this.isObject && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
 			{
-				this.SetHighlight("Off", myAgent);
+				if (this.objectReal.extraSprites.Count > 0)
+				{
+					for (int i = 0; i < this.objectReal.extraSprites.Count; i++)
+					{
+						this.objectReal.extraSprites[i].SetHighlight("Off", myAgent);
+					}
+				}
+				else
+				{
+					this.SetHighlight("Off", myAgent);
+				}
 				invInterface.HideCursorText();
 				if (this.curShader[myAgent.isPlayer - 1] == "Normal")
 				{

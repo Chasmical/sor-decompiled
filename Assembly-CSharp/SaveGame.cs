@@ -1179,6 +1179,7 @@ public class SaveGame : MonoBehaviour
 						binaryFormatter.Serialize(fileStream, saveGameData);
 						fileStream.Close();
 						File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text3, ".dat" }));
+						base.StartCoroutine(this.BackupSavedGame(text, saveSlotText, saveGameData, text3));
 					}
 				}
 			}
@@ -1187,6 +1188,17 @@ public class SaveGame : MonoBehaviour
 				Debug.LogError("Couldn't save game data!");
 			}
 		}
+	}
+
+	private IEnumerator BackupSavedGame(string myDataPath, string saveSlot, SaveGameData data, string saveName)
+	{
+		yield return new WaitForSeconds(1f);
+		BinaryFormatter bf = new BinaryFormatter();
+		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
+		bf.Serialize(file, data);
+		file.Close();
+		File.Replace(myDataPath + "/BackupData/Temp.dat", string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, ".dat" }), string.Concat(new string[] { myDataPath, "/BackupData/", saveSlot, "Backup", saveName, "2.dat" }));
+		yield break;
 	}
 
 	public void Load(bool secondTry, bool isMultiplayer)
@@ -1201,7 +1213,7 @@ public class SaveGame : MonoBehaviour
 		string text2 = "/CloudData/" + saveSlotText + text + ".dat";
 		if (secondTry)
 		{
-			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, ".dat" });
+			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, "2.dat" });
 		}
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
@@ -1237,7 +1249,7 @@ public class SaveGame : MonoBehaviour
 		string text2 = "/CloudData/" + saveSlotText + text + ".dat";
 		if (secondTry)
 		{
-			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, ".dat" });
+			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, "2.dat" });
 		}
 		if (foundFile)
 		{
@@ -1678,7 +1690,7 @@ public class SaveGame : MonoBehaviour
 		string text = "/CloudData/" + saveSlotText + "SavedGameClient.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/" + saveSlotText + "BackupSavedGameClient.dat";
+			text = "/BackupData/" + saveSlotText + "BackupSavedGameClient2.dat";
 		}
 		if (foundFile)
 		{

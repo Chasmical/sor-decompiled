@@ -399,6 +399,22 @@ public class MenuGUI : MonoBehaviour
 
 	public int saveSlotSetting;
 
+	public string startingButtonImagesG1Setting;
+
+	public string buttonImagesG1Setting;
+
+	public string startingButtonImagesG2Setting;
+
+	public string buttonImagesG2Setting;
+
+	public string startingButtonImagesG3Setting;
+
+	public string buttonImagesG3Setting;
+
+	public string startingButtonImagesG4Setting;
+
+	public string buttonImagesG4Setting;
+
 	public bool stoppedModifyingTwitchField;
 
 	public bool changingKey;
@@ -1003,6 +1019,87 @@ public class MenuGUI : MonoBehaviour
 			this.settingsLanguagesContent.transform.Find("FanTranslationsInstructions").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition = new Vector2(this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.x, this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.y + 80f);
 		}
+		else
+		{
+			this.controlSetupContent.transform.Find("ButtonImagesG2Button").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ButtonImagesG3Button").gameObject.SetActive(false);
+			this.controlSetupContent.transform.Find("ButtonImagesG4Button").gameObject.SetActive(false);
+			int num2 = 0;
+			IEnumerator enumerator10 = this.controlSetupContent.transform.GetEnumerator();
+			try
+			{
+				while (enumerator10.MoveNext())
+				{
+					object obj10 = enumerator10.Current;
+					Transform transform11 = (Transform)obj10;
+					if (transform11.GetComponent<MenuButtonHelper>())
+					{
+						if (transform11.name == "CameraSpeedKeyboardButton")
+						{
+							num2 = 1;
+						}
+						else if (transform11.name == "CameraSpeedG2Button")
+						{
+							num2 = 2;
+						}
+						else if (transform11.name == "CameraSpeedG3Button")
+						{
+							num2 = 3;
+						}
+						else if (transform11.name == "CameraSpeedG4Button")
+						{
+							num2 = 4;
+						}
+						else if (transform11.name == "ResetDefaultsButtonControlSetup")
+						{
+							num2 = 5;
+						}
+						if (num2 == 0)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y);
+						}
+						else if (num2 == 1)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 80f);
+						}
+						else if (num2 == 2)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 160f);
+						}
+						else if (num2 == 3)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 240f);
+						}
+						else if (num2 == 4)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 320f);
+						}
+						else if (num2 == 5)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 400f);
+						}
+						else if (num2 == 6)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y + 480f);
+						}
+						if (num2 > 0)
+						{
+							transform11.transform.localPosition = new Vector2(transform11.transform.localPosition.x, transform11.transform.localPosition.y - 160f);
+						}
+					}
+				}
+			}
+			finally
+			{
+				IDisposable disposable10;
+				if ((disposable10 = enumerator10 as IDisposable) != null)
+				{
+					disposable10.Dispose();
+				}
+			}
+			Transform transform12 = this.controlSetupContent.transform.Find("ButtonImagesG1Button").transform;
+			transform12.localPosition = new Vector2(transform12.localPosition.x, transform12.localPosition.y + 320f);
+		}
 		if (this.gc.chineseVersion)
 		{
 			base.transform.Find("GameLogo").transform.Find("LogoSprite").gameObject.SetActive(false);
@@ -1592,6 +1689,11 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.OpenSettings();
 				this.OpenControlSetup();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "ChangeButtonImages")
+			{
+				this.OpenSettings();
+				this.gc.saveLoad.SaveSettings();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "Disconnected")
 			{
@@ -3763,7 +3865,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.curNumChoices = 19f;
+			this.curNumChoices = 16f;
 		}
 		this.controlSetupContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.controlSetup.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -3783,6 +3885,10 @@ public class MenuGUI : MonoBehaviour
 		this.SetButtonImagesG2Text();
 		this.SetButtonImagesG3Text();
 		this.SetButtonImagesG4Text();
+		this.startingButtonImagesG1Setting = this.buttonImagesG1Setting;
+		this.startingButtonImagesG2Setting = this.buttonImagesG2Setting;
+		this.startingButtonImagesG3Setting = this.buttonImagesG3Setting;
+		this.startingButtonImagesG4Setting = this.buttonImagesG4Setting;
 	}
 
 	public void OpenControlSetupOld()
@@ -3888,6 +3994,20 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = this.settingsContent.transform.Find("ControlSetupButton").GetComponent<Selectable>();
 		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
 		this.gc.proTip.SetProTipEscText();
+		if (this.buttonImagesG1Setting != this.startingButtonImagesG1Setting || this.buttonImagesG2Setting != this.startingButtonImagesG2Setting || this.buttonImagesG3Setting != this.startingButtonImagesG3Setting || this.buttonImagesG4Setting != this.startingButtonImagesG4Setting)
+		{
+			if (this.closingAllMenus)
+			{
+				this.buttonImagesG1Setting = this.startingButtonImagesG1Setting;
+				this.buttonImagesG2Setting = this.startingButtonImagesG2Setting;
+				this.buttonImagesG3Setting = this.startingButtonImagesG3Setting;
+				this.buttonImagesG4Setting = this.startingButtonImagesG4Setting;
+			}
+			else if (this.titleScreen && this.gc.playerAgent.controllerType != "Keyboard")
+			{
+				this.gc.loadLevel.QuitToMainMenu("ChangeButtonImages");
+			}
+		}
 	}
 
 	public void SetJoystickAssignments()
@@ -8739,9 +8859,30 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!(buttonImagesG == "Xbox"))
 				{
-					if (buttonImagesG == "PlayStation")
+					if (!(buttonImagesG == "Xbox360"))
 					{
-						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+						if (!(buttonImagesG == "XboxOne"))
+						{
+							if (!(buttonImagesG == "PlayStation"))
+							{
+								if (buttonImagesG == "NintendoSwitch")
+								{
+									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
+								}
+							}
+							else
+							{
+								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+							}
+						}
+						else
+						{
+							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+						}
+					}
+					else
+					{
+						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 					}
 				}
 				else
@@ -8754,6 +8895,7 @@ public class MenuGUI : MonoBehaviour
 				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 			}
 		}
+		this.buttonImagesG1Setting = this.gc.sessionDataBig.buttonImagesG1;
 	}
 
 	public void PressedIncreaseButtonImagesG1()
@@ -8761,13 +8903,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG1 == "Recommended")
 		{
-			this.gc.sessionDataBig.buttonImagesG1 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG1 = "Xbox360";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG1 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "XboxOne";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "XboxOne")
 		{
 			this.gc.sessionDataBig.buttonImagesG1 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG1 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "NintendoSwitch")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
 		}
@@ -8779,13 +8933,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG1 == "Recommended")
 		{
+			this.gc.sessionDataBig.buttonImagesG1 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "NintendoSwitch")
+		{
 			this.gc.sessionDataBig.buttonImagesG1 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG1 == "PlayStation")
 		{
-			this.gc.sessionDataBig.buttonImagesG1 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG1 = "XboxOne";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG1 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "XboxOne")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Xbox360";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG1 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG1 = "Recommended";
 		}
@@ -8802,9 +8968,30 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!(buttonImagesG == "Xbox"))
 				{
-					if (buttonImagesG == "PlayStation")
+					if (!(buttonImagesG == "Xbox360"))
 					{
-						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+						if (!(buttonImagesG == "XboxOne"))
+						{
+							if (!(buttonImagesG == "PlayStation"))
+							{
+								if (buttonImagesG == "NintendoSwitch")
+								{
+									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
+								}
+							}
+							else
+							{
+								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+							}
+						}
+						else
+						{
+							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+						}
+					}
+					else
+					{
+						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 					}
 				}
 				else
@@ -8817,6 +9004,7 @@ public class MenuGUI : MonoBehaviour
 				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 			}
 		}
+		this.buttonImagesG2Setting = this.gc.sessionDataBig.buttonImagesG2;
 	}
 
 	public void PressedIncreaseButtonImagesG2()
@@ -8824,13 +9012,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG2 == "Recommended")
 		{
-			this.gc.sessionDataBig.buttonImagesG2 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG2 = "Xbox360";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG2 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "XboxOne";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "XboxOne")
 		{
 			this.gc.sessionDataBig.buttonImagesG2 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG2 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "NintendoSwitch")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
 		}
@@ -8842,13 +9042,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG2 == "Recommended")
 		{
+			this.gc.sessionDataBig.buttonImagesG2 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "NintendoSwitch")
+		{
 			this.gc.sessionDataBig.buttonImagesG2 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG2 == "PlayStation")
 		{
-			this.gc.sessionDataBig.buttonImagesG2 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG2 = "XboxOne";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG2 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "XboxOne")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Xbox360";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG2 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG2 = "Recommended";
 		}
@@ -8865,9 +9077,30 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!(buttonImagesG == "Xbox"))
 				{
-					if (buttonImagesG == "PlayStation")
+					if (!(buttonImagesG == "Xbox360"))
 					{
-						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+						if (!(buttonImagesG == "XboxOne"))
+						{
+							if (!(buttonImagesG == "PlayStation"))
+							{
+								if (buttonImagesG == "NintendoSwitch")
+								{
+									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
+								}
+							}
+							else
+							{
+								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+							}
+						}
+						else
+						{
+							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+						}
+					}
+					else
+					{
+						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 					}
 				}
 				else
@@ -8880,6 +9113,7 @@ public class MenuGUI : MonoBehaviour
 				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 			}
 		}
+		this.buttonImagesG3Setting = this.gc.sessionDataBig.buttonImagesG3;
 	}
 
 	public void PressedIncreaseButtonImagesG3()
@@ -8887,13 +9121,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG3 == "Recommended")
 		{
-			this.gc.sessionDataBig.buttonImagesG3 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG3 = "Xbox360";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG3 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "XboxOne";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "XboxOne")
 		{
 			this.gc.sessionDataBig.buttonImagesG3 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG3 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "NintendoSwitch")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
 		}
@@ -8905,13 +9151,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG3 == "Recommended")
 		{
+			this.gc.sessionDataBig.buttonImagesG3 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "NintendoSwitch")
+		{
 			this.gc.sessionDataBig.buttonImagesG3 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG3 == "PlayStation")
 		{
-			this.gc.sessionDataBig.buttonImagesG3 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG3 = "XboxOne";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG3 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "XboxOne")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Xbox360";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG3 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG3 = "Recommended";
 		}
@@ -8928,9 +9186,30 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!(buttonImagesG == "Xbox"))
 				{
-					if (buttonImagesG == "PlayStation")
+					if (!(buttonImagesG == "Xbox360"))
 					{
-						component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+						if (!(buttonImagesG == "XboxOne"))
+						{
+							if (!(buttonImagesG == "PlayStation"))
+							{
+								if (buttonImagesG == "NintendoSwitch")
+								{
+									component.text = this.gc.nameDB.GetName("NintendoSwitch", "Interface");
+								}
+							}
+							else
+							{
+								component.text = this.gc.nameDB.GetName("PlayStation", "Interface");
+							}
+						}
+						else
+						{
+							component.text = this.gc.nameDB.GetName("XboxOne", "Interface");
+						}
+					}
+					else
+					{
+						component.text = this.gc.nameDB.GetName("Xbox360", "Interface");
 					}
 				}
 				else
@@ -8943,6 +9222,7 @@ public class MenuGUI : MonoBehaviour
 				component.text = this.gc.nameDB.GetName("Recommended", "Interface");
 			}
 		}
+		this.buttonImagesG4Setting = this.gc.sessionDataBig.buttonImagesG4;
 	}
 
 	public void PressedIncreaseButtonImagesG4()
@@ -8950,13 +9230,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG4 == "Recommended")
 		{
-			this.gc.sessionDataBig.buttonImagesG4 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG4 = "Xbox360";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG4 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "XboxOne";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "XboxOne")
 		{
 			this.gc.sessionDataBig.buttonImagesG4 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG4 == "PlayStation")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "NintendoSwitch")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
 		}
@@ -8968,13 +9260,25 @@ public class MenuGUI : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 		if (this.gc.sessionDataBig.buttonImagesG4 == "Recommended")
 		{
+			this.gc.sessionDataBig.buttonImagesG4 = "NintendoSwitch";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "NintendoSwitch")
+		{
 			this.gc.sessionDataBig.buttonImagesG4 = "PlayStation";
 		}
 		else if (this.gc.sessionDataBig.buttonImagesG4 == "PlayStation")
 		{
-			this.gc.sessionDataBig.buttonImagesG4 = "Xbox";
+			this.gc.sessionDataBig.buttonImagesG4 = "XboxOne";
 		}
-		else if (this.gc.sessionDataBig.buttonImagesG4 == "Xbox")
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "XboxOne")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Xbox360";
+		}
+		else if (this.gc.sessionDataBig.buttonImagesG4 == "Xbox360")
+		{
+			this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
+		}
+		else
 		{
 			this.gc.sessionDataBig.buttonImagesG4 = "Recommended";
 		}
@@ -11777,6 +12081,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "TrackpadModeButton":
+			text = "ButtonImagesG1Button";
+			text2 = "ControlSetup";
+			break;
+		case "ButtonImagesG1Button":
 			text = "CameraSpeedKeyboardButton";
 			text2 = "ControlSetup";
 			break;
@@ -11789,17 +12097,6 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG1Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "CameraSpeedG2Button";
-			}
-			else
-			{
-				text = "ButtonImagesG1Button";
-			}
-			text2 = "ControlSetup";
-			break;
-		case "ButtonImagesG1Button":
 			text = "CameraSpeedG2Button";
 			text2 = "ControlSetup";
 			break;
@@ -11808,14 +12105,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG2Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "CameraSpeedG3Button";
-			}
-			else
-			{
-				text = "ButtonImagesG2Button";
-			}
+			text = "CameraSpeedG3Button";
 			text2 = "ControlSetup";
 			break;
 		case "ButtonImagesG2Button":
@@ -11827,14 +12117,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG3Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "CameraSpeedG4Button";
-			}
-			else
-			{
-				text = "ButtonImagesG3Button";
-			}
+			text = "CameraSpeedG4Button";
 			text2 = "ControlSetup";
 			break;
 		case "ButtonImagesG3Button":
@@ -11846,14 +12129,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG4Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "ResetDefaultsButtonControlSetup";
-			}
-			else
-			{
-				text = "ButtonImagesG4Button";
-			}
+			text = "ResetDefaultsButtonControlSetup";
 			text2 = "ControlSetup";
 			break;
 		case "ButtonImagesG4Button":
@@ -12818,8 +13094,12 @@ public class MenuGUI : MonoBehaviour
 			text = "ControlSetup3Button";
 			text2 = "ControlSetup";
 			break;
-		case "CameraSpeedKeyboardButton":
+		case "ButtonImagesG1Button":
 			text = "TrackpadModeButton";
+			text2 = "ControlSetup";
+			break;
+		case "CameraSpeedKeyboardButton":
+			text = "ButtonImagesG1Button";
 			text2 = "ControlSetup";
 			break;
 		case "CameraSpeedG1Button":
@@ -12837,19 +13117,8 @@ public class MenuGUI : MonoBehaviour
 			text = "CameraSpeedG1Button";
 			text2 = "ControlSetup";
 			break;
-		case "ButtonImagesG1Button":
-			text = "VibrationG1Button";
-			text2 = "ControlSetup";
-			break;
 		case "CameraSpeedG2Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "VibrationG1Button";
-			}
-			else
-			{
-				text = "ButtonImagesG1Button";
-			}
+			text = "VibrationG1Button";
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG2Button":
@@ -12861,14 +13130,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "CameraSpeedG3Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "VibrationG2Button";
-			}
-			else
-			{
-				text = "ButtonImagesG2Button";
-			}
+			text = "VibrationG2Button";
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG3Button":
@@ -12880,14 +13142,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "CameraSpeedG4Button":
-			if (this.gc.consoleVersion)
-			{
-				text = "VibrationG3Button";
-			}
-			else
-			{
-				text = "ButtonImagesG3Button";
-			}
+			text = "VibrationG3Button";
 			text2 = "ControlSetup";
 			break;
 		case "VibrationG4Button":
@@ -12899,14 +13154,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "ControlSetup";
 			break;
 		case "ResetDefaultsButtonControlSetup":
-			if (this.gc.consoleVersion)
-			{
-				text = "VibrationG4Button";
-			}
-			else
-			{
-				text = "ButtonImagesG4Button";
-			}
+			text = "VibrationG4Button";
 			text2 = "ControlSetup";
 			break;
 		case "DoneButtonControlSetup":

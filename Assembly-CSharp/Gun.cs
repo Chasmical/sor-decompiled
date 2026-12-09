@@ -255,7 +255,14 @@ public class Gun : MonoBehaviour
 		{
 			if (this.bulletNetIDList.Count > 0)
 			{
-				bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, this.bulletNetIDList[i]);
+				try
+				{
+					bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, this.bulletNetIDList[i]);
+				}
+				catch
+				{
+					bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletType, this.agent, bulletNetID);
+				}
 			}
 			else
 			{

@@ -2234,7 +2234,7 @@ public class PlayfieldObject : MonoBehaviour
 						{
 							num += num12 * num11 - num12;
 							num13++;
-							if (num13 >= 3)
+							if (num13 >= 3 && !this.gc.challenges.Contains("NoLimits"))
 							{
 								break;
 							}
@@ -2322,7 +2322,7 @@ public class PlayfieldObject : MonoBehaviour
 					{
 						num /= num16;
 						num15++;
-						if (num15 >= 3)
+						if (num15 >= 3 && !this.gc.challenges.Contains("NoLimits"))
 						{
 							break;
 						}
@@ -4745,7 +4745,7 @@ public class PlayfieldObject : MonoBehaviour
 				myObjectReal = (ObjectReal)this;
 			}
 			bool legallyEnslaving = false;
-			if (myAgent.statusEffects.hasTrait("LegalEnslavement"))
+			if (myAgent.statusEffects.hasTrait("LegalEnslavement") || (myAgent.agentName == "Slavemaster" && myAgent.oma.superSpecialAbility))
 			{
 				legallyEnslaving = true;
 			}

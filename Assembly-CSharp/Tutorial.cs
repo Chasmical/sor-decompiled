@@ -456,6 +456,10 @@ public class Tutorial : MonoBehaviour
 				this.gc.nameDB.GetName("Tut_MoveAround_2", "Dialogue")
 			})));
 		}
+		else if (this.gc.switchVersion)
+		{
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_MoveAroundJ_1_NS", "Dialogue") + "  " + this.gc.nameDB.GetName("Tut_MoveAround_2", "Dialogue")));
+		}
 		else
 		{
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_MoveAroundJ_1", "Dialogue") + "  " + this.gc.nameDB.GetName("Tut_MoveAround_2", "Dialogue")));
@@ -935,6 +939,27 @@ public class Tutorial : MonoBehaviour
 				this.gc.nameDB.GetName("Tut_TargetSomethingK_3", "Dialogue")
 			})));
 		}
+		else if (this.gc.switchVersion)
+		{
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]
+			{
+				this.gc.nameDB.GetName("Tut_TargetSomething_1", "Dialogue"),
+				" ",
+				this.gc.cinematics.inventoryText,
+				".  ",
+				this.gc.nameDB.GetName("Tut_TargetSomethingJ_2", "Dialogue"),
+				" ",
+				this.gc.cinematics.interactText,
+				" ",
+				this.gc.nameDB.GetName("Tut_TargetSomethingJ_3", "Dialogue"),
+				" ",
+				this.gc.nameDB.GetName("HackingTool", "Item"),
+				".  ",
+				this.gc.nameDB.GetName("Tut_TargetSomethingJ_4_NS", "Dialogue"),
+				" ",
+				this.gc.cinematics.interactText
+			})));
+		}
 		else
 		{
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, string.Concat(new string[]
@@ -1411,6 +1436,10 @@ public class Tutorial : MonoBehaviour
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
 			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_TranquilizeTargetK", "Dialogue")));
+		}
+		else if (this.gc.switchVersion)
+		{
+			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_TranquilizeTargetJ_NS", "Dialogue")));
 		}
 		else
 		{

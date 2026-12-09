@@ -392,22 +392,6 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("StartNewGame", "Interface");
 		}
-		else if (base.name == "ButtonImagesG1Button")
-		{
-			this.myText.text = this.gc.nameDB.GetName("ButtonImagesG1Button", "Interface") + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
-		}
-		else if (base.name == "ButtonImagesG2Button")
-		{
-			this.myText.text = this.gc.nameDB.GetName("ButtonImagesG2Button", "Interface") + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
-		}
-		else if (base.name == "ButtonImagesG3Button")
-		{
-			this.myText.text = this.gc.nameDB.GetName("ButtonImagesG3Button", "Interface") + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
-		}
-		else if (base.name == "ButtonImagesG4Button")
-		{
-			this.myText.text = this.gc.nameDB.GetName("ButtonImagesG4Button", "Interface") + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
-		}
 		else if (base.name == "CameraSpeedG1Button")
 		{
 			if (this.gc.ps4Version || this.gc.switchVersion)

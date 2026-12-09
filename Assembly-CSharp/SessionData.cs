@@ -1379,11 +1379,11 @@ public class SessionData : MonoBehaviour
 					{
 						if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel"))
 						{
-							invItem16.invItemCount += (int)((float)invItem16.maxAmmo * 0.33f);
+							invItem16.invItemCount += (int)((float)invItem16.maxAmmo * 0.45f);
 						}
 						else if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel2"))
 						{
-							invItem16.invItemCount += (int)((float)invItem16.maxAmmo * 0.54f);
+							invItem16.invItemCount += (int)((float)invItem16.maxAmmo * 0.7f);
 						}
 						if (invItem16.invItemCount > invItem16.maxAmmo)
 						{
@@ -1657,9 +1657,14 @@ public class SessionData : MonoBehaviour
 				catch
 				{
 				}
+				myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
 				myAgent.agentHitboxScript.SetShirtless(this.shirtless[playerNum]);
 				myAgent.agentHitboxScript.SetPantsless(this.pantsless[playerNum]);
-				myAgent.timeSinceLastTookDrugs = this.timeSinceLastTookDrugs[playerNum];
+				if (myAgent.shirtless || myAgent.pantsless)
+				{
+					myAgent.objectSprite.agentColorDirty = true;
+					myAgent.objectSprite.RefreshRenderer();
+				}
 				try
 				{
 					myAgent.upperCrusty = this.upperCrusty[playerNum];
@@ -1748,8 +1753,9 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.statusEffects.hasTrait("Diminutive"))
+			if (myAgent.statusEffects.hasTrait("Diminutive") || this.diminutive[playerNum])
 			{
+				myAgent.oma.diminutive = true;
 				myAgent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, myAgent.agentSpriteTransform.localScale.z);
 			}
 		}

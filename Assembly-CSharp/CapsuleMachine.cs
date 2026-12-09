@@ -76,7 +76,7 @@ public class CapsuleMachine : ObjectReal
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			if (this.numPurchases >= 3)
+			if (this.numPurchases >= 3 && !this.gc.challenges.Contains("NoLimits"))
 			{
 				this.interactingAgent.SayDialogue("ObjectBroken");
 				base.StopInteraction();

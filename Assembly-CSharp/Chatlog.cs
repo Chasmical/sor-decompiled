@@ -6,7 +6,7 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 
 [NetworkSettings(channel = 0, sendInterval = 0.1f)]
-public class Chatlog : NetworkBehaviour
+public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
 {
 	public GameController gc;
 
@@ -34,6 +34,8 @@ public class Chatlog : NetworkBehaviour
 
 	public int numLines;
 
+	public bool overChatlog;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -46,6 +48,22 @@ public class Chatlog : NetworkBehaviour
 		this.inputField = base.transform.Find("ChatlogInput").GetComponent<InputField>();
 		this.standardTimeUntilHide = 12f;
 		this.timeUntilHide = this.standardTimeUntilHide;
+		if (this.gc.consoleVersion)
+		{
+			base.transform.localPosition = new Vector3(base.transform.localPosition.x, -40f, base.transform.localPosition.z);
+			this.scrollBar.transform.Find("PanelEdges").gameObject.SetActive(false);
+			this.scrollBar.transform.Find("Sliding Area").gameObject.SetActive(false);
+		}
+	}
+
+	public void OnPointerEnter(PointerEventData data)
+	{
+		this.overChatlog = true;
+	}
+
+	public void OnPointerExit(PointerEventData data)
+	{
+		this.overChatlog = false;
 	}
 
 	public void SelectInput()

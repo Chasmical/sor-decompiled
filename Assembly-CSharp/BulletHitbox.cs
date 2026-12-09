@@ -181,6 +181,14 @@ public class BulletHitbox : MonoBehaviour
 				agent.SetJustHitByAgent(this.myBullet.agent);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
+				if (agent.isPlayer != 0 && agent.statusEffects.hasSpecialAbility("WaterCannon"))
+				{
+					InvItem equippedSpecialAbility = agent.inventory.equippedSpecialAbility;
+					if (equippedSpecialAbility.invItemCount < equippedSpecialAbility.initCount)
+					{
+						equippedSpecialAbility.invItemCount++;
+					}
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == bulletStatus.Water2)
@@ -265,6 +273,14 @@ public class BulletHitbox : MonoBehaviour
 				agent.movement.KnockBackBullet(this.myBullet.go, 7f, false, this.myBullet);
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
+				if (agent.isPlayer != 0 && agent.statusEffects.hasSpecialAbility("WaterCannon"))
+				{
+					InvItem equippedSpecialAbility2 = agent.inventory.equippedSpecialAbility;
+					if (equippedSpecialAbility2.invItemCount < equippedSpecialAbility2.initCount)
+					{
+						equippedSpecialAbility2.invItemCount++;
+					}
+				}
 			}
 		}
 		else if (this.myBullet.bulletType == bulletStatus.Tranquilizer)
@@ -519,23 +535,20 @@ public class BulletHitbox : MonoBehaviour
 		}
 		else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
 		{
-			if (this.gc.serverPlayer && (this.myBullet.agent.oma.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("ResearchGunStatusEffects")))
+			if (this.gc.serverPlayer && (this.myBullet.agent.oma.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("ResearchGunStatusEffects")) && this.gc.serverPlayer && !agent.researchedStatusEffect)
 			{
-				if (this.gc.serverPlayer && !agent.researchedFully)
+				agent.researchedStatusEffect = true;
+				if (this.myBullet.agent != null && !this.myBullet.agent.invisible)
 				{
-					agent.researchedFully = true;
-					if (this.myBullet.agent != null && !this.myBullet.agent.invisible)
-					{
-						agent.relationships.AddRelHate(this.myBullet.agent, 5);
-					}
-					agent.statusEffects.AddStatusEffectSpecial(agent.statusEffects.ChooseRandomBadStatusEffect(), this.myBullet.agent, this.myBullet.agent, true);
-					Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
-					noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
-					noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
-					this.gc.tileInfo.DirtyWalls();
+					agent.relationships.AddRelHate(this.myBullet.agent, 5);
 				}
+				agent.statusEffects.AddStatusEffectSpecial(agent.statusEffects.ChooseRandomBadStatusEffect(), this.myBullet.agent, this.myBullet.agent, true);
+				Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
+				noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
+				noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
+				this.gc.tileInfo.DirtyWalls();
 			}
-			else if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.oma.bigQuestTarget1 && this.myBullet.agent.oma.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.oma.bigQuestTarget2))
+			if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.oma.bigQuestTarget1 && this.myBullet.agent.oma.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.oma.bigQuestTarget2))
 			{
 				agent.researchedAmount++;
 				if (agent.researchedAmount > 15)

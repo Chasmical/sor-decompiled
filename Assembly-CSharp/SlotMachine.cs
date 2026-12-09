@@ -212,7 +212,7 @@ public class SlotMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			SlotMachine.numPlays++;
-			if (SlotMachine.numPlays >= SlotMachine.numPlaysPossible)
+			if (SlotMachine.numPlays >= SlotMachine.numPlaysPossible && !this.gc.challenges.Contains("NoLimits"))
 			{
 				this.MakeAllMachinesNonFunctional();
 			}

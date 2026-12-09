@@ -4368,7 +4368,7 @@ public class CharacterCreation : MonoBehaviour
 			this.OpenNotification("CharacterCreationNoName");
 			flag = false;
 		}
-		else if (this.gc.mainGUI.characterSelectScript.slotAgentTypes.Contains(this.nameChosen))
+		else if (this.gc.mainGUI.characterSelectScript.slotAgentTypesComplete.Contains(this.nameChosen))
 		{
 			this.OpenNotification("CharacterCreationNameTaken");
 			flag = false;
@@ -4519,7 +4519,14 @@ public class CharacterCreation : MonoBehaviour
 		{
 			return;
 		}
-		this.savePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptSaveCharacter", "Interface");
+		if (this.gc.consoleVersion)
+		{
+			this.savePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptSaveCharacterConsole", "Interface");
+		}
+		else
+		{
+			this.savePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptSaveCharacter", "Interface");
+		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.savePrompt.gameObject.SetActive(true);
 		this.previousSelectedSpace = this.selectedSpace;
@@ -4578,7 +4585,14 @@ public class CharacterCreation : MonoBehaviour
 		{
 			return;
 		}
-		this.clearCharacterPrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptClearCharacter", "Interface");
+		if (this.gc.consoleVersion)
+		{
+			this.clearCharacterPrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptClearCharacterConsole", "Interface");
+		}
+		else
+		{
+			this.clearCharacterPrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptClearCharacter", "Interface");
+		}
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.clearCharacterPrompt.gameObject.SetActive(true);
 		this.previousSelectedSpace = this.selectedSpace;
@@ -5335,6 +5349,7 @@ public class CharacterCreation : MonoBehaviour
 				if (!flag)
 				{
 					File.Replace(text + "/Characters/Temp.dat", text + "/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
+					base.StartCoroutine(this.BackupCharacter(text, this.nameChosen, saveCharacterData));
 				}
 			}
 			this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
@@ -5346,6 +5361,17 @@ public class CharacterCreation : MonoBehaviour
 			Debug.LogError("Couldn't save character data!");
 			this.OpenNotification("CantSaveCharacterData");
 		}
+	}
+
+	private IEnumerator BackupCharacter(string myDataPath, string nameChosen, SaveCharacterData data)
+	{
+		yield return new WaitForSeconds(1f);
+		BinaryFormatter bf = new BinaryFormatter();
+		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
+		bf.Serialize(file, data);
+		file.Close();
+		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/Backup" + nameChosen + ".dat", myDataPath + "/BackupData/Backup" + nameChosen + "2.dat");
+		yield break;
 	}
 
 	public void LoadCharacterLight(int slotNum, bool secondTry)
@@ -5360,7 +5386,7 @@ public class CharacterCreation : MonoBehaviour
 		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
 		{
-			text3 = "/BackupData/Backup" + text + ".dat";
+			text3 = "/BackupData/Backup" + text + "2.dat";
 		}
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
@@ -5388,7 +5414,7 @@ public class CharacterCreation : MonoBehaviour
 		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
 		{
-			text3 = "/BackupData/Backup" + text + ".dat";
+			text3 = "/BackupData/Backup" + text + "2.dat";
 		}
 		SaveCharacterData saveCharacterData = null;
 		this.gc.mainGUI.characterSelectScript.attemptedCharacterLoad[slotNum] = true;
@@ -5441,7 +5467,7 @@ public class CharacterCreation : MonoBehaviour
 		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
-			text2 = "/BackupData/Backup" + characterName + ".dat";
+			text2 = "/BackupData/Backup" + characterName + "2.dat";
 		}
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
@@ -5478,7 +5504,7 @@ public class CharacterCreation : MonoBehaviour
 		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
-			text2 = "/BackupData/Backup" + characterName + ".dat";
+			text2 = "/BackupData/Backup" + characterName + "2.dat";
 		}
 		SaveCharacterData saveCharacterData = null;
 		this.loadedCharacter = true;

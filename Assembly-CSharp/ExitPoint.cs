@@ -148,7 +148,7 @@ public class ExitPoint : ObjectReal
 					myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
 					myAgent.GetComponent<CircleCollider2D>().enabled = false;
 					myAgent.statusEffects.Disappear();
-					myAgent.objectMult.Disappear();
+					myAgent.objectMult.DisappearEndOfLevel();
 					if (this.gc.serverPlayer && myAgent.danger != null)
 					{
 						myAgent.danger.DestroyLate();
@@ -190,7 +190,7 @@ public class ExitPoint : ObjectReal
 		{
 			if (myAgent.isPlayer == 1)
 			{
-				if (((this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel) && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent2.FellInHole()) || this.gc.ending.endingState != 0)
+				if (((this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel) && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent2.FellInHole() && !this.gc.playerAgent2.KnockedOut()) || this.gc.ending.endingState != 0)
 				{
 					myAgent.finishedLevel = true;
 					myAgent.finishedLevelImmediate = true;
@@ -219,7 +219,7 @@ public class ExitPoint : ObjectReal
 			}
 			else if (myAgent.isPlayer == 2)
 			{
-				if (((this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel) && !this.gc.playerAgent.teleporting && !this.gc.playerAgent.FellInHole()) || this.gc.ending.endingState != 0)
+				if (((this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel) && !this.gc.playerAgent.teleporting && !this.gc.playerAgent.FellInHole() && !this.gc.playerAgent.KnockedOut()) || this.gc.ending.endingState != 0)
 				{
 					myAgent.finishedLevel = true;
 					myAgent.finishedLevelImmediate = true;
@@ -291,7 +291,7 @@ public class ExitPoint : ObjectReal
 							everyoneFinished = false;
 						}
 					}
-					else if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.FellInHole())
+					else if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.FellInHole() || agent.KnockedOut())
 					{
 						everyoneFinished = false;
 					}

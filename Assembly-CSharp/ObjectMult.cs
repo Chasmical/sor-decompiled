@@ -607,6 +607,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcGib;
 
+	private static int kCmdCmdDisappearEndOfLevel;
+
 	private static int kCmdCmdDisappear;
 
 	private static int kCmdCmdDisappearNoDead;
@@ -6162,6 +6164,31 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	public void DisappearEndOfLevel()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.CallRpcDisappear();
+			}
+			else
+			{
+				this.CallCmdDisappearEndOfLevel();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdDisappearEndOfLevel()
+	{
+		this.agent.finishedLevel = true;
+		this.agent.finishedLevelImmediate = true;
+		this.agent.fakeDead = true;
+		this.agent.statusEffects.Disappear();
+		this.CallRpcDisappear();
+	}
+
 	[Command]
 	public void CmdDisappear()
 	{
@@ -6210,6 +6237,25 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void SetupDeath(bool knockedOut, bool arrested, bool resurrect, bool noSFX)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"SetupDeath: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			knockedOut,
+			" - ",
+			arrested,
+			" - ",
+			resurrect,
+			" - ",
+			noSFX
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
@@ -6226,12 +6272,50 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdSetupDeath(bool knockedOut, bool arrested, bool resurrect)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdSetupDeath: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			knockedOut,
+			" - ",
+			arrested,
+			" - ",
+			resurrect
+		}));
 		this.CallRpcSetupDeath(knockedOut, arrested, resurrect, false);
 	}
 
 	[ClientRpc]
 	public void RpcSetupDeath(bool knockedOut, bool arrested, bool resurrect, bool noSFX)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcSetupDeath: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			this.agent.killedOnClient,
+			" - ",
+			knockedOut,
+			" - ",
+			arrested,
+			" - ",
+			resurrect,
+			" - ",
+			noSFX
+		}));
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0) && !this.agent.killedOnClient)
 		{
 			if (knockedOut)
@@ -6313,6 +6397,17 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void RespawnAsGhost()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RespawnAsGhost: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
@@ -6329,6 +6424,19 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdDieAfterKnockout()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdDieAfterKnockout: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			this.agent.KnockedOut()
+		}));
 		if (this.agent.KnockedOut())
 		{
 		}
@@ -6344,12 +6452,34 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdRespawnAsGhost()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdRespawnAsGhost: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		this.CallRpcRespawnAsGhost();
 	}
 
 	[ClientRpc]
 	public void RpcRespawnAsGhost()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcRespawnAsGhost: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
 		{
 			this.agent.dead = false;
@@ -6407,6 +6537,17 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void ReturnFromGhost(int myHealth)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"ReturnFromGhost: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
@@ -6427,12 +6568,34 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdReturnFromGhost(int myHealth)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdReturnFromGhost: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		this.CallRpcReturnFromGhost(myHealth);
 	}
 
 	[Command]
 	public void CmdReturnFromGhost2(NetworkInstanceId myAgentID, int myHealth)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdReturnFromGhost2: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
 		if (gameObject != null)
 		{
@@ -6444,6 +6607,17 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcReturnFromGhost(int myHealth)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcReturnFromGhost: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
 		{
 			this.agent.bulletsCanPass = false;
@@ -6468,6 +6642,17 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void Resurrect()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"Resurrect: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
@@ -6483,6 +6668,19 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void ResurrectFromKnockout(Agent myAgent)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"ResurrectFromKnockout: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			myAgent
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
@@ -6500,6 +6698,17 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdResurrectFromKnockout(NetworkInstanceId myAgentID)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdResurrectFromKnockout: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
 		if (gameObject != null)
 		{
@@ -6512,6 +6721,17 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcResurrectFromKnockout(NetworkInstanceId myAgentID)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcResurrectFromKnockout: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		GameObject gameObject = ClientScene.FindLocalObject(myAgentID);
 		if (gameObject != null)
 		{
@@ -6527,6 +6747,23 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdResurrect(bool wasKnockedOut, int agentHealth, bool isZombie)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdResurrect: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			wasKnockedOut,
+			" - ",
+			agentHealth,
+			" - ",
+			isZombie
+		}));
 		this.CallRpcResurrect(wasKnockedOut, agentHealth, isZombie);
 	}
 
@@ -6536,6 +6773,8 @@ public class ObjectMult : ObjectMultPlayfield
 		Debug.Log(string.Concat(new object[]
 		{
 			"RpcResurrect ",
+			this.agent,
+			" - ",
 			this.agent.localPlayer,
 			" - ",
 			this.agent.isPlayer,
@@ -6672,6 +6911,17 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void FellInHole()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"FellInHole: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
@@ -6688,6 +6938,17 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdFellInHole()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"CmdFellInHole: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		this.gc.audioHandler.Fade(this.agent, "FlamethrowerFire");
 		this.gc.audioHandler.Fade(this.agent, "FlamethrowerLoop");
 		this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
@@ -6705,6 +6966,17 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcFellInHole()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcFellInHole: ",
+			this.agent,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.isPlayer
+		}));
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.audioHandler.Fade(this.agent, "FlamethrowerFire");
@@ -7042,7 +7314,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "DiedPlayer":
 		{
@@ -7079,7 +7351,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "DiedOther":
 		{
@@ -7112,7 +7384,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "DiedSelf":
 		{
@@ -7145,7 +7417,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "KnockedOutAgent":
 		{
@@ -7182,7 +7454,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "KnockedOutPlayer":
 		{
@@ -7219,7 +7491,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "KnockedOutOther":
 		{
@@ -7252,7 +7524,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "KnockedOutSelf":
 		{
@@ -7285,11 +7557,11 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_24D5;
+			goto IL_2585;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -7307,7 +7579,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -7321,7 +7593,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_24D5;
+			goto IL_2585;
 		case "CompletedQuest":
 			if (this.gc.multiplayerMode && myMessage3 == "Nugget")
 			{
@@ -7371,7 +7643,7 @@ public class ObjectMult : ObjectMultPlayfield
 					text2 = string.Concat(new object[] { text4, " (", myMessage4, ")" });
 				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -7383,14 +7655,14 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_24D5;
+			goto IL_2585;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -7406,7 +7678,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -7427,7 +7699,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -7460,7 +7732,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -7484,7 +7756,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				base.StartCoroutine(this.ExceedCheckLate());
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -7562,7 +7834,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -7578,7 +7850,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -7594,7 +7866,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -7612,7 +7884,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -7628,7 +7900,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -7649,7 +7921,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			base.StartCoroutine(this.DoPauseLevelEndCountdowns());
-			goto IL_24D5;
+			goto IL_2585;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -7672,7 +7944,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -7689,7 +7961,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "BannedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -7712,7 +7984,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "BannedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -7729,7 +8001,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -7750,7 +8022,7 @@ public class ObjectMult : ObjectMultPlayfield
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -7772,8 +8044,18 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
+				if (myMessage2 == "SuperSpecialCharacters" && !this.gc.serverPlayer)
+				{
+					try
+					{
+						this.gc.mainGUI.characterSelectScript.RefreshSuperSpecials();
+					}
+					catch
+					{
+					}
+				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -7795,8 +8077,18 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
+				if (myMessage2 == "SuperSpecialCharacters" && !this.gc.serverPlayer)
+				{
+					try
+					{
+						this.gc.mainGUI.characterSelectScript.RefreshSuperSpecials();
+					}
+					catch
+					{
+					}
+				}
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -7814,7 +8106,17 @@ public class ObjectMult : ObjectMultPlayfield
 			this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 			this.gc.SetDailyRunText();
 			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
-			goto IL_24D5;
+			if (!this.gc.serverPlayer)
+			{
+				try
+				{
+					this.gc.mainGUI.characterSelectScript.RefreshSuperSpecials();
+				}
+				catch
+				{
+				}
+			}
+			goto IL_2585;
 		case "AddedSeed":
 			text2 = string.Concat(new string[]
 			{
@@ -7830,7 +8132,7 @@ public class ObjectMult : ObjectMultPlayfield
 			});
 			this.gc.sessionDataBig.userSetSeed = myMessage2;
 			this.gc.SetDailyRunText();
-			goto IL_24D5;
+			goto IL_2585;
 		case "RemovedSeed":
 			text2 = string.Concat(new string[]
 			{
@@ -7844,7 +8146,7 @@ public class ObjectMult : ObjectMultPlayfield
 			});
 			this.gc.sessionDataBig.userSetSeed = string.Empty;
 			this.gc.SetDailyRunText();
-			goto IL_24D5;
+			goto IL_2585;
 		case "WaitingForTwitchVoteDisasters":
 			text2 = string.Concat(new string[]
 			{
@@ -7857,7 +8159,7 @@ public class ObjectMult : ObjectMultPlayfield
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_24D5;
+			goto IL_2585;
 		case "WaitingForTwitchVoteTraits":
 			text2 = string.Concat(new string[]
 			{
@@ -7870,7 +8172,7 @@ public class ObjectMult : ObjectMultPlayfield
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_24D5;
+			goto IL_2585;
 		case "ChoseDisaster":
 			text2 = string.Concat(new string[]
 			{
@@ -7889,7 +8191,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			base.StartCoroutine(this.DoPauseLevelEndCountdowns());
-			goto IL_24D5;
+			goto IL_2585;
 		case "WonGame":
 			text2 = string.Concat(new string[]
 			{
@@ -7905,10 +8207,10 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_24D5;
+			goto IL_2585;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_24D5:
+		IL_2585:
 		Debug.Log(text2);
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
@@ -9817,6 +10119,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.playerAgentList[i].fakeDead = true;
 				this.gc.playerAgentList[i].finishedLevel = true;
+				this.gc.playerAgentList[i].finishedLevelImmediate = true;
 			}
 		}
 		else if (gameState == 3)
@@ -10352,6 +10655,10 @@ public class ObjectMult : ObjectMultPlayfield
 					component2.showBigQuestMarker = true;
 					component2.bigQuestMarkerAlwaysSeen = true;
 					component2.MinimapDisplay();
+					if (this.gc.playerAgent.needArsonist <= 1)
+					{
+						this.gc.playerAgent.needArsonist = 2;
+					}
 				}
 			}
 		}
@@ -10560,6 +10867,7 @@ public class ObjectMult : ObjectMultPlayfield
 			if (this.gc.serverPlayer)
 			{
 				this.agent.finishedLevel = true;
+				this.agent.finishedLevelImmediate = true;
 				this.CallRpcFinishLevel();
 			}
 			else
@@ -10638,14 +10946,28 @@ public class ObjectMult : ObjectMultPlayfield
 		yield return new WaitForSeconds(15f);
 		if (this.gc.serverPlayer)
 		{
-			bool flag = true;
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			bool canProceed = true;
+			bool mustYield = false;
+			do
 			{
-				if (this.gc.playerAgentList[i].oma.notReadyToEnterLevel)
+				mustYield = false;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
+					if (this.gc.playerAgentList[i].oma.notReadyToEnterLevel)
+					{
+					}
+					if (this.gc.playerAgentList[i].KnockedOut() || (this.gc.playerAgentList[i].dead && this.gc.playerAgentList[i].possessing))
+					{
+						mustYield = true;
+					}
+				}
+				if (mustYield)
+				{
+					yield return null;
 				}
 			}
-			if (flag)
+			while (mustYield);
+			if (canProceed)
 			{
 				if (!this.CheckIfSuicided() && !this.finishedLevelAll)
 				{
@@ -10676,7 +10998,7 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					atLeastOneFinished = true;
 				}
-				if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel) || agent.teleporting || agent.FellInHole())
+				if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel) || agent.teleporting || (agent.FellInHole() && agent.health > 0f) || agent.KnockedOut())
 				{
 					everyoneFinished = false;
 				}
@@ -10714,6 +11036,7 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdFinishLevel()
 	{
 		this.agent.finishedLevel = true;
+		this.agent.finishedLevelImmediate = true;
 		this.agent.fakeDead = true;
 		this.gc.exitPoint.EmployeesExit(this.agent);
 		this.CallRpcFinishLevel();
@@ -10732,6 +11055,7 @@ public class ObjectMult : ObjectMultPlayfield
 		if (!this.gc.serverPlayer)
 		{
 			this.agent.finishedLevel = true;
+			this.agent.finishedLevelImmediate = true;
 			this.agent.fakeDead = true;
 		}
 	}
@@ -10759,8 +11083,11 @@ public class ObjectMult : ObjectMultPlayfield
 			Agent agent = this.gc.playerAgentList[i];
 			if ((agent.ghost || agent.KnockedOut() || (!agent.finishedLevel && !agent.finishedLevelImmediate)) && this.gc.ending.endingState == 0)
 			{
-				this.gc.spawnerMain.SpawnParticleEffect("Spawn", agent.tr.position, 0f);
-				this.gc.audioHandler.Play(agent, "Spawn");
+				if (!agent.disappeared)
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", agent.tr.position, 0f);
+					this.gc.audioHandler.Play(agent, "Spawn");
+				}
 				this.gc.spawnerMain.SpawnStateIndicator(agent, "NoAnim");
 				if (agent.localPlayer)
 				{
@@ -10769,20 +11096,20 @@ public class ObjectMult : ObjectMultPlayfield
 				agent.GetComponent<CircleCollider2D>().enabled = false;
 				agent.statusEffects.Disappear();
 				agent.stopTime = true;
+				if (agent.localPlayer && agent.possessing)
+				{
+					if (this.gc.serverPlayer)
+					{
+						agent.statusEffects.DepossessStart(agent.inventory.FindItem("Depossessor"), false);
+						agent.objectMult.SpecialAbility("Depossess", null);
+					}
+					else
+					{
+						agent.objectMult.SpecialAbility("DepossessStart", null);
+					}
+				}
 				if (!agent.ghost && !agent.KnockedOut())
 				{
-					if (agent.possessing)
-					{
-						if (this.gc.serverPlayer)
-						{
-							agent.statusEffects.DepossessStart(agent.inventory.FindItem("Depossessor"), false);
-							agent.objectMult.SpecialAbility("Depossess", null);
-						}
-						else
-						{
-							agent.objectMult.SpecialAbility("DepossessStart", null);
-						}
-					}
 					agent.mainGUI.HideEverything();
 					agent.statusEffects.RechargeSpecialAbilityImmediate();
 					agent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
@@ -11459,7 +11786,7 @@ public class ObjectMult : ObjectMultPlayfield
 				Agent agent = this.gc.playerAgentList[i];
 				if (!(agent == null))
 				{
-					if ((agent.dead || agent.ghost) && !agent.KnockedOut() && !agent.resurrect && !agent.teleporting && (!agent.FellInHole() || agent.health <= 0f))
+					if ((agent.dead || agent.ghost) && !agent.KnockedOut() && !agent.resurrect && !agent.teleporting && (!agent.FellInHole() || agent.health <= 0f) && ((!agent.finishedLevel && !agent.finishedLevelImmediate) || agent.suicided))
 					{
 						if (agent.fakeDead && !agent.suicided && (agent.finishedLevelImmediate || agent.finishedLevel) && agent.health > 0f)
 						{
@@ -11477,7 +11804,7 @@ public class ObjectMult : ObjectMultPlayfield
 				everyoneDied = 0;
 			}
 		}
-		while (everyoneDied < 5);
+		while (everyoneDied < 10);
 		if (!this.gc.playerAgent.suicided)
 		{
 			this.CallRpcAllDead(this.gc.playerAgent.suicided);
@@ -14721,6 +15048,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdGib((int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeCmdCmdDisappearEndOfLevel(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdDisappearEndOfLevel called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdDisappearEndOfLevel();
+	}
+
 	protected static void InvokeCmdCmdDisappear(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -17734,6 +18071,26 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt32((uint)gibType);
 		base.SendCommandInternal(networkWriter, 0, "CmdGib");
+	}
+
+	public void CallCmdDisappearEndOfLevel()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdDisappearEndOfLevel called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdDisappearEndOfLevel();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDisappearEndOfLevel);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdDisappearEndOfLevel");
 	}
 
 	public void CallCmdDisappear()
@@ -23946,6 +24303,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTeleportReturnEffects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTeleportReturnEffects));
 		ObjectMult.kCmdCmdGib = -553893423;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGib, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGib));
+		ObjectMult.kCmdCmdDisappearEndOfLevel = 1729604262;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappearEndOfLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappearEndOfLevel));
 		ObjectMult.kCmdCmdDisappear = -916500236;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDisappear, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDisappear));
 		ObjectMult.kCmdCmdDisappearNoDead = -278238247;

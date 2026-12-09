@@ -840,7 +840,7 @@ public class PlayerControl : MonoBehaviour
 		this.buttonRB = this.buttonClear;
 		this.buttonLT = this.buttonClear;
 		this.buttonRT = this.buttonClear;
-		if (this.gc.switchVersion)
+		if (this.gc.switchVersion || this.gc.sessionDataBig.buttonImagesG1 == "NintendoSwitch")
 		{
 			this.buttonA = this.gr.gamepadButtons[14];
 			this.buttonB = this.gr.gamepadButtons[15];
@@ -856,7 +856,7 @@ public class PlayerControl : MonoBehaviour
 			this.buttonLT = this.gr.gamepadButtons[22];
 			this.buttonRT = this.gr.gamepadButtons[23];
 		}
-		else if (this.gc.ps4Version)
+		else if (this.gc.ps4Version || this.gc.sessionDataBig.buttonImagesG1 == "PlayStation")
 		{
 			this.buttonA = this.gr.gamepadButtons[24];
 			this.buttonB = this.gr.gamepadButtons[25];
@@ -872,7 +872,7 @@ public class PlayerControl : MonoBehaviour
 			this.buttonLT = this.gr.gamepadButtons[32];
 			this.buttonRT = this.gr.gamepadButtons[33];
 		}
-		else if (this.gc.xboxVersion)
+		else if (this.gc.xboxVersion || this.gc.sessionDataBig.buttonImagesG1 == "XboxOne")
 		{
 			this.buttonA = this.gr.gamepadButtons[34];
 			this.buttonB = this.gr.gamepadButtons[35];
@@ -2155,7 +2155,7 @@ public class PlayerControl : MonoBehaviour
 							this.heldDownK[i] = true;
 						}
 					}
-					if (!this.player[i].dead && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsP[i] == 0 && this.cantPressGameplayButtonsPB[i] == 0)
+					if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsP[i] == 0 && this.cantPressGameplayButtonsPB[i] == 0)
 					{
 						if (this.rewiredPlayer[i].GetButtonDown(this.item1Str[i]))
 						{
@@ -3063,7 +3063,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							EventSystem.current.SetSelectedGameObject(null);
 						}
-						else if (this.pressedMenu[j] && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.openedCharacterCreation)
+						else if (this.pressedMenu[j] && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.openedCharacterCreation && !this.gc.mainGUI.justClosedCharacterCreation)
 						{
 							if (this.gc.mainGUI.menuGUI.gameObject.activeSelf)
 							{
@@ -3885,7 +3885,7 @@ public class PlayerControl : MonoBehaviour
 
 	public bool keyCheck(buttonType button, Agent myAgent)
 	{
-		if (myAgent.isPlayer > 0 && myAgent.localPlayer && !myAgent.mainGUI.noInterfaceControl && !myAgent.mainGUI.noGameplayControl && !this.cantPressButtons && this.cantPressGameplayButtonsP[myAgent.isPlayer - 1] == 0 && this.cantPressGameplayButtonsPB[myAgent.isPlayer - 1] == 0)
+		if (myAgent.isPlayer > 0 && myAgent.localPlayer && !myAgent.mainGUI.noInterfaceControl && !myAgent.mainGUI.noGameplayControl && !this.cantPressButtons && this.cantPressGameplayButtonsP[myAgent.isPlayer - 1] == 0 && this.cantPressGameplayButtonsPB[myAgent.isPlayer - 1] == 0 && !myAgent.FellInHole())
 		{
 			int isPlayer = myAgent.isPlayer;
 			if (isPlayer == 0)

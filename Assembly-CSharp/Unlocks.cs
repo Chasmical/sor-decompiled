@@ -468,6 +468,7 @@ public class Unlocks : MonoBehaviour
 					binaryFormatter.Serialize(fileStream, unlockSaveData);
 					fileStream.Close();
 					File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
+					base.StartCoroutine(this.BackupGameUnlocks(text, saveSlotText, unlockSaveData));
 				}
 			}
 		}
@@ -475,6 +476,17 @@ public class Unlocks : MonoBehaviour
 		{
 			Debug.LogError("Couldn't save unlock data!");
 		}
+		yield break;
+	}
+
+	private IEnumerator BackupGameUnlocks(string myDataPath, string saveSlot, UnlockSaveData data)
+	{
+		yield return new WaitForSeconds(1f);
+		BinaryFormatter bf = new BinaryFormatter();
+		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
+		bf.Serialize(file, data);
+		file.Close();
+		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameUnlocks2.dat");
 		yield break;
 	}
 
@@ -541,7 +553,7 @@ public class Unlocks : MonoBehaviour
 		string text = "/CloudData/" + saveSlotText + "GameUnlocks.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks2.dat";
 		}
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
@@ -572,7 +584,7 @@ public class Unlocks : MonoBehaviour
 		string text = "/CloudData/" + saveSlotText + "GameUnlocks.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks2.dat";
 		}
 		this.gc.sessionDataBig.loadedUnlockData = true;
 		if (foundFile)
@@ -1022,6 +1034,8 @@ public class Unlocks : MonoBehaviour
 		unlock = new Unlock("RandomLevelThemes", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("MixedUpLevels", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoLimits", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("QuickGame", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);

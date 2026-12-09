@@ -312,7 +312,17 @@ public class Computer : ObjectReal
 						flag3 = true;
 					}
 				}
-				else if (objectReal6.objectName == "SecurityCam")
+				else if (objectReal6.objectName == "SwitchFloor")
+				{
+					SwitchFloor switchFloor = (SwitchFloor)objectReal6;
+					if ((!switchFloor.switchOn || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
+					{
+						this.buttons.Add("TurnOffSecuritySystem");
+						flag3 = false;
+						break;
+					}
+				}
+				else if (objectReal6.objectName == "SecurityCam" || objectReal6.objectName == "FireSpewer" || objectReal6.objectName == "Crusher" || objectReal6.objectName == "SawBlade" || objectReal6.objectName == "FlameGrate")
 				{
 					if ((objectReal6.functional || this.justTurnedOnSecuritySystem) && this.gc.levelType != "Tutorial" && !this.justTurnedOffSecuritySystem)
 					{

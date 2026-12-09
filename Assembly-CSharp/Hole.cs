@@ -287,6 +287,7 @@ public class Hole : PlayfieldObject
 					component.statusEffects.RemoveStatusEffect("Electrocuted");
 					this.agentsInHole++;
 					this.gc.audioHandler.Play(component, "FallInHole");
+					Debug.Log("Fell In Hole: " + component);
 					component.Say(string.Empty);
 					component.fellInHole = true;
 					component.fellInHoleLocal = true;

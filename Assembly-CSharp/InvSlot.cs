@@ -187,7 +187,6 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (this.gc.switchVersion)
 			{
 				this.toolbarArrowImage.sprite = this.gr.gui[53];
-				this.toolbarArrowImage.color = Color.white;
 			}
 		}
 		this.itemImage = base.gameObject.transform.Find("InvItemIcon").GetComponent<Image>();
@@ -1137,7 +1136,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable)
 				{
 					this.gc.playerAgent2.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-					if (this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP2"))
+					if (this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP2"))
 					{
 						this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2", -1, 0f);
 					}
@@ -1147,7 +1146,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable)
 					{
 						this.gc.playerAgent3.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-						if (this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP3"))
+						if (this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP3"))
 						{
 							this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3", -1, 0f);
 						}
@@ -1155,7 +1154,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable)
 					{
 						this.gc.playerAgent4.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
-						if (this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP4"))
+						if (this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP4"))
 						{
 							this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4", -1, 0f);
 						}
@@ -1233,17 +1232,17 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
-			if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP2"))
+			if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP2"))
 			{
 				this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2", -1, 0f);
 			}
 			if (this.gc.fourPlayerMode)
 			{
-				if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP3"))
+				if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP3"))
 				{
 					this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3", -1, 0f);
 				}
-				if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP4"))
+				if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMainCanvas.enabled && !this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.GetCurrentAnimatorStateInfo(0).IsName("SelectionBoxP4"))
 				{
 					this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4", -1, 0f);
 				}

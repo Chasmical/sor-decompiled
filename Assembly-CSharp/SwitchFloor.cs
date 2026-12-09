@@ -250,7 +250,7 @@ public class SwitchFloor : ObjectReal
 			this.tr.position = new Vector3(this.tr.position.x - (float)global::UnityEngine.Random.Range(0, this.stepCountW) * 0.64f, this.tr.position.y, this.tr.position.z);
 			this.SpawnTrap("E", text);
 		}
-		if (this.gc.levelTheme == 1)
+		if (this.gc.levelTheme == 1 || (this.gc.levelTheme == 2 && text == "Crusher"))
 		{
 			base.RemoveMe();
 		}

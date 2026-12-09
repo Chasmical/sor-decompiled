@@ -260,23 +260,30 @@ public class Turntables : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (!(myAction == "PlayBadMusic"))
+			if (!(myAction == "SpinRecords"))
 			{
-				if (!(myAction == "PlayBadMusic2"))
+				if (!(myAction == "PlayBadMusic"))
 				{
-					if (myAction == "PlayMayorEvidence")
+					if (!(myAction == "PlayBadMusic2"))
 					{
-						this.PlayMayorEvidence();
+						if (myAction == "PlayMayorEvidence")
+						{
+							this.PlayMayorEvidence();
+						}
+					}
+					else
+					{
+						this.PlayBadMusic2();
 					}
 				}
 				else
 				{
-					this.PlayBadMusic2();
+					this.PlayBadMusic();
 				}
 			}
 			else
 			{
-				this.PlayBadMusic();
+				this.SpinRecords();
 			}
 		}
 		this.noMoreObjectActions = false;
@@ -289,7 +296,7 @@ public class Turntables : ObjectReal
 			this.interactingAgent.SayDialogue("SpeakersBusted");
 			base.StopInteraction();
 		}
-		else
+		else if (this.gc.serverPlayer)
 		{
 			this.agentsSpun.Add(this.interactingAgent);
 			if (this.gc.percentChance(this.FindSpinRecordsPercentage(true)))
@@ -330,6 +337,12 @@ public class Turntables : ObjectReal
 				}
 				base.StopInteraction();
 			}
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SpinRecords");
+			this.agentsSpun.Add(this.interactingAgent);
+			base.StopInteraction();
 		}
 	}
 

@@ -323,7 +323,7 @@ public class ATMMachine : ObjectReal
 
 	public void PutMoneyTowardHome()
 	{
-		if (this.interactingAgent.oma.bigQuestObjectCount >= 100)
+		if (this.interactingAgent.oma.bigQuestObjectCount >= 100 && !this.gc.challenges.Contains("NoLimits"))
 		{
 			this.interactingAgent.SayDialogue("CantPutMoreMoneyTowardHome");
 		}

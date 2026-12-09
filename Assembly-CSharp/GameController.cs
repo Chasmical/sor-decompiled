@@ -1221,104 +1221,15 @@ public class GameController : MonoBehaviour
 						Debug.LogError("Couldn't Create Streets of Rogue directory");
 					}
 				}
-				if (!Directory.Exists(text4 + text2 + "BackupData/"))
+				if (!Directory.Exists(text4 + text2 + "BackupData/") && !Directory.Exists(text4 + text2 + "CloudData/"))
 				{
-					if (Directory.Exists(text3) && File.Exists(text3 + "/TechSettings.dat"))
+					try
 					{
-						try
-						{
-							File.Copy(text3 + "/TechSettings.dat", text4 + text2 + "TechSettings.dat");
-						}
-						catch
-						{
-						}
+						Directory.CreateDirectory(text4 + text2 + "CloudData/");
 					}
-					if (!Directory.Exists(text4 + text2 + "CloudData/"))
+					catch
 					{
-						try
-						{
-							Directory.CreateDirectory(text4 + text2 + "CloudData/");
-						}
-						catch
-						{
-							Debug.LogError("Couldn't Create CloudData directory");
-						}
-					}
-					if (Directory.Exists(text3 + "/CloudData/"))
-					{
-						if (File.Exists(text3 + "/CloudData/GameSettings.dat"))
-						{
-							try
-							{
-								File.Copy(text3 + "/CloudData/GameSettings.dat", text4 + text2 + "CloudData/GameSettings.dat");
-							}
-							catch
-							{
-							}
-						}
-						if (File.Exists(text3 + "/CloudData/GameUnlocks.dat"))
-						{
-							try
-							{
-								File.Copy(text3 + "/CloudData/GameUnlocks.dat", text4 + text2 + "CloudData/GameUnlocks.dat");
-							}
-							catch
-							{
-							}
-						}
-						if (File.Exists(text3 + "/CloudData/SavedGame.dat"))
-						{
-							try
-							{
-								File.Copy(text3 + "/CloudData/SavedGame.dat", text4 + text2 + "CloudData/SavedGame.dat");
-							}
-							catch
-							{
-							}
-						}
-					}
-					if (Directory.Exists(text4 + text2 + "Characters/"))
-					{
-						DirectoryInfo directoryInfo = new DirectoryInfo(text4 + text2 + "Characters/");
-						DirectoryInfo[] directories = directoryInfo.GetDirectories();
-						for (int j = 0; j < directories.Length; j++)
-						{
-							if (File.Exists(string.Concat(new string[]
-							{
-								text4,
-								text2,
-								"Characters/",
-								directories[j].Name,
-								"/",
-								directories[j].Name,
-								".dat"
-							})))
-							{
-								try
-								{
-									File.Copy(string.Concat(new string[]
-									{
-										text4,
-										text2,
-										"Characters/",
-										directories[j].Name,
-										"/",
-										directories[j].Name,
-										".dat"
-									}), string.Concat(new string[]
-									{
-										text4,
-										text2,
-										"Characters/",
-										directories[j].Name,
-										".dat"
-									}));
-								}
-								catch
-								{
-								}
-							}
-						}
+						Debug.LogError("Couldn't Create CloudData directory");
 					}
 				}
 				if (!Directory.Exists(text4 + text2 + "BackupData/"))
@@ -1330,37 +1241,6 @@ public class GameController : MonoBehaviour
 					catch
 					{
 						Debug.LogError("Couldn't Create BackupData directory");
-					}
-				}
-				if (!Directory.Exists(text4 + text2 + "Characters/"))
-				{
-					try
-					{
-						Directory.CreateDirectory(text4 + text2 + "Characters/");
-						if (!this.macVersion)
-						{
-							if (!this.linuxVersion)
-							{
-								goto IL_1489;
-							}
-						}
-						try
-						{
-							DirectoryInfo directoryInfo2 = new DirectoryInfo(text3 + "/Characters/");
-							FileInfo[] files = directoryInfo2.GetFiles();
-							for (int k = 0; k < files.Length; k++)
-							{
-								File.Copy(text3 + "/Characters/" + files[k].Name, text4 + text2 + "Characters/" + files[k].Name);
-							}
-						}
-						catch
-						{
-						}
-						IL_1489:;
-					}
-					catch
-					{
-						Debug.LogError("Couldn't Create Characters directory");
 					}
 				}
 			}

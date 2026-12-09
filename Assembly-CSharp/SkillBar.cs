@@ -264,6 +264,7 @@ public class SkillBar : MonoBehaviour
 		else
 		{
 			this.animator.enabled = false;
+			this.skillBarDynamicText.text = string.Empty;
 		}
 	}
 

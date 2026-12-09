@@ -131,6 +131,12 @@ public class ScrollingMenu : MonoBehaviour
 
 	public int curSelectedButtonNum;
 
+	public int curSelectedChildFreeItems;
+
+	public bool setInitialSelectedChildFreeItems;
+
+	public float scrollBarFreeItems;
+
 	public int twitchButtonNum;
 
 	public bool twitchCountdownOn;
@@ -225,6 +231,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.scrollBarDetails = this.tr.Find("ScrollbarDetails").GetComponent<Scrollbar>();
 			this.controlInstructions = this.tr.Find("ControlInstructions").gameObject;
 		}
+		this.scrollBarFreeItems = 1f;
 		this.details = this.tr.Find("Details").gameObject;
 		this.detailsTitle = this.details.transform.Find("DetailsTitle").GetComponent<Text>();
 		this.detailsText = this.details.transform.Find("DetailsText").GetComponent<Text>();
@@ -1246,6 +1253,10 @@ public class ScrollingMenu : MonoBehaviour
 
 	public IEnumerator MakeButtonsVisible()
 	{
+		if (this.menuType == "FreeItems")
+		{
+			this.setInitialSelectedChildFreeItems = false;
+		}
 		yield return null;
 		foreach (ButtonData buttonData in this.buttonsData)
 		{
@@ -1259,6 +1270,19 @@ public class ScrollingMenu : MonoBehaviour
 		{
 		}
 		this.scrollBar.value = 1f;
+		if (this.menuType == "FreeItems")
+		{
+			this.agent.mainGUI.curSelectedChild = this.curSelectedChildFreeItems;
+			if (this.agent.controllerType == "Gamepad")
+			{
+				this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)this.curSelectedChildFreeItems - (this.numButtonsOnScreen / 2f - 1f));
+			}
+			else
+			{
+				this.scrollBar.value = this.scrollBarFreeItems;
+			}
+			this.curSelectedButtonNum = this.curSelectedChildFreeItems;
+		}
 		yield return null;
 		this.scrollBar.value = 1f;
 		int myPos = this.scrollerController.myScroller.StartCellViewIndex;
@@ -1266,6 +1290,28 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(myPos).GetComponent<Selectable>();
 			this.agent.mainGUI.curSelectedChild = 0;
+		}
+		if (this.menuType == "FreeItems")
+		{
+			this.agent.mainGUI.curSelectedChild = this.curSelectedChildFreeItems;
+			if (this.agent.controllerType == "Gamepad")
+			{
+				this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)this.curSelectedChildFreeItems - (this.numButtonsOnScreen / 2f - 1f));
+				try
+				{
+					this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(this.curSelectedChildFreeItems).GetComponent<Selectable>();
+				}
+				catch
+				{
+					Debug.LogError("FreeItems Selection Error");
+				}
+			}
+			else
+			{
+				this.scrollBar.value = this.scrollBarFreeItems;
+			}
+			this.curSelectedButtonNum = this.curSelectedChildFreeItems;
+			this.setInitialSelectedChildFreeItems = true;
 		}
 		this.refreshing = false;
 		yield break;
@@ -1378,7 +1424,7 @@ public class ScrollingMenu : MonoBehaviour
 						for (int i = 0; i < this.gc.sessionDataBig.unlocks.Count; i++)
 						{
 							Unlock unlock2 = this.gc.sessionDataBig.unlocks[i];
-							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num5 && unlock2.specialAbilities[0] == specialAbility)
+							if (unlock2.specialAbilities.Count != 0 && unlock2.cost3 == num5 && unlock2.specialAbilities[0] == specialAbility && !this.agent.oma.superSpecialAbility)
 							{
 								list2.Add(unlock2);
 								flag2 = true;
@@ -1388,7 +1434,7 @@ public class ScrollingMenu : MonoBehaviour
 								for (int j = 0; j < unlock2.leadingTraits.Count; j++)
 								{
 									string text3 = unlock2.leadingTraits[j];
-									if (this.agent.statusEffects.hasTrait(text3))
+									if (this.agent.statusEffects.hasTrait(text3) && !this.agent.oma.superSpecialAbility)
 									{
 										list2.Add(unlock2);
 										flag2 = true;
@@ -2464,7 +2510,7 @@ public class ScrollingMenu : MonoBehaviour
 			for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
 			{
 				Unlock unlock = this.gc.sessionDataBig.unlocks[j];
-				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.cost3 < 0 && unlock.cost3 > -5 && !unlock.cantLose)
+				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.cost3 < 0 && (unlock.cost3 > -5 || this.gc.challenges.Contains("NoLimits")) && (!unlock.cantLose || this.gc.challenges.Contains("NoLimits")))
 				{
 					this.customTraitList.Add(unlock);
 				}
@@ -2558,6 +2604,11 @@ public class ScrollingMenu : MonoBehaviour
 		if (this.menuType == "Items" || this.menuType == "Loadouts" || this.menuType == "TraitUnlocks")
 		{
 			this.gc.nuggetDisplay.gameObject.SetActive(true);
+		}
+		if (this.menuType == "FreeItems")
+		{
+			this.scrollBarFreeItems = this.scrollBar.value;
+			this.setInitialSelectedChildFreeItems = false;
 		}
 	}
 
@@ -3862,6 +3913,10 @@ public class ScrollingMenu : MonoBehaviour
 			}
 		}
 		this.curSelectedButtonNum = myButton.scrollingButtonNum;
+		if (this.menuType == "FreeItems" && this.setInitialSelectedChildFreeItems)
+		{
+			this.curSelectedChildFreeItems = myButton.scrollingButtonNum;
+		}
 		this.curSelectedButton = myButton;
 		if (this.agent.controllerType == "Gamepad")
 		{
@@ -4159,7 +4214,14 @@ public class ScrollingMenu : MonoBehaviour
 								this.refreshing = true;
 								this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
 								yield return null;
-								this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+								try
+								{
+									this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+								}
+								catch
+								{
+									Debug.LogError("ScrollingMenu PageDown Error");
+								}
 								this.refreshing = false;
 							}
 							this.agent.mainGUI.curSelectedChild = newButtonNum;
@@ -4172,7 +4234,14 @@ public class ScrollingMenu : MonoBehaviour
 								this.refreshing = true;
 								this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
 								yield return null;
-								this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+								try
+								{
+									this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+								}
+								catch
+								{
+									Debug.LogError("ScrollingMenu PageUp Error");
+								}
 								this.refreshing = false;
 							}
 							this.agent.mainGUI.curSelectedChild = newButtonNum2;
@@ -4210,7 +4279,14 @@ public class ScrollingMenu : MonoBehaviour
 											this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum3 - (this.numButtonsOnScreen / 2f - 1f));
 										}
 										yield return null;
-										this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+										try
+										{
+											this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+										}
+										catch
+										{
+											Debug.LogError("ScrollingMenu PageDown Error");
+										}
 										this.refreshing = false;
 									}
 									this.agent.mainGUI.curSelectedChild = newButtonNum3;
@@ -4226,7 +4302,14 @@ public class ScrollingMenu : MonoBehaviour
 											this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum4 - (this.numButtonsOnScreen / 2f - 1f));
 										}
 										yield return null;
-										this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+										try
+										{
+											this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+										}
+										catch
+										{
+											Debug.LogError("ScrollingMenu PageUp Error");
+										}
 										this.refreshing = false;
 									}
 									this.agent.mainGUI.curSelectedChild = newButtonNum4;

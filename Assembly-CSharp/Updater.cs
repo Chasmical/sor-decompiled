@@ -466,6 +466,11 @@ public class Updater : MonoBehaviour
 				{
 					agent.TickEndDamage();
 				}
+				if (agent.useQuickEscapeTeleporter)
+				{
+					agent.statusEffects.UseQuickEscapeTeleporter(true);
+					agent.useQuickEscapeTeleporter = false;
+				}
 				if (agent.brain.active || agent.dead || agent.frozen || agent.agentHitboxScript.mustRefresh || !this.gc.serverPlayer)
 				{
 					agent.AgentLateUpdate();

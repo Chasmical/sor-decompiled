@@ -43,13 +43,13 @@ public class InvDatabase : MonoBehaviour
 
 	public bool usableItemListCreated;
 
-	public int playerInvSlots = 20;
+	public int playerInvSlots;
 
 	public int toolbarSlots;
 
-	public int npcInvSlots = 5;
+	public int npcInvSlots;
 
-	public int chestInvSlots = 3;
+	public int chestInvSlots;
 
 	public InvItem equippedWeapon;
 
@@ -191,6 +191,10 @@ public class InvDatabase : MonoBehaviour
 		this.money.invItemName = "Money";
 		this.money.SetupDetails(false);
 		this.tempSlot = new InvItem();
+		this.playerInvSlots = 20;
+		this.toolbarSlots = 5;
+		this.npcInvSlots = 5;
+		this.chestInvSlots = 3;
 	}
 
 	public void RecycleAwake()
@@ -1087,6 +1091,11 @@ public class InvDatabase : MonoBehaviour
 						if (agent.agentName == "Vampire")
 						{
 							text = "RefrigeratorVampire" + itemNum;
+							break;
+						}
+						if (agent.agentName == "Gorilla")
+						{
+							text = "RefrigeratorGorilla" + itemNum;
 							break;
 						}
 					}

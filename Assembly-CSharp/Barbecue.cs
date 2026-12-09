@@ -203,7 +203,7 @@ public class Barbecue : ObjectReal
 	{
 		InvItem invItem = this.interactingAgent.inventory.FindItem("Fud");
 		int num = invItem.invItemCount;
-		if (num >= this.fudGrilled)
+		if (!this.gc.challenges.Contains("NoLimits") && num >= this.fudGrilled)
 		{
 			num = this.fudGrilled;
 		}
@@ -224,18 +224,21 @@ public class Barbecue : ObjectReal
 
 	public void GrilledFudAfter(int myCount)
 	{
-		if (this.gc.serverPlayer)
+		if (!this.gc.challenges.Contains("NoLimits"))
 		{
-			this.fudGrilled -= myCount;
-			if (this.fudGrilled <= 0)
+			if (this.gc.serverPlayer)
 			{
-				this.burntOut = true;
-				this.StopFireInObject(null);
+				this.fudGrilled -= myCount;
+				if (this.fudGrilled <= 0)
+				{
+					this.burntOut = true;
+					this.StopFireInObject(null);
+				}
 			}
-		}
-		else
-		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "GrilledFudAfter", (float)myCount);
+			else
+			{
+				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "GrilledFudAfter", (float)myCount);
+			}
 		}
 	}
 

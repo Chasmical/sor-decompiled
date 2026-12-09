@@ -1123,17 +1123,24 @@ public class Relationships : MonoBehaviour
 
 	public void CopySpecialInvDatabase(Agent otherAgent)
 	{
-		if (this.agent.specialInvDatabase != null && otherAgent.specialInvDatabase != null)
+		try
 		{
-			if (!this.agent.specialInvDatabase.createdInventory)
+			if (this.agent.specialInvDatabase != null && otherAgent.specialInvDatabase != null)
 			{
-				this.agent.specialInvDatabase.CreateInventory();
+				if (!this.agent.specialInvDatabase.createdInventory)
+				{
+					this.agent.specialInvDatabase.CreateInventory();
+				}
+				for (int i = 0; i < otherAgent.specialInvDatabase.InvItemList.Count; i++)
+				{
+					this.agent.specialInvDatabase.InvItemList[i] = otherAgent.specialInvDatabase.InvItemList[i];
+				}
+				this.agent.specialInvDatabase.filledSpecialInv = true;
 			}
-			for (int i = 0; i < otherAgent.specialInvDatabase.InvItemList.Count; i++)
-			{
-				this.agent.specialInvDatabase.InvItemList[i] = otherAgent.specialInvDatabase.InvItemList[i];
-			}
-			this.agent.specialInvDatabase.filledSpecialInv = true;
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "CopySpecialInvDatabase Error: ", this.agent, " - ", otherAgent }));
 		}
 	}
 
@@ -1148,34 +1155,41 @@ public class Relationships : MonoBehaviour
 		{
 			foreach (Relationship relationship in this.RelList)
 			{
-				if (relationship.agent.agentID == otherAgent.agentID)
+				try
 				{
-					if (newRel == "Hateful" && (this.agent.zombified || this.agent.agentName == "Zombie") && (otherAgent.zombified || otherAgent.agentName == "Zombie"))
+					if (relationship.agent.agentID == otherAgent.agentID)
 					{
+						if (newRel == "Hateful" && (this.agent.zombified || this.agent.agentName == "Zombie") && (otherAgent.zombified || otherAgent.agentName == "Zombie"))
+						{
+							break;
+						}
+						this.agent.objectMult.SetRel(otherAgent, newRel);
+						if (otherAgent.isPlayer > 0 && newRel == "Hateful" && relationship.relType != newRel && this.gc.loadComplete && !relationship.didHostile && !this.agent.dead)
+						{
+							this.gc.stats.AddToStat(otherAgent, "Hostiled", 1);
+							relationship.didHostile = true;
+						}
+						if (otherAgent.isPlayer > 0 && (newRel == "Hateful" || newRel == "Annoyed") && (relationship.relType != newRel || relationship.initialRelType == newRel) && this.gc.loadComplete && !relationship.didAnger && !this.agent.enraged)
+						{
+							this.AddToAngerStat(otherAgent, relationship);
+						}
+						if (newRel == "Hateful" && relationship.relType != newRel)
+						{
+							this.gc.tileInfo.DirtyWalls();
+							relationship.secretHate = false;
+						}
+						if ((newRel == "Hateful" || newRel == "Annoyed") && this.agent.interactingAgent == otherAgent && !otherAgent.interactionHelper.interactingFar)
+						{
+							this.agent.StopInteraction();
+						}
+						relationship.SetRelType(newRel);
+						this.CancelJob(otherAgent, newRel);
 						break;
 					}
-					this.agent.objectMult.SetRel(otherAgent, newRel);
-					if (otherAgent.isPlayer > 0 && newRel == "Hateful" && relationship.relType != newRel && this.gc.loadComplete && !relationship.didHostile && !this.agent.dead)
-					{
-						this.gc.stats.AddToStat(otherAgent, "Hostiled", 1);
-						relationship.didHostile = true;
-					}
-					if (otherAgent.isPlayer > 0 && (newRel == "Hateful" || newRel == "Annoyed") && (relationship.relType != newRel || relationship.initialRelType == newRel) && this.gc.loadComplete && !relationship.didAnger && !this.agent.enraged)
-					{
-						this.AddToAngerStat(otherAgent, relationship);
-					}
-					if (newRel == "Hateful" && relationship.relType != newRel)
-					{
-						this.gc.tileInfo.DirtyWalls();
-						relationship.secretHate = false;
-					}
-					if ((newRel == "Hateful" || newRel == "Annoyed") && this.agent.interactingAgent == otherAgent && !otherAgent.interactionHelper.interactingFar)
-					{
-						this.agent.StopInteraction();
-					}
-					relationship.SetRelType(newRel);
-					this.CancelJob(otherAgent, newRel);
-					break;
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[] { "SetRel Error: ", this.agent, " - ", otherAgent }));
 				}
 			}
 		}
@@ -2058,7 +2072,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
-		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned && !otherAgent.noRandomPeopleAligned)
+		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned && !otherAgent.noRandomPeopleAligned && !this.agent.wasPossessing)
 		{
 			otherAgent.choseRandomAligned = true;
 			int num = 7;

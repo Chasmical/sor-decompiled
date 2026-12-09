@@ -57,6 +57,10 @@ public class CloneMachine : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		this.itemLimit = 3;
+		if (this.gc.challenges.Contains("NoLimits"))
+		{
+			this.itemLimit = 999999;
+		}
 	}
 
 	public override void RevertAllVars()

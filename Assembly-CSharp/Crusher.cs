@@ -685,7 +685,7 @@ public class Crusher : ObjectReal
 						{
 							return;
 						}
-						if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.hologram && agent.movement.HasLOSObject360(this))
+						if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.hologram && agent.movement.HasLOSObject360(this) && this.gc.tileInfo.IsIndoors(agent.tr.position))
 						{
 							this.gc.audioHandler.Play(this, "PushTrapHit");
 							agent.Damage(this);

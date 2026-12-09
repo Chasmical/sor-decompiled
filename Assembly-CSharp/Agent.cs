@@ -607,6 +607,10 @@ public class Agent : PlayfieldObject
 
 	public bool trippedLocal;
 
+	public bool didShopDrops;
+
+	public bool useQuickEscapeTeleporter;
+
 	public int stunLocked;
 
 	public int lightBrightnessTiming;
@@ -616,6 +620,8 @@ public class Agent : PlayfieldObject
 	public int researchedAmount;
 
 	public bool researchedFully;
+
+	public bool researchedStatusEffect;
 
 	public int needArsonist;
 
@@ -660,6 +666,8 @@ public class Agent : PlayfieldObject
 	public Agent zombieSpiritAgent;
 
 	public bool hasProtector;
+
+	public int spawnedSupercops;
 
 	public Agent protectingAgent;
 
@@ -1741,11 +1749,14 @@ public class Agent : PlayfieldObject
 		this.updateNetworkVisibilityPlayer = true;
 		this.noRandomPeopleAligned = false;
 		this.usedAlarmButton = false;
+		this.didShopDrops = false;
+		this.useQuickEscapeTeleporter = false;
 		this.stunLocked = 0;
 		this.lightBrightnessTiming = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
 		this.researchedFully = false;
+		this.researchedStatusEffect = false;
 		this.needArsonist = 0;
 		this.needArsonistTime = 0f;
 		this.arsonistAppearance = 0f;
@@ -1769,6 +1780,7 @@ public class Agent : PlayfieldObject
 		this.quitOnLevel = 0;
 		this.zombieSpiritAgent = null;
 		this.hasProtector = false;
+		this.spawnedSupercops = 0;
 		this.protectingAgent = null;
 		this.zombieReaction = string.Empty;
 		this.timeSinceSpawn = 0f;
@@ -4862,6 +4874,7 @@ public class Agent : PlayfieldObject
 				this.modGunSkill = 0;
 				this.modToughness = 3;
 				this.modVigilant = 0;
+				this.modLeashes = 99;
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Weapons");
 				this.AddDesire("Drugs");
@@ -7526,7 +7539,7 @@ public class Agent : PlayfieldObject
 						if (agent.employer == this)
 						{
 							flag = true;
-							if (agent.mostRecentGoalCode == goalType.DoJob && this.jobCode != jobType.None)
+							if (agent.mostRecentGoalCode == goalType.DoJob && agent.jobCode != jobType.None)
 							{
 								flag = false;
 							}
@@ -7700,32 +7713,35 @@ public class Agent : PlayfieldObject
 		{
 			yield return new WaitForSeconds(0.7f);
 		}
-		this.TeleportReturnEffects(pos);
-		if (this.isPlayer > 0 && this.localPlayer)
+		if (!this.finishedLevel)
 		{
-			this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
-			this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
-		}
-		base.StartCoroutine(this.TeleportEndFailSafe());
-		if (this.localPlayer)
-		{
-			if (this.isPlayer == 1 && !this.teleporting)
+			this.TeleportReturnEffects(pos);
+			if (this.isPlayer > 0 && this.localPlayer)
 			{
-				yield return new WaitForSeconds(2f);
-				this.gc.mainGUI.HideMinimap(true);
+				this.gc.playerControl.SetCantPressGameplayButtons("Teleport", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Jump", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("FellInHole", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Charge", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Bite", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Frozen", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Electrocuted", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("Dizzy", 0, this.isPlayer - 1);
+				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, this.isPlayer - 1);
 			}
-			else if (this.isPlayer == 2 && !this.teleporting && (this.gc.playerAgent.dead || this.gc.playerAgent.ghost) && !this.gc.playerAgent.teleporting)
+			base.StartCoroutine(this.TeleportEndFailSafe());
+			if (this.localPlayer)
 			{
-				yield return new WaitForSeconds(2f);
-				this.gc.mainGUI.HideMinimap(true);
+				if (this.isPlayer == 1 && !this.teleporting)
+				{
+					yield return new WaitForSeconds(2f);
+					this.gc.mainGUI.HideMinimap(true);
+				}
+				else if (this.isPlayer == 2 && !this.teleporting && (this.gc.playerAgent.dead || this.gc.playerAgent.ghost) && !this.gc.playerAgent.teleporting)
+				{
+					yield return new WaitForSeconds(2f);
+					this.gc.mainGUI.HideMinimap(true);
+				}
 			}
 		}
 		yield break;
@@ -9863,7 +9879,7 @@ public class Agent : PlayfieldObject
 		{
 			myHole.agentsInHole--;
 		}
-		if (this.isPlayer > 0)
+		if (this.isPlayer > 0 && !this.finishedLevel)
 		{
 			if (this.health > 0f)
 			{
@@ -10220,7 +10236,7 @@ public class Agent : PlayfieldObject
 						{
 							Agent agent = this.gc.activeBrainAgentList[i];
 							relStatus relCode = agent.relationships.GetRelCode(this);
-							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.oma.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.oma.hidden && !agent.arsonist && !agent.oma.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.upperCrusty && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && (!this.localPlayer || agent.onCamera) && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
+							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.oma.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.oma.hidden && !agent.arsonist && !agent.oma.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && (!this.localPlayer || agent.onCamera) && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
 							{
 								list.Add(agent);
 							}
@@ -10232,6 +10248,7 @@ public class Agent : PlayfieldObject
 							agent2.arsonist = true;
 							this.needArsonist++;
 							this.arsonistAppearance = (float)global::UnityEngine.Random.Range(30, 90);
+							agent2.mustFlee = false;
 							this.oma.NetworkbigQuestTarget1 = "x";
 							if (!this.gc.quests.bigQuestObjectList.Contains(agent2))
 							{

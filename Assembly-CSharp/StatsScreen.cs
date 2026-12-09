@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class StatsScreen : MonoBehaviour
+public class StatsScreen : MonoBehaviour, IScrollHandler, IEventSystemHandler
 {
 	private GameController gc;
 
@@ -299,11 +300,11 @@ public class StatsScreen : MonoBehaviour
 		bool flag = this.gc.challenges.Contains("QuickGame");
 		bool flag2 = false;
 		bool flag3 = false;
-		if (this.gc.quests.CanHaveBigQuest(this.agent.agentName))
+		if (this.gc.quests.CanHaveBigQuest(this.agent))
 		{
 			if (this.gc.quests.BigQuestBasedOnTotal(this.agent))
 			{
-				if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent) && this.agent.health > 0f)
+				if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent) && this.agent.health > 0f && (!(this.agent.bigQuest == "Firefighter") || this.agent.needArsonist > 1))
 				{
 					this.agent.skillPoints.AddPoints("BigQuestBonusFloor");
 				}
@@ -1479,6 +1480,11 @@ public class StatsScreen : MonoBehaviour
 			this.gc.loadLevel.StartCoroutine(this.gc.loadLevel.WaitForEveryoneToFinishLevel());
 		}
 		yield break;
+	}
+
+	public void OnScroll(PointerEventData eventData)
+	{
+		this.DoScroll(eventData.scrollDelta.y);
 	}
 
 	public void DoScroll(float scrollDelta)

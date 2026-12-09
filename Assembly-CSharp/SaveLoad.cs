@@ -269,6 +269,7 @@ public class SaveLoad : MonoBehaviour
 					binaryFormatter.Serialize(fileStream, settingsSaveData);
 					fileStream.Close();
 					File.Replace(myDataPath + "/CloudData/Temp.dat", myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat", myDataPath + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
+					base.StartCoroutine(this.BackupGameSettings(myDataPath, saveSlotText, settingsSaveData));
 				}
 			}
 			catch
@@ -276,6 +277,17 @@ public class SaveLoad : MonoBehaviour
 				Debug.LogError("Couldn't save settings data!");
 			}
 		}
+		yield break;
+	}
+
+	private IEnumerator BackupGameSettings(string myDataPath, string saveSlot, SettingsSaveData data)
+	{
+		yield return new WaitForSeconds(1f);
+		BinaryFormatter bf = new BinaryFormatter();
+		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
+		bf.Serialize(file, data);
+		file.Close();
+		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings.dat", myDataPath + "/BackupData/" + saveSlot + "BackupGameSettings2.dat");
 		yield break;
 	}
 
@@ -338,12 +350,24 @@ public class SaveLoad : MonoBehaviour
 				binaryFormatter.Serialize(fileStream, techSettingsSaveData);
 				fileStream.Close();
 				File.Replace(text + "/Temp.dat", text + "/TechSettings.dat", text + "/BackupData/BackupTechSettings.dat");
+				base.StartCoroutine(this.BackupTechSettings(text, techSettingsSaveData));
 			}
 		}
 		catch
 		{
 			Debug.LogError("Couldn't save tech settings data!");
 		}
+		yield break;
+	}
+
+	private IEnumerator BackupTechSettings(string myDataPath, TechSettingsSaveData data)
+	{
+		yield return new WaitForSeconds(1f);
+		BinaryFormatter bf = new BinaryFormatter();
+		FileStream file = File.Create(myDataPath + "/BackupData/Temp.dat");
+		bf.Serialize(file, data);
+		file.Close();
+		File.Replace(myDataPath + "/BackupData/Temp.dat", myDataPath + "/BackupData/BackupTechSettings.dat", myDataPath + "/BackupData/BackupTechSettings2.dat");
 		yield break;
 	}
 
@@ -354,7 +378,7 @@ public class SaveLoad : MonoBehaviour
 		string text = "/CloudData/" + saveSlotText + "GameSettings.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/" + saveSlotText + "BackupGameSettings.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameSettings2.dat";
 		}
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
@@ -385,7 +409,7 @@ public class SaveLoad : MonoBehaviour
 		string text = "/CloudData/" + saveSlotText + "GameSettings.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/" + saveSlotText + "BackupGameSettings.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameSettings2.dat";
 		}
 		this.loadedSettings = true;
 		if (foundFile)
@@ -506,7 +530,7 @@ public class SaveLoad : MonoBehaviour
 		string text = "/TechSettings.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/BackupTechSettings.dat";
+			text = "/BackupData/BackupTechSettings2.dat";
 		}
 		if (this.gc.consoleVersion && !this.gc.fakeConsole)
 		{
@@ -536,7 +560,7 @@ public class SaveLoad : MonoBehaviour
 		string text = "/TechSettings.dat";
 		if (secondTry)
 		{
-			text = "/BackupData/BackupTechSettings.dat";
+			text = "/BackupData/BackupTechSettings2.dat";
 		}
 		this.loadedTechSettings = true;
 		if (foundFile)

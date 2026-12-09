@@ -733,7 +733,7 @@ public class ItemFunctions
 			{
 				if (keyValuePair.Value.invItem.tiedToItemCode == item.tiedToItemCode && item.tiedToItemCode != 0)
 				{
-					if (agent.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
+					if (agent.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent.oma.superSpecialAbility && agent.agentName == "Slavemaster"))
 					{
 						this.gc.spawnerMain.SpawnExplosion(agent, keyValuePair.Value.tr.position, "Big", true, -1, false, true);
 					}
@@ -791,7 +791,7 @@ public class ItemFunctions
 							{
 								this.gc.agentList[num17].statusEffects.ChangeHealth(-200f);
 							}
-							if (agent.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
+							if (agent.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent.oma.superSpecialAbility && agent.agentName == "Slavemaster"))
 							{
 								this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num17].tr.position, "Big", true, -1, false, true);
 							}
@@ -1166,7 +1166,7 @@ public class ItemFunctions
 					{
 						agent.statusEffects.ChangeHealth(-200f);
 						bool flag = false;
-						if (agent2 != null && agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
+						if (agent2 != null && (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster")))
 						{
 							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
 							flag = true;
@@ -1176,7 +1176,7 @@ public class ItemFunctions
 							this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", true, -1, false, true);
 						}
 					}
-					else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
+					else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
 					{
 						this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
 					}
@@ -1650,7 +1650,6 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.SubtractFromItemCount(invItem5, 1);
 					}
-					agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("FoodProcessor"), 1);
 					if (item.invItemCount <= 0)
 					{
 						agent.mainGUI.invInterface.HideDraggedItem();
@@ -1718,7 +1717,6 @@ public class ItemFunctions
 						{
 							agent.agentInvDatabase.SubtractFromItemCount(invItem8, 1);
 						}
-						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AmmoProcessor"), 1);
 						if (item.invItemCount <= 0)
 						{
 							agent.mainGUI.invInterface.HideDraggedItem();
