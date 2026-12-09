@@ -2382,7 +2382,7 @@ public class CharacterSelect : MonoBehaviour
 	{
 		bool flag = true;
 		bool flag2 = false;
-		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40] != null)
+		if (this.gc.multiplayerMode && !this.gc.sessionDataBig.passwordProtection && this.selectedInvSlot[0].slotNumber >= 40 && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40] != null)
 		{
 			flag2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40].exceededPoints;
 		}

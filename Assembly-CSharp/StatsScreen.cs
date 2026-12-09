@@ -224,6 +224,14 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.gc.unlocks.DoUnlock("CompleteLevel3", "Extra");
 		}
+		if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level4Ready)
+		{
+			this.gc.unlocks.DoUnlock("CompleteLevel4", "Extra");
+		}
+		if (this.gc.sessionDataBig.curLevelEndless == 15 && this.gc.level5Ready)
+		{
+			this.gc.unlocks.DoUnlock("CompleteLevel5", "Extra");
+		}
 		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 		if (flag && this.gc.stats.hostiled[agentNum] == 0)
 		{
@@ -248,8 +256,16 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
 			}
+			if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready)
+			{
+				this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", this.agent.agentName);
+			}
+			if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready)
+			{
+				this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
+			}
 		}
-		if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.challenges.Contains("TimeLimit"))
+		if (((!this.gc.level4Ready && this.gc.sessionDataBig.curLevelEndless == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevelEndless == 12)) && this.gc.challenges.Contains("TimeLimit"))
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}

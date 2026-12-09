@@ -993,6 +993,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Likeable");
 		unlock6.cancellations.Add("Suspicious");
 		unlock6.cancellations.Add("NoFollowers");
+		unlock6.cancellations.Add("MoreFollowers");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Likeable", "Trait", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);

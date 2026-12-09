@@ -719,7 +719,7 @@ public class LoadLevel : MonoBehaviour
 				num5++;
 			}
 		}
-		if (this.gc.levelTheme == 1 && this.gc.staticChunk == string.Empty)
+		if ((this.gc.levelTheme == 1 || this.gc.levelTheme == 3) && this.gc.staticChunk == string.Empty)
 		{
 			this.gc.tileInfo.PlaceTracks();
 		}
@@ -2191,7 +2191,7 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 				bool flag10 = false;
-				if (this.gc.levelTheme == 1)
+				if (this.gc.levelTheme == 1 || this.gc.levelTheme == 3 || this.gc.levelTheme == 4)
 				{
 					flag10 = true;
 				}
@@ -2595,6 +2595,10 @@ public class LoadLevel : MonoBehaviour
 							if (this.gc.levelTheme == 2)
 							{
 								text7 = this.gc.rnd.RandomSelect("ParkAgent", "Agents");
+							}
+							if (this.gc.levelTheme == 3)
+							{
+								text7 = this.gc.Choose<string>("Hobo", "UpperCruster", new string[0]);
 							}
 							Agent agent2 = this.gc.spawnerMain.SpawnAgent(vector21, null, text7);
 							agent2.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
@@ -3171,6 +3175,36 @@ public class LoadLevel : MonoBehaviour
 				else if (this.gc.sessionDataBig.curLevel == 9 || (this.gc.debugMode && this.gc.sessionDataBig.curLevel == 3))
 				{
 					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(92, 56, 99, byte.MaxValue);
+				}
+				break;
+			case 3:
+				RenderSettings.ambientLight = new Color32(byte.MaxValue, 240, byte.MaxValue, byte.MaxValue);
+				if (this.gc.sessionDataBig.curLevel <= 10)
+				{
+					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(45, 42, 45, byte.MaxValue);
+				}
+				else if (this.gc.sessionDataBig.curLevel == 11)
+				{
+					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(31, 28, 54, byte.MaxValue);
+				}
+				else if (this.gc.sessionDataBig.curLevel == 12)
+				{
+					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(77, 45, 74, byte.MaxValue);
+				}
+				break;
+			case 4:
+				RenderSettings.ambientLight = new Color32(byte.MaxValue, 240, byte.MaxValue, byte.MaxValue);
+				if (this.gc.sessionDataBig.curLevel <= 13)
+				{
+					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(45, 42, 45, byte.MaxValue);
+				}
+				else if (this.gc.sessionDataBig.curLevel == 14)
+				{
+					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(31, 28, 54, byte.MaxValue);
+				}
+				else if (this.gc.sessionDataBig.curLevel == 15)
+				{
+					GameObject.Find("Ambient").GetComponent<SpriteRenderer>().color = new Color32(77, 45, 74, byte.MaxValue);
 				}
 				break;
 			default:
@@ -5743,6 +5777,25 @@ public class LoadLevel : MonoBehaviour
 			}
 			return true;
 		}
+		else if (this.gc.levelTheme == 3 && component.description != "Generic")
+		{
+			if (component.description == "Island" || component.description == "Lake" || component.description == "Cabin" || component.description == "HedgeMaze" || component.description == "MilitaryOutpost" || component.description == "Cave" || component.description == "Greenhouse" || component.description == "Farm")
+			{
+				return false;
+			}
+			if (num >= 3 && (component.description == "Apartments" || component.description == "DrugDen" || component.description == "House" || component.description == "OfficeBuilding" || component.description == "Shack"))
+			{
+				return false;
+			}
+			if (num >= 2 && (component.description == "Armory" || component.description == "Bar" || component.description == "Casino" || component.description == "Lab"))
+			{
+				return false;
+			}
+			if (num >= 1 && (component.description == "Bank" || component.description == "Bathroom" || component.description == "Graveyard" || component.description == "Hideout" || component.description == "Hospital" || component.description == "PoliceStation" || component.description == "Prison" || component.description == "Shop" || component.description == "SlaveShop"))
+			{
+				return false;
+			}
+		}
 		return true;
 	}
 
@@ -5784,7 +5837,7 @@ public class LoadLevel : MonoBehaviour
 
 	public void IncreaseLevel()
 	{
-		if ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && this.gc.sessionDataBig.curLevel == 9)
+		if ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && ((!this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 12)))
 		{
 			this.gc.sessionDataBig.curLevel = 1;
 			this.gc.sessionDataBig.curLevelEndless++;

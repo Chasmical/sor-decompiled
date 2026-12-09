@@ -89,6 +89,10 @@ public class GameController : MonoBehaviour
 
 	public string levelFeeling;
 
+	public bool level4Ready;
+
+	public bool level5Ready;
+
 	public int __________________;
 
 	public MainGUI mainGUIPrefab;

@@ -2744,6 +2744,26 @@ public class Agent : PlayfieldObject
 				this.inventory.startingHeadPiece = "ThiefHat";
 				this.agentHitboxScript.legsColor = new Color32(54, 54, 54, byte.MaxValue);
 			}
+			else if (this.agentName == "UpperCruster")
+			{
+				this.SetStrength(0);
+				this.SetEndurance(1);
+				this.SetAccuracy(1);
+				this.SetSpeed(1);
+				this.statusEffects.AddTrait("MoreSkillPoints2");
+				this.statusEffects.AddTrait("MoreTraitChoices");
+				this.statusEffects.AddTrait("IncreaseStatEvery2Levels");
+				this.modMeleeSkill = 0;
+				this.modGunSkill = 0;
+				this.modToughness = 0;
+				this.modVigilant = 0;
+				this.AddJob("Ruckus", 5);
+				this.AddDesire("Food");
+				this.AddDesire("Drugs");
+				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("Whiskey", 0);
+				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
+			}
 			else if (this.agentName == "Vampire")
 			{
 				this.SetStrength(2);
