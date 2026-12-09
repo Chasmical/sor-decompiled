@@ -7875,7 +7875,10 @@ public class Agent : PlayfieldObject
 		this.bodyVanished = false;
 		this.agentHitboxScript.wholeBodyMode = 1;
 		this.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
-		this.tr.eulerAngles = new Vector3(0f, 0f, 270f);
+		if (this.isPlayer != 0)
+		{
+			this.tr.eulerAngles = new Vector3(0f, 0f, 270f);
+		}
 		this.fakeDead = false;
 		this.teleporting = false;
 		this.UnTrip();
@@ -8629,36 +8632,73 @@ public class Agent : PlayfieldObject
 						}
 					}
 				}
-				if (quest != null && quest.chosenChunk != null)
+				if (quest != null)
 				{
-					float num;
-					if (quest.chosenChunk.shape == 6)
+					if (quest.chosenChunk != null)
 					{
-						num = 11f;
-					}
-					else
-					{
-						num = 7f;
-					}
-					if (!flag2)
-					{
-						if (!this.teleportToOptionalQuest)
+						float num;
+						if (quest.chosenChunk.shape == 6)
 						{
-							quest = null;
-							this.teleportToOptionalQuest = true;
+							num = 11f;
 						}
 						else
 						{
-							this.teleportToOptionalQuest = false;
+							num = 7f;
 						}
-					}
-					if (quest != null)
-					{
-						if (quest.questGiver != null)
+						if (!flag2)
 						{
-							if (quest.questStatus == "NotAccepted" || quest.questStatus == "Completed")
+							if (!this.teleportToOptionalQuest)
 							{
-								if (Vector2.Distance(quest.questGiver.tr.position, this.tr.position) < num + 3f)
+								quest = null;
+								this.teleportToOptionalQuest = true;
+							}
+							else
+							{
+								this.teleportToOptionalQuest = false;
+							}
+						}
+						if (quest != null)
+						{
+							if (quest.questGiver != null)
+							{
+								if (quest.questStatus == "NotAccepted" || quest.questStatus == "Completed")
+								{
+									if (Vector2.Distance(quest.questGiver.tr.position, this.tr.position) < num + 3f)
+									{
+										if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
+										{
+											this.teleportFailTries++;
+											this.TeleportToObjective();
+											return;
+										}
+										this.teleportFailTries = 0;
+										this.gc.audioHandler.Play(this, "CantDo");
+										this.SayDialogue("CantTeleportTooCloseObject");
+										return;
+									}
+									else
+									{
+										if (vector2 != Vector2.zero)
+										{
+											vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
+										}
+										else
+										{
+											this.lastTeleportedQuest = quest;
+											Vector2 vector3 = quest.questGiver.tr.position;
+											if (this.gc.tileInfo.IsIndoors(vector3))
+											{
+												TileData tileData = this.gc.tileInfo.GetTileData(quest.questGiver.tr.position);
+												vector3 = this.FindClosestDoor(tileData.chunkID, quest.questGiver.tr.position);
+											}
+											this.lastTeleportedLocation = this.FindTeleportLocation(vector3, string.Empty);
+											vector = this.lastTeleportedLocation;
+										}
+										this.Teleport(vector, true, false);
+										flag = true;
+									}
+								}
+								else if (Vector2.Distance(quest.chosenChunk.transform.position, this.tr.position) < num + 3f)
 								{
 									if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
 									{
@@ -8680,13 +8720,8 @@ public class Agent : PlayfieldObject
 									else
 									{
 										this.lastTeleportedQuest = quest;
-										Vector2 vector3 = quest.questGiver.tr.position;
-										if (this.gc.tileInfo.IsIndoors(vector3))
-										{
-											TileData tileData = this.gc.tileInfo.GetTileData(quest.questGiver.tr.position);
-											vector3 = this.FindClosestDoor(tileData.chunkID, quest.questGiver.tr.position);
-										}
-										this.lastTeleportedLocation = this.FindTeleportLocation(vector3, string.Empty);
+										Vector2 vector4 = this.FindClosestDoor(quest.chosenChunkID, quest.chosenChunk.transform.position);
+										this.lastTeleportedLocation = this.FindTeleportLocation(vector4, string.Empty);
 										vector = this.lastTeleportedLocation;
 									}
 									this.Teleport(vector, true, false);
@@ -8715,43 +8750,28 @@ public class Agent : PlayfieldObject
 								else
 								{
 									this.lastTeleportedQuest = quest;
-									Vector2 vector4 = this.FindClosestDoor(quest.chosenChunkID, quest.chosenChunk.transform.position);
-									this.lastTeleportedLocation = this.FindTeleportLocation(vector4, string.Empty);
+									Vector2 vector5 = this.FindClosestDoor(quest.chosenChunkID, quest.chosenChunk.transform.position);
+									this.lastTeleportedLocation = this.FindTeleportLocation(vector5, string.Empty);
 									vector = this.lastTeleportedLocation;
 								}
 								this.Teleport(vector, true, false);
 								flag = true;
 							}
 						}
-						else if (Vector2.Distance(quest.chosenChunk.transform.position, this.tr.position) < num + 3f)
+					}
+					else if (this.gc.levelTheme == 5)
+					{
+						this.lastTeleportedQuest = quest;
+						Vector2 vector6 = quest.questTarget1.tr.position;
+						if (this.gc.tileInfo.IsIndoors(vector6))
 						{
-							if (this.gc.quests.mainQuestList.Count > 0 && this.teleportFailTries < this.gc.quests.mainQuestList.Count)
-							{
-								this.teleportFailTries++;
-								this.TeleportToObjective();
-								return;
-							}
-							this.teleportFailTries = 0;
-							this.gc.audioHandler.Play(this, "CantDo");
-							this.SayDialogue("CantTeleportTooCloseObject");
-							return;
+							TileData tileData2 = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+							vector6 = this.FindClosestDoor(tileData2.chunkID, quest.questTarget1.tr.position);
 						}
-						else
-						{
-							if (vector2 != Vector2.zero)
-							{
-								vector = this.gc.tileInfo.FindLocationNearLocation(vector2, null, 0.32f, 1.28f, true, true);
-							}
-							else
-							{
-								this.lastTeleportedQuest = quest;
-								Vector2 vector5 = this.FindClosestDoor(quest.chosenChunkID, quest.chosenChunk.transform.position);
-								this.lastTeleportedLocation = this.FindTeleportLocation(vector5, string.Empty);
-								vector = this.lastTeleportedLocation;
-							}
-							this.Teleport(vector, true, false);
-							flag = true;
-						}
+						this.lastTeleportedLocation = this.FindTeleportLocation(vector6, string.Empty);
+						vector = this.lastTeleportedLocation;
+						this.Teleport(vector, true, false);
+						flag = true;
 					}
 				}
 				if (quest == null && !flag2 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
@@ -9884,6 +9904,10 @@ public class Agent : PlayfieldObject
 
 	public void RetreatIndoors()
 	{
+		if (this.zombified || this.ghost || this.inhuman)
+		{
+			return;
+		}
 		Vector3 vector = base.startingPosition;
 		bool flag = false;
 		int startingChunk = base.startingChunk;
@@ -10400,7 +10424,7 @@ public class Agent : PlayfieldObject
 		relStatus relCode = this.relationships.GetRelCode(otherAgent);
 		relStatus relCode2 = otherAgent.relationships.GetRelCode(this);
 		bool flag4 = false;
-		if (otherAgent.killForQuest != null && otherAgent.killForQuest.questStatusCode != questStatusType.Completed && otherAgent.killForQuest.questStatusCode != questStatusType.Done)
+		if (otherAgent.killForQuest != null && otherAgent.killForQuest.questStatusCode != questStatusType.Completed && otherAgent.killForQuest.questStatusCode != questStatusType.Done && !otherAgent.zombified)
 		{
 			flag4 = true;
 		}
@@ -10671,7 +10695,7 @@ public class Agent : PlayfieldObject
 		if (this.retreatIndoorsCheck && !this.gc.tileInfo.IsIndoors(this.curPosition, false))
 		{
 			this.RetreatIndoors();
-			if (this.mostRecentGoal == "FleeDanger")
+			if (this.mostRecentGoal == "FleeDanger" && this.retreatedIndoors)
 			{
 				this.finalDestPosition = base.startingPosition;
 				this.pathfindingAI.rePath = true;

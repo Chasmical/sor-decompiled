@@ -649,6 +649,7 @@ public class Quests : MonoBehaviour
 								if (this.gc.agentList[num19].agentName == "Mayor")
 								{
 									agent2 = this.gc.agentList[num19];
+									this.chosenChunk = agent2.startingChunkReal;
 									break;
 								}
 							}
@@ -1009,10 +1010,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_2408:
+					IL_2414:
 					num++;
 					continue;
-					goto IL_2408;
+					goto IL_2414;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -2660,6 +2661,17 @@ public class Quests : MonoBehaviour
 				myObject.isQuestObject = true;
 			}
 			newQuest.lineQuestMarkers.Add(component);
+			if (myObject.objectName == "Podium")
+			{
+				newQuest.chosenChunkID = myObject.startingChunk;
+				for (int j = 0; j < this.gc.loadLevel.levelChunks.Count; j++)
+				{
+					if (this.gc.loadLevel.levelChunks[j].chunkID == newQuest.chosenChunkID)
+					{
+						newQuest.chosenChunk = this.gc.loadLevel.levelChunks[j];
+					}
+				}
+			}
 		}
 		component.questMarkerSmall = component2;
 		component.questMarkerSmall2 = component3;

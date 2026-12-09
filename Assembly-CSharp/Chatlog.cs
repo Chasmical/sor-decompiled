@@ -103,12 +103,16 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 	public void AddChatlogText(string newText, bool scrollToBottom)
 	{
 		this.chatlogText.text = this.chatlogText.text + "\n" + newText;
-		this.numLines++;
+		this.numLines = this.chatlogText.cachedTextGenerator.lines.Count;
 		if (this.numLines > 50)
 		{
-			string text = this.chatlogText.text.Substring(this.chatlogText.text.IndexOf("\n") + 1);
-			this.chatlogText.text = text;
-			this.numLines--;
+			int num = this.numLines - 50;
+			for (int i = 0; i < num; i++)
+			{
+				string text = this.chatlogText.text.Substring(this.chatlogText.text.IndexOf("\n") + 1);
+				this.chatlogText.text = text;
+				this.numLines--;
+			}
 		}
 		this.scrollView.SetActive(true);
 		this.scrollBar.gameObject.SetActive(true);

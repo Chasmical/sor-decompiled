@@ -86,8 +86,6 @@ public class GameController : MonoBehaviour
 
 	public string levelFeeling;
 
-	public bool releaseReady;
-
 	public string testAddTrait;
 
 	public bool noSceneChangeReturn;
@@ -124,11 +122,15 @@ public class GameController : MonoBehaviour
 
 	public bool agentPools;
 
+	public bool releaseReady;
+
 	public bool basicSpawns;
 
 	public bool testMe;
 
 	public bool oneTimeVersion;
+
+	public bool specialShowVersion;
 
 	public bool level4Ready;
 
@@ -281,6 +283,8 @@ public class GameController : MonoBehaviour
 	public bool autoSortInventory = true;
 
 	public bool bloodEnabled = true;
+
+	public bool soundWhenUnfocused;
 
 	public bool gameEventsStarted;
 
@@ -963,7 +967,6 @@ public class GameController : MonoBehaviour
 			this.alphasMode = true;
 			this.fourPlayerMode = true;
 			this.unlockAtStart = true;
-			this.noSceneChanges = false;
 			this.noSceneChangeMainMenu = false;
 		}
 		if (GameObject.Find("ChunkLoad") == null)
@@ -1013,9 +1016,17 @@ public class GameController : MonoBehaviour
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
 		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
 		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
+		if (this.specialShowVersion)
+		{
+			this.sessionDataBig.finishedTutorial = true;
+		}
 		if (this.freeVersion)
 		{
 			this.dataFolder = "Streets of Rogue Free Version";
+		}
+		else if (this.arcadeMode)
+		{
+			this.dataFolder = "Streets of Rogue Arcade Edition";
 		}
 		else
 		{
@@ -1612,6 +1623,7 @@ public class GameController : MonoBehaviour
 			{
 				this.bloodEnabled = this.sessionDataBig.bloodEnabled;
 			}
+			this.soundWhenUnfocused = this.sessionDataBig.soundWhenUnfocused;
 			if (this.cameraScript.GetComponent<Camera>().aspect < 1.7f || this.cameraScript.GetComponent<Camera>().aspect > 1.8f)
 			{
 				this.splitScreenMode = "Full";

@@ -247,7 +247,7 @@ public class Turntables : ObjectReal
 			}
 			if (buttonText == "PlayMayorEvidence")
 			{
-				this.PlayMayorEvidence();
+				this.PlayMayorEvidence(this.interactingAgent);
 				base.StopInteraction();
 				return;
 			}
@@ -268,7 +268,7 @@ public class Turntables : ObjectReal
 					{
 						if (myAction == "PlayMayorEvidence")
 						{
-							this.PlayMayorEvidence();
+							this.PlayMayorEvidence(this.interactingAgent);
 						}
 					}
 					else
@@ -496,27 +496,27 @@ public class Turntables : ObjectReal
 		yield break;
 	}
 
-	public void PlayMayorEvidence()
+	public void PlayMayorEvidence(Agent myPlayer)
 	{
 		if (!this.SpeakersFunctional())
 		{
-			this.interactingAgent.SayDialogue("SpeakersBusted");
+			myPlayer.SayDialogue("SpeakersBusted");
 		}
 		else if (this.gc.serverPlayer)
 		{
 			this.playedEvidence = true;
-			InvItem invItem = this.interactingAgent.inventory.FindItem("MayorEvidence");
-			this.interactingAgent.inventory.DestroyItem(invItem);
-			this.gc.audioHandler.Play(this.interactingAgent, "Success");
+			InvItem invItem = myPlayer.inventory.FindItem("MayorEvidence");
+			myPlayer.inventory.DestroyItem(invItem);
+			this.gc.audioHandler.Play(myPlayer, "Success");
 			base.StartCoroutine(this.PlayMayorEvidence2());
 		}
 		else
 		{
 			this.playedEvidence = true;
-			InvItem invItem2 = this.interactingAgent.inventory.FindItem("MayorEvidence");
-			this.interactingAgent.inventory.DestroyItem(invItem2);
-			this.gc.audioHandler.Play(this.interactingAgent, "Success");
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
+			InvItem invItem2 = myPlayer.inventory.FindItem("MayorEvidence");
+			myPlayer.inventory.DestroyItem(invItem2);
+			this.gc.audioHandler.Play(myPlayer, "Success");
+			myPlayer.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
 		}
 	}
 

@@ -16,6 +16,10 @@ public class Movie : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.videoPlayer = base.GetComponent<VideoPlayer>();
+	}
+
+	private void Start()
+	{
 		if (this.gc.levelType != "Attract")
 		{
 			base.gameObject.SetActive(false);

@@ -15,6 +15,8 @@ public class MenuGUI : MonoBehaviour
 
 	public bool onMenu;
 
+	public bool onMenuReal;
+
 	public bool titleScreen;
 
 	public GameObject startNewGame;
@@ -1027,6 +1029,7 @@ public class MenuGUI : MonoBehaviour
 			this.settingsLanguagesContent.transform.Find("FanTranslationsOnButton").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("FanTranslationsInstructions").gameObject.SetActive(false);
 			this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition = new Vector2(this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.x, this.settingsLanguagesContent.transform.Find("DoneButtonLanguages").transform.localPosition.y + 80f);
+			this.settingsAudioContent.transform.Find("SoundWhenUnfocusedButton").gameObject.SetActive(false);
 		}
 		else if (!this.gc.demoMode)
 		{
@@ -1108,6 +1111,16 @@ public class MenuGUI : MonoBehaviour
 			}
 			Transform transform12 = this.controlSetupContent.transform.Find("ButtonImagesG1Button").transform;
 			transform12.localPosition = new Vector2(transform12.localPosition.x, transform12.localPosition.y + 320f);
+			Transform transform13 = this.settingsAudioContent.transform.Find("MusicVolumeButton").transform;
+			Transform transform14 = this.settingsAudioContent.transform.Find("SFXVolumeButton").transform;
+			Transform transform15 = this.settingsAudioContent.transform.Find("SoundWhenUnfocusedButton").transform;
+			Transform transform16 = this.settingsAudioContent.transform.Find("ResetDefaultsButtonAudio").transform;
+			Transform transform17 = this.settingsAudioContent.transform.Find("DoneButtonAudio").transform;
+			transform13.localPosition = new Vector3(transform13.localPosition.x, transform13.localPosition.y + 40f, transform13.localPosition.z);
+			transform14.localPosition = new Vector3(transform14.localPosition.x, transform14.localPosition.y + 40f, transform14.localPosition.z);
+			transform15.localPosition = new Vector3(transform15.localPosition.x, transform14.localPosition.y - 80f, transform15.localPosition.z);
+			transform16.localPosition = new Vector3(transform16.localPosition.x, transform15.localPosition.y - 80f, transform16.localPosition.z);
+			transform17.localPosition = new Vector3(transform17.localPosition.x, transform16.localPosition.y - 80f, transform17.localPosition.z);
 		}
 		if (this.gc.chineseVersion)
 		{
@@ -1441,6 +1454,7 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.onMenu = true;
+		this.onMenuReal = true;
 		if (this.gc.mainGUI.openedCharacterSelect)
 		{
 			this.gc.mainGUI.HideCharacterSelect();
@@ -1903,6 +1917,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		if (!this.gc.demoMode || !this.gc.mainGUI.questNotification.deathSequenceBegan)
 		{
+			this.onMenuReal = false;
 			this.gc.mainTimeScale = this.previousTimeScale;
 			base.gameObject.SetActive(false);
 			if (this.gc.mainGUI.questNotification != null)
@@ -3539,6 +3554,10 @@ public class MenuGUI : MonoBehaviour
 		this.curScrollBar.value = 1f;
 		this.SetMusicVolText();
 		this.SetSFXVolText();
+		if (!this.gc.consoleVersion)
+		{
+			this.SetSoundWhenUnfocusedText();
+		}
 	}
 
 	public void CloseSettingsAudio()
@@ -3586,6 +3605,12 @@ public class MenuGUI : MonoBehaviour
 		this.gc.SFXVolume = (float)this.SFXVol;
 		this.gc.audioHandler.ChangeAllSoundVolumes();
 		this.SetSFXVolText();
+		if (!this.gc.consoleVersion)
+		{
+			this.gc.sessionDataBig.soundWhenUnfocused = false;
+			this.gc.soundWhenUnfocused = false;
+			this.SetSoundWhenUnfocusedText();
+		}
 	}
 
 	public void OpenSettingsGameplay()
@@ -5088,6 +5113,16 @@ public class MenuGUI : MonoBehaviour
 						}
 					}
 				}
+				bool flag = false;
+				if (this.firstControllerSelectConsole != null && this.firstControllerSelectConsole.activeSelf)
+				{
+					flag = true;
+				}
+				bool flag2 = false;
+				if (this.pressInteractConsole != null && this.pressInteractConsole.activeSelf)
+				{
+					flag2 = true;
+				}
 				if (this.firstControllerSelect.activeSelf)
 				{
 					if (Input.GetKeyDown("joystick 1 button 0"))
@@ -5107,7 +5142,7 @@ public class MenuGUI : MonoBehaviour
 						this.PressedFirstControllerSelectGamepad();
 					}
 				}
-				else if (this.firstControllerSelectConsole.activeSelf)
+				else if (flag)
 				{
 					if (Input.GetKeyDown("joystick 1 button 0"))
 					{
@@ -5126,7 +5161,7 @@ public class MenuGUI : MonoBehaviour
 						this.PressedFirstControllerSelectConsole();
 					}
 				}
-				else if (this.pressInteractConsole.activeSelf)
+				else if (flag2)
 				{
 					this.pressInteractConsoleText.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)this.gc.menuGUI.selectionBoxBrightness);
 					this.pressInteractConsoleImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)this.gc.menuGUI.selectionBoxBrightness);
@@ -6015,6 +6050,7 @@ public class MenuGUI : MonoBehaviour
 	public void BeginHostMatch2()
 	{
 		this.onMenu = false;
+		this.onMenuReal = false;
 		this.titleScreen = false;
 		this.gc.multiplayerMode = true;
 		this.gc.sessionDataBig.multiplayerMode = true;
@@ -6390,6 +6426,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.audioHandler.MusicStop();
 		this.onMenu = false;
+		this.onMenuReal = false;
 		this.titleScreen = false;
 		this.gc.multiplayerMode = true;
 		this.gc.sessionDataBig.multiplayerMode = true;
@@ -7357,6 +7394,38 @@ public class MenuGUI : MonoBehaviour
 		this.gc.SFXVolume = (float)this.SFXVol;
 		this.gc.audioHandler.ChangeAllSoundVolumes();
 		this.SetSFXVolText();
+	}
+
+	public void SetSoundWhenUnfocusedText()
+	{
+		Text component = this.settingsAudioContent.transform.Find("SoundWhenUnfocusedButton").transform.Find("Text2").GetComponent<Text>();
+		bool soundWhenUnfocused = this.gc.soundWhenUnfocused;
+		if (!soundWhenUnfocused)
+		{
+			if (!soundWhenUnfocused)
+			{
+				component.text = this.gc.nameDB.GetName("Off", "Interface");
+			}
+		}
+		else
+		{
+			component.text = this.gc.nameDB.GetName("On", "Interface");
+		}
+	}
+
+	public void PressedIncreaseSoundWhenUnfocused()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
+		if (this.gc.soundWhenUnfocused)
+		{
+			this.gc.soundWhenUnfocused = false;
+		}
+		else
+		{
+			this.gc.soundWhenUnfocused = true;
+		}
+		this.gc.sessionDataBig.soundWhenUnfocused = this.gc.soundWhenUnfocused;
+		this.SetSoundWhenUnfocusedText();
 	}
 
 	public void SetScreenShakeText()
@@ -10792,6 +10861,7 @@ public class MenuGUI : MonoBehaviour
 				this.CloseMainMenu();
 			}
 			this.onMenu = false;
+			this.onMenuReal = false;
 			this.titleScreen = false;
 			if (this.fourPlayerMode && (this.gc.sessionDataBig.restoringGame || (this.gc.levelType == "HomeBase" && !this.gc.sessionDataBig.mustSelectCharacter && !this.gc.alphasMode && !this.gc.demoMode)))
 			{
@@ -12082,6 +12152,17 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Audio";
 			break;
 		case "SFXVolumeButton":
+			if (this.gc.consoleVersion)
+			{
+				text = "ResetDefaultsButtonAudio";
+			}
+			else
+			{
+				text = "SoundWhenUnfocusedButton";
+			}
+			text2 = "Audio";
+			break;
+		case "SoundWhenUnfocusedButton":
 			text = "ResetDefaultsButtonAudio";
 			text2 = "Audio";
 			break;
@@ -13076,8 +13157,19 @@ public class MenuGUI : MonoBehaviour
 			text = "MusicVolumeButton";
 			text2 = "Audio";
 			break;
-		case "ResetDefaultsButtonAudio":
+		case "SoundWhenUnfocusedButton":
 			text = "SFXVolumeButton";
+			text2 = "Audio";
+			break;
+		case "ResetDefaultsButtonAudio":
+			if (this.gc.consoleVersion)
+			{
+				text = "SFXVolumeButton";
+			}
+			else
+			{
+				text = "SoundWhenUnfocusedButton";
+			}
 			text2 = "Audio";
 			break;
 		case "DoneButtonAudio":
@@ -13714,6 +13806,9 @@ public class MenuGUI : MonoBehaviour
 		case "SFXVolumeButton":
 			this.PressedDecreaseSFXVolume();
 			break;
+		case "SoundWhenUnfocusedButton":
+			this.PressedIncreaseSoundWhenUnfocused();
+			break;
 		case "ScreenShakeButton":
 			this.PressedDecreaseScreenShake();
 			break;
@@ -13978,6 +14073,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "SFXVolumeButton":
 			this.PressedIncreaseSFXVolume();
+			break;
+		case "SoundWhenUnfocusedButton":
+			this.PressedIncreaseSoundWhenUnfocused();
 			break;
 		case "ScreenShakeButton":
 			this.PressedIncreaseScreenShake();

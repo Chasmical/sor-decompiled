@@ -1659,42 +1659,54 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			else if (this.agent.interactionHelper.interactionObjectReal != null)
 			{
-				if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, this.agent.interactionHelper.interactionObjectReal.objectName)))
+				bool flag4 = true;
+				if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine" && this.item.invItemName != this.agent.interactionHelper.interactionObjectReal.objectInvDatabase.SwapWeaponTypes(this.item.invItemName))
 				{
-					bool flag4 = this.MoveFromChestToInventory();
-					if (flag4 && this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>().objectName != "LoadoutMachine")
+					flag4 = false;
+				}
+				if (flag4)
+				{
+					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, this.agent.interactionHelper.interactionObjectReal.objectName)))
 					{
-						this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
-					}
-					if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
-					{
-						InvDatabase specialInvDatabase = this.agent.interactionHelper.interactionObjectReal.specialInvDatabase;
-						for (int i = 0; i < specialInvDatabase.InvItemList.Count; i++)
+						bool flag5 = this.MoveFromChestToInventory();
+						if (flag5 && this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>().objectName != "LoadoutMachine")
 						{
-							if (i == 0)
-							{
-								this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
-							}
-							else if (i == 1)
-							{
-								this.gc.sessionDataBig.storedItem2 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
-							}
-							else if (i == 2)
-							{
-								this.gc.sessionDataBig.storedItem3 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
-							}
-							else if (i == 3)
-							{
-								this.gc.sessionDataBig.storedItem4 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
-							}
-							else if (i == 4)
-							{
-								this.gc.sessionDataBig.storedItem5 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
-							}
+							this.agent.objectMult.TakeItemFromChest(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<ObjectReal>(), this.item.invItemName);
 						}
-						this.gc.unlocks.SaveUnlockData(true);
+						if (this.agent.interactionHelper.interactionObjectReal.objectName == "ATMMachine")
+						{
+							InvDatabase specialInvDatabase = this.agent.interactionHelper.interactionObjectReal.specialInvDatabase;
+							for (int i = 0; i < specialInvDatabase.InvItemList.Count; i++)
+							{
+								if (i == 0)
+								{
+									this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+								}
+								else if (i == 1)
+								{
+									this.gc.sessionDataBig.storedItem2 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+								}
+								else if (i == 2)
+								{
+									this.gc.sessionDataBig.storedItem3 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+								}
+								else if (i == 3)
+								{
+									this.gc.sessionDataBig.storedItem4 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+								}
+								else if (i == 4)
+								{
+									this.gc.sessionDataBig.storedItem5 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
+								}
+							}
+							this.gc.unlocks.SaveUnlockData(true);
+						}
+						return flag5;
 					}
-					return flag4;
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "CantDo");
 				}
 			}
 		}

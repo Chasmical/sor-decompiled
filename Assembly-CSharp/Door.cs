@@ -1540,7 +1540,7 @@ public class Door : ObjectReal
 				}
 				if (this.gc.levelType == "Tutorial" && this.interactingAgent == this.gc.playerAgent && this.wasLocked)
 				{
-					if (this.interactingAgent.inventory.HasItem("Key") && !this.usedTutorialKey)
+					if (this.interactingAgent.inventory.HasItem("Key") && !this.usedTutorialKey && (this.gc.tutorial.tutorialPart == "UseKeyOnDoor" || this.gc.tutorial.tutorialPart == "LoseHealth" || this.gc.tutorial.tutorialPart == "TranquilizeTarget"))
 					{
 						base.DestroyKeyItem("Key");
 						this.gc.tutorial.UseKeyOnDoor();
@@ -2443,12 +2443,23 @@ public class Door : ObjectReal
 					flag = true;
 				}
 				this.gc.spawnerMain.SpawnExplosion(this.doorDetonatorAgent, this.tr.position, "Big", false, -1, false, flag);
+				base.StartCoroutine(this.DoorDetonatorExplode2());
 			}
 			this.doorDetonatorAgent = null;
 			this.hasDetonator = false;
 			base.RemoveAttachmentImage();
 			this.FreeFromPrison("Door");
 		}
+	}
+
+	private IEnumerator DoorDetonatorExplode2()
+	{
+		yield return null;
+		if (!base.destroyed && !this.destroying)
+		{
+			this.DestroyMe();
+		}
+		yield break;
 	}
 
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
@@ -2539,6 +2550,10 @@ public class Door : ObjectReal
 						flag2 = false;
 					}
 					if (this.doorType == "DoorAutomatic" || this.doorType == "DoorPanicRoom")
+					{
+						flag2 = false;
+					}
+					if (this.gc.levelType == "Tutorial")
 					{
 						flag2 = false;
 					}

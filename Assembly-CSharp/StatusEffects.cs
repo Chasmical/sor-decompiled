@@ -1438,7 +1438,7 @@ public class StatusEffects : MonoBehaviour
 	public bool IsInnocent(Agent playerGettingPoints)
 	{
 		bool flag = true;
-		if (this.agent.oma.mustBeInnocent && !this.agent.zombified)
+		if ((this.agent.oma.mustBeInnocent && !this.agent.zombified) || this.agent.isPlayer != 0)
 		{
 			return true;
 		}
@@ -8288,7 +8288,7 @@ public class StatusEffects : MonoBehaviour
 							agent.relationships.SetStrikes(this.agent, 0);
 						}
 					}
-					else if (this.hasTrait("CannibalsNeutral") && agent.agentName == "Cannibal" && !this.haters.Contains(agent) && !this.annoyeders.Contains(agent))
+					else if (this.hasTrait("CannibalsNeutral") && agent.agentName == "Cannibal" && this.agent.agentName != "Cannibal" && !this.haters.Contains(agent) && !this.annoyeders.Contains(agent))
 					{
 						agent.relationships.SetRel(this.agent, "Neutral");
 						agent.relationships.SetStrikes(this.agent, 0);

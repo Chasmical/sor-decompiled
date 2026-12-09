@@ -85,6 +85,14 @@ public class InterfaceTarget : MonoBehaviour
 		{
 			float vectorX = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
 			float vectorY = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
+			if (Mathf.Abs(vectorX) < 0.15f)
+			{
+				vectorX = 0f;
+			}
+			if (Mathf.Abs(vectorY) < 0.15f)
+			{
+				vectorY = 0f;
+			}
 			Vector2 stickInput = new Vector2(vectorX, vectorY);
 			this.tr.localPosition = this.tr.localPosition + new Vector3(stickInput.x * 23f, stickInput.y * 23f, 0f);
 			if (this.tr.localPosition.x > 960f)

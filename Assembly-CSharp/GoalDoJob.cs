@@ -114,6 +114,11 @@ public class GoalDoJob : Goal
 			this.agent.jobBig = string.Empty;
 			this.agent.jobBigCode = jobType.None;
 			this.agent.SayDialogue("CantPath");
+			if (this.agent.assignedAgent != null && this.agent.assignedAgent.objectAgent)
+			{
+				this.agent.relationships.SetRel(this.agent.assignedAgent, "Neutral");
+				this.agent.relationships.SetRelHate(this.agent.assignedAgent, 0);
+			}
 		}
 		else if (this.assignedPos != Vector3.zero && this.agent.blockedByDoor == null && this.agent.finalDestPosition == Vector3.zero)
 		{

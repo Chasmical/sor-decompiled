@@ -3208,7 +3208,7 @@ public class TileInfo : MonoBehaviour
 			{
 				flag = true;
 			}
-			else if (tileData.dangerousToWalk && !dontCareAboutDanger)
+			else if (tileData.dangerousToWalk && !dontCareAboutDanger && !tileData.spillOoze)
 			{
 				flag = true;
 			}
@@ -3560,9 +3560,12 @@ public class TileInfo : MonoBehaviour
 			if (tileData.spillOoze && !searcher.preventStatusEffects)
 			{
 				searcher.RetreatIndoors();
-				return searcher.curPosition;
+				if (searcher.retreatedIndoors)
+				{
+					return searcher.curPosition;
+				}
 			}
-			if (tileData.hole)
+			else if (tileData.hole)
 			{
 				flag = true;
 			}

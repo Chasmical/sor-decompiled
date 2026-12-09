@@ -2928,7 +2928,7 @@ public class Relationships : MonoBehaviour
 							{
 								relationship.lastSawPosition = otherAgent.curPosition;
 								relationship.lastSawAngle = otherAgent.curAngle;
-								if ((!this.agent.oma._rioter && !this.agent.warZoneAgent && !this.agent.zombified && !otherAgent.oma._rioter && !otherAgent.warZoneAgent && (!otherAgent.zombified || otherAgent.isPlayer != 0)) || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent)
+								if (((!this.agent.oma._rioter || this.agent.isPlayer != 0) && (!this.agent.warZoneAgent && !this.agent.zombified && (!otherAgent.oma._rioter || otherAgent.isPlayer != 0)) && !otherAgent.warZoneAgent && (!otherAgent.zombified || otherAgent.isPlayer != 0)) || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent)
 								{
 									this.AlignmentCheck(otherAgent, relationship, false);
 									this.DeadBodyCheck(otherAgent, relationship);
@@ -2950,6 +2950,10 @@ public class Relationships : MonoBehaviour
 										{
 											flag4 = false;
 										}
+									}
+									if (this.agent.zombified)
+									{
+										flag4 = false;
 									}
 									if (flag4)
 									{

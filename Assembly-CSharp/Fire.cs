@@ -726,7 +726,7 @@ public class Fire : PlayfieldObject
 				}
 				else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram && !this.gc.cinematic)
 				{
-					if ((component.oma.superSpecialAbility || component.statusEffects.hasTrait("FireproofSkin2")) && component.agentName == "Firefighter")
+					if ((component.oma.superSpecialAbility && component.agentName == "Firefighter") || component.statusEffects.hasTrait("FireproofSkin2"))
 					{
 						this.gc.audioHandler.Play(component, "Singe");
 						this.puttingOutFire = true;

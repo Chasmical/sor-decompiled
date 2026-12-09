@@ -1309,9 +1309,16 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (Time.timeScale == 0f && !this.showingLevelFeeling)
 			{
-				if (this.gc.mainGUI.CanSpeedUp())
+				if (this.gc.mainGUI.CanSpeedUpSpecialCase())
 				{
-					this.gc.mainTimeScale = this.gc.selectedTimeScale;
+					if (this.gc.menuGUI.onMenuReal)
+					{
+						this.gc.mainTimeScale = 0f;
+					}
+					else
+					{
+						this.gc.mainTimeScale = this.gc.selectedTimeScale;
+					}
 				}
 				else if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus && !this.gc.finishedLevel)
 				{

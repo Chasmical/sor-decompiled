@@ -668,7 +668,14 @@ public class Unlocks : MonoBehaviour
 					}
 					this.gc.sessionDataBig.nuggets = unlockSaveData.nuggets;
 					this.gc.sessionDataBig.lastDailyRun = unlockSaveData.lastDailyRun;
-					this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
+					if (this.gc.specialShowVersion)
+					{
+						this.gc.sessionDataBig.finishedTutorial = true;
+					}
+					else
+					{
+						this.gc.sessionDataBig.finishedTutorial = unlockSaveData.finishedTutorial;
+					}
 					this.gc.sessionDataBig.viewedReadThis = unlockSaveData.viewedReadThis;
 					try
 					{

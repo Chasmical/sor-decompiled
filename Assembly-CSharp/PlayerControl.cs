@@ -4476,9 +4476,12 @@ public class PlayerControl : MonoBehaviour
 			this.StopVibration();
 			Debug.Log("Window Lose Focus");
 			this.gc.outOfFocus = true;
-			this.gc.musicPlayer.Pause();
+			if (!this.gc.soundWhenUnfocused)
+			{
+				this.gc.musicPlayer.Pause();
+			}
 			this.soundEffectVol = this.gc.SFXVolume;
-			if (this.gc.SFXVolume != 0f)
+			if (this.gc.SFXVolume != 0f && !this.gc.soundWhenUnfocused)
 			{
 				this.gc.SFXVolume = 0f;
 				this.gc.audioHandler.ChangeAllSoundVolumes();

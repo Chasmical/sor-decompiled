@@ -934,7 +934,7 @@ public class InvDatabase : MonoBehaviour
 							if (list[i] != "Money")
 							{
 								InvItem invItem2 = new InvItem();
-								invItem2.invItemName = list[i];
+								invItem2.invItemName = this.SwapWeaponTypes(list[i]);
 								invItem2.ItemSetup(false);
 								if (!invItem2.CantDrop(agent) && !invItem2.permanentHeadPiece && !invItem2.notInLoadoutMachine)
 								{

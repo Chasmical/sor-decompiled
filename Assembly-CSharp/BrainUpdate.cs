@@ -3514,7 +3514,7 @@ public class BrainUpdate : MonoBehaviour
 			{
 				if (this.agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee)
 				{
-					if (!this.tempGoalBattle.battlingAgent.objectAgent && (!this.agent.justGotUp || !this.agent.battlingBeforeTrip) && ((!this.agent.oma.rioter && !this.agent.warZoneAgent) || this.tempGoalBattle.battlingAgent.isPlayer != 0) && ((!this.tempGoalBattle.battlingAgent.oma.rioter && !this.tempGoalBattle.battlingAgent.warZoneAgent) || this.agent.isPlayer != 0))
+					if (!this.tempGoalBattle.battlingAgent.objectAgent && (!this.agent.justGotUp || !this.agent.battlingBeforeTrip) && (((!this.agent.oma.rioter || this.agent.isPlayer != 0) && !this.agent.warZoneAgent) || this.tempGoalBattle.battlingAgent.isPlayer != 0) && (((!this.tempGoalBattle.battlingAgent.oma.rioter || this.tempGoalBattle.battlingAgent.isPlayer != 0) && !this.tempGoalBattle.battlingAgent.warZoneAgent) || this.agent.isPlayer != 0))
 					{
 						bool flag24 = true;
 						if (this.agent.zombified)
@@ -3565,15 +3565,23 @@ public class BrainUpdate : MonoBehaviour
 				}
 				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB")
 				{
+					bool flag25 = false;
 					if (this.agent.inventory.equippedSpecialAbility != null)
 					{
-						if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+						if (this.agent.oma.secretWerewolf)
 						{
-							this.agent.statusEffects.WerewolfTransformStart();
-							this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
+							flag25 = true;
+						}
+						else if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+						{
+							flag25 = true;
 						}
 					}
 					else
+					{
+						flag25 = true;
+					}
+					if (flag25)
 					{
 						this.agent.statusEffects.WerewolfTransformStart();
 						this.agent.objectMult.SpecialAbility("WerewolfTransform", null);

@@ -219,6 +219,7 @@ public class SaveLoad : MonoBehaviour
 				settingsSaveData.slowMotionCinematic = this.gc.sessionDataBig.slowMotionCinematic;
 				settingsSaveData.autoEquipWeapons = this.gc.sessionDataBig.autoEquipWeapons;
 				settingsSaveData.bloodEnabled = this.gc.sessionDataBig.bloodEnabled;
+				settingsSaveData.soundWhenUnfocused = this.gc.sessionDataBig.soundWhenUnfocused;
 				settingsSaveData.alienFXEnabled = this.gc.sessionDataBig.alienFXEnabled;
 				settingsSaveData.splitScreenMode = this.gc.sessionDataBig.splitScreenMode;
 				settingsSaveData.splitScreenModeFourPlayer = this.gc.sessionDataBig.splitScreenModeFourPlayer;
@@ -464,6 +465,7 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.slowMotionCinematic = settingsSaveData.slowMotionCinematic;
 				this.gc.sessionDataBig.autoEquipWeapons = settingsSaveData.autoEquipWeapons;
 				this.gc.sessionDataBig.bloodEnabled = settingsSaveData.bloodEnabled;
+				this.gc.sessionDataBig.soundWhenUnfocused = settingsSaveData.soundWhenUnfocused;
 				this.gc.sessionDataBig.alienFXEnabled = settingsSaveData.alienFXEnabled;
 				this.gc.sessionDataBig.splitScreenMode = settingsSaveData.splitScreenMode;
 				this.gc.sessionDataBig.splitScreenModeFourPlayer = settingsSaveData.splitScreenModeFourPlayer;
@@ -634,7 +636,12 @@ public class SaveLoad : MonoBehaviour
 				}
 				if (!techSettingsSaveData.setupFirstTime)
 				{
-					if (this.gc.demoMode)
+					if (this.gc.specialShowVersion)
+					{
+						GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = false;
+						techSettingsSaveData.setupFirstTime = true;
+					}
+					else if (this.gc.demoMode)
 					{
 						GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;
 					}
@@ -707,6 +714,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.slowMotionCinematic = true;
 		this.gc.sessionDataBig.autoEquipWeapons = true;
 		this.gc.sessionDataBig.bloodEnabled = true;
+		this.gc.sessionDataBig.soundWhenUnfocused = false;
 		this.gc.sessionDataBig.alienFXEnabled = true;
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
@@ -819,6 +827,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.slowMotionCinematic = true;
 		this.gc.sessionDataBig.autoEquipWeapons = true;
 		this.gc.sessionDataBig.bloodEnabled = true;
+		this.gc.sessionDataBig.soundWhenUnfocused = false;
 		this.gc.sessionDataBig.alienFXEnabled = true;
 		this.gc.sessionDataBig.splitScreenMode = "FullAndSplit";
 		this.gc.sessionDataBig.splitScreenModeFourPlayer = "Full";
@@ -921,6 +930,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.slowMotionCinematic = true;
 			settingsSaveData.autoEquipWeapons = true;
 			settingsSaveData.bloodEnabled = true;
+			settingsSaveData.soundWhenUnfocused = false;
 			settingsSaveData.alienFXEnabled = true;
 			settingsSaveData.splitScreenMode = "FullAndSplit";
 			settingsSaveData.splitScreenModeFourPlayer = "Full";
@@ -1035,7 +1045,11 @@ public class SaveLoad : MonoBehaviour
 			this.couldNotCreateFile++;
 		}
 		this.LoadTechSettings(false);
-		if (this.gc.demoMode)
+		if (this.gc.specialShowVersion)
+		{
+			GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = false;
+		}
+		else if (this.gc.demoMode)
 		{
 			GameObject.Find("MainGUI").transform.Find("DemoMenu").GetComponent<MenuGUI>().firstStartup = true;
 		}

@@ -937,7 +937,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		if (this.agent.controllerType != "Keyboard")
 		{
-			if ((this.agent.worldSpaceGUI.openedUseOn || this.agent.worldSpaceGUI.openedObjectButtons) && !this.justOpenedUseOn)
+			if ((this.agent.worldSpaceGUI.openedUseOn || this.agent.worldSpaceGUI.openedObjectButtons) && !this.justOpenedUseOn && !this.agent.worldSpaceGUI.openedChest2)
 			{
 				this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
 			}

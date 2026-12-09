@@ -2579,7 +2579,7 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.customCharacterData.bodyType + "S"));
 			}
-			if (this.agent.agentName == "Zombie")
+			else if (this.agent.agentName == "Zombie")
 			{
 				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 				{
@@ -2703,7 +2703,7 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.customCharacterData.bodyType + text2));
 			}
-			if (this.agent.agentName == "Zombie")
+			else if (this.agent.agentName == "Zombie")
 			{
 				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 				{

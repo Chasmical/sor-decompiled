@@ -1019,7 +1019,7 @@ public class MeleeHitbox : MonoBehaviour
 							agent3.Damage(this.myMelee, fromClient);
 						}
 						this.myMelee.agent.relationships.FollowerAlert(agent3);
-						if (agent3.statusEffects.hasTrait("AttacksDamageAttacker2"))
+						if (agent3.statusEffects.hasTrait("AttacksDamageAttacker2") && !this.myMelee.agent.ghost)
 						{
 							int num = agent3.DetermineLuck(20, "AttacksDamageAttacker", true);
 							if (this.gc.percentChance(num))
@@ -1027,7 +1027,7 @@ public class MeleeHitbox : MonoBehaviour
 								this.myMelee.agent.statusEffects.ChangeHealth(-10f);
 							}
 						}
-						else if (agent3.statusEffects.hasTrait("AttacksDamageAttacker"))
+						else if (agent3.statusEffects.hasTrait("AttacksDamageAttacker") && !this.myMelee.agent.ghost)
 						{
 							int num2 = agent3.DetermineLuck(20, "AttacksDamageAttacker", true);
 							if (this.gc.percentChance(num2))

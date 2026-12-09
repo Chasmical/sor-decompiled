@@ -2857,7 +2857,7 @@ public class LoadLevel : MonoBehaviour
 		float maxChunkTime = 0.02f;
 		float chunkStartTime = Time.realtimeSinceStartup;
 		int randomCount = 0;
-		if (this.gc.serverPlayer && !this.memoryTest)
+		if (this.gc.serverPlayer && !this.memoryTest && this.gc.levelType != "Attract")
 		{
 			if (this.gc.sessionDataBig.curLevel > 0 && this.gc.staticChunk == string.Empty)
 			{
@@ -11080,7 +11080,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.menuGUI.CloseAllMenus();
 			this.gc.menuGUI.CloseMainMenu();
 		}
-		if (myLevel == 101 || this.reallyMustDoSceneChange)
+		if (myLevel == 101 || this.reallyMustDoSceneChange || this.gc.levelType == "Attract")
 		{
 			this.gc.mustDoSceneChange = true;
 		}
@@ -11249,6 +11249,7 @@ public class LoadLevel : MonoBehaviour
 				else
 				{
 					this.gc.sessionDataBig.nextLevelType = "Attract";
+					this.gc.mustDoSceneChange = true;
 				}
 			}
 			else

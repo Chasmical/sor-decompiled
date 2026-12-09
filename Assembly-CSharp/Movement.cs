@@ -1974,6 +1974,14 @@ public class Movement : MonoBehaviour
 			{
 				float num2 = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
 				float num3 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
+				if (Mathf.Abs(num2) < 0.15f)
+				{
+					num2 = 0f;
+				}
+				if (Mathf.Abs(num3) < 0.15f)
+				{
+					num3 = 0f;
+				}
 				if (!this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0)
 				{
 					vector = new Vector2(num2, num3);

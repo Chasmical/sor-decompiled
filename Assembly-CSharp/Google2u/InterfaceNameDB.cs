@@ -152,7 +152,7 @@ namespace Google2u
 			"NS_Y", "Xbox_Player_1", "Xbox_Player_2", "Xbox_Player_3", "Xbox_Player_4", "PS4_Player_1", "PS4_Player_2", "PS4_Player_3", "PS4_Player_4", "NS_Player_1",
 			"NS_Player_2", "NS_Player_3", "NS_Player_4", "VoiceChatButton", "SocialButton", "KickButton", "BanButton", "MuteButton", "ViewGamerCardButton", "OnlinePlayer1Button",
 			"OnlinePlayer2Button", "OnlinePlayer3Button", "ViewProfile", "Invite", "WantJoinMatch", "HRAccountingDirector", "ExecutiveProducer", "SeniorProducer", "AudioProducer", "VideoProducer",
-			"PortingProducer", "PortingDevelopers", "CommunityManagers"
+			"PortingProducer", "PortingDevelopers", "CommunityManagers", "SoundWhenUnfocusedButton", "SoundWhenUnfocusedButton_Instr"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1667,7 +1667,9 @@ namespace Google2u
 			VideoProducer,
 			PortingProducer,
 			PortingDevelopers,
-			CommunityManagers
+			CommunityManagers,
+			SoundWhenUnfocusedButton,
+			SoundWhenUnfocusedButton_Instr
 		}
 	}
 }

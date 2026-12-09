@@ -636,6 +636,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.playerAgent.movement.RotateToObject(this.tutorialAgent.gameObject);
 		this.tutorialAgent.aboutToCombust = true;
 		yield return new WaitForSeconds(0.2f);
+		this.gc.playerAgent.movement.RotateToObject(this.tutorialAgent.gameObject);
 		this.SetDialogueBox("Large");
 		this.gc.mainGUI.ShowDialogueBox();
 		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_Combustion_1", "Dialogue")));
@@ -1171,19 +1172,22 @@ public class Tutorial : MonoBehaviour
 	{
 		this.tutorialPart = "OpenRedDoor";
 		yield return new WaitForSeconds(0.5f);
-		this.gc.mainGUI.ShowDialogueBox();
-		if (this.gc.playerAgent.controllerType == "Keyboard")
+		if (this.tutorialPart == "OpenRedDoor")
 		{
-			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_OpenRedDoor", "Dialogue")));
+			this.gc.mainGUI.ShowDialogueBox();
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_OpenRedDoor", "Dialogue")));
+			}
+			else
+			{
+				base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_OpenRedDoor", "Dialogue")));
+			}
+			this.tutorialPart = "OpenRedDoor";
+			this.tutorialAgent.SetFinalDestPosition(new Vector2(32.1f, 55.9f));
+			this.tutorialAgent.SetFinalDestObject(null);
+			this.tutorialAgent.pathing = 1;
 		}
-		else
-		{
-			base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_OpenRedDoor", "Dialogue")));
-		}
-		this.tutorialPart = "OpenRedDoor";
-		this.tutorialAgent.SetFinalDestPosition(new Vector2(32.1f, 55.9f));
-		this.tutorialAgent.SetFinalDestObject(null);
-		this.tutorialAgent.pathing = 1;
 		yield break;
 	}
 
@@ -1222,7 +1226,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.cinematics.currentCinematic = "BeatUpAgent";
 		base.StartCoroutine(this.MeetBeatUpAgentCinematic2());
 		this.gc.cinematics.HideInterface();
-		this.tutorialPart = "OpenRedDoor";
+		this.tutorialPart = "MeleeTarget";
 	}
 
 	public IEnumerator MeetBeatUpAgentCinematic2()

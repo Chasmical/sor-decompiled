@@ -1540,6 +1540,7 @@ public class PlayfieldObject : MonoBehaviour
 		Item item = null;
 		bool flag6 = true;
 		bool flag7 = false;
+		bool flag8 = false;
 		if (damagerObject.isAgent)
 		{
 			Agent component = damagerObject.GetComponent<Agent>();
@@ -1928,12 +1929,12 @@ public class PlayfieldObject : MonoBehaviour
 				agent.deathKiller = "Nature";
 			}
 		}
-		bool flag8 = false;
+		bool flag9 = false;
 		if (flag2)
 		{
 			if (agent2.isPlayer != 0 && !agent2.localPlayer)
 			{
-				flag8 = true;
+				flag9 = true;
 			}
 			if (flag && agent.isPlayer != 0 && agent2.isPlayer != 0 && !this.gc.pvp)
 			{
@@ -1980,7 +1981,7 @@ public class PlayfieldObject : MonoBehaviour
 					num *= 1.4f;
 				}
 			}
-			if (!flag8 && flag6)
+			if (!flag9 && flag6)
 			{
 				if (agent2.inventory.equippedArmor != null && !testOnly)
 				{
@@ -2002,7 +2003,7 @@ public class PlayfieldObject : MonoBehaviour
 			if (flag)
 			{
 				float num3 = num / agent2.agentSpriteTransform.localScale.x;
-				if (!agent.dead && !testOnly && !flag8 && flag6)
+				if (!agent.dead && !testOnly && !flag9 && flag6)
 				{
 					agent2.inventory.DepleteMelee(Mathf.Clamp((int)num3, 0, 15));
 				}
@@ -2037,12 +2038,12 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				else if (agent2.statusEffects.hasStatusEffect("InvisibleLimited"))
 				{
-					bool flag9 = false;
+					bool flag10 = false;
 					if (flag && agent.dead)
 					{
-						flag9 = true;
+						flag10 = true;
 					}
-					if (!flag8 && !flag9 && !agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
+					if (!flag9 && !flag10 && !agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -2079,9 +2080,10 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					num /= 1.5f;
 				}
-				if (agent.statusEffects.hasTrait("FireproofSkin2"))
+				if ((agent.oma.superSpecialAbility && agent.agentName == "Firefighter") || agent.statusEffects.hasTrait("FireproofSkin2"))
 				{
 					num = 0f;
+					flag8 = true;
 				}
 				else if (agent.statusEffects.hasTrait("FireproofSkin"))
 				{
@@ -2370,7 +2372,7 @@ public class PlayfieldObject : MonoBehaviour
 			num = 200f;
 		}
 		int num17 = Mathf.Clamp((int)num, 1, 1000);
-		if (damagerObject.isItem && text == "Throw" && num == 0f)
+		if ((damagerObject.isItem && text == "Throw" && num == 0f) || flag8)
 		{
 			num17 = 0;
 		}
@@ -2380,13 +2382,13 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				relStatus relStatus = relStatus.Neutral;
-				bool flag10 = false;
+				bool flag11 = false;
 				if (relationship != null)
 				{
 					relStatus = relationship.relTypeCode;
-					flag10 = relationship.sawBecomeHidden;
+					flag11 = relationship.sawBecomeHidden;
 				}
-				if ((!agent2.invisible || flag10) && flag4)
+				if ((!agent2.invisible || flag11) && flag4)
 				{
 					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit))
 					{
@@ -4428,6 +4430,7 @@ public class PlayfieldObject : MonoBehaviour
 			num = 50f;
 			flag5 = false;
 			flag2 = false;
+			flag6 = false;
 			break;
 		case "BribeMayorBadge":
 			num = 300f;

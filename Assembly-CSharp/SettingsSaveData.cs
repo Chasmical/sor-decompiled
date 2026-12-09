@@ -38,6 +38,8 @@ public class SettingsSaveData
 
 	public bool bloodEnabled;
 
+	public bool soundWhenUnfocused;
+
 	public bool alienFXEnabled;
 
 	public string splitScreenMode;
