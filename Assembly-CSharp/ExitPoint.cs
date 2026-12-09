@@ -454,7 +454,7 @@ public class ExitPoint : ObjectReal
 		if (!this.gc.playerAgent.gc.sessionDataBig.finishedTutorial)
 		{
 			this.gc.playerAgent.gc.sessionDataBig.finishedTutorial = true;
-			this.gc.playerAgent.gc.unlocks.SaveUnlockData();
+			this.gc.unlocks.SaveUnlockData(true);
 		}
 		this.gc.playerAgent.gc.loadLevel.RestartGame(0);
 		yield break;

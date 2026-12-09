@@ -266,7 +266,7 @@ public class Unlocks : MonoBehaviour
 					}
 					else
 					{
-						this.SaveUnlockData();
+						this.SaveUnlockData(true);
 					}
 				}
 			}
@@ -344,6 +344,15 @@ public class Unlocks : MonoBehaviour
 
 	public void SaveUnlockData()
 	{
+		this.SaveUnlockData(false);
+	}
+
+	public void SaveUnlockData(bool consoleCheck)
+	{
+		if (consoleCheck && this.gc.consoleVersion)
+		{
+			return;
+		}
 		if (!this.savingUnlockData && !this.gc.debugMode)
 		{
 			this.savingUnlockData = true;
@@ -888,13 +897,13 @@ public class Unlocks : MonoBehaviour
 		{
 			this.gc.sessionDataBig.nuggets = 99;
 		}
-		this.SaveUnlockData();
+		this.gc.unlocks.SaveUnlockData(true);
 	}
 
 	public void SubtractNuggets(int numNuggets)
 	{
 		this.gc.sessionDataBig.nuggets -= numNuggets;
-		this.SaveUnlockData();
+		this.gc.unlocks.SaveUnlockData(true);
 	}
 
 	public void LoadInitialUnlocks()
@@ -1641,7 +1650,6 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("NoFollowers");
 		unlock6.cancellations.Add("ZombieArmy");
-		unlock6.cancellations.Add("Unlikeable");
 		unlock6.categories.Add("Social");
 		unlock6.upgrade = "ZombieArmy";
 		unlock5 = new Unlock("ZombieArmy", "Trait", false, 0, 0, num13);
@@ -1649,7 +1657,6 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Zombie");
 		unlock6.cancellations.Add("NoFollowers");
 		unlock6.cancellations.Add("MoreFollowers");
-		unlock6.cancellations.Add("Unlikeable");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.isUpgrade = true;
 		unlock6.categories.Add("Social");
@@ -1922,7 +1929,6 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Cannibal");
 		unlock6.cancellations.Add("MoreFollowers");
 		unlock6.cancellations.Add("ZombieArmy");
-		unlock6.cancellations.Add("Unlikeable");
 		unlock6.onlyInCharacterCreation = true;
 		unlock6.categories.Add("Negative");
 		unlock6.categories.Add("Social");
@@ -2120,9 +2126,6 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Gorilla");
 		unlock6.cancellations.Add("Likeable");
 		unlock6.cancellations.Add("Suspicious");
-		unlock6.cancellations.Add("NoFollowers");
-		unlock6.cancellations.Add("MoreFollowers");
-		unlock6.cancellations.Add("ZombieArmy");
 		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.cancellations.Add("Naked");
 		unlock6.onlyInCharacterCreation = true;

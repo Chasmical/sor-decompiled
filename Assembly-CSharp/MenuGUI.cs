@@ -1362,7 +1362,7 @@ public class MenuGUI : MonoBehaviour
 		else
 		{
 			this.resumeGame.SetActive(true);
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver)
 			{
 				this.startNewGame.GetComponent<Button>().interactable = false;
 				Color color2 = this.startNewGame.transform.Find("Text").GetComponent<Text>().color;
@@ -5307,7 +5307,7 @@ public class MenuGUI : MonoBehaviour
 			if (!this.gc.sessionDataBig.finishedTutorial)
 			{
 				this.gc.sessionDataBig.finishedTutorial = true;
-				this.gc.unlocks.SaveUnlockData();
+				this.gc.unlocks.SaveUnlockData(true);
 			}
 			this.yesNoType = "SkipTutorialPrompt";
 			this.OpenYesNoScreen();
@@ -10665,7 +10665,12 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.yesNoType == "SkipTutorialPrompt")
 		{
+			this.CloseYesNoScreen();
 			this.CloseMainMenu();
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 0);
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 1);
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 2);
+			this.gc.playerControl.SetCantPressGameplayButtons("Menu", 0, 3);
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{
 				this.gc.SetCursorVisible(true);
@@ -11124,7 +11129,7 @@ public class MenuGUI : MonoBehaviour
 		switch (name)
 		{
 		case "ResumeGame":
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver)
 			{
 				text = "SettingsButton";
 			}
@@ -12205,7 +12210,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Home";
 			break;
 		case "SettingsButton":
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver)
 			{
 				text = "ResumeGame";
 			}

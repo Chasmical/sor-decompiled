@@ -212,7 +212,7 @@ public class BrainUpdate : MonoBehaviour
 		}
 		yield return new WaitForSeconds(0.1f);
 		this.gc = GameController.gameController;
-		if (this.agent != null)
+		if (this.agent != null && this.agent.gameObject.activeSelf)
 		{
 			this.gc.loadLevel.AIOffsetGroups[this.gc.loadLevel.curAIOffsetGroup].Add(this.agent);
 			this.agent.myAIOffsetGroup = this.gc.loadLevel.curAIOffsetGroup;
@@ -314,63 +314,17 @@ public class BrainUpdate : MonoBehaviour
 				if (flag)
 				{
 					float num2 = 1f;
-					if (!this.agent.doSmoothSync)
+					if (this.agent.networkTransform.sendInterval != num2)
 					{
-						if (this.agent.networkTransform.sendInterval != num2)
-						{
-							if (this.agent.objectMultPlayfield.usingNetworkTransform)
-							{
-								this.agent.networkTransform.sendInterval = num2;
-							}
-							else if (this.agent.objectMultPlayfield.usingNetworkTransformMod)
-							{
-								this.agent.networkTransformMod.sendInterval = num2;
-							}
-							else
-							{
-								this.agent.objectMultUnreliable.sendInterval = num2;
-								this.agent.objectMultUnreliable.stopSendingPos = true;
-							}
-						}
-					}
-					else
-					{
-						num2 = 1f;
-						if (this.agent.smoothSync.sendRate != num2)
-						{
-							this.agent.smoothSync.sendRate = num2;
-						}
+						this.agent.networkTransform.sendInterval = num2;
 					}
 				}
 				else
 				{
 					float num3 = 0.125f;
-					if (!this.agent.doSmoothSync)
+					if (this.agent.networkTransform.sendInterval != num3)
 					{
-						if (this.agent.networkTransform.sendInterval != num3)
-						{
-							if (this.agent.objectMultPlayfield.usingNetworkTransform)
-							{
-								this.agent.networkTransform.sendInterval = num3;
-							}
-							else if (this.agent.objectMultPlayfield.usingNetworkTransformMod)
-							{
-								this.agent.networkTransformMod.sendInterval = num3;
-							}
-							else
-							{
-								this.agent.objectMultUnreliable.sendInterval = num3;
-								this.agent.objectMultUnreliable.stopSendingPos = false;
-							}
-						}
-					}
-					else
-					{
-						num3 = 8f;
-						if (this.agent.smoothSync.sendRate != num3)
-						{
-							this.agent.smoothSync.sendRate = num3;
-						}
+						this.agent.networkTransform.sendInterval = num3;
 					}
 				}
 			}
@@ -653,7 +607,6 @@ public class BrainUpdate : MonoBehaviour
 												this.agent.SetDefaultGoal("Cannibalize");
 												this.agent.SetCannibalizingTarget(agent6);
 												this.agent.losCheckAtIntervals = false;
-												Debug.Log(string.Concat(new object[] { "Cannibalize: ", this.agent, " - ", agent6 }));
 												break;
 											}
 										}
@@ -772,6 +725,10 @@ public class BrainUpdate : MonoBehaviour
 							{
 								Manhole manhole = (Manhole)this.agent.hiddenInObject;
 								this.agent.statusEffects.BecomeNotHidden();
+								if (agent11.underBox)
+								{
+									relationship3.sawUnderBox = true;
+								}
 								if (this.agent.agentName == "Thief")
 								{
 									this.agent.SetDefaultGoal("Steal");
@@ -935,6 +892,10 @@ public class BrainUpdate : MonoBehaviour
 								this.DoObjectChecks(agent2);
 							}
 						}
+					}
+					else if (this.gc.playerAgent.finishedLevel)
+					{
+						this.DoObjectChecks(this.gc.cameraScript.playerAgent);
 					}
 					else
 					{
@@ -1358,43 +1319,63 @@ public class BrainUpdate : MonoBehaviour
 	{
 		List<Agent> agentList = this.gc.agentList;
 		List<Agent> playerAgentList = this.gc.playerAgentList;
-		for (int i = 0; i < agentList.Count; i++)
+		int num = 0;
+		if (this.gc.multiplayerMode && this.gc.playerAgent.finishedLevel)
+		{
+			for (int i = 0; i < playerAgentList.Count; i++)
+			{
+				if (this.gc.cameraScript.playerAgent == playerAgentList[i])
+				{
+					num = i;
+					if (!playerAgentList[i].hasRogueVision)
+					{
+						if (this.gc.lightingType == "Full")
+						{
+							playerAgentList[i].rogueLight.gameObject.SetActive(true);
+						}
+						playerAgentList[i].hasRogueVision = true;
+					}
+					break;
+				}
+			}
+		}
+		for (int j = 0; j < agentList.Count; j++)
 		{
 			try
 			{
 				bool flag = false;
-				for (int j = 0; j < playerAgentList.Count; j++)
+				for (int k = 0; k < playerAgentList.Count; k++)
 				{
-					if (playerAgentList[j].localPlayer)
+					if (playerAgentList[k].localPlayer || num == k)
 					{
-						if (agentList[i].dead)
+						if (agentList[j].dead)
 						{
-							if (agentList[i].isPlayer == 0)
+							if (agentList[j].isPlayer == 0)
 							{
-								if (playerAgentList[j].movement.HasLOSObject360(agentList[i]))
+								if (playerAgentList[k].movement.HasLOSObject360(agentList[j]))
 								{
-									agentList[i].rogueVisionSeenDead = true;
-									agentList[i].rogueVisionSeen = true;
+									agentList[j].rogueVisionSeenDead = true;
+									agentList[j].rogueVisionSeen = true;
 									flag = true;
-									agentList[i].brainUpdate.RogueVisionVisible();
+									agentList[j].brainUpdate.RogueVisionVisible();
 								}
-								else if (!agentList[i].rogueVisionSeenDead && !flag)
+								else if (!agentList[j].rogueVisionSeenDead && !flag)
 								{
-									agentList[i].brainUpdate.RogueVisionInvisible();
+									agentList[j].brainUpdate.RogueVisionInvisible();
 								}
 							}
 						}
-						else if (agentList[i].isPlayer == 0 && agentList[i].brain.active)
+						else if (agentList[j].isPlayer == 0 && agentList[j].brain.active)
 						{
-							if (playerAgentList[j].movement.HasLOSObject360(agentList[i]))
+							if (playerAgentList[k].movement.HasLOSObject360(agentList[j]))
 							{
 								flag = true;
-								agentList[i].rogueVisionSeen = true;
-								agentList[i].brainUpdate.RogueVisionVisible();
+								agentList[j].rogueVisionSeen = true;
+								agentList[j].brainUpdate.RogueVisionVisible();
 							}
 							else if (!flag)
 							{
-								agentList[i].brainUpdate.RogueVisionInvisible();
+								agentList[j].brainUpdate.RogueVisionInvisible();
 							}
 						}
 					}
@@ -1402,24 +1383,24 @@ public class BrainUpdate : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("RogueVisionChecks agent error: " + agentList[i]);
+				Debug.LogError("RogueVisionChecks agent error: " + agentList[j]);
 			}
 		}
 		List<Item> itemList = this.gc.itemList;
-		for (int k = 0; k < itemList.Count; k++)
+		for (int l = 0; l < itemList.Count; l++)
 		{
 			try
 			{
 				bool flag2 = false;
-				for (int l = 0; l < playerAgentList.Count; l++)
+				for (int m = 0; m < playerAgentList.Count; m++)
 				{
-					if (playerAgentList[l].localPlayer)
+					if (playerAgentList[m].localPlayer || num == m)
 					{
-						Item item = itemList[k];
-						if (playerAgentList[l].movement.HasLOSObject360(item))
+						Item item = itemList[l];
+						if (playerAgentList[m].movement.HasLOSObject360(item))
 						{
 							flag2 = true;
-							itemList[k].rogueVisionSeen = true;
+							itemList[l].rogueVisionSeen = true;
 							if (item.rogueVisionInvisible)
 							{
 								item.rogueVisionInvisible = false;
@@ -1457,20 +1438,20 @@ public class BrainUpdate : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("RogueVisionChecks item error: " + itemList[k]);
+				Debug.LogError("RogueVisionChecks item error: " + itemList[l]);
 			}
 		}
 		List<Bullet> bulletList = this.gc.bulletList;
-		for (int m = 0; m < bulletList.Count; m++)
+		for (int n = 0; n < bulletList.Count; n++)
 		{
 			try
 			{
 				bool flag3 = false;
-				for (int n = 0; n < playerAgentList.Count; n++)
+				for (int num2 = 0; num2 < playerAgentList.Count; num2++)
 				{
-					if (playerAgentList[n].localPlayer)
+					if (playerAgentList[num2].localPlayer || num == num2)
 					{
-						Bullet bullet = bulletList[m];
+						Bullet bullet = bulletList[n];
 						bool flag4 = false;
 						if (bullet.agent != null && !bullet.agent.rogueVisionInvisible)
 						{
@@ -1478,10 +1459,10 @@ public class BrainUpdate : MonoBehaviour
 						}
 						if (bullet.bulletType != bulletStatus.Fire)
 						{
-							if (((playerAgentList[n].movement.HasLOSObject360(bullet) && !flag3) || flag4) && !bullet.fakeDestroyed)
+							if (((playerAgentList[num2].movement.HasLOSObject360(bullet) && !flag3) || flag4) && !bullet.fakeDestroyed)
 							{
 								flag3 = true;
-								bulletList[m].rogueVisionSeen = true;
+								bulletList[n].rogueVisionSeen = true;
 								bullet.rogueVisionInvisible = false;
 								bullet.spr.GetComponent<MeshRenderer>().enabled = true;
 								if (bullet.lightTemp != null)
@@ -1520,23 +1501,23 @@ public class BrainUpdate : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("RogueVisionChecks bullet error: " + bulletList[m]);
+				Debug.LogError("RogueVisionChecks bullet error: " + bulletList[n]);
 			}
 		}
 		List<ObjectReal> objectRealList = this.gc.objectRealList;
-		for (int num = 0; num < objectRealList.Count; num++)
+		for (int num3 = 0; num3 < objectRealList.Count; num3++)
 		{
 			try
 			{
-				ObjectReal objectReal = objectRealList[num];
+				ObjectReal objectReal = objectRealList[num3];
 				if (!objectReal.notRealObject && !objectReal.notRealObject)
 				{
 					bool flag5 = false;
-					for (int num2 = 0; num2 < playerAgentList.Count; num2++)
+					for (int num4 = 0; num4 < playerAgentList.Count; num4++)
 					{
-						if (playerAgentList[num2].localPlayer)
+						if (playerAgentList[num4].localPlayer || num == num4)
 						{
-							if (playerAgentList[num2].movement.HasLOSObject360(objectReal) || objectReal.alwaysVisibleRogueVision)
+							if (playerAgentList[num4].movement.HasLOSObject360(objectReal) || objectReal.alwaysVisibleRogueVision)
 							{
 								flag5 = true;
 								objectReal.rogueVisionSeen = true;
@@ -1545,9 +1526,9 @@ public class BrainUpdate : MonoBehaviour
 									objectReal.rogueVisionInvisible = false;
 									objectReal.rogueVisionUseFar = false;
 									objectReal.objectSprite.go.SetActive(true);
-									if (!this.gc.serverPlayer)
+									for (int num5 = 0; num5 < objectReal.extraSprites.Count; num5++)
 									{
-										this.gc.spawnerMain.SetLighting(objectReal);
+										objectReal.extraSprites[num5].go.SetActive(true);
 									}
 									if (objectReal.lightSprite != null)
 									{
@@ -1572,36 +1553,46 @@ public class BrainUpdate : MonoBehaviour
 							else if (!flag5)
 							{
 								bool flag6 = false;
-								for (int num3 = 0; num3 < 4; num3++)
+								for (int num6 = 0; num6 < 4; num6++)
 								{
-									if (objectReal.objectSprite.useWithItem2[num3])
+									try
 									{
-										flag6 = true;
-										objectReal.rogueVisionUseFar = true;
-										objectReal.objectSprite.go.SetActive(true);
-										if (!this.gc.serverPlayer)
+										if (objectReal.objectSprite.useWithItem2[num6] && Vector2.Distance(this.gc.playerAgentList[num6].curPosition, objectReal.curPosition) < 13.44f)
 										{
-											this.gc.spawnerMain.SetLighting(objectReal);
+											flag6 = true;
+											objectReal.rogueVisionUseFar = true;
+											objectReal.objectSprite.go.SetActive(true);
+											for (int num7 = 0; num7 < objectReal.extraSprites.Count; num7++)
+											{
+												objectReal.extraSprites[num7].go.SetActive(true);
+											}
+											if (!this.gc.serverPlayer)
+											{
+												this.gc.spawnerMain.SetLighting(objectReal);
+											}
+											if (objectReal.lightSprite != null)
+											{
+												objectReal.lightSprite.gameObject.SetActive(true);
+											}
+											bool destroyed2 = objectReal.destroyed;
+											if (objectReal.lightTemp != null && !destroyed2)
+											{
+												objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
+												objectReal.lightTemp.SetupLight();
+											}
+											if (objectReal.lightReal != null && !destroyed2)
+											{
+												objectReal.lightReal.gameObject.SetActive(true);
+											}
+											if (objectReal.attachedParticleEffect != null)
+											{
+												objectReal.attachedParticleEffect.gameObject.SetActive(true);
+											}
+											break;
 										}
-										if (objectReal.lightSprite != null)
-										{
-											objectReal.lightSprite.gameObject.SetActive(true);
-										}
-										bool destroyed2 = objectReal.destroyed;
-										if (objectReal.lightTemp != null && !destroyed2)
-										{
-											objectReal.lightTemp.tr.Find("LightFancy").GetComponent<MeshRenderer>().enabled = true;
-											objectReal.lightTemp.SetupLight();
-										}
-										if (objectReal.lightReal != null && !destroyed2)
-										{
-											objectReal.lightReal.gameObject.SetActive(true);
-										}
-										if (objectReal.attachedParticleEffect != null)
-										{
-											objectReal.attachedParticleEffect.gameObject.SetActive(true);
-										}
-										break;
+									}
+									catch
+									{
 									}
 								}
 								if ((!objectReal.rogueVisionInvisible && !objectReal.rogueVisionSeen && !flag6) || (objectReal.rogueVisionUseFar && !flag6 && !objectReal.rogueVisionSeen))
@@ -1613,6 +1604,10 @@ public class BrainUpdate : MonoBehaviour
 										objectReal.objectSprite.StartLater();
 									}
 									objectReal.objectSprite.go.SetActive(false);
+									for (int num8 = 0; num8 < objectReal.extraSprites.Count; num8++)
+									{
+										objectReal.extraSprites[num8].go.SetActive(false);
+									}
 									if (objectReal.lightSprite != null)
 									{
 										objectReal.lightSprite.gameObject.SetActive(false);
@@ -1638,7 +1633,7 @@ public class BrainUpdate : MonoBehaviour
 			}
 			catch
 			{
-				Debug.LogError("RogueVisionChecks object error: " + objectRealList[num]);
+				Debug.LogError("RogueVisionChecks object error: " + objectRealList[num3]);
 			}
 		}
 	}
@@ -2001,7 +1996,7 @@ public class BrainUpdate : MonoBehaviour
 			for (int i = 0; i < hateList.Count; i++)
 			{
 				agent = hateList[i];
-				if (agent.brain.active && this.agent.agentID != agent.agentID && !agent.objectMultAgent._dead && !agent.ghost && this.agent.prisoner == agent.prisoner)
+				if (agent.brain.active && agent.go.activeSelf && this.agent.agentID != agent.agentID && !agent.objectMultAgent._dead && !agent.ghost && this.agent.prisoner == agent.prisoner)
 				{
 					relationship = this.agent.relationships.GetRelationship(agent);
 					if (relationship.relTypeCode == relStatus.Hostile && (relationship.lastSawPosition != Vector3.zero || this.agent.justHitByAgent.agentID == agent.agentID))
@@ -3005,7 +3000,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						flag17 = false;
 					}
-					if (this.agent.sleeping && noise3.type != "WindowHelper" && (!(noise3.type == "DoorHelper") || !flag18) && noise3.volume < 3f)
+					if (this.agent.sleeping && noise3.type != "WindowHelper" && (!(noise3.type == "DoorHelper") || !flag18) && noise3.volume < 3f && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 					{
 						flag17 = noise3.curPosition.x < 4999f && noise3.curTileData.owner > 0;
 					}
@@ -3278,7 +3273,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.WanderInOwnedProperty;
 			}
 		}
-		if (this.agent.defaultGoalCode == goalType.Sleep && this.highestDesirability < 1.1f)
+		if (this.agent.defaultGoalCode == goalType.Sleep && this.highestDesirability < 1.1f && !this.agent.hasTalkText)
 		{
 			if (this.agent.cantSleep && this.agent.modLeashes == 1)
 			{

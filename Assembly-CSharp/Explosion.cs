@@ -860,7 +860,10 @@ public class Explosion : PlayfieldObject
 					}
 					else if (this.explosionType == "Dizzy")
 					{
-						agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+						if (!agent3.statusEffects.hasStatusEffect("ResistGas"))
+						{
+							agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+						}
 					}
 					else if (!(this.explosionType == "Water"))
 					{

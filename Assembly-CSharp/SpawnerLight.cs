@@ -133,7 +133,10 @@ public class SpawnerLight : Spawner
 		}
 		LightReal component = gameObject.GetComponent<LightReal>();
 		gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
-		component.transform.SetParent(this.gc.lightsNest.transform);
+		if (!this.gc.consoleVersion)
+		{
+			component.transform.SetParent(this.gc.lightsNest.transform);
+		}
 		component.startingChunk = this.startingChunk;
 		component.startingChunkReal = chunk;
 		this.gc.lightRealsAmbientList.Add(component);

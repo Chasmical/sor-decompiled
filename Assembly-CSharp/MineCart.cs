@@ -344,10 +344,22 @@ public class MineCart : ObjectReal
 				}
 				if (!agent.objectAgent && !agent.disappeared && !agent.ghost && !agent.hologram)
 				{
-					agent.Damage(this);
-					agent.movement.KnockBack(base.gameObject, 200f, this);
-					this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
-					base.StartCoroutine(this.RecentlyHit(agent));
+					bool flag3 = false;
+					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+					{
+						if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, agent.tr.position) < 13.44f)
+						{
+							flag3 = true;
+							break;
+						}
+					}
+					if (flag3)
+					{
+						agent.Damage(this);
+						agent.movement.KnockBack(base.gameObject, 200f, this);
+						this.gc.audioHandler.Play(agent, "MeleeHitAgentLarge");
+						base.StartCoroutine(this.RecentlyHit(agent));
+					}
 				}
 			}
 			else if (collidingObject.CompareTag("Item"))

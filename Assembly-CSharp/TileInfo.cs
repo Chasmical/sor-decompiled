@@ -2422,18 +2422,18 @@ public class TileInfo : MonoBehaviour
 		}
 	}
 
-	public void TurnOffLights(int chunkID)
+	public void TurnOffLights(int chunkID, bool onlyIndoors)
 	{
 		for (int i = 0; i < this.gc.lightRealsList.Count; i++)
 		{
-			if (this.gc.lightRealsList[i].startingChunk == chunkID)
+			if (this.gc.lightRealsList[i].startingChunk == chunkID && (!onlyIndoors || this.gc.tileInfo.IsIndoors(this.gc.lightRealsList[i].tr.position)))
 			{
 				this.gc.lightRealsList[i].gameObject.SetActive(false);
 			}
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode && this.gc.playerAgent != null)
 		{
-			this.gc.playerAgent.objectMult.CallRpcTurnOffLights(chunkID);
+			this.gc.playerAgent.objectMult.CallRpcTurnOffLights(chunkID, onlyIndoors);
 			this.lightsOffList.Add(chunkID);
 		}
 	}
@@ -2907,6 +2907,10 @@ public class TileInfo : MonoBehaviour
 				flag = true;
 			}
 			else if (tileData.water)
+			{
+				flag = true;
+			}
+			else if (tileData.spillOil)
 			{
 				flag = true;
 			}

@@ -1571,17 +1571,46 @@ public class ObjectReal : PlayfieldObject
 			if (otherObject.objectName == "LaserEmitter" && (type == "LaserEmitters" || type == null))
 			{
 				LaserEmitter laserEmitter = (LaserEmitter)otherObject;
-				if (state == null)
+				bool flag = true;
+				if (!laserEmitter.isOtherEmitter)
 				{
-					laserEmitter.ToggleLaser();
+					if (laserEmitter.otherLaserEmitter != null)
+					{
+						if (laserEmitter.otherLaserEmitter.destroyed)
+						{
+							flag = false;
+						}
+					}
+					else
+					{
+						flag = false;
+					}
 				}
-				else if (state == "On")
+				else if (laserEmitter.originalLaserEmitter != null)
 				{
-					laserEmitter.LaserOn();
+					if (laserEmitter.originalLaserEmitter.destroyed)
+					{
+						flag = false;
+					}
 				}
-				else if (state == "Off")
+				else
 				{
-					laserEmitter.LaserOff();
+					flag = false;
+				}
+				if (flag)
+				{
+					if (state == null)
+					{
+						laserEmitter.ToggleLaser();
+					}
+					else if (state == "On")
+					{
+						laserEmitter.LaserOn();
+					}
+					else if (state == "Off")
+					{
+						laserEmitter.LaserOff();
+					}
 				}
 			}
 			if (otherObject.objectName == "FireSpewer" && (type == "FireSpewers" || type == null))
@@ -2706,7 +2735,7 @@ public class ObjectReal : PlayfieldObject
 			{
 				flag = true;
 			}
-			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(null, this.tr.position, "Normal", false, -1, false, flag);
+			Explosion explosion = this.gc.spawnerMain.SpawnExplosion(causerAgent, this.tr.position, "Hack", false, -1, false, flag);
 			explosion.realSource = this;
 		}
 		else

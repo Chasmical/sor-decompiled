@@ -1674,9 +1674,21 @@ public class WorldSpaceGUI : MonoBehaviour
 				}
 				if (this.agent == this.gc.playerAgent)
 				{
-					this.worldSpaceGUIMainScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+					float num10 = this.agent.agentCamera.actualCamera.ZoomFactor;
+					if (this.gc.splitScreen)
+					{
+						if (this.gc.coopMode)
+						{
+							num10 = 0.8f;
+						}
+						else if (this.gc.fourPlayerMode)
+						{
+							num10 = 0.6f;
+						}
+					}
 					this.worldSpaceGUIP1ScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
-					this.worldSpaceGUIAltScalerTR.localScale = new Vector3(1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f / this.agent.agentCamera.actualCamera.ZoomFactor * 0.01f, 1f);
+					this.worldSpaceGUIMainScalerTR.localScale = new Vector3(1f / num10 * 0.01f, 1f / num10 * 0.01f, 1f);
+					this.worldSpaceGUIAltScalerTR.localScale = new Vector3(1f / num10 * 0.01f, 1f / num10 * 0.01f, 1f);
 				}
 				else if (this.agent == this.gc.playerAgent2)
 				{

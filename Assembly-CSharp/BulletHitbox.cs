@@ -1029,7 +1029,7 @@ public class BulletHitbox : MonoBehaviour
 						bool flag10 = true;
 						if (this.myBullet.agent != null && this.myBullet.bulletType != bulletStatus.ResearchGun)
 						{
-							flag10 = this.myBullet.agent.DontHitAlignedCheck(agent3, this.myBullet.bulletType);
+							flag10 = this.myBullet.agent.DontHitAlignedCheck(agent3, this.myBullet.bulletType, this.myBullet.statusEffect);
 						}
 						if (agent3 != this.myBullet.agent && flag10)
 						{

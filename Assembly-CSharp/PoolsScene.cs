@@ -1339,7 +1339,10 @@ public class PoolsScene : MonoBehaviour
 		else
 		{
 			myAgent.revertingAgent = true;
-			myAgent.gameObject.SetActive(false);
+			if (myAgent.isPlayer == 0)
+			{
+				myAgent.gameObject.SetActive(false);
+			}
 			myAgent.RevertAllVars();
 			myAgent.gun.enabled = true;
 			myAgent.melee.enabled = true;
@@ -1381,12 +1384,24 @@ public class PoolsScene : MonoBehaviour
 			this.gc.tileInfo.DirtyWalls();
 			myAgent.agentHitboxScript.wholeBodyMode = 1;
 			myAgent.StopAllCoroutines();
+			myAgent.objectMultAgent.StopAllCoroutines();
+			myAgent.inventory.StopAllCoroutines();
+			if (myAgent.hasSpecialInvDatabase && myAgent.specialInvDatabase != null)
+			{
+				myAgent.specialInvDatabase.StopAllCoroutines();
+			}
+			myAgent.relationships.StopAllCoroutines();
+			myAgent.movement.StopAllCoroutines();
+			myAgent.brainUpdate.StopAllCoroutines();
 			myAgent.agentHitboxScript.hasSetup = false;
 			myAgent.agentHitboxScript.SetupBodyStrings();
-			myAgent.objectMultAgent.playersObserving.Clear();
-			myAgent.objectMultAgent.clearObservers = true;
-			myAgent.objectMultAgent.networkIdentity.RebuildObservers(true);
-			myAgent.objectMultAgent.clearObservers = false;
+			if (myAgent.isPlayer == 0)
+			{
+				myAgent.objectMultAgent.playersObserving.Clear();
+				myAgent.objectMultAgent.clearObservers = true;
+				myAgent.objectMultAgent.networkIdentity.RebuildObservers(true);
+				myAgent.objectMultAgent.clearObservers = false;
+			}
 			if (!this.gc.levelTransitioning)
 			{
 				for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
@@ -1401,22 +1416,25 @@ public class PoolsScene : MonoBehaviour
 					}
 				}
 			}
-			if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
+			if (myAgent.isPlayer == 0)
 			{
-				if (this.agentLocalIterator > 0)
+				if (this.gc.multiplayerMode && (this.gc.levelType == "HomeBase" || this.gc.justCameFromHomeBase))
 				{
-					this.agentLocalIterator--;
+					if (this.agentLocalIterator > 0)
+					{
+						this.agentLocalIterator--;
+					}
+				}
+				else if (this.agentIterator > 0)
+				{
+					this.agentIterator--;
 				}
 			}
-			else if (this.agentIterator > 0)
-			{
-				this.agentIterator--;
-			}
-			if (this.gc.multiplayerMode && this.gc.serverPlayer)
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && myAgent.isPlayer == 0)
 			{
 				NetworkServer.UnSpawn(myAgent.go);
 			}
-			else if (!this.gc.serverPlayer)
+			else if (!this.gc.serverPlayer || myAgent.isPlayer != 0)
 			{
 				if (myAgent.melee != null)
 				{

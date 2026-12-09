@@ -420,7 +420,7 @@ public class ATMMachine : ObjectReal
 					this.gc.sessionDataBig.storedItem5 = this.gc.saveGame.GetItemLight(this.specialInvDatabase.InvItemList[j]);
 				}
 			}
-			this.gc.unlocks.SaveUnlockData();
+			this.gc.unlocks.SaveUnlockData(true);
 			base.Say("ATMItemStored");
 			base.PlayAnim("MachineOperate", this.interactingAgent);
 			base.StopInteraction();

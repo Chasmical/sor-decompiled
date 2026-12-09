@@ -202,7 +202,6 @@ public class PawnShopMachine : ObjectReal
 				{
 					this.interactingAgent.SayDialogue("PawnShopMachineOut");
 					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
 				}
 				else
 				{

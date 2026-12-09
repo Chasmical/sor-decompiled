@@ -449,6 +449,10 @@ public class MeleeHitbox : MonoBehaviour
 			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp))
 			{
 				otherAgent.knockedOut = true;
+				if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
+				{
+					otherAgent.localKnockedOut = true;
+				}
 				if (this.gc.serverPlayer)
 				{
 					this.gc.tileInfo.DirtyWalls();
@@ -507,7 +511,7 @@ public class MeleeHitbox : MonoBehaviour
 				if (invItem != null)
 				{
 					int num = invItem.invItemCount;
-					if (invItem.invItemCount > 0 && otherAgent.isPlayer != 0 && invItem.weaponCode != weaponType.WeaponProjectile && invItem.weaponCode != weaponType.WeaponMelee)
+					if (invItem.invItemCount > 0 && otherAgent.isPlayer != 0 && invItem.weaponCode != weaponType.WeaponProjectile && invItem.weaponCode != weaponType.WeaponMelee && !invItem.isArmor && !invItem.isArmorHead)
 					{
 						num = global::UnityEngine.Random.Range(1, invItem.invItemCount + 1);
 					}
@@ -1291,7 +1295,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.myMelee.hitParticlesTr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
 					}
-					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && agent4.isPlayer == 0 && agent4.inventory.equippedWeapon.invItemName != "Fist")
+					if ((this.myMelee.agent.statusEffects.hasTrait("ChanceToKnockWeapons") || this.myMelee.agent.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && agent4.isPlayer == 0 && agent4.inventory.equippedWeapon.invItemName != "Fist" && !agent4.warZoneAgent)
 					{
 						int num8 = 15;
 						bool flag5 = this.myMelee.agent.statusEffects.hasTrait("KnockWeapons");
@@ -1313,7 +1317,7 @@ public class MeleeHitbox : MonoBehaviour
 							agent4.dontPickUpWeapons = true;
 						}
 					}
-					if ((agent4.statusEffects.hasTrait("ChanceToKnockWeapons") || agent4.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
+					if ((agent4.statusEffects.hasTrait("ChanceToKnockWeapons") || agent4.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && !agent4.warZoneAgent)
 					{
 						int num9 = 15;
 						if (!agent4.statusEffects.hasTrait("KnockWeapons"))

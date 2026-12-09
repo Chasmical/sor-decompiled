@@ -289,6 +289,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public bool hasOptionalQuest;
 
+	public bool noAngerOnHit;
+
 	public List<string> potentialQuestTypes = new List<string>();
 
 	public Agent playfieldObjectAgent;
@@ -1273,6 +1275,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.wasOnCamera = false;
 		this.tempRun = false;
 		this.hasOptionalQuest = false;
+		this.noAngerOnHit = false;
 		this.potentialQuestTypes = new List<string>();
 		this.noMoreObjectActions = false;
 		this.removingObjectRealLate = false;
@@ -2224,20 +2227,21 @@ public class PlayfieldObject : MonoBehaviour
 					}
 				}
 			}
+			int num14 = 0;
 			if (agent.inventory.equippedArmor != null && !testOnly && flag6)
 			{
 				InvItem equippedArmor2 = agent.inventory.equippedArmor;
 				if (equippedArmor2.armorDepletionType == "Everything")
 				{
-					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12));
+					num14++;
 				}
 				else if (equippedArmor2.armorDepletionType == "Bullet" && text == "Bullet")
 				{
-					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12));
+					num14++;
 				}
 				else if (equippedArmor2.armorDepletionType == "Fire" && text == "Fire")
 				{
-					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12));
+					num14++;
 				}
 			}
 			if (agent.inventory.equippedArmorHead != null && !testOnly && flag6)
@@ -2245,33 +2249,65 @@ public class PlayfieldObject : MonoBehaviour
 				InvItem equippedArmorHead2 = agent.inventory.equippedArmorHead;
 				if (equippedArmorHead2.armorDepletionType == "Everything")
 				{
-					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12));
+					num14++;
 				}
 				else if (equippedArmorHead2.armorDepletionType == "Bullet" && text == "Bullet")
 				{
-					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12));
+					num14++;
 				}
 				else if (equippedArmorHead2.armorDepletionType == "Fire" && text == "Fire")
 				{
-					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12));
+					num14++;
+				}
+			}
+			if (agent.inventory.equippedArmor != null && !testOnly && flag6)
+			{
+				InvItem equippedArmor3 = agent.inventory.equippedArmor;
+				if (equippedArmor3.armorDepletionType == "Everything")
+				{
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
+				else if (equippedArmor3.armorDepletionType == "Bullet" && text == "Bullet")
+				{
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
+				else if (equippedArmor3.armorDepletionType == "Fire" && text == "Fire")
+				{
+					agent.inventory.DepleteArmor("Normal", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
+			}
+			if (agent.inventory.equippedArmorHead != null && !testOnly && flag6)
+			{
+				InvItem equippedArmorHead3 = agent.inventory.equippedArmorHead;
+				if (equippedArmorHead3.armorDepletionType == "Everything")
+				{
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
+				else if (equippedArmorHead3.armorDepletionType == "Bullet" && text == "Bullet")
+				{
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
+				}
+				else if (equippedArmorHead3.armorDepletionType == "Fire" && text == "Fire")
+				{
+					agent.inventory.DepleteArmor("Head", Mathf.Clamp((int)(num * 2f), 0, 12) / num14);
 				}
 			}
 			if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer") || agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
 			{
-				int num14 = 0;
-				float num15 = 1.2f;
+				int num15 = 0;
+				float num16 = 1.2f;
 				if (agent.statusEffects.hasTrait("MoreFollowersLessDamageToPlayer2"))
 				{
-					num15 = 1.4f;
+					num16 = 1.4f;
 				}
 				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
 					Agent agent5 = this.gc.agentList[k];
 					if (agent5.hasEmployer && agent5.employer == agent && Vector2.Distance(agent5.tr.position, agent.tr.position) < 10.24f)
 					{
-						num /= num15;
-						num14++;
-						if (num14 >= 3)
+						num /= num16;
+						num15++;
+						if (num15 >= 3)
 						{
 							break;
 						}
@@ -2298,14 +2334,14 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			num = 200f;
 		}
-		int num16 = Mathf.Clamp((int)num, 1, 1000);
+		int num17 = Mathf.Clamp((int)num, 1, 1000);
 		if (damagerObject.isItem && text == "Throw" && num == 0f)
 		{
-			num16 = 0;
+			num17 = 0;
 		}
 		if (flag2 && flag && !testOnly)
 		{
-			if ((float)num16 < agent.health)
+			if ((float)num17 < agent.health)
 			{
 				Relationship relationship = agent.relationships.GetRelationship(agent2);
 				relStatus relStatus = relStatus.Neutral;
@@ -2317,9 +2353,9 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				if ((!agent2.invisible || flag10) && flag4)
 				{
-					if (agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion)
+					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit))
 					{
-						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num16, 5, 200));
+						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num17, 5, 200));
 					}
 					agent.relationships.PotentialAlignmentCheck(relStatus);
 				}
@@ -2358,7 +2394,7 @@ public class PlayfieldObject : MonoBehaviour
 					}
 				}
 			}
-			agent.damagedAmount = num16;
+			agent.damagedAmount = num17;
 			if (agent.agentName == "Slave")
 			{
 				base.StartCoroutine(agent.agentInteractions.OwnCheckSlaveOwners(agent, agent2));
@@ -2375,7 +2411,7 @@ public class PlayfieldObject : MonoBehaviour
 				if (!testOnly)
 				{
 					objectReal.lastHitByAgent = agent2;
-					objectReal.damagedAmount = num16;
+					objectReal.damagedAmount = num17;
 					if (objectReal.useForQuest != null || objectReal.destroyForQuest != null)
 					{
 						this.gc.OwnCheck(agent2, objectReal.gameObject, "Normal", 0);
@@ -2383,20 +2419,20 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				if (!agent2.objectAgent && agent2.agentSpriteTransform.localScale.x > 1f)
 				{
-					num16 = 99;
+					num17 = 99;
 				}
 			}
 			else if (!testOnly)
 			{
 				objectReal.lastHitByAgent = null;
-				objectReal.damagedAmount = num16;
+				objectReal.damagedAmount = num17;
 			}
 		}
 		if (!flag5 || flag3 || fromClient)
 		{
-			return num16;
+			return num17;
 		}
-		this.tickEndDamage += num16;
+		this.tickEndDamage += num17;
 		this.tickEndObject = damagerObject;
 		this.tickEndRotation = damagerObject.tr.rotation;
 		if (fromClient)
@@ -2863,10 +2899,9 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				this.danger.DestroyLate();
 			}
-			Agent agent = null;
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				agent = this.gc.playerAgentList[i];
+				Agent agent = this.gc.playerAgentList[i];
 				try
 				{
 					if (agent.isPlayer != 0 && agent.interactionHelper != null)
@@ -2903,35 +2938,12 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				try
 				{
-					if (this.isObjectReal)
-					{
-						for (int j = 0; j < agent.interests.Count; j++)
-						{
-							Interest interest = agent.interests[j];
-							if (interest.playfieldObjectID == this.playfieldObjectReal.objectRealID)
-							{
-								agent.interests.Remove(interest);
-								if (agent.interest == interest)
-								{
-									agent.interest = null;
-								}
-								break;
-							}
-						}
-					}
-				}
-				catch
-				{
-					Debug.LogError("Error removing interest: " + this);
-				}
-				try
-				{
 					if (this.isAgent)
 					{
 						Agent agent2 = this.playfieldObjectAgent;
-						for (int k = 0; k < agent2.relationships.RelList.Count; k++)
+						for (int j = 0; j < agent2.relationships.RelList.Count; j++)
 						{
-							Relationship relationship = agent2.relationships.RelList[k];
+							Relationship relationship = agent2.relationships.RelList[j];
 							try
 							{
 								if (relationship.agent.agentID == agent2.agentID)
@@ -2963,6 +2975,7 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		if (this.isObjectReal)
 		{
+			this.playfieldObjectReal.RemoveAgentInterests();
 			base.StartCoroutine(this.RemoveObjectRealLate());
 			try
 			{
@@ -3016,7 +3029,7 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			if (!this.isObjectReal)
 			{
-				goto IL_057D;
+				goto IL_04F5;
 			}
 		}
 		try
@@ -3027,7 +3040,7 @@ public class PlayfieldObject : MonoBehaviour
 		catch
 		{
 		}
-		IL_057D:
+		IL_04F5:
 		bool flag = true;
 		if (this.mainGUI != null)
 		{
@@ -3130,14 +3143,14 @@ public class PlayfieldObject : MonoBehaviour
 					if (this.isAgent)
 					{
 						Agent agent3 = this.playfieldObjectAgent;
-						for (int l = 0; l < agent3.inventory.InvItemList.Count; l++)
+						for (int k = 0; k < agent3.inventory.InvItemList.Count; k++)
 						{
-							InvItem invItem = agent3.inventory.InvItemList[l];
+							InvItem invItem = agent3.inventory.InvItemList[k];
 							if (invItem.questItem)
 							{
-								for (int m = 0; m < this.gc.quests.mainQuestList.Count; m++)
+								for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
 								{
-									Quest quest = this.gc.quests.mainQuestList[m];
+									Quest quest = this.gc.quests.mainQuestList[l];
 									if (invItem.invItemName == quest.questTargetName1)
 									{
 										this.gc.quests.SetQuestProgress(quest, "Failed", "FailLostItem");
@@ -3488,6 +3501,20 @@ public class PlayfieldObject : MonoBehaviour
 				else
 				{
 					Debug.LogError("Error while removing agent, agent is null");
+				}
+			}
+			if (this.gc.multiplayerMode && agent.isPlayer != 0 && this.gc.serverPlayer && !agent.localPlayer)
+			{
+				Debug.Log(string.Concat(new object[] { "Destroy Player: ", this, " - ", agent.isPlayer }));
+				agent.clientQuitting = true;
+				for (int l = 0; l < this.gc.networkManagerExtra.agentListSolid.Count; l++)
+				{
+					if (this.gc.networkManagerExtra.agentListSolid[l] == agent)
+					{
+						Debug.Log("Destroy Player DisconnectReal: " + l);
+						this.gc.networkManagerExtra.DisconnectReal(l);
+						break;
+					}
 				}
 			}
 		}
@@ -5037,7 +5064,10 @@ public class PlayfieldObject : MonoBehaviour
 			yield return null;
 		}
 		yield return new WaitForSeconds(0.1f);
-		this.gc.audioHandler.Play(this, this.ambientAudio);
+		if (this.gc.ending.endingState == 0)
+		{
+			this.gc.audioHandler.Play(this, this.ambientAudio);
+		}
 		yield break;
 	}
 

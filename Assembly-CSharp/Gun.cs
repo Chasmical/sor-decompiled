@@ -1290,7 +1290,7 @@ public class Gun : MonoBehaviour
 			{
 				this.agent.movement.KnockBack(this.go, 300f, null);
 			}
-			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer && !invItem.Categories.Contains("NotRealWeapons"))
 			{
 				this.gc.stats.AddToStat(this.agent, "GunsUsed", true);
 			}

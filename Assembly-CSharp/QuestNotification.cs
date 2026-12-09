@@ -1057,7 +1057,7 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.gc.sessionDataBig.lastDailyRun = this.gc.sessionDataBig.dailyRunSeed;
 			}
-			this.gc.unlocks.SaveUnlockData();
+			this.gc.unlocks.SaveUnlockData(true);
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{
 				this.extraText.gameObject.SetActive(true);

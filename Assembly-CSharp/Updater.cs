@@ -575,6 +575,7 @@ public class Updater : MonoBehaviour
 			catch
 			{
 				Debug.LogError("Error in LateUpdate Wreckages: " + item2);
+				flag = true;
 			}
 			try
 			{
@@ -582,6 +583,8 @@ public class Updater : MonoBehaviour
 			}
 			catch
 			{
+				Debug.LogError("Error in LateUpdate Wreckages 2: " + item2);
+				flag = true;
 			}
 			try
 			{
@@ -593,17 +596,24 @@ public class Updater : MonoBehaviour
 			catch
 			{
 				Debug.LogError("Error in LateUpdate Wreckages 3: " + item2);
+				flag = true;
 			}
 		}
 		if (flag)
 		{
-			for (int k = 0; k < wreckageList.Count; k++)
+			try
 			{
-				if (wreckageList[k] == null)
+				for (int k = 0; k < wreckageList.Count; k++)
 				{
-					wreckageList.Remove(wreckageList[k]);
-					break;
+					if (wreckageList[k] == null)
+					{
+						wreckageList.Remove(wreckageList[k]);
+						break;
+					}
 				}
+			}
+			catch
+			{
 			}
 		}
 	}

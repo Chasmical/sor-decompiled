@@ -20,6 +20,8 @@ public class SoundHelper : MonoBehaviour
 
 	public string clipName;
 
+	public string realClipName;
+
 	public float fadeOut = -1f;
 
 	public bool fadeIn;
@@ -112,6 +114,7 @@ public class SoundHelper : MonoBehaviour
 		this.noSlowdown = false;
 		this.originalPitch = 1f;
 		this.clipName = string.Empty;
+		this.realClipName = string.Empty;
 		this.playfieldObject = null;
 		this.fadeOut = -1f;
 		this.delayBeforeOthersCanPlay = 0f;

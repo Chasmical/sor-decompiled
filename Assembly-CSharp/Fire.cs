@@ -225,6 +225,8 @@ public class Fire : PlayfieldObject
 		this.numOwnChecks = 0;
 		Fire.recentlyHitAgents = new List<Agent>();
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		this.curPosition = this.tr.position;
+		this.originalLocation = this.tr.position;
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticlesAndLight();
@@ -245,8 +247,6 @@ public class Fire : PlayfieldObject
 
 	private void Start()
 	{
-		this.originalLocation = this.tr.position;
-		this.curPosition = this.tr.position;
 		this.tileInfo = GameController.gameController.tileInfo;
 		base.objectName = "Fire";
 		if (this.gc.multiplayerMode)
@@ -311,7 +311,7 @@ public class Fire : PlayfieldObject
 				this.gc.OwnCheck(this.agent, this.burningObject, "Fire", 0, this);
 			}
 			this.numOwnChecks++;
-			yield return new WaitForSeconds(0.2f);
+			yield return new WaitForSeconds(0.4f);
 		}
 		yield break;
 	}
@@ -322,10 +322,10 @@ public class Fire : PlayfieldObject
 		{
 			if (this.hasAgent && (!this.agent.firefighter || (this.numOwnChecks <= 4 && this.generation == 0 && this.numOwnChecks != 0)))
 			{
-				this.gc.OwnCheckPosition(this.agent, this.curPosition, 0);
+				this.gc.OwnCheckPosition(this.objectAgent, this.curPosition, 0);
 			}
 			this.numOwnChecks++;
-			yield return new WaitForSeconds(0.2f);
+			yield return new WaitForSeconds(0.4f);
 		}
 		yield break;
 	}

@@ -356,8 +356,11 @@ public class Tutorial : MonoBehaviour
 
 	public void LogoFinished()
 	{
-		this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(false);
-		base.StartCoroutine(this.LogoFinished2());
+		if (this.gc.levelType == "Tutorial")
+		{
+			this.gc.mainGUI.transform.Find("AnimatedLogo").gameObject.SetActive(false);
+			base.StartCoroutine(this.LogoFinished2());
+		}
 	}
 
 	private IEnumerator LogoFinished2()

@@ -27,6 +27,8 @@ public class CharacterCreation : MonoBehaviour
 
 	public bool canPressButtons;
 
+	public bool usingEfficientScroller;
+
 	public Text titleText;
 
 	public Text loadMenuTitleText;
@@ -185,13 +187,45 @@ public class CharacterCreation : MonoBehaviour
 
 	public ButtonHelper scrollingMenuButton;
 
-	public List<ButtonHelper> buttonsLoad = new List<ButtonHelper>();
+	public List<ButtonData> buttonsDataLoad = new List<ButtonData>();
 
-	public List<ButtonHelper> buttonsTraits = new List<ButtonHelper>();
+	public List<ButtonData> buttonsDataTraits = new List<ButtonData>();
 
-	public List<ButtonHelper> buttonsItems = new List<ButtonHelper>();
+	public List<ButtonData> buttonsDataItems = new List<ButtonData>();
 
-	public List<ButtonHelper> buttonsAbilities = new List<ButtonHelper>();
+	public List<ButtonData> buttonsDataAbilities = new List<ButtonData>();
+
+	public ScrollerController scrollerControllerLoad;
+
+	public ScrollerController scrollerControllerTraits;
+
+	public ScrollerController scrollerControllerItems;
+
+	public ScrollerController scrollerControllerAbilities;
+
+	public Sprite solidObjectButton;
+
+	public Sprite solidObjectButton2;
+
+	public Sprite solidObjectButton3;
+
+	public Sprite solidObjectButton4;
+
+	public Sprite solidObjectButtonSelected;
+
+	public Sprite solidObjectButtonSelected2;
+
+	public Sprite solidObjectButtonLocked;
+
+	public Sprite solidObjectButtonLocked2;
+
+	public Sprite solidObjectButtonRed;
+
+	public Sprite solidObjectButtonRed2;
+
+	public Sprite solidObjectButtonGrey;
+
+	public Sprite solidObjectButtonGrey2;
 
 	public float yOffset;
 
@@ -423,6 +457,10 @@ public class CharacterCreation : MonoBehaviour
 
 	public bool showingCharacterCreation;
 
+	public bool refreshing;
+
+	public bool justPressedSortBy;
+
 	private bool needSave;
 
 	private bool openedAlready;
@@ -575,36 +613,8 @@ public class CharacterCreation : MonoBehaviour
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 16f;
 		this.canPressButtons = true;
-		int num = 130;
-		for (int i = 0; i < num; i++)
-		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentLoad.transform);
-			this.buttonCacheLoad.Add(gameObject);
-			gameObject.SetActive(false);
-			gameObject.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
-		}
-		for (int j = 0; j < num; j++)
-		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentTraits.transform);
-			this.buttonCacheTraits.Add(gameObject2);
-			gameObject2.SetActive(false);
-			gameObject2.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
-		}
-		for (int k = 0; k < num; k++)
-		{
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentItems.transform);
-			this.buttonCacheItems.Add(gameObject3);
-			gameObject3.SetActive(false);
-			gameObject3.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
-		}
-		for (int l = 0; l < num; l++)
-		{
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentAbilities.transform);
-			this.buttonCacheAbilities.Add(gameObject4);
-			gameObject4.SetActive(false);
-			gameObject4.GetComponent<ButtonHelper>().isScrollingMenuButton = true;
-		}
 		this.menuType = "CharacterCreation";
+		this.sortByName = true;
 		this.bodyTypes.Add("Assassin");
 		this.bodyTypes.Add("Athlete");
 		this.bodyTypes.Add("Bartender");
@@ -836,6 +846,31 @@ public class CharacterCreation : MonoBehaviour
 		this.startingHeadPieces.Add("FireHelmet");
 		this.startingHeadPieces.Add("Cop2Hat");
 		this.startingHeadPieces.Add("Headphones");
+		try
+		{
+			this.scrollerControllerLoad = this.loadMenu.transform.Find("ScrollerController").GetComponent<ScrollerController>();
+			this.scrollerControllerLoad.menuType = "Load";
+			this.scrollerControllerTraits = this.traitsMenu.transform.Find("ScrollerController").GetComponent<ScrollerController>();
+			this.scrollerControllerTraits.menuType = "Traits";
+			this.scrollerControllerItems = this.itemsMenu.transform.Find("ScrollerController").GetComponent<ScrollerController>();
+			this.scrollerControllerItems.menuType = "Items";
+			this.scrollerControllerAbilities = this.abilitiesMenu.transform.Find("ScrollerController").GetComponent<ScrollerController>();
+			this.scrollerControllerAbilities.menuType = "Abilities";
+		}
+		catch
+		{
+		}
+		this.solidObjectButton = this.gr.gui[17];
+		this.solidObjectButton2 = this.gr.gui[18];
+		this.solidObjectButtonSelected = this.gr.gui[29];
+		this.solidObjectButtonSelected2 = this.gr.gui[30];
+		this.solidObjectButtonLocked = this.gr.gui[22];
+		this.solidObjectButtonLocked2 = this.gr.gui[23];
+		this.solidObjectButtonRed = this.gr.gui[27];
+		this.solidObjectButtonRed2 = this.gr.gui[28];
+		this.solidObjectButtonGrey = this.gr.gui[51];
+		this.solidObjectButtonGrey2 = this.gr.gui[52];
+		this.usingEfficientScroller = true;
 	}
 
 	private IEnumerator JustOpenedYield()
@@ -1216,40 +1251,34 @@ public class CharacterCreation : MonoBehaviour
 		{
 			if (this.HasUnlock("Traits", text))
 			{
-				foreach (ButtonHelper buttonHelper in this.buttonsTraits)
+				foreach (ButtonData buttonData in this.buttonsDataTraits)
 				{
-					if (buttonHelper.scrollingButtonType == text)
+					if (buttonData.scrollingButtonType == text)
 					{
-						buttonHelper.scrollingHighlighted = false;
-						SpriteState spriteState = default(SpriteState);
-						spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-						buttonHelper.button.spriteState = spriteState;
-						this.RemoveFromList("Traits", buttonHelper.scrollingButtonType);
+						buttonData.scrollingHighlighted = false;
+						buttonData.highlightedSprite = this.solidObjectButton;
+						this.RemoveFromList("Traits", buttonData.scrollingButtonType);
 					}
 				}
 			}
 			if (this.HasUnlock("Items", text))
 			{
-				foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
+				foreach (ButtonData buttonData2 in this.buttonsDataItems)
 				{
-					if (buttonHelper2.scrollingButtonType == text)
+					if (buttonData2.scrollingButtonType == text)
 					{
-						buttonHelper2.scrollingHighlighted = false;
-						SpriteState spriteState2 = default(SpriteState);
-						spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-						buttonHelper2.button.spriteState = spriteState2;
-						this.RemoveFromList("Items", buttonHelper2.scrollingButtonType);
+						buttonData2.scrollingHighlighted = false;
+						buttonData2.highlightedSprite = this.solidObjectButton;
+						this.RemoveFromList("Items", buttonData2.scrollingButtonType);
 					}
 				}
 			}
-			foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+			foreach (ButtonData buttonData3 in this.buttonsDataAbilities)
 			{
-				if (buttonHelper3.scrollingButtonType == text && text == this.abilityChosen)
+				if (buttonData3.scrollingButtonType == text && text == this.abilityChosen)
 				{
-					buttonHelper3.scrollingHighlighted = false;
-					SpriteState spriteState3 = default(SpriteState);
-					spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
-					buttonHelper3.button.spriteState = spriteState3;
+					buttonData3.scrollingHighlighted = false;
+					buttonData3.highlightedSprite = this.solidObjectButton;
 					this.abilityChosen = string.Empty;
 				}
 			}
@@ -1466,35 +1495,29 @@ public class CharacterCreation : MonoBehaviour
 			this.speedTextAmount.text = string.Empty + (this.speed + 1);
 			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
 			this.ShowSlotAgent();
-			foreach (ButtonHelper buttonHelper in this.buttonsTraits)
+			foreach (ButtonData buttonData in this.buttonsDataTraits)
 			{
-				buttonHelper.scrollingHighlighted = false;
-				buttonHelper.scrollingHighlighted2 = false;
-				buttonHelper.scrollingHighlighted3 = false;
-				SpriteState spriteState = default(SpriteState);
-				spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-				buttonHelper.button.spriteState = spriteState;
-				buttonHelper.button.interactable = true;
+				buttonData.scrollingHighlighted = false;
+				buttonData.scrollingHighlighted2 = false;
+				buttonData.scrollingHighlighted3 = false;
+				buttonData.highlightedSprite = this.solidObjectButton;
+				buttonData.interactable = true;
 			}
-			foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
+			foreach (ButtonData buttonData2 in this.buttonsDataItems)
 			{
-				buttonHelper2.scrollingHighlighted = false;
-				buttonHelper2.scrollingHighlighted2 = false;
-				buttonHelper2.scrollingHighlighted3 = false;
-				SpriteState spriteState2 = default(SpriteState);
-				spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-				buttonHelper2.button.spriteState = spriteState2;
-				buttonHelper2.button.interactable = true;
+				buttonData2.scrollingHighlighted = false;
+				buttonData2.scrollingHighlighted2 = false;
+				buttonData2.scrollingHighlighted3 = false;
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 			}
-			foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+			foreach (ButtonData buttonData3 in this.buttonsDataAbilities)
 			{
-				buttonHelper3.scrollingHighlighted = false;
-				buttonHelper3.scrollingHighlighted2 = false;
-				buttonHelper3.scrollingHighlighted3 = false;
-				SpriteState spriteState3 = default(SpriteState);
-				spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
-				buttonHelper3.button.spriteState = spriteState3;
-				buttonHelper3.button.interactable = true;
+				buttonData3.scrollingHighlighted = false;
+				buttonData3.scrollingHighlighted2 = false;
+				buttonData3.scrollingHighlighted3 = false;
+				buttonData3.highlightedSprite = this.solidObjectButton;
+				buttonData3.interactable = true;
 			}
 			this.CreatePointTallyText();
 			this.loadedCharacter = true;
@@ -1667,63 +1690,57 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.scrollBarAbilities.gameObject.SetActive(true);
 		}
-		foreach (ButtonHelper buttonHelper4 in this.buttonsTraits)
+		foreach (ButtonData buttonData4 in this.buttonsDataTraits)
 		{
-			if (buttonHelper4 != null)
-			{
-				buttonHelper4.gameObject.SetActive(false);
-			}
-			buttonHelper4.scrollingHighlighted = false;
-			buttonHelper4.scrollingHighlighted2 = false;
-			buttonHelper4.scrollingHighlighted3 = false;
-			SpriteState spriteState4 = default(SpriteState);
-			spriteState4.highlightedSprite = buttonHelper4.solidObjectButton;
-			buttonHelper4.button.spriteState = spriteState4;
-			buttonHelper4.button.interactable = true;
+			buttonData4.isActive = false;
+			buttonData4.scrollingHighlighted = false;
+			buttonData4.scrollingHighlighted2 = false;
+			buttonData4.scrollingHighlighted3 = false;
+			buttonData4.highlightedSprite = this.solidObjectButton;
+			buttonData4.interactable = true;
 		}
-		foreach (ButtonHelper buttonHelper5 in this.buttonsItems)
-		{
-			if (buttonHelper5 != null)
-			{
-				buttonHelper5.gameObject.SetActive(false);
-			}
-			buttonHelper5.scrollingHighlighted = false;
-			buttonHelper5.scrollingHighlighted2 = false;
-			buttonHelper5.scrollingHighlighted3 = false;
-			SpriteState spriteState5 = default(SpriteState);
-			spriteState5.highlightedSprite = buttonHelper5.solidObjectButton;
-			buttonHelper5.button.spriteState = spriteState5;
-			buttonHelper5.button.interactable = true;
-		}
-		foreach (ButtonHelper buttonHelper6 in this.buttonsAbilities)
-		{
-			if (buttonHelper6 != null)
-			{
-				buttonHelper6.gameObject.SetActive(false);
-			}
-			buttonHelper6.scrollingHighlighted = false;
-			buttonHelper6.scrollingHighlighted2 = false;
-			buttonHelper6.scrollingHighlighted3 = false;
-			SpriteState spriteState6 = default(SpriteState);
-			spriteState6.highlightedSprite = buttonHelper6.solidObjectButton;
-			buttonHelper6.button.spriteState = spriteState6;
-			buttonHelper6.button.interactable = true;
-		}
-		this.buttonsTraits.Clear();
-		this.buttonsItems.Clear();
-		this.buttonsAbilities.Clear();
-		this.detailsTitleLoad.text = string.Empty;
-		this.detailsTextLoad.text = string.Empty;
-		this.detailsImageLoad.gameObject.SetActive(false);
+		this.buttonsDataTraits.Clear();
 		this.detailsTitleTraits.text = string.Empty;
 		this.detailsTextTraits.text = string.Empty;
 		this.detailsImageTraits.gameObject.SetActive(false);
+		this.totalSizeTraits = (this.numButtonsTraits + 1f) * this.yOffset;
+		RectTransform component = this.contentTraits.GetComponent<RectTransform>();
+		component.sizeDelta = new Vector2(component.rect.width, this.totalSizeTraits);
+		foreach (ButtonData buttonData5 in this.buttonsDataItems)
+		{
+			buttonData5.isActive = false;
+			buttonData5.scrollingHighlighted = false;
+			buttonData5.scrollingHighlighted2 = false;
+			buttonData5.scrollingHighlighted3 = false;
+			buttonData5.highlightedSprite = this.solidObjectButton;
+			buttonData5.interactable = true;
+		}
+		this.buttonsDataItems.Clear();
 		this.detailsTitleItems.text = string.Empty;
 		this.detailsTextItems.text = string.Empty;
 		this.detailsImageItems.gameObject.SetActive(false);
+		this.totalSizeItems = (this.numButtonsItems + 1f) * this.yOffset;
+		RectTransform component2 = this.contentItems.GetComponent<RectTransform>();
+		component2.sizeDelta = new Vector2(component2.rect.width, this.totalSizeItems);
+		foreach (ButtonData buttonData6 in this.buttonsDataAbilities)
+		{
+			buttonData6.isActive = false;
+			buttonData6.scrollingHighlighted = false;
+			buttonData6.scrollingHighlighted2 = false;
+			buttonData6.scrollingHighlighted3 = false;
+			buttonData6.highlightedSprite = this.solidObjectButton;
+			buttonData6.interactable = true;
+		}
+		this.buttonsDataAbilities.Clear();
 		this.detailsTitleAbilities.text = string.Empty;
 		this.detailsTextAbilities.text = string.Empty;
 		this.detailsImageAbilities.gameObject.SetActive(false);
+		this.totalSizeAbilities = this.numButtonsAbilities * this.yOffset;
+		RectTransform component3 = this.contentAbilities.GetComponent<RectTransform>();
+		component3.sizeDelta = new Vector2(component3.rect.width, this.totalSizeAbilities);
+		this.detailsTitleLoad.text = string.Empty;
+		this.detailsTextLoad.text = string.Empty;
+		this.detailsImageLoad.gameObject.SetActive(false);
 		this.SetInstructionText();
 		this.twitchCountdownLimit = this.gc.sessionDataBig.twitchVoteDuration;
 		this.twitchButtonNum = 0;
@@ -1736,172 +1753,278 @@ public class CharacterCreation : MonoBehaviour
 		this.smallRewardList.Clear();
 		this.smallLevelFeelingList.Clear();
 		float num = -(this.yOffset / 2f);
-		this.totalSizeTraits = (this.numButtonsTraits + 1f) * this.yOffset;
-		this.totalSizeItems = (this.numButtonsItems + 1f) * this.yOffset;
-		this.totalSizeAbilities = this.numButtonsAbilities * this.yOffset;
-		RectTransform component = this.contentLoad.GetComponent<RectTransform>();
-		component.sizeDelta = new Vector2(component.rect.width, this.totalSizeLoad);
-		RectTransform component2 = this.contentTraits.GetComponent<RectTransform>();
-		component2.sizeDelta = new Vector2(component2.rect.width, this.totalSizeTraits);
-		RectTransform component3 = this.contentItems.GetComponent<RectTransform>();
-		component3.sizeDelta = new Vector2(component3.rect.width, this.totalSizeItems);
-		RectTransform component4 = this.contentAbilities.GetComponent<RectTransform>();
-		component4.sizeDelta = new Vector2(component4.rect.width, this.totalSizeAbilities);
+		RectTransform component4 = this.contentLoad.GetComponent<RectTransform>();
+		component4.sizeDelta = new Vector2(component4.rect.width, this.totalSizeLoad);
 		base.StartCoroutine(this.MakeButtonsVisible());
 		int num2 = 0;
 		while ((float)num2 < this.numButtonsTraits + 1f)
 		{
-			GameObject gameObject = this.buttonCacheTraits[num2];
-			gameObject.SetActive(true);
-			ButtonHelper component5 = gameObject.GetComponent<ButtonHelper>();
-			component5.transform.localScale = new Vector3(1f, 1f, 1f);
-			component5.transform.localPosition = new Vector3(0f, num, 0f);
-			component5.mainGUI = this.agent.mainGUI;
-			component5.worldSpaceGUI = this.agent.worldSpaceGUI;
-			component5.characterCreation = this;
-			component5.myText.resizeTextForBestFit = true;
-			component5.scrollingButtonNum = num2;
-			component5.agent = this.agent;
-			component5.scrollingButtonUnlock = null;
-			component5.scrollingButtonItem = null;
-			component5.scrollingButtonTrait = null;
-			component5.scrollingButtonAgentName = string.Empty;
-			component5.scrollingButtonLevelFeeling = string.Empty;
-			component5.GetComponent<CanvasGroup>().alpha = 0f;
-			this.buttonsTraits.Add(component5);
+			ButtonData buttonData7 = new ButtonData();
+			buttonData7.isActive = true;
+			buttonData7.mainGUI = this.agent.mainGUI;
+			buttonData7.worldSpaceGUI = this.agent.worldSpaceGUI;
+			buttonData7.characterCreation = this;
+			buttonData7.resizeTextForBestFit = true;
+			buttonData7.scrollingButtonNum = num2;
+			buttonData7.agent = this.agent;
+			buttonData7.scrollingButtonUnlock = null;
+			buttonData7.scrollingButtonItem = null;
+			buttonData7.scrollingButtonTrait = null;
+			buttonData7.scrollingButtonAgentName = string.Empty;
+			buttonData7.scrollingButtonLevelFeeling = string.Empty;
+			buttonData7.canvasGroupAlpha = 1;
+			buttonData7.menuType = "Traits";
+			this.buttonsDataTraits.Add(buttonData7);
 			num -= this.yOffset;
-			this.SetupTraits(component5, this.listUnlocksTraits[num2]);
+			this.SetupTraits(buttonData7, this.listUnlocksTraits[num2]);
 			num2++;
 		}
 		num = -(this.yOffset / 2f);
 		int num3 = 0;
 		while ((float)num3 < this.numButtonsItems + 1f)
 		{
-			GameObject gameObject2 = this.buttonCacheItems[num3];
-			gameObject2.SetActive(true);
-			ButtonHelper component6 = gameObject2.GetComponent<ButtonHelper>();
-			component6.transform.localScale = new Vector3(1f, 1f, 1f);
-			component6.transform.localPosition = new Vector3(0f, num, 0f);
-			component6.mainGUI = this.agent.mainGUI;
-			component6.worldSpaceGUI = this.agent.worldSpaceGUI;
-			component6.characterCreation = this;
-			component6.myText.resizeTextForBestFit = true;
-			component6.scrollingButtonNum = num3;
-			component6.agent = this.agent;
-			component6.scrollingButtonUnlock = null;
-			component6.scrollingButtonItem = null;
-			component6.scrollingButtonTrait = null;
-			component6.scrollingButtonAgentName = string.Empty;
-			component6.scrollingButtonLevelFeeling = string.Empty;
-			component6.GetComponent<CanvasGroup>().alpha = 0f;
-			this.buttonsItems.Add(component6);
+			ButtonData buttonData8 = new ButtonData();
+			buttonData8.isActive = true;
+			buttonData8.mainGUI = this.agent.mainGUI;
+			buttonData8.worldSpaceGUI = this.agent.worldSpaceGUI;
+			buttonData8.characterCreation = this;
+			buttonData8.resizeTextForBestFit = true;
+			buttonData8.scrollingButtonNum = num3;
+			buttonData8.agent = this.agent;
+			buttonData8.scrollingButtonUnlock = null;
+			buttonData8.scrollingButtonItem = null;
+			buttonData8.scrollingButtonTrait = null;
+			buttonData8.scrollingButtonAgentName = string.Empty;
+			buttonData8.scrollingButtonLevelFeeling = string.Empty;
+			buttonData8.canvasGroupAlpha = 1;
+			buttonData8.menuType = "Items";
+			this.buttonsDataItems.Add(buttonData8);
 			num -= this.yOffset;
-			this.SetupItems(component6, this.listUnlocksItems[num3]);
+			this.SetupItems(buttonData8, this.listUnlocksItems[num3]);
 			num3++;
 		}
 		num = -(this.yOffset / 2f);
 		int num4 = 0;
 		while ((float)num4 < this.numButtonsAbilities)
 		{
-			GameObject gameObject3 = this.buttonCacheAbilities[num4];
-			gameObject3.SetActive(true);
-			ButtonHelper component7 = gameObject3.GetComponent<ButtonHelper>();
-			component7.transform.localScale = new Vector3(1f, 1f, 1f);
-			component7.transform.localPosition = new Vector3(0f, num, 0f);
-			component7.mainGUI = this.agent.mainGUI;
-			component7.worldSpaceGUI = this.agent.worldSpaceGUI;
-			component7.characterCreation = this;
-			component7.myText.resizeTextForBestFit = true;
-			component7.scrollingButtonNum = num4;
-			component7.agent = this.agent;
-			component7.scrollingButtonUnlock = null;
-			component7.scrollingButtonItem = null;
-			component7.scrollingButtonTrait = null;
-			component7.scrollingButtonAgentName = string.Empty;
-			component7.scrollingButtonLevelFeeling = string.Empty;
-			component7.GetComponent<CanvasGroup>().alpha = 0f;
-			this.buttonsAbilities.Add(component7);
+			ButtonData buttonData9 = new ButtonData();
+			buttonData9.isActive = true;
+			buttonData9.mainGUI = this.agent.mainGUI;
+			buttonData9.worldSpaceGUI = this.agent.worldSpaceGUI;
+			buttonData9.characterCreation = this;
+			buttonData9.resizeTextForBestFit = true;
+			buttonData9.scrollingButtonNum = num4;
+			buttonData9.agent = this.agent;
+			buttonData9.scrollingButtonUnlock = null;
+			buttonData9.scrollingButtonItem = null;
+			buttonData9.scrollingButtonTrait = null;
+			buttonData9.scrollingButtonAgentName = string.Empty;
+			buttonData9.scrollingButtonLevelFeeling = string.Empty;
+			buttonData9.canvasGroupAlpha = 1;
+			buttonData9.menuType = "Abilities";
+			this.buttonsDataAbilities.Add(buttonData9);
 			num -= this.yOffset;
-			this.SetupAbilities(component7, this.listUnlocksAbilities[num4]);
+			this.SetupAbilities(buttonData9, this.listUnlocksAbilities[num4]);
 			num4++;
 		}
 		if (this.needSave)
 		{
-			this.gc.unlocks.SaveUnlockData();
-		}
-		if (!this.openedAlready)
-		{
-			this.openedAlready = true;
-			if (this.agent.controllerType != "Keyboard")
-			{
-				this.curSelectedBasicDetails = this.characterName.GetComponent<Selectable>();
-				this.curSelectedAppearance = this.bodyTypeButton.GetComponent<Selectable>();
-				this.curSelectedAttributes = this.enduranceButton.GetComponent<Selectable>();
-				this.curSelectedTraits = this.buttonsTraits[0].GetComponent<Selectable>();
-				this.curSelectedItems = this.buttonsItems[0].GetComponent<Selectable>();
-				this.curSelectedAbilities = this.buttonsAbilities[0].GetComponent<Selectable>();
-			}
-		}
-		if (this.agent.controllerType == "Gamepad")
-		{
-			string text2 = this.selectedSpace;
-			switch (text2)
-			{
-			case "Load":
-				this.agent.mainGUI.curSelected = this.buttonsLoad[0].GetComponent<Selectable>();
-				break;
-			case "Traits":
-				this.agent.mainGUI.curSelected = this.buttonsTraits[0].GetComponent<Selectable>();
-				this.curSelectedTraits = this.agent.mainGUI.curSelected;
-				break;
-			case "Items":
-				this.agent.mainGUI.curSelected = this.buttonsItems[0].GetComponent<Selectable>();
-				this.curSelectedItems = this.agent.mainGUI.curSelected;
-				break;
-			case "Abilities":
-				this.agent.mainGUI.curSelected = this.buttonsAbilities[0].GetComponent<Selectable>();
-				this.curSelectedAbilities = this.agent.mainGUI.curSelected;
-				break;
-			}
-			this.agent.mainGUI.curSelectedChild = 0;
+			this.gc.unlocks.SaveUnlockData(true);
 		}
 		this.scrollBarLoad.value = 1f;
-		this.scrollBarTraits.value = 1f;
-		this.scrollBarItems.value = 1f;
-		this.scrollBarAbilities.value = 1f;
+		foreach (ButtonData buttonData10 in this.buttonsDataTraits)
+		{
+			buttonData10.canvasGroupAlpha = 1;
+		}
+		foreach (ButtonData buttonData11 in this.buttonsDataItems)
+		{
+			buttonData11.canvasGroupAlpha = 1;
+		}
+		foreach (ButtonData buttonData12 in this.buttonsDataAbilities)
+		{
+			buttonData12.canvasGroupAlpha = 1;
+		}
+		try
+		{
+			this.refreshing = true;
+			bool flag = false;
+			if (!this.justPressedSortBy)
+			{
+				flag = true;
+			}
+			if (flag)
+			{
+				this.traitsMenu.gameObject.SetActive(true);
+			}
+			if (this.justPressedSortBy)
+			{
+				this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
+			}
+			else
+			{
+				this.scrollerControllerTraits.RefreshMenuData(true);
+			}
+			if (this.usingEfficientScroller && (!this.justPressedSortBy || !(this.selectedSpace != "Traits")))
+			{
+				this.scrollBarTraits.value = 1f;
+				if (this.agent.controllerType == "Gamepad" && this.buttonsDataTraits.Count > 0)
+				{
+					this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
+					this.agent.mainGUI.curSelectedChild = 0;
+				}
+			}
+			if (flag)
+			{
+				this.traitsMenu.gameObject.SetActive(false);
+			}
+			if (flag)
+			{
+				this.itemsMenu.gameObject.SetActive(true);
+			}
+			if (this.justPressedSortBy)
+			{
+				this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
+			}
+			else
+			{
+				this.scrollerControllerItems.RefreshMenuData(true);
+			}
+			if (this.usingEfficientScroller && (!this.justPressedSortBy || !(this.selectedSpace != "Items")))
+			{
+				this.scrollBarItems.value = 1f;
+				if (this.agent.controllerType == "Gamepad" && this.buttonsDataItems.Count > 0)
+				{
+					this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
+					this.agent.mainGUI.curSelectedChild = 0;
+				}
+			}
+			if (flag)
+			{
+				this.itemsMenu.gameObject.SetActive(false);
+			}
+			if (flag)
+			{
+				this.abilitiesMenu.gameObject.SetActive(true);
+			}
+			if (this.justPressedSortBy)
+			{
+				this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
+			}
+			else
+			{
+				this.scrollerControllerAbilities.RefreshMenuData(true);
+			}
+			if (this.usingEfficientScroller && (!this.justPressedSortBy || !(this.selectedSpace != "Abilities")))
+			{
+				this.scrollBarAbilities.value = 1f;
+				if (this.agent.controllerType == "Gamepad" && this.buttonsDataAbilities.Count > 0)
+				{
+					this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
+					this.agent.mainGUI.curSelectedChild = 0;
+				}
+			}
+			if (flag)
+			{
+				this.abilitiesMenu.gameObject.SetActive(false);
+			}
+		}
+		catch
+		{
+		}
 	}
 
 	public IEnumerator MakeButtonsVisible()
 	{
 		yield return null;
-		foreach (ButtonHelper buttonHelper in this.buttonsTraits)
+		foreach (ButtonData buttonData in this.buttonsDataTraits)
 		{
-			buttonHelper.GetComponent<CanvasGroup>().alpha = 1f;
+			buttonData.canvasGroupAlpha = 1;
 		}
-		foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
+		foreach (ButtonData buttonData2 in this.buttonsDataItems)
 		{
-			buttonHelper2.GetComponent<CanvasGroup>().alpha = 1f;
+			buttonData2.canvasGroupAlpha = 1;
 		}
-		foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+		foreach (ButtonData buttonData3 in this.buttonsDataAbilities)
 		{
-			buttonHelper3.GetComponent<CanvasGroup>().alpha = 1f;
+			buttonData3.canvasGroupAlpha = 1;
 		}
+		if (this.usingEfficientScroller)
+		{
+			if (this.agent.controllerType != "Keyboard")
+			{
+				this.curSelectedBasicDetails = this.characterName.GetComponent<Selectable>();
+				this.curSelectedAppearance = this.bodyTypeButton.GetComponent<Selectable>();
+				this.curSelectedAttributes = this.enduranceButton.GetComponent<Selectable>();
+				int startCellViewIndex = this.scrollerControllerTraits.myScroller.StartCellViewIndex;
+				int startCellViewIndex2 = this.scrollerControllerItems.myScroller.StartCellViewIndex;
+				int startCellViewIndex3 = this.scrollerControllerAbilities.myScroller.StartCellViewIndex;
+				if (!this.justPressedSortBy || !(this.selectedSpace != "Traits"))
+				{
+					this.scrollBarTraits.value = 1f;
+					this.curSelectedTraits = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(startCellViewIndex).GetComponent<Selectable>();
+				}
+				if (!this.justPressedSortBy || !(this.selectedSpace != "Items"))
+				{
+					this.scrollBarItems.value = 1f;
+					this.curSelectedItems = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(startCellViewIndex2).GetComponent<Selectable>();
+				}
+				if (!this.justPressedSortBy || !(this.selectedSpace != "Abilities"))
+				{
+					this.scrollBarAbilities.value = 1f;
+					this.curSelectedAbilities = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(startCellViewIndex3).GetComponent<Selectable>();
+				}
+			}
+			this.openedAlready = true;
+		}
+		if (this.agent.controllerType == "Gamepad" && this.usingEfficientScroller)
+		{
+			string text = this.selectedSpace;
+			switch (text)
+			{
+			case "Traits":
+				this.agent.mainGUI.curSelected = this.curSelectedTraits;
+				break;
+			case "Items":
+				this.agent.mainGUI.curSelected = this.curSelectedItems;
+				break;
+			case "Abilities":
+				this.agent.mainGUI.curSelected = this.curSelectedAbilities;
+				break;
+			}
+			this.agent.mainGUI.curSelectedChild = 0;
+		}
+		this.refreshing = false;
+		this.justPressedSortBy = false;
 		yield break;
 	}
 
 	public IEnumerator MakeButtonsVisible2()
 	{
 		yield return null;
-		foreach (ButtonHelper buttonHelper in this.buttonsLoad)
+		foreach (ButtonData buttonData in this.buttonsDataLoad)
 		{
-			buttonHelper.GetComponent<CanvasGroup>().alpha = 1f;
+			buttonData.canvasGroupAlpha = 1;
 		}
+		int posLoad = this.scrollerControllerLoad.myScroller.StartCellViewIndex;
+		this.scrollBarLoad.value = 1f;
+		try
+		{
+			if (this.agent.controllerType == "Gamepad" && this.buttonsDataLoad.Count > 0)
+			{
+				this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(posLoad).GetComponent<Selectable>();
+			}
+		}
+		catch
+		{
+		}
+		this.agent.mainGUI.curSelectedChild = 0;
+		this.refreshing = false;
 		yield break;
 	}
 
-	public void SetupItems(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupItems(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -1935,35 +2058,31 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (!flag)
 		{
-			myButtonHelper.myText.text = "?????";
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = "?????";
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
 		else if (!myUnlock.unlocked && !flag3)
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState2;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
-		else if (this.HasUnlock("Items", myButtonHelper.scrollingButtonType))
+		else if (this.HasUnlock("Items", myButtonData.scrollingButtonType))
 		{
 			InvItem invItem = new InvItem();
 			invItem.invItemName = myUnlock.unlockName;
 			invItem.SetupDetails(false);
 			if (myUnlock.unlockName == "ClearAllItems")
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
 			}
 			else if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" (",
@@ -1975,7 +2094,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" | <color=orange>",
@@ -1983,12 +2102,10 @@ public class CharacterCreation : MonoBehaviour
 					"</color>"
 				});
 			}
-			myButtonHelper.scrollingHighlighted = true;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-			myButtonHelper.button.spriteState = spriteState3;
+			myButtonData.scrollingHighlighted = true;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.highlightedSprite = this.solidObjectButtonSelected;
 		}
 		else
 		{
@@ -1997,11 +2114,11 @@ public class CharacterCreation : MonoBehaviour
 			invItem2.SetupDetails(false);
 			if (myUnlock.unlockName == "ClearAllItems")
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
 			}
 			else if (invItem2.rewardCount != 1 && !invItem2.isArmor && !invItem2.isArmorHead && invItem2.itemType != "WeaponMelee")
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" (",
@@ -2013,7 +2130,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" | <color=orange>",
@@ -2021,20 +2138,18 @@ public class CharacterCreation : MonoBehaviour
 					"</color>"
 				});
 			}
-			myButtonHelper.scrollingHighlighted = false;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState4 = default(SpriteState);
-			spriteState4.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState4;
-			myButtonHelper.button.interactable = true;
+			myButtonData.scrollingHighlighted = false;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupTraits(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupTraits(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -2065,32 +2180,28 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (!flag)
 		{
-			myButtonHelper.myText.text = "?????";
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = "?????";
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
 		else if (!myUnlock.unlocked && !flag2)
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState2;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
-		else if (this.HasUnlock("Traits", myButtonHelper.scrollingButtonType))
+		else if (this.HasUnlock("Traits", myButtonData.scrollingButtonType))
 		{
 			if (myUnlock.unlockName == "ClearAllTraits")
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
 			}
 			else if (myUnlock.cost3 < 0)
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
 					" | <color=lime>",
@@ -2100,7 +2211,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
 					" | <color=orange>",
@@ -2108,22 +2219,20 @@ public class CharacterCreation : MonoBehaviour
 					"</color>"
 				});
 			}
-			myButtonHelper.scrollingHighlighted = true;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-			myButtonHelper.button.spriteState = spriteState3;
+			myButtonData.scrollingHighlighted = true;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.highlightedSprite = this.solidObjectButtonSelected;
 		}
 		else
 		{
 			if (myUnlock.unlockName == "ClearAllTraits")
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
 			}
 			else if (myUnlock.cost3 < 0)
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
 					" | <color=lime>",
@@ -2133,7 +2242,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect"),
 					" | <color=orange>",
@@ -2141,20 +2250,18 @@ public class CharacterCreation : MonoBehaviour
 					"</color>"
 				});
 			}
-			myButtonHelper.scrollingHighlighted = false;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState4 = default(SpriteState);
-			spriteState4.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState4;
-			myButtonHelper.button.interactable = true;
+			myButtonData.scrollingHighlighted = false;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupAbilities(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupAbilities(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -2172,47 +2279,41 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (!flag)
 		{
-			myButtonHelper.myText.text = "?????";
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = "?????";
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
-		else if (this.abilityChosen == myButtonHelper.scrollingButtonType)
+		else if (this.abilityChosen == myButtonData.scrollingButtonType)
 		{
-			myButtonHelper.myText.text = string.Concat(new object[]
+			myButtonData.buttonText = string.Concat(new object[]
 			{
 				this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 				" | <color=orange>",
 				myUnlock.cost3,
 				"</color>"
 			});
-			myButtonHelper.scrollingHighlighted = true;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-			myButtonHelper.button.spriteState = spriteState2;
+			myButtonData.scrollingHighlighted = true;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.highlightedSprite = this.solidObjectButtonSelected;
 		}
 		else
 		{
-			myButtonHelper.myText.text = string.Concat(new object[]
+			myButtonData.buttonText = string.Concat(new object[]
 			{
 				this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 				" | <color=orange>",
 				myUnlock.cost3,
 				"</color>"
 			});
-			myButtonHelper.scrollingHighlighted = false;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState3;
-			myButtonHelper.button.interactable = true;
+			myButtonData.scrollingHighlighted = false;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
 	public void CloseFromCancelPrompt()
@@ -2248,9 +2349,15 @@ public class CharacterCreation : MonoBehaviour
 		this.curSelectedChildAbilities = 0;
 		this.curSelectedChildTraits = 0;
 		this.curSelectedChildItems = 0;
-		this.curSelectedAbilities = this.buttonsAbilities[0].GetComponent<Selectable>();
-		this.curSelectedTraits = this.buttonsTraits[0].GetComponent<Selectable>();
-		this.curSelectedItems = this.buttonsItems[0].GetComponent<Selectable>();
+		if (this.usingEfficientScroller)
+		{
+			this.scrollerControllerTraits.RefreshMenuData(true);
+			this.scrollerControllerItems.RefreshMenuData(true);
+			this.scrollerControllerAbilities.RefreshMenuData(true);
+			this.scrollBarTraits.value = 1f;
+			this.scrollBarItems.value = 1f;
+			this.scrollBarAbilities.value = 1f;
+		}
 		IEnumerator enumerator = this.basicDetails.transform.GetEnumerator();
 		try
 		{
@@ -2339,7 +2446,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 		if (didRemoveCharacters)
 		{
-			this.gc.unlocks.SaveUnlockData();
+			this.gc.unlocks.SaveUnlockData(true);
 		}
 		this.removeCustomCharacters.Clear();
 		yield break;
@@ -2451,6 +2558,7 @@ public class CharacterCreation : MonoBehaviour
 	{
 		if (this.selectedSpace == "Load")
 		{
+			ButtonData buttonData = this.buttonsDataLoad[myButton.scrollingButtonNum];
 			if (this.deleteMode)
 			{
 				this.OpenDeletePrompt(myButton.scrollingButtonType);
@@ -2459,21 +2567,27 @@ public class CharacterCreation : MonoBehaviour
 			{
 				this.DoLoad(myButton.scrollingButtonType);
 			}
+			try
+			{
+				myButton.RefreshContent(buttonData);
+			}
+			catch
+			{
+			}
 			return;
 		}
 		if (myButton.scrollingButtonUnlock.unlockType == "Item")
 		{
+			ButtonData buttonData2 = this.buttonsDataItems[myButton.scrollingButtonNum];
 			if (myButton.scrollingButtonType == "ClearAllItems")
 			{
-				foreach (ButtonHelper buttonHelper in this.buttonsItems)
+				foreach (ButtonData buttonData3 in this.buttonsDataItems)
 				{
-					if (buttonHelper.scrollingHighlighted)
+					if (buttonData3.scrollingHighlighted)
 					{
-						buttonHelper.scrollingHighlighted = false;
-						SpriteState spriteState = default(SpriteState);
-						spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-						buttonHelper.button.spriteState = spriteState;
-						this.RemoveFromList("Items", buttonHelper.scrollingButtonType);
+						buttonData3.scrollingHighlighted = false;
+						buttonData3.highlightedSprite = this.solidObjectButton;
+						this.RemoveFromList("Items", buttonData3.scrollingButtonType);
 					}
 				}
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
@@ -2489,36 +2603,40 @@ public class CharacterCreation : MonoBehaviour
 				{
 					this.DoCancellations(myButton);
 					myButton.scrollingHighlighted = true;
-					SpriteState spriteState2 = default(SpriteState);
-					spriteState2.highlightedSprite = myButton.solidObjectButtonSelected;
-					myButton.button.spriteState = spriteState2;
+					SpriteState spriteState = default(SpriteState);
+					spriteState.highlightedSprite = myButton.solidObjectButtonSelected;
+					myButton.button.spriteState = spriteState;
 					this.AddToList("Items", myButton.scrollingButtonType);
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.solidObjectButtonSelected;
 				}
 				else
 				{
 					myButton.scrollingHighlighted = false;
-					SpriteState spriteState3 = default(SpriteState);
-					spriteState3.highlightedSprite = myButton.solidObjectButton;
-					myButton.button.spriteState = spriteState3;
+					SpriteState spriteState2 = default(SpriteState);
+					spriteState2.highlightedSprite = myButton.solidObjectButton;
+					myButton.button.spriteState = spriteState2;
 					this.RemoveFromList("Items", myButton.scrollingButtonType);
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
+					buttonData2.scrollingHighlighted = false;
+					buttonData2.highlightedSprite = this.solidObjectButton;
 				}
 			}
+			this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
 		}
 		else if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 		{
+			ButtonData buttonData4 = this.buttonsDataTraits[myButton.scrollingButtonNum];
 			if (myButton.scrollingButtonType == "ClearAllTraits")
 			{
-				foreach (ButtonHelper buttonHelper2 in this.buttonsTraits)
+				foreach (ButtonData buttonData5 in this.buttonsDataTraits)
 				{
-					if (buttonHelper2.scrollingHighlighted)
+					if (buttonData5.scrollingHighlighted)
 					{
-						buttonHelper2.scrollingHighlighted = false;
-						SpriteState spriteState4 = default(SpriteState);
-						spriteState4.highlightedSprite = buttonHelper2.solidObjectButton;
-						buttonHelper2.button.spriteState = spriteState4;
-						this.RemoveFromList("Traits", buttonHelper2.scrollingButtonType);
+						buttonData5.scrollingHighlighted = false;
+						buttonData5.highlightedSprite = this.solidObjectButton;
+						this.RemoveFromList("Traits", buttonData5.scrollingButtonType);
 					}
 				}
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
@@ -2542,25 +2660,31 @@ public class CharacterCreation : MonoBehaviour
 				{
 					this.DoCancellations(myButton);
 					myButton.scrollingHighlighted = true;
-					SpriteState spriteState5 = default(SpriteState);
-					spriteState5.highlightedSprite = myButton.solidObjectButtonSelected;
-					myButton.button.spriteState = spriteState5;
+					SpriteState spriteState3 = default(SpriteState);
+					spriteState3.highlightedSprite = myButton.solidObjectButtonSelected;
+					myButton.button.spriteState = spriteState3;
 					this.AddToList("Traits", myButton.scrollingButtonType);
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
+					buttonData4.scrollingHighlighted = true;
+					buttonData4.highlightedSprite = this.solidObjectButtonSelected;
 				}
 				else
 				{
 					myButton.scrollingHighlighted = false;
-					SpriteState spriteState6 = default(SpriteState);
-					spriteState6.highlightedSprite = myButton.solidObjectButton;
-					myButton.button.spriteState = spriteState6;
+					SpriteState spriteState4 = default(SpriteState);
+					spriteState4.highlightedSprite = myButton.solidObjectButton;
+					myButton.button.spriteState = spriteState4;
 					this.RemoveFromList("Traits", myButton.scrollingButtonType);
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ClickButtonMenu");
+					buttonData4.scrollingHighlighted = false;
+					buttonData4.highlightedSprite = this.solidObjectButton;
 				}
 			}
+			this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
 		}
 		else if (myButton.scrollingButtonUnlock.unlockType == "Ability")
 		{
+			ButtonData buttonData6 = this.buttonsDataAbilities[myButton.scrollingButtonNum];
 			Unlock scrollingButtonUnlock3 = myButton.scrollingButtonUnlock;
 			if (!myButton.button.interactable || myButton.myText.text.Contains("??"))
 			{
@@ -2569,29 +2693,39 @@ public class CharacterCreation : MonoBehaviour
 			else if (!myButton.scrollingHighlighted)
 			{
 				this.DoCancellations(myButton);
-				foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+				foreach (ButtonData buttonData7 in this.buttonsDataAbilities)
 				{
-					buttonHelper3.scrollingHighlighted = false;
-					SpriteState spriteState7 = default(SpriteState);
-					spriteState7.highlightedSprite = buttonHelper3.solidObjectButton;
-					buttonHelper3.button.spriteState = spriteState7;
+					buttonData7.scrollingHighlighted = false;
+					buttonData7.highlightedSprite = this.solidObjectButton;
 				}
 				myButton.scrollingHighlighted = true;
-				SpriteState spriteState8 = default(SpriteState);
-				spriteState8.highlightedSprite = myButton.solidObjectButtonSelected;
-				myButton.button.spriteState = spriteState8;
+				SpriteState spriteState5 = default(SpriteState);
+				spriteState5.highlightedSprite = myButton.solidObjectButtonSelected;
+				myButton.button.spriteState = spriteState5;
 				this.abilityChosen = myButton.scrollingButtonType;
+				buttonData6.scrollingHighlighted = true;
+				buttonData6.highlightedSprite = this.solidObjectButtonSelected;
 				this.gc.audioHandler.PlayMust(this.agent, "ClickButtonMenu");
 			}
 			else
 			{
 				myButton.scrollingHighlighted = false;
-				SpriteState spriteState9 = default(SpriteState);
-				spriteState9.highlightedSprite = myButton.solidObjectButton;
-				myButton.button.spriteState = spriteState9;
+				SpriteState spriteState6 = default(SpriteState);
+				spriteState6.highlightedSprite = myButton.solidObjectButton;
+				myButton.button.spriteState = spriteState6;
 				this.abilityChosen = string.Empty;
 				this.gc.audioHandler.PlayMust(this.agent, "ClickButtonMenu");
+				buttonData6.scrollingHighlighted = false;
+				buttonData6.highlightedSprite = this.solidObjectButton;
+				try
+				{
+					myButton.RefreshContent(buttonData6);
+				}
+				catch
+				{
+				}
 			}
+			this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
 		}
 		this.CreatePointTallyText();
 	}
@@ -2718,68 +2852,71 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.detailsTitleLoad.text = string.Empty;
 			this.detailsImageItems.gameObject.SetActive(false);
-			if (this.agent.controllerType == "Gamepad")
+			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
 				this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
 			}
 			this.detailsTextLoad.text = string.Empty;
-			Text text10 = this.detailsTextLoad;
-			text10.text = text10.text + "<color=yellow>" + myButton.saveCharacterData.characterName + "</color>";
-			Text text11 = this.detailsTextLoad;
-			text11.text += "\n\n";
-			Text text12 = this.detailsTextLoad;
-			string text13 = text12.text;
-			text12.text = string.Concat(new object[]
+			if (myButton.saveCharacterData != null)
 			{
-				text13,
-				"<color=yellow>- ",
-				this.gc.nameDB.GetName("Stats", "Interface"),
-				" - </color>\n",
-				this.gc.nameDB.GetName("Endurance", "Interface"),
-				": ",
-				myButton.saveCharacterData.endurance + 1,
-				"\n",
-				this.gc.nameDB.GetName("Speed", "Interface"),
-				": ",
-				myButton.saveCharacterData.speed + 1,
-				"\n",
-				this.gc.nameDB.GetName("Strength", "Interface"),
-				": ",
-				myButton.saveCharacterData.strength + 1,
-				"\n",
-				this.gc.nameDB.GetName("Accuracy", "Interface"),
-				": ",
-				myButton.saveCharacterData.accuracy + 1,
-				"\n"
-			});
-			if (myButton.saveCharacterData.specialAbility != null && myButton.saveCharacterData.specialAbility != string.Empty)
-			{
-				Text text14 = this.detailsTextLoad;
-				text14.text = text14.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
-				Text text15 = this.detailsTextLoad;
-				text15.text = text15.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.specialAbility, "Item") + "</color>\n";
-			}
-			if (myButton.saveCharacterData.traits.Count > 0)
-			{
-				Text text16 = this.detailsTextLoad;
-				text16.text = text16.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " -</color>\n";
-			}
-			foreach (string text17 in myButton.saveCharacterData.traits)
-			{
-				Text text18 = this.detailsTextLoad;
-				text18.text = text18.text + this.gc.nameDB.GetName(text17, "StatusEffect") + "\n";
-			}
-			Text text19 = this.detailsTextLoad;
-			text19.text += "\n";
-			if (myButton.saveCharacterData.items.Count > 0)
-			{
-				Text text20 = this.detailsTextLoad;
-				text20.text = text20.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
-			}
-			foreach (string text21 in myButton.saveCharacterData.items)
-			{
-				Text text22 = this.detailsTextLoad;
-				text22.text = text22.text + this.gc.nameDB.GetName(text21, "Item") + "\n";
+				Text text10 = this.detailsTextLoad;
+				text10.text = text10.text + "<color=yellow>" + myButton.saveCharacterData.characterName + "</color>";
+				Text text11 = this.detailsTextLoad;
+				text11.text += "\n\n";
+				Text text12 = this.detailsTextLoad;
+				string text13 = text12.text;
+				text12.text = string.Concat(new object[]
+				{
+					text13,
+					"<color=yellow>- ",
+					this.gc.nameDB.GetName("Stats", "Interface"),
+					" - </color>\n",
+					this.gc.nameDB.GetName("Endurance", "Interface"),
+					": ",
+					myButton.saveCharacterData.endurance + 1,
+					"\n",
+					this.gc.nameDB.GetName("Speed", "Interface"),
+					": ",
+					myButton.saveCharacterData.speed + 1,
+					"\n",
+					this.gc.nameDB.GetName("Strength", "Interface"),
+					": ",
+					myButton.saveCharacterData.strength + 1,
+					"\n",
+					this.gc.nameDB.GetName("Accuracy", "Interface"),
+					": ",
+					myButton.saveCharacterData.accuracy + 1,
+					"\n"
+				});
+				if (myButton.saveCharacterData.specialAbility != null && myButton.saveCharacterData.specialAbility != string.Empty)
+				{
+					Text text14 = this.detailsTextLoad;
+					text14.text = text14.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " -</color>\n";
+					Text text15 = this.detailsTextLoad;
+					text15.text = text15.text + "<color=white>" + this.gc.nameDB.GetName(myButton.saveCharacterData.specialAbility, "Item") + "</color>\n";
+				}
+				if (myButton.saveCharacterData.traits.Count > 0)
+				{
+					Text text16 = this.detailsTextLoad;
+					text16.text = text16.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " -</color>\n";
+				}
+				foreach (string text17 in myButton.saveCharacterData.traits)
+				{
+					Text text18 = this.detailsTextLoad;
+					text18.text = text18.text + this.gc.nameDB.GetName(text17, "StatusEffect") + "\n";
+				}
+				Text text19 = this.detailsTextLoad;
+				text19.text += "\n";
+				if (myButton.saveCharacterData.items.Count > 0)
+				{
+					Text text20 = this.detailsTextLoad;
+					text20.text = text20.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " -</color>\n";
+				}
+				foreach (string text21 in myButton.saveCharacterData.items)
+				{
+					Text text22 = this.detailsTextLoad;
+					text22.text = text22.text + this.gc.nameDB.GetName(text21, "Item") + "\n";
+				}
 			}
 		}
 		else if (myButton.scrollingButtonUnlock.unlockType == "Item")
@@ -2845,7 +2982,7 @@ public class CharacterCreation : MonoBehaviour
 					this.detailsImageItems.sprite = this.gr.itemDic[myButton.scrollingButtonUnlock.unlockName];
 				}
 			}
-			if (this.agent.controllerType == "Gamepad")
+			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
 				this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 2f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
 			}
@@ -2905,7 +3042,7 @@ public class CharacterCreation : MonoBehaviour
 				}
 				this.detailsImageTraits.gameObject.SetActive(false);
 			}
-			if (this.agent.controllerType == "Gamepad")
+			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
 				this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 2f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
 			}
@@ -2966,7 +3103,7 @@ public class CharacterCreation : MonoBehaviour
 				}
 				this.detailsImageAbilities.sprite = this.gr.itemDic[myButton.scrollingButtonUnlock.unlockName];
 			}
-			if (this.agent.controllerType == "Gamepad")
+			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
 				this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
 			}
@@ -2975,11 +3112,12 @@ public class CharacterCreation : MonoBehaviour
 		this.curSelectedButton = myButton;
 	}
 
-	public void RefreshButtonText(int buttonNum, ButtonHelper myButtonHelper)
+	public void RefreshButtonText(int buttonNum, ButtonHelper myButtonHelper, ButtonData myButtonData)
 	{
 		if (this.selectedSpace == "Traits")
 		{
 			myButtonHelper.myText.text = this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect");
+			myButtonData.buttonText = this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect");
 		}
 	}
 
@@ -3033,6 +3171,7 @@ public class CharacterCreation : MonoBehaviour
 								this.menuSelectorText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 								this.traitsMenu.gameObject.SetActive(false);
 								this.itemsMenu.gameObject.SetActive(true);
+								this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
 								if (this.agent.controllerType != "Keyboard")
 								{
 									this.agent.mainGUI.curSelected = this.curSelectedItems;
@@ -3045,6 +3184,7 @@ public class CharacterCreation : MonoBehaviour
 							this.menuSelectorText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 							this.abilitiesMenu.gameObject.SetActive(false);
 							this.traitsMenu.gameObject.SetActive(true);
+							this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
 							if (this.agent.controllerType != "Keyboard")
 							{
 								this.agent.mainGUI.curSelected = this.curSelectedTraits;
@@ -3057,6 +3197,7 @@ public class CharacterCreation : MonoBehaviour
 						this.menuSelectorText.text = this.gc.nameDB.GetName("StartingSpecialAbility", "Interface");
 						this.attributesMenu.gameObject.SetActive(false);
 						this.abilitiesMenu.gameObject.SetActive(true);
+						this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
 						if (this.agent.controllerType != "Keyboard")
 						{
 							this.agent.mainGUI.curSelected = this.curSelectedAbilities;
@@ -3123,6 +3264,7 @@ public class CharacterCreation : MonoBehaviour
 									this.menuSelectorText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 									this.itemsMenu.gameObject.SetActive(false);
 									this.traitsMenu.gameObject.SetActive(true);
+									this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
 									if (this.agent.controllerType != "Keyboard")
 									{
 										this.agent.mainGUI.curSelected = this.curSelectedTraits;
@@ -3135,6 +3277,7 @@ public class CharacterCreation : MonoBehaviour
 								this.menuSelectorText.text = this.gc.nameDB.GetName("StartingSpecialAbility", "Interface");
 								this.traitsMenu.gameObject.SetActive(false);
 								this.abilitiesMenu.gameObject.SetActive(true);
+								this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
 								if (this.agent.controllerType != "Keyboard")
 								{
 									this.agent.mainGUI.curSelected = this.curSelectedAbilities;
@@ -3183,6 +3326,7 @@ public class CharacterCreation : MonoBehaviour
 				this.menuSelectorText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 				this.basicDetails.gameObject.SetActive(false);
 				this.itemsMenu.gameObject.SetActive(true);
+				this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
 				if (this.agent.controllerType != "Keyboard")
 				{
 					this.agent.mainGUI.curSelected = this.curSelectedItems;
@@ -3627,65 +3771,121 @@ public class CharacterCreation : MonoBehaviour
 					{
 						if (this.gc.playerControl.pressButtonDown("UIPageDown", this.agent))
 						{
-							int num = 0;
+							int newButtonNum = 0;
 							if (this.selectedSpace == "Load")
 							{
-								num = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsLoad - 1);
-								this.agent.mainGUI.curSelected = this.buttonsLoad[num].GetComponent<Selectable>();
+								newButtonNum = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsLoad - 1);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 							}
 							else if (this.selectedSpace == "Traits")
 							{
-								num = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsTraits);
-								this.agent.mainGUI.curSelected = this.buttonsTraits[num].GetComponent<Selectable>();
+								newButtonNum = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsTraits);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 								this.curSelectedTraits = this.agent.mainGUI.curSelected;
-								this.curSelectedChildTraits = num;
+								this.curSelectedChildTraits = newButtonNum;
 							}
 							else if (this.selectedSpace == "Items")
 							{
-								num = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsItems);
-								this.agent.mainGUI.curSelected = this.buttonsItems[num].GetComponent<Selectable>();
+								newButtonNum = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsItems);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 								this.curSelectedItems = this.agent.mainGUI.curSelected;
-								this.curSelectedChildItems = num;
+								this.curSelectedChildItems = newButtonNum;
 							}
 							else if (this.selectedSpace == "Abilities")
 							{
-								num = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsAbilities - 1);
-								this.agent.mainGUI.curSelected = this.buttonsAbilities[num].GetComponent<Selectable>();
+								newButtonNum = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsAbilities - 1);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 								this.curSelectedAbilities = this.agent.mainGUI.curSelected;
-								this.curSelectedChildAbilities = num;
+								this.curSelectedChildAbilities = newButtonNum;
 							}
-							this.agent.mainGUI.curSelectedChild = num;
+							this.agent.mainGUI.curSelectedChild = newButtonNum;
 						}
 						else if (this.gc.playerControl.pressButtonDown("UIPageUp", this.agent))
 						{
-							int num2 = 0;
+							int newButtonNum2 = 0;
 							if (this.selectedSpace == "Load")
 							{
-								num2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsLoad - 1);
-								this.agent.mainGUI.curSelected = this.buttonsLoad[num2].GetComponent<Selectable>();
+								newButtonNum2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsLoad - 1);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 							}
 							else if (this.selectedSpace == "Traits")
 							{
-								num2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsTraits);
-								this.agent.mainGUI.curSelected = this.buttonsTraits[num2].GetComponent<Selectable>();
+								newButtonNum2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsTraits);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 								this.curSelectedTraits = this.agent.mainGUI.curSelected;
-								this.curSelectedChildTraits = num2;
+								this.curSelectedChildTraits = newButtonNum2;
 							}
 							else if (this.selectedSpace == "Items")
 							{
-								num2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsItems);
-								this.agent.mainGUI.curSelected = this.buttonsItems[num2].GetComponent<Selectable>();
+								newButtonNum2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsItems);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 								this.curSelectedItems = this.agent.mainGUI.curSelected;
-								this.curSelectedChildItems = num2;
+								this.curSelectedChildItems = newButtonNum2;
 							}
 							else if (this.selectedSpace == "Abilities")
 							{
-								num2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsAbilities - 1);
-								this.agent.mainGUI.curSelected = this.buttonsAbilities[num2].GetComponent<Selectable>();
+								newButtonNum2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsAbilities - 1);
+								if (this.usingEfficientScroller)
+								{
+									this.refreshing = true;
+									this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+									yield return null;
+									this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+									this.refreshing = false;
+								}
 								this.curSelectedAbilities = this.agent.mainGUI.curSelected;
-								this.curSelectedChildAbilities = num2;
+								this.curSelectedChildAbilities = newButtonNum2;
 							}
-							this.agent.mainGUI.curSelectedChild = num2;
+							this.agent.mainGUI.curSelectedChild = newButtonNum2;
 						}
 						else if (this.gc.playerControl.pressButtonDown("UIRightMenu", this.agent))
 						{
@@ -3734,8 +3934,8 @@ public class CharacterCreation : MonoBehaviour
 					}
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						Agent agent = this.gc.playerAgentList[i];
-						if (this.agent == agent)
+						Agent myPlayerAgent = this.gc.playerAgentList[i];
+						if (this.agent == myPlayerAgent)
 						{
 							if (this.gc.playerControl.pressButtonDown("UICancel", this.agent))
 							{
@@ -3745,65 +3945,121 @@ public class CharacterCreation : MonoBehaviour
 							{
 								if (this.gc.playerControl.pressButtonDown("UIPageDown", this.agent))
 								{
-									int num3 = 0;
+									int newButtonNum3 = 0;
 									if (this.selectedSpace == "Load")
 									{
-										num3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsLoad - 1);
-										this.agent.mainGUI.curSelected = this.buttonsLoad[num3].GetComponent<Selectable>();
+										newButtonNum3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsLoad - 1);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum3 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 									}
 									else if (this.selectedSpace == "Traits")
 									{
-										num3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsTraits);
-										this.agent.mainGUI.curSelected = this.buttonsTraits[num3].GetComponent<Selectable>();
+										newButtonNum3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsTraits);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum3 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 										this.curSelectedTraits = this.agent.mainGUI.curSelected;
-										this.curSelectedChildTraits = num3;
+										this.curSelectedChildTraits = newButtonNum3;
 									}
 									else if (this.selectedSpace == "Items")
 									{
-										num3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsItems);
-										this.agent.mainGUI.curSelected = this.buttonsItems[num3].GetComponent<Selectable>();
+										newButtonNum3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsItems);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum3 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 										this.curSelectedItems = this.agent.mainGUI.curSelected;
-										this.curSelectedChildItems = num3;
+										this.curSelectedChildItems = newButtonNum3;
 									}
 									else if (this.selectedSpace == "Abilities")
 									{
-										num3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsAbilities - 1);
-										this.agent.mainGUI.curSelected = this.buttonsAbilities[num3].GetComponent<Selectable>();
+										newButtonNum3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtonsAbilities - 1);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum3 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 										this.curSelectedAbilities = this.agent.mainGUI.curSelected;
-										this.curSelectedChildAbilities = num3;
+										this.curSelectedChildAbilities = newButtonNum3;
 									}
-									this.agent.mainGUI.curSelectedChild = num3;
+									this.agent.mainGUI.curSelectedChild = newButtonNum3;
 								}
 								else if (this.gc.playerControl.pressButtonDown("UIPageUp", this.agent))
 								{
-									int num4 = 0;
+									int newButtonNum4 = 0;
 									if (this.selectedSpace == "Load")
 									{
-										num4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsLoad - 1);
-										this.agent.mainGUI.curSelected = this.buttonsLoad[num4].GetComponent<Selectable>();
+										newButtonNum4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsLoad - 1);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum4 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 									}
 									else if (this.selectedSpace == "Traits")
 									{
-										num4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsTraits);
-										this.agent.mainGUI.curSelected = this.buttonsTraits[num4].GetComponent<Selectable>();
+										newButtonNum4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsTraits);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum4 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 										this.curSelectedTraits = this.agent.mainGUI.curSelected;
-										this.curSelectedChildTraits = num4;
+										this.curSelectedChildTraits = newButtonNum4;
 									}
 									else if (this.selectedSpace == "Items")
 									{
-										num4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsItems);
-										this.agent.mainGUI.curSelected = this.buttonsItems[num4].GetComponent<Selectable>();
+										newButtonNum4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsItems);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum4 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 										this.curSelectedItems = this.agent.mainGUI.curSelected;
-										this.curSelectedChildItems = num4;
+										this.curSelectedChildItems = newButtonNum4;
 									}
 									else if (this.selectedSpace == "Abilities")
 									{
-										num4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsAbilities - 1);
-										this.agent.mainGUI.curSelected = this.buttonsAbilities[num4].GetComponent<Selectable>();
+										newButtonNum4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtonsAbilities - 1);
+										if (this.usingEfficientScroller)
+										{
+											this.refreshing = true;
+											this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum4 - (this.numButtonsOnScreen / 2f - 1f));
+											yield return null;
+											this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+											this.refreshing = false;
+										}
 										this.curSelectedAbilities = this.agent.mainGUI.curSelected;
-										this.curSelectedChildAbilities = num4;
+										this.curSelectedChildAbilities = newButtonNum4;
 									}
-									this.agent.mainGUI.curSelectedChild = num4;
+									this.agent.mainGUI.curSelectedChild = newButtonNum4;
 								}
 								else if (this.gc.playerControl.pressButtonDown("UIRightMenu", this.agent))
 								{
@@ -4120,14 +4376,33 @@ public class CharacterCreation : MonoBehaviour
 		if (this.agent.controllerType == "Gamepad")
 		{
 			this.gc.mainGUI.curSelectedChild = 0;
-			this.curSelectedChildAbilities = 0;
-			this.curSelectedChildTraits = 0;
-			this.curSelectedChildItems = 0;
-			this.curSelectedAbilities = this.buttonsAbilities[0].GetComponent<Selectable>();
-			this.curSelectedTraits = this.buttonsTraits[0].GetComponent<Selectable>();
-			this.curSelectedItems = this.buttonsItems[0].GetComponent<Selectable>();
+			if (this.selectedSpace == "Abilities")
+			{
+				this.curSelectedChildAbilities = 0;
+			}
+			if (this.selectedSpace == "Traits")
+			{
+				this.curSelectedChildTraits = 0;
+			}
+			if (this.selectedSpace == "Items")
+			{
+				this.curSelectedChildItems = 0;
+			}
+			if (this.usingEfficientScroller)
+			{
+			}
 		}
+		this.justPressedSortBy = true;
 		this.OpenCharacterCreation(true);
+	}
+
+	private IEnumerator SortBySelectableWait()
+	{
+		yield return null;
+		this.curSelectedAbilities = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
+		this.curSelectedTraits = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
+		this.curSelectedItems = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
+		yield break;
 	}
 
 	public void PressedClearCharacter()
@@ -4417,21 +4692,19 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.scrollBarLoad.gameObject.SetActive(true);
 		}
-		foreach (ButtonHelper buttonHelper in this.buttonsLoad)
+		foreach (ButtonData buttonData in this.buttonsDataLoad)
 		{
-			if (buttonHelper != null)
+			if (buttonData != null)
 			{
-				buttonHelper.gameObject.SetActive(false);
+				buttonData.isActive = false;
 			}
-			buttonHelper.scrollingHighlighted = false;
-			buttonHelper.scrollingHighlighted2 = false;
-			buttonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-			buttonHelper.button.spriteState = spriteState;
-			buttonHelper.button.interactable = true;
+			buttonData.scrollingHighlighted = false;
+			buttonData.scrollingHighlighted2 = false;
+			buttonData.scrollingHighlighted3 = false;
+			buttonData.highlightedSprite = this.solidObjectButton;
+			buttonData.interactable = true;
 		}
-		this.buttonsLoad.Clear();
+		this.buttonsDataLoad.Clear();
 		this.totalSizeLoad = (float)dataList.Count * this.yOffset;
 		RectTransform component = this.contentLoad.GetComponent<RectTransform>();
 		component.sizeDelta = new Vector2(component.rect.width, this.totalSizeLoad);
@@ -4441,43 +4714,44 @@ public class CharacterCreation : MonoBehaviour
 		this.openLoadCount = 0;
 		for (int i = 0; i < dataList.Count; i++)
 		{
-			GameObject gameObject = this.buttonCacheLoad[i];
-			gameObject.SetActive(true);
-			ButtonHelper component2 = gameObject.GetComponent<ButtonHelper>();
-			component2.transform.localScale = new Vector3(1f, 1f, 1f);
-			component2.transform.localPosition = new Vector3(0f, num, 0f);
-			component2.mainGUI = this.agent.mainGUI;
-			component2.worldSpaceGUI = this.agent.worldSpaceGUI;
-			component2.characterCreation = this;
-			component2.myText.resizeTextForBestFit = true;
-			component2.scrollingButtonNum = i;
-			component2.agent = this.agent;
-			component2.scrollingButtonUnlock = null;
-			component2.scrollingButtonItem = null;
-			component2.scrollingButtonTrait = null;
-			component2.scrollingButtonAgentName = string.Empty;
-			component2.scrollingButtonLevelFeeling = string.Empty;
-			component2.GetComponent<CanvasGroup>().alpha = 0f;
-			this.buttonsLoad.Add(component2);
+			ButtonData buttonData2 = new ButtonData();
+			buttonData2.isActive = true;
+			buttonData2.mainGUI = this.agent.mainGUI;
+			buttonData2.worldSpaceGUI = this.agent.worldSpaceGUI;
+			buttonData2.characterCreation = this;
+			buttonData2.resizeTextForBestFit = true;
+			buttonData2.scrollingButtonNum = i;
+			buttonData2.agent = this.agent;
+			buttonData2.scrollingButtonUnlock = null;
+			buttonData2.scrollingButtonItem = null;
+			buttonData2.scrollingButtonTrait = null;
+			buttonData2.scrollingButtonAgentName = string.Empty;
+			buttonData2.scrollingButtonLevelFeeling = string.Empty;
+			buttonData2.canvasGroupAlpha = 1;
+			buttonData2.menuType = "Load";
+			this.buttonsDataLoad.Add(buttonData2);
 			num -= this.yOffset;
 			string empty = string.Empty;
 			empty = dataList[i].characterName;
-			component2.scrollingButtonType = empty;
-			component2.myText.text = component2.scrollingButtonType;
-			component2.scrollingHighlighted = false;
-			component2.scrollingHighlighted2 = false;
-			component2.scrollingHighlighted3 = false;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = component2.solidObjectButton;
-			component2.button.spriteState = spriteState2;
-			component2.button.interactable = true;
-			component2.saveCharacterData = dataList[i];
-		}
-		if (this.buttonsLoad.Count > 0 && this.agent.controllerType == "Gamepad")
-		{
-			this.agent.mainGUI.curSelected = this.buttonsLoad[0].GetComponent<Selectable>();
+			buttonData2.scrollingButtonType = empty;
+			buttonData2.buttonText = buttonData2.scrollingButtonType;
+			buttonData2.scrollingHighlighted = false;
+			buttonData2.scrollingHighlighted2 = false;
+			buttonData2.scrollingHighlighted3 = false;
+			buttonData2.highlightedSprite = this.solidObjectButton;
+			buttonData2.interactable = true;
+			buttonData2.saveCharacterData = dataList[i];
 		}
 		base.StartCoroutine(this.CantPressButtons());
+		this.scrollerControllerLoad.RefreshMenuData(true);
+		this.scrollBarLoad.value = 1f;
+		if (this.usingEfficientScroller)
+		{
+			this.refreshing = true;
+			if (!(this.agent.controllerType == "Gamepad") || this.buttonsDataLoad.Count > 0)
+			{
+			}
+		}
 	}
 
 	public void OpenLoadOld()
@@ -4522,21 +4796,16 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.scrollBarLoad.gameObject.SetActive(true);
 		}
-		foreach (ButtonHelper buttonHelper in this.buttonsLoad)
+		foreach (ButtonData buttonData in this.buttonsDataLoad)
 		{
-			if (buttonHelper != null)
-			{
-				buttonHelper.gameObject.SetActive(false);
-			}
-			buttonHelper.scrollingHighlighted = false;
-			buttonHelper.scrollingHighlighted2 = false;
-			buttonHelper.scrollingHighlighted3 = false;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-			buttonHelper.button.spriteState = spriteState;
-			buttonHelper.button.interactable = true;
+			buttonData.isActive = false;
+			buttonData.scrollingHighlighted = false;
+			buttonData.scrollingHighlighted2 = false;
+			buttonData.scrollingHighlighted3 = false;
+			buttonData.highlightedSprite = this.solidObjectButton;
+			buttonData.interactable = true;
 		}
-		this.buttonsLoad.Clear();
+		this.buttonsDataLoad.Clear();
 		this.totalSizeLoad = this.numButtonsLoad * this.yOffset;
 		RectTransform component = this.contentLoad.GetComponent<RectTransform>();
 		component.sizeDelta = new Vector2(component.rect.width, this.totalSizeLoad);
@@ -4547,35 +4816,30 @@ public class CharacterCreation : MonoBehaviour
 		int num2 = 0;
 		while ((float)num2 < this.numButtonsLoad)
 		{
-			GameObject gameObject = this.buttonCacheLoad[num2];
-			gameObject.SetActive(true);
-			ButtonHelper component2 = gameObject.GetComponent<ButtonHelper>();
-			component2.transform.localScale = new Vector3(1f, 1f, 1f);
-			component2.transform.localPosition = new Vector3(0f, num, 0f);
-			component2.mainGUI = this.agent.mainGUI;
-			component2.worldSpaceGUI = this.agent.worldSpaceGUI;
-			component2.characterCreation = this;
-			component2.myText.resizeTextForBestFit = true;
-			component2.scrollingButtonNum = num2;
-			component2.agent = this.agent;
-			component2.scrollingButtonUnlock = null;
-			component2.scrollingButtonItem = null;
-			component2.scrollingButtonTrait = null;
-			component2.scrollingButtonAgentName = string.Empty;
-			component2.scrollingButtonLevelFeeling = string.Empty;
-			component2.GetComponent<CanvasGroup>().alpha = 0f;
-			this.buttonsLoad.Add(component2);
+			ButtonData buttonData2 = new ButtonData();
+			buttonData2.isActive = true;
+			buttonData2.mainGUI = this.agent.mainGUI;
+			buttonData2.worldSpaceGUI = this.agent.worldSpaceGUI;
+			buttonData2.characterCreation = this;
+			buttonData2.resizeTextForBestFit = true;
+			buttonData2.scrollingButtonNum = num2;
+			buttonData2.agent = this.agent;
+			buttonData2.scrollingButtonUnlock = null;
+			buttonData2.scrollingButtonItem = null;
+			buttonData2.scrollingButtonTrait = null;
+			buttonData2.scrollingButtonAgentName = string.Empty;
+			buttonData2.scrollingButtonLevelFeeling = string.Empty;
+			buttonData2.canvasGroupAlpha = 1;
+			this.buttonsDataLoad.Add(buttonData2);
 			num -= this.yOffset;
 			string text2 = Regex.Replace(files[num2].Name.ToString(), ".dat", string.Empty);
-			component2.scrollingButtonType = text2;
-			component2.myText.text = component2.scrollingButtonType;
-			component2.scrollingHighlighted = false;
-			component2.scrollingHighlighted2 = false;
-			component2.scrollingHighlighted3 = false;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = component2.solidObjectButton;
-			component2.button.spriteState = spriteState2;
-			component2.button.interactable = true;
+			buttonData2.scrollingButtonType = text2;
+			buttonData2.buttonText = buttonData2.scrollingButtonType;
+			buttonData2.scrollingHighlighted = false;
+			buttonData2.scrollingHighlighted2 = false;
+			buttonData2.scrollingHighlighted3 = false;
+			buttonData2.highlightedSprite = this.solidObjectButton;
+			buttonData2.interactable = true;
 			SaveCharacterData saveCharacterData = null;
 			if (this.gc.consoleVersion && !this.gc.fakeConsole)
 			{
@@ -4583,12 +4847,12 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				if (File.Exists(text + "/Characters/" + component2.scrollingButtonType + ".dat"))
+				if (File.Exists(text + "/Characters/" + buttonData2.scrollingButtonType + ".dat"))
 				{
 					try
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Open(text + "/Characters/" + component2.scrollingButtonType + ".dat", FileMode.Open);
+						FileStream fileStream = File.Open(text + "/Characters/" + buttonData2.scrollingButtonType + ".dat", FileMode.Open);
 						saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 						fileStream.Close();
 					}
@@ -4597,13 +4861,13 @@ public class CharacterCreation : MonoBehaviour
 						Debug.LogError("Couldn't load character data!");
 					}
 				}
-				component2.saveCharacterData = saveCharacterData;
+				buttonData2.saveCharacterData = saveCharacterData;
 			}
 			num2++;
 		}
-		if (this.buttonsLoad.Count > 0 && this.agent.controllerType == "Gamepad")
+		if (this.buttonsDataLoad.Count > 0 && this.agent.controllerType == "Gamepad" && this.usingEfficientScroller)
 		{
-			this.agent.mainGUI.curSelected = this.buttonsLoad[0].GetComponent<Selectable>();
+			this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(0).GetComponent<Selectable>();
 		}
 		base.StartCoroutine(this.CantPressButtons());
 	}
@@ -4617,9 +4881,9 @@ public class CharacterCreation : MonoBehaviour
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
 		string text2 = "/Characters/" + this.characterName + ".dat";
-		ButtonHelper component = this.buttonCacheLoad[buttonNum].GetComponent<ButtonHelper>();
 		this.openLoadCount++;
-		if (this.openLoadCount == this.buttonsLoad.Count)
+		ButtonData component = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(buttonNum).GetComponent<ButtonData>();
+		if (this.openLoadCount == this.buttonsDataLoad.Count)
 		{
 			SaveCharacterData saveCharacterData;
 			if (this.gc.consoleVersion && !this.gc.fakeConsole)
@@ -4633,11 +4897,11 @@ public class CharacterCreation : MonoBehaviour
 				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
-			for (int i = 0; i < this.buttonsLoad.Count; i++)
+			for (int i = 0; i < this.buttonsDataLoad.Count; i++)
 			{
-				if (this.buttonsLoad[i].scrollingButtonNum == i)
+				if (this.buttonsDataLoad[i].scrollingButtonNum == i)
 				{
-					this.buttonsLoad[i].saveCharacterData = saveCharacterData;
+					this.buttonsDataLoad[i].saveCharacterData = saveCharacterData;
 					break;
 				}
 			}
@@ -4849,6 +5113,9 @@ public class CharacterCreation : MonoBehaviour
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
 		this.gc.mainGUI.noInterfaceControl = false;
 		this.cantPressButtons = false;
+		this.scrollerControllerAbilities.myScroller.RefreshActiveCellViews();
+		this.scrollerControllerTraits.myScroller.RefreshActiveCellViews();
+		this.scrollerControllerItems.myScroller.RefreshActiveCellViews();
 		if (!this.notification.gameObject.activeSelf)
 		{
 			this.loadMenu.gameObject.SetActive(false);
@@ -5031,7 +5298,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
 			this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
-			this.gc.unlocks.SaveUnlockData();
+			this.gc.unlocks.SaveUnlockData(true);
 		}
 		catch
 		{
@@ -5248,70 +5515,58 @@ public class CharacterCreation : MonoBehaviour
 			this.strengthTextAmount.text = string.Empty + (this.strength + 1);
 			this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
 			this.ShowSlotAgent();
-			foreach (ButtonHelper buttonHelper in this.buttonsTraits)
+			foreach (ButtonData buttonData in this.buttonsDataTraits)
 			{
-				buttonHelper.scrollingHighlighted = false;
-				buttonHelper.scrollingHighlighted2 = false;
-				buttonHelper.scrollingHighlighted3 = false;
-				SpriteState spriteState = default(SpriteState);
-				spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-				buttonHelper.button.spriteState = spriteState;
-				buttonHelper.button.interactable = true;
+				buttonData.scrollingHighlighted = false;
+				buttonData.scrollingHighlighted2 = false;
+				buttonData.scrollingHighlighted3 = false;
+				buttonData.highlightedSprite = this.solidObjectButton;
+				buttonData.interactable = true;
 			}
-			foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
+			foreach (ButtonData buttonData2 in this.buttonsDataItems)
 			{
-				buttonHelper2.scrollingHighlighted = false;
-				buttonHelper2.scrollingHighlighted2 = false;
-				buttonHelper2.scrollingHighlighted3 = false;
-				SpriteState spriteState2 = default(SpriteState);
-				spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-				buttonHelper2.button.spriteState = spriteState2;
-				buttonHelper2.button.interactable = true;
+				buttonData2.scrollingHighlighted = false;
+				buttonData2.scrollingHighlighted2 = false;
+				buttonData2.scrollingHighlighted3 = false;
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 			}
-			foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+			foreach (ButtonData buttonData3 in this.buttonsDataAbilities)
 			{
-				buttonHelper3.scrollingHighlighted = false;
-				buttonHelper3.scrollingHighlighted2 = false;
-				buttonHelper3.scrollingHighlighted3 = false;
-				SpriteState spriteState3 = default(SpriteState);
-				spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
-				buttonHelper3.button.spriteState = spriteState3;
-				buttonHelper3.button.interactable = true;
+				buttonData3.scrollingHighlighted = false;
+				buttonData3.scrollingHighlighted2 = false;
+				buttonData3.scrollingHighlighted3 = false;
+				buttonData3.highlightedSprite = this.solidObjectButton;
+				buttonData3.interactable = true;
 			}
-			foreach (ButtonHelper buttonHelper4 in this.buttonsTraits)
+			foreach (ButtonData buttonData4 in this.buttonsDataTraits)
 			{
 				foreach (Unlock unlock in this.traitsChosen)
 				{
-					if (unlock.unlockName == buttonHelper4.scrollingButtonType)
+					if (unlock.unlockName == buttonData4.scrollingButtonType)
 					{
-						buttonHelper4.scrollingHighlighted = true;
-						SpriteState spriteState4 = default(SpriteState);
-						spriteState4.highlightedSprite = buttonHelper4.solidObjectButtonSelected;
-						buttonHelper4.button.spriteState = spriteState4;
+						buttonData4.scrollingHighlighted = true;
+						buttonData4.highlightedSprite = this.solidObjectButtonSelected;
 					}
 				}
 			}
-			foreach (ButtonHelper buttonHelper5 in this.buttonsItems)
+			foreach (ButtonData buttonData5 in this.buttonsDataItems)
 			{
 				foreach (Unlock unlock2 in this.itemsChosen)
 				{
-					if (unlock2.unlockName == buttonHelper5.scrollingButtonType)
+					if (unlock2.unlockName == buttonData5.scrollingButtonType)
 					{
-						buttonHelper5.scrollingHighlighted = true;
-						SpriteState spriteState5 = default(SpriteState);
-						spriteState5.highlightedSprite = buttonHelper5.solidObjectButtonSelected;
-						buttonHelper5.button.spriteState = spriteState5;
+						buttonData5.scrollingHighlighted = true;
+						buttonData5.highlightedSprite = this.solidObjectButtonSelected;
 					}
 				}
 			}
-			foreach (ButtonHelper buttonHelper6 in this.buttonsAbilities)
+			foreach (ButtonData buttonData6 in this.buttonsDataAbilities)
 			{
-				if (this.abilityChosen == buttonHelper6.scrollingButtonType)
+				if (this.abilityChosen == buttonData6.scrollingButtonType)
 				{
-					buttonHelper6.scrollingHighlighted = true;
-					SpriteState spriteState6 = default(SpriteState);
-					spriteState6.highlightedSprite = buttonHelper6.solidObjectButtonSelected;
-					buttonHelper6.button.spriteState = spriteState6;
+					buttonData6.scrollingHighlighted = true;
+					buttonData6.highlightedSprite = this.solidObjectButtonSelected;
 				}
 			}
 			this.CreatePointTallyText();

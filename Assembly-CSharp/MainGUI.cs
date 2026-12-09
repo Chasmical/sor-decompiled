@@ -2322,6 +2322,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowScrollingMenu(string type, PlayfieldObject otherObject, Agent myAgent)
 	{
+		Debug.Log("Show Scrolling Menu " + type);
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
 		this.HideLocalCoopStuff();
@@ -2702,7 +2703,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideDialogueBox()
 	{
-		if (this.openedDialogueBox && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
+		if (this.openedDialogueBox && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning)
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
 		}
@@ -2725,7 +2726,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				{
 					this.dialogueBoxScript.CloseDialogueBox();
 				}
-				base.StartCoroutine(this.HideInterfaceAnim("DialogueBox"));
+				if (this.gc.loadLevel.restartingGame || this.gc.levelTransitioning)
+				{
+					this.dialogueBox.GetComponent<CanvasGroup>().alpha = 0f;
+					this.dialogueBox.GetComponent<RectTransform>().localScale = new Vector3(0.75f, 0.75f, 1f);
+				}
+				else
+				{
+					base.StartCoroutine(this.HideInterfaceAnim("DialogueBox"));
+				}
 			}
 		}
 	}
@@ -3928,9 +3937,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num6 - 1);
 					}
 				}
+				if (this.scrollingMenuScript.usingEfficientScroller)
+				{
+					return this.scrollingMenuScript.scrollerController.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+				}
 				return this.scrollingMenuScript.content.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 			}
-			if (this.openedScrollingMenuPersonal)
+			else if (this.openedScrollingMenuPersonal)
 			{
 				int num7 = (int)this.scrollingMenuPersonalScript.numButtons;
 				if (this.scrollingMenuPersonalScript.canPressButtons)
@@ -3944,33 +3957,41 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num7 - 1);
 					}
 				}
+				if (this.scrollingMenuPersonalScript.usingEfficientScroller)
+				{
+					return this.scrollingMenuPersonalScript.scrollerController.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+				}
 				return this.scrollingMenuPersonalScript.content.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 			}
-			if (this.openedCharacterCreation)
+			else
 			{
-				if (this.characterCreationScript.selectedSpace == "Load")
+				if (this.openedCharacterCreation)
 				{
-					int num8 = (int)this.characterCreationScript.numButtonsLoad;
-					if (num8 == 0)
+					if (this.characterCreationScript.selectedSpace == "Load")
 					{
-						return null;
-					}
-					if (this.characterCreationScript.canPressButtons)
-					{
-						if (dir == "N")
+						int num8 = (int)this.characterCreationScript.numButtonsLoad;
+						if (num8 == 0)
 						{
-							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num8 - 1);
+							return null;
 						}
-						if (dir == "S")
+						if (this.characterCreationScript.canPressButtons)
 						{
-							this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num8 - 1);
+							if (dir == "N")
+							{
+								this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, num8 - 1);
+							}
+							if (dir == "S")
+							{
+								this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, num8 - 1);
+							}
 						}
+						if (this.scrollingMenuScript.usingEfficientScroller)
+						{
+							return this.characterCreationScript.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+						}
+						return this.characterCreationScript.contentLoad.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 					}
-					return this.characterCreationScript.contentLoad.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
-				}
-				else
-				{
-					if (this.characterCreationScript.selectedSpace == "Traits")
+					else if (this.characterCreationScript.selectedSpace == "Traits")
 					{
 						int num8 = (int)this.characterCreationScript.numButtonsTraits + 1;
 						if (this.characterCreationScript.canPressButtons)
@@ -3985,9 +4006,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							}
 							this.characterCreationScript.curSelectedChildTraits = this.curSelectedChild;
 						}
+						if (this.scrollingMenuScript.usingEfficientScroller)
+						{
+							return this.characterCreationScript.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+						}
 						return this.characterCreationScript.contentTraits.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 					}
-					if (this.characterCreationScript.selectedSpace == "Items")
+					else if (this.characterCreationScript.selectedSpace == "Items")
 					{
 						int num8 = (int)this.characterCreationScript.numButtonsItems + 1;
 						if (this.characterCreationScript.canPressButtons)
@@ -4002,9 +4027,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							}
 							this.characterCreationScript.curSelectedChildItems = this.curSelectedChild;
 						}
+						if (this.scrollingMenuScript.usingEfficientScroller)
+						{
+							return this.characterCreationScript.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+						}
 						return this.characterCreationScript.contentItems.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 					}
-					if (this.characterCreationScript.selectedSpace == "Abilities")
+					else if (this.characterCreationScript.selectedSpace == "Abilities")
 					{
 						int num8 = (int)this.characterCreationScript.numButtonsAbilities;
 						if (this.characterCreationScript.canPressButtons)
@@ -4019,388 +4048,392 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 							}
 							this.characterCreationScript.curSelectedChildAbilities = this.curSelectedChild;
 						}
+						if (this.scrollingMenuScript.usingEfficientScroller)
+						{
+							return this.characterCreationScript.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(this.curSelectedChild).GetComponent<Selectable>();
+						}
 						return this.characterCreationScript.contentAbilities.transform.GetChild(this.curSelectedChild).GetComponent<Selectable>();
 					}
 				}
-			}
-			else if (this.curSelected.name.Contains("Selectable"))
-			{
-				if (dir == "N")
+				else if (this.curSelected.name.Contains("Selectable"))
 				{
-					this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, 3);
-				}
-				if (dir == "S")
-				{
-					this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, 3);
-				}
-				string text = string.Empty;
-				if (dir == "E")
-				{
-					text = "Down";
-				}
-				if (dir == "W")
-				{
-					text = "Up";
-				}
-				if (text != string.Empty)
-				{
-					if (this.curSelected.name == "SelectableHairType")
+					if (dir == "N")
 					{
-						this.characterSelectScript.ChangeHairType(text, this.agent);
+						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild - 1, 0, 3);
 					}
-					else if (this.curSelected.name == "SelectableHairColor")
+					if (dir == "S")
 					{
-						this.characterSelectScript.ChangeHairColor(text, this.agent);
+						this.curSelectedChild = Mathf.Clamp(this.curSelectedChild + 1, 0, 3);
 					}
-					else if (this.curSelected.name == "SelectableFacialHairType")
+					string text = string.Empty;
+					if (dir == "E")
 					{
-						this.characterSelectScript.ChangeFacialHairType(text, this.agent);
+						text = "Down";
 					}
-					else if (this.curSelected.name == "SelectableSkinColor")
+					if (dir == "W")
 					{
-						this.characterSelectScript.ChangeSkinColor(text, this.agent);
+						text = "Up";
+					}
+					if (text != string.Empty)
+					{
+						if (this.curSelected.name == "SelectableHairType")
+						{
+							this.characterSelectScript.ChangeHairType(text, this.agent);
+						}
+						else if (this.curSelected.name == "SelectableHairColor")
+						{
+							this.characterSelectScript.ChangeHairColor(text, this.agent);
+						}
+						else if (this.curSelected.name == "SelectableFacialHairType")
+						{
+							this.characterSelectScript.ChangeFacialHairType(text, this.agent);
+						}
+						else if (this.curSelected.name == "SelectableSkinColor")
+						{
+							this.characterSelectScript.ChangeSkinColor(text, this.agent);
+						}
+						else
+						{
+							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+						}
+					}
+					if (this.agent.isPlayer == 1)
+					{
+						return this.characterSelectScript.player1Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					}
+					if (this.agent.isPlayer == 2)
+					{
+						return this.characterSelectScript.player2Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					}
+					if (this.agent.isPlayer == 3)
+					{
+						return this.characterSelectScript.player3Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					}
+					if (this.agent.isPlayer == 4)
+					{
+						return this.characterSelectScript.player4Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
+					}
+				}
+				else if (this.curSelected.GetComponent<InvSlot>().slotType == "Chest")
+				{
+					int totalSlotNumber = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
+					num3 = totalSlotNumber + 1;
+					if (num3 == this.invInterface.firstChestSlot + 3 && dir == "E" && this.agent.isPlayer == 2 && !this.gc.fourPlayerMode)
+					{
+						if (this.lastSelectedPlayerSlotChest == null)
+						{
+							num3 = 20;
+						}
+						else if (dir == "E")
+						{
+							return this.lastSelectedPlayerSlotChest;
+						}
+					}
+					else if (num3 == this.invInterface.firstChestSlot + 3 && dir == "E")
+					{
+						num3--;
+					}
+					num4 = totalSlotNumber - 1;
+					if (num4 == this.invInterface.firstChestSlot - 1 && dir == "W" && this.agent.isPlayer == 1 && !this.gc.fourPlayerMode)
+					{
+						if (this.lastSelectedPlayerSlotChest == null)
+						{
+							num4 = 24;
+						}
+						else if (dir == "W")
+						{
+							return this.lastSelectedPlayerSlotChest;
+						}
+					}
+					else if (num4 == this.invInterface.firstChestSlot - 1 && dir == "W")
+					{
+						num4++;
+					}
+					if (this.gc.fourPlayerMode && dir == "N")
+					{
+						int slotNumber = this.curSelected.GetComponent<InvSlot>().slotNumber;
+						if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+						{
+							num = slotNumber + 16;
+						}
+						else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+						{
+							return this.curSelected;
+						}
 					}
 					else
 					{
-						this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-					}
-				}
-				if (this.agent.isPlayer == 1)
-				{
-					return this.characterSelectScript.player1Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
-				}
-				if (this.agent.isPlayer == 2)
-				{
-					return this.characterSelectScript.player2Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
-				}
-				if (this.agent.isPlayer == 3)
-				{
-					return this.characterSelectScript.player3Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
-				}
-				if (this.agent.isPlayer == 4)
-				{
-					return this.characterSelectScript.player4Tr.Find("CharacterSelectSelectables").transform.GetChild(this.curSelectedChild).transform.GetChild(0).GetComponent<Selectable>();
-				}
-			}
-			else if (this.curSelected.GetComponent<InvSlot>().slotType == "Chest")
-			{
-				int totalSlotNumber = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
-				num3 = totalSlotNumber + 1;
-				if (num3 == this.invInterface.firstChestSlot + 3 && dir == "E" && this.agent.isPlayer == 2 && !this.gc.fourPlayerMode)
-				{
-					if (this.lastSelectedPlayerSlotChest == null)
-					{
-						num3 = 20;
-					}
-					else if (dir == "E")
-					{
-						return this.lastSelectedPlayerSlotChest;
-					}
-				}
-				else if (num3 == this.invInterface.firstChestSlot + 3 && dir == "E")
-				{
-					num3--;
-				}
-				num4 = totalSlotNumber - 1;
-				if (num4 == this.invInterface.firstChestSlot - 1 && dir == "W" && this.agent.isPlayer == 1 && !this.gc.fourPlayerMode)
-				{
-					if (this.lastSelectedPlayerSlotChest == null)
-					{
-						num4 = 24;
-					}
-					else if (dir == "W")
-					{
-						return this.lastSelectedPlayerSlotChest;
-					}
-				}
-				else if (num4 == this.invInterface.firstChestSlot - 1 && dir == "W")
-				{
-					num4++;
-				}
-				if (this.gc.fourPlayerMode && dir == "N")
-				{
-					int slotNumber = this.curSelected.GetComponent<InvSlot>().slotNumber;
-					if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
-					{
-						num = slotNumber + 16;
-					}
-					else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
-					{
-						return this.curSelected;
-					}
-				}
-				else
-				{
-					if (dir == "S")
-					{
-						this.invInterface.ShowTooltip(Vector3.zero, this.invInterface.Slots[this.invInterface.firstChestSlot]);
-						return this.agent.worldSpaceGUI.takeAllButton.GetComponent<Selectable>();
-					}
-					if (dir == "N")
-					{
-						return this.curSelected;
-					}
-					if (dir == "N")
-					{
-						num = totalSlotNumber - 20;
-					}
-				}
-			}
-			else if (this.curSelected.GetComponent<InvSlot>().slotType == "NPCChest")
-			{
-				int totalSlotNumber2 = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
-				num3 = totalSlotNumber2 + 1;
-				if (num3 == this.invInterface.firstNPCChestSlot + 5 && dir == "E" && this.agent.isPlayer == 2 && !this.gc.fourPlayerMode)
-				{
-					if (this.lastSelectedPlayerSlotChest == null)
-					{
-						num3 = 20;
-					}
-					else if (dir == "E")
-					{
-						return this.lastSelectedPlayerSlotChest;
-					}
-				}
-				else if (num3 == this.invInterface.firstNPCChestSlot + 5 && dir == "E")
-				{
-					num3--;
-				}
-				num4 = totalSlotNumber2 - 1;
-				if (num4 == this.invInterface.firstNPCChestSlot - 1 && dir == "W" && this.agent.isPlayer == 1 && !this.gc.fourPlayerMode)
-				{
-					if (this.lastSelectedPlayerSlotChest == null)
-					{
-						num4 = 24;
-					}
-					else if (dir == "W")
-					{
-						return this.lastSelectedPlayerSlotChest;
-					}
-				}
-				else if (num4 == this.invInterface.firstNPCChestSlot - 1 && dir == "W")
-				{
-					num4++;
-				}
-				if (this.gc.fourPlayerMode)
-				{
-					int slotNumber2 = this.curSelected.GetComponent<InvSlot>().slotNumber;
-					if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
-					{
-						if (dir == "N")
+						if (dir == "S")
 						{
-							num = slotNumber2 + 15;
+							this.invInterface.ShowTooltip(Vector3.zero, this.invInterface.Slots[this.invInterface.firstChestSlot]);
+							return this.agent.worldSpaceGUI.takeAllButton.GetComponent<Selectable>();
 						}
-						else if (dir == "S")
+						if (dir == "N")
 						{
 							return this.curSelected;
 						}
+						if (dir == "N")
+						{
+							num = totalSlotNumber - 20;
+						}
 					}
-					else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+				}
+				else if (this.curSelected.GetComponent<InvSlot>().slotType == "NPCChest")
+				{
+					int totalSlotNumber2 = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
+					num3 = totalSlotNumber2 + 1;
+					if (num3 == this.invInterface.firstNPCChestSlot + 5 && dir == "E" && this.agent.isPlayer == 2 && !this.gc.fourPlayerMode)
+					{
+						if (this.lastSelectedPlayerSlotChest == null)
+						{
+							num3 = 20;
+						}
+						else if (dir == "E")
+						{
+							return this.lastSelectedPlayerSlotChest;
+						}
+					}
+					else if (num3 == this.invInterface.firstNPCChestSlot + 5 && dir == "E")
+					{
+						num3--;
+					}
+					num4 = totalSlotNumber2 - 1;
+					if (num4 == this.invInterface.firstNPCChestSlot - 1 && dir == "W" && this.agent.isPlayer == 1 && !this.gc.fourPlayerMode)
+					{
+						if (this.lastSelectedPlayerSlotChest == null)
+						{
+							num4 = 24;
+						}
+						else if (dir == "W")
+						{
+							return this.lastSelectedPlayerSlotChest;
+						}
+					}
+					else if (num4 == this.invInterface.firstNPCChestSlot - 1 && dir == "W")
+					{
+						num4++;
+					}
+					if (this.gc.fourPlayerMode)
+					{
+						int slotNumber2 = this.curSelected.GetComponent<InvSlot>().slotNumber;
+						if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+						{
+							if (dir == "N")
+							{
+								num = slotNumber2 + 15;
+							}
+							else if (dir == "S")
+							{
+								return this.curSelected;
+							}
+						}
+						else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+						{
+							if (dir == "S")
+							{
+								num2 = slotNumber2 + 20;
+							}
+							else if (dir == "N")
+							{
+								return this.curSelected;
+							}
+						}
+					}
+					else
 					{
 						if (dir == "S")
 						{
-							num2 = slotNumber2 + 20;
+							return this.curSelected;
 						}
-						else if (dir == "N")
+						if (dir == "N")
 						{
 							return this.curSelected;
 						}
+						if (dir == "N")
+						{
+							num = totalSlotNumber2 - 15;
+						}
+					}
+				}
+				else if (this.curSelected.GetComponent<InvSlot>().slotType == "CharacterSelect")
+				{
+					int num9 = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
+					if (this.agent.isPlayer == 2 && this.gc.playerAgent.controllerType == "Keyboard" && this.gc.coopMode)
+					{
+						num9 += 10;
+					}
+					this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
+					num2 = num9 + 8;
+					if (num2 > 110)
+					{
+						num2 -= 8;
+					}
+					num = num9 - 8;
+					if (num < 63)
+					{
+						num += 8;
+					}
+					num3 = num9 + 1;
+					if (num3 == 71 || num3 == 79 || num3 == 87 || num3 == 95 || num3 == 103 || num3 == 111)
+					{
+						num3--;
+					}
+					num4 = num9 - 1;
+					if (num4 == 62 || num4 == 70 || num4 == 78 || num4 == 86 || num4 == 94 || num4 == 102)
+					{
+						num4++;
 					}
 				}
 				else
 				{
-					if (dir == "S")
+					int slotNumber3 = this.curSelected.GetComponent<InvSlot>().slotNumber;
+					num2 = slotNumber3 + 5;
+					if (num2 >= 25 && num2 < 30)
 					{
-						return this.curSelected;
+						num2 -= 25;
 					}
-					if (dir == "N")
+					else if (num2 >= 20 && num2 < 25)
 					{
-						return this.curSelected;
+						num2 -= 5;
 					}
-					if (dir == "N")
+					num = slotNumber3 - 5;
+					if (num >= 15 && num < 20)
 					{
-						num = totalSlotNumber2 - 15;
+						num += 5;
 					}
-				}
-			}
-			else if (this.curSelected.GetComponent<InvSlot>().slotType == "CharacterSelect")
-			{
-				int num9 = this.curSelected.GetComponent<InvSlot>().totalSlotNumber;
-				if (this.agent.isPlayer == 2 && this.gc.playerAgent.controllerType == "Keyboard" && this.gc.coopMode)
-				{
-					num9 += 10;
-				}
-				this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
-				num2 = num9 + 8;
-				if (num2 > 110)
-				{
-					num2 -= 8;
-				}
-				num = num9 - 8;
-				if (num < 63)
-				{
-					num += 8;
-				}
-				num3 = num9 + 1;
-				if (num3 == 71 || num3 == 79 || num3 == 87 || num3 == 95 || num3 == 103 || num3 == 111)
-				{
-					num3--;
-				}
-				num4 = num9 - 1;
-				if (num4 == 62 || num4 == 70 || num4 == 78 || num4 == 86 || num4 == 94 || num4 == 102)
-				{
-					num4++;
-				}
-			}
-			else
-			{
-				int slotNumber3 = this.curSelected.GetComponent<InvSlot>().slotNumber;
-				num2 = slotNumber3 + 5;
-				if (num2 >= 25 && num2 < 30)
-				{
-					num2 -= 25;
-				}
-				else if (num2 >= 20 && num2 < 25)
-				{
-					num2 -= 5;
-				}
-				num = slotNumber3 - 5;
-				if (num >= 15 && num < 20)
-				{
-					num += 5;
-				}
-				else if (num < 0)
-				{
-					num += 25;
-				}
-				num3 = slotNumber3 + 1;
-				if (num3 == 5 || num3 == 10 || num3 == 15 || num3 == 20 || num3 == 25)
-				{
-					num3--;
-				}
-				num4 = slotNumber3 - 1;
-				if (num4 == -1 || num4 == 4 || num4 == 9 || num4 == 14 || num4 == 19)
-				{
-					num4++;
-				}
-				if (this.agent.worldSpaceGUI.openedChest && !this.invInterface.draggedItem.activeSelf)
-				{
-					if (this.gc.fourPlayerMode)
+					else if (num < 0)
 					{
-						if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+						num += 25;
+					}
+					num3 = slotNumber3 + 1;
+					if (num3 == 5 || num3 == 10 || num3 == 15 || num3 == 20 || num3 == 25)
+					{
+						num3--;
+					}
+					num4 = slotNumber3 - 1;
+					if (num4 == -1 || num4 == 4 || num4 == 9 || num4 == 14 || num4 == 19)
+					{
+						num4++;
+					}
+					if (this.agent.worldSpaceGUI.openedChest && !this.invInterface.draggedItem.activeSelf)
+					{
+						if (this.gc.fourPlayerMode)
 						{
-							int num10 = slotNumber3 + 5;
-							if (num10 == 20 || num10 == 21)
+							if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 							{
-								num2 = 35;
+								int num10 = slotNumber3 + 5;
+								if (num10 == 20 || num10 == 21)
+								{
+									num2 = 35;
+								}
+								else if (num10 == 22)
+								{
+									num2 = 36;
+								}
+								else if (num10 == 23 || num10 == 24)
+								{
+									num2 = 37;
+								}
+								else if (slotNumber3 > 35)
+								{
+									return this.curSelected;
+								}
 							}
-							else if (num10 == 22)
+							else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 							{
-								num2 = 36;
-							}
-							else if (num10 == 23 || num10 == 24)
-							{
-								num2 = 37;
-							}
-							else if (slotNumber3 > 35)
-							{
-								return this.curSelected;
+								int num11 = slotNumber3 + 5;
+								if (num11 >= 25 && num11 < 30 && dir == "N")
+								{
+									this.invInterface.ShowTooltip(Vector3.zero, this.invInterface.Slots[this.invInterface.firstChestSlot]);
+									return this.agent.worldSpaceGUI.takeAllButton.GetComponent<Selectable>();
+								}
+								if (slotNumber3 > 35)
+								{
+									return this.curSelected;
+								}
 							}
 						}
-						else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+						else if (this.agent.isPlayer == 1)
 						{
-							int num11 = slotNumber3 + 5;
-							if (num11 >= 25 && num11 < 30 && dir == "N")
+							num3 = slotNumber3 + 1;
+							if (num3 == 5 || num3 == 10 || num3 == 15 || num3 == 20 || num3 == 25)
 							{
-								this.invInterface.ShowTooltip(Vector3.zero, this.invInterface.Slots[this.invInterface.firstChestSlot]);
-								return this.agent.worldSpaceGUI.takeAllButton.GetComponent<Selectable>();
+								num3 = this.invInterface.firstChestSlot;
 							}
-							if (slotNumber3 > 35)
+						}
+						else if (this.agent.isPlayer == 2)
+						{
+							num4 = slotNumber3 - 1;
+							if (num4 == -1 || num4 == 4 || num4 == 9 || num4 == 14 || num4 == 19)
 							{
-								return this.curSelected;
+								num4 = this.invInterface.firstChestSlot + 2;
 							}
 						}
 					}
-					else if (this.agent.isPlayer == 1)
+					else if (this.agent.worldSpaceGUI.openedNPCChest && !this.invInterface.draggedItem.activeSelf)
 					{
-						num3 = slotNumber3 + 1;
-						if (num3 == 5 || num3 == 10 || num3 == 15 || num3 == 20 || num3 == 25)
+						if (this.gc.fourPlayerMode)
 						{
-							num3 = this.invInterface.firstChestSlot;
+							if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
+							{
+								if (slotNumber3 + 5 >= 20 && slotNumber3 + 5 < 25)
+								{
+									int slotNumber4 = this.curSelected.GetComponent<InvSlot>().slotNumber;
+									num2 = slotNumber4 + 15;
+								}
+								else if (slotNumber3 >= 25)
+								{
+									return this.curSelected;
+								}
+							}
+							else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
+							{
+								if (slotNumber3 + 5 >= 25 && slotNumber3 + 5 < 30)
+								{
+									int slotNumber5 = this.curSelected.GetComponent<InvSlot>().slotNumber;
+									num = slotNumber5 + 10;
+								}
+								else if (slotNumber3 >= 25)
+								{
+									return this.curSelected;
+								}
+							}
 						}
-					}
-					else if (this.agent.isPlayer == 2)
-					{
-						num4 = slotNumber3 - 1;
-						if (num4 == -1 || num4 == 4 || num4 == 9 || num4 == 14 || num4 == 19)
+						else if (this.agent.isPlayer == 1)
 						{
-							num4 = this.invInterface.firstChestSlot + 2;
+							num3 = slotNumber3 + 1;
+							if (num3 == 5 || num3 == 10 || num3 == 15 || num3 == 20 || num3 == 25)
+							{
+								num3 = this.invInterface.firstNPCChestSlot;
+							}
+						}
+						else if (this.agent.isPlayer == 2)
+						{
+							num4 = slotNumber3 - 1;
+							if (num4 == -1 || num4 == 4 || num4 == 9 || num4 == 14 || num4 == 19)
+							{
+								num4 = this.invInterface.firstNPCChestSlot + 4;
+							}
 						}
 					}
 				}
-				else if (this.agent.worldSpaceGUI.openedNPCChest && !this.invInterface.draggedItem.activeSelf)
+				int num12 = 0;
+				if (dir == "N")
 				{
-					if (this.gc.fourPlayerMode)
-					{
-						if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
-						{
-							if (slotNumber3 + 5 >= 20 && slotNumber3 + 5 < 25)
-							{
-								int slotNumber4 = this.curSelected.GetComponent<InvSlot>().slotNumber;
-								num2 = slotNumber4 + 15;
-							}
-							else if (slotNumber3 >= 25)
-							{
-								return this.curSelected;
-							}
-						}
-						else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
-						{
-							if (slotNumber3 + 5 >= 25 && slotNumber3 + 5 < 30)
-							{
-								int slotNumber5 = this.curSelected.GetComponent<InvSlot>().slotNumber;
-								num = slotNumber5 + 10;
-							}
-							else if (slotNumber3 >= 25)
-							{
-								return this.curSelected;
-							}
-						}
-					}
-					else if (this.agent.isPlayer == 1)
-					{
-						num3 = slotNumber3 + 1;
-						if (num3 == 5 || num3 == 10 || num3 == 15 || num3 == 20 || num3 == 25)
-						{
-							num3 = this.invInterface.firstNPCChestSlot;
-						}
-					}
-					else if (this.agent.isPlayer == 2)
-					{
-						num4 = slotNumber3 - 1;
-						if (num4 == -1 || num4 == 4 || num4 == 9 || num4 == 14 || num4 == 19)
-						{
-							num4 = this.invInterface.firstNPCChestSlot + 4;
-						}
-					}
+					return this.invInterface.Slots[num + num12].GetComponent<Selectable>();
 				}
-			}
-			int num12 = 0;
-			if (dir == "N")
-			{
-				return this.invInterface.Slots[num + num12].GetComponent<Selectable>();
-			}
-			if (dir == "S")
-			{
-				return this.invInterface.Slots[num2 + num12].GetComponent<Selectable>();
-			}
-			if (dir == "E")
-			{
-				return this.invInterface.Slots[num3 + num12].GetComponent<Selectable>();
-			}
-			if (dir == "W")
-			{
-				return this.invInterface.Slots[num4 + num12].GetComponent<Selectable>();
+				if (dir == "S")
+				{
+					return this.invInterface.Slots[num2 + num12].GetComponent<Selectable>();
+				}
+				if (dir == "E")
+				{
+					return this.invInterface.Slots[num3 + num12].GetComponent<Selectable>();
+				}
+				if (dir == "W")
+				{
+					return this.invInterface.Slots[num4 + num12].GetComponent<Selectable>();
+				}
 			}
 		}
 		else if (this.curSelected.name == "TakeAllButton")
@@ -5121,18 +5154,18 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				this.curSelected = selectable2;
 			}
-			if (this.alreadyPressing)
+		}
+		if (this.alreadyPressing)
+		{
+			string analogNEWS = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
+			if (analogNEWS == "N" || analogNEWS == "S")
 			{
-				string analogNEWS = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
-				if (analogNEWS == "N" || analogNEWS == "S")
-				{
-					this.alreadyPressing2 = true;
-				}
-				else
-				{
-					this.alreadyPressing = false;
-					this.alreadyPressing2 = false;
-				}
+				this.alreadyPressing2 = true;
+			}
+			else
+			{
+				this.alreadyPressing = false;
+				this.alreadyPressing2 = false;
 			}
 		}
 		if (!this.agent.worldSpaceGUI.openedObjectButtons)
@@ -5300,23 +5333,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					}
 				}
 			}
-			if (this.alreadyPressing)
-			{
-				string analogNEWS = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
-				if (analogNEWS == "N" || analogNEWS == "S" || analogNEWS == "E" || analogNEWS == "W")
-				{
-					this.alreadyPressing2 = true;
-				}
-				else
-				{
-					this.alreadyPressing = false;
-					this.alreadyPressing2 = false;
-				}
-			}
-			else
-			{
-				this.alreadyPressing2 = false;
-			}
 			if (this.openedInventory || this.agent.worldSpaceGUI.openedUseOn)
 			{
 				if (this.curSelected.CompareTag("InvSlot"))
@@ -5443,6 +5459,23 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.scrollingMenuPersonalScript.DoDetailsScroll(1f);
 			}
 		}
+		if (this.alreadyPressing)
+		{
+			string analogNEWS = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
+			if (analogNEWS == "N" || analogNEWS == "S" || analogNEWS == "E" || analogNEWS == "W")
+			{
+				this.alreadyPressing2 = true;
+			}
+			else
+			{
+				this.alreadyPressing = false;
+				this.alreadyPressing2 = false;
+			}
+		}
+		else
+		{
+			this.alreadyPressing2 = false;
+		}
 		if (!this.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && (!this.openedScrollingMenu || !(this.scrollingMenuScript.agent == this.agent)) && (!this.openedCharacterCreation || !(this.characterCreationScript.agent == this.agent)) && (!this.openedScrollingMenuPersonal || !(this.scrollingMenuPersonalScript.agent == this.agent)) && (!this.openedCharacterSelect || this.characterSelectScript.choiceAccepted[this.agent.isPlayer - 1]))
 		{
 			string analogNEWS2 = this.gc.playerControl.GetAnalogNEWS(this.agent.isPlayer);
@@ -5551,6 +5584,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 						this.noInterfaceControl = false;
 					}
 					if (this.gc.mainGUI.questNotification.isActiveAndEnabled && !this.characterSelectScript.canvas.enabled && Time.timeScale == 0f)
+					{
+						this.noInterfaceControl = true;
+					}
+					if (this.openedCharacterCreation && this.characterCreationScript.refreshing)
 					{
 						this.noInterfaceControl = true;
 					}

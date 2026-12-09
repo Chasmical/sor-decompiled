@@ -1263,15 +1263,25 @@ public class AgentHitbox : MonoBehaviour
 				{
 					this.agent.agentOriginalName = "Zombie";
 				}
-				this.agentBodyStrings.Add(this.agent.agentOriginalName + text);
+				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
+				{
+					this.agentBodyStrings.Add("ShapeShifter" + text);
+					this.agent.agentHitboxScript.SetShirtless(true);
+					this.agent.agentHitboxScript.SetPantsless(true);
+					this.agent.oma.defaultSwimming = true;
+				}
+				else
+				{
+					this.agentBodyStrings.Add(this.agent.agentOriginalName + text);
+				}
 				text2 = "EyesZombie";
 			}
-			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.defaultSwimming)
+			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 			{
 				this.agentBodyStrings.Add("ShapeShifter" + text);
 				this.agent.agentHitboxScript.SetShirtless(true);
 				this.agent.agentHitboxScript.SetPantsless(true);
-				this.agent.defaultSwimming = true;
+				this.agent.oma.defaultSwimming = true;
 			}
 			else
 			{
@@ -1687,6 +1697,15 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetCantShowHairUnderHeadPiece()
 	{
+		this.gc.StartCoroutine(this.SetCantShowHairUnderHeadPiece2());
+	}
+
+	private IEnumerator SetCantShowHairUnderHeadPiece2()
+	{
+		while (!this.gc.randomSelection.loadedRandomness)
+		{
+			yield return null;
+		}
 		try
 		{
 			this.cantShowHairUnderHeadPiece = false;
@@ -1712,8 +1731,15 @@ public class AgentHitbox : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Error in SetCantShowHairUnderHeadPiece for " + this.agent);
+			Debug.LogError(string.Concat(new object[]
+			{
+				"Error in SetCantShowHairUnderHeadPiece for ",
+				this.agent,
+				" - ",
+				this.agent.localPlayer
+			}));
 		}
+		yield break;
 	}
 
 	public void SetupFeatures()
@@ -2522,14 +2548,24 @@ public class AgentHitbox : MonoBehaviour
 			}
 			if (this.agent.agentName == "Zombie")
 			{
-				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "S"));
+				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+					this.agent.agentHitboxScript.SetShirtless(true);
+					this.agent.agentHitboxScript.SetPantsless(true);
+					this.agent.oma.defaultSwimming = true;
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "S"));
+				}
 			}
-			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.defaultSwimming)
+			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
 				this.agent.agentHitboxScript.SetShirtless(true);
 				this.agent.agentHitboxScript.SetPantsless(true);
-				this.agent.defaultSwimming = true;
+				this.agent.oma.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
 			{
@@ -2636,14 +2672,24 @@ public class AgentHitbox : MonoBehaviour
 			}
 			if (this.agent.agentName == "Zombie")
 			{
-				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + text2));
+				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+					this.agent.agentHitboxScript.SetShirtless(true);
+					this.agent.agentHitboxScript.SetPantsless(true);
+					this.agent.oma.defaultSwimming = true;
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + text2));
+				}
 			}
-			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.defaultSwimming)
+			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
 				this.agent.agentHitboxScript.SetShirtless(true);
 				this.agent.agentHitboxScript.SetPantsless(true);
-				this.agent.defaultSwimming = true;
+				this.agent.oma.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
 			{
@@ -2723,14 +2769,24 @@ public class AgentHitbox : MonoBehaviour
 			}
 			else if (this.agent.agentName == "Zombie")
 			{
-				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "E"));
+				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+					this.agent.agentHitboxScript.SetShirtless(true);
+					this.agent.agentHitboxScript.SetPantsless(true);
+					this.agent.oma.defaultSwimming = true;
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "E"));
+				}
 			}
-			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.defaultSwimming)
+			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
 				this.agent.agentHitboxScript.SetShirtless(true);
 				this.agent.agentHitboxScript.SetPantsless(true);
-				this.agent.defaultSwimming = true;
+				this.agent.oma.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
 			{
@@ -2764,7 +2820,7 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
-			this.wholeBodyContainer.eulerAngles = new Vector3(0f, 0f, 270f);
+			this.wholeBodyContainer.localEulerAngles = new Vector3(0f, 0f, 270f);
 		}
 		else
 		{
@@ -2806,14 +2862,24 @@ public class AgentHitbox : MonoBehaviour
 			}
 			else if (this.agent.agentName == "Zombie")
 			{
-				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "SE"));
+				if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
+					this.agent.agentHitboxScript.SetShirtless(true);
+					this.agent.agentHitboxScript.SetPantsless(true);
+					this.agent.oma.defaultSwimming = true;
+				}
+				else
+				{
+					this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "SE"));
+				}
 			}
-			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.defaultSwimming)
+			else if (this.agent.oma.defaultGoalCode == 30 || this.agent.oma.defaultSwimming)
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName("ShapeShifterS"));
 				this.agent.agentHitboxScript.SetShirtless(true);
 				this.agent.agentHitboxScript.SetPantsless(true);
-				this.agent.defaultSwimming = true;
+				this.agent.oma.defaultSwimming = true;
 			}
 			else if (this.gc.chineseVersion)
 			{
@@ -2847,7 +2913,7 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
-			this.wholeBodyContainer.eulerAngles = new Vector3(0f, 0f, 90f);
+			this.wholeBodyContainer.localEulerAngles = new Vector3(0f, 0f, 90f);
 		}
 		if (this.agent.dead)
 		{

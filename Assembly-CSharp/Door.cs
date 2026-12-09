@@ -2134,7 +2134,7 @@ public class Door : ObjectReal
 				}
 			}
 			string rel = myAgent.relationships.GetRel(Door.freerAgent);
-			if (rel == "Neutral" || rel == "Friendly")
+			if ((rel == "Neutral" || rel == "Friendly") && !myAgent.dead)
 			{
 				myAgent.relationships.SetRel(Door.freerAgent, "Loyal");
 			}

@@ -172,7 +172,7 @@ public class InteractionHelper : MonoBehaviour
 								{
 									agent = gameObject.transform.parent.transform.parent.GetComponent<Agent>();
 								}
-								if (agent.isPlayer != 0 && !agent.ghost)
+								if (agent.isPlayer != 0 && !agent.ghost && !agent.statusEffects.hasStatusEffect("Ghost"))
 								{
 									agent.lowInteractionPriority = true;
 								}
@@ -253,7 +253,7 @@ public class InteractionHelper : MonoBehaviour
 									{
 										flag4 = false;
 									}
-									else if (this.interactionAgent != agent && !this.agent.movement.HasLOSObject360(agent) && !agent.ghost)
+									else if (this.interactionAgent != agent && !this.agent.movement.HasLOSObject360(agent) && !agent.ghost && !agent.statusEffects.hasStatusEffect("Ghost"))
 									{
 										flag4 = false;
 									}
@@ -468,7 +468,7 @@ public class InteractionHelper : MonoBehaviour
 										{
 										}
 									}
-									if (agent2 != null && agent2.isPlayer > 0 && !agent2.ghost)
+									if (agent2 != null && agent2.isPlayer > 0 && !agent2.ghost && !agent2.statusEffects.hasStatusEffect("Ghost"))
 									{
 										flag8 = false;
 									}
@@ -665,7 +665,7 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot)) || (otherAgent.frozen || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot)) || (otherAgent.frozen || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost && !otherAgent.statusEffects.hasStatusEffect("Ghost")) || otherAgent.challengedToFight != 0)
 		{
 			return false;
 		}

@@ -198,7 +198,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "StealPointsNegative":
-			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
 			{
 				if (extraNum == 1)
 				{
@@ -213,40 +213,55 @@ public class SkillPoints : MonoBehaviour
 					myPoints = -15;
 				}
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
 			{
 				myPoints = 0;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
 			{
 				if (extraNum == 1)
 				{
-					myPoints = 10;
+					myPoints = -10;
 				}
 				else if (extraNum == 2)
 				{
-					myPoints = 20;
+					myPoints = -20;
 				}
 				else if (extraNum == 3)
 				{
-					myPoints = 30;
+					myPoints = -30;
 				}
 			}
 			else if (extraNum == 1)
 			{
-				myPoints = -10;
+				myPoints = 10;
 			}
 			else if (extraNum == 2)
 			{
-				myPoints = -20;
+				myPoints = 20;
 			}
 			else if (extraNum == 3)
 			{
-				myPoints = -30;
+				myPoints = 30;
 			}
 			break;
 		case "PickpocketPoints":
-			myPoints = 15;
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+			{
+				myPoints = -10;
+			}
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+			{
+				myPoints = 0;
+			}
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("NoStealPenalty"))
+			{
+				myPoints = -15;
+			}
+			else
+			{
+				myPoints = 15;
+			}
 			break;
 		case "LockpickPoints":
 			myPoints = 20;

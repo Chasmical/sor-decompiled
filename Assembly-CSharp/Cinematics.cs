@@ -503,6 +503,9 @@ public class Cinematics : MonoBehaviour
 		this.gc.playerAgent.pathing = 1;
 		base.StartCoroutine(this.PlayerWalkDuringResistanceLeaderIntro(myLeader));
 		this.cameraFocus = myLeader.tr;
+		this.gc.dialogueBox = this.gc.mainGUI.transform.Find("DialogueBox").GetComponent<DialogueBox>();
+		this.gc.mainGUI.dialogueBox = this.gc.dialogueBox.gameObject;
+		this.gc.mainGUI.dialogueBoxScript = this.gc.dialogueBox.GetComponent<DialogueBox>();
 		this.gc.mainGUI.ShowDialogueBox();
 		base.StartCoroutine(this.gc.dialogueBox.ShowText(myLeader, this.gc.nameDB.GetName("HB_ResistanceLeader_Intro1", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)

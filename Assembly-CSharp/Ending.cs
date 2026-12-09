@@ -102,6 +102,10 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgent4.stopTime = true;
 			}
 		}
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[i]);
+		}
 		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
 		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic(myWinnerAgent));
@@ -1334,6 +1338,10 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgent3.stopTime = true;
 				this.gc.playerAgent4.stopTime = true;
 			}
+		}
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[i]);
 		}
 		this.badEnding = true;
 		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);

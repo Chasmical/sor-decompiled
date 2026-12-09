@@ -369,6 +369,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "KillAll":
 				this.questInstruction1.text = this.gc.nameDB.GetName("KillAll", "Interface");
@@ -386,12 +388,15 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "Retrieve":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
 				this.questInstruction2.text = this.gc.nameDB.GetName("From", "Interface") + ":";
 				this.questInstructionItem1.item = this.quest.targetItem;
 				this.questImage2.sprite = this.quest.targetObjectSprite;
+				this.questInstructionItem1.slotObject = null;
 				this.questInstructionItem2.slotObject = (ObjectReal)this.quest.questTarget1;
 				this.questInstructionItem2.slotObjectType = "Object";
 				this.questInstructionItem2.item = null;
@@ -429,6 +434,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(true);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "KillAndRetrieve":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
@@ -436,6 +443,7 @@ public class QuestSlot : MonoBehaviour
 				this.questInstructionItem1.item = this.quest.targetItem;
 				this.questInstructionItem1.slotObjectType = "Item";
 				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				this.SetupSlotAgent(1);
 				this.questInstructionItem2.item = null;
 				this.questInstruction1.enabled = true;
@@ -471,12 +479,15 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "Destroy":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Destroy", "Interface") + ":";
 				this.questImage1.sprite = this.quest.targetObjectSprite;
 				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
 				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem2.slotObject = null;
 				this.questInstructionItem1.item = null;
 				this.questInstruction1.enabled = true;
 				this.questInstruction2.enabled = false;
@@ -498,6 +509,7 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.sprite = this.quest.targetObjectSprite;
 				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
 				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem2.slotObject = null;
 				this.questInstructionItem1.item = null;
 				this.questInstruction1.enabled = true;
 				this.questInstruction2.enabled = false;
@@ -520,6 +532,7 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.sprite = this.quest.targetObjectSprite;
 				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
 				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem2.slotObject = null;
 				this.questInstructionItem1.item = null;
 				this.questInstructionItem2.item = this.quest.targetItem;
 				this.questInstruction1.enabled = true;
@@ -542,6 +555,7 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.sprite = this.quest.targetObjectSprite;
 				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
 				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem2.slotObject = null;
 				this.questInstructionItem1.item = null;
 				this.questInstruction1.enabled = true;
 				this.questInstruction2.enabled = false;
@@ -563,6 +577,7 @@ public class QuestSlot : MonoBehaviour
 				this.questImage1.sprite = this.quest.targetObjectSprite;
 				this.questInstructionItem1.slotObject = (ObjectReal)this.quest.questTarget1;
 				this.questInstructionItem1.slotObjectType = "Object";
+				this.questInstructionItem2.slotObject = null;
 				this.questInstructionItem1.item = null;
 				this.questInstruction1.enabled = true;
 				this.questInstruction2.enabled = false;
@@ -597,6 +612,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "Rescue":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Rescue", "Interface") + ":";
@@ -616,6 +633,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "Escort":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Escort", "Interface") + ":";
@@ -638,6 +657,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(true);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "RoughUp":
 				this.questInstruction1.text = this.gc.nameDB.GetName("RoughUp", "Interface") + ":";
@@ -657,6 +678,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "GiveStatusEffect":
 				this.questInstruction1.text = this.gc.nameDB.GetName("GiveStatusEffect", "Interface") + ":";
@@ -665,6 +688,7 @@ public class QuestSlot : MonoBehaviour
 				this.SetupSlotAgent(0);
 				this.questInstructionItem2.item = this.quest.startingItem1;
 				this.questInstructionItem2.slotObjectType = "Item";
+				this.questInstructionItem1.slotObject = null;
 				this.questInstructionItem2.slotObject = null;
 				this.questInstruction1.enabled = true;
 				this.questInstruction2.enabled = true;
@@ -722,6 +746,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "FindBombs":
 				this.questInstruction1.text = this.gc.nameDB.GetName("FindBombs", "Interface") + ":";
@@ -740,6 +766,8 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.questInstructionItem2Go.SetActive(false);
 				}
+				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				break;
 			case "MayorQuest":
 				this.questInstruction1.text = this.gc.nameDB.GetName("Retrieve", "Interface") + ":";
@@ -748,6 +776,7 @@ public class QuestSlot : MonoBehaviour
 				this.questInstructionItem1.item = this.quest.targetItem;
 				this.questInstructionItem1.slotObjectType = "Item";
 				this.questInstructionItem1.slotObject = null;
+				this.questInstructionItem2.slotObject = null;
 				this.SetupSlotAgent(1);
 				this.questImage3.sprite = this.gr.objectDic["Podium"];
 				this.questInstructionItem2.item = null;
@@ -1068,7 +1097,7 @@ public class QuestSlot : MonoBehaviour
 				{
 					this.slotAgent[n].gameObject.SetActive(true);
 				}
-				if (agent.defaultSwimming)
+				if (agent.oma.defaultSwimming)
 				{
 					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];
 				}
@@ -1172,7 +1201,7 @@ public class QuestSlot : MonoBehaviour
 				this.slotAgent[n].gameObject.SetActive(true);
 				try
 				{
-					if (agent.defaultSwimming)
+					if (agent.oma.defaultSwimming)
 					{
 						this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];
 					}

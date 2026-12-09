@@ -199,6 +199,7 @@ public class Jukebox : ObjectReal
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopMusicClient");
 			}
+			this.jukeboxPlaying = false;
 		}
 	}
 

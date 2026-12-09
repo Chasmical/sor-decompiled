@@ -275,6 +275,8 @@ public class Agent : PlayfieldObject
 
 	public bool sleepKnockedOut;
 
+	public bool localKnockedOut;
+
 	public bool resurrect;
 
 	public bool dontHate;
@@ -564,8 +566,6 @@ public class Agent : PlayfieldObject
 	public bool settingRelsLate;
 
 	public bool cantBump;
-
-	public bool defaultSwimming;
 
 	public bool currentlyCannibalizing;
 
@@ -1470,6 +1470,7 @@ public class Agent : PlayfieldObject
 		this.agentOriginalName = string.Empty;
 		this.dead = false;
 		this.knockedOut = false;
+		this.localKnockedOut = false;
 		this.sleeping = false;
 		this.tripped = false;
 		this.jumped = false;
@@ -1687,7 +1688,6 @@ public class Agent : PlayfieldObject
 		this.removedBigQuestMarkerSpecial = false;
 		this.settingRelsLate = false;
 		this.cantBump = false;
-		this.defaultSwimming = false;
 		this.currentlyCannibalizing = false;
 		this.justHypnotized = false;
 		this.toiletTeleporting = false;
@@ -1722,6 +1722,7 @@ public class Agent : PlayfieldObject
 		this.category2 = string.Empty;
 		this.category3 = string.Empty;
 		this.gaveBlood = 0;
+		this.bigQuest = string.Empty;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -2267,6 +2268,36 @@ public class Agent : PlayfieldObject
 
 	public void StartReal()
 	{
+		if (!this.gc.serverPlayer && (this.agentName == string.Empty || this.agentName == null) && !this.localPlayer)
+		{
+			this.gc.StartCoroutine(this.StartReal2());
+		}
+		else
+		{
+			this.StartReal3();
+		}
+	}
+
+	private IEnumerator StartReal2()
+	{
+		this.agentSpriteContainer.gameObject.SetActive(false);
+		while ((this.agentName == string.Empty || this.agentName == null) && !this.localPlayer)
+		{
+			yield return null;
+		}
+		if (!this.didStartReal)
+		{
+			this.StartReal3();
+		}
+		yield break;
+	}
+
+	public void StartReal3()
+	{
+		if (this.agentSpriteContainer != null && !this.agentSpriteContainer.gameObject.activeSelf)
+		{
+			this.agentSpriteContainer.gameObject.SetActive(true);
+		}
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.currentlySettingUpStats = true;
@@ -2427,7 +2458,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!(base.name == string.Empty))
 				{
-					goto IL_0516;
+					goto IL_054D;
 				}
 			}
 			try
@@ -2440,7 +2471,7 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 7");
 			}
 		}
-		IL_0516:
+		IL_054D:
 		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
 		{
 			try
@@ -5086,10 +5117,6 @@ public class Agent : PlayfieldObject
 		if (this.defaultGoal == string.Empty || this.defaultGoalCode == goalType.ListenToJokeNPC)
 		{
 			base.StartCoroutine(this.SetBedAndChair());
-		}
-		if (base.name.Contains("BackupAgent"))
-		{
-			base.SetupSpecialInvDatabase();
 		}
 		if (base.name != "DummyAgent" && !base.name.Contains("BackupAgent"))
 		{
@@ -9849,10 +9876,15 @@ public class Agent : PlayfieldObject
 
 	public bool DontHitAlignedCheck(Agent otherAgent)
 	{
-		return this.DontHitAlignedCheck(otherAgent, bulletStatus.None);
+		return this.DontHitAlignedCheck(otherAgent, bulletStatus.None, string.Empty);
 	}
 
 	public bool DontHitAlignedCheck(Agent otherAgent, bulletStatus bulletType)
+	{
+		return this.DontHitAlignedCheck(otherAgent, bulletType, string.Empty);
+	}
+
+	public bool DontHitAlignedCheck(Agent otherAgent, bulletStatus bulletType, string statusEffectName)
 	{
 		bool flag = true;
 		bool flag2 = this.statusEffects.hasTrait("DontHitAligned");
@@ -9863,6 +9895,10 @@ public class Agent : PlayfieldObject
 		if (otherAgent.killForQuest != null && otherAgent.killForQuest.questStatusCode != questStatusType.Completed && otherAgent.killForQuest.questStatusCode != questStatusType.Done)
 		{
 			flag4 = true;
+		}
+		if (statusEffectName != string.Empty && statusEffectName != null && this.statusEffects.isPositiveStatusEffect(statusEffectName))
+		{
+			return true;
 		}
 		if (bulletType == bulletStatus.Taser && this.oma.bigQuestTarget1 == otherAgent.agentName && this.oma.bigQuestObjectCount == 0)
 		{

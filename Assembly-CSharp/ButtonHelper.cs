@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections;
+using EnhancedUI.EnhancedScroller;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
+public class ButtonHelper : EnhancedScrollerCellView, IPointerEnterHandler, IPointerExitHandler, IEventSystemHandler
 {
 	public GameController gc;
 
@@ -107,6 +108,8 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 	public Canvas canvas;
 
 	public bool hasCanvas;
+
+	public string menuType;
 
 	private bool realStarted;
 
@@ -414,6 +417,11 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
 	private void Update()
 	{
+		this.DoUpdate(false);
+	}
+
+	private void DoUpdate(bool onlySetImages)
+	{
 		if (this.hasCanvas && !this.canvas.enabled)
 		{
 			return;
@@ -473,38 +481,41 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 				{
 					this.image.color = new Color32(90, 0, 0, 192);
 				}
-				string text = string.Empty;
-				if (this.agent.isPlayer != 1)
+				if (!onlySetImages)
 				{
-					text += this.agent.isPlayer;
-				}
-				if (this.agent.controllerType != "Keyboard")
-				{
-					this.EnteredSlot();
-				}
-				if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled && !this.gc.menuGUI.onMenu)
-				{
-					if (this.worldSpaceGUI != null)
+					string text = string.Empty;
+					if (this.agent.isPlayer != 1)
 					{
-						if (this.worldSpaceGUI.timeOnObjectButtons <= 0f)
+						text += this.agent.isPlayer;
+					}
+					if (this.agent.controllerType != "Keyboard")
+					{
+						this.EnteredSlot();
+					}
+					if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled && !this.gc.menuGUI.onMenu)
+					{
+						if (this.worldSpaceGUI != null)
+						{
+							if (this.worldSpaceGUI.timeOnObjectButtons <= 0f)
+							{
+								this.PushButton();
+							}
+						}
+						else
 						{
 							this.PushButton();
 						}
 					}
-					else
+					if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
 					{
-						this.PushButton();
-					}
-				}
-				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
-				{
-					if (this.scrollingMenu != null && this.button.interactable)
-					{
-						this.PressedScrollingMenuButton();
-					}
-					else if (this.characterCreation != null && this.button.interactable && !this.gc.mainGUI.characterCreationScript.cantPressButtons)
-					{
-						this.PressedCharacterCreationButton();
+						if (this.scrollingMenu != null && this.button.interactable)
+						{
+							this.PressedScrollingMenuButton();
+						}
+						else if (this.characterCreation != null && this.button.interactable && !this.gc.mainGUI.characterCreationScript.cantPressButtons)
+						{
+							this.PressedCharacterCreationButton();
+						}
 					}
 				}
 			}
@@ -588,6 +599,85 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 				}
 			}
 		}
+	}
+
+	public override void RefreshCellView()
+	{
+		base.RefreshCellView();
+		string text = this.menuType;
+		if (text != null)
+		{
+			if (!(text == "ScrollingMenu"))
+			{
+				if (!(text == "Load"))
+				{
+					if (!(text == "Traits"))
+					{
+						if (!(text == "Items"))
+						{
+							if (text == "Abilities")
+							{
+								this.RefreshContent(this.characterCreation.buttonsDataAbilities[this.dataIndex]);
+							}
+						}
+						else
+						{
+							this.RefreshContent(this.characterCreation.buttonsDataItems[this.dataIndex]);
+						}
+					}
+					else
+					{
+						this.RefreshContent(this.characterCreation.buttonsDataTraits[this.dataIndex]);
+					}
+				}
+				else
+				{
+					this.RefreshContent(this.characterCreation.buttonsDataLoad[this.dataIndex]);
+				}
+			}
+			else
+			{
+				this.RefreshContent(this.scrollingMenu.buttonsData[this.dataIndex]);
+			}
+		}
+	}
+
+	public void RefreshContent(ButtonData myData)
+	{
+		this.menuType = myData.menuType;
+		this.scrollingButtonType = myData.scrollingButtonType;
+		base.gameObject.SetActive(myData.isActive);
+		this.scrollingHighlighted = myData.scrollingHighlighted;
+		this.scrollingHighlighted2 = myData.scrollingHighlighted2;
+		this.scrollingHighlighted3 = myData.scrollingHighlighted3;
+		this.scrollingHighlighted4 = myData.scrollingHighlighted4;
+		this.button.interactable = myData.interactable;
+		this.mainGUI = myData.mainGUI;
+		this.worldSpaceGUI = myData.worldSpaceGUI;
+		this.scrollingMenu = myData.scrollingMenu;
+		this.isScrollingMenuButton = true;
+		this.characterCreation = myData.characterCreation;
+		this.canvas = myData.canvas;
+		this.hasCanvas = myData.hasCanvas;
+		this.myText.resizeTextForBestFit = myData.resizeTextForBestFit;
+		this.scrollingButtonNum = myData.scrollingButtonNum;
+		this.agent = myData.agent;
+		this.scrollingButtonUnlock = myData.scrollingButtonUnlock;
+		this.scrollingButtonItem = myData.scrollingButtonItem;
+		this.scrollingButtonTrait = myData.scrollingButtonTrait;
+		this.scrollingButtonAgentName = myData.scrollingButtonAgentName;
+		this.scrollingButtonLevelFeeling = myData.scrollingButtonLevelFeeling;
+		base.GetComponent<CanvasGroup>().alpha = (float)myData.canvasGroupAlpha;
+		this.myText.text = myData.buttonText;
+		this.saveCharacterData = myData.saveCharacterData;
+		if (myData.highlightedSprite == null)
+		{
+			myData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButton;
+		}
+		SpriteState spriteState = default(SpriteState);
+		spriteState.highlightedSprite = myData.highlightedSprite;
+		this.button.spriteState = spriteState;
+		this.DoUpdate(true);
 	}
 
 	private void LateUpdate()

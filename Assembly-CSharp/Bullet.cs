@@ -1297,7 +1297,8 @@ public class Bullet : PlayfieldObject
 		}
 		try
 		{
-			this.tr.GetComponentInChildren<ParticleEffect>().gameObject.Recycle();
+			this.particles.GetComponent<ParticleSystem>().Stop();
+			this.tr.GetComponentInChildren<ParticleEffect>().GetComponent<ParticleSystem>().Stop();
 		}
 		catch
 		{

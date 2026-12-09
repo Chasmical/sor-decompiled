@@ -343,6 +343,8 @@ public class ObjectSprite : MonoBehaviour
 				this.objectReal = this.tr.parent.transform.parent.GetComponent<ObjectReal>();
 			}
 			this.isObject = true;
+			this.sprH.SetSprite(this.spr.GetSpriteIdByName("Clear"));
+			this.sprH.SetSprite(this.spr.spriteId);
 		}
 		else if (base.CompareTag("AgentSprite"))
 		{
@@ -1013,6 +1015,10 @@ public class ObjectSprite : MonoBehaviour
 
 	public void SetObjectHighlight(int agentNum)
 	{
+		if (!this.gc.serverPlayer && !this.gc.loadCompleteReally)
+		{
+			this.sprH.SetSprite(this.spr.GetSpriteIdByName("Clear"));
+		}
 		this.sprH.SetSprite(this.spr.spriteId);
 		if (this.isItem)
 		{

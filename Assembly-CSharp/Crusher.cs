@@ -732,7 +732,10 @@ public class Crusher : ObjectReal
 				}
 			}
 			this.objectHitbox.enabled = true;
-			this.crusherCoilRenderer.enabled = true;
+			if (!this.rogueVisionInvisible)
+			{
+				this.crusherCoilRenderer.enabled = true;
+			}
 			this.causerAgent = myAgent;
 			base.interactable = false;
 			base.hackable = false;
@@ -1365,6 +1368,10 @@ public class Crusher : ObjectReal
 					this.StopCrushing();
 				}
 			}
+		}
+		if (this.state != 0 && !base.destroyed && !this.destroying && !this.rogueVisionInvisible)
+		{
+			this.crusherCoilRenderer.enabled = true;
 		}
 	}
 }

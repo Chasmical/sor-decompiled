@@ -201,7 +201,7 @@ public class PowerBox : ObjectReal
 			this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y - num));
 			for (int i = 0; i < this.chunksAffected.Count; i++)
 			{
-				this.gc.tileInfo.TurnOffLights(this.chunksAffected[i]);
+				this.gc.tileInfo.TurnOffLights(this.chunksAffected[i], true);
 				List<ObjectReal> objectRealList = this.gc.objectRealList;
 				for (int j = 0; j < objectRealList.Count; j++)
 				{
@@ -212,7 +212,7 @@ public class PowerBox : ObjectReal
 						{
 							if (!objectReal.powerBoxShutDown)
 							{
-								goto IL_02C1;
+								goto IL_02C2;
 							}
 						}
 						try
@@ -223,7 +223,7 @@ public class PowerBox : ObjectReal
 						{
 						}
 					}
-					IL_02C1:
+					IL_02C2:
 					if (objectReal.objectName == "GasVent" && objectReal.startingChunk == this.chunksAffected[i])
 					{
 						GasVent gasVent = (GasVent)objectReal;

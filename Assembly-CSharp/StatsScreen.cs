@@ -1082,7 +1082,7 @@ public class StatsScreen : MonoBehaviour
 					highScore.deathMethod = this.agent.deathMethod;
 					highScore.deathKiller = this.agent.deathKiller;
 					this.gc.sessionDataBig.highScores.Add(highScore);
-					this.gc.unlocks.SaveUnlockData();
+					this.gc.unlocks.SaveUnlockData(true);
 				}
 				Debug.Log(string.Concat(new object[]
 				{

@@ -1713,7 +1713,7 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.ghost)
+			if (myAgent.ghost || (myAgent.health <= 0f && (myAgent.isPlayer > 0 || myAgent.playerColor != 0)))
 			{
 				base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
 			}
@@ -1778,6 +1778,11 @@ public class SessionData : MonoBehaviour
 		{
 			myAgent.objectMult.LoadSavedClient();
 			gc.clientRestoringCharacter = false;
+		}
+		if (myAgent.agentName == "Zombie")
+		{
+			myAgent.objectSprite.agentColorDirty = true;
+			myAgent.agentHitboxScript.MustRefresh();
 		}
 		if (myAgent.oma.superSpecialAbility && gc.levelTheme == 5)
 		{

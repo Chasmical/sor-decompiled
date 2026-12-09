@@ -224,41 +224,43 @@ public class TwitchFunctions : MonoBehaviour
 		Debug.Log("Received Vote: " + msg.chatMessagePlainText);
 		if (this.gc.mainGUI.openedScrollingMenu && !this.voterList1.Contains(msg.userName))
 		{
+			ScrollingMenu scrollingMenuScript = this.gc.mainGUI.scrollingMenuScript;
 			bool flag = false;
 			if (msg.chatMessagePlainText.Equals("#1") && this.numOptions > 0f)
 			{
 				flag = true;
 				this.voteCount[0]++;
-				this.gc.mainGUI.scrollingMenuScript.RefreshButtonText(0, this.gc.mainGUI.scrollingMenuScript.buttonCache[0].GetComponent<ButtonHelper>());
+				scrollingMenuScript.RefreshButtonText(0, scrollingMenuScript.scrollerController.myScroller.GetCellViewAtDataIndex(0).GetComponent<ButtonHelper>());
 			}
 			else if (msg.chatMessagePlainText.Equals("#2") && this.numOptions > 1f)
 			{
 				flag = true;
 				this.voteCount[1]++;
-				this.gc.mainGUI.scrollingMenuScript.RefreshButtonText(1, this.gc.mainGUI.scrollingMenuScript.buttonCache[1].GetComponent<ButtonHelper>());
+				scrollingMenuScript.RefreshButtonText(1, scrollingMenuScript.scrollerController.myScroller.GetCellViewAtDataIndex(1).GetComponent<ButtonHelper>());
 			}
 			else if (msg.chatMessagePlainText.Equals("#3") && this.numOptions > 2f)
 			{
 				flag = true;
 				this.voteCount[2]++;
-				this.gc.mainGUI.scrollingMenuScript.RefreshButtonText(2, this.gc.mainGUI.scrollingMenuScript.buttonCache[2].GetComponent<ButtonHelper>());
+				scrollingMenuScript.RefreshButtonText(2, scrollingMenuScript.scrollerController.myScroller.GetCellViewAtDataIndex(2).GetComponent<ButtonHelper>());
 			}
 			else if (msg.chatMessagePlainText.Equals("#4") && this.numOptions > 3f)
 			{
 				flag = true;
 				this.voteCount[3]++;
-				this.gc.mainGUI.scrollingMenuScript.RefreshButtonText(3, this.gc.mainGUI.scrollingMenuScript.buttonCache[3].GetComponent<ButtonHelper>());
+				scrollingMenuScript.RefreshButtonText(3, scrollingMenuScript.scrollerController.myScroller.GetCellViewAtDataIndex(3).GetComponent<ButtonHelper>());
 			}
 			else if (msg.chatMessagePlainText.Equals("#5") && this.numOptions > 4f)
 			{
 				flag = true;
 				this.voteCount[4]++;
-				this.gc.mainGUI.scrollingMenuScript.RefreshButtonText(4, this.gc.mainGUI.scrollingMenuScript.buttonCache[4].GetComponent<ButtonHelper>());
+				scrollingMenuScript.RefreshButtonText(4, scrollingMenuScript.scrollerController.myScroller.GetCellViewAtDataIndex(4).GetComponent<ButtonHelper>());
 			}
 			if (flag)
 			{
 				this.voterList1.Add(msg.userName);
 			}
+			scrollingMenuScript.scrollerController.myScroller.RefreshActiveCellViews();
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -270,36 +272,37 @@ public class TwitchFunctions : MonoBehaviour
 				{
 					flag2 = true;
 					this.voteCount[0]++;
-					scrollingMenuPersonalScript.RefreshButtonText(0, scrollingMenuPersonalScript.buttonCache[0].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript.RefreshButtonText(0, scrollingMenuPersonalScript.scrollerController.myScroller.GetCellViewAtDataIndex(0).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#2") && this.numOptions > 1f)
 				{
 					flag2 = true;
 					this.voteCount[1]++;
-					scrollingMenuPersonalScript.RefreshButtonText(1, scrollingMenuPersonalScript.buttonCache[1].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript.RefreshButtonText(1, scrollingMenuPersonalScript.scrollerController.myScroller.GetCellViewAtDataIndex(1).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#3") && this.numOptions > 2f)
 				{
 					flag2 = true;
 					this.voteCount[2]++;
-					scrollingMenuPersonalScript.RefreshButtonText(2, scrollingMenuPersonalScript.buttonCache[2].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript.RefreshButtonText(2, scrollingMenuPersonalScript.scrollerController.myScroller.GetCellViewAtDataIndex(2).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#4") && this.numOptions > 3f)
 				{
 					flag2 = true;
 					this.voteCount[3]++;
-					scrollingMenuPersonalScript.RefreshButtonText(3, scrollingMenuPersonalScript.buttonCache[3].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript.RefreshButtonText(3, scrollingMenuPersonalScript.scrollerController.myScroller.GetCellViewAtDataIndex(3).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#5") && this.numOptions > 4f)
 				{
 					flag2 = true;
 					this.voteCount[4]++;
-					scrollingMenuPersonalScript.RefreshButtonText(4, scrollingMenuPersonalScript.buttonCache[4].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript.RefreshButtonText(4, scrollingMenuPersonalScript.scrollerController.myScroller.GetCellViewAtDataIndex(4).GetComponent<ButtonHelper>());
 				}
 				if (flag2)
 				{
 					this.voterList1.Add(msg.userName);
 				}
+				scrollingMenuPersonalScript.scrollerController.myScroller.RefreshActiveCellViews();
 			}
 			if (this.gc.playerAgent2.mainGUI.openedScrollingMenuPersonal && !this.voterList2.Contains(msg.userName))
 			{
@@ -309,36 +312,37 @@ public class TwitchFunctions : MonoBehaviour
 				{
 					flag3 = true;
 					this.voteCount[5]++;
-					scrollingMenuPersonalScript2.RefreshButtonText(0, scrollingMenuPersonalScript2.buttonCache[0].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript2.RefreshButtonText(0, scrollingMenuPersonalScript2.scrollerController.myScroller.GetCellViewAtDataIndex(0).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#7") && this.numOptions > 1f)
 				{
 					flag3 = true;
 					this.voteCount[6]++;
-					scrollingMenuPersonalScript2.RefreshButtonText(1, scrollingMenuPersonalScript2.buttonCache[1].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript2.RefreshButtonText(1, scrollingMenuPersonalScript2.scrollerController.myScroller.GetCellViewAtDataIndex(1).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#8") && this.numOptions > 2f)
 				{
 					flag3 = true;
 					this.voteCount[7]++;
-					scrollingMenuPersonalScript2.RefreshButtonText(2, scrollingMenuPersonalScript2.buttonCache[2].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript2.RefreshButtonText(2, scrollingMenuPersonalScript2.scrollerController.myScroller.GetCellViewAtDataIndex(2).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#9") && this.numOptions > 3f)
 				{
 					flag3 = true;
 					this.voteCount[8]++;
-					scrollingMenuPersonalScript2.RefreshButtonText(3, scrollingMenuPersonalScript2.buttonCache[3].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript2.RefreshButtonText(3, scrollingMenuPersonalScript2.scrollerController.myScroller.GetCellViewAtDataIndex(3).GetComponent<ButtonHelper>());
 				}
 				else if (msg.chatMessagePlainText.Equals("#10") && this.numOptions > 4f)
 				{
 					flag3 = true;
 					this.voteCount[9]++;
-					scrollingMenuPersonalScript2.RefreshButtonText(4, scrollingMenuPersonalScript2.buttonCache[4].GetComponent<ButtonHelper>());
+					scrollingMenuPersonalScript2.RefreshButtonText(4, scrollingMenuPersonalScript2.scrollerController.myScroller.GetCellViewAtDataIndex(4).GetComponent<ButtonHelper>());
 				}
 				if (flag3)
 				{
 					this.voterList2.Add(msg.userName);
 				}
+				scrollingMenuPersonalScript2.scrollerController.myScroller.RefreshActiveCellViews();
 			}
 			if (this.gc.fourPlayerMode)
 			{
@@ -350,36 +354,37 @@ public class TwitchFunctions : MonoBehaviour
 					{
 						flag4 = true;
 						this.voteCount[10]++;
-						scrollingMenuPersonalScript3.RefreshButtonText(0, scrollingMenuPersonalScript3.buttonCache[0].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript3.RefreshButtonText(0, scrollingMenuPersonalScript3.scrollerController.myScroller.GetCellViewAtDataIndex(0).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#12") && this.numOptions > 1f)
 					{
 						flag4 = true;
 						this.voteCount[11]++;
-						scrollingMenuPersonalScript3.RefreshButtonText(1, scrollingMenuPersonalScript3.buttonCache[1].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript3.RefreshButtonText(1, scrollingMenuPersonalScript3.scrollerController.myScroller.GetCellViewAtDataIndex(1).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#13") && this.numOptions > 2f)
 					{
 						flag4 = true;
 						this.voteCount[12]++;
-						scrollingMenuPersonalScript3.RefreshButtonText(2, scrollingMenuPersonalScript3.buttonCache[2].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript3.RefreshButtonText(2, scrollingMenuPersonalScript3.scrollerController.myScroller.GetCellViewAtDataIndex(2).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#14") && this.numOptions > 3f)
 					{
 						flag4 = true;
 						this.voteCount[13]++;
-						scrollingMenuPersonalScript3.RefreshButtonText(3, scrollingMenuPersonalScript3.buttonCache[3].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript3.RefreshButtonText(3, scrollingMenuPersonalScript3.scrollerController.myScroller.GetCellViewAtDataIndex(3).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#15") && this.numOptions > 4f)
 					{
 						flag4 = true;
 						this.voteCount[14]++;
-						scrollingMenuPersonalScript3.RefreshButtonText(4, scrollingMenuPersonalScript3.buttonCache[4].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript3.RefreshButtonText(4, scrollingMenuPersonalScript3.scrollerController.myScroller.GetCellViewAtDataIndex(4).GetComponent<ButtonHelper>());
 					}
 					if (flag4)
 					{
 						this.voterList3.Add(msg.userName);
 					}
+					scrollingMenuPersonalScript3.scrollerController.myScroller.RefreshActiveCellViews();
 				}
 				if (!this.gc.sessionDataBig.threePlayer && this.gc.playerAgent4.mainGUI.openedScrollingMenuPersonal && !this.voterList4.Contains(msg.userName))
 				{
@@ -389,36 +394,37 @@ public class TwitchFunctions : MonoBehaviour
 					{
 						flag5 = true;
 						this.voteCount[15]++;
-						scrollingMenuPersonalScript4.RefreshButtonText(0, scrollingMenuPersonalScript4.buttonCache[0].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript4.RefreshButtonText(0, scrollingMenuPersonalScript4.scrollerController.myScroller.GetCellViewAtDataIndex(0).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#17") && this.numOptions > 1f)
 					{
 						flag5 = true;
 						this.voteCount[16]++;
-						scrollingMenuPersonalScript4.RefreshButtonText(1, scrollingMenuPersonalScript4.buttonCache[1].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript4.RefreshButtonText(1, scrollingMenuPersonalScript4.scrollerController.myScroller.GetCellViewAtDataIndex(1).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#18") && this.numOptions > 2f)
 					{
 						flag5 = true;
 						this.voteCount[17]++;
-						scrollingMenuPersonalScript4.RefreshButtonText(2, scrollingMenuPersonalScript4.buttonCache[2].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript4.RefreshButtonText(2, scrollingMenuPersonalScript4.scrollerController.myScroller.GetCellViewAtDataIndex(2).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#19") && this.numOptions > 3f)
 					{
 						flag5 = true;
 						this.voteCount[18]++;
-						scrollingMenuPersonalScript4.RefreshButtonText(3, scrollingMenuPersonalScript4.buttonCache[3].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript4.RefreshButtonText(3, scrollingMenuPersonalScript4.scrollerController.myScroller.GetCellViewAtDataIndex(3).GetComponent<ButtonHelper>());
 					}
 					else if (msg.chatMessagePlainText.Equals("#20") && this.numOptions > 4f)
 					{
 						flag5 = true;
 						this.voteCount[19]++;
-						scrollingMenuPersonalScript4.RefreshButtonText(4, scrollingMenuPersonalScript4.buttonCache[4].GetComponent<ButtonHelper>());
+						scrollingMenuPersonalScript4.RefreshButtonText(4, scrollingMenuPersonalScript4.scrollerController.myScroller.GetCellViewAtDataIndex(4).GetComponent<ButtonHelper>());
 					}
 					if (flag5)
 					{
 						this.voterList4.Add(msg.userName);
 					}
+					scrollingMenuPersonalScript4.scrollerController.myScroller.RefreshActiveCellViews();
 				}
 			}
 		}

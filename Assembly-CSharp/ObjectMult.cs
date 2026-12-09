@@ -867,6 +867,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcQuitToMainMenu;
 
+	private static int kRpcRpcQuitToMainMenuThisAgent;
+
 	private static int kCmdCmdExitLevel;
 
 	private static int kTargetRpcTargetSetNewCharacterEveryLevel;
@@ -912,6 +914,10 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kRpcRpcStartEndingCinematic2;
 
 	private static int kCmdCmdSetMayorTurnover;
+
+	private static int kRpcRpcDoOnStartHost;
+
+	private static int kRpcRpcDoOnStartClient;
 
 	public new void RevertAllVars()
 	{
@@ -1041,6 +1047,69 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.pantsless = false;
 		this.oma.previousPantsless = false;
 		this.oma.offeredDrink = false;
+		this.oma.defaultSwimming = false;
+		this.previousEmployerID = NetworkInstanceId.Invalid;
+		this.previousFollowingID = NetworkInstanceId.Invalid;
+		this.previousOpponentID = NetworkInstanceId.Invalid;
+		this.previousOwnerID = 0;
+		this.previousGhost = false;
+		this.previousFrozen = false;
+		this.previousBurnt = false;
+		this.previousShrunk = false;
+		this.previousJob = jobType.None;
+		this.previousPrisoner = 0;
+		this.previousQuestStatus1 = string.Empty;
+		this.previousQuestStatus2 = string.Empty;
+		this.previousQuestStatus3 = string.Empty;
+		this.previousQuestStatus4 = string.Empty;
+		this.previousDiminutive = false;
+		this.previousShirtless = false;
+		this.previousPantsless = false;
+		this.previousKnockedOut = false;
+		this.previousArrested = false;
+		this.previousChargingSpecialCharge = false;
+		this.previousChargingSpecialLunge = false;
+		this.chargingSpecialLunge = false;
+		this.chargingSpecialCharge = false;
+		this.gettingBitByAgent = null;
+		this.previousTripped = false;
+		this.previousJumped = false;
+		this.previousFellInHole = false;
+		this.previousHealth = 0f;
+		this.previousHidden = false;
+		this.provideRotationCount = 0;
+		this.endOfFrameWeapon = null;
+		this.endOfFrameArmor = null;
+		this.endOfFrameArmorHead = null;
+		this.equipSfx = false;
+		this.gotGameState = false;
+		this.provideRotationCount = 0;
+		this.totalQuests = 0;
+		this.questsRetrieved = 0;
+		this.questsRetrievedStarting = 0;
+		this.gotAllQuests = false;
+		this.retrievedQuestGiver = new bool[4];
+		this.retrievedQuestEnder = new bool[4];
+		this.retrievedQuestTarget1 = new bool[4];
+		this.retrievedQuestTarget2 = new bool[4];
+		this.retrievedQuestTarget3 = new bool[4];
+		this.startedWaitForEveryoneToFinishLevelTimeout = false;
+		this.finishedLevelAll = false;
+		this.waitingForClientCharacterSelection = false;
+		this.pauseEndLevelCountdowns = new List<Agent>();
+		this.firstCharacter = string.Empty;
+		this.doingFinalCheckBeforeSceneChange = false;
+		this.waitingForEveryoneToDie = false;
+		this.allDead = false;
+		this.setNewChar1 = string.Empty;
+		this.setNewChar2 = string.Empty;
+		this.setNewChar3 = string.Empty;
+		this.setNewChar4 = string.Empty;
+		this.timeLimitForPing = 30;
+		this.didSetRelPlayer2 = false;
+		this.didSetRelPlayer3 = false;
+		this.didSetRelPlayer4 = false;
+		this.oma.netAgent = this.agent;
 	}
 
 	public NetworkInstanceId IsFromClient()
@@ -2143,11 +2212,11 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcTurnOffLights(int chunkID)
+	public void RpcTurnOffLights(int chunkID, bool onlyIndoors)
 	{
 		if (!this.gc.serverPlayer)
 		{
-			this.gc.tileInfo.TurnOffLights(chunkID);
+			this.gc.tileInfo.TurnOffLights(chunkID, onlyIndoors);
 		}
 	}
 
@@ -6243,6 +6312,8 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
+			this.agent.statusEffects.RemoveAllStatusEffects();
+			this.agent.statusEffects.AddStatusEffect("Ghost", false);
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;
 			this.agent.agentHitboxScript.ExitWater(false);
@@ -6322,6 +6393,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.bulletsCanPass = false;
 			this.agent.meleeCanPass = false;
 			this.agent.ghost = false;
+			this.agent.statusEffects.RemoveStatusEffect("Ghost", false);
 			this.agent.objectSprite.agentColorDirty = true;
 			this.gc.audioHandler.Play(this.agent, "AgentRevive");
 			this.agent.objectSprite.SetRenderer("Off");
@@ -9315,7 +9387,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			for (int num7 = 0; num7 < lightsOffArray.Length; num7++)
 			{
-				this.gc.tileInfo.TurnOffLights(lightsOffArray[num7]);
+				this.gc.tileInfo.TurnOffLights(lightsOffArray[num7], true);
 			}
 			this.gc.sessionDataBig.challenges.Clear();
 			this.gc.sessionDataBig.originalChallenges.Clear();
@@ -9472,7 +9544,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			for (int l = 0; l < lightsOffArray.Length; l++)
 			{
-				this.gc.tileInfo.TurnOffLights(lightsOffArray[l]);
+				this.gc.tileInfo.TurnOffLights(lightsOffArray[l], true);
 			}
 			this.gc.sessionDataBig.challenges.Clear();
 			this.gc.sessionDataBig.originalChallenges.Clear();
@@ -11097,22 +11169,25 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			yield return null;
 		}
-		this.agent.SetInvisible(false);
-		this.agent.statusEffects.Reappear();
-		this.agent.agentHitboxScript.hasSetup = false;
-		this.agent.agentHitboxScript.StartSetup2();
-		this.agent.agentHitboxScript.prevDir = string.Empty;
-		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
-		this.gc.audioHandler.Play(this.agent, "Spawn");
-		this.agent.SetBrainActive(true);
-		this.agent.AgentOnCamera();
-		this.agent.AgentLateUpdate();
-		this.agent.oma.notReadyToEnterLevel = false;
-		this.agent.readyToEnterLevel = true;
-		this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
-		this.agent.agentHitboxScript.MustRefresh();
-		this.agent.objectSprite.agentColorDirty = true;
-		this.agent.objectSprite.SetRenderer("Off");
+		if (!false)
+		{
+			this.agent.SetInvisible(false);
+			this.agent.statusEffects.Reappear();
+			this.agent.agentHitboxScript.hasSetup = false;
+			this.agent.agentHitboxScript.StartSetup2();
+			this.agent.agentHitboxScript.prevDir = string.Empty;
+			this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+			this.gc.audioHandler.Play(this.agent, "Spawn");
+			this.agent.SetBrainActive(true);
+			this.agent.AgentOnCamera();
+			this.agent.AgentLateUpdate();
+			this.agent.oma.notReadyToEnterLevel = false;
+			this.agent.readyToEnterLevel = true;
+			this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
+			this.agent.agentHitboxScript.MustRefresh();
+			this.agent.objectSprite.agentColorDirty = true;
+			this.agent.objectSprite.SetRenderer("Off");
+		}
 		yield break;
 	}
 
@@ -11171,11 +11246,11 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public IEnumerator WaitForEveryoneToDie2()
 	{
-		bool everyoneDied = false;
+		int everyoneDied = 0;
 		do
 		{
 			yield return new WaitForSeconds(0.1f);
-			everyoneDied = true;
+			everyoneDied++;
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				Agent agent = this.gc.playerAgentList[i];
@@ -11185,21 +11260,21 @@ public class ObjectMult : ObjectMultPlayfield
 					{
 						if (agent.fakeDead && !agent.suicided && (agent.finishedLevelImmediate || agent.finishedLevel) && agent.health > 0f)
 						{
-							everyoneDied = false;
+							everyoneDied = 0;
 						}
 					}
 					else
 					{
-						everyoneDied = false;
+						everyoneDied = 0;
 					}
 				}
 			}
 			if (this.gc.playerAgentList.Count != this.gc.networkManagerExtra.FindNumPlayers())
 			{
-				everyoneDied = false;
+				everyoneDied = 0;
 			}
 		}
-		while (!everyoneDied);
+		while (everyoneDied < 5);
 		if (!this.gc.playerAgent.suicided)
 		{
 			this.CallRpcAllDead(this.gc.playerAgent.suicided);
@@ -11426,6 +11501,15 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	[ClientRpc]
+	public void RpcQuitToMainMenuThisAgent()
+	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer)
+		{
+			this.gc.loadLevel.QuitToMainMenu("Disconnected");
+		}
+	}
+
 	[Command]
 	public void CmdExitLevel()
 	{
@@ -11634,6 +11718,10 @@ public class ObjectMult : ObjectMultPlayfield
 			break;
 		case 4:
 			this.agent.knockedOut = setting;
+			if (this.agent.isPlayer != 0 && this.agent.localPlayer && setting)
+			{
+				this.agent.localKnockedOut = setting;
+			}
 			break;
 		}
 	}
@@ -12015,7 +12103,10 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdPingServer()
 	{
-		this.gc.networkManagerExtra.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
+		if (this.agent.playerColor != 0)
+		{
+			this.gc.networkManagerExtra.timeSinceLastPing[this.agent.playerColor - 1] = 0f;
+		}
 		this.timeLimitForPing = 20;
 	}
 
@@ -12064,6 +12155,95 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdSetMayorTurnover(string myTurnover)
 	{
 		this.gc.ending.SetMayorTurnover(myTurnover);
+	}
+
+	[ClientRpc]
+	public void RpcDoOnStartHost()
+	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcDoOnStartHost ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.localPlayer
+		}));
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.DoOnStartHost2());
+		}
+	}
+
+	private IEnumerator DoOnStartHost2()
+	{
+		while (this.agent.agentName == string.Empty || this.agent.agentName == null)
+		{
+			yield return null;
+		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"DoOnStartHost2 ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.localPlayer
+		}));
+		yield return null;
+		if (!this.agent.didStartReal)
+		{
+			this.agent.RecycleAwake();
+			this.agent.RecycleStart();
+		}
+		yield break;
+	}
+
+	[ClientRpc]
+	public void RpcDoOnStartClient(Vector3 spawnPosition)
+	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcDoOnStartClient ",
+			this.agent,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.localPlayer,
+			" - ",
+			this.agent.agentName
+		}));
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.DoOnStartClient2(spawnPosition));
+		}
+	}
+
+	private IEnumerator DoOnStartClient2(Vector3 spawnPosition)
+	{
+		while (this.agent.agentName == string.Empty || this.agent.agentName == null)
+		{
+			yield return null;
+		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"DoOnStartClient2 ",
+			this.agent,
+			" - ",
+			this.agent.agentName,
+			" - ",
+			this.gc.serverPlayer,
+			" - ",
+			this.agent.localPlayer
+		}));
+		yield return null;
+		if (!this.agent.didStartReal)
+		{
+			this.agent.transform.position = spawnPosition;
+			this.agent.RecycleAwake();
+			if (this.agent.localPlayer)
+			{
+				this.agent.objectMultAgent.OnStartLocalPlayer();
+			}
+			this.agent.RecycleStart();
+		}
+		yield break;
 	}
 
 	public void SetRelPlayer(int myPlayerNum, int myRel)
@@ -18792,7 +18972,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcTurnOffLights called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcTurnOffLights((int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).RpcTurnOffLights((int)reader.ReadPackedUInt32(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcInteractSuccess(NetworkBehaviour obj, NetworkReader reader)
@@ -20045,6 +20225,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcQuitToMainMenu();
 	}
 
+	protected static void InvokeRpcRpcQuitToMainMenuThisAgent(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcQuitToMainMenuThisAgent called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcQuitToMainMenuThisAgent();
+	}
+
 	protected static void InvokeRpcRpcCantPressGameplayButtons(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -20143,6 +20333,26 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcStartEndingCinematic2();
+	}
+
+	protected static void InvokeRpcRpcDoOnStartHost(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDoOnStartHost called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDoOnStartHost();
+	}
+
+	protected static void InvokeRpcRpcDoOnStartClient(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcDoOnStartClient called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcDoOnStartClient(reader.ReadVector3());
 	}
 
 	protected static void InvokeRpcTargetRetrieveAllSlaveOwners(NetworkBehaviour obj, NetworkReader reader)
@@ -20537,7 +20747,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcAgentJump");
 	}
 
-	public void CallRpcTurnOffLights(int chunkID)
+	public void CallRpcTurnOffLights(int chunkID, bool onlyIndoors)
 	{
 		if (!NetworkServer.active)
 		{
@@ -20550,6 +20760,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTurnOffLights);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt32((uint)chunkID);
+		networkWriter.Write(onlyIndoors);
 		this.SendRPCInternal(networkWriter, 0, "RpcTurnOffLights");
 	}
 
@@ -22675,6 +22886,21 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcQuitToMainMenu");
 	}
 
+	public void CallRpcQuitToMainMenuThisAgent()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcQuitToMainMenuThisAgent called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcQuitToMainMenuThisAgent);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcQuitToMainMenuThisAgent");
+	}
+
 	public void CallRpcCantPressGameplayButtons(bool cantPress, string myType)
 	{
 		if (!NetworkServer.active)
@@ -22834,6 +23060,37 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStartEndingCinematic2);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		this.SendRPCInternal(networkWriter, 0, "RpcStartEndingCinematic2");
+	}
+
+	public void CallRpcDoOnStartHost()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDoOnStartHost called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDoOnStartHost);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcDoOnStartHost");
+	}
+
+	public void CallRpcDoOnStartClient(Vector3 spawnPosition)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcDoOnStartClient called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDoOnStartClient);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(spawnPosition);
+		this.SendRPCInternal(networkWriter, 0, "RpcDoOnStartClient");
 	}
 
 	public void CallTargetRetrieveAllSlaveOwners(NetworkConnection targetConnection, NetworkInstanceId myAgentID, NetworkInstanceId[] slaveOwnerArray)
@@ -23802,6 +24059,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRestartGame, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRestartGame));
 		ObjectMult.kRpcRpcQuitToMainMenu = 1559181479;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcQuitToMainMenu, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcQuitToMainMenu));
+		ObjectMult.kRpcRpcQuitToMainMenuThisAgent = -2131285472;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcQuitToMainMenuThisAgent, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcQuitToMainMenuThisAgent));
 		ObjectMult.kRpcRpcCantPressGameplayButtons = 707117281;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCantPressGameplayButtons, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCantPressGameplayButtons));
 		ObjectMult.kRpcRpcClearPlayerData = 757371475;
@@ -23822,6 +24081,10 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStartEndingCinematic, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStartEndingCinematic));
 		ObjectMult.kRpcRpcStartEndingCinematic2 = 646728345;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStartEndingCinematic2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStartEndingCinematic2));
+		ObjectMult.kRpcRpcDoOnStartHost = -738809541;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDoOnStartHost, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDoOnStartHost));
+		ObjectMult.kRpcRpcDoOnStartClient = -1472590178;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDoOnStartClient, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDoOnStartClient));
 		ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners = -212937004;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kTargetRpcTargetRetrieveAllSlaveOwners, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcTargetRetrieveAllSlaveOwners));
 		ObjectMult.kTargetRpcTargetRetrieveTraits = -802987901;

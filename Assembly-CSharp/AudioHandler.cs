@@ -2524,7 +2524,6 @@ public class AudioHandler : MonoBehaviour
 				flag8 = true;
 				break;
 			case "BuyItem":
-				Debug.Log("Play BuyItem");
 				flag2 = true;
 				flag4 = true;
 				flag8 = true;
@@ -2876,7 +2875,7 @@ public class AudioHandler : MonoBehaviour
 			bool flag10 = false;
 			for (int j = 0; j < this.soundList.Count; j++)
 			{
-				if (this.soundList[j] == text)
+				if (this.soundList[j] == clipName)
 				{
 					flag10 = true;
 					break;
@@ -2889,7 +2888,7 @@ public class AudioHandler : MonoBehaviour
 				bool flag13 = false;
 				for (int k = 0; k < this.soundsPlaying.Count; k++)
 				{
-					if (this.soundsPlaying[k] == text)
+					if (this.soundsPlaying[k] == clipName)
 					{
 						flag13 = true;
 						break;
@@ -2925,14 +2924,14 @@ public class AudioHandler : MonoBehaviour
 				}
 				if (flag12)
 				{
-					this.soundList.Add(text);
-					this.soundsPlaying.Add(text);
-					this.soundsPlayingRecently.Add(text);
+					this.soundList.Add(clipName);
+					this.soundsPlaying.Add(clipName);
+					this.soundsPlayingRecently.Add(clipName);
 					if (this.readInFiles)
 					{
 						try
 						{
-							this.PlayClipAt(this.audioClipDic[text], clipName, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
+							this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
 						}
 						catch
 						{
@@ -2940,7 +2939,7 @@ public class AudioHandler : MonoBehaviour
 					}
 					else
 					{
-						this.PlayClipAt(this.audioClipDic[text], clipName, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
+						this.PlayClipAt(this.audioClipDic[text], clipName, text, playfieldObject.tr.position, num, num2, flag2, flag3, flag4, num3, flag6, flag7, text2, text3, num4, playfieldObject);
 					}
 				}
 			}
@@ -3034,7 +3033,7 @@ public class AudioHandler : MonoBehaviour
 		yield break;
 	}
 
-	public void PlayClipAt(AudioClip clip, string clipName, Vector3 pos, float pitch, float vol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject)
+	public void PlayClipAt(AudioClip clip, string clipName, string realClipName, Vector3 pos, float pitch, float vol, bool cancelSameSound, bool twoDSound, bool noSlowdown, float delayBeforeOthersCanPlay, bool looping, bool stopOnDeath, string playOnEnd, string playOnStop, int maxDistance, PlayfieldObject playfieldObject)
 	{
 		if (this.gc.splitScreen)
 		{
@@ -3087,6 +3086,7 @@ public class AudioHandler : MonoBehaviour
 		soundHelper.twoDSound = twoDSound;
 		soundHelper.noSlowdown = noSlowdown;
 		soundHelper.clipName = clipName;
+		soundHelper.realClipName = realClipName;
 		soundHelper.playfieldObject = playfieldObject;
 		soundHelper.looping = looping;
 		soundHelper.stopOnDeath = stopOnDeath;

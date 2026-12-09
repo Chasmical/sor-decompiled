@@ -280,6 +280,7 @@ public class GasVent : ObjectReal
 				this.gc.gasesList[i].timeLeft = 0f;
 			}
 		}
+		this.constantSpew = false;
 		this.gc.audioHandler.Stop(this, this.ambientAudio);
 		this.stoppedGas = true;
 	}

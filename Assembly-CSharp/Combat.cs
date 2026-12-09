@@ -141,6 +141,7 @@ public class Combat : MonoBehaviour
 		this.agent.oma.combatTookDrugs = false;
 		this.usingSpecialAbilityWeapon = false;
 		this.wasUsingSpecialAbilityWeapon = false;
+		base.StopAllCoroutines();
 	}
 
 	private void Awake()

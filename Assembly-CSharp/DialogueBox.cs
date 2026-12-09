@@ -175,12 +175,31 @@ public class DialogueBox : MonoBehaviour
 		this.writingText = false;
 		this.previousTalkingAgent = this.talkingAgent;
 		this.talkingAgent = null;
+		if (!this.gc.levelTransitioning)
+		{
+			if (!this.gc.loadLevel.restartingGame)
+			{
+				return;
+			}
+		}
+		try
+		{
+			if (this.dialogueCrawlSoundCoroutine != null)
+			{
+				base.StopCoroutine(this.dialogueCrawlSoundCoroutine);
+			}
+			this.dialogueCrawlSoundCoroutine = null;
+		}
+		catch
+		{
+		}
+		base.StopAllCoroutines();
 	}
 
 	public void ShowSlotAgent(Agent myAgent)
 	{
 		this.slotAgent.gameObject.SetActive(true);
-		if (myAgent.defaultSwimming)
+		if (myAgent.oma.defaultSwimming)
 		{
 			this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterSE"];
 		}

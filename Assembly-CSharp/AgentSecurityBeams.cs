@@ -469,27 +469,34 @@ public class AgentSecurityBeams : MonoBehaviour
 		}
 		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag && this.agent.go.activeSelf && !this.gc.cinematic)
 		{
-			if (this.rogueVisionOn && !this.agent.rogueVisionSeen)
+			if (this.rogueVisionOn && this.agent.rogueVisionInvisible)
 			{
 				this.RemoveParticles(true, false);
 			}
 			else
 			{
-				this.SpawnParticles(false);
-				this.particleShapeTimer++;
-				if (this.particleShapeTimer % 4 == 0)
+				try
 				{
-					int num = this.particleShapeTimer / 4;
-					this.RotateParticles(num);
-					this.FindParticleShape(num);
-					if (this.particleShapeTimer == this.numBeams * 4 - 4)
+					this.SpawnParticles(false);
+					this.particleShapeTimer++;
+					if (this.particleShapeTimer % 4 == 0)
 					{
-						this.particleShapeTimer = -1;
+						int num = this.particleShapeTimer / 4;
+						this.RotateParticles(num);
+						this.FindParticleShape(num);
+						if (this.particleShapeTimer == this.numBeams * 4 - 4)
+						{
+							this.particleShapeTimer = -1;
+						}
+					}
+					if (this.countdownToNoise > 0f)
+					{
+						this.countdownToNoise -= Time.deltaTime;
 					}
 				}
-				if (this.countdownToNoise > 0f)
+				catch
 				{
-					this.countdownToNoise -= Time.deltaTime;
+					Debug.LogError("AgentSecurityBeams ParticleUpdate Error: " + this.agent);
 				}
 			}
 		}

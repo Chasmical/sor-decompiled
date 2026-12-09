@@ -336,7 +336,7 @@ public class CloneMachine : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (!item.questItem && item.itemValue > 0 && !item.cantBeCloned && !item.isArmor && !item.isArmorHead && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.hasCharges)
+		if (!item.questItem && item.itemValue > 0 && !item.cantBeCloned && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.hasCharges)
 		{
 			if (combineType == "Combine")
 			{
@@ -344,17 +344,23 @@ public class CloneMachine : ObjectReal
 				{
 					this.interactingAgent.SayDialogue("CloneMachineOut");
 					this.gc.audioHandler.Play(this, "CantDo");
-					base.StopInteraction();
 				}
 				else if (!this.interactingAgent.inventory.hasEmptySlotForItem(item))
 				{
 					this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
 				}
-				else if (base.moneySuccess(base.determineMoneyCost(item.itemValue, "CloneMachineItem")))
+				else if (base.moneySuccess(base.determineMoneyCost(item, item.itemValue, "CloneMachineItem")))
 				{
 					InvItem invItem = new InvItem();
 					invItem.invItemName = item.invItemName;
-					invItem.invItemCount = 1;
+					if (item.isArmor || item.isArmorHead)
+					{
+						invItem.invItemCount = item.invItemCount;
+					}
+					else
+					{
+						invItem.invItemCount = 1;
+					}
 					invItem.contents = item.contents;
 					invItem.identifiedContents = item.identifiedContents;
 					invItem.ItemSetup(true);

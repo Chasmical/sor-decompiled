@@ -164,6 +164,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _offeredDrink;
 
+	public bool _defaultSwimming;
+
 	public int _sittingDir;
 
 	public int _continues;
@@ -2430,6 +2432,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4292870143U) | (Convert.ToUInt32(value) << 21));
 			this._offeredDrink = value;
+		}
+	}
+
+	public bool defaultSwimming
+	{
+		get
+		{
+			this._defaultSwimming = ((this.boolsPack2 >> 22) & 1U) != 0U;
+			return ((this.boolsPack2 >> 22) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4290772991U) | (Convert.ToUInt32(value) << 22));
+			this._defaultSwimming = value;
 		}
 	}
 

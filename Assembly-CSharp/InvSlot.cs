@@ -707,7 +707,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (!this.mainGUI.interfaceAnimPlaying)
 			{
 				bool flag = false;
-				if (this.item != null && this.item.invItemName != string.Empty)
+				if (this.item != null && this.item.invItemName != string.Empty && this.item.invItemName != null)
 				{
 					this.invInterface.ShowTooltip(this.invInterface.Slots[this.slotNumber].GetComponent<RectTransform>().localPosition, this);
 					flag = true;
@@ -1645,7 +1645,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								this.gc.sessionDataBig.storedItem5 = this.gc.saveGame.GetItemLight(specialInvDatabase.InvItemList[i]);
 							}
 						}
-						this.gc.unlocks.SaveUnlockData();
+						this.gc.unlocks.SaveUnlockData(true);
 					}
 					return flag4;
 				}

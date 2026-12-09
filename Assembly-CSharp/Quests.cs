@@ -4146,7 +4146,7 @@ public class Quests : MonoBehaviour
 				{
 					this.SetQuestProgress(quest, "Completed");
 					this.doPlayerTally(quest);
-					this.gc.tileInfo.TurnOffLights(quest.chosenChunk.chunkID);
+					this.gc.tileInfo.TurnOffLights(quest.chosenChunk.chunkID, true);
 					if (quest.questGiver == null)
 					{
 						this.StartCompletedCoroutine(quest);
@@ -4836,7 +4836,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_359E:
+			IL_359F:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -4869,7 +4869,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_359E;
+			goto IL_359F;
 		}
 	}
 
@@ -6498,7 +6498,7 @@ public class Quests : MonoBehaviour
 					for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
 					{
 						Agent agent8 = this.gc.agentList[num19];
-						if (agent8.isPlayer == 0 && (!agent8.dead || agent8.teleporting) && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.oma.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.oma.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent8.QuestInvolvementFull())
+						if (agent8.isPlayer == 0 && (!agent8.dead || agent8.teleporting) && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.oma.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.oma.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && (agent8.startingChunk != 0 || !(this.gc.levelFeeling == "Zombies")) && !agent8.QuestInvolvementFull())
 						{
 							if (!list6.Contains(agent8.agentName))
 							{

@@ -445,6 +445,10 @@ public class SpawnerMain : MonoBehaviour
 
 	public tk2dSpriteCollectionData itemSprites;
 
+	public bool changingOilFirePathing;
+
+	public List<Fire> oilFiresPathApply = new List<Fire>();
+
 	private List<GameObject> pathingHelpers = new List<GameObject>();
 
 	public Material normalObjectShaderMaterial;
@@ -683,65 +687,83 @@ public class SpawnerMain : MonoBehaviour
 		{
 			gameObject2 = this.gc.poolsScene.SpawnAgent(agentType, vector);
 		}
+		else if (this.gc.networkManagerExtra.agentListSolid[playerColor - 1] != null)
+		{
+			gameObject2 = this.gc.networkManagerExtra.agentListSolid[playerColor - 1].gameObject;
+			Agent component = gameObject2.GetComponent<Agent>();
+			component.transform.position = vector;
+			gameObject2.SetActive(true);
+			component.RecycleAwake();
+			component.RecycleStart();
+		}
 		else
 		{
 			gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 270f));
 		}
-		Agent component = gameObject2.GetComponent<Agent>();
-		gameObject2.name = string.Concat(new object[] { agentType, " (", component.UID, ")" });
-		component.agentName = agentType;
-		component.canHaveSuperSpecialAbility = superSpecial;
+		Agent component2 = gameObject2.GetComponent<Agent>();
+		gameObject2.name = string.Concat(new object[] { agentType, " (", component2.UID, ")" });
+		component2.agentName = agentType;
+		component2.canHaveSuperSpecialAbility = superSpecial;
 		if (agentType == "Custom" && cameFromAgent != null && cameFromAgent.customCharacterData != null)
 		{
-			component.customCharacterData = cameFromAgent.customCharacterData;
+			component2.customCharacterData = cameFromAgent.customCharacterData;
 		}
-		component.objectName = agentType;
+		component2.objectName = agentType;
 		if (playerColor != 0)
 		{
-			component.playerColor = playerColor;
+			component2.playerColor = playerColor;
 		}
-		component.mult_NotPlayer = false;
-		component.startingChunk = 0;
-		component.startingPosition = component.tr.position;
-		component.startingChunkReal = null;
-		component.hasStartingChunkReal = false;
-		component.npcFromPreviousLevel = fromPreviousLevel;
-		component.SetTraversable("Normal");
-		component.curQuest = null;
-		component.questGiverQuest = null;
-		component.questEnderQuest = null;
-		component.killForQuest = null;
-		component.rescueForQuest = null;
-		Relationships component2 = component.GetComponent<Relationships>();
-		component2.SetupInterests();
+		component2.mult_NotPlayer = false;
+		component2.startingChunk = 0;
+		component2.startingPosition = component2.tr.position;
+		component2.startingChunkReal = null;
+		component2.hasStartingChunkReal = false;
+		component2.npcFromPreviousLevel = fromPreviousLevel;
+		component2.SetTraversable("Normal");
+		component2.curQuest = null;
+		component2.questGiverQuest = null;
+		component2.questEnderQuest = null;
+		component2.killForQuest = null;
+		component2.rescueForQuest = null;
+		Relationships component3 = component2.GetComponent<Relationships>();
+		if (agentType != "ObjectAgent")
+		{
+			component3.SetupInterests();
+		}
 		if (!multPlayer && !flag)
 		{
-			component.transform.Find("InteractionHelper").gameObject.SetActive(false);
+			component2.transform.Find("InteractionHelper").gameObject.SetActive(false);
 		}
-		component.StartCoroutine(component.JustSpawned());
-		component2.SetupRelationshipList();
-		component2.SetupRelationshipList2();
+		component2.StartCoroutine(component2.JustSpawned());
+		component3.SetupRelationshipList();
+		component3.SetupRelationshipList2();
 		if (!flag)
 		{
-			component.objectSprite.agentColorDirty = true;
+			component2.objectSprite.agentColorDirty = true;
 		}
 		if (fromPreviousLevel == 0 && !multPlayer && !flag)
 		{
-			component.SetupAgentStats(string.Empty);
+			component2.SetupAgentStats(string.Empty);
 		}
 		if (flag)
 		{
 			if (!(assignedFire != null))
 			{
-				component.assignedObjectReal = assignedObjectReal;
-				component.ownerID = assignedObjectReal.owner;
+				if (assignedObjectReal != null)
+				{
+					component2.assignedObjectReal = assignedObjectReal;
+					component2.ownerID = assignedObjectReal.owner;
+				}
 			}
 		}
 		if (agentType == "Hologram")
 		{
-			component.hologramTime = 30f;
+			component2.hologramTime = 30f;
 		}
-		base.StartCoroutine(this.SetRelsLate(component, component2));
+		if (agentType != "ObjectAgent")
+		{
+			base.StartCoroutine(this.SetRelsLate(component2, component3));
+		}
 		if (!multPlayer)
 		{
 			float num = this.gc.loadLevel.totalAISpeedOffset;
@@ -753,33 +775,33 @@ public class SpawnerMain : MonoBehaviour
 			{
 				num = 0f;
 			}
-			if (!component.brainUpdate.startedBrain)
+			if (!component2.brainUpdate.startedBrain)
 			{
 				if (this.gc.loadComplete)
 				{
-					base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(num));
+					base.StartCoroutine(component2.GetComponent<BrainUpdate>().StartBrain(num));
 				}
 				else
 				{
-					base.StartCoroutine(component.GetComponent<BrainUpdate>().StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+					base.StartCoroutine(component2.GetComponent<BrainUpdate>().StartBrain(this.gc.loadLevel.totalAISpeedOffset));
 				}
 			}
 		}
-		component.SetBrainActive(true);
+		component2.SetBrainActive(true);
 		this.gc.tileInfo.DirtyWalls(1.5f);
 		if (this.gc.multiplayerMode && !multPlayer)
 		{
-			if (!component.objectMult.didSetRelPlayer2)
+			if (!component2.objectMult.didSetRelPlayer2)
 			{
-				component.objectMult.SetRelPlayer(2, 4);
+				component2.objectMult.SetRelPlayer(2, 4);
 			}
-			if (!component.objectMult.didSetRelPlayer3)
+			if (!component2.objectMult.didSetRelPlayer3)
 			{
-				component.objectMult.SetRelPlayer(3, 4);
+				component2.objectMult.SetRelPlayer(3, 4);
 			}
-			if (!component.objectMult.didSetRelPlayer4)
+			if (!component2.objectMult.didSetRelPlayer4)
 			{
-				component.objectMult.SetRelPlayer(4, 4);
+				component2.objectMult.SetRelPlayer(4, 4);
 			}
 			if (this.gc.serverPlayer && this.gc.levelType != "HomeBase")
 			{
@@ -789,7 +811,7 @@ public class SpawnerMain : MonoBehaviour
 					{
 						NetworkServer.Spawn(gameObject2);
 					}
-					else if (!component.objectAgent)
+					else if (!component2.objectAgent)
 					{
 						NetworkServer.Spawn(gameObject2, this.gc.poolsScene.agentAssetId);
 					}
@@ -802,18 +824,18 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (spawnType != string.Empty && spawnType != null)
 		{
-			this.ActionsAfterAgentSpawn(component, agentSource, cameFromAgent, spawnType);
+			this.ActionsAfterAgentSpawn(component2, agentSource, cameFromAgent, spawnType);
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
 			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
-		if (component.recyclingAgent)
+		if (component2.recyclingAgent)
 		{
-			component.recyclingAgent = false;
-			component.RecycleStart();
+			component2.recyclingAgent = false;
+			component2.RecycleStart();
 		}
-		return component;
+		return component2;
 	}
 
 	private IEnumerator Testt(GameObject agentInstance)
@@ -1010,7 +1032,7 @@ public class SpawnerMain : MonoBehaviour
 		case "DepossessedAgent":
 			if (this.gc.multiplayerMode)
 			{
-				base.StartCoroutine(this.StateIndicatorAfterSpawn(myAgent, "DizzyStars"));
+				base.StartCoroutine(this.StateIndicatorAfterSpawn(myAgent, "DizzyStarsHigh"));
 			}
 			break;
 		case "FriendPhone":
@@ -1162,7 +1184,7 @@ public class SpawnerMain : MonoBehaviour
 		yield return new WaitForSeconds(1f);
 		if (myAgent.dizzy)
 		{
-			this.SpawnStateIndicator(myAgent, "DizzyStars");
+			this.SpawnStateIndicator(myAgent, "DizzyStarsHigh");
 		}
 		yield break;
 	}
@@ -2100,7 +2122,55 @@ public class SpawnerMain : MonoBehaviour
 			{
 				try
 				{
-					gameObject9 = bullet.particles;
+					if (bullet.particles == null)
+					{
+						string text = "BulletTrail";
+						if (bulletType == bulletStatus.Tranquilizer)
+						{
+							text = "BulletTrailTranquilizer";
+						}
+						else if (bulletType == bulletStatus.Taser)
+						{
+							text = "BulletTrailTaser";
+						}
+						else if (bulletType == bulletStatus.Dart)
+						{
+							text = "BulletTrailTranquilizer";
+						}
+						else if (bulletType == bulletStatus.WaterPistol)
+						{
+							text = "BulletTrailTranquilizer";
+						}
+						else if (bulletType == bulletStatus.Shrink)
+						{
+							text = "BulletTrailShrinkRay";
+						}
+						else if (bulletType == bulletStatus.FreezeRay)
+						{
+							text = "BulletTrailFreezeRay";
+						}
+						else if (bulletType == bulletStatus.Fire)
+						{
+							text = "BulletTrailClear";
+						}
+						if (bulletType == bulletStatus.Water)
+						{
+							text = "BulletTrailClear";
+						}
+						else if (bulletType == bulletStatus.Fireball)
+						{
+							text = "BulletTrailClear";
+						}
+						else if (bulletType == bulletStatus.ZombieSpit)
+						{
+							text = "BulletTrailZombieSpit";
+						}
+						gameObject9 = bullet.tr.Find("P_" + text).gameObject;
+					}
+					else
+					{
+						gameObject9 = bullet.particles;
+					}
 					gameObject9.transform.SetParent(bullet.tr);
 					gameObject9.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 					gameObject9.transform.localEulerAngles = Vector3.zero;
@@ -2108,48 +2178,48 @@ public class SpawnerMain : MonoBehaviour
 				}
 				catch
 				{
-					string text = "BulletTrail";
+					string text2 = "BulletTrail";
 					if (bulletType == bulletStatus.Tranquilizer)
 					{
-						text = "BulletTrailTranquilizer";
+						text2 = "BulletTrailTranquilizer";
 					}
 					else if (bulletType == bulletStatus.Taser)
 					{
-						text = "BulletTrailTaser";
+						text2 = "BulletTrailTaser";
 					}
 					else if (bulletType == bulletStatus.Dart)
 					{
-						text = "BulletTrailTranquilizer";
+						text2 = "BulletTrailTranquilizer";
 					}
 					else if (bulletType == bulletStatus.WaterPistol)
 					{
-						text = "BulletTrailTranquilizer";
+						text2 = "BulletTrailTranquilizer";
 					}
 					else if (bulletType == bulletStatus.Shrink)
 					{
-						text = "BulletTrailShrinkRay";
+						text2 = "BulletTrailShrinkRay";
 					}
 					else if (bulletType == bulletStatus.FreezeRay)
 					{
-						text = "BulletTrailFreezeRay";
+						text2 = "BulletTrailFreezeRay";
 					}
 					else if (bulletType == bulletStatus.Fire)
 					{
-						text = "BulletTrailClear";
+						text2 = "BulletTrailClear";
 					}
 					if (bulletType == bulletStatus.Water)
 					{
-						text = "BulletTrailClear";
+						text2 = "BulletTrailClear";
 					}
 					else if (bulletType == bulletStatus.Fireball)
 					{
-						text = "BulletTrailClear";
+						text2 = "BulletTrailClear";
 					}
 					else if (bulletType == bulletStatus.ZombieSpit)
 					{
-						text = "BulletTrailZombieSpit";
+						text2 = "BulletTrailZombieSpit";
 					}
-					gameObject9 = this.SpawnParticleEffect(text, bulletPos, bullet.tr.eulerAngles.z);
+					gameObject9 = this.SpawnParticleEffect(text2, bulletPos, bullet.tr.eulerAngles.z);
 					gameObject9.transform.SetParent(bullet.tr);
 					gameObject9.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 					gameObject9.transform.localEulerAngles = Vector3.zero;
@@ -2278,6 +2348,11 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(explosionPos.x, explosionPos.y, -0.8f);
 		Explosion explosion = this.explosionPrefab.Spawn(vector);
+		if (explosionType == "Hack")
+		{
+			explosionType = "Normal";
+			explosion.noAngerOnHit = true;
+		}
 		explosion.DoEnable();
 		explosion.explosionType = explosionType;
 		explosion.immediateHit = immediateHit;
@@ -2727,9 +2802,8 @@ public class SpawnerMain : MonoBehaviour
 			{
 				fire3.StartCoroutine(fire3.DoOwnChecks());
 			}
-			else if (oilFire && fire3.startingChunk != 0)
+			else if (!oilFire || this.gc.tileInfo.IsIndoors(fire3.tr.position))
 			{
-				fire3.StartCoroutine(fire3.DoOwnCheckPositions());
 			}
 			base.StartCoroutine(this.SetFireAngleLate(fire3));
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
@@ -2739,6 +2813,31 @@ public class SpawnerMain : MonoBehaviour
 			return fire3;
 		}
 		return null;
+	}
+
+	public IEnumerator ChangeOilFirePathing()
+	{
+		this.changingOilFirePathing = true;
+		yield return new WaitForSeconds(1f);
+		for (int i = 0; i < this.oilFiresPathApply.Count; i++)
+		{
+			Fire fire = this.oilFiresPathApply[i];
+			if (fire != null)
+			{
+				fire.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
+		}
+		for (int j = 0; j < this.gc.activeBrainAgentList.Count; j++)
+		{
+			if (this.gc.activeBrainAgentList[j].pathing == 1)
+			{
+				this.gc.activeBrainAgentList[j].pathfindingAI.rePath = true;
+			}
+		}
+		Debug.LogError("CHANGE OIL FIRE PATHING");
+		this.oilFiresPathApply.Clear();
+		this.changingOilFirePathing = false;
+		yield break;
 	}
 
 	private IEnumerator SetFireAngleLate(Fire fire)
@@ -4239,6 +4338,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailTranquilizer":
 		{
+			Debug.LogError("TRANQ");
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
@@ -5148,7 +5248,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (myIndicator == "DizzyStars")
+			if (myIndicator == "DizzyStarsHigh")
 			{
 				flag = false;
 			}
@@ -5164,7 +5264,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (myIndicator == "DizzyStars" && !agent.dizzy)
+			if (myIndicator == "DizzyStarsHigh" && !agent.dizzy)
 			{
 				flag = false;
 			}

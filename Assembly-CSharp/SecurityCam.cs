@@ -1074,17 +1074,9 @@ public class SecurityCam : ObjectReal
 		{
 			if (this.activeObject)
 			{
-				if (this.rogueVisionOn && !this.rogueVisionSeen)
-				{
-					this.RemoveParticles(true, false);
-				}
-				else
+				if (!this.rogueVisionOn || this.rogueVisionSeen)
 				{
 					this.SpawnParticles(false);
-					if (this.rotatingCamera)
-					{
-						this.RotateCamera();
-					}
 					this.particleShapeTimer++;
 					if (this.particleShapeTimer % 4 == 0)
 					{
@@ -1096,10 +1088,14 @@ public class SecurityCam : ObjectReal
 							this.particleShapeTimer = -1;
 						}
 					}
-					if (this.countdownToNoise > 0f)
-					{
-						this.countdownToNoise -= Time.deltaTime;
-					}
+				}
+				if (this.rotatingCamera)
+				{
+					this.RotateCamera();
+				}
+				if (this.countdownToNoise > 0f)
+				{
+					this.countdownToNoise -= Time.deltaTime;
 				}
 			}
 			else

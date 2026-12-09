@@ -540,6 +540,8 @@ public class GameController : MonoBehaviour
 
 	public Timer timer;
 
+	public QuestNotification questNotification;
+
 	public SaveLoad saveLoad;
 
 	public SaveGame saveGame;
@@ -1058,6 +1060,7 @@ public class GameController : MonoBehaviour
 		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
 		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
 		this.timer = this.mainGUI.transform.Find("Timer").GetComponent<Timer>();
+		this.questNotification = GameObject.Find("QuestNotification").GetComponent<QuestNotification>();
 		this.stats = this.scriptObject.GetComponent<Stats>();
 		this.cinematics = this.scriptObject.GetComponent<Cinematics>();
 		this.tutorial = this.scriptObject.GetComponent<Tutorial>();
@@ -1337,7 +1340,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_146D;
+								goto IL_1482;
 							}
 						}
 						try
@@ -1352,7 +1355,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_146D:;
+						IL_1482:;
 					}
 					catch
 					{
@@ -2562,7 +2565,13 @@ public class GameController : MonoBehaviour
 			}
 			for (int j = 0; j < this.buttonHelpersList.Count; j++)
 			{
-				this.buttonHelpersList[j].RealStartB();
+				try
+				{
+					this.buttonHelpersList[j].RealStartB();
+				}
+				catch
+				{
+				}
 			}
 			for (int k = 0; k < this.mainGUI.questSheetScript.questSlot.Length; k++)
 			{
@@ -3356,20 +3365,25 @@ public class GameController : MonoBehaviour
 			Agent component2 = gameObject2.GetComponent<Agent>();
 			this.backupAgent0.Add(component2);
 			component2.name = "BackupAgent0_" + i;
+			component2.SetupSpecialInvDatabase();
 			component2.availableBackupAgent = true;
 		}
 		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent1 = gameObject3.GetComponent<Agent>();
 		this.backupAgent1.name = "BackupAgent1";
+		this.backupAgent1.SetupSpecialInvDatabase();
 		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent2 = gameObject4.GetComponent<Agent>();
 		this.backupAgent2.name = "BackupAgent2";
+		this.backupAgent2.SetupSpecialInvDatabase();
 		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent3 = gameObject5.GetComponent<Agent>();
 		this.backupAgent3.name = "BackupAgent3";
+		this.backupAgent3.SetupSpecialInvDatabase();
 		GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent4 = gameObject6.GetComponent<Agent>();
 		this.backupAgent4.name = "BackupAgent4";
+		this.backupAgent4.SetupSpecialInvDatabase();
 		this.dummyAgent = component;
 		component.isDummy = true;
 		this.agentDic.Remove(component.agentID);

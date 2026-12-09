@@ -27,6 +27,8 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool canPressButtons;
 
+	public bool usingEfficientScroller;
+
 	public Text titleText;
 
 	public ScrollRect scrollView;
@@ -83,11 +85,37 @@ public class ScrollingMenu : MonoBehaviour
 
 	public Vector2 instructionTextImage2OriginalPosition;
 
+	public Sprite solidObjectButton;
+
+	public Sprite solidObjectButton2;
+
+	public Sprite solidObjectButton3;
+
+	public Sprite solidObjectButton4;
+
+	public Sprite solidObjectButtonSelected;
+
+	public Sprite solidObjectButtonSelected2;
+
+	public Sprite solidObjectButtonLocked;
+
+	public Sprite solidObjectButtonLocked2;
+
+	public Sprite solidObjectButtonRed;
+
+	public Sprite solidObjectButtonRed2;
+
+	public Sprite solidObjectButtonGrey;
+
+	public Sprite solidObjectButtonGrey2;
+
 	public GameObject scrollingMenuButtonGo;
 
 	public ButtonHelper scrollingMenuButton;
 
-	public List<ButtonHelper> buttons = new List<ButtonHelper>();
+	public List<ButtonData> buttonsData = new List<ButtonData>();
+
+	public ScrollerController scrollerController;
 
 	public float yOffset;
 
@@ -146,6 +174,8 @@ public class ScrollingMenu : MonoBehaviour
 	private List<Unlock> loadoutList = new List<Unlock>();
 
 	public List<Unlock> customTraitList = new List<Unlock>();
+
+	public bool refreshing;
 
 	private bool needSave;
 
@@ -228,12 +258,6 @@ public class ScrollingMenu : MonoBehaviour
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 12f;
 		this.canPressButtons = true;
-		for (int i = 0; i < 100; i++)
-		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.content.transform);
-			this.buttonCache.Add(gameObject);
-			gameObject.SetActive(false);
-		}
 		this.minTraits = 12;
 		this.minRewards = 36;
 		this.upgradeTraitAdjust = 100;
@@ -241,6 +265,25 @@ public class ScrollingMenu : MonoBehaviour
 		this.changeTraitRandomAdjustPositiveTrait = 35;
 		this.changeTraitRandomAdjustNegativeTrait = 75;
 		this.reRollCost = 5;
+		try
+		{
+			this.scrollerController = this.tr.Find("ScrollerController").GetComponent<ScrollerController>();
+			this.scrollerController.menuType = "ScrollingMenu";
+		}
+		catch
+		{
+		}
+		this.solidObjectButton = this.gr.gui[17];
+		this.solidObjectButton2 = this.gr.gui[18];
+		this.solidObjectButtonSelected = this.gr.gui[29];
+		this.solidObjectButtonSelected2 = this.gr.gui[30];
+		this.solidObjectButtonLocked = this.gr.gui[22];
+		this.solidObjectButtonLocked2 = this.gr.gui[23];
+		this.solidObjectButtonRed = this.gr.gui[27];
+		this.solidObjectButtonRed2 = this.gr.gui[28];
+		this.solidObjectButtonGrey = this.gr.gui[51];
+		this.solidObjectButtonGrey2 = this.gr.gui[52];
+		this.usingEfficientScroller = true;
 	}
 
 	private IEnumerator JustOpenedYield()
@@ -384,11 +427,21 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			return false;
 		}
+		if (myUnlock.unlockName == "MapFilled" && !this.gc.multiplayerMode)
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].statusEffects.hasTrait("MapFilled"))
+				{
+					return false;
+				}
+			}
+		}
 		if (myUnlock.upgrade != string.Empty && myUnlock.upgrade != null)
 		{
-			for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+			for (int j = 0; j < this.agent.statusEffects.TraitList.Count; j++)
 			{
-				if (this.agent.statusEffects.TraitList[i].traitName == myUnlock.upgrade)
+				if (this.agent.statusEffects.TraitList[j].traitName == myUnlock.upgrade)
 				{
 					return false;
 				}
@@ -818,22 +871,20 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			this.scrollBar.gameObject.SetActive(true);
 		}
-		foreach (ButtonHelper buttonHelper in this.buttons)
+		foreach (ButtonData buttonData in this.buttonsData)
 		{
-			if (buttonHelper != null)
+			if (buttonData != null)
 			{
-				buttonHelper.gameObject.SetActive(false);
+				buttonData.isActive = false;
 			}
-			buttonHelper.scrollingHighlighted = false;
-			buttonHelper.scrollingHighlighted2 = false;
-			buttonHelper.scrollingHighlighted3 = false;
-			buttonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-			buttonHelper.button.spriteState = spriteState;
-			buttonHelper.button.interactable = true;
+			buttonData.scrollingHighlighted = false;
+			buttonData.scrollingHighlighted2 = false;
+			buttonData.scrollingHighlighted3 = false;
+			buttonData.scrollingHighlighted4 = false;
+			buttonData.highlightedSprite = this.solidObjectButton;
+			buttonData.interactable = true;
 		}
-		this.buttons.Clear();
+		this.buttonsData.Clear();
 		this.detailsTitle.text = string.Empty;
 		this.detailsText.text = string.Empty;
 		this.detailsImage.gameObject.SetActive(false);
@@ -872,70 +923,69 @@ public class ScrollingMenu : MonoBehaviour
 		int num4 = 0;
 		while ((float)num4 < this.numButtons)
 		{
-			GameObject gameObject = this.buttonCache[num4];
-			gameObject.SetActive(true);
-			ButtonHelper component3 = gameObject.GetComponent<ButtonHelper>();
-			component3.transform.localScale = new Vector3(1f, 1f, 1f);
-			component3.transform.localPosition = new Vector3(0f, num2, 0f);
-			component3.mainGUI = this.agent.mainGUI;
-			component3.worldSpaceGUI = this.agent.worldSpaceGUI;
-			component3.scrollingMenu = this;
-			component3.isScrollingMenuButton = true;
-			component3.canvas = this.canvas;
-			component3.hasCanvas = true;
-			component3.myText.resizeTextForBestFit = true;
-			component3.scrollingButtonNum = num4;
-			component3.agent = this.agent;
-			component3.scrollingButtonUnlock = null;
-			component3.scrollingButtonItem = null;
-			component3.scrollingButtonTrait = null;
-			component3.scrollingButtonAgentName = string.Empty;
-			component3.scrollingButtonLevelFeeling = string.Empty;
-			component3.GetComponent<CanvasGroup>().alpha = 0f;
-			this.buttons.Add(component3);
+			ButtonData buttonData2 = new ButtonData();
+			buttonData2.isActive = true;
+			buttonData2.mainGUI = this.agent.mainGUI;
+			buttonData2.worldSpaceGUI = this.agent.worldSpaceGUI;
+			buttonData2.scrollingMenu = this;
+			buttonData2.canvas = this.canvas;
+			buttonData2.hasCanvas = true;
+			buttonData2.resizeTextForBestFit = true;
+			buttonData2.scrollingButtonNum = num4;
+			buttonData2.agent = this.agent;
+			buttonData2.scrollingButtonUnlock = null;
+			buttonData2.scrollingButtonItem = null;
+			buttonData2.scrollingButtonTrait = null;
+			buttonData2.scrollingButtonAgentName = string.Empty;
+			buttonData2.scrollingButtonLevelFeeling = string.Empty;
+			buttonData2.canvasGroupAlpha = 1;
+			buttonData2.menuType = "ScrollingMenu";
+			this.buttonsData.Add(buttonData2);
 			num2 -= this.yOffset;
 			string text6 = this.menuType;
 			switch (text6)
 			{
 			case "Challenges":
-				this.SetupChallenges(component3, this.listUnlocks[num4]);
+				this.SetupChallenges(buttonData2, this.listUnlocks[num4]);
 				break;
 			case "Floors":
-				component3.scrollingButtonType = this.gc.sessionDataBig.floorUnlocks[num4].unlockName;
-				component3.myText.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.floorUnlocks[num4].unlockName + "Name", "Interface");
-				component3.scrollingButtonUnlock = this.gc.sessionDataBig.floorUnlocks[num4];
+				buttonData2.scrollingButtonType = this.gc.sessionDataBig.floorUnlocks[num4].unlockName;
+				buttonData2.buttonText = this.gc.nameDB.GetName(this.gc.sessionDataBig.floorUnlocks[num4].unlockName + "Name", "Interface");
+				buttonData2.scrollingButtonUnlock = this.gc.sessionDataBig.floorUnlocks[num4];
 				if (!this.gc.sessionDataBig.floorUnlocks[num4].unlocked)
 				{
-					component3.scrollingHighlighted3 = true;
-					SpriteState spriteState2 = default(SpriteState);
-					spriteState2.highlightedSprite = component3.solidObjectButtonRed;
-					component3.button.spriteState = spriteState2;
-					component3.button.interactable = true;
+					buttonData2.scrollingHighlighted3 = true;
+					buttonData2.highlightedSprite = this.solidObjectButtonRed;
+					buttonData2.interactable = true;
 				}
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 				break;
 			case "Achievements":
-				component3.scrollingButtonType = this.gc.sessionDataBig.achievementUnlocks[num4].unlockName;
-				component3.myText.text = this.gc.nameDB.GetName(this.gc.sessionDataBig.achievementUnlocks[num4].unlockName, "Unlock");
-				component3.scrollingButtonUnlock = this.gc.sessionDataBig.achievementUnlocks[num4];
+				buttonData2.scrollingButtonType = this.gc.sessionDataBig.achievementUnlocks[num4].unlockName;
+				buttonData2.buttonText = this.gc.nameDB.GetName(this.gc.sessionDataBig.achievementUnlocks[num4].unlockName, "Unlock");
+				buttonData2.scrollingButtonUnlock = this.gc.sessionDataBig.achievementUnlocks[num4];
 				if (!this.gc.sessionDataBig.achievementUnlocks[num4].unlocked)
 				{
-					component3.button.interactable = false;
+					buttonData2.interactable = false;
 				}
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 				break;
 			case "Items":
-				this.SetupItemUnlocks(component3, this.listUnlocks[num4]);
+				this.SetupItemUnlocks(buttonData2, this.listUnlocks[num4]);
 				break;
 			case "FreeItems":
-				this.SetupFreeItems(component3, this.listUnlocks[num4]);
+				this.SetupFreeItems(buttonData2, this.listUnlocks[num4]);
 				break;
 			case "CharacterSelect":
-				this.SetupCharacterSelect(component3, this.gc.mainGUI.characterSelectScript.slotAgentTypes[num4]);
+				this.SetupCharacterSelect(buttonData2, this.gc.mainGUI.characterSelectScript.slotAgentTypes[num4]);
 				break;
 			case "Loadouts":
-				this.SetupLoadouts(component3, this.listUnlocks[num4]);
+				this.SetupLoadouts(buttonData2, this.listUnlocks[num4]);
 				break;
 			case "TraitUnlocks":
-				this.SetupTraitUnlocks(component3, this.listUnlocks[num4]);
+				this.SetupTraitUnlocks(buttonData2, this.listUnlocks[num4]);
 				break;
 			case "Traits":
 			{
@@ -949,8 +999,8 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.numButtons -= 1f;
 					num4--;
-					this.buttons.Remove(component3);
-					gameObject.SetActive(false);
+					this.buttonsData.Remove(buttonData2);
+					buttonData2.isActive = false;
 					num2 += this.yOffset;
 					if (this.numButtons == 0f)
 					{
@@ -970,16 +1020,19 @@ public class ScrollingMenu : MonoBehaviour
 						{
 							base.StartCoroutine(this.PersonalMenuDelay());
 						}
+						break;
 					}
 				}
 				else
 				{
 					this.smallTraitList.Add(unlock);
-					component3.scrollingButtonType = this.smallTraitList[num4].unlockName;
+					buttonData2.scrollingButtonType = this.smallTraitList[num4].unlockName;
 					this.twitchButtonNum++;
-					this.RefreshButtonText(num4, component3);
-					component3.scrollingButtonUnlock = this.smallTraitList[num4];
+					this.RefreshButtonText(num4, buttonData2);
+					buttonData2.scrollingButtonUnlock = this.smallTraitList[num4];
 				}
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 				break;
 			}
 			case "Rewards":
@@ -990,8 +1043,8 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.numButtons -= 1f;
 					num4--;
-					this.buttons.Remove(component3);
-					gameObject.SetActive(false);
+					this.buttonsData.Remove(buttonData2);
+					buttonData2.isActive = false;
 					num2 += this.yOffset;
 				}
 				else
@@ -1001,11 +1054,13 @@ public class ScrollingMenu : MonoBehaviour
 					invItem.SetupDetails(false);
 					invItem.invItemCount = invItem.rewardCount;
 					this.smallRewardList.Add(invItem);
-					component3.scrollingButtonType = this.smallRewardList[num4].invItemName;
+					buttonData2.scrollingButtonType = this.smallRewardList[num4].invItemName;
 					this.twitchButtonNum++;
-					this.RefreshButtonText(num4, component3);
-					component3.scrollingButtonItem = this.smallRewardList[num4];
+					this.RefreshButtonText(num4, buttonData2);
+					buttonData2.scrollingButtonItem = this.smallRewardList[num4];
 				}
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 				break;
 			}
 			case "LevelFeelings":
@@ -1015,35 +1070,37 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.numButtons -= 1f;
 					num4--;
-					this.buttons.Remove(component3);
-					gameObject.SetActive(false);
+					this.buttonsData.Remove(buttonData2);
+					buttonData2.isActive = false;
 					num2 += this.yOffset;
 				}
 				else
 				{
 					this.smallLevelFeelingList.Add(levelFeeling);
-					component3.scrollingButtonType = levelFeeling;
+					buttonData2.scrollingButtonType = levelFeeling;
 					this.twitchButtonNum++;
-					this.RefreshButtonText(num4, component3);
-					component3.scrollingButtonLevelFeeling = this.smallLevelFeelingList[num4];
+					this.RefreshButtonText(num4, buttonData2);
+					buttonData2.scrollingButtonLevelFeeling = this.smallLevelFeelingList[num4];
 				}
+				buttonData2.highlightedSprite = this.solidObjectButton;
+				buttonData2.interactable = true;
 				break;
 			}
 			case "UpgradeTrait":
-				this.SetupUpgradeTraits(component3, this.customTraitList[num4]);
+				this.SetupUpgradeTraits(buttonData2, this.customTraitList[num4]);
 				break;
 			case "RemoveTrait":
-				this.SetupRemoveTraits(component3, this.customTraitList[num4]);
+				this.SetupRemoveTraits(buttonData2, this.customTraitList[num4]);
 				break;
 			case "ChangeTraitRandom":
-				this.SetupChangeTraitsRandom(component3, this.customTraitList[num4]);
+				this.SetupChangeTraitsRandom(buttonData2, this.customTraitList[num4]);
 				break;
 			}
-			IL_1C3F:
+			IL_1BFE:
 			num3++;
 			num4++;
 			continue;
-			goto IL_1C3F;
+			goto IL_1BFE;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -1066,11 +1123,10 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		if (this.needSave)
 		{
-			this.gc.unlocks.SaveUnlockData();
+			this.gc.unlocks.SaveUnlockData(true);
 		}
-		if (this.agent.controllerType == "Gamepad" && this.buttons.Count > 0)
+		if (this.agent.controllerType == "Gamepad" && this.buttonsData.Count > 0)
 		{
-			this.agent.mainGUI.curSelected = this.buttons[0].GetComponent<Selectable>();
 			this.agent.mainGUI.curSelectedChild = 0;
 		}
 		this.scrollBar.value = 1f;
@@ -1156,15 +1212,45 @@ public class ScrollingMenu : MonoBehaviour
 			text8 += " ***";
 			this.gc.twitchFunctions.CreateVoteText(text8);
 		}
+		try
+		{
+			this.refreshing = true;
+			this.scrollerController.RefreshMenuData(true);
+			this.scrollBar.value = 1f;
+			if (this.usingEfficientScroller && this.agent.controllerType == "Gamepad" && this.buttonsData.Count > 0)
+			{
+				this.agent.mainGUI.curSelectedChild = 0;
+			}
+		}
+		catch
+		{
+		}
 	}
 
 	public IEnumerator MakeButtonsVisible()
 	{
 		yield return null;
-		foreach (ButtonHelper buttonHelper in this.buttons)
+		foreach (ButtonData buttonData in this.buttonsData)
 		{
-			buttonHelper.GetComponent<CanvasGroup>().alpha = 1f;
+			buttonData.canvasGroupAlpha = 1;
 		}
+		try
+		{
+			this.scrollerController.RefreshMenuData(true);
+		}
+		catch
+		{
+		}
+		this.scrollBar.value = 1f;
+		yield return null;
+		this.scrollBar.value = 1f;
+		int myPos = this.scrollerController.myScroller.StartCellViewIndex;
+		if (this.agent.controllerType == "Gamepad" && this.buttonsData.Count > 0)
+		{
+			this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(myPos).GetComponent<Selectable>();
+			this.agent.mainGUI.curSelectedChild = 0;
+		}
+		this.refreshing = false;
 		yield break;
 	}
 
@@ -1995,42 +2081,36 @@ public class ScrollingMenu : MonoBehaviour
 		return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && (myTrait.unlocked || myTrait.unavailable) && (!myTrait.notActive && (this.CanHaveTrait(myTrait) || myTrait.unavailable)) && !this.agent.statusEffects.hasTrait(myTrait.upgrade);
 	}
 
-	public void SetupChallenges(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupChallenges(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
-		myButtonHelper.myText.text = this.gc.unlocks.GetChallengeName(myUnlock.unlockName);
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.buttonText = this.gc.unlocks.GetChallengeName(myUnlock.unlockName);
+		myButtonData.scrollingButtonUnlock = myUnlock;
 		if (!myUnlock.unlocked)
 		{
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
-		else if (this.gc.challenges.Contains(myButtonHelper.scrollingButtonType))
+		else if (this.gc.challenges.Contains(myButtonData.scrollingButtonType))
 		{
-			myButtonHelper.scrollingHighlighted = true;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-			myButtonHelper.button.spriteState = spriteState2;
+			myButtonData.scrollingHighlighted = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonSelected;
 		}
 		else
 		{
-			myButtonHelper.scrollingHighlighted = false;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			myButtonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState3;
-			myButtonHelper.button.interactable = true;
+			myButtonData.scrollingHighlighted = false;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.scrollingHighlighted4 = false;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
 	}
 
-	public void SetupItemUnlocks(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupItemUnlocks(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -2049,48 +2129,42 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		if (!flag)
 		{
-			myButtonHelper.myText.text = "?????";
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = "?????";
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
 		else if (!myUnlock.unlocked)
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost;
-			myButtonHelper.scrollingHighlighted2 = true;
-			myButtonHelper.scrollingHighlighted3 = false;
-			myButtonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonLocked;
-			myButtonHelper.button.spriteState = spriteState2;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost;
+			myButtonData.scrollingHighlighted2 = true;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.scrollingHighlighted4 = false;
+			myButtonData.highlightedSprite = this.solidObjectButtonLocked;
+			myButtonData.interactable = true;
 		}
 		else
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
 			if (myUnlock.notActive)
 			{
-				myButtonHelper.scrollingHighlighted4 = true;
+				myButtonData.scrollingHighlighted4 = true;
 			}
 			else
 			{
-				myButtonHelper.scrollingHighlighted4 = false;
+				myButtonData.scrollingHighlighted4 = false;
 			}
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState3;
-			myButtonHelper.button.interactable = true;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupFreeItems(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupFreeItems(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -2109,54 +2183,46 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		if (!flag)
 		{
-			myButtonHelper.myText.text = "?????";
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = "?????";
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
 		else if (!myUnlock.unlocked)
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState2;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
 		else
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			myButtonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState3;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.scrollingHighlighted4 = false;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupCharacterSelect(ButtonHelper myButtonHelper, string agentName)
+	public void SetupCharacterSelect(ButtonData myButtonData, string agentName)
 	{
-		myButtonHelper.scrollingButtonType = agentName;
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(agentName, "Agent");
-		myButtonHelper.scrollingHighlighted2 = false;
-		myButtonHelper.scrollingHighlighted3 = false;
-		myButtonHelper.scrollingHighlighted4 = false;
-		SpriteState spriteState = default(SpriteState);
-		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
-		myButtonHelper.button.spriteState = spriteState;
-		myButtonHelper.button.interactable = true;
-		myButtonHelper.scrollingButtonUnlock = null;
-		myButtonHelper.scrollingButtonAgentName = agentName;
+		myButtonData.scrollingButtonType = agentName;
+		myButtonData.buttonText = this.gc.nameDB.GetName(agentName, "Agent");
+		myButtonData.scrollingHighlighted2 = false;
+		myButtonData.scrollingHighlighted3 = false;
+		myButtonData.scrollingHighlighted4 = false;
+		myButtonData.highlightedSprite = this.solidObjectButton;
+		myButtonData.interactable = true;
+		myButtonData.scrollingButtonUnlock = null;
+		myButtonData.scrollingButtonAgentName = agentName;
 	}
 
-	public void SetupTraitUnlocks(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupTraitUnlocks(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -2175,48 +2241,42 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		if (!flag)
 		{
-			myButtonHelper.myText.text = "?????";
-			myButtonHelper.scrollingHighlighted3 = true;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonRed;
-			myButtonHelper.button.spriteState = spriteState;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = "?????";
+			myButtonData.scrollingHighlighted3 = true;
+			myButtonData.highlightedSprite = this.solidObjectButtonRed;
+			myButtonData.interactable = true;
 		}
 		else if (!myUnlock.unlocked)
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + myUnlock.cost;
-			myButtonHelper.scrollingHighlighted2 = true;
-			myButtonHelper.scrollingHighlighted3 = false;
-			myButtonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonLocked;
-			myButtonHelper.button.spriteState = spriteState2;
-			myButtonHelper.button.interactable = true;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + myUnlock.cost;
+			myButtonData.scrollingHighlighted2 = true;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.scrollingHighlighted4 = false;
+			myButtonData.highlightedSprite = this.solidObjectButtonLocked;
+			myButtonData.interactable = true;
 		}
 		else
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect");
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
 			if (myUnlock.notActive)
 			{
-				myButtonHelper.scrollingHighlighted4 = true;
+				myButtonData.scrollingHighlighted4 = true;
 			}
 			else
 			{
-				myButtonHelper.scrollingHighlighted4 = false;
+				myButtonData.scrollingHighlighted4 = false;
 			}
-			SpriteState spriteState3 = default(SpriteState);
-			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState3;
-			myButtonHelper.button.interactable = true;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupLoadouts(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupLoadouts(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		bool flag = true;
 		if (!myUnlock.nowAvailable)
 		{
@@ -2233,14 +2293,14 @@ public class ScrollingMenu : MonoBehaviour
 				this.needSave = true;
 			}
 		}
-		if ((this.agent.isPlayer == 1 && this.gc.sessionDataBig.loadouts1.Contains(myButtonHelper.scrollingButtonType)) || (this.agent.isPlayer == 2 && this.gc.sessionDataBig.loadouts2.Contains(myButtonHelper.scrollingButtonType)) || (this.agent.isPlayer == 3 && this.gc.sessionDataBig.loadouts3.Contains(myButtonHelper.scrollingButtonType)) || (this.agent.isPlayer == 4 && this.gc.sessionDataBig.loadouts4.Contains(myButtonHelper.scrollingButtonType)))
+		if ((this.agent.isPlayer == 1 && this.gc.sessionDataBig.loadouts1.Contains(myButtonData.scrollingButtonType)) || (this.agent.isPlayer == 2 && this.gc.sessionDataBig.loadouts2.Contains(myButtonData.scrollingButtonType)) || (this.agent.isPlayer == 3 && this.gc.sessionDataBig.loadouts3.Contains(myButtonData.scrollingButtonType)) || (this.agent.isPlayer == 4 && this.gc.sessionDataBig.loadouts4.Contains(myButtonData.scrollingButtonType)))
 		{
 			InvItem invItem = new InvItem();
 			invItem.invItemName = myUnlock.unlockName;
 			invItem.SetupDetails(false);
 			if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" (",
@@ -2251,15 +2311,13 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			else
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
 			}
-			myButtonHelper.scrollingHighlighted = true;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			myButtonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState = default(SpriteState);
-			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
-			myButtonHelper.button.spriteState = spriteState;
+			myButtonData.scrollingHighlighted = true;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.scrollingHighlighted4 = false;
+			myButtonData.highlightedSprite = this.solidObjectButtonSelected;
 		}
 		else
 		{
@@ -2268,11 +2326,11 @@ public class ScrollingMenu : MonoBehaviour
 			invItem2.SetupDetails(false);
 			if (myUnlock.unlockName == "ReRollLoadouts")
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + this.reRollCost;
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + this.reRollCost;
 			}
 			else if (invItem2.rewardCount != 1 && !invItem2.isArmor && !invItem2.isArmorHead && invItem2.itemType != "WeaponMelee")
 			{
-				myButtonHelper.myText.text = string.Concat(new object[]
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
 					" (",
@@ -2283,18 +2341,16 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			else
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
+				myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
 			}
-			myButtonHelper.scrollingHighlighted = false;
-			myButtonHelper.scrollingHighlighted2 = false;
-			myButtonHelper.scrollingHighlighted3 = false;
-			myButtonHelper.scrollingHighlighted4 = false;
-			SpriteState spriteState2 = default(SpriteState);
-			spriteState2.highlightedSprite = myButtonHelper.solidObjectButton;
-			myButtonHelper.button.spriteState = spriteState2;
-			myButtonHelper.button.interactable = true;
+			myButtonData.scrollingHighlighted = false;
+			myButtonData.scrollingHighlighted2 = false;
+			myButtonData.scrollingHighlighted3 = false;
+			myButtonData.scrollingHighlighted4 = false;
+			myButtonData.highlightedSprite = this.solidObjectButton;
+			myButtonData.interactable = true;
 		}
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
 	public void RefreshLoadouts(bool changeLoadouts)
@@ -2397,9 +2453,9 @@ public class ScrollingMenu : MonoBehaviour
 		}
 	}
 
-	public void SetupUpgradeTraits(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupUpgradeTraits(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		Unlock unlock = this.gc.unlocks.GetUnlock(myUnlock.upgrade, "Trait");
 		int num;
 		if (unlock != null)
@@ -2411,37 +2467,33 @@ public class ScrollingMenu : MonoBehaviour
 			num = myUnlock.cost3;
 		}
 		int num2 = Mathf.Abs(num * this.upgradeTraitAdjust);
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num2;
-		myButtonHelper.scrollingHighlighted = false;
-		myButtonHelper.scrollingHighlighted2 = false;
-		myButtonHelper.scrollingHighlighted3 = false;
-		myButtonHelper.scrollingHighlighted4 = false;
-		SpriteState spriteState = default(SpriteState);
-		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
-		myButtonHelper.button.spriteState = spriteState;
-		myButtonHelper.button.interactable = true;
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num2;
+		myButtonData.scrollingHighlighted = false;
+		myButtonData.scrollingHighlighted2 = false;
+		myButtonData.scrollingHighlighted3 = false;
+		myButtonData.scrollingHighlighted4 = false;
+		myButtonData.highlightedSprite = this.solidObjectButton;
+		myButtonData.interactable = true;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupRemoveTraits(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupRemoveTraits(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		int num = Mathf.Abs(myUnlock.cost3 * this.removeTraitAdjust);
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num;
-		myButtonHelper.scrollingHighlighted = false;
-		myButtonHelper.scrollingHighlighted2 = false;
-		myButtonHelper.scrollingHighlighted3 = false;
-		myButtonHelper.scrollingHighlighted4 = false;
-		SpriteState spriteState = default(SpriteState);
-		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
-		myButtonHelper.button.spriteState = spriteState;
-		myButtonHelper.button.interactable = true;
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num;
+		myButtonData.scrollingHighlighted = false;
+		myButtonData.scrollingHighlighted2 = false;
+		myButtonData.scrollingHighlighted3 = false;
+		myButtonData.scrollingHighlighted4 = false;
+		myButtonData.highlightedSprite = this.solidObjectButton;
+		myButtonData.interactable = true;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
-	public void SetupChangeTraitsRandom(ButtonHelper myButtonHelper, Unlock myUnlock)
+	public void SetupChangeTraitsRandom(ButtonData myButtonData, Unlock myUnlock)
 	{
-		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
+		myButtonData.scrollingButtonType = myUnlock.unlockName;
 		int num;
 		if (myUnlock.cost3 < 0)
 		{
@@ -2451,16 +2503,14 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			num = Mathf.Abs(myUnlock.cost3 * this.changeTraitRandomAdjustPositiveTrait);
 		}
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num;
-		myButtonHelper.scrollingHighlighted = false;
-		myButtonHelper.scrollingHighlighted2 = false;
-		myButtonHelper.scrollingHighlighted3 = false;
-		myButtonHelper.scrollingHighlighted4 = false;
-		SpriteState spriteState = default(SpriteState);
-		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
-		myButtonHelper.button.spriteState = spriteState;
-		myButtonHelper.button.interactable = true;
-		myButtonHelper.scrollingButtonUnlock = myUnlock;
+		myButtonData.buttonText = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num;
+		myButtonData.scrollingHighlighted = false;
+		myButtonData.scrollingHighlighted2 = false;
+		myButtonData.scrollingHighlighted3 = false;
+		myButtonData.scrollingHighlighted4 = false;
+		myButtonData.highlightedSprite = this.solidObjectButton;
+		myButtonData.interactable = true;
+		myButtonData.scrollingButtonUnlock = myUnlock;
 	}
 
 	public void CloseScrollingMenu()
@@ -2731,7 +2781,7 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (menuType == "Challenges")
 						{
-							scrollingMenuScript.SetupChallenges(scrollingMenuScript.buttons[num], scrollingMenuScript.listUnlocks[num]);
+							scrollingMenuScript.SetupChallenges(scrollingMenuScript.buttonsData[num], scrollingMenuScript.listUnlocks[num]);
 						}
 						num++;
 					}
@@ -2750,19 +2800,19 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (menuType == "Loadouts")
 						{
-							scrollingMenuPersonalScript.SetupLoadouts(scrollingMenuPersonalScript.buttons[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
+							scrollingMenuPersonalScript.SetupLoadouts(scrollingMenuPersonalScript.buttonsData[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
 						}
 						else if (menuType == "Items")
 						{
-							scrollingMenuPersonalScript.SetupItemUnlocks(scrollingMenuPersonalScript.buttons[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
+							scrollingMenuPersonalScript.SetupItemUnlocks(scrollingMenuPersonalScript.buttonsData[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
 						}
 						else if (menuType == "TraitUnlocks")
 						{
-							scrollingMenuPersonalScript.SetupTraitUnlocks(scrollingMenuPersonalScript.buttons[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
+							scrollingMenuPersonalScript.SetupTraitUnlocks(scrollingMenuPersonalScript.buttonsData[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
 						}
 						else if (menuType == "Challenges")
 						{
-							scrollingMenuPersonalScript.SetupChallenges(scrollingMenuPersonalScript.buttons[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
+							scrollingMenuPersonalScript.SetupChallenges(scrollingMenuPersonalScript.buttonsData[num2], scrollingMenuPersonalScript.listUnlocks[num2]);
 						}
 						num2++;
 					}
@@ -2773,23 +2823,22 @@ public class ScrollingMenu : MonoBehaviour
 
 	public void PushedButton(ButtonHelper myButton)
 	{
+		ButtonData buttonData = this.buttonsData[myButton.scrollingButtonNum];
 		if (this.menuType == "Challenges")
 		{
 			if (myButton.scrollingButtonUnlock.unlocked && this.gc.serverPlayer)
 			{
 				if (myButton.scrollingButtonType == "ClearAll")
 				{
-					foreach (ButtonHelper buttonHelper in this.buttons)
+					foreach (ButtonData buttonData2 in this.buttonsData)
 					{
-						if (buttonHelper.scrollingHighlighted)
+						if (buttonData2.scrollingHighlighted)
 						{
-							buttonHelper.scrollingHighlighted = false;
-							SpriteState spriteState = default(SpriteState);
-							spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-							buttonHelper.button.spriteState = spriteState;
-							this.gc.challenges.Remove(buttonHelper.scrollingButtonType);
-							this.gc.originalChallenges.Remove(buttonHelper.scrollingButtonType);
-							if (buttonHelper.scrollingButtonUnlock.unlockName == "SuperSpecialCharacters")
+							buttonData2.scrollingHighlighted = false;
+							buttonData2.highlightedSprite = this.solidObjectButton;
+							this.gc.challenges.Remove(buttonData2.scrollingButtonType);
+							this.gc.originalChallenges.Remove(buttonData2.scrollingButtonType);
+							if (buttonData2.scrollingButtonUnlock.unlockName == "SuperSpecialCharacters")
 							{
 								this.gc.mainGUI.characterSelectScript.RefreshSuperSpecials();
 							}
@@ -2808,24 +2857,24 @@ public class ScrollingMenu : MonoBehaviour
 						{
 							if (this.gc.challenges.Contains(text))
 							{
-								foreach (ButtonHelper buttonHelper2 in this.buttons)
+								foreach (ButtonData buttonData3 in this.buttonsData)
 								{
-									if (buttonHelper2.scrollingButtonType == text)
+									if (buttonData3.scrollingButtonType == text)
 									{
-										buttonHelper2.scrollingHighlighted = false;
-										SpriteState spriteState2 = default(SpriteState);
-										spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-										buttonHelper2.button.spriteState = spriteState2;
-										this.gc.challenges.Remove(buttonHelper2.scrollingButtonType);
-										this.gc.originalChallenges.Remove(buttonHelper2.scrollingButtonType);
+										buttonData3.scrollingHighlighted = false;
+										buttonData3.highlightedSprite = this.solidObjectButton;
+										this.gc.challenges.Remove(buttonData3.scrollingButtonType);
+										this.gc.originalChallenges.Remove(buttonData3.scrollingButtonType);
 									}
 								}
 							}
 						}
 						myButton.scrollingHighlighted = true;
-						SpriteState spriteState3 = default(SpriteState);
-						spriteState3.highlightedSprite = myButton.solidObjectButtonSelected;
-						myButton.button.spriteState = spriteState3;
+						SpriteState spriteState = default(SpriteState);
+						spriteState.highlightedSprite = myButton.solidObjectButtonSelected;
+						myButton.button.spriteState = spriteState;
+						buttonData.scrollingHighlighted = true;
+						buttonData.highlightedSprite = this.solidObjectButtonSelected;
 						this.gc.challenges.Add(myButton.scrollingButtonType);
 						this.gc.originalChallenges.Add(myButton.scrollingButtonType);
 						if (myButton.scrollingButtonType == "SuperSpecialCharacters")
@@ -2840,9 +2889,11 @@ public class ScrollingMenu : MonoBehaviour
 					else
 					{
 						myButton.scrollingHighlighted = false;
-						SpriteState spriteState4 = default(SpriteState);
-						spriteState4.highlightedSprite = myButton.solidObjectButton;
-						myButton.button.spriteState = spriteState4;
+						SpriteState spriteState2 = default(SpriteState);
+						spriteState2.highlightedSprite = myButton.solidObjectButton;
+						myButton.button.spriteState = spriteState2;
+						buttonData.scrollingHighlighted = false;
+						buttonData.highlightedSprite = this.solidObjectButton;
 						this.gc.challenges.Remove(myButton.scrollingButtonType);
 						this.gc.originalChallenges.Remove(myButton.scrollingButtonType);
 						if (myButton.scrollingButtonType == "SuperSpecialCharacters")
@@ -2955,9 +3006,11 @@ public class ScrollingMenu : MonoBehaviour
 			if (!this.twitchCountdownOn)
 			{
 				myButton.scrollingHighlighted = true;
-				SpriteState spriteState5 = default(SpriteState);
-				spriteState5.highlightedSprite = myButton.solidObjectButtonSelected;
-				myButton.button.spriteState = spriteState5;
+				SpriteState spriteState3 = default(SpriteState);
+				spriteState3.highlightedSprite = myButton.solidObjectButtonSelected;
+				myButton.button.spriteState = spriteState3;
+				buttonData.scrollingHighlighted = true;
+				buttonData.highlightedSprite = this.solidObjectButtonSelected;
 				if (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchTraits))
 				{
 					this.gc.twitchFunctions.ShowWinner(myButton.scrollingButtonUnlock.unlockName, "StatusEffect", this.agent.isPlayer);
@@ -3020,9 +3073,9 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					else
 					{
-						foreach (ButtonHelper buttonHelper3 in this.buttons)
+						foreach (ButtonData buttonData4 in this.buttonsData)
 						{
-							buttonHelper3.gameObject.SetActive(false);
+							buttonData4.isActive = false;
 						}
 						base.Invoke("OpenScrollingMenu", 0.1f);
 					}
@@ -3057,7 +3110,7 @@ public class ScrollingMenu : MonoBehaviour
 							else
 							{
 								string text3 = myButton.scrollingButtonType.Replace("2", string.Empty);
-								this.gc.playerAgent.statusEffects.RemoveTrait(text3);
+								agent.statusEffects.RemoveTrait(text3);
 								agent.statusEffects.AddTrait(myButton.scrollingButtonType);
 							}
 							agent.addedEndLevelTrait = true;
@@ -3082,9 +3135,9 @@ public class ScrollingMenu : MonoBehaviour
 							}
 							else
 							{
-								foreach (ButtonHelper buttonHelper4 in this.buttons)
+								foreach (ButtonData buttonData5 in this.buttonsData)
 								{
-									buttonHelper4.gameObject.SetActive(false);
+									buttonData5.isActive = false;
 								}
 								base.Invoke("OpenScrollingMenu", 0.1f);
 							}
@@ -3107,7 +3160,7 @@ public class ScrollingMenu : MonoBehaviour
 					int num = 0;
 					while ((float)num < this.numButtons)
 					{
-						this.SetupItemUnlocks(this.buttons[num], this.listUnlocks[num]);
+						this.SetupItemUnlocks(this.buttonsData[num], this.listUnlocks[num]);
 						num++;
 					}
 					this.UpdateOtherVisibleMenus(this.menuType);
@@ -3144,12 +3197,12 @@ public class ScrollingMenu : MonoBehaviour
 					int num2 = 0;
 					while ((float)num2 < this.numButtons)
 					{
-						this.SetupItemUnlocks(this.buttons[num2], this.listUnlocks[num2]);
+						this.SetupItemUnlocks(this.buttonsData[num2], this.listUnlocks[num2]);
 						num2++;
 					}
 					this.UpdateOtherVisibleMenus(this.menuType);
 					this.UpdateActiveCount();
-					this.gc.unlocks.SaveUnlockData();
+					this.gc.unlocks.SaveUnlockData(true);
 				}
 			}
 		}
@@ -3188,7 +3241,7 @@ public class ScrollingMenu : MonoBehaviour
 					this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 					for (int j = 1; j < 6; j++)
 					{
-						this.SetupLoadouts(this.buttons[j], this.listUnlocks[j]);
+						this.SetupLoadouts(this.buttonsData[j], this.listUnlocks[j]);
 					}
 					this.gc.unlocks.SubtractNuggets(this.reRollCost);
 					this.gc.unlocks.AddNuggets(this.gc.sessionDataBig.loadoutNuggetsSpent);
@@ -3210,7 +3263,7 @@ public class ScrollingMenu : MonoBehaviour
 						this.gc.sessionDataBig.loadouts4.Clear();
 					}
 					this.gc.audioHandler.Play(this.agent, "BuyItem");
-					this.gc.unlocks.SaveUnlockData();
+					this.gc.unlocks.SaveUnlockData(true);
 				}
 				else
 				{
@@ -3247,17 +3300,17 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.gc.unlocks.SubtractNuggets(myButton.scrollingButtonUnlock.cost2 - num3);
 					this.gc.sessionDataBig.loadoutNuggetsSpent = myButton.scrollingButtonUnlock.cost2;
-					foreach (ButtonHelper buttonHelper5 in this.buttons)
+					foreach (ButtonData buttonData6 in this.buttonsData)
 					{
-						buttonHelper5.scrollingHighlighted = false;
-						SpriteState spriteState6 = default(SpriteState);
-						spriteState6.highlightedSprite = buttonHelper5.solidObjectButton;
-						buttonHelper5.button.spriteState = spriteState6;
+						buttonData6.scrollingHighlighted = false;
+						buttonData6.highlightedSprite = this.solidObjectButton;
 					}
 					myButton.scrollingHighlighted = true;
-					SpriteState spriteState7 = default(SpriteState);
-					spriteState7.highlightedSprite = myButton.solidObjectButtonSelected;
-					myButton.button.spriteState = spriteState7;
+					SpriteState spriteState4 = default(SpriteState);
+					spriteState4.highlightedSprite = myButton.solidObjectButtonSelected;
+					myButton.button.spriteState = spriteState4;
+					buttonData.scrollingHighlighted = true;
+					buttonData.highlightedSprite = this.solidObjectButtonSelected;
 					if (this.agent.isPlayer == 1)
 					{
 						this.gc.sessionDataBig.loadouts1.Clear();
@@ -3290,9 +3343,11 @@ public class ScrollingMenu : MonoBehaviour
 				this.gc.unlocks.AddNuggets(myButton.scrollingButtonUnlock.cost2);
 				this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
 				myButton.scrollingHighlighted = false;
-				SpriteState spriteState8 = default(SpriteState);
-				spriteState8.highlightedSprite = myButton.solidObjectButton;
-				myButton.button.spriteState = spriteState8;
+				SpriteState spriteState5 = default(SpriteState);
+				spriteState5.highlightedSprite = myButton.solidObjectButton;
+				myButton.button.spriteState = spriteState5;
+				buttonData.scrollingHighlighted = false;
+				buttonData.highlightedSprite = this.solidObjectButton;
 				if (this.agent.isPlayer == 1)
 				{
 					this.gc.sessionDataBig.loadouts1.Remove(myButton.scrollingButtonType);
@@ -3326,7 +3381,7 @@ public class ScrollingMenu : MonoBehaviour
 					int num5 = 0;
 					while ((float)num5 < this.numButtons)
 					{
-						this.SetupTraitUnlocks(this.buttons[num5], this.listUnlocks[num5]);
+						this.SetupTraitUnlocks(this.buttonsData[num5], this.listUnlocks[num5]);
 						num5++;
 					}
 					this.UpdateOtherVisibleMenus(this.menuType);
@@ -3363,12 +3418,12 @@ public class ScrollingMenu : MonoBehaviour
 					int num6 = 0;
 					while ((float)num6 < this.numButtons)
 					{
-						this.SetupTraitUnlocks(this.buttons[num6], this.listUnlocks[num6]);
+						this.SetupTraitUnlocks(this.buttonsData[num6], this.listUnlocks[num6]);
 						num6++;
 					}
 					this.UpdateOtherVisibleMenus(this.menuType);
 					this.UpdateActiveCount();
-					this.gc.unlocks.SaveUnlockData();
+					this.gc.unlocks.SaveUnlockData(true);
 				}
 			}
 		}
@@ -3377,9 +3432,11 @@ public class ScrollingMenu : MonoBehaviour
 			if (!this.twitchCountdownOn)
 			{
 				myButton.scrollingHighlighted = true;
-				SpriteState spriteState9 = default(SpriteState);
-				spriteState9.highlightedSprite = myButton.solidObjectButtonSelected;
-				myButton.button.spriteState = spriteState9;
+				SpriteState spriteState6 = default(SpriteState);
+				spriteState6.highlightedSprite = myButton.solidObjectButtonSelected;
+				myButton.button.spriteState = spriteState6;
+				buttonData.scrollingHighlighted = true;
+				buttonData.highlightedSprite = this.solidObjectButtonSelected;
 				this.gc.audioHandler.Play(this.agent, "ChooseReward");
 				this.canPressButtons = false;
 				this.gc.twitchFunctions.twitchVoteText.text = this.gc.nameDB.GetName("Winner", "Interface") + "\n<color=yellow>" + this.gc.nameDB.GetName(myButton.scrollingButtonItem.invItemName, "Item") + "</color> ";
@@ -3399,9 +3456,11 @@ public class ScrollingMenu : MonoBehaviour
 			if (!this.twitchCountdownOn)
 			{
 				myButton.scrollingHighlighted = true;
-				SpriteState spriteState10 = default(SpriteState);
-				spriteState10.highlightedSprite = myButton.solidObjectButtonSelected;
-				myButton.button.spriteState = spriteState10;
+				SpriteState spriteState7 = default(SpriteState);
+				spriteState7.highlightedSprite = myButton.solidObjectButtonSelected;
+				myButton.button.spriteState = spriteState7;
+				buttonData.scrollingHighlighted = true;
+				buttonData.highlightedSprite = this.solidObjectButtonSelected;
 				this.gc.sessionData.nextLevelFeeling = myButton.scrollingButtonLevelFeeling;
 				this.gc.audioHandler.Play(this.agent, "ChooseDisaster");
 				this.canPressButtons = false;
@@ -3525,6 +3584,13 @@ public class ScrollingMenu : MonoBehaviour
 					}
 				}
 			}
+		}
+		try
+		{
+			this.scrollerController.myScroller.RefreshActiveCellViews();
+		}
+		catch
+		{
 		}
 	}
 
@@ -3749,7 +3815,10 @@ public class ScrollingMenu : MonoBehaviour
 		this.curSelectedButton = myButton;
 		if (this.agent.controllerType == "Gamepad")
 		{
-			this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+			if (!this.refreshing)
+			{
+				this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+			}
 			if ((this.menuType == "TraitUnlocks" || this.menuType == "Items") && !this.isPersonal)
 			{
 				if (myButton.scrollingButtonUnlock.unlocked)
@@ -3773,6 +3842,17 @@ public class ScrollingMenu : MonoBehaviour
 
 	public void RefreshButtonText(int buttonNum, ButtonHelper myButtonHelper)
 	{
+		ButtonData buttonData = this.buttonsData[myButtonHelper.scrollingButtonNum];
+		this.RefreshButtonText(buttonNum, myButtonHelper, buttonData);
+	}
+
+	public void RefreshButtonText(int buttonNum, ButtonData myButtonData)
+	{
+		this.RefreshButtonText(buttonNum, null, myButtonData);
+	}
+
+	public void RefreshButtonText(int buttonNum, ButtonHelper myButtonHelper, ButtonData myButtonData)
+	{
 		if (this.menuType == "Traits")
 		{
 			bool flag = false;
@@ -3781,22 +3861,31 @@ public class ScrollingMenu : MonoBehaviour
 				if (this.smallTraitList[buttonNum].specialAbilities.Count > 0)
 				{
 					flag = true;
-					myButtonHelper.myText.text = "<color=yellow>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+					if (myButtonData != null)
+					{
+						myButtonData.buttonText = "<color=yellow>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+					}
 				}
 				else if (this.smallTraitList[buttonNum].isUpgrade)
 				{
 					flag = true;
-					myButtonHelper.myText.text = "<color=lime>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+					if (myButtonData != null)
+					{
+						myButtonData.buttonText = "<color=lime>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+					}
 				}
 				else if (this.smallTraitList[buttonNum].unlockName == "EnduranceTrait" || this.smallTraitList[buttonNum].unlockName == "StrengthTrait" || this.smallTraitList[buttonNum].unlockName == "AccuracyTrait" || this.smallTraitList[buttonNum].unlockName == "SpeedTrait")
 				{
 					flag = true;
-					myButtonHelper.myText.text = "<color=cyan>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+					if (myButtonData != null)
+					{
+						myButtonData.buttonText = "<color=cyan>" + this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect") + "</color>";
+					}
 				}
 			}
-			if (!flag)
+			if (!flag && myButtonData != null)
 			{
-				myButtonHelper.myText.text = this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect");
+				myButtonData.buttonText = this.gc.nameDB.GetName(this.smallTraitList[buttonNum].unlockName, "StatusEffect");
 			}
 			if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && (this.gc.sessionDataBig.twitchTraits || this.gc.twitchMode))
 			{
@@ -3813,27 +3902,31 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					num = this.gc.twitchFunctions.voteCount[buttonNum + 15];
 				}
-				Text myText = myButtonHelper.myText;
-				string text = myText.text;
-				myText.text = string.Concat(new object[]
+				if (myButtonData != null)
 				{
-					text,
-					" <color=yellow>#",
-					buttonNum + 1 + (this.agent.isPlayer - 1) * 5,
-					"</color> <color=cyan>(",
-					num,
-					")</color>"
-				});
+					string text = myButtonData.buttonText;
+					myButtonData.buttonText = string.Concat(new object[]
+					{
+						text,
+						" <color=yellow>#",
+						buttonNum + 1 + (this.agent.isPlayer - 1) * 5,
+						"</color> <color=cyan>(",
+						num,
+						")</color>"
+					});
+				}
 			}
 		}
 		else if (this.menuType == "Rewards")
 		{
-			myButtonHelper.myText.text = this.smallRewardList[buttonNum].invItemRealName;
-			if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && (this.gc.sessionDataBig.twitchRewards || this.gc.twitchMode))
+			if (myButtonData != null)
 			{
-				Text myText2 = myButtonHelper.myText;
-				string text = myText2.text;
-				myText2.text = string.Concat(new object[]
+				myButtonData.buttonText = this.smallRewardList[buttonNum].invItemRealName;
+			}
+			if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && (this.gc.sessionDataBig.twitchRewards || this.gc.twitchMode) && myButtonData != null)
+			{
+				string text = myButtonData.buttonText;
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					text,
 					" <color=yellow>#",
@@ -3846,12 +3939,14 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		else if (this.menuType == "LevelFeelings")
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName("LevelFeeling" + myButtonHelper.scrollingButtonType + "_Name", "Interface");
-			if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode))
+			if (myButtonData != null)
 			{
-				Text myText3 = myButtonHelper.myText;
-				string text = myText3.text;
-				myText3.text = string.Concat(new object[]
+				myButtonData.buttonText = this.gc.nameDB.GetName("LevelFeeling" + myButtonData.scrollingButtonType + "_Name", "Interface");
+			}
+			if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && myButtonData != null)
+			{
+				string text = myButtonData.buttonText;
+				myButtonData.buttonText = string.Concat(new object[]
 				{
 					text,
 					" <color=yellow>#",
@@ -4008,15 +4103,29 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						if (this.gc.playerControl.pressButtonDown("UIPageDown", this.agent))
 						{
-							int num = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtons - 1);
-							this.agent.mainGUI.curSelected = this.buttons[num].GetComponent<Selectable>();
-							this.agent.mainGUI.curSelectedChild = num;
+							int newButtonNum = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtons - 1);
+							if (this.usingEfficientScroller)
+							{
+								this.refreshing = true;
+								this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+								yield return null;
+								this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
+								this.refreshing = false;
+							}
+							this.agent.mainGUI.curSelectedChild = newButtonNum;
 						}
 						else if (this.gc.playerControl.pressButtonDown("UIPageUp", this.agent))
 						{
-							int num2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtons - 1);
-							this.agent.mainGUI.curSelected = this.buttons[num2].GetComponent<Selectable>();
-							this.agent.mainGUI.curSelectedChild = num2;
+							int newButtonNum2 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtons - 1);
+							if (this.usingEfficientScroller)
+							{
+								this.refreshing = true;
+								this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+								yield return null;
+								this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
+								this.refreshing = false;
+							}
+							this.agent.mainGUI.curSelectedChild = newButtonNum2;
 						}
 					}
 				}
@@ -4024,33 +4133,53 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						Agent agent = this.gc.playerAgentList[i];
-						if (this.agent == agent)
+						Agent myPlayerAgent = this.gc.playerAgentList[i];
+						if (this.agent == myPlayerAgent)
 						{
 							if (this.gc.playerControl.pressButtonDown("UICancel", this.agent) && !this.gc.finishedLevel && this.menuType != "Rewards" && this.menuType != "CharacterSelect")
 							{
 								if (this.isPersonal)
 								{
-									agent.mainGUI.HideScrollingMenuPersonal();
+									myPlayerAgent.mainGUI.HideScrollingMenuPersonal();
 								}
 								else
 								{
-									agent.mainGUI.HideScrollingMenu();
+									myPlayerAgent.mainGUI.HideScrollingMenu();
 								}
 							}
 							if (this.agent.controllerType == "Gamepad")
 							{
 								if (this.gc.playerControl.pressButtonDown("UIPageDown", this.agent))
 								{
-									int num3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtons - 1);
-									this.agent.mainGUI.curSelected = this.buttons[num3].GetComponent<Selectable>();
-									this.agent.mainGUI.curSelectedChild = num3;
+									int newButtonNum3 = Mathf.Clamp(this.curSelectedButtonNum + 10, 0, (int)this.numButtons - 1);
+									if (this.usingEfficientScroller)
+									{
+										this.refreshing = true;
+										if (this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum3) == null)
+										{
+											this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum3 - (this.numButtonsOnScreen / 2f - 1f));
+										}
+										yield return null;
+										this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum3).GetComponent<Selectable>();
+										this.refreshing = false;
+									}
+									this.agent.mainGUI.curSelectedChild = newButtonNum3;
 								}
 								else if (this.gc.playerControl.pressButtonDown("UIPageUp", this.agent))
 								{
-									int num4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtons - 1);
-									this.agent.mainGUI.curSelected = this.buttons[num4].GetComponent<Selectable>();
-									this.agent.mainGUI.curSelectedChild = num4;
+									int newButtonNum4 = Mathf.Clamp(this.curSelectedButtonNum - 10, 0, (int)this.numButtons - 1);
+									if (this.usingEfficientScroller)
+									{
+										this.refreshing = true;
+										if (this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum4) == null)
+										{
+											this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum4 - (this.numButtonsOnScreen / 2f - 1f));
+										}
+										yield return null;
+										this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum4).GetComponent<Selectable>();
+										this.refreshing = false;
+									}
+									this.agent.mainGUI.curSelectedChild = newButtonNum4;
 								}
 							}
 						}
@@ -4084,13 +4213,13 @@ public class ScrollingMenu : MonoBehaviour
 		int num2;
 		if (num == -1)
 		{
-			num2 = global::UnityEngine.Random.Range(0, this.buttons.Count);
+			num2 = global::UnityEngine.Random.Range(0, this.buttonsData.Count);
 		}
 		else
 		{
 			num2 = num;
 		}
-		this.PushedButton(this.buttons[num2]);
+		this.PushedButton(this.scrollerController.myScroller.GetCellViewAtDataIndex(num2).GetComponent<ButtonHelper>());
 	}
 
 	public void ShowAgentStats(string mySlotAgentType)
