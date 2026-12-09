@@ -88,6 +88,10 @@ public class LogoMenu : MonoBehaviour
 			this.gc.hideCursor = true;
 			this.gc.proTip.ClearProTip();
 			yield return new WaitForSeconds(0.5f);
+			if (this.gc.usingGalaxy)
+			{
+				yield return new WaitForSeconds(1f);
+			}
 			this.finishedAnimation = false;
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "TitleScreenLogo");
 			this.logoBlockerTr.gameObject.SetActive(false);

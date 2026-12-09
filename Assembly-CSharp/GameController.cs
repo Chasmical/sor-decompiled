@@ -95,6 +95,10 @@ public class GameController : MonoBehaviour
 
 	public bool levelEditing;
 
+	public bool usingGalaxy;
+
+	public bool usingGog;
+
 	public int __________________;
 
 	public string levelType;
@@ -166,6 +170,8 @@ public class GameController : MonoBehaviour
 	public NetworkManager networkManagerPrefab;
 
 	public GameResources gameResourcesPrefab;
+
+	public GalaxyManager galaxyManagerPrefab;
 
 	public AudioHandler audioHandlerPrefab;
 
@@ -881,6 +887,8 @@ public class GameController : MonoBehaviour
 
 	private CSteamID inviteLobby;
 
+	private ulong inviteLobbyGalaxy;
+
 	private Coroutine cameraSwitchCoroutine;
 
 	public float selectedTimeScale = 1f;
@@ -1024,6 +1032,11 @@ public class GameController : MonoBehaviour
 		if (this.specialShowVersion)
 		{
 			this.sessionDataBig.finishedTutorial = true;
+		}
+		if (this.usingGalaxy && !this.sessionDataBig.spawnedGalaxyManager)
+		{
+			global::UnityEngine.Object.Instantiate<GalaxyManager>(this.galaxyManagerPrefab);
+			this.sessionDataBig.spawnedGalaxyManager = true;
 		}
 		if (this.freeVersion)
 		{
@@ -1774,6 +1787,17 @@ public class GameController : MonoBehaviour
 						try
 						{
 							this.JoinLobbyAtStart(commandLineArgs[i + 1]);
+						}
+						catch
+						{
+						}
+						break;
+					}
+					if (commandLineArgs[i].Contains("lobby_"))
+					{
+						try
+						{
+							this.JoinLobbyAtStartGalaxy(commandLineArgs[i]);
 						}
 						catch
 						{
@@ -3611,6 +3635,33 @@ public class GameController : MonoBehaviour
 			this.loadLevel.QuitToMainMenu("InvitedToMatch");
 			this.gettingInvitedToGame = false;
 		}
+	}
+
+	private void JoinLobbyAtStartGalaxy(string myLobbyString)
+	{
+		myLobbyString = myLobbyString.Remove(0, 6);
+		Debug.Log("JoinLobbyAtStartGalaxy: " + myLobbyString);
+		base.StartCoroutine(this.JoinLobbyAtStartGalaxy2(myLobbyString));
+	}
+
+	private IEnumerator JoinLobbyAtStartGalaxy2(string myLobbyString)
+	{
+		while (!this.menuGUI.onMenu)
+		{
+			yield return null;
+		}
+		Debug.Log("JoinLobbyAtStartGalaxy2: " + myLobbyString);
+		ulong lmyMatchID = ulong.Parse(myLobbyString);
+		this.inviteLobbyGalaxy = lmyMatchID;
+		for (int i = 0; i < 2; i++)
+		{
+			yield return null;
+		}
+		this.gettingInvitedToGame = true;
+		this.sessionDataBig.inviteLobby = this.inviteLobbyGalaxy;
+		this.loadLevel.QuitToMainMenu("InvitedToMatchGalaxy");
+		this.gettingInvitedToGame = false;
+		yield break;
 	}
 
 	public T Choose<T>(T a, T b, params T[] p)

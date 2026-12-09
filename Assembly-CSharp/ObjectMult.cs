@@ -9119,7 +9119,27 @@ public class ObjectMult : ObjectMultPlayfield
 		case "/invite":
 			if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && SteamManager.Initialized)
 			{
-				SteamFriends.ActivateGameOverlay("LobbyInvite");
+				if (this.gc.usingGalaxy)
+				{
+					for (int j = 0; j < SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagAll); j++)
+					{
+						string friendPersonaName = SteamFriends.GetFriendPersonaName(SteamFriends.GetFriendByIndex(j, EFriendFlags.k_EFriendFlagAll));
+						string text2 = text;
+						text = string.Concat(new object[]
+						{
+							text2,
+							j + 1,
+							". ",
+							friendPersonaName,
+							" "
+						});
+					}
+					text = text + "\n* " + this.gc.nameDB.GetName("WhichPlayerInvite", "Interface");
+				}
+				else
+				{
+					SteamFriends.ActivateGameOverlay("LobbyInvite");
+				}
 			}
 			break;
 		case "/cheat":
@@ -9132,14 +9152,14 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				text += this.gc.nameDB.GetName("WhichPlayerKick", "Interface");
 				bool flag = false;
-				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
-					Agent agent = this.gc.playerAgentList[j];
+					Agent agent = this.gc.playerAgentList[k];
 					if (agent != this.agent.gc.playerAgent)
 					{
 						flag = true;
-						string chatPlayerColor3 = this.GetChatPlayerColor(this.gc.playerAgentList[j].playerColor);
-						if (j > 0)
+						string chatPlayerColor3 = this.GetChatPlayerColor(this.gc.playerAgentList[k].playerColor);
+						if (k > 0)
 						{
 							text += "\n";
 						}
@@ -9150,14 +9170,14 @@ public class ObjectMult : ObjectMultPlayfield
 							"<color=",
 							chatPlayerColor3,
 							">",
-							this.gc.playerAgentList[j].playerColor,
+							this.gc.playerAgentList[k].playerColor,
 							". ",
-							this.gc.playerAgentList[j].playerUniqueID,
+							this.gc.playerAgentList[k].playerUniqueID,
 							"</color>"
 						});
-						if (this.gc.playerAgentList[j].agentRealName != "E_" && this.gc.playerAgentList[j].agentRealName != string.Empty && this.gc.playerAgentList[j].agentRealName != null)
+						if (this.gc.playerAgentList[k].agentRealName != "E_" && this.gc.playerAgentList[k].agentRealName != string.Empty && this.gc.playerAgentList[k].agentRealName != null)
 						{
-							text = text + " (" + this.gc.playerAgentList[j].agentRealName + ")";
+							text = text + " (" + this.gc.playerAgentList[k].agentRealName + ")";
 						}
 					}
 				}
@@ -9184,14 +9204,14 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				text += this.gc.nameDB.GetName("WhichPlayerBan", "Interface");
 				bool flag2 = false;
-				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 				{
-					Agent agent2 = this.gc.playerAgentList[k];
+					Agent agent2 = this.gc.playerAgentList[l];
 					if (agent2 != this.agent.gc.playerAgent)
 					{
 						flag2 = true;
-						string chatPlayerColor4 = this.GetChatPlayerColor(this.gc.playerAgentList[k].playerColor);
-						if (k > 0)
+						string chatPlayerColor4 = this.GetChatPlayerColor(this.gc.playerAgentList[l].playerColor);
+						if (l > 0)
 						{
 							text += "\n";
 						}
@@ -9202,14 +9222,14 @@ public class ObjectMult : ObjectMultPlayfield
 							"<color=",
 							chatPlayerColor4,
 							">",
-							this.gc.playerAgentList[k].playerColor,
+							this.gc.playerAgentList[l].playerColor,
 							". ",
-							this.gc.playerAgentList[k].playerUniqueID,
+							this.gc.playerAgentList[l].playerUniqueID,
 							"</color>"
 						});
-						if (this.gc.playerAgentList[k].agentRealName != "E_" && this.gc.playerAgentList[k].agentRealName != string.Empty && this.gc.playerAgentList[k].agentRealName != null)
+						if (this.gc.playerAgentList[l].agentRealName != "E_" && this.gc.playerAgentList[l].agentRealName != string.Empty && this.gc.playerAgentList[l].agentRealName != null)
 						{
-							text = text + " (" + this.gc.playerAgentList[k].agentRealName + ")";
+							text = text + " (" + this.gc.playerAgentList[l].agentRealName + ")";
 						}
 					}
 				}
@@ -9254,15 +9274,48 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.KickPlayer(myMessage, true);
 		}
+		else if (myMessage.Contains("/invite ") && this.gc.usingGalaxy)
+		{
+			bool flag3 = false;
+			for (int m = 0; m < SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagAll); m++)
+			{
+				string friendPersonaName2 = SteamFriends.GetFriendPersonaName(SteamFriends.GetFriendByIndex(m, EFriendFlags.k_EFriendFlagAll));
+				if (myMessage.ToLower().Contains(friendPersonaName2.ToLower()))
+				{
+					CSteamID friendByIndex = SteamFriends.GetFriendByIndex(m, EFriendFlags.k_EFriendFlagAll);
+					string text4 = "lobby_" + this.gc.networkManagerExtra.myLobby.ToString();
+					SteamFriends.InviteUserToGame(friendByIndex, text4);
+					flag3 = true;
+					Debug.Log("Invite: " + friendPersonaName2 + " - " + text4);
+					break;
+				}
+			}
+			if (!flag3)
+			{
+				try
+				{
+					string[] array = new string[] { " " };
+					string[] array2 = myMessage.Split(array, 2, StringSplitOptions.RemoveEmptyEntries);
+					int num2 = int.Parse(array2[1]) - 1;
+					CSteamID friendByIndex2 = SteamFriends.GetFriendByIndex(num2, EFriendFlags.k_EFriendFlagAll);
+					string text5 = "lobby_" + this.gc.networkManagerExtra.myLobby.ToString();
+					SteamFriends.InviteUserToGame(friendByIndex2, text5);
+					Debug.Log("Invite: " + SteamFriends.GetFriendPersonaName(SteamFriends.GetFriendByIndex(num2, EFriendFlags.k_EFriendFlagAll)) + " - " + text5);
+				}
+				catch
+				{
+				}
+			}
+		}
 		if (text != string.Empty)
 		{
-			bool flag3 = true;
+			bool flag4 = true;
 			if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
 			{
-				flag3 = false;
+				flag4 = false;
 			}
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatCommand");
-			this.gc.chatLog.AddChatlogText(text, flag3);
+			this.gc.chatLog.AddChatlogText(text, flag4);
 		}
 	}
 

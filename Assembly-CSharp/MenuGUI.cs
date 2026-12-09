@@ -1892,6 +1892,22 @@ public class MenuGUI : MonoBehaviour
 					this.PressedJoinMatchSteam(inviteLobby, lobbyData3, lobbyData4);
 				}
 			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "InvitedToMatchGalaxy")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
+				this.OpenMultiplayerJoin();
+				if (this.gc.consoleVersion)
+				{
+					string lobbyData5 = this.gc.consoleFunctions.GetLobbyData(-99, "password");
+					string lobbyData6 = this.gc.consoleFunctions.GetLobbyData(-99, "version");
+					this.PressedJoinMatchConsole(-99, lobbyData5, lobbyData6);
+				}
+				else
+				{
+					base.StartCoroutine(this.JoinMatchGalaxyInvite());
+				}
+			}
 			if (!this.gc.loadLevel.quittingToMainMenu)
 			{
 				this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
@@ -1941,6 +1957,34 @@ public class MenuGUI : MonoBehaviour
 		catch
 		{
 		}
+	}
+
+	private IEnumerator JoinMatchGalaxyInvite()
+	{
+		ulong mySteamID = this.gc.sessionDataBig.inviteLobby;
+		bool canConnect = false;
+		int numTries = 0;
+		while (!canConnect && numTries < 50)
+		{
+			try
+			{
+				this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password");
+				canConnect = true;
+			}
+			catch
+			{
+			}
+			yield return new WaitForSeconds(0.1f);
+			numTries++;
+		}
+		if (canConnect)
+		{
+			string lobbyData = this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password");
+			string lobbyData2 = this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "version");
+			this.gc.sessionDataBig.inviteLobby = 0UL;
+			this.PressedJoinMatchSteam(mySteamID, lobbyData, lobbyData2);
+		}
+		yield break;
 	}
 
 	public void CloseMainMenu()
@@ -2861,6 +2905,11 @@ public class MenuGUI : MonoBehaviour
 			this.SetRegionText();
 			this.multiplayerJoinContent.transform.Find("FilterButton").gameObject.SetActive(false);
 		}
+		else if (this.gc.usingGalaxy)
+		{
+			this.multFilter = this.gc.sessionDataBig.multFilter;
+			this.SetFilterText();
+		}
 		else
 		{
 			this.multFilter = this.gc.sessionDataBig.multFilter;
@@ -2888,6 +2937,15 @@ public class MenuGUI : MonoBehaviour
 			rectTransform = this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>();
 			rectTransform.localPosition = new Vector3(rectTransform.localPosition.x, 120f, rectTransform.localPosition.z);
 		}
+		else if (this.gc.usingGalaxy)
+		{
+			this.curSelected = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<Selectable>();
+			this.multiplayerJoinContent.transform.Find("RegionButton").gameObject.SetActive(false);
+			Vector3 localPosition = this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<RectTransform>().localPosition;
+			this.multiplayerJoinContent.transform.Find("FilterButton").GetComponent<RectTransform>().localPosition = new Vector3(localPosition.x, 220f, localPosition.z);
+			Vector3 localPosition2 = this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>().localPosition;
+			this.multiplayerJoinContent.transform.Find("RefreshGamesButton").GetComponent<RectTransform>().localPosition = new Vector3(localPosition2.x, 140f, localPosition2.z);
+		}
 		else
 		{
 			this.curSelected = this.multiplayerJoinContent.transform.Find("RegionButton").GetComponent<Selectable>();
@@ -2899,7 +2957,14 @@ public class MenuGUI : MonoBehaviour
 		transform.Find("HostNameHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("HostNameHeading", "Interface");
 		transform.Find("LevelNameHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("LevelNameHeading", "Interface");
 		transform.Find("MutatorsHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("Mutators", "Interface");
-		transform.Find("VersionNumHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
+		if (this.gc.usingGalaxy)
+		{
+			transform.Find("VersionNumHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PingNumHeading", "Interface");
+		}
+		else
+		{
+			transform.Find("VersionNumHeading").transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("VersionNumHeading", "Interface");
+		}
 		base.StartCoroutine(this.SetGameBrowserHeadingsSize(transform));
 		this.RefreshMatches();
 		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.sessionDataBig.usingSteam)
@@ -3121,8 +3186,16 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		string lobbyData7 = this.gc.steamGog.GetLobbyData(myMatch, "version");
-		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7);
+		string text3 = string.Empty;
+		if (this.gc.usingGalaxy)
+		{
+			text3 = this.gc.steamGog.GetPingWith(myMatch).ToString();
+		}
+		else
+		{
+			text3 = this.gc.steamGog.GetLobbyData(myMatch, "version");
+		}
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, text3);
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -6900,6 +6973,10 @@ public class MenuGUI : MonoBehaviour
 		if (this.multFilter == "None" || this.multFilter == "Mutators")
 		{
 			component.text = this.gc.nameDB.GetName(this.multFilter, "Interface");
+		}
+		else if (this.multFilter == "VersionNum" && this.gc.usingGalaxy)
+		{
+			component.text = this.gc.nameDB.GetName("PingNumHeading", "Interface");
 		}
 		else
 		{
@@ -12297,6 +12374,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				text = "FilterButton";
 			}
+			else if (this.gc.usingGalaxy)
+			{
+				text = "FilterButton";
+			}
 			else
 			{
 				text = "RegionButton";
@@ -13297,6 +13378,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				text = "GoBackButtonMultiplayerJoin";
 			}
+			else if (this.gc.usingGalaxy)
+			{
+				text = "GoBackButtonMultiplayerJoin";
+			}
 			else
 			{
 				text = "RegionButton";
@@ -13981,7 +14066,7 @@ public class MenuGUI : MonoBehaviour
 					}
 					else
 					{
-						text = "FilterButton";
+						text = "RefreshGamesButton";
 					}
 				}
 				else

@@ -422,6 +422,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool playedLogoMenuAnimation;
 
+	public bool spawnedGalaxyManager;
+
 	public bool demoAllMusic;
 
 	public SaveCharacterData[] homeBaseCustomCharacter;

@@ -7,8 +7,6 @@ public class SteamGog : MonoBehaviour
 {
 	public GameController gc;
 
-	public bool usingGalaxy;
-
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -16,7 +14,7 @@ public class SteamGog : MonoBehaviour
 
 	public bool Initialized()
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			return GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().SignedIn();
 		}
@@ -25,7 +23,7 @@ public class SteamGog : MonoBehaviour
 
 	public string GetPersonaName()
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			return GalaxyInstance.Friends().GetPersonaName();
 		}
@@ -38,9 +36,8 @@ public class SteamGog : MonoBehaviour
 
 	public void CreateLobby(int maxMembers)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
-			Debug.LogError("CREATELOBBY");
 			try
 			{
 				GalaxyInstance.Matchmaking().CreateLobby(LobbyType.LOBBY_TYPE_PUBLIC, (uint)maxMembers, true, LobbyTopologyType.LOBBY_TOPOLOGY_TYPE_STAR);
@@ -59,9 +56,8 @@ public class SteamGog : MonoBehaviour
 
 	public void SetLobbyData(ulong id, string key, string val)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
-			Debug.LogError("SET: " + id);
 			if (id != 0UL)
 			{
 				GalaxyInstance.Matchmaking().SetLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id), key, val);
@@ -76,7 +72,7 @@ public class SteamGog : MonoBehaviour
 
 	public string GetLobbyData(ulong id, string key)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			return GalaxyInstance.Matchmaking().GetLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id), key);
 		}
@@ -89,7 +85,7 @@ public class SteamGog : MonoBehaviour
 
 	public ulong GetLobbyByIndex(int indexNum)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			return GalaxyInstance.Matchmaking().GetLobbyByIndex((uint)indexNum).GetRealID();
 		}
@@ -102,7 +98,7 @@ public class SteamGog : MonoBehaviour
 
 	public ulong RequestLobbyData(ulong id)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			GalaxyInstance.Matchmaking().RequestLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
 			return 0UL;
@@ -116,7 +112,7 @@ public class SteamGog : MonoBehaviour
 
 	public void LeaveLobby(ulong id)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			GalaxyInstance.Matchmaking().LeaveLobby(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
 			return;
@@ -129,7 +125,7 @@ public class SteamGog : MonoBehaviour
 
 	public void RequestLobbyList()
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy)
 		{
 			GalaxyInstance.Matchmaking().RequestLobbyList();
 			return;
@@ -142,7 +138,7 @@ public class SteamGog : MonoBehaviour
 
 	public string GetCurrentGameLanguage()
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			return GalaxyInstance.Apps().GetCurrentGameLanguage();
 		}
@@ -155,7 +151,7 @@ public class SteamGog : MonoBehaviour
 
 	public ulong GetID()
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			return GalaxyInstance.User().GetGalaxyID().GetRealID();
 		}
@@ -168,7 +164,7 @@ public class SteamGog : MonoBehaviour
 
 	public void SetAchievement(string achievementName)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			GalaxyInstance.Stats().SetAchievement(achievementName);
 			return;
@@ -181,7 +177,7 @@ public class SteamGog : MonoBehaviour
 
 	public void ClearAchievement(string achievementName)
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			GalaxyInstance.Stats().ClearAchievement(achievementName);
 			return;
@@ -194,7 +190,7 @@ public class SteamGog : MonoBehaviour
 
 	public void StoreStats()
 	{
-		if (this.usingGalaxy)
+		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
 			GalaxyInstance.Stats().StoreStatsAndAchievements();
 			return;

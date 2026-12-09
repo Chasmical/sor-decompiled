@@ -76,6 +76,7 @@ public class GalaxyManager : MonoBehaviour
 
 	private void OnDisable()
 	{
+		Debug.LogError("DISABLE GALAXYMANAGER");
 		this.Callback_encryptedAppTicketResponse.Unregister();
 		this.ListenersDispose();
 	}
@@ -109,7 +110,7 @@ public class GalaxyManager : MonoBehaviour
 		{
 			this.lobbyDataListener = new GalaxyManager.LobbyDataListener();
 		}
-		Debug.LogError("CALLBACK");
+		Debug.Log("ListenersInit");
 		this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
 	}
 
@@ -160,14 +161,9 @@ public class GalaxyManager : MonoBehaviour
 		{
 			if (SteamManager.Initialized && !this.testVersion)
 			{
-				Debug.LogError("USINGSTEAM");
+				Debug.Log("Steam Galaxy Sign In");
 				SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
 				this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
-			}
-			else
-			{
-				GalaxyInstance.User().SignInGalaxy();
-				base.StartCoroutine(this.TestGalaxySignedIn());
 			}
 		}
 		catch (GalaxyInstance.Error error)
@@ -208,7 +204,7 @@ public class GalaxyManager : MonoBehaviour
 	private IEnumerator Testt()
 	{
 		yield return new WaitForSeconds(1f);
-		Debug.LogError("RESPONSE2: " + GalaxyInstance.User().IsLoggedOn());
+		Debug.Log("OnEncryptedAppTicketResponse 2: " + GalaxyInstance.User().IsLoggedOn());
 		yield break;
 	}
 
@@ -260,9 +256,9 @@ public class GalaxyManager : MonoBehaviour
 			return;
 		}
 		GalaxyInstance.User().SignInSteam(array, num, personaName);
-		Debug.LogError(string.Concat(new object[]
+		Debug.Log(string.Concat(new object[]
 		{
-			"RESPONSE: ",
+			"OnEncryptedAppTicketResponse: ",
 			GalaxyInstance.User().IsLoggedOn(),
 			" -  - ",
 			pCallback.m_eResult,
@@ -378,7 +374,7 @@ public class GalaxyManager : MonoBehaviour
 	{
 		public override void OnLobbyCreated(GalaxyID lobbyID, LobbyCreateResult _result)
 		{
-			Debug.LogError(string.Concat(new object[] { "OnLobbyCreated ", lobbyID, " - ", _result }));
+			Debug.Log(string.Concat(new object[] { "OnLobbyCreated ", lobbyID, " - ", _result }));
 			if (_result != LobbyCreateResult.LOBBY_CREATE_RESULT_SUCCESS)
 			{
 				if (_result == LobbyCreateResult.LOBBY_CREATE_RESULT_ERROR)
@@ -406,6 +402,7 @@ public class GalaxyManager : MonoBehaviour
 			{
 				Debug.LogWarning("OnLobbyList failure reason: " + result);
 			}
+			GameController.gameController.networkManagerExtra.OnGetLobbiesListGog(count);
 		}
 	}
 

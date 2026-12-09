@@ -156,7 +156,8 @@ namespace Google2u
 			"CommunityManagers", "SoundWhenUnfocusedButton", "SoundWhenUnfocusedButton_Instr", "CreateCharacter", "ProfanityFilterButton", "ProfanityFilterButton_Instr", "AdministerBloodBag", "UseBloodBag", "RewardConfigs", "TraitConfigs",
 			"MutatorConfigs", "RewardConfigsInstr", "TraitConfigsInstr", "MutatorConfigsInstr", "SaveConfigButton", "LoadConfigButton", "DeleteConfigButton", "ReallyDeleteConfigButton", "EnterFileName", "ConfigNum",
 			"MultMsg_LoadedNewChallenges", "Add", "VerbBodySwapper", "VerbWalkieTalkie", "EndLevelTimerButton", "EndLevelTimerButton_Instr", "FontSelectionButton", "FontSelectionButton_Instr", "NormalFont", "AlternateFont",
-			"FollowersLeaveWeaponsBehind", "CantTeleportWhileIncapacitated", "DestroyItem", "ClickToDestroy", "MultMsg_CompletedBigQuest", "MultMsg_FailedBigQuest", "Opening", "BuyRound"
+			"FollowersLeaveWeaponsBehind", "CantTeleportWhileIncapacitated", "DestroyItem", "ClickToDestroy", "MultMsg_CompletedBigQuest", "MultMsg_FailedBigQuest", "Opening", "BuyRound", "WhichPlayerInvite", "PingNumHeading",
+			"fsdfsd"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1716,7 +1717,10 @@ namespace Google2u
 			MultMsg_CompletedBigQuest,
 			MultMsg_FailedBigQuest,
 			Opening,
-			BuyRound
+			BuyRound,
+			WhichPlayerInvite,
+			PingNumHeading,
+			fsdfsd
 		}
 	}
 }

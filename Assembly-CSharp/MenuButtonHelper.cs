@@ -241,7 +241,14 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		}
 		else if (this.gc.sessionDataBig.usingSteam)
 		{
-			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
+			if (this.gc.usingGalaxy)
+			{
+				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, this.gc.steamGog.GetLobbyData(this.myMatchSteam, "version"));
+			}
+			else
+			{
+				this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
+			}
 		}
 		else
 		{
