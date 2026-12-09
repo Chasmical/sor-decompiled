@@ -1715,9 +1715,9 @@ public class ScrollingMenu : MonoBehaviour
 	{
 		if (this.gc.sessionDataBig.dailyRun)
 		{
-			return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && this.CanHaveTrait(myTrait);
+			return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && this.CanHaveTrait(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.upgrade);
 		}
-		return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && (myTrait.unlocked || myTrait.unavailable) && !myTrait.notActive && (this.CanHaveTrait(myTrait) || myTrait.unavailable);
+		return !this.smallTraitList.Contains(myTrait) && !this.agent.statusEffects.hasTrait(myTrait.unlockName) && (myTrait.unlocked || myTrait.unavailable) && (!myTrait.notActive && (this.CanHaveTrait(myTrait) || myTrait.unavailable)) && !this.agent.statusEffects.hasTrait(myTrait.upgrade);
 	}
 
 	public void SetupChallenges(ButtonHelper myButtonHelper, Unlock myUnlock)
@@ -2072,8 +2072,18 @@ public class ScrollingMenu : MonoBehaviour
 	public void SetupUpgradeTraits(ButtonHelper myButtonHelper, Unlock myUnlock)
 	{
 		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
-		int num = Mathf.Abs(myUnlock.cost3 * this.upgradeTraitAdjust);
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + num;
+		Unlock unlock = this.gc.unlocks.GetUnlock(myUnlock.upgrade, "Trait");
+		int num;
+		if (unlock != null)
+		{
+			num = unlock.cost3;
+		}
+		else
+		{
+			num = myUnlock.cost3;
+		}
+		int num2 = Mathf.Abs(num * this.upgradeTraitAdjust);
+		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num2;
 		myButtonHelper.scrollingHighlighted = false;
 		myButtonHelper.scrollingHighlighted2 = false;
 		myButtonHelper.scrollingHighlighted3 = false;
@@ -2089,7 +2099,7 @@ public class ScrollingMenu : MonoBehaviour
 	{
 		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
 		int num = Mathf.Abs(myUnlock.cost3 * this.removeTraitAdjust);
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + num;
+		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num;
 		myButtonHelper.scrollingHighlighted = false;
 		myButtonHelper.scrollingHighlighted2 = false;
 		myButtonHelper.scrollingHighlighted3 = false;
@@ -2105,7 +2115,7 @@ public class ScrollingMenu : MonoBehaviour
 	{
 		myButtonHelper.scrollingButtonType = myUnlock.unlockName;
 		int num = Mathf.Abs(myUnlock.cost3 * this.changeTraitRandomAdjust);
-		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + num;
+		myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " | $" + num;
 		myButtonHelper.scrollingHighlighted = false;
 		myButtonHelper.scrollingHighlighted2 = false;
 		myButtonHelper.scrollingHighlighted3 = false;
@@ -3030,7 +3040,17 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				if (this.menuType == "UpgradeTrait")
 				{
-					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.upgradeTraitAdjust)))
+					Unlock unlock2 = this.gc.unlocks.GetUnlock(myButton.scrollingButtonUnlock.upgrade, "Trait");
+					int num7;
+					if (unlock2 != null)
+					{
+						num7 = unlock2.cost3;
+					}
+					else
+					{
+						num7 = myButton.scrollingButtonUnlock.cost3;
+					}
+					if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(num7 * this.upgradeTraitAdjust)))
 					{
 						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
 						this.agent.statusEffects.AddTrait(myButton.scrollingButtonUnlock.upgrade);
@@ -3063,10 +3083,10 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
 						{
-							Unlock unlock2 = this.gc.sessionDataBig.unlocks[j];
-							if (unlock2.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock2.unlockName))
+							Unlock unlock3 = this.gc.sessionDataBig.unlocks[j];
+							if (unlock3.isUpgrade && myButton.scrollingButtonUnlock.isUpgrade && !this.agent.statusEffects.hasTrait(unlock3.unlockName))
 							{
-								list.Add(unlock2);
+								list.Add(unlock3);
 							}
 						}
 					}
@@ -3074,10 +3094,10 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						for (int k = 0; k < this.gc.sessionDataBig.traitUnlocksCharacterCreation.Count; k++)
 						{
-							Unlock unlock3 = this.gc.sessionDataBig.traitUnlocksCharacterCreation[k];
-							if (unlock3.cost3 == myButton.scrollingButtonUnlock.cost3 && !this.agent.statusEffects.hasTrait(unlock3.unlockName))
+							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocksCharacterCreation[k];
+							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && unlock4.recommendations.Count == 0)
 							{
-								list.Add(unlock3);
+								list.Add(unlock4);
 							}
 						}
 					}
@@ -3085,10 +3105,10 @@ public class ScrollingMenu : MonoBehaviour
 					{
 						for (int l = 0; l < this.gc.sessionDataBig.traitUnlocks.Count; l++)
 						{
-							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocks[l];
-							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && !this.agent.statusEffects.hasTrait(unlock4.unlockName))
+							Unlock unlock5 = this.gc.sessionDataBig.traitUnlocks[l];
+							if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5))
 							{
-								list.Add(unlock4);
+								list.Add(unlock5);
 							}
 						}
 					}
@@ -3099,10 +3119,10 @@ public class ScrollingMenu : MonoBehaviour
 					}
 					else if (this.agent.interactionHelper.interactionObjectReal.moneySuccess(Mathf.Abs(myButton.scrollingButtonUnlock.cost3 * this.changeTraitRandomAdjust)))
 					{
-						Unlock unlock5 = list[global::UnityEngine.Random.Range(0, list.Count)];
+						Unlock unlock6 = list[global::UnityEngine.Random.Range(0, list.Count)];
 						this.agent.statusEffects.RemoveTrait(myButton.scrollingButtonUnlock.unlockName);
-						this.agent.statusEffects.AddTrait(unlock5.unlockName);
-						Debug.Log("ChangeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + unlock5.unlockName);
+						this.agent.statusEffects.AddTrait(unlock6.unlockName);
+						Debug.Log("ChangeTrait: " + myButton.scrollingButtonUnlock.unlockName + " - " + unlock6.unlockName);
 						this.gc.audioHandler.Play(this.agent, "AddTrait");
 						this.agent.mainGUI.HideScrollingMenuPersonal();
 					}

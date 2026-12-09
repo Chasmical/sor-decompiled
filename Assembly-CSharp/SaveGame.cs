@@ -111,6 +111,13 @@ public class SaveGame : MonoBehaviour
 		invItem.canHaveStartingOwner = myItem.canHaveStartingOwner;
 		invItem.stealable = myItem.stealable;
 		invItem.treasureVal = myItem.treasureVal;
+		try
+		{
+			invItem.canHaveExtraAmmo = myItem.canHaveExtraAmmo;
+		}
+		catch
+		{
+		}
 		invItem.used = myItem.used;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.noSoundOnAgentHit = myItem.noSoundOnAgentHit;
@@ -266,6 +273,13 @@ public class SaveGame : MonoBehaviour
 		invItemLight.canHaveStartingOwner = myItem.canHaveStartingOwner;
 		invItemLight.stealable = myItem.stealable;
 		invItemLight.treasureVal = myItem.treasureVal;
+		try
+		{
+			invItemLight.canHaveExtraAmmo = myItem.canHaveExtraAmmo;
+		}
+		catch
+		{
+		}
 		invItemLight.used = myItem.used;
 		invItemLight.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItemLight.noSoundOnAgentHit = myItem.noSoundOnAgentHit;

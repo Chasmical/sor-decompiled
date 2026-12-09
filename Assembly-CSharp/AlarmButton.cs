@@ -92,7 +92,7 @@ public class AlarmButton : ObjectReal
 		if (!base.isBroken())
 		{
 			this.lastHitByAgent = this.interactingAgent;
-			if (agent.upperCrusty || !this.hackable)
+			if (agent.upperCrusty || this.hacked)
 			{
 				this.ToggleSwitch(this.interactingAgent, null);
 			}
@@ -372,12 +372,12 @@ public class AlarmButton : ObjectReal
 					}
 				}
 			}
-			if (!this.gc.lockdown)
-			{
-				this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
-			}
 			if (!this.noLockdown && this.gc.levelFeeling != "WarZone" && this.gc.levelFeeling != "Ooze" && this.gc.levelFeeling != "Riot")
 			{
+				if (!this.gc.lockdown)
+				{
+					this.gc.audioHandler.Play(this.gc.playerAgent, "LockdownWallUp");
+				}
 				for (int j = 0; j < this.gc.lockdownWallList.Count; j++)
 				{
 					LockdownWall lockdownWall = this.gc.lockdownWallList[j];

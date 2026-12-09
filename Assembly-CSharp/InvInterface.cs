@@ -421,6 +421,7 @@ public class InvInterface : MonoBehaviour
 		this.selectionBoxCharSelectAnimator = this.selectionBoxCharSelect.GetComponent<Animator>();
 		this.interfaceTarget = this.gc.mainGUI.transform.Find("InterfaceTarget").GetComponent<InterfaceTarget>();
 		this.tooltipWorldSpace = this.worldSpaceGUI.transform.Find("Scaler").transform.Find("Tooltip").gameObject;
+		this.tooltipWorldSpace.GetComponent<Canvas>().enabled = true;
 		this.draggedInvItem = null;
 		this.thrownItem = null;
 		if (this.mainGUI.agent.controllerType != "Keyboard")

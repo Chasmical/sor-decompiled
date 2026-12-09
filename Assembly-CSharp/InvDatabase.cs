@@ -1990,6 +1990,18 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.gc.mainGUI.invInterface.DirtySlots();
 		}
+		if (item.canHaveExtraAmmo && this.agent != null)
+		{
+			if (this.agent.statusEffects.hasTrait("MoreAmmoInDroppedWeapons2"))
+			{
+				item.invItemCount = Mathf.Clamp(item.invItemCount + (int)((float)item.maxAmmo / 1.5f), 0, item.maxAmmo);
+			}
+			else if (this.agent.statusEffects.hasTrait("MoreAmmoInDroppedWeapons"))
+			{
+				item.invItemCount = Mathf.Clamp(item.invItemCount + item.maxAmmo / 3, 0, item.maxAmmo);
+			}
+			item.canHaveExtraAmmo = false;
+		}
 		bool flag = false;
 		bool flag2 = false;
 		if ((item.stackable || item.stackableContents) && (!this.isSpecialInventory || !item.nonStackableInShop))

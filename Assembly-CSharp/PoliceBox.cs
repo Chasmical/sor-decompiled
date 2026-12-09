@@ -25,13 +25,13 @@ public class PoliceBox : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.hackedParameters = false;
 	}
 
 	protected override void Awake()
 	{
 		base.Awake();
 		this.SetVars();
-		this.hackedParameters = false;
 	}
 
 	public override void RecycleAwake()

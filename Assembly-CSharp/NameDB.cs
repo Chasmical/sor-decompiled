@@ -655,7 +655,7 @@ public class NameDB : MonoBehaviour
 
 	public string ChineseOnlyStatusEffect(string myName)
 	{
-		if (myName == "FleshFeast" || myName == "Zombify" || myName == "Bloodlust" || myName == "Bloodlust2" || myName == "Addict" || myName == "Withdrawal" || myName == "Nicotine" || myName == "AboveTheLaw" || myName == "CannibalizeRestoresHealth")
+		if (myName == "FleshFeast" || myName == "FleshFeast2" || myName == "Zombify" || myName == "Bloodlust" || myName == "Bloodlust2" || myName == "Addict" || myName == "Withdrawal" || myName == "Nicotine" || myName == "AboveTheLaw" || myName == "CannibalizeRestoresHealth")
 		{
 			return myName + "_Chinese";
 		}

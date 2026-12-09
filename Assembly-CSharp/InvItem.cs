@@ -185,6 +185,8 @@ public class InvItem : IComparable<InvItem>
 
 	public int treasureVal;
 
+	public bool canHaveExtraAmmo;
+
 	public bool identifiedContents;
 
 	public bool cantDrop;

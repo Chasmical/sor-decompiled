@@ -1516,7 +1516,7 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 		}
-		if (this.agent.agentName == "Bartender" && (otherAgent.agentName == "Gorilla" || otherAgent.agentName == "ShapeShifter" || otherAgent.agentName == "WerewolfB" || otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
+		if (this.agent.agentName == "Bartender" && (otherAgent.statusEffects.hasTrait("Unlikeable") || otherAgent.statusEffects.hasTrait("Naked")) && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.statusEffects.hasTrait("Likeable2") && !otherAgent.transforming && !otherAgent.objectMultExtra.notReadyToEnterLevel && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
@@ -1666,9 +1666,7 @@ public class Relationships : MonoBehaviour
 		if (this.agent.agentName == "Scientist" && otherAgent.statusEffects.hasTrait("HatesScientist") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 		{
 			this.SetRelInitial(otherAgent, "Hateful");
-			otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 			this.SetRelHate(otherAgent, 5);
-			otherAgent.relationships.SetRelHate(this.agent, 5);
 		}
 		if (this.agent.agentName == "Gorilla")
 		{
@@ -1680,9 +1678,7 @@ public class Relationships : MonoBehaviour
 			if (otherAgent.statusEffects.hasTrait("HatesGorilla") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
-				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 				this.SetRelHate(otherAgent, 5);
-				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
 		if (this.agent.agentName == "Vampire" && otherAgent.agentName == "WerewolfB" && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
@@ -1760,9 +1756,7 @@ public class Relationships : MonoBehaviour
 					else
 					{
 						this.SetRelInitial(otherAgent, "Hateful");
-						otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 						this.SetRelHate(otherAgent, 5);
-						otherAgent.relationships.SetRelHate(this.agent, 5);
 					}
 				}
 			}
@@ -1789,9 +1783,7 @@ public class Relationships : MonoBehaviour
 					else
 					{
 						this.SetRelInitial(otherAgent, "Hateful");
-						otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 						this.SetRelHate(otherAgent, 5);
-						otherAgent.relationships.SetRelHate(this.agent, 5);
 					}
 				}
 			}

@@ -2266,34 +2266,41 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			flag = false;
 		}
-		if (flag)
+		try
 		{
-			if (this.mainGUI.invInterface.cursorTextString.text == this.objectName)
+			if (flag)
 			{
-				this.mainGUI.invInterface.cursorTextString.text = string.Empty;
-				this.mainGUI.invInterface.HideCursorText();
-			}
-			else if (this.isObjectReal)
-			{
-				if (this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectReal.objectRealRealName))
+				if (this.mainGUI.invInterface.cursorTextString.text == this.objectName)
+				{
+					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
+					this.mainGUI.invInterface.HideCursorText();
+				}
+				else if (this.isObjectReal)
+				{
+					if (this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectReal.objectRealRealName))
+					{
+						this.mainGUI.invInterface.cursorTextString.text = string.Empty;
+						this.mainGUI.invInterface.HideCursorText();
+					}
+				}
+				else if (this.isAgent)
+				{
+					if (this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectAgent.agentRealName))
+					{
+						this.mainGUI.invInterface.cursorTextString.text = string.Empty;
+						this.mainGUI.invInterface.HideCursorText();
+					}
+				}
+				else if (this.isItem && this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectItem.invItem.invItemRealName))
 				{
 					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
 					this.mainGUI.invInterface.HideCursorText();
 				}
 			}
-			else if (this.isAgent)
-			{
-				if (this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectAgent.agentRealName))
-				{
-					this.mainGUI.invInterface.cursorTextString.text = string.Empty;
-					this.mainGUI.invInterface.HideCursorText();
-				}
-			}
-			else if (this.isItem && this.mainGUI.invInterface.cursorTextString.text.Contains(this.playfieldObjectItem.invItem.invItemRealName))
-			{
-				this.mainGUI.invInterface.cursorTextString.text = string.Empty;
-				this.mainGUI.invInterface.HideCursorText();
-			}
+		}
+		catch
+		{
+			Debug.LogError("Destroy Item CanDoInterfaceStuff Error: " + this);
 		}
 		this.timeCountdownClock = -1;
 		if (this.isNoise)
@@ -2571,7 +2578,16 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					else
 					{
-						this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
+						try
+						{
+							if (this.gc.networkManagerExtra.verifiedList[agent.playerColor - 1])
+							{
+								this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", agent.playerUniqueID, agent.playerColor + string.Empty);
+							}
+						}
+						catch
+						{
+						}
 					}
 				}
 				if (agent.isPlayer != 0)

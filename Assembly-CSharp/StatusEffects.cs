@@ -1888,16 +1888,9 @@ public class StatusEffects : MonoBehaviour
 				{
 					if (invItem3.invItemName != null && invItem3.doSpill && (!(invItem3.invItemName == "SlaveHelmet") || !this.slaveHelmetGonnaBlow))
 					{
-						if (invItem3.itemType == "WeaponProjectile" && !invItem3.noRefills && this.agent.justHitByAgent2 != null)
+						if (invItem3.itemType == "WeaponProjectile" && !invItem3.noRefills)
 						{
-							if (this.agent.justHitByAgent2.statusEffects.hasTrait("MoreAmmoInDroppedWeapons2"))
-							{
-								invItem3.invItemCount += Mathf.Clamp((int)((float)invItem3.maxAmmo / 1.5f), 0, invItem3.maxAmmo);
-							}
-							else if (this.agent.justHitByAgent2.statusEffects.hasTrait("MoreAmmoInDroppedWeapons"))
-							{
-								invItem3.invItemCount += Mathf.Clamp(invItem3.maxAmmo / 3, 0, invItem3.maxAmmo);
-							}
+							invItem3.canHaveExtraAmmo = true;
 						}
 						Item item3 = this.gc.spawnerMain.SpillItem(this.agent.tr.position, invItem3);
 						item3.SetCantPickUp(false);
@@ -4682,7 +4675,7 @@ public class StatusEffects : MonoBehaviour
 				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 				{
 					Agent agent7 = this.gc.agentList[num2];
-					if (agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && !agent7.inhuman)
+					if (agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && !agent7.inhuman && !agent7.relationships.QuestInvolvement(agent7) && !agent7.transforming)
 					{
 						agent7.relationships.SetStrikes(this.agent, 2);
 					}
@@ -4707,7 +4700,7 @@ public class StatusEffects : MonoBehaviour
 				for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
 				{
 					Agent agent8 = this.gc.agentList[num3];
-					if ((agent8.agentName == "Shopkeeper" || agent8.agentName == "Bartender" || agent8.agentName == "OfficeDrone" || agent8.agentName == "Clerk") && agent8 != this.agent && agent8.relationships.GetRel(this.agent) == "Neutral" && agent8.ownerID > 0)
+					if ((agent8.agentName == "Shopkeeper" || agent8.agentName == "Bartender" || agent8.agentName == "OfficeDrone" || agent8.agentName == "Clerk") && agent8 != this.agent && agent8.relationships.GetRel(this.agent) == "Neutral" && agent8.ownerID > 0 && !agent8.relationships.QuestInvolvement(agent8) && !agent8.transforming)
 					{
 						agent8.relationships.SetStrikes(this.agent, 2);
 					}
@@ -4763,7 +4756,7 @@ public class StatusEffects : MonoBehaviour
 				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 				{
 					Agent agent10 = this.gc.agentList[num5];
-					if ((agent10.agentName == "Shopkeeper" || agent10.agentName == "Bartender" || agent10.agentName == "OfficeDrone" || agent10.agentName == "Clerk") && agent10 != this.agent && agent10.relationships.GetRel(this.agent) == "Neutral" && agent10.ownerID > 0)
+					if ((agent10.agentName == "Shopkeeper" || agent10.agentName == "Bartender" || agent10.agentName == "OfficeDrone" || agent10.agentName == "Clerk") && agent10 != this.agent && agent10.relationships.GetRel(this.agent) == "Neutral" && agent10.ownerID > 0 && !agent10.relationships.QuestInvolvement(agent10) && !agent10.transforming)
 					{
 						agent10.relationships.SetStrikes(this.agent, 2);
 					}
@@ -7670,6 +7663,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.ExitBox(false);
 		this.storedTransformHealth = this.agent.health;
+		int enduranceStatMod = this.agent.enduranceStatMod;
 		float z = this.agent.tr.eulerAngles.z;
 		if (this.agent.localPlayer)
 		{
@@ -7812,6 +7806,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.inventory.ChooseWeapon();
 			}
+			this.agent.SetEndurance(enduranceStatMod);
 			this.agent.health = this.storedTransformHealth;
 		}
 		this.agent.cantShowHealthBar = 1f;
@@ -8918,7 +8913,7 @@ public class StatusEffects : MonoBehaviour
 							Agent agent5 = (Agent)this.FindSpecialAbilityObject();
 							if (agent5 != null)
 							{
-								if (agent5.statusEffects.IsInnocent(this.agent) && !this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("NoArrestXPLoss"))
+								if (agent5.statusEffects.IsInnocent(this.agent) && !this.agent.objectMultExtraVars.superSpecialAbility)
 								{
 									this.agent.specialAbilityIndicator.ShowIndicator(agent5, "Handcuffs", "Innocent");
 								}
