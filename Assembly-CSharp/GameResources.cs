@@ -800,8 +800,8 @@ public class GameResources : MonoBehaviour
 		this.bodyDic.Add("CourierSE", this.bodyList[103]);
 		this.bodyDic.Add("MechPilotS", this.bodyList[104]);
 		this.bodyDic.Add("MechPilotSE", this.bodyList[105]);
-		this.bodyDic.Add("MechFilledS", this.bodyList[106]);
-		this.bodyDic.Add("MechFilledSE", this.bodyList[107]);
+		this.bodyDic.Add("MechS", this.bodyList[106]);
+		this.bodyDic.Add("MechSE", this.bodyList[107]);
 		this.bodyDic.Add("MechEmptyS", this.bodyList[106]);
 		this.bodyDic.Add("MechEmptySE", this.bodyList[107]);
 		this.bodyDic.Add("DemolitionistS", this.bodyList[108]);
@@ -848,7 +848,7 @@ public class GameResources : MonoBehaviour
 		this.bodyGDic.Add("G_RobotPlayerS", this.bodyGList[39]);
 		this.bodyGDic.Add("G_CourierS", this.bodyGList[40]);
 		this.bodyGDic.Add("G_MechPilotS", this.bodyGList[41]);
-		this.bodyGDic.Add("G_MechFilledS", this.bodyGList[42]);
+		this.bodyGDic.Add("G_MechS", this.bodyGList[42]);
 		this.bodyGDic.Add("G_MechEmptyS", this.bodyGList[42]);
 		this.bodyGDic.Add("G_DemolitionistS", this.bodyGList[43]);
 		this.hairDic.Add("AfroS", this.hairList[0]);

@@ -741,7 +741,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.bodyTypes.Add("Courier");
 			this.bodyTypes.Add("MechPilot");
-			this.bodyTypes.Add("MechFilled");
+			this.bodyTypes.Add("Mech");
 			this.bodyTypes.Add("Demolitionist");
 		}
 		this.bodyTypes.Add("G_Assassin");
@@ -785,7 +785,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			this.bodyTypes.Add("G_Courier");
 			this.bodyTypes.Add("G_MechPilot");
-			this.bodyTypes.Add("G_MechFilled");
+			this.bodyTypes.Add("G_Mech");
 			this.bodyTypes.Add("G_Demolitionist");
 		}
 		this.bodyColors.Add("White");

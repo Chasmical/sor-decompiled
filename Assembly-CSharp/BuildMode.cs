@@ -29,7 +29,6 @@ public class BuildMode : MonoBehaviour
 		this.buildSelectionBoxSprite.Add(this.buildSelectionBox[1].GetComponent<SpriteRenderer>());
 		this.buildSelectionBoxSprite.Add(this.buildSelectionBox[2].GetComponent<SpriteRenderer>());
 		this.buildSelectionBoxSprite.Add(this.buildSelectionBox[3].GetComponent<SpriteRenderer>());
-		this.SetSelectionBoxActive(0);
 	}
 
 	public void SetSelectionBoxActive(int spriteNum)

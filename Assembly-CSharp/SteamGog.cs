@@ -223,7 +223,7 @@ public class SteamGog : MonoBehaviour
 
 	public string GetLobbyData(ulong id, string key)
 	{
-		if (this.gc.usingGalaxy && !this.gc.usingUWP && !this.gc.usingUWPFake)
+		if (this.gc.usingGalaxy && !this.gc.usingUWP && !this.gc.usingUWPFake && !this.gc.usingUNetMatchmaking)
 		{
 			try
 			{

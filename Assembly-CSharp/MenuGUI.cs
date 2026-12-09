@@ -7118,14 +7118,6 @@ public class MenuGUI : MonoBehaviour
 				this.resumingMultGame = false;
 				return;
 			}
-			if ((text2.ToLower().Contains("madguy") || text2.ToLower().Contains("dabrowski")) && !this.devCheat)
-			{
-				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-				this.notificationType = "NiceTry";
-				this.OpenNotification();
-				this.resumingMultGame = false;
-				return;
-			}
 		}
 		if (text.Length > 20)
 		{
@@ -7730,13 +7722,6 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 				this.notificationType = "NamesCantContainChar";
-				this.OpenNotification();
-				return;
-			}
-			if ((text.ToLower().Contains("madguy") || text.ToLower().Contains("dabrowski")) && !this.devCheat)
-			{
-				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
-				this.notificationType = "NiceTry";
 				this.OpenNotification();
 				return;
 			}
