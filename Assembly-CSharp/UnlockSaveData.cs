@@ -8,6 +8,8 @@ internal class UnlockSaveData
 
 	public List<HighScore> highScores = new List<HighScore>();
 
+	public List<string> customCharacterSlots = new List<string>();
+
 	public int totalDeaths;
 
 	public int totalWins;

@@ -1249,7 +1249,7 @@ public class PlayerControl : MonoBehaviour
 		}
 		if (this.resetControls)
 		{
-			Debug.LogError("RESET");
+			Debug.Log("RESET CONTROLS");
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Joystick);
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Keyboard);
 			this.rewiredPlayer[0].controllers.maps.LoadDefaultMaps(ControllerType.Mouse);
@@ -2607,7 +2607,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							EventSystem.current.SetSelectedGameObject(null);
 						}
-						else if (this.pressedMenu[j] && !this.gc.mainGUI.menuGUI.onMenu)
+						else if (this.pressedMenu[j] && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.openedCharacterCreation)
 						{
 							if (this.gc.mainGUI.menuGUI.gameObject.activeSelf)
 							{
@@ -2616,11 +2616,11 @@ public class PlayerControl : MonoBehaviour
 							else if ((this.player[j].mainGUI.showingInterface || this.player[j].mainGUI.showingTarget) && !this.rewiredPlayer[j].GetButton(this.menuJStr[j]))
 							{
 								this.CancelThings(j);
-								if (this.gc.mainGUI.questNotification.deathSequenceBegan && !this.gc.mainGUI.openedCharacterSelect && !this.player[j].disappearedArcade)
+								if (this.gc.mainGUI.questNotification.deathSequenceBegan && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.openedCharacterCreation && !this.player[j].disappearedArcade)
 								{
 									this.gc.mainGUI.ShowMainMenu();
 								}
-								if (this.mainGUI[j].openedCharacterSelect)
+								if (this.mainGUI[j].openedCharacterSelect && !this.mainGUI[j].openedCharacterCreation)
 								{
 									this.mainGUI[j].HideCharacterSelect();
 								}
@@ -2734,7 +2734,7 @@ public class PlayerControl : MonoBehaviour
 					if (this.pressedR)
 					{
 					}
-					if (this.pressedTeleport && this.gc.debugControls)
+					if (this.pressedTeleport && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						this.player[0].movement.SetPositionToMouse(this.player[0].agentCamera.actualCamera);
 						this.player[0].rb.velocity = Vector2.zero;
@@ -2766,7 +2766,7 @@ public class PlayerControl : MonoBehaviour
 						}
 						this.gc.tileInfo.DirtyWalls();
 					}
-					if (this.pressedTeleport2 && this.gc.debugControls && this.gc.coopMode)
+					if (this.pressedTeleport2 && this.gc.debugControls && this.gc.coopMode && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						this.player[1].movement.SetPositionToMouse(this.player[1].agentCamera.actualCamera);
 						this.player[1].rb.velocity = Vector2.zero;
@@ -2786,7 +2786,7 @@ public class PlayerControl : MonoBehaviour
 						this.player[1].agentCamera.fastLerpTime = 1f;
 						this.gc.tileInfo.DirtyWalls();
 					}
-					if (this.pressedZoomIn && this.gc.debugControls)
+					if (this.pressedZoomIn && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						this.myCamera.zoomLevel += 0.1f;
 						if (this.gc.coopMode && this.gc.splitScreen)
@@ -2795,7 +2795,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.cameraScriptS2.zoomLevel += 0.1f;
 						}
 					}
-					if (this.pressedZoomOut && this.gc.debugControls)
+					if (this.pressedZoomOut && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						this.myCamera.zoomLevel -= 0.1f;
 						if (this.gc.coopMode && this.gc.splitScreen)
@@ -2804,7 +2804,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.cameraScriptS2.zoomLevel -= 0.1f;
 						}
 					}
-					if (this.pressedPause && this.gc.debugControls)
+					if (this.pressedPause && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						if (Time.timeScale == 0f)
 						{
@@ -2815,7 +2815,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.mainTimeScale = 0f;
 						}
 					}
-					if (this.pressedSlowMo1 && this.gc.debugControls)
+					if (this.pressedSlowMo1 && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						if (Time.timeScale == 0.2f)
 						{
@@ -2826,7 +2826,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.mainTimeScale = 0.2f;
 						}
 					}
-					if (this.pressedSlowMo2 && this.gc.debugControls)
+					if (this.pressedSlowMo2 && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						if (Time.timeScale == 0.4f)
 						{
@@ -2837,7 +2837,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.mainTimeScale = 0.4f;
 						}
 					}
-					if (this.pressedInvincible && this.gc.debugControls)
+					if (this.pressedInvincible && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						if (this.gc.playerAgent.statusEffects.hasTrait("Invincible"))
 						{
@@ -2848,7 +2848,7 @@ public class PlayerControl : MonoBehaviour
 							this.gc.playerAgent.statusEffects.AddTrait("Invincible");
 						}
 					}
-					if (this.pressedInterfaceOff && this.gc.debugControls)
+					if (this.pressedInterfaceOff && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						if (this.gc.mainGUI.toolbar.activeSelf)
 						{
@@ -2885,7 +2885,7 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-					if (this.pressedNextLevel && this.gc.debugControls)
+					if (this.pressedNextLevel && this.gc.debugControls && !this.gc.mainGUI.openedCharacterCreation)
 					{
 						this.gc.loadLevel.NextLevel();
 					}

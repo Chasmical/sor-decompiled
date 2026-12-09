@@ -471,6 +471,7 @@ public class SaveGame : MonoBehaviour
 					saveGameData.headPieceType = this.gc.sessionData.headPieceType;
 					saveGameData.canHaveFacialHair = this.gc.sessionData.canHaveFacialHair;
 					saveGameData.cantShowHairUnderHeadPiece = this.gc.sessionData.cantShowHairUnderHeadPiece;
+					saveGameData.customCharacterData = this.gc.sessionData.customCharacterData;
 					saveGameData.endStats = this.gc.sessionData.endStats;
 					saveGameData.syringesIdentified = this.gc.sessionData.syringesIdentified;
 					saveGameData.syringeReferences = this.gc.sessionData.syringeReferences;
@@ -649,6 +650,7 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.headPieceType = saveGameData.headPieceType;
 			this.gc.sessionData.canHaveFacialHair = saveGameData.canHaveFacialHair;
 			this.gc.sessionData.cantShowHairUnderHeadPiece = saveGameData.cantShowHairUnderHeadPiece;
+			this.gc.sessionData.customCharacterData = saveGameData.customCharacterData;
 			this.gc.sessionData.endStats = saveGameData.endStats;
 			this.gc.sessionData.syringesIdentified = saveGameData.syringesIdentified;
 			this.gc.sessionData.syringeReferences = saveGameData.syringeReferences;

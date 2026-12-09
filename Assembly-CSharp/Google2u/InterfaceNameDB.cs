@@ -109,7 +109,9 @@ namespace Google2u
 			"YAxisMovement", "XAxisAiming", "YAxisAiming", "MoveUp", "MoveDown", "MoveLeft", "MoveRight", "AimUp", "AimDown", "AimLeft",
 			"AimRight", "UI", "UIHorizontal", "UIVertical", "MenuRightAnalog", "MenuLeftAnalog", "MenuUpAnalog", "MenuDownAnalog", "MenuRightJ", "MenuLeftJ",
 			"MenuUpJ", "MenuDownJ", "UISubmit", "UICancel", "UIExtra", "UIExtra2", "UIPageUp", "UIPageDown", "UILeftMenu", "UIRightMenu",
-			"bvbc", "gfgfg"
+			"SaveCharacterButton", "LoadCharacterButton", "DeleteCharacterButton", "ImportBodyButton", "ImportBodyText", "PromptCancelCharacter", "PromptSaveCharacter", "PromptSaveCharacter2", "PromptDeleteCharacter", "CharacterCreationNoName",
+			"CharacterCreationHasSlot", "ClickToCreateCharacter", "RightClickToChangeCharacter", "EditCharacter", "ExceededPoints", "Randomize", "CantSaveCharacterData", "CantLoadCharacterData", "CantCreateCharacterFile", "Endurance_D",
+			"Strength_D", "Speed_D", "Accuracy_D", "bvbc", "gfgfg"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1192,6 +1194,29 @@ namespace Google2u
 			UIPageDown,
 			UILeftMenu,
 			UIRightMenu,
+			SaveCharacterButton,
+			LoadCharacterButton,
+			DeleteCharacterButton,
+			ImportBodyButton,
+			ImportBodyText,
+			PromptCancelCharacter,
+			PromptSaveCharacter,
+			PromptSaveCharacter2,
+			PromptDeleteCharacter,
+			CharacterCreationNoName,
+			CharacterCreationHasSlot,
+			ClickToCreateCharacter,
+			RightClickToChangeCharacter,
+			EditCharacter,
+			ExceededPoints,
+			Randomize,
+			CantSaveCharacterData,
+			CantLoadCharacterData,
+			CantCreateCharacterFile,
+			Endurance_D,
+			Strength_D,
+			Speed_D,
+			Accuracy_D,
 			bvbc,
 			gfgfg
 		}

@@ -747,6 +747,7 @@ public class InvInterface : MonoBehaviour
 			this.slotXPos = -280;
 			this.slotYPos = 0;
 			num = 0;
+			Sprite sprite = Resources.Load<Sprite>("CreateACharacter");
 			for (int num10 = 0; num10 < 6; num10++)
 			{
 				for (int num11 = 0; num11 < 8; num11++)
@@ -797,6 +798,10 @@ public class InvInterface : MonoBehaviour
 						this.slotYPos -= 80;
 					}
 					gameObject9.transform.localScale = new Vector3(1f, 1f, 1f);
+					if (num >= 40)
+					{
+						gameObject9.GetComponent<InvSlot>().itemImage.sprite = sprite;
+					}
 					num++;
 					num2++;
 				}
@@ -1034,6 +1039,16 @@ public class InvInterface : MonoBehaviour
 				{
 					this.cursorTextString2.color = Color.red;
 					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Interface") + ")";
+				}
+				else if (myText2.Contains("RightClickToChangeCharacter"))
+				{
+					this.cursorTextString2.color = Color.yellow;
+					this.cursorTextString2.text = "\n(" + this.gc.nameDB.GetName(myText2, "Interface") + ")";
+				}
+				else if (myText2.Contains("No multiplayer yet!"))
+				{
+					this.cursorTextString2.color = Color.yellow;
+					this.cursorTextString2.text = "\n(" + myText2 + ")";
 				}
 				else if (myText2 != string.Empty && myText2 != null)
 				{
@@ -3015,7 +3030,7 @@ public class InvInterface : MonoBehaviour
 		{
 			this.SetDraggedItemPos();
 		}
-		if (this.gc.loadCompleteEarly && this.onSelectionBoxMain && this.mainGUI.interfaceAnimsPlaying == 0 && (!(this.mainGUI.agent.controllerType != "Keyboard") || this.draggedInvItem == null) && ((!this.gc.mainGUI.questNotification.gameIsOver && !(this.gc.levelType == "HomeBase")) || this.gc.mainGUI.characterSelect.activeSelf) && !this.gc.loadLevel.restartingGame)
+		if (this.gc.loadCompleteEarly && this.onSelectionBoxMain && this.mainGUI.interfaceAnimsPlaying == 0 && (!(this.mainGUI.agent.controllerType != "Keyboard") || this.draggedInvItem == null) && ((!this.gc.mainGUI.questNotification.gameIsOver && !(this.gc.levelType == "HomeBase")) || this.gc.mainGUI.characterSelect.activeSelf) && !this.gc.loadLevel.restartingGame && !this.gc.mainGUI.openedCharacterCreation)
 		{
 			this.selectionBoxMain.SetActive(true);
 		}

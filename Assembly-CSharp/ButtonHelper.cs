@@ -457,7 +457,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 					{
 						this.PressedScrollingMenuButton();
 					}
-					else if (this.characterCreation != null && this.button.interactable)
+					else if (this.characterCreation != null && this.button.interactable && !this.gc.mainGUI.characterCreationScript.cantPressButtons)
 					{
 						this.PressedCharacterCreationButton();
 					}

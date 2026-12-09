@@ -157,6 +157,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] cantShowHairUnderHeadPiece;
 
+	public SaveCharacterData[] customCharacterData;
+
 	public EndStats[] endStats;
 
 	public bool[] fourPlayerActive;
@@ -265,6 +267,7 @@ public class SessionData : MonoBehaviour
 			this.headPieceType = new string[30];
 			this.canHaveFacialHair = new bool[30];
 			this.cantShowHairUnderHeadPiece = new bool[30];
+			this.customCharacterData = new SaveCharacterData[30];
 			this.endStats = new EndStats[30];
 			for (int j = 1; j < 30; j++)
 			{
@@ -518,6 +521,7 @@ public class SessionData : MonoBehaviour
 		this.headPieceType[playerNum] = agent.agentHitboxScript.headPieceType;
 		this.canHaveFacialHair[playerNum] = agent.agentHitboxScript.canHaveFacialHair;
 		this.cantShowHairUnderHeadPiece[playerNum] = agent.agentHitboxScript.cantShowHairUnderHeadPiece;
+		this.customCharacterData[playerNum] = agent.customCharacterData;
 		foreach (InvItem invItem2 in this.invItemList[playerNum])
 		{
 			if (invItem2.destroyAtLevelEnd)
@@ -597,7 +601,10 @@ public class SessionData : MonoBehaviour
 		else
 		{
 			myAgent.NetworkagentName = this.agentName[playerNum];
-			myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
+			if (myAgent.agentName != "Custom")
+			{
+				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
+			}
 		}
 		myAgent.agentOriginalName = this.agentOriginalName[playerNum];
 		if (myAgent.agentName == "Zombie")
@@ -667,6 +674,11 @@ public class SessionData : MonoBehaviour
 			myAgent.agentHitboxScript.headPieceType = this.headPieceType[playerNum];
 			myAgent.agentHitboxScript.canHaveFacialHair = this.canHaveFacialHair[playerNum];
 			myAgent.agentHitboxScript.cantShowHairUnderHeadPiece = this.cantShowHairUnderHeadPiece[playerNum];
+		}
+		myAgent.customCharacterData = this.customCharacterData[playerNum];
+		if (myAgent.customCharacterData != null)
+		{
+			myAgent.agentHitboxScript.SetupBodyStrings();
 		}
 		myAgent.agentHitboxScript.hasSetup = true;
 		gameController.syringesIdentified = this.syringesIdentified;
@@ -1246,5 +1258,6 @@ public class SessionData : MonoBehaviour
 		this.legsColor[i] = Color.white;
 		this.eyesColor[i] = Color.white;
 		this.cantShowHairUnderHeadPiece[i] = false;
+		this.customCharacterData[i] = null;
 	}
 }

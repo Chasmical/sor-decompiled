@@ -148,6 +148,8 @@ internal class SaveGameData
 
 	public bool[] cantShowHairUnderHeadPiece;
 
+	public SaveCharacterData[] customCharacterData;
+
 	public EndStats[] endStats;
 
 	public List<string> syringesIdentified;

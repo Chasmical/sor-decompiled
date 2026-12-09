@@ -11,6 +11,10 @@ public class Unlocks : MonoBehaviour
 
 	public List<string> buildsToBeCleared = new List<string>();
 
+	public List<string> resetCertainAbilities = new List<string>();
+
+	private bool doResetCertainAbilities;
+
 	public int gangbangerUnlockAmount;
 
 	public int gravestoneUnlockAmount;
@@ -20,6 +24,8 @@ public class Unlocks : MonoBehaviour
 	public int slavemasterUnlockAmount;
 
 	public List<Unlock> tempUnlocks = new List<Unlock>();
+
+	private bool loadedInitialUnlocks;
 
 	private void Awake()
 	{
@@ -168,6 +174,13 @@ public class Unlocks : MonoBehaviour
 
 	public bool CanDoUnlocks()
 	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if (this.gc.playerAgentList[i].agentName == "Custom")
+			{
+				return false;
+			}
+		}
 		return (!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed));
 	}
 
@@ -215,6 +228,7 @@ public class Unlocks : MonoBehaviour
 				UnlockSaveData unlockSaveData = new UnlockSaveData();
 				unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
 				unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
+				unlockSaveData.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
 				unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
 				unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
@@ -270,6 +284,21 @@ public class Unlocks : MonoBehaviour
 		this.buildsToBeCleared.Add("Free 16");
 		this.buildsToBeCleared.Add("Free 19");
 		this.buildsToBeCleared.Add("Free 28");
+		this.resetCertainAbilities.Add("Alpha 29");
+		this.resetCertainAbilities.Add("Alpha 29b");
+		this.resetCertainAbilities.Add("Alpha 29c");
+		this.resetCertainAbilities.Add("Alpha 29d");
+		this.resetCertainAbilities.Add("Alpha 29e");
+		this.resetCertainAbilities.Add("Alpha 29f");
+		this.resetCertainAbilities.Add("Alpha 29f1");
+		this.resetCertainAbilities.Add("Alpha 29f2");
+		this.resetCertainAbilities.Add("Alpha 29f3");
+		this.resetCertainAbilities.Add("Alpha 29f4");
+		this.resetCertainAbilities.Add("Alpha 29g");
+		this.resetCertainAbilities.Add("Alpha 29g1");
+		this.resetCertainAbilities.Add("Alpha 29g2");
+		this.resetCertainAbilities.Add("Alpha 29g3");
+		this.resetCertainAbilities.Add("Alpha 29g4");
 	}
 
 	public void LoadUnlockData()
@@ -288,9 +317,24 @@ public class Unlocks : MonoBehaviour
 				{
 					this.tempUnlocks.Clear();
 				}
+				if (currentVersion != this.gc.version && this.resetCertainAbilities.Contains(currentVersion))
+				{
+					this.doResetCertainAbilities = true;
+				}
 				if (currentVersion != null)
 				{
 					this.gc.sessionDataBig.highScores = unlockSaveData.highScores;
+					this.gc.sessionDataBig.customCharacterSlots = unlockSaveData.customCharacterSlots;
+					if (this.gc.sessionDataBig.customCharacterSlots == null)
+					{
+						this.gc.sessionDataBig.customCharacterSlots = new List<string>();
+						this.gc.sessionDataBig.customCharacterSlotsDetails = new List<SaveCharacterData>();
+						for (int i = 0; i < 8; i++)
+						{
+							this.gc.sessionDataBig.customCharacterSlots.Add(string.Empty);
+							this.gc.sessionDataBig.customCharacterSlotsDetails.Add(new SaveCharacterData());
+						}
+					}
 					this.gc.sessionDataBig.totalDeaths = unlockSaveData.totalDeaths;
 					this.gc.sessionDataBig.totalWins = unlockSaveData.totalWins;
 					this.gc.sessionDataBig.nuggets = unlockSaveData.nuggets;
@@ -325,6 +369,7 @@ public class Unlocks : MonoBehaviour
 				this.LoadInitialUnlocks();
 				unlockSaveData2.unlocks = this.gc.sessionDataBig.unlocks;
 				unlockSaveData2.highScores = this.gc.sessionDataBig.highScores;
+				unlockSaveData2.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
 				unlockSaveData2.totalDeaths = this.gc.sessionDataBig.totalDeaths;
 				unlockSaveData2.totalWins = this.gc.sessionDataBig.totalWins;
 				unlockSaveData2.nuggets = this.gc.sessionDataBig.nuggets;
@@ -357,15 +402,15 @@ public class Unlocks : MonoBehaviour
 
 	public Unlock AddUnlock(string myName, string myType, bool isUnlocked)
 	{
-		return this.AddUnlock(myName, myType, isUnlocked, 0, 0, null);
+		return this.AddUnlock(myName, myType, isUnlocked, 0, 0, 0, null);
 	}
 
 	public Unlock AddUnlock(Unlock myUnlock)
 	{
-		return this.AddUnlock(myUnlock.unlockName, myUnlock.unlockType, myUnlock.unlocked, myUnlock.cost, myUnlock.cost2, myUnlock);
+		return this.AddUnlock(myUnlock.unlockName, myUnlock.unlockType, myUnlock.unlocked, myUnlock.cost, myUnlock.cost2, myUnlock.cost3, myUnlock);
 	}
 
-	public Unlock AddUnlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2, Unlock createdUnlock)
+	public Unlock AddUnlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2, int myCost3, Unlock createdUnlock)
 	{
 		bool flag = true;
 		Unlock unlock = null;
@@ -378,7 +423,12 @@ public class Unlocks : MonoBehaviour
 				unlock2.cancellations.Clear();
 				unlock2.cost = myCost;
 				unlock2.cost2 = myCost2;
-				if (isUnlocked)
+				unlock2.cost3 = myCost3;
+				if (unlock2.unlockType == "Ability" && this.doResetCertainAbilities && !isUnlocked)
+				{
+					unlock2.unlocked = false;
+				}
+				else if (isUnlocked)
 				{
 					unlock2.unlocked = true;
 				}
@@ -394,7 +444,7 @@ public class Unlocks : MonoBehaviour
 		}
 		else if (flag)
 		{
-			unlock = new Unlock(myName, myType, isUnlocked, myCost, myCost2);
+			unlock = new Unlock(myName, myType, isUnlocked, myCost, myCost2, myCost3);
 			this.gc.sessionDataBig.unlocks.Add(unlock);
 		}
 		return unlock;
@@ -430,6 +480,11 @@ public class Unlocks : MonoBehaviour
 
 	public void LoadInitialUnlocks()
 	{
+		if (this.loadedInitialUnlocks)
+		{
+			return;
+		}
+		this.loadedInitialUnlocks = true;
 		this.gc = GameController.gameController;
 		this.gc.sessionDataBig.unlocks.Clear();
 		this.AddUnlock("CompleteTutorial", "Extra", false);
@@ -562,20 +617,6 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Worker_Q", "BigQuest", true);
 		this.AddUnlock("Wrestler_Q", "BigQuest", true);
 		this.AddUnlock("Zombie_Q", "BigQuest", true);
-		this.AddUnlock("Bite", "Ability", true);
-		this.AddUnlock("Cannibalize", "Ability", true);
-		this.AddUnlock("Charge", "Ability", true);
-		this.AddUnlock("ChloroformHankie", "Ability", true);
-		this.AddUnlock("Enslave", "Ability", true);
-		this.AddUnlock("Handcuffs", "Ability", true);
-		this.AddUnlock("InvisibleLimitedItem", "Ability", true);
-		this.AddUnlock("Joke", "Ability", true);
-		this.AddUnlock("Laptop", "Ability", true);
-		this.AddUnlock("Lunge", "Ability", true);
-		this.AddUnlock("StealingGlove", "Ability", true);
-		this.AddUnlock("Toss", "Ability", true);
-		this.AddUnlock("WerewolfTransform", "Ability", true);
-		this.AddUnlock("ZombieSpit", "Ability", true);
 		int num = 2;
 		int num2 = 5;
 		int num3 = 7;
@@ -586,267 +627,402 @@ public class Unlocks : MonoBehaviour
 		int num8 = 5;
 		int num9 = 7;
 		int num10 = 10;
-		Unlock unlock3 = new Unlock("BloodyMess", "Trait", true);
+		int num11 = 2;
+		int num12 = 3;
+		int num13 = 5;
+		int num14 = 7;
+		int num15 = 10;
+		int num16 = -1;
+		int num17 = -2;
+		int num18 = -3;
+		int num19 = -4;
+		int num20 = -5;
+		int num21 = 1;
+		int num22 = 2;
+		int num23 = 3;
+		int num24 = 4;
+		int num25 = 5;
+		Unlock unlock3 = new Unlock("Bite", "Ability", false, 0, 0, num13);
 		Unlock unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("MoreKnockingThroughWalls", "Trait", true);
+		unlock4.prerequisites.Add("Vampire");
+		unlock3 = new Unlock("Cannibalize", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("DontHitAligned", "Trait", false, num);
+		unlock4.prerequisites.Add("Cannibal");
+		unlock3 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("DontHitOwnKind", "Trait", false, num2);
+		unlock4.prerequisites.Add("Athlete");
+		unlock3 = new Unlock("ChloroformHankie", "Ability", true, 0, 0, num15);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("DontHitAligned");
-		unlock3 = new Unlock("KnockbackLess", "Trait", false, num);
+		unlock3 = new Unlock("Handcuffs", "Ability", false, 0, 0, num15);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("IncreasedCritChance", "Trait", false, num);
+		unlock4.prerequisites.Add("Cop");
+		unlock3 = new Unlock("InvisibleLimitedItem", "Ability", false, 0, 0, num14);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("ChanceToSlowEnemies", "Trait", false, num3);
+		unlock4.prerequisites.Add("Assassin");
+		unlock3 = new Unlock("Joke", "Ability", false, 0, 0, num14);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("IncreasedCritChance");
-		unlock3 = new Unlock("FastWhenHealthLow", "Trait", false, num4);
+		unlock4.prerequisites.Add("Comedian");
+		unlock3 = new Unlock("Laptop", "Ability", true, 0, 0, num14);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("ChanceToSlowEnemies");
-		unlock3 = new Unlock("MoreDamageWhenHealthLow", "Trait", false, num4);
+		unlock3 = new Unlock("Lunge", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("FastWhenHealthLow");
-		unlock3 = new Unlock("Backstabber", "Trait", true);
+		unlock4.prerequisites.Add("Gorilla");
+		unlock3 = new Unlock("StealingGlove", "Ability", true, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("FastMelee", "Trait", true);
+		unlock3 = new Unlock("Toss", "Ability", false, 0, 0, num13);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("ChanceToKnockWeapons", "Trait", false, num3);
+		unlock4.prerequisites.Add("Wrestler");
+		unlock3 = new Unlock("ZombieSpit", "Ability", false, 0, 0, num12);
 		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("StrongFists", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("MeleeLastLonger", "Trait", false, num4);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("LongLunge", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("MeleeLastLonger");
-		unlock3 = new Unlock("MeleeMobility", "Trait", false, num4);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("LongLunge");
-		unlock3 = new Unlock("HardToShoot", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("BigBullets", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("OperateQuickly", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("DontTriggerFloorHazards", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("IgnoreLasers", "Trait", false, num);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("DontTriggerFloorHazards");
-		unlock3 = new Unlock("HardToSeeFromDistance", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("NoOwnCheckOnBreak", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("NoStealPenalty", "Trait", false, num4);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("NoOwnCheckOnBreak");
-		unlock3 = new Unlock("SleepKiller", "Trait", false, num5);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("GoodTrader", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("LowCostJobs", "Trait", false, num2);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("GoodTrader");
-		unlock3 = new Unlock("FollowersExtraHealth", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("MedicalProfessional", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("RegenerateHealthWhenLow", "Trait", false, num5);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("MedicalProfessional");
-		unlock3 = new Unlock("ScareEnemiesEasier", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("MoreFollowers", "Trait", false, num);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("StartWithFollowers", "Trait", false, num3);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("MoreFollowers");
-		unlock3 = new Unlock("GenericAgentsAligned", "Trait", false, num4);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.prerequisites.Add("StartWithFollowers");
-		unlock3 = new Unlock("IdentifyScience", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("StatusEffectsLonger", "Trait", false, num2);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock3 = new Unlock("MapFilled", "Trait", true);
-		unlock4 = this.AddUnlock(unlock3);
-		unlock4.notOnClient = true;
-		unlock3 = new Unlock("MoreSkillPoints", "Trait", false, num5);
-		unlock4 = this.AddUnlock(unlock3);
+		unlock4.prerequisites.Add("Zombie");
+		Unlock unlock5 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
+		Unlock unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("MoreKnockingThroughWalls", "Trait", true, 0, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("DontHitAligned", "Trait", false, num, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("DontHitOwnKind", "Trait", false, num2, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("DontHitAligned");
+		unlock5 = new Unlock("KnockbackLess", "Trait", false, num, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("IncreasedCritChance", "Trait", false, num, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("ChanceToSlowEnemies", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("IncreasedCritChance");
+		unlock5 = new Unlock("FastWhenHealthLow", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("ChanceToSlowEnemies");
+		unlock5 = new Unlock("MoreDamageWhenHealthLow", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("FastWhenHealthLow");
+		unlock5 = new Unlock("Backstabber", "Trait", true, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("FastMelee", "Trait", true, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("ChanceToKnockWeapons", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("StrongFists", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("MeleeLastLonger", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("LongLunge", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("MeleeLastLonger");
+		unlock5 = new Unlock("MeleeMobility", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("LongLunge");
+		unlock5 = new Unlock("HardToShoot", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("BigBullets", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("OperateQuickly", "Trait", true, 0, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("DontTriggerFloorHazards", "Trait", true, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("IgnoreLasers", "Trait", false, num, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("DontTriggerFloorHazards");
+		unlock5 = new Unlock("HardToSeeFromDistance", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("NoOwnCheckOnBreak", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("NoStealPenalty", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("NoOwnCheckOnBreak");
+		unlock5 = new Unlock("SleepKiller", "Trait", false, num5, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("GoodTrader", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("LowCostJobs", "Trait", false, num2, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("GoodTrader");
+		unlock5 = new Unlock("FollowersExtraHealth", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("MedicalProfessional", "Trait", false, num3, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("RegenerateHealthWhenLow", "Trait", false, num5, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("MedicalProfessional");
+		unlock5 = new Unlock("ScareEnemiesEasier", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("MoreFollowers", "Trait", false, num, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("StartWithFollowers", "Trait", false, num3, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("MoreFollowers");
+		unlock5 = new Unlock("GenericAgentsAligned", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("StartWithFollowers");
+		unlock5 = new Unlock("IdentifyScience", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("StatusEffectsLonger", "Trait", false, num2, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("MapFilled", "Trait", true, 0, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.notOnClient = true;
+		unlock5 = new Unlock("MoreSkillPoints", "Trait", false, num5, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("CantUseWeapons", "Trait", true, 0, 0, num19);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("IncreaseStatEvery2Levels", "Trait", true, 0, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("KnockbackMore", "Trait", true, 0, 0, num16);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("MoreSkillPoints2", "Trait", true, 0, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("MoreTraitChoices", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("Suspicious", "Trait", true, 0, 0, num18);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("TechExpert", "Trait", true, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("BadTrader", "Trait", false, 0, 0, num17);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Athlete");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("DestructionXP", "Trait", false, 0, 0, num12);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Athlete");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("NoTechSkill", "Trait", false, 0, 0, num16);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Athlete");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("Loud", "Trait", false, 0, 0, num17);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Athlete");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("CanBorrowMoney", "Trait", false, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Businessman");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("CannibalizeRestoresHealth", "Trait", false, 0, 0, num20);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Cannibal");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("NoFollowers", "Trait", false, 0, 0, num19);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Cannibal");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("TheLaw", "Trait", false, 0, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Cop");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("CantSpeakEnglish", "Trait", false, 0, 0, num19);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Gorilla");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("CantUseGuns", "Trait", false, 0, 0, num18);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Gorilla");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("BananaLover", "Trait", false, 0, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Gorilla");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("ArtOfTheDeal", "Trait", false, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Shopkeeper");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("OperateSlowly", "Trait", false, 0, 0, num16);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Slavemaster");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("BloodRestoresHealth", "Trait", false, 0, 0, num19);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Vampire");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("InvisibleToCameras", "Trait", false, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Vampire");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("Bloodlust", "Trait", false, 0, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Werewolf");
+		unlock6.onlyInCharacterCreation = true;
 		this.AddUnlock("DidSomethingCool", "Achievement", false);
 		this.AddUnlock("DidSomethingCool2", "Achievement", false);
-		Unlock unlock5 = new Unlock("Shotgun", "Item", true, 0, num7);
-		Unlock unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("MachineGun", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("RocketLauncher", "Item", false, num5, num10);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("MachineGun");
-		unlock5 = new Unlock("Flamethrower", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("RocketLauncher");
-		unlock5 = new Unlock("LeafBlower", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("ShrinkRay", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("LeafBlower");
-		unlock5 = new Unlock("WaterPistol", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("ShrinkRay");
-		unlock5 = new Unlock("Grenade", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("GrenadeEMP", "Item", false, num, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("GrenadeDizzy", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("LandMine", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("GrenadeEMP");
-		unlock6.prerequisites.Add("GrenadeDizzy");
-		unlock5 = new Unlock("ParalyzerTrap", "Item", false, num, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("BearTrap", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("ParalyzerTrap");
-		unlock5 = new Unlock("DoorDetonator", "Item", true, 0, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("OilContainer", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("TimeBomb", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("DoorDetonator");
-		unlock5 = new Unlock("Sword", "Item", true, 0, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Sledgehammer", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Sword");
-		unlock5 = new Unlock("BraceletStrength", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Sledgehammer");
-		unlock5 = new Unlock("MeleeDurabilityDoubler", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("HardHat", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("GasMask", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("BulletproofVest", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("ArmorDurabilityDoubler", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("MeleeDurabilityDoubler");
-		unlock5 = new Unlock("Lockpick", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("HackingTool", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Silencer", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("AccuracyMod", "Item", false, num, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Silencer");
-		unlock5 = new Unlock("IdentifyWand", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("CritterUpper", "Item", true, 0, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("ElectroPill", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Giantizer", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("ElectroPill");
-		unlock5 = new Unlock("Shrinker", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Giantizer");
-		unlock5 = new Unlock("KillerThrower", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("RagePoison", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Giantizer");
-		unlock5 = new Unlock("CyanidePill", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("KillerThrower");
-		unlock6.prerequisites.Add("RagePoison");
-		unlock5 = new Unlock("Cologne", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("FourLeafClover", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("CubeOfLampey", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("AmmoStealer", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("AmmoProcessor", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("AmmoStealer");
-		unlock5 = new Unlock("KillProfiterAmmo", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("AmmoProcessor");
-		unlock6.prerequisites.Add("AmmoStealer");
-		unlock5 = new Unlock("MiniFridge", "Item", true, 0, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("FoodProcessor", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("KillProfiterHealth", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("FoodProcessor");
-		unlock5 = new Unlock("QuickEscapeTeleporter", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("ResurrectionShampoo", "Item", false, num5, num10);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("QuickEscapeTeleporter");
-		unlock6.prerequisites.Add("KillProfiterHealth");
-		unlock5 = new Unlock("CardboardBox", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("HologramItem", "Item", false, num, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("WindowCutter", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("HearingBlocker", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Blindenizer", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("HearingBlocker");
-		unlock5 = new Unlock("WallBypasser", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("HologramItem");
-		unlock5 = new Unlock("SafeBuster", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("WindowCutter");
-		unlock5 = new Unlock("SlaveHelmetRemover", "Item", false, num, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("SkeletonKey", "Item", false, num4, num9);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("WallBypasser");
-		unlock6.prerequisites.Add("WindowCutter");
-		unlock5 = new Unlock("FreeItemVoucher", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("HiringVoucher", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("KillProfiter", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("HiringVoucher");
-		unlock5 = new Unlock("Boombox", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Hypnotizer", "Item", false, num, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Hypnotizer2", "Item", false, num2, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Hypnotizer");
-		unlock5 = new Unlock("Haterator", "Item", false, num3, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Hypnotizer2");
-		unlock5 = new Unlock("FriendPhone", "Item", false, num5, num10);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("Boombox");
-		unlock5 = new Unlock("Cigarettes", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("CigaretteLighter", "Item", true, 0, num6);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Cocaine", "Item", true, 0, num7);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("TranquilizerGun", "Item", true, 0, num8);
-		unlock6 = this.AddUnlock(unlock5);
-		unlock5 = new Unlock("Taser", "Item", true, 0, num8);
-		unlock6 = this.AddUnlock(unlock5);
+		Unlock unlock7 = new Unlock("Shotgun", "Item", true, 0, num7, num23);
+		Unlock unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("MachineGun", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("RocketLauncher", "Item", false, num5, num10, num25);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("MachineGun");
+		unlock7 = new Unlock("Flamethrower", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("RocketLauncher");
+		unlock7 = new Unlock("LeafBlower", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("ShrinkRay", "Item", false, num3, num8, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("LeafBlower");
+		unlock7 = new Unlock("WaterPistol", "Item", false, num4, num9, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("ShrinkRay");
+		unlock7 = new Unlock("Grenade", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("GrenadeEMP", "Item", false, num, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("GrenadeDizzy", "Item", false, num2, num7, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("LandMine", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("GrenadeEMP");
+		unlock8.prerequisites.Add("GrenadeDizzy");
+		unlock7 = new Unlock("ParalyzerTrap", "Item", false, num, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("BearTrap", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("ParalyzerTrap");
+		unlock7 = new Unlock("DoorDetonator", "Item", true, 0, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("OilContainer", "Item", false, num4, num9, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("TimeBomb", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("DoorDetonator");
+		unlock7 = new Unlock("Sword", "Item", true, 0, num7, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Sledgehammer", "Item", false, num3, num8, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Sword");
+		unlock7 = new Unlock("BraceletStrength", "Item", false, num4, num9, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Sledgehammer");
+		unlock7 = new Unlock("MeleeDurabilityDoubler", "Item", false, num2, num7, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("HardHat", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("GasMask", "Item", false, num3, num8, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("BulletproofVest", "Item", false, num4, num9, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("ArmorDurabilityDoubler", "Item", false, num2, num7, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("MeleeDurabilityDoubler");
+		unlock7 = new Unlock("Lockpick", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("HackingTool", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Silencer", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("AccuracyMod", "Item", false, num, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Silencer");
+		unlock7 = new Unlock("IdentifyWand", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("CritterUpper", "Item", true, 0, num7, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("ElectroPill", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Giantizer", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("ElectroPill");
+		unlock7 = new Unlock("Shrinker", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Giantizer");
+		unlock7 = new Unlock("KillerThrower", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("RagePoison", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Giantizer");
+		unlock7 = new Unlock("CyanidePill", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("KillerThrower");
+		unlock8.prerequisites.Add("RagePoison");
+		unlock7 = new Unlock("Cologne", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("FourLeafClover", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("CubeOfLampey", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("AmmoStealer", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("AmmoProcessor", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("AmmoStealer");
+		unlock7 = new Unlock("KillProfiterAmmo", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("AmmoProcessor");
+		unlock8.prerequisites.Add("AmmoStealer");
+		unlock7 = new Unlock("MiniFridge", "Item", true, 0, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("FoodProcessor", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("KillProfiterHealth", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("FoodProcessor");
+		unlock7 = new Unlock("QuickEscapeTeleporter", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("ResurrectionShampoo", "Item", false, num5, num10, num25);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("QuickEscapeTeleporter");
+		unlock8.prerequisites.Add("KillProfiterHealth");
+		unlock7 = new Unlock("CardboardBox", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("HologramItem", "Item", false, num, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("WindowCutter", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("HearingBlocker", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Blindenizer", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("HearingBlocker");
+		unlock7 = new Unlock("WallBypasser", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("HologramItem");
+		unlock7 = new Unlock("SafeBuster", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("WindowCutter");
+		unlock7 = new Unlock("SlaveHelmetRemover", "Item", false, num, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("SkeletonKey", "Item", false, num4, num9, num24);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("WallBypasser");
+		unlock8.prerequisites.Add("WindowCutter");
+		unlock7 = new Unlock("FreeItemVoucher", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("HiringVoucher", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("KillProfiter", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("HiringVoucher");
+		unlock7 = new Unlock("Boombox", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Hypnotizer", "Item", false, num, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Hypnotizer2", "Item", false, num2, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Hypnotizer");
+		unlock7 = new Unlock("Haterator", "Item", false, num3, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Hypnotizer2");
+		unlock7 = new Unlock("FriendPhone", "Item", false, num5, num10, num25);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.prerequisites.Add("Boombox");
+		unlock7 = new Unlock("Cigarettes", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("CigaretteLighter", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Cocaine", "Item", true, 0, num7, num22);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("PoliceBaton", "Item", true, 0, num6, num21);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("TranquilizerGun", "Item", true, 0, num8, num23);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("Taser", "Item", true, 0, num8, num24);
+		unlock8 = this.AddUnlock(unlock7);
 		GameController.gameController.sessionDataBig.extraUnlocks.Clear();
 		GameController.gameController.sessionDataBig.agentUnlocks.Clear();
 		GameController.gameController.sessionDataBig.homeBaseUnlocks.Clear();
@@ -854,8 +1030,10 @@ public class Unlocks : MonoBehaviour
 		GameController.gameController.sessionDataBig.challengeUnlocks.Clear();
 		GameController.gameController.sessionDataBig.floorUnlocks.Clear();
 		GameController.gameController.sessionDataBig.traitUnlocks.Clear();
+		GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Clear();
 		GameController.gameController.sessionDataBig.abilityUnlocks.Clear();
 		GameController.gameController.sessionDataBig.itemUnlocks.Clear();
+		GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Clear();
 		GameController.gameController.sessionDataBig.loadoutUnlocks.Clear();
 		GameController.gameController.sessionDataBig.achievementUnlocks.Clear();
 		Unlock.extraCount = 0;
@@ -869,70 +1047,90 @@ public class Unlocks : MonoBehaviour
 		Unlock.itemCount = 0;
 		Unlock.loadoutCount = 0;
 		Unlock.achievementCount = 0;
-		foreach (Unlock unlock7 in this.gc.sessionDataBig.unlocks)
+		foreach (Unlock unlock9 in this.gc.sessionDataBig.unlocks)
 		{
-			string unlockType = unlock7.unlockType;
+			string unlockType = unlock9.unlockType;
 			switch (unlockType)
 			{
 			case "Extra":
-				GameController.gameController.sessionDataBig.extraUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.extraUnlocks.Add(unlock9);
 				Unlock.extraCount++;
 				break;
 			case "HomeBase":
-				GameController.gameController.sessionDataBig.homeBaseUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.homeBaseUnlocks.Add(unlock9);
 				Unlock.homeBaseCount++;
 				break;
 			case "Agent":
-				GameController.gameController.sessionDataBig.agentUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.agentUnlocks.Add(unlock9);
 				Unlock.agentCount++;
 				break;
 			case "BigQuest":
-				GameController.gameController.sessionDataBig.bigQuestUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.bigQuestUnlocks.Add(unlock9);
 				Unlock.bigQuestCount++;
 				break;
 			case "Challenge":
-				GameController.gameController.sessionDataBig.challengeUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.challengeUnlocks.Add(unlock9);
 				Unlock.challengeCount++;
 				break;
 			case "Floor":
-				GameController.gameController.sessionDataBig.floorUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.floorUnlocks.Add(unlock9);
 				Unlock.floorCount++;
 				break;
 			case "Trait":
-				GameController.gameController.sessionDataBig.traitUnlocks.Add(unlock7);
-				Unlock.traitCount++;
+				if (unlock9.onlyInCharacterCreation)
+				{
+					GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Add(unlock9);
+					Unlock.traitCountCharacterCreation++;
+				}
+				else
+				{
+					GameController.gameController.sessionDataBig.traitUnlocks.Add(unlock9);
+					GameController.gameController.sessionDataBig.traitUnlocksCharacterCreation.Add(unlock9);
+					Unlock.traitCount++;
+					Unlock.traitCountCharacterCreation++;
+				}
 				break;
 			case "Ability":
-				GameController.gameController.sessionDataBig.abilityUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.abilityUnlocks.Add(unlock9);
 				Unlock.abilityCount++;
 				break;
 			case "Item":
-				GameController.gameController.sessionDataBig.itemUnlocks.Add(unlock7);
-				Unlock.itemCount++;
+				if (unlock9.onlyInCharacterCreation)
+				{
+					GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock9);
+					Unlock.itemCountCharacterCreation++;
+				}
+				else
+				{
+					GameController.gameController.sessionDataBig.itemUnlocks.Add(unlock9);
+					GameController.gameController.sessionDataBig.itemUnlocksCharacterCreation.Add(unlock9);
+					Unlock.itemCount++;
+					Unlock.itemCountCharacterCreation++;
+				}
 				break;
 			case "Loadout":
-				GameController.gameController.sessionDataBig.loadoutUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.loadoutUnlocks.Add(unlock9);
 				Unlock.loadoutCount++;
 				break;
 			case "Achievement":
-				GameController.gameController.sessionDataBig.achievementUnlocks.Add(unlock7);
+				GameController.gameController.sessionDataBig.achievementUnlocks.Add(unlock9);
 				Unlock.achievementCount++;
 				break;
 			}
 		}
 		if (SteamManager.Initialized)
 		{
-			foreach (Unlock unlock8 in this.gc.sessionDataBig.unlocks)
+			foreach (Unlock unlock10 in this.gc.sessionDataBig.unlocks)
 			{
-				if (unlock8.unlocked)
+				if (unlock10.unlocked)
 				{
-					if (unlock8.unlockType == "Agent" || unlock8.unlockType == "Floor")
+					if (unlock10.unlockType == "Agent" || unlock10.unlockType == "Floor")
 					{
-						this.SetAchievement(unlock8.unlockType + "_" + unlock8.unlockName);
+						this.SetAchievement(unlock10.unlockType + "_" + unlock10.unlockName);
 					}
-					else if (unlock8.unlockType == "Extra")
+					else if (unlock10.unlockType == "Extra")
 					{
-						this.SetAchievement(unlock8.unlockName);
+						this.SetAchievement(unlock10.unlockName);
 					}
 				}
 			}

@@ -54,6 +54,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public string myMatchPort;
 
+	public bool isRed;
+
 	public ScrollingMenu scrollingMenu;
 
 	public int scrollingButtonNum;
@@ -361,7 +363,14 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public void EnteredSlot()
 	{
-		this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+		if (this.isRed)
+		{
+			this.image.color = new Color32(197, 0, 94, byte.MaxValue);
+		}
+		else
+		{
+			this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+		}
 		this.mouseEnteredSlot = true;
 	}
 
@@ -380,11 +389,23 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	private void LateUpdate()
 	{
-		if (this.gc.menuGUI.curSelected != null && this.agent.controllerType == "Gamepad")
+		bool flag = false;
+		if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterSelectScript.agent != null && this.gc.mainGUI.characterCreationScript.agent.controllerType == "Gamepad")
+		{
+			flag = true;
+		}
+		if (this.gc.menuGUI.curSelected != null && (this.agent.controllerType == "Gamepad" || flag))
 		{
 			if (this.gc.menuGUI.curSelected == this.selectable)
 			{
-				this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+				if (this.isRed)
+				{
+					this.image.color = new Color32(197, 0, 94, byte.MaxValue);
+				}
+				else
+				{
+					this.image.color = new Color32(60, 56, 204, byte.MaxValue);
+				}
 				if (this.agent.controllerType != "Keyboard")
 				{
 					this.EnteredSlot();
@@ -396,12 +417,26 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 			}
 			else if (!this.mouseEnteredSlot)
 			{
-				this.image.color = new Color32(1, 0, 30, 0);
+				if (this.isRed)
+				{
+					this.image.color = new Color32(135, 0, 64, byte.MaxValue);
+				}
+				else
+				{
+					this.image.color = new Color32(1, 0, 30, 0);
+				}
 			}
 		}
 		else if (!this.mouseEnteredSlot)
 		{
-			this.image.color = new Color32(1, 0, 30, 0);
+			if (this.isRed)
+			{
+				this.image.color = new Color32(135, 0, 64, byte.MaxValue);
+			}
+			else
+			{
+				this.image.color = new Color32(1, 0, 30, 0);
+			}
 		}
 	}
 }

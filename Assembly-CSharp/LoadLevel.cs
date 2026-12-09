@@ -190,6 +190,8 @@ public class LoadLevel : MonoBehaviour
 
 	public Color32[] nextSkinColor32 = new Color32[10];
 
+	public SaveCharacterData[] nextCustomData = new SaveCharacterData[10];
+
 	public string switchLevelMessage;
 
 	public bool restartingGame;
@@ -1173,6 +1175,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent2, this.gc.sessionDataBig.newCharacter2);
 				this.gc.sessionDataBig.newCharacter2 = string.Empty;
+				this.gc.sessionDataBig.customData2 = null;
 			}
 			if (this.gc.fourPlayerMode)
 			{
@@ -1180,11 +1183,13 @@ public class LoadLevel : MonoBehaviour
 				{
 					this.gc.spawnerMain.TransformAgent(this.gc.playerAgent3, this.gc.sessionDataBig.newCharacter3);
 					this.gc.sessionDataBig.newCharacter3 = string.Empty;
+					this.gc.sessionDataBig.customData3 = null;
 				}
 				if (this.gc.sessionDataBig.newCharacter4 == string.Empty)
 				{
 					this.gc.spawnerMain.TransformAgent(this.gc.playerAgent4, this.gc.sessionDataBig.newCharacter4);
 					this.gc.sessionDataBig.newCharacter4 = string.Empty;
+					this.gc.sessionDataBig.customData4 = null;
 				}
 			}
 		}
@@ -1192,17 +1197,21 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.spawnerMain.TransformAgent(this.gc.playerAgent, this.gc.sessionDataBig.newCharacter);
 			this.gc.sessionDataBig.newCharacter = string.Empty;
+			this.gc.sessionDataBig.customData1 = null;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent2, this.gc.sessionDataBig.newCharacter2);
 				this.gc.sessionDataBig.newCharacter2 = string.Empty;
+				this.gc.sessionDataBig.customData2 = null;
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent3, this.gc.sessionDataBig.newCharacter3);
 				this.gc.sessionDataBig.newCharacter3 = string.Empty;
+				this.gc.sessionDataBig.customData3 = null;
 				this.gc.spawnerMain.TransformAgent(this.gc.playerAgent4, this.gc.sessionDataBig.newCharacter4);
 				this.gc.sessionDataBig.newCharacter4 = string.Empty;
+				this.gc.sessionDataBig.customData4 = null;
 			}
 		}
 		if (this.gc.serverPlayer)
@@ -1511,7 +1520,7 @@ public class LoadLevel : MonoBehaviour
 		while (!canGo);
 		Debug.Log(string.Concat(new object[]
 		{
-			"2 ",
+			"SETUPMORE3 2 ",
 			this.gc.playerAgent.retrievedAllData,
 			" - ",
 			this.gc.serverPlayer,
@@ -3379,7 +3388,6 @@ public class LoadLevel : MonoBehaviour
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(46f, 45f, 0f), null, unlock.unlockName);
 					agent2.defaultGoal = "Guard";
 					agent2.startingAngle = 270;
-					this.gc.quests.CreateQuestMarker(agent2, null, "HomeBaseMarker", "CreateACharacterMarker");
 					break;
 				case "Shopkeeper":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(66.313f, 61.315f, 0f), null, unlock.unlockName);
@@ -5979,6 +5987,16 @@ public class LoadLevel : MonoBehaviour
 		{
 			this.gc.sessionDataBig.nextLevelType = "HomeBase";
 			this.gc.sessionDataBig.elevatorLevel = -1;
+			try
+			{
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					this.gc.sessionDataBig.homeBaseCustomCharacter[this.gc.playerAgentList[j].isPlayer] = this.gc.playerAgentList[j].customCharacterData;
+				}
+			}
+			catch
+			{
+			}
 		}
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{

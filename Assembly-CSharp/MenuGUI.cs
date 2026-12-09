@@ -349,7 +349,7 @@ public class MenuGUI : MonoBehaviour
 
 	public Selectable prevSelected;
 
-	private void Awake()
+	public void Awake()
 	{
 		this.gc = GameController.gameController;
 		if (this.titleScreen && this.gc.demoMode)
@@ -1163,6 +1163,12 @@ public class MenuGUI : MonoBehaviour
 				break;
 			case "EnterPassword":
 				text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+				break;
+			case "CharacterName":
+				text = GameObject.Find("CharacterNameField").GetComponent<InputField>().text;
+				break;
+			case "CharacterDescription":
+				text = GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text;
 				break;
 			}
 			bool flag = SteamUtils.ShowGamepadTextInput(EGamepadTextInputMode.k_EGamepadTextInputModeNormal, EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, this.gc.nameDB.GetName(this.virtualKeyboardType, "Interface"), num, text);
@@ -4315,6 +4321,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
 		this.gc.sessionDataBig.newCharacter = string.Empty;
 		this.gc.sessionDataBig.newCharacter2 = string.Empty;
+		this.gc.sessionDataBig.customData1 = null;
+		this.gc.sessionDataBig.customData2 = null;
 		for (int i = 0; i < this.gc.networkManagerExtra.nextCharacter.Count; i++)
 		{
 			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
@@ -4594,6 +4602,8 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
 		this.gc.sessionDataBig.newCharacter = string.Empty;
 		this.gc.sessionDataBig.newCharacter2 = string.Empty;
+		this.gc.sessionDataBig.customData1 = null;
+		this.gc.sessionDataBig.customData2 = null;
 		for (int i = 0; i < this.gc.networkManagerExtra.nextCharacter.Count; i++)
 		{
 			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
@@ -7297,7 +7307,7 @@ public class MenuGUI : MonoBehaviour
 				this.instructionText.text = string.Empty;
 			}
 		}
-		else if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterCreationScript.selectedSpace == "Attributes")
+		else if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterCreationScript.selectedSpace == "Attributes" && type != "MenuSelector")
 		{
 			this.gc.mainGUI.characterCreationScript.detailsTitleAttributes.text = this.gc.nameDB.GetName(type, "Interface");
 			this.gc.mainGUI.characterCreationScript.detailsTextAttributes.text = this.gc.nameDB.GetName(type + "_D", "Interface");
@@ -8308,7 +8318,22 @@ public class MenuGUI : MonoBehaviour
 	public void PressedYesButton()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		if (this.yesNoType == "EndGame")
+		if (this.gc.mainGUI.openedCharacterCreation)
+		{
+			if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.DoDelete();
+			}
+			else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.DoSave();
+			}
+			else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.CloseFromCancelPrompt();
+			}
+		}
+		else if (this.yesNoType == "EndGame")
 		{
 			this.CloseYesNoScreen();
 			this.CloseMainMenu();
@@ -8406,13 +8431,38 @@ public class MenuGUI : MonoBehaviour
 	public void PressedNoButton()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		this.CloseYesNoScreen();
+		if (this.gc.mainGUI.openedCharacterCreation)
+		{
+			if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.CloseDeletePrompt();
+			}
+			else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.CloseSavePrompt();
+			}
+			else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+			{
+				this.gc.mainGUI.characterCreationScript.CloseCancelPrompt();
+			}
+		}
+		else
+		{
+			this.CloseYesNoScreen();
+		}
 	}
 
 	public void PressedOKButton()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-		this.CloseNotification();
+		if (this.gc.mainGUI.openedCharacterCreation)
+		{
+			this.gc.mainGUI.characterCreationScript.CloseNotification();
+		}
+		else
+		{
+			this.CloseNotification();
+		}
 	}
 
 	public void PressedNoThanksButton()
@@ -8558,7 +8608,12 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		if (this.gc.playerAgent.controllerType == "Gamepad")
+		bool flag = false;
+		if (this.gc.mainGUI.openedCharacterCreation && this.gc.mainGUI.characterCreationScript.agent != null && this.gc.mainGUI.characterCreationScript.agent.controllerType == "Gamepad")
+		{
+			flag = true;
+		}
+		if (this.gc.playerAgent.controllerType == "Gamepad" || flag)
 		{
 			if (!this.screenBlocker.activeSelf && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed && !this.genericJustClosed)
 			{
@@ -8579,7 +8634,7 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.SelectLeft();
 				}
-				if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ"))
+				if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("UISubmit") || (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ") && !this.gc.mainGUI.openedCharacterCreation) || (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("UISubmit") || (this.gc.playerControl.rewiredPlayer[1].GetButtonDown("MenuJJ") && !this.gc.mainGUI.openedCharacterCreation)) || (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("UISubmit") || (this.gc.playerControl.rewiredPlayer[2].GetButtonDown("MenuJJ") && !this.gc.mainGUI.openedCharacterCreation)) || this.gc.playerControl.rewiredPlayer[3].GetButtonDown("UISubmit") || (this.gc.playerControl.rewiredPlayer[3].GetButtonDown("MenuJJ") && !this.gc.mainGUI.openedCharacterCreation))
 				{
 					this.SelectButton();
 				}
@@ -9307,6 +9362,62 @@ public class MenuGUI : MonoBehaviour
 			text = "StartButton";
 			text2 = "CharacterSelect";
 			break;
+		case "BodyType":
+			text = "BodyColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "BodyColor":
+			text = "HairType";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "HairType":
+			text = "HairColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "HairColor":
+			text = "FacialHair";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "FacialHair":
+			text = "SkinColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "SkinColor":
+			text = "LegsColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "LegsColor":
+			text = "Randomize";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "Randomize":
+			text = "BodyType";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "Endurance":
+			text = "Strength";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Strength":
+			text = "Accuracy";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Accuracy":
+			text = "Speed";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Speed":
+			text = "Endurance";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "CharacterName":
+			text = "CharacterDescription";
+			text2 = "CharacterCreationBasicDetails";
+			break;
+		case "CharacterDescription":
+			text = "CharacterName";
+			text2 = "CharacterCreationBasicDetails";
+			break;
 		}
 		if (text != string.Empty)
 		{
@@ -9395,6 +9506,21 @@ public class MenuGUI : MonoBehaviour
 				else if (text2 == "CharacterSelect")
 				{
 					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
+				}
+				else if (text2 == "CharacterCreationAppearance")
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.appearance.transform.Find(text).GetComponent<Selectable>();
+					this.gc.mainGUI.characterCreationScript.curSelectedAppearance = this.curSelected;
+				}
+				else if (text2 == "CharacterCreationAttributes")
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.attributesMenu.transform.Find(text).GetComponent<Selectable>();
+					this.gc.mainGUI.characterCreationScript.curSelectedAttributes = this.curSelected;
+				}
+				else if (text2 == "CharacterCreationBasicDetails")
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.basicDetails.transform.Find(text).GetComponent<Selectable>();
+					this.gc.mainGUI.characterCreationScript.curSelectedBasicDetails = this.curSelected;
 				}
 				if (!this.gc.demoMode && this.curSelected.transform.position.y < this.scrollHelperS.position.y && this.curScrollBar != null)
 				{
@@ -10057,6 +10183,62 @@ public class MenuGUI : MonoBehaviour
 			}
 			text2 = "CharacterSelect";
 			break;
+		case "BodyType":
+			text = "Randomize";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "BodyColor":
+			text = "BodyType";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "HairType":
+			text = "BodyColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "HairColor":
+			text = "HairType";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "FacialHair":
+			text = "HairColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "SkinColor":
+			text = "FacialHair";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "LegsColor":
+			text = "SkinColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "Randomize":
+			text = "LegsColor";
+			text2 = "CharacterCreationAppearance";
+			break;
+		case "Endurance":
+			text = "Speed";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Strength":
+			text = "Endurance";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Accuracy":
+			text = "Strength";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "Speed":
+			text = "Accuracy";
+			text2 = "CharacterCreationAttributes";
+			break;
+		case "CharacterName":
+			text = "CharacterDescription";
+			text2 = "CharacterCreationBasicDetails";
+			break;
+		case "CharacterDescription":
+			text = "CharacterName";
+			text2 = "CharacterCreationBasicDetails";
+			break;
 		}
 		if (text != string.Empty)
 		{
@@ -10153,6 +10335,21 @@ public class MenuGUI : MonoBehaviour
 				{
 					this.curSelected = this.characterSelect.transform.Find(text).GetComponent<Selectable>();
 				}
+				else if (text2 == "CharacterCreationAppearance")
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.appearance.transform.Find(text).GetComponent<Selectable>();
+					this.gc.mainGUI.characterCreationScript.curSelectedAppearance = this.curSelected;
+				}
+				else if (text2 == "CharacterCreationAttributes")
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.attributesMenu.transform.Find(text).GetComponent<Selectable>();
+					this.gc.mainGUI.characterCreationScript.curSelectedAttributes = this.curSelected;
+				}
+				else if (text2 == "CharacterCreationBasicDetails")
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.basicDetails.transform.Find(text).GetComponent<Selectable>();
+					this.gc.mainGUI.characterCreationScript.curSelectedBasicDetails = this.curSelected;
+				}
 				if (this.curSelected.transform.position.y > this.scrollHelperN.position.y && this.curScrollBar != null)
 				{
 					this.curScrollBar.value += 40f / ((this.curNumChoices - 8f) * 40f);
@@ -10243,7 +10440,25 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "NoButton":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.yesNoScreen.transform.Find("YesButton").GetComponent<Selectable>();
+			if (this.gc.mainGUI.openedCharacterCreation)
+			{
+				if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.deletePrompt.Find("YesButton").GetComponent<Selectable>();
+				}
+				else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.savePrompt.Find("YesButton").GetComponent<Selectable>();
+				}
+				else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.cancelPrompt.Find("YesButton").GetComponent<Selectable>();
+				}
+			}
+			else
+			{
+				this.curSelected = this.yesNoScreen.transform.Find("YesButton").GetComponent<Selectable>();
+			}
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			break;
 		case "PlayerNumButton":
@@ -10338,6 +10553,42 @@ public class MenuGUI : MonoBehaviour
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyStats").GetComponent<Selectable>();
 			break;
+		case "BodyType":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("BodyType");
+			break;
+		case "BodyColor":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("BodyColor");
+			break;
+		case "HairType":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("HairType");
+			break;
+		case "HairColor":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("HairColor");
+			break;
+		case "FacialHair":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("FacialHair");
+			break;
+		case "SkinColor":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("SkinColor");
+			break;
+		case "LegsColor":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("LegsColor");
+			break;
+		case "Randomize":
+			this.gc.mainGUI.characterCreationScript.DecreaseAppearance("Randomize");
+			break;
+		case "Endurance":
+			this.gc.mainGUI.characterCreationScript.DecreaseStat("Endurance");
+			break;
+		case "Strength":
+			this.gc.mainGUI.characterCreationScript.DecreaseStat("Strength");
+			break;
+		case "Accuracy":
+			this.gc.mainGUI.characterCreationScript.DecreaseStat("Accuracy");
+			break;
+		case "Speed":
+			this.gc.mainGUI.characterCreationScript.DecreaseStat("Speed");
+			break;
 		}
 	}
 
@@ -10423,7 +10674,25 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "YesButton":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
-			this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
+			if (this.gc.mainGUI.openedCharacterCreation)
+			{
+				if (this.gc.mainGUI.characterCreationScript.deletePrompt.gameObject.activeSelf)
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.deletePrompt.Find("NoButton").GetComponent<Selectable>();
+				}
+				else if (this.gc.mainGUI.characterCreationScript.savePrompt.gameObject.activeSelf)
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.savePrompt.Find("NoButton").GetComponent<Selectable>();
+				}
+				else if (this.gc.mainGUI.characterCreationScript.cancelPrompt.gameObject.activeSelf)
+				{
+					this.curSelected = this.gc.mainGUI.characterCreationScript.cancelPrompt.Find("NoButton").GetComponent<Selectable>();
+				}
+			}
+			else
+			{
+				this.curSelected = this.yesNoScreen.transform.Find("NoButton").GetComponent<Selectable>();
+			}
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuMove");
 			break;
 		case "PlayerNumButton":
@@ -10517,6 +10786,42 @@ public class MenuGUI : MonoBehaviour
 		case "KeyStats":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			this.curSelected = this.controlSetupContent.transform.Find("GamepadControls").transform.Find("KeyMenuJ").GetComponent<Selectable>();
+			break;
+		case "BodyType":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("BodyType");
+			break;
+		case "BodyColor":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("BodyColor");
+			break;
+		case "HairType":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("HairType");
+			break;
+		case "HairColor":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("HairColor");
+			break;
+		case "FacialHair":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("FacialHair");
+			break;
+		case "SkinColor":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("SkinColor");
+			break;
+		case "LegsColor":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("LegsColor");
+			break;
+		case "Randomize":
+			this.gc.mainGUI.characterCreationScript.IncreaseAppearance("Randomize");
+			break;
+		case "Endurance":
+			this.gc.mainGUI.characterCreationScript.IncreaseStat("Endurance");
+			break;
+		case "Strength":
+			this.gc.mainGUI.characterCreationScript.IncreaseStat("Strength");
+			break;
+		case "Accuracy":
+			this.gc.mainGUI.characterCreationScript.IncreaseStat("Accuracy");
+			break;
+		case "Speed":
+			this.gc.mainGUI.characterCreationScript.IncreaseStat("Speed");
 			break;
 		}
 	}
@@ -10839,6 +11144,17 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "KoreanButton":
 			this.PressedChangeLanguage("koreana");
+			break;
+		case "Randomize":
+			this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+			break;
+		case "CharacterName":
+			this.virtualKeyboardType = "CharacterName";
+			this.AccessVirtualKeyboard();
+			break;
+		case "CharacterDescription":
+			this.virtualKeyboardType = "CharacterDescription";
+			this.AccessVirtualKeyboard();
 			break;
 		}
 	}

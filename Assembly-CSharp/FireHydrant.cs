@@ -366,7 +366,6 @@ public class FireHydrant : ObjectReal
 			this.SetupDangerStart();
 		}
 		base.StartCoroutine(this.SetupBrokenFireHydrant());
-		Debug.LogError("HERE: " + this.lastHitByAgent);
 		this.tempCanOwnCheck = true;
 		this.gc.spawnerMain.SpawnNoise(this.tr.position, 2f, null, null, this.lastHitByAgent);
 		if (this.lastHitByAgent != null && this.gc.serverPlayer)

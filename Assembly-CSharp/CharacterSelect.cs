@@ -249,6 +249,35 @@ public class CharacterSelect : MonoBehaviour
 					this.slotAgent[l].transform.Find("DisabledImage").gameObject.SetActive(true);
 				}
 			}
+			else if (l >= 40 && l < 48)
+			{
+				if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
+				{
+					bool flag = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.gc.mainGUI.characterCreationScript.LoadCharacterLight(l - 40);
+					if (flag)
+					{
+						this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
+						if (!this.gc.freeVersion)
+						{
+							this.unlocked[l] = true;
+						}
+					}
+					else
+					{
+						this.slotAgent[l].gameObject.SetActive(false);
+						this.gc.sessionDataBig.customCharacterSlots[l - 40] = string.Empty;
+					}
+				}
+				else
+				{
+					this.slotAgent[l].gameObject.SetActive(false);
+				}
+				if (this.gc.multiplayerMode)
+				{
+					this.slotAgent[l].transform.Find("DisabledImage").gameObject.SetActive(true);
+					this.unlocked[l] = false;
+				}
+			}
 			else
 			{
 				this.slotAgent[l].gameObject.SetActive(false);
@@ -362,6 +391,13 @@ public class CharacterSelect : MonoBehaviour
 				this.unlockedNewCharacters = true;
 			}
 		}
+	}
+
+	public void AddCustomCharacter(int slotNum)
+	{
+		this.SetupSlotAgent(slotNum + 40, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.agent);
+		this.unlocked[slotNum + 40] = true;
+		this.SetupSlotAgent(48, this.gc.sessionDataBig.customCharacterSlots[slotNum], this.agent);
 	}
 
 	public void FakeStart()
@@ -733,12 +769,39 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.defaultArmorHead = null;
 			this.dummyAgent.inventory.equippedArmor = null;
 			this.dummyAgent.inventory.equippedArmorHead = null;
-			this.dummyAgent.NetworkagentName = mySlotAgentType;
+			this.dummyAgent.customCharacterData = null;
+			if (n >= 40 && n < 48)
+			{
+				this.dummyAgent.NetworkagentName = "Custom";
+				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 40];
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.skinColorName, "Skin");
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.legsColorName, "Legs");
+				this.dummyAgent.agentHitboxScript.facialHairColor = this.dummyAgent.agentHitboxScript.facialHairColor;
+				this.dummyAgent.agentHitboxScript.hairType = this.dummyAgent.customCharacterData.hairType;
+				this.dummyAgent.agentHitboxScript.facialHairType = this.dummyAgent.customCharacterData.facialHair;
+			}
+			else
+			{
+				this.dummyAgent.NetworkagentName = mySlotAgentType;
+			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.slotAgent[n].gameObject.SetActive(true);
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
-			this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
-			if (mySlotAgentType == "Wrestler" || mySlotAgentType == "ShapeShifter")
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.customCharacterData.bodyType + "S");
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.bodyColor;
+			}
+			else if (mySlotAgentType == "Wrestler" || mySlotAgentType == "ShapeShifter")
 			{
 				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
 			}
@@ -746,8 +809,24 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = Color.white;
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
-			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, n] + "S");
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
+			}
+			string text = string.Empty;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				text = this.dummyAgent.agentHitboxScript.hairType;
+			}
+			else
+			{
+				text = this.hairType[curPlayer.isPlayer - 1, n];
+			}
+			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S");
 			bool flag = false;
 			foreach (RandomElement randomElement in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
 			{
@@ -760,11 +839,29 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (!flag)
 			{
-				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = this.hairColor32[curPlayer.isPlayer - 1, n];
+				if (this.dummyAgent.agentName == "Custom")
+				{
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.hairColor;
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = this.hairColor32[curPlayer.isPlayer - 1, n];
+				}
 			}
-			Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.hairType[curPlayer.isPlayer - 1, n] + "S").width, (float)Resources.Load<Texture>(this.hairType[curPlayer.isPlayer - 1, n] + "S").height);
+			Vector2 vector = new Vector2((float)Resources.Load<Texture>(text + "S").width, (float)Resources.Load<Texture>(text + "S").height);
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
-			if (this.facialHairType[curPlayer.isPlayer - 1, n] == "None")
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				if (this.dummyAgent.agentHitboxScript.facialHairType == "None")
+				{
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
+				}
+			}
+			else if (this.facialHairType[curPlayer.isPlayer - 1, n] == "None")
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 			}
@@ -772,10 +869,26 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.facialHairType[curPlayer.isPlayer - 1, n] + "S");
-			this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.facialHairColor32[curPlayer.isPlayer - 1, n];
-			this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
-			this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentHitboxScript.facialHairType + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.hairColor;
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.facialHairType[curPlayer.isPlayer - 1, n] + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.facialHairColor32[curPlayer.isPlayer - 1, n];
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
+				this.slotAgent[n].transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
+			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
 				this.slotAgent[n].transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, n];
@@ -816,7 +929,7 @@ public class CharacterSelect : MonoBehaviour
 			bool flag2 = false;
 			foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
 			{
-				if (randomElement2.rName == this.hairType[curPlayer.isPlayer - 1, n])
+				if (randomElement2.rName == text)
 				{
 					flag2 = true;
 					break;
@@ -862,11 +975,11 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, n] + "S_U");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S_U");
 				}
 			}
 		}
-		else if (!this.setSlotAgent[n] && n != 48)
+		else if ((!this.setSlotAgent[n] || (n >= 40 && n < 48)) && n != 48)
 		{
 			this.setSlotAgent[n] = true;
 			this.dummyAgent.agentHitboxScript.canHaveFacialHair = false;
@@ -876,13 +989,45 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.defaultArmorHead = null;
 			this.dummyAgent.inventory.equippedArmor = null;
 			this.dummyAgent.inventory.equippedArmorHead = null;
-			this.dummyAgent.NetworkagentName = mySlotAgentType;
+			this.dummyAgent.customCharacterData = null;
+			if (n >= 40 && n < 48)
+			{
+				this.dummyAgent.NetworkagentName = "Custom";
+				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 40];
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.skinColorName, "Skin");
+				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.legsColorName, "Legs");
+				this.dummyAgent.agentHitboxScript.facialHairColor = this.dummyAgent.agentHitboxScript.facialHairColor;
+				this.dummyAgent.agentHitboxScript.hairType = this.dummyAgent.customCharacterData.hairType;
+				this.dummyAgent.agentHitboxScript.facialHairType = this.dummyAgent.customCharacterData.facialHair;
+			}
+			else
+			{
+				this.dummyAgent.NetworkagentName = mySlotAgentType;
+			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.slotAgent[n].gameObject.SetActive(true);
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
-			this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
-			Color32 color = this.dummyAgent.agentHitboxScript.chooseSkinColor(this.dummyAgent.agentName);
-			if (mySlotAgentType == "Wrestler" || mySlotAgentType == "ShapeShifter")
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.customCharacterData.bodyType + "S");
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentName + "S");
+			}
+			Color32 color = Color.white;
+			if (this.dummyAgent.agentName != "Custom")
+			{
+				this.dummyAgent.agentHitboxScript.chooseSkinColor(this.dummyAgent.agentName);
+			}
+			color = this.dummyAgent.agentHitboxScript.skinColor;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.bodyColor;
+			}
+			else if (mySlotAgentType == "Wrestler" || mySlotAgentType == "ShapeShifter")
 			{
 				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = color;
 			}
@@ -891,14 +1036,33 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().color = Color.white;
 			}
 			this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = color;
-			string text = this.dummyAgent.agentHitboxScript.chooseHairType(this.dummyAgent.agentName);
+			string text2 = string.Empty;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				text2 = this.dummyAgent.agentHitboxScript.hairType;
+			}
+			else
+			{
+				text2 = this.dummyAgent.agentHitboxScript.chooseHairType(this.dummyAgent.agentName);
+			}
 			bool flag3 = false;
 			Color32 color2 = Color.white;
-			Color32 color3;
-			color2 = (color3 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true));
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				color2 = this.dummyAgent.agentHitboxScript.hairColor;
+			}
+			else
+			{
+				color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+			}
+			Color32 color3 = color2;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				color3 = this.dummyAgent.agentHitboxScript.hairColor;
+			}
 			foreach (RandomElement randomElement3 in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
 			{
-				if (randomElement3.rName == text)
+				if (randomElement3.rName == text2)
 				{
 					color2 = AgentHitbox.white;
 					flag3 = true;
@@ -909,19 +1073,27 @@ public class CharacterSelect : MonoBehaviour
 			{
 				color2 = color3;
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S");
+			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color2;
-			Vector2 vector = new Vector2((float)Resources.Load<Texture>(text + "S").width, (float)Resources.Load<Texture>(text + "S").height);
+			Vector2 vector = new Vector2((float)Resources.Load<Texture>(text2 + "S").width, (float)Resources.Load<Texture>(text2 + "S").height);
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
-			string text2 = this.dummyAgent.agentHitboxScript.chooseFacialHairType(this.dummyAgent.agentName);
-			if (text2 == string.Empty || text2 == "None")
+			string text3 = string.Empty;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				text3 = this.dummyAgent.agentHitboxScript.facialHairType;
+			}
+			else
+			{
+				text3 = this.dummyAgent.agentHitboxScript.chooseFacialHairType(this.dummyAgent.agentName);
+			}
+			if (text3 == string.Empty || text3 == "None")
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 			}
 			else
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
-				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S");
+				this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text3 + "S");
 			}
 			this.slotAgent[n].transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.facialHairColor;
 			this.slotAgent[n].transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = color;
@@ -1011,7 +1183,7 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
-					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text + "S_U");
+					this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text2 + "S_U");
 				}
 				this.cantShowHair[n] = true;
 			}
@@ -1026,10 +1198,24 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.agentHitboxScript.SetupFeatures();
 			if (!flag3)
 			{
-				color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+				if (this.dummyAgent.agentName == "Custom")
+				{
+					color2 = this.dummyAgent.agentHitboxScript.hairColor;
+				}
+				else
+				{
+					color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+				}
 				color3 = color2;
 			}
-			this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, false);
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				color2 = this.dummyAgent.agentHitboxScript.hairColor;
+			}
+			else
+			{
+				this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, false);
+			}
 			this.hairType[1, n] = this.dummyAgent.agentHitboxScript.hairType;
 			this.facialHairType[1, n] = this.dummyAgent.agentHitboxScript.facialHairType;
 			this.skinColor[1, n] = this.dummyAgent.agentHitboxScript.skinColorName;
@@ -1041,7 +1227,14 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.agentHitboxScript.SetupFeatures();
 			if (!flag3)
 			{
-				color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+				if (this.dummyAgent.agentName == "Custom")
+				{
+					color2 = this.dummyAgent.agentHitboxScript.hairColor;
+				}
+				else
+				{
+					color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+				}
 				color3 = color2;
 			}
 			this.hairType[2, n] = this.dummyAgent.agentHitboxScript.hairType;
@@ -1055,7 +1248,14 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.agentHitboxScript.SetupFeatures();
 			if (!flag3)
 			{
-				color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+				if (this.dummyAgent.agentName == "Custom")
+				{
+					color2 = this.dummyAgent.agentHitboxScript.hairColor;
+				}
+				else
+				{
+					color2 = this.dummyAgent.agentHitboxScript.chooseHairColor(this.dummyAgent.agentName, true);
+				}
 				color3 = color2;
 			}
 			this.hairType[3, n] = this.dummyAgent.agentHitboxScript.hairType;
@@ -1079,7 +1279,29 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.defaultArmorHead = null;
 			this.dummyAgent.inventory.equippedArmor = null;
 			this.dummyAgent.inventory.equippedArmorHead = null;
-			this.dummyAgent.NetworkagentName = mySlotAgentType;
+			this.dummyAgent.customCharacterData = null;
+			bool flag4 = false;
+			for (int i = 40; i < 48; i++)
+			{
+				if (this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == mySlotAgentType)
+				{
+					this.dummyAgent.NetworkagentName = "Custom";
+					this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40];
+					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
+					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
+					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.skinColorName, "Skin");
+					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.legsColorName, "Legs");
+					this.dummyAgent.agentHitboxScript.facialHairColor = this.dummyAgent.agentHitboxScript.facialHairColor;
+					this.dummyAgent.agentHitboxScript.hairType = this.dummyAgent.customCharacterData.hairType;
+					this.dummyAgent.agentHitboxScript.facialHairType = this.dummyAgent.customCharacterData.facialHair;
+					flag4 = true;
+					gameObject = this.slotAgent[i];
+				}
+			}
+			if (!flag4)
+			{
+				this.dummyAgent.NetworkagentName = mySlotAgentType;
+			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			gameObject2.transform.Find("Body").gameObject.SetActive(true);
 			gameObject2.transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
@@ -1092,20 +1314,35 @@ public class CharacterSelect : MonoBehaviour
 			gameObject2.transform.Find("Legs").transform.Find("Leg1").gameObject.SetActive(true);
 			gameObject2.transform.Find("Legs").transform.Find("Leg2").gameObject.SetActive(true);
 			this.curSelected[curPlayer.isPlayer - 1] = mySlotAgentType;
-			foreach (string text3 in this.slotAgentTypes)
+			if (this.dummyAgent.agentName != "Custom")
 			{
-				if (text3 == mySlotAgentType)
+				foreach (string text4 in this.slotAgentTypes)
 				{
-					gameObject = this.slotAgent[num];
-					this.curSelectedNum[curPlayer.isPlayer - 1] = num;
-					break;
+					if (text4 == mySlotAgentType)
+					{
+						gameObject = this.slotAgent[num];
+						this.curSelectedNum[curPlayer.isPlayer - 1] = num;
+						break;
+					}
+					num++;
 				}
-				num++;
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.MakeSelectablesInteractable(curPlayer.isPlayer - 1, false);
+			}
+			else
+			{
+				this.MakeSelectablesInteractable(curPlayer.isPlayer - 1, true);
 			}
 			gameObject.gameObject.SetActive(true);
 			gameObject.transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			gameObject2.transform.Find("Body").GetComponent<Image>().sprite = gameObject.transform.Find("Body").GetComponent<Image>().sprite;
-			if (mySlotAgentType == "Wrestler" || mySlotAgentType == "ShapeShifter")
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				gameObject2.transform.Find("Body").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.bodyColor;
+			}
+			else if (mySlotAgentType == "Wrestler" || mySlotAgentType == "ShapeShifter")
 			{
 				gameObject2.transform.Find("Body").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
 			}
@@ -1113,25 +1350,66 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Body").GetComponent<Image>().color = Color.white;
 			}
-			gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
-			gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, num] + "S");
-			bool flag4 = false;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+			}
+			else
+			{
+				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentHitboxScript.hairType + "S");
+			}
+			else
+			{
+				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, num] + "S");
+			}
+			string text5 = string.Empty;
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				text5 = this.dummyAgent.agentHitboxScript.hairType;
+			}
+			else
+			{
+				text5 = this.hairType[curPlayer.isPlayer - 1, num];
+			}
+			bool flag5 = false;
 			foreach (RandomElement randomElement5 in this.gc.rnd.randomListTable["NotHairStyles"].elementList)
 			{
-				if (randomElement5.rName == this.hairType[curPlayer.isPlayer - 1, num])
+				if (randomElement5.rName == text5)
 				{
 					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = AgentHitbox.white;
-					flag4 = true;
+					flag5 = true;
 					break;
 				}
 			}
-			if (!flag4)
+			if (!flag5)
 			{
-				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = this.hairColor32[curPlayer.isPlayer - 1, num];
+				if (this.dummyAgent.agentName == "Custom")
+				{
+					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.hairColor;
+				}
+				else
+				{
+					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = this.hairColor32[curPlayer.isPlayer - 1, num];
+				}
 			}
-			Vector2 vector = new Vector2((float)Resources.Load<Texture>(this.hairType[curPlayer.isPlayer - 1, num] + "S").width, (float)Resources.Load<Texture>(this.hairType[curPlayer.isPlayer - 1, num] + "S").height);
+			Vector2 vector = new Vector2((float)Resources.Load<Texture>(text5 + "S").width, (float)Resources.Load<Texture>(text5 + "S").height);
 			gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
-			if (this.facialHairType[curPlayer.isPlayer - 1, num] == "None")
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				if (this.dummyAgent.agentHitboxScript.facialHairType == "None")
+				{
+					gameObject2.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
+				}
+				else
+				{
+					gameObject2.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
+				}
+			}
+			else if (this.facialHairType[curPlayer.isPlayer - 1, num] == "None")
 			{
 				gameObject2.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(false);
 			}
@@ -1139,10 +1417,32 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Head").transform.Find("FacialHair").gameObject.SetActive(true);
 			}
-			gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.facialHairType[curPlayer.isPlayer - 1, num] + "S");
-			gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.facialHairColor32[curPlayer.isPlayer - 1, num];
-			gameObject2.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
-			gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.dummyAgent.agentHitboxScript.facialHairType + "S");
+			}
+			else
+			{
+				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.facialHairType[curPlayer.isPlayer - 1, num] + "S");
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.facialHairColor;
+			}
+			else
+			{
+				gameObject2.transform.Find("Head").transform.Find("FacialHair").GetComponent<Image>().color = this.facialHairColor32[curPlayer.isPlayer - 1, num];
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				gameObject2.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+				gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.dummyAgent.agentHitboxScript.skinColor;
+			}
+			else
+			{
+				gameObject2.transform.Find("Arms").transform.Find("Arm1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
+				gameObject2.transform.Find("Arms").transform.Find("Arm2").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
+			}
 			if (mySlotAgentType == "ShapeShifter")
 			{
 				gameObject2.transform.Find("Legs").transform.Find("Leg1").GetComponent<Image>().color = this.skinColor32[curPlayer.isPlayer - 1, num];
@@ -1186,7 +1486,7 @@ public class CharacterSelect : MonoBehaviour
 			bool flag2 = false;
 			foreach (RandomElement randomElement6 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTable["CantShowUnderHeadPiece"].elementList)
 			{
-				if (randomElement6.rName == this.hairType[curPlayer.isPlayer - 1, num])
+				if (randomElement6.rName == text5)
 				{
 					flag2 = true;
 					break;
@@ -1226,7 +1526,7 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else if (flag2 && this.dummyAgent.inventory.defaultArmorHead.cantShowHair)
 				{
-					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(this.hairType[curPlayer.isPlayer - 1, num] + "S_U");
+					gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = Resources.Load<Sprite>(text5 + "S_U");
 				}
 			}
 			this.dummyAgent.agentHitboxScript.canHaveFacialHair = false;
@@ -1234,12 +1534,20 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.inventory.startingHeadPiece = string.Empty;
 			this.dummyAgent.inventory.equippedSpecialAbility = null;
 			this.dummyAgent.inventory.defaultArmorHead = null;
-			this.dummyAgent.NetworkagentName = mySlotAgentType;
 			this.dummyAgent.statusEffects.TraitList.Clear();
 			this.dummyAgent.SetupAgentStats(string.Empty);
-			this.bigSlotText[curPlayer.isPlayer - 1].text = this.dummyAgent.agentRealName;
-			this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Concat(new object[]
+			this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Empty;
+			if (this.dummyAgent.customCharacterData != null && this.dummyAgent.customCharacterData.exceededPoints)
 			{
+				Text text6 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text6.text = text6.text + "<color=red>" + this.gc.nameDB.GetName("ExceededPoints", "Interface") + "</color>\n\n";
+			}
+			this.bigSlotText[curPlayer.isPlayer - 1].text = this.dummyAgent.agentRealName;
+			Text text7 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+			string text8 = text7.text;
+			text7.text = string.Concat(new object[]
+			{
+				text8,
 				"<color=yellow>- ",
 				this.gc.nameDB.GetName("Stats", "Interface"),
 				" - </color>\n",
@@ -1262,13 +1570,13 @@ public class CharacterSelect : MonoBehaviour
 			});
 			if (this.dummyAgent.inventory.equippedSpecialAbility != null)
 			{
-				Text text4 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text4.text = text4.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
-				Text text5 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				string text6 = text5.text;
-				text5.text = string.Concat(new string[]
+				Text text9 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("SpecialAbility", "Interface") + " - </color>\n";
+				Text text10 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text8 = text10.text;
+				text10.text = string.Concat(new string[]
 				{
-					text6,
+					text8,
 					"<color=cyan>",
 					this.gc.nameDB.GetName(this.dummyAgent.inventory.equippedSpecialAbility.invItemName, "Item"),
 					"</color>\n<color=white>",
@@ -1278,15 +1586,15 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.dummyAgent.statusEffects.TraitList.Count > 0)
 			{
-				Text text7 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text7.text = text7.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " - </color>\n";
+				Text text11 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text11.text = text11.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("Traits", "Interface") + " - </color>\n";
 				foreach (Trait trait in this.dummyAgent.statusEffects.TraitList)
 				{
-					Text text8 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-					string text6 = text8.text;
-					text8.text = string.Concat(new string[]
+					Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+					text8 = text12.text;
+					text12.text = string.Concat(new string[]
 					{
-						text6,
+						text8,
 						"<color=cyan>",
 						this.gc.nameDB.GetName(trait.traitName, "StatusEffect"),
 						"</color>\n<color=white>",
@@ -1295,46 +1603,53 @@ public class CharacterSelect : MonoBehaviour
 					});
 				}
 			}
-			bool flag5 = false;
+			bool flag6 = false;
 			foreach (InvItem invItem in this.dummyAgent.inventory.InvItemList)
 			{
 				if (invItem.invItemName != null && invItem.invItemName != string.Empty)
 				{
-					flag5 = true;
+					flag6 = true;
 				}
 			}
-			if (flag5)
+			if (flag6)
 			{
-				Text text9 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-				text9.text = text9.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
+				Text text13 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+				text13.text = text13.text + "\n<color=yellow>- " + this.gc.nameDB.GetName("StartingItems", "Interface") + " - </color>\n";
 				foreach (InvItem invItem2 in this.dummyAgent.inventory.InvItemList)
 				{
 					if (invItem2.invItemName != null && invItem2.invItemName != string.Empty)
 					{
-						Text text10 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-						text10.text += invItem2.invItemRealName;
+						Text text14 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+						text14.text += invItem2.invItemRealName;
 						if (invItem2.invItemCount > 1 && invItem2.itemType != "WeaponProjectile" && invItem2.itemType != "WeaponMelee" && !invItem2.isArmor && !invItem2.isArmorHead)
 						{
-							Text text11 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-							string text6 = text11.text;
-							text11.text = string.Concat(new object[] { text6, " (", invItem2.invItemCount, ")\n" });
+							Text text15 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+							text8 = text15.text;
+							text15.text = string.Concat(new object[] { text8, " (", invItem2.invItemCount, ")\n" });
 						}
 						else
 						{
-							Text text12 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
-							text12.text += "\n";
+							Text text16 = this.characterSelectStatsText[curPlayer.isPlayer - 1];
+							text16.text += "\n";
 						}
 					}
 				}
 			}
-			this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.dummyAgent.customCharacterData.characterDescription;
+			}
+			else
+			{
+				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
+			}
 			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_Q", "Unlock") + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_Q", "Unlock");
 			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName("BigQuest", "Interface") + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 			if (this.gc.freeVersion && !this.unlockedInFreeVersion.Contains(this.dummyAgent.agentName))
 			{
 				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + " - </color>\n";
 			}
-			else if (!this.gc.freeVersion && !this.gc.unlocks.IsUnlocked(this.dummyAgent.agentName, "Agent"))
+			else if (!this.gc.freeVersion && !this.gc.unlocks.IsUnlocked(this.dummyAgent.agentName, "Agent") && this.dummyAgent.agentName != "Custom")
 			{
 				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("Prerequisites", "Unlock") + " - </color>\n" + this.gc.unlocks.GetSpecialUnlockInfo(this.dummyAgent.agentName, this.gc.unlocks.GetUnlock(this.dummyAgent.agentName, "Agent"));
 			}
@@ -1342,6 +1657,10 @@ public class CharacterSelect : MonoBehaviour
 			if (curPlayer.controllerType == "Keyboard" || curPlayer.controllerType == string.Empty)
 			{
 				curPlayer.mainGUI.invInterface.selectionBoxMainTr.position = this.selectedInvSlot[curPlayer.isPlayer - 1].tr.position;
+			}
+			if (this.dummyAgent.agentName == "Custom")
+			{
+				this.curSelectedNum[curPlayer.isPlayer - 1] = this.selectedInvSlot[curPlayer.isPlayer - 1].slotNumber;
 			}
 		}
 		else if (n == 48 && mySlotAgentType == string.Empty && curPlayer.controllerType != "Keyboard")
@@ -1360,8 +1679,13 @@ public class CharacterSelect : MonoBehaviour
 			this.bigSlotText[curPlayer.isPlayer - 1].text = string.Empty;
 			this.characterSelectStatsText[curPlayer.isPlayer - 1].text = string.Empty;
 			this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = string.Empty;
+			if (this.gc.multiplayerMode && this.agent.controllerType == "Gamepad" && this.agent.mainGUI.curSelected != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>() != null && this.agent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber >= 40)
+			{
+				this.characterSelectStatsText[curPlayer.isPlayer - 1].text = "No multiplayer yet!";
+			}
 			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = string.Empty;
 			this.selectedInvSlot[curPlayer.isPlayer - 1] = null;
+			this.MakeSelectablesInteractable(curPlayer.isPlayer - 1, false);
 		}
 	}
 
@@ -1815,95 +2139,108 @@ public class CharacterSelect : MonoBehaviour
 
 	public void AcceptChoice(int playerNum)
 	{
-		if (this.selectedInvSlot[playerNum] == null)
+		bool flag = true;
+		if (this.selectedInvSlot[playerNum] != null && this.selectedInvSlot[playerNum].slotNumber >= 40 && !this.gc.challenges.Contains("Sandbox") && this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[playerNum].slotNumber - 40].exceededPoints)
 		{
-			Debug.Log("BadAccept - One");
+			this.gc.audioHandler.PlayMust(this.agent, "CantDo");
+			flag = false;
 		}
-		else if (!this.unlocked[this.curSelectedNum[playerNum]])
+		if (flag && !this.gc.mainGUI.justClosedCharacterCreation)
 		{
-			Debug.Log("BadAccept - Two");
-		}
-		else
-		{
-			Debug.Log("Character Accepted: " + playerNum);
-			this.choiceAccepted[playerNum] = true;
-			this.justAcceptedChoice[playerNum] = true;
-			if (playerNum == 0 && this.gc.playerAgent.controllerType == "Keyboard")
+			if (this.selectedInvSlot[playerNum] == null)
 			{
-				this.acceptButton.GetComponentInChildren<Text>().text = this.gc.nameDB.GetName("UnAccept", "Interface") + " <color=yellow>(E)</color>";
-				this.blocker2.SetActive(true);
+				Debug.Log("BadAccept - One");
 			}
-			int num = this.curSelectedNum[playerNum];
-			Agent agent = this.gc.playerAgent;
-			if (playerNum == 1)
+			else if (!this.unlocked[this.curSelectedNum[playerNum]])
 			{
-				agent = this.gc.playerAgent2;
+				Debug.Log("BadAccept - Two");
 			}
-			else if (playerNum == 2)
+			else if (this.selectedInvSlot[playerNum].slotNumber >= 40 && this.gc.multiplayerMode)
 			{
-				agent = this.gc.playerAgent3;
+				this.gc.audioHandler.PlayMust(this.agent, "CantDo");
 			}
-			else if (playerNum == 3)
+			else
 			{
-				agent = this.gc.playerAgent4;
-			}
-			this.gc.loadLevel.nextHairType[playerNum + 1] = this.hairType[playerNum, num];
-			this.gc.loadLevel.nextHairColor[playerNum + 1] = this.hairColor[playerNum, num];
-			this.gc.loadLevel.nextFacialHairColor[playerNum + 1] = this.facialHairColor[playerNum, num];
-			this.gc.loadLevel.nextFacialHairType[playerNum + 1] = this.facialHairType[playerNum, num];
-			this.gc.loadLevel.nextSkinColor[playerNum + 1] = this.skinColor[playerNum, num];
-			this.gc.loadLevel.nextHairColor32[playerNum + 1] = this.hairColor32[playerNum, num];
-			this.gc.loadLevel.nextFacialHairColor32[playerNum + 1] = this.facialHairColor32[playerNum, num];
-			this.gc.loadLevel.nextSkinColor32[playerNum + 1] = this.skinColor32[playerNum, num];
-			if (!this.gc.loadComplete)
-			{
-				this.gc.loadLevel.SetNextLevelSkinHair();
-			}
-			this.gc.spawnerMain.SpawnUIAnim("EquipItem", this.selectedInvSlot[playerNum].tr.position, null, this.gc.mainGUI);
-			if (playerNum == 0)
-			{
-				this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter");
-			}
-			else if (playerNum == 1)
-			{
-				this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter2");
-			}
-			else if (playerNum == 2)
-			{
-				this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter3");
-			}
-			else if (playerNum == 3)
-			{
-				this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter4");
-			}
-			if (playerNum == 0)
-			{
-				this.gc.playerAgent.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
-				this.acceptBox1.SetActive(true);
-				this.acceptBox1.transform.position = this.selectedInvSlot[playerNum].tr.position;
-			}
-			else if (playerNum == 1)
-			{
-				this.gc.playerAgent2.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
-				this.acceptBox2.SetActive(true);
-				this.acceptBox2.transform.position = this.selectedInvSlot[playerNum].tr.position;
-			}
-			else if (playerNum == 2)
-			{
-				this.gc.playerAgent3.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
-				this.acceptBox3.SetActive(true);
-				this.acceptBox3.transform.position = this.selectedInvSlot[playerNum].tr.position;
-			}
-			else if (playerNum == 3)
-			{
-				this.gc.playerAgent4.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
-				this.acceptBox4.SetActive(true);
-				this.acceptBox4.transform.position = this.selectedInvSlot[playerNum].tr.position;
-			}
-			this.gc.playerAgent.objectMult.SendChatAnnouncement("SelectedCharacter", this.curSelected[0], string.Empty);
-			if (this.isChoiceAccepted())
-			{
-				base.StartCoroutine(this.PauseBeforeRestart());
+				Debug.Log("Character Accepted: " + playerNum);
+				this.choiceAccepted[playerNum] = true;
+				this.justAcceptedChoice[playerNum] = true;
+				if (playerNum == 0 && this.gc.playerAgent.controllerType == "Keyboard")
+				{
+					this.acceptButton.GetComponentInChildren<Text>().text = this.gc.nameDB.GetName("UnAccept", "Interface") + " <color=yellow>(E)</color>";
+					this.blocker2.SetActive(true);
+				}
+				int num = this.curSelectedNum[playerNum];
+				Agent agent = this.gc.playerAgent;
+				if (playerNum == 1)
+				{
+					agent = this.gc.playerAgent2;
+				}
+				else if (playerNum == 2)
+				{
+					agent = this.gc.playerAgent3;
+				}
+				else if (playerNum == 3)
+				{
+					agent = this.gc.playerAgent4;
+				}
+				this.gc.loadLevel.nextHairType[playerNum + 1] = this.hairType[playerNum, num];
+				this.gc.loadLevel.nextHairColor[playerNum + 1] = this.hairColor[playerNum, num];
+				this.gc.loadLevel.nextFacialHairColor[playerNum + 1] = this.facialHairColor[playerNum, num];
+				this.gc.loadLevel.nextFacialHairType[playerNum + 1] = this.facialHairType[playerNum, num];
+				this.gc.loadLevel.nextSkinColor[playerNum + 1] = this.skinColor[playerNum, num];
+				this.gc.loadLevel.nextHairColor32[playerNum + 1] = this.hairColor32[playerNum, num];
+				this.gc.loadLevel.nextFacialHairColor32[playerNum + 1] = this.facialHairColor32[playerNum, num];
+				this.gc.loadLevel.nextSkinColor32[playerNum + 1] = this.skinColor32[playerNum, num];
+				if (!this.gc.loadComplete)
+				{
+					this.gc.loadLevel.SetNextLevelSkinHair();
+				}
+				this.gc.spawnerMain.SpawnUIAnim("EquipItem", this.selectedInvSlot[playerNum].tr.position, null, this.gc.mainGUI);
+				if (playerNum == 0)
+				{
+					this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter");
+				}
+				else if (playerNum == 1)
+				{
+					this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter2");
+				}
+				else if (playerNum == 2)
+				{
+					this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter3");
+				}
+				else if (playerNum == 3)
+				{
+					this.gc.audioHandler.PlayMust(this.agent, "SelectCharacter4");
+				}
+				if (playerNum == 0)
+				{
+					this.gc.playerAgent.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
+					this.acceptBox1.SetActive(true);
+					this.acceptBox1.transform.position = this.selectedInvSlot[playerNum].tr.position;
+				}
+				else if (playerNum == 1)
+				{
+					this.gc.playerAgent2.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
+					this.acceptBox2.SetActive(true);
+					this.acceptBox2.transform.position = this.selectedInvSlot[playerNum].tr.position;
+				}
+				else if (playerNum == 2)
+				{
+					this.gc.playerAgent3.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
+					this.acceptBox3.SetActive(true);
+					this.acceptBox3.transform.position = this.selectedInvSlot[playerNum].tr.position;
+				}
+				else if (playerNum == 3)
+				{
+					this.gc.playerAgent4.mainGUI.curSelected = this.fakeSlot.GetComponent<Selectable>();
+					this.acceptBox4.SetActive(true);
+					this.acceptBox4.transform.position = this.selectedInvSlot[playerNum].tr.position;
+				}
+				this.gc.playerAgent.objectMult.SendChatAnnouncement("SelectedCharacter", this.curSelected[0], string.Empty);
+				if (this.isChoiceAccepted())
+				{
+					base.StartCoroutine(this.PauseBeforeRestart());
+				}
 			}
 		}
 	}
@@ -2029,16 +2366,48 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.gc.playerAgent.objectMultExtra.NetworknotReadyToEnterLevel = false;
 			}
-			this.gc.sessionDataBig.newCharacter = this.curSelected[0];
+			if (this.selectedInvSlot[0].slotNumber >= 40)
+			{
+				this.gc.sessionDataBig.customData1 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40];
+				this.gc.sessionDataBig.newCharacter = "Custom";
+			}
+			else
+			{
+				this.gc.sessionDataBig.newCharacter = this.curSelected[0];
+			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
-				this.gc.sessionDataBig.newCharacter2 = this.curSelected[1];
+				if (this.selectedInvSlot[1].slotNumber >= 40)
+				{
+					this.gc.sessionDataBig.customData2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[1].slotNumber - 40];
+					this.gc.sessionDataBig.newCharacter2 = "Custom";
+				}
+				else
+				{
+					this.gc.sessionDataBig.newCharacter2 = this.curSelected[1];
+				}
 				if (this.gc.fourPlayerMode)
 				{
-					this.gc.sessionDataBig.newCharacter3 = this.curSelected[2];
+					if (this.selectedInvSlot[2].slotNumber >= 40)
+					{
+						this.gc.sessionDataBig.customData3 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[2].slotNumber - 40];
+						this.gc.sessionDataBig.newCharacter3 = "Custom";
+					}
+					else
+					{
+						this.gc.sessionDataBig.newCharacter3 = this.curSelected[2];
+					}
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
-						this.gc.sessionDataBig.newCharacter4 = this.curSelected[3];
+						if (this.selectedInvSlot[3].slotNumber >= 40)
+						{
+							this.gc.sessionDataBig.customData4 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[3].slotNumber - 40];
+							this.gc.sessionDataBig.newCharacter4 = "Custom";
+						}
+						else
+						{
+							this.gc.sessionDataBig.newCharacter4 = this.curSelected[3];
+						}
 					}
 				}
 			}
@@ -2212,10 +2581,10 @@ public class CharacterSelect : MonoBehaviour
 				this.instructionTextImage4[playerNum].gameObject.SetActive(false);
 			}
 		}
-		else if (this.gc.mainGUI.openedCharacterSelect)
+		else if (this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.openedCharacterCreation)
 		{
 			bool flag = false;
-			if (playerNum == 0 && this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+			if (this.gc.playerAgent.mainGUI.curSelected != null && playerNum == 0 && this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() == null)
 			{
 				flag = true;
 			}
@@ -2277,6 +2646,7 @@ public class CharacterSelect : MonoBehaviour
 				this.instructionTextImage2[playerNum].rectTransform.localPosition = new Vector3(localPosition2.x + 40f, localPosition2.y, localPosition3.z);
 				this.instructionTextImage3[playerNum].rectTransform.localPosition = new Vector3(localPosition2.x + 80f, localPosition2.y, localPosition4.z);
 				this.instructionTextImage4[playerNum].rectTransform.localPosition = new Vector3(localPosition2.x + 120f, localPosition2.y, localPosition5.z);
+				this.instructionTextImage3[playerNum].gameObject.SetActive(true);
 				this.instructionTextImage4[playerNum].gameObject.SetActive(true);
 			}
 			else if (flag)
@@ -2302,10 +2672,25 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else
 			{
+				Agent agent = this.gc.playerAgent;
+				if (playerNum == 1)
+				{
+					agent = this.gc.playerAgent2;
+				}
+				else if (playerNum == 2)
+				{
+					agent = this.gc.playerAgent3;
+				}
+				else if (playerNum == 3)
+				{
+					agent = this.gc.playerAgent4;
+				}
 				this.instructionText1[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr6", "Interface");
 				this.instructionText2[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr7", "Interface");
 				this.instructionText3[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr10", "Interface");
 				this.instructionText4[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr8", "Interface");
+				this.instructionTextImage3[playerNum].gameObject.SetActive(true);
+				this.instructionTextImage4[playerNum].gameObject.SetActive(true);
 				Vector3 localPosition11 = this.instructionText1[playerNum].rectTransform.localPosition;
 				Vector3 localPosition12 = this.instructionText2[playerNum].rectTransform.localPosition;
 				Vector3 localPosition13 = this.instructionText3[playerNum].rectTransform.localPosition;
@@ -2330,8 +2715,46 @@ public class CharacterSelect : MonoBehaviour
 					this.instructionText4[playerNum].text = string.Empty;
 					this.instructionTextImage4[playerNum].gameObject.SetActive(false);
 				}
+				if (agent.mainGUI.curSelected != null)
+				{
+					InvSlot component = agent.mainGUI.curSelected.GetComponent<InvSlot>();
+					if (component != null)
+					{
+						if (component.slotNumber >= 40)
+						{
+							if (component.characterSelectType == string.Empty || component.characterSelectType == null)
+							{
+								this.instructionText1[playerNum].text = this.gc.nameDB.GetName("EditCharacter", "Interface");
+							}
+							this.instructionText2[playerNum].text = this.gc.nameDB.GetName("EditCharacter", "Interface");
+						}
+						else if (component.characterSelectType == string.Empty || component.characterSelectType == null)
+						{
+							this.instructionText1[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr10", "Interface");
+							this.instructionText2[playerNum].text = this.gc.nameDB.GetName("CharacterSelectInstr8", "Interface");
+							this.instructionText3[playerNum].text = string.Empty;
+							this.instructionText4[playerNum].text = string.Empty;
+							this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonY;
+							this.instructionTextImage2[playerNum].sprite = this.gc.playerControl.buttonB;
+							this.instructionTextImage3[playerNum].gameObject.SetActive(false);
+							this.instructionTextImage4[playerNum].gameObject.SetActive(false);
+						}
+					}
+				}
 			}
 		}
+	}
+
+	public void MakeSelectablesInteractable(int playerNum, bool isInteractable)
+	{
+		this.selectableHairType[playerNum].transform.parent.transform.Find("ButtonHairTypeDown").GetComponent<Button>().interactable = isInteractable;
+		this.selectableHairType[playerNum].transform.parent.transform.Find("ButtonHairTypeUp").GetComponent<Button>().interactable = isInteractable;
+		this.selectableHairColor[playerNum].transform.parent.transform.Find("ButtonHairColorDown").GetComponent<Button>().interactable = isInteractable;
+		this.selectableHairColor[playerNum].transform.parent.transform.Find("ButtonHairColorUp").GetComponent<Button>().interactable = isInteractable;
+		this.selectableFacialHairType[playerNum].transform.parent.transform.Find("ButtonFacialHairTypeDown").GetComponent<Button>().interactable = isInteractable;
+		this.selectableFacialHairType[playerNum].transform.parent.transform.Find("ButtonFacialHairTypeUp").GetComponent<Button>().interactable = isInteractable;
+		this.selectableSkinColor[playerNum].transform.parent.transform.Find("ButtonSkinColorDown").GetComponent<Button>().interactable = isInteractable;
+		this.selectableSkinColor[playerNum].transform.parent.transform.Find("ButtonSkinColorUp").GetComponent<Button>().interactable = isInteractable;
 	}
 
 	private void Update()
@@ -2352,6 +2775,10 @@ public class CharacterSelect : MonoBehaviour
 		{
 			return;
 		}
+		if (this.gc.mainGUI.openedCharacterCreation)
+		{
+			return;
+		}
 		if (this.gc.loadCompleteEarly)
 		{
 			this.SetInstructionText(0);
@@ -2362,20 +2789,37 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.MoveBackFromCosmeticChoices(0);
 			}
-			else if (!this.choiceAccepted[0])
-			{
-				this.AcceptChoice(0);
-			}
 			else
 			{
-				this.UnAcceptChoice(0);
+				int num = 0;
+				if (this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
+				{
+					num = this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
+				}
+				bool flag = true;
+				if (num >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num - 40] == null))
+				{
+					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent, num);
+					flag = false;
+				}
+				if (flag)
+				{
+					if (!this.choiceAccepted[0])
+					{
+						this.AcceptChoice(0);
+					}
+					else
+					{
+						this.UnAcceptChoice(0);
+					}
+				}
 			}
 		}
 		else if (this.gc.playerControl.mouseButtonDown(0) && this.choiceAccepted[0] && !this.justAcceptedChoice[0])
 		{
 			this.UnAcceptChoice(0);
 		}
-		else if (this.gc.playerControl.pressButtonDown("UICancel", this.gc.playerAgent) || (this.gc.playerAgent.controllerType == "Keyboard" && this.gc.playerControl.pressButtonDown(this.gc.playerControl.specialAbilityStr[0], this.gc.playerAgent)))
+		else if (this.gc.playerControl.pressButtonDown("UICancel", this.gc.playerAgent))
 		{
 			if (this.choiceAccepted[0])
 			{
@@ -2387,12 +2831,12 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if (!(this.gc.playerAgent.mainGUI.curSelected == this.fakeSlot.GetComponent<Selectable>()))
 			{
-				if (Input.GetButtonDown("Menu") && this.gc.loadCompleteEarly && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter) && this.gc.levelType == "HomeBase")
+				if (Input.GetButtonDown("Menu") && this.gc.loadCompleteEarly && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter) && this.gc.levelType == "HomeBase" && !this.gc.mainGUI.openedCharacterCreation)
 				{
 					this.gc.sessionDataBig.mustSelectCharacter = false;
 					this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelect");
 				}
-				else if (Input.GetButtonDown("Menu") && this.gc.multiplayerMode && this.gc.loadCompleteEarly && !this.gc.loadComplete)
+				else if (Input.GetButtonDown("Menu") && this.gc.multiplayerMode && this.gc.loadCompleteEarly && !this.gc.loadComplete && !this.gc.mainGUI.openedCharacterCreation)
 				{
 					if (this.gc.sessionDataBig.multGameType == "LAN")
 					{
@@ -2427,17 +2871,31 @@ public class CharacterSelect : MonoBehaviour
 		}
 		else if (this.gc.playerControl.pressButtonDown("UIExtra", this.gc.playerAgent) && this.gc.playerAgent.controllerType != "Keyboard")
 		{
-			if (this.choiceAccepted[0])
+			int num2 = 0;
+			if (this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 			{
-				this.UnAcceptChoice(0);
+				num2 = this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 			}
-			else if (this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+			bool flag2 = true;
+			if (num2 >= 40)
 			{
-				this.MoveBackFromCosmeticChoices(0);
+				this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent, num2);
+				flag2 = false;
 			}
-			else
+			if (flag2)
 			{
-				this.MoveToCosmeticChoices(0);
+				if (this.choiceAccepted[0])
+				{
+					this.UnAcceptChoice(0);
+				}
+				else if (this.gc.playerAgent.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+				{
+					this.MoveBackFromCosmeticChoices(0);
+				}
+				else
+				{
+					this.MoveToCosmeticChoices(0);
+				}
 			}
 		}
 		else if (this.gc.playerControl.pressButtonDown("UIExtra2", this.gc.playerAgent))
@@ -2452,20 +2910,20 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else
 			{
-				bool flag = false;
+				bool flag3 = false;
 				do
 				{
-					int num = global::UnityEngine.Random.Range(0, 48);
-					if (this.unlocked[num] && this.slotAgent[num].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[0])
+					int num3 = global::UnityEngine.Random.Range(0, 48);
+					if (this.unlocked[num3] && this.slotAgent[num3].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[0])
 					{
-						flag = true;
+						flag3 = true;
 						this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
 						this.slotAgentAnimator[0].Play("SlotAgentUp", 0, 0f);
-						this.SetupSlotAgent(48, this.slotAgent[num].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent);
+						this.SetupSlotAgent(48, this.slotAgent[num3].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent);
 						this.gc.playerAgent.mainGUI.curSelected = this.selectedInvSlot[0].GetComponent<Selectable>();
 					}
 				}
-				while (!flag);
+				while (!flag3);
 			}
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -2480,13 +2938,30 @@ public class CharacterSelect : MonoBehaviour
 				{
 					this.MoveBackFromCosmeticChoices(1);
 				}
-				else if (!this.choiceAccepted[1])
-				{
-					this.AcceptChoice(1);
-				}
 				else
 				{
-					this.UnAcceptChoice(1);
+					int num4 = 0;
+					if (this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>() != null)
+					{
+						num4 = this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
+					}
+					bool flag4 = true;
+					if (num4 >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num4 - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num4 - 40] == null))
+					{
+						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent2, num4);
+						flag4 = false;
+					}
+					if (flag4)
+					{
+						if (!this.choiceAccepted[1])
+						{
+							this.AcceptChoice(1);
+						}
+						else
+						{
+							this.UnAcceptChoice(1);
+						}
+					}
 				}
 			}
 			else if (this.gc.playerControl.pressButtonDown("UICancel", this.gc.playerAgent2))
@@ -2506,17 +2981,31 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if (this.gc.playerControl.pressButtonDown("UIExtra", this.gc.playerAgent2))
 			{
-				if (this.choiceAccepted[1])
+				int num5 = 0;
+				if (this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 				{
-					this.UnAcceptChoice(1);
+					num5 = this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 				}
-				else if (this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+				bool flag5 = true;
+				if (num5 >= 40)
 				{
-					this.MoveBackFromCosmeticChoices(1);
+					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent2, num5);
+					flag5 = false;
 				}
-				else
+				if (flag5)
 				{
-					this.MoveToCosmeticChoices(1);
+					if (this.choiceAccepted[1])
+					{
+						this.UnAcceptChoice(1);
+					}
+					else if (this.gc.playerAgent2.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+					{
+						this.MoveBackFromCosmeticChoices(1);
+					}
+					else
+					{
+						this.MoveToCosmeticChoices(1);
+					}
 				}
 			}
 			else if (this.gc.playerControl.pressButtonDown("UIExtra2", this.gc.playerAgent2))
@@ -2531,20 +3020,20 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else
 				{
-					bool flag2 = false;
+					bool flag6 = false;
 					do
 					{
-						int num2 = global::UnityEngine.Random.Range(0, 48);
-						if (this.unlocked[num2] && this.slotAgent[num2].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[1])
+						int num6 = global::UnityEngine.Random.Range(0, 48);
+						if (this.unlocked[num6] && this.slotAgent[num6].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[1])
 						{
-							flag2 = true;
+							flag6 = true;
 							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
 							this.slotAgentAnimator[1].Play("SlotAgentUp", 0, 0f);
-							this.SetupSlotAgent(48, this.slotAgent[num2].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent2);
+							this.SetupSlotAgent(48, this.slotAgent[num6].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent2);
 							this.gc.playerAgent2.mainGUI.curSelected = this.selectedInvSlot[1].GetComponent<Selectable>();
 						}
 					}
-					while (!flag2);
+					while (!flag6);
 				}
 			}
 		}
@@ -2560,13 +3049,30 @@ public class CharacterSelect : MonoBehaviour
 				{
 					this.MoveBackFromCosmeticChoices(2);
 				}
-				else if (!this.choiceAccepted[2])
-				{
-					this.AcceptChoice(2);
-				}
 				else
 				{
-					this.UnAcceptChoice(2);
+					int num7 = 0;
+					if (this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>() != null)
+					{
+						num7 = this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
+					}
+					bool flag7 = true;
+					if (num7 >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num7 - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num7 - 40] == null))
+					{
+						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent3, num7);
+						flag7 = false;
+					}
+					if (flag7)
+					{
+						if (!this.choiceAccepted[2])
+						{
+							this.AcceptChoice(2);
+						}
+						else
+						{
+							this.UnAcceptChoice(2);
+						}
+					}
 				}
 			}
 			else if (this.gc.playerControl.pressButtonDown("UICancel", this.gc.playerAgent3))
@@ -2586,17 +3092,31 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if (this.gc.playerControl.pressButtonDown("UIExtra", this.gc.playerAgent3))
 			{
-				if (this.choiceAccepted[2])
+				int num8 = 0;
+				if (this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 				{
-					this.UnAcceptChoice(2);
+					num8 = this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 				}
-				else if (this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+				bool flag8 = true;
+				if (num8 >= 40)
 				{
-					this.MoveBackFromCosmeticChoices(2);
+					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent3, num8);
+					flag8 = false;
 				}
-				else
+				if (flag8)
 				{
-					this.MoveToCosmeticChoices(2);
+					if (this.choiceAccepted[2])
+					{
+						this.UnAcceptChoice(2);
+					}
+					else if (this.gc.playerAgent3.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+					{
+						this.MoveBackFromCosmeticChoices(2);
+					}
+					else
+					{
+						this.MoveToCosmeticChoices(2);
+					}
 				}
 			}
 			else if (this.gc.playerControl.pressButtonDown("UIExtra2", this.gc.playerAgent3))
@@ -2611,20 +3131,20 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else
 				{
-					bool flag3 = false;
+					bool flag9 = false;
 					do
 					{
-						int num3 = global::UnityEngine.Random.Range(0, 48);
-						if (this.unlocked[num3] && this.slotAgent[num3].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[2])
+						int num9 = global::UnityEngine.Random.Range(0, 48);
+						if (this.unlocked[num9] && this.slotAgent[num9].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[2])
 						{
-							flag3 = true;
+							flag9 = true;
 							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
 							this.slotAgentAnimator[2].Play("SlotAgentUp", 0, 0f);
-							this.SetupSlotAgent(48, this.slotAgent[num3].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent3);
+							this.SetupSlotAgent(48, this.slotAgent[num9].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent3);
 							this.gc.playerAgent3.mainGUI.curSelected = this.selectedInvSlot[2].GetComponent<Selectable>();
 						}
 					}
-					while (!flag3);
+					while (!flag9);
 				}
 			}
 		}
@@ -2640,13 +3160,30 @@ public class CharacterSelect : MonoBehaviour
 				{
 					this.MoveBackFromCosmeticChoices(3);
 				}
-				else if (!this.choiceAccepted[3])
-				{
-					this.AcceptChoice(3);
-				}
 				else
 				{
-					this.UnAcceptChoice(3);
+					int num10 = 0;
+					if (this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>() != null)
+					{
+						num10 = this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
+					}
+					bool flag10 = true;
+					if (num10 >= 40 && (this.gc.sessionDataBig.customCharacterSlots[num10 - 40] == string.Empty || this.gc.sessionDataBig.customCharacterSlots[num10 - 40] == null))
+					{
+						this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent4, num10);
+						flag10 = false;
+					}
+					if (flag10)
+					{
+						if (!this.choiceAccepted[3])
+						{
+							this.AcceptChoice(3);
+						}
+						else
+						{
+							this.UnAcceptChoice(3);
+						}
+					}
 				}
 			}
 			else if (this.gc.playerControl.pressButtonDown("UICancel", this.gc.playerAgent4))
@@ -2666,17 +3203,31 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else if (this.gc.playerControl.pressButtonDown("UIExtra", this.gc.playerAgent4))
 			{
-				if (this.choiceAccepted[3])
+				int num11 = 0;
+				if (this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>() != null)
 				{
-					this.UnAcceptChoice(3);
+					num11 = this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>().slotNumber;
 				}
-				else if (this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+				bool flag11 = true;
+				if (num11 >= 40)
 				{
-					this.MoveBackFromCosmeticChoices(3);
+					this.gc.mainGUI.ShowCharacterCreation(null, this.gc.playerAgent4, num11);
+					flag11 = false;
 				}
-				else
+				if (flag11)
 				{
-					this.MoveToCosmeticChoices(3);
+					if (this.choiceAccepted[3])
+					{
+						this.UnAcceptChoice(3);
+					}
+					else if (this.gc.playerAgent4.mainGUI.curSelected.GetComponent<InvSlot>() == null)
+					{
+						this.MoveBackFromCosmeticChoices(3);
+					}
+					else
+					{
+						this.MoveToCosmeticChoices(3);
+					}
 				}
 			}
 			else if (this.gc.playerControl.pressButtonDown("UIExtra2", this.gc.playerAgent4))
@@ -2691,20 +3242,20 @@ public class CharacterSelect : MonoBehaviour
 				}
 				else
 				{
-					bool flag4 = false;
+					bool flag12 = false;
 					do
 					{
-						int num4 = global::UnityEngine.Random.Range(0, 48);
-						if (this.unlocked[num4] && this.slotAgent[num4].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[3])
+						int num12 = global::UnityEngine.Random.Range(0, 48);
+						if (this.unlocked[num12] && this.slotAgent[num12].transform.parent.GetComponent<InvSlot>() != this.selectedInvSlot[3])
 						{
-							flag4 = true;
+							flag12 = true;
 							this.gc.audioHandler.PlayMust(this.agent, "SwitchCharacter");
 							this.slotAgentAnimator[3].Play("SlotAgentUp", 0, 0f);
-							this.SetupSlotAgent(48, this.slotAgent[num4].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent4);
+							this.SetupSlotAgent(48, this.slotAgent[num12].transform.parent.GetComponent<InvSlot>().characterSelectType, this.gc.playerAgent4);
 							this.gc.playerAgent4.mainGUI.curSelected = this.selectedInvSlot[3].GetComponent<Selectable>();
 						}
 					}
-					while (!flag4);
+					while (!flag12);
 				}
 			}
 		}

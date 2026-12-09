@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 [Serializable]
-internal class SaveCharacterData
+public class SaveCharacterData
 {
 	public string characterName;
 
@@ -10,17 +10,17 @@ internal class SaveCharacterData
 
 	public string bodyType;
 
-	public string bodyColor;
+	public string bodyColorName;
 
 	public string hairType;
 
-	public string hairColor;
+	public string hairColorName;
 
 	public string facialHair;
 
-	public string skinColor;
+	public string skinColorName;
 
-	public string legsColor;
+	public string legsColorName;
 
 	public int endurance;
 
@@ -35,4 +35,6 @@ internal class SaveCharacterData
 	public List<string> traits = new List<string>();
 
 	public List<string> items = new List<string>();
+
+	public bool exceededPoints;
 }

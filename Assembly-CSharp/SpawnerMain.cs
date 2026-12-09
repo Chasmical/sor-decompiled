@@ -426,6 +426,10 @@ public class SpawnerMain : MonoBehaviour
 		Agent component = gameObject2.GetComponent<Agent>();
 		gameObject2.name = string.Concat(new object[] { agentType, " (", component.UID, ")" });
 		component.NetworkagentName = agentType;
+		if (agentType == "Custom" && cameFromAgent != null && cameFromAgent.customCharacterData != null)
+		{
+			component.customCharacterData = cameFromAgent.customCharacterData;
+		}
 		component.NetworkobjectName = agentType;
 		if (playerColor != 0)
 		{
@@ -527,6 +531,27 @@ public class SpawnerMain : MonoBehaviour
 		}
 		myAgent.StartCoroutine(myAgent.JustSpawned());
 		myAgent.NetworkagentName = agentType;
+		if (myAgent.isPlayer != 0)
+		{
+			SaveCharacterData saveCharacterData = null;
+			if (this.gc.sessionDataBig.customData1 != null && myAgent.isPlayer == 1)
+			{
+				saveCharacterData = this.gc.sessionDataBig.customData1;
+			}
+			else if (this.gc.sessionDataBig.customData2 != null && myAgent.isPlayer == 2)
+			{
+				saveCharacterData = this.gc.sessionDataBig.customData2;
+			}
+			else if (this.gc.sessionDataBig.customData3 != null && myAgent.isPlayer == 3)
+			{
+				saveCharacterData = this.gc.sessionDataBig.customData3;
+			}
+			else if (this.gc.sessionDataBig.customData4 != null && myAgent.isPlayer == 4)
+			{
+				saveCharacterData = this.gc.sessionDataBig.customData4;
+			}
+			myAgent.customCharacterData = saveCharacterData;
+		}
 		myAgent.SetupAgentStats(transformationType);
 		myAgent.agentHitboxScript.prevDir = string.Empty;
 		myAgent.agentHitboxScript.SetupFeatures();

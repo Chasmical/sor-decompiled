@@ -1456,7 +1456,7 @@ public class PlayfieldObject : NetworkBehaviour
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
 				InvItem invItem = this.gc.agentList[j].inventory.FindItem("SlaveHelmetRemote");
-				if (invItem != null && invItem.tiedToItemCode == helmetItemCode && (!(this.gc.agentList[j].agentName == "Slavemaster") || this.gc.agentList[j].possessing))
+				if (invItem != null && invItem.tiedToItemCode == helmetItemCode && (!this.gc.agentList[j].statusEffects.hasSpecialAbility("Enslave") || this.gc.agentList[j].possessing))
 				{
 					invItem.database.SubtractFromItemCount(invItem, 1);
 					break;

@@ -1113,9 +1113,23 @@ public class AgentHitbox : MonoBehaviour
 			}
 			if (this.agent.agentName == "Custom")
 			{
-				Debug.LogError("CUSTOM SETBODYSTRINGS");
+				if (!this.agent.isDummy && this.gc.levelType == "HomeBase" && this.agent.isPlayer != 0)
+				{
+					if (this.agent.customCharacterData == null)
+					{
+						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
+						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
+					}
+					else if (this.agent.customCharacterData.bodyType == string.Empty || this.agent.customCharacterData.bodyType == null)
+					{
+						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
+						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
+					}
+				}
+				this.agent.agentRealName = this.agent.customCharacterData.characterName;
+				this.agentBodyStrings.Add(this.agent.customCharacterData.bodyType + text);
 			}
-			if (this.agent.agentName == "Zombie")
+			else if (this.agent.agentName == "Zombie")
 			{
 				if (this.agent.agentOriginalName == string.Empty || this.agent.agentOriginalName == null || this.agent.agentOriginalName.Contains("Playerr"))
 				{
@@ -2098,6 +2112,10 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesS"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadS"));
 			}
+			if (this.agent.agentName == "Custom")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.customCharacterData.bodyType + "S"));
+			}
 			if (this.agent.agentName == "Zombie")
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "S"));
@@ -2135,7 +2153,11 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			}
-			if (this.agent.agentName == "Zombie")
+			if (this.agent.agentName == "Custom")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.customCharacterData.bodyType + "E"));
+			}
+			else if (this.agent.agentName == "Zombie")
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "E"));
 			}
@@ -2169,7 +2191,11 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadSE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadSE"));
 			}
-			if (this.agent.agentName == "Zombie")
+			if (this.agent.agentName == "Custom")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.customCharacterData.bodyType + "SE"));
+			}
+			else if (this.agent.agentName == "Zombie")
 			{
 				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "SE"));
 			}

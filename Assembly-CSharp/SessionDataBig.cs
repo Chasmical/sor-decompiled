@@ -43,6 +43,14 @@ public class SessionDataBig : MonoBehaviour
 
 	public string newCharacter4;
 
+	public SaveCharacterData customData1;
+
+	public SaveCharacterData customData2;
+
+	public SaveCharacterData customData3;
+
+	public SaveCharacterData customData4;
+
 	public string[] hairType;
 
 	public string[] hairColor;
@@ -255,15 +263,23 @@ public class SessionDataBig : MonoBehaviour
 
 	public List<Unlock> itemUnlocks;
 
+	public List<Unlock> itemUnlocksCharacterCreation;
+
 	public List<Unlock> loadoutUnlocks;
 
 	public List<Unlock> achievementUnlocks;
 
 	public List<Unlock> traitUnlocks;
 
+	public List<Unlock> traitUnlocksCharacterCreation;
+
 	public List<Unlock> abilityUnlocks;
 
 	public List<HighScore> highScores;
+
+	public List<string> customCharacterSlots;
+
+	public List<SaveCharacterData> customCharacterSlotsDetails;
 
 	public List<int> joystickAssignments;
 
@@ -308,6 +324,8 @@ public class SessionDataBig : MonoBehaviour
 	public string externalIP;
 
 	public string fakePing;
+
+	public SaveCharacterData[] homeBaseCustomCharacter;
 
 	public CSteamID inviteLobby;
 
@@ -365,11 +383,21 @@ public class SessionDataBig : MonoBehaviour
 			this.challengeUnlocks = new List<Unlock>();
 			this.floorUnlocks = new List<Unlock>();
 			this.itemUnlocks = new List<Unlock>();
+			this.itemUnlocksCharacterCreation = new List<Unlock>();
 			this.loadoutUnlocks = new List<Unlock>();
 			this.achievementUnlocks = new List<Unlock>();
 			this.traitUnlocks = new List<Unlock>();
+			this.traitUnlocksCharacterCreation = new List<Unlock>();
 			this.abilityUnlocks = new List<Unlock>();
 			this.highScores = new List<HighScore>();
+			this.customCharacterSlots = new List<string>();
+			this.homeBaseCustomCharacter = new SaveCharacterData[10];
+			this.customCharacterSlotsDetails = new List<SaveCharacterData>();
+			for (int i = 0; i < 8; i++)
+			{
+				this.customCharacterSlots.Add(string.Empty);
+				this.customCharacterSlotsDetails.Add(new SaveCharacterData());
+			}
 			if (this.joystickAssignments == null || GameController.gameController.debugMode)
 			{
 				this.joystickAssignments = new List<int>();
@@ -475,14 +503,25 @@ public class SessionDataBig : MonoBehaviour
 				agent = GameController.gameController.playerAgent4;
 			}
 		}
-		agent.agentHitboxScript.skinColorName = this.skinColor[playerNum];
-		agent.agentHitboxScript.hairColorName = this.hairColor[playerNum];
-		agent.agentHitboxScript.facialHairColorName = this.hairColor[playerNum];
-		agent.agentHitboxScript.skinColor = this.skinColor32[playerNum];
-		agent.agentHitboxScript.hairColor = this.hairColor32[playerNum];
-		agent.agentHitboxScript.facialHairColor = this.facialHairColor32[playerNum];
-		agent.agentHitboxScript.hairType = this.hairType[playerNum];
-		agent.agentHitboxScript.facialHairType = this.facialHairType[playerNum];
+		if (agent.agentName == "Custom")
+		{
+			agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.hairColorName, "Hair");
+			agent.agentHitboxScript.GetColorFromString(agent.customCharacterData.skinColorName, "Skin");
+			agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
+			agent.agentHitboxScript.hairType = agent.customCharacterData.hairType;
+			agent.agentHitboxScript.facialHairType = agent.customCharacterData.facialHair;
+		}
+		else
+		{
+			agent.agentHitboxScript.skinColorName = this.skinColor[playerNum];
+			agent.agentHitboxScript.hairColorName = this.hairColor[playerNum];
+			agent.agentHitboxScript.facialHairColorName = this.hairColor[playerNum];
+			agent.agentHitboxScript.skinColor = this.skinColor32[playerNum];
+			agent.agentHitboxScript.hairColor = this.hairColor32[playerNum];
+			agent.agentHitboxScript.facialHairColor = this.facialHairColor32[playerNum];
+			agent.agentHitboxScript.hairType = this.hairType[playerNum];
+			agent.agentHitboxScript.facialHairType = this.facialHairType[playerNum];
+		}
 		agent.agentHitboxScript.hasSetup = true;
 		agent.inventory.ChooseWeapon();
 	}

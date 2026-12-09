@@ -648,9 +648,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map56 == null)
+			if (Door.<>f__switch$map57 == null)
 			{
-				Door.<>f__switch$map56 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map57 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -666,7 +666,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map56.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map57.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

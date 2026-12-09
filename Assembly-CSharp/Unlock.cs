@@ -18,9 +18,13 @@ public class Unlock : IComparable<Unlock>
 
 	public static int traitCount;
 
+	public static int traitCountCharacterCreation;
+
 	public static int abilityCount;
 
 	public static int itemCount;
+
+	public static int itemCountCharacterCreation;
 
 	public static int loadoutCount;
 
@@ -38,6 +42,8 @@ public class Unlock : IComparable<Unlock>
 
 	public bool nowAvailable;
 
+	public bool onlyInCharacterCreation;
+
 	public int progressCount;
 
 	public List<string> progressList = new List<string>();
@@ -52,30 +58,38 @@ public class Unlock : IComparable<Unlock>
 
 	public int cost2;
 
+	public int cost3;
+
 	public bool notOnClient;
 
 	public Unlock(string myName, string myType, bool isUnlocked)
 	{
-		this.CreateUnlock(myName, myType, isUnlocked, 0, 0);
+		this.CreateUnlock(myName, myType, isUnlocked, 0, 0, 0);
 	}
 
 	public Unlock(string myName, string myType, bool isUnlocked, int myCost)
 	{
-		this.CreateUnlock(myName, myType, isUnlocked, myCost, 0);
+		this.CreateUnlock(myName, myType, isUnlocked, myCost, 0, 0);
 	}
 
 	public Unlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2)
 	{
-		this.CreateUnlock(myName, myType, isUnlocked, myCost, myCost2);
+		this.CreateUnlock(myName, myType, isUnlocked, myCost, myCost2, 0);
 	}
 
-	public void CreateUnlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2)
+	public Unlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2, int myCost3)
+	{
+		this.CreateUnlock(myName, myType, isUnlocked, myCost, myCost2, myCost3);
+	}
+
+	public void CreateUnlock(string myName, string myType, bool isUnlocked, int myCost, int myCost2, int myCost3)
 	{
 		this.unlockName = myName;
 		this.unlockType = myType;
 		this.unlocked = isUnlocked;
 		this.cost = myCost;
 		this.cost2 = myCost2;
+		this.cost3 = myCost3;
 		switch (myType)
 		{
 		case "Item":
@@ -116,7 +130,19 @@ public class Unlock : IComparable<Unlock>
 	public int CompareTo(Unlock otherUnlock)
 	{
 		GameController gameController = GameController.gameController;
-		if (gameController.mainGUI.scrollingMenuScript.loadingLoadouts)
+		if (gameController.mainGUI.openedCharacterCreation)
+		{
+			if (this.cost3 > otherUnlock.cost3)
+			{
+				return 1;
+			}
+			if (this.cost3 == otherUnlock.cost3)
+			{
+				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));
+			}
+			return -1;
+		}
+		else if (gameController.mainGUI.scrollingMenuScript.loadingLoadouts)
 		{
 			if (this.cost2 > otherUnlock.cost2)
 			{

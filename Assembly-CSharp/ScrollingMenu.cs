@@ -1120,7 +1120,24 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		if ((this.agent.isPlayer == 1 && this.gc.sessionDataBig.loadouts1.Contains(myButtonHelper.scrollingButtonType)) || (this.agent.isPlayer == 2 && this.gc.sessionDataBig.loadouts2.Contains(myButtonHelper.scrollingButtonType)) || (this.agent.isPlayer == 3 && this.gc.sessionDataBig.loadouts3.Contains(myButtonHelper.scrollingButtonType)) || (this.agent.isPlayer == 4 && this.gc.sessionDataBig.loadouts4.Contains(myButtonHelper.scrollingButtonType)))
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
+			InvItem invItem = new InvItem();
+			invItem.invItemName = myUnlock.unlockName;
+			invItem.SetupDetails(false);
+			if (invItem.rewardCount != 1 && !invItem.isArmor && !invItem.isArmorHead && invItem.itemType != "WeaponMelee")
+			{
+				myButtonHelper.myText.text = string.Concat(new object[]
+				{
+					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
+					" (",
+					invItem.rewardCount,
+					") - $",
+					myUnlock.cost2
+				});
+			}
+			else
+			{
+				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
+			}
 			myButtonHelper.scrollingHighlighted = true;
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
@@ -1130,7 +1147,24 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		else
 		{
-			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
+			InvItem invItem2 = new InvItem();
+			invItem2.invItemName = myUnlock.unlockName;
+			invItem2.SetupDetails(false);
+			if (invItem2.rewardCount != 1 && !invItem2.isArmor && !invItem2.isArmorHead && invItem2.itemType != "WeaponMelee")
+			{
+				myButtonHelper.myText.text = string.Concat(new object[]
+				{
+					this.gc.nameDB.GetName(myUnlock.unlockName, "Item"),
+					" (",
+					invItem2.rewardCount,
+					") - $",
+					myUnlock.cost2
+				});
+			}
+			else
+			{
+				myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost2;
+			}
 			myButtonHelper.scrollingHighlighted = false;
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;

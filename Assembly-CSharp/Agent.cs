@@ -176,6 +176,8 @@ public class Agent : PlayfieldObject
 
 	public NetworkVisibility2 networkVisibility2;
 
+	public SaveCharacterData customCharacterData;
+
 	public int agentID;
 
 	public string agentRealName;
@@ -1649,7 +1651,10 @@ public class Agent : PlayfieldObject
 			this.inventory.CreateInventory();
 		}
 		this.setupStats = true;
-		this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+		if (this.agentName != "Custom")
+		{
+			this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
+		}
 		if (this.objectMult.firstCharacter == string.Empty || this.objectMult.firstCharacter == null)
 		{
 			this.objectMult.firstCharacter = this.agentName;
@@ -1742,10 +1747,25 @@ public class Agent : PlayfieldObject
 		{
 			if (this.agentName == "Custom")
 			{
-				this.SetStrength(0);
-				this.SetEndurance(0);
-				this.SetAccuracy(0);
-				this.SetSpeed(0);
+				this.agentRealName = this.customCharacterData.characterName;
+				this.SetStrength(this.customCharacterData.strength);
+				this.SetEndurance(this.customCharacterData.endurance);
+				this.SetAccuracy(this.customCharacterData.accuracy);
+				this.SetSpeed(this.customCharacterData.speed);
+				if (this.customCharacterData.specialAbility != string.Empty && this.customCharacterData.specialAbility != null)
+				{
+					this.statusEffects.GiveSpecialAbility(this.customCharacterData.specialAbility);
+				}
+				foreach (string text in this.customCharacterData.traits)
+				{
+					this.statusEffects.AddTrait(text);
+				}
+				foreach (string text2 in this.customCharacterData.items)
+				{
+					this.inventory.AddItemPlayerStart(text2, 0);
+				}
+				this.agentHitboxScript.GetColorFromString(this.customCharacterData.bodyColorName, "Body");
+				this.agentHitboxScript.GetColorFromString(this.customCharacterData.legsColorName, "Legs");
 			}
 			else if (this.agentName == "Actor")
 			{
@@ -2658,10 +2678,10 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					string text = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
-					if (text != "Empty")
+					string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+					if (text3 != "Empty")
 					{
-						this.inventory.startingHeadPiece = text;
+						this.inventory.startingHeadPiece = text3;
 					}
 				}
 				this.inventory.AddItemPlayerStart("MachineGun", 0);
@@ -2780,10 +2800,10 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					string text2 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
-					if (text2 != "Empty")
+					string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+					if (text4 != "Empty")
 					{
-						this.inventory.startingHeadPiece = text2;
+						this.inventory.startingHeadPiece = text4;
 					}
 				}
 				this.agentHitboxScript.legsColor = new Color32(26, 62, 120, byte.MaxValue);
@@ -3012,8 +3032,8 @@ public class Agent : PlayfieldObject
 					Bed bed = (Bed)value;
 					if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, value.tr.position) < 1.28f && this.movement.HasLOSObject360(value))
 					{
-						string text3 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
-						if (text3 == "Sleep")
+						string text5 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
+						if (text5 == "Sleep")
 						{
 							this.defaultGoal = "Sleep";
 							base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
@@ -3402,7 +3422,7 @@ public class Agent : PlayfieldObject
 				flag2 = true;
 			}
 		}
-		if (this.gettingArrestedByAgent != null && this.gettingArrestedByAgent.agentName == "Cop")
+		if (this.gettingArrestedByAgent != null && this.gettingArrestedByAgent.statusEffects.hasSpecialAbility("Handcuffs"))
 		{
 			this.melee.meleeContainerMovement.RotateToObject(this.gettingArrestedByAgent.go);
 			this.melee.tr.eulerAngles = new Vector3(this.melee.tr.eulerAngles.x, this.melee.tr.eulerAngles.y, this.melee.tr.eulerAngles.z + 180f);
@@ -3751,9 +3771,6 @@ public class Agent : PlayfieldObject
 			case 51:
 				dialogueType.className = "ResistanceLeader";
 				break;
-			case 52:
-				dialogueType.className = "Cannibal";
-				break;
 			}
 			this.RefreshDialogue(dialogueType, "StartBattle");
 			this.RefreshDialogue(dialogueType, "FleeBattle");
@@ -3856,108 +3873,115 @@ public class Agent : PlayfieldObject
 		List<string> list = new List<string>();
 		bool flag = false;
 		bool flag2 = true;
-		string text2 = string.Empty;
-		switch (type)
-		{
-		case "StartBattle":
-			if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
-			{
-				list = dialogueType.dialogueStartBattle;
-			}
-			else
-			{
-				flag2 = false;
-			}
-			flag = true;
-			break;
-		case "FleeBattle":
-			if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
-			{
-				list = dialogueType.dialogueFleeBattle;
-			}
-			else
-			{
-				flag2 = false;
-			}
-			flag = true;
-			break;
-		case "FleeDanger":
-			if (this.gc.percentChance(20))
-			{
-				list = dialogueType.dialogueFleeDanger;
-			}
-			else
-			{
-				flag2 = false;
-			}
-			flag = true;
-			break;
-		case "Interact":
-			list = dialogueType.dialogueInteract;
-			flag = true;
-			break;
-		case "InteractB":
-			list = dialogueType.dialogueInteractB;
-			flag = true;
-			break;
-		case "InteractC":
-			list = dialogueType.dialogueInteractC;
-			flag = true;
-			break;
-		case "InteractHB":
-			list = dialogueType.dialogueInteractHB;
-			flag = true;
-			break;
-		case "NoiseReact":
-			if (this.gc.percentChance(20))
-			{
-				list = dialogueType.dialogueNoiseReact;
-			}
-			else
-			{
-				flag2 = false;
-			}
-			flag = true;
-			break;
-		case "Idle":
-			list = dialogueType.dialogueIdle;
-			flag = true;
-			break;
-		}
 		bool flag3 = true;
+		string text2 = string.Empty;
+		if (this.agentName == "Custom" && this.isPlayer == 0)
+		{
+			flag2 = false;
+			flag3 = false;
+		}
+		else
+			switch (type)
+			{
+			case "StartBattle":
+				if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
+				{
+					list = dialogueType.dialogueStartBattle;
+				}
+				else
+				{
+					flag2 = false;
+				}
+				flag = true;
+				break;
+			case "FleeBattle":
+				if (this.gc.percentChance(20) && this.gc.levelType != "Tutorial")
+				{
+					list = dialogueType.dialogueFleeBattle;
+				}
+				else
+				{
+					flag2 = false;
+				}
+				flag = true;
+				break;
+			case "FleeDanger":
+				if (this.gc.percentChance(20))
+				{
+					list = dialogueType.dialogueFleeDanger;
+				}
+				else
+				{
+					flag2 = false;
+				}
+				flag = true;
+				break;
+			case "Interact":
+				list = dialogueType.dialogueInteract;
+				flag = true;
+				break;
+			case "InteractB":
+				list = dialogueType.dialogueInteractB;
+				flag = true;
+				break;
+			case "InteractC":
+				list = dialogueType.dialogueInteractC;
+				flag = true;
+				break;
+			case "InteractHB":
+				list = dialogueType.dialogueInteractHB;
+				flag = true;
+				break;
+			case "NoiseReact":
+				if (this.gc.percentChance(20))
+				{
+					list = dialogueType.dialogueNoiseReact;
+				}
+				else
+				{
+					flag2 = false;
+				}
+				flag = true;
+				break;
+			case "Idle":
+				list = dialogueType.dialogueIdle;
+				flag = true;
+				break;
+			}
+		bool flag4 = true;
 		if (this.isPlayer == 0 && this.statusEffects.hasTrait("CantSpeakEnglish"))
 		{
-			flag3 = false;
+			flag4 = false;
 			if (this.CanUnderstandEachOther(this.gc.playerAgent, true))
 			{
-				flag3 = true;
+				flag4 = true;
 			}
-			if (!flag3 && (this.gc.coopMode || this.gc.fourPlayerMode))
+			if (!flag4 && (this.gc.coopMode || this.gc.fourPlayerMode))
 			{
 				if (this.CanUnderstandEachOther(this.gc.playerAgent2, true))
 				{
-					flag3 = true;
+					flag4 = true;
 				}
 				if (this.gc.fourPlayerMode)
 				{
 					if (this.CanUnderstandEachOther(this.gc.playerAgent3, true))
 					{
-						flag3 = true;
+						flag4 = true;
 					}
 					else if (this.CanUnderstandEachOther(this.gc.playerAgent4, true))
 					{
-						flag3 = true;
+						flag4 = true;
 					}
 				}
 			}
 		}
-		if (!flag3)
+		if (!flag4 && flag3)
 		{
 			text = this.gc.nameDB.GetName(this.agentName + "_NonEnglish", "Dialogue");
 			text2 = text;
 			this.Say(text, importantText);
 		}
-		else if (list.Count > 0 && flag2)
+		else if (list.Count > 0 && flag2 && flag3)
 		{
 			int num2 = global::UnityEngine.Random.Range(0, list.Count - 1);
 			text = list[num2];
@@ -3969,7 +3993,7 @@ public class Agent : PlayfieldObject
 			text2 = text;
 			this.Say(text, importantText);
 		}
-		else if (!flag)
+		else if (!flag && flag3)
 		{
 			text = this.gc.nameDB.GetName(this.agentName + "_" + type, "Dialogue");
 			if (text != "E_NoDialog")

@@ -119,7 +119,7 @@ public class AgentInteractions
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "ShapeShifter":
-				agent.SayDialogue("InteractHB");
+				agent.SayDialogue("Interact");
 				agent.gc.audioHandler.Play(agent, "AgentTalk");
 				return;
 			case "WerewolfB":
@@ -2290,7 +2290,7 @@ public class AgentInteractions
 						for (int j = 0; j < agent.gc.agentList.Count; j++)
 						{
 							Agent agent4 = agent.gc.agentList[j];
-							if (agent4.agentName == "Slavemaster" && agent4.startingChunk == agent.startingChunk)
+							if (agent4.statusEffects.hasSpecialAbility("Enslave") && agent4.startingChunk == agent.startingChunk)
 							{
 								agent4.gaveFreeSlave = true;
 							}
