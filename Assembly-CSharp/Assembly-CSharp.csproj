@@ -629,6 +629,7 @@
     <Compile Include="Rewired\UI\ControlMapper\Window.cs" />
     <Compile Include="Rewired\Utils\ExternalTools.cs" />
     <Compile Include="Safe.cs" />
+    <Compile Include="SaveCharacterData.cs" />
     <Compile Include="SaveGame.cs" />
     <Compile Include="SaveGameData.cs" />
     <Compile Include="SaveLoad.cs" />

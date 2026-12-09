@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -2137,6 +2139,101 @@ public class CharacterCreation : MonoBehaviour
 
 	public void SaveCharacter()
 	{
+		string text = "Character";
+		if (this.gc.debugMode || this.gc.freeVersion || this.gc.demoMode)
+		{
+			return;
+		}
+		if (this.gc.serverPlayer)
+		{
+			try
+			{
+				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				{
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
+				}
+				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				{
+					Debug.LogError("Could not create directory");
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+					if (!File.Exists(Application.persistentDataPath + "/CloudData/" + text + ".dat"))
+					{
+						File.Create(Application.persistentDataPath + "/CloudData/" + text + ".dat");
+					}
+					SaveCharacterData saveCharacterData = new SaveCharacterData();
+					saveCharacterData.characterName = this.nameChosen;
+					saveCharacterData.characterDescription = this.descriptionChosen;
+					saveCharacterData.bodyType = this.bodyType;
+					saveCharacterData.bodyColor = this.bodyColor;
+					saveCharacterData.hairType = this.hairType;
+					saveCharacterData.hairColor = this.hairColor;
+					saveCharacterData.facialHair = this.facialHair;
+					saveCharacterData.skinColor = this.skinColor;
+					saveCharacterData.legsColor = this.legsColor;
+					saveCharacterData.endurance = this.endurance;
+					saveCharacterData.strength = this.strength;
+					saveCharacterData.accuracy = this.accuracy;
+					saveCharacterData.speed = this.speed;
+					foreach (Unlock unlock in this.traitsChosen)
+					{
+						saveCharacterData.traits.Add(unlock.unlockName);
+					}
+					foreach (Unlock unlock2 in this.itemsChosen)
+					{
+						saveCharacterData.items.Add(unlock2.unlockName);
+					}
+					binaryFormatter.Serialize(fileStream, saveCharacterData);
+					fileStream.Close();
+					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/" + text + ".dat", Application.persistentDataPath + "/CloudData/Backup" + text + ".dat");
+				}
+			}
+			catch
+			{
+				Debug.LogError("Couldn't load game data!");
+			}
+		}
+	}
+
+	public void LoadCharacter()
+	{
+		string text = "Character";
+		this.gc = GameController.gameController;
+		if (File.Exists(Application.persistentDataPath + "/CloudData/" + text + ".dat"))
+		{
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/" + text + ".dat", FileMode.Open);
+			SaveCharacterData saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+			fileStream.Close();
+			this.nameChosen = saveCharacterData.characterName;
+			this.descriptionChosen = saveCharacterData.characterDescription;
+			this.bodyType = saveCharacterData.bodyType;
+			this.bodyColor = saveCharacterData.bodyColor;
+			this.hairType = saveCharacterData.hairType;
+			this.hairColor = saveCharacterData.hairColor;
+			this.facialHair = saveCharacterData.facialHair;
+			this.skinColor = saveCharacterData.skinColor;
+			this.legsColor = saveCharacterData.legsColor;
+			this.endurance = saveCharacterData.endurance;
+			this.strength = saveCharacterData.strength;
+			this.accuracy = saveCharacterData.accuracy;
+			this.speed = saveCharacterData.speed;
+			foreach (string text2 in saveCharacterData.traits)
+			{
+			}
+			foreach (string text3 in saveCharacterData.items)
+			{
+			}
+		}
+	}
+
+	public void DeleteCharacterData()
+	{
+		string text = "Character";
+		File.Delete(Application.persistentDataPath + "/CloudData/" + text + ".dat");
 	}
 
 	private void Update()
