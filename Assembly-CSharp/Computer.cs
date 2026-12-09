@@ -675,6 +675,16 @@ public class Computer : ObjectReal
 		else
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				ObjectReal objectReal2 = this.gc.objectRealList[j];
+				if (objectReal2.objectName == "SatelliteDish" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
+				{
+					SatelliteDish satelliteDish2 = (SatelliteDish)objectReal2;
+					satelliteDish2.broadcasted = true;
+					break;
+				}
+			}
 		}
 	}
 
@@ -696,6 +706,16 @@ public class Computer : ObjectReal
 		else
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
+			for (int j = 0; j < this.gc.objectRealList.Count; j++)
+			{
+				ObjectReal objectReal2 = this.gc.objectRealList[j];
+				if (objectReal2.objectName == "SatelliteDish" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
+				{
+					SatelliteDish satelliteDish2 = (SatelliteDish)objectReal2;
+					satelliteDish2.broadcastedHappy = true;
+					break;
+				}
+			}
 		}
 	}
 

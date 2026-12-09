@@ -71,6 +71,7 @@ public class LogoMenu : MonoBehaviour
 		else
 		{
 			this.logoBlockerTr.gameObject.SetActive(false);
+			this.gc.proTip.ClearProTip();
 			this.finishedAnimation = true;
 			this.mainButtonsCover.raycastTarget = false;
 			if (!this.gc.menuGUI.noTitleMusic && !this.gc.debugMode)
@@ -85,6 +86,7 @@ public class LogoMenu : MonoBehaviour
 		{
 			this.gc.SetCursorVisible(false);
 			this.gc.hideCursor = true;
+			this.gc.proTip.ClearProTip();
 			yield return new WaitForSeconds(0.5f);
 			this.finishedAnimation = false;
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "TitleScreenLogo");
@@ -181,11 +183,11 @@ public class LogoMenu : MonoBehaviour
 	{
 		while (this.versionNumberTr.localPosition.x < -13f)
 		{
-			float newPos = Mathf.Lerp(this.versionNumberTr.localPosition.x, -12f, 0.2f * Time.deltaTime * 60f);
-			this.versionNumberTr.localPosition = new Vector3(newPos, -545f, 0f);
+			float newPos = Mathf.Lerp(this.versionNumberTr.localPosition.x, -26f, 0.2f * Time.deltaTime * 60f);
+			this.versionNumberTr.localPosition = new Vector3(newPos, -552f, 0f);
 			yield return null;
 		}
-		this.versionNumberTr.localPosition = new Vector3(-12f, -545f, 0f);
+		this.versionNumberTr.localPosition = new Vector3(-26f, -552f, 0f);
 		yield break;
 	}
 

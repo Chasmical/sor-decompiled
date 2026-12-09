@@ -1179,10 +1179,13 @@ public class StatusEffects : MonoBehaviour
 						}
 						else if (this.agent.agentName == "Assassin")
 						{
-							this.gc.unlocks.DoUnlock("AssassinsEveryLevel", "Challenge");
-							if (this.gc.multiplayerMode)
+							if (this.agent.isPlayer == 0)
 							{
-								this.gc.playerAgent.objectMult.CallRpcUnlockAll("AssassinsEveryLevel", "Challenge");
+								this.gc.unlocks.DoUnlock("AssassinsEveryLevel", "Challenge");
+								if (this.gc.multiplayerMode)
+								{
+									this.gc.playerAgent.objectMult.CallRpcUnlockAll("AssassinsEveryLevel", "Challenge");
+								}
 							}
 						}
 						else if ((this.agent.originalWerewolf || this.agent.oma.secretWerewolf) && this.agent.killedByAgent != null)
@@ -4393,13 +4396,16 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.myStatusEffectDisplay.AddDisplayPiece(statusEffect2, null);
 				}
-				if (specificTime == -1)
+				if (this.gc.levelType != "HomeBase")
 				{
-					base.StartCoroutine(this.UpdateStatusEffect(statusEffect2, true));
-				}
-				else
-				{
-					base.StartCoroutine(this.UpdateStatusEffect(statusEffect2, false));
+					if (specificTime == -1)
+					{
+						base.StartCoroutine(this.UpdateStatusEffect(statusEffect2, true));
+					}
+					else
+					{
+						base.StartCoroutine(this.UpdateStatusEffect(statusEffect2, false));
+					}
 				}
 				this.AddTrait(statusEffectName);
 			}
@@ -6157,10 +6163,13 @@ public class StatusEffects : MonoBehaviour
 				this.agent.FindSpeed();
 				break;
 			case "FeelingGood":
-				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && this.hasTrait("Addict") && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
+				if (!this.removingAllStatusEffects && (this.hasTrait("Addict") || this.agent.wasPossessing) && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
 				{
-					this.AddStatusEffect("Withdrawal");
-					if (this.agent.oma.superSpecialAbility && this.agent.agentName == "Businessman")
+					if (!this.agent.wasPossessing)
+					{
+						this.AddStatusEffect("Withdrawal");
+					}
+					if (this.agent.oma.superSpecialAbility && (this.agent.agentName == "Businessman" || this.agent.wasPossessing))
 					{
 						this.RemoveStatusEffect("Fast", false);
 						this.RemoveStatusEffect("KillerThrower", false);
@@ -6552,7 +6561,6 @@ public class StatusEffects : MonoBehaviour
 			this.agent.hoistingObject = null;
 			this.agent.isHoisting = false;
 			this.agent.inventory.EquipWeapon(this.agent.inventory.lastEquippedWeapon, false);
-			this.agent.inventory.SubtractFromItemCount(this.agent.inventory.equippedWeapon, 1);
 		}
 		if (this.agent.oma.hidden)
 		{
@@ -7202,6 +7210,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				npcBiteLimit = 8;
 			}
+			myBitingAgent.SetBitingAgent(null);
 		}
 		catch
 		{
@@ -7353,7 +7362,7 @@ public class StatusEffects : MonoBehaviour
 						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 					}
 				}
-				goto IL_10C7;
+				goto IL_10D3;
 			}
 			if (!(myBitingAgent != null))
 			{
@@ -7372,7 +7381,7 @@ public class StatusEffects : MonoBehaviour
 			myTime--;
 			if (myBitingAgent.health <= 0f || !(this.agent.bitingAgent == myBitingAgent) || (this.agent.health >= this.agent.healthMax && this.agent.isPlayer != 0 && !this.agent.oma.superSpecialAbility && !this.hasTrait("BiteFullHealth")) || (this.agent.dead || (this.agent.isPlayer == 0 && numBites > npcBiteLimit)) || myBitingAgent.oma.finishedLevel || myBitingAgent.disappeared || Vector2.Distance(this.agent.tr.position, agentPosition) >= maxDist || Vector2.Distance(myBitingAgent.tr.position, myBitingAgentPosition) >= maxDist || this.agent.statusEffects.hasStatusEffect("Electrocuted") || this.agent.statusEffects.hasStatusEffect("Frozen") || this.agent.statusEffects.hasStatusEffect("Dizzy") || this.agent.statusEffects.hasStatusEffect("DizzyB"))
 			{
-				goto IL_10C7;
+				goto IL_10D3;
 			}
 		}
 		yield return new WaitForSeconds(0.1f);
@@ -7384,7 +7393,7 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 			}
 		}
-		IL_10C7:
+		IL_10D3:
 		if (myBitingAgent.isPlayer > 0)
 		{
 			if (myBitingAgent.localPlayer)
@@ -9313,9 +9322,24 @@ public class StatusEffects : MonoBehaviour
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();
-		this.agent.noBigQuestMarker = false;
-		this.agent.isBigQuestObject = true;
-		this.agent.SpawnNewMapMarker();
+		bool flag3 = false;
+		for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
+		{
+			if (this.gc.playerAgentList[num2].bigQuest == "Vampire")
+			{
+				flag3 = true;
+			}
+		}
+		if (flag3)
+		{
+			this.agent.noBigQuestMarker = false;
+			this.agent.isBigQuestObject = true;
+			this.agent.SpawnNewMapMarker();
+		}
+		else if (this.agent.oma.secretWerewolf && this.agent.nonQuestObjectMarker != null)
+		{
+			global::UnityEngine.Object.Destroy(this.agent.nonQuestObjectMarker.gameObject);
+		}
 	}
 
 	private IEnumerator WerewolfTransform2(float myAngle)
@@ -9578,9 +9602,9 @@ public class StatusEffects : MonoBehaviour
 		bool flag3 = true;
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
-			for (int l = 0; l < this.gc.agentList.Count; l++)
+			for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 			{
-				if (this.gc.agentList[l].agentName == "WerewolfB")
+				if (this.gc.playerAgentList[l].agentName == "WerewolfB")
 				{
 					flag3 = false;
 					break;

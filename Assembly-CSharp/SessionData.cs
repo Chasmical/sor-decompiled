@@ -41,6 +41,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] inhuman;
 
+	public bool[] beast;
+
 	public bool[] enforcer;
 
 	public bool[] firefighter;
@@ -292,6 +294,7 @@ public class SessionData : MonoBehaviour
 			this.loud = new bool[30];
 			this.shapeShifter = new bool[30];
 			this.inhuman = new bool[30];
+			this.beast = new bool[30];
 			this.enforcer = new bool[30];
 			this.firefighter = new bool[30];
 			this.shirtless = new bool[30];
@@ -591,6 +594,13 @@ public class SessionData : MonoBehaviour
 		this.loud[playerNum] = agent.loud;
 		this.shapeShifter[playerNum] = agent.shapeShifter;
 		this.inhuman[playerNum] = agent.inhuman;
+		try
+		{
+			this.beast[playerNum] = agent.beast;
+		}
+		catch
+		{
+		}
 		this.enforcer[playerNum] = agent.enforcer;
 		try
 		{
@@ -1669,6 +1679,13 @@ public class SessionData : MonoBehaviour
 				myAgent.loud = this.loud[playerNum];
 				myAgent.shapeShifter = this.shapeShifter[playerNum];
 				myAgent.inhuman = this.inhuman[playerNum];
+				try
+				{
+					myAgent.beast = this.beast[playerNum];
+				}
+				catch
+				{
+				}
 				myAgent.enforcer = this.enforcer[playerNum];
 				try
 				{
@@ -2163,6 +2180,13 @@ public class SessionData : MonoBehaviour
 		this.loud[i] = false;
 		this.shapeShifter[i] = false;
 		this.inhuman[i] = false;
+		try
+		{
+			this.beast[i] = false;
+		}
+		catch
+		{
+		}
 		this.enforcer[i] = false;
 		try
 		{

@@ -3116,6 +3116,11 @@ public class InvInterface : MonoBehaviour
 	{
 		GameObject gameObject = this.tooltip;
 		bool flag = false;
+		int num = -1044;
+		int num2 = -112;
+		int num3 = 191;
+		int num4 = 28;
+		float num5 = 1.1f;
 		if (this.tooltipInvslot != null && this.mainGUI.agent.controllerType != "Keyboard" && !this.gc.coopMode && !this.gc.fourPlayerMode && (this.tooltipInvslot.slotType == "Chest" || this.tooltipInvslot.slotType == "NPCChest") && (this.worldSpaceGUI.openedChest || this.worldSpaceGUI.openedNPCChest))
 		{
 			gameObject = this.tooltipWorldSpace;
@@ -3127,65 +3132,83 @@ public class InvInterface : MonoBehaviour
 			{
 				this.tooltipWorldSpace.transform.SetParent(this.tooltipParentNPCChest);
 			}
-			this.tooltipWorldSpace.transform.localScale = Vector3.one;
-			this.tooltipYPos = -1000f;
-			this.tooltip.transform.localPosition = new Vector3(this.tooltip.transform.localPosition.x, -1000f, this.tooltip.transform.localPosition.z);
+			if (this.tooltipWorldSpace.transform.localScale.x != num5)
+			{
+				this.tooltipWorldSpace.transform.localScale = new Vector3(num5, num5, 1f);
+			}
+			this.tooltipYPos = (float)num;
+			this.tooltip.transform.localPosition = new Vector3(this.tooltip.transform.localPosition.x, (float)num, this.tooltip.transform.localPosition.z);
 			flag = true;
 		}
 		if (!flag)
 		{
-			this.tooltipWorldSpaceYPos = -1000f;
+			this.tooltipWorldSpaceYPos = (float)num;
 			if (this.tooltipWorldSpace != null)
 			{
-				this.tooltipWorldSpace.transform.localPosition = new Vector3(this.tooltipWorldSpace.transform.localPosition.x, -1000f, this.tooltipWorldSpace.transform.localPosition.z);
+				this.tooltipWorldSpace.transform.localPosition = new Vector3(this.tooltipWorldSpace.transform.localPosition.x, (float)num, this.tooltipWorldSpace.transform.localPosition.z);
 			}
+		}
+		if (gameObject.transform.localScale.x != num5)
+		{
+			gameObject.transform.localScale = new Vector3(num5, num5, 1f);
 		}
 		if (this.mainGUI.agent.controllerTypeSpecific != "Keyboard")
 		{
-			int num = 0;
+			int num6 = 0;
 			if (yPos == "Low" || yPos == "LowImmediate")
 			{
 				if (!this.gc.fourPlayerMode)
 				{
 					if (this.mainGUI.agent.isPlayer == 2)
 					{
-						num = -1000;
+						num6 = num;
 					}
 					else
 					{
-						num = -1000;
+						num6 = num;
 					}
 				}
 				else
 				{
-					num = -1000;
+					num6 = num;
 					if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
 					{
 						gameObject.transform.localPosition = new Vector2(-547f, gameObject.transform.localPosition.y);
 					}
 					else
 					{
-						gameObject.transform.localPosition = new Vector2(223f, gameObject.transform.localPosition.y);
+						gameObject.transform.localPosition = new Vector2((float)num3, gameObject.transform.localPosition.y);
 					}
 					if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 2)
 					{
-						num = 562;
+						num6 = 562;
 					}
 					else if (this.mainGUI.agent.isPlayer == 3 || this.mainGUI.agent.isPlayer == 4)
 					{
-						num = -1000;
+						num6 = num;
 					}
 				}
 			}
 			else if (!this.gc.fourPlayerMode)
 			{
-				if (this.mainGUI.agent.isPlayer == 2)
+				if (flag)
 				{
-					num = -157;
+					if (this.mainGUI.agent.isPlayer == 2)
+					{
+						num6 = num2;
+					}
+					else
+					{
+						num6 = num2;
+					}
+				}
+				else if (this.mainGUI.agent.isPlayer == 2)
+				{
+					num6 = -157;
 				}
 				else
 				{
-					num = -157;
+					num6 = -157;
 				}
 			}
 			else
@@ -3196,15 +3219,15 @@ public class InvInterface : MonoBehaviour
 				}
 				else
 				{
-					gameObject.transform.localPosition = new Vector2(223f, gameObject.transform.localPosition.y);
+					gameObject.transform.localPosition = new Vector2((float)num3, gameObject.transform.localPosition.y);
 				}
 				if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 2)
 				{
-					num = 70;
+					num6 = num4;
 				}
 				else if (this.mainGUI.agent.isPlayer == 3 || this.mainGUI.agent.isPlayer == 4)
 				{
-					num = -522;
+					num6 = -523;
 				}
 			}
 			if (overUnder == "Under" && gameObject == this.tooltip && this.mainGUI.agent.isPlayer == 1)
@@ -3224,15 +3247,15 @@ public class InvInterface : MonoBehaviour
 			}
 			if (!this.gc.loadComplete || yPos == "LowImmediate" || yPos == "HighImmediate")
 			{
-				gameObject.transform.localPosition = new Vector3(gameObject.transform.localPosition.x, (float)num, gameObject.transform.localPosition.z);
+				gameObject.transform.localPosition = new Vector3(gameObject.transform.localPosition.x, (float)num6, gameObject.transform.localPosition.z);
 			}
 			if (gameObject == this.tooltip)
 			{
-				this.tooltipYPos = (float)num;
+				this.tooltipYPos = (float)num6;
 			}
 			else
 			{
-				this.tooltipWorldSpaceYPos = (float)num;
+				this.tooltipWorldSpaceYPos = (float)num6;
 			}
 		}
 	}
@@ -3624,6 +3647,7 @@ public class InvInterface : MonoBehaviour
 			}
 			else
 			{
+				int num6 = 191;
 				this.tooltipRect.pivot = Vector2.zero;
 				if (num != 0 && (Time.timeScale == 0f || this.gc.multiplayerMode))
 				{
@@ -3645,17 +3669,8 @@ public class InvInterface : MonoBehaviour
 					}
 					if (this.mainGUI.agent.isPlayer == 1)
 					{
-						int num6;
-						if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.x / (float)Screen.width <= 0.85f)
-						{
-							num6 = 0;
-						}
-						else
-						{
-							num6 = 1;
-						}
 						int num7;
-						if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.y / (float)Screen.height <= 0.35f)
+						if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.x / (float)Screen.width <= 0.85f)
 						{
 							num7 = 0;
 						}
@@ -3663,7 +3678,16 @@ public class InvInterface : MonoBehaviour
 						{
 							num7 = 1;
 						}
-						this.tooltipRect.pivot = new Vector2((float)num6, (float)num7);
+						int num8;
+						if (this.gc.playerAgent.mainGUI.invInterface.tooltip.transform.position.y / (float)Screen.height <= 0.35f)
+						{
+							num8 = 0;
+						}
+						else
+						{
+							num8 = 1;
+						}
+						this.tooltipRect.pivot = new Vector2((float)num7, (float)num8);
 					}
 				}
 				else if (this.mainGUI.agent.isPlayer == 1)
@@ -3677,21 +3701,21 @@ public class InvInterface : MonoBehaviour
 					{
 						if (!this.worldSpaceGUI.openedObjectButtons)
 						{
-							float num8 = -911f;
+							float num9 = -928f;
 							if (this.gc.fourPlayerMode)
 							{
 								if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
 								{
-									num8 = -547f;
+									num9 = -547f;
 								}
 								else
 								{
-									num8 = 223f;
+									num9 = (float)num6;
 								}
 							}
 							if ((!(this.mainGUI.agent.controllerType == "Keyboard") || Time.timeScale == 0f) && Time.timeScale != 0f)
 							{
-								this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num8, this.tooltip.transform.localPosition.y, 30f), new Vector3(num8, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+								this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num9, this.tooltip.transform.localPosition.y, 30f), new Vector3(num9, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
 								if (this.mainGUI.agent.controllerType != "Keyboard" && !this.gc.coopMode && !this.gc.fourPlayerMode)
 								{
 									this.tooltipWorldSpace.transform.localPosition = Vector3.Lerp(new Vector3(0f, this.tooltipWorldSpace.transform.localPosition.y, 30f), new Vector3(0f, this.tooltipWorldSpaceYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
@@ -3704,19 +3728,19 @@ public class InvInterface : MonoBehaviour
 				{
 					if (Time.timeScale != 0f)
 					{
-						float num9 = 587f;
+						float num10 = 571f;
 						if (this.gc.fourPlayerMode)
 						{
 							if (this.mainGUI.agent.isPlayer == 1 || this.mainGUI.agent.isPlayer == 3)
 							{
-								num9 = -547f;
+								num10 = -547f;
 							}
 							else
 							{
-								num9 = 223f;
+								num10 = (float)num6;
 							}
 						}
-						this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num9, this.tooltip.transform.localPosition.y, 30f), new Vector3(num9, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
+						this.tooltip.transform.localPosition = Vector3.Lerp(new Vector3(num10, this.tooltip.transform.localPosition.y, 30f), new Vector3(num10, this.tooltipYPos, 30f), 0.2f * Time.deltaTime * 60f * (1f / Time.timeScale));
 					}
 				}
 			}

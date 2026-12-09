@@ -899,6 +899,14 @@ public class QuestMarker : NetworkBehaviour
 				this.previousPlayerSeen = this.playerSeen;
 			}
 		}
+		if (this.gc.questNotification.gameIsOver && this.myObject.playfieldObjectType == "Agent")
+		{
+			Agent agent4 = (Agent)this.myObject;
+			if (agent4.dead)
+			{
+				global::UnityEngine.Object.Destroy(base.gameObject);
+			}
+		}
 		if (this.quest.player != null && this.quest.player.interactionHelper.interactionObject == null)
 		{
 			if (this.quest.player.mainGUI.questSheetScript.myQuest != this.quest || !this.colorVis)

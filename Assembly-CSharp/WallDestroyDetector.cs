@@ -180,7 +180,7 @@ public class WallDestroyDetector : MonoBehaviour
 				{
 					Vector3 position = other.transform.position;
 					TileData tileData = this.gc.tileInfo.GetTileData(position);
-					if ((((tileData.wallMaterial == wallMaterialType.Normal && num > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && num > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && num > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0) && (!this.agent.testingNewWallDestroy || !this.agent.arenaFighting)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && (tileData.wallMaterial != wallMaterialType.Steel || this.agent.oma.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData.wallMaterial != wallMaterialType.Border))
+					if ((((tileData.wallMaterial == wallMaterialType.Normal && num > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && num > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && num > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0) && (!this.agent.testingNewWallDestroy || !this.agent.arenaFighting) && this.gc.levelType != "Tutorial") || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && (tileData.wallMaterial != wallMaterialType.Steel || this.agent.oma.superSpecialAbility || this.agent.statusEffects.hasTrait("ChargeMorePowerful")) && tileData.wallMaterial != wallMaterialType.Border))
 					{
 						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || isSmallerDetector)
 						{
@@ -342,13 +342,16 @@ public class WallDestroyDetector : MonoBehaviour
 						}
 						if (objectReal.destroying || objectReal.justDamaged)
 						{
-							if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+							if (!objectReal.noDestroyEffects)
 							{
-								this.gc.ScreenShake(0.25f, 80f, this.agent.tr.position, this.agent);
-							}
-							else
-							{
-								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
+								if (this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward)
+								{
+									this.gc.ScreenShake(0.25f, 80f, this.agent.tr.position, this.agent);
+								}
+								else
+								{
+									this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
+								}
 							}
 							if (this.agent.testingNewWallDestroy && this.agent.agentSpriteTransform.localScale.x != 3f && !this.agent.chargingForward && !isRaycast)
 							{

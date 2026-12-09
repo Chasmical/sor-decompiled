@@ -1109,7 +1109,7 @@ public class BulletHitbox : MonoBehaviour
 				else if (hitObject.CompareTag("AgentSprite"))
 				{
 					Agent agent3 = hitObject.GetComponent<ObjectSprite>().agent;
-					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower || this.myBullet.bulletType == bulletStatus.ResearchGun) && !agent3.ghost)
+					if (this.HasLOSBullet(agent3) && (!agent3.bulletsCanPass || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.LeafBlower || this.myBullet.bulletType == bulletStatus.ResearchGun) && !agent3.ghost && !agent3.fellInHole)
 					{
 						bool flag10 = true;
 						if (this.myBullet.agent != null && this.myBullet.bulletType != bulletStatus.ResearchGun)
@@ -1367,6 +1367,10 @@ public class BulletHitbox : MonoBehaviour
 								this.myBullet.dirHelper.localPosition = Vector3.zero;
 								int num2 = 30;
 								if (agent3.dead && this.myBullet.bulletType == bulletStatus.Fire)
+								{
+									num2 = 0;
+								}
+								else if (this.myBullet.bulletType != bulletStatus.Normal && this.myBullet.bulletType != bulletStatus.Shotgun && this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Fireball)
 								{
 									num2 = 0;
 								}

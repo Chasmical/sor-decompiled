@@ -141,8 +141,8 @@ public class Bush : ObjectReal
 				float num2 = 0f;
 				if (!base.destroyed && Time.timeScale != 0f)
 				{
-					num = global::UnityEngine.Random.Range(-0.06f, 0.06f);
-					num2 = global::UnityEngine.Random.Range(-0.06f, 0.06f);
+					num = global::UnityEngine.Random.Range(-0.08f, 0.08f);
+					num2 = global::UnityEngine.Random.Range(-0.08f, 0.08f);
 				}
 				Vector3 vector = new Vector3(this.curPosition.x + num, this.curPosition.y + num2, this.tr.position.z);
 				this.objectSprite.tr.position = vector;

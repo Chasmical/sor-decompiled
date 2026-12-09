@@ -347,19 +347,19 @@ public class ProTip : MonoBehaviour
 				}
 				else if (this.gc.loadLevel.switchLevelMessage == "CoopMode")
 				{
-					text = this.gc.nameDB.GetName("GeneratingHomeCoop", "Interface");
+					text = this.gc.nameDB.GetName("GeneratingHomeCoop", "Interface") + "\n" + this.gc.nameDB.GetName("Loading", "Interface");
 				}
 				else if (this.gc.loadLevel.switchLevelMessage == "NoCoop")
 				{
-					text = this.gc.nameDB.GetName("GeneratingHomeNoCoop", "Interface");
+					text = this.gc.nameDB.GetName("GeneratingHomeNoCoop", "Interface") + "\n" + this.gc.nameDB.GetName("Loading", "Interface");
 				}
 				else if (this.gc.loadLevel.switchLevelMessage == "SwitchedToKeyboard")
 				{
-					text = this.gc.nameDB.GetName("GeneratingHomeKeyboard", "Interface");
+					text = this.gc.nameDB.GetName("GeneratingHomeKeyboard", "Interface") + "\n" + this.gc.nameDB.GetName("Loading", "Interface");
 				}
 				else if (this.gc.loadLevel.switchLevelMessage == "SwitchedToGamepad")
 				{
-					text = this.gc.nameDB.GetName("GeneratingHomeGamepad", "Interface");
+					text = this.gc.nameDB.GetName("GeneratingHomeGamepad", "Interface") + "\n" + this.gc.nameDB.GetName("Loading", "Interface");
 				}
 				else if (this.gc.levelType == "Tutorial")
 				{

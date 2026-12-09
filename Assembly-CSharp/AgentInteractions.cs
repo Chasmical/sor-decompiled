@@ -2396,13 +2396,55 @@ public class AgentInteractions
 			agent.ShowUseOn("RemoveHelmet");
 			return;
 		case "RemoveHelmetSlaveHelmetRemover":
-			agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.inventory.FindItem("SlaveHelmetRemover"), 2f, true, "Removing"));
+			if (agent.inventory.equippedArmorHead != null)
+			{
+				if (agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet" && interactingAgent.inventory.HasItem("SlaveHelmetRemover"))
+				{
+					agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.inventory.FindItem("SlaveHelmetRemover"), 2f, true, "Removing"));
+				}
+				else
+				{
+					agent.StopInteraction();
+				}
+			}
+			else
+			{
+				agent.StopInteraction();
+			}
 			return;
 		case "RemoveHelmetWrench":
-			agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Removing"));
+			if (agent.inventory.equippedArmorHead != null)
+			{
+				if (agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet" && interactingAgent.inventory.HasItem("Wrench"))
+				{
+					agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.inventory.FindItem("Wrench"), 2f, true, "Removing"));
+				}
+				else
+				{
+					agent.StopInteraction();
+				}
+			}
+			else
+			{
+				agent.StopInteraction();
+			}
 			return;
 		case "RemoveHelmetSaw":
-			agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.inventory.FindItem("Saw"), 2f, true, "Removing"));
+			if (agent.inventory.equippedArmorHead != null)
+			{
+				if (agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet" && interactingAgent.inventory.HasItem("Saw"))
+				{
+					agent.StartCoroutine(agent.Operating(interactingAgent, interactingAgent.inventory.FindItem("Saw"), 2f, true, "Removing"));
+				}
+				else
+				{
+					agent.StopInteraction();
+				}
+			}
+			else
+			{
+				agent.StopInteraction();
+			}
 			return;
 		case "ReviveTakeHealth":
 			if (interactingAgent.shapeShifter && interactingAgent.possessing)
@@ -2500,10 +2542,38 @@ public class AgentInteractions
 			}
 			return;
 		case "DeactivateHelmet":
-			this.RemoveSlaveHelmetHack(agent, interactingAgent);
+			if (agent.inventory.equippedArmorHead != null)
+			{
+				if (agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+				{
+					this.RemoveSlaveHelmetHack(agent, interactingAgent);
+				}
+				else
+				{
+					agent.StopInteraction();
+				}
+			}
+			else
+			{
+				agent.StopInteraction();
+			}
 			return;
 		case "BlowUpHelmet":
-			this.BlowUpHelmet(agent, interactingAgent);
+			if (agent.inventory.equippedArmorHead != null)
+			{
+				if (agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+				{
+					this.BlowUpHelmet(agent, interactingAgent);
+				}
+				else
+				{
+					agent.StopInteraction();
+				}
+			}
+			else
+			{
+				agent.StopInteraction();
+			}
 			return;
 		case "TamperRobotAim":
 			this.TamperRobotAim(agent, interactingAgent);
@@ -3461,6 +3531,7 @@ public class AgentInteractions
 		else
 		{
 			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "ElectionBribe");
+			agent.gc.sessionData.electionBribedMob[interactingAgent.isPlayer] = true;
 		}
 	}
 
@@ -4840,7 +4911,7 @@ public class AgentInteractions
 				}
 				return true;
 			}
-			if (useOnType == "MugItem" && agent.interactingAgent != null && item.invItemName != string.Empty && !item.questItem && agent.determineMoneyCost("Mug") <= agent.determineMoneyCost(item, item.itemValue, "MugItem"))
+			if (useOnType == "MugItem" && agent.interactingAgent != null && item.invItemName != string.Empty && !item.questItem && !item.CantDrop(interactingAgent) && agent.determineMoneyCost("Mug") <= agent.determineMoneyCost(item, item.itemValue, "MugItem"))
 			{
 				if (combineType == "Combine")
 				{
@@ -5105,22 +5176,40 @@ public class AgentInteractions
 			}
 			else if (bribeType == "Beer")
 			{
-				InvItem invItem = interactingAgent.inventory.FindItem("Beer");
-				interactingAgent.inventory.SubtractFromItemCount(invItem, 1);
-				agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
-				if (interactingAgent.bigQuest == "Bartender")
+				if (interactingAgent.inventory.HasItem("Beer"))
 				{
-					agent.gc.quests.AddBigQuestPoints(interactingAgent, "ServeDrink");
+					InvItem invItem = interactingAgent.inventory.FindItem("Beer");
+					interactingAgent.inventory.SubtractFromItemCount(invItem, 1);
+					agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
+					if (interactingAgent.bigQuest == "Bartender")
+					{
+						agent.gc.quests.AddBigQuestPoints(interactingAgent, "ServeDrink");
+					}
+				}
+				else
+				{
+					flag2 = false;
+					agent.gc.audioHandler.Play(interactingAgent, "CantDo");
+					agent.StopInteraction();
 				}
 			}
 			else if (bribeType == "Whiskey")
 			{
-				InvItem invItem2 = interactingAgent.inventory.FindItem("Whiskey");
-				interactingAgent.inventory.SubtractFromItemCount(invItem2, 1);
-				agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
-				if (interactingAgent.bigQuest == "Bartender")
+				if (interactingAgent.inventory.HasItem("Whiskey"))
 				{
-					agent.gc.quests.AddBigQuestPoints(interactingAgent, "ServeDrink");
+					InvItem invItem2 = interactingAgent.inventory.FindItem("Whiskey");
+					interactingAgent.inventory.SubtractFromItemCount(invItem2, 1);
+					agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
+					if (interactingAgent.bigQuest == "Bartender")
+					{
+						agent.gc.quests.AddBigQuestPoints(interactingAgent, "ServeDrink");
+					}
+				}
+				else
+				{
+					flag2 = false;
+					agent.gc.audioHandler.Play(interactingAgent, "CantDo");
+					agent.StopInteraction();
 				}
 			}
 			if (flag2)
@@ -5285,9 +5374,12 @@ public class AgentInteractions
 	{
 		if (agent.gc.serverPlayer)
 		{
-			agent.destroySlaveHelmetNoCauser = true;
-			agent.DestroySlaveHelmetRemote(agent.inventory.FindItem("SlaveHelmet").tiedToItemCode);
-			agent.inventory.DestroyItem(agent.inventory.FindItem("SlaveHelmet"));
+			if (agent.inventory.HasItem("SlaveHelmet"))
+			{
+				agent.destroySlaveHelmetNoCauser = true;
+				agent.DestroySlaveHelmetRemote(agent.inventory.FindItem("SlaveHelmet").tiedToItemCode);
+				agent.inventory.DestroyItem(agent.inventory.FindItem("SlaveHelmet"));
+			}
 		}
 		else
 		{

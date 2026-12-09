@@ -42,9 +42,9 @@ public class GoalDance : Goal
 		if (this.agent.pathing == 0)
 		{
 			this.agent.agentActive = false;
-			if ((float)this.agent.startingAngle != this.agent.curAngle)
+			if (this.agent.curAngle != 270f)
 			{
-				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
+				this.agent.movement.RotateToAngleTransform(270f);
 			}
 			if (!this.agent.dancing)
 			{

@@ -4440,7 +4440,7 @@ public class LoadLevel : MonoBehaviour
 							tries22++;
 						}
 						while (tries22 < 50 && !foundMyBush);
-						if (foundMyBush && !this.gc.challenges.Contains("CannibalsDontAttack"))
+						if (foundMyBush && !this.gc.challenges.Contains("CannibalsDontAttack") && this.gc.levelFeeling != "HarmAtIntervals")
 						{
 							Agent agent3 = this.gc.spawnerMain.SpawnAgent(myBush.tr.position, myBush, "Cannibal");
 							agent3.SetDefaultGoal("Idle");
@@ -6175,7 +6175,7 @@ public class LoadLevel : MonoBehaviour
 				for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 				{
 					Agent agent8 = this.gc.agentList[num9];
-					if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.ghost && !agent8.inhuman && !agent8.usesNewHead && !agent8.zombified && !agent8.oma.hidden && !agent8.oma.secretWerewolf && !agent8.arsonist && agent8.agentName != "Vampire" && !agent8.QuestInvolvementFull())
+					if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.ghost && !agent8.inhuman && !agent8.beast && !agent8.zombified && !agent8.oma.hidden && !agent8.oma.secretWerewolf && !agent8.arsonist && agent8.agentName != "Vampire" && !agent8.QuestInvolvementFull())
 					{
 						list.Add(agent8);
 					}
@@ -6195,7 +6195,7 @@ public class LoadLevel : MonoBehaviour
 			for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 			{
 				Agent agent10 = this.gc.agentList[num12];
-				if (this.gc.percentChance(1) && this.gc.serverPlayer && agent10.isPlayer == 0 && !agent10.oma.secretWerewolf && !agent10.inhuman && !agent10.ghost && !agent10.objectAgent && !agent10.warZoneAgent && agent10.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && !agent10.statusEffects.hasSpecialAbility("Possess") && this.gc.levelType != "HomeBase" && !agent10.wasPossessed && !agent10.usesNewHead && !this.gc.loadLevel.shapeshifterSpawned && !this.gc.oneTimeVersion && this.gc.percentChance(50))
+				if (this.gc.percentChance(1) && this.gc.serverPlayer && agent10.isPlayer == 0 && !agent10.oma.secretWerewolf && !agent10.inhuman && !agent10.ghost && !agent10.objectAgent && !agent10.warZoneAgent && agent10.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && !agent10.statusEffects.hasSpecialAbility("Possess") && this.gc.levelType != "HomeBase" && !agent10.wasPossessed && !agent10.beast && !this.gc.loadLevel.shapeshifterSpawned && !this.gc.oneTimeVersion && this.gc.percentChance(50))
 				{
 					agent10.secretShapeShifter = true;
 					agent10.oma.secretShapeShifter = true;

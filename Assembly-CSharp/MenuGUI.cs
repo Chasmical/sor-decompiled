@@ -2325,6 +2325,13 @@ public class MenuGUI : MonoBehaviour
 		list.Add(this.gc.unlocks.GetUnlock("ExplodingBodies", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("NoCops", "Challenge"));
 		list.Add(this.gc.unlocks.GetUnlock("MixedUpLevels", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("SupercopsReplaceCops", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("ManyWerewolf", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("HighCost", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("AssassinsEveryLevel", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("DoctorsMoreImportant", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("BigKnockbackForAll", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("NoCowards", "Challenge"));
 		if (this.gc.levelFeeling != "FindBombs" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.sessionData.nextLevelFeeling != "FindBombs" && this.gc.sessionData.nextLevelFeeling != "HarmAtIntervals")
 		{
 			list.Add(this.gc.unlocks.GetUnlock("TimeLimit", "Challenge"));
@@ -10826,12 +10833,12 @@ public class MenuGUI : MonoBehaviour
 				else if (this.charSelectType == "HomeBase")
 				{
 					this.gc.sessionDataBig.mustSelectCharacter = false;
-					this.gc.proTip.myText.text = string.Empty;
+					this.gc.proTip.myText.text = this.gc.nameDB.GetName("Loading", "Interface");
 				}
 				else
 				{
 					this.gc.sessionDataBig.mustSelectCharacter = true;
-					this.gc.proTip.myText.text = string.Empty;
+					this.gc.proTip.myText.text = this.gc.nameDB.GetName("Loading", "Interface");
 				}
 				this.gc.sessionDataBig.newCharacter = "Hobo";
 				this.gc.sessionDataBig.newCharacter2 = "Soldier";

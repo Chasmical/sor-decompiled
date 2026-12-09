@@ -1276,23 +1276,6 @@ public class Tutorial : MonoBehaviour
 			yield return null;
 		}
 		this.gc.cinematics.cameraFocus = this.beatUpAgent.tr;
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.beatUpAgent, this.gc.nameDB.GetName("Tut_BeatUpAgent_7", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.beatUpAgent, this.gc.nameDB.GetName("Tut_BeatUpAgent_8", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		this.gc.cinematics.cameraFocus = this.tutorialAgent.tr;
-		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Tut_BeatUpAgent_9", "Dialogue")));
-		while (!this.gc.dialogueBox.finished)
-		{
-			yield return null;
-		}
-		this.gc.cinematics.cameraFocus = this.beatUpAgent.tr;
 		base.StartCoroutine(this.gc.dialogueBox.ShowText(this.beatUpAgent, this.gc.nameDB.GetName("Tut_BeatUpAgent_10", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)
 		{

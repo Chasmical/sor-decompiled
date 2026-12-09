@@ -1401,7 +1401,10 @@ public class Door : ObjectReal
 			this.noInterest = true;
 			this.timeCountdownClock = -1;
 			base.RemoveAgentInterests();
-			this.Unlock();
+			if (this.doorType != "DoorNoEntry")
+			{
+				this.Unlock();
+			}
 		}
 		else
 		{
@@ -2003,7 +2006,7 @@ public class Door : ObjectReal
 				if (agent.startingChunk == base.startingChunk)
 				{
 					agent.agentActive = true;
-					if (agent.prisoner == base.prisonObject)
+					if (agent.prisoner == base.prisonObject && agent.prisoner != 0)
 					{
 						if (agent.ownerID == 0)
 						{

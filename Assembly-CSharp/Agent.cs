@@ -369,6 +369,8 @@ public class Agent : PlayfieldObject
 
 	public bool inhuman;
 
+	public bool beast;
+
 	public bool enforcer;
 
 	public bool shirtless;
@@ -1710,6 +1712,7 @@ public class Agent : PlayfieldObject
 		this.wasPossessed2 = false;
 		this.possessingAndDestroying = false;
 		this.inhuman = false;
+		this.beast = false;
 		this.enforcer = false;
 		this.shirtless = false;
 		this.pantsless = false;
@@ -3422,6 +3425,7 @@ public class Agent : PlayfieldObject
 				this.usesNewHead = true;
 				this.preventsMindControl = true;
 				this.cantChallengeToFight = true;
+				this.beast = true;
 				this.cantCannibalize = true;
 				this.agentHitboxScript.legsColor = this.legsColorGrey;
 			}
@@ -4047,6 +4051,7 @@ public class Agent : PlayfieldObject
 				this.cantChallengeToFight = true;
 				this.agentHitboxScript.legsColor = this.legsColorDarkGrey;
 				this.usesNewHead = true;
+				this.beast = true;
 				this.cantCannibalize = true;
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Social");
@@ -4854,6 +4859,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Money");
 				this.agentHitboxScript.legsColor = new Color32(108, 108, 108, byte.MaxValue);
 				this.usesNewHead = true;
+				this.beast = true;
 				this.wontFlee = true;
 			}
 			else if (this.agentName == "Worker")
@@ -8413,9 +8419,23 @@ public class Agent : PlayfieldObject
 					vector = this.FindClosestDoor(tileData.chunkID, vector);
 				}
 				Vector2 vector2 = this.FindTeleportLocation(vector, text);
-				if (this.gc.levelType == "Tutorial" && myObject.objectName == "Generator")
+				if (this.gc.levelType == "Tutorial")
 				{
-					vector2 = new Vector2(47.3f, 66.2f);
+					if (myObject.objectName == "Generator")
+					{
+						vector2 = new Vector2(47.3f, 66.2f);
+					}
+				}
+				else if (this.gc.levelTheme == 5)
+				{
+					if (myObject == this.gc.startingPoint)
+					{
+						vector2 = new Vector2(this.gc.startingPoint.tr.position.x, this.gc.startingPoint.tr.position.y + 0.96f);
+					}
+					else if (myObject.objectName == "PawnShopMachine" && myObject.startingChunkReal != null && myObject.startingChunkReal.name.Contains("MayorChunkStart"))
+					{
+						vector2 = new Vector2(myObject.tr.position.x, myObject.tr.position.y - 0.96f);
+					}
 				}
 				this.Teleport(vector2, true, false);
 				if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -9162,6 +9182,7 @@ public class Agent : PlayfieldObject
 		{
 			this.agentHitboxScript.MustRefresh();
 			this.statusEffects.ExitBox(false);
+			this.SetBitingAgent(null);
 			this.agentHitboxScript.wholeBodyMode = 2;
 			this.movement.StopChargingForward();
 			this.tripped = true;
@@ -9215,6 +9236,7 @@ public class Agent : PlayfieldObject
 		this.agentHitboxScript.MustRefresh();
 		this.objectMult.Jump();
 		this.statusEffects.ExitBox(false);
+		this.SetBitingAgent(null);
 		this.movement.StopChargingForward();
 		float num = this.tr.rotation.z - 90f;
 		Vector3 vector = Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up;
@@ -10601,7 +10623,7 @@ public class Agent : PlayfieldObject
 						{
 							Agent agent = this.gc.activeBrainAgentList[i];
 							relStatus relCode = agent.relationships.GetRelCode(this);
-							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.oma.rioter && !agent.ghost && !agent.inhuman && !agent.usesNewHead && !agent.zombified && !agent.oma.hidden && !agent.arsonist && !agent.oma.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && (!this.localPlayer || agent.onCamera) && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
+							if (agent.isPlayer == 0 && !agent.dead && !agent.objectAgent && !agent.oma.rioter && !agent.ghost && !agent.inhuman && !agent.beast && !agent.zombified && !agent.oma.hidden && !agent.arsonist && !agent.oma.secretWerewolf && agent.ownerID == 0 && agent.startingChunk == 0 && !agent.enforcer && !agent.arsonist && !agent.activeArsonist && !agent.firefighter && !agent.hasEmployer && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Submissive && agent.slaveOwners.Count == 0 && !this.disappeared && !this.teleporting && !this.finishedLevel && (!this.localPlayer || agent.onCamera) && !agent.QuestInvolvementFull() && Vector2.Distance(agent.curPosition, this.curPosition) < 5f)
 							{
 								list.Add(agent);
 							}

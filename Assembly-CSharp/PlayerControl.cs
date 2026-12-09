@@ -2729,7 +2729,7 @@ public class PlayerControl : MonoBehaviour
 					{
 						this.mainGUI[k].ToggleCharacterSheet();
 					}
-					if (!this.gc.mainGUI.openedQuestSheet)
+					if (!this.SomeoneOpenedQuestSheet())
 					{
 						if (this.pressedSelectPrev[k] && !this.player[k].mainGUI.openedScrollingMenu && !this.player[k].mainGUI.openedScrollingMenuPersonal && this.gc.levelType != "HomeBase" && (!(this.player[k].controllerType == "Keyboard") || !this.player[k].mainGUI.openedCharacterSheet || !this.player[k].mainGUI.overInterface))
 						{
@@ -2984,7 +2984,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (this.releasedQuests[k])
 					{
-						if (this.player[k].controllerType != "Keyboard" && this.useItemCheck(buttonType.Quests, k + 1) && (this.mainGUI[k].questSheetScript.openedByPlayer == null || this.mainGUI[k].questSheetScript.openedByPlayer == this.mainGUI[k].agent) && !this.mainGUI[k].characterSelectScript.canvas.enabled && this.pressedQuestsTime[k] > 0f && !this.gc.arcadeMode)
+						if (this.player[k].controllerType != "Keyboard" && this.useItemCheck(buttonType.Quests, k + 1) && (this.mainGUI[k].questSheetScript.openedByPlayer == null || this.mainGUI[k].questSheetScript.openedByPlayer == this.mainGUI[k].agent) && !this.mainGUI[k].characterSelectScript.canvas.enabled && this.pressedQuestsTime[k] > 0f && !this.gc.arcadeMode && !this.mainGUI[k].noGameplayControl && !this.mainGUI[k].openedQuestSheet)
 						{
 							this.mainGUI[k].ToggleQuestSheet();
 						}
@@ -2994,7 +2994,7 @@ public class PlayerControl : MonoBehaviour
 					{
 						if (this.player[k].controllerType == "Keyboard" || this.mainGUI[k].openedBigImage || this.mainGUI[k].openedCharacterSheet || this.mainGUI[k].openedInventory || this.worldSpaceGUI[k].openedObjectButtons)
 						{
-							if (this.useItemCheck(buttonType.Quests, k + 1) && (this.mainGUI[k].questSheetScript.openedByPlayer == null || this.mainGUI[k].questSheetScript.openedByPlayer == this.mainGUI[k].agent) && !this.mainGUI[k].characterSelectScript.canvas.enabled)
+							if (this.useItemCheck(buttonType.Quests, k + 1) && (this.mainGUI[k].questSheetScript.openedByPlayer == null || this.mainGUI[k].questSheetScript.openedByPlayer == this.mainGUI[k].agent) && !this.mainGUI[k].characterSelectScript.canvas.enabled && !this.mainGUI[k].noGameplayControl)
 							{
 								this.mainGUI[k].ToggleQuestSheet();
 							}
@@ -3179,7 +3179,7 @@ public class PlayerControl : MonoBehaviour
 							this.keyboardPlayer.interactionHelper.interactionAgent.StopInteraction();
 						}
 					}
-					if (!this.gc.mainGUI.openedQuestSheet)
+					if (!this.SomeoneOpenedQuestSheet())
 					{
 						if (this.pressedItem1[k] && !this.player[k].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
@@ -3740,6 +3740,7 @@ public class PlayerControl : MonoBehaviour
 	public string GetAnalogNEWS(int playerNum)
 	{
 		Vector2 vector = new Vector2(0f, 0f);
+		float num = 0.35f;
 		if (this.gc.menuGUI.titleScreen && playerNum > 1)
 		{
 			string text = string.Empty;
@@ -3765,20 +3766,20 @@ public class PlayerControl : MonoBehaviour
 			vector = new Vector2(axis, axis2);
 			if (vector != Vector2.zero)
 			{
-				float num = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
-				if (num > -135f && num <= -45f && axis2 < 0.3f)
+				float num2 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+				if (num2 > -135f && num2 <= -45f && axis2 < -num)
 				{
 					return "S";
 				}
-				if ((num > 135f || num <= -135f) && axis < -0.3f)
+				if ((num2 > 135f || num2 <= -135f) && axis < -num)
 				{
 					return "W";
 				}
-				if (num > 45f && num <= 135f && axis2 > -0.3f)
+				if (num2 > 45f && num2 <= 135f && axis2 > num)
 				{
 					return "N";
 				}
-				if (num > -45f && num <= 45f && axis > 0.3f)
+				if (num2 > -45f && num2 <= 45f && axis > num)
 				{
 					return "E";
 				}
@@ -3817,25 +3818,25 @@ public class PlayerControl : MonoBehaviour
 			vector = new Vector2(axis3, axis4);
 			if (vector != Vector2.zero)
 			{
-				float num2 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
-				if (num2 > -135f && num2 <= -45f && axis4 < 0.3f)
+				float num3 = Mathf.Atan2(vector.normalized.y, vector.normalized.x) * 57.29578f;
+				if (num3 > -135f && num3 <= -45f && axis4 < -num)
 				{
 					return "S";
 				}
-				if ((num2 > 135f || num2 <= -135f) && axis3 < -0.3f)
+				if ((num3 > 135f || num3 <= -135f) && axis3 < -num)
 				{
 					return "W";
 				}
-				if (num2 > 45f && num2 <= 135f && axis4 > -0.3f)
+				if (num3 > 45f && num3 <= 135f && axis4 > num)
 				{
 					return "N";
 				}
-				if (num2 > -45f && num2 <= 45f && axis3 > 0.3f)
+				if (num3 > -45f && num3 <= 45f && axis3 > num)
 				{
 					return "E";
 				}
 			}
-			if (this.gc.menuGUI.onMenu || this.gc.mainGUI.openedCharacterSelect || this.gc.mainGUI.openedScrollingMenu || agent.mainGUI.openedScrollingMenuPersonal || agent.worldSpaceGUI.openedObjectButtons || agent.mainGUI.openedQuestSheet || agent.mainGUI.openedCharacterSheet)
+			if (this.gc.menuGUI.onMenu || this.gc.mainGUI.openedCharacterSelect || this.gc.mainGUI.openedScrollingMenu || agent.mainGUI.openedScrollingMenuPersonal || agent.worldSpaceGUI.openedObjectButtons || this.SomeoneOpenedQuestSheet() || agent.mainGUI.openedCharacterSheet)
 			{
 				if (this.rewiredPlayer[playerNum - 1].GetButton("MenuUpJ"))
 				{
@@ -3885,6 +3886,30 @@ public class PlayerControl : MonoBehaviour
 	public bool mouseButtonUp(int buttonNum)
 	{
 		return !this.cantPressButtons && Input.GetMouseButtonUp(buttonNum);
+	}
+
+	public bool SomeoneOpenedQuestSheet()
+	{
+		if (this.gc.mainGUI.openedQuestSheet)
+		{
+			return true;
+		}
+		if ((this.gc.coopMode || this.gc.fourPlayerMode) && this.gc.mainGUI2.openedQuestSheet)
+		{
+			return true;
+		}
+		if (this.gc.fourPlayerMode)
+		{
+			if (this.gc.mainGUI3.openedQuestSheet)
+			{
+				return true;
+			}
+			if (this.gc.mainGUI4.openedQuestSheet)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public bool keyCheck(buttonType button, Agent myAgent)

@@ -339,6 +339,10 @@ public class Quests : MonoBehaviour
 														flag10 = false;
 													}
 												}
+												if (agent2.zombified)
+												{
+													flag10 = false;
+												}
 												if (flag10)
 												{
 													agent2.potentialQuestTypes.Add("Kill");
@@ -418,6 +422,10 @@ public class Quests : MonoBehaviour
 														flag12 = false;
 													}
 												}
+												if (agent2.zombified)
+												{
+													flag12 = false;
+												}
 												if (flag12)
 												{
 													agent2.potentialQuestTypes.Add("Kill");
@@ -453,6 +461,10 @@ public class Quests : MonoBehaviour
 														flag14 = false;
 													}
 												}
+												if (agent2.zombified)
+												{
+													flag14 = false;
+												}
 												if (flag14)
 												{
 													agent2.potentialQuestTypes.Add("Kill");
@@ -484,6 +496,10 @@ public class Quests : MonoBehaviour
 																{
 																	flag15 = false;
 																}
+															}
+															if (agent2.zombified)
+															{
+																flag15 = false;
 															}
 															if (flag15)
 															{
@@ -1010,10 +1026,10 @@ public class Quests : MonoBehaviour
 						}
 						break;
 					}
-					IL_2414:
+					IL_244C:
 					num++;
 					continue;
-					goto IL_2414;
+					goto IL_244C;
 				}
 				Debug.Log("Couldn't find quest agent");
 				this.settingUpQuests = false;
@@ -5547,7 +5563,7 @@ public class Quests : MonoBehaviour
 							for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
 							{
 								Agent agent5 = this.gc.agentList[num8];
-								if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.oma.rioter && !agent5.ghost && !agent5.inhuman && !agent5.usesNewHead && !agent5.zombified && !agent5.oma.hidden && !agent5.oma.secretWerewolf && !agent5.arsonist && agent5.hasStartingChunkReal && agent5.agentName != "Vampire")
+								if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.oma.rioter && !agent5.ghost && !agent5.inhuman && !agent5.beast && !agent5.zombified && !agent5.oma.hidden && !agent5.oma.secretWerewolf && !agent5.arsonist && agent5.hasStartingChunkReal && agent5.agentName != "Vampire")
 								{
 									if (!agent5.QuestInvolvementFull())
 									{
@@ -5694,7 +5710,7 @@ public class Quests : MonoBehaviour
 							for (int num12 = 0; num12 < this.gc.agentList.Count; num12++)
 							{
 								Agent agent10 = this.gc.agentList[num12];
-								if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.oma.rioter && !agent10.ghost && !agent10.inhuman && !agent10.usesNewHead && !agent10.zombified && !agent10.oma.hidden && !agent10.arsonist && !agent10.oma.secretWerewolf && agent10.ownerID == 0 && agent10.startingChunk == 0 && !agent10.enforcer && !agent10.upperCrusty)
+								if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.oma.rioter && !agent10.ghost && !agent10.inhuman && !agent10.beast && !agent10.zombified && !agent10.oma.hidden && !agent10.arsonist && !agent10.oma.secretWerewolf && agent10.ownerID == 0 && agent10.startingChunk == 0 && !agent10.enforcer && !agent10.upperCrusty)
 								{
 									if (!agent10.QuestInvolvementFull())
 									{

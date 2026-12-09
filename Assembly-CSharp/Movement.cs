@@ -1974,11 +1974,16 @@ public class Movement : MonoBehaviour
 			{
 				float num2 = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
 				float num3 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
-				if (Mathf.Abs(num2) < 0.15f)
+				float num4 = 0.18f;
+				if (this.gc.switchVersion)
+				{
+					num4 = 0.22f;
+				}
+				if (Mathf.Abs(num2) < num4)
 				{
 					num2 = 0f;
 				}
-				if (Mathf.Abs(num3) < 0.15f)
+				if (Mathf.Abs(num3) < num4)
 				{
 					num3 = 0f;
 				}
@@ -1997,20 +2002,20 @@ public class Movement : MonoBehaviour
 				if (vector != Vector2.zero)
 				{
 					Vector2 normalized = vector.normalized;
-					float num4 = Mathf.Atan2(normalized.y, normalized.x) * 57.29578f;
-					if (num4 >= 75f && num4 <= 105f)
+					float num5 = Mathf.Atan2(normalized.y, normalized.x) * 57.29578f;
+					if (num5 >= 75f && num5 <= 105f)
 					{
 						vector = new Vector2(0f, 1f);
 					}
-					else if (num4 >= -105f && num4 <= -75f)
+					else if (num5 >= -105f && num5 <= -75f)
 					{
 						vector = new Vector2(0f, -1f);
 					}
-					else if (num4 >= -15f && num4 <= 15f)
+					else if (num5 >= -15f && num5 <= 15f)
 					{
 						vector = new Vector2(1f, 0f);
 					}
-					else if (num4 >= 165f || num4 <= -165f)
+					else if (num5 >= 165f || num5 <= -165f)
 					{
 						vector = new Vector2(-1f, 0f);
 					}
@@ -2019,29 +2024,29 @@ public class Movement : MonoBehaviour
 		}
 		else if (this.agent.controllerType == "Keyboard" && !this.agent.worldSpaceGUI.openedObjectButtons && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedSetSeed && !this.gc.playerControl.cantPressButtons && this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] == 0 && this.gc.playerControl.cantPressGameplayButtonsPB[this.agent.isPlayer - 1] == 0)
 		{
-			int num5 = 0;
 			int num6 = 0;
+			int num7 = 0;
 			if (this.gc.playerControl.heldLeftK[0])
 			{
 				vector -= Vector2.right;
-				num5++;
+				num6++;
 			}
 			if (this.gc.playerControl.heldRightK[0])
 			{
 				vector += Vector2.right;
-				num5++;
+				num6++;
 			}
 			if (this.gc.playerControl.heldUpK[0])
 			{
 				vector += Vector2.up;
-				num6++;
+				num7++;
 			}
 			if (this.gc.playerControl.heldDownK[0])
 			{
 				vector -= Vector2.up;
-				num6++;
+				num7++;
 			}
-			if ((num5 == 1 || num6 == 1) && !this.agent.walking)
+			if ((num6 == 1 || num7 == 1) && !this.agent.walking)
 			{
 				this.agent.walking = true;
 			}
@@ -2079,11 +2084,11 @@ public class Movement : MonoBehaviour
 			if (!this.agent.blockWalking)
 			{
 				this.StopChargingForward();
-				float num7 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
-				Quaternion quaternion = Quaternion.Euler(0f, 0f, num7);
+				float num8 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num8);
 				if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
 				{
-					this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num7, Time.deltaTime * 15f);
+					this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num8, Time.deltaTime * 15f);
 				}
 			}
 			else

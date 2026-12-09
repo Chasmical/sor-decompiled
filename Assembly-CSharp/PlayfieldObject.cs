@@ -1970,7 +1970,7 @@ public class PlayfieldObject : MonoBehaviour
 					num *= 2f;
 				}
 			}
-			if (agent2.inventory.equippedWeapon.invItemName == "Fist")
+			if (agent2.inventory.equippedWeapon.invItemName == "Fist" || agent2.inventory.equippedWeapon.itemType == "WeaponProjectile")
 			{
 				if (agent2.statusEffects.hasTrait("StrongFists2"))
 				{

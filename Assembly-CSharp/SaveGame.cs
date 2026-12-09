@@ -852,6 +852,13 @@ public class SaveGame : MonoBehaviour
 					saveGameData.loud = this.gc.sessionData.loud;
 					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
 					saveGameData.inhuman = this.gc.sessionData.inhuman;
+					try
+					{
+						saveGameData.beast = this.gc.sessionData.beast;
+					}
+					catch
+					{
+					}
 					saveGameData.enforcer = this.gc.sessionData.enforcer;
 					try
 					{
@@ -1357,6 +1364,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.loud = saveGameData.loud;
 				this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;
 				this.gc.sessionData.inhuman = saveGameData.inhuman;
+				try
+				{
+					this.gc.sessionData.beast = saveGameData.beast;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.enforcer = saveGameData.enforcer;
 				try
 				{
@@ -1816,6 +1830,13 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.loud[playerColor] = saveGameData.loud[loadedPlayerColor];
 			this.gc.sessionData.shapeShifter[playerColor] = saveGameData.shapeShifter[loadedPlayerColor];
 			this.gc.sessionData.inhuman[playerColor] = saveGameData.inhuman[loadedPlayerColor];
+			try
+			{
+				this.gc.sessionData.beast[playerColor] = saveGameData.beast[loadedPlayerColor];
+			}
+			catch
+			{
+			}
 			this.gc.sessionData.enforcer[playerColor] = saveGameData.enforcer[loadedPlayerColor];
 			try
 			{

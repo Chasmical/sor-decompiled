@@ -1029,7 +1029,72 @@ public class CharacterSelect : MonoBehaviour
 			this.player2Tr.Find("CharacterSelectStats").transform.Find("Image").GetComponent<Image>().color = this.characterSelectStatsImage2OP;
 			this.player2Tr.Find("CharacterSelectStats").transform.Find("PanelEdges").GetComponent<Image>().color = this.characterSelectStatsPanelEdges2OP;
 		}
-		if (this.gc.coopMode)
+		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+		{
+			this.player1Tr.Find("CharacterSelectStats").Find("PanelEdges").GetComponent<RectTransform>()
+				.sizeDelta = new Vector2(375f, 954.88f);
+			this.player1Tr.Find("CharacterSelectStats").Find("Image").GetComponent<RectTransform>()
+				.sizeDelta = new Vector2(375f, 954.43f);
+			this.player1Tr.Find("CharacterSelectStats").Find("Text").GetComponent<RectTransform>()
+				.sizeDelta = new Vector2(680f, 1845.7f);
+			this.player1Tr.Find("CharacterSelectStats").Find("Text").GetComponent<Text>()
+				.fontSize = 60;
+			this.player1Tr.Find("CharacterSelectStats").Find("Text").GetComponent<Text>()
+				.resizeTextMaxSize = 60;
+			this.player1Tr.Find("CharacterSelectDescription").Find("Text").GetComponent<Text>()
+				.fontSize = 60;
+			this.player1Tr.Find("CharacterSelectDescription").Find("Text").GetComponent<Text>()
+				.resizeTextMaxSize = 60;
+			this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").GetComponent<Text>()
+				.fontSize = 60;
+			this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").GetComponent<Text>()
+				.resizeTextMaxSize = 60;
+			if (!this.gc.multiplayerMode)
+			{
+				this.player1Tr.Find("CharacterSelectDescription").Find("PanelEdges").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(375f, 637f);
+				this.player1Tr.Find("CharacterSelectDescription").Find("Image").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(375f, 636.5f);
+				this.player1Tr.Find("CharacterSelectDescription").Find("Text").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(660f, 1220f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("PanelEdges").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(375f, 306f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("Image").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(375f, 306f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(660f, 535.9f);
+				this.player1Tr.Find("CharacterSelectStats").localPosition = new Vector2(-250f, this.player1Tr.Find("CharacterSelectStats").localPosition.y);
+				this.player1Tr.Find("CharacterSelectDescription").localPosition = new Vector2(1000f, this.player1Tr.Find("CharacterSelectDescription").localPosition.y + 20f);
+				this.player1Tr.Find("CharacterSelectQuestBig").localPosition = new Vector2(1000f, this.player1Tr.Find("CharacterSelectQuestBig").localPosition.y + 20f);
+				this.player1Tr.Find("CharacterSelectDescription").Find("Text").localPosition = new Vector2(-372f, this.player1Tr.Find("CharacterSelectDescription").Find("Text").localPosition.y);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").localPosition = new Vector2(-372f, this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").localPosition.y);
+			}
+			else
+			{
+				this.player1Tr.Find("CharacterSelectDescription").Find("PanelEdges").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(500f, 420f);
+				this.player1Tr.Find("CharacterSelectDescription").Find("Image").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(500f, 420f);
+				this.player1Tr.Find("CharacterSelectDescription").Find("Text").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(920f, 764f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("PanelEdges").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(500f, 228f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("Image").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(500f, 228f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").GetComponent<RectTransform>()
+					.sizeDelta = new Vector2(920f, 378f);
+				this.player1Tr.Find("CharacterSelectStats").localPosition = new Vector2(-250f, this.player1Tr.Find("CharacterSelectStats").localPosition.y);
+				this.player1Tr.Find("CharacterSelectDescription").localPosition = new Vector2(1000f, 128f);
+				this.player1Tr.Find("CharacterSelectQuestBig").localPosition = new Vector2(1000f, 280f);
+				this.player1Tr.Find("CharacterSelectDescription").Find("Text").localPosition = new Vector2(-374f, 16f);
+				this.player1Tr.Find("CharacterSelectQuestBig").Find("Text").localPosition = new Vector2(-374f, -467f);
+			}
+			this.instructionText[0].transform.localPosition = new Vector2(-112f, this.instructionText[0].transform.localPosition.y);
+			this.player1Tr.Find("CharacterSelectBigSlot").localPosition = new Vector2(-110.6f, this.player1Tr.Find("CharacterSelectBigSlot").localPosition.y);
+			this.player1Tr.Find("CharacterSelectSelectables").localPosition = new Vector2(110.6f, this.player1Tr.Find("CharacterSelectSelectables").localPosition.y);
+			this.player1Tr.Find("AcceptButton").localPosition = new Vector2(-110.6f, this.player1Tr.Find("AcceptButton").localPosition.y);
+		}
+		else if (this.gc.coopMode)
 		{
 			Vector3 vector = this.player2Tr.Find("CharacterSelectStats").transform.localPosition;
 			this.player2Tr.Find("CharacterSelectStats").transform.localPosition = new Vector3(-vector.x + 747f, vector.y, vector.z);
@@ -3837,9 +3902,13 @@ public class CharacterSelect : MonoBehaviour
 						{
 							if (component.characterSelectType == string.Empty || component.characterSelectType == null)
 							{
-								this.instructionText1[playerNum].text = this.gc.nameDB.GetName("EditCharacter", "Interface");
+								this.instructionText1[playerNum].text = this.gc.nameDB.GetName("CreateCharacter", "Interface");
+								this.instructionText2[playerNum].text = this.gc.nameDB.GetName("CreateCharacter", "Interface");
 							}
-							this.instructionText2[playerNum].text = this.gc.nameDB.GetName("EditCharacter", "Interface");
+							else
+							{
+								this.instructionText2[playerNum].text = this.gc.nameDB.GetName("EditCharacter", "Interface");
+							}
 						}
 						else if (component.characterSelectType == string.Empty || component.characterSelectType == null)
 						{

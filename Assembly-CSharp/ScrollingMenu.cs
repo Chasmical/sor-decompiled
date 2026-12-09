@@ -384,6 +384,10 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			return false;
 		}
+		if (myUnlock.unlockName == "AgentsFollowToNextLevel" && this.agent.statusEffects.hasSpecialAbility("Enslave"))
+		{
+			return false;
+		}
 		if (myUnlock.unlockName == "HardToShoot2" && this.gc.challenges.Contains("NoGuns"))
 		{
 			return false;
@@ -2471,8 +2475,23 @@ public class ScrollingMenu : MonoBehaviour
 					if (this.gc.sessionDataBig.loadoutList[this.agent.isPlayer][i] != null)
 					{
 						unlock2 = this.gc.sessionDataBig.loadoutList[this.agent.isPlayer][i];
-						flag = true;
-						Debug.Log("Loaded loadout: " + unlock2.unlockName);
+						bool flag2 = false;
+						for (int j = 0; j < this.loadoutList.Count; j++)
+						{
+							if (this.loadoutList[j].unlockName == unlock2.unlockName)
+							{
+								flag2 = true;
+							}
+						}
+						if (!flag2)
+						{
+							flag = true;
+							Debug.Log("Loaded loadout: " + unlock2.unlockName);
+						}
+						else
+						{
+							Debug.Log("Loaded loadout already exists: " + unlock2.unlockName);
+						}
 					}
 				}
 				catch
@@ -2486,15 +2505,15 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					unlock2 = null;
 					unlock2 = this.gc.sessionDataBig.itemUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.itemUnlocks.Count)];
-					bool flag2 = false;
-					for (int j = 0; j < this.loadoutList.Count; j++)
+					bool flag3 = false;
+					for (int k = 0; k < this.loadoutList.Count; k++)
 					{
-						if (this.loadoutList[j].unlockName == unlock2.unlockName)
+						if (this.loadoutList[k].unlockName == unlock2.unlockName)
 						{
-							flag2 = true;
+							flag3 = true;
 						}
 					}
-					if (!unlock2.unlocked || flag2 || unlock2.notActive || unlock2.unavailable)
+					if (!unlock2.unlocked || flag3 || unlock2.notActive || unlock2.unavailable)
 					{
 						unlock2 = null;
 					}
@@ -2508,9 +2527,9 @@ public class ScrollingMenu : MonoBehaviour
 				this.loadoutList.Add(unlock2);
 			}
 		}
-		for (int k = 1; k < this.loadoutList.Count; k++)
+		for (int l = 1; l < this.loadoutList.Count; l++)
 		{
-			this.gc.sessionDataBig.loadoutList[this.agent.isPlayer][k - 1] = this.loadoutList[k];
+			this.gc.sessionDataBig.loadoutList[this.agent.isPlayer][l - 1] = this.loadoutList[l];
 		}
 	}
 

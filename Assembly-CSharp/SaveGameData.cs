@@ -38,6 +38,8 @@ public class SaveGameData
 
 	public bool[] inhuman;
 
+	public bool[] beast;
+
 	public bool[] enforcer;
 
 	public bool[] firefighter;

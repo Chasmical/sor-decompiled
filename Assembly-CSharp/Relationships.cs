@@ -2043,9 +2043,11 @@ public class Relationships : MonoBehaviour
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 		}
+		bool flag4 = false;
 		if (this.agent.statusEffects.hasTrait("DontHitOwnKind") && otherAgent.agentName == this.agent.agentName && otherAgent.relationships.GetRelCode(this.agent) == relStatus.Neutral)
 		{
 			otherAgent.relationships.SetRelInitial(this.agent, "Friendly");
+			flag4 = true;
 		}
 		if (this.GetRel(otherAgent) == "Neutral" && (this.agent.oma.modProtectsProperty != 1 || this.agent.dontLeavePost) && (otherAgent.statusEffects.hasTrait("Likeable") || otherAgent.statusEffects.hasTrait("Likeable2")) && !this.agent.inhuman && !this.agent.zombified)
 		{
@@ -2098,24 +2100,24 @@ public class Relationships : MonoBehaviour
 		}
 		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
 		{
-			bool flag4 = false;
+			bool flag5 = false;
 			if (otherAgent.choseSecretHate && otherAgent.hasSecretHate)
 			{
-				flag4 = true;
+				flag5 = true;
 			}
 			else if (otherAgent.choseSecretHate && !otherAgent.hasSecretHate)
 			{
-				flag4 = false;
+				flag5 = false;
 			}
 			else if (!otherAgent.choseSecretHate && this.gc.percentChance(7))
 			{
-				flag4 = true;
+				flag5 = true;
 			}
 			if (otherAgent.cannotSecretHate)
 			{
-				flag4 = false;
+				flag5 = false;
 			}
-			if (flag4 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (flag5 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				otherAgent.relationships.SetSecretHate(this.agent);
 				otherAgent.choseSecretHate = true;
@@ -2128,10 +2130,13 @@ public class Relationships : MonoBehaviour
 			{
 				if (this.agent.isPlayer == 0 && otherAgent.zombified)
 				{
-					this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
-					otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
-					this.agent.relationships.SetRelHate(otherAgent, 0);
-					otherAgent.relationships.SetRelHate(this.agent, 0);
+					if (!flag4)
+					{
+						this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
+						otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
+						this.agent.relationships.SetRelHate(otherAgent, 0);
+						otherAgent.relationships.SetRelHate(this.agent, 0);
+					}
 				}
 				else if (this.agent.isPlayer == 0 && !otherAgent.zombified && otherAgent.agentName != "Zombie")
 				{
@@ -2157,8 +2162,11 @@ public class Relationships : MonoBehaviour
 					}
 					if (otherAgent.ghost || otherAgent.inhuman || (otherAgent.rescueForQuest != null && this.gc.levelFeeling != "Zombies"))
 					{
-						this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
-						otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
+						if (!flag4)
+						{
+							this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
+							otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
+						}
 					}
 					else
 					{
@@ -2169,7 +2177,7 @@ public class Relationships : MonoBehaviour
 							otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
 							otherAgent.relationships.SetRelHate(this.agent, 5);
 						}
-						else
+						else if (!flag4)
 						{
 							otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
 						}

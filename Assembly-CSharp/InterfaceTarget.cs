@@ -85,11 +85,16 @@ public class InterfaceTarget : MonoBehaviour
 		{
 			float vectorX = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
 			float vectorY = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
-			if (Mathf.Abs(vectorX) < 0.15f)
+			float myDeadZone = 0.18f;
+			if (this.gc.switchVersion)
+			{
+				myDeadZone = 0.22f;
+			}
+			if (Mathf.Abs(vectorX) < myDeadZone)
 			{
 				vectorX = 0f;
 			}
-			if (Mathf.Abs(vectorY) < 0.15f)
+			if (Mathf.Abs(vectorY) < myDeadZone)
 			{
 				vectorY = 0f;
 			}

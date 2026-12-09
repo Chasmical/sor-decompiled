@@ -1440,6 +1440,10 @@ public class Gun : MonoBehaviour
 	public float FindWeaponAngleGamepad()
 	{
 		float num = 0.19f;
+		if (this.gc.switchVersion)
+		{
+			num = 0.22f;
+		}
 		float num2 = this.gc.playerControl.heldAxisX[this.agent.isPlayer - 1];
 		float num3 = this.gc.playerControl.heldAxisY[this.agent.isPlayer - 1];
 		Vector2 vector = new Vector2(num2, num3);

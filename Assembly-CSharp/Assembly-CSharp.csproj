@@ -788,6 +788,7 @@
     <Compile Include="StatusEffectLight.cs" />
     <Compile Include="StatusEffects.cs" />
     <Compile Include="StatusText.cs" />
+    <Compile Include="SteamGog.cs" />
     <Compile Include="SteamManager.cs" />
     <Compile Include="SteamScript.cs" />
     <Compile Include="Stove.cs" />

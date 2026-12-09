@@ -346,7 +346,7 @@ public class Laser : ObjectReal
 					return;
 				}
 			}
-			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && agent.movement.HasLOSObjectNormal(this))
+			if (!agent.ghost && !agent.statusEffects.hasTrait("IgnoreLasers") && agent.movement.HasLOSObject360(this))
 			{
 				this.laserEmitter.TripLaser(agent, false);
 			}

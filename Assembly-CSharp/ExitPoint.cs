@@ -138,6 +138,7 @@ public class ExitPoint : ObjectReal
 					myAgent.mainGUI.HideEverything();
 					myAgent.statusEffects.RechargeSpecialAbilityImmediate();
 					myAgent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
+					myAgent.statusEffects.ExitBox(false);
 					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position, false);
 					this.gc.audioHandler.Play(myAgent, "SpawnOnClients");
 					if (!this.gc.multiplayerMode)

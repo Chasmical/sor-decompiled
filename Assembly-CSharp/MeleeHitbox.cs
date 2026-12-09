@@ -180,6 +180,18 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void MeleeHitEffect(GameObject hitObject)
 	{
+		InvItem invItem = null;
+		try
+		{
+			invItem = this.myMelee.agent.inventory.equippedWeapon;
+			if (this.myMelee.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
+			{
+				invItem = this.myMelee.agent.inventory.fist;
+			}
+		}
+		catch
+		{
+		}
 		if (hitObject.CompareTag("ObjectRealSprite"))
 		{
 			ObjectReal objectReal;
@@ -233,7 +245,7 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				return;
 			}
-			if (this.myMelee.agent.inventory.equippedWeapon.hitSoundType == "Cut")
+			if (invItem.hitSoundType == "Cut")
 			{
 				if (agent.damagedAmount < 12)
 				{
@@ -246,21 +258,22 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			if (agent.damagedAmount < 10)
 			{
-				string hitSoundType = this.myMelee.agent.inventory.equippedWeapon.hitSoundType;
+				string hitSoundType = invItem.hitSoundType;
 				if (hitSoundType != null)
 				{
-					if (!(hitSoundType == "Normal"))
-					{
-						if (hitSoundType == "WerewolfSlash")
-						{
-							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-						}
-					}
-					else
+					if (hitSoundType == "Normal")
 					{
 						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+						goto IL_0324;
+					}
+					if (hitSoundType == "WerewolfSlash")
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
+						goto IL_0324;
 					}
 				}
+				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentSmall");
+				IL_0324:
 				if (agent.inhuman)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
@@ -276,21 +289,22 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			else if (agent.damagedAmount < 15)
 			{
-				string hitSoundType2 = this.myMelee.agent.inventory.equippedWeapon.hitSoundType;
+				string hitSoundType2 = invItem.hitSoundType;
 				if (hitSoundType2 != null)
 				{
-					if (!(hitSoundType2 == "Normal"))
-					{
-						if (hitSoundType2 == "WerewolfSlash")
-						{
-							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-						}
-					}
-					else
+					if (hitSoundType2 == "Normal")
 					{
 						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+						goto IL_04B9;
+					}
+					if (hitSoundType2 == "WerewolfSlash")
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
+						goto IL_04B9;
 					}
 				}
+				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+				IL_04B9:
 				if (agent.inhuman)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowMed", agent.tr.position, this.myMelee.meleeContainerTr.eulerAngles.z - 90f);
@@ -306,21 +320,22 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			else
 			{
-				string hitSoundType3 = this.myMelee.agent.inventory.equippedWeapon.hitSoundType;
+				string hitSoundType3 = invItem.hitSoundType;
 				if (hitSoundType3 != null)
 				{
-					if (!(hitSoundType3 == "Normal"))
-					{
-						if (hitSoundType3 == "WerewolfSlash")
-						{
-							this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
-						}
-					}
-					else
+					if (hitSoundType3 == "Normal")
 					{
 						this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+						goto IL_0641;
+					}
+					if (hitSoundType3 == "WerewolfSlash")
+					{
+						this.gc.audioHandler.Play(this.myMelee.agent, "WerewolfSlash");
+						goto IL_0641;
 					}
 				}
+				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
+				IL_0641:
 				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitAgentLarge");
 				if (agent.inhuman)
 				{
@@ -352,7 +367,7 @@ public class MeleeHitbox : MonoBehaviour
 			{
 				return;
 			}
-			if (this.myMelee.agent.inventory.equippedWeapon.hitSoundType == "Cut" || agent2.inventory.equippedWeapon.hitSoundType == "Cut")
+			if (invItem.hitSoundType == "Cut" || agent2.inventory.equippedWeapon.hitSoundType == "Cut")
 			{
 				this.gc.audioHandler.Play(this.myMelee.agent, "MeleeHitMeleeBlade");
 			}
@@ -365,6 +380,18 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void FakeHit(GameObject hitObject)
 	{
+		InvItem invItem = null;
+		try
+		{
+			invItem = this.myMelee.agent.inventory.equippedWeapon;
+			if (this.myMelee.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
+			{
+				invItem = this.myMelee.agent.inventory.fist;
+			}
+		}
+		catch
+		{
+		}
 		if (hitObject.CompareTag("ObjectRealSprite"))
 		{
 			ObjectReal objectReal;
@@ -432,7 +459,7 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					return;
 				}
-				if (this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && agent2.inventory.equippedWeapon.invItemName == "Fist")
+				if (invItem.invItemName != "Fist" && agent2.inventory.equippedWeapon.invItemName == "Fist")
 				{
 					if (!this.myMelee.recentFakeHitObjects.Contains(agent2.go) && this.myMelee.invItem.invItemName != "ChloroformHankie" && this.myMelee.invItem.invItemName != "StealingGlove")
 					{
@@ -726,6 +753,18 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void HitObject(GameObject hitObject, bool fromClient)
 	{
+		InvItem invItem = null;
+		try
+		{
+			invItem = this.myMelee.agent.inventory.equippedWeapon;
+			if (this.myMelee.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
+			{
+				invItem = this.myMelee.agent.inventory.fist;
+			}
+		}
+		catch
+		{
+		}
 		if ((!this.ObjectListContains(hitObject) && this.myMelee.canDamage && this.canHitMore) || fromClient)
 		{
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && !fromClient)
@@ -946,7 +985,7 @@ public class MeleeHitbox : MonoBehaviour
 						return;
 					}
 				}
-				if (this.myMelee.agent != agent3 && !agent3.ghost && !this.gc.cinematic && this.HasLOSMelee(agent3))
+				if (this.myMelee.agent != agent3 && !agent3.ghost && !agent3.fellInHole && !this.gc.cinematic && this.HasLOSMelee(agent3))
 				{
 					this.objectList.Add(agent3.melee.meleeHitbox.gameObject);
 					if (this.myMelee.invItem.meleeNoHit && !agent3.dead)
@@ -1289,14 +1328,14 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					if (!this.myMelee.agent.ghost && !agent4.ghost)
 					{
-						if (this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && agent4.inventory.equippedWeapon.invItemName == "Fist")
+						if (invItem.invItemName != "Fist" && agent4.inventory.equippedWeapon.invItemName == "Fist")
 						{
 							agent4.lastHitByAgent = this.myMelee.agent;
 							agent4.justHitByAgent2 = this.myMelee.agent;
 							agent4.lastHitByAgent = this.myMelee.agent;
-							agent4.deathMethodItem = this.myMelee.agent.inventory.equippedWeapon.invItemName;
-							agent4.deathMethodObject = this.myMelee.agent.inventory.equippedWeapon.invItemName;
-							agent4.deathMethod = this.myMelee.agent.inventory.equippedWeapon.invItemName;
+							agent4.deathMethodItem = invItem.invItemName;
+							agent4.deathMethodObject = invItem.invItemName;
+							agent4.deathMethod = invItem.invItemName;
 							agent4.deathKiller = this.myMelee.agent.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
@@ -1307,13 +1346,13 @@ public class MeleeHitbox : MonoBehaviour
 								agent4.statusEffects.ChangeHealth(-1f);
 							}
 						}
-						else if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent4.inventory.equippedWeapon.invItemName != "Fist")
+						else if (invItem.invItemName == "Fist" && agent4.inventory.equippedWeapon.invItemName != "Fist")
 						{
 							this.myMelee.agent.lastHitByAgent = agent4;
 							this.myMelee.agent.justHitByAgent2 = agent4;
 							this.myMelee.agent.lastHitByAgent = agent4;
-							agent4.deathMethodItem = this.myMelee.agent.inventory.equippedWeapon.invItemName;
-							agent4.deathMethodObject = this.myMelee.agent.inventory.equippedWeapon.invItemName;
+							agent4.deathMethodItem = invItem.invItemName;
+							agent4.deathMethodObject = invItem.invItemName;
 							this.myMelee.agent.deathMethod = agent4.inventory.equippedWeapon.invItemName;
 							this.myMelee.agent.deathKiller = agent4.agentName;
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
@@ -1362,19 +1401,19 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						if (this.gc.percentChance(num8) || flag5)
 						{
-							InvItem invItem = agent4.inventory.FindItem(agent4.inventory.equippedWeapon.invItemName);
-							agent4.inventory.DestroyItem(invItem);
-							this.gc.spawnerMain.SpillItem(this.tr.position, invItem);
-							this.gc.spawnerMain.SpawnStatusText(agent4, "OutOfAmmo", invItem.invItemName, "Item");
+							InvItem invItem2 = agent4.inventory.FindItem(agent4.inventory.equippedWeapon.invItemName);
+							agent4.inventory.DestroyItem(invItem2);
+							this.gc.spawnerMain.SpillItem(this.tr.position, invItem2);
+							this.gc.spawnerMain.SpawnStatusText(agent4, "OutOfAmmo", invItem2.invItemName, "Item");
 							if (!this.gc.serverPlayer)
 							{
-								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
+								agent4.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
 							}
 							agent4.statusEffects.CreateBuffText("DroppedWeapon");
 							agent4.dontPickUpWeapons = true;
 						}
 					}
-					if ((agent4.statusEffects.hasTrait("ChanceToKnockWeapons") || agent4.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist" && !agent4.warZoneAgent)
+					if ((agent4.statusEffects.hasTrait("ChanceToKnockWeapons") || agent4.statusEffects.hasTrait("KnockWeapons")) && this.gc.serverPlayer && this.myMelee.agent.isPlayer == 0 && invItem.invItemName != "Fist" && !agent4.warZoneAgent)
 					{
 						int num9 = 15;
 						if (!agent4.statusEffects.hasTrait("KnockWeapons"))
@@ -1383,13 +1422,13 @@ public class MeleeHitbox : MonoBehaviour
 						}
 						if (this.gc.percentChance(num9) || agent4.statusEffects.hasTrait("KnockWeapons"))
 						{
-							InvItem invItem2 = this.myMelee.agent.inventory.FindItem(this.myMelee.agent.inventory.equippedWeapon.invItemName);
-							this.myMelee.agent.inventory.DestroyItem(invItem2);
-							this.gc.spawnerMain.SpillItem(this.tr.position, invItem2);
-							this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem2.invItemName, "Item");
+							InvItem invItem3 = this.myMelee.agent.inventory.FindItem(invItem.invItemName);
+							this.myMelee.agent.inventory.DestroyItem(invItem3);
+							this.gc.spawnerMain.SpillItem(this.tr.position, invItem3);
+							this.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "OutOfAmmo", invItem3.invItemName, "Item");
 							if (!this.gc.serverPlayer && this.myMelee.agent.isPlayer != 0)
 							{
-								this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem2.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
+								this.myMelee.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", invItem3.invItemName, "Item", this.myMelee.agent.objectNetID, string.Empty, string.Empty);
 							}
 							this.myMelee.agent.statusEffects.CreateBuffText("DroppedWeapon", this.myMelee.agent.objectNetID);
 							this.myMelee.agent.dontPickUpWeapons = true;
@@ -1438,7 +1477,7 @@ public class MeleeHitbox : MonoBehaviour
 						num14 = 50;
 						num15 = 200;
 					}
-					if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2") && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
+					if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2") && invItem.invItemName != "Fist")
 					{
 						num11 = 0;
 						num12 = 0;
@@ -1446,7 +1485,7 @@ public class MeleeHitbox : MonoBehaviour
 						num14 = 0;
 						num15 = 0;
 					}
-					else if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls") && this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
+					else if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls") && invItem.invItemName != "Fist")
 					{
 						num11 = 0;
 						num12 = 0;
@@ -1482,12 +1521,12 @@ public class MeleeHitbox : MonoBehaviour
 								this.gc.FreezeFrames(3);
 							}
 							flag6 = true;
-							if (this.myMelee.agent.inventory.equippedWeapon.invItemName != "Fist")
+							if (invItem.invItemName != "Fist")
 							{
-								if (this.myMelee.depletedDuringThisAttack && this.myMelee.agent.inventory.equippedWeapon.invItemCount > 0)
+								if (this.myMelee.depletedDuringThisAttack && invItem.invItemCount > 0)
 								{
 									this.myMelee.depletedDuringThisAttack = false;
-									this.myMelee.agent.inventory.equippedWeapon.invItemCount += this.myMelee.depletedDuringThisAttackAmount;
+									invItem.invItemCount += this.myMelee.depletedDuringThisAttackAmount;
 								}
 								if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2"))
 								{

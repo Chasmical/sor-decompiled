@@ -11802,6 +11802,7 @@ public class ObjectMult : ObjectMultPlayfield
 				if (!agent.ghost && !agent.KnockedOut())
 				{
 					agent.mainGUI.HideEverything();
+					agent.statusEffects.ExitBox(false);
 					agent.statusEffects.RechargeSpecialAbilityImmediate();
 					agent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();
 					agent.fakeDead = true;

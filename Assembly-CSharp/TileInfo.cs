@@ -2569,9 +2569,18 @@ public class TileInfo : MonoBehaviour
 		for (int i = 0; i < num; i++)
 		{
 			Collider2D collider2D = this.hitsAlloc[i];
-			if (collider2D.CompareTag(myTag) && (collider2D.GetComponent<PlayfieldObject>().objectName == objectName || objectName == "Any"))
+			if (collider2D.CompareTag(myTag))
 			{
-				return collider2D.gameObject;
+				try
+				{
+					if (collider2D.GetComponent<PlayfieldObject>().objectName == objectName || objectName == "Any")
+					{
+						return collider2D.gameObject;
+					}
+				}
+				catch
+				{
+				}
 			}
 		}
 		return null;

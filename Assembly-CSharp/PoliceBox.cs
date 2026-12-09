@@ -116,7 +116,14 @@ public class PoliceBox : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "UseWrenchToDeactivate")
+			if (!(myAction == "UseWrenchToDeactivate"))
+			{
+				if (myAction == "HackTeleporterParameters")
+				{
+					this.HackTeleporterParameters(causerAgent);
+				}
+			}
+			else
 			{
 				this.UseWrenchToDeactivate();
 			}

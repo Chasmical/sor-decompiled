@@ -2376,7 +2376,6 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("FireExtinguisher", "Item", false, num2, num7, num28);
 		unlock8 = this.AddUnlock(unlock7);
-		unlock8.prerequisites.Add("RocketLauncher");
 		unlock7 = new Unlock("LeafBlower", "Item", false, num2, num7, num28);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("ShrinkRay", "Item", false, num3, num8, num30);
