@@ -1530,9 +1530,7 @@ public class LoadLevel : MonoBehaviour
 						{
 							break;
 						}
-						Debug.Log("BigTries ++ " + num2);
 					}
-					Debug.Log("OUT");
 					if (text == "Water")
 					{
 						for (int l = 1; l < this.levelSizeAxis * 16 - 1; l++)
@@ -1580,7 +1578,11 @@ public class LoadLevel : MonoBehaviour
 									}
 								}
 							}
-							Vector3 vector4 = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+							Vector3 vector4 = Vector3.zero;
+							if (list2.Count != 0)
+							{
+								vector4 = list2[global::UnityEngine.Random.Range(0, list2.Count)];
+							}
 							Vector3 zero = Vector3.zero;
 							if (vector4 != Vector3.zero)
 							{
@@ -5258,7 +5260,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			if (chunkShape == 5 || chunkShape == 6)
 			{
-				return component.description == "Hideout" || component.description == "MilitaryOutpost" || component.description == "Cabin" || component.description == "Greenhouse" || component.description == "Cave" || component.description == "Farm" || component.description == "HedgeMaze";
+				return component.description == "Hideout" || component.description == "Graveyard" || component.description == "MilitaryOutpost" || component.description == "Cabin" || component.description == "Greenhouse" || component.description == "Cave" || component.description == "Farm" || component.description == "HedgeMaze";
 			}
 			if (chunkShape == 1 || chunkShape == 2 || chunkShape == 3)
 			{

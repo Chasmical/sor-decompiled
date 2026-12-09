@@ -42,7 +42,6 @@ public class Window : ObjectReal
 		this.collidersDontDisappear = true;
 		this.damageImmediateOnClient = true;
 		this.importantToClient = true;
-		this.noStrikesIfDestroyed = true;
 	}
 
 	protected override void Start()
