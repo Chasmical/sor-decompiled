@@ -1229,7 +1229,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public void ShowQuestSheet(Agent questGiver)
 	{
 		Debug.Log("Show QuestSheet");
-		if (this.questNotification.showingSoon && !this.gc.multiplayerMode)
+		if (this.gc.mainGUI.questNotification.showingSoon && !this.gc.multiplayerMode)
 		{
 			return;
 		}

@@ -48,29 +48,6 @@ public class NonClickableGUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
 	public void RealStartB()
 	{
-		if (this.agent == null)
-		{
-			this.agent = this.gc.playerAgent;
-		}
-		if (this.gc.coopMode)
-		{
-			if (this.nonClickableGUIID == 0)
-			{
-				this.agent = this.gc.playerAgent2;
-			}
-			else if (this.nonClickableGUIID == 1)
-			{
-				this.agent = this.gc.playerAgent;
-			}
-			else if (this.nonClickableGUIID == 2)
-			{
-				this.agent = this.gc.playerAgent3;
-			}
-			else if (this.nonClickableGUIID == 3)
-			{
-				this.agent = this.gc.playerAgent4;
-			}
-		}
 	}
 
 	public void OnPointerEnter(PointerEventData data)

@@ -496,7 +496,13 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.levelFeelingsScript.startFeeling = false;
 		this.gc.levelFeelingsScript.awoken = false;
-		this.gc.levelFeelingsScript.floorCover.color = Vector4.zero;
+		try
+		{
+			this.gc.levelFeelingsScript.floorCover.color = Vector4.zero;
+		}
+		catch
+		{
+		}
 		this.gc.levelFeelingsScript.StopAllCoroutines();
 		this.gc.levelFeelingsScript.CancelInvoke();
 		this.gc.spawnerDic.Clear();
@@ -671,23 +677,100 @@ public class LevelTransition : MonoBehaviour
 				this.gc.mainGUI3.HideStatsScreen();
 				this.gc.mainGUI4.HideStatsScreen();
 			}
-			this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Armor");
-			this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Head");
-			this.gc.playerAgent.inventory.buffDisplay.RemoveSpecialAbility();
-			if (this.gc.coopMode || this.gc.fourPlayerMode)
+			try
+			{
+				this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Armor");
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.playerAgent.inventory.buffDisplay.RemoveArmor("Head");
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.playerAgent.inventory.buffDisplay.RemoveSpecialAbility();
+			}
+			catch
+			{
+			}
+			if (!this.gc.coopMode)
+			{
+				if (!this.gc.fourPlayerMode)
+				{
+					goto IL_1F67;
+				}
+			}
+			try
 			{
 				this.gc.playerAgent2.inventory.buffDisplay.RemoveArmor("Armor");
+			}
+			catch
+			{
+			}
+			try
+			{
 				this.gc.playerAgent2.inventory.buffDisplay.RemoveArmor("Head");
+			}
+			catch
+			{
+			}
+			try
+			{
 				this.gc.playerAgent2.inventory.buffDisplay.RemoveSpecialAbility();
 			}
+			catch
+			{
+			}
+			IL_1F67:
 			if (this.gc.fourPlayerMode)
 			{
-				this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Armor");
-				this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Head");
-				this.gc.playerAgent3.inventory.buffDisplay.RemoveSpecialAbility();
-				this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Armor");
-				this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Head");
-				this.gc.playerAgent4.inventory.buffDisplay.RemoveSpecialAbility();
+				try
+				{
+					this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Armor");
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.playerAgent3.inventory.buffDisplay.RemoveArmor("Head");
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.playerAgent3.inventory.buffDisplay.RemoveSpecialAbility();
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Armor");
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.playerAgent4.inventory.buffDisplay.RemoveArmor("Head");
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.playerAgent4.inventory.buffDisplay.RemoveSpecialAbility();
+				}
+				catch
+				{
+				}
 			}
 			this.gc.minimap.playerMarker.gameObject.SetActive(true);
 			this.gc.minimapBig.playerMarker.gameObject.SetActive(true);
