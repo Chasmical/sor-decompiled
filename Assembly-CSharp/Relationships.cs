@@ -1910,7 +1910,7 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 1);
 		}
-		else if ((this.agent.agentName == "Shopkeeper" || this.agent.agentName == "Bartender" || this.agent.agentName == "OfficeDrone" || this.agent.agentName == "Clerk" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && this.agent.startingChunkRealDescription != "DeportationCenter" && this.GetRel(otherAgent) == "Neutral" && otherAgent.statusEffects.hasTrait("Suspicious") && this.agent.ownerID > 0)
+		else if ((this.agent.agentName == "Shopkeeper" || this.agent.agentName == "Bartender" || (this.agent.agentName == "OfficeDrone" && this.agent.startingChunkRealDescription == "OfficeBuilding") || this.agent.agentName == "Clerk" || (this.agent.startingChunkRealDescription == "Mall" && this.agent.ownerID != 0)) && this.agent.startingChunkRealDescription != "DeportationCenter" && this.GetRel(otherAgent) == "Neutral" && otherAgent.statusEffects.hasTrait("Suspicious") && this.agent.ownerID > 0)
 		{
 			this.SetStrikes(otherAgent, 2);
 		}

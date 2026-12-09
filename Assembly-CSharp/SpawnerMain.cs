@@ -2506,6 +2506,7 @@ public class SpawnerMain : MonoBehaviour
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, global::UnityEngine.Random.Range(-0.78f, -1.82f));
 		Item item2 = this.wreckagePrefab.Spawn(vector);
+		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
 		item2.invItem = item;
