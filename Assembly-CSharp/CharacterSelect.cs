@@ -888,8 +888,17 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"];
-				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				Vector2 vector;
+				if (this.dummyAgent.customCharacterData.bodyType.Contains("G_"))
+				{
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"];
+					vector = new Vector2(this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"];
+					vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				}
 				this.slotAgent[n].transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			else
@@ -1150,8 +1159,17 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType = mySlotAgentType;
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"];
-				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				Vector2 vector;
+				if (this.dummyAgent.customCharacterData.bodyType.Contains("G_"))
+				{
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"];
+					vector = new Vector2(this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"];
+					vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				}
 				this.slotAgent[n].transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			else
@@ -1524,7 +1542,15 @@ public class CharacterSelect : MonoBehaviour
 			gameObject2.transform.Find("Body").GetComponent<Image>().sprite = gameObject.transform.Find("Body").GetComponent<Image>().sprite;
 			if (this.dummyAgent.agentName == "Custom")
 			{
-				Vector2 vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				Vector2 vector;
+				if (this.dummyAgent.customCharacterData.bodyType.Contains("G_"))
+				{
+					vector = new Vector2(this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyGDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				}
+				else
+				{
+					vector = new Vector2(this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.x * 100f, this.gr.bodyDic[this.dummyAgent.customCharacterData.bodyType + "S"].bounds.size.y * 100f);
+				}
 				gameObject2.transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
 			}
 			else

@@ -1752,7 +1752,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public void UpdateInvSlot()
 	{
-		if (this.slotTypePlayer || this.slotTypeToolbar)
+		if (this.slotType == "Player" || this.slotType == "Toolbar")
 		{
 			if (this.curItemList.Count == 0)
 			{
@@ -1812,7 +1812,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = false;
 			}
 		}
-		else if (this.slotTypeChest)
+		else if (this.slotType == "Chest")
 		{
 			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null)
 			{
@@ -1858,7 +1858,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = false;
 			}
 		}
-		else if (this.slotTypeNPCChest)
+		else if (this.slotType == "NPCChest")
 		{
 			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].invItemName != null)
 			{
@@ -1945,14 +1945,14 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.toolbarNumText.enabled = false;
 			}
 		}
-		else if (this.slotTypeCharacterSelect)
+		else if (this.slotType == "CharacterSelect")
 		{
 			if (this.slotNumber >= 40)
 			{
 				this.itemImage.gameObject.SetActive(true);
 			}
 		}
-		else if (this.slotTypeUseOn)
+		else if (this.slotType == "UseOn")
 		{
 			if (!this.database.usableItemListCreated)
 			{
@@ -2130,7 +2130,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.toolbarNumTextGo.SetActive(false);
 			}
 		}
-		else if (this.slotTypeQuestItem)
+		else if (this.slotType == "QuestItem")
 		{
 			if (this.item != null)
 			{

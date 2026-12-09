@@ -3763,16 +3763,18 @@ public class CharacterCreation : MonoBehaviour
 		this.slotAgent.gameObject.SetActive(true);
 		this.slotAgent.transform.parent.GetComponent<InvSlot>().characterSelectType = text;
 		string text2 = this.bodyType;
+		Vector2 zero = Vector2.zero;
 		if (text2.Contains("G_"))
 		{
 			this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyGDic[text2 + "S"];
+			zero = new Vector2(this.gr.bodyGDic[text2 + "S"].bounds.size.x * 100f, this.gr.bodyGDic[text2 + "S"].bounds.size.y * 100f);
 		}
 		else
 		{
 			this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[text2 + "S"];
+			zero = new Vector2(this.gr.bodyDic[text2 + "S"].bounds.size.x * 100f, this.gr.bodyDic[text2 + "S"].bounds.size.y * 100f);
 		}
-		Vector2 vector = new Vector2(this.gr.bodyDic[text2 + "S"].bounds.size.x * 100f, this.gr.bodyDic[text2 + "S"].bounds.size.y * 100f);
-		this.slotAgent.transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = vector;
+		this.slotAgent.transform.transform.Find("Body").GetComponent<RectTransform>().sizeDelta = zero;
 		this.dummyAgent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
 		Color32 color = this.dummyAgent.agentHitboxScript.skinColor;
 		if (text == "Wrestler" || text == "ShapeShifter")
@@ -3825,8 +3827,8 @@ public class CharacterCreation : MonoBehaviour
 		}
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S"];
 		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color3;
-		Vector2 vector2 = new Vector2(this.gr.hairDic[text3 + "S"].bounds.size.x * 100f, this.gr.hairDic[text3 + "S"].bounds.size.y * 100f);
-		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
+		Vector2 vector = new Vector2(this.gr.hairDic[text3 + "S"].bounds.size.x * 100f, this.gr.hairDic[text3 + "S"].bounds.size.y * 100f);
+		this.slotAgent.transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector;
 		string text4 = this.facialHair;
 		if (text4 == string.Empty || text4 == "None")
 		{

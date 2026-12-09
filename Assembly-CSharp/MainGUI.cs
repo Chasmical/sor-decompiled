@@ -950,6 +950,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.invInterface.Slots[i].slotTypeUseOn = true;
 			this.invInterface.Slots[i].slotTypeToolbar = false;
 			this.invInterface.Slots[i].slotTypePlayer = false;
+			this.invInterface.Slots[i].slotTypeNPCChest = false;
+			this.invInterface.Slots[i].slotTypeChest = false;
+			this.invInterface.Slots[i].slotTypeCharacterSelect = false;
+			this.invInterface.Slots[i].slotTypeUseOn = false;
 			this.invInterface.Slots[i].objectReal = go.GetComponent<ObjectReal>();
 		}
 		this.agent.worldSpaceGUI.openedUseOn = true;
@@ -976,10 +980,31 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			{
 				this.invInterface.Slots[i].slotTypeToolbar = true;
 			}
+			else if (this.invInterface.Slots[i].formerSlotType == "Player")
+			{
+				this.invInterface.Slots[i].slotTypePlayer = true;
+			}
+			else if (this.invInterface.Slots[i].formerSlotType == "NPCChest")
+			{
+				this.invInterface.Slots[i].slotTypeNPCChest = true;
+			}
+			else if (this.invInterface.Slots[i].formerSlotType == "Chest")
+			{
+				this.invInterface.Slots[i].slotTypeChest = true;
+			}
+			else if (this.invInterface.Slots[i].formerSlotType == "CharacterSelect")
+			{
+				this.invInterface.Slots[i].slotTypeCharacterSelect = true;
+			}
+			else if (this.invInterface.Slots[i].formerSlotType == "QuestItem")
+			{
+				this.invInterface.Slots[i].slotTypeQuestItem = true;
+			}
 			else
 			{
 				this.invInterface.Slots[i].slotTypePlayer = true;
 			}
+			this.invInterface.Slots[i].slotTypeUseOn = false;
 			if (this.invInterface.Slots[i].formerSlotType == "Toolbar")
 			{
 				if (this.agent.controllerType == "Keyboard")

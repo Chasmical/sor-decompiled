@@ -678,6 +678,8 @@ public class GameResources : MonoBehaviour
 		this.eyesDic.Add("EyesSE", this.eyesList[7]);
 		this.eyesDic.Add("EyesWideSE", this.eyesList[8]);
 		this.eyesDic.Add("EyesZombieSE", this.eyesList[9]);
+		this.eyesDic.Add("EyesNarrowS", this.eyesList[10]);
+		this.eyesDic.Add("EyesNarrowSE", this.eyesList[11]);
 		this.headPiecesDic.Add("CopHatS", this.headPiecesList[0]);
 		this.headPiecesDic.Add("DoctorHeadLampS", this.headPiecesList[1]);
 		this.headPiecesDic.Add("GasMaskS", this.headPiecesList[2]);
