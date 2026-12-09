@@ -8691,7 +8691,7 @@ public class Quests : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning)
+		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning && !this.gc.levelEditing)
 		{
 			if (this.gc.loadComplete)
 			{

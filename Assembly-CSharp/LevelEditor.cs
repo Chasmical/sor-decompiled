@@ -263,6 +263,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	private GameObject chunkSelectionBox2;
 
+	public GameObject questSelectionBox;
+
+	private List<GameObject> questSelectionBoxes;
+
 	private GameObject initialSelection;
 
 	private InputField chunkShapeField;
@@ -571,6 +575,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.chunkSelectionBox2.SetActive(true);
 			this.chunkSelectionBox.transform.SetParent(this.gc.worldSpaceGUI.transform);
 			this.chunkSelectionBox2.transform.SetParent(this.gc.worldSpaceGUI.transform);
+			this.questSelectionBoxes = new List<GameObject>();
 			this.modeText = base.transform.Find("OtherText").transform.Find("ModeText").GetComponent<Text>();
 			this.drawSelectButton = base.transform.Find("OtherText").transform.Find("DrawSelectButton").gameObject;
 			this.interfaceTypeText = base.transform.Find("OtherText").transform.Find("InterfaceTypeText").GetComponent<Text>();
@@ -1002,6 +1007,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 			}
 		}
+		this.ClearQuests();
 		int spriteIdByName = this.interfaceSprites.GetSpriteIdByName("SelectionBoxBlackSmall");
 		int spriteIdByName2 = this.floorSprites.GetSpriteIdByName("Extras/3");
 		int spriteIdByName3 = this.floorSprites.GetSpriteIdByName("GreyTile/0");
@@ -4156,10 +4162,71 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		string text = string.Empty;
 		string text2 = this.specificQuestChunk.text;
 		text = text2;
+		if (text == "None")
+		{
+			text = string.Empty;
+		}
 		foreach (LevelEditorTile levelEditorTile in this.selectedTiles)
 		{
 			levelEditorTile.specificQuest = text;
 		}
+		this.ClearQuests();
+		this.SetQuests();
+	}
+
+	public void ClearQuest(LevelEditorTile myTile)
+	{
+		myTile.specificQuest = string.Empty;
+		this.ClearQuests();
+		this.SetQuests();
+	}
+
+	public void SetQuests()
+	{
+		foreach (LevelEditorTile levelEditorTile in this.chunkTiles)
+		{
+			if (levelEditorTile.specificQuest != string.Empty)
+			{
+				int num = (int)levelEditorTile.posX;
+				int num2 = (int)levelEditorTile.posY;
+				int num3 = levelEditorTile.chunkShape;
+				int rotation = levelEditorTile.rotation;
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questSelectionBox, this.gc.worldSpaceGUI.transform);
+				this.questSelectionBoxes.Add(gameObject);
+				if (num3 != 5 && num3 != 6)
+				{
+					gameObject.transform.localScale = new Vector2(16f, 16f);
+					gameObject.transform.position = new Vector2(5f + (float)num * 10.2f, 5f + (float)num2 * 10.2f);
+				}
+				else if (num3 == 5)
+				{
+					if (rotation == 0)
+					{
+						gameObject.transform.localScale = new Vector2(16f, 32f);
+						gameObject.transform.position = new Vector2(5f + (float)num * 10.2f, 10.2f + (float)num2 * 10.2f);
+					}
+					else
+					{
+						gameObject.transform.localScale = new Vector2(32f, 16f);
+						gameObject.transform.position = new Vector2(10.2f + (float)num * 10.2f, 5f + (float)num2 * 10.2f);
+					}
+				}
+				else if (num3 == 6)
+				{
+					gameObject.transform.localScale = new Vector2(32f, 32f);
+					gameObject.transform.position = new Vector2(10.2f + (float)num * 10.2f, 10.2f + (float)num2 * 10.2f);
+				}
+			}
+		}
+	}
+
+	public void ClearQuests()
+	{
+		foreach (GameObject gameObject in this.questSelectionBoxes)
+		{
+			global::UnityEngine.Object.Destroy(gameObject);
+		}
+		this.questSelectionBoxes.Clear();
 	}
 
 	public bool CompareTiles(LevelEditorTile tile1, LevelEditorTile tile2)
@@ -7758,6 +7825,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					levelEditorTile.tileFilled = levelEditorTileChunk.tileFilled;
 					this.chunkTiles.Add(levelEditorTile);
 				}
+				this.SetQuests();
 				this.chunkDataLevelList = levelData.chunkList;
 				this.curLevelFeatures = levelData.levelFeatures;
 				this.curLevelMutators = levelData.levelMutators;
@@ -8892,6 +8960,18 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.workshopSubmission.SetActive(true);
 				Toggle component = this.workshopSubmission.transform.Find("WorkshopPublishAsNew").transform.Find("Checkbox").GetComponent<Toggle>();
 				this.workshopSubmission.transform.Find("WorkshopContentName").GetComponent<InputField>().text = this.curPublishedFileName;
+				string name = this.gc.nameDB.GetName("WorkshopContentImage", "Interface");
+				string text = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+				}
+				string text2 = text + "/Campaigns/" + this.chunkNameField.text + "/";
+				if (this.chunkPacksMode)
+				{
+					text2 = text + "/ChunkPacks/" + this.chunkNameField.text + "/";
+				}
+				this.workshopSubmission.transform.Find("WorkshopContentImage").transform.Find("Text").GetComponent<Text>().text = name + "\n" + text2;
 				if (this.curPublishedFileID == PublishedFileId_t.Invalid)
 				{
 					component.isOn = true;
@@ -8988,6 +9068,23 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			text2 = text + "/ChunkPacks/" + this.chunkNameField.text + "/";
 		}
 		this.gc.steamGog.SetItemTitle(this.workshopTitle);
+		DirectoryInfo directoryInfo = new DirectoryInfo(text2);
+		FileInfo[] files = directoryInfo.GetFiles();
+		float num = (float)files.Length;
+		List<ChunkData> list = new List<ChunkData>();
+		int num2 = 0;
+		while ((float)num2 < num)
+		{
+			string text3 = files[num2].Name.ToString();
+			string extension = files[num2].Extension;
+			if (extension.ToLower() == ".png" || extension.ToLower() == ".jpg" || extension.ToLower() == ".gif")
+			{
+				Debug.Log("Set Preview Image: " + text2 + text3);
+				this.gc.steamGog.SetItemPreview(text2 + text3);
+				break;
+			}
+			num2++;
+		}
 		this.gc.steamGog.SetItemContent(text2);
 		if (this.campaignMode)
 		{
@@ -10737,6 +10834,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 									this.chunkTiles[l].chunkShape = 0;
 									this.chunkTiles[l].description = string.Empty;
 									this.chunkTiles[l].tileName = string.Empty;
+									this.ClearQuest(this.chunkTiles[l]);
 									this.chunkTiles[l].tileFilled = false;
 								}
 							}
@@ -10751,6 +10849,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								list[num5].rotation = num;
 								list[num5].directionX = num2;
 								list[num5].directionY = num3;
+								this.ClearQuest(list[num5]);
 								Debug.Log(string.Concat(new object[]
 								{
 									"FILLED: ",
@@ -10906,6 +11005,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				this.chunkTiles[i].description = string.Empty;
 				this.chunkTiles[i].tileName = string.Empty;
 				this.chunkTiles[i].tileFilled = false;
+				this.ClearQuest(this.chunkTiles[i]);
 				flag = true;
 			}
 		}

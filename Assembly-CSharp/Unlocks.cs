@@ -2231,7 +2231,6 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("Likeable");
 		unlock8.cancellations.Add("EveryoneHatesZombie");
 		unlock8.cancellations.Add("Mugger");
-		unlock8.cancellations.Add("Mugger2");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
