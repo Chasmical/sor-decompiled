@@ -271,7 +271,8 @@ public class CharacterSelect : MonoBehaviour
 			this.slotAgentTypes.Add("Courier");
 			this.slotAgentTypes.Add("Alien");
 			this.slotAgentTypes.Add("Guard");
-			this.slotAgentTypes.Add("DrugDealer");
+			this.slotAgentTypes.Add("Demolitionist");
+			this.slotAgentTypes.Add("MechPilot");
 		}
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
@@ -537,6 +538,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = "Hobo";
 			}
+			else if (this.gc.playerAgent.agentName == "MechFilled")
+			{
+				text = "MechPilot";
+			}
 			else if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
 			{
 				text = "Werewolf";
@@ -576,6 +581,10 @@ public class CharacterSelect : MonoBehaviour
 							text2 = this.gc.playerAgent2.agentRealName;
 						}
 					}
+				}
+				else if (this.gc.playerAgent2.agentName == "MechFilled")
+				{
+					text2 = "MechPilot";
 				}
 				else if (this.gc.playerAgent2.transforming || this.gc.playerAgent2.agentName == "WerewolfB")
 				{
@@ -617,6 +626,10 @@ public class CharacterSelect : MonoBehaviour
 							}
 						}
 					}
+					else if (this.gc.playerAgent3.agentName == "MechFilled")
+					{
+						text3 = "MechPilot";
+					}
 					else if (this.gc.playerAgent3.transforming || this.gc.playerAgent3.agentName == "WerewolfB")
 					{
 						text3 = "Werewolf";
@@ -654,6 +667,10 @@ public class CharacterSelect : MonoBehaviour
 								text4 = this.gc.playerAgent4.agentRealName;
 							}
 						}
+					}
+					else if (this.gc.playerAgent4.agentName == "MechFilled")
+					{
+						text4 = "MechPilot";
 					}
 					else if (this.gc.playerAgent4.transforming || this.gc.playerAgent4.agentName == "WerewolfB")
 					{
@@ -3202,6 +3219,9 @@ public class CharacterSelect : MonoBehaviour
 				break;
 			case "WerewolfSkin":
 				color = AgentHitbox.skinWerewolf;
+				break;
+			case "MechSkin":
+				color = AgentHitbox.skinMech;
 				break;
 			case "ZombieSkin1":
 				color = AgentHitbox.skinZombie1;

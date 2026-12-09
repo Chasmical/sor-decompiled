@@ -374,38 +374,47 @@ public class Window : ObjectReal
 
 	public void SlipThroughWindow(Agent myAgent)
 	{
-		this.gc.audioHandler.Play(myAgent, "MeleeHitAgentCutSmallClients");
-		base.StopInteraction();
-		if (base.direction == "E" || base.direction == "W")
+		if (myAgent.statusEffects.hasTrait("BigCollider"))
 		{
-			if (myAgent.tr.position.x < this.tr.position.x)
-			{
-				myAgent.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z);
-			}
-			else
-			{
-				myAgent.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z);
-			}
-		}
-		else if (myAgent.tr.position.y < this.tr.position.y)
-		{
-			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z);
+			this.interactingAgent.SayDialogue("CantFit");
+			this.gc.audioHandler.Play(myAgent, "CantDo");
+			base.StopInteraction();
 		}
 		else
 		{
-			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
+			this.gc.audioHandler.Play(myAgent, "MeleeHitAgentCutSmallClients");
+			base.StopInteraction();
+			if (base.direction == "E" || base.direction == "W")
+			{
+				if (myAgent.tr.position.x < this.tr.position.x)
+				{
+					myAgent.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z);
+				}
+				else
+				{
+					myAgent.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z);
+				}
+			}
+			else if (myAgent.tr.position.y < this.tr.position.y)
+			{
+				myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z);
+			}
+			else
+			{
+				myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
+			}
+			float num = 15f;
+			myAgent.deathMethod = "BrokenGlass";
+			if (this.gc.challenges.Contains("LowHealth"))
+			{
+				num = 7f;
+			}
+			if (myAgent.health <= num)
+			{
+				num = myAgent.health - 1f;
+			}
+			myAgent.statusEffects.ChangeHealth(-num);
 		}
-		float num = 15f;
-		myAgent.deathMethod = "BrokenGlass";
-		if (this.gc.challenges.Contains("LowHealth"))
-		{
-			num = 7f;
-		}
-		if (myAgent.health <= num)
-		{
-			num = myAgent.health - 1f;
-		}
-		myAgent.statusEffects.ChangeHealth(-num);
 	}
 
 	public IEnumerator SetWindowAsWall()

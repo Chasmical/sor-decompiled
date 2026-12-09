@@ -129,12 +129,20 @@ public class Stats : MonoBehaviour
 			{
 				myAgent.skillPoints.AddPoints("DestructionPoints");
 			}
+			if (myAgent.bigQuest == "Demolitionist")
+			{
+				this.gc.quests.AddBigQuestPoints(myAgent, "Destruction");
+			}
 			break;
 		case "Destruction2":
 			this.destruction[myAgent.isPlayer] += numPoints;
 			if (myAgent.statusEffects.hasTrait("DestructionXP"))
 			{
 				myAgent.skillPoints.AddPoints("DestructionPoints2");
+			}
+			if (myAgent.bigQuest == "Demolitionist")
+			{
+				this.gc.quests.AddBigQuestPoints(myAgent, "Destruction");
 			}
 			break;
 		case "StoleItems":

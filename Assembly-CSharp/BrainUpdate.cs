@@ -376,7 +376,7 @@ public class BrainUpdate : MonoBehaviour
 					this.TurnOnCollision();
 				}
 			}
-			else if (this.agent.objectAgent || this.agent.hologram)
+			else if (this.agent.objectAgent || this.agent.hologram || this.agent.mechEmpty)
 			{
 				this.agent.SetBrainActive(true);
 			}
@@ -521,7 +521,7 @@ public class BrainUpdate : MonoBehaviour
 					this.activeNextUpdate = false;
 					flag2 = false;
 				}
-				if (flag2 && !this.agent.killerRobot && !this.agent.outOfControl && !this.chunkStatic && this.agent.pathing == 0)
+				if (flag2 && !this.agent.killerRobot && !this.agent.outOfControl && !this.chunkStatic && this.agent.pathing == 0 && !this.agent.mechEmpty)
 				{
 					this.agent.SetBrainActive(false);
 					this.slowAIWait = 0;
@@ -2084,6 +2084,18 @@ public class BrainUpdate : MonoBehaviour
 									num3 = 0f;
 									num4 = 0f;
 								}
+								if (this.agent.oma.bodyGuarded)
+								{
+									if (agent.brain.Goals[0].goalCode != goalType.Battle)
+									{
+										num3 = 0f;
+										num4 = 0f;
+									}
+									else if (this.agent.relationships.GetRelationship(agent).relHate <= 5f)
+									{
+										num3 = 0f;
+									}
+								}
 							}
 							catch
 							{
@@ -2988,6 +3000,10 @@ public class BrainUpdate : MonoBehaviour
 						}
 					}
 					if (this.agent.dancing && noise3.volume <= 1f && noise3.type != "BulletHitAgent")
+					{
+						flag17 = false;
+					}
+					if (this.agent.investigation == 1)
 					{
 						flag17 = false;
 					}

@@ -1309,12 +1309,12 @@ public class Movement : MonoBehaviour
 						{
 							if (this.playfieldObject.playfieldObjectAgent != null)
 							{
-								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+								if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 								{
 									this.rb.mass = 1.25f;
 									this.rb.drag = 0.75f;
 								}
-								else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+								else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 								{
 									this.rb.mass = 0.85f;
 									this.rb.drag = 0.75f;
@@ -1332,12 +1332,12 @@ public class Movement : MonoBehaviour
 							}
 						}
 					}
-					else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+					else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 					{
 						this.rb.mass = 1.25f;
 						this.rb.drag = 0.75f;
 					}
-					else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+					else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 					{
 						this.rb.mass = 0.85f;
 						this.rb.drag = 0.75f;
@@ -1348,12 +1348,12 @@ public class Movement : MonoBehaviour
 						this.rb.drag = 3.75f;
 					}
 				}
-				else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				else if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 0.75f;
 				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 				{
 					this.rb.mass = 0.85f;
 					this.rb.drag = 0.75f;
@@ -1366,12 +1366,12 @@ public class Movement : MonoBehaviour
 			}
 			else if (this.playfieldObject.playfieldObjectAgent != null)
 			{
-				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				if (this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 				{
 					this.rb.mass = 1.25f;
 					this.rb.drag = 0.75f;
 				}
-				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && !this.agent.statusEffects.hasStatusEffect("Slow") && !this.playfieldObject.playfieldObjectAgent.underWater)
+				else if ((this.playfieldObject.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2") || (this.agent.agentName == "Courier" && this.agent.oma.superSpecialAbility)) && (!this.agent.statusEffects.hasStatusEffect("Slow") || this.agent.statusEffects.hasStatusEffect("Fast")) && !this.playfieldObject.playfieldObjectAgent.underWater)
 				{
 					this.rb.mass = 0.85f;
 					this.rb.drag = 0.75f;
@@ -2016,7 +2016,7 @@ public class Movement : MonoBehaviour
 			}
 			this.prevChargePos = position;
 		}
-		if (this.agent.jumped)
+		if (this.agent.jumped && !this.agent.stomping)
 		{
 			if (this.agent.bouncy || this.agent.melee.attackAnimPlaying)
 			{

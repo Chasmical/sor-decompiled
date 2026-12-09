@@ -3059,7 +3059,6 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!Directory.Exists(string.Concat(new string[] { text2, text, "/", fileName, "/" })))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(string.Concat(new string[] { text2, text, "/", fileName, "/" }));
 		}
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
 		FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, "/", fileName, "/", fileName, ".dat" }), FileMode.Open);
@@ -3082,7 +3081,6 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!Directory.Exists(string.Concat(new string[] { text2, text, "/", fileName, "/" })))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(string.Concat(new string[] { text2, text, "/", fileName, "/" }));
 		}
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
 		FileStream fileStream = File.Open(string.Concat(new string[] { text2, text, "/", fileName, "/", fileName, ".dat" }), FileMode.Open);

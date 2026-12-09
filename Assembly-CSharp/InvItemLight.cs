@@ -166,6 +166,8 @@ public class InvItemLight
 
 	public int rechargeAmount;
 
+	public int rechargeAmountInverse;
+
 	public int treasureVal;
 
 	public bool canHaveExtraAmmo;

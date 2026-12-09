@@ -97,6 +97,18 @@ public class LoadoutMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
+		if (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3)
+		{
+			base.ShowObjectButtons();
+		}
+		else
+		{
+			this.OpenChestInventory();
+		}
+	}
+
+	public void OpenChestInventory()
+	{
 		if (this.interactingAgent.isPlayer == 1)
 		{
 			this.specialInvDatabase = this.inventory1;
@@ -154,6 +166,10 @@ public class LoadoutMachine : ObjectReal
 		{
 			this.buttons.Add("CloneRandomPerson");
 		}
+		else
+		{
+			this.buttons.Add("BuyLoadoutItems");
+		}
 	}
 
 	public override void PressedButton(string buttonText, int buttonPrice)
@@ -171,6 +187,11 @@ public class LoadoutMachine : ObjectReal
 					}
 				}
 				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "BuyLoadoutItems")
+			{
+				this.OpenChestInventory();
 				return;
 			}
 		}

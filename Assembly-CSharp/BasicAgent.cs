@@ -42,11 +42,23 @@ public class BasicAgent : MonoBehaviour
 			return;
 		}
 		Chunk startingChunkReal = spawner.startingChunkReal;
+		SaveCharacterData saveCharacterData = null;
+		if (startingChunkReal.customCharacterList != null)
+		{
+			for (int i = 0; i < startingChunkReal.customCharacterList.Count; i++)
+			{
+				if (startingChunkReal.customCharacterList[i].characterName == agentName)
+				{
+					agentName = "Custom";
+					saveCharacterData = startingChunkReal.customCharacterList[i];
+				}
+			}
+		}
 		if ((agentName == "Gangbanger" || agentName == "GangbangerB") && !startingChunkReal.userCreated)
 		{
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
-				Agent agent = this.gc.agentList[i];
+				Agent agent = this.gc.agentList[j];
 				if (((agentName == "Gangbanger" && agent.agentName == "GangbangerB") || (agentName == "GangbangerB" && agent.agentName == "Gangbanger")) && agent.startingChunk == spawner.startingChunk)
 				{
 					if (this.gc.percentChance(66))
@@ -94,9 +106,9 @@ public class BasicAgent : MonoBehaviour
 		if (agentName == "DrugDealer" && !startingChunkReal.userCreated)
 		{
 			int num = 0;
-			for (int j = 0; j < this.gc.agentList.Count; j++)
+			for (int k = 0; k < this.gc.agentList.Count; k++)
 			{
-				if (this.gc.agentList[j].agentName == "DrugDealer" && this.gc.agentList[j].isPlayer == 0)
+				if (this.gc.agentList[k].agentName == "DrugDealer" && this.gc.agentList[k].isPlayer == 0)
 				{
 					num++;
 				}
@@ -122,6 +134,10 @@ public class BasicAgent : MonoBehaviour
 		}
 		Agent component = gameObject.GetComponent<Agent>();
 		gameObject.name = string.Concat(new object[] { agentName, " (", component.UID, ")" });
+		if (component.agentName == "Custom")
+		{
+			component.customCharacterData = saveCharacterData;
+		}
 		component.agentName = agentName;
 		component.objectName = agentName;
 		component.mult_NotPlayer = false;
@@ -222,16 +238,16 @@ public class BasicAgent : MonoBehaviour
 		{
 		case "N":
 			text = "N";
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "S":
 			text = "S";
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "E":
 			text = "E";
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "W":
 			text = "W";
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -248,7 +264,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -265,7 +281,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -282,7 +298,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -299,7 +315,7 @@ public class BasicAgent : MonoBehaviour
 				text = "S";
 				break;
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		case "NE":
 		{
 			int num6 = global::UnityEngine.Random.Range(0, 2);
@@ -318,7 +334,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		}
 		case "NW":
 		{
@@ -338,7 +354,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		}
 		case "SE":
 		{
@@ -358,7 +374,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		}
 		case "SW":
 		{
@@ -378,7 +394,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		}
 		case "NS":
 		{
@@ -398,7 +414,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		}
 		case "EW":
 		{
@@ -418,7 +434,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "E";
 			}
-			goto IL_0E2D;
+			goto IL_0EAD;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -439,7 +455,7 @@ public class BasicAgent : MonoBehaviour
 			text = "N";
 			break;
 		}
-		IL_0E2D:
+		IL_0EAD:
 		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 		{
 			if (!(text == "N"))

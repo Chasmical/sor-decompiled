@@ -532,7 +532,10 @@ public class QuestMarker : NetworkBehaviour
 					{
 						this.mySprite.SetSprite(this.targetSpriteOrange);
 						this.mySprite.color = this.vis;
-						this.questMarkerText.myText.color = this.orange;
+						if (this.questMarkerText != null)
+						{
+							this.questMarkerText.myText.color = this.orange;
+						}
 					}
 					this.smallImage2.sprite = this.nonQuestObjectSprite;
 					if (this.hasQuestInvolvement == 0)
@@ -590,7 +593,10 @@ public class QuestMarker : NetworkBehaviour
 						{
 							this.mySprite.SetSprite(this.targetSpriteOrange);
 							this.mySprite.color = this.vis;
-							this.questMarkerText.myText.color = this.orange;
+							if (this.questMarkerText != null)
+							{
+								this.questMarkerText.myText.color = this.orange;
+							}
 						}
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						if (this.hasQuestInvolvement == 0)
@@ -660,6 +666,15 @@ public class QuestMarker : NetworkBehaviour
 					else if (this.myObject.objectName == "DrugDealer" && this.playerSeen)
 					{
 						this.nonQuestAgentSprite = this.gr.minimapImages[13];
+						this.smallImage2.sprite = this.nonQuestAgentSprite;
+						this.smallImage2.color = this.vis;
+						this.colorVis = true;
+						this.colorInvis = false;
+						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+					}
+					else if (this.myObject.objectName == "MechEmpty")
+					{
+						this.nonQuestAgentSprite = this.gr.minimapImages[16];
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.color = this.vis;
 						this.colorVis = true;

@@ -100,6 +100,18 @@ public class PawnShopMachine : ObjectReal
 	public override void Interact(Agent agent)
 	{
 		base.Interact(agent);
+		if (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3)
+		{
+			base.ShowObjectButtons();
+		}
+		else
+		{
+			this.SellItems();
+		}
+	}
+
+	public void SellItems()
+	{
 		if (!base.isBroken())
 		{
 			if (this.moneyEarned >= (float)this.moneyLimit)
@@ -147,13 +159,20 @@ public class PawnShopMachine : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.hacked == 0)
+		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			this.buttons.Add("IncreasePawnShopMachinePrices");
+			if (this.hacked == 0)
+			{
+				this.buttons.Add("IncreasePawnShopMachinePrices");
+			}
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			{
+				this.buttons.Add("HackExplode");
+			}
 		}
-		if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+		else
 		{
-			this.buttons.Add("HackExplode");
+			this.buttons.Add("SellItems");
 		}
 	}
 
@@ -167,6 +186,11 @@ public class PawnShopMachine : ObjectReal
 				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.IncreasePawnShopMachinePrices(this.interactingAgent);
 				base.StopInteraction();
+				return;
+			}
+			if (buttonText == "SellItems")
+			{
+				this.SellItems();
 				return;
 			}
 		}

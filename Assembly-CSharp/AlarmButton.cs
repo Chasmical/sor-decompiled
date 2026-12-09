@@ -652,6 +652,6 @@ public class AlarmButton : ObjectReal
 
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
-		return myItem.canBeUsedOnComputer;
+		return myItem.canBeUsedOnComputer && base.functional;
 	}
 }

@@ -484,6 +484,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcDestroyQuestMarker;
 
+	private static int kCmdCmdMakeNonFunctional;
+
 	private static int kCmdCmdDestroyItemFromClient;
 
 	private static int kRpcRpcSubtractFromItemCount;
@@ -955,6 +957,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kCmdCmdStartWithFollowers2;
 
 	private static int kCmdCmdStartWithFollowersBodyguard;
+
+	private static int kCmdCmdStartWithFollowersMech;
 
 	private static int kCmdCmdRetrieveSyringes;
 
@@ -2254,13 +2258,13 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
-	public void Jump()
+	public void Jump(bool stomping)
 	{
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
 			{
-				this.CallRpcAgentJump();
+				this.CallRpcAgentJump(stomping);
 			}
 			else if (!this.gc.serverPlayer && this.agent.combat.clientBattle)
 			{
@@ -2268,14 +2272,15 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			else if (!this.gc.serverPlayer && this.agent.localPlayer)
 			{
-				this.CallCmdAgentJump();
+				this.CallCmdAgentJump(stomping);
 			}
 		}
 	}
 
 	[Command]
-	public void CmdAgentJump()
+	public void CmdAgentJump(bool stomping)
 	{
+		this.agent.stomping = stomping;
 		this.agent.Jump();
 	}
 
@@ -2291,10 +2296,11 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
-	public void RpcAgentJump()
+	public void RpcAgentJump(bool stomping)
 	{
 		if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
 		{
+			this.agent.stomping = stomping;
 			this.agent.Jump();
 		}
 	}
@@ -3447,6 +3453,43 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.statusEffects.WerewolfTransformBack(true);
 			this.SpecialAbility("WerewolfTransformBackDead", null);
 			break;
+		case "MechTransform":
+		{
+			Agent agent = (Agent)playfieldObject;
+			this.agent.statusEffects.MechTransform(agent);
+			this.SpecialAbility("MechTransform", null);
+			break;
+		}
+		case "MechTransformStart":
+		{
+			Agent agent = (Agent)playfieldObject;
+			if (!this.agent.transforming)
+			{
+				this.agent.statusEffects.MechTransformStart(agent);
+			}
+			break;
+		}
+		case "MechTransformBackStart":
+			this.agent.statusEffects.MechTransformBackStart(false);
+			this.SpecialAbility("MechTransformBack", null);
+			break;
+		case "MechTransformBackStartDead":
+			this.agent.statusEffects.MechTransformBackStart(true);
+			this.SpecialAbility("MechTransformBackDead", null);
+			break;
+		case "MechTransformBackStartExit":
+			this.agent.finishedLevelImmediate = true;
+			this.agent.statusEffects.MechTransformBackStart(false);
+			this.SpecialAbility("MechTransformBack", null);
+			break;
+		case "MechTransformBack":
+			this.agent.statusEffects.MechTransformBack(false);
+			this.SpecialAbility("MechTransformBack", null);
+			break;
+		case "MechTransformBackDead":
+			this.agent.statusEffects.MechTransformBack(true);
+			this.SpecialAbility("MechTransformBackDead", null);
+			break;
 		case "PossessStart":
 		{
 			Agent agent = (Agent)playfieldObject;
@@ -3606,6 +3649,24 @@ public class ObjectMult : ObjectMultPlayfield
 				if (!this.gc.serverPlayer)
 				{
 					this.agent.statusEffects.WerewolfTransformBack(true);
+				}
+				break;
+			case "MechTransform":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.MechTransform((Agent)playfieldObject);
+				}
+				break;
+			case "MechTransformBack":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.MechTransformBack(false);
+				}
+				break;
+			case "MechTransformBackDead":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.MechTransformBack(true);
 				}
 				break;
 			case "Possess":
@@ -4101,6 +4162,9 @@ public class ObjectMult : ObjectMultPlayfield
 			case "MindControl":
 				b = 13;
 				break;
+			case "Stomp":
+				b = 14;
+				break;
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -4173,6 +4237,9 @@ public class ObjectMult : ObjectMultPlayfield
 			break;
 		case 13:
 			text = "MindControl";
+			break;
+		case 14:
+			text = "Stomp";
 			break;
 		}
 		return text;
@@ -4360,7 +4427,10 @@ public class ObjectMult : ObjectMultPlayfield
 					" - ",
 					agent
 				}));
-				agent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+				if (this.agent.DontHitAlignedCheck(agent))
+				{
+					agent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+				}
 			}
 			else if (playfieldObject.playfieldObjectType == "Item")
 			{
@@ -4570,6 +4640,19 @@ public class ObjectMult : ObjectMultPlayfield
 				{
 					global::UnityEngine.Object.Destroy(this.gc.questMarkerList[i]);
 				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdMakeNonFunctional(NetworkInstanceId objectID)
+	{
+		if (objectID != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				gameObject.GetComponent<ObjectReal>().MakeNonFunctional(this.agent);
 			}
 		}
 	}
@@ -11870,38 +11953,31 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private IEnumerator RpcCreateBigQuestMarker2(NetworkInstanceId myPlayerID, string questMarkerType)
 	{
-		if (questMarkerType == "Guard" && this.gc.playerAgent.bigQuest == "Guard")
+		if (questMarkerType == "Guard" && this.gc.playerAgent.bigQuest == "Guard" && myPlayerID != NetworkInstanceId.Invalid)
 		{
-			Debug.LogError("1");
-			if (myPlayerID != NetworkInstanceId.Invalid)
+			GameObject myGo = null;
+			myGo = ClientScene.FindLocalObject(myPlayerID);
+			while (myGo == null)
 			{
-				GameObject myGo = null;
+				yield return null;
 				myGo = ClientScene.FindLocalObject(myPlayerID);
-				Debug.LogError(string.Concat(new object[] { "2: ", myGo, " - ", myPlayerID }));
-				while (myGo == null)
-				{
-					yield return null;
-					myGo = ClientScene.FindLocalObject(myPlayerID);
-					Debug.LogError(string.Concat(new object[] { "3: ", myGo, " - ", myPlayerID }));
-				}
-				this.gc.playerAgent.oma.NetworkbigQuestTarget1 = "x";
-				Debug.LogError("4: " + myGo);
-				Agent myPlayer = myGo.GetComponent<Agent>();
-				if (!myPlayer.oma.guardTarget)
-				{
-					myPlayer.guardTargetKill = true;
-				}
-				if (!this.gc.quests.bigQuestObjectList.Contains(myPlayer))
-				{
-					this.gc.quests.bigQuestObjectList.Add(myPlayer);
-				}
-				myPlayer.isBigQuestObject = true;
-				myPlayer.bigQuestType = "Guard";
-				myPlayer.showBigQuestMarker = true;
-				myPlayer.bigQuestMarkerAlwaysSeen = true;
-				myPlayer.SpawnNewMapMarker();
-				myPlayer.bigQuestObjectCountTotalTemp++;
 			}
+			this.gc.playerAgent.oma.NetworkbigQuestTarget1 = "x";
+			Agent myPlayer = myGo.GetComponent<Agent>();
+			if (!myPlayer.oma.guardTarget)
+			{
+				myPlayer.guardTargetKill = true;
+			}
+			if (!this.gc.quests.bigQuestObjectList.Contains(myPlayer))
+			{
+				this.gc.quests.bigQuestObjectList.Add(myPlayer);
+			}
+			myPlayer.isBigQuestObject = true;
+			myPlayer.bigQuestType = "Guard";
+			myPlayer.showBigQuestMarker = true;
+			myPlayer.bigQuestMarkerAlwaysSeen = true;
+			myPlayer.SpawnNewMapMarker();
+			myPlayer.bigQuestObjectCountTotalTemp++;
 		}
 		yield break;
 	}
@@ -13634,6 +13710,29 @@ public class ObjectMult : ObjectMultPlayfield
 		yield break;
 	}
 
+	public void StartWithFollowersMech()
+	{
+		base.StartCoroutine(this.StartWithFollowersMechA());
+	}
+
+	private IEnumerator StartWithFollowersMechA()
+	{
+		yield return null;
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.96f, true, false), this.agent, "MechEmpty", string.Empty, this.agent);
+				agent.SpawnNewMapMarker();
+			}
+			else
+			{
+				this.CallCmdStartWithFollowersMech();
+			}
+		}
+		yield break;
+	}
+
 	[Command]
 	public void CmdStartWithFollowers()
 	{
@@ -13650,6 +13749,12 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdStartWithFollowersBodyguard()
 	{
 		this.StartWithFollowersBodyguard();
+	}
+
+	[Command]
+	public void CmdStartWithFollowersMech()
+	{
+		this.StartWithFollowersMech();
 	}
 
 	[Command]
@@ -15830,7 +15935,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdAgentJump called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAgentJump();
+		((ObjectMult)obj).CmdAgentJump(reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdAgentJumpBattle(NetworkBehaviour obj, NetworkReader reader)
@@ -16181,6 +16286,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).CmdSpawnGas(reader.ReadNetworkId(), reader.ReadVector2(), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
+	protected static void InvokeCmdCmdMakeNonFunctional(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMakeNonFunctional called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdMakeNonFunctional(reader.ReadNetworkId());
 	}
 
 	protected static void InvokeCmdCmdDestroyItemFromClient(NetworkBehaviour obj, NetworkReader reader)
@@ -17253,6 +17368,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdStartWithFollowersBodyguard();
 	}
 
+	protected static void InvokeCmdCmdStartWithFollowersMech(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdStartWithFollowersMech called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdStartWithFollowersMech();
+	}
+
 	protected static void InvokeCmdCmdRetrieveSyringes(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -18018,7 +18143,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyHoistingObject");
 	}
 
-	public void CallCmdAgentJump()
+	public void CallCmdAgentJump(bool stomping)
 	{
 		if (!NetworkClient.active)
 		{
@@ -18027,7 +18152,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdAgentJump();
+			this.CmdAgentJump(stomping);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -18035,6 +18160,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write((short)((ushort)5));
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentJump);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(stomping);
 		base.SendCommandInternal(networkWriter, 0, "CmdAgentJump");
 	}
 
@@ -18805,6 +18931,27 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(gasPos);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, gasContentsArray);
 		base.SendCommandInternal(networkWriter, 0, "CmdSpawnGas");
+	}
+
+	public void CallCmdMakeNonFunctional(NetworkInstanceId objectID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdMakeNonFunctional called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdMakeNonFunctional(objectID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdMakeNonFunctional);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		base.SendCommandInternal(networkWriter, 0, "CmdMakeNonFunctional");
 	}
 
 	public void CallCmdDestroyItemFromClient(NetworkInstanceId itemID)
@@ -21229,6 +21376,26 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdStartWithFollowersBodyguard");
 	}
 
+	public void CallCmdStartWithFollowersMech()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdStartWithFollowersMech called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdStartWithFollowersMech();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdStartWithFollowersMech);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdStartWithFollowersMech");
+	}
+
 	public void CallCmdRetrieveSyringes()
 	{
 		if (!NetworkClient.active)
@@ -21542,7 +21709,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcAgentJump called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcAgentJump();
+		((ObjectMult)obj).RpcAgentJump(reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcTurnOffLights(NetworkBehaviour obj, NetworkReader reader)
@@ -23497,7 +23664,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcStopBushShaking");
 	}
 
-	public void CallRpcAgentJump()
+	public void CallRpcAgentJump(bool stomping)
 	{
 		if (!NetworkServer.active)
 		{
@@ -23509,6 +23676,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write((short)((ushort)2));
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAgentJump);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(stomping);
 		this.SendRPCInternal(networkWriter, 0, "RpcAgentJump");
 	}
 
@@ -26645,6 +26813,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnFireSimple, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnFireSimple));
 		ObjectMult.kCmdCmdSpawnGas = -1005707795;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSpawnGas, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSpawnGas));
+		ObjectMult.kCmdCmdMakeNonFunctional = -1811476045;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdMakeNonFunctional, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdMakeNonFunctional));
 		ObjectMult.kCmdCmdDestroyItemFromClient = -1319269901;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDestroyItemFromClient, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDestroyItemFromClient));
 		ObjectMult.kCmdCmdAddItemsPlayerStart = 144052467;
@@ -26859,6 +27029,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowers2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowers2));
 		ObjectMult.kCmdCmdStartWithFollowersBodyguard = -972517593;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowersBodyguard, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowersBodyguard));
+		ObjectMult.kCmdCmdStartWithFollowersMech = 1138139289;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdStartWithFollowersMech, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdStartWithFollowersMech));
 		ObjectMult.kCmdCmdRetrieveSyringes = -388534609;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRetrieveSyringes, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRetrieveSyringes));
 		ObjectMult.kCmdCmdOpenQuestSheet = -857618218;

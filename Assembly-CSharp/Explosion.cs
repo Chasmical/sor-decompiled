@@ -310,14 +310,25 @@ public class Explosion : PlayfieldObject
 			this.gc.FreezeFrames(1);
 			break;
 		}
+		case "Stomp":
+		{
+			base.StartCoroutine(this.SpawnNoiseLate());
+			base.StartCoroutine(this.PlaySoundAfterTick());
+			this.circleCollider2D.enabled = true;
+			this.circleCollider2D.radius = 1.92f;
+			GameObject gameObject11 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionStomp", this.tr.position, 0f);
+			gameObject11.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+			this.gc.FreezeFrames(1);
+			break;
+		}
 		case "MindControl":
 		{
 			base.StartCoroutine(this.SpawnNoiseLate());
 			base.StartCoroutine(this.PlaySoundAfterTick());
 			this.circleCollider2D.enabled = true;
 			this.circleCollider2D.radius = 1.92f;
-			GameObject gameObject11 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionMindControl", this.tr.position, 0f);
-			gameObject11.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+			GameObject gameObject12 = this.gc.spawnerMain.SpawnParticleEffect("ExplosionMindControl", this.tr.position, 0f);
+			gameObject12.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
 			this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "PowerSap");
 			this.gc.FreezeFrames(1);
 			break;
@@ -430,6 +441,10 @@ public class Explosion : PlayfieldObject
 		else if (this.explosionType == "PowerSap")
 		{
 			this.gc.audioHandler.Play(this, "ExplodeEMP");
+		}
+		else if (this.explosionType == "Stomp")
+		{
+			this.gc.audioHandler.Play(this, "Stomp");
 		}
 		else if (this.explosionType == "MindControl")
 		{
@@ -679,7 +694,7 @@ public class Explosion : PlayfieldObject
 				if (component.objectName == "Door")
 				{
 					Door door = (Door)component;
-					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
+					flag2 = door.doorType == "Hard" && this.explosionType != "EMP" && this.explosionType != "PowerSap" && this.explosionType != "Stomp" && this.explosionType != "Big" && this.explosionType != "Huge" && this.explosionType != "Ridiculous" && !this.destroySteel;
 				}
 				if (component.objectName == "LockdownWall")
 				{
@@ -805,7 +820,7 @@ public class Explosion : PlayfieldObject
 					this.FakeHit(hitObject);
 					return;
 				}
-				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap")
+				if (this.HasLOSExplosion(objectReal.go) || this.explosionType == "PowerSap" || this.explosionType == "Stomp")
 				{
 					if (this.damage > 0)
 					{
@@ -861,7 +876,14 @@ public class Explosion : PlayfieldObject
 						{
 							this.gc.audioHandler.Play(objectReal, "Hack");
 							this.gc.spawnerMain.SpawnParticleEffect("Hack", objectReal.tr.position, 0f);
-							objectReal.MakeNonFunctional(this.agent);
+							if (this.gc.serverPlayer)
+							{
+								objectReal.MakeNonFunctional(this.agent);
+							}
+							else
+							{
+								this.agent.objectMult.CallCmdMakeNonFunctional(objectReal.objectNetID);
+							}
 							if (objectReal.canChargeRobot)
 							{
 								flag4 = true;
@@ -1018,7 +1040,7 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
+				if ((this.HasLOSExplosion(agent3.go) || this.explosionType == "Stomp") && !agent3.ghost && !this.gc.cinematic && (!(this.agent == agent3) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{
@@ -1216,19 +1238,22 @@ public class Explosion : PlayfieldObject
 									{
 										this.agent.objectMult.CallCmdFreeSlave(agent3.objectNetID);
 									}
-									if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
+									if (this.agent.isPlayer == 0 || agent3.isPlayer == 0 || this.gc.pvp)
 									{
-										this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
-									}
-									if (this.agent.electronic)
-									{
-										if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+										if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
 										{
-											this.agent.statusEffects.ChangeHealth(40f);
+											this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
 										}
-										else
+										if (this.agent.electronic)
 										{
-											this.agent.statusEffects.ChangeHealth(25f);
+											if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+											{
+												this.agent.statusEffects.ChangeHealth(40f);
+											}
+											else
+											{
+												this.agent.statusEffects.ChangeHealth(25f);
+											}
 										}
 									}
 								}
@@ -1260,19 +1285,22 @@ public class Explosion : PlayfieldObject
 										{
 											this.damage = 30;
 										}
-										if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
+										if (this.agent.isPlayer == 0 || agent3.isPlayer == 0 || this.gc.pvp)
 										{
-											this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
-										}
-										if (this.agent.electronic)
-										{
-											if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+											if (this.agent.statusEffects.hasTrait("Rechargeable") || this.agent.statusEffects.hasTrait("Rechargeable2"))
 											{
-												this.agent.statusEffects.ChangeHealth(40f);
+												this.agent.statusEffects.AddStatusEffect("ChargeLevel4", true, true);
 											}
-											else
+											if (this.agent.electronic)
 											{
-												this.agent.statusEffects.ChangeHealth(25f);
+												if (this.agent.statusEffects.hasTrait("MoreHealthFromPowerSap") || (this.agent.agentName == "RobotPlayer" && this.agent.oma.superSpecialAbility))
+												{
+													this.agent.statusEffects.ChangeHealth(40f);
+												}
+												else
+												{
+													this.agent.statusEffects.ChangeHealth(25f);
+												}
 											}
 										}
 									}
@@ -1280,7 +1308,10 @@ public class Explosion : PlayfieldObject
 									{
 										this.damage *= 3;
 									}
-									agent3.Damage(this, fromClient);
+									if (this.agent.isPlayer == 0 || agent3.isPlayer == 0 || this.gc.pvp)
+									{
+										agent3.Damage(this, fromClient);
+									}
 									if (this.damage != 200)
 									{
 										if (agent3.hitByRocket == Vector3.zero)
@@ -1300,7 +1331,7 @@ public class Explosion : PlayfieldObject
 										}
 										if (this.gc.serverPlayer)
 										{
-											if (this.gc.percentChance(25))
+											if (this.gc.percentChance(25) && !agent3.preventStatusEffects)
 											{
 												if (!this.agent.invisible)
 												{
@@ -1312,7 +1343,7 @@ public class Explosion : PlayfieldObject
 												}
 											}
 										}
-										else if (this.gc.percentChance(25))
+										else if (this.gc.percentChance(25) && !agent3.preventStatusEffects)
 										{
 											if (!this.agent.invisible)
 											{
@@ -1326,6 +1357,54 @@ public class Explosion : PlayfieldObject
 									}
 									this.damage = 0;
 								}
+							}
+						}
+						else if (this.explosionType == "Stomp")
+						{
+							if (this.agent != agent3 && !fromClient && this.agent.DontHitAlignedCheck(agent3) && !agent3.jumped && !agent3.underWater && !agent3.fellInHole)
+							{
+								this.damage = 0;
+								if (agent3.hitByRocket == Vector3.zero)
+								{
+									if (!fromClient)
+									{
+										agent3.movement.KnockBack(base.gameObject, 150f, this);
+									}
+								}
+								else
+								{
+									if (!fromClient)
+									{
+										agent3.movement.KnockBackRocket(agent3.hitByRocket, 150f, this);
+									}
+									agent3.hitByRocket = Vector3.zero;
+								}
+								if (this.gc.serverPlayer)
+								{
+									if (!agent3.preventStatusEffects)
+									{
+										if (!this.agent.invisible && agent3.movement.HasLOSAgent360(this.agent))
+										{
+											agent3.statusEffects.AddStatusEffect("Dizzy", this.agent, this.agent);
+										}
+										else
+										{
+											agent3.statusEffects.AddStatusEffect("Dizzy", null, this.agent);
+										}
+									}
+								}
+								else if (!agent3.preventStatusEffects)
+								{
+									if (!this.agent.invisible)
+									{
+										this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", this.agent.objectNetID, true, false, -1);
+									}
+									else
+									{
+										this.gc.playerAgent.objectMultAgent.CallCmdAddStatusEffectNPC(agent3.objectNetID, "Dizzy", NetworkInstanceId.Invalid, true, false, -1);
+									}
+								}
+								this.damage = 0;
 							}
 						}
 						else if (this.explosionType == "MindControl")

@@ -147,8 +147,6 @@ public class Unlocks : MonoBehaviour
 		this.ClearAchievementLight("Agent_RobotPlayer");
 		if (this.gc.dcContent)
 		{
-			this.ClearAchievementLight("Agent_Bouncer");
-			this.ClearAchievementLight("Agent_Courier");
 		}
 		if (this.gc.releaseReady)
 		{
@@ -1421,7 +1419,9 @@ public class Unlocks : MonoBehaviour
 			unlock4 = this.AddUnlock(unlock3);
 			unlock3 = new Unlock("Guard", "Agent", true, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
-			unlock3 = new Unlock("DrugDealer", "Agent", true, 0, 0, 0);
+			unlock3 = new Unlock("Demolitionist", "Agent", true, 0, 0, 0);
+			unlock4 = this.AddUnlock(unlock3);
+			unlock3 = new Unlock("MechPilot", "Agent", true, 0, 0, 0);
 			unlock4 = this.AddUnlock(unlock3);
 		}
 		this.AddUnlock("Assassin_BQ", "BigQuest", false);
@@ -1455,6 +1455,10 @@ public class Unlocks : MonoBehaviour
 		{
 			this.AddUnlock("Bouncer_BQ", "BigQuest", false);
 			this.AddUnlock("Courier_BQ", "BigQuest", false);
+			this.AddUnlock("Guard_BQ", "BigQuest", false);
+			this.AddUnlock("Demolitionist_BQ", "BigQuest", false);
+			this.AddUnlock("MechPilot_BQ", "BigQuest", false);
+			this.AddUnlock("Alien_BQ", "BigQuest", false);
 		}
 		int num = 2;
 		int num2 = 5;
@@ -1499,6 +1503,10 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("BloodRestoresHealth");
 		unlock6.cancellations.Add("Bloodlust");
 		unlock6.cancellations.Add("Electronic");
+		if (this.gc.dcContent)
+		{
+			unlock6.cancellations.Add("OilRestoresHealth");
+		}
 		unlock5 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Athlete");
@@ -1550,9 +1558,15 @@ public class Unlocks : MonoBehaviour
 		unlock6.recommendations.Add("Electronic");
 		if (this.gc.dcContent)
 		{
-			unlock5 = new Unlock("ProtectiveShell", "Ability", true, 0, 0, num13);
+			unlock5 = new Unlock("Stomp", "Ability", true, 0, 0, num13);
 			unlock6 = this.AddUnlock(unlock5);
 			unlock6.prerequisites.Add("Bouncer");
+			unlock5 = new Unlock("MechTransform", "Ability", true, 0, 0, num13);
+			unlock6 = this.AddUnlock(unlock5);
+			unlock6.prerequisites.Add("MechPilot");
+			unlock5 = new Unlock("MindControl", "Ability", true, 0, 0, num13);
+			unlock6 = this.AddUnlock(unlock5);
+			unlock6.prerequisites.Add("Alien");
 		}
 		Unlock unlock7 = new Unlock("MoreKnockingThroughWalls", "Trait", true, 0, 0, num11);
 		Unlock unlock8 = this.AddUnlock(unlock7);
@@ -1622,6 +1636,10 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("FastWhenHealthLow", "Trait", false, num4, 0, num14);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("ChanceToSlowEnemies");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("RollerSkates");
+		}
 		unlock8.categories.Add("Defense");
 		unlock8.categories.Add("Movement");
 		unlock8.upgrade = "FastWhenHealthLow2";
@@ -1885,6 +1903,10 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("TeleportAnytime", "Trait", false, num3, 0, num13);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.unavailable = false;
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("CantTeleport");
+		}
 		unlock8.categories.Add("Movement");
 		unlock8.categories.Add("Stealth");
 		unlock7 = new Unlock("HitObjectsNoNoise", "Trait", false, num2, 0, num12);
@@ -2149,6 +2171,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("BananaLover");
 		unlock8.cancellations.Add("Bite");
 		unlock8.cancellations.Add("Cannibalize");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("OilRestoresHealth");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.cantLose = true;
 		unlock8.cantSwap = true;
@@ -2165,12 +2191,17 @@ public class Unlocks : MonoBehaviour
 			unlock7 = new Unlock("Bodyguard", "Trait", false, num3, 0, num24);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Bouncer");
+			unlock8.categories.Add("Negative");
 			unlock8.categories.Add("Social");
+			unlock8.categories.Add("Defense");
+			unlock8.cancellations.Add("NoFollowers");
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
 			unlock7 = new Unlock("RollerSkates", "Trait", false, num3, 0, num15);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Courier");
+			unlock8.cancellations.Add("BigCollider");
+			unlock8.cancellations.Add("FastWhenHealthLow");
 			unlock8.categories.Add("Movement");
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
@@ -2178,11 +2209,52 @@ public class Unlocks : MonoBehaviour
 			unlock7 = new Unlock("RollerSkates2", "Trait", false, 0, 0, num16);
 			unlock8 = this.AddUnlock(unlock7);
 			unlock8.prerequisites.Add("Courier");
+			unlock8.cancellations.Add("BigCollider");
 			unlock8.categories.Add("Movement");
 			unlock8.isUpgrade = true;
 			unlock8.unavailable = true;
 			unlock8.cantLose = true;
 			unlock8.cantSwap = true;
+			unlock7 = new Unlock("OwnersNotHostile", "Trait", false, num3, 0, num15);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("Guard");
+			unlock8.cancellations.Add("EveryoneHatesZombie");
+			unlock8.categories.Add("Social");
+			unlock7 = new Unlock("OilRestoresHealth", "Trait", false, 0, 0, num22);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("MechPilot");
+			unlock8.cancellations.Add("Cannibalize");
+			unlock8.cancellations.Add("CannibalizeRestoresHealth");
+			unlock8.cancellations.Add("BloodRestoresHealth");
+			unlock8.cancellations.Add("Bite");
+			unlock8.cancellations.Add("BananaLover");
+			unlock8.cancellations.Add("Electronic");
+			unlock8.recommendations.Add("OilContainer");
+			unlock8.onlyInCharacterCreation = true;
+			unlock8.categories.Add("Negative");
+			unlock8.categories.Add("Defense");
+			unlock8.cantLose = true;
+			unlock8.cantSwap = true;
+			unlock7 = new Unlock("BigCollider", "Trait", false, num3, 0, num24);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("MechPilot");
+			unlock8.cancellations.Add("RollerSkates");
+			unlock8.categories.Add("Negative");
+			unlock8.categories.Add("Movement");
+			unlock7 = new Unlock("CantTeleport", "Trait", false, num3, 0, num24);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("MechPilot");
+			unlock8.cancellations.Add("TeleportAnytime");
+			unlock8.categories.Add("Negative");
+			unlock8.categories.Add("Movement");
+			unlock7 = new Unlock("CantAttack", "Trait", false, num3, 0, num24);
+			unlock8 = this.AddUnlock(unlock7);
+			unlock8.prerequisites.Add("Alien");
+			unlock8.cancellations.Add("CantUseGuns");
+			unlock8.cancellations.Add("CantUseWeapons");
+			unlock8.categories.Add("Negative");
+			unlock8.categories.Add("Melee");
+			unlock8.categories.Add("Guns");
 		}
 		unlock7 = new Unlock("MapFilled", "Trait", true, 0, 0, num11);
 		unlock8 = this.AddUnlock(unlock7);
@@ -2194,6 +2266,10 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.cancellations.Add("CantUseGuns");
 		unlock8.cancellations.Add("CantUseWeapons2");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("CantAttack");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Melee");
@@ -2350,6 +2426,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("BloodyMess");
 		unlock8.cancellations.Add("BananaLover");
 		unlock8.cancellations.Add("Electronic");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("OilRestoresHealth");
+		}
 		unlock8.recommendations.Add("Cannibalize");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
@@ -2385,6 +2465,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.prerequisites.Add("Gorilla");
 		unlock8.cancellations.Add("CantUseWeapons");
 		unlock8.cancellations.Add("CantUseWeapons2");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("CantAttack");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Guns");
@@ -2401,6 +2485,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("BloodRestoresHealth");
 		unlock8.cancellations.Add("CannibalizeRestoresHealth");
 		unlock8.cancellations.Add("Electronic");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("OilRestoresHealth");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Defense");
 		unlock8.categories.Add("Trade");
@@ -2451,6 +2539,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("CannibalizeRestoresHealth");
 		unlock8.cancellations.Add("BananaLover");
 		unlock8.cancellations.Add("Electronic");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("OilRestoresHealth");
+		}
 		unlock8.recommendations.Add("Bite");
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
@@ -2550,6 +2642,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("RandomPeopleSecretHate");
 		unlock8.cancellations.Add("RandomPeopleAligned");
 		unlock8.cancellations.Add("MustPayCops");
+		if (this.gc.dcContent)
+		{
+			unlock8.cancellations.Add("OwnersNotHostile");
+		}
 		unlock8.onlyInCharacterCreation = true;
 		unlock8.categories.Add("Negative");
 		unlock8.categories.Add("Social");
@@ -3077,6 +3173,12 @@ public class Unlocks : MonoBehaviour
 		unlock10.recommendations.Add("Enslave");
 		unlock10.recommendations.Add("Taser");
 		unlock10.onlyInCharacterCreation = true;
+		if (this.gc.dcContent)
+		{
+			unlock9 = new Unlock("BombMaker", "Item", false, num4, num9, num30);
+			unlock10 = this.AddUnlock(unlock9);
+			unlock10.prerequisites.Add("AmmoProcessor");
+		}
 		GameController.gameController.sessionDataBig.extraUnlocks.Clear();
 		GameController.gameController.sessionDataBig.agentUnlocks.Clear();
 		GameController.gameController.sessionDataBig.homeBaseUnlocks.Clear();

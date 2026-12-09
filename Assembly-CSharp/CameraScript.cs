@@ -1162,22 +1162,22 @@ public class CameraScript : MonoBehaviour
 				{
 					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(position2.x, position2.y, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
 				}
-			}
-			if ((myAgent.inventory.equippedWeapon.itemType == "WeaponThrown" || myAgent.mainGUI.invInterface.thrownItem != null || myAgent.inventory.equippedWeapon.itemType == "WeaponProjectile") && !myAgent.mainGUI.showingTarget)
-			{
-				myAgent.targetImageThrow.tr.position = (position2 + vector2) / 2f;
-				if ((myAgent.isPlayer == 1 && this.targetHome1) || (myAgent.isPlayer == 2 && this.targetHome2) || (myAgent.isPlayer == 3 && this.targetHome3) || (myAgent.isPlayer == 4 && this.targetHome4))
+				if ((myAgent.inventory.equippedWeapon.itemType == "WeaponThrown" || myAgent.mainGUI.invInterface.thrownItem != null || myAgent.inventory.equippedWeapon.itemType == "WeaponProjectile") && !myAgent.mainGUI.showingTarget)
 				{
-					myAgent.targetImageThrow.meshRenderer.enabled = false;
+					myAgent.targetImageThrow.tr.position = (position2 + vector2) / 2f;
+					if ((myAgent.isPlayer == 1 && this.targetHome1) || (myAgent.isPlayer == 2 && this.targetHome2) || (myAgent.isPlayer == 3 && this.targetHome3) || (myAgent.isPlayer == 4 && this.targetHome4))
+					{
+						myAgent.targetImageThrow.meshRenderer.enabled = false;
+					}
+					else
+					{
+						myAgent.targetImageThrow.meshRenderer.enabled = true;
+					}
 				}
 				else
 				{
-					myAgent.targetImageThrow.meshRenderer.enabled = true;
+					myAgent.targetImageThrow.meshRenderer.enabled = false;
 				}
-			}
-			else
-			{
-				myAgent.targetImageThrow.meshRenderer.enabled = false;
 			}
 			if (flag6)
 			{
@@ -1199,6 +1199,29 @@ public class CameraScript : MonoBehaviour
 			myAgent.targetImageThrow.meshRenderer.enabled = false;
 			myAgent.mainGUI.invInterface.HideCursorText();
 			this.followTarget = false;
+		}
+	}
+
+	public void HideQuestSheet()
+	{
+		if (this.gc.playerAgent.mainGUI.openedQuestSheet)
+		{
+			this.gc.playerAgent.mainGUI.HideQuestSheet();
+		}
+		else
+		{
+			if (this.gc.playerAgent2 != null && this.gc.playerAgent2.mainGUI.openedQuestSheet)
+			{
+				this.gc.playerAgent2.mainGUI.HideQuestSheet();
+			}
+			if (this.gc.playerAgent3 != null && this.gc.playerAgent3.mainGUI.openedQuestSheet)
+			{
+				this.gc.playerAgent3.mainGUI.HideQuestSheet();
+			}
+			if (this.gc.playerAgent4 != null && this.gc.playerAgent4.mainGUI.openedQuestSheet)
+			{
+				this.gc.playerAgent4.mainGUI.HideQuestSheet();
+			}
 		}
 	}
 
@@ -1499,6 +1522,7 @@ public class CameraScript : MonoBehaviour
 							this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
 							this.cameraScriptS2.GetComponent<LightingSystem>().enabled = true;
 						}
+						this.HideQuestSheet();
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode)
@@ -1580,6 +1604,7 @@ public class CameraScript : MonoBehaviour
 							this.cameraScriptS3.GetComponent<LightingSystem>().enabled = true;
 							this.cameraScriptS4.GetComponent<LightingSystem>().enabled = true;
 						}
+						this.HideQuestSheet();
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode)
@@ -1675,6 +1700,7 @@ public class CameraScript : MonoBehaviour
 							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 							this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						}
+						this.HideQuestSheet();
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode && !this.gc.cinematic)
@@ -1739,6 +1765,7 @@ public class CameraScript : MonoBehaviour
 							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 							this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						}
+						this.HideQuestSheet();
 						if (this.gc.loadComplete)
 						{
 							if (!this.gc.multiplayerMode && !this.gc.cinematic)
@@ -2013,6 +2040,7 @@ public class CameraScript : MonoBehaviour
 							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 							this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						}
+						this.HideQuestSheet();
 					}
 					if (base.name == "Camera")
 					{

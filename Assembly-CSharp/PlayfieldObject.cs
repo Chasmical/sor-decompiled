@@ -1712,10 +1712,20 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				else if (!agent.dead && !testOnly)
 				{
-					agent.deathMethodItem = component2.cameFromWeapon;
-					agent.deathMethodObject = damagerObject.objectName;
-					agent.deathMethod = damagerObject.objectName;
-					agent.deathKiller = "Nature";
+					if (component2.bulletType == bulletStatus.Water || component2.bulletType == bulletStatus.Water2)
+					{
+						agent.deathMethodItem = component2.cameFromWeapon;
+						agent.deathMethodObject = component2.cameFromWeapon;
+						agent.deathMethod = component2.cameFromWeapon;
+						agent.deathKiller = "Nature";
+					}
+					else
+					{
+						agent.deathMethodItem = component2.cameFromWeapon;
+						agent.deathMethodObject = damagerObject.objectName;
+						agent.deathMethod = damagerObject.objectName;
+						agent.deathKiller = "Nature";
+					}
 				}
 			}
 		}
@@ -2222,6 +2232,10 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				num /= 8f;
 			}
+			if (agent.hasEmployer && agent.employer.statusEffects.hasSpecialAbility("ProtectiveShell") && agent.employer.objectMult.chargingSpecialLunge)
+			{
+				num /= 8f;
+			}
 			if (flag2 && flag6)
 			{
 				if (agent2.statusEffects.hasTrait("MoreDamageWhenHealthLow") && agent2.agentID != agent.agentID)
@@ -2436,7 +2450,7 @@ public class PlayfieldObject : MonoBehaviour
 				}
 				if ((!agent2.invisible || flag11) && flag4)
 				{
-					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit))
+					if ((agent2.isPlayer <= 0 || agent2.localPlayer || damagerObject.isItem || damagerObject.isExplosion) && (!damagerObject.isExplosion || !damagerObject.noAngerOnHit) && !agent.mechEmpty)
 					{
 						agent.justHitByAgent3 = true;
 						agent.relationships.AddRelHate(agent2, Mathf.Clamp(num17, 5, 200));
@@ -2451,7 +2465,7 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			agent.justHitByAgent2 = agent2;
 			agent.lastHitByAgent = agent2;
-			if (!agent2.inhuman && !agent.inhuman)
+			if (!agent2.killerRobot && !agent.killerRobot)
 			{
 				relStatus relCode3 = agent2.relationships.GetRelCode(agent);
 				if (damagerObject.isExplosion)
@@ -3207,7 +3221,7 @@ public class PlayfieldObject : MonoBehaviour
 		else if (this.isBullet)
 		{
 			Bullet bullet = this.playfieldObjectBullet;
-			if (bullet.bulletType == bulletStatus.Normal || bullet.bulletType == bulletStatus.Shotgun || bullet.bulletType == bulletStatus.Revolver || !bullet.particleEffectGetsDeattached)
+			if (bullet.bulletType == bulletStatus.Normal || bullet.bulletType == bulletStatus.Shotgun || bullet.bulletType == bulletStatus.Revolver || bullet.bulletType == bulletStatus.Laser || !bullet.particleEffectGetsDeattached)
 			{
 			}
 			this.rb.Sleep();
@@ -3998,7 +4012,14 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				Debug.LogError("Error finding MouseBox for object: " + this);
 			}
-			component.objectHitbox.enabled = false;
+			if (component.isDoor || component.isWindow)
+			{
+				component.objectMeshRenderer.enabled = false;
+			}
+			else
+			{
+				component.objectHitbox.enabled = false;
+			}
 			if (component.dangerHelper != null && component.dangerHelper.danger != null)
 			{
 				component.dangerHelper.danger.DestroyLate();
@@ -4156,7 +4177,7 @@ public class PlayfieldObject : MonoBehaviour
 	{
 		if (this.objectName != "AmmoDispenser" || this.objectName == "PawnShopMachine" || transactionType == "PortableSellOMatic")
 		{
-			if (myItem.itemType == "WeaponProjectile" && myItem.rechargeAmount == 0)
+			if (myItem.itemType == "WeaponProjectile" && myItem.rechargeAmount == 0 && myItem.rechargeAmountInverse == 0)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.maxAmmo;
 				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
@@ -5350,7 +5371,7 @@ public class PlayfieldObject : MonoBehaviour
 	{
 		if (base.gameObject.activeSelf)
 		{
-			if (this.objectName == "Robot" || this.objectName == "Shopkeeper" || this.objectName == "Bartender" || this.objectName == "DrugDealer")
+			if (this.objectName == "Robot" || this.objectName == "Shopkeeper" || this.objectName == "Bartender" || this.objectName == "DrugDealer" || this.objectName == "MechEmpty")
 			{
 				this.MinimapDisplay();
 			}
@@ -5678,7 +5699,7 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					if (agent.tickEndDamage < 10)
 					{
-						if (agent.inhuman)
+						if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 						{
 							this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent.tr.position, this.tickEndBullet.tr.eulerAngles.z);
 						}
@@ -5689,7 +5710,7 @@ public class PlayfieldObject : MonoBehaviour
 					}
 					else if (agent.tickEndDamage < 15)
 					{
-						if (agent.inhuman)
+						if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 						{
 							this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowMed", agent.tr.position, this.tickEndBullet.tr.eulerAngles.z);
 						}
@@ -5698,7 +5719,7 @@ public class PlayfieldObject : MonoBehaviour
 							this.gc.spawnerMain.SpawnParticleEffect("BloodHitMed", agent.tr.position, this.tickEndBullet.tr.eulerAngles.z);
 						}
 					}
-					else if (agent.inhuman)
+					else if (agent.inhuman || agent.mechFilled || agent.mechEmpty)
 					{
 						this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellowLarge", agent.tr.position, this.tickEndBullet.tr.eulerAngles.z);
 					}

@@ -311,6 +311,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 skinWerewolf;
 
+	public static Color32 skinMech;
+
 	public static Color32 skinAlien;
 
 	public static Color32 skinZombie1;
@@ -405,6 +407,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinCopBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinButlerBot = new Color32(64, 87, 111, byte.MaxValue);
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
+			AgentHitbox.skinMech = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinAlien = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinZombie1 = new Color32(60, 195, 73, byte.MaxValue);
 			AgentHitbox.skinZombie2 = new Color32(40, 159, 51, byte.MaxValue);
@@ -1400,6 +1403,14 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.skinColorChoice = "WerewolfSkin";
 			}
+			else if (agentName == "MechFilled")
+			{
+				this.skinColorChoice = "MechSkin";
+			}
+			else if (agentName == "MechEmpty")
+			{
+				this.skinColorChoice = "MechSkin";
+			}
 			else if (agentName == "Robot")
 			{
 				this.skinColorChoice = "RobotSkin";
@@ -1493,6 +1504,9 @@ public class AgentHitbox : MonoBehaviour
 		case "WerewolfSkin":
 			color = AgentHitbox.skinWerewolf;
 			break;
+		case "MechSkin":
+			color = AgentHitbox.skinMech;
+			break;
 		case "ZombieSkin1":
 			color = AgentHitbox.skinZombie1;
 			break;
@@ -1581,7 +1595,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetUsesNewHead()
 	{
-		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead" || this.hairType == "AlienHead")
+		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead" || this.hairType == "AlienHead" || this.agent.agentName == "MechEmpty")
 		{
 			if (this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead")
 			{
@@ -1640,6 +1654,10 @@ public class AgentHitbox : MonoBehaviour
 				if (this.agent.agentName == "Werewolf")
 				{
 					this.facialHairType = "Beard";
+				}
+				else if (this.agent.agentName == "MechEmpty")
+				{
+					this.facialHairType = "None";
 				}
 				else
 				{
@@ -3604,13 +3622,21 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.justGotUp = true;
 		this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
 		base.StartCoroutine(this.SetAgentSpritePosLate());
-		this.gc.audioHandler.Play(this.agent, "Land");
+		if (!this.agent.stomping)
+		{
+			this.gc.audioHandler.Play(this.agent, "Land");
+		}
 		this.agent.justLanded = true;
 		this.agent.clientRecentlyLandedOnLand = false;
 		this.agent.clientRecentlyLandedOnWater = false;
 		base.StartCoroutine(this.JustLandedFrame());
 		this.agent.SetOverHole(false);
 		this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
+		if (this.agent.localPlayer && this.agent.statusEffects.hasSpecialAbility("Stomp") && this.agent.stomping)
+		{
+			this.agent.statusEffects.Stomp();
+		}
+		this.agent.stomping = false;
 	}
 
 	public void LandedInWater()
@@ -3660,6 +3686,7 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.clientRecentlyLandedOnWater = false;
 		base.StartCoroutine(this.JustLandedFrame());
 		this.agent.movement.SetPhysics(this.agent.movement.curPhysicsType);
+		this.agent.stomping = false;
 	}
 
 	private IEnumerator JustLandedFrame()

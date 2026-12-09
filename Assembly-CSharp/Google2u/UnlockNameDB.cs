@@ -46,7 +46,8 @@ namespace Google2u
 			"D_ReRollLoadouts", "SpeedRun2", "D_SpeedRun2", "SlowDown", "D_SlowDown", "HalfHealth", "D_HalfHealth", "NEEDSTRANSLATION", "Mafia_BQ", "D_Mafia_BQ",
 			"D2_Mafia_BQ", "BQC_Mafia", "HireMafiaElection", "RobotPlayer_BQ", "D_RobotPlayer_BQ", "D2_RobotPlayer_BQ", "BQC_RobotPlayer", "Bouncer_BQ_F", "D_Bouncer_BQ_F", "D2_Bouncer_BQ_F",
 			"BQC_Bouncer_F", "Courier_BQ_F", "D_Courier_BQ_F", "D2_Courier_BQ_F", "BQC_Courier_F", "Guard_BQ_F", "D_Guard_BQ_F", "D2_Guard_BQ_F", "BQC_Guard_F", "Alien_BQ_F",
-			"D_Alien_BQ_F", "D2_Alien_BQ_F", "BQC_Alien_F"
+			"D_Alien_BQ_F", "D2_Alien_BQ_F", "BQC_Alien_F", "Demolitionist_BQ_F", "D_Demolitionist_BQ_F", "D2_Demolitionist_BQ_F", "BQC_Demolitionist_F", "MechPilot_BQ_F", "D_MechPilot_BQ_F", "D2_MechPilot_BQ_F",
+			"BQC_MechPilot_F"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -501,7 +502,15 @@ namespace Google2u
 			Alien_BQ_F,
 			D_Alien_BQ_F,
 			D2_Alien_BQ_F,
-			BQC_Alien_F
+			BQC_Alien_F,
+			Demolitionist_BQ_F,
+			D_Demolitionist_BQ_F,
+			D2_Demolitionist_BQ_F,
+			BQC_Demolitionist_F,
+			MechPilot_BQ_F,
+			D_MechPilot_BQ_F,
+			D2_MechPilot_BQ_F,
+			BQC_MechPilot_F
 		}
 	}
 }

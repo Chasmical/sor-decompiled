@@ -189,7 +189,7 @@ public class BulletHitbox : MonoBehaviour
 						equippedSpecialAbility.invItemCount++;
 					}
 				}
-				if ((agent.copBot || agent.killerRobot || agent.electronic) && (this.gc.serverPlayer || agent.health > 0f))
+				if ((agent.copBot || agent.killerRobot || agent.electronic) && (this.gc.serverPlayer || agent.health > 0f) && !agent.dead)
 				{
 					agent.Damage(this.myBullet, fromClient);
 				}
@@ -249,7 +249,7 @@ public class BulletHitbox : MonoBehaviour
 						equippedSpecialAbility2.invItemCount++;
 					}
 				}
-				if ((agent.copBot || agent.killerRobot || agent.electronic) && (this.gc.serverPlayer || agent.health > 0f))
+				if ((agent.copBot || agent.killerRobot || agent.electronic) && (this.gc.serverPlayer || agent.health > 0f) && !agent.dead)
 				{
 					agent.Damage(this.myBullet, fromClient);
 				}
@@ -618,7 +618,7 @@ public class BulletHitbox : MonoBehaviour
 				}
 			}
 		}
-		else if (this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || this.myBullet.bulletType == bulletStatus.Revolver)
+		else if (this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || this.myBullet.bulletType == bulletStatus.Revolver || this.myBullet.bulletType == bulletStatus.Laser)
 		{
 			if (this.gc.serverPlayer || agent.health > 0f)
 			{
@@ -831,6 +831,14 @@ public class BulletHitbox : MonoBehaviour
 									}
 								}
 								else if (this.myBullet.bulletType == bulletStatus.FreezeRay)
+								{
+									this.myBullet.BulletHitEffect(hitObject);
+									if (flag4)
+									{
+										this.DestroyBullet(hitObject);
+									}
+								}
+								else if (this.myBullet.bulletType == bulletStatus.Laser)
 								{
 									this.myBullet.BulletHitEffect(hitObject);
 									if (flag4)
@@ -1059,7 +1067,7 @@ public class BulletHitbox : MonoBehaviour
 									this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 								}
 							}
-							if ((this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Revolver) && !this.myBullet.fakeDestroyed && !this.myBullet.playedBulletHitEffect)
+							if ((this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Revolver || this.myBullet.bulletType == bulletStatus.Laser) && !this.myBullet.fakeDestroyed && !this.myBullet.playedBulletHitEffect)
 							{
 								this.gc.spawnerMain.SpawnParticleEffect("BulletHit", this.myBullet.tr.position, this.myBullet.tr.eulerAngles.z);
 							}
@@ -1282,7 +1290,7 @@ public class BulletHitbox : MonoBehaviour
 									this.gc.audioHandler.Play(agent3, "BulletHitAgent");
 								}
 							}
-							else if (this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball || this.myBullet.bulletType == bulletStatus.Revolver)
+							else if (this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Water || this.myBullet.bulletType == bulletStatus.Water2 || this.myBullet.bulletType == bulletStatus.FireExtinguisher || this.myBullet.bulletType == bulletStatus.Fireball || this.myBullet.bulletType == bulletStatus.Revolver || this.myBullet.bulletType == bulletStatus.Laser)
 							{
 								if (!this.myBullet.doingFakeHit && !fromClient)
 								{
@@ -1332,9 +1340,9 @@ public class BulletHitbox : MonoBehaviour
 									}
 								}
 							}
-							if ((this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Revolver) && agent3.tickEndDamage == 0 && !this.myBullet.fakeDestroyed && !flag11)
+							if ((this.myBullet.bulletType == bulletStatus.Normal || this.myBullet.bulletType == bulletStatus.Shotgun || this.myBullet.bulletType == bulletStatus.Revolver || this.myBullet.bulletType == bulletStatus.Laser) && agent3.tickEndDamage == 0 && !this.myBullet.fakeDestroyed && !flag11)
 							{
-								if (agent3.inhuman)
+								if (agent3.inhuman || agent3.mechFilled || agent3.mechEmpty)
 								{
 									this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent3.tr.position, this.myBullet.tr.eulerAngles.z);
 								}
@@ -1370,7 +1378,7 @@ public class BulletHitbox : MonoBehaviour
 								{
 									num2 = 0;
 								}
-								else if (this.myBullet.bulletType != bulletStatus.Normal && this.myBullet.bulletType != bulletStatus.Shotgun && this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Fireball && this.myBullet.bulletType != bulletStatus.Revolver)
+								else if (this.myBullet.bulletType != bulletStatus.Normal && this.myBullet.bulletType != bulletStatus.Shotgun && this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Fireball && this.myBullet.bulletType != bulletStatus.Revolver && this.myBullet.bulletType != bulletStatus.Laser)
 								{
 									num2 = 0;
 								}
@@ -1553,7 +1561,7 @@ public class BulletHitbox : MonoBehaviour
 		if (!this.myBullet.fakeDestroyed && ((other.CompareTag("Wall") && this.myBullet.bulletType != bulletStatus.GhostBlaster) || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == bulletStatus.LeafBlower)))
 		{
 			bool flag = true;
-			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front") && this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Revolver)
+			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front") && this.myBullet.bulletType != bulletStatus.Fire && this.myBullet.bulletType != bulletStatus.Revolver && this.myBullet.bulletType != bulletStatus.Laser)
 			{
 				flag = false;
 			}

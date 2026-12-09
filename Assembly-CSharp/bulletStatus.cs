@@ -22,5 +22,6 @@ public enum bulletStatus
 	FireExtinguisher,
 	ResearchGun,
 	Revolver,
-	MindControl
+	MindControl,
+	Laser
 }

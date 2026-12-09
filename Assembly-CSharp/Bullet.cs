@@ -116,6 +116,8 @@ public class Bullet : PlayfieldObject
 
 	private int freezeRayID;
 
+	private int laserID;
+
 	private int zombieSpitID;
 
 	private int mindControlID;
@@ -200,6 +202,7 @@ public class Bullet : PlayfieldObject
 		this.taserBulletID = this.bulletSprite.GetSpriteIdByName("TaserBullet");
 		this.shrinkerID = this.bulletSprite.GetSpriteIdByName("ShrinkerBullet");
 		this.freezeRayID = this.bulletSprite.GetSpriteIdByName("FreezeRayBullet");
+		this.laserID = this.bulletSprite.GetSpriteIdByName("LaserBullet");
 		this.zombieSpitID = this.bulletSprite.GetSpriteIdByName("ZombieSpitBullet");
 		this.mindControlID = this.bulletSprite.GetSpriteIdByName("MindControlBullet");
 	}
@@ -896,6 +899,12 @@ public class Bullet : PlayfieldObject
 			this.damage = 0;
 			this.speed = 17;
 			break;
+		case bulletStatus.Laser:
+			this.bulletSprite.SetSprite(this.laserID);
+			this.meshRenderer.enabled = true;
+			this.damage = 4;
+			this.speed = 20;
+			break;
 		}
 	}
 
@@ -1079,6 +1088,9 @@ public class Bullet : PlayfieldObject
 		case bulletStatus.MindControl:
 			this.movement.MoveForwardAtSpeed(this.speed);
 			break;
+		case bulletStatus.Laser:
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
 		}
 	}
 
@@ -1118,7 +1130,7 @@ public class Bullet : PlayfieldObject
 							{
 								if (this.bulletType != bulletStatus.FireExtinguisher)
 								{
-									if (this.bulletType == bulletStatus.Normal || this.bulletType == bulletStatus.Shotgun || this.bulletType == bulletStatus.Revolver)
+									if (this.bulletType == bulletStatus.Normal || this.bulletType == bulletStatus.Shotgun || this.bulletType == bulletStatus.Revolver || this.bulletType == bulletStatus.Laser)
 									{
 										if (hitObject.CompareTag("ObjectRealSprite"))
 										{
@@ -1212,6 +1224,18 @@ public class Bullet : PlayfieldObject
 									else if (this.bulletType == bulletStatus.FreezeRay)
 									{
 										gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitFreezeRay", this.tr.position, this.tr.eulerAngles.z);
+										if (this.silenced)
+										{
+											this.gc.audioHandler.Play(this, "SilencedBulletHitObject");
+										}
+										else
+										{
+											this.gc.audioHandler.Play(this, "BulletHitWall");
+										}
+									}
+									else if (this.bulletType == bulletStatus.Laser)
+									{
+										gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitLaser", this.tr.position, this.tr.eulerAngles.z);
 										if (this.silenced)
 										{
 											this.gc.audioHandler.Play(this, "SilencedBulletHitObject");

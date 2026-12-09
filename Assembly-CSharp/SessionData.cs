@@ -61,6 +61,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] ownersNotHostile;
 
+	public bool[] bigCollider;
+
 	public bool[] confused;
 
 	public bool[] diminutive;
@@ -314,6 +316,7 @@ public class SessionData : MonoBehaviour
 			this.scary = new bool[30];
 			this.scary2 = new bool[30];
 			this.ownersNotHostile = new bool[30];
+			this.bigCollider = new bool[30];
 			this.feelingLucky = new bool[30];
 			this.feelingUnlucky = new bool[30];
 			this.confused = new bool[30];
@@ -537,8 +540,12 @@ public class SessionData : MonoBehaviour
 					{
 						flag = true;
 					}
-					if (agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel")))
+					if ((agent2 != agent && agent2.employer == agent && !flag && agent2.gameObject.activeSelf && (agent2.canGoBetweenLevels || agent.statusEffects.hasTrait("AgentsFollowToNextLevel"))) || agent2.oma.bodyGuarded)
 					{
+						if (agent2.oma.bodyGuarded && agent2.health <= 0f)
+						{
+							agent2.health = 1f;
+						}
 						agent2.canGoBetweenLevels = true;
 						gameController.sessionData.Store(num, agent2, isLevelEnd);
 						num2++;
@@ -650,6 +657,13 @@ public class SessionData : MonoBehaviour
 		try
 		{
 			this.ownersNotHostile[playerNum] = agent.ownersNotHostile;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.bigCollider[playerNum] = agent.bigCollider;
 		}
 		catch
 		{
@@ -1823,6 +1837,8 @@ public class SessionData : MonoBehaviour
 				myAgent.wontFlee = this.wontFlee[playerNum];
 				myAgent.mustFlee = this.mustFlee[playerNum];
 				myAgent.originalWerewolf = this.originalWerewolf[playerNum];
+				myAgent.ownersNotHostile = this.ownersNotHostile[playerNum];
+				myAgent.bigCollider = this.bigCollider[playerNum];
 			}
 			catch
 			{
@@ -1832,7 +1848,6 @@ public class SessionData : MonoBehaviour
 			myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
 			myAgent.scary = this.scary[playerNum];
 			myAgent.scary2 = this.scary2[playerNum];
-			myAgent.ownersNotHostile = this.ownersNotHostile[playerNum];
 		}
 		catch
 		{
@@ -1879,6 +1894,18 @@ public class SessionData : MonoBehaviour
 			{
 				myAgent.movement.SetPhysics("Normal");
 				myAgent.GetComponent<CircleCollider2D>().sharedMaterial = myAgent.movement.bouncyLightPhysics;
+			}
+		}
+		catch
+		{
+			Debug.LogError("FAILED RETRIEVESTATUSEFFECTS 6.5");
+		}
+		try
+		{
+			if (myAgent.statusEffects.hasTrait("BigCollider"))
+			{
+				myAgent.agentCollider.radius = 0.4f;
+				myAgent.bigCollider = true;
 			}
 		}
 		catch
@@ -2307,7 +2334,20 @@ public class SessionData : MonoBehaviour
 		this.pantsless[i] = false;
 		this.scary[i] = false;
 		this.scary2[i] = false;
-		this.ownersNotHostile[i] = false;
+		try
+		{
+			this.ownersNotHostile[i] = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			this.bigCollider[i] = false;
+		}
+		catch
+		{
+		}
 		this.feelingLucky[i] = false;
 		this.feelingUnlucky[i] = false;
 		this.confused[i] = false;

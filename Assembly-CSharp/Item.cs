@@ -874,9 +874,16 @@ public class Item : PlayfieldObject
 			}
 			if (base.CompareTag("Item"))
 			{
-				if (this.gc.serverPlayer && this.invItem != null && this.invItem.rechargeAmount > 0 && this.invItem.invItemCount > 1)
+				if (this.gc.serverPlayer && this.invItem != null)
 				{
-					this.RechargeItem();
+					if (this.invItem.rechargeAmount > 0 && this.invItem.invItemCount > 1)
+					{
+						this.RechargeItem();
+					}
+					if (this.invItem.rechargeAmountInverse > 0 && this.invItem.invItemCount < this.invItem.rechargeAmountInverse)
+					{
+						this.RechargeItemInverse();
+					}
 				}
 				if (this.invItem.noShadow)
 				{
@@ -1434,7 +1441,7 @@ public class Item : PlayfieldObject
 			{
 				Agent agent5 = (Agent)damagerObject;
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
-				if (agent5.inhuman)
+				if (agent5.inhuman || agent5.mechFilled || agent5.mechEmpty)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent5.tr.position, this.tr.eulerAngles.z);
 					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent5.tr.position, this.tr.eulerAngles.z, false, agent5);
@@ -1453,7 +1460,7 @@ public class Item : PlayfieldObject
 				Agent agent6 = (Agent)damagerObject;
 				this.gc.audioHandler.Play(agent6, "MeleeHitAgentCutSmallClients");
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
-				if (agent6.inhuman)
+				if (agent6.inhuman || agent6.mechFilled || agent6.mechEmpty)
 				{
 					this.gc.spawnerMain.SpawnParticleEffect("BloodHitYellow", agent6.tr.position, this.tr.eulerAngles.z);
 					this.gc.playerAgent.objectMultPlayfield.SpawnParticleEffect("BloodHitYellow", agent6.tr.position, this.tr.eulerAngles.z, false, agent6);
@@ -1662,6 +1669,14 @@ public class Item : PlayfieldObject
 			case "TimeBomb":
 			{
 				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Huge", false, -1, false, true);
+				explosion.agent = this.owner;
+				explosion.realSource = this;
+				this.DestroyMeFromClient();
+				return true;
+			}
+			case "RemoteBomb":
+			{
+				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, -1, false, true);
 				explosion.agent = this.owner;
 				explosion.realSource = this;
 				this.DestroyMeFromClient();
@@ -2224,6 +2239,29 @@ public class Item : PlayfieldObject
 		yield break;
 	}
 
+	public void RechargeItemInverse()
+	{
+		base.StartCoroutine(this.RechargeItemInverse2());
+	}
+
+	private IEnumerator RechargeItemInverse2()
+	{
+		do
+		{
+			if (this.invItem.invItemCount < this.invItem.rechargeAmountInverse)
+			{
+				yield return new WaitForSeconds(1f);
+				if (this.invItem.invItemCount < this.invItem.rechargeAmountInverse && !this.pickingUp && !this.destroyedForReal)
+				{
+					this.gc.mainGUI.invInterface.DirtySlots();
+					this.invItem.invItemCount++;
+				}
+			}
+		}
+		while (this.invItem.invItemCount < this.invItem.rechargeAmountInverse && !this.pickingUp && !this.destroyedForReal);
+		yield break;
+	}
+
 	public void FallInHole(Hole myHole)
 	{
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
@@ -2310,7 +2348,17 @@ public class Item : PlayfieldObject
 				{
 					if (!(itemName == "MonkeyBarrel"))
 					{
-						if (itemName == "TimeBomb")
+						if (!(itemName == "TimeBomb"))
+						{
+							if (itemName == "RemoteBomb")
+							{
+								this.SetCantPickUp(true);
+								this.objectSprite.dangerous = true;
+								this.makeObjectsHaveColliders = true;
+								this.gc.objectModifyEnvironmentList.Add(this);
+							}
+						}
+						else
 						{
 							this.timer = 10f;
 							this.SetCantPickUp(true);

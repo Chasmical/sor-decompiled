@@ -267,6 +267,13 @@ public class LightTemp : MonoBehaviour
 				this.fancyLight.animatedLight = true;
 			}
 			break;
+		case "BulletLaser":
+			this.animator.Play("Bullet");
+			if (flag)
+			{
+				this.fancyLight.animatedLight = true;
+			}
+			break;
 		case "BulletTaser":
 			this.animator.Play("ShotgunBullet");
 			if (flag)

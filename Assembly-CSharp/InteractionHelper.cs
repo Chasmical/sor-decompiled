@@ -39,6 +39,12 @@ public class InteractionHelper : MonoBehaviour
 
 	public float interactingLimbo;
 
+	public List<ObjectReal> doorStuckList = new List<ObjectReal>();
+
+	public ObjectReal doorStuck;
+
+	public float doorStuckDist;
+
 	public List<GameObject> TriggerList = new List<GameObject>();
 
 	public List<GameObject> UpdatedTriggerList = new List<GameObject>();
@@ -60,6 +66,7 @@ public class InteractionHelper : MonoBehaviour
 		this.go = base.gameObject;
 		this.boxCollider2D = base.GetComponent<BoxCollider2D>();
 		this.agent = base.transform.parent.GetComponent<Agent>();
+		this.doorStuckDist = 9999f;
 	}
 
 	public void RevertAllVars()
@@ -83,6 +90,9 @@ public class InteractionHelper : MonoBehaviour
 		this.highestDistanceItem = 1000f;
 		this.closestItem = null;
 		this.doRefresh = false;
+		this.doorStuck = null;
+		this.doorStuckDist = 9999f;
+		this.doorStuckList.Clear();
 	}
 
 	public void EnterRange(GameObject myObject)
@@ -123,6 +133,26 @@ public class InteractionHelper : MonoBehaviour
 			if (flag)
 			{
 				this.TriggerList.Add(myObject);
+				if (this.agent.bigCollider && myObject.CompareTag("ObjectRealSprite"))
+				{
+					try
+					{
+						ObjectReal objectReal = myObject.GetComponent<ObjectSprite>().objectReal;
+						if (objectReal.isDoor || objectReal.isWindow)
+						{
+							float num = Vector2.Distance(this.tr.position, objectReal.tr.position);
+							this.doorStuckList.Add(objectReal);
+							if (num < this.doorStuckDist)
+							{
+								this.doorStuck = objectReal;
+								this.doorStuckDist = num;
+							}
+						}
+					}
+					catch
+					{
+					}
+				}
 			}
 		}
 	}
@@ -639,6 +669,45 @@ public class InteractionHelper : MonoBehaviour
 		else if (myObject.CompareTag("ObjectRealSprite") || myObject.CompareTag("AgentSprite") || myObject.CompareTag("ItemImage"))
 		{
 			this.TriggerList.Remove(myObject);
+			if (this.agent.bigCollider && myObject.CompareTag("ObjectRealSprite"))
+			{
+				try
+				{
+					ObjectReal objectReal = myObject.GetComponent<ObjectSprite>().objectReal;
+					if (objectReal.isDoor || objectReal.isWindow)
+					{
+						this.doorStuckList.Remove(objectReal);
+						if (this.doorStuck == objectReal)
+						{
+							this.doorStuck = null;
+							this.doorStuckDist = 9999f;
+							this.agent.agentCollider.radius = 0.24f;
+							if (this.doorStuckList.Count > 0)
+							{
+								float num = 9999f;
+								ObjectReal objectReal2 = null;
+								for (int i = 0; i < this.doorStuckList.Count; i++)
+								{
+									float num2 = Vector2.Distance(this.tr.position, this.doorStuckList[i].tr.position);
+									if (num2 < num)
+									{
+										objectReal2 = this.doorStuckList[i];
+										num = num2;
+									}
+								}
+								if (objectReal2 != null)
+								{
+									this.doorStuck = objectReal2;
+									this.doorStuckDist = num;
+								}
+							}
+						}
+					}
+				}
+				catch
+				{
+				}
+			}
 			try
 			{
 				myObject.GetComponent<ObjectSprite>().SetHighlight("Off", this.agent);
@@ -1085,6 +1154,64 @@ public class InteractionHelper : MonoBehaviour
 				if (this.interactionObject != null)
 				{
 				}
+			}
+		}
+	}
+
+	private void FixedUpdate()
+	{
+		if (this.agent.bigCollider && this.doorStuck != null && this.agent.agentSpriteTransform.localScale.x <= 1f)
+		{
+			this.doorStuckDist = Vector2.Distance(this.tr.position, this.doorStuck.tr.position);
+			bool flag = true;
+			if (this.doorStuck.isDoor)
+			{
+				if (!this.doorStuck.GetComponent<Door>().open && !this.doorStuck.destroyed)
+				{
+					flag = false;
+				}
+			}
+			else if (this.doorStuck.isWindow && !this.doorStuck.destroyed)
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				if (this.doorStuck.direction == "N" || this.doorStuck.direction == "S")
+				{
+					Vector3 vector = new Vector3(this.doorStuck.tr.position.x + 0.64f, this.doorStuck.tr.position.y, this.doorStuck.tr.position.z);
+					Vector3 vector2 = new Vector3(this.doorStuck.tr.position.x - 0.64f, this.doorStuck.tr.position.y, this.doorStuck.tr.position.z);
+					if (!this.gc.tileInfo.IsOverlapping(vector, "Wall") || !this.gc.tileInfo.IsOverlapping(vector2, "Wall"))
+					{
+						flag = false;
+					}
+				}
+				else
+				{
+					Vector3 vector3 = new Vector3(this.doorStuck.tr.position.x, this.doorStuck.tr.position.y + 0.64f, this.doorStuck.tr.position.z);
+					Vector3 vector4 = new Vector3(this.doorStuck.tr.position.x, this.doorStuck.tr.position.y - 0.64f, this.doorStuck.tr.position.z);
+					if (!this.gc.tileInfo.IsOverlapping(vector3, "Wall") || !this.gc.tileInfo.IsOverlapping(vector4, "Wall"))
+					{
+						flag = false;
+					}
+				}
+			}
+			if (flag)
+			{
+				float num = 0.5f;
+				float num2 = 0.5f;
+				if (this.doorStuckDist <= num && this.agent.agentCollider.radius == 0.24f)
+				{
+					this.agent.agentCollider.radius = num2;
+				}
+				else if (this.doorStuckDist > num && this.agent.agentCollider.radius == num2)
+				{
+					this.agent.agentCollider.radius = 0.24f;
+				}
+			}
+			else if (this.agent.agentCollider.radius != 0.24f)
+			{
+				this.agent.agentCollider.radius = 0.24f;
 			}
 		}
 	}

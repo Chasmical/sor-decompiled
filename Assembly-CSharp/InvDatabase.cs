@@ -75,6 +75,8 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem fist;
 
+	public InvItem mechWeapon;
+
 	public InvInterface invInterface;
 
 	public InvItem lastEquippedWeapon;
@@ -98,6 +100,8 @@ public class InvDatabase : MonoBehaviour
 	public bool dontPlayPickupSound2;
 
 	public bool justEquippedSlaveHelmet;
+
+	private Coroutine rechargeItemInverseCoroutine;
 
 	public bool cycledWeapon;
 
@@ -730,15 +734,15 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != null && this.agent.extraVarString != "Randomized")
+			if (this.agent.extraVarString != string.Empty && this.agent.extraVarString != null && this.agent.extraVarString != "Randomized" && this.agent.extraVarString != "None")
 			{
 				this.AddItemReal(this.agent.extraVarString);
 			}
-			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != null && this.agent.extraVarString2 != "Randomized")
+			if (this.agent.extraVarString2 != string.Empty && this.agent.extraVarString2 != null && this.agent.extraVarString2 != "Randomized" && this.agent.extraVarString2 != "None")
 			{
 				this.AddItemReal(this.agent.extraVarString2);
 			}
-			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != null && this.agent.extraVarString3 != "Randomized")
+			if (this.agent.extraVarString3 != string.Empty && this.agent.extraVarString3 != null && this.agent.extraVarString3 != "Randomized" && this.agent.extraVarString3 != "None")
 			{
 				this.AddItemReal(this.agent.extraVarString3);
 			}
@@ -1486,6 +1490,8 @@ public class InvDatabase : MonoBehaviour
 				switch (originalItem)
 				{
 				case "MachineGun":
+					return "Sword";
+				case "LaserGun":
 					return "Sword";
 				case "Pistol":
 					return "BaseballBat";
@@ -2396,6 +2402,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.RechargeItem(item, false);
 		}
+		if (item.rechargeAmountInverse > 0 && item.invItemCount < item.rechargeAmountInverse)
+		{
+			this.RechargeItemInverse(item, false);
+		}
 		item.itemNetID = itemNetID;
 		if (flag2 && this.agent != null && this.gc.multiplayerMode)
 		{
@@ -3237,6 +3247,45 @@ public class InvDatabase : MonoBehaviour
 		yield break;
 	}
 
+	public void RechargeItemInverse(InvItem myItem, bool restartCount)
+	{
+		if (this.rechargeItemInverseCoroutine != null)
+		{
+			base.StopCoroutine(this.rechargeItemInverseCoroutine);
+			this.rechargeItemInverseCoroutine = null;
+			myItem.rechargingItem = false;
+		}
+		if (!myItem.rechargingItem)
+		{
+			myItem.rechargingItem = true;
+			if (restartCount)
+			{
+				myItem.invItemCount = myItem.rechargeAmount;
+			}
+			this.rechargeItemInverseCoroutine = base.StartCoroutine(this.RechargeItemInverse2(myItem));
+		}
+	}
+
+	private IEnumerator RechargeItemInverse2(InvItem myItem)
+	{
+		yield return new WaitForSeconds(2f);
+		do
+		{
+			if (myItem.invItemCount < myItem.rechargeAmountInverse)
+			{
+				yield return new WaitForSeconds(0.25f);
+				if (!this.agent.dead && !this.agent.FellInHole() && !this.agent.teleporting && !this.agent.KnockedOut() && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount < myItem.rechargeAmountInverse && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
+				{
+					this.gc.mainGUI.invInterface.DirtySlots();
+					myItem.invItemCount++;
+				}
+			}
+		}
+		while (myItem.invItemCount < myItem.rechargeAmountInverse && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem));
+		myItem.rechargingItem = false;
+		yield break;
+	}
+
 	public void RechargeItemsFully()
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
@@ -3890,7 +3939,7 @@ public class InvDatabase : MonoBehaviour
 					flag = false;
 				}
 			}
-			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats && !this.dontPlayPickupSound)
 			{
 				this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 			}
@@ -3915,7 +3964,7 @@ public class InvDatabase : MonoBehaviour
 						flag2 = false;
 					}
 				}
-				if (flag2 && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+				if (flag2 && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats && !this.dontPlayPickupSound)
 				{
 					this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 				}
@@ -4154,7 +4203,7 @@ public class InvDatabase : MonoBehaviour
 					flag = false;
 				}
 			}
-			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats)
+			if (flag && this.gc.loadComplete && sfx && this.agent.timeSinceSpawn > 1f && !this.agent.currentlySettingUpStats && !this.dontPlayPickupSound)
 			{
 				this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 			}
@@ -4847,7 +4896,34 @@ public class InvDatabase : MonoBehaviour
 		List<InvItem> list = new List<InvItem>();
 		foreach (InvItem invItem in this.InvItemList)
 		{
-			if (this.agent.statusEffects.hasTrait("BloodRestoresHealth"))
+			if (this.agent.statusEffects.hasTrait("OilRestoresHealth"))
+			{
+				if (invItem.invItemName == "OilContainer")
+				{
+					int num = (int)(this.agent.healthMax - this.agent.health);
+					int num2 = (int)this.agent.health;
+					int invItemCount = invItem.invItemCount;
+					if (num > 0)
+					{
+						if (invItemCount > 0)
+						{
+							if (num >= invItemCount)
+							{
+								this.agent.statusEffects.ChangeHealth((float)invItemCount);
+								invItem.invItemCount = 0;
+							}
+							else if (num < invItemCount)
+							{
+								this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
+								invItem.invItemCount -= num;
+							}
+							this.gc.audioHandler.Play(this.agent, "OilChangeHealth");
+						}
+					}
+					return;
+				}
+			}
+			else if (this.agent.statusEffects.hasTrait("BloodRestoresHealth"))
 			{
 				if (invItem.invItemName == "BloodBag")
 				{
@@ -4861,8 +4937,8 @@ public class InvDatabase : MonoBehaviour
 		}
 		InvItem invItem2 = null;
 		InvItem invItem3 = null;
-		int num = 0;
-		int num2 = 9999;
+		int num3 = 0;
+		int num4 = 9999;
 		if (this.agent.health != this.agent.healthMax)
 		{
 			bool flag = false;
@@ -4874,20 +4950,20 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (!invItem4.Categories.Contains("Alcohol"))
 						{
-							int num3 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
+							int num5 = invItem4.itemFunctions.DetermineHealthChange(invItem4, this.agent);
 							flag = true;
-							if (this.agent.health <= this.agent.healthMax - (float)num3)
+							if (this.agent.health <= this.agent.healthMax - (float)num5)
 							{
-								if (num3 > num)
+								if (num5 > num3)
 								{
 									invItem2 = invItem4;
-									num = num3;
+									num3 = num5;
 								}
 							}
-							else if (num3 < num2)
+							else if (num5 < num4)
 							{
 								invItem3 = invItem4;
-								num2 = num3;
+								num4 = num5;
 							}
 						}
 					}
@@ -4898,12 +4974,12 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (!invItem5.Categories.Contains("Alcohol"))
 						{
-							int num4 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
+							int num6 = invItem5.itemFunctions.DetermineHealthChange(invItem5, this.agent);
 							flag = true;
-							if (this.agent.health <= this.agent.healthMax - (float)num4 && num4 > num)
+							if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num3)
 							{
 								invItem2 = invItem5;
-								num = num4;
+								num3 = num6;
 							}
 						}
 					}
@@ -4915,9 +4991,9 @@ public class InvDatabase : MonoBehaviour
 				{
 					foreach (InvItem invItem6 in list)
 					{
-						int num5 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
+						int num7 = invItem6.itemFunctions.DetermineHealthChange(invItem6, this.agent);
 						bool flag2 = false;
-						if (num == num5 && num != 0)
+						if (num3 == num7 && num3 != 0)
 						{
 							if (invItem6.Categories.Contains("Alcohol"))
 							{
@@ -4926,23 +5002,23 @@ public class InvDatabase : MonoBehaviour
 							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
 							{
 								invItem2 = null;
-								num = 0;
+								num3 = 0;
 							}
 						}
 						if (!flag2)
 						{
-							if (this.agent.health <= this.agent.healthMax - (float)num5)
+							if (this.agent.health <= this.agent.healthMax - (float)num7)
 							{
-								if (num5 > num)
+								if (num7 > num3)
 								{
 									invItem2 = invItem6;
-									num = num5;
+									num3 = num7;
 								}
 							}
-							else if (num5 < num2)
+							else if (num7 < num4)
 							{
 								invItem3 = invItem6;
-								num2 = num5;
+								num4 = num7;
 							}
 						}
 					}
@@ -4951,9 +5027,9 @@ public class InvDatabase : MonoBehaviour
 				{
 					foreach (InvItem invItem7 in list)
 					{
-						int num6 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
+						int num8 = invItem7.itemFunctions.DetermineHealthChange(invItem7, this.agent);
 						bool flag3 = false;
-						if (num == num6 && num != 0)
+						if (num3 == num8 && num3 != 0)
 						{
 							if (invItem7.Categories.Contains("Alcohol"))
 							{
@@ -4962,15 +5038,15 @@ public class InvDatabase : MonoBehaviour
 							if (invItem2 != null && invItem2.Categories.Contains("Alcohol"))
 							{
 								invItem2 = null;
-								num = 0;
+								num3 = 0;
 							}
 						}
 						if (!flag3)
 						{
-							if (this.agent.health <= this.agent.healthMax - (float)num6 && num6 > num)
+							if (this.agent.health <= this.agent.healthMax - (float)num8 && num8 > num3)
 							{
 								invItem2 = invItem7;
-								num = num6;
+								num3 = num8;
 							}
 						}
 					}
@@ -5056,6 +5132,27 @@ public class InvDatabase : MonoBehaviour
 				if (invItem != null && invItem.invItemCount >= 500)
 				{
 					this.gc.unlocks.DoUnlock("Businessman", "Agent");
+				}
+			}
+		}
+	}
+
+	public void SwitchOilContainer()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			InvItem invItem = this.InvItemList[i];
+			if (invItem.invItemName == "OilContainer")
+			{
+				if (this.agent.mechFilled)
+				{
+					invItem.isWeapon = false;
+					invItem.Categories.Add("Usable");
+				}
+				else
+				{
+					invItem.isWeapon = true;
+					invItem.Categories.Remove("Usable");
 				}
 			}
 		}
@@ -5649,6 +5746,10 @@ public class InvDatabase : MonoBehaviour
 		if (invItem.rechargeAmount > 0 && invItem.invItemCount > 1)
 		{
 			this.RechargeItem(invItem, false);
+		}
+		if (invItem.rechargeAmountInverse > 0 && invItem.invItemCount < invItem.rechargeAmountInverse)
+		{
+			this.RechargeItemInverse(invItem, false);
 		}
 		if (this.agent != null && !flag3 && this.gc.multiplayerMode)
 		{

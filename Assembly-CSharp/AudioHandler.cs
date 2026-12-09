@@ -458,6 +458,13 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("ExplodeWarp", this.audioClipRealList[371]);
 			this.audioClipDic.Add("ExplodeMonkeyBarrel", this.audioClipRealList[372]);
 			this.audioClipDic.Add("UseExplosiveStimulator", this.audioClipRealList[373]);
+			this.audioClipDic.Add("MindControlFire", this.audioClipRealList[374]);
+			this.audioClipDic.Add("ExplodeMindControl", this.audioClipRealList[375]);
+			this.audioClipDic.Add("EnterMech", this.audioClipRealList[376]);
+			this.audioClipDic.Add("ExitMech", this.audioClipRealList[377]);
+			this.audioClipDic.Add("UseDeliveryApp", this.audioClipRealList[378]);
+			this.audioClipDic.Add("Stomp", this.audioClipRealList[379]);
+			this.audioClipDic.Add("LaserGunFire", this.audioClipRealList[380]);
 		}
 		else
 		{
@@ -828,6 +835,13 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("ExplodeWarp"));
 			base.StartCoroutine(this.LoadFile("ExplodeMonkeyBarrel"));
 			base.StartCoroutine(this.LoadFile("UseExplosiveStimulator"));
+			base.StartCoroutine(this.LoadFile("MindControlFire"));
+			base.StartCoroutine(this.LoadFile("ExplodeMindControl"));
+			base.StartCoroutine(this.LoadFile("EnterMech"));
+			base.StartCoroutine(this.LoadFile("ExitMech"));
+			base.StartCoroutine(this.LoadFile("UseDeliveryApp"));
+			base.StartCoroutine(this.LoadFile("Stomp"));
+			base.StartCoroutine(this.LoadFile("LaserGunFire"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -2116,6 +2130,11 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
 				flag2 = true;
 				break;
+			case "LaserGunFire":
+				num = global::UnityEngine.Random.Range(0.9f, 1f);
+				num2 = global::UnityEngine.Random.Range(0.9f, 1f);
+				flag2 = true;
+				break;
 			case "Pistol1":
 				num = global::UnityEngine.Random.Range(0.85f, 1f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
@@ -2184,7 +2203,6 @@ public class AudioHandler : MonoBehaviour
 				flag2 = true;
 				break;
 			case "MindControlFire":
-				text = "ZombieSpitFire";
 				flag2 = true;
 				break;
 			case "ChainsawSwing":
@@ -2283,9 +2301,6 @@ public class AudioHandler : MonoBehaviour
 				num4 = 100;
 				break;
 			case "ExplodeEMP":
-				text = "ExplosionEMP";
-				break;
-			case "ExplodeMindControl":
 				text = "ExplosionEMP";
 				break;
 			case "ExplodeGiant":
@@ -2634,6 +2649,11 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag9 = true;
 				break;
+			case "UseDeliveryApp":
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
 			case "UseDrink":
 				flag2 = true;
 				flag4 = true;
@@ -2651,6 +2671,12 @@ public class AudioHandler : MonoBehaviour
 				flag9 = true;
 				break;
 			case "UseFood":
+				flag2 = true;
+				flag4 = true;
+				flag9 = true;
+				break;
+			case "OilChangeHealth":
+				text = "PourOil";
 				flag2 = true;
 				flag4 = true;
 				flag9 = true;

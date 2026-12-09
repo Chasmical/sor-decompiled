@@ -155,6 +155,18 @@ public class ExitPoint : ObjectReal
 							myAgent.objectMult.SpecialAbility("DepossessStart", null);
 						}
 					}
+					if (myAgent.agentName == "MechFilled")
+					{
+						if (this.gc.serverPlayer)
+						{
+							myAgent.statusEffects.MechTransformBackStart(false);
+							myAgent.objectMult.SpecialAbility("MechTransformBack", null);
+						}
+						else
+						{
+							myAgent.objectMult.SpecialAbility("MechTransformBackStartExit", null);
+						}
+					}
 					myAgent.mainGUI.HideEverything();
 					myAgent.statusEffects.RechargeSpecialAbilityImmediate();
 					myAgent.statusEffects.RemoveAllStatusEffectsNotBetweenLevels();

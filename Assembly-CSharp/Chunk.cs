@@ -87,6 +87,8 @@ public class Chunk : MonoBehaviour
 
 	public List<SpawnerBasic> patrolPointList;
 
+	public List<SaveCharacterData> customCharacterList;
+
 	private void Start()
 	{
 	}

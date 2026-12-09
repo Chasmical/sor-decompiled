@@ -858,11 +858,14 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.questItemsGiven.Clear();
 		this.gc.quests.questRetrieveItemsGiven.Clear();
 		this.gc.quests.levelQuestTypes.Clear();
+		this.gc.quests.triedBigQuestChunks.Clear();
 		this.gc.quests.settingUpQuests = false;
 		this.gc.quests.questTriesMain = 0;
 		this.gc.quests.numQuests = 0;
 		this.gc.quests.floorComplete = false;
 		this.gc.quests.secretWerewolfAssigned = false;
+		this.gc.quests.guardTargetAssigned = false;
+		this.gc.quests.numGuardSequence = 0;
 		this.gc.quests.createdAssassinTargets = false;
 		this.gc.quests.questTriesTotal = 4;
 		this.gc.quests.totalQuests = 4;
@@ -1198,7 +1201,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_3296;
+					goto IL_32CD;
 				}
 			}
 			try
@@ -1222,7 +1225,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_3296:
+			IL_32CD:
 			if (this.gc.fourPlayerMode)
 			{
 				try

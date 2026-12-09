@@ -14,5 +14,7 @@ public class ChunkData
 
 	public List<SpawnerBasic> spawnerList = new List<SpawnerBasic>();
 
+	public List<SaveCharacterData> customCharacterList = new List<SaveCharacterData>();
+
 	public bool userCreated;
 }

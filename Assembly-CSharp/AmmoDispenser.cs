@@ -118,7 +118,7 @@ public class AmmoDispenser : ObjectReal
 					break;
 				}
 			}
-			if (flag)
+			if (flag || this.interactingAgent.mechFilled || (this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3))
 			{
 				base.ShowObjectButtons();
 			}
@@ -175,6 +175,21 @@ public class AmmoDispenser : ObjectReal
 		else
 		{
 			this.buttons.Add("RefillGun");
+			this.buttonPrices.Add(0);
+			if (this.interactingAgent.mechFilled)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "OilContainer";
+				invItem.invItemCount = 1;
+				invItem.ItemSetup(false);
+				float num = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
+				int num2 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999);
+				if (num2 > 0)
+				{
+					this.buttons.Add("GiveMechOil");
+					this.buttonPrices.Add(num2);
+				}
+			}
 		}
 	}
 
@@ -186,6 +201,12 @@ public class AmmoDispenser : ObjectReal
 			if (buttonText == "RefillGun")
 			{
 				base.ShowUseOn("RefillGun");
+				return;
+			}
+			if (buttonText == "GiveMechOil")
+			{
+				this.GiveMechOil();
+				base.StopInteraction();
 				return;
 			}
 			if (buttonText == "ReduceAmmoPrices")
@@ -277,6 +298,8 @@ public class AmmoDispenser : ObjectReal
 						item.invItemCount = item.maxAmmo;
 					}
 					base.moneySuccess(this.interactingAgent.inventory.money.invItemCount);
+					this.interactingAgent.SayDialogue("AmmoDispenserFilled");
+					base.PlayAnim("MachineOperate", this.interactingAgent);
 				}
 				else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)((float)item.itemValue - num), "AmmoDispenser"), 0, 9999)))
 				{
@@ -299,6 +322,37 @@ public class AmmoDispenser : ObjectReal
 	public override bool CollectedPart()
 	{
 		return this.collectedPart;
+	}
+
+	public void GiveMechOil()
+	{
+		InvItem invItem = new InvItem();
+		invItem.invItemName = "OilContainer";
+		invItem.invItemCount = 1;
+		invItem.ItemSetup(false);
+		float num = this.interactingAgent.health / (float)invItem.initCount * (float)invItem.itemValue;
+		int num2 = Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999);
+		int num3 = Mathf.Clamp(base.determineMoneyCost(invItem.itemValue, "AmmoDispenser"), 0, 9999);
+		int num4 = (int)Mathf.Ceil((float)num3 / (float)invItem.maxAmmo);
+		if (this.interactingAgent.health == this.interactingAgent.healthMax)
+		{
+			this.interactingAgent.SayDialogue("AmmoDispenserFull");
+			this.gc.audioHandler.Play(this, "CantDo");
+		}
+		else if (this.interactingAgent.inventory.money.invItemCount < num2 && this.interactingAgent.inventory.money.invItemCount >= num4)
+		{
+			float num5 = (float)this.interactingAgent.inventory.money.invItemCount / (float)num3;
+			this.interactingAgent.statusEffects.ChangeHealth((float)((int)(num5 * (float)invItem.initCount)));
+			base.moneySuccess(this.interactingAgent.inventory.money.invItemCount);
+			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+		}
+		else if (base.moneySuccess(Mathf.Clamp(base.determineMoneyCost((int)(this.interactingAgent.healthMax / (float)invItem.initCount * (float)invItem.itemValue - num), "AmmoDispenser"), 0, 9999)))
+		{
+			this.interactingAgent.statusEffects.ChangeHealth(this.interactingAgent.healthMax);
+			this.interactingAgent.SayDialogue("AmmoDispenserFilled");
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

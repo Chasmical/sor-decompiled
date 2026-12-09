@@ -186,6 +186,8 @@ public class InvItem : IComparable<InvItem>
 
 	public int rechargeAmount;
 
+	public int rechargeAmountInverse;
+
 	public int treasureVal;
 
 	public bool canHaveExtraAmmo;
@@ -1097,6 +1099,12 @@ public class InvItem : IComparable<InvItem>
 		case "Lunge":
 			this.LoadItemSprite("Lunge");
 			break;
+		case "MechTransform":
+			this.LoadItemSprite("Possess");
+			this.lowCountThreshold = 100;
+			this.initCount = 0;
+			this.stackable = true;
+			break;
 		case "MindControl":
 			this.LoadItemSprite("MindControl");
 			break;
@@ -1117,6 +1125,9 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 50;
 			this.lowCountThreshold = 15;
 			this.stackable = true;
+			break;
+		case "Stomp":
+			this.LoadItemSprite("Stomp");
 			break;
 		case "Toss":
 			this.LoadItemSprite("Toss");
@@ -1390,6 +1401,40 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
+			break;
+		case "BombMaker":
+			this.LoadItemSprite("BombMaker");
+			this.itemType = "Combine";
+			this.Categories.Add("Technology");
+			this.Categories.Add("GunAccessory");
+			this.Categories.Add("Guns");
+			this.hierarchy = 0f;
+			this.itemValue = 4;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.notInLoadoutMachine = true;
+			this.hasCharges = true;
+			this.stackable = true;
+			this.initCount = 0;
+			this.rewardCount = 20;
+			this.cantDropSpecificCharacter = "Demolitionist";
+			this.characterExclusiveSpecificCharacter = "Demolitionist";
+			break;
+		case "BombTrigger":
+			this.LoadItemSprite("BombTrigger");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.hierarchy = 0f;
+			this.itemValue = 0;
+			this.initCount = 1;
+			this.rewardCount = 2;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 0;
+			this.goesInToolbar = true;
+			this.cantDropSpecificCharacter = "Demolitionist";
+			this.characterExclusiveSpecificCharacter = "Demolitionist";
 			break;
 		case "Boombox":
 			this.LoadItemSprite("Boombox");
@@ -2057,6 +2102,20 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 2;
 			break;
+		case "RemoteBomb":
+			this.LoadItemSprite("RemoteBomb");
+			this.itemType = "Tool";
+			this.Categories.Add("Technology");
+			this.Categories.Add("Usable");
+			this.itemValue = 100;
+			this.initCount = 1;
+			this.rewardCount = 1;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 2;
+			this.incendiaryDamage = true;
+			this.goesInToolbar = true;
+			break;
 		case "RemoteControl":
 			this.LoadItemSprite("RemoteControl");
 			this.itemType = "Tool";
@@ -2530,6 +2589,25 @@ public class InvItem : IComparable<InvItem>
 			this.thiefCantSteal = true;
 			this.throwDamage = 0;
 			break;
+		case "LaserGun":
+			this.LoadItemSprite("LaserGun");
+			this.itemType = "WeaponProjectile";
+			this.weaponCode = weaponType.WeaponProjectile;
+			this.Categories.Add("Weapons");
+			this.isWeapon = true;
+			this.rapidFire = true;
+			this.hierarchy = 22f;
+			this.itemValue = 110;
+			this.initCount = 15;
+			this.initCountAI = 15;
+			this.stackable = true;
+			this.throwDamage = 0;
+			this.shadowOffset = 2;
+			this.gunKnockback = 15;
+			this.rechargeAmountInverse = this.initCount;
+			this.cantDropSpecificCharacter = "MechFilled";
+			this.characterExclusiveSpecificCharacter = "MechFilled";
+			break;
 		case "LeafBlower":
 			this.LoadItemSprite("LeafBlower");
 			this.itemType = "WeaponProjectile";
@@ -2583,6 +2661,8 @@ public class InvItem : IComparable<InvItem>
 			this.dontSelectNPC = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
+			this.cantDropSpecificCharacter = "MechFilled";
+			this.characterExclusiveSpecificCharacter = "MechFilled";
 			break;
 		case "Pistol":
 			this.LoadItemSprite("Pistol");

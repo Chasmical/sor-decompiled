@@ -1210,7 +1210,7 @@ public class Relationships : MonoBehaviour
 							this.gc.tileInfo.DirtyWalls();
 							relationship.secretHate = false;
 						}
-						if ((newRel == "Hateful" || newRel == "Annoyed") && this.agent.interactingAgent == otherAgent && !otherAgent.interactionHelper.interactingFar)
+						if ((newRel == "Hateful" || newRel == "Annoyed") && this.agent.interactingAgent == otherAgent && !otherAgent.interactionHelper.interactingFar && !this.agent.hasGettingArrestedByAgent && !this.agent.hasGettingBitByAgent)
 						{
 							this.agent.StopInteraction();
 						}
@@ -3515,7 +3515,7 @@ public class Relationships : MonoBehaviour
 					{
 						flag = agent.dead;
 					}
-					if ((agent.brain.active || agent.isPlayer > 0) && this.agent.agentID != agent.agentID && !flag && !agent.ghost && !agent.objectAgent && (!inBattle || agent.mostRecentGoalCode == goalType.Battle || agent.isPlayer > 0) && this.agent.prisoner == agent.prisoner && this.agent.curPosX > agent.curPosX - 10f && this.agent.curPosX < agent.curPosX + 10f && this.agent.curPosY > agent.curPosY - 10f && this.agent.curPosY < agent.curPosY + 10f)
+					if ((agent.brain.active || agent.isPlayer > 0) && this.agent.agentID != agent.agentID && !flag && !agent.ghost && !agent.objectAgent && (!inBattle || agent.mostRecentGoalCode == goalType.Battle || agent.oma.bodyGuarded || agent.isPlayer > 0) && this.agent.prisoner == agent.prisoner && this.agent.curPosX > agent.curPosX - 10f && this.agent.curPosX < agent.curPosX + 10f && this.agent.curPosY > agent.curPosY - 10f && this.agent.curPosY < agent.curPosY + 10f)
 					{
 						if (agent.isPlayer != 0)
 						{
@@ -3928,7 +3928,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag2 = true;
 			}
-			if (flag2 && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) <= this.agent.LOSRange / otherAgent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(otherAgent) && this.agent.movement.InVisionBoundsPos(myPosition) && this.agent.movement.HasLOSObjectNormal(otherAgent))
+			if (!flag2 && Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) <= this.agent.LOSRange / otherAgent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(otherAgent) && this.agent.movement.InVisionBoundsPos(myPosition) && this.agent.movement.HasLOSObjectNormal(otherAgent))
 			{
 				flag = true;
 			}
@@ -4672,8 +4672,11 @@ public class Relationships : MonoBehaviour
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.SetRel(myPlayer, "Submissive");
-			base.StartCoroutine(this.joinPartyDelay(myPlayer, string.Empty));
+			if (this.agent.isPlayer == 0)
+			{
+				this.SetRel(myPlayer, "Submissive");
+				base.StartCoroutine(this.joinPartyDelay(myPlayer, string.Empty));
+			}
 		}
 		else
 		{

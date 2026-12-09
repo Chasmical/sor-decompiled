@@ -80,7 +80,15 @@ public class GoalInvestigate : Goal
 		}
 		if (this.agent.investigation == 2 && (Vector2.Distance(this.agent.tr.position, this.searchPosition) <= 0.64f || this.searchPosition == Vector3.zero) && this.numSearches > 0)
 		{
-			Vector3 vector = this.gc.tileInfo.FindWanderLocation(this.agent, false, this.investigatePosition);
+			Vector3 vector;
+			if (this.agent.guardSequence)
+			{
+				vector = this.gc.tileInfo.FindWanderLocation(this.agent, false, true);
+			}
+			else
+			{
+				vector = this.gc.tileInfo.FindWanderLocation(this.agent, false, this.investigatePosition);
+			}
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = vector;
 			this.brain.AddSubgoal(this, goalPathTo);
@@ -88,7 +96,10 @@ public class GoalInvestigate : Goal
 			goalPause.pauseTime = global::UnityEngine.Random.Range(0.5f, 0.8f);
 			this.brain.AddSubgoal(this, goalPause);
 			this.searchPosition = vector;
-			this.numSearches--;
+			if (!this.agent.guardSequence)
+			{
+				this.numSearches--;
+			}
 			this.onSearch = true;
 		}
 		else if ((this.agent.investigation == 2 && this.numSearches == 0) || this.agent.investigation == 5 || this.agent.investigation == 6)
@@ -110,7 +121,7 @@ public class GoalInvestigate : Goal
 				this.brain.AddSubgoal(this, goalPathTo2);
 			}
 		}
-		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && this.agent.relationships.GetRelationship(this.agent.investigationTarget).HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
+		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && !this.agent.guardSequence && this.agent.relationships.GetRelationship(this.agent.investigationTarget).HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
 		{
 			this.brain.TerminateSubgoalType(this, "PathTo");
 			this.brain.RemoveSubgoalType(this, "PathTo");

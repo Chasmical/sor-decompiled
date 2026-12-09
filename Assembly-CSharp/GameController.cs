@@ -97,9 +97,9 @@ public class GameController : MonoBehaviour
 
 	public bool usingGog;
 
-	public bool allowLevelEditor;
-
 	public bool dcContent;
+
+	public bool dcContentReady;
 
 	public int __________________;
 
@@ -150,6 +150,8 @@ public class GameController : MonoBehaviour
 	public bool allChunks;
 
 	public bool activePooling;
+
+	public bool allowLevelEditor;
 
 	public bool usingMyDocuments;
 
@@ -1862,6 +1864,7 @@ public class GameController : MonoBehaviour
 		bool flag = false;
 		if (!this.consoleVersion)
 		{
+			this.allowLevelEditor = true;
 			string[] commandLineArgs = Environment.GetCommandLineArgs();
 			if (!this.sessionDataBig.didInitialInvite)
 			{
@@ -1939,10 +1942,6 @@ public class GameController : MonoBehaviour
 					catch
 					{
 					}
-				}
-				if (commandLineArgs[j].Contains("leveleditor"))
-				{
-					this.allowLevelEditor = true;
 				}
 			}
 		}

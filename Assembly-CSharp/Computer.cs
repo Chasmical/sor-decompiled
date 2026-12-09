@@ -1010,7 +1010,7 @@ public class Computer : ObjectReal
 
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
-		return myItem.canBeUsedOnComputer;
+		return myItem.canBeUsedOnComputer && base.functional;
 	}
 
 	public void AnimationSequence()

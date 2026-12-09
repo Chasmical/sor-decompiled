@@ -43,7 +43,8 @@ namespace Google2u
 			"TranqDartsWorkFaster", "StandingStillCausesCamouflage", "ChallengeAnyoneToFight", "FeelingGoodPositiveEffects", "HigherWerewolfSpeed", "HigherWerewolfDamage", "ResearchGunStatusEffects", "SlavesFightForYou", "PickpocketMoreMoney", "EnduranceTrait",
 			"SpeedTrait", "AccuracyTrait", "StrengthTrait", "CannibalsNeutral_Chinese", "NEEDSTRANSLATION", "BlockDebuffs", "Revenue", "OweCops1", "OweCops2", "MustPayCops",
 			"Shakedowner", "Shakedowner2", "Mugger", "Mugger2", "MoreHealthFromPowerSap", "MoreDamagePowerSap", "Rechargeable", "Rechargeable2", "Electronic", "ChargeLevel1",
-			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard_F", "RollerSkates_F", "DeliverPackage_F", "OwnersNotHostile_F", "CantAttack_F"
+			"ChargeLevel2", "ChargeLevel3", "ChargeLevel4", "Bodyguard", "RollerSkates", "DeliverPackage", "OwnersNotHostile", "CantAttack", "BigCollider", "OilRestoresHealth",
+			"CantTeleport"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -469,11 +470,14 @@ namespace Google2u
 			ChargeLevel2,
 			ChargeLevel3,
 			ChargeLevel4,
-			Bodyguard_F,
-			RollerSkates_F,
-			DeliverPackage_F,
-			OwnersNotHostile_F,
-			CantAttack_F
+			Bodyguard,
+			RollerSkates,
+			DeliverPackage,
+			OwnersNotHostile,
+			CantAttack,
+			BigCollider,
+			OilRestoresHealth,
+			CantTeleport
 		}
 	}
 }

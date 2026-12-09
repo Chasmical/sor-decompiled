@@ -546,7 +546,11 @@ public class Gun : MonoBehaviour
 				this.gc.mainGUI.invInterface.DirtySlots();
 			}
 			myWeapon.invItemCount -= numBullets;
-			if (myWeapon.invItemCount <= 0)
+			if (myWeapon.rechargeAmountInverse > 0)
+			{
+				this.agent.inventory.RechargeItemInverse(myWeapon, false);
+			}
+			if (myWeapon.invItemCount <= 0 && myWeapon.rechargeAmountInverse == 0)
 			{
 				this.holdingAttack = false;
 				this.holdingAttackSpecial = false;
@@ -816,7 +820,7 @@ public class Gun : MonoBehaviour
 		{
 			flag = true;
 		}
-		else if (this.agent.isPlayer > 0)
+		else if (this.agent.isPlayer > 0 && invItem.rechargeAmountInverse == 0)
 		{
 			this.gc.audioHandler.Play(this.agent, "AmmoOut");
 			this.agent.inventory.ChooseWeapon();
@@ -917,6 +921,38 @@ public class Gun : MonoBehaviour
 				else
 				{
 					this.gc.audioHandler.Play(this.agent, "MachineGunFire");
+				}
+				if (invItem.contents.Contains("RubberBulletsMod") || rubber)
+				{
+					bullet.rubber = true;
+				}
+				this.gc.alienFX.FireGun(this.agent);
+				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
+				break;
+			case "LaserGun":
+				bullet = this.spawnBullet(bulletStatus.Laser, invItem, bulletNetID, false);
+				if (this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
+				}
+				this.SetWeaponCooldown(0.13f, invItem);
+				this.SubtractBullets(1, invItem);
+				if (!invItem.contents.Contains("Silencer") && !silenced && this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+				}
+				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					this.gc.ScreenBump(2f, 10, this.agent);
+				}
+				if (invItem.contents.Contains("Silencer") || silenced)
+				{
+					this.gc.audioHandler.Play(this.agent, "SilencedGun");
+					bullet.silenced = true;
+				}
+				else
+				{
+					this.gc.audioHandler.Play(this.agent, "LaserGunFire");
 				}
 				if (invItem.contents.Contains("RubberBulletsMod") || rubber)
 				{

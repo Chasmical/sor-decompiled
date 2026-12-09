@@ -62,6 +62,8 @@ public class SaveGameData
 
 	public bool[] ownersNotHostile;
 
+	public bool[] bigCollider;
+
 	public bool[] feelingLucky;
 
 	public bool[] feelingUnlucky;

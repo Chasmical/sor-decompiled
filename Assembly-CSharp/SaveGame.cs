@@ -162,6 +162,13 @@ public class SaveGame : MonoBehaviour
 		{
 		}
 		invItem.rechargeAmount = myItem.rechargeAmount;
+		try
+		{
+			invItem.rechargeAmountInverse = myItem.rechargeAmountInverse;
+		}
+		catch
+		{
+		}
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItem.identifiedContents = myItem.identifiedContents;
 		invItem.cantDrop = myItem.cantDrop;
@@ -350,6 +357,13 @@ public class SaveGame : MonoBehaviour
 		{
 		}
 		invItemLight.rechargeAmount = myItem.rechargeAmount;
+		try
+		{
+			invItemLight.rechargeAmountInverse = myItem.rechargeAmountInverse;
+		}
+		catch
+		{
+		}
 		invItemLight.addedToMoneyCount = myItem.addedToMoneyCount;
 		invItemLight.identifiedContents = myItem.identifiedContents;
 		invItemLight.cantDrop = myItem.cantDrop;
@@ -914,6 +928,13 @@ public class SaveGame : MonoBehaviour
 					try
 					{
 						saveGameData.ownersNotHostile = this.gc.sessionData.ownersNotHostile;
+					}
+					catch
+					{
+					}
+					try
+					{
+						saveGameData.bigCollider = this.gc.sessionData.bigCollider;
 					}
 					catch
 					{
@@ -1527,6 +1548,13 @@ public class SaveGame : MonoBehaviour
 				try
 				{
 					this.gc.sessionData.ownersNotHostile = saveGameData.ownersNotHostile;
+				}
+				catch
+				{
+				}
+				try
+				{
+					this.gc.sessionData.bigCollider = saveGameData.bigCollider;
 				}
 				catch
 				{
@@ -2163,6 +2191,13 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				this.gc.sessionData.ownersNotHostile[playerColor] = saveGameData.ownersNotHostile[loadedPlayerColor];
+			}
+			catch
+			{
+			}
+			try
+			{
+				this.gc.sessionData.bigCollider[playerColor] = saveGameData.bigCollider[loadedPlayerColor];
 			}
 			catch
 			{

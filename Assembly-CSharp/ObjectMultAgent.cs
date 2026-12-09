@@ -838,6 +838,8 @@ public class ObjectMultAgent : ObjectMult
 			return 31;
 		case "RobotPlayerSkin":
 			return 32;
+		case "MechSkin":
+			return 33;
 		}
 		return 0;
 	}
@@ -912,6 +914,8 @@ public class ObjectMultAgent : ObjectMult
 			return "X";
 		case 32:
 			return "RobotPlayerSkin";
+		case 33:
+			return "MechSkin";
 		default:
 			return string.Empty;
 		}
@@ -1635,6 +1639,8 @@ public class ObjectMultAgent : ObjectMult
 			return 20;
 		case "MindControl":
 			return 21;
+		case "Stomp":
+			return 22;
 		}
 		return 0;
 	}
@@ -1687,6 +1693,8 @@ public class ObjectMultAgent : ObjectMult
 			return "ProtectiveShell";
 		case 21:
 			return "MindControl";
+		case 22:
+			return "Stomp";
 		default:
 			return string.Empty;
 		}

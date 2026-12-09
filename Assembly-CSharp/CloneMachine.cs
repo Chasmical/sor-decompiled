@@ -303,6 +303,10 @@ public class CloneMachine : ObjectReal
 			vector = vector5;
 		}
 		string text = causerAgent.agentName;
+		if (causerAgent.mechFilled)
+		{
+			text = causerAgent.statusEffects.agentInMech;
+		}
 		if (personType == "Random")
 		{
 			List<string> list = new List<string>();

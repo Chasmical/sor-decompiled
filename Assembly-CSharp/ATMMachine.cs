@@ -719,10 +719,10 @@ public class ATMMachine : ObjectReal
 				}
 				if (myPlayer.localPlayer)
 				{
-					this.gc.audioHandler.Play(myPlayer, "UseFood");
+					this.gc.audioHandler.Play(myPlayer, "UseDeliveryApp");
 					if (doTalk)
 					{
-						myPlayer.SayDialogue("Tempp");
+						myPlayer.SayDialogue("UsedDeliveryApp");
 					}
 				}
 				return agent2;
@@ -785,9 +785,11 @@ public class ATMMachine : ObjectReal
 				{
 					agent2.pathfindingAI.FindPathDist(this.tr.position, agent, "AtATM");
 					causerAgent.SayDialogue("DeliverySuccessNext");
+					this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				}
 				else
 				{
+					causerAgent.SayDialogue("DeliverySuccess");
 					this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				}
 			}
@@ -799,9 +801,11 @@ public class ATMMachine : ObjectReal
 				if (agent3 != null && causerAgent.deliveriesMade < 3)
 				{
 					causerAgent.SayDialogue("DeliverySuccessNext");
+					this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				}
 				else
 				{
+					causerAgent.SayDialogue("DeliverySuccess");
 					this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				}
 			}

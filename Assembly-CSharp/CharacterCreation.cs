@@ -737,6 +737,13 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("Alien");
 		this.bodyTypes.Add("Firefighter");
 		this.bodyTypes.Add("Mayor");
+		if (this.gc.dcContent)
+		{
+			this.bodyTypes.Add("Courier");
+			this.bodyTypes.Add("MechPilot");
+			this.bodyTypes.Add("Mech");
+			this.bodyTypes.Add("Demolitionist");
+		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
 		this.bodyTypes.Add("G_Bartender");
@@ -774,6 +781,13 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("G_CopBot");
 		this.bodyTypes.Add("G_Firefighter");
 		this.bodyTypes.Add("G_Mayor");
+		if (this.gc.dcContent)
+		{
+			this.bodyTypes.Add("G_Courier");
+			this.bodyTypes.Add("G_MechPilot");
+			this.bodyTypes.Add("G_Mech");
+			this.bodyTypes.Add("G_Demolitionist");
+		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");
 		this.bodyColors.Add("Grey");
@@ -797,6 +811,10 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyColors.Add("WerewolfSkin");
 		this.bodyColors.Add("ZombieSkin1");
 		this.bodyColors.Add("ZombieSkin2");
+		if (this.gc.dcContent)
+		{
+			this.bodyColors.Add("MechSkin");
+		}
 		this.hairTypes.Add("Afro");
 		this.hairTypes.Add("Bald");
 		this.hairTypes.Add("Balding");
@@ -870,6 +888,10 @@ public class CharacterCreation : MonoBehaviour
 		this.skinColors.Add("Blue");
 		this.skinColors.Add("Purple");
 		this.skinColors.Add("Pink");
+		if (this.gc.dcContent)
+		{
+			this.skinColors.Add("MechSkin");
+		}
 		this.legsColors.Add("White");
 		this.legsColors.Add("Black");
 		this.legsColors.Add("Grey");
@@ -893,6 +915,10 @@ public class CharacterCreation : MonoBehaviour
 		this.legsColors.Add("WerewolfSkin");
 		this.legsColors.Add("ZombieSkin1");
 		this.legsColors.Add("ZombieSkin2");
+		if (this.gc.dcContent)
+		{
+			this.legsColors.Add("MechSkin");
+		}
 		this.eyesTypes.Add("Eyes");
 		this.eyesTypes.Add("EyesWide");
 		this.eyesTypes.Add("EyesNarrow");

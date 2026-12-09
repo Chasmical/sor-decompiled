@@ -694,6 +694,10 @@ public class ObjectReal : PlayfieldObject
 			this.objectHitbox.gameObject.layer = this.originalSpriteLayer;
 			this.objectHitbox.tag = this.originalSpriteTag;
 		}
+		if (this.objectMeshRenderer != null)
+		{
+			this.objectMeshRenderer.enabled = true;
+		}
 		if (this.objectMultObject != null)
 		{
 			this.objectMultObject.RevertAllVars();
@@ -1766,6 +1770,7 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
+		this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "MakeNonFunctional");
