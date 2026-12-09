@@ -75,7 +75,14 @@ public class GoalListenToJokeNPC : Goal
 		}
 		if (this.agent.listeningToAgentsJokeNPC.dead)
 		{
-			this.agent.SetDefaultGoal("WanderFar");
+			if (this.agent.sitAndListenToJoke)
+			{
+				this.agent.SetDefaultGoal("Sit");
+			}
+			else
+			{
+				this.agent.SetDefaultGoal("WanderFar");
+			}
 		}
 	}
 

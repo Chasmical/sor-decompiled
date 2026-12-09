@@ -32,6 +32,8 @@ public class TileData
 
 	public bool incinerator;
 
+	public bool futureHole;
+
 	public bool poisonWaterFake;
 
 	public bool bridge;

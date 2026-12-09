@@ -440,7 +440,7 @@ public class MeleeHitbox : MonoBehaviour
 		else if (meleeType == "StealingGlove")
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
-			InvItem invItem = otherAgent.inventory.StealItem();
+			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
 			if (invItem != null)
 			{
 				int num = invItem.invItemCount;

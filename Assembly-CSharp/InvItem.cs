@@ -103,6 +103,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool dontAutomaticallySelect;
 
+	public bool thiefCantSteal;
+
 	public bool dontSelectNPC;
 
 	public bool isWeapon;
@@ -1982,6 +1984,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 2;
 			this.gunKnockback = 30;
 			break;
@@ -2062,6 +2065,7 @@ public class InvItem : IComparable<InvItem>
 			this.initCountAI = 5;
 			this.stackable = true;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.throwDamage = 0;
 			break;
 		case "LeafBlower":
@@ -2149,6 +2153,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 3;
 			this.gunKnockback = 60;
 			break;
@@ -2165,6 +2170,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 3;
 			this.doSpill = false;
 			break;
@@ -2196,6 +2202,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 2;
 			this.gunKnockback = 15;
 			break;
@@ -2212,6 +2219,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 3;
 			break;
 		case "Taser":
@@ -2537,6 +2545,7 @@ public class InvItem : IComparable<InvItem>
 			this.specialDamage = true;
 			this.statusEffect = "Slow";
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 4;
 			break;
 		case "BearTrapPark":
@@ -2659,6 +2668,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDistance = 4;
 			this.incendiaryDamage = true;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.shadowOffset = 4;
 			this.reactOnTouch = true;
 			this.specialDamage = true;
@@ -2675,6 +2685,7 @@ public class InvItem : IComparable<InvItem>
 			this.rewardCount = 5;
 			this.stackable = true;
 			this.dontAutomaticallySelect = true;
+			this.thiefCantSteal = true;
 			this.throwDamage = 0;
 			this.throwDistance = 6;
 			break;

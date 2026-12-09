@@ -25,7 +25,7 @@ public class DoorHelper : ObjectReal
 		if (other.CompareTag("Agent"))
 		{
 			Agent component = other.GetComponent<Agent>();
-			if (this.gc.serverPlayer && component.isPlayer == 0 && component.pathing == 1 && component.job == string.Empty && component.canWarn == null && component.mostRecentGoal != "Battle" && this.door != null && this.door.doorCooldown <= 0f && this.door.open && !component.movement.HasLOSPositionNormal(this.door.tr.position) && ((this.door.owner == component.ownerID && this.door.startingChunk == component.startingChunk) || component.mostRecentGoal == "Flee"))
+			if (this.gc.serverPlayer && component.isPlayer == 0 && component.pathing == 1 && component.job == string.Empty && component.canWarn == null && component.mostRecentGoal != "Battle" && this.door != null && this.door.doorCooldown <= 0f && this.door.open && !component.movement.HasLOSPositionNormal(this.door.tr.position) && this.door.extraVar != 9 && ((this.door.owner == component.ownerID && this.door.startingChunk == component.startingChunk) || component.mostRecentGoal == "Flee"))
 			{
 				DoorHelper2 component2 = this.door.doorHelper2.GetComponent<DoorHelper2>();
 				if (component2.tryToCloseDoorAgent == null)

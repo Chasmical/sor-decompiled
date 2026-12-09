@@ -42,6 +42,8 @@ public class Manhole : ObjectReal
 		{
 			base.StartCoroutine(this.SetLightingLater());
 		}
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		tileData.futureHole = true;
 	}
 
 	private IEnumerator SetLightingLater()

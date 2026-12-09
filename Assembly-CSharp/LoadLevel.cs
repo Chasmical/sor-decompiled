@@ -2465,6 +2465,7 @@ public class LoadLevel : MonoBehaviour
 								Agent agent = this.gc.spawnerMain.SpawnAgent(manhole.tr.position, manhole, text6);
 								agent.SetDefaultGoal("Idle");
 								agent.statusEffects.BecomeHidden(manhole);
+								agent.objectMult.NetworkmustBeGuilty = true;
 							}
 						}
 					}

@@ -3425,6 +3425,35 @@ public class Agent : PlayfieldObject
 							}
 							base.NetworkstartingPosition = new Vector3(value.tr.position.x, value.tr.position.y, 0f);
 							this.tr.position = this.startingPosition;
+							string direction = value.direction;
+							if (direction != null)
+							{
+								if (!(direction == "N"))
+								{
+									if (!(direction == "S"))
+									{
+										if (!(direction == "E"))
+										{
+											if (direction == "W")
+											{
+												this.startingAngle = 180;
+											}
+										}
+										else
+										{
+											this.startingAngle = 0;
+										}
+									}
+									else
+									{
+										this.startingAngle = 270;
+									}
+								}
+								else
+								{
+									this.startingAngle = 90;
+								}
+							}
 							chair.sitterAgent = this;
 							this.chosenChair = chair;
 							this.startingDir = chair.direction;
@@ -7274,7 +7303,7 @@ public class Agent : PlayfieldObject
 			{
 				this.SetOverHole(true);
 			}
-			if (this.curTileData.dangerousToWalk || this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.incinerator)
+			if (this.curTileData.dangerousToWalk || this.curTileData.hole || this.curTileData.conveyorBelt || this.curTileData.incinerator || this.curTileData.futureHole)
 			{
 				this.overDanger = true;
 			}

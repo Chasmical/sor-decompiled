@@ -56,7 +56,14 @@ public class SaveGame : MonoBehaviour
 		invItem.statusEffect = myItem.statusEffect;
 		invItem.goesInToolbar = myItem.goesInToolbar;
 		invItem.cantBeCloned = myItem.cantBeCloned;
-		invItem.dontAutomaticallySelect = myItem.dontAutomaticallySelect;
+		try
+		{
+			invItem.dontAutomaticallySelect = myItem.dontAutomaticallySelect;
+		}
+		catch
+		{
+		}
+		invItem.thiefCantSteal = myItem.thiefCantSteal;
 		invItem.dontSelectNPC = myItem.dontSelectNPC;
 		invItem.isWeapon = myItem.isWeapon;
 		invItem.isArmor = myItem.isArmor;
@@ -121,106 +128,112 @@ public class SaveGame : MonoBehaviour
 
 	public InvItemLight GetItemLight(InvItem myItem)
 	{
-		return new InvItemLight
+		InvItemLight invItemLight = new InvItemLight();
+		invItemLight.invItemID = myItem.itemNetID;
+		invItemLight.invItemID = myItem.invItemID;
+		invItemLight.invItemName = myItem.invItemName;
+		invItemLight.invItemRealName = myItem.invItemRealName;
+		invItemLight.invItemDescription = myItem.invItemDescription;
+		invItemLight.spriteName = myItem.spriteName;
+		invItemLight.invItemCount = myItem.invItemCount;
+		invItemLight.equipped = myItem.equipped;
+		invItemLight.hierarchy = myItem.hierarchy;
+		invItemLight.itemValue = myItem.itemValue;
+		invItemLight.slotNum = myItem.slotNum;
+		invItemLight.autoSortToolbarSlot = myItem.autoSortToolbarSlot;
+		invItemLight.initCount = myItem.initCount;
+		invItemLight.initCountAI = myItem.initCountAI;
+		invItemLight.rewardCount = myItem.rewardCount;
+		invItemLight.maxAmmo = myItem.maxAmmo;
+		invItemLight.lowCountThreshold = myItem.lowCountThreshold;
+		invItemLight.stackable = myItem.stackable;
+		invItemLight.stackableContents = myItem.stackableContents;
+		invItemLight.specialDamage = myItem.specialDamage;
+		invItemLight.incendiaryDamage = myItem.incendiaryDamage;
+		invItemLight.throwDistance = myItem.throwDistance;
+		invItemLight.throwDamage = myItem.throwDamage;
+		invItemLight.touchDamage = myItem.touchDamage;
+		invItemLight.otherDamage = myItem.otherDamage;
+		invItemLight.meleeDamage = myItem.meleeDamage;
+		invItemLight.meleeNoHit = myItem.meleeNoHit;
+		invItemLight.nonLethal = myItem.nonLethal;
+		invItemLight.rapidFire = myItem.rapidFire;
+		invItemLight.noRefills = myItem.noRefills;
+		invItemLight.itemType = myItem.itemType;
+		invItemLight.weaponCode = myItem.weaponCode;
+		invItemLight.specificChunk = myItem.specificChunk;
+		invItemLight.specificSector = myItem.specificSector;
+		invItemLight.healthChange = myItem.healthChange;
+		invItemLight.statusEffect = myItem.statusEffect;
+		invItemLight.goesInToolbar = myItem.goesInToolbar;
+		invItemLight.cantBeCloned = myItem.cantBeCloned;
+		invItemLight.dontAutomaticallySelect = myItem.dontAutomaticallySelect;
+		try
 		{
-			invItemID = myItem.itemNetID,
-			invItemID = myItem.invItemID,
-			invItemName = myItem.invItemName,
-			invItemRealName = myItem.invItemRealName,
-			invItemDescription = myItem.invItemDescription,
-			spriteName = myItem.spriteName,
-			invItemCount = myItem.invItemCount,
-			equipped = myItem.equipped,
-			hierarchy = myItem.hierarchy,
-			itemValue = myItem.itemValue,
-			slotNum = myItem.slotNum,
-			autoSortToolbarSlot = myItem.autoSortToolbarSlot,
-			initCount = myItem.initCount,
-			initCountAI = myItem.initCountAI,
-			rewardCount = myItem.rewardCount,
-			maxAmmo = myItem.maxAmmo,
-			lowCountThreshold = myItem.lowCountThreshold,
-			stackable = myItem.stackable,
-			stackableContents = myItem.stackableContents,
-			specialDamage = myItem.specialDamage,
-			incendiaryDamage = myItem.incendiaryDamage,
-			throwDistance = myItem.throwDistance,
-			throwDamage = myItem.throwDamage,
-			touchDamage = myItem.touchDamage,
-			otherDamage = myItem.otherDamage,
-			meleeDamage = myItem.meleeDamage,
-			meleeNoHit = myItem.meleeNoHit,
-			nonLethal = myItem.nonLethal,
-			rapidFire = myItem.rapidFire,
-			noRefills = myItem.noRefills,
-			itemType = myItem.itemType,
-			weaponCode = myItem.weaponCode,
-			specificChunk = myItem.specificChunk,
-			specificSector = myItem.specificSector,
-			healthChange = myItem.healthChange,
-			statusEffect = myItem.statusEffect,
-			goesInToolbar = myItem.goesInToolbar,
-			cantBeCloned = myItem.cantBeCloned,
-			dontAutomaticallySelect = myItem.dontAutomaticallySelect,
-			dontSelectNPC = myItem.dontSelectNPC,
-			isWeapon = myItem.isWeapon,
-			isArmor = myItem.isArmor,
-			isArmorHead = myItem.isArmorHead,
-			questItem = myItem.questItem,
-			permanentHeadPiece = myItem.permanentHeadPiece,
-			behindHair = myItem.behindHair,
-			cantShowHair = myItem.cantShowHair,
-			cantShowHairAtAll = myItem.cantShowHairAtAll,
-			destroyAtLevelEnd = myItem.destroyAtLevelEnd,
-			specialMeleeTexture = myItem.specialMeleeTexture,
-			doSpill = myItem.doSpill,
-			canHaveStartingOwner = myItem.canHaveStartingOwner,
-			stealable = myItem.stealable,
-			treasureVal = myItem.treasureVal,
-			used = myItem.used,
-			addedToMoneyCount = myItem.addedToMoneyCount,
-			noSoundOnAgentHit = myItem.noSoundOnAgentHit,
-			weaponToBeLoaded = myItem.weaponToBeLoaded,
-			reactOnTouch = myItem.reactOnTouch,
-			noShadow = myItem.noShadow,
-			canCatchFire = myItem.canCatchFire,
-			rechargingItem = myItem.rechargingItem,
-			hasCharges = myItem.hasCharges,
-			startingItem = myItem.startingItem,
-			canBeUsedOnDoor = myItem.canBeUsedOnDoor,
-			canBeUsedOnWindow = myItem.canBeUsedOnWindow,
-			canBeUsedOnSafe = myItem.canBeUsedOnSafe,
-			canBeUsedOnComputer = myItem.canBeUsedOnComputer,
-			isKey = myItem.isKey,
-			isSafeCombination = myItem.isSafeCombination,
-			rechargeAmount = myItem.rechargeAmount,
-			addedToMoneyCount = myItem.addedToMoneyCount,
-			identifiedContents = myItem.identifiedContents,
-			cantDrop = myItem.cantDrop,
-			cantDropSpecificCharacter = myItem.cantDropSpecificCharacter,
-			characterExclusive = myItem.characterExclusive,
-			characterExclusiveSpecificCharacter = myItem.characterExclusiveSpecificCharacter,
-			hitSoundType = myItem.hitSoundType,
-			armorDepletionType = myItem.armorDepletionType,
-			startingChunk = myItem.startingChunk,
-			ownerID = myItem.ownerID,
-			canFix = myItem.canFix,
-			tiedToItemCode = myItem.tiedToItemCode,
-			Categories = myItem.Categories,
-			contents = myItem.contents,
-			chunks = myItem.chunks,
-			sectors = myItem.sectors,
-			speedMod = myItem.speedMod,
-			strengthMod = myItem.strengthMod,
-			accuracyMod = myItem.accuracyMod,
-			enduranceMod = myItem.enduranceMod,
-			shadowOffset = myItem.shadowOffset,
-			chanceToWear = myItem.chanceToWear,
-			gunKnockback = myItem.gunKnockback,
-			justAddedForNewCharacterEveryLevel = myItem.justAddedForNewCharacterEveryLevel,
-			dontFlash = myItem.dontFlash,
-			colliderSize = myItem.colliderSize
-		};
+			invItemLight.thiefCantSteal = myItem.thiefCantSteal;
+		}
+		catch
+		{
+		}
+		invItemLight.dontSelectNPC = myItem.dontSelectNPC;
+		invItemLight.isWeapon = myItem.isWeapon;
+		invItemLight.isArmor = myItem.isArmor;
+		invItemLight.isArmorHead = myItem.isArmorHead;
+		invItemLight.questItem = myItem.questItem;
+		invItemLight.permanentHeadPiece = myItem.permanentHeadPiece;
+		invItemLight.behindHair = myItem.behindHair;
+		invItemLight.cantShowHair = myItem.cantShowHair;
+		invItemLight.cantShowHairAtAll = myItem.cantShowHairAtAll;
+		invItemLight.destroyAtLevelEnd = myItem.destroyAtLevelEnd;
+		invItemLight.specialMeleeTexture = myItem.specialMeleeTexture;
+		invItemLight.doSpill = myItem.doSpill;
+		invItemLight.canHaveStartingOwner = myItem.canHaveStartingOwner;
+		invItemLight.stealable = myItem.stealable;
+		invItemLight.treasureVal = myItem.treasureVal;
+		invItemLight.used = myItem.used;
+		invItemLight.addedToMoneyCount = myItem.addedToMoneyCount;
+		invItemLight.noSoundOnAgentHit = myItem.noSoundOnAgentHit;
+		invItemLight.weaponToBeLoaded = myItem.weaponToBeLoaded;
+		invItemLight.reactOnTouch = myItem.reactOnTouch;
+		invItemLight.noShadow = myItem.noShadow;
+		invItemLight.canCatchFire = myItem.canCatchFire;
+		invItemLight.rechargingItem = myItem.rechargingItem;
+		invItemLight.hasCharges = myItem.hasCharges;
+		invItemLight.startingItem = myItem.startingItem;
+		invItemLight.canBeUsedOnDoor = myItem.canBeUsedOnDoor;
+		invItemLight.canBeUsedOnWindow = myItem.canBeUsedOnWindow;
+		invItemLight.canBeUsedOnSafe = myItem.canBeUsedOnSafe;
+		invItemLight.canBeUsedOnComputer = myItem.canBeUsedOnComputer;
+		invItemLight.isKey = myItem.isKey;
+		invItemLight.isSafeCombination = myItem.isSafeCombination;
+		invItemLight.rechargeAmount = myItem.rechargeAmount;
+		invItemLight.addedToMoneyCount = myItem.addedToMoneyCount;
+		invItemLight.identifiedContents = myItem.identifiedContents;
+		invItemLight.cantDrop = myItem.cantDrop;
+		invItemLight.cantDropSpecificCharacter = myItem.cantDropSpecificCharacter;
+		invItemLight.characterExclusive = myItem.characterExclusive;
+		invItemLight.characterExclusiveSpecificCharacter = myItem.characterExclusiveSpecificCharacter;
+		invItemLight.hitSoundType = myItem.hitSoundType;
+		invItemLight.armorDepletionType = myItem.armorDepletionType;
+		invItemLight.startingChunk = myItem.startingChunk;
+		invItemLight.ownerID = myItem.ownerID;
+		invItemLight.canFix = myItem.canFix;
+		invItemLight.tiedToItemCode = myItem.tiedToItemCode;
+		invItemLight.Categories = myItem.Categories;
+		invItemLight.contents = myItem.contents;
+		invItemLight.chunks = myItem.chunks;
+		invItemLight.sectors = myItem.sectors;
+		invItemLight.speedMod = myItem.speedMod;
+		invItemLight.strengthMod = myItem.strengthMod;
+		invItemLight.accuracyMod = myItem.accuracyMod;
+		invItemLight.enduranceMod = myItem.enduranceMod;
+		invItemLight.shadowOffset = myItem.shadowOffset;
+		invItemLight.chanceToWear = myItem.chanceToWear;
+		invItemLight.gunKnockback = myItem.gunKnockback;
+		invItemLight.justAddedForNewCharacterEveryLevel = myItem.justAddedForNewCharacterEveryLevel;
+		invItemLight.dontFlash = myItem.dontFlash;
+		invItemLight.colliderSize = myItem.colliderSize;
+		return invItemLight;
 	}
 
 	public Color32Light GetColor32Light(Color32 myColor)

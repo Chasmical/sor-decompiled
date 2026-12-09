@@ -98,6 +98,8 @@ public class InvItemLight
 
 	public bool dontAutomaticallySelect;
 
+	public bool thiefCantSteal;
+
 	public bool dontSelectNPC;
 
 	public bool isWeapon;

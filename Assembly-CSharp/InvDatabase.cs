@@ -2091,7 +2091,7 @@ public class InvDatabase : MonoBehaviour
 		}
 	}
 
-	public InvItem StealItem()
+	public InvItem StealItem(Agent stealingAgent)
 	{
 		InvItem invItem = null;
 		List<InvItem> list = new List<InvItem>();
@@ -2106,21 +2106,24 @@ public class InvDatabase : MonoBehaviour
 				{
 					if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 					{
-						if (invItem2.questItem && this.agent.isPlayer == 0)
+						if (this.agent.isPlayer == 0 || stealingAgent.isPlayer != 0 || !invItem2.thiefCantSteal)
 						{
-							text = invItem2.invItemName;
-						}
-						else if (invItem2.invItemName == "SafeCombination" && this.agent.isPlayer == 0)
-						{
-							flag = true;
-						}
-						else if (invItem2.invItemName == "Key" && this.agent.isPlayer == 0)
-						{
-							flag2 = true;
-						}
-						else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
-						{
-							list.Add(invItem2);
+							if (invItem2.questItem && this.agent.isPlayer == 0)
+							{
+								text = invItem2.invItemName;
+							}
+							else if (invItem2.invItemName == "SafeCombination" && this.agent.isPlayer == 0)
+							{
+								flag = true;
+							}
+							else if (invItem2.invItemName == "Key" && this.agent.isPlayer == 0)
+							{
+								flag2 = true;
+							}
+							else if (invItem2.invItemName != string.Empty && invItem2.invItemName != null)
+							{
+								list.Add(invItem2);
+							}
 						}
 					}
 				}
@@ -3727,7 +3730,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable") || this.InvItemList[i].itemType == "WeaponThrown")
+			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable" && !this.InvItemList[i].CantDrop(this.agent)) || this.InvItemList[i].itemType == "WeaponThrown")
 			{
 				return true;
 			}
@@ -3739,7 +3742,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		for (int i = 0; i < this.InvItemList.Count; i++)
 		{
-			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("NonViolent") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable") || this.InvItemList[i].itemType == "WeaponThrown")
+			if ((this.InvItemList[i].Categories.Contains("Weapons") && !this.InvItemList[i].Categories.Contains("GunAccessory") && !this.InvItemList[i].Categories.Contains("NotRealWeapons") && this.InvItemList[i].itemType != "Wearable" && !this.InvItemList[i].CantDrop(this.agent)) || this.InvItemList[i].itemType == "WeaponThrown")
 			{
 				this.DropItem(i);
 			}

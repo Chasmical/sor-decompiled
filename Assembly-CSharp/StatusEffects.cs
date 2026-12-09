@@ -1574,6 +1574,14 @@ public class StatusEffects : MonoBehaviour
 			base.StartCoroutine(this.ResurrectSequence());
 		}
 		this.FreeSlavesOnDeath();
+		if (this.agent.gangLeader)
+		{
+			for (int k = 0; k < this.agent.gc.playerAgentList.Count; k++)
+			{
+				this.agent.gc.playerAgentList[k].gangMugging = 0;
+			}
+			this.agent.objectMult.SetGangMuggingOff();
+		}
 		if (this.gc.serverPlayer && this.agent.danger != null)
 		{
 			this.agent.danger.DestroyLate();
