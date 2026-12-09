@@ -2819,16 +2819,30 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.controlMapper.Close(true);
 		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
-		this.curSelected = this.controlSetupContent.transform.Find("ControlSetup2Button").GetComponent<Selectable>();
-		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
+		if (this.firstGraphicsSelect.activeSelf)
+		{
+			this.curSelected = this.firstGraphicsSelect.transform.Find("ControlBindings").GetComponent<Selectable>();
+		}
+		else
+		{
+			this.curSelected = this.controlSetupContent.transform.Find("ControlSetup2Button").GetComponent<Selectable>();
+			this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
+		}
 	}
 
 	public void CloseControlSetup3()
 	{
 		this.controlMapper2.Close(true);
 		this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
-		this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
-		this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
+		if (this.firstGraphicsSelect.activeSelf)
+		{
+			this.curSelected = this.firstGraphicsSelect.transform.Find("ControlBindings").GetComponent<Selectable>();
+		}
+		else
+		{
+			this.curSelected = this.controlSetupContent.transform.Find("ControlSetup3Button").GetComponent<Selectable>();
+			this.instructionText = this.controlSetup.transform.Find("InstructionText").GetComponent<Text>();
+		}
 	}
 
 	public void OpenCharSelect(string menuType)
@@ -3313,7 +3327,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 		}
-		this.curSelected = this.firstGraphicsSelect.transform.Find("ResolutionButton").GetComponent<Selectable>();
+		this.curSelected = this.firstGraphicsSelect.transform.Find("ControlBindingsButton").GetComponent<Selectable>();
 		this.SetMonitorNumText();
 		this.fullScreen = this.gc.sessionDataBig.fullScreen;
 		this.SetFullScreenText();
@@ -3470,7 +3484,10 @@ public class MenuGUI : MonoBehaviour
 					{
 						this.controlMapperJustClosed2 = true;
 						this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
-						this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
+						if (!this.firstGraphicsSelect.activeSelf)
+						{
+							this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
+						}
 						this.SetJoystickAssignments();
 					}
 					this.controlMapperWasJustOpen2 = false;
@@ -3855,6 +3872,19 @@ public class MenuGUI : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.OpenControlSetup3();
+	}
+
+	public void PressedControlBindings()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.OpenControlSetup2();
+		}
+		else
+		{
+			this.OpenControlSetup3();
+		}
 	}
 
 	public void PressedReturnToGame()
@@ -8478,7 +8508,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.controlMapperJustClosed = true;
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CloseMenu");
-				this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
+				if (!this.firstGraphicsSelect.activeSelf)
+				{
+					this.controlSetup.transform.Find("ControlSetup2").gameObject.SetActive(false);
+				}
 			}
 			this.controlMapperWasJustOpen = false;
 		}
@@ -8872,6 +8905,10 @@ public class MenuGUI : MonoBehaviour
 			text = "GameplayButton";
 			text2 = "Settings";
 			break;
+		case "ControlBindingsButton":
+			text = "ResolutionButton";
+			text2 = "FirstGraphics";
+			break;
 		case "ResolutionButton":
 			text = "FullScreenButton";
 			if (this.firstGraphicsSelect.activeSelf)
@@ -8919,13 +8956,14 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Graphics";
 			break;
 		case "DoneButtonGraphics":
-			text = "ResolutionButton";
 			if (this.firstGraphicsSelect.activeSelf)
 			{
+				text = "ControlBindingsButton";
 				text2 = "FirstGraphics";
 			}
 			else
 			{
+				text = "ResolutionButton";
 				text2 = "Graphics";
 			}
 			break;
@@ -9617,14 +9655,19 @@ public class MenuGUI : MonoBehaviour
 			text = "LanguagesButton";
 			text2 = "Settings";
 			break;
-		case "ResolutionButton":
+		case "ControlBindingsButton":
 			text = "DoneButtonGraphics";
+			text2 = "FirstGraphics";
+			break;
+		case "ResolutionButton":
 			if (this.firstGraphicsSelect.activeSelf)
 			{
+				text = "ControlBindingsButton";
 				text2 = "FirstGraphics";
 			}
 			else
 			{
+				text = "DoneButtonGraphics";
 				text2 = "Graphics";
 			}
 			break;
@@ -10541,6 +10584,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "StartLANClientButton":
 			this.PressedStartLANClientButton();
+			break;
+		case "ControlBindingsButton":
+			this.PressedControlBindings();
 			break;
 		case "ControlSetupButton":
 			this.PressedControlSetup();

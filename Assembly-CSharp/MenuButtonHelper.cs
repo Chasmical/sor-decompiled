@@ -227,6 +227,14 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("ResetDefaults", "Interface");
 		}
+		else if (base.name == "ControlBindingsButton" && this.gc.playerAgent.controllerType == "Keyboard")
+		{
+			this.myText.text = this.gc.nameDB.GetName("ControlSetup2Button", "Interface");
+		}
+		else if (base.name == "ControlBindingsButton" && this.gc.playerAgent.controllerType == "Gamepad")
+		{
+			this.myText.text = this.gc.nameDB.GetName("ControlSetup3Button", "Interface");
+		}
 		else if (base.name == "ResumeGame" && this.gc.menuGUI.titleScreen)
 		{
 			this.myText.text = this.gc.nameDB.GetName("ResumeSavedGame", "Interface");
