@@ -3642,9 +3642,24 @@ public class ObjectMult : NetworkBehaviour
 		{
 			for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
 			{
-				if (this.agent.inventory.InvItemList[i].invItemName == itemName)
+				InvItem invItem = this.agent.inventory.InvItemList[i];
+				if (invItem.invItemName == itemName)
 				{
-					this.agent.inventory.SubtractFromItemCount(this.agent.inventory.InvItemList[i], amount);
+					if (invItem.hasCharges)
+					{
+						if (invItem.invItemCount == 1)
+						{
+							invItem.invItemCount = 0;
+						}
+						else
+						{
+							this.agent.inventory.SubtractFromItemCount(invItem, amount);
+						}
+					}
+					else
+					{
+						this.agent.inventory.SubtractFromItemCount(invItem, amount);
+					}
 					break;
 				}
 			}
@@ -3655,9 +3670,24 @@ public class ObjectMult : NetworkBehaviour
 	{
 		for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
 		{
-			if (this.agent.inventory.InvItemList[i].itemNetID == itemNetID)
+			InvItem invItem = this.agent.inventory.InvItemList[i];
+			if (invItem.itemNetID == itemNetID)
 			{
-				this.agent.inventory.SubtractFromItemCount(this.agent.inventory.InvItemList[i], amount);
+				if (invItem.hasCharges)
+				{
+					if (invItem.invItemCount == 1)
+					{
+						invItem.invItemCount = 0;
+					}
+					else
+					{
+						this.agent.inventory.SubtractFromItemCount(invItem, amount);
+					}
+				}
+				else
+				{
+					this.agent.inventory.SubtractFromItemCount(invItem, amount);
+				}
 				break;
 			}
 		}
@@ -5147,6 +5177,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentItemColliderTr.gameObject.SetActive(false);
 			this.agent.Networktripped = false;
 			this.agent.jumped = false;
+			this.agent.statusEffects.FreeSlavesOnDeath();
 		}
 		this.agent.killedOnClient = false;
 	}

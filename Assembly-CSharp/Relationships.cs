@@ -1281,9 +1281,27 @@ public class Relationships : MonoBehaviour
 		{
 			this.SetStrikes(otherAgent, 2);
 		}
-		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && this.gc.percentChance(10) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !(otherAgent.agentName == "Slave"))))
+		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
 		{
-			otherAgent.relationships.SetSecretHate(this.agent);
+			bool flag2 = false;
+			if (otherAgent.choseSecretHate && otherAgent.hasSecretHate)
+			{
+				flag2 = true;
+			}
+			else if (otherAgent.choseSecretHate && !otherAgent.hasSecretHate)
+			{
+				flag2 = false;
+			}
+			else if (!otherAgent.choseSecretHate && this.gc.percentChance(10))
+			{
+				flag2 = true;
+			}
+			if (flag2 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !(otherAgent.agentName == "Slave"))))
+			{
+				otherAgent.relationships.SetSecretHate(this.agent);
+				otherAgent.choseSecretHate = true;
+				otherAgent.hasSecretHate = true;
+			}
 		}
 		if (this.gc.challenges.Contains("EveryoneHatesYou") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal")
 		{
@@ -1483,6 +1501,14 @@ public class Relationships : MonoBehaviour
 			if (this.agent.relationships.GetRel(otherAgent) != "Aligned")
 			{
 				this.agent.relationships.SetRel(otherAgent, "Submissive");
+			}
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent != otherAgent)
+				{
+					this.agent.relationships.SetRel(agent, "Neutral");
+				}
 			}
 			this.agent.slaveOwners.Clear();
 			this.agent.slaveOwners.Add(otherAgent);

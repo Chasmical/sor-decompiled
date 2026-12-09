@@ -422,6 +422,10 @@ public class Agent : PlayfieldObject
 
 	public bool mutinous;
 
+	public bool hasSecretHate;
+
+	public bool choseSecretHate;
+
 	public bool onIce;
 
 	public float timeSinceSpawn;
@@ -2605,7 +2609,7 @@ public class Agent : PlayfieldObject
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Weapons");
 				this.AddDesire("Supplies");
-				if (this.isPlayer != 0)
+				if (this.isPlayer != 0 || this.isDummy)
 				{
 					this.inventory.startingHeadPiece = "SoldierHelmet";
 				}
@@ -2727,7 +2731,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Wrench", 0);
 				this.inventory.AddItemPlayerStart("Saw", 0);
-				if (this.isPlayer != 0)
+				if (this.isPlayer != 0 || this.isDummy)
 				{
 					this.inventory.startingHeadPiece = "HardHat";
 				}

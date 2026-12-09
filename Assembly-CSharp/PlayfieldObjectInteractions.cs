@@ -14,7 +14,7 @@ public class PlayfieldObjectInteractions
 				if (agent != agent2 && !agent2.invisible && agent.relationships.RelDic.ContainsKey(agent2.UID))
 				{
 					Relationship relationship = agent.relationships.RelDic[agent2.UID];
-					if (agent.relationships.GetRel(agent2) != "Aligned" && agent2.prisoner == 0 && !agent2.dead && agent != agent2)
+					if ((agent.relationships.GetRel(agent2) != "Aligned" || agent.relationships.GetRel(agent.commander) == "Submissive") && agent2.prisoner == 0 && !agent2.dead && agent != agent2)
 					{
 						if (combineType == "Combine")
 						{
@@ -47,7 +47,12 @@ public class PlayfieldObjectInteractions
 			else if (otherObject.CompareTag("ObjectReal"))
 			{
 				ObjectReal objectReal = (ObjectReal)otherObject;
-				if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack)
+				bool flag = false;
+				if (agent.commander != null && agent.relationships.GetRel(agent.commander) == "Submissive")
+				{
+					flag = true;
+				}
+				if ((agent.ownerID != objectReal.owner || agent.startingChunk != objectReal.startingChunk || agent.ownerID == 0 || flag) && objectReal.prisonObject == 0 && !objectReal.destroyed && !objectReal.destroying && objectReal.fire == null && !objectReal.notRealObject && !objectReal.OnFloor && objectReal.mouseable && !objectReal.cantBeDestroyed && !objectReal.cantMakeFollowersAttack)
 				{
 					if (combineType == "Combine")
 					{

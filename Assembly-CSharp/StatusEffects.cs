@@ -1370,38 +1370,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			base.StartCoroutine(this.ResurrectSequence());
 		}
-		if (this.gc.serverPlayer)
-		{
-			int num2 = 0;
-			for (int k = 0; k < this.gc.agentList.Count; k++)
-			{
-				Agent agent = this.gc.agentList[k];
-				if (agent.slaveOwners.Contains(this.agent) && !agent.dead)
-				{
-					if (agent.slaveOwners.Count > 1)
-					{
-						agent.slaveOwners.Remove(this.agent);
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
-					}
-					else
-					{
-						agent.agentInteractions.FreeSlave(agent);
-						foreach (InvItem invItem5 in agent.inventory.InvItemList)
-						{
-							if (invItem5.invItemName == "SlaveHelmet")
-							{
-								agent.inventory.DestroyItem(invItem5);
-							}
-						}
-						num2++;
-					}
-				}
-			}
-			if (num2 > 0 && this.agent.isPlayer == 0 && this.agent.lastHitByAgent != null)
-			{
-				this.agent.lastHitByAgent.skillPoints.AddPoints("FreedSlave", num2);
-			}
-		}
+		this.FreeSlavesOnDeath();
 		if ((this.agent.deathMethod == "Fire" || this.agent.deathMethod == "Flamethrower" || this.agent.deathMethod == "FireSpewer") && !killedOnClient && !this.agent.burnt && !this.agent.disappeared && (this.agent.isPlayer <= 0 || (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)) && !this.agent.resurrect)
 		{
 			this.gc.spawnerMain.SpawnFire(this.agent, this.agent.go);
@@ -1512,6 +1481,44 @@ public class StatusEffects : MonoBehaviour
 						this.gc.agentList[i].following = agent;
 					}
 				}
+			}
+		}
+	}
+
+	public void FreeSlavesOnDeath()
+	{
+		if (this.gc.serverPlayer)
+		{
+			int num = 0;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (agent.slaveOwners.Contains(this.agent) && !agent.dead)
+				{
+					if (agent.slaveOwners.Count > 1)
+					{
+						agent.slaveOwners.Remove(this.agent);
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
+					}
+					else
+					{
+						agent.agentInteractions.FreeSlave(agent);
+						foreach (InvItem invItem in agent.inventory.InvItemList)
+						{
+							if (invItem.invItemName == "SlaveHelmet")
+							{
+								agent.inventory.DestroyItem(invItem);
+							}
+						}
+						agent.relationships.SetRel(this.agent, "Hateful");
+						agent.relationships.AddRelHate(this.agent, 5);
+						num++;
+					}
+				}
+			}
+			if (num > 0 && this.agent.isPlayer == 0 && this.agent.lastHitByAgent != null)
+			{
+				this.agent.lastHitByAgent.skillPoints.AddPoints("FreedSlave", num);
 			}
 		}
 	}

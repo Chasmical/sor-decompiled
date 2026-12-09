@@ -34,7 +34,7 @@ public class GoalDetails : MonoBehaviour
 		{
 			this.agent.Say(string.Empty);
 			bool flag = true;
-			if (this.agent.employer != null && this.agent.relationships.GetRel(this.agent.employer) == "Aligned")
+			if (this.agent.employer != null && (this.agent.relationships.GetRel(this.agent.employer) == "Aligned" || this.agent.relationships.GetRel(this.agent.employer) == "Submissive"))
 			{
 				flag = false;
 			}

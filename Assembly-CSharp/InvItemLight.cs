@@ -30,6 +30,8 @@ public class InvItemLight
 
 	public int initCount;
 
+	public int initCountAI;
+
 	public int rewardCount;
 
 	public int maxAmmo;
@@ -54,9 +56,13 @@ public class InvItemLight
 
 	public int meleeDamage;
 
+	public bool meleeNoHit;
+
 	public bool nonLethal;
 
 	public bool rapidFire;
+
+	public bool noRefills;
 
 	public string itemType;
 
@@ -102,11 +108,37 @@ public class InvItemLight
 
 	public bool stealable;
 
-	public int treasureVal;
-
 	public bool used;
 
 	public bool addedToMoneyCount;
+
+	public bool noSoundOnAgentHit;
+
+	public bool weaponToBeLoaded;
+
+	public bool reactOnTouch;
+
+	public bool noShadow;
+
+	public bool canCatchFire;
+
+	public bool rechargingItem;
+
+	public bool hasCharges;
+
+	public int rechargeAmount;
+
+	public int treasureVal;
+
+	public bool identifiedContents;
+
+	public bool cantDrop;
+
+	public string cantDropSpecificCharacter;
+
+	public bool characterExclusive;
+
+	public string characterExclusiveSpecificCharacter;
 
 	public string hitSoundType;
 
@@ -139,6 +171,12 @@ public class InvItemLight
 	public int shadowOffset;
 
 	public int chanceToWear;
+
+	public int gunKnockback;
+
+	public bool justAddedForNewCharacterEveryLevel;
+
+	public bool dontFlash;
 
 	public string colliderSize;
 }

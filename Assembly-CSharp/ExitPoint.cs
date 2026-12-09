@@ -95,6 +95,7 @@ public class ExitPoint : ObjectReal
 					myAgent.GetComponent<CircleCollider2D>().enabled = false;
 					myAgent.statusEffects.Disappear();
 					myAgent.objectMult.Disappear();
+					myAgent.inventory.RechargeItemsFully();
 					myAgent.fakeDead = true;
 					myAgent.stopTime = true;
 					if (this.gc.serverPlayer)

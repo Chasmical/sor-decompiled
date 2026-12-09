@@ -800,7 +800,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 				}
 				this.myImage.sprite = this.invBoxNormal;
-				this.itemText.color = this.whiteVisible;
+				if (this.itemText.color != Color.red)
+				{
+					this.itemText.color = this.whiteVisible;
+				}
 			}
 			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
 			{
@@ -864,7 +867,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 				this.myImage.sprite = this.invBoxNormal;
-				this.itemText.color = this.whiteVisible;
+				if (this.itemText.color != Color.red)
+				{
+					this.itemText.color = this.whiteVisible;
+				}
 				if (this.slotType == "Toolbar" && this.mainGUI.targetItem.invItemName == "PortableSellOMatic")
 				{
 					this.toolbarNumTextGo.SetActive(false);
@@ -884,7 +890,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 					this.myImage.sprite = this.invBoxCanUse;
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-					this.itemText.color = this.whiteVisible;
+					if (this.itemText.color != Color.red)
+					{
+						this.itemText.color = this.whiteVisible;
+					}
 				}
 				else
 				{
@@ -904,7 +913,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
 						this.myImage.sprite = this.invBoxCanUse;
 						this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
-						this.itemText.color = this.whiteVisible;
+						if (this.itemText.color != Color.red)
+						{
+							this.itemText.color = this.whiteVisible;
+						}
 					}
 					else
 					{
@@ -1715,7 +1727,24 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemText.enabled = true;
 				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
 				{
-					if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					if (this.item.rechargeAmount > 0)
+					{
+						if (this.item.invItemCount == this.item.rechargeAmount)
+						{
+							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.color = Color.red;
+						}
+						else if (this.item.invItemCount != 1)
+						{
+							this.itemText.text = (this.item.invItemCount - 1).ToString();
+							this.itemText.color = Color.red;
+						}
+						else
+						{
+							this.itemText.text = string.Empty;
+						}
+					}
+					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 					{
 						this.itemText.text = this.item.invItemCount.ToString();
 					}
@@ -1746,7 +1775,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.itemImage.enabled = true;
 				this.itemImage.sprite = this.invInterface.chestDatabase.InvItemList[this.slotNumber].itemIcon;
 				this.itemText.enabled = true;
-				this.itemText.color = this.whiteVisible;
+				if (this.itemText.color != Color.red)
+				{
+					this.itemText.color = this.whiteVisible;
+				}
 				this.toolbarNumText.enabled = true;
 				if (this.item.questItem || this.item.invItemName == "Money" || this.item.itemValue == 0)
 				{
@@ -1781,7 +1813,24 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
 				{
-					if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+					if (this.item.rechargeAmount > 0)
+					{
+						if (this.item.invItemCount == this.item.rechargeAmount)
+						{
+							this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+							this.itemText.color = Color.red;
+						}
+						else if (this.item.invItemCount != 1)
+						{
+							this.itemText.text = (this.item.invItemCount - 1).ToString();
+							this.itemText.color = Color.red;
+						}
+						else
+						{
+							this.itemText.text = string.Empty;
+						}
+					}
+					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 					{
 						this.itemText.text = this.item.invItemCount.ToString();
 					}
@@ -1944,7 +1993,24 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					if (this.item.invItemCount != this.previousItemCount || this.item != this.previousItem)
 					{
-						if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
+						if (this.item.rechargeAmount > 0)
+						{
+							if (this.item.invItemCount == this.item.rechargeAmount)
+							{
+								this.itemText.text = string.Empty + (this.item.rechargeAmount - 1);
+								this.itemText.color = Color.red;
+							}
+							else if (this.item.invItemCount != 1)
+							{
+								this.itemText.text = (this.item.invItemCount - 1).ToString();
+								this.itemText.color = Color.red;
+							}
+							else
+							{
+								this.itemText.text = string.Empty;
+							}
+						}
+						else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 						{
 							this.itemText.text = this.item.invItemCount.ToString();
 						}

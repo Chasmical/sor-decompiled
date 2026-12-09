@@ -274,7 +274,6 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Money", 1500);
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
-				this.AddItem("FriendPhone", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -2200,7 +2199,7 @@ public class InvDatabase : MonoBehaviour
 			if (myItem.invItemCount > 1)
 			{
 				yield return new WaitForSeconds(1f);
-				if (myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
+				if (!this.agent.dead && !this.agent.fellInHole && !this.agent.teleporting && !this.agent.knockedOut && this.gc.loadComplete && !this.agent.finishedLevel && !this.agent.finishedLevelImmediate && !this.agent.finishedLevelRealMult && myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem))
 				{
 					myItem.invItemCount--;
 					if (myItem.invItemCount == 1)
@@ -2214,6 +2213,19 @@ public class InvDatabase : MonoBehaviour
 		while (myItem.invItemCount > 1 && (this.InvItemList.Contains(myItem) || this.agent.mainGUI.invInterface.draggedInvItem == myItem));
 		myItem.rechargingItem = false;
 		yield break;
+	}
+
+	public void RechargeItemsFully()
+	{
+		for (int i = 0; i < this.InvItemList.Count; i++)
+		{
+			InvItem invItem = this.InvItemList[i];
+			if (invItem.rechargingItem)
+			{
+				invItem.invItemCount = 1;
+				invItem.rechargingItem = false;
+			}
+		}
 	}
 
 	public IEnumerator ChooseWeaponAfterMeleeAttack()
@@ -2355,6 +2367,12 @@ public class InvDatabase : MonoBehaviour
 			}
 			else
 			{
+				if (invItem.invItemName == "TossItem" && this.agent.hoistingObject == null)
+				{
+					Debug.LogError("ThrowWeapon Safeguard 1");
+					this.EquipWeapon(this.fist, false);
+					return null;
+				}
 				item = this.gc.spawnerMain.SpawnItemWeapon(this.tr.position, invItem, this.agent.hoistingObject, base.GetComponent<Agent>());
 				num = invItem.throwDistance;
 			}
@@ -2477,6 +2495,11 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.lastEquippedWeapon.equipped = false;
 			this.EquipWeapon(this.lastEquippedWeapon, false);
+			if (this.equippedWeapon.invItemName == "TossItem")
+			{
+				Debug.LogError("ThrowWeapon Safeguard 2");
+				this.EquipWeapon(this.fist, false);
+			}
 		}
 		return item;
 	}

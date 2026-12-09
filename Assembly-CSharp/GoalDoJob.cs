@@ -54,7 +54,13 @@ public class GoalDoJob : Goal
 		}
 		else if (this.curJob == "Attack")
 		{
+			this.agent.relationships.SetRel(this.agent.assignedAgent, "Hateful");
 			this.agent.relationships.SetRelHate(this.agent.assignedAgent, 25);
+			if (this.agent.assignedAgent.relationships.GetRel(this.agent) == "Aligned")
+			{
+				this.agent.assignedAgent.relationships.SetRel(this.agent, "Hateful");
+				this.agent.assignedAgent.relationships.SetRelHate(this.agent, 25);
+			}
 			this.agent.SetTraversable("NoDoors");
 			if (this.agent.assignedAgent.objectAgent)
 			{

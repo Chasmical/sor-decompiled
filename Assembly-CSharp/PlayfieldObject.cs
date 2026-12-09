@@ -2238,7 +2238,7 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		if (this.objectName != "AmmoDispenser" || this.objectName == "PawnShopMachine" || transactionType == "PortableSellOMatic")
 		{
-			if (myItem.itemType == "WeaponProjectile")
+			if (myItem.itemType == "WeaponProjectile" && myItem.rechargeAmount == 0)
 			{
 				moneyAmtFloat *= (float)myItem.invItemCount / (float)myItem.maxAmmo;
 				if (moneyAmtFloat <= (float)moneyAmt * 0.3f)

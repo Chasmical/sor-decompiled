@@ -556,7 +556,7 @@ public class ItemFunctions
 			break;
 		case "SlaveHelmetRemote":
 		{
-			if (item.invItemCount == 0)
+			if (item.invItemCount == 0 && agent.localPlayer)
 			{
 				agent.SayDialogue("NeedsRecharge");
 				this.gc.audioHandler.Play(agent, "CantDo");
@@ -631,7 +631,11 @@ public class ItemFunctions
 			{
 				if (agent.agentName == "Slavemaster" && !agent.possessing)
 				{
-					if (item.invItemCount == 1)
+					if (!agent.localPlayer)
+					{
+						agent.objectMult.CallRpcSubtractFromItemCount("SlaveHelmetRemote", 1);
+					}
+					else if (item.invItemCount == 1)
 					{
 						item.invItemCount = 0;
 					}

@@ -141,6 +141,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool rechargingItem;
 
+	public bool hasCharges;
+
 	public int rechargeAmount;
 
 	public int treasureVal;
@@ -618,7 +620,10 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.speedMod = 1;
-			this.contents.Add("SpeedPlus1");
+			if (!this.contents.Contains("SpeedPlus1"))
+			{
+				this.contents.Add("SpeedPlus1");
+			}
 			break;
 		case "BraceletStrength":
 			this.LoadItemSprite("BraceletStrength");
@@ -632,7 +637,10 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 100;
 			this.shadowOffset = 1;
 			this.armorDepletionType = "MeleeAttack";
-			this.contents.Add("StrengthSmall");
+			if (!this.contents.Contains("StrengthSmall"))
+			{
+				this.contents.Add("StrengthSmall");
+			}
 			break;
 		case "BulletproofVest":
 			this.LoadItemSprite("BulletproofVest");
@@ -647,7 +655,10 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.armorDepletionType = "Bullet";
 			this.shadowOffset = 1;
-			this.contents.Add("ResistBullets");
+			if (!this.contents.Contains("ResistBullets"))
+			{
+				this.contents.Add("ResistBullets");
+			}
 			break;
 		case "CodPiece":
 			this.LoadItemSprite("CodPiece");
@@ -662,7 +673,10 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			this.armorDepletionType = "Everything";
-			this.contents.Add("ResistDamageSmall");
+			if (!this.contents.Contains("ResistDamageSmall"))
+			{
+				this.contents.Add("ResistDamageSmall");
+			}
 			break;
 		case "Condom":
 			this.LoadItemSprite("NoImage");
@@ -703,7 +717,10 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			this.armorDepletionType = "Fire";
-			this.contents.Add("ResistFire");
+			if (!this.contents.Contains("ResistFire"))
+			{
+				this.contents.Add("ResistFire");
+			}
 			break;
 		case "GasMask":
 			this.LoadItemSprite("GasMask");
@@ -720,7 +737,10 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.doSpill = false;
-			this.contents.Add("ResistGas");
+			if (!this.contents.Contains("ResistGas"))
+			{
+				this.contents.Add("ResistGas");
+			}
 			break;
 		case "HackerGlasses":
 			this.LoadItemSprite("HackerGlasses");
@@ -746,7 +766,10 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 5;
 			this.chanceToWear = 40;
 			this.armorDepletionType = "Everything";
-			this.contents.Add("ResistDamageSmall");
+			if (!this.contents.Contains("ResistDamageSmall"))
+			{
+				this.contents.Add("ResistDamageSmall");
+			}
 			break;
 		case "HatBlue":
 			this.LoadItemSprite("HatBlue");
@@ -775,7 +798,10 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
-			this.contents.Add("IgnoreLasers");
+			if (!this.contents.Contains("IgnoreLasers"))
+			{
+				this.contents.Add("IgnoreLasers");
+			}
 			break;
 		case "MoodRing":
 			this.LoadItemSprite("MoodRing");
@@ -819,7 +845,10 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 5;
 			this.armorDepletionType = "Everything";
-			this.contents.Add("ResistDamageSmall");
+			if (!this.contents.Contains("ResistDamageSmall"))
+			{
+				this.contents.Add("ResistDamageSmall");
+			}
 			break;
 		case "Sunglasses":
 			this.LoadItemSprite("Sunglasses");
@@ -1706,6 +1735,7 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 1;
 			this.goesInToolbar = true;
 			this.stackable = true;
+			this.hasCharges = true;
 			this.cantDropSpecificCharacter = "Slavemaster";
 			this.characterExclusiveSpecificCharacter = "Slavemaster";
 			break;
@@ -2115,6 +2145,7 @@ public class InvItem : IComparable<InvItem>
 			this.dontSelectNPC = true;
 			this.shadowOffset = 2;
 			this.rechargeAmount = 10;
+			this.noRefills = true;
 			this.cantDropSpecificCharacter = "Slavemaster";
 			this.characterExclusiveSpecificCharacter = "Slavemaster";
 			break;

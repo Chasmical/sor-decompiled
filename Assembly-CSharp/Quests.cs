@@ -3469,7 +3469,7 @@ public class Quests : MonoBehaviour
 					Agent agent4 = this.gc.agentList[num15];
 					if (quest.chunkTarget == agent4.startingChunk)
 					{
-						if (agent4.dead && !agent4.resurrect && !agent4.teleporting && agent4.questTrigger == 0 && agent4.prisoner > 0 && agent4.GetComponentInChildren<QuestMarker>() != null)
+						if (agent4.dead && !agent4.resurrect && !agent4.teleporting && agent4.questTrigger == 0 && (agent4.prisoner > 0 || agent4.prisonEscape > 0) && agent4.GetComponentInChildren<QuestMarker>() != null)
 						{
 							agent4.questTrigger = 1;
 							global::UnityEngine.Object.Destroy(agent4.GetComponentInChildren<QuestMarker>().gameObject);
@@ -3630,7 +3630,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_23C1:
+			IL_23CE:
 			if (quest.questGiver != null)
 			{
 				if (quest.questEnder.dead && !quest.questEnder.resurrect && !quest.questEnder.teleporting)
@@ -3655,7 +3655,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_23C1;
+			goto IL_23CE;
 		}
 	}
 

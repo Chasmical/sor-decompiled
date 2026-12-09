@@ -31,6 +31,7 @@ public class SaveGame : MonoBehaviour
 		invItem.slotNum = myItem.slotNum;
 		invItem.autoSortToolbarSlot = myItem.autoSortToolbarSlot;
 		invItem.initCount = myItem.initCount;
+		invItem.initCountAI = myItem.initCountAI;
 		invItem.rewardCount = myItem.rewardCount;
 		invItem.maxAmmo = myItem.maxAmmo;
 		invItem.lowCountThreshold = myItem.lowCountThreshold;
@@ -43,8 +44,10 @@ public class SaveGame : MonoBehaviour
 		invItem.touchDamage = myItem.touchDamage;
 		invItem.otherDamage = myItem.otherDamage;
 		invItem.meleeDamage = myItem.meleeDamage;
+		invItem.meleeNoHit = myItem.meleeNoHit;
 		invItem.nonLethal = myItem.nonLethal;
 		invItem.rapidFire = myItem.rapidFire;
+		invItem.noRefills = myItem.noRefills;
 		invItem.itemType = myItem.itemType;
 		invItem.specificChunk = myItem.specificChunk;
 		invItem.specificSector = myItem.specificSector;
@@ -70,6 +73,20 @@ public class SaveGame : MonoBehaviour
 		invItem.treasureVal = myItem.treasureVal;
 		invItem.used = myItem.used;
 		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
+		invItem.noSoundOnAgentHit = myItem.noSoundOnAgentHit;
+		invItem.weaponToBeLoaded = myItem.weaponToBeLoaded;
+		invItem.reactOnTouch = myItem.reactOnTouch;
+		invItem.noShadow = myItem.noShadow;
+		invItem.canCatchFire = myItem.canCatchFire;
+		invItem.rechargingItem = myItem.rechargingItem;
+		invItem.hasCharges = myItem.hasCharges;
+		invItem.rechargeAmount = myItem.rechargeAmount;
+		invItem.addedToMoneyCount = myItem.addedToMoneyCount;
+		invItem.identifiedContents = myItem.identifiedContents;
+		invItem.cantDrop = myItem.cantDrop;
+		invItem.cantDropSpecificCharacter = myItem.cantDropSpecificCharacter;
+		invItem.characterExclusive = myItem.characterExclusive;
+		invItem.characterExclusiveSpecificCharacter = myItem.characterExclusiveSpecificCharacter;
 		invItem.hitSoundType = myItem.hitSoundType;
 		invItem.armorDepletionType = myItem.armorDepletionType;
 		invItem.startingChunk = myItem.startingChunk;
@@ -86,6 +103,9 @@ public class SaveGame : MonoBehaviour
 		invItem.enduranceMod = myItem.enduranceMod;
 		invItem.shadowOffset = myItem.shadowOffset;
 		invItem.chanceToWear = myItem.chanceToWear;
+		invItem.gunKnockback = myItem.gunKnockback;
+		invItem.justAddedForNewCharacterEveryLevel = myItem.justAddedForNewCharacterEveryLevel;
+		invItem.dontFlash = myItem.dontFlash;
 		invItem.colliderSize = myItem.colliderSize;
 		invItem.LoadItemSprite(invItem.spriteName);
 		return invItem;
@@ -108,6 +128,7 @@ public class SaveGame : MonoBehaviour
 			slotNum = myItem.slotNum,
 			autoSortToolbarSlot = myItem.autoSortToolbarSlot,
 			initCount = myItem.initCount,
+			initCountAI = myItem.initCountAI,
 			rewardCount = myItem.rewardCount,
 			maxAmmo = myItem.maxAmmo,
 			lowCountThreshold = myItem.lowCountThreshold,
@@ -120,8 +141,10 @@ public class SaveGame : MonoBehaviour
 			touchDamage = myItem.touchDamage,
 			otherDamage = myItem.otherDamage,
 			meleeDamage = myItem.meleeDamage,
+			meleeNoHit = myItem.meleeNoHit,
 			nonLethal = myItem.nonLethal,
 			rapidFire = myItem.rapidFire,
+			noRefills = myItem.noRefills,
 			itemType = myItem.itemType,
 			specificChunk = myItem.specificChunk,
 			specificSector = myItem.specificSector,
@@ -147,6 +170,20 @@ public class SaveGame : MonoBehaviour
 			treasureVal = myItem.treasureVal,
 			used = myItem.used,
 			addedToMoneyCount = myItem.addedToMoneyCount,
+			noSoundOnAgentHit = myItem.noSoundOnAgentHit,
+			weaponToBeLoaded = myItem.weaponToBeLoaded,
+			reactOnTouch = myItem.reactOnTouch,
+			noShadow = myItem.noShadow,
+			canCatchFire = myItem.canCatchFire,
+			rechargingItem = myItem.rechargingItem,
+			hasCharges = myItem.hasCharges,
+			rechargeAmount = myItem.rechargeAmount,
+			addedToMoneyCount = myItem.addedToMoneyCount,
+			identifiedContents = myItem.identifiedContents,
+			cantDrop = myItem.cantDrop,
+			cantDropSpecificCharacter = myItem.cantDropSpecificCharacter,
+			characterExclusive = myItem.characterExclusive,
+			characterExclusiveSpecificCharacter = myItem.characterExclusiveSpecificCharacter,
 			hitSoundType = myItem.hitSoundType,
 			armorDepletionType = myItem.armorDepletionType,
 			startingChunk = myItem.startingChunk,
@@ -163,6 +200,9 @@ public class SaveGame : MonoBehaviour
 			enduranceMod = myItem.enduranceMod,
 			shadowOffset = myItem.shadowOffset,
 			chanceToWear = myItem.chanceToWear,
+			gunKnockback = myItem.gunKnockback,
+			justAddedForNewCharacterEveryLevel = myItem.justAddedForNewCharacterEveryLevel,
+			dontFlash = myItem.dontFlash,
 			colliderSize = myItem.colliderSize
 		};
 	}

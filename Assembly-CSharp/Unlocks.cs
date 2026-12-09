@@ -821,6 +821,10 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("CigaretteLighter", "Item", true, 0, num6);
 		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("TranquilizerGun", "Item", true, 0, num8);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock5 = new Unlock("Taser", "Item", true, 0, num8);
+		unlock6 = this.AddUnlock(unlock5);
 		GameController.gameController.sessionDataBig.extraUnlocks.Clear();
 		GameController.gameController.sessionDataBig.agentUnlocks.Clear();
 		GameController.gameController.sessionDataBig.homeBaseUnlocks.Clear();
