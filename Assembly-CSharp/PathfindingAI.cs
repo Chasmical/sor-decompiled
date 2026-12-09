@@ -324,7 +324,7 @@ public class PathfindingAI : MonoBehaviour
 						Quaternion quaternion = Quaternion.Euler(0f, 0f, num2);
 						if (!this.agent.turning)
 						{
-							this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 10f);
+							this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num2, Time.deltaTime * 10f);
 						}
 					}
 					this.previousOnCamera = true;

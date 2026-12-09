@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class GoalSleepReal : Goal
@@ -16,6 +17,8 @@ public class GoalSleepReal : Goal
 		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Sleep");
 		this.agent.needsCurAngle = true;
 		this.agent.curAngle = this.agent.tr.eulerAngles.z;
+		this.agent.tr.position = this.agent.startingPosition;
+		this.agent.rb.velocity = Vector2.zero;
 	}
 
 	public override void Process()

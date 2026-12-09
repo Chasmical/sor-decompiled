@@ -763,6 +763,108 @@ namespace Unity
 			}
 		}
 
+		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayString_None(NetworkWriter writer, string[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.Write(value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
+		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
+		{
+			if (value == null)
+			{
+				writer.Write(0);
+				return;
+			}
+			ushort num = (ushort)value.Length;
+			writer.Write(num);
+			ushort num2 = 0;
+			while ((int)num2 < value.Length)
+			{
+				writer.WritePackedUInt32((uint)value[(int)num2]);
+				num2 += 1;
+			}
+		}
+
 		public static void _WriteArrayInt32_None(NetworkWriter writer, int[] value)
 		{
 			if (value == null)

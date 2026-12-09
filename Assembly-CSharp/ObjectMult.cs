@@ -433,6 +433,12 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdGiveItem;
 
+	private static int kCmdCmdTakeItemFromPlayer;
+
+	private static int kCmdCmdTakeItemFromPlayerFail;
+
+	private static int kRpcRpcTakeItemFromPlayer;
+
 	private static int kCmdCmdDropItem;
 
 	private static int kCmdCmdSpillItem;
@@ -3916,6 +3922,119 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	public void TakeItemFromPlayer(InvItem invItem, int stoleItemCount, Agent otherAgent)
+	{
+		string[] array = new string[10];
+		int[] array2 = new int[10];
+		int[] array3 = new int[10];
+		int num = 0;
+		foreach (string text in invItem.contents)
+		{
+			array[num] = text;
+			num++;
+		}
+		num = 0;
+		foreach (int num2 in invItem.sectors)
+		{
+			array2[num] = num2;
+			num++;
+		}
+		num = 0;
+		foreach (int num3 in invItem.chunks)
+		{
+			array3[num] = num3;
+			num++;
+		}
+		int invItemCount = invItem.invItemCount;
+		if (!this.gc.serverPlayer)
+		{
+			Debug.Log(string.Concat(new object[] { "CmdTakeItemFromPlayer: ", invItem.itemNetID, " - ", invItem.invItemName, " - ", invItemCount }));
+			this.CallCmdTakeItemFromPlayer(invItemCount, invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector, otherAgent.objectNetID, stoleItemCount);
+		}
+		else
+		{
+			this.CallRpcTakeItemFromPlayer(invItemCount, invItem.itemNetID, invItem.invItemName, invItem.invItemCount, array, array3, array2, invItem.slotNum, true, false, invItem.itemType, invItem.isWeapon, invItem.tiedToItemCode, invItem.identifiedContents, invItem.specificChunk, invItem.specificSector, otherAgent.objectNetID, stoleItemCount);
+		}
+	}
+
+	[Command]
+	public void CmdTakeItemFromPlayer(int amountAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, NetworkInstanceId otherAgentID, int stoleItemCount)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+			invItem.invItemCount = stoleItemCount;
+			invItem.ShowPickingUpText(component);
+			component.inventory.AddItem(invItem);
+			this.agent.inventory.SubtractFromItemCount(this.agent.inventory.FindItem(itemName), itemCount);
+			if (component.isPlayer == 0)
+			{
+				component.SetStealingFromAgent(this.agent);
+				if (component.relationships.GetRel(this.agent) != "Hateful")
+				{
+					component.relationships.SetRel(this.agent, "Hateful");
+					component.relationships.AddRelHate(this.agent, 5);
+				}
+			}
+		}
+	}
+
+	[Command]
+	public void CmdTakeItemFromPlayerFail(NetworkInstanceId otherAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.SetStealingFromAgent(this.agent);
+			if (component.relationships.GetRel(this.agent) != "Hateful")
+			{
+				component.relationships.SetRel(this.agent, "Hateful");
+				component.relationships.AddRelHate(this.agent, 5);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcTakeItemFromPlayer(int amountAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, NetworkInstanceId otherAgentID, int stoleItemCount)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
+			if (gameObject != null)
+			{
+				Agent component = gameObject.GetComponent<Agent>();
+				InvItem invItem = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+				invItem.invItemCount = stoleItemCount;
+				invItem.ShowPickingUpText(component);
+				component.inventory.AddItem(invItem);
+				this.agent.inventory.SubtractFromItemCount(this.agent.inventory.FindItem(itemName), itemCount);
+				if (component.isPlayer == 0)
+				{
+					component.SetStealingFromAgent(this.agent);
+					if (component.relationships.GetRel(this.agent) != "Hateful")
+					{
+						component.relationships.SetRel(this.agent, "Hateful");
+						component.relationships.AddRelHate(this.agent, 5);
+					}
+				}
+			}
+		}
+		else
+		{
+			GameObject gameObject2 = NetworkServer.FindLocalObject(otherAgentID);
+			if (gameObject2 != null)
+			{
+				Agent component2 = gameObject2.GetComponent<Agent>();
+				InvItem invItem2 = this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector);
+				invItem2.invItemCount = stoleItemCount;
+				invItem2.ShowPickingUpText(component2);
+			}
+		}
+	}
+
 	public void DropItem(InvItem invItem, int amountToDrop, bool actionsAfterDrop)
 	{
 		string[] array = new string[10];
@@ -5339,8 +5458,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.ghost = true;
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;
-			this.agent.NetworkunderWater = false;
-			this.agent.depthMask.SetActive(false);
+			this.agent.agentHitboxScript.ExitWater();
 			if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
 			{
 				this.agent.agentHitboxScript.shadowGO.SetActive(true);
@@ -7871,7 +7989,7 @@ public class ObjectMult : NetworkBehaviour
 				Debug.Log("Got All Quests");
 			}
 		}
-		while (!this.gc.loadComplete)
+		while (!this.gc.loadComplete || !this.retrievedQuestGiver[newQuest.questNum] || !this.retrievedQuestEnder[newQuest.questNum] || !this.retrievedQuestTarget1[newQuest.questNum] || !this.retrievedQuestTarget2[newQuest.questNum] || !this.retrievedQuestTarget3[newQuest.questNum])
 		{
 			yield return null;
 		}
@@ -11198,6 +11316,26 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdGiveItem((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadNetworkId());
 	}
 
+	protected static void InvokeCmdCmdTakeItemFromPlayer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTakeItemFromPlayer called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTakeItemFromPlayer((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
+	protected static void InvokeCmdCmdTakeItemFromPlayerFail(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTakeItemFromPlayerFail called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdTakeItemFromPlayerFail(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdDropItem(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -13446,6 +13584,65 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdGiveItem");
 	}
 
+	public void CallCmdTakeItemFromPlayer(int amountAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, NetworkInstanceId otherAgentID, int stoleItemCount)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTakeItemFromPlayer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTakeItemFromPlayer(amountAfterDrop, itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, otherAgentID, stoleItemCount);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTakeItemFromPlayer);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)amountAfterDrop);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		networkWriter.Write(otherAgentID);
+		networkWriter.WritePackedUInt32((uint)stoleItemCount);
+		base.SendCommandInternal(networkWriter, 0, "CmdTakeItemFromPlayer");
+	}
+
+	public void CallCmdTakeItemFromPlayerFail(NetworkInstanceId otherAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTakeItemFromPlayerFail called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdTakeItemFromPlayerFail(otherAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTakeItemFromPlayerFail);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(otherAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdTakeItemFromPlayerFail");
+	}
+
 	public void CallCmdDropItem(int amountToDrop, int amountAfterDrop, bool actionsAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector)
 	{
 		if (!NetworkClient.active)
@@ -15569,6 +15766,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcAddItem((int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
 	}
 
+	protected static void InvokeRpcRpcTakeItemFromPlayer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTakeItemFromPlayer called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTakeItemFromPlayer((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadString(), (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadString(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadNetworkId(), (int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeRpcRpcDestroyInvItem(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -17155,6 +17362,39 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)specificSector);
 		networkWriter.Write(fromClient);
 		this.SendRPCInternal(networkWriter, 0, "RpcAddItem");
+	}
+
+	public void CallRpcTakeItemFromPlayer(int amountAfterDrop, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, NetworkInstanceId otherAgentID, int stoleItemCount)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTakeItemFromPlayer called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTakeItemFromPlayer);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)amountAfterDrop);
+		networkWriter.WritePackedUInt32((uint)itemNetID);
+		networkWriter.Write(itemName);
+		networkWriter.WritePackedUInt32((uint)itemCount);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
+		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
+		networkWriter.WritePackedUInt32((uint)slotNumber);
+		networkWriter.Write(notNew);
+		networkWriter.Write(puttingBack);
+		networkWriter.Write(itemType);
+		networkWriter.Write(isWeapon);
+		networkWriter.WritePackedUInt32((uint)tiedToItemCode);
+		networkWriter.Write(identifiedContents);
+		networkWriter.WritePackedUInt32((uint)specificChunk);
+		networkWriter.WritePackedUInt32((uint)specificSector);
+		networkWriter.Write(otherAgentID);
+		networkWriter.WritePackedUInt32((uint)stoleItemCount);
+		this.SendRPCInternal(networkWriter, 0, "RpcTakeItemFromPlayer");
 	}
 
 	public void CallRpcDestroyInvItem(int itemNetID)
@@ -18946,6 +19186,10 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAddItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAddItem));
 		ObjectMult.kCmdCmdGiveItem = -1778623917;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdGiveItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdGiveItem));
+		ObjectMult.kCmdCmdTakeItemFromPlayer = -1364564780;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTakeItemFromPlayer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTakeItemFromPlayer));
+		ObjectMult.kCmdCmdTakeItemFromPlayerFail = -693819886;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdTakeItemFromPlayerFail, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdTakeItemFromPlayerFail));
 		ObjectMult.kCmdCmdDropItem = 790232881;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdDropItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdDropItem));
 		ObjectMult.kCmdCmdSpillItem = 1376201392;
@@ -19176,6 +19420,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcSubtractFromItemCount, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcSubtractFromItemCount));
 		ObjectMult.kRpcRpcAddItem = -2723761;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddItem));
+		ObjectMult.kRpcRpcTakeItemFromPlayer = -1115455702;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTakeItemFromPlayer, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTakeItemFromPlayer));
 		ObjectMult.kRpcRpcDestroyInvItem = -669200401;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyInvItem, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyInvItem));
 		ObjectMult.kRpcRpcDestroyInvItemByName = 1466221649;

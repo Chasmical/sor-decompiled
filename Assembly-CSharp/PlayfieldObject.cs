@@ -2998,7 +2998,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (!this.justInteractedImmediate)
 			{
-				this.interactingAgent.melee.meleeContainerMovement.RotateToObject(this.go);
+				this.interactingAgent.melee.meleeContainerMovement.RotateToObjectTr(this.go);
 				float z = this.interactingAgent.melee.tr.eulerAngles.z;
 				this.interactingAgent.tr.eulerAngles = new Vector3(this.interactingAgent.tr.eulerAngles.x, this.interactingAgent.tr.eulerAngles.y, z);
 				this.interactingAgent.playerDir = this.interactingAgent.movement.FindAngle8Dir(z);

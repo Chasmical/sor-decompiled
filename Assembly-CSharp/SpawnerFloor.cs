@@ -252,7 +252,7 @@ public class SpawnerFloor : Spawner
 					break;
 				}
 				case "ConveyorBelt":
-					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
+					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && (this.gc.levelTheme != 3 || !(base.transform.parent.GetComponent<Chunk>().description == "Mall")))
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 						return;
@@ -283,7 +283,7 @@ public class SpawnerFloor : Spawner
 					this.tileInfo.tileArray[num, num2].arenaFloor = true;
 					break;
 				}
-				IL_0A91:
+				IL_0AC6:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					this.ownedByID = 88;
@@ -310,7 +310,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0A91;
+				goto IL_0AC6;
 			}
 		}
 		this.spawned = true;
@@ -321,7 +321,7 @@ public class SpawnerFloor : Spawner
 		this.gc.floorPenaltiesDic.Add(this.gc.floorPenaltiesCount, gameObject);
 		if (floorName == "Hole")
 		{
-			this.gc.spawnerMain.SpawnHole(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
+			this.gc.spawnerMain.SpawnHole(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, false);
 		}
 		else if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
 		{
@@ -345,26 +345,26 @@ public class SpawnerFloor : Spawner
 						if (text == "N")
 						{
 							text2 = "N";
-							goto IL_0E61;
+							goto IL_0E97;
 						}
 						if (text == "S")
 						{
 							text2 = "S";
-							goto IL_0E61;
+							goto IL_0E97;
 						}
 						if (text == "E")
 						{
 							text2 = "E";
-							goto IL_0E61;
+							goto IL_0E97;
 						}
 						if (text == "W")
 						{
 							text2 = "W";
-							goto IL_0E61;
+							goto IL_0E97;
 						}
 					}
 					text2 = "S";
-					IL_0E61:
+					IL_0E97:
 					if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 					{
 						if (!(text2 == "N"))
@@ -449,7 +449,7 @@ public class SpawnerFloor : Spawner
 							text2 = "W";
 						}
 					}
-					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true).gameObject;
+					GameObject gameObject2 = this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true, chunk).gameObject;
 					ConveyorBelt component2 = gameObject2.GetComponent<ConveyorBelt>();
 					for (int i = 0; i < list.Count; i++)
 					{

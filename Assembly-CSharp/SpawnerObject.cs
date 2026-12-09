@@ -531,6 +531,11 @@ public class SpawnerObject : Spawner
 						door.Lock();
 						door.NetworkdoMakeHard = true;
 					}
+					else if (this.extraVar == 7 && (this.gc.serverPlayer || this.gc.clientControlling))
+					{
+						door.Lock();
+						door.NetworkdoMakeHard = true;
+					}
 					else if (this.extraVar == 8 && (this.gc.serverPlayer || this.gc.clientControlling))
 					{
 						door.Lock();

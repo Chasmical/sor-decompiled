@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections;
+using System.Runtime.InteropServices;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -21,11 +23,21 @@ public class Hole : PlayfieldObject
 
 	public Vector3 holePos;
 
+	[SyncVar]
+	public string objectHoleType;
+
 	protected override void Awake()
 	{
 		base.Awake();
 		this.holePos = base.transform.position;
 		this.boxCollider = base.GetComponent<BoxCollider2D>();
+		try
+		{
+			this.noWalkZone = base.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
+		}
+		catch
+		{
+		}
 	}
 
 	private void Start()
@@ -34,6 +46,97 @@ public class Hole : PlayfieldObject
 		this.curPosition = this.tr.position;
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		base.NetworkobjectName = "Hole";
+		if (this.gc.multiplayerMode)
+		{
+			try
+			{
+				this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
+			}
+			catch
+			{
+			}
+		}
+		if (this.objectHoleType != string.Empty && this.objectHoleType != null)
+		{
+			this.ObjectHoleAppear(this.objectHoleType);
+		}
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (!(myAction == "ObjectHoleAppearWell"))
+			{
+				if (myAction == "ObjectHoleAppearManhole")
+				{
+					this.ObjectHoleAppear("Manhole");
+				}
+			}
+			else
+			{
+				this.ObjectHoleAppear("Well");
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public void ObjectHoleAppear(string holeType)
+	{
+		base.StartCoroutine(this.ObjectHoleAppear2(holeType));
+	}
+
+	private IEnumerator ObjectHoleAppear2(string holeType)
+	{
+		base.gameObject.SetActive(true);
+		if (holeType == "Well")
+		{
+			this.spr.SetSprite("WellHole");
+			this.smallHole = true;
+			this.noWalkZone.size = new Vector2(1.12f, 1.12f);
+			this.noWalkZone.GetComponent<MeshRenderer>().enabled = true;
+			this.noWalkZone.transform.localPosition = new Vector3(0f, 0f, 1f);
+			base.GetComponent<BoxCollider2D>().offset = new Vector2(0f, -0.08f);
+			base.GetComponent<BoxCollider2D>().size = new Vector2(0.32f, 0.16f);
+		}
+		else if (holeType == "Manhole")
+		{
+			this.spr.SetSprite("ManholeHole");
+			this.smallHole = true;
+			this.noWalkZone.size = new Vector2(1.12f, 1.12f);
+			this.noWalkZone.GetComponent<MeshRenderer>().enabled = true;
+			this.noWalkZone.transform.localPosition = new Vector3(0f, 0f, 1f);
+			base.GetComponent<BoxCollider2D>().offset = new Vector2(0f, 0f);
+			base.GetComponent<BoxCollider2D>().size = new Vector2(0.32f, 0.16f);
+			base.GetComponent<BoxCollider2D>().enabled = false;
+			yield return new WaitForSeconds(0.1f);
+			base.GetComponent<BoxCollider2D>().enabled = true;
+		}
+		this.gc.spawnerMain.SpawnDanger(this, "Hole", "HoleSize");
+		this.danger.playfieldObject = this;
+		this.danger.dangerType = "Hole";
+		this.danger.dangerTypeCode = dangerStatus.Hole;
+		this.danger.dangerSize = "HoleSize";
+		this.danger.dangerSizeCode = dangerSizeType.HoleSize;
+		this.noWalkZone.GetComponent<GraphUpdateScene>().setTag = 1;
+		this.noWalkZone.GetComponent<GraphUpdateScene>().Apply();
+		base.StartCoroutine(this.HoleJustOpened());
+		this.graphUpdateScene.Apply();
+		this.ChangePathing();
+		this.NetworkobjectHoleType = holeType;
+		yield break;
+	}
+
+	public void ChangePathing()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			if (this.gc.agentList[i].pathing == 1)
+			{
+				this.gc.agentList[i].pathfindingAI.rePath = true;
+			}
+		}
 	}
 
 	private void OnTriggerEnter2D(Collider2D other)
@@ -91,7 +194,7 @@ public class Hole : PlayfieldObject
 					return;
 				}
 				component.SetOverHole(true);
-				if ((component.rb.velocity.magnitude < 8f || !component.bouncy) && !component.ghost && !component.fellInHole)
+				if ((component.rb.velocity.magnitude < 8f || !component.bouncy) && !component.ghost && !component.fellInHole && !component.jumped)
 				{
 					if (component.isPlayer > 0 && component.localPlayer)
 					{
@@ -347,15 +450,56 @@ public class Hole : PlayfieldObject
 	{
 	}
 
+	public string NetworkobjectHoleType
+	{
+		get
+		{
+			return this.objectHoleType;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.objectHoleType, 2048U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
+		if (forceAll)
+		{
+			writer.Write(this.objectHoleType);
+			return true;
+		}
+		bool flag2 = false;
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.objectHoleType);
+		}
+		if (!flag2)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
+		if (initialState)
+		{
+			this.objectHoleType = reader.ReadString();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 2048) != 0)
+		{
+			this.objectHoleType = reader.ReadString();
+		}
 	}
 }

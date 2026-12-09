@@ -2048,33 +2048,36 @@ public class InvDatabase : MonoBehaviour
 
 	public void SubtractFromItemCount(InvItem invItem, int amount, bool toolbarMove)
 	{
-		this.gc.mainGUI.invInterface.DirtySlots();
-		invItem.invItemCount -= amount;
-		if (invItem.equipped && invItem.invItemName == "WaterPistol")
+		if (invItem != null)
 		{
-			this.UnequipWeapon();
-			this.WaterPistolOut(invItem);
-		}
-		if (invItem.invItemCount < 1)
-		{
-			if (invItem.equipped && invItem.isWeapon)
+			this.gc.mainGUI.invInterface.DirtySlots();
+			invItem.invItemCount -= amount;
+			if (invItem.equipped && invItem.invItemName == "WaterPistol")
 			{
 				this.UnequipWeapon();
+				this.WaterPistolOut(invItem);
 			}
-			if (invItem.equipped && invItem.isArmor)
+			if (invItem.invItemCount < 1)
 			{
-				this.UnequipArmor();
+				if (invItem.equipped && invItem.isWeapon)
+				{
+					this.UnequipWeapon();
+				}
+				if (invItem.equipped && invItem.isArmor)
+				{
+					this.UnequipArmor();
+				}
+				if (invItem.equipped && invItem.isArmorHead)
+				{
+					this.UnequipArmorHead();
+				}
+				if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
+				{
+					this.agent.statusEffects.ExitBox(false);
+				}
+				this.DestroyItem(invItem, toolbarMove);
+				this.MoneyCheck();
 			}
-			if (invItem.equipped && invItem.isArmorHead)
-			{
-				this.UnequipArmorHead();
-			}
-			if (this.agent != null && this.agent.underBox && invItem.invItemName == "CardboardBox")
-			{
-				this.agent.statusEffects.ExitBox(false);
-			}
-			this.DestroyItem(invItem, toolbarMove);
-			this.MoneyCheck();
 		}
 	}
 
@@ -2097,21 +2100,21 @@ public class InvDatabase : MonoBehaviour
 		bool flag2 = false;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
-			if (!invItem2.isWeapon)
+			if (!invItem2.isWeapon || (this.agent.isPlayer != 0 && !invItem2.equipped))
 			{
-				if (!invItem2.isArmor && !invItem2.isArmorHead)
+				if ((!invItem2.isArmor && !invItem2.isArmorHead) || (this.agent.isPlayer != 0 && !invItem2.equipped))
 				{
 					if (!invItem2.CharacterExclusiveSpecificCharacter(this.agent) && !invItem2.CantDrop(this.agent))
 					{
-						if (invItem2.questItem)
+						if (invItem2.questItem && this.agent.isPlayer == 0)
 						{
 							text = invItem2.invItemName;
 						}
-						else if (invItem2.invItemName == "SafeCombination")
+						else if (invItem2.invItemName == "SafeCombination" && this.agent.isPlayer == 0)
 						{
 							flag = true;
 						}
-						else if (invItem2.invItemName == "Key")
+						else if (invItem2.invItemName == "Key" && this.agent.isPlayer == 0)
 						{
 							flag2 = true;
 						}
@@ -2493,7 +2496,7 @@ public class InvDatabase : MonoBehaviour
 			float num2;
 			if (this.agent.isPlayer > 0 && !this.agent.localPlayer)
 			{
-				component.RotateToPositionOffset(this.agent.melee.attackPosition);
+				component.RotateToPositionOffsetTr(this.agent.melee.attackPosition);
 				num2 = clientDist;
 			}
 			else
@@ -2502,7 +2505,7 @@ public class InvDatabase : MonoBehaviour
 				{
 					if (this.agent.controllerType == "Keyboard")
 					{
-						component.RotateToMouse(this.agent.agentCamera.actualCamera);
+						component.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 					}
 					else if (this.agent.target.AttackTowardTarget())
 					{
@@ -2515,7 +2518,7 @@ public class InvDatabase : MonoBehaviour
 				}
 				else
 				{
-					component.RotateToObjectOffset(this.agent.opponent.go);
+					component.RotateToObjectOffsetTr(this.agent.opponent.go);
 				}
 				if (this.agent.controllerType == "Keyboard")
 				{

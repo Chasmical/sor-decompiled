@@ -100,6 +100,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool preventClicks;
 
+	public bool dontHideTarget;
+
 	public InvItem targetItem;
 
 	public PlayfieldObject targetObject;
@@ -728,7 +730,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
 			}
 		}
-		this.agent.mainGUI.invInterface.HideTarget();
+		if (!this.dontHideTarget)
+		{
+			this.agent.mainGUI.invInterface.HideTarget();
+		}
 		if (this.agent.controllerType != "Keyboard" && this.agent.mainGUI.invInterface.draggedInvItem != null)
 		{
 			this.agent.mainGUI.invInterface.PutDraggedItemBack();
@@ -868,6 +873,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.targetItem != null && this.targetItem.itemType == "Combine")
 		{
 			this.invInterface.HideTarget();
+			this.invInterface.DirtySlots();
 		}
 		for (int i = 0; i < this.AllSlots.Count; i++)
 		{

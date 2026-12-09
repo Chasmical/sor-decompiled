@@ -93,30 +93,36 @@ public class DoorHelper2 : ObjectReal
 
 	public override void ObjectLateUpdate()
 	{
-		if (this.door.doorCooldown <= 0f)
+		if (this.door != null)
 		{
-			for (int i = 0; i < this.agentsOnDoorHelper.Count; i++)
+			if (this.door.doorCooldown <= 0f)
 			{
-				Agent agent = this.agentsOnDoorHelper[i];
-				if (agent.walking)
+				for (int i = 0; i < this.agentsOnDoorHelper.Count; i++)
 				{
-					this.door.ObjectCollide(agent, false);
-					this.hasTryToCloseDoorAgent = false;
-				}
-				if (this.tryToCloseDoorAgent != null && this.tryToCloseDoorAgent == agent)
-				{
-					this.tryToCloseDoorAgent = null;
+					Agent agent = this.agentsOnDoorHelper[i];
+					if (agent != null)
+					{
+						if (agent.walking)
+						{
+							this.door.ObjectCollide(agent, false);
+							this.hasTryToCloseDoorAgent = false;
+						}
+						if (this.tryToCloseDoorAgent != null && this.tryToCloseDoorAgent == agent)
+						{
+							this.tryToCloseDoorAgent = null;
+						}
+					}
 				}
 			}
-		}
-		if (this.hasTryToCloseDoorAgent)
-		{
-			base.StartCoroutine(this.CloseDoorNextFrame());
-		}
-		else
-		{
-			this.tryToCloseDoorAgent = null;
-			this.hasTryToCloseDoorAgent = false;
+			if (this.hasTryToCloseDoorAgent)
+			{
+				base.StartCoroutine(this.CloseDoorNextFrame());
+			}
+			else
+			{
+				this.tryToCloseDoorAgent = null;
+				this.hasTryToCloseDoorAgent = false;
+			}
 		}
 	}
 

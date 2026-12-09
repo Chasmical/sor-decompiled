@@ -484,6 +484,7 @@ public class SpawnerAgent : Spawner
 				num = 90;
 			}
 		}
+		component.startingDir = text;
 		component.transform.GetComponent<Movement>().RotateToAngleTransform((float)num);
 		component.startingAngle = num;
 		if (this.gc.multiplayerMode)

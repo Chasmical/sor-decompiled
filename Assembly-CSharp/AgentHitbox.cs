@@ -527,6 +527,10 @@ public class AgentHitbox : MonoBehaviour
 		{
 			base.StartCoroutine(this.SetupStringsLate());
 		}
+		if (!this.gc.serverPlayer && this.agent.objectMultExtra.hidden)
+		{
+			this.shadow.GetComponent<MeshRenderer>().enabled = false;
+		}
 		this.SetupBodyStrings();
 		base.StartCoroutine(this.SpawnMaterialsLate());
 		this.SetWBSprites();
@@ -1698,7 +1702,7 @@ public class AgentHitbox : MonoBehaviour
 		this.wholeBodyAnim.enabled = true;
 		this.wholeBodyAnim.Play(animType, -1, 0f);
 		this.wholeBodyAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-		if ((animType == "Dead" || animType == "Sleep") && this.gc.loadCompleteReally && this.go.activeSelf)
+		if ((animType == "Dead" || animType == "Sleep" || animType == "Sit") && this.gc.loadCompleteReally && this.go.activeSelf)
 		{
 			base.StartCoroutine(this.PlayWholeBodyAnim2());
 		}
@@ -1848,7 +1852,7 @@ public class AgentHitbox : MonoBehaviour
 		int num3 = this.wholeBodyMode;
 		if (this.agent.dead)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.dancing))
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.objectMultExtra.sittingDir != 0)))
 			{
 				this.headAnim.gameObject.SetActive(false);
 				this.bodyAnim.gameObject.SetActive(false);
@@ -1925,9 +1929,41 @@ public class AgentHitbox : MonoBehaviour
 				this.ChangeHitBox("Dead");
 			}
 		}
+		else if (this.agent.objectMultExtra.sittingDir != 0 && this.agent.objectMult.gettingBitByAgent == null)
+		{
+			if (this.wholeBodyMode != 1)
+			{
+				this.wholeBodyMode = 1;
+				this.headAnim.gameObject.SetActive(false);
+				this.bodyAnim.gameObject.SetActive(false);
+				this.armsAnim.gameObject.SetActive(false);
+				this.legsAnim.gameObject.SetActive(false);
+				this.bodyH.gameObject.SetActive(false);
+				this.wholeBodyGo.SetActive(true);
+				this.SetWBSprites();
+				this.wholeBodyAnim.speed = 1f;
+				string text = "S";
+				switch (this.agent.objectMultExtra.sittingDir)
+				{
+				case 1:
+					text = "N";
+					break;
+				case 2:
+					text = "S";
+					break;
+				case 3:
+					text = "E";
+					break;
+				case 4:
+					text = "W";
+					break;
+				}
+				this.PlayWholeBodyAnim("Sit-" + text);
+			}
+		}
 		else if (this.agent.tripped)
 		{
-			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.dancing))
+			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && (this.agent.dancing || this.agent.objectMultExtra.sittingDir != 0)))
 			{
 				this.wholeBodyMode = 1;
 				this.headAnim.gameObject.SetActive(false);
@@ -1968,20 +2004,23 @@ public class AgentHitbox : MonoBehaviour
 		}
 		else if (this.agent.fellInHole)
 		{
-			this.wholeBodyMode = 1;
-			this.headAnim.gameObject.SetActive(false);
-			this.bodyAnim.gameObject.SetActive(false);
-			this.armsAnim.gameObject.SetActive(false);
-			this.legsAnim.gameObject.SetActive(false);
-			this.bodyH.gameObject.SetActive(false);
-			this.wholeBodyGo.SetActive(true);
-			this.wholeBodyGo.SetActive(true);
-			this.SetWBSprites();
-			this.wholeBodyAnim.speed = 0.5f;
-			this.PlayWholeBodyAnim("Falling");
-			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+			if (this.wholeBodyMode != 1)
 			{
-				this.agent.playerIdentifier.SetActive(false);
+				this.wholeBodyMode = 1;
+				this.headAnim.gameObject.SetActive(false);
+				this.bodyAnim.gameObject.SetActive(false);
+				this.armsAnim.gameObject.SetActive(false);
+				this.legsAnim.gameObject.SetActive(false);
+				this.bodyH.gameObject.SetActive(false);
+				this.wholeBodyGo.SetActive(true);
+				this.wholeBodyGo.SetActive(true);
+				this.SetWBSprites();
+				this.wholeBodyAnim.speed = 0.5f;
+				this.PlayWholeBodyAnim("Falling");
+				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
+				{
+					this.agent.playerIdentifier.SetActive(false);
+				}
 			}
 		}
 		else if (this.agent.underBox || this.agent.statusEffects.justTempExitedBox)
@@ -2246,6 +2285,75 @@ public class AgentHitbox : MonoBehaviour
 			this.leg1WB.SetSprite(this.leg1.spriteId);
 			this.leg2WB.SetSprite(this.leg2.spriteId);
 		}
+		else if (this.agent.objectMultExtra.sittingDir != 0 && !this.agent.dead)
+		{
+			string text2 = "S";
+			switch (this.agent.objectMultExtra.sittingDir)
+			{
+			case 1:
+				text2 = "N";
+				break;
+			case 2:
+				text2 = "S";
+				break;
+			case 3:
+				text2 = "E";
+				break;
+			case 4:
+				text2 = "W";
+				break;
+			}
+			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + text2));
+			this.facialHairWB.SetSprite(this.facialHair.GetSpriteIdByName(this.facialHairType + text2));
+			this.headPieceWB.SetSprite(this.headPiece.GetSpriteIdByName(this.headPieceType + text2));
+			string text3 = "Eyes";
+			if (this.agent.agentName == "Custom")
+			{
+				if (this.agent.customCharacterData != null && this.agent.customCharacterData.eyesType != string.Empty && this.agent.customCharacterData.eyesType != null)
+				{
+					text3 = this.agent.customCharacterData.eyesType;
+				}
+			}
+			else if (this.agent.agentName == "Cannibal")
+			{
+				text3 = "EyesCannibal";
+			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				text3 = "EyesZombie";
+			}
+			if (text3 == "EyesCannibal")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibal" + text2));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibal" + text2));
+			}
+			else if (text3 == "EyesZombie")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesZombie" + text2));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("Head" + text2));
+			}
+			else
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("Eyes" + text2));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("Head" + text2));
+			}
+			if (this.agent.agentName == "Custom")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.customCharacterData.bodyType + text2));
+			}
+			if (this.agent.agentName == "Zombie")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + text2));
+			}
+			else
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + text2));
+			}
+			this.arm1WB.SetSprite(this.arm1.spriteId);
+			this.arm2WB.SetSprite(this.arm2.spriteId);
+			this.leg1WB.SetSprite(this.leg1.spriteId);
+			this.leg2WB.SetSprite(this.leg2.spriteId);
+		}
 		else if (this.agent.arrested)
 		{
 			this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "E"));
@@ -2356,6 +2464,46 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
 		}
+		else if (this.agent.objectMultExtra.sittingDir != 0)
+		{
+			string text4 = "S";
+			switch (this.agent.objectMultExtra.sittingDir)
+			{
+			case 1:
+				text4 = "N";
+				break;
+			case 2:
+				text4 = "S";
+				break;
+			case 3:
+				text4 = "E";
+				break;
+			case 4:
+				text4 = "W";
+				break;
+			}
+			if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
+			{
+				if (text4 == "N" || text4 == "W")
+				{
+					this.heldItemWB.transform.localPosition = new Vector3(-0.08f, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+					this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, 65f);
+					this.heldItemWB.transform.localScale = new Vector3(-1f, 1f, 1f);
+				}
+				else
+				{
+					this.heldItemWB.transform.localPosition = new Vector3(0.08f, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+					this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, 295f);
+					this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
+				}
+			}
+			else
+			{
+				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+				this.heldItemWB.transform.localEulerAngles = Vector3.zero;
+				this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);
+			}
+		}
 		else
 		{
 			this.heldItemWB.transform.localPosition = new Vector3(0.08f, -0.16f, this.heldItemWB.transform.localPosition.z);
@@ -2387,6 +2535,34 @@ public class AgentHitbox : MonoBehaviour
 					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S_U"));
+					}
+				}
+				else if (this.agent.objectMultExtra.sittingDir != 0 && !this.agent.dead)
+				{
+					string text5 = "S";
+					switch (this.agent.objectMultExtra.sittingDir)
+					{
+					case 1:
+						text5 = "N";
+						break;
+					case 2:
+						text5 = "S";
+						break;
+					case 3:
+						text5 = "E";
+						break;
+					case 4:
+						text5 = "W";
+						break;
+					}
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.equippedArmorHead.invItemName + text5));
+					if (this.agent.inventory.equippedArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.equippedArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + text5 + "_U"));
 					}
 				}
 				else if (this.agent.arrested)
@@ -2438,6 +2614,34 @@ public class AgentHitbox : MonoBehaviour
 					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
 					{
 						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + "S_U"));
+					}
+				}
+				else if (this.agent.objectMultExtra.sittingDir != 0 && !this.agent.dead)
+				{
+					string text6 = "S";
+					switch (this.agent.objectMultExtra.sittingDir)
+					{
+					case 1:
+						text6 = "N";
+						break;
+					case 2:
+						text6 = "S";
+						break;
+					case 3:
+						text6 = "E";
+						break;
+					case 4:
+						text6 = "W";
+						break;
+					}
+					this.headPieceWB.SetSprite(this.headPieceWB.GetSpriteIdByName(this.agent.inventory.defaultArmorHead.invItemName + text6));
+					if (this.agent.inventory.defaultArmorHead.cantShowHairAtAll)
+					{
+						this.hairWB.SetSprite("Clear");
+					}
+					else if (this.cantShowHairUnderHeadPiece && this.agent.inventory.defaultArmorHead.cantShowHair)
+					{
+						this.hairWB.SetSprite(this.hairWB.GetSpriteIdByName(this.hairType + text6 + "_U"));
 					}
 				}
 				else if (this.agent.arrested)
@@ -2626,7 +2830,7 @@ public class AgentHitbox : MonoBehaviour
 						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num);
 					}
 				}
-				if (agent.underBox || agent.invisible)
+				if ((agent.underBox || agent.invisible) && !this.agent.ghost)
 				{
 					string rel = this.agent.relationships.GetRel(agent);
 					if (!this.agent.sleeping && !this.agent.dead && (rel == "Hateful" || rel == "Annoyed" || (rel == "Neutral" && this.agent.objectMult.modProtectsProperty > 0)))
@@ -2667,7 +2871,7 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
 			{
 				Agent agent = other.GetComponent<ObjectSprite>().agent;
-				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
+				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && agent.objectMultExtra.sittingDir == 0 && this.agent.objectMultExtra.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 				{
 					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
 					{
@@ -2770,7 +2974,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.agent.underWater)
 		{
-			if (!this.agent.teleporting)
+			if (!this.agent.teleporting && !this.agent.ghost)
 			{
 				this.gc.audioHandler.Play(this.agent, "JumpOutWater");
 			}

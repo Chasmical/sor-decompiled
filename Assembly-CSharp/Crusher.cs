@@ -180,6 +180,7 @@ public class Crusher : ObjectReal
 			yield return null;
 		}
 		this.shadowRenderer = this.objectShadow.GetComponent<MeshRenderer>();
+		this.shadowRenderer.enabled = false;
 		yield break;
 	}
 
@@ -313,6 +314,26 @@ public class Crusher : ObjectReal
 				zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f);
 			}
 			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
+			if (this.myBlocker == null)
+			{
+				if (this.direction == "E")
+				{
+					zero = new Vector2(this.tr.position.x + (float)this.stepCount * 0.64f + 0.24f, this.tr.position.y);
+				}
+				else if (this.direction == "W")
+				{
+					zero = new Vector2(this.tr.position.x - (float)this.stepCount * 0.64f - 0.24f, this.tr.position.y);
+				}
+				else if (this.direction == "N")
+				{
+					zero = new Vector2(this.tr.position.x, this.tr.position.y + (float)this.stepCount * 0.64f - 0.32f);
+				}
+				else if (this.direction == "S")
+				{
+					zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f - 0.12f);
+				}
+				this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
+			}
 			if (this.myBlocker != null)
 			{
 				this.NetworkblockerPos = zero;
@@ -486,7 +507,18 @@ public class Crusher : ObjectReal
 			this.crusherCoil.GetComponent<BoxCollider2D>().enabled = true;
 			this.objectSpriteNotActive = false;
 			this.objectMeshRenderer.enabled = true;
-			this.shadowRenderer.enabled = true;
+			try
+			{
+				this.shadowRenderer.enabled = true;
+			}
+			catch
+			{
+				if (this.objectShadow != null)
+				{
+					this.shadowRenderer = this.objectShadow.GetComponent<MeshRenderer>();
+					this.shadowRenderer.enabled = true;
+				}
+			}
 			this.objectHitbox.enabled = true;
 			this.crusherCoilRenderer.enabled = true;
 			this.crusherCoilCollider.enabled = true;
@@ -540,7 +572,18 @@ public class Crusher : ObjectReal
 		this.myCollisionObjects.Clear();
 		this.objectSpriteNotActive = true;
 		this.objectMeshRenderer.enabled = false;
-		this.shadowRenderer.enabled = false;
+		try
+		{
+			this.shadowRenderer.enabled = false;
+		}
+		catch
+		{
+			if (this.objectShadow != null)
+			{
+				this.shadowRenderer = this.objectShadow.GetComponent<MeshRenderer>();
+				this.shadowRenderer.enabled = false;
+			}
+		}
 		this.objectHitbox.enabled = false;
 		this.crusherCoilRenderer.enabled = false;
 		this.crusherCoilCollider.enabled = false;

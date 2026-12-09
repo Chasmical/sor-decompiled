@@ -51,7 +51,7 @@ namespace Google2u
 			"LevelFeelingCrimeWave_Desc", "LevelFeelingEscort_Desc", "TwitchMystery", "InDebt", "InDebt2", "InDebt3", "CanBorrowMoney", "CantInteract", "Nugget", "KnockbackLess2",
 			"KnockWeapons", "DestructionXP", "Fud", "LevelFeelingPlanetOfApes1", "LevelFeelingPlanetOfApes2", "LevelFeelingPlanetOfApes_Desc", "Electrocuted", "Wet", "Cannibalize", "CannibalizeRestoresHealth",
 			"Cannibal", "StrengthSmall", "Taser", "Enslave", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpit", "DontHitOwnKind", "FleshFeast", "ClearAllTraits",
-			"ClearAllItems", "Randomize", "HatesBlahds", "HatesCrepes", "fdf", "uyuiuiu", "ttrrtret"
+			"ClearAllItems", "Randomize", "HatesBlahds", "HatesCrepes", "UpperCrusty", "fdf", "uyuiuiu", "ttrrtret"
 		};
 
 		public List<DescriptionNameDBRow> Rows = new List<DescriptionNameDBRow>();
@@ -558,6 +558,7 @@ namespace Google2u
 			Randomize,
 			HatesBlahds,
 			HatesCrepes,
+			UpperCrusty,
 			fdf,
 			uyuiuiu,
 			ttrrtret

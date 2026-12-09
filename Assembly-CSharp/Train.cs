@@ -40,6 +40,7 @@ public class Train : ObjectReal
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
+		this.importantToClient = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
@@ -47,13 +48,24 @@ public class Train : ObjectReal
 		this.ambientAudio = "Train";
 		this.specialCaseAmbient = true;
 		this.hasUpdate = true;
-		base.StartCoroutine(this.SetLightingLater());
+		if (this.gc.lightingType != "None")
+		{
+			base.StartCoroutine(this.SetLightingLater());
+		}
 	}
 
 	private IEnumerator SetLightingLater()
 	{
 		yield return null;
 		yield return null;
+		if (!this.gc.serverPlayer)
+		{
+			while (this.tr.Find("LightReal(Clone)") == null)
+			{
+				yield return null;
+			}
+			this.lightReal = this.tr.Find("LightReal(Clone)").GetComponent<LightReal>();
+		}
 		this.lightReal.tr.localPosition = new Vector3(-0.24f, 0.24f);
 		this.gc.spawnerMain.SpawnLightReal(new Vector3(this.tr.position.x + 1.68f, this.tr.position.y + 0.24f), this, 1);
 		this.gc.spawnerMain.SpawnLightReal(new Vector3(this.tr.position.x - 1.86f, this.tr.position.y + 0.24f), this, 1);

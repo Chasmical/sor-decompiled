@@ -439,21 +439,22 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		else if (meleeType == "StealingGlove")
 		{
-			if (!this.gc.serverPlayer)
-			{
-				return;
-			}
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem();
 			if (invItem != null)
 			{
+				int num = invItem.invItemCount;
+				if (invItem.invItemCount > 0 && otherAgent.isPlayer != 0 && invItem.weaponCode != weaponType.WeaponProjectile && invItem.weaponCode != weaponType.WeaponMelee)
+				{
+					num = global::UnityEngine.Random.Range(1, invItem.invItemCount + 1);
+				}
 				if (!this.myMelee.agent.inventory.hasEmptySlotForItem(invItem))
 				{
 					this.myMelee.agent.inventory.PlayerFullResponse(this.myMelee.agent);
 				}
 				else
 				{
-					if (!this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0)
+					if (!this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && this.gc.serverPlayer)
 					{
 						this.myMelee.agent.objectMult.CallRpcMeleeHitAftermath(otherAgent.objectNetID, "StealingGloveClient");
 					}
@@ -466,23 +467,68 @@ public class MeleeHitbox : MonoBehaviour
 						{
 							this.myMelee.agent.SayDialogue("Yoink");
 						}
+						if (this.myMelee.agent.isPlayer == 0)
+						{
+							this.myMelee.agent.SetStealingFromAgent(otherAgent);
+							if (this.myMelee.agent.relationships.GetRel(otherAgent) != "Hateful")
+							{
+								this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
+								this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
+							}
+						}
 					}
-					this.myMelee.agent.objectMult.TakeItemFromAgent(otherAgent, invItem.invItemName);
 					this.myMelee.agent.inventory.DontPlayPickupSounds(true);
-					this.myMelee.agent.inventory.AddItem(invItem);
+					InvItem invItem2 = new InvItem();
+					if (otherAgent.isPlayer == 0)
+					{
+						this.myMelee.agent.objectMult.TakeItemFromAgent(otherAgent, invItem.invItemName);
+						this.myMelee.agent.inventory.AddItem(invItem);
+						otherAgent.inventory.DestroyItem(invItem);
+					}
+					else
+					{
+						invItem2.invItemName = invItem.invItemName;
+						invItem2.SetupDetails(false);
+						invItem2.invItemCount = num;
+						this.myMelee.agent.inventory.AddItem(invItem2);
+						otherAgent.inventory.SubtractFromItemCount(invItem, num);
+					}
 					this.myMelee.agent.inventory.DontPlayPickupSounds(false);
-					otherAgent.inventory.DestroyItem(invItem);
-					invItem.ShowPickingUpText(this.myMelee.agent);
 					if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned")
 					{
 						this.gc.stats.AddToStat(this.myMelee.agent, "StoleItems", 1);
 						this.myMelee.agent.skillPoints.AddPoints("PickpocketPoints");
+					}
+					if (otherAgent.isPlayer != 0 && otherAgent.localPlayer && (!this.gc.serverPlayer || this.myMelee.agent.isPlayer != 0))
+					{
+						otherAgent.objectMult.TakeItemFromPlayer(invItem, num, this.myMelee.agent);
+					}
+					else if (otherAgent.isPlayer == 0)
+					{
+						invItem.ShowPickingUpText(this.myMelee.agent);
+					}
+					else
+					{
+						invItem2.ShowPickingUpText(this.myMelee.agent);
 					}
 				}
 			}
 			else
 			{
 				this.myMelee.agent.gc.spawnerMain.SpawnStatusText(this.myMelee.agent, "ItemPickup", this.gc.nameDB.GetName("Empty", "Item"));
+				if (this.myMelee.agent.isPlayer == 0)
+				{
+					this.myMelee.agent.SetStealingFromAgent(otherAgent);
+					if (this.myMelee.agent.relationships.GetRel(otherAgent) != "Hateful")
+					{
+						this.myMelee.agent.relationships.SetRel(otherAgent, "Hateful");
+						this.myMelee.agent.relationships.AddRelHate(otherAgent, 5);
+					}
+					if (otherAgent.isPlayer != 0 && otherAgent.localPlayer)
+					{
+						otherAgent.objectMult.CallCmdTakeItemFromPlayerFail(this.myMelee.agent.objectNetID);
+					}
+				}
 			}
 			this.gc.EnforcerAlert(this.myMelee.agent, 0f, 0);
 			if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
@@ -699,7 +745,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (this.myMelee.invItem.meleeNoHit && !agent2.dead)
 					{
 						Relationship relationship = agent2.relationships.RelDic[this.myMelee.agent.UID];
-						if (!agent2.movement.HasLOSObjectBehind(this.myMelee.agent) || agent2.sleeping)
+						if (!agent2.movement.HasLOSObjectBehind(this.myMelee.agent) || agent2.sleeping || this.myMelee.agent.isPlayer == 0)
 						{
 							this.canHitMore = false;
 							if (this.myMelee.invItem.invItemName == "ChloroformHankie")

@@ -957,14 +957,14 @@ public class SecurityCam : ObjectReal
 					{
 						if (this.targets == "NonOwners")
 						{
-							if (this.gc.agentList[i].ownerID != this.owner || (this.gc.agentList[i].startingChunk != this.startingChunk && (this.startingSector == 0 || this.gc.agentList[i].startingSector != this.startingSector)))
+							if ((this.gc.agentList[i].ownerID != this.owner && this.gc.agentList[i].ownerID != 99) || (this.gc.agentList[i].startingChunk != this.startingChunk && (this.startingSector == 0 || this.gc.agentList[i].startingSector != this.startingSector)))
 							{
 								flag = true;
 							}
 						}
 						else if (this.targets == "Owners")
 						{
-							if (this.gc.agentList[i].ownerID == this.owner && (this.gc.agentList[i].startingChunk == this.startingChunk || (this.startingSector != 0 && this.gc.agentList[i].startingSector == this.startingSector)))
+							if ((this.gc.agentList[i].ownerID == this.owner || this.gc.agentList[i].ownerID == 99) && (this.gc.agentList[i].startingChunk == this.startingChunk || (this.startingSector != 0 && this.gc.agentList[i].startingSector == this.startingSector)))
 							{
 								flag = true;
 							}
@@ -1005,7 +1005,7 @@ public class SecurityCam : ObjectReal
 							this.gc.audioHandler.Play(this, "SecurityCamSpot");
 							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 							this.gc.spawnerMain.SpawnNoise(this.agentsInView[k].tr.position, 4f, this, "Alarm", this.agentsInView[k]);
-							if ((this.targets == "Everyone" || this.targets == "Owners") && this.agentsInView[k].ownerID == this.owner && this.agentsInView[k].startingChunk == this.startingChunk)
+							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[k].ownerID == this.owner || this.agentsInView[k].ownerID == 99) && this.agentsInView[k].startingChunk == this.startingChunk)
 							{
 								this.agentsInView[k].relationships.SetRel(this.objectAgent, "Hateful");
 								this.agentsInView[k].relationships.SetRelHate(this.objectAgent, 5);
@@ -1028,7 +1028,7 @@ public class SecurityCam : ObjectReal
 							this.gc.audioHandler.Play(this, "SecurityCamSpot");
 							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 							this.gc.spawnerMain.SpawnNoise(this.agentsInView[l].tr.position, 4f, this, "Alarm", this.agentsInView[l]);
-							if ((this.targets == "Everyone" || this.targets == "Owners") && this.agentsInView[l].ownerID == this.owner && this.agentsInView[l].startingChunk == this.startingChunk)
+							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[l].ownerID == this.owner || this.agentsInView[l].ownerID == 99) && this.agentsInView[l].startingChunk == this.startingChunk)
 							{
 								this.agentsInView[l].relationships.SetRel(this.objectAgent, "Hateful");
 								this.agentsInView[l].relationships.SetRelHate(this.objectAgent, 5);

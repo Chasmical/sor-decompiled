@@ -65,7 +65,8 @@ namespace Google2u
 			"NA_CantPath", "NA_CantUseGuns", "NA_CantUseWeapons", "NA_CantUseWeapons2", "Bouncer_CanKeepWeaponsSafe", "AlarmAlreadyActive", "CantUseAlarmButton", "Mafia_Mug", "Mafia_CopsNearby", "NA_OfferingMustBeInBuilding",
 			"UpperCruster_Interact_1", "UpperCruster_Interact_2", "UpperCruster_Interact_3", "UpperCruster_Interact_4", "UpperCruster_FleeBattle_1", "UpperCruster_FleeBattle_2", "UpperCruster_FleeBattle_3", "UpperCruster_FleeBattle_4", "UpperCruster_FleeBattle_5", "UpperCruster_FleeDanger_1",
 			"UpperCruster_FleeDanger_2", "UpperCruster_FleeDanger_3", "UpperCruster_FleeDanger_4", "UpperCruster_FleeDanger_5", "Mafia_Interact_1", "Mafia_Interact_2", "Mafia_Interact_3", "Mafia_Interact_4", "Athlete_AskToStartFight", "Athlete_AskToStartFightMultiple",
-			"Athlete_CanStartArenaFight", "Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete"
+			"Athlete_CanStartArenaFight", "Athlete_SignedUpToFight", "Athlete_FightCheer", "Athlete_NoMoreFights", "Athlete_GivePayout", "Athlete_CantHavePayout", "Athlete_LostFightNoPayout", "Athlete_CheatedNoPayout", "Bouncer_TalkToAthlete", "NA_BecameUpperCruster",
+			"NA_AlreadyUpperCruster"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -716,7 +717,9 @@ namespace Google2u
 			Athlete_CantHavePayout,
 			Athlete_LostFightNoPayout,
 			Athlete_CheatedNoPayout,
-			Bouncer_TalkToAthlete
+			Bouncer_TalkToAthlete,
+			NA_BecameUpperCruster,
+			NA_AlreadyUpperCruster
 		}
 	}
 }

@@ -1215,7 +1215,7 @@ public class Bullet : PlayfieldObject
 				{
 					if (this.agent.isPlayer != 0 && this.agent.outOfControl)
 					{
-						this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+						this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
 					}
 					else if (this.agent.isPlayer != 0)
 					{
@@ -1227,16 +1227,16 @@ public class Bullet : PlayfieldObject
 					}
 					else if (this.gc.serverPlayer)
 					{
-						this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+						this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
 					}
 					else
 					{
-						this.movement.RotateToPositionOffset(this.agent.melee.attackObject.tr.position);
+						this.movement.RotateToPositionOffsetTr(this.agent.melee.attackObject.tr.position);
 					}
 				}
 				else if (this.agent.controllerType == "Keyboard")
 				{
-					this.movement.RotateToMouse(this.agent.agentCamera.actualCamera);
+					this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 				}
 				else if (this.agent.target.AttackTowardTarget())
 				{
@@ -1260,7 +1260,7 @@ public class Bullet : PlayfieldObject
 					{
 						if (this.agent.isPlayer != 0 && this.agent.outOfControl)
 						{
-							this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+							this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
 						}
 						else if (this.agent.isPlayer != 0)
 						{
@@ -1272,16 +1272,16 @@ public class Bullet : PlayfieldObject
 						}
 						else if (this.gc.serverPlayer)
 						{
-							this.movement.RotateToPositionOffset(this.agent.opponent.tr.position);
+							this.movement.RotateToPositionOffsetTr(this.agent.opponent.tr.position);
 						}
 						else
 						{
-							this.movement.RotateToPositionOffset(this.agent.melee.attackObject.tr.position);
+							this.movement.RotateToPositionOffsetTr(this.agent.melee.attackObject.tr.position);
 						}
 					}
 					else if (this.agent.controllerType == "Keyboard")
 					{
-						this.movement.RotateToMouse(this.agent.agentCamera.actualCamera);
+						this.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 					}
 					else if (this.agent.target.AttackTowardTarget())
 					{

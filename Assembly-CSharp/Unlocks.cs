@@ -624,9 +624,6 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf", "Agent", false);
 		this.AddUnlock("Wrestler", "Agent", false);
 		this.AddUnlock("Zombie", "Agent", false);
-		this.AddUnlock("Mafia", "Agent", false);
-		this.AddUnlock("UpperCruster", "Agent", false);
-		this.AddUnlock("Cop2", "Agent", false);
 		this.AddUnlock("Actor_Q", "BigQuest", true);
 		this.AddUnlock("Alien_Q", "BigQuest", true);
 		this.AddUnlock("Artist_Q", "BigQuest", true);

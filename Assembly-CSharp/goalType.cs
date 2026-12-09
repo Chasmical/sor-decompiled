@@ -28,5 +28,7 @@ public enum goalType
 	WanderFar,
 	Dance,
 	Joke,
-	ListenToJokeNPC
+	ListenToJokeNPC,
+	Sit,
+	Steal
 }

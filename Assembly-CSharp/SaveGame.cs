@@ -388,6 +388,7 @@ public class SaveGame : MonoBehaviour
 					saveGameData.pantsless = this.gc.sessionData.pantsless;
 					saveGameData.scary = this.gc.sessionData.scary;
 					saveGameData.confused = this.gc.sessionData.confused;
+					saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
 					saveGameData.hardToSeeFromDistance = this.gc.sessionData.hardToSeeFromDistance;
 					saveGameData.timeSinceLastTookDrugs = this.gc.sessionData.timeSinceLastTookDrugs;
 					saveGameData.enduranceStatDefault = this.gc.sessionData.enduranceStatDefault;
@@ -540,7 +541,7 @@ public class SaveGame : MonoBehaviour
 		this.gc = GameController.gameController;
 		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
 		{
-			SaveGameData saveGameData;
+			SaveGameData saveGameData = null;
 			if (this.gc.switchVersion)
 			{
 				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
@@ -573,6 +574,13 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.pantsless = saveGameData.pantsless;
 			this.gc.sessionData.scary = saveGameData.scary;
 			this.gc.sessionData.confused = saveGameData.confused;
+			try
+			{
+				this.gc.sessionData.upperCrusty = saveGameData.upperCrusty;
+			}
+			catch
+			{
+			}
 			this.gc.sessionData.hardToSeeFromDistance = saveGameData.hardToSeeFromDistance;
 			this.gc.sessionData.timeSinceLastTookDrugs = saveGameData.timeSinceLastTookDrugs;
 			this.gc.sessionData.enduranceStatDefault = saveGameData.enduranceStatDefault;

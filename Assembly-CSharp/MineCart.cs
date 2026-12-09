@@ -40,6 +40,7 @@ public class MineCart : ObjectReal
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
+		this.importantToClient = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();

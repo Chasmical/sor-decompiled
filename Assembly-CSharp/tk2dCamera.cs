@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [AddComponentMenu("2D Toolkit/Camera/tk2dCamera")]
 [ExecuteInEditMode]
@@ -515,7 +516,7 @@ public class tk2dCamera : MonoBehaviour
 		float num17 = 1f / this.ZoomFactor;
 		bool flag2 = false;
 		bool flag3 = Application.platform == RuntimePlatform.WindowsPlayer || flag2 || Application.platform == RuntimePlatform.WindowsEditor;
-		float num18 = ((!halfTexelOffset || !flag3 || SystemInfo.graphicsShaderLevel >= 40) ? 0f : 0.5f);
+		float num18 = ((!halfTexelOffset || !flag3 || SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D9) ? 0f : 0.5f);
 		float num19 = settings.cameraSettings.orthographicSize;
 		tk2dCameraSettings.OrthographicType orthographicType = settings.cameraSettings.orthographicType;
 		if (orthographicType != tk2dCameraSettings.OrthographicType.OrthographicSize)

@@ -63,7 +63,7 @@ public class GoalDetails : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (agent.defaultGoalCode == goalType.ListenToJokeNPC && agent.startingChunk == this.agent.startingChunk)
+				if (agent.defaultGoalCode == goalType.ListenToJokeNPC && agent.startingChunk == this.agent.startingChunk && agent.pathing == 0)
 				{
 					int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 					agent.SayDialogue("Laugh_" + num2);

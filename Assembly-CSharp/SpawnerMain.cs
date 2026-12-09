@@ -227,6 +227,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject holePrefab;
 
+	public GameObject holeNetworkPrefab;
+
 	public GameObject waterPrefab;
 
 	public GameObject conveyorBeltPrefab;
@@ -649,12 +651,14 @@ public class SpawnerMain : MonoBehaviour
 								{
 									myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 									this.gc.audioHandler.Play(myAgent, "Spawn");
+									myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 								}
 							}
 							else
 							{
 								myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 								this.gc.audioHandler.Play(myAgent, "Spawn");
+								myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 								myAgent.canGoBetweenLevels = true;
 								for (int i = 0; i < this.gc.agentList.Count; i++)
 								{
@@ -670,6 +674,7 @@ public class SpawnerMain : MonoBehaviour
 						{
 							myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 							this.gc.audioHandler.Play(myAgent, "Spawn");
+							myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 						}
 					}
 					else
@@ -678,6 +683,7 @@ public class SpawnerMain : MonoBehaviour
 						myAgent.relationships.SetRelHate(cameFromAgent, 5);
 						myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 						this.gc.audioHandler.Play(myAgent, "Spawn");
+						myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 						myAgent.SetDefaultGoal("Wander");
 						ObjectReal objectReal = (ObjectReal)agentSource;
 						myAgent.ownerID = objectReal.owner;
@@ -703,6 +709,7 @@ public class SpawnerMain : MonoBehaviour
 					myAgent.SayDialogue("CloneMachineAgent");
 					myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 					this.gc.audioHandler.Play(myAgent, "Spawn");
+					myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 					myAgent.canGoBetweenLevels = true;
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
@@ -720,6 +727,7 @@ public class SpawnerMain : MonoBehaviour
 				myAgent.SayDialogue("CloneMachineAgent");
 				myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 				this.gc.audioHandler.Play(myAgent, "Spawn");
+				myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 				myAgent.canGoBetweenLevels = true;
 				myAgent.SetDefaultGoal("WanderFar");
 			}
@@ -2047,12 +2055,17 @@ public class SpawnerMain : MonoBehaviour
 		return noise;
 	}
 
-	public Hole SpawnHole(PlayfieldObject playfieldObject, Vector3 holePos, Vector3 holeScale, Quaternion holeRot, bool spawnDanger)
+	public Hole SpawnHole(PlayfieldObject playfieldObject, Vector3 holePos, Vector3 holeScale, Quaternion holeRot, bool spawnDanger, bool networkHole)
 	{
 		Vector3 vector = new Vector3(holePos.x, holePos.y, -0.7f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.holePrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-		Hole component = gameObject.GetComponent<Hole>();
-		BoxCollider2D component2 = gameObject.GetComponent<BoxCollider2D>();
+		GameObject gameObject = this.gc.spawnerMain.holePrefab;
+		if (networkHole)
+		{
+			gameObject = this.gc.spawnerMain.holeNetworkPrefab;
+		}
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+		Hole component = gameObject2.GetComponent<Hole>();
+		BoxCollider2D component2 = gameObject2.GetComponent<BoxCollider2D>();
 		if (holeRot.z > 0f)
 		{
 			component2.size = new Vector2(holeScale.y * 0.64f - 0.64f, holeScale.x * 0.64f - 0.48f);
@@ -2061,15 +2074,18 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component2.size = new Vector2(holeScale.x * 0.64f - 0.64f, holeScale.y * 0.64f - 0.48f);
 		}
-		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
-		BoxCollider2D component3 = gameObject.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
-		component3.size = new Vector2(gameObject.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject.GetComponent<BoxCollider2D>().size.y + 0.64f);
-		component.noWalkZone = component3;
+		gameObject2.transform.position = new Vector3(gameObject2.transform.position.x, gameObject2.transform.position.y + 0.24f, gameObject2.transform.position.z);
+		component.noWalkZone.size = new Vector2(gameObject2.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject2.GetComponent<BoxCollider2D>().size.y + 0.64f);
 		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
 		if (spawnDanger)
 		{
 			component.danger = this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
+		}
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && networkHole)
+		{
+			component.NetworkobjectHoleType = playfieldObject.objectName;
+			NetworkServer.Spawn(component.gameObject);
 		}
 		return component;
 	}
@@ -2096,7 +2112,7 @@ public class SpawnerMain : MonoBehaviour
 		return component;
 	}
 
-	public ConveyorBelt SpawnConveyorBelt(PlayfieldObject playfieldObject, Vector3 beltPos, Vector3 beltScale, Quaternion beltRot, string myDir, bool spawnDanger)
+	public ConveyorBelt SpawnConveyorBelt(PlayfieldObject playfieldObject, Vector3 beltPos, Vector3 beltScale, Quaternion beltRot, string myDir, bool spawnDanger, Chunk myChunk)
 	{
 		Vector3 vector = new Vector3(beltPos.x, beltPos.y, -0.7f);
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.conveyorBeltPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
@@ -2185,6 +2201,13 @@ public class SpawnerMain : MonoBehaviour
 					spawnDanger = false;
 				}
 			}
+		}
+		component.startingChunkReal = myChunk;
+		component.NetworkstartingChunkRealDescription = myChunk.description;
+		if (component.startingChunkRealDescription == "Mall")
+		{
+			component3.enabled = false;
+			spawnDanger = false;
 		}
 		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;

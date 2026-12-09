@@ -27,8 +27,21 @@ public class GoalListenToJokeNPC : Goal
 			GoalPathTo goalPathTo = new GoalPathTo();
 			goalPathTo.pathToPosition = this.agent.startingPosition;
 			this.brain.AddSubgoal(this, goalPathTo);
-			GoalIdle goalIdle = new GoalIdle();
-			this.brain.AddSubgoal(this, goalIdle);
+			if (this.agent.sitAndListenToJoke)
+			{
+				GoalSitReal goalSitReal = new GoalSitReal();
+				this.brain.AddSubgoal(this, goalSitReal);
+			}
+			else
+			{
+				GoalIdle goalIdle = new GoalIdle();
+				this.brain.AddSubgoal(this, goalIdle);
+			}
+		}
+		else if (this.agent.sitAndListenToJoke)
+		{
+			GoalSitReal goalSitReal2 = new GoalSitReal();
+			this.brain.AddSubgoal(this, goalSitReal2);
 		}
 		this.agent.needsCurAngle = true;
 		this.agent.curAngle = this.agent.tr.eulerAngles.z;
@@ -55,7 +68,7 @@ public class GoalListenToJokeNPC : Goal
 		if (this.agent.pathing == 0)
 		{
 			this.agent.agentActive = false;
-			if ((float)this.agent.startingAngle != this.agent.curAngle)
+			if ((float)this.agent.startingAngle != this.agent.curAngle && !this.agent.sitAndListenToJoke)
 			{
 				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			}

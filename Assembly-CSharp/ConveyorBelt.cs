@@ -43,6 +43,10 @@ public class ConveyorBelt : PlayfieldObject
 
 	public float maxY;
 
+	public tk2dSpriteCollectionData conveyorBeltSprites;
+
+	public tk2dSpriteCollectionData conveyorBeltMallSprites;
+
 	public float animTimer;
 
 	public int myFrame;
@@ -58,9 +62,17 @@ public class ConveyorBelt : PlayfieldObject
 		this.tileInfo = this.gc.GetComponent<TileInfo>();
 		base.NetworkobjectName = "ConveyorBelt";
 		this.beltSpeed = 4f;
-		this.ambientAudio = "ConveyorBelt";
-		this.specialCaseAmbient = true;
-		base.StartCoroutine(base.WaitToStartAmbientAudio());
+		tk2dSpriteCollectionData tk2dSpriteCollectionData = this.conveyorBeltSprites;
+		if (this.startingChunkRealDescription != "Mall")
+		{
+			this.ambientAudio = "ConveyorBelt";
+			this.specialCaseAmbient = true;
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+		}
+		else
+		{
+			tk2dSpriteCollectionData = this.conveyorBeltMallSprites;
+		}
 		string text = this.direction;
 		if (text != null)
 		{
@@ -105,14 +117,25 @@ public class ConveyorBelt : PlayfieldObject
 			this.meshRendererList.Add(this.imageList[i].transform.GetChild(7).GetComponent<MeshRenderer>());
 			if (this.direction == "E" || this.direction == "W")
 			{
-				this.imageList[i].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(8);
-				this.imageList[i].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(9);
-				this.imageList[i].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(10);
-				this.imageList[i].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(11);
-				this.imageList[i].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(12);
-				this.imageList[i].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(13);
-				this.imageList[i].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(14);
-				this.imageList[i].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(15);
+				this.imageList[i].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 8);
+				this.imageList[i].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 9);
+				this.imageList[i].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 10);
+				this.imageList[i].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 11);
+				this.imageList[i].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 12);
+				this.imageList[i].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 13);
+				this.imageList[i].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 14);
+				this.imageList[i].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 15);
+			}
+			else
+			{
+				this.imageList[i].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 0);
+				this.imageList[i].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 1);
+				this.imageList[i].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 2);
+				this.imageList[i].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 3);
+				this.imageList[i].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 4);
+				this.imageList[i].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 5);
+				this.imageList[i].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 6);
+				this.imageList[i].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 7);
 			}
 		}
 	}

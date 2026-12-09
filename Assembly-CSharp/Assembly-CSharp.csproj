@@ -81,11 +81,56 @@
     <Reference Include="UnityEngine">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.dll</HintPath>
     </Reference>
+    <Reference Include="UnityEngine.AIModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.AIModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.AnimationModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.AudioModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.Networking">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.Networking.dll</HintPath>
     </Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.ParticleSystemModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.Physics2DModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.Physics2DModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UNETModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UNETModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UnityAnalyticsModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UnityAnalyticsModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestWWWModule">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.UnityWebRequestWWWModule.dll</HintPath>
     </Reference>
     <Reference Include="UsersImport">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UsersImport.dll</HintPath>
@@ -276,9 +321,12 @@
     <Compile Include="GoalRuckus.cs" />
     <Compile Include="GoalRuckusReal.cs" />
     <Compile Include="GoalSearch.cs" />
+    <Compile Include="GoalSit.cs" />
+    <Compile Include="GoalSitReal.cs" />
     <Compile Include="GoalSleep.cs" />
     <Compile Include="GoalSleepReal.cs" />
     <Compile Include="goalStatus.cs" />
+    <Compile Include="GoalSteal.cs" />
     <Compile Include="GoalTattle.cs" />
     <Compile Include="goalType.cs" />
     <Compile Include="GoalUseObject.cs" />
@@ -404,6 +452,7 @@
     <Compile Include="MouseCursorSet.cs" />
     <Compile Include="Movement.cs" />
     <Compile Include="Movie.cs" />
+    <Compile Include="MovieScreen.cs" />
     <Compile Include="MsgType.cs" />
     <Compile Include="Multiplayer.cs" />
     <Compile Include="MyInputModule.cs" />
@@ -818,9 +867,6 @@
     <Compile Include="tk2dTileFlags.cs" />
     <Compile Include="tk2dTileMap.cs" />
     <Compile Include="tk2dTileMapData.cs" />
-    <Compile Include="tk2dTileMapDemoCoin.cs" />
-    <Compile Include="tk2dTileMapDemoFollowCam.cs" />
-    <Compile Include="tk2dTileMapDemoPlayer.cs" />
     <Compile Include="tk2dUIAudioManager.cs" />
     <Compile Include="tk2dUIBaseDemoController.cs" />
     <Compile Include="tk2dUIBaseItemControl.cs" />

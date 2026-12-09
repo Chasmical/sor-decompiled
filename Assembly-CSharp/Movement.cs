@@ -164,6 +164,11 @@ public class Movement : MonoBehaviour
 		this.RotateToObject(otherObject.transform);
 	}
 
+	public void RotateToObjectTr(GameObject otherObject)
+	{
+		this.RotateToObjectTr(otherObject.transform);
+	}
+
 	public void RotateToObject(PlayfieldObject otherObject)
 	{
 		if (!(otherObject == null))
@@ -172,7 +177,23 @@ public class Movement : MonoBehaviour
 		}
 	}
 
+	public void RotateToObjectTr(PlayfieldObject otherObject)
+	{
+		if (!(otherObject == null))
+		{
+			this.RotateToObjectTr(otherObject.tr);
+		}
+	}
+
 	public void RotateToObject(Transform otherObjectTr)
+	{
+		Vector3 vector = otherObjectTr.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num;
+	}
+
+	public void RotateToObjectTr(Transform otherObjectTr)
 	{
 		Vector3 vector = otherObjectTr.position - this.tr.position;
 		vector.Normalize();
@@ -185,10 +206,26 @@ public class Movement : MonoBehaviour
 		Vector3 vector = otherObject.transform.position - this.tr.position;
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num - 90f;
+	}
+
+	public void RotateToObjectOffsetTr(GameObject otherObject)
+	{
+		Vector3 vector = otherObject.transform.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
 	}
 
 	public void RotateToAgent(Agent otherAgent)
+	{
+		Vector3 vector = otherAgent.curPosLateUpdate - this.agent.curPosLateUpdate;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num;
+	}
+
+	public void RotateToAgentTr(Agent otherAgent)
 	{
 		Vector3 vector = otherAgent.curPosLateUpdate - this.agent.curPosLateUpdate;
 		vector.Normalize();
@@ -201,10 +238,26 @@ public class Movement : MonoBehaviour
 		Vector3 vector = otherObject.transform.position - this.tr.position;
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num - 270f;
+	}
+
+	public void RotateAwayObjectOffsetTr(GameObject otherObject)
+	{
+		Vector3 vector = otherObject.transform.position - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 270f);
 	}
 
 	public void RotateToPosition(Vector3 pos)
+	{
+		Vector3 vector = pos - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num;
+	}
+
+	public void RotateToPositionTr(Vector3 pos)
 	{
 		Vector3 vector = pos - this.tr.position;
 		vector.Normalize();
@@ -217,6 +270,14 @@ public class Movement : MonoBehaviour
 		Vector3 vector = pos - this.tr.position;
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num - 90f;
+	}
+
+	public void RotateToPositionOffsetTr(Vector3 pos)
+	{
+		Vector3 vector = pos - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
 	}
 
@@ -225,10 +286,26 @@ public class Movement : MonoBehaviour
 		Vector3 vector = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num - 90f;
+	}
+
+	public void RotateToMouseTr(tk2dCamera myCamera)
+	{
+		Vector3 vector = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num - 90f);
 	}
 
 	public void RotateToMouseOffset(tk2dCamera myCamera)
+	{
+		Vector3 vector = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
+		vector.Normalize();
+		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+		this.rb.rotation = num;
+	}
+
+	public void RotateToMouseTrOffset(tk2dCamera myCamera)
 	{
 		Vector3 vector = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
 		vector.Normalize();
@@ -775,11 +852,12 @@ public class Movement : MonoBehaviour
 		this.knockBackBumpedRecently = true;
 		this.playfieldObject.knockedByObject = knockerObject;
 		strength = this.FindKnockBackStrength(strength);
-		Quaternion rotation = this.tr.rotation;
+		float rotation = this.rb.rotation;
 		this.RotateToObject(otherObject);
 		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
 		Vector2 vector2 = vector * strength * 5f * 0.01f;
-		this.tr.rotation = rotation;
+		this.rb.AddForce(vector2, ForceMode2D.Impulse);
+		this.rb.rotation = rotation;
 		base.StartCoroutine(this.KnockBackBumpWait());
 		if (this.knockBackBumpWait2Coroutine != null)
 		{
@@ -942,6 +1020,7 @@ public class Movement : MonoBehaviour
 		{
 			yield return new WaitForSeconds(Mathf.Clamp(strength / 300f, 0.2f, 0.5f));
 			this.agent.bouncy = false;
+			this.agent.pathfindingAI.rePath = true;
 			if (!this.agent.arenaFighting)
 			{
 				this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
@@ -1387,7 +1466,7 @@ public class Movement : MonoBehaviour
 		}
 		else if (this.agent.target.AttackTowardTarget())
 		{
-			this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z + 90f);
+			this.agent.rb.rotation = this.agent.target.transform.eulerAngles.z + 90f;
 		}
 		else
 		{
@@ -1420,7 +1499,7 @@ public class Movement : MonoBehaviour
 				num = 135;
 				break;
 			}
-			this.agent.tr.rotation = Quaternion.Euler(0f, 0f, (float)num);
+			this.agent.rb.rotation = (float)num;
 		}
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
@@ -1605,7 +1684,7 @@ public class Movement : MonoBehaviour
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, num7);
 			if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
 			{
-				this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
+				this.rb.rotation = Mathf.LerpAngle(this.rb.rotation, num7, Time.deltaTime * 15f);
 			}
 		}
 	}
@@ -1815,7 +1894,7 @@ public class Movement : MonoBehaviour
 		{
 			num = 315f;
 		}
-		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.rb.rotation = num;
 		return num;
 	}
 

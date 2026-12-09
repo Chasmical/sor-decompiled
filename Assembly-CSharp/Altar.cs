@@ -132,7 +132,7 @@ public class Altar : ObjectReal
 		}
 		else
 		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ChoseOffering", offeredObject.objectNetID);
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "ChoseOffering", offeredObject.objectNetID);
 		}
 	}
 

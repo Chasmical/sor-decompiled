@@ -2286,7 +2286,7 @@ public class TileInfo : MonoBehaviour
 		{
 			num2 = 159;
 		}
-		return this.tilemapFloors.GetTile(num, num2, 0) > 0 || (this.tileArray[num, num2].floorMaterial == floorMaterialType.ClearFloor && includeClearFloors);
+		return this.tileArray[num, num2].floorMaterial != floorMaterialType.Canal && this.tileArray[num, num2].floorMaterial != floorMaterialType.Pool && (this.tilemapFloors.GetTile(num, num2, 0) > 0 || (this.tileArray[num, num2].floorMaterial == floorMaterialType.ClearFloor && includeClearFloors));
 	}
 
 	public GameObject IsOverlapping(Vector2 pos, string myTag)
@@ -2344,6 +2344,20 @@ public class TileInfo : MonoBehaviour
 		{
 			Collider2D collider2D = this.hitsAlloc[i];
 			if (collider2D.CompareTag(myTag) && (collider2D.GetComponent<PlayfieldObject>().objectName == objectName || objectName == "Any"))
+			{
+				return collider2D.gameObject;
+			}
+		}
+		return null;
+	}
+
+	public GameObject IsOverlappingObjectSprite(Vector2 pos, string myTag, string objectName)
+	{
+		int num = Physics2D.OverlapPointNonAlloc(pos, this.hitsAlloc);
+		for (int i = 0; i < num; i++)
+		{
+			Collider2D collider2D = this.hitsAlloc[i];
+			if (collider2D.CompareTag(myTag) && (collider2D.GetComponent<ObjectSprite>().playFieldObject.objectName == objectName || objectName == "Any"))
 			{
 				return collider2D.gameObject;
 			}

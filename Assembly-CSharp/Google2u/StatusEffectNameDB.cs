@@ -26,7 +26,7 @@ namespace Google2u
 			"CanBorrowMoney", "CantInteract", "Hypnotized", "Haterated", "TutorialAbility", "Zombify", "ZombieArmy", "EveryoneHatesZombie", "GoodHealth", "Flatulence",
 			"Wealth", "Wanted", "BigMuscles", "RoidRage", "SteroidWithdrawal", "UnlockedDoors", "FindMoreGuns", "StrengthSmall", "ClearAllTraits", "KnockedOut",
 			"KnockbackLess2", "KnockWeapons", "DestructionXP", "Electrocuted", "Wet", "CannibalizeRestoresHealth", "OperateSlowly", "RandomPeopleSecretHate", "ZombieSpirit", "DontHitOwnKind",
-			"FleshFeast", "HatesBlahds", "HatesCrepes"
+			"FleshFeast", "HatesBlahds", "HatesCrepes", "UpperCrusty"
 		};
 
 		public List<StatusEffectNameDBRow> Rows = new List<StatusEffectNameDBRow>();
@@ -281,7 +281,8 @@ namespace Google2u
 			DontHitOwnKind,
 			FleshFeast,
 			HatesBlahds,
-			HatesCrepes
+			HatesCrepes,
+			UpperCrusty
 		}
 	}
 }

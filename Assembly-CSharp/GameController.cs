@@ -1292,6 +1292,7 @@ public class GameController : MonoBehaviour
 			this.playerAgent4.localPlayer = true;
 			this.playerAgent4.controllerTypeSpecific = "Xbox";
 		}
+		Debug.Log("37%");
 		this.proTip.IncreaseLoadAmount();
 		if (playerNum == 1)
 		{

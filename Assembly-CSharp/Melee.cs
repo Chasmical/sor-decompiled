@@ -227,7 +227,7 @@ public class Melee : PlayfieldObject
 			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 			if (this.agent.controllerType == "Keyboard")
 			{
-				this.meleeContainerMovement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+				this.meleeContainerMovement.RotateToMouseTrOffset(this.agent.agentCamera.actualCamera);
 			}
 			else if (this.agent.mainGUI.invInterface.thrownItem == null)
 			{
@@ -242,7 +242,7 @@ public class Melee : PlayfieldObject
 			}
 			else
 			{
-				this.meleeContainerMovement.RotateToObject(this.agent.target.gameObject);
+				this.meleeContainerMovement.RotateToObjectTr(this.agent.target.gameObject);
 				this.agent.mainGUI.invInterface.HideThrownItem();
 			}
 			this.agent.objectMult.ThrowItem(null, noMoreLeft, myItem);
@@ -252,12 +252,12 @@ public class Melee : PlayfieldObject
 		{
 			if (this.attackObject != null)
 			{
-				this.meleeContainerMovement.RotateToObject(this.attackObject.gameObject);
+				this.meleeContainerMovement.RotateToObjectTr(this.attackObject.gameObject);
 				this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
 			}
 			else
 			{
-				this.meleeContainerMovement.RotateToPosition(this.attackPosition);
+				this.meleeContainerMovement.RotateToPositionTr(this.attackPosition);
 				this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
 			}
 		}
@@ -265,8 +265,8 @@ public class Melee : PlayfieldObject
 		{
 			this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
-			this.meleeContainerMovement.RotateToObject(this.agent.opponent.gameObject);
-			this.movement.RotateToObject(this.agent.opponent.gameObject);
+			this.meleeContainerMovement.RotateToObjectTr(this.agent.opponent.gameObject);
+			this.movement.RotateToObjectTr(this.agent.opponent.gameObject);
 			this.agent.objectMult.ThrowItem(this.agent.opponent, noMoreLeft, myItem);
 		}
 		this.SetWeaponCooldown(1f);
@@ -330,18 +330,18 @@ public class Melee : PlayfieldObject
 				{
 					if (playfieldObject != null)
 					{
-						this.meleeContainerMovement.RotateToObject(playfieldObject.gameObject);
+						this.meleeContainerMovement.RotateToObjectTr(playfieldObject.gameObject);
 					}
 					else
 					{
-						this.meleeContainerMovement.RotateToMouseOffset(this.agent.agentCamera.actualCamera);
+						this.meleeContainerMovement.RotateToMouseTrOffset(this.agent.agentCamera.actualCamera);
 					}
 				}
 				else if (this.agent.target.AttackTowardTarget())
 				{
 					if (playfieldObject != null)
 					{
-						this.meleeContainerMovement.RotateToObject(playfieldObject.gameObject);
+						this.meleeContainerMovement.RotateToObjectTr(playfieldObject.gameObject);
 					}
 					else
 					{
@@ -350,7 +350,7 @@ public class Melee : PlayfieldObject
 				}
 				else if (playfieldObject != null)
 				{
-					this.meleeContainerMovement.RotateToObject(playfieldObject.gameObject);
+					this.meleeContainerMovement.RotateToObjectTr(playfieldObject.gameObject);
 				}
 				else
 				{
@@ -363,12 +363,12 @@ public class Melee : PlayfieldObject
 			{
 				if (this.attackObject != null)
 				{
-					this.meleeContainerMovement.RotateToObject(this.attackObject.gameObject);
+					this.meleeContainerMovement.RotateToObjectTr(this.attackObject.gameObject);
 					this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
 				}
 				else
 				{
-					this.meleeContainerMovement.RotateToPosition(this.attackPosition);
+					this.meleeContainerMovement.RotateToPositionTr(this.attackPosition);
 					this.agent.tr.eulerAngles = this.meleeContainerTr.eulerAngles;
 				}
 				if (this.agent.combat.clientMelee)
@@ -378,7 +378,7 @@ public class Melee : PlayfieldObject
 			}
 			else if (this.attackObject != null)
 			{
-				this.meleeContainerMovement.RotateToObject(this.attackObject.gameObject);
+				this.meleeContainerMovement.RotateToObjectTr(this.attackObject.gameObject);
 				this.agent.objectMult.MultAttackMelee(this.attackObject, specialAbility);
 			}
 			float num = 20f;

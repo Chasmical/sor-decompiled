@@ -206,7 +206,7 @@ public class Gun : MonoBehaviour
 				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 				if (this.agent.controllerType == "Keyboard")
 				{
-					bullet.movement.RotateToMouse(this.agent.agentCamera.actualCamera);
+					bullet.movement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 				}
 				else if (this.agent.target.AttackTowardTarget())
 				{
@@ -247,7 +247,7 @@ public class Gun : MonoBehaviour
 					}
 					else
 					{
-						bullet.movement.RotateToObjectOffset(this.agent.melee.attackObject.go);
+						bullet.movement.RotateToObjectOffsetTr(this.agent.melee.attackObject.go);
 						Debug.Log(string.Concat(new object[]
 						{
 							"Shooting: ",
@@ -264,18 +264,18 @@ public class Gun : MonoBehaviour
 				}
 				else if (bulletType == bulletStatus.Shotgun)
 				{
-					bullet.movement.RotateToPositionOffset(this.agent.melee.attackPositionList[i]);
+					bullet.movement.RotateToPositionOffsetTr(this.agent.melee.attackPositionList[i]);
 				}
 				else
 				{
-					bullet.movement.RotateToPositionOffset(this.agent.melee.attackPosition);
+					bullet.movement.RotateToPositionOffsetTr(this.agent.melee.attackPosition);
 				}
 			}
 			else
 			{
 				if (this.agent.opponent != null)
 				{
-					bullet.movement.RotateToObjectOffset(this.agent.opponent.go);
+					bullet.movement.RotateToObjectOffsetTr(this.agent.opponent.go);
 					if (this.agent.opponent.isPlayer > 0 && this.agent.opponent.statusEffects.hasTrait("HardToShoot"))
 					{
 						num3 -= 2;
@@ -467,7 +467,7 @@ public class Gun : MonoBehaviour
 			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 			if (this.agent.controllerType == "Keyboard")
 			{
-				this.gunContainerMovement.RotateToMouse(this.agent.agentCamera.actualCamera);
+				this.gunContainerMovement.RotateToMouseTr(this.agent.agentCamera.actualCamera);
 			}
 			else if (this.agent.target.AttackTowardTarget())
 			{
@@ -522,11 +522,11 @@ public class Gun : MonoBehaviour
 						this.fleeingAndCanFire = 1f;
 						if (this.agent.hasOpponent)
 						{
-							this.gunContainerMovement.RotateToObject(this.agent.opponent.gameObject);
+							this.gunContainerMovement.RotateToObjectTr(this.agent.opponent.gameObject);
 						}
 						else if (this.agent.melee.attackObject != null && !this.gc.serverPlayer)
 						{
-							this.gunContainerMovement.RotateToObject(this.agent.melee.attackObject);
+							this.gunContainerMovement.RotateToObjectTr(this.agent.melee.attackObject);
 						}
 					}
 					else if (this.fleeingAndCanFire <= 0f)
@@ -1161,7 +1161,7 @@ public class Gun : MonoBehaviour
 					{
 						this.thrownItemTarget.SetActive(true);
 						this.thrownItemTargetTr.position = this.agent.tr.position;
-						this.thrownItemTargetMovement.RotateToMouse(this.mainGUI.agent.agentCamera.actualCamera);
+						this.thrownItemTargetMovement.RotateToMouseTr(this.mainGUI.agent.agentCamera.actualCamera);
 						this.thrownItemTargetMovement.MoveForwardTransform((float)this.agent.inventory.equippedWeapon.throwDistance);
 						this.thrownItemTargetTr.eulerAngles = Vector3.zero;
 					}

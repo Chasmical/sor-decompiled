@@ -206,6 +206,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool simulatedRb;
 
+	public bool isMovieScreen;
+
 	public int fireDamage;
 
 	public bool destroying;

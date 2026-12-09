@@ -34,17 +34,30 @@ public class Manhole : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		Vector3 position = this.tr.position;
-		position = new Vector3(this.tr.position.x, this.tr.position.y - 0.24f, this.tr.position.z);
-		this.hole = this.gc.spawnerMain.SpawnHole(this, position, new Vector3(1.5f, 1.5f, 1f), Quaternion.identity, false);
-		this.hole.spr.SetSprite("ManholeHole");
-		this.hole.smallHole = true;
-		this.hole.noWalkZone.size = new Vector2(1.12f, 1.12f);
-		this.hole.noWalkZone.GetComponent<MeshRenderer>().enabled = true;
-		this.hole.noWalkZone.transform.localPosition = new Vector3(0f, 0f, 1f);
-		this.hole.GetComponent<BoxCollider2D>().offset = new Vector2(0f, -0.08f);
-		this.hole.GetComponent<BoxCollider2D>().size = new Vector2(0.32f, 0.16f);
-		this.hole.gameObject.SetActive(false);
+		if (this.opened)
+		{
+			this.objectSprite.meshRenderer.enabled = false;
+		}
+		if (this.gc.lightingType != "None")
+		{
+			base.StartCoroutine(this.SetLightingLater());
+		}
+	}
+
+	private IEnumerator SetLightingLater()
+	{
+		yield return null;
+		yield return null;
+		if (!this.gc.serverPlayer)
+		{
+			while (this.tr.Find("LightReal(Clone)") == null)
+			{
+				yield return null;
+			}
+			this.lightReal = this.tr.Find("LightReal(Clone)").GetComponent<LightReal>();
+		}
+		this.lightReal.tr.localPosition = new Vector3(0f, -0.12f);
+		yield break;
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()
@@ -56,6 +69,19 @@ public class Manhole : ObjectReal
 		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
 		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		yield break;
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "HoleAppear")
+			{
+				this.HoleAppear();
+			}
+		}
+		this.noMoreObjectActions = false;
 	}
 
 	public new void ChangePathing()
@@ -71,24 +97,18 @@ public class Manhole : ObjectReal
 
 	public void HoleAppear()
 	{
-		if (this.gc.serverPlayer)
+		if (this.objectSprite.meshRenderer.enabled)
 		{
-			this.hole.gameObject.SetActive(true);
-			this.gc.spawnerMain.SpawnDanger(this.hole, "Hole", "HoleSize");
-			this.hole.danger.playfieldObject = this.hole;
-			this.hole.danger.dangerType = "Hole";
-			this.hole.danger.dangerTypeCode = dangerStatus.Hole;
-			this.hole.danger.dangerSize = "HoleSize";
-			this.hole.danger.dangerSizeCode = dangerSizeType.HoleSize;
-			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().setTag = 1;
-			this.hole.noWalkZone.GetComponent<GraphUpdateScene>().Apply();
-			this.hole.StartCoroutine(this.hole.HoleJustOpened());
-			this.graphUpdateScene.Apply();
-			this.ChangePathing();
 			if (this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "OpenTrapDoor", "DoOnClients");
+				Vector3 position = this.tr.position;
+				position = new Vector3(this.tr.position.x, this.tr.position.y - 0.24f, this.tr.position.z);
+				this.hole = this.gc.spawnerMain.SpawnHole(this, position, new Vector3(1.5f, 1.5f, 1f), Quaternion.identity, false, true);
+				this.hole.ObjectHoleAppear("Manhole");
+				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "HoleAppear");
 			}
+			this.objectSprite.meshRenderer.enabled = false;
+			this.Networkopened = true;
 		}
 	}
 

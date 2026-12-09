@@ -236,54 +236,61 @@ public class StatusEffects : MonoBehaviour
 							}
 						}
 					}
-					if (this.gc.serverPlayer && ((healthNum < 0f && relationship.relTypeCode == relStatus.Aligned) || relationship.relTypeCode == relStatus.Submissive))
+					if (this.gc.serverPlayer)
 					{
-						relationship.damageDone += -(int)healthNum;
-						if (!this.agent.justHitByAgent2.objectAgent)
+						if (this.agent.hasStealingFromAgent && this.agent.justHitByAgent2 == this.agent.stealingFromAgent)
 						{
-							if (this.agent.justHitByAgent2.mostRecentGoalCode == goalType.Battle)
-							{
-								relationship.hitNumberOfTimesInCombat++;
-							}
-							else
-							{
-								relationship.hitNumberOfTimes++;
-							}
+							this.agent.SetDefaultGoal("WanderFar");
 						}
-						if (relationship.damageDone >= 10 && (relationship.hitNumberOfTimes > 4 || relationship.hitNumberOfTimesInCombat > 12) && this.agent.isPlayer == 0 && (this.agent.isPlayer != 0 || this.agent.justHitByAgent2.isPlayer != 0))
+						if ((healthNum < 0f && relationship.relTypeCode == relStatus.Aligned) || relationship.relTypeCode == relStatus.Submissive)
 						{
-							this.agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
-							this.agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
-							if (this.agent.justHitByAgent2.isPlayer > 0)
+							relationship.damageDone += -(int)healthNum;
+							if (!this.agent.justHitByAgent2.objectAgent)
 							{
-								this.agent.justHitByAgent2.relationships.SetRel(this.agent, "Hateful");
-							}
-							List<Agent> agentList = this.gc.agentList;
-							for (int i = 0; i < agentList.Count; i++)
-							{
-								Agent agent = agentList[i];
-								if (Vector2.Distance(agent.curPosition, this.agent.curPosition) < agent.LOSRange / this.agent.hardToSeeFromDistance)
+								if (this.agent.justHitByAgent2.mostRecentGoalCode == goalType.Battle)
 								{
-									relStatus relCode = agent.relationships.GetRelCode(this.agent);
-									if (relCode == relStatus.Aligned && agent.movement.HasLOSObject360(this.agent))
+									relationship.hitNumberOfTimesInCombat++;
+								}
+								else
+								{
+									relationship.hitNumberOfTimes++;
+								}
+							}
+							if (relationship.damageDone >= 10 && (relationship.hitNumberOfTimes > 4 || relationship.hitNumberOfTimesInCombat > 12) && this.agent.isPlayer == 0 && (this.agent.isPlayer != 0 || this.agent.justHitByAgent2.isPlayer != 0))
+							{
+								this.agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
+								this.agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
+								if (this.agent.justHitByAgent2.isPlayer > 0)
+								{
+									this.agent.justHitByAgent2.relationships.SetRel(this.agent, "Hateful");
+								}
+								List<Agent> agentList = this.gc.agentList;
+								for (int i = 0; i < agentList.Count; i++)
+								{
+									Agent agent = agentList[i];
+									if (Vector2.Distance(agent.curPosition, this.agent.curPosition) < agent.LOSRange / this.agent.hardToSeeFromDistance)
 									{
-										agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
-										agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
-										if (this.agent.justHitByAgent2.isPlayer > 0)
-										{
-											this.agent.justHitByAgent2.relationships.SetRel(agent, "Hateful");
-										}
-									}
-									if (relCode == relStatus.Loyal)
-									{
-										relStatus relCode2 = agent.relationships.GetRelCode(this.agent.justHitByAgent2);
-										if (relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal && agent.movement.HasLOSObject360(this.agent))
+										relStatus relCode = agent.relationships.GetRelCode(this.agent);
+										if (relCode == relStatus.Aligned && agent.movement.HasLOSObject360(this.agent))
 										{
 											agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
 											agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
 											if (this.agent.justHitByAgent2.isPlayer > 0)
 											{
 												this.agent.justHitByAgent2.relationships.SetRel(agent, "Hateful");
+											}
+										}
+										if (relCode == relStatus.Loyal)
+										{
+											relStatus relCode2 = agent.relationships.GetRelCode(this.agent.justHitByAgent2);
+											if (relCode2 != relStatus.Aligned && relCode2 != relStatus.Loyal && agent.movement.HasLOSObject360(this.agent))
+											{
+												agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
+												agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
+												if (this.agent.justHitByAgent2.isPlayer > 0)
+												{
+													this.agent.justHitByAgent2.relationships.SetRel(agent, "Hateful");
+												}
 											}
 										}
 									}
@@ -1193,6 +1200,8 @@ public class StatusEffects : MonoBehaviour
 			this.agent.tr.position = new Vector2(hiddenInObject.tr.position.x, hiddenInObject.tr.position.y + 0.24f);
 			this.agent.rb.velocity = Vector2.zero;
 		}
+		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = false;
+		this.agent.agentHitboxScript.shadow.GetComponent<MeshRenderer>().enabled = false;
 		this.agent.SetInvisible(true);
 		this.agent.objectSprite.RefreshRenderer();
 		this.agent.objectMult.BecomeHidden();
@@ -1234,23 +1243,25 @@ public class StatusEffects : MonoBehaviour
 			}
 		}
 		while (closeToPlayerPos);
-		Debug.Log("BecomeNotHidden1" + this.agent);
 		this.BecomeNotHidden();
 		yield break;
 	}
 
 	public void BecomeNotHidden()
 	{
-		Debug.Log("BecomeNotHidden2" + this.agent);
-		Debug.Log("UnHide");
 		this.agent.objectMultExtra.Networkhidden = false;
 		this.agent.objectMult.BecomeNotHidden();
-		this.gc.audioHandler.Play(this.agent, "UnHide");
+		if (this.gc.levelTheme == 2)
+		{
+			this.gc.audioHandler.Play(this.agent, "UnHide");
+		}
 		if (this.agent.hiddenInObject != null)
 		{
 			this.agent.hiddenInObject.agentHiding = null;
 			this.agent.hiddenInObject = null;
 		}
+		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.agentHitboxScript.shadow.GetComponent<MeshRenderer>().enabled = true;
 		if (!this.hasStatusEffect("Invisible") && !this.hasStatusEffect("InvisibleLimited") && !this.hasStatusEffect("InvisiblePermanent"))
 		{
 			this.agent.SetInvisible(false);
@@ -2008,8 +2019,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.ghost = true;
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.health = 0f;
-			this.agent.NetworkunderWater = false;
-			this.agent.depthMask.SetActive(false);
+			this.agent.agentHitboxScript.ExitWater();
 			if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
 			{
 				this.agent.agentHitboxScript.shadowGO.SetActive(true);
@@ -3827,6 +3837,9 @@ public class StatusEffects : MonoBehaviour
 			case "EveryoneHatesZombie":
 				this.agent.hasDangerMajorMinor = true;
 				break;
+			case "UpperCrusty":
+				this.agent.upperCrusty = true;
+				break;
 			}
 		}
 	}
@@ -4232,6 +4245,9 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "EveryoneHatesZombie":
 				this.agent.hasDangerMajorMinor = false;
+				break;
+			case "UpperCrusty":
+				this.agent.upperCrusty = false;
 				break;
 			}
 		}
@@ -4855,6 +4871,7 @@ public class StatusEffects : MonoBehaviour
 		chosenAgent.movement.PathStop();
 		chosenAgent.agentHitboxScript.mustRefresh = true;
 		chosenAgent.Networksleeping = false;
+		chosenAgent.objectMultExtra.NetworksittingDir = 0;
 		chosenAgent.cantSleep = true;
 		chosenAgent.agentHitboxScript.UpdateAnim();
 	}
@@ -4908,6 +4925,7 @@ public class StatusEffects : MonoBehaviour
 		chosenAgent.movement.PathStop();
 		chosenAgent.agentHitboxScript.mustRefresh = true;
 		chosenAgent.Networksleeping = false;
+		chosenAgent.objectMultExtra.NetworksittingDir = 0;
 		chosenAgent.cantSleep = true;
 		chosenAgent.agentHitboxScript.UpdateAnim();
 		if (this.gc.serverPlayer)

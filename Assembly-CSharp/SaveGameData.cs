@@ -46,6 +46,8 @@ public class SaveGameData
 
 	public bool[] confused;
 
+	public bool[] upperCrusty;
+
 	public float[] hardToSeeFromDistance;
 
 	public float[] timeSinceLastTookDrugs;

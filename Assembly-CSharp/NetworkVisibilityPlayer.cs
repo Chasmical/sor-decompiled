@@ -178,10 +178,22 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						NetworkVisibilityPlayer.primaryObserversList.Remove(networkConnection);
 						this.doRebuildPlayerAgents = true;
 					}
-					else if (networkConnection.playerControllers.Count == 0 || networkConnection.clientOwnedObjects.Count == 0)
+					else
 					{
-						Debug.Log("PlayerController 0 on Connection");
-						base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+						bool flag = false;
+						if (networkConnection.playerControllers != null && networkConnection.playerControllers.Count == 0)
+						{
+							flag = true;
+						}
+						if (!flag && networkConnection.clientOwnedObjects != null && networkConnection.clientOwnedObjects.Count == 0)
+						{
+							flag = true;
+						}
+						if (flag)
+						{
+							Debug.Log("PlayerController 0 on Connection");
+							base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+						}
 					}
 				}
 				if (this.doRebuildPlayerAgents)

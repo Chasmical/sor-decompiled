@@ -2136,7 +2136,9 @@ public class InvInterface : MonoBehaviour
 			this.cursorTextString3.text = this.gc.nameDB.GetName("Combine", "Interface");
 			if (!this.mainGUI.openedInventory)
 			{
+				this.mainGUI.dontHideTarget = true;
 				this.mainGUI.ShowInventory();
+				this.mainGUI.dontHideTarget = false;
 			}
 		}
 		else

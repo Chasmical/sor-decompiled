@@ -52,6 +52,9 @@ public class ObjectMultExtra : NetworkBehaviour
 	public bool hidden;
 
 	[SyncVar]
+	public int sittingDir;
+
+	[SyncVar]
 	public int clockTime;
 
 	[SyncVar]
@@ -83,6 +86,9 @@ public class ObjectMultExtra : NetworkBehaviour
 
 	[SyncVar]
 	public string realName;
+
+	[SyncVar]
+	public bool effectsOnSpawn;
 
 	public bool didSetRelPlayer2;
 
@@ -308,6 +314,19 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 	}
 
+	public int NetworksittingDir
+	{
+		get
+		{
+			return this.sittingDir;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.sittingDir, 32768U);
+		}
+	}
+
 	public int NetworkclockTime
 	{
 		get
@@ -317,7 +336,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.clockTime, 32768U);
+			base.SetSyncVar<int>(value, ref this.clockTime, 65536U);
 		}
 	}
 
@@ -330,7 +349,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.relPlayer2, 65536U);
+			base.SetSyncVar<int>(value, ref this.relPlayer2, 131072U);
 		}
 	}
 
@@ -343,7 +362,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.relPlayer3, 131072U);
+			base.SetSyncVar<int>(value, ref this.relPlayer3, 262144U);
 		}
 	}
 
@@ -356,7 +375,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.relPlayer4, 262144U);
+			base.SetSyncVar<int>(value, ref this.relPlayer4, 524288U);
 		}
 	}
 
@@ -369,7 +388,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.bodyColor, 524288U);
+			base.SetSyncVar<string>(value, ref this.bodyColor, 1048576U);
 		}
 	}
 
@@ -382,7 +401,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.bodyType, 1048576U);
+			base.SetSyncVar<string>(value, ref this.bodyType, 2097152U);
 		}
 	}
 
@@ -395,7 +414,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.legsColor, 2097152U);
+			base.SetSyncVar<string>(value, ref this.legsColor, 4194304U);
 		}
 	}
 
@@ -408,7 +427,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.eyesType, 4194304U);
+			base.SetSyncVar<string>(value, ref this.eyesType, 8388608U);
 		}
 	}
 
@@ -421,7 +440,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.eyesColor, 8388608U);
+			base.SetSyncVar<string>(value, ref this.eyesColor, 16777216U);
 		}
 	}
 
@@ -434,7 +453,7 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.startingHeadPiece, 16777216U);
+			base.SetSyncVar<string>(value, ref this.startingHeadPiece, 33554432U);
 		}
 	}
 
@@ -447,7 +466,20 @@ public class ObjectMultExtra : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.realName, 33554432U);
+			base.SetSyncVar<string>(value, ref this.realName, 67108864U);
+		}
+	}
+
+	public bool NetworkeffectsOnSpawn
+	{
+		get
+		{
+			return this.effectsOnSpawn;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.effectsOnSpawn, 134217728U);
 		}
 	}
 
@@ -475,6 +507,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			writer.Write(this.multPos);
 			writer.Write(this.finalDest);
 			writer.Write(this.hidden);
+			writer.WritePackedUInt32((uint)this.sittingDir);
 			writer.WritePackedUInt32((uint)this.clockTime);
 			writer.WritePackedUInt32((uint)this.relPlayer2);
 			writer.WritePackedUInt32((uint)this.relPlayer3);
@@ -486,6 +519,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			writer.Write(this.eyesColor);
 			writer.Write(this.startingHeadPiece);
 			writer.Write(this.realName);
+			writer.Write(this.effectsOnSpawn);
 			return true;
 		}
 		bool flag = false;
@@ -631,7 +665,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.clockTime);
+			writer.WritePackedUInt32((uint)this.sittingDir);
 		}
 		if ((base.syncVarDirtyBits & 65536U) != 0U)
 		{
@@ -640,7 +674,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer2);
+			writer.WritePackedUInt32((uint)this.clockTime);
 		}
 		if ((base.syncVarDirtyBits & 131072U) != 0U)
 		{
@@ -649,7 +683,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer3);
+			writer.WritePackedUInt32((uint)this.relPlayer2);
 		}
 		if ((base.syncVarDirtyBits & 262144U) != 0U)
 		{
@@ -658,7 +692,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.relPlayer4);
+			writer.WritePackedUInt32((uint)this.relPlayer3);
 		}
 		if ((base.syncVarDirtyBits & 524288U) != 0U)
 		{
@@ -667,7 +701,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.bodyColor);
+			writer.WritePackedUInt32((uint)this.relPlayer4);
 		}
 		if ((base.syncVarDirtyBits & 1048576U) != 0U)
 		{
@@ -676,7 +710,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.bodyType);
+			writer.Write(this.bodyColor);
 		}
 		if ((base.syncVarDirtyBits & 2097152U) != 0U)
 		{
@@ -685,7 +719,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.legsColor);
+			writer.Write(this.bodyType);
 		}
 		if ((base.syncVarDirtyBits & 4194304U) != 0U)
 		{
@@ -694,7 +728,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.eyesType);
+			writer.Write(this.legsColor);
 		}
 		if ((base.syncVarDirtyBits & 8388608U) != 0U)
 		{
@@ -703,7 +737,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.eyesColor);
+			writer.Write(this.eyesType);
 		}
 		if ((base.syncVarDirtyBits & 16777216U) != 0U)
 		{
@@ -712,7 +746,7 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.startingHeadPiece);
+			writer.Write(this.eyesColor);
 		}
 		if ((base.syncVarDirtyBits & 33554432U) != 0U)
 		{
@@ -721,7 +755,25 @@ public class ObjectMultExtra : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
+			writer.Write(this.startingHeadPiece);
+		}
+		if ((base.syncVarDirtyBits & 67108864U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
 			writer.Write(this.realName);
+		}
+		if ((base.syncVarDirtyBits & 134217728U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.effectsOnSpawn);
 		}
 		if (!flag)
 		{
@@ -749,6 +801,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			this.multPos = reader.ReadVector2();
 			this.finalDest = reader.ReadVector2();
 			this.hidden = reader.ReadBoolean();
+			this.sittingDir = (int)reader.ReadPackedUInt32();
 			this.clockTime = (int)reader.ReadPackedUInt32();
 			this.relPlayer2 = (int)reader.ReadPackedUInt32();
 			this.relPlayer3 = (int)reader.ReadPackedUInt32();
@@ -760,6 +813,7 @@ public class ObjectMultExtra : NetworkBehaviour
 			this.eyesColor = reader.ReadString();
 			this.startingHeadPiece = reader.ReadString();
 			this.realName = reader.ReadString();
+			this.effectsOnSpawn = reader.ReadBoolean();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -825,47 +879,55 @@ public class ObjectMultExtra : NetworkBehaviour
 		}
 		if ((num & 32768) != 0)
 		{
-			this.clockTime = (int)reader.ReadPackedUInt32();
+			this.sittingDir = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 65536) != 0)
 		{
-			this.relPlayer2 = (int)reader.ReadPackedUInt32();
+			this.clockTime = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 131072) != 0)
 		{
-			this.relPlayer3 = (int)reader.ReadPackedUInt32();
+			this.relPlayer2 = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 262144) != 0)
 		{
-			this.relPlayer4 = (int)reader.ReadPackedUInt32();
+			this.relPlayer3 = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 524288) != 0)
 		{
-			this.bodyColor = reader.ReadString();
+			this.relPlayer4 = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 1048576) != 0)
 		{
-			this.bodyType = reader.ReadString();
+			this.bodyColor = reader.ReadString();
 		}
 		if ((num & 2097152) != 0)
 		{
-			this.legsColor = reader.ReadString();
+			this.bodyType = reader.ReadString();
 		}
 		if ((num & 4194304) != 0)
 		{
-			this.eyesType = reader.ReadString();
+			this.legsColor = reader.ReadString();
 		}
 		if ((num & 8388608) != 0)
 		{
-			this.eyesColor = reader.ReadString();
+			this.eyesType = reader.ReadString();
 		}
 		if ((num & 16777216) != 0)
 		{
-			this.startingHeadPiece = reader.ReadString();
+			this.eyesColor = reader.ReadString();
 		}
 		if ((num & 33554432) != 0)
 		{
+			this.startingHeadPiece = reader.ReadString();
+		}
+		if ((num & 67108864) != 0)
+		{
 			this.realName = reader.ReadString();
+		}
+		if ((num & 134217728) != 0)
+		{
+			this.effectsOnSpawn = reader.ReadBoolean();
 		}
 	}
 }

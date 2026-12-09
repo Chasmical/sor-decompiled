@@ -49,6 +49,8 @@ public class SessionData : MonoBehaviour
 
 	public bool[] confused;
 
+	public bool[] upperCrusty;
+
 	public bool[] enslavedByPlayer;
 
 	public bool[] mutinous;
@@ -221,6 +223,7 @@ public class SessionData : MonoBehaviour
 			this.pantsless = new bool[30];
 			this.scary = new bool[30];
 			this.confused = new bool[30];
+			this.upperCrusty = new bool[30];
 			this.enslavedByPlayer = new bool[30];
 			this.mutinous = new bool[30];
 			this.timeSinceLastTookDrugs = new float[30];
@@ -458,6 +461,7 @@ public class SessionData : MonoBehaviour
 		this.pantsless[playerNum] = agent.pantsless;
 		this.scary[playerNum] = agent.scary;
 		this.confused[playerNum] = agent.confused;
+		this.upperCrusty[playerNum] = agent.upperCrusty;
 		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
 		this.mutinous[playerNum] = agent.mutinous;
 		this.hardToSeeFromDistance[playerNum] = agent.hardToSeeFromDistance;
@@ -1081,6 +1085,13 @@ public class SessionData : MonoBehaviour
 		myAgent.mutinous = this.mutinous[playerNum];
 		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 		myAgent.scary = this.scary[playerNum];
+		try
+		{
+			myAgent.upperCrusty = this.upperCrusty[playerNum];
+		}
+		catch
+		{
+		}
 		if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
 		{
 			gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
@@ -1241,6 +1252,7 @@ public class SessionData : MonoBehaviour
 		this.pantsless[i] = false;
 		this.scary[i] = false;
 		this.confused[i] = false;
+		this.upperCrusty[i] = false;
 		this.enslavedByPlayer[i] = false;
 		this.mutinous[i] = false;
 		this.hardToSeeFromDistance[i] = 1f;

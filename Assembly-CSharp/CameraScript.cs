@@ -664,7 +664,7 @@ public class CameraScript : MonoBehaviour
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.interactionHelper.interactionObject);
-			this.cameraHelperMovement.RotateToObjectOffset(this.playerAgent.gameObject);
+			this.cameraHelperMovement.RotateToObjectOffsetTr(this.playerAgent.gameObject);
 			if (base.name != "Camera" && this.gc.splitScreen)
 			{
 				this.cameraHelperMovement.MoveForwardTransform(Mathf.Clamp(this.cameraHelperMovement.GetDistance(this.playerAgent.gameObject, this.playerAgent.interactionHelper.interactionObject) / 2f, 0f, (float)(this.cameraMaxDist * 2)));
@@ -761,7 +761,7 @@ public class CameraScript : MonoBehaviour
 					this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 					if (this.gc.sessionDataBig.cameraSpeedKeyboard != 0f || this.gc.debugMode)
 					{
-						this.cameraHelperMovement.RotateToMouse(this.actualCamera);
+						this.cameraHelperMovement.RotateToMouseTr(this.actualCamera);
 						this.cameraHelperMovement.MoveForwardTransform(Mathf.Clamp(this.cameraHelperMovement.GetDistanceMouse(base.gameObject, this.actualCamera) / 4f, 0f, (float)this.cameraMaxDist));
 					}
 				}
@@ -1327,7 +1327,7 @@ public class CameraScript : MonoBehaviour
 				this.bumpHelperMovement.SetPositionToObject(this.containerTr.gameObject);
 				if (this.bumpAgent.controllerType == "Keyboard")
 				{
-					this.bumpHelperMovement.RotateToMouse(this.actualCamera);
+					this.bumpHelperMovement.RotateToMouseTr(this.actualCamera);
 				}
 				else if (this.bumpAgent.target.AttackTowardTarget())
 				{

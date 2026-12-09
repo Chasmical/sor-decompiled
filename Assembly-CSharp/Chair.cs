@@ -3,6 +3,8 @@ using UnityEngine.Networking;
 
 public class Chair : ObjectReal
 {
+	public Agent sitterAgent;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -15,6 +17,7 @@ public class Chair : ObjectReal
 		base.NetworkdamageThreshold = 30;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.hasUpdate = true;
 	}
 
 	protected override void Start()
@@ -32,6 +35,47 @@ public class Chair : ObjectReal
 		if (damageAmount >= (float)this.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
+		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		if (this.gc.serverPlayer && this.sitterAgent != null)
+		{
+			if (this.sitterAgent.sitAndListenToJoke)
+			{
+				this.sitterAgent.sitAndListenToJoke = false;
+			}
+			else
+			{
+				this.sitterAgent.SetDefaultGoal("Guard");
+			}
+		}
+		base.DestroyMe(damagerObject);
+	}
+
+	public override void ObjectUpdate()
+	{
+		if (this.sitterAgent != null)
+		{
+			if (this.sitterAgent.objectMultExtra.sittingDir != 0)
+			{
+				this.tempNoInteractions = true;
+				this.tempNoMeleeHits = true;
+				this.pickUppable = false;
+			}
+			else
+			{
+				this.tempNoInteractions = false;
+				this.tempNoMeleeHits = false;
+				this.pickUppable = true;
+			}
+		}
+		else
+		{
+			this.tempNoInteractions = false;
+			this.tempNoMeleeHits = false;
+			this.pickUppable = true;
 		}
 	}
 

@@ -587,7 +587,7 @@ public class Door : ObjectReal
 			}
 			else
 			{
-				if (this.prisonObject == 0 && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+				if (this.prisonObject == 0 && this.gc.levelShape == 0 && this.extraVar != 7 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					this.buttons.Add("Knock");
 					this.buttonsExtra.Add(string.Empty);
@@ -812,13 +812,24 @@ public class Door : ObjectReal
 				this.graphUpdateScene.setTag = 4;
 				this.graphUpdateScene.Apply();
 			}
-			if (this.direction == "N" || this.direction == "S")
+			if (this.extraVar != 9)
 			{
-				base.SetObjectSprite("DoorLocked");
+				if (this.direction == "N" || this.direction == "S")
+				{
+					base.SetObjectSprite("DoorLocked");
+				}
+				else if (this.direction == "E" || this.direction == "W")
+				{
+					base.SetObjectSprite("DoorLockedNS");
+				}
+			}
+			else if (this.direction == "N" || this.direction == "S")
+			{
+				base.SetObjectSprite("DoorHardLocked");
 			}
 			else if (this.direction == "E" || this.direction == "W")
 			{
-				base.SetObjectSprite("DoorLockedNS");
+				base.SetObjectSprite("DoorHardLockedNS");
 			}
 			base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 		}

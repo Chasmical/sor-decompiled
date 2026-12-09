@@ -30,7 +30,7 @@ public class AlarmButton : ObjectReal
 		if (!base.isBroken())
 		{
 			this.lastHitByAgent = this.interactingAgent;
-			if (agent.agentName == "UpperCruster" || !this.hackable)
+			if (agent.upperCrusty || !this.hackable)
 			{
 				this.ToggleSwitch(this.interactingAgent, null);
 			}
