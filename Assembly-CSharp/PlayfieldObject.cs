@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 [NetworkSettings(channel = 3, sendInterval = 0.1f)]
-public class PlayfieldObject : MonoBehaviour
+public class PlayfieldObject : NetworkBehaviour
 {
 	public int UID;
 
@@ -5521,5 +5521,24 @@ public class PlayfieldObject : MonoBehaviour
 	public virtual void FakeSetInactive()
 	{
 		this.fakeActive = false;
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override int GetNetworkChannel()
+	{
+		return 3;
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag;
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
 	}
 }

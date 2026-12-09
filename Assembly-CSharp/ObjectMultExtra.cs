@@ -25,7 +25,7 @@ public class ObjectMultExtra : ObjectMult
 		this.oma.hidden = false;
 		this.oma.sittingDir = 0;
 		this.oma.didAsk = false;
-		this.oma.NetworkclockTime = 0;
+		this.oma.clockTime = 0;
 		this.oma.relPlayer2 = 0;
 		this.oma.relPlayer3 = 0;
 		this.oma.relPlayer4 = 0;

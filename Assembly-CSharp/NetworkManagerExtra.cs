@@ -660,9 +660,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			component4.curLevel = this.gc.sessionDataBig.curLevel;
 			Debug.Log("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
 			component4.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-			component4.levelFeeling = component2.oma.convertLevelFeelingToInt(this.gc.levelFeeling);
+			component4.levelFeeling = component4.convertLevelFeelingToInt(this.gc.levelFeeling);
 			component4.hasTracks = this.gc.loadLevel.hasTracks;
-			component4.levelType = component2.oma.convertLevelTypeToInt(this.gc.levelType);
+			component4.levelType = component4.convertLevelTypeToInt(this.gc.levelType);
 			component4.NetworkserverVersion = this.gc.version;
 			component4.pvp = this.gc.sessionDataBig.pvp;
 			component4.notReadyToEnterLevel = true;

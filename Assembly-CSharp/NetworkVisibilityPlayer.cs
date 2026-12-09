@@ -60,7 +60,14 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 	{
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			this.gc.playerAgentList[i].objectMultAgent.doRefresh = true;
+			if (this.gc.multTesting)
+			{
+				this.gc.playerAgentList[i].networkVisibilityPlayer.doRefresh = true;
+			}
+			else
+			{
+				this.gc.playerAgentList[i].objectMultAgent.doRefresh = true;
+			}
 		}
 	}
 
@@ -234,10 +241,38 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						for (int num4 = 0; num4 < NetworkVisibilityPlayer.primaryObserversList.Count; num4++)
 						{
 							objectMultPlayfield7.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+							for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+							{
+								if (this.gc.agentList[num5] != null && !this.gc.agentList[num5].objectAgent && !this.gc.agentList[num5].objectMultPlayfield.playersObserving.Contains(NetworkVisibilityPlayer.primaryObserversList[num4]))
+								{
+									this.gc.agentList[num5].objectMultPlayfield.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+								}
+							}
+							for (int num6 = 0; num6 < this.gc.objectRealListWithDestroyed.Count; num6++)
+							{
+								if (this.gc.objectRealListWithDestroyed[num6] != null && !this.gc.objectRealListWithDestroyed[num6].objectMultPlayfield.playersObserving.Contains(NetworkVisibilityPlayer.primaryObserversList[num4]))
+								{
+									this.gc.objectRealListWithDestroyed[num6].objectMultPlayfield.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+								}
+							}
+							for (int num7 = 0; num7 < this.gc.itemList.Count; num7++)
+							{
+								if (this.gc.itemList[num7] != null && !this.gc.itemList[num7].objectMultPlayfield.playersObserving.Contains(NetworkVisibilityPlayer.primaryObserversList[num4]))
+								{
+									this.gc.itemList[num7].objectMultPlayfield.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+								}
+							}
 						}
-						for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+						for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
 						{
-							this.gc.playerAgentList[num5].objectMultAgent.primaryObserversListDirty = true;
+							if (this.gc.multTesting)
+							{
+								this.gc.playerAgentList[num8].networkVisibilityPlayer.primaryObserversListDirty = true;
+							}
+							else
+							{
+								this.gc.playerAgentList[num8].objectMultAgent.primaryObserversListDirty = true;
+							}
 						}
 						objectMultPlayfield7.networkIdentity.RebuildObservers(false);
 					}

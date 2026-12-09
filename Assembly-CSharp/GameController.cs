@@ -98,6 +98,8 @@ public class GameController : MonoBehaviour
 
 	public bool testMe2;
 
+	public bool multTesting;
+
 	public int __________________;
 
 	public string levelType;
@@ -1988,7 +1990,15 @@ public class GameController : MonoBehaviour
 			component.isPlayer = playerNum;
 			if (!component.GetComponent<NetworkVisibilityPlayer>())
 			{
-				component.updateNetworkVisibilityPlayer = true;
+				if (this.multTesting)
+				{
+					NetworkVisibilityPlayer networkVisibilityPlayer = component.gameObject.AddComponent<NetworkVisibilityPlayer>();
+					component.networkVisibilityPlayer = networkVisibilityPlayer;
+				}
+				else
+				{
+					component.updateNetworkVisibilityPlayer = true;
+				}
 			}
 		}
 		else

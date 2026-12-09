@@ -375,9 +375,9 @@ public class LoadLevel : MonoBehaviour
 				" - curLevelEndless: ",
 				this.gc.playerAgent.oma.curLevelEndless,
 				" - levelFeeling: ",
-				this.gc.playerAgent.objectMultExtra.oma.convertIntToLevelFeeling(this.gc.playerAgent.objectMultExtra.oma.levelFeeling),
+				this.gc.playerAgent.oma.convertIntToLevelFeeling(this.gc.playerAgent.oma.levelFeeling),
 				" - levelType: ",
-				this.gc.playerAgent.objectMultExtra.oma.convertIntToLevelType(this.gc.playerAgent.objectMultExtra.oma.levelType),
+				this.gc.playerAgent.oma.convertIntToLevelType(this.gc.playerAgent.oma.levelType),
 				" - serverVersion: ",
 				this.gc.playerAgent.oma.serverVersion,
 				" - pvp: ",
@@ -10956,6 +10956,13 @@ public class LoadLevel : MonoBehaviour
 		try
 		{
 			ObjectMultAgent.primaryObserversList.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			NetworkVisibilityPlayer.primaryObserversList.Clear();
 		}
 		catch
 		{

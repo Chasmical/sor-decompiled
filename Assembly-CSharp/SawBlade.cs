@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public class SawBlade : ObjectReal
 {
@@ -594,7 +595,7 @@ public class SawBlade : ObjectReal
 			{
 				this.movementDirection = "E";
 			}
-			if ((this.gc.serverPlayer && this.gc.multiplayerMode && this.movementDirection == "N") || this.movementDirection == "E")
+			if (this.gc.serverPlayer && this.gc.multiplayerMode && (this.movementDirection == "N" || this.movementDirection == "E"))
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartMoving");
 			}
@@ -803,5 +804,21 @@ public class SawBlade : ObjectReal
 	{
 		base.DestroyMe(damagerObject);
 		this.SimulateRb(false, true);
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
 	}
 }

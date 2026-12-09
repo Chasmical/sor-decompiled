@@ -1063,6 +1063,18 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 		foreach (NetworkConnection networkConnection in this.playersObserving)
 		{
+			if (this.playfieldObject.name.Contains("Playerr"))
+			{
+				Debug.LogError(string.Concat(new object[] { "RB Playerr: ", this, " - ", networkConnection }));
+			}
+			if (this.playfieldObject.objectName == "Elevator")
+			{
+				Debug.LogError("RB Elevator: " + networkConnection);
+			}
+			if (this.playfieldObject.isAgent && this.playfieldObject.GetComponent<Agent>().agentName == "DrugDealer")
+			{
+				Debug.LogError(string.Concat(new object[] { "RB DrugDealer ", this.playfieldObject, ": ", networkConnection }));
+			}
 			observers.Add(networkConnection);
 		}
 		return true;

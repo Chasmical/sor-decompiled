@@ -14,10 +14,13 @@ public class NetworkVisibility : NetworkBehaviour
 
 	public bool isPlayer;
 
+	public ObjectMultPlayfield objectMultPlayfield;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
 		this.networkIdentity = base.GetComponent<NetworkIdentity>();
+		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
 		if (base.tag == "Item" && this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			foreach (NetworkConnection networkConnection in NetworkServer.connections)

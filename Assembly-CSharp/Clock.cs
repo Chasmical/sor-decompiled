@@ -253,7 +253,7 @@ public class Clock : MonoBehaviour
 			this.ChangeClockTime();
 			if (this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.oma.NetworkclockTime = (int)this.timeLeft;
+				this.gc.playerAgent.oma.clockTime = (int)this.timeLeft;
 			}
 			bool flag = true;
 			if (this.gc.levelFeeling != "FindBombs" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.serverPlayer)
@@ -282,7 +282,7 @@ public class Clock : MonoBehaviour
 					this.gc.levelFeelingsScript.HarmAtInterval();
 					this.timeLeft = 20.999f;
 					this.clockText.text = text + ":" + 20;
-					this.gc.playerAgent.oma.NetworkclockTime = (int)this.timeLeft;
+					this.gc.playerAgent.oma.clockTime = (int)this.timeLeft;
 				}
 				else if (this.gc.levelFeeling == "FindBombs")
 				{

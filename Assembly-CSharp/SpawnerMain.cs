@@ -804,7 +804,14 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			this.gc.playerAgent.objectMultAgent.RefreshAll();
+			if (this.gc.multTesting)
+			{
+				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			}
+			else
+			{
+				this.gc.playerAgent.objectMultAgent.RefreshAll();
+			}
 		}
 		if (component.recyclingAgent)
 		{
@@ -1345,7 +1352,14 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (!this.gc.playerAgentList[i].localPlayer)
 					{
-						this.gc.playerAgentList[i].objectMultAgent.RefreshAll();
+						if (this.gc.multTesting)
+						{
+							this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+						}
+						else
+						{
+							this.gc.playerAgentList[i].objectMultAgent.RefreshAll();
+						}
 					}
 				}
 			}
@@ -2907,7 +2921,14 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			this.gc.playerAgent.objectMultAgent.RefreshAll();
+			if (this.gc.multTesting)
+			{
+				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			}
+			else
+			{
+				this.gc.playerAgent.objectMultAgent.RefreshAll();
+			}
 		}
 		item2.FakeStart();
 		return item2;
@@ -2988,7 +3009,14 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			this.gc.playerAgent.objectMultAgent.RefreshAll();
+			if (this.gc.multTesting)
+			{
+				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			}
+			else
+			{
+				this.gc.playerAgent.objectMultAgent.RefreshAll();
+			}
 		}
 		item2.FakeStart();
 		return item2;
@@ -3181,7 +3209,14 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			this.gc.playerAgent.objectMultAgent.RefreshAll();
+			if (this.gc.multTesting)
+			{
+				this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			}
+			else
+			{
+				this.gc.playerAgent.objectMultAgent.RefreshAll();
+			}
 		}
 		item2.FakeStart();
 		return item2;

@@ -1,13 +1,16 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.Networking;
 
-public class ObjectMultAgent : ObjectMultExtraVars
+public class ObjectMultAgent : ObjectMult
 {
+	public Agent netAgent;
+
+	public bool doRefresh;
+
 	[SerializeField]
 	private int visRadius = 18;
 
@@ -41,10 +44,6 @@ public class ObjectMultAgent : ObjectMultExtraVars
 	public static List<NetworkConnection> primaryObserversList = new List<NetworkConnection>();
 
 	public bool primaryObserversListDirty;
-
-	public Agent netAgent;
-
-	public bool doRefresh;
 
 	private bool checkingBadConnectionAgain;
 
@@ -172,8 +171,7 @@ public class ObjectMultAgent : ObjectMultExtraVars
 
 	public int _playerColor;
 
-	[SyncVar]
-	public int playerUniqueNum;
+	public int _clockTime;
 
 	public int _defaultGoalCode;
 
@@ -260,14 +258,6 @@ public class ObjectMultAgent : ObjectMultExtraVars
 		base.Awake();
 		this.netAgent = base.GetComponent<Agent>();
 		this.doRefresh = true;
-	}
-
-	public override void OnStartLocalPlayer()
-	{
-		if (!this.agent.startedLocalPlayer)
-		{
-			this.OnStartLocalPlayer2();
-		}
 	}
 
 	public void OnStartLocalPlayer2()
@@ -657,10 +647,31 @@ public class ObjectMultAgent : ObjectMultExtraVars
 						for (int num4 = 0; num4 < ObjectMultAgent.primaryObserversList.Count; num4++)
 						{
 							objectMultPlayfield7.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
+							for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+							{
+								if (this.gc.agentList[num5] != null && !this.gc.agentList[num5].objectAgent && !this.gc.agentList[num5].objectMultPlayfield.playersObserving.Contains(ObjectMultAgent.primaryObserversList[num4]))
+								{
+									this.gc.agentList[num5].objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
+								}
+							}
+							for (int num6 = 0; num6 < this.gc.objectRealListWithDestroyed.Count; num6++)
+							{
+								if (this.gc.objectRealListWithDestroyed[num6] != null && !this.gc.objectRealListWithDestroyed[num6].objectMultPlayfield.playersObserving.Contains(ObjectMultAgent.primaryObserversList[num4]))
+								{
+									this.gc.objectRealListWithDestroyed[num6].objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
+								}
+							}
+							for (int num7 = 0; num7 < this.gc.itemList.Count; num7++)
+							{
+								if (this.gc.itemList[num7] != null && !this.gc.itemList[num7].objectMultPlayfield.playersObserving.Contains(ObjectMultAgent.primaryObserversList[num4]))
+								{
+									this.gc.itemList[num7].objectMultPlayfield.playersObserving.Add(ObjectMultAgent.primaryObserversList[num4]);
+								}
+							}
 						}
-						for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
+						for (int num8 = 0; num8 < this.gc.playerAgentList.Count; num8++)
 						{
-							this.gc.playerAgentList[num5].objectMultAgent.primaryObserversListDirty = true;
+							this.gc.playerAgentList[num8].objectMultAgent.primaryObserversListDirty = true;
 						}
 						objectMultPlayfield7.networkIdentity.RebuildObservers(false);
 					}
@@ -2532,6 +2543,20 @@ public class ObjectMultAgent : ObjectMultExtraVars
 		}
 	}
 
+	public int clockTime
+	{
+		get
+		{
+			this._clockTime = (int)((this.intsPack >> 48) & 255UL);
+			return (int)((this.intsPack >> 48) & 255UL);
+		}
+		set
+		{
+			base.NetworkintsPack = (this.intsPack & 18374967954648334335UL) | (ulong)((ulong)((long)value) << 48);
+			this._clockTime = value;
+		}
+	}
+
 	public int defaultGoalCode
 	{
 		get
@@ -3064,19 +3089,6 @@ public class ObjectMultAgent : ObjectMultExtraVars
 	{
 	}
 
-	public int NetworkplayerUniqueNum
-	{
-		get
-		{
-			return this.playerUniqueNum;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.playerUniqueNum, 1U);
-		}
-	}
-
 	protected static void InvokeCmdCmdTellServerMyIdentity(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -3175,40 +3187,12 @@ public class ObjectMultAgent : ObjectMultExtraVars
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.playerUniqueNum);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.playerUniqueNum);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
+		bool flag2;
 		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
 		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
-		{
-			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

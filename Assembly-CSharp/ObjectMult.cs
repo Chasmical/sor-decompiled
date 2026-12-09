@@ -92,9 +92,6 @@ public class ObjectMult : ObjectMultPlayfield
 	public int currentHealth;
 
 	[SyncVar]
-	public int clockTime;
-
-	[SyncVar]
 	public string bodyType;
 
 	[SyncVar]
@@ -102,6 +99,9 @@ public class ObjectMult : ObjectMultPlayfield
 
 	[SyncVar]
 	public Vector2 finalDest;
+
+	[SyncVar]
+	public int playerUniqueNum;
 
 	public NetworkInstanceId previousEmployerID;
 
@@ -981,6 +981,62 @@ public class ObjectMult : ObjectMultPlayfield
 		this.didSetRelPlayer2 = false;
 		this.didSetRelPlayer3 = false;
 		this.didSetRelPlayer4 = false;
+		this.oma.NetworkrandomSeedLetter = string.Empty;
+		this.oma.NetworkrandomSeedNum = 0;
+		this.oma.clientDifficulty = 0;
+		this.oma.curLevel = 0;
+		this.oma.curLevelEndless = 0;
+		this.oma.levelFeeling = 0;
+		this.oma.levelType = 0;
+		this.oma.hasTracks = false;
+		this.oma.quickGame = false;
+		this.oma.NetworkserverVersion = string.Empty;
+		this.oma.pvp = false;
+		this.oma.serverInitiallyFull = false;
+		this.oma.notReadyToEnterLevel = false;
+		this.oma.finishedLevel = false;
+		this.oma.NetworkmultPos = Vector2.zero;
+		this.oma.NetworkfinalDest = Vector2.zero;
+		this.oma.hidden = false;
+		this.oma.sittingDir = 0;
+		this.oma.didAsk = false;
+		this.oma.clockTime = 0;
+		this.oma.relPlayer2 = 0;
+		this.oma.relPlayer3 = 0;
+		this.oma.relPlayer4 = 0;
+		this.oma.bodyColor = 0;
+		this.oma.NetworkbodyType = string.Empty;
+		this.oma.legsColor = 0;
+		this.oma.eyesType = 0;
+		this.oma.eyesColor = 0;
+		this.oma.startingHeadPiece = 0;
+		this.oma.NetworkrealName = string.Empty;
+		this.oma.effectsOnSpawn = false;
+		this.oma.NetworkgameCode = string.Empty;
+		this.oma.levelTheme = -1;
+		this.oma.bigQuestObjectCount = 0;
+		this.oma.bigQuestObjectCountTotal = 0;
+		this.oma.NetworkbigQuestTarget1 = string.Empty;
+		this.oma.NetworkbigQuestTarget2 = string.Empty;
+		this.oma.continues = 0;
+		this.oma.NetworkoriginalName = string.Empty;
+		this.oma.hasMayorBadge = false;
+		this.oma.secretWerewolf = false;
+		this.oma.assassinTarget = false;
+		this.oma.assassinTargetExtra = false;
+		this.oma.offeredOfficeDrone = false;
+		this.oma.cantDoMoreTasks = false;
+		this.oma.endingCrowdAgent = 0;
+		this.oma.mayorTurnover = 0;
+		this.oma.defaultGoalCode = 0;
+		this.oma.superSpecialAbility = false;
+		this.oma.equippedSpecialAbility = 0;
+		this.oma.diminutive = false;
+		this.oma.previousDiminutive = false;
+		this.oma.shirtless = false;
+		this.oma.previousShirtless = false;
+		this.oma.pantsless = false;
+		this.oma.previousPantsless = false;
 	}
 
 	public NetworkInstanceId IsFromClient()
@@ -12982,19 +13038,6 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
-	public int NetworkclockTime
-	{
-		get
-		{
-			return this.clockTime;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.clockTime, 134217728U);
-		}
-	}
-
 	public string NetworkbodyType
 	{
 		get
@@ -13004,7 +13047,7 @@ public class ObjectMult : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.bodyType, 268435456U);
+			base.SetSyncVar<string>(value, ref this.bodyType, 134217728U);
 		}
 	}
 
@@ -13017,7 +13060,7 @@ public class ObjectMult : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.realName, 536870912U);
+			base.SetSyncVar<string>(value, ref this.realName, 268435456U);
 		}
 	}
 
@@ -13030,7 +13073,20 @@ public class ObjectMult : ObjectMultPlayfield
 		[param: In]
 		set
 		{
-			base.SetSyncVar<Vector2>(value, ref this.finalDest, 1073741824U);
+			base.SetSyncVar<Vector2>(value, ref this.finalDest, 536870912U);
+		}
+	}
+
+	public int NetworkplayerUniqueNum
+	{
+		get
+		{
+			return this.playerUniqueNum;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.playerUniqueNum, 1073741824U);
 		}
 	}
 
@@ -23639,10 +23695,10 @@ public class ObjectMult : ObjectMultPlayfield
 			writer.Write(this.agentName);
 			writer.Write(this.assignedObjectRealID);
 			writer.WritePackedUInt32((uint)this.currentHealth);
-			writer.WritePackedUInt32((uint)this.clockTime);
 			writer.Write(this.bodyType);
 			writer.Write(this.realName);
 			writer.Write(this.finalDest);
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
 			return true;
 		}
 		bool flag2 = false;
@@ -23896,7 +23952,7 @@ public class ObjectMult : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.clockTime);
+			writer.Write(this.bodyType);
 		}
 		if ((base.syncVarDirtyBits & 268435456U) != 0U)
 		{
@@ -23905,7 +23961,7 @@ public class ObjectMult : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.bodyType);
+			writer.Write(this.realName);
 		}
 		if ((base.syncVarDirtyBits & 536870912U) != 0U)
 		{
@@ -23914,7 +23970,7 @@ public class ObjectMult : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.realName);
+			writer.Write(this.finalDest);
 		}
 		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
 		{
@@ -23923,7 +23979,7 @@ public class ObjectMult : ObjectMultPlayfield
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.finalDest);
+			writer.WritePackedUInt32((uint)this.playerUniqueNum);
 		}
 		if (!flag2)
 		{
@@ -23964,10 +24020,10 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agentName = reader.ReadString();
 			this.assignedObjectRealID = reader.ReadNetworkId();
 			this.currentHealth = (int)reader.ReadPackedUInt32();
-			this.clockTime = (int)reader.ReadPackedUInt32();
 			this.bodyType = reader.ReadString();
 			this.realName = reader.ReadString();
 			this.finalDest = reader.ReadVector2();
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -24081,19 +24137,19 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if ((num & 134217728) != 0)
 		{
-			this.clockTime = (int)reader.ReadPackedUInt32();
+			this.bodyType = reader.ReadString();
 		}
 		if ((num & 268435456) != 0)
 		{
-			this.bodyType = reader.ReadString();
+			this.realName = reader.ReadString();
 		}
 		if ((num & 536870912) != 0)
 		{
-			this.realName = reader.ReadString();
+			this.finalDest = reader.ReadVector2();
 		}
 		if ((num & 1073741824) != 0)
 		{
-			this.finalDest = reader.ReadVector2();
+			this.playerUniqueNum = (int)reader.ReadPackedUInt32();
 		}
 	}
 }
