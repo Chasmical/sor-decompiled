@@ -72,10 +72,10 @@ public class TargetBox : MonoBehaviour
 		}
 		else if (other.CompareTag("AgentSprite"))
 		{
-			ObjectSprite component3 = other.GetComponent<ObjectSprite>();
-			if (this.targetImage.agent != null && component3 != this.targetImage.agent.objectSprite && (float)this.targetImage.alphaVal > 50f)
+			ObjectSprite objectSprite = other.GetComponent<AgentColliderBox>().objectSprite;
+			if (this.targetImage.agent != null && objectSprite != this.targetImage.agent.objectSprite && (float)this.targetImage.alphaVal > 50f)
 			{
-				this.overObjects.Add(component3.agent);
+				this.overObjects.Add(objectSprite.agent);
 			}
 		}
 	}
@@ -182,12 +182,12 @@ public class TargetBox : MonoBehaviour
 		}
 		else if (other.CompareTag("AgentSprite"))
 		{
-			ObjectSprite component3 = other.GetComponent<ObjectSprite>();
-			if (component3 == this.curObjectSprite)
+			ObjectSprite objectSprite = other.GetComponent<AgentColliderBox>().objectSprite;
+			if (objectSprite == this.curObjectSprite)
 			{
-				component3.targetOver[this.targetImage.agent.isPlayer - 1] = false;
-				component3.MouseExitAgent(this.targetImage.agent);
-				if (this.curObjectSprite == component3)
+				objectSprite.targetOver[this.targetImage.agent.isPlayer - 1] = false;
+				objectSprite.MouseExitAgent(this.targetImage.agent);
+				if (this.curObjectSprite == objectSprite)
 				{
 					this.curObjectSprite = null;
 					this.targetImage.agent.target.playfieldObject = null;

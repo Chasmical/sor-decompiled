@@ -28,11 +28,11 @@ public class FireHydrant : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
@@ -40,11 +40,11 @@ public class FireHydrant : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -601,13 +601,13 @@ public class FireHydrant : ObjectReal
 		}
 		if (this.gc.serverPlayer)
 		{
-			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)
 			{
-				Collider2D collider2D = colliderList[i];
-				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+				GameObject gameObject = colliderList[i];
+				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 					agent.pathfindingAI.rePath = true;
 				}
 			}
@@ -651,13 +651,13 @@ public class FireHydrant : ObjectReal
 		this.gc.audioHandler.Fade(this, "WaterFire");
 		if (this.gc.serverPlayer && this.dangerHelper.danger != null)
 		{
-			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)
 			{
-				Collider2D collider2D = colliderList[i];
-				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+				GameObject gameObject = colliderList[i];
+				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
 					agent.SetTempRun(false, 0f);
 				}

@@ -33,6 +33,8 @@ public class HealthBar : MonoBehaviour
 
 	public Color healthBarDynamic2Color;
 
+	public CanvasGroup healthBarFlash;
+
 	public Transform dTr;
 
 	public Transform dTr2;
@@ -85,6 +87,7 @@ public class HealthBar : MonoBehaviour
 	{
 		this.healthBarStaticImage = base.transform.Find("HealthBarStatic").GetComponent<Image>();
 		this.healthBarStaticColor = this.healthBarStaticImage.color;
+		this.healthBarFlash = base.transform.Find("HealthBarFlash").GetComponent<CanvasGroup>();
 		this.healthBarDynamic = base.transform.Find("HealthBarDynamic").gameObject;
 		this.healthBarDynamicImage = base.transform.Find("HealthBarDynamic").GetComponent<Image>();
 		this.dTr = this.healthBarDynamic.transform;
@@ -249,14 +252,9 @@ public class HealthBar : MonoBehaviour
 
 	public IEnumerator HealthBarFlash()
 	{
-		this.healthBarStaticImage.sprite = null;
-		this.healthBarDynamic2Image.sprite = null;
-		this.healthBarStaticImage.color = Color.white;
-		this.healthBarDynamic2Image.color = Color.white;
+		this.healthBarFlash.alpha = 1f;
 		yield return null;
-		this.healthBarStaticImage.color = this.healthBarStaticColor;
-		this.healthBarDynamic2Image.color = this.healthBarDynamic2Color;
-		this.SetHealthBarSprite();
+		this.healthBarFlash.alpha = 0f;
 		yield break;
 	}
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Light2D;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -178,6 +179,8 @@ public class SpawnerMain : MonoBehaviour
 	public Danger dangerPrefab;
 
 	public Danger dangerBoxColliderPrefab;
+
+	public Danger dangerCircleColliderPrefab;
 
 	public GameObject floorDecalPrefab;
 
@@ -445,6 +448,54 @@ public class SpawnerMain : MonoBehaviour
 
 	public tk2dSpriteCollectionData itemSprites;
 
+	private Color32 defaultColor;
+
+	private Color32 labColor;
+
+	private Color32 homeColor;
+
+	private Color32 homeColorMayorVillage;
+
+	private Color32 whiteColor;
+
+	private Color32 redColor;
+
+	private Color32 pinkColor;
+
+	private Color32 pinkWhiteColor;
+
+	private Color32 purpleColor;
+
+	private Color32 blueColor;
+
+	private Color32 cyanColor;
+
+	private Color32 greenColor;
+
+	private Color32 cyanGreenColor;
+
+	private Color32 poolColor;
+
+	private Color32 poolColorLighter;
+
+	private Color32 zooColor;
+
+	private Color32 lightBlueColor;
+
+	private Color32 lightBlueColorMayorVillage;
+
+	private Color32 homeColorUptown;
+
+	private Color32 fireStationColor;
+
+	private Color32 arenaRingColor;
+
+	private Color32 lakeColor;
+
+	private Color32 privateClubColor;
+
+	private Color32 mallColor;
+
 	public bool changingOilFirePathing;
 
 	public List<Fire> oilFiresPathApply = new List<Fire>();
@@ -547,6 +598,7 @@ public class SpawnerMain : MonoBehaviour
 		this.wreckage2Prefab.CreatePool(400);
 		this.noisePrefab.CreatePool(100);
 		this.dangerPrefab.CreatePool(60);
+		this.dangerCircleColliderPrefab.CreatePool(20);
 		this.dangerBoxColliderPrefab.CreatePool(20);
 		this.floorDecalPrefab.CreatePool(50);
 		this.lightTempPrefab.CreatePool(80);
@@ -626,6 +678,36 @@ public class SpawnerMain : MonoBehaviour
 		this.lightTransform = this.gc.lightsNest.transform;
 		this.particleEffectTransform = this.gc.particleEffectsNest.transform;
 		this.UIAnimTransform = GameObject.Find("UIAnimNest").transform;
+		this.defaultColor = new Color32(161, 161, 161, 105);
+		this.labColor = new Color32(0, 213, byte.MaxValue, 105);
+		this.labColor = new Color32(0, 213, byte.MaxValue, 64);
+		this.labColor = new Color32(64, 224, byte.MaxValue, 180);
+		this.homeColor = new Color32(129, 67, 0, 149);
+		this.homeColor = new Color32(227, 163, 23, 149);
+		this.homeColor = new Color32(199, 174, 120, 60);
+		this.homeColor = new Color32(199, 174, 120, 160);
+		this.whiteColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 120);
+		this.redColor = new Color32(159, 0, 0, 200);
+		this.pinkColor = new Color32(159, 0, 148, 200);
+		this.pinkWhiteColor = new Color32(208, 163, byte.MaxValue, 120);
+		this.purpleColor = new Color32(111, 0, 159, 200);
+		this.blueColor = new Color32(62, 62, byte.MaxValue, 200);
+		this.cyanColor = new Color32(0, 113, 159, 200);
+		this.greenColor = new Color32(0, 159, 60, 200);
+		this.cyanGreenColor = new Color32(0, 180, 143, 200);
+		this.poolColor = new Color32(0, 213, byte.MaxValue, 85);
+		this.poolColorLighter = new Color32(144, 237, byte.MaxValue, 85);
+		this.zooColor = new Color32(0, byte.MaxValue, 181, 85);
+		this.lightBlueColor = new Color32(124, 151, 189, 180);
+		this.lightBlueColorMayorVillage = new Color32(44, 106, 193, 180);
+		this.homeColorUptown = new Color32(205, 173, 219, 85);
+		this.homeColorMayorVillage = new Color32(212, 122, 244, 160);
+		this.fireStationColor = new Color32(125, 87, 248, 111);
+		this.arenaRingColor = new Color32(69, 93, 116, 200);
+		this.arenaRingColor = new Color32(167, 76, 134, 200);
+		this.lakeColor = new Color32(0, 213, byte.MaxValue, 85);
+		this.privateClubColor = new Color32(163, 178, 110, 160);
+		this.mallColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 80);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor)
@@ -726,7 +808,7 @@ public class SpawnerMain : MonoBehaviour
 		component2.killForQuest = null;
 		component2.rescueForQuest = null;
 		Relationships component3 = component2.GetComponent<Relationships>();
-		if (agentType != "ObjectAgent")
+		if (agentType != "ObjectAgent" && component2.startingChunk != 0)
 		{
 			component3.SetupInterests();
 		}
@@ -1813,7 +1895,7 @@ public class SpawnerMain : MonoBehaviour
 		if (flag)
 		{
 			bullet.agent = agent;
-			bullet.cameFromCollider = agent.agentHitbox;
+			bullet.cameFromCollider = agent.agentColliderNormal;
 			if (bullet.bulletType == bulletStatus.Water2 || bullet.bulletType == bulletStatus.ZombieSpit)
 			{
 				bullet.cameFromWeapon = agent.inventory.equippedSpecialAbility.invItemName;
@@ -2710,8 +2792,17 @@ public class SpawnerMain : MonoBehaviour
 				{
 					try
 					{
-						Danger danger = this.SpawnDanger(fire3, "Major", "Normal");
-						danger.noFlee = true;
+						fire3.pathingHelper.gameObject.SetActive(true);
+						fire3.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 1;
+						fire3.pathingHelper.go.layer = 21;
+						fire3.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+						for (int n = 0; n < this.gc.agentList.Count; n++)
+						{
+							if (this.gc.agentList[n].pathing == 1)
+							{
+								this.gc.agentList[n].pathfindingAI.rePath = true;
+							}
+						}
 					}
 					catch
 					{
@@ -2737,9 +2828,9 @@ public class SpawnerMain : MonoBehaviour
 			if (flag8)
 			{
 				flag7 = true;
-				for (int n = 0; n < this.gc.dangerList.Count; n++)
+				for (int num3 = 0; num3 < this.gc.dangerList.Count; num3++)
 				{
-					if (this.gc.dangerList[n].dangerType == "Fire" && this.gc.dangerList[n].dangerSize == "ChunkSize" && this.gc.dangerList[n].startingChunk == fire3.startingChunk)
+					if (this.gc.dangerList[num3].dangerType == "Fire" && this.gc.dangerList[num3].dangerSize == "ChunkSize" && this.gc.dangerList[num3].startingChunk == fire3.startingChunk)
 					{
 						flag7 = false;
 						break;
@@ -2767,11 +2858,11 @@ public class SpawnerMain : MonoBehaviour
 				fire3.getOut = true;
 				if (fire3.startingChunk != 0)
 				{
-					for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
+					for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
 					{
-						if (this.gc.agentList[num3].startingChunk == fire3.startingChunk)
+						if (this.gc.agentList[num4].startingChunk == fire3.startingChunk)
 						{
-							this.gc.agentList[num3].fireChunkTime = 10000f;
+							this.gc.agentList[num4].fireChunkTime = 10000f;
 						}
 					}
 				}
@@ -3084,10 +3175,15 @@ public class SpawnerMain : MonoBehaviour
 
 	public Item SpillItem(Vector3 itemPos, InvItem item)
 	{
-		return this.SpillItem(itemPos, item, null);
+		return this.SpillItem(itemPos, item, null, true);
 	}
 
 	public Item SpillItem(Vector3 itemPos, InvItem item, PlayfieldObject spillTowardObject)
+	{
+		return this.SpillItem(itemPos, item, spillTowardObject, true);
+	}
+
+	public Item SpillItem(Vector3 itemPos, InvItem item, PlayfieldObject spillTowardObject, bool doBounce)
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
 		Item item2 = this.itemPrefab.Spawn(vector);
@@ -3112,8 +3208,15 @@ public class SpawnerMain : MonoBehaviour
 		this.SpawnItemSprite(item, component, item2);
 		item2.spriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
-		item2.animator.enabled = true;
-		item2.animator.Play("ItemJump 1", -1, 0f);
+		if (doBounce)
+		{
+			item2.animator.enabled = true;
+			item2.animator.Play("ItemJump 1", -1, 0f);
+		}
+		else
+		{
+			item2.noJump = true;
+		}
 		if (!item2.justSpilled)
 		{
 			item2.justSpilled = true;
@@ -3685,6 +3788,8 @@ public class SpawnerMain : MonoBehaviour
 			}
 		}
 		bool flag2 = false;
+		bool flag3 = false;
+		bool flag4 = false;
 		if (!playfieldObject.hasDanger || flag)
 		{
 			dangerStatus dangerStatus = dangerStatus.None;
@@ -3713,6 +3818,7 @@ public class SpawnerMain : MonoBehaviour
 			case "Major":
 				dangerStatus = dangerStatus.Major;
 				num = 0.02f;
+				flag4 = true;
 				break;
 			case "Gas":
 				dangerStatus = dangerStatus.Gas;
@@ -3811,11 +3917,14 @@ public class SpawnerMain : MonoBehaviour
 			}
 			Vector3 vector = new Vector3(playfieldObject.tr.position.x, playfieldObject.tr.position.y, num);
 			Danger danger = this.dangerPrefab;
-			bool flag3 = false;
 			if (dangerSize == "AnnoyedAgent" || dangerSize == "ChunkSize" || dangerSize == "ChunkSizePlus" || dangerSize == "HoleSize" || dangerSize == "ConveyorBeltSize" || dangerSize == "TrackSize" || dangerSize == "Varied")
 			{
 				danger = this.dangerBoxColliderPrefab;
 				flag3 = true;
+			}
+			else if (flag4)
+			{
+				danger = this.dangerCircleColliderPrefab;
 			}
 			Danger danger2 = danger.Spawn(vector);
 			if (dangerType == "Prison")
@@ -3826,6 +3935,8 @@ public class SpawnerMain : MonoBehaviour
 			{
 				danger2.tr.SetParent(playfieldObject.tr);
 			}
+			danger2.usingBox = flag3;
+			danger2.usingCircle = flag4;
 			danger2.DoEnable();
 			danger2.playfieldObject = playfieldObject;
 			danger2.dangerType = dangerType;
@@ -3833,7 +3944,6 @@ public class SpawnerMain : MonoBehaviour
 			danger2.dangerSize = dangerSize;
 			danger2.dangerSizeCode = dangerSizeType;
 			danger2.startingChunk = playfieldObject.startingChunk;
-			danger2.usingBox = flag3;
 			if (playfieldObject.danger != null)
 			{
 				if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent" && playfieldObject.danger.dangerType != "MajorMinor")
@@ -3866,10 +3976,13 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (flag2)
 			{
-				danger2.GetComponent<Collider2D>().enabled = false;
+				if (flag3 || flag4)
+				{
+					danger2.GetComponent<Collider2D>().enabled = false;
+				}
 				this.gc.dangerListNoCollider.Add(danger2);
 			}
-			else
+			else if (flag3 || flag4)
 			{
 				danger2.GetComponent<Collider2D>().enabled = true;
 			}
@@ -3877,23 +3990,38 @@ public class SpawnerMain : MonoBehaviour
 			{
 			case "Normal":
 				danger2.dangerRadius = 0.76f;
-				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				if (!flag2)
+				{
+					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				}
 				break;
 			case "Medium":
 				danger2.dangerRadius = 1f;
-				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				if (!flag2)
+				{
+					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				}
 				break;
 			case "Large":
 				danger2.dangerRadius = 1.6f;
-				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				if (!flag2)
+				{
+					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				}
 				break;
 			case "Huge":
 				danger2.dangerRadius = 6f;
-				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				if (!flag2)
+				{
+					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				}
 				break;
 			case "Spooked":
 				danger2.dangerRadius = 10.24f;
-				danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				if (!flag2)
+				{
+					danger2.GetComponent<CircleCollider2D>().radius = danger2.dangerRadius;
+				}
 				break;
 			case "AnnoyedAgent":
 				if (playfieldObject.startingChunkReal.shape < 5)
@@ -3995,7 +4123,6 @@ public class SpawnerMain : MonoBehaviour
 				danger2.dangerHate = 5;
 				if (danger2.item == null)
 				{
-					danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 					base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				}
 				break;
@@ -4079,7 +4206,12 @@ public class SpawnerMain : MonoBehaviour
 				}
 				if (dangerSize != playfieldObject.danger.dangerSize && dangerSize == "Huge")
 				{
-					playfieldObject.danger.GetComponent<CircleCollider2D>().radius = 6f;
+					playfieldObject.danger.dangerRadius = 6f;
+					CircleCollider2D component = playfieldObject.danger.GetComponent<CircleCollider2D>();
+					if (component != null)
+					{
+						component.radius = 6f;
+					}
 					playfieldObject.danger.dangerSize = "Huge";
 					playfieldObject.danger.dangerSizeCode = dangerSizeType.Huge;
 				}
@@ -4088,7 +4220,11 @@ public class SpawnerMain : MonoBehaviour
 					playfieldObject.danger.dangerType = "Minor";
 					playfieldObject.danger.dangerTypeCode = dangerStatus.Minor;
 				}
-				playfieldObject.danger.GetComponent<Collider2D>().enabled = false;
+				Collider2D component2 = playfieldObject.danger.GetComponent<Collider2D>();
+				if (component2 != null)
+				{
+					component2.enabled = false;
+				}
 				if (!this.gc.dangerListNoCollider.Contains(playfieldObject.danger))
 				{
 					this.gc.dangerListNoCollider.Add(playfieldObject.danger);
@@ -4116,7 +4252,11 @@ public class SpawnerMain : MonoBehaviour
 		yield return null;
 		if (danger != null)
 		{
-			danger.GetComponent<GraphUpdateScene>().Apply();
+			GraphUpdateScene component = danger.GetComponent<GraphUpdateScene>();
+			if (component != null)
+			{
+				component.Apply();
+			}
 		}
 		yield break;
 	}
@@ -4138,8 +4278,13 @@ public class SpawnerMain : MonoBehaviour
 	public LightReal SpawnLightReal(Vector3 lightPos, PlayfieldObject playfieldObject, int lightRange)
 	{
 		Vector3 vector = new Vector3(lightPos.x, lightPos.y, -0.5f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.lightRealPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
-		LightReal component = gameObject.GetComponent<LightReal>();
+		GameObject gameObject = this.lightRealPrefab;
+		if (playfieldObject != null && playfieldObject.objectName == "LightObject")
+		{
+			gameObject = this.lightReal2Prefab;
+		}
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+		LightReal component = gameObject2.GetComponent<LightReal>();
 		if (playfieldObject != null)
 		{
 			if (playfieldObject.playfieldObjectType == "Agent")
@@ -4151,6 +4296,11 @@ public class SpawnerMain : MonoBehaviour
 				component.tr.SetParent(playfieldObject.tr);
 			}
 			playfieldObject.lightReal = component;
+			if (playfieldObject.objectName == "LightObject")
+			{
+				LightObject lightObject = (LightObject)playfieldObject;
+				this.SetLightRealDetails(component, lightObject.gameObject, lightObject.startingChunk, lightObject.startingChunkReal, lightObject.lightSize, lightObject.lightColor);
+			}
 			if (playfieldObject.lightAlpha != 0)
 			{
 				component.fancyLight.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, playfieldObject.lightAlpha);
@@ -4198,6 +4348,143 @@ public class SpawnerMain : MonoBehaviour
 		return null;
 	}
 
+	public void SetLightRealDetails(LightReal lightReal, GameObject lightRealInstance, int startingChunk, Chunk myChunk, int lightSize, string lightRealName)
+	{
+		lightRealInstance.name = string.Concat(new object[] { lightRealName, " (", lightReal.lightRealID, ")" });
+		lightReal.startingChunk = startingChunk;
+		lightReal.startingChunkReal = myChunk;
+		this.gc.lightRealsAmbientList.Add(lightReal);
+		lightReal.curPosition = lightReal.transform.position;
+		lightReal.curPosX = lightReal.curPosition.x;
+		lightReal.curPosY = lightReal.curPosition.y;
+		if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
+		{
+			LightSprite componentInChildren = lightReal.GetComponentInChildren<LightSprite>();
+			if (lightSize == 0)
+			{
+				lightSize = 2;
+			}
+			lightReal.lightSize = lightSize;
+			switch (lightRealName)
+			{
+			case "DefaultLight":
+				lightReal.lightReal2Color = this.defaultColor;
+				break;
+			case "RedLight":
+				lightReal.lightReal2Color = this.redColor;
+				break;
+			case "WhiteLight":
+				lightReal.lightReal2Color = this.whiteColor;
+				break;
+			case "PinkLight":
+				lightReal.lightReal2Color = this.pinkColor;
+				break;
+			case "PinkWhiteLight":
+				lightReal.lightReal2Color = this.pinkWhiteColor;
+				break;
+			case "BlueLight":
+				lightReal.lightReal2Color = this.blueColor;
+				break;
+			case "PurpleLight":
+				lightReal.lightReal2Color = this.purpleColor;
+				break;
+			case "CyanLight":
+				lightReal.lightReal2Color = this.cyanColor;
+				break;
+			case "GreenLight":
+				lightReal.lightReal2Color = this.greenColor;
+				break;
+			case "CyanGreenLight":
+				lightReal.lightReal2Color = this.cyanGreenColor;
+				break;
+			case "LabLight":
+				lightReal.lightReal2Color = this.labColor;
+				break;
+			case "HomeLight":
+				if (this.gc.levelTheme == 4)
+				{
+					lightReal.lightReal2Color = this.homeColorUptown;
+				}
+				else if (this.gc.levelTheme == 5)
+				{
+					lightReal.lightReal2Color = this.homeColorMayorVillage;
+				}
+				else
+				{
+					lightReal.lightReal2Color = this.homeColor;
+				}
+				break;
+			case "KitchenLight":
+				lightReal.lightReal2Color = this.whiteColor;
+				break;
+			case "OfficeLight":
+				lightReal.lightReal2Color = this.whiteColor;
+				break;
+			case "HospitalLight":
+				if (this.gc.levelTheme == 5)
+				{
+					lightReal.lightReal2Color = this.homeColorMayorVillage;
+				}
+				else
+				{
+					lightReal.lightReal2Color = this.whiteColor;
+				}
+				break;
+			case "BankLight":
+				lightReal.lightReal2Color = this.whiteColor;
+				break;
+			case "GraveyardLight":
+				lightReal.lightReal2Color = this.cyanColor;
+				break;
+			case "FarmLight":
+				lightReal.lightReal2Color = this.homeColor;
+				lightReal.fancyLight.Sprite = lightReal.pointLightSpecial;
+				break;
+			case "PoolLight":
+				if (this.gc.levelTheme == 5)
+				{
+					lightReal.lightReal2Color = this.poolColorLighter;
+				}
+				else
+				{
+					lightReal.lightReal2Color = this.poolColor;
+				}
+				break;
+			case "ZooLight":
+				lightReal.lightReal2Color = this.zooColor;
+				break;
+			case "PrivateClubLight":
+				lightReal.lightReal2Color = this.privateClubColor;
+				break;
+			case "LightBlueLight":
+				if (this.gc.levelTheme == 5)
+				{
+					lightReal.lightReal2Color = this.lightBlueColorMayorVillage;
+				}
+				else
+				{
+					lightReal.lightReal2Color = this.lightBlueColor;
+				}
+				break;
+			case "FireStationLight":
+				lightReal.lightReal2Color = this.fireStationColor;
+				break;
+			case "ArenaRingLight":
+				lightReal.lightReal2Color = this.arenaRingColor;
+				break;
+			case "LakeLight":
+				lightReal.lightReal2Color = this.lakeColor;
+				break;
+			case "MallLight":
+				lightReal.lightReal2Color = this.mallColor;
+				break;
+			case "TVStationLight":
+				lightReal.lightReal2Color = this.mallColor;
+				break;
+			}
+		}
+	}
+
 	public void SetLightRange(Light myLight, int lightRange, bool fancyLight)
 	{
 		if (lightRange != 0)
@@ -4223,114 +4510,115 @@ public class SpawnerMain : MonoBehaviour
 		GameObject gameObject = null;
 		bool flag = false;
 		string text = string.Empty;
+		float num = 0f;
 		switch (effectType)
 		{
 		case "AirParticles":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleAirParticlesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "BloodExplosion":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			}
 			break;
 		case "BloodExplosionGhost":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBloodExplosionGhostPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "BloodHit":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			}
 			break;
 		case "BloodHitMed":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodHitMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			}
 			break;
 		case "BloodHitLarge":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodHitLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			}
 			break;
 		case "BloodHitYellow":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodHitYellowPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			}
 			break;
 		case "BloodHitYellowMed":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodHitYellowMedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			}
 			break;
 		case "BloodHitYellowLarge":
 			if (this.gc.bloodEnabled)
 			{
-				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+				Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 				gameObject = this.particleBloodHitYellowLargePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			}
 			break;
 		case "BloodTrail":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBloodTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletHit":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletHitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletHitTranquilizer":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletHitTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletHitTaser":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletHitTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletHitShrinkRay":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletHitShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletHitFreezeRay":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletHitFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletHitZombieSpit":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletHitZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletTrail":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4339,7 +4627,7 @@ public class SpawnerMain : MonoBehaviour
 		case "BulletTrailTranquilizer":
 		{
 			Debug.LogError("TRANQ");
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4347,7 +4635,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailTaser":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4355,7 +4643,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailShrinkRay":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4363,7 +4651,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailFreezeRay":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4371,7 +4659,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailZombieSpit":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4379,7 +4667,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailGhostBlaster":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailGhostBlasterPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4387,7 +4675,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "BulletTrailClear":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleBulletTrailClearPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			flag = true;
 			text = "BulletTrail";
@@ -4395,205 +4683,205 @@ public class SpawnerMain : MonoBehaviour
 		}
 		case "Electrocution":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleElectrocutionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "Explosion":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ExplosionBig":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionBigPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ExplosionHuge":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionHugePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ExplosionRidiculous":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionRidiculousPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ExplosionEMP":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionEMPPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ExplosionDizzy":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleExplosionDizzyPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Fire":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleFirePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "FireBarrel":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleFireBarrelPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "FireExtinguisher":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleFireExtinguisherPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Flamethrower":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleFlamethrowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Gas":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleGasPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "LeafBlower":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleLeafBlowerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ResearchGun":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleResearchGunPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "MeleeTrail":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleMeleeTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "MusicNotes":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleMusicNotesPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ObjectDestroyed":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleObjectDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "ObjectDestroyedSmoke":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleObjectDestroyedSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SecurityCamBeam":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSecurityCamBeamPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SecurityCamBeam2":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSecurityCamBeam2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SecurityCamBeam3":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSecurityCamBeam3Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SecurityCamBeam4":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSecurityCamBeam4Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SecurityCamBeam5":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSecurityCamBeam5Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SecurityCamBeam6":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSecurityCamBeam6Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SlimeExplosion":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSlimeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "OozeExplosion":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleOozeExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "WaterSpray":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleWaterSprayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "WaterExplosion":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleWaterExplosionPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Smoke":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSmokePrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SmokePuffs":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSmokePuffsPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Hack":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleHackPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Hack2":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleHack2Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "Spawn":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleSpawnPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "WallDestroyed":
 		{
-			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, num);
 			gameObject = this.particleWallDestroyedPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
@@ -5257,7 +5545,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			flag = false;
 		}
-		if (myPlayfieldObject.playfieldObjectType == "Agent")
+		if (flag && myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
 			if ((agent.invisible && !agent.KnockedOut() && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep" && myIndicator != "StartBattle"))
@@ -5267,6 +5555,24 @@ public class SpawnerMain : MonoBehaviour
 			if (myIndicator == "DizzyStarsHigh" && !agent.dizzy)
 			{
 				flag = false;
+			}
+			if (!agent.onCamera && !this.gc.multiplayerMode && (myIndicator == "StartBattle" || myIndicator == "Flee"))
+			{
+				flag = false;
+			}
+			if (myIndicator != null)
+			{
+				if (!(myIndicator == "StartBattle"))
+				{
+					if (myIndicator == "Search")
+					{
+						this.gc.audioHandler.Play(myPlayfieldObject, "AgentInvestigate");
+					}
+				}
+				else
+				{
+					this.gc.audioHandler.Play(myPlayfieldObject, "AgentAlert");
+				}
 			}
 		}
 		if (flag)
@@ -5288,27 +5594,6 @@ public class SpawnerMain : MonoBehaviour
 			}
 			myPlayfieldObject.stateIndicator = stateIndicator;
 			stateIndicator.PlayAnim(myIndicator);
-			if (myIndicator != null)
-			{
-				if (!(myIndicator == "StartBattle"))
-				{
-					if (!(myIndicator == "Search"))
-					{
-						if (myIndicator == "Flee:")
-						{
-							this.gc.audioHandler.Play(myPlayfieldObject, "AgentFlee");
-						}
-					}
-					else
-					{
-						this.gc.audioHandler.Play(myPlayfieldObject, "AgentInvestigate");
-					}
-				}
-				else
-				{
-					this.gc.audioHandler.Play(myPlayfieldObject, "AgentAlert");
-				}
-			}
 			return stateIndicator;
 		}
 		return null;

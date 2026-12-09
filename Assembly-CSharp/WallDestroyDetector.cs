@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using Pathfinding;
 using UnityEngine;
 
 public class WallDestroyDetector : MonoBehaviour
@@ -171,7 +170,6 @@ public class WallDestroyDetector : MonoBehaviour
 								this.gc.audioHandler.Play(this.agent, "WallDestroyGlass");
 							}
 							gameObject.layer = 1;
-							other.GetComponent<GraphUpdateScene>().Apply();
 							if (this.gc.serverPlayer || this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && this.agent.isPlayer != 0 && this.agent.localPlayer))
 							{
 								this.gc.spawnerMain.SpawnNoise(position, 1f, null, null, this.agent);

@@ -239,10 +239,23 @@ public class Relationships : MonoBehaviour
 				{
 					for (int j = 0; j < this.RelList.Count; j++)
 					{
-						if (this.RelList[j].agent == this.gc.agentListWithBackups[i])
+						try
 						{
-							flag = false;
-							break;
+							if (this.RelList[j].agent.agentID == this.gc.agentListWithBackups[i].agentID)
+							{
+								flag = false;
+								break;
+							}
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"SetupRelationshipList Error: ",
+								this.agent,
+								" - ",
+								this.RelList[j].agent
+							}));
 						}
 					}
 				}
@@ -312,114 +325,128 @@ public class Relationships : MonoBehaviour
 	{
 		foreach (Relationship relationship in this.RelList)
 		{
-			if (relationship.agent != this.agent)
+			try
 			{
-				bool flag = true;
-				if (!this.agent.objectAgent)
+				if (relationship.agent.agentID != this.agent.agentID)
 				{
-					for (int i = 0; i < relationship.agent.relationships.RelList.Count; i++)
-					{
-						if (relationship.agent.relationships.RelList[i].agent == this.agent)
-						{
-							flag = false;
-							break;
-						}
-					}
-				}
-				if (flag)
-				{
-					Relationship relationship2 = new Relationship();
-					relationship2.agent = this.agent;
-					relationship2.thisAgent = relationship.agent;
+					bool flag = true;
 					if (!this.agent.objectAgent)
 					{
-						if (this.gc.loadComplete && !this.gc.serverPlayer && (this.agent.playerColor != 0 || relationship.agent.playerColor != 0))
+						for (int i = 0; i < relationship.agent.relationships.RelList.Count; i++)
 						{
-							if (this.agent.playerColor != 0 && relationship.agent.playerColor != 0)
+							try
 							{
-								relationship2.SetRelType("Aligned");
-								relationship2.SetInitialRelType("Aligned");
-								relationship2.relHate = 0f;
+								if (relationship.agent.relationships.RelList[i].agent.agentID == this.agent.agentID)
+								{
+									flag = false;
+									break;
+								}
 							}
-							else
+							catch
 							{
-								Agent agent = this.agent;
-								Agent agent2 = relationship.agent;
-								if (relationship.agent.playerColor != 0)
+								Debug.LogError(string.Concat(new object[] { "Error adding relationship x: ", this.agent, " - ", relationship.agent }));
+							}
+						}
+					}
+					if (flag)
+					{
+						Relationship relationship2 = new Relationship();
+						relationship2.agent = this.agent;
+						relationship2.thisAgent = relationship.agent;
+						if (!this.agent.objectAgent)
+						{
+							if (this.gc.loadComplete && !this.gc.serverPlayer && (this.agent.playerColor != 0 || relationship.agent.playerColor != 0))
+							{
+								if (this.agent.playerColor != 0 && relationship.agent.playerColor != 0)
 								{
-									agent = relationship.agent;
-									agent2 = this.agent;
-								}
-								if (agent.playerColor == 2)
-								{
-									relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer2));
-								}
-								if (agent.playerColor == 3)
-								{
-									relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer3));
-								}
-								if (agent.playerColor == 4)
-								{
-									relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer4));
-								}
-								relationship2.SetInitialRelType(relationship2.relType);
-								if (relationship2.relType == "Hateful")
-								{
-									relationship2.relHate = 5f;
+									relationship2.SetRelType("Aligned");
+									relationship2.SetInitialRelType("Aligned");
+									relationship2.relHate = 0f;
 								}
 								else
 								{
-									relationship2.relHate = 0f;
+									Agent agent = this.agent;
+									Agent agent2 = relationship.agent;
+									if (relationship.agent.playerColor != 0)
+									{
+										agent = relationship.agent;
+										agent2 = this.agent;
+									}
+									if (agent.playerColor == 2)
+									{
+										relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer2));
+									}
+									if (agent.playerColor == 3)
+									{
+										relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer3));
+									}
+									if (agent.playerColor == 4)
+									{
+										relationship2.SetRelType(agent2.objectMult.GetRelFromInt(agent2.oma.relPlayer4));
+									}
+									relationship2.SetInitialRelType(relationship2.relType);
+									if (relationship2.relType == "Hateful")
+									{
+										relationship2.relHate = 5f;
+									}
+									else
+									{
+										relationship2.relHate = 0f;
+									}
 								}
 							}
+							else
+							{
+								relationship2.SetRelType("Neutral");
+								relationship2.SetInitialRelType("Neutral");
+								relationship2.relHate = 0f;
+							}
 						}
-						else
+						try
 						{
-							relationship2.SetRelType("Neutral");
-							relationship2.SetInitialRelType("Neutral");
-							relationship2.relHate = 0f;
+							relationship.agent.relationships.RelList.Add(relationship2);
 						}
-					}
-					try
-					{
-						relationship.agent.relationships.RelList.Add(relationship2);
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[] { "Error adding relationship: ", this.agent, " - ", relationship.agent }));
-					}
-					try
-					{
-						relationship.agent.relationships.AddToRelList2(this.agent, relationship2);
-					}
-					catch
-					{
-						Debug.LogError(string.Concat(new object[] { "Error adding relationship 2: ", this.agent, " - ", relationship.agent }));
-					}
-					try
-					{
-					}
-					catch
-					{
+						catch
+						{
+							Debug.LogError(string.Concat(new object[] { "Error adding relationship: ", this.agent, " - ", relationship.agent }));
+						}
+						try
+						{
+							relationship.agent.relationships.AddToRelList2(this.agent, relationship2);
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[] { "Error adding relationship 2: ", this.agent, " - ", relationship.agent }));
+						}
 						try
 						{
 						}
 						catch
 						{
+							try
+							{
+							}
+							catch
+							{
+							}
 						}
-					}
-					if (!this.agent.objectAgent)
-					{
-						try
+						if (!this.agent.objectAgent)
 						{
-							relationship.agent.objectMult.SetRel(this.agent, relationship2.relType);
-						}
-						catch
-						{
-							Debug.LogError(string.Concat(new object[] { "Error adding relationship 4: ", this.agent, " - ", relationship.agent }));
+							try
+							{
+								relationship.agent.objectMult.SetRel(this.agent, relationship2.relType);
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[] { "Error adding relationship 4: ", this.agent, " - ", relationship.agent }));
+							}
 						}
 					}
 				}
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "Error adding relationship 0: ", this.agent, " - ", relationship.agent }));
 			}
 		}
 	}
@@ -1120,7 +1147,7 @@ public class Relationships : MonoBehaviour
 		{
 			foreach (Relationship relationship in this.RelList)
 			{
-				if (relationship.agent == otherAgent)
+				if (relationship.agent.agentID == otherAgent.agentID)
 				{
 					if (newRel == "Hateful" && (this.agent.zombified || this.agent.agentName == "Zombie") && (otherAgent.zombified || otherAgent.agentName == "Zombie"))
 					{
@@ -1147,6 +1174,7 @@ public class Relationships : MonoBehaviour
 					}
 					relationship.SetRelType(newRel);
 					this.CancelJob(otherAgent, newRel);
+					break;
 				}
 			}
 		}
@@ -2431,12 +2459,12 @@ public class Relationships : MonoBehaviour
 				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
 					Agent agent3 = this.gc.agentList[k];
-					if (agent3.slaveOwners.Contains(otherAgent) && agent3 != this.agent)
+					if (agent3.slaveOwners.Contains(otherAgent) && agent3 != this.agent && agent3 != otherAgent)
 					{
 						this.agent.relationships.SetRel(agent3, "Loyal");
 						agent3.relationships.SetRel(this.agent, "Loyal");
 					}
-					else if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < agent3.LOSRange / this.agent.hardToSeeFromDistance && agent3 != this.agent && agent3.relationships.GetRel(this.agent) == "Hateful")
+					else if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < agent3.LOSRange / this.agent.hardToSeeFromDistance && agent3 != this.agent && agent3 != otherAgent && agent3.relationships.GetRel(this.agent) == "Hateful")
 					{
 						this.agent.relationships.SetRel(agent3, "Neutral");
 						agent3.relationships.SetRel(this.agent, "Neutral");
@@ -2728,7 +2756,7 @@ public class Relationships : MonoBehaviour
 			}
 			if ((!otherAgent.invisible || relationship.sawBecomeHidden) && !otherAgent.ghost && !flag2 && this.agent.movement.InVisionBoundsAgent(otherAgent))
 			{
-				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99 || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.oma._modProtectsProperty != 0 && (((otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || (this.agent.enforcer && this.gc.policeLockdown))) || ((relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Loyal) && ((otherAgent.objectMultAgent._dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f) || otherAgent.hasJustHitByAgent)) || this.agent.losCheckAtIntervalsTime == 9 || otherAgent.oma._frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.objectMultAgent._dead || this.agent.followingNum == otherAgent.agentID) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || this.agent.isBattling || this.agent.inCombat || this.agent.inFleeCombat))
+				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99 || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.oma._modProtectsProperty != 0 && (((otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || (this.agent.enforcer && this.gc.policeLockdown))) || ((relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Loyal) && ((otherAgent.objectMultAgent._dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f) || otherAgent.hasJustHitByAgent)) || this.agent.losCheckAtIntervalsTime == 9 || otherAgent.oma._frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.objectMultAgent._dead || this.agent.followingNum == otherAgent.agentID) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || this.agent.isBattling || this.agent.inCombat || this.agent.inFleeCombat) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || (!this.agent.isBattling && !this.agent.inCombat && !this.agent.inFleeCombat) || !this.agent.hasOpponent || this.agent.opponentID == otherAgent.agentID))
 				{
 					relationship.distance = Vector2.Distance(this.agent.curPosition, otherAgent.curPosition);
 					if (relationship.distance < this.agent.LOSRange / otherAgent.hardToSeeFromDistance)
@@ -2823,7 +2851,7 @@ public class Relationships : MonoBehaviour
 						{
 							relationship.lastSawPosition = otherAgent.curPosition;
 							relationship.lastSawAngle = otherAgent.curAngle;
-							if (!this.agent.oma._rioter && !this.agent.zombified && !this.agent.warZoneAgent)
+							if (!this.agent.oma._rioter && !this.agent.warZoneAgent && !this.agent.zombified && !otherAgent.oma._rioter && !otherAgent.warZoneAgent && (!otherAgent.zombified || otherAgent.isPlayer != 0))
 							{
 								this.AlignmentCheck(otherAgent, relationship, false);
 								this.DeadBodyCheck(otherAgent, relationship);
@@ -3044,9 +3072,13 @@ public class Relationships : MonoBehaviour
 								relStatus relTypeCode2 = relationship2.relTypeCode;
 								if (relTypeCode2 != relStatus.Hostile && this.agent != agent && otherAgent != agent && (this.agent.slaveOwners.Count <= 0 || this.agent.rescueForQuest == null))
 								{
-									relStatus relTypeCode3 = agent.relationships.RelList2[otherAgent.agentID].relTypeCode;
-									relStatus relTypeCode4 = otherAgent.relationships.RelList2[agent.agentID].relTypeCode;
-									if ((relTypeCode4 == relStatus.Hostile || relTypeCode3 == relStatus.Hostile || (relTypeCode4 == relStatus.Submissive && otherAgent.enslavedByPlayer)) && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent) && !agent.invisible && !agent.ghost && (otherAgent.challengedToFightAgentID != agent.UID || otherAgent.challengedToFight != 2) && (agent.challengedToFightAgentID != otherAgent.UID || agent.challengedToFight != 2) && (!(this.agent.challengedToFightAgent == agent.employer) || this.agent.challengedToFight != 2) && agent.deadTime < 8f && (relTypeCode != relStatus.Loyal || (!agent.aboveTheLaw && !agent.upperCrusty) || !this.agent.enforcer) && (relTypeCode2 != relStatus.Submissive || agent.isPlayer != 0) && (!this.agent.enforcer || otherAgent.statusEffects.IsInnocent(this.agent) || otherAgent.isMayor) && this.agent.movement.HasLOSObject360(agent))
+									relStatus relStatus = agent.relationships.RelList2[otherAgent.agentID].relTypeCode;
+									if (agent.isPlayer != 0 && !agent.enraged && relStatus == relStatus.Hostile)
+									{
+										relStatus = relStatus.Neutral;
+									}
+									relStatus relTypeCode3 = otherAgent.relationships.RelList2[agent.agentID].relTypeCode;
+									if ((relTypeCode3 == relStatus.Hostile || relStatus == relStatus.Hostile || (relTypeCode3 == relStatus.Submissive && otherAgent.enslavedByPlayer)) && relationship2.distance <= this.agent.LOSRange / agent.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent) && !agent.invisible && !agent.ghost && (otherAgent.challengedToFightAgentID != agent.UID || otherAgent.challengedToFight != 2) && (agent.challengedToFightAgentID != otherAgent.UID || agent.challengedToFight != 2) && (!(this.agent.challengedToFightAgent == agent.employer) || this.agent.challengedToFight != 2) && agent.deadTime < 8f && (relTypeCode != relStatus.Loyal || (!agent.aboveTheLaw && !agent.upperCrusty) || !this.agent.enforcer) && (relTypeCode2 != relStatus.Submissive || agent.isPlayer != 0) && (!this.agent.enforcer || otherAgent.statusEffects.IsInnocent(this.agent) || otherAgent.isMayor) && this.agent.movement.HasLOSObject360(agent))
 									{
 										this.SetRelHate(agent, 5);
 									}
@@ -3091,12 +3123,16 @@ public class Relationships : MonoBehaviour
 						{
 							Agent agent2 = activeBrainAgentList2[j];
 							Relationship relationship4 = this.RelList2[agent2.agentID];
-							relStatus relTypeCode5 = relationship4.relTypeCode;
-							if (relTypeCode5 != relStatus.Hostile && this.agent != agent2 && otherAgent != agent2 && (agent2.slaveOwners.Count <= 0 || agent2.rescueForQuest == null) && (otherAgent.isPlayer == 0 || agent2.isPlayer == 0))
+							relStatus relTypeCode4 = relationship4.relTypeCode;
+							if (relTypeCode4 != relStatus.Hostile && this.agent != agent2 && otherAgent != agent2 && (agent2.slaveOwners.Count <= 0 || agent2.rescueForQuest == null) && (otherAgent.isPlayer == 0 || agent2.isPlayer == 0))
 							{
-								relStatus relTypeCode6 = agent2.relationships.RelList2[otherAgent.agentID].relTypeCode;
-								relStatus relTypeCode7 = otherAgent.relationships.RelList2[agent2.agentID].relTypeCode;
-								if (((relTypeCode7 == relStatus.Aligned && relTypeCode6 != relStatus.Submissive && (agent2.employer == otherAgent || otherAgent.employer == agent2 || (otherAgent.isPlayer == 0 && agent2.isPlayer == 0))) || relTypeCode6 == relStatus.Aligned || (relTypeCode7 == relStatus.Loyal && relTypeCode6 != relStatus.Submissive && (agent2.employer == otherAgent || otherAgent.employer == agent2 || (otherAgent.isPlayer == 0 && agent2.isPlayer == 0)))) && relationship4.distance <= this.agent.LOSRange / agent2.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent2) && !agent2.invisible && !agent2.ghost && (otherAgent.challengedToFightAgentID != agent2.UID || otherAgent.challengedToFight != 2) && (agent2.challengedToFightAgentID != otherAgent.UID || agent2.challengedToFight != 2) && (!(this.agent.challengedToFightAgent == agent2.employer) || this.agent.challengedToFight != 2) && agent2.deadTime < 8f && this.agent.movement.HasLOSObject360(agent2))
+								relStatus relStatus2 = agent2.relationships.RelList2[otherAgent.agentID].relTypeCode;
+								if (agent2.isPlayer != 0 && !agent2.enraged && relStatus2 == relStatus.Hostile)
+								{
+									relStatus2 = relStatus.Neutral;
+								}
+								relStatus relTypeCode5 = otherAgent.relationships.RelList2[agent2.agentID].relTypeCode;
+								if (((relTypeCode5 == relStatus.Aligned && relStatus2 != relStatus.Submissive && (agent2.employer == otherAgent || otherAgent.employer == agent2 || (otherAgent.isPlayer == 0 && agent2.isPlayer == 0))) || relStatus2 == relStatus.Aligned || (relTypeCode5 == relStatus.Loyal && relStatus2 != relStatus.Submissive && (agent2.employer == otherAgent || otherAgent.employer == agent2 || (otherAgent.isPlayer == 0 && agent2.isPlayer == 0)))) && relationship4.distance <= this.agent.LOSRange / agent2.hardToSeeFromDistance && this.agent.movement.InVisionBoundsAgent(agent2) && !agent2.invisible && !agent2.ghost && (otherAgent.challengedToFightAgentID != agent2.UID || otherAgent.challengedToFight != 2) && (agent2.challengedToFightAgentID != otherAgent.UID || agent2.challengedToFight != 2) && (!(this.agent.challengedToFightAgent == agent2.employer) || this.agent.challengedToFight != 2) && agent2.deadTime < 8f && this.agent.movement.HasLOSObject360(agent2))
 								{
 									this.SetRelHate(agent2, 5);
 								}

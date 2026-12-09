@@ -22,6 +22,11 @@ public class MeleeColliderBox : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		this.meleeHitbox.HitObject(other.gameObject, false);
+		GameObject gameObject = other.gameObject;
+		if (other.CompareTag("AgentSprite"))
+		{
+			gameObject = other.GetComponent<AgentColliderBox>().objectSprite.go;
+		}
+		this.meleeHitbox.HitObject(gameObject, false);
 	}
 }

@@ -36,6 +36,8 @@ public class Danger : MonoBehaviour
 
 	public bool usingBox;
 
+	public bool usingCircle;
+
 	public List<GameObject> objectList = new List<GameObject>();
 
 	public GameController gc;
@@ -54,9 +56,11 @@ public class Danger : MonoBehaviour
 
 	public List<Agent> dangerTargets = new List<Agent>();
 
-	public List<Collider2D> colliderList = new List<Collider2D>();
+	public List<GameObject> colliderList = new List<GameObject>();
 
 	public Collider2D dangerCollider;
+
+	private GraphUpdateScene graphUpdateScene;
 
 	public float dangerRadius;
 
@@ -87,6 +91,7 @@ public class Danger : MonoBehaviour
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.dangerCollider = base.GetComponent<Collider2D>();
+		this.graphUpdateScene = base.GetComponent<GraphUpdateScene>();
 		if (this.gc.activePooling)
 		{
 			this.dangerCollider.enabled = false;
@@ -125,7 +130,10 @@ public class Danger : MonoBehaviour
 		{
 			this.gc.dangerList.Add(this);
 		}
-		this.dangerCollider.enabled = true;
+		if (this.dangerCollider != null)
+		{
+			this.dangerCollider.enabled = true;
+		}
 		this.dangerType = string.Empty;
 		this.dangerTypeCode = dangerStatus.None;
 		this.dangerSize = string.Empty;
@@ -156,7 +164,10 @@ public class Danger : MonoBehaviour
 	{
 		this.fakeActive = true;
 		this.gc.dangerList.Add(this);
-		this.dangerCollider.enabled = true;
+		if (this.dangerCollider != null)
+		{
+			this.dangerCollider.enabled = true;
+		}
 		this.DoEnable();
 	}
 
@@ -180,50 +191,51 @@ public class Danger : MonoBehaviour
 	{
 		if (objectCollider.CompareTag("AgentSprite"))
 		{
-			Agent component = objectCollider.transform.parent.transform.parent.GetComponent<Agent>();
+			GameObject gameObject = objectCollider.GetComponent<AgentColliderBox>().objectSprite.go;
+			Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
 				return;
 			}
-			if (!component.dangers.Contains(this))
+			if (!agent.dangers.Contains(this))
 			{
-				component.dangers.Add(this);
-				this.colliderList.Add(objectCollider);
+				agent.dangers.Add(this);
+				this.colliderList.Add(gameObject);
 				DangerRel dangerRel = new DangerRel();
 				dangerRel.myDanger = this;
-				component.dangerRels.Add(dangerRel);
-				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !component.dangersAvoid.Contains(this))
+				agent.dangerRels.Add(dangerRel);
+				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !agent.dangersAvoid.Contains(this))
 				{
-					component.dangersAvoid.Add(this);
+					agent.dangersAvoid.Add(this);
 				}
-				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !this.objectList.Contains(objectCollider.gameObject))
+				if ((this.dangerType == "Major" || this.dangerType == "Hole") && !this.objectList.Contains(gameObject))
 				{
-					this.objectList.Add(objectCollider.gameObject);
+					this.objectList.Add(gameObject);
 				}
 				if (this.dangerType == "FireSpewer")
 				{
-					component.SetTempRun(true, 0f);
+					agent.SetTempRun(true, 0f);
 				}
 				if (this.dangerType == "SawBlade")
 				{
-					component.SetTempRun(true, 1.2f);
+					agent.SetTempRun(true, 1.2f);
 				}
 			}
 		}
 		else if (objectCollider.CompareTag("ObjectReal"))
 		{
-			GameObject gameObject = objectCollider.gameObject;
+			GameObject gameObject2 = objectCollider.gameObject;
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
 				return;
 			}
-			if (this.playfieldObject != null && this.playfieldObject.rb != null && !this.objectList.Contains(gameObject) && this.playfieldObject.rb.velocity.magnitude <= 10f)
+			if (this.playfieldObject != null && this.playfieldObject.rb != null && !this.objectList.Contains(gameObject2) && this.playfieldObject.rb.velocity.magnitude <= 10f)
 			{
-				this.objectList.Add(gameObject);
-				this.colliderList.Add(objectCollider);
+				this.objectList.Add(gameObject2);
+				this.colliderList.Add(objectCollider.gameObject);
 				if (this.agent != null && this.dangerType == "Major")
 				{
-					this.gc.OwnCheck(this.agent, gameObject, "Normal", 0);
+					this.gc.OwnCheck(this.agent, gameObject2, "Normal", 0);
 				}
 			}
 		}
@@ -233,29 +245,30 @@ public class Danger : MonoBehaviour
 	{
 		if (other.CompareTag("AgentSprite"))
 		{
-			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
-			if (component.dangers.Contains(this))
+			GameObject gameObject = other.GetComponent<AgentColliderBox>().objectSprite.go;
+			Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
+			if (agent.dangers.Contains(this))
 			{
-				component.dangers.Remove(this);
+				agent.dangers.Remove(this);
 			}
-			if (component.dangersAvoid.Contains(this))
+			if (agent.dangersAvoid.Contains(this))
 			{
-				component.dangersAvoid.Remove(this);
+				agent.dangersAvoid.Remove(this);
 			}
-			this.colliderList.Remove(other);
+			this.colliderList.Remove(gameObject);
 			if (this.dangerType == "FireSpewer")
 			{
-				component.SetTempDontMove(false);
-				component.SetTempRun(false, 0f);
+				agent.SetTempDontMove(false);
+				agent.SetTempRun(false, 0f);
 			}
 			if (this.dangerType == "SawBlade")
 			{
-				component.SetTempDontMove(false);
+				agent.SetTempDontMove(false);
 			}
 		}
 		else if (other.CompareTag("ObjectReal"))
 		{
-			this.colliderList.Remove(other);
+			this.colliderList.Remove(other.gameObject);
 		}
 	}
 
@@ -293,8 +306,11 @@ public class Danger : MonoBehaviour
 		{
 			this.destroyingLate = true;
 			yield return new WaitForSeconds(0.1f);
-			base.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-			base.GetComponent<GraphUpdateScene>().Apply();
+			if (this.dangerCollider != null)
+			{
+				this.graphUpdateScene.penaltyDelta = 0;
+				this.graphUpdateScene.Apply();
+			}
 			this.gc.tileInfo.RefreshPenalties(this.tr.position);
 			this.DestroyMe(false);
 		}
@@ -329,10 +345,10 @@ public class Danger : MonoBehaviour
 		{
 			try
 			{
-				Agent component = this.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
-				if (component != null)
+				Agent agent2 = this.colliderList[j].GetComponent<ObjectSprite>().agent;
+				if (agent2 != null)
 				{
-					component.SetTempDontMove(false);
+					agent2.SetTempDontMove(false);
 				}
 			}
 			catch

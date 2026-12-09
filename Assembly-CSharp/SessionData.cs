@@ -1891,6 +1891,15 @@ public class SessionData : MonoBehaviour
 					myAgent.SetSpeed(2);
 				}
 				break;
+			case "Businessman":
+				if (myAgent.statusEffects.hasTrait("FeelingGood"))
+				{
+					myAgent.statusEffects.AddStatusEffect("Fast", false);
+					myAgent.statusEffects.AddStatusEffect("KillerThrower", false);
+					myAgent.statusEffects.AddStatusEffect("ResistDamageMed", false);
+					myAgent.statusEffects.AddStatusEffect("Accurate", false);
+				}
+				break;
 			}
 		}
 		yield break;

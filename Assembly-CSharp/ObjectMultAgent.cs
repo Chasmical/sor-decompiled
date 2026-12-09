@@ -260,6 +260,8 @@ public class ObjectMultAgent : ObjectMult
 
 	private static int kTargetRpcTargetGetOut;
 
+	private static int kTargetRpcTargetCompletedRebuildChangedObjectsOverTime;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -701,7 +703,14 @@ public class ObjectMultAgent : ObjectMult
 			}
 			yield return new WaitForSeconds(0.1f);
 		}
+		this.CallTargetCompletedRebuildChangedObjectsOverTime(base.connectionToClient);
 		yield break;
+	}
+
+	[TargetRpc]
+	public void TargetCompletedRebuildChangedObjectsOverTime(NetworkConnection targetConnection)
+	{
+		this.completedRebuildChangedObjectsOverTime = true;
 	}
 
 	public void HasEntered(Collider2D col)
@@ -3081,6 +3090,8 @@ public class ObjectMultAgent : ObjectMult
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetVerify, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetVerify));
 		ObjectMultAgent.kTargetRpcTargetGetOut = -520507053;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetGetOut, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetGetOut));
+		ObjectMultAgent.kTargetRpcTargetCompletedRebuildChangedObjectsOverTime = -1020001716;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultAgent), ObjectMultAgent.kTargetRpcTargetCompletedRebuildChangedObjectsOverTime, new NetworkBehaviour.CmdDelegate(ObjectMultAgent.InvokeRpcTargetCompletedRebuildChangedObjectsOverTime));
 		NetworkCRC.RegisterBehaviour("ObjectMultAgent", 0);
 	}
 
@@ -3142,6 +3153,16 @@ public class ObjectMultAgent : ObjectMult
 		((ObjectMultAgent)obj).TargetGetOut(ClientScene.readyConnection, reader.ReadBoolean());
 	}
 
+	protected static void InvokeRpcTargetCompletedRebuildChangedObjectsOverTime(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("TargetRPC TargetCompletedRebuildChangedObjectsOverTime called on server.");
+			return;
+		}
+		((ObjectMultAgent)obj).TargetCompletedRebuildChangedObjectsOverTime(ClientScene.readyConnection);
+	}
+
 	public void CallTargetVerify(NetworkConnection targetConnection)
 	{
 		if (!NetworkServer.active)
@@ -3181,6 +3202,26 @@ public class ObjectMultAgent : ObjectMult
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(doBan);
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetGetOut");
+	}
+
+	public void CallTargetCompletedRebuildChangedObjectsOverTime(NetworkConnection targetConnection)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("TargetRPC Function TargetCompletedRebuildChangedObjectsOverTime called on client.");
+			return;
+		}
+		if (targetConnection is ULocalConnectionToServer)
+		{
+			Debug.LogError("TargetRPC Function TargetCompletedRebuildChangedObjectsOverTime called on connection to server");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kTargetRpcTargetCompletedRebuildChangedObjectsOverTime);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetCompletedRebuildChangedObjectsOverTime");
 	}
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)

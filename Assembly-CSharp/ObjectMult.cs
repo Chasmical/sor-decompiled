@@ -175,6 +175,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public bool gotLoadLevelStuff5;
 
+	public bool completedRebuildChangedObjectsOverTime;
+
 	public int provideRotationCount;
 
 	private InvItem endOfFrameWeapon;
@@ -366,6 +368,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kCmdCmdStopInteractSimpleObject;
 
 	private static int kRpcRpcInteractSuccess;
+
+	private static int kRpcRpcStopInteract;
 
 	private static int kRpcRpcInteractSuccessSimpleObject;
 
@@ -987,6 +991,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.gotLoadLevelStuff3 = false;
 		this.gotLoadLevelStuff4 = false;
 		this.gotLoadLevelStuff5 = false;
+		this.completedRebuildChangedObjectsOverTime = false;
 		this.setupRetrieveLoadLevelStuff3 = false;
 		this.setupRetrieveLoadLevelStuff4 = false;
 		base.CancelInvoke();
@@ -2030,7 +2035,7 @@ public class ObjectMult : ObjectMultPlayfield
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
-			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
+			this.agent.agentHitboxScript.HitAgent(component.agentColliderNormalGo, true);
 		}
 	}
 
@@ -2046,7 +2051,7 @@ public class ObjectMult : ObjectMultPlayfield
 			vector.Normalize();
 			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
-			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
+			this.agent.agentHitboxScript.HitAgent(component.agentColliderNormalGo, true);
 			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
 		}
 	}
@@ -2063,7 +2068,7 @@ public class ObjectMult : ObjectMultPlayfield
 			vector.Normalize();
 			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
-			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
+			this.agent.agentHitboxScript.HitAgent(component.agentColliderNormalGo, true);
 			component.movement.KnockBackSpecificAngleFromPoint(quaternion, (float)knockBackStrength, specificAngle, this.agent);
 		}
 	}
@@ -2521,6 +2526,15 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.agent.interactionHelper.interactionObject = null;
 			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcStopInteract()
+	{
+		if (this.agent.localPlayer && !this.gc.serverPlayer && this.agent.interactionHelper.interactionObject != null)
+		{
+			this.agent.interactionHelper.ExitRangeStopInteract();
 		}
 	}
 
@@ -4356,19 +4370,17 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 	}
 
-	public InvItem ReCreateItem(int k, int itemNetID, string itemName, int itemCount, string contents, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, bool canHaveExtraAmmo)
+	public InvItem ReCreateItem(int k, int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, bool canHaveExtraAmmo)
 	{
-		string[] array = new string[10];
+		int[] array = new int[10];
 		int[] array2 = new int[10];
-		int[] array3 = new int[10];
-		array[0] = contents;
 		for (int i = 0; i < 10; i++)
 		{
 			try
 			{
 				if (chunksArray[k * 10 + i] != 0)
 				{
-					array2[i] = chunksArray[k * 10 + i];
+					array[i] = chunksArray[k * 10 + i];
 				}
 			}
 			catch
@@ -4381,14 +4393,14 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				if (sectorsArray[k * 10 + j] != 0)
 				{
-					array3[j] = sectorsArray[k * 10 + j];
+					array2[j] = sectorsArray[k * 10 + j];
 				}
 			}
 			catch
 			{
 			}
 		}
-		return this.ReCreateItem(itemNetID, itemName, itemCount, array, array2, array3, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, canHaveExtraAmmo);
+		return this.ReCreateItem(itemNetID, itemName, itemCount, contentsArray, array, array2, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, canHaveExtraAmmo);
 	}
 
 	public InvItem ReCreateItem(int itemNetID, string itemName, int itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int slotNumber, bool notNew, bool puttingBack, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, bool canHaveExtraAmmo)
@@ -4895,25 +4907,35 @@ public class ObjectMult : ObjectMultPlayfield
 		int[] array10 = new int[25];
 		bool[] array11 = new bool[25];
 		string[] array12 = new string[25];
-		int[] array13 = new int[250];
-		int[] array14 = new int[250];
+		string[] array13 = new string[25];
+		string[] array14 = new string[25];
+		int[] array15 = new int[250];
+		int[] array16 = new int[250];
 		for (int i = 0; i < invItemList.Count; i++)
 		{
 			int num = 0;
 			foreach (int num2 in invItemList[i].sectors)
 			{
-				array13[i * 10 + num] = num2;
+				array15[i * 10 + num] = num2;
 				num++;
 			}
 			num = 0;
 			foreach (int num3 in invItemList[i].chunks)
 			{
-				array14[i * 10 + num] = num3;
+				array16[i * 10 + num] = num3;
 				num++;
 			}
 			if (invItemList[i].contents.Count > 0)
 			{
 				array12[i] = invItemList[i].contents[0];
+			}
+			if (invItemList[i].contents.Count > 1)
+			{
+				array13[i] = invItemList[i].contents[1];
+			}
+			if (invItemList[i].contents.Count > 2)
+			{
+				array14[i] = invItemList[i].contents[2];
 			}
 			array[i] = invItemList[i].itemNetID;
 			array2[i] = invItemList[i].invItemName;
@@ -4927,7 +4949,7 @@ public class ObjectMult : ObjectMultPlayfield
 			array10[i] = invItemList[i].specificSector;
 			array11[i] = invItemList[i].canHaveExtraAmmo;
 		}
-		this.CallCmdSpillMultipleItems(array, array2, array3, array12, array14, array13, array4, true, false, array5, array6, array7, array8, array9, array10, array11);
+		this.CallCmdSpillMultipleItems(array, array2, array3, array12, array13, array14, array16, array15, array4, true, false, array5, array6, array7, array8, array9, array10, array11);
 	}
 
 	[Command]
@@ -4950,11 +4972,17 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdSpillMultipleItems(int[] itemNetID, string[] itemName, int[] itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int[] slotNumber, bool notNew, bool puttingBack, string[] itemType, bool[] isWeapon, int[] tiedToItemCode, bool[] identifiedContents, int[] specificChunk, int[] specificSector, bool[] canHaveExtraAmmo)
+	public void CmdSpillMultipleItems(int[] itemNetID, string[] itemName, int[] itemCount, string[] contentsArray, string[] contentsArray2, string[] contentsArray3, int[] chunksArray, int[] sectorsArray, int[] slotNumber, bool notNew, bool puttingBack, string[] itemType, bool[] isWeapon, int[] tiedToItemCode, bool[] identifiedContents, int[] specificChunk, int[] specificSector, bool[] canHaveExtraAmmo)
 	{
 		for (int i = 0; i < itemNetID.Length; i++)
 		{
-			InvItem invItem = this.ReCreateItem(i, itemNetID[i], itemName[i], itemCount[i], contentsArray[i], chunksArray, sectorsArray, slotNumber[i], notNew, puttingBack, itemType[i], isWeapon[i], tiedToItemCode[i], identifiedContents[i], specificChunk[i], specificSector[i], canHaveExtraAmmo[i]);
+			string[] array = new string[]
+			{
+				contentsArray[i],
+				contentsArray2[i],
+				contentsArray3[i]
+			};
+			InvItem invItem = this.ReCreateItem(i, itemNetID[i], itemName[i], itemCount[i], array, chunksArray, sectorsArray, slotNumber[i], notNew, puttingBack, itemType[i], isWeapon[i], tiedToItemCode[i], identifiedContents[i], specificChunk[i], specificSector[i], canHaveExtraAmmo[i]);
 			this.DestroyItem(itemNetID[i]);
 			Vector2 vector = this.agent.tr.position;
 			if (this.agent.FellInHole())
@@ -6232,6 +6260,10 @@ public class ObjectMult : ObjectMultPlayfield
 			this.gc.audioHandler.StopSoundsOnDeath(this.agent);
 			base.StartCoroutine(this.agent.statusEffects.EndJustHitByAgent());
 			this.agent.bulletsCanPass = true;
+			if (!this.gc.serverPlayer)
+			{
+				Debug.Log("BulletsCanPass True 4: " + this.agent);
+			}
 			this.agent.gun.gunContainerTr.transform.Find("GunContainer2").transform.localPosition = Vector3.zero;
 			this.agent.gun.HideGun();
 			if (this.agent.gun.thrownItemTarget != null)
@@ -6339,9 +6371,12 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.agentItemColliderTr.gameObject.SetActive(false);
 			this.agent.GetComponent<Rigidbody2D>().isKinematic = false;
 			this.agent.EnableColliderIfPossible();
-			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.EnableHitboxes(true);
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.agent.EnableMouseboxes(true);
+			}
 			this.agent.disappeared = false;
 			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
@@ -6486,6 +6521,19 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcResurrect(bool wasKnockedOut, int agentHealth, bool isZombie)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"RpcResurrect ",
+			this.agent.localPlayer,
+			" - ",
+			this.agent.isPlayer,
+			" - ",
+			wasKnockedOut,
+			" - ",
+			agentHealth,
+			" - ",
+			isZombie
+		}));
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
 		{
 			this.agent.dead = false;
@@ -6500,6 +6548,10 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.gun.enabled = true;
 			this.agent.melee.enabled = true;
 			this.agent.bulletsCanPass = false;
+			if (!this.gc.serverPlayer)
+			{
+				Debug.Log("BulletsCanPass False 4: " + this.agent);
+			}
 			this.agent.meleeCanPass = false;
 			bool flag = false;
 			if (!this.gc.agentFixedUpdateList.Contains(this.agent))
@@ -6558,9 +6610,12 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
 			}
 			this.agent.EnableColliderIfPossible();
-			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
+			this.agent.EnableHitboxes(true);
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.agent.EnableMouseboxes(true);
+			}
 			this.agent.disappeared = false;
 			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			if (this.agent.RogueVisionCheck())
@@ -10006,6 +10061,7 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			yield return null;
 		}
+		yield return null;
 		if (!newQuest.setupQuestMarkers)
 		{
 			this.gc.quests.SetupQuestMarkers(newQuest);
@@ -10250,7 +10306,7 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (!this.gc.serverPlayer)
 		{
-			if (questMarkerType == "Assassin" && myPlayerID != NetworkInstanceId.Invalid)
+			if (questMarkerType == "Assassin" && this.gc.playerAgent.bigQuest == "Assassin" && myPlayerID != NetworkInstanceId.Invalid)
 			{
 				GameObject gameObject = ClientScene.FindLocalObject(myPlayerID);
 				if (gameObject != null)
@@ -10269,7 +10325,7 @@ public class ObjectMult : ObjectMultPlayfield
 					component.bigQuestObjectCountTotalTemp++;
 				}
 			}
-			if (questMarkerType == "Firefighter" && myPlayerID != NetworkInstanceId.Invalid)
+			if (questMarkerType == "Firefighter" && this.gc.playerAgent.bigQuest == "Firefighter" && myPlayerID != NetworkInstanceId.Invalid)
 			{
 				GameObject gameObject2 = ClientScene.FindLocalObject(myPlayerID);
 				if (gameObject2 != null)
@@ -11230,15 +11286,15 @@ public class ObjectMult : ObjectMultPlayfield
 			this.gotPlayerReady = true;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				base.StartCoroutine(this.gc.agentList[i].SpawnBigQuestMapMarker());
+				base.StartCoroutine(this.gc.agentList[i].SpawnBigQuestMapMarker(true));
 			}
 			for (int j = 0; j < this.gc.objectRealList.Count; j++)
 			{
-				base.StartCoroutine(this.gc.objectRealList[j].SpawnBigQuestMapMarker());
+				base.StartCoroutine(this.gc.objectRealList[j].SpawnBigQuestMapMarker(true));
 			}
 			for (int k = 0; k < this.gc.itemList.Count; k++)
 			{
-				base.StartCoroutine(this.gc.itemList[k].SpawnBigQuestMapMarker());
+				base.StartCoroutine(this.gc.itemList[k].SpawnBigQuestMapMarker(true));
 			}
 			this.CallRpcPlayerReady();
 		}
@@ -14330,7 +14386,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdSpillMultipleItems called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdSpillMultipleItems(GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader));
+		((ObjectMult)obj).CmdSpillMultipleItems(GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), reader.ReadBoolean(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayBoolean_None(reader));
 	}
 
 	protected static void InvokeCmdCmdDestroyInvItem(NetworkBehaviour obj, NetworkReader reader)
@@ -16982,7 +17038,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdSpillItem");
 	}
 
-	public void CallCmdSpillMultipleItems(int[] itemNetID, string[] itemName, int[] itemCount, string[] contentsArray, int[] chunksArray, int[] sectorsArray, int[] slotNumber, bool notNew, bool puttingBack, string[] itemType, bool[] isWeapon, int[] tiedToItemCode, bool[] identifiedContents, int[] specificChunk, int[] specificSector, bool[] canHaveExtraAmmo)
+	public void CallCmdSpillMultipleItems(int[] itemNetID, string[] itemName, int[] itemCount, string[] contentsArray, string[] contentsArray2, string[] contentsArray3, int[] chunksArray, int[] sectorsArray, int[] slotNumber, bool notNew, bool puttingBack, string[] itemType, bool[] isWeapon, int[] tiedToItemCode, bool[] identifiedContents, int[] specificChunk, int[] specificSector, bool[] canHaveExtraAmmo)
 	{
 		if (!NetworkClient.active)
 		{
@@ -16991,7 +17047,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdSpillMultipleItems(itemNetID, itemName, itemCount, contentsArray, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, canHaveExtraAmmo);
+			this.CmdSpillMultipleItems(itemNetID, itemName, itemCount, contentsArray, contentsArray2, contentsArray3, chunksArray, sectorsArray, slotNumber, notNew, puttingBack, itemType, isWeapon, tiedToItemCode, identifiedContents, specificChunk, specificSector, canHaveExtraAmmo);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -17003,6 +17059,8 @@ public class ObjectMult : ObjectMultPlayfield
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, itemName);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, itemCount);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray2);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, contentsArray3);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, chunksArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, sectorsArray);
 		GeneratedNetworkCode._WriteArrayInt32_None(networkWriter, slotNumber);
@@ -19140,6 +19198,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcInteractSuccess(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32());
 	}
 
+	protected static void InvokeRpcRpcStopInteract(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcStopInteract called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcStopInteract();
+	}
+
 	protected static void InvokeRpcRpcInteractSuccessSimpleObject(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -20937,6 +21005,21 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)teamSize);
 		networkWriter.WritePackedUInt32((uint)otherTeamSize);
 		this.SendRPCInternal(networkWriter, 0, "RpcInteractSuccess");
+	}
+
+	public void CallRpcStopInteract()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcStopInteract called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcStopInteract);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcStopInteract");
 	}
 
 	public void CallRpcInteractSuccessSimpleObject(Vector2 objectPos)
@@ -23968,6 +24051,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTurnOffLights, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTurnOffLights));
 		ObjectMult.kRpcRpcInteractSuccess = 486739688;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccess, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccess));
+		ObjectMult.kRpcRpcStopInteract = -2066217923;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopInteract, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopInteract));
 		ObjectMult.kRpcRpcInteractSuccessSimpleObject = -1317963111;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcInteractSuccessSimpleObject, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcInteractSuccessSimpleObject));
 		ObjectMult.kRpcRpcBecomeHidden = -1247879626;

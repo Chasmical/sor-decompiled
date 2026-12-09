@@ -352,16 +352,20 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("Credits", "Interface");
 		}
-		else if (base.name == "GiveFeedback" && this.gc.menuGUI.titleScreen && this.gc.xboxVersion)
+		else if (base.name == "GiveFeedback" && this.gc.xboxVersion)
 		{
 			string userName = this.gc.consoleFunctions.GetUserName();
 			if (userName != string.Empty)
 			{
 				this.myText.text = userName;
 			}
-			else
+			else if (this.gc.menuGUI.titleScreen)
 			{
 				this.myText.text = this.gc.nameDB.GetName("ChangeUser", "Interface");
+			}
+			else
+			{
+				this.myText.text = string.Empty;
 			}
 		}
 		else if (base.name == "HomeBaseButton" && this.gc.freeVersion)
@@ -443,6 +447,14 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		else if (base.name == "ResumeLANHostButton")
 		{
 			this.myText.text = this.gc.nameDB.GetName("ResumeGame", "Interface");
+		}
+		else if (base.name == "FacialHair")
+		{
+			this.myText.text = this.gc.nameDB.GetName("FacialHairType", "Interface");
+		}
+		else if (base.name == "StartingHeadPiece")
+		{
+			this.myText.text = this.gc.nameDB.GetName("Accessory", "Interface");
 		}
 		else
 		{

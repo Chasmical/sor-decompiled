@@ -51,6 +51,10 @@ public class Minimap : MonoBehaviour
 
 	public Color windowColor;
 
+	public Color blackColor;
+
+	public Color grayColor;
+
 	public Canvas canvas;
 
 	public CanvasGroup canvasGroup;
@@ -76,6 +80,8 @@ public class Minimap : MonoBehaviour
 		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 		this.windowColor = new Color(0.375f, 0.375f, 0.375f, 1f);
+		this.blackColor = Color.black;
+		this.grayColor = Color.gray;
 		this.originalPosition = base.transform.localPosition;
 		this.SetupPlayerMarkers();
 	}
@@ -198,7 +204,14 @@ public class Minimap : MonoBehaviour
 
 	public IEnumerator SetMinimapPosition2()
 	{
-		while (!this.gc.loadComplete)
+		if (!this.gc.loadComplete)
+		{
+			while (!this.gc.loadComplete)
+			{
+				yield return null;
+			}
+		}
+		else
 		{
 			yield return null;
 		}
@@ -424,28 +437,28 @@ public class Minimap : MonoBehaviour
 			{
 				if (this.tileInfo.tilemapWalls.GetTile(i, j, 0) != -1)
 				{
-					Color black = Color.black;
-					this.texture.SetPixel(i, j, black);
-				}
-				else if (this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.Bars || this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.BarbedWire || this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.LockdownWall)
-				{
-					Color color = this.waterColor;
-					this.texture.SetPixel(i, j, color);
-				}
-				else if (this.tileInfo.tileArray[i, j].wallMaterial == wallMaterialType.Window)
-				{
-					Color color2 = this.windowColor;
-					this.texture.SetPixel(i, j, color2);
-				}
-				else if (this.tileInfo.tileArray[i, j].water || this.tileInfo.tileArray[i, j].ice || this.tileInfo.tileArray[i, j].spillOoze)
-				{
-					Color color3 = this.waterColor;
-					this.texture.SetPixel(i, j, color3);
+					this.texture.SetPixel(i, j, this.blackColor);
 				}
 				else
 				{
-					Color gray = Color.gray;
-					this.texture.SetPixel(i, j, gray);
+					TileData tileData = this.tileInfo.tileArray[i, j];
+					wallMaterialType wallMaterial = tileData.wallMaterial;
+					if (wallMaterial == wallMaterialType.Bars || wallMaterial == wallMaterialType.BarbedWire || wallMaterial == wallMaterialType.LockdownWall)
+					{
+						this.texture.SetPixel(i, j, this.waterColor);
+					}
+					else if (wallMaterial == wallMaterialType.Window)
+					{
+						this.texture.SetPixel(i, j, this.windowColor);
+					}
+					else if (tileData.water || tileData.ice || tileData.spillOoze)
+					{
+						this.texture.SetPixel(i, j, this.waterColor);
+					}
+					else
+					{
+						this.texture.SetPixel(i, j, this.grayColor);
+					}
 				}
 			}
 		}
@@ -506,14 +519,17 @@ public class Minimap : MonoBehaviour
 
 	public void UpdateMiniMapTileLight(int x, int y)
 	{
-		Color gray = Color.gray;
-		this.texture.SetPixel(x, y, gray);
+		this.texture.SetPixel(x, y, this.grayColor);
+	}
+
+	public void UpdateMiniMapTileOozeLight(int x, int y)
+	{
+		this.texture.SetPixel(x, y, this.waterColor);
 	}
 
 	public void UpdateMiniMapTile(int x, int y)
 	{
-		Color gray = Color.gray;
-		this.texture.SetPixel(x, y, gray);
+		this.texture.SetPixel(x, y, this.grayColor);
 		this.ApplyMinimapTexture();
 	}
 

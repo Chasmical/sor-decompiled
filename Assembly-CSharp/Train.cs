@@ -30,11 +30,11 @@ public class Train : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -248,9 +248,9 @@ public class Train : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.SetTempRun(false, 0f);
+					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
@@ -542,14 +542,14 @@ public class Train : ObjectReal
 			{
 				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					if (this.MustStop(component))
+					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+					if (this.MustStop(agent))
 					{
-						component.SetTempDontMove(true);
+						agent.SetTempDontMove(true);
 					}
 					else
 					{
-						component.SetTempDontMove(false);
+						agent.SetTempDontMove(false);
 					}
 				}
 			}

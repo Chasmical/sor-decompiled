@@ -56,11 +56,11 @@ public class Laser : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -123,7 +123,7 @@ public class Laser : ObjectReal
 			{
 				base.StartCoroutine(this.FindLaserEmitters());
 				this.SetColor();
-				this.tr.localScale = this.laserScale;
+				this.tr.localScale = new Vector3(this.laserScale.x, this.laserScale.y, 1f);
 				base.StartCoroutine(this.SetLaserLightDirectionScale());
 			}
 		}

@@ -27,11 +27,11 @@ public class Pipe : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
@@ -449,9 +449,9 @@ public class Pipe : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.SetTempRun(false, 0f);
+					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.SetTempRun(false, 0f);
 				}
 			}
 		}
@@ -521,11 +521,11 @@ public class Pipe : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.pathfindingAI.rePath = true;
-					if (this.MustStop(component))
+					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+					agent.pathfindingAI.rePath = true;
+					if (this.MustStop(agent))
 					{
-						component.SetTempDontMove(true);
+						agent.SetTempDontMove(true);
 					}
 				}
 			}
@@ -573,9 +573,9 @@ public class Pipe : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.SetTempRun(false, 0f);
+					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;

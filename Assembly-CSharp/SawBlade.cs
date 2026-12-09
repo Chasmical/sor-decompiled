@@ -42,11 +42,11 @@ public class SawBlade : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -54,59 +54,35 @@ public class SawBlade : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_2;
+			return this.ora.vector2_2;
 		}
 		set
 		{
-			this.ora.Networkvector3_2 = value;
+			this.ora.Networkvector2_2 = value;
 		}
 	}
 
-	public float northLimit
+	public float limit1
 	{
 		get
 		{
-			return this.ora.floatList[0];
+			return this.ora.objectFloat1;
 		}
 		set
 		{
-			this.ora.floatList[0] = value;
+			this.ora.NetworkobjectFloat1 = value;
 		}
 	}
 
-	public float southLimit
+	public float limit2
 	{
 		get
 		{
-			return this.ora.floatList[1];
+			return this.ora.objectFloat2;
 		}
 		set
 		{
-			this.ora.floatList[1] = value;
-		}
-	}
-
-	public float eastLimit
-	{
-		get
-		{
-			return this.ora.floatList[2];
-		}
-		set
-		{
-			this.ora.floatList[2] = value;
-		}
-	}
-
-	public float westLimit
-	{
-		get
-		{
-			return this.ora.floatList[3];
-		}
-		set
-		{
-			this.ora.floatList[3] = value;
+			this.ora.NetworkobjectFloat2 = value;
 		}
 	}
 
@@ -146,10 +122,8 @@ public class SawBlade : ObjectReal
 		this.dangerHelperOriginalPos = Vector3.zero;
 		this.sawBladeTrackOriginalPos = Vector3.zero;
 		this.clientCanStartMoving = false;
-		this.northLimit = 0f;
-		this.southLimit = 0f;
-		this.eastLimit = 0f;
-		this.westLimit = 0f;
+		this.limit1 = 99999f;
+		this.limit2 = 0f;
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
@@ -186,8 +160,7 @@ public class SawBlade : ObjectReal
 		base.Start();
 		if (this.gc.serverPlayer)
 		{
-			this.eastLimit = 99999f;
-			this.northLimit = 99999f;
+			this.limit1 = 99999f;
 		}
 		if (this.gc.levelTheme != 1)
 		{
@@ -277,27 +250,27 @@ public class SawBlade : ObjectReal
 		}
 		if (base.direction == "E")
 		{
-			this.eastLimit = pos.x;
-			this.westLimit = this.originalPosition.x;
-			this.eastLimit -= 0.64f;
+			this.limit1 = pos.x;
+			this.limit2 = this.originalPosition.x;
+			this.limit1 -= 0.64f;
 		}
 		else if (base.direction == "W")
 		{
-			this.westLimit = pos.x;
-			this.eastLimit = this.originalPosition.x;
-			this.westLimit += 0.64f;
+			this.limit2 = pos.x;
+			this.limit1 = this.originalPosition.x;
+			this.limit2 += 0.64f;
 		}
 		else if (base.direction == "N")
 		{
-			this.northLimit = pos.y;
-			this.southLimit = this.originalPosition.y;
-			this.northLimit -= 0.64f;
+			this.limit1 = pos.y;
+			this.limit2 = this.originalPosition.y;
+			this.limit1 -= 0.64f;
 		}
 		else if (base.direction == "S")
 		{
-			this.southLimit = pos.y;
-			this.northLimit = this.originalPosition.y;
-			this.southLimit += 0.64f;
+			this.limit2 = pos.y;
+			this.limit1 = this.originalPosition.y;
+			this.limit2 += 0.64f;
 		}
 		this.sawBladeTrack.localScale = new Vector3(1f, (float)this.stepCount + 1f, 1f);
 		this.sawBladeTrack.GetComponent<tk2dSprite>().SetSprite("SawBladeTrack");
@@ -418,13 +391,13 @@ public class SawBlade : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)
 			{
-				Collider2D collider2D = colliderList[i];
-				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+				GameObject gameObject = colliderList[i];
+				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
 				}
 			}
@@ -729,7 +702,7 @@ public class SawBlade : ObjectReal
 							{
 								if (text == "W")
 								{
-									if (position.x < this.westLimit)
+									if (position.x < this.limit2)
 									{
 										this.MyCollision(null);
 									}
@@ -739,7 +712,7 @@ public class SawBlade : ObjectReal
 							}
 							else
 							{
-								if (position.x > this.eastLimit)
+								if (position.x > this.limit1)
 								{
 									this.MyCollision(null);
 								}
@@ -749,7 +722,7 @@ public class SawBlade : ObjectReal
 						}
 						else
 						{
-							if (position.y < this.southLimit)
+							if (position.y < this.limit2)
 							{
 								this.MyCollision(null);
 							}
@@ -759,7 +732,7 @@ public class SawBlade : ObjectReal
 					}
 					else
 					{
-						if (position.y > this.northLimit)
+						if (position.y > this.limit1)
 						{
 							this.MyCollision(null);
 						}
@@ -774,13 +747,13 @@ public class SawBlade : ObjectReal
 		{
 			if (this.dangerHelper != null)
 			{
-				List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+				List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 				for (int i = 0; i < colliderList.Count; i++)
 				{
-					Collider2D collider2D = colliderList[i];
-					if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+					GameObject gameObject = colliderList[i];
+					if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 					{
-						Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+						Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 						if (this.MustStop(agent))
 						{
 							agent.SetTempDontMove(true);

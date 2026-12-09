@@ -20,19 +20,19 @@ public class ItemHitboxStay : MonoBehaviour
 	{
 		if (this.item.isRealItem && !this.item.isFactoryItem && other.CompareTag("AgentSprite") && ((this.item.rb.velocity.magnitude < 4f && this.item.gc.serverPlayer) || !this.item.airborne))
 		{
-			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
-			if (this.item.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
+			Agent agent = other.GetComponent<AgentColliderBox>().objectSprite.agent;
+			if (this.item.gc.serverPlayer && agent.isPlayer > 0 && !agent.localPlayer)
 			{
 				return;
 			}
-			if (!this.item.gc.serverPlayer && !component.localPlayer)
+			if (!this.item.gc.serverPlayer && !agent.localPlayer)
 			{
 				return;
 			}
-			if ((!(this.item.owner == component) || this.item.rb.velocity.magnitude <= 1f) && !component.dead && !component.ghost && Vector2.Distance(component.tr.position, base.transform.position) < 0.4f && !this.objectList.Contains(other.gameObject) && !component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped)
+			if ((!(this.item.owner == agent) || this.item.rb.velocity.magnitude <= 1f) && !agent.dead && !agent.ghost && Vector2.Distance(agent.tr.position, base.transform.position) < 0.4f && !this.objectList.Contains(other.gameObject) && !agent.statusEffects.hasTrait("DontTriggerFloorHazards") && !agent.jumped)
 			{
 				this.objectList.Add(other.gameObject);
-				this.item.TouchMe(component);
+				this.item.TouchMe(agent);
 			}
 		}
 	}

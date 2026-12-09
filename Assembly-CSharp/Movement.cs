@@ -524,7 +524,7 @@ public class Movement : MonoBehaviour
 							}
 							else if (this.myCollider.CompareTag(this.tagAgentSprite))
 							{
-								Agent agent2 = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
+								Agent agent2 = raycastHit2D.collider.transform.GetComponent<AgentColliderBox>().objectSprite.agent;
 								if (agent2.relationships.GetRelCode(this.agent) != relStatus.Hostile && this.agent != agent2 && agent2 != agent && !agent2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num7)
 								{
 									num7 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
@@ -534,7 +534,12 @@ public class Movement : MonoBehaviour
 						for (int k = 0; k < num6; k++)
 						{
 							RaycastHit2D raycastHit2D2 = this.hitsAlloc[k];
-							if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral))
+							GameObject gameObject2 = raycastHit2D2.collider.gameObject;
+							if (raycastHit2D2.collider.CompareTag(this.tagAgentSprite))
+							{
+								gameObject2 = raycastHit2D2.collider.GetComponent<AgentColliderBox>().objectSprite.go;
+							}
+							if (gameObject2 == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num7 && (!flag || relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral))
 							{
 								list.Add(agent);
 								agent.aimAtAngle = num4;
@@ -585,7 +590,7 @@ public class Movement : MonoBehaviour
 								}
 								else if (this.myCollider.CompareTag(this.tagAgentSprite))
 								{
-									Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
+									Agent agent3 = raycastHit2D3.collider.transform.GetComponent<AgentColliderBox>().objectSprite.agent;
 									if (agent3.relationships.GetRelCode(this.agent) != relStatus.Hostile && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
 									{
 										num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
@@ -595,7 +600,12 @@ public class Movement : MonoBehaviour
 							for (int n = 0; n < num11; n++)
 							{
 								RaycastHit2D raycastHit2D4 = this.hitsAlloc[n];
-								if (raycastHit2D4.collider.gameObject == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
+								GameObject gameObject3 = raycastHit2D4.collider.gameObject;
+								if (raycastHit2D4.collider.CompareTag(this.tagAgentSprite))
+								{
+									gameObject3 = raycastHit2D4.collider.GetComponent<AgentColliderBox>().objectSprite.go;
+								}
+								if (gameObject3 == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
 								{
 									list.Add(objectReal);
 									objectReal.aimAtAngle = num9;
@@ -764,6 +774,10 @@ public class Movement : MonoBehaviour
 		{
 			num2 = Mathf.Clamp(num2 * 1.5f, 0f, (float)num);
 		}
+		if (this.agent.disappeared)
+		{
+			num2 = 0f;
+		}
 		return num2;
 	}
 
@@ -808,6 +822,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -834,6 +852,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -859,6 +881,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -875,6 +901,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -893,6 +923,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -907,6 +941,10 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackBump(PlayfieldObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
+		if (this.isAgent && this.agent.disappeared)
+		{
+			return;
+		}
 		this.knockBackBumpedRecently = true;
 		this.playfieldObject.knockedByObject = knockerObject;
 		strength = this.FindKnockBackStrength(strength);
@@ -961,6 +999,10 @@ public class Movement : MonoBehaviour
 			{
 				return;
 			}
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -1006,6 +1048,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
@@ -1025,6 +1071,10 @@ public class Movement : MonoBehaviour
 	{
 		if (this.isAgent)
 		{
+			if (this.agent.disappeared)
+			{
+				return;
+			}
 			this.agent.knockBackFrom = this.agent.tr.position;
 		}
 		Quaternion rotation = this.tr.rotation;
@@ -1234,7 +1284,7 @@ public class Movement : MonoBehaviour
 				}
 				if (aimAtObject != null && this.myCollider.CompareTag(this.tagAgentSprite))
 				{
-					Agent agent = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
+					Agent agent = raycastHit2D.collider.transform.GetComponent<AgentColliderBox>().objectSprite.agent;
 					if (agent.relationships.GetRel(this.agent) != "Hateful" && originalAgent != agent && agent != aimAtObject && !agent.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num4)
 					{
 						num4 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
@@ -1324,7 +1374,12 @@ public class Movement : MonoBehaviour
 			for (int j = 0; j < num3; j++)
 			{
 				RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
-				if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num4)
+				GameObject gameObject2 = raycastHit2D2.collider.gameObject;
+				if (raycastHit2D2.collider.CompareTag(this.tagAgentSprite))
+				{
+					gameObject2 = raycastHit2D2.collider.GetComponent<AgentColliderBox>().objectSprite.go;
+				}
+				if (gameObject2 == gameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num4)
 				{
 					return true;
 				}
@@ -1360,7 +1415,12 @@ public class Movement : MonoBehaviour
 		for (int j = 0; j < num2; j++)
 		{
 			RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
-			if (raycastHit2D2.collider.gameObject == otherGameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num3)
+			GameObject gameObject = raycastHit2D2.collider.gameObject;
+			if (raycastHit2D2.collider.CompareTag(this.tagAgentSprite))
+			{
+				gameObject = raycastHit2D2.collider.GetComponent<AgentColliderBox>().objectSprite.go;
+			}
+			if (gameObject == otherGameObject && Vector2.Distance(this.tr.position, raycastHit2D2.collider.transform.position) < num3)
 			{
 				return true;
 			}
@@ -1470,7 +1530,7 @@ public class Movement : MonoBehaviour
 			}
 			else if (this.myCollider.CompareTag(this.tagAgentSprite))
 			{
-				Agent agent = raycastHit2D.collider.transform.GetComponent<ObjectSprite>().agent;
+				Agent agent = raycastHit2D.collider.transform.GetComponent<AgentColliderBox>().objectSprite.agent;
 				if (this.agent.relationships.GetRelCode(agent) != relStatus.Hostile && this.agent.agentID != agent.agentID && Vector2.Distance(vector, raycastHit2D.collider.transform.position) < num2)
 				{
 					num2 = Vector2.Distance(vector, raycastHit2D.collider.transform.position);
@@ -1492,7 +1552,12 @@ public class Movement : MonoBehaviour
 		for (int j = 0; j < num; j++)
 		{
 			RaycastHit2D raycastHit2D2 = this.hitsAlloc[j];
-			if (raycastHit2D2.collider.gameObject == gameObject && Vector2.Distance(vector, raycastHit2D2.collider.transform.position) < num2)
+			GameObject gameObject2 = raycastHit2D2.collider.gameObject;
+			if (raycastHit2D2.collider.CompareTag(this.tagAgentSprite))
+			{
+				gameObject2 = raycastHit2D2.collider.GetComponent<AgentColliderBox>().objectSprite.go;
+			}
+			if (gameObject2 == gameObject && Vector2.Distance(vector, raycastHit2D2.collider.transform.position) < num2)
 			{
 				return true;
 			}
@@ -1665,7 +1730,10 @@ public class Movement : MonoBehaviour
 			this.agent.go.layer = 20;
 			this.agent.wallDestroyDetector.DisableIfPossible();
 			base.StartCoroutine(this.agent.wallDestroyDetector.RevertWallDestroyDetector());
-			base.StartCoroutine(this.StopChargingFailSafe());
+			if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+			{
+				base.StartCoroutine(this.StopChargingFailSafe());
+			}
 		}
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{

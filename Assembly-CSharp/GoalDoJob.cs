@@ -25,8 +25,11 @@ public class GoalDoJob : Goal
 	public override void Activate()
 	{
 		base.Activate();
-		this.agent.job = this.curJob;
-		this.agent.jobCode = this.curJobCode;
+		if (!this.agent.jobTransitioning)
+		{
+			this.agent.job = this.curJob;
+			this.agent.jobCode = this.curJobCode;
+		}
 		if (this.curJob == "Follow")
 		{
 			this.agent.SetTraversable("Normal");
@@ -122,6 +125,10 @@ public class GoalDoJob : Goal
 	{
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
+		if (this.curJob == "Ruckus" || this.curJob == "HackSomething" || this.curJob == "LockpickDoor")
+		{
+			this.agent.StartCoroutine(this.agent.JobTransition());
+		}
 		if (this.agent.following != null && this.agent.job == string.Empty)
 		{
 			this.agent.job = "Follow";

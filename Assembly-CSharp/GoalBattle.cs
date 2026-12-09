@@ -63,7 +63,7 @@ public class GoalBattle : Goal
 					flag = true;
 				}
 			}
-			if (this.agent.combat.canTakeDrugs)
+			if (this.agent.combat.canTakeDrugs && this.agent.opponent != null && !this.agent.opponent.objectAgent)
 			{
 				this.timeInCombat++;
 				if (!this.agent.oma.combatTookDrugs && this.timeInCombat > this.takeDrugsThreshold)
@@ -100,15 +100,15 @@ public class GoalBattle : Goal
 					}
 					num++;
 				}
-				while (Vector2.Distance(this.agent.tr.position, vector) < 6f && num < 10);
-				if (num == 10)
+				while (Vector2.Distance(this.agent.tr.position, vector) < 6f && num < 3);
+				if (num == 3)
 				{
 					do
 					{
 						vector = this.gc.tileInfo.FindWanderLocation(this.agent, false);
 						num2++;
 					}
-					while (Vector2.Distance(this.agent.tr.position, vector) < 6f && num2 < 10);
+					while (Vector2.Distance(this.agent.tr.position, vector) < 6f && num2 < 2);
 				}
 				GoalPathToLastSawAgent goalPathToLastSawAgent = new GoalPathToLastSawAgent();
 				goalPathToLastSawAgent.pathToAgent = this.battlingAgent;

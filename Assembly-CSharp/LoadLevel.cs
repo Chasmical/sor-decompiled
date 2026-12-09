@@ -229,6 +229,8 @@ public class LoadLevel : MonoBehaviour
 
 	public bool loadedObjectAgents;
 
+	public bool waitingForCompletedRebuildChangedObjectsOverTime;
+
 	public List<OneOfEachTracker> oneOfEachList = new List<OneOfEachTracker>();
 
 	public bool hasSetLevelTheme;
@@ -2269,6 +2271,39 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 		}
+		int recycledWallsWanted = 70;
+		Vector3 spawnWallPosition = new Vector3(-100f, -100f, 0f);
+		Transform wallsPoolTr = this.gc.poolsScene.transform.Find("WallsPool").transform;
+		for (int k = 0; k < this.gc.poolsScene.bigNumWalls; k++)
+		{
+			int myIterator = this.gc.poolsScene.wallIterator[k];
+			int myCount = this.gc.poolsScene.wallCount[k];
+			if (myCount > 5)
+			{
+				int currentRecycledWalls = myCount - myIterator;
+				int recycledWallsNeeded = recycledWallsWanted - currentRecycledWalls;
+				if (recycledWallsNeeded > 0)
+				{
+					for (int l = 0; l < recycledWallsNeeded; l++)
+					{
+						GameObject myWall = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.poolsScene.wallPrefabs[k], spawnWallPosition, Quaternion.identity, wallsPoolTr);
+						this.gc.poolsScene.wallList[k].Add(myWall);
+						if (!this.gc.consoleVersion && !this.gc.poolsScene.NLWalls)
+						{
+							this.gc.poolsScene.wallLightObstacleList[k].Add(myWall.transform.Find("LightObstacle").GetComponent<SpriteRenderer>());
+						}
+						this.gc.poolsScene.wallCount[k]++;
+						myWall.SetActive(false);
+						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+						{
+							yield return null;
+							chunkStartTime = Time.realtimeSinceStartup;
+						}
+						global::UnityEngine.Random.InitState(this.randomSeedNum + k + l);
+					}
+				}
+			}
+		}
 		if (!this.gc.serverPlayer)
 		{
 			this.setupInitialWalls = true;
@@ -2418,9 +2453,9 @@ public class LoadLevel : MonoBehaviour
 		if (this.gc.serverPlayer)
 		{
 			List<Agent> agentListWithBackups = this.gc.agentListWithBackups;
-			for (int k = 0; k < agentListWithBackups.Count; k++)
+			for (int m = 0; m < agentListWithBackups.Count; m++)
 			{
-				Agent myAgent = agentListWithBackups[k];
+				Agent myAgent = agentListWithBackups[m];
 				if (myAgent.isPlayer == 0 && myAgent.npcFromPreviousLevel == 0)
 				{
 					myAgent.relationships.SetupInterests();
@@ -2520,9 +2555,9 @@ public class LoadLevel : MonoBehaviour
 					else if (myAgent.isPlayer != 0)
 					{
 						List<ObjectReal> objectRealList = this.gc.objectRealList;
-						for (int m = 0; m < objectRealList.Count; m++)
+						for (int num = 0; num < objectRealList.Count; num++)
 						{
-							ObjectReal objectReal = objectRealList[m];
+							ObjectReal objectReal = objectRealList[num];
 							if (objectReal.objectName == "StartingPoint")
 							{
 								if (myAgent.isPlayer == 1)
@@ -2578,7 +2613,7 @@ public class LoadLevel : MonoBehaviour
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + k);
+				global::UnityEngine.Random.InitState(this.randomSeedNum + m);
 			}
 		}
 		if (!this.gc.serverPlayer)
@@ -2615,9 +2650,9 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (this.gc.serverPlayer)
 		{
-			for (int n = 0; n < this.gc.objectRealList.Count; n++)
+			for (int num2 = 0; num2 < this.gc.objectRealList.Count; num2++)
 			{
-				ObjectReal objectReal2 = this.gc.objectRealList[n];
+				ObjectReal objectReal2 = this.gc.objectRealList[num2];
 				if (objectReal2.objectName == "Door" && objectReal2.prisonObject > 0)
 				{
 					Door door = (Door)objectReal2;
@@ -2627,15 +2662,15 @@ public class LoadLevel : MonoBehaviour
 					}
 				}
 			}
-			for (int num = 0; num < this.gc.objectRealList.Count; num++)
+			for (int num3 = 0; num3 < this.gc.objectRealList.Count; num3++)
 			{
-				ObjectReal objectReal3 = this.gc.objectRealList[num];
+				ObjectReal objectReal3 = this.gc.objectRealList[num3];
 				if (objectReal3.important)
 				{
 					bool flag = false;
-					for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
+					for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
 					{
-						Agent agent = this.gc.agentList[num2];
+						Agent agent = this.gc.agentList[num4];
 						if (agent.ownerID == objectReal3.owner && agent.startingChunk == objectReal3.startingChunk)
 						{
 							flag = true;
@@ -2652,9 +2687,9 @@ public class LoadLevel : MonoBehaviour
 					objectReal3.startingChunkReal.importantObjects.Add(objectReal3);
 				}
 			}
-			for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
+			for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
 			{
-				Agent agent2 = this.gc.agentList[num3];
+				Agent agent2 = this.gc.agentList[num5];
 				if (agent2.important)
 				{
 					this.gc.importantObjectList.Add(agent2);
@@ -5677,19 +5712,56 @@ public class LoadLevel : MonoBehaviour
 				}
 				this.loadedObjectAgents = true;
 			}
+			if (!this.gc.multiplayerMode)
+			{
+				List<Agent> recycledAgents = new List<Agent>();
+				int recycledAgentsWanted = 10;
+				if (this.gc.levelFeeling == "WarZone")
+				{
+					recycledAgentsWanted = 40;
+				}
+				int currentRecycledAgents = this.gc.poolsScene.agentCount - this.gc.poolsScene.agentIterator;
+				int recycledAgentsNeeded = recycledAgentsWanted - currentRecycledAgents;
+				if (recycledAgentsNeeded > 0)
+				{
+					Debug.Log("Loading Recycled Agents: " + recycledAgentsNeeded);
+					for (int i30 = 0; i30 < recycledAgentsNeeded; i30++)
+					{
+						Agent myAgent8 = this.gc.spawnerMain.SpawnAgent(Vector3.zero, null, "Hobo");
+						recycledAgents.Add(myAgent8);
+						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+						{
+							yield return null;
+							chunkStartTime = Time.realtimeSinceStartup;
+						}
+						global::UnityEngine.Random.InitState(this.randomSeedNum + i30);
+					}
+					yield return null;
+					for (int i31 = 0; i31 < recycledAgents.Count; i31++)
+					{
+						recycledAgents[i31].DestroyMe();
+						if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+						{
+							yield return null;
+							chunkStartTime = Time.realtimeSinceStartup;
+						}
+						global::UnityEngine.Random.InitState(this.randomSeedNum + i31);
+					}
+				}
+			}
 		}
 		else if (!this.memoryTest)
 		{
 			this.gc.levelFeeling = this.gc.playerAgent.oma.convertIntToLevelFeeling(this.gc.playerAgent.oma.levelFeeling);
-			for (int i30 = 0; i30 < this.gc.tileInfo.simpleObjects.Count; i30++)
+			for (int i32 = 0; i32 < this.gc.tileInfo.simpleObjects.Count; i32++)
 			{
-				ObjectReal myNewObject = this.gc.spawnerMain.spawnObjectReal(this.gc.tileInfo.simpleObjectPositions[i30], null, this.gc.tileInfo.simpleObjects[i30]);
+				ObjectReal myNewObject = this.gc.spawnerMain.spawnObjectReal(this.gc.tileInfo.simpleObjectPositions[i32], null, this.gc.tileInfo.simpleObjects[i32]);
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
 					yield return null;
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
-				global::UnityEngine.Random.InitState(this.randomSeedNum + i30);
+				global::UnityEngine.Random.InitState(this.randomSeedNum + i32);
 			}
 		}
 		for (int num64 = 0; num64 < this.levelChunks.Count; num64++)
@@ -6169,6 +6241,16 @@ public class LoadLevel : MonoBehaviour
 				}
 			}
 			this.gc.playerAgent.objectMult.SetNewCharacterEveryLevel();
+		}
+		if (!this.gc.serverPlayer && !this.gc.playerAgent.objectMult.completedRebuildChangedObjectsOverTime)
+		{
+			this.waitingForCompletedRebuildChangedObjectsOverTime = true;
+			this.gc.proTip.IncreaseLoadAmount();
+			while (!this.gc.playerAgent.objectMult.completedRebuildChangedObjectsOverTime)
+			{
+				yield return null;
+			}
+			this.waitingForCompletedRebuildChangedObjectsOverTime = false;
 		}
 		this.gc.edgeColliders.SetActive(true);
 		this.gc.loadCompleteEarly = true;
@@ -11265,7 +11347,7 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.finishedTutorial = true;
 			this.gc.unlocks.SaveUnlockData(true);
 		}
-		else if (this.gc.consoleVersion)
+		else if (this.gc.consoleVersion && quitReason != "ChangeSaveSlot" && quitReason != "DeleteUnlockData")
 		{
 			this.gc.unlocks.SaveUnlockData();
 		}
@@ -11426,6 +11508,7 @@ public class LoadLevel : MonoBehaviour
 	private IEnumerator UpdateAIOffsetGroups()
 	{
 		int curGroup = 0;
+		float waitTime = 0.01666667f;
 		for (int i = 0; i < 6; i++)
 		{
 			this.AIOffsetGroups[i] = new List<Agent>();
@@ -11447,7 +11530,7 @@ public class LoadLevel : MonoBehaviour
 					Debug.LogError("AI Update Error: " + agent);
 				}
 			}
-			yield return new WaitForSeconds(0.01666667f);
+			yield return new WaitForSeconds(waitTime);
 			curGroup++;
 			if (curGroup >= 6)
 			{

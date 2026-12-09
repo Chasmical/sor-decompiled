@@ -886,7 +886,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			if (this.objectSprite != null)
 			{
-				this.objectSprite.transform.localPosition = this.startingObjectSpritePosition;
+				this.objectSprite.transform.localPosition = new Vector3(this.startingObjectSpritePosition.x, this.startingObjectSpritePosition.y, -1E-06f);
 			}
 			if (this.destroyed)
 			{

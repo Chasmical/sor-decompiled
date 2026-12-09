@@ -1030,6 +1030,7 @@ public class GameController : MonoBehaviour
 			}
 			this.consoleFunctions.RealAwake();
 			this.versionText.gameObject.SetActive(false);
+			this.testMe = true;
 			Cursor.visible = false;
 		}
 		if (this.debugMode && this.consoleVersion)
@@ -1340,7 +1341,7 @@ public class GameController : MonoBehaviour
 						{
 							if (!this.linuxVersion)
 							{
-								goto IL_1482;
+								goto IL_1489;
 							}
 						}
 						try
@@ -1355,7 +1356,7 @@ public class GameController : MonoBehaviour
 						catch
 						{
 						}
-						IL_1482:;
+						IL_1489:;
 					}
 					catch
 					{
@@ -1537,12 +1538,11 @@ public class GameController : MonoBehaviour
 		}
 		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion)
 		{
-			while (!this.unlocks.loadedUnlockData && this.doLoadUnlockData)
+			while (!this.sessionDataBig.loadedUnlockData && this.doLoadUnlockData)
 			{
 				yield return null;
 			}
 		}
-		this.unlocks.loadedUnlockData = false;
 		this.Awake3();
 		yield break;
 	}
@@ -1918,7 +1918,7 @@ public class GameController : MonoBehaviour
 		{
 			this.lightingType = "None";
 		}
-		else
+		else if (!this.debugMode)
 		{
 			this.lightingType = "Full";
 		}
@@ -3427,16 +3427,17 @@ public class GameController : MonoBehaviour
 				agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 				agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 				agent.agentCollider.enabled = false;
-				agent.agentHitbox.enabled = false;
+				agent.EnableHitboxes(false);
 				agent.agentItemCollider.enabled = false;
 				agent.dangerDetector.enabled = false;
 				agent.wallDestroyDetectorCollider.enabled = false;
 				agent.wallDestroyDetector.mySmallerDetectorCollider.enabled = false;
 				agent.rb.simulated = false;
-				agent.objectSprite.rb.simulated = false;
+				agent.agentColliderNormalRb.simulated = false;
+				agent.agentColliderDeadRb.simulated = false;
 				agent.agentItemColliderRb.simulated = false;
 				agent.wallDestroyDetector.rb.simulated = false;
-				agent.agentMouseBoxRb.simulated = false;
+				agent.SimulateMouseboxesRb(false);
 				agent.agentSpriteAnimator.enabled = false;
 				agent.gun.gunAnim.enabled = false;
 				agent.gun.gunContainerAnim.enabled = false;

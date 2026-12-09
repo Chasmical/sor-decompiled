@@ -783,7 +783,7 @@ public class StatsScreen : MonoBehaviour
 						num9 += num15;
 					}
 				}
-				else if (agent2.dead && (initialRelTypeCode == relStatus.Annoyed || (initialRelTypeCode == relStatus.Hostile && !agent2.zombified)))
+				else if (agent2.dead && (initialRelTypeCode == relStatus.Annoyed || (initialRelTypeCode == relStatus.Hostile && !agent2.zombified && !agent2.oma.rioter)))
 				{
 					num15 = 1;
 					num3++;

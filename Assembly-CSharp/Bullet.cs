@@ -404,39 +404,40 @@ public class Bullet : PlayfieldObject
 			}
 			else if (raycastHit2D.collider.CompareTag("AgentSprite") && raycastHit2D.collider.gameObject != this.agent.agentSpriteTransform.gameObject)
 			{
-				Agent component = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<Agent>();
+				GameObject go = raycastHit2D.collider.GetComponent<AgentColliderBox>().objectSprite.go;
+				Agent agent = go.GetComponent<ObjectSprite>().agent;
 				if (this.gc.multiplayerMode)
 				{
-					if (this.gc.serverPlayer && this.agent.localPlayer && component.isPlayer > 0 && !component.localPlayer && component != this.agent)
+					if (this.gc.serverPlayer && this.agent.localPlayer && agent.isPlayer > 0 && !agent.localPlayer && agent != this.agent)
 					{
 						flag = false;
 					}
-					if (this.gc.serverPlayer && this.agent.isPlayer == 0 && component.isPlayer > 0 && !component.localPlayer && component != this.agent)
+					if (this.gc.serverPlayer && this.agent.isPlayer == 0 && agent.isPlayer > 0 && !agent.localPlayer && agent != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && !component.localPlayer && component != this.agent)
+					if (!this.gc.serverPlayer && this.agent.isPlayer == 0 && !agent.localPlayer && agent != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer && !component.localPlayer && component != this.agent)
+					if (!this.gc.serverPlayer && this.agent.isPlayer > 0 && !this.agent.localPlayer && !agent.localPlayer && agent != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.localPlayer && component.isPlayer > 0 && !component.localPlayer && component != this.agent)
+					if (!this.gc.serverPlayer && this.agent.localPlayer && agent.isPlayer > 0 && !agent.localPlayer && agent != this.agent)
 					{
 						flag = false;
 					}
-					if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer && component.isPlayer != 0 && !component.localPlayer && component != this.agent)
+					if (!this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer && agent.isPlayer != 0 && !agent.localPlayer && agent != this.agent)
 					{
 						flag = false;
 					}
 				}
-				if ((!component.bulletsCanPass || component.ghost) && Vector2.Distance(this.agent.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if ((!agent.bulletsCanPass || agent.ghost) && agent != this.agent && Vector2.Distance(this.agent.tr.position, go.transform.position) < num2)
 				{
 					num2 = raycastHit2D.distance;
-					vector2 = raycastHit2D.collider.transform.position;
-					this.stoppingPointObject = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<PlayfieldObject>();
+					vector2 = go.transform.position;
+					this.stoppingPointObject = go.GetComponent<ObjectSprite>().playFieldObject;
 				}
 			}
 			if (!flag)

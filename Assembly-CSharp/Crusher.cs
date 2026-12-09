@@ -77,11 +77,11 @@ public class Crusher : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -89,11 +89,11 @@ public class Crusher : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_2;
+			return this.ora.vector2_2;
 		}
 		set
 		{
-			this.ora.Networkvector3_2 = value;
+			this.ora.Networkvector2_2 = value;
 		}
 	}
 
@@ -101,11 +101,11 @@ public class Crusher : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_3;
+			return this.ora.vector2_3;
 		}
 		set
 		{
-			this.ora.Networkvector3_3 = value;
+			this.ora.Networkvector2_3 = value;
 		}
 	}
 
@@ -113,11 +113,11 @@ public class Crusher : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
@@ -1066,13 +1066,13 @@ public class Crusher : ObjectReal
 				}
 				else if (this.timeToNextstate <= this.state0Time - 0.2f && !this.agentsCanMove)
 				{
-					List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+					List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 					for (int i = 0; i < colliderList.Count; i++)
 					{
-						Collider2D collider2D = colliderList[i];
-						if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+						GameObject gameObject = colliderList[i];
+						if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 						{
-							Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+							Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 							agent.SetTempDontMove(false);
 							agent.SetTempRun(true, 0f);
 							agent.tempRun = true;
@@ -1090,13 +1090,13 @@ public class Crusher : ObjectReal
 					this.timeSinceLastPathChange = 0.2f;
 					if (this.dangerHelper != null)
 					{
-						List<Collider2D> colliderList2 = this.dangerHelper.danger.colliderList;
+						List<GameObject> colliderList2 = this.dangerHelper.danger.colliderList;
 						for (int j = 0; j < colliderList2.Count; j++)
 						{
-							Collider2D collider2D2 = colliderList2[j];
-							if (collider2D2 != null && collider2D2.CompareTag("AgentSprite"))
+							GameObject gameObject2 = colliderList2[j];
+							if (gameObject2 != null && gameObject2.CompareTag("AgentSprite"))
 							{
-								Agent agent2 = collider2D2.GetComponent<ObjectSprite>().agent;
+								Agent agent2 = gameObject2.GetComponent<ObjectSprite>().agent;
 								if (this.MustStop(agent2))
 								{
 									agent2.SetTempDontMove(true);

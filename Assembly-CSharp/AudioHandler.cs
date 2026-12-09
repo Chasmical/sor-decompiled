@@ -443,6 +443,7 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("LevelIntro", this.audioClipRealList[356]);
 			this.audioClipDic.Add("LaserAmbience", this.audioClipRealList[357]);
 			this.audioClipDic.Add("TVAmbience", this.audioClipRealList[358]);
+			this.audioClipDic.Add("SpeechEnding", this.audioClipRealList[359]);
 		}
 		else
 		{
@@ -798,6 +799,7 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("LevelIntro"));
 			base.StartCoroutine(this.LoadFile("LaserAmbience"));
 			base.StartCoroutine(this.LoadFile("TVAmbience"));
+			base.StartCoroutine(this.LoadFile("SpeechEnding"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1541,27 +1543,28 @@ public class AudioHandler : MonoBehaviour
 			bool flag5 = false;
 			bool flag6 = false;
 			bool flag7 = false;
+			bool flag8 = false;
 			string text2 = string.Empty;
 			string text3 = string.Empty;
 			float num3 = 0f;
 			int num4 = 25;
-			bool flag8 = false;
+			bool flag9 = false;
 			switch (clipName)
 			{
 			case "AlarmButton":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ArmedMine":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SecurityCamTurn":
 				num4 = 16;
 				num2 = 0.8f;
 				flag7 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ClickButton":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ConveyorBelt":
 				flag6 = true;
@@ -1575,7 +1578,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "DoorKnock":
 				num3 = 0.35f;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "FireConstant":
 				flag6 = true;
@@ -1602,7 +1605,7 @@ public class AudioHandler : MonoBehaviour
 				num4 = 20;
 				break;
 			case "CopBotCam":
-				flag8 = true;
+				flag9 = true;
 				flag6 = true;
 				num4 = 16;
 				flag7 = true;
@@ -1642,7 +1645,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "GrillOperate":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "LampPostAmbience":
 				num2 = 0.7f;
@@ -1700,7 +1703,7 @@ public class AudioHandler : MonoBehaviour
 				flag6 = true;
 				num4 = 16;
 				flag7 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ParkAmbience":
 				flag6 = true;
@@ -1737,7 +1740,7 @@ public class AudioHandler : MonoBehaviour
 				num4 = 20;
 				break;
 			case "FloorTrap":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "GasConstant":
 				flag6 = true;
@@ -1745,18 +1748,18 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "GasSpawn":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "MovieScreen":
 				flag6 = true;
 				num4 = 12;
 				break;
 			case "HighVolume":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "InstallMalware":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "JumpIntoWater":
 				text = this.gc.Choose<string>("JumpIntoWater", "JumpIntoWater2", new string[] { "JumpIntoWater3" });
@@ -1766,7 +1769,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "MakeOffering":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "MineCart":
 				num2 = 0.6f;
@@ -1781,7 +1784,7 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "PolluteWater":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "PushTrap":
 				num4 = 18;
@@ -1798,56 +1801,56 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "CopBotDetect":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SatelliteAdjust":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SatelliteBroadcast":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SecurityCamSpot":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SecurityShutdown":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SpinRecordSuccess":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SpinRecordFail":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SpitMeat":
 				num2 = 0.5f;
 				num4 = 16;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "TripLaser":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "TripLaser2":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "RapOnWindow":
 				num3 = 0.35f;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ToiletTeleportIn":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ToiletTeleportOut":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ToiletPurge":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Boombox":
 				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
@@ -1886,7 +1889,7 @@ public class AudioHandler : MonoBehaviour
 						flag3 = true;
 					}
 				}
-				flag8 = true;
+				flag9 = true;
 				flag4 = true;
 				break;
 			case "GhostGibberFire":
@@ -2015,7 +2018,7 @@ public class AudioHandler : MonoBehaviour
 			case "PourOil":
 				text = this.gc.Choose<string>("PourOil", "PourOil2", new string[] { "PourOil3", "PourOil4", "PourOil5" });
 				flag2 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "RocketLauncher1":
 				flag2 = true;
@@ -2173,16 +2176,16 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "AmmoOut":
 				text = this.gc.Choose<string>("AmmoOut1", "AmmoOut2", new string[0]);
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "BearTrapSnap":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ChargeLaunch":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "FallInHole":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ItemFallInHole":
 				text = this.gc.Choose<string>("ItemFallInHole", "ItemFallInHole2", new string[0]);
@@ -2191,23 +2194,23 @@ public class AudioHandler : MonoBehaviour
 				num4 = 18;
 				break;
 			case "Hack":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Hack2":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Hypnotize":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Paralyzer":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Slip":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ChargePrepare":
 				flag6 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "BulletHitAgent":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -2250,21 +2253,21 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "Singe":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ItemHitItem":
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "LungePrepare":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ZombieSpitCharge":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "LungeSwing":
 				text = this.gc.Choose<string>("LungeSwing", "LungeSwing2", new string[0]);
-				flag8 = true;
+				flag9 = true;
 				this.Stop(playfieldObject, "LungePrepare");
 				break;
 			case "WerewolfSlash":
@@ -2278,7 +2281,7 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "MeleeHitAgentSmallClients":
-				flag8 = true;
+				flag9 = true;
 				text = this.gc.Choose<string>("MeleeHitAgentSmall", "MeleeHitAgentSmall2", new string[] { "MeleeHitAgentSmall3" });
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
@@ -2293,13 +2296,13 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "MeleeHitAgentCutSmallClients":
 				text = "MeleeHitAgentCutSmall";
-				flag8 = true;
+				flag9 = true;
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "SawBladeHit":
 				text = this.gc.Choose<string>("SawBladeHit", "SawBladeHit2", new string[0]);
-				flag8 = true;
+				flag9 = true;
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
@@ -2350,7 +2353,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "WallDestroyOnClients":
 				text = "WallDestroy";
-				flag8 = true;
+				flag9 = true;
 				num3 = 0.1f;
 				break;
 			case "WallDestroyGlass":
@@ -2359,7 +2362,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "WallDestroyGlassOnClients":
 				text = this.gc.Choose<string>("WallDestroyGlass", "WallDestroyGlass1", new string[] { "WallDestroyGlass2", "WallDestroyGlass3" });
-				flag8 = true;
+				flag9 = true;
 				num3 = 0.1f;
 				break;
 			case "WaterHit":
@@ -2367,10 +2370,10 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "WindowDamage":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ChargeIntoSolidWall":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Bite":
 				text = "UseFood";
@@ -2378,14 +2381,14 @@ public class AudioHandler : MonoBehaviour
 			case "BiteCannibal":
 			{
 				text = this.gc.Choose<string>("BiteCannibal", "BiteCannibal2", new string[] { "BiteCannibal3" });
-				flag8 = true;
+				flag9 = true;
 				Agent agent3 = (Agent)playfieldObject;
 				agent3.cannibalizedAmount++;
 				break;
 			}
 			case "BloodSuck":
 			{
-				flag8 = true;
+				flag9 = true;
 				Agent agent4 = (Agent)playfieldObject;
 				agent4.bloodTaken += 4;
 				break;
@@ -2399,7 +2402,7 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				break;
 			case "DropItem":
-				flag8 = true;
+				flag9 = true;
 				flag2 = true;
 				flag4 = true;
 				break;
@@ -2414,27 +2417,27 @@ public class AudioHandler : MonoBehaviour
 			case "GoInvisible":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Grill":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Heal":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "LoseStatusEffect":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Recharge":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "SelectItem":
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
@@ -2454,50 +2457,50 @@ public class AudioHandler : MonoBehaviour
 			case "UseBlindenizer":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseCigarettes":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseCocaine":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseCologne":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseDrink":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseEarwarpWhistle":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseFood":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseNecronomicon":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseSyringe":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "UseCigaretteLighter":
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "WithdrawalStart":
 				flag2 = true;
@@ -2520,12 +2523,12 @@ public class AudioHandler : MonoBehaviour
 			case "ATMDeposit":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "BuyItem":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "BuyUnlock":
 				flag2 = true;
@@ -2533,35 +2536,35 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "Operating":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "OperatingArrest":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "OperatingElectronicsSuccess":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "ThrowMoneyInWell":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "RefillWaterCannon":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Win":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Fail":
 				flag2 = true;
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Rimshot":
 				flag4 = true;
@@ -2617,7 +2620,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "LevelUp":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "LevelWarning":
 				flag3 = true;
@@ -2672,23 +2675,23 @@ public class AudioHandler : MonoBehaviour
 			case "QuestComplete":
 				flag2 = true;
 				flag3 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "QuestCompleteBig":
 				flag2 = true;
 				flag3 = true;
-				flag8 = false;
+				flag9 = false;
 				break;
 			case "QuestAccept":
 				flag2 = true;
 				flag3 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "QuestFail":
 				flag2 = true;
 				flag3 = true;
 				flag5 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "BigUnlock":
 				flag2 = true;
@@ -2697,20 +2700,20 @@ public class AudioHandler : MonoBehaviour
 			case "FloorClear":
 				flag2 = true;
 				flag3 = true;
-				flag8 = false;
+				flag9 = false;
 				break;
 			case "LevelIntro":
 				flag2 = true;
 				flag3 = true;
-				flag8 = false;
+				flag9 = false;
 				break;
 			case "AgentArrest":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "AgentEnslave":
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "AgentDie":
 				text = this.gc.Choose<string>("AgentDie", "AgentDie1", new string[] { "AgentDie2", "AgentDie3" });
@@ -2725,7 +2728,7 @@ public class AudioHandler : MonoBehaviour
 			case "AgentAnnoyed":
 				flag4 = true;
 				flag7 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "AgentFlee":
 				flag4 = true;
@@ -2751,7 +2754,7 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				flag4 = true;
 				flag7 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "AgentKnockOut":
 				text = this.gc.Choose<string>("AgentKnockOut", "AgentKnockOut2", new string[] { "AgentKnockOut3" });
@@ -2762,14 +2765,14 @@ public class AudioHandler : MonoBehaviour
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				flag4 = true;
 				flag7 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "AgentOK":
 				text = this.gc.Choose<string>("AgentOK", "AgentOK2", new string[0]);
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				flag4 = true;
 				flag7 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "AgentRevive":
 				flag4 = true;
@@ -2797,7 +2800,7 @@ public class AudioHandler : MonoBehaviour
 				text = this.gc.Choose<string>("ChloroformAgent", "ChloroformAgent2", new string[0]);
 				num = global::UnityEngine.Random.Range(0.95f, 1.05f);
 				flag4 = true;
-				flag8 = true;
+				flag9 = true;
 				break;
 			case "Dizzy":
 				flag4 = true;
@@ -2811,17 +2814,25 @@ public class AudioHandler : MonoBehaviour
 			case "Intro_Hit":
 				flag4 = true;
 				break;
+			case "SpeechEnding":
+				flag4 = true;
+				flag8 = true;
+				break;
 			}
 			if (this.gc.debugMode)
 			{
 				num2 *= 0.8f;
+			}
+			else if (flag8)
+			{
+				num2 *= this.gc.musicVolume / 100f;
 			}
 			else
 			{
 				num2 *= this.gc.SFXVolume / 100f;
 			}
 			num2 = Mathf.Pow(num2, 2f);
-			if (this.gc.multiplayerMode && flag8 && !dontPlayOnClients)
+			if (this.gc.multiplayerMode && flag9 && !dontPlayOnClients)
 			{
 				if (playfieldObject.playfieldObjectType == "Agent")
 				{
@@ -2850,40 +2861,40 @@ public class AudioHandler : MonoBehaviour
 					this.gc.playerAgent.objectMultPlayfield.CallRpcPlayAudioObject(playfieldObject.objectNetID, this.FindClipNum(text), cameFromClient);
 				}
 			}
-			bool flag9 = false;
+			bool flag10 = false;
 			if (num4 != 25 && playfieldObject != null)
 			{
-				flag9 = true;
+				flag10 = true;
 			}
-			bool flag10 = false;
+			bool flag11 = false;
 			for (int j = 0; j < this.soundList.Count; j++)
 			{
 				if (this.soundList[j] == clipName)
 				{
-					flag10 = true;
+					flag11 = true;
 					break;
 				}
 			}
-			bool flag11 = true;
-			if ((!flag10 && flag11) || flag9)
+			bool flag12 = true;
+			if ((!flag11 && flag12) || flag10)
 			{
-				bool flag12 = true;
-				bool flag13 = false;
+				bool flag13 = true;
+				bool flag14 = false;
 				for (int k = 0; k < this.soundsPlaying.Count; k++)
 				{
 					if (this.soundsPlaying[k] == clipName)
 					{
-						flag13 = true;
+						flag14 = true;
 						break;
 					}
 				}
-				if (flag5 && flag13)
+				if (flag5 && flag14)
 				{
 					for (int l = 0; l < this.gc.soundHelperList.Count; l++)
 					{
 						if (this.gc.soundHelperList[l].playfieldObject == playfieldObject && this.gc.soundHelperList[l].clipName == clipName && this.gc.soundHelperList[l].fadeOut == -1f)
 						{
-							flag12 = false;
+							flag13 = false;
 						}
 					}
 				}
@@ -2893,19 +2904,19 @@ public class AudioHandler : MonoBehaviour
 					{
 						if (this.gc.soundHelperList[m].playfieldObject == playfieldObject && this.gc.soundHelperList[m].clipName == clipName && this.gc.soundHelperList[m].fadeOut == -1f && this.gc.soundHelperList[m].delayBeforeOthersCanPlay > 0f)
 						{
-							flag12 = false;
+							flag13 = false;
 						}
 					}
 				}
 				if (!flag3 && this.gc.stopThreeDSounds)
 				{
-					flag12 = false;
+					flag13 = false;
 				}
 				if (playfieldObject == null)
 				{
-					flag12 = false;
+					flag13 = false;
 				}
-				if (flag12)
+				if (flag13)
 				{
 					this.soundList.Add(clipName);
 					this.soundsPlaying.Add(clipName);

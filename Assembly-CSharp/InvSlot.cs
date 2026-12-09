@@ -1605,7 +1605,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					if (flag3)
 					{
-						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag);
+						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.GetComponent<ObjectSprite>().agent, this.item.invItemName, flag);
 					}
 					return flag3;
 				}

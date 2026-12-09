@@ -35,6 +35,8 @@ public class AgentHealthBar : MonoBehaviour
 
 	public bool hasSetParent;
 
+	public bool changeHealthWhenVisible;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -77,9 +79,9 @@ public class AgentHealthBar : MonoBehaviour
 		{
 			return;
 		}
-		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram && !this.agent.invisible && !this.agent.rogueVisionInvisible)
+		if (!this.agent.dead && !this.agent.ghost && !this.agent.objectAgent && !this.agent.hologram)
 		{
-			if ((this.agent.cantShowHealthBar <= 0f || !setActiveTime) && this.gc.timeSinceLoad > 1f)
+			if (!this.agent.invisible && !this.agent.rogueVisionInvisible && (this.agent.cantShowHealthBar <= 0f || !setActiveTime) && this.gc.timeSinceLoad > 1f)
 			{
 				this.isActive = true;
 				this.agent.agentHealthBarIsActive = true;
@@ -88,24 +90,37 @@ public class AgentHealthBar : MonoBehaviour
 					this.activeTime = this.defaultActiveTime;
 				}
 			}
-			float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
-			if (num > 1f)
+			if (this.canvasGroup.alpha == 1f)
 			{
-				num = 1f;
+				this.ChangeHealthBar();
 			}
-			if (num == 0f)
+			else
 			{
-				num = 1f;
+				this.changeHealthWhenVisible = true;
 			}
-			this.dTr.localScale = new Vector3(num, this.dTr.localScale.y, this.dTr.localScale.z);
 		}
+	}
+
+	public void ChangeHealthBar()
+	{
+		float num = Mathf.Clamp(this.agent.health / this.agent.healthMax, 0f, 1000f);
+		if (num > 1f)
+		{
+			num = 1f;
+		}
+		if (num == 0f)
+		{
+			num = 1f;
+		}
+		this.dTr.localScale = new Vector3(num, this.dTr.localScale.y, this.dTr.localScale.z);
+		this.changeHealthWhenVisible = false;
 	}
 
 	public void UpdateAgentHealthBar()
 	{
 		if (!this.agent.objectAgent && !this.agent.hologram && (this.gc.serverPlayer || !this.gc.clientControlling))
 		{
-			if ((!this.agent.brain.active && !this.agent.showingObjectInfo) || (this.agent.dead || this.agent.ghost) || ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0))
+			if ((!this.agent.brain.active && !this.agent.showingObjectInfo) || (this.agent.dead || this.agent.ghost || !this.agent.onCamera) || ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0))
 			{
 				this.isActive = false;
 			}
@@ -133,13 +148,17 @@ public class AgentHealthBar : MonoBehaviour
 			{
 				this.isActive = false;
 			}
-			if (this.isActive)
+			if (this.isActive && this.canvasGroup.alpha == 0f)
 			{
 				this.canvasGroup.alpha = 1f;
 			}
-			else
+			else if (!this.isActive && this.canvasGroup.alpha == 1f)
 			{
 				this.canvasGroup.alpha = 0f;
+			}
+			if (this.canvasGroup.alpha == 1f && this.changeHealthWhenVisible)
+			{
+				this.ChangeHealthBar();
 			}
 			this.agent.agentHealthBarIsActive = this.isActive;
 		}
@@ -160,15 +179,21 @@ public class AgentHealthBar : MonoBehaviour
 		{
 			return;
 		}
-		if (this.playfieldObject.objectSprite.tr.localScale.x > 1f)
+		if (this.agent.onCamera)
 		{
-			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.4f - 0.625f), -8f);
+			if (this.playfieldObject.objectSprite.tr.localScale.x > 1f)
+			{
+				this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.4f - 0.625f), -8f);
+			}
+			else
+			{
+				this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -8f);
+			}
 		}
-		else
+		if (this.tr.localScale.x != this.curScale)
 		{
-			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -8f);
+			this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
 		}
-		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
 		if (this.activeTime > 0f)
 		{
 			this.activeTime -= Time.deltaTime;

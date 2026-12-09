@@ -1787,9 +1787,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			return;
 		}
-		if (this.gc.sessionDataBig.userSetSeed != this.setSeedScript.setSeedInputField.text)
+		string text = this.setSeedScript.setSeedInputField.text.ToLower();
+		if (this.gc.sessionDataBig.userSetSeed != text)
 		{
-			this.gc.sessionDataBig.userSetSeed = this.setSeedScript.setSeedInputField.text;
+			this.gc.sessionDataBig.userSetSeed = text;
 			if (this.gc.multiplayerMode && this.gc.serverPlayer)
 			{
 				if (this.gc.sessionDataBig.userSetSeed == string.Empty || this.gc.sessionDataBig.userSetSeed == null)
@@ -3674,6 +3675,14 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				else
 				{
 					myRectTransform.localScale = new Vector3(0.75f, 0.75f, 1f);
+				}
+				if (interfaceType == "ScrollingMenu")
+				{
+					this.scrollingMenuScript.scrollViewNew.gameObject.SetActive(false);
+				}
+				else if (interfaceType == "ScrollingMenuPersonal")
+				{
+					this.scrollingMenuPersonalScript.scrollViewNew.gameObject.SetActive(false);
 				}
 				myCanvasGroup.alpha = 0f;
 				if (interfaceType == "ObjectNameDisplay")

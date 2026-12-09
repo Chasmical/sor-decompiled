@@ -1735,7 +1735,10 @@ public class Combat : MonoBehaviour
 		}
 		else
 		{
-			this.agent.agentHitboxScript.shadowTr.localPosition = new Vector3(0f, -0.32f, 0f);
+			if (this.agent.agentHitboxScript.shadowTr.localPosition.y != -0.32f)
+			{
+				this.agent.agentHitboxScript.shadowTr.localPosition = new Vector3(0f, -0.32f, 0f);
+			}
 			if (this.agent.underWater)
 			{
 				if (this.agent.agentSpriteTransform.localScale.x > 1f)
@@ -1751,7 +1754,7 @@ public class Combat : MonoBehaviour
 			{
 				try
 				{
-					if (this.agent.isPlayer != 0)
+					if (this.agent.isPlayer != 0 && this.agent.playerIdentifierTr.localPosition.y != -0.3f)
 					{
 						this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
 					}

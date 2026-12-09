@@ -52,6 +52,8 @@ public class Explosion : PlayfieldObject
 
 	public LayerMask myLayerMaskOther;
 
+	public static bool exploTest;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -275,7 +277,7 @@ public class Explosion : PlayfieldObject
 			{
 				if (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) <= this.circleCollider2D.radius && !this.gc.agentList[k].objectAgent)
 				{
-					this.ExplosionHit(this.gc.agentList[k].agentHitbox.gameObject, false);
+					this.ExplosionHit(this.gc.agentList[k].agentColliderNormalGo, false);
 				}
 			}
 			for (int l = 0; l < this.gc.objectRealList.Count; l++)
@@ -611,6 +613,10 @@ public class Explosion : PlayfieldObject
 
 	public void ExplosionHit(GameObject hitObject, bool fromClient)
 	{
+		if (hitObject.CompareTag("AgentSprite"))
+		{
+			hitObject = hitObject.GetComponent<AgentColliderBox>().objectSprite.go;
+		}
 		if (!this.objectList.Contains(hitObject) && this.canHit > 0f)
 		{
 			this.objectList.Add(hitObject);
@@ -1047,6 +1053,25 @@ public class Explosion : PlayfieldObject
 				}
 			}
 		}
+	}
+
+	private IEnumerator Testt(string myExplosionType)
+	{
+		Explosion.exploTest = true;
+		yield return null;
+		Explosion.exploTest = false;
+		float myBounds = 3.28f;
+		if (myExplosionType == "Big")
+		{
+			myBounds = 4.64f;
+		}
+		else if (myExplosionType == "Huge")
+		{
+			myBounds = 11.04f;
+		}
+		Bounds bounds = new Bounds(this.tr.position, new Vector3(myBounds, myBounds, 0f));
+		AstarPath.active.UpdateGraphs(bounds);
+		yield break;
 	}
 
 	public void TileHit()

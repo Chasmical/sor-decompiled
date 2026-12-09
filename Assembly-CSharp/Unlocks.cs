@@ -33,8 +33,6 @@ public class Unlocks : MonoBehaviour
 
 	public List<Unlock> tempUnlocks = new List<Unlock>();
 
-	public bool loadedUnlockData;
-
 	private bool loadedInitialUnlocks;
 
 	private void Awake()
@@ -576,7 +574,7 @@ public class Unlocks : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
 		}
-		this.loadedUnlockData = true;
+		this.gc.sessionDataBig.loadedUnlockData = true;
 		if (foundFile)
 		{
 			try
@@ -812,7 +810,7 @@ public class Unlocks : MonoBehaviour
 		SessionDataBig.sessionDataBig = null;
 		global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
 		global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
-		this.gc.loadLevel.QuitToMainMenu(string.Empty);
+		this.gc.loadLevel.QuitToMainMenu("DeleteUnlockData");
 	}
 
 	public Unlock AddUnlock(string myName, string myType, bool isUnlocked)

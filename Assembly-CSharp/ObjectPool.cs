@@ -212,6 +212,10 @@ public sealed class ObjectPool : MonoBehaviour
 						{
 							gameObject11.GetComponent<Noise>().RealAwake();
 						}
+						else if (gameObject11.GetComponent<Item>())
+						{
+							gameObject11.GetComponent<Item>().RealAwake();
+						}
 						else if (gameObject11.GetComponent<StateIndicator>())
 						{
 							StateIndicator component4 = gameObject11.GetComponent<StateIndicator>();

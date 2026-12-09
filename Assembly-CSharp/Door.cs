@@ -98,11 +98,11 @@ public class Door : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
@@ -146,11 +146,11 @@ public class Door : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -158,11 +158,11 @@ public class Door : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_2;
+			return this.ora.vector2_2;
 		}
 		set
 		{
-			this.ora.Networkvector3_2 = value;
+			this.ora.Networkvector2_2 = value;
 		}
 	}
 
@@ -170,11 +170,11 @@ public class Door : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_3;
+			return this.ora.vector2_3;
 		}
 		set
 		{
-			this.ora.Networkvector3_3 = value;
+			this.ora.Networkvector2_3 = value;
 		}
 	}
 
@@ -182,11 +182,11 @@ public class Door : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_4;
+			return this.ora.vector2_4;
 		}
 		set
 		{
-			this.ora.Networkvector3_4 = value;
+			this.ora.Networkvector2_4 = value;
 		}
 	}
 
@@ -463,7 +463,7 @@ public class Door : ObjectReal
 				this.doorHelper = this.tr.Find("DoorHelper").GetComponent<ObjectReal>();
 				this.doorHelper.GetComponent<DoorHelper>().door = this;
 				this.doorHelper.tr.position = this.doorHelperPosition;
-				this.doorHelper.tr.localScale = this.doorHelperScale;
+				this.doorHelper.tr.localScale = new Vector3(this.doorHelperScale.x, this.doorHelperScale.y, 1f);
 				this.doorHelper.startingChunk = base.startingChunk;
 				this.doorHelper.startingChunkReal = this.startingChunkReal;
 				this.doorHelper.hasStartingChunkReal = true;
@@ -473,7 +473,7 @@ public class Door : ObjectReal
 				this.doorHelper2 = this.tr.Find("DoorHelper2").GetComponent<ObjectReal>();
 				this.doorHelper2.GetComponent<DoorHelper2>().door = this;
 				this.doorHelper2.tr.position = this.doorHelper2Position;
-				this.doorHelper2.tr.localScale = this.doorHelper2Scale;
+				this.doorHelper2.tr.localScale = new Vector3(this.doorHelper2Scale.x, this.doorHelper2Scale.y, 1f);
 				this.doorHelper2.startingChunk = base.startingChunk;
 				this.doorHelper2.startingChunkReal = this.startingChunkReal;
 				this.doorHelper.hasStartingChunkReal = true;
@@ -1409,7 +1409,7 @@ public class Door : ObjectReal
 		Collider2D[] array = Physics2D.OverlapCircleAll(this.tr.position, 0.32f);
 		foreach (Collider2D collider2D in array)
 		{
-			if (collider2D.CompareTag("AgentSprite") && collider2D.transform.parent.transform.parent.GetComponent<Agent>() != this.interactingAgent)
+			if (collider2D.CompareTag("AgentSprite") && collider2D.GetComponent<AgentColliderBox>().objectSprite.agent != this.interactingAgent)
 			{
 				return true;
 			}

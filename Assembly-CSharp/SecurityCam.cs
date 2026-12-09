@@ -85,11 +85,11 @@ public class SecurityCam : ObjectReal
 	{
 		get
 		{
-			return this.ora.floatList[0];
+			return this.ora.objectFloat1;
 		}
 		set
 		{
-			this.ora.floatList[0] = value;
+			this.ora.NetworkobjectFloat1 = value;
 		}
 	}
 
@@ -97,11 +97,11 @@ public class SecurityCam : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 

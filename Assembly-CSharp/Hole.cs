@@ -319,6 +319,10 @@ public class Hole : PlayfieldObject
 					component.statusEffects.RemoveInvisibleLimited();
 					component.melee.meleeHitbox.SetDisabled();
 					component.bulletsCanPass = true;
+					if (!this.gc.serverPlayer)
+					{
+						Debug.Log("BulletsCanPass True 3: " + component);
+					}
 					component.meleeCanPass = true;
 					component.fakeDead = true;
 					component.agentSpriteTransform.gameObject.SetActive(true);

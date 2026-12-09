@@ -2105,16 +2105,7 @@ public class Quests : MonoBehaviour
 		}
 		if (text2 == "Item")
 		{
-			for (int i = 0; i < this.loadLevel.levelSizeAxis; i++)
-			{
-				for (int j = 0; j < this.loadLevel.levelSizeAxis; j++)
-				{
-					if (this.loadLevel.mapChunkArray[i, j].special == "LevelEnd")
-					{
-						text = this.GetRewardItem(false);
-					}
-				}
-			}
+			text = this.GetRewardItem(false);
 		}
 		else if (text2 == "TwitchMystery")
 		{
@@ -2258,11 +2249,11 @@ public class Quests : MonoBehaviour
 				{
 					text = string.Empty;
 				}
-				else if (this.gc.challenges.Contains("NoMelee") && !invItem.Categories.Contains("MeleeAccessory"))
+				else if (this.gc.challenges.Contains("NoMelee") && invItem.Categories.Contains("MeleeAccessory"))
 				{
 					text = string.Empty;
 				}
-				else if (this.gc.challenges.Contains("NoGuns") && !invItem.Categories.Contains("GunAccessory"))
+				else if (this.gc.challenges.Contains("NoGuns") && invItem.Categories.Contains("GunAccessory"))
 				{
 					text = string.Empty;
 				}
@@ -3190,12 +3181,18 @@ public class Quests : MonoBehaviour
 	{
 		if (myQuest.questStatus == "Failed")
 		{
-			myAgent.myQuests.Remove(myQuest);
+			if (myAgent != null)
+			{
+				myAgent.myQuests.Remove(myQuest);
+			}
 			this.mainQuestList.Remove(myQuest);
 		}
 		else if (myQuest.questStatus == "Done")
 		{
-			myAgent.myQuests.Remove(myQuest);
+			if (myAgent != null)
+			{
+				myAgent.myQuests.Remove(myQuest);
+			}
 			this.mainQuestList.Remove(myQuest);
 		}
 		else
@@ -3204,14 +3201,22 @@ public class Quests : MonoBehaviour
 			myQuest.questStatusCode = questStatusType.NotAccepted;
 			myQuest.chooseQuestButton = null;
 			myQuest.chooseQuestButton2 = null;
-			myAgent.myQuests.Remove(myQuest);
+			if (myAgent != null)
+			{
+				myAgent.myQuests.Remove(myQuest);
+			}
 			myQuest.player = null;
 		}
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			this.gc.playerAgentList[i].ResetTeleportQuest();
 		}
-		if (myAgent.myQuests.Count > 0)
+		int num = 0;
+		if (myAgent != null)
+		{
+			num = myAgent.myQuests.Count;
+		}
+		if (num > 0)
 		{
 			if (myQuest.wasAccepted)
 			{
@@ -3264,21 +3269,24 @@ public class Quests : MonoBehaviour
 				}
 			}
 		}
-		int num = 0;
+		int num2 = 0;
 		foreach (ChooseQuestButton chooseQuestButton5 in this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList)
 		{
 			if (chooseQuestButton5.quest == myQuest)
 			{
 				global::UnityEngine.Object.Destroy(chooseQuestButton5.gameObject);
-				myAgent.mainGUI.questSheetScript.chooseQuestButtonList.Remove(chooseQuestButton5);
-				for (int j = num; j < this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList.Count; j++)
+				if (myAgent != null)
+				{
+					myAgent.mainGUI.questSheetScript.chooseQuestButtonList.Remove(chooseQuestButton5);
+				}
+				for (int j = num2; j < this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList.Count; j++)
 				{
 					ChooseQuestButton chooseQuestButton6 = this.gc.playerAgent.mainGUI.questSheetScript.chooseQuestButtonList[j];
 					chooseQuestButton6.transform.localPosition = new Vector3(chooseQuestButton6.transform.localPosition.x, chooseQuestButton6.transform.localPosition.y + 32f, chooseQuestButton6.transform.localPosition.z);
 				}
 				break;
 			}
-			num++;
+			num2++;
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -3293,14 +3301,14 @@ public class Quests : MonoBehaviour
 						{
 							global::UnityEngine.Object.Destroy(chooseQuestButton7.gameObject);
 							agent.mainGUI.questSheetScript.chooseQuestButtonList.Remove(chooseQuestButton7);
-							for (int l = num; l < agent.mainGUI.questSheetScript.chooseQuestButtonList.Count; l++)
+							for (int l = num2; l < agent.mainGUI.questSheetScript.chooseQuestButtonList.Count; l++)
 							{
 								ChooseQuestButton chooseQuestButton8 = agent.mainGUI.questSheetScript.chooseQuestButtonList[l];
 								chooseQuestButton8.transform.localPosition = new Vector3(chooseQuestButton8.transform.localPosition.x, chooseQuestButton8.transform.localPosition.y + 32f, chooseQuestButton8.transform.localPosition.z);
 							}
 							break;
 						}
-						num++;
+						num2++;
 					}
 				}
 			}
@@ -3343,6 +3351,18 @@ public class Quests : MonoBehaviour
 			if (this.mainQuestList[i].questObjectList.Contains(myObject))
 			{
 				this.mainQuestList[i].questObjectList.Remove(myObject);
+				break;
+			}
+		}
+	}
+
+	public void RemoveAgentFromQuestLists(Agent myAgent)
+	{
+		for (int i = 0; i < this.mainQuestList.Count; i++)
+		{
+			if (this.mainQuestList[i].questAgentList.Contains(myAgent))
+			{
+				this.mainQuestList[i].questAgentList.Remove(myAgent);
 				break;
 			}
 		}
@@ -4919,13 +4939,13 @@ public class Quests : MonoBehaviour
 	public IEnumerator QuestUpdateBig(Quest quest, string status)
 	{
 		yield return null;
-		if (this.mainQuestList.Contains(quest) && !this.gc.loadLevel.restartingGame)
+		if (this.mainQuestList.Contains(quest) && !this.gc.loadLevel.restartingGame && this.gc.levelType != "HomeBase")
 		{
 			if (status == "Completed")
 			{
 				this.CompleteQuest(quest.player, quest);
 			}
-			else if (status == "Failed")
+			else if (status == "Failed" && quest.failureReason != string.Empty && quest.failureReason != null)
 			{
 				if (quest.wasAccepted)
 				{
@@ -6208,12 +6228,12 @@ public class Quests : MonoBehaviour
 							Agent agent3 = this.gc.agentList[k];
 							if (agent3.agentName == agent.oma.bigQuestTarget1)
 							{
-								if (agent3.isPlayer == 0 && (!agent3.dead || agent3.teleporting) && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.hologram && !agent3.preventsMindControl && !agent3.shapeShifter && !agent3.QuestInvolvementFull())
+								if (agent3.isPlayer == 0 && (!agent3.dead || agent3.teleporting) && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.hologram && !agent3.preventsMindControl && !agent3.shapeShifter && !agent3.oma.hidden && !agent3.QuestInvolvementFull())
 								{
 									num4++;
 								}
 							}
-							else if (agent3.agentName == agent.oma.bigQuestTarget2 && agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.hologram && !agent3.preventsMindControl && !agent3.shapeShifter && agent3.questEnderQuest == null && agent3.questGiverQuest == null && agent3.rescueForQuest == null)
+							else if (agent3.agentName == agent.oma.bigQuestTarget2 && agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.hologram && !agent3.preventsMindControl && !agent3.shapeShifter && !agent3.oma.hidden && agent3.questEnderQuest == null && agent3.questGiverQuest == null && agent3.rescueForQuest == null)
 							{
 								num5++;
 							}
@@ -6256,7 +6276,7 @@ public class Quests : MonoBehaviour
 					for (int m = 0; m < this.gc.agentList.Count; m++)
 					{
 						Agent agent5 = this.gc.agentList[m];
-						if (agent5.isPlayer == 0 && (!agent5.dead || agent5.teleporting) && !agent5.objectAgent && !agent5.ghost && !agent5.inhuman && !agent5.hologram && !agent5.preventsMindControl && !agent5.shapeShifter)
+						if (agent5.isPlayer == 0 && (!agent5.dead || agent5.teleporting) && !agent5.objectAgent && !agent5.ghost && !agent5.inhuman && !agent5.hologram && !agent5.preventsMindControl && !agent5.shapeShifter && !agent5.oma.hidden)
 						{
 							if (!agent5.QuestInvolvementFull())
 							{
@@ -6531,7 +6551,7 @@ public class Quests : MonoBehaviour
 					for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
 					{
 						Agent agent8 = this.gc.agentList[num19];
-						if (agent8.isPlayer == 0 && (!agent8.dead || agent8.teleporting) && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.oma.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.oma.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && (agent8.startingChunk != 0 || !(this.gc.levelFeeling == "Zombies")) && agent8.slaveOwners.Count == 0 && !agent8.QuestInvolvementFull())
+						if (agent8.isPlayer == 0 && (!agent8.dead || agent8.teleporting) && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.oma.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.oma.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && (agent8.startingChunk != 0 || !(this.gc.levelFeeling == "Zombies")) && agent8.slaveOwners.Count == 0 && !agent8.oma.hidden && !agent8.QuestInvolvementFull())
 						{
 							if (!list6.Contains(agent8.agentName))
 							{
@@ -6710,7 +6730,7 @@ public class Quests : MonoBehaviour
 						for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
 						{
 							Agent agent10 = this.gc.agentList[num32];
-							if (agent10.agentName == agent.oma.bigQuestTarget1 && agent10.isPlayer == 0 && (!agent10.dead || agent10.teleporting) && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.QuestInvolvementFull())
+							if (agent10.agentName == agent.oma.bigQuestTarget1 && agent10.isPlayer == 0 && (!agent10.dead || agent10.teleporting) && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.oma.hidden && !agent10.QuestInvolvementFull())
 							{
 								num31++;
 							}
@@ -6776,7 +6796,7 @@ public class Quests : MonoBehaviour
 					for (int num38 = 0; num38 < this.gc.agentList.Count; num38++)
 					{
 						Agent agent15 = this.gc.agentList[num38];
-						if (agent15.isPlayer == 0 && (!agent15.dead || agent15.teleporting) && !agent15.objectAgent && !agent15.ghost && !agent15.inhuman && !agent15.zombified && agent15.slaveOwners.Count == 0 && agent15.agentName != "Slave" && !agent15.QuestInvolvementFull())
+						if (agent15.isPlayer == 0 && (!agent15.dead || agent15.teleporting) && !agent15.objectAgent && !agent15.ghost && !agent15.inhuman && !agent15.oma.hidden && !agent15.zombified && agent15.slaveOwners.Count == 0 && agent15.agentName != "Slave" && !agent15.QuestInvolvementFull())
 						{
 							if (!list12.Contains(agent15.agentName))
 							{
@@ -6880,7 +6900,7 @@ public class Quests : MonoBehaviour
 					for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
 					{
 						Agent agent16 = this.gc.agentList[num45];
-						if (agent16.isPlayer == 0 && (!agent16.dead || agent16.teleporting) && !agent16.objectAgent && !agent16.ghost && !agent16.zombified && !agent16.inhuman && agent16.agentName != "Slave" && !agent16.cantCannibalize && !agent16.QuestInvolvementFull())
+						if (agent16.isPlayer == 0 && (!agent16.dead || agent16.teleporting) && !agent16.objectAgent && !agent16.ghost && !agent16.zombified && !agent16.inhuman && agent16.agentName != "Slave" && !agent16.cantCannibalize && !agent16.oma.hidden && !agent16.QuestInvolvementFull())
 						{
 							if (!list14.Contains(agent16.agentName))
 							{
@@ -7312,7 +7332,7 @@ public class Quests : MonoBehaviour
 						for (int num79 = 0; num79 < this.gc.agentList.Count; num79++)
 						{
 							Agent agent24 = this.gc.agentList[num79];
-							if (agent24.agentName == agent.oma.bigQuestTarget1 && agent24.isPlayer == 0 && (!agent24.dead || agent24.teleporting) && !agent24.objectAgent && !agent24.ghost && !agent24.inhuman && !agent24.QuestInvolvementFull())
+							if (agent24.agentName == agent.oma.bigQuestTarget1 && agent24.isPlayer == 0 && (!agent24.dead || agent24.teleporting) && !agent24.objectAgent && !agent24.ghost && !agent24.inhuman && !agent24.oma.hidden && !agent24.QuestInvolvementFull())
 							{
 								num78++;
 							}
@@ -7447,7 +7467,7 @@ public class Quests : MonoBehaviour
 					for (int num82 = 0; num82 < this.gc.agentList.Count; num82++)
 					{
 						Agent agent26 = this.gc.agentList[num82];
-						if (agent26.isPlayer == 0 && (!agent26.dead || agent26.teleporting) && !agent26.objectAgent && !agent26.ghost && !agent26.preventStatusEffects && !agent26.inhuman && !agent26.QuestInvolvementFull())
+						if (agent26.isPlayer == 0 && (!agent26.dead || agent26.teleporting) && !agent26.objectAgent && !agent26.ghost && !agent26.preventStatusEffects && !agent26.inhuman && !agent26.oma.hidden && !agent26.QuestInvolvementFull())
 						{
 							if (!list18.Contains(agent26.agentName))
 							{
@@ -7925,7 +7945,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					else if (myAgent.transforming)
+					else if (myAgent.transforming && myAgent.oma.bigQuestObjectCount < myAgent.oma.bigQuestObjectCountTotal)
 					{
 						num = 1;
 					}

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Pathfinding;
 using UnityEngine;
 
 public class MeleeHitbox : MonoBehaviour
@@ -162,7 +161,12 @@ public class MeleeHitbox : MonoBehaviour
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		this.HitObject(other.gameObject, false);
+		GameObject gameObject = other.gameObject;
+		if (other.CompareTag("AgentSprite"))
+		{
+			gameObject = other.GetComponent<AgentColliderBox>().objectSprite.go;
+		}
+		this.HitObject(gameObject, false);
 	}
 
 	public void MeleeHitEffect(GameObject hitObject)
@@ -693,6 +697,16 @@ public class MeleeHitbox : MonoBehaviour
 
 	public void HitObject(GameObject hitObject, bool fromClient)
 	{
+		if (!this.gc.serverPlayer && hitObject.CompareTag("AgentSprite"))
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"MeleeHit: ",
+				hitObject.GetComponent<ObjectSprite>().agent,
+				" - ",
+				this.myMelee.agent
+			}));
+		}
 		if ((!this.ObjectListContains(hitObject) && this.myMelee.canDamage && this.canHitMore) || fromClient)
 		{
 			if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.myMelee.agent.localPlayer && this.myMelee.agent.isPlayer != 0 && !fromClient)
@@ -1407,7 +1421,6 @@ public class MeleeHitbox : MonoBehaviour
 								this.gc.audioHandler.Play(this.myMelee.agent, "WallDestroyGlass");
 							}
 							hitObject.layer = 1;
-							hitObject.GetComponent<GraphUpdateScene>().Apply();
 							if (this.myMelee.agent.isPlayer > 0 && this.myMelee.agent.localPlayer)
 							{
 								this.gc.stats.AddToStat(this.myMelee.agent, "Destruction", 1);

@@ -111,6 +111,8 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	public bool didSetStartingInfoRevert;
 
+	public bool didSetTooltipImages;
+
 	private bool dontPlayCloseSound;
 
 	public Transform worldSpaceGUIScalerTR;
@@ -610,6 +612,10 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 			base.StartCoroutine(this.SetStartingInfo2());
 		}
+		else
+		{
+			this.SetTooltipImages();
+		}
 	}
 
 	private IEnumerator SetStartingInfo2()
@@ -785,12 +791,7 @@ public class WorldSpaceGUI : MonoBehaviour
 				}
 				if (this.gc.demoMode)
 				{
-					for (int i = 0; i < 2; i++)
-					{
-						this.mainGUI.invInterface.tooltipButtonImage2[i].sprite = this.gc.playerControl.buttonDPad;
-						this.mainGUI.invInterface.tooltipButtonImage3[i].sprite = this.gc.playerControl.buttonRT;
-						this.mainGUI.invInterface.tooltipButtonImage[i].sprite = this.gc.playerControl.buttonA;
-					}
+					this.SetTooltipImages();
 				}
 				ControllerMap controllerMap;
 				if (this.agent.isPlayer == 1)
@@ -910,12 +911,7 @@ public class WorldSpaceGUI : MonoBehaviour
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.menuGUI.GetButtonSprite(list[7]);
 						this.mainGUI.invInterface.instructionTextImage3.sprite = this.gc.playerControl.buttonDPad;
 						this.mainGUI.invInterface.instructionTextImage4.sprite = this.gc.playerControl.buttonRT;
-						for (int j = 0; j < 2; j++)
-						{
-							this.mainGUI.invInterface.tooltipButtonImage2[j].sprite = this.gc.playerControl.buttonDPad;
-							this.mainGUI.invInterface.tooltipButtonImage3[j].sprite = this.gc.playerControl.buttonRT;
-							this.mainGUI.invInterface.tooltipButtonImage[j].sprite = this.gc.playerControl.buttonA;
-						}
+						this.SetTooltipImages();
 					}
 					else
 					{
@@ -951,12 +947,7 @@ public class WorldSpaceGUI : MonoBehaviour
 						this.mainGUI.invInterface.instructionTextImage2.sprite = this.gc.playerControl.buttonB;
 						this.mainGUI.invInterface.instructionTextImage3.sprite = this.gc.playerControl.buttonDPad;
 						this.mainGUI.invInterface.instructionTextImage4.sprite = this.gc.playerControl.buttonRT;
-						for (int k = 0; k < 2; k++)
-						{
-							this.mainGUI.invInterface.tooltipButtonImage2[k].sprite = this.gc.playerControl.buttonDPad;
-							this.mainGUI.invInterface.tooltipButtonImage3[k].sprite = this.gc.playerControl.buttonRT;
-							this.mainGUI.invInterface.tooltipButtonImage[k].sprite = this.gc.playerControl.buttonA;
-						}
+						this.SetTooltipImages();
 					}
 				}
 				catch
@@ -1056,6 +1047,20 @@ public class WorldSpaceGUI : MonoBehaviour
 		this.didSetStartingInfo = true;
 		this.didSetStartingInfoRevert = true;
 		yield break;
+	}
+
+	public void SetTooltipImages()
+	{
+		if (!this.didSetTooltipImages)
+		{
+			for (int i = 0; i < 2; i++)
+			{
+				this.mainGUI.invInterface.tooltipButtonImage2[i].sprite = this.gc.playerControl.buttonDPad;
+				this.mainGUI.invInterface.tooltipButtonImage3[i].sprite = this.gc.playerControl.buttonRT;
+				this.mainGUI.invInterface.tooltipButtonImage[i].sprite = this.gc.playerControl.buttonA;
+			}
+			this.didSetTooltipImages = true;
+		}
 	}
 
 	public void ShowObjectButtons(GameObject go, List<string> buttons, List<string> buttonsExtra, List<int> buttonPrices)

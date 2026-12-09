@@ -963,6 +963,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.setSecretWerewolf = false;
 		this.gc.loadLevel.setArsonist = false;
 		this.gc.loadLevel.shapeshifterSpawned = false;
+		this.gc.loadLevel.waitingForCompletedRebuildChangedObjectsOverTime = false;
 		try
 		{
 			this.gc.loadLevel.StopCoroutine(this.gc.loadLevel.AIOffsetGroupsCoroutine);
@@ -1172,7 +1173,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_3102;
+					goto IL_3113;
 				}
 			}
 			try
@@ -1196,7 +1197,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_3102:
+			IL_3113:
 			if (this.gc.fourPlayerMode)
 			{
 				try

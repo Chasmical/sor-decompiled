@@ -1323,49 +1323,52 @@ public class Gun : MonoBehaviour
 
 	public void ShowGun(InvItem myGun)
 	{
-		bool flag = false;
-		if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+		if (!this.meshRenderer.enabled)
 		{
-			if (!this.didSetArm2SpriteSpecial)
+			bool flag = false;
+			if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
 			{
-				this.arm2Sprite.SetSprite(this.arm2Sprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee2"));
-				this.didSetArm2SpriteSpecial = true;
+				if (!this.didSetArm2SpriteSpecial)
+				{
+					this.arm2Sprite.SetSprite(this.arm2Sprite.GetSpriteIdByName(this.agent.inventory.equippedSpecialAbility.invItemName + "Melee2"));
+					this.didSetArm2SpriteSpecial = true;
+				}
+				if (this.arm2Sprite.color != Color.white)
+				{
+					this.arm2Sprite.color = Color.white;
+				}
 			}
-			if (this.arm2Sprite.color != Color.white)
+			if (myGun.invItemName == "WaterCannon")
 			{
-				this.arm2Sprite.color = Color.white;
+				this.meshRenderer.enabled = true;
+				this.meshRendererArm1.enabled = false;
+				this.meshRendererArm2.enabled = true;
+				flag = true;
+				this.usingSpecialGun = true;
 			}
-		}
-		if (myGun.invItemName == "WaterCannon")
-		{
-			this.meshRenderer.enabled = true;
-			this.meshRendererArm1.enabled = false;
-			this.meshRendererArm2.enabled = true;
-			flag = true;
-			this.usingSpecialGun = true;
-		}
-		else
-		{
-			this.meshRenderer.enabled = true;
-			this.meshRendererArm1.enabled = true;
-			this.meshRendererArm2.enabled = true;
-		}
-		this.gunAnim.enabled = true;
-		this.gunContainerAnim.enabled = true;
-		Color32 color = this.agent.agentHitboxScript.arm1.color;
-		if (!flag)
-		{
-			this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, 0);
-		}
-		color = this.agent.agentHitboxScript.arm2.color;
-		this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, 0);
-		if (flag)
-		{
-			this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName("Clear"));
-		}
-		else
-		{
-			this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+			else
+			{
+				this.meshRenderer.enabled = true;
+				this.meshRendererArm1.enabled = true;
+				this.meshRendererArm2.enabled = true;
+			}
+			this.gunAnim.enabled = true;
+			this.gunContainerAnim.enabled = true;
+			Color32 color = this.agent.agentHitboxScript.arm1.color;
+			if (!flag)
+			{
+				this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, 0);
+			}
+			color = this.agent.agentHitboxScript.arm2.color;
+			this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, 0);
+			if (flag)
+			{
+				this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName("Clear"));
+			}
+			else
+			{
+				this.gunSprite.SetSprite(this.gunSprite.GetSpriteIdByName(this.agent.inventory.equippedWeapon.invItemName));
+			}
 		}
 		this.visibleTime = 4f;
 		this.visibleGun = this.agent.inventory.equippedWeapon;
@@ -1373,33 +1376,36 @@ public class Gun : MonoBehaviour
 
 	public void HideGun()
 	{
-		this.meshRenderer.enabled = false;
-		this.meshRendererArm1.enabled = false;
-		this.meshRendererArm2.enabled = false;
-		this.gunAnim.enabled = false;
-		this.gunContainerAnim.enabled = false;
-		this.usingSpecialGun = false;
-		if (this.agent.invisible || this.agent.rogueVisionInvisible)
+		if (this.meshRenderer.enabled)
 		{
-			Color32 color = this.agent.agentHitboxScript.arm1.color;
-			Color32 color2 = this.agent.agentHitboxScript.leg1.color;
-			this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, color2.a);
-			color = this.agent.agentHitboxScript.arm2.color;
-			this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, color2.a);
-		}
-		else
-		{
-			Color32 color3 = this.agent.agentHitboxScript.arm1.color;
-			this.agent.agentHitboxScript.arm1.color = new Color32(color3.r, color3.g, color3.b, byte.MaxValue);
-			color3 = this.agent.agentHitboxScript.arm2.color;
-			this.agent.agentHitboxScript.arm2.color = new Color32(color3.r, color3.g, color3.b, byte.MaxValue);
+			this.meshRenderer.enabled = false;
+			this.meshRendererArm1.enabled = false;
+			this.meshRendererArm2.enabled = false;
+			this.gunAnim.enabled = false;
+			this.gunContainerAnim.enabled = false;
+			this.usingSpecialGun = false;
+			if (this.agent.invisible || this.agent.rogueVisionInvisible)
+			{
+				Color32 color = this.agent.agentHitboxScript.arm1.color;
+				Color32 color2 = this.agent.agentHitboxScript.leg1.color;
+				this.agent.agentHitboxScript.arm1.color = new Color32(color.r, color.g, color.b, color2.a);
+				color = this.agent.agentHitboxScript.arm2.color;
+				this.agent.agentHitboxScript.arm2.color = new Color32(color.r, color.g, color.b, color2.a);
+			}
+			else
+			{
+				Color32 color3 = this.agent.agentHitboxScript.arm1.color;
+				this.agent.agentHitboxScript.arm1.color = new Color32(color3.r, color3.g, color3.b, byte.MaxValue);
+				color3 = this.agent.agentHitboxScript.arm2.color;
+				this.agent.agentHitboxScript.arm2.color = new Color32(color3.r, color3.g, color3.b, byte.MaxValue);
+			}
+			if (this.agent.isPlayer > 0 && this.gc.loadCompleteReally && !this.agent.outOfControl && !this.agent.frozen && !this.agent.underBox && !this.noRotate)
+			{
+				this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.gunContainerTr.eulerAngles.z);
+			}
 		}
 		this.visibleTime = 0f;
 		this.visibleGun = null;
-		if (this.agent.isPlayer > 0 && this.gc.loadCompleteReally && !this.agent.outOfControl && !this.agent.frozen && !this.agent.underBox && !this.noRotate)
-		{
-			this.agent.tr.rotation = Quaternion.Euler(0f, 0f, this.gunContainerTr.eulerAngles.z);
-		}
 	}
 
 	public float FindWeaponAngleGamepad()

@@ -130,6 +130,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Agent.cs" />
+    <Compile Include="AgentColliderBox.cs" />
     <Compile Include="AgentHealthBar.cs" />
     <Compile Include="AgentHitbox.cs" />
     <Compile Include="AgentInteractions.cs" />
@@ -512,6 +513,7 @@
     <Compile Include="Light2D\Point2.cs" />
     <Compile Include="Light2D\ReadOnlyAttribute.cs" />
     <Compile Include="Light2D\Util.cs" />
+    <Compile Include="LightObject.cs" />
     <Compile Include="LightReal.cs" />
     <Compile Include="LightTemp.cs" />
     <Compile Include="LineOfSight.cs" />

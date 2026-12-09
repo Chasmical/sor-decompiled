@@ -539,6 +539,10 @@ public class CharacterCreation : MonoBehaviour
 		this.cancelButton = this.tr.Find("Cancel").GetComponent<MenuButtonHelper>();
 		this.cancelButton2 = this.loadMenu.Find("Cancel").GetComponent<MenuButtonHelper>();
 		this.loadButton = this.tr.Find("LoadCharacterButton").GetComponent<MenuButtonHelper>();
+		if (this.gc.consoleVersion)
+		{
+			this.loadButton.gameObject.SetActive(false);
+		}
 		this.enduranceTextAmount = this.attributesMenu.Find("Endurance").Find("Text2").GetComponent<Text>();
 		this.strengthTextAmount = this.attributesMenu.Find("Strength").Find("Text2").GetComponent<Text>();
 		this.accuracyTextAmount = this.attributesMenu.Find("Accuracy").Find("Text2").GetComponent<Text>();
@@ -870,6 +874,18 @@ public class CharacterCreation : MonoBehaviour
 		this.solidObjectButtonRed2 = this.gr.gui[28];
 		this.solidObjectButtonGrey = this.gr.gui[51];
 		this.solidObjectButtonGrey2 = this.gr.gui[52];
+		this.basicDetails.gameObject.SetActive(false);
+		this.appearance.gameObject.SetActive(false);
+		this.savePrompt.gameObject.SetActive(false);
+		this.clearCharacterPrompt.gameObject.SetActive(false);
+		this.cancelPrompt.gameObject.SetActive(false);
+		this.notification.gameObject.SetActive(false);
+		this.deletePrompt.gameObject.SetActive(false);
+		this.attributesMenu.gameObject.SetActive(false);
+		this.loadMenu.gameObject.SetActive(false);
+		this.traitsMenu.gameObject.SetActive(false);
+		this.itemsMenu.gameObject.SetActive(false);
+		this.abilitiesMenu.gameObject.SetActive(false);
 		this.usingEfficientScroller = true;
 	}
 
@@ -1606,28 +1622,6 @@ public class CharacterCreation : MonoBehaviour
 			.text = this.gc.nameDB.GetName("CharacterName", "Interface");
 		this.basicDetails.Find("CharacterDescription").Find("Text").GetComponent<Text>()
 			.text = this.gc.nameDB.GetName("CharacterDescription", "Interface");
-		this.appearance.Find("BodyType").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("BodyType", "Interface");
-		this.appearance.Find("BodyColor").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("BodyColor", "Interface");
-		this.appearance.Find("HairType").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("HairType", "Interface");
-		this.appearance.Find("HairColor").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("HairColor", "Interface");
-		this.appearance.Find("FacialHair").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("FacialHairType", "Interface");
-		this.appearance.Find("SkinColor").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("SkinColor", "Interface");
-		this.appearance.Find("LegsColor").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("LegsColor", "Interface");
-		this.appearance.Find("EyesType").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("EyesType", "Interface");
-		this.appearance.Find("EyesColor").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("EyesColor", "Interface");
-		this.appearance.Find("StartingHeadPiece").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("Accessory", "Interface");
-		this.appearance.Find("Randomize").Find("Text").GetComponent<Text>()
-			.text = this.gc.nameDB.GetName("Randomize", "Interface");
 		this.appearance.Find("ImportBodyInstructions").GetComponent<Text>().text = this.gc.nameDB.GetName("ImportBodyText", "Interface");
 		if (this.gc.consoleVersion)
 		{
@@ -2421,11 +2415,52 @@ public class CharacterCreation : MonoBehaviour
 				disposable3.Dispose();
 			}
 		}
+		this.basicDetails.gameObject.SetActive(false);
+		this.appearance.gameObject.SetActive(false);
+		this.savePrompt.gameObject.SetActive(false);
+		this.clearCharacterPrompt.gameObject.SetActive(false);
+		this.cancelPrompt.gameObject.SetActive(false);
+		this.notification.gameObject.SetActive(false);
+		this.deletePrompt.gameObject.SetActive(false);
+		this.attributesMenu.gameObject.SetActive(false);
+		this.loadMenu.gameObject.SetActive(false);
+		this.traitsMenu.gameObject.SetActive(false);
+		this.itemsMenu.gameObject.SetActive(false);
+		this.abilitiesMenu.gameObject.SetActive(false);
 		this.cancelPrompt.gameObject.SetActive(false);
 		this.gc.mainGUI.characterSelectScript.StartCoroutine(this.JustClosedYield());
 		this.selectedSpace = string.Empty;
 		this.gc.mainGUI.HideCharacterCreation();
 		this.gc.mainGUI.StartCoroutine(this.SetPreviousCurSelectedChars());
+	}
+
+	public void CloseAll()
+	{
+		if (this.selectedSpace == "CancelPrompt")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseCancelPrompt();
+		}
+		if (this.selectedSpace == "SavePrompt")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseSavePrompt();
+		}
+		if (this.selectedSpace == "ClearCharacterPrompt")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseClearCharacterPrompt();
+		}
+		if (this.selectedSpace == "DeletePrompt")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseDeletePrompt();
+		}
+		if (this.selectedSpace == "Notification")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseNotification();
+		}
+		if (this.selectedSpace == "Load")
+		{
+			this.gc.mainGUI.characterCreationScript.CloseLoad();
+		}
+		this.CloseFromCancelPrompt();
 	}
 
 	private IEnumerator SetPreviousCurSelectedChars()
@@ -4351,7 +4386,7 @@ public class CharacterCreation : MonoBehaviour
 
 	public void PressedLoad()
 	{
-		if (this.selectedSpace == "Notification" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "ClearCharacterPrompt")
+		if (this.selectedSpace == "Notification" || this.selectedSpace == "SavePrompt" || this.selectedSpace == "DeletePrompt" || this.selectedSpace == "CancelPrompt" || this.selectedSpace == "ClearCharacterPrompt" || this.gc.consoleVersion)
 		{
 			return;
 		}

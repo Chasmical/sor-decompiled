@@ -22,11 +22,11 @@ public class MineCart : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -203,9 +203,9 @@ public class MineCart : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
-					component.SetTempDontMove(false);
-					component.SetTempRun(false, 0f);
+					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+					agent.SetTempDontMove(false);
+					agent.SetTempRun(false, 0f);
 				}
 			}
 			this.dangerHelper.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
@@ -477,13 +477,13 @@ public class MineCart : ObjectReal
 		}
 		if (this.gc.serverPlayer && !base.destroyed && !this.destroying && this.dangerHelper.danger != null)
 		{
-			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)
 			{
-				Collider2D collider2D = colliderList[i];
-				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+				GameObject gameObject = colliderList[i];
+				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 					if (this.MustStop(agent))
 					{
 						agent.SetTempDontMove(true);

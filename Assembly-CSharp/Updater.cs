@@ -10,6 +10,8 @@ public class Updater : MonoBehaviour
 
 	private bool strrt;
 
+	private int onCameraFrame;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -84,6 +86,14 @@ public class Updater : MonoBehaviour
 	public void UpdateAgents()
 	{
 		List<Agent> agentList = this.gc.agentList;
+		if (this.onCameraFrame == 0)
+		{
+			this.onCameraFrame = 1;
+		}
+		else
+		{
+			this.onCameraFrame = 0;
+		}
 		for (int i = 0; i < agentList.Count; i++)
 		{
 			Agent agent = agentList[i];
@@ -91,32 +101,35 @@ public class Updater : MonoBehaviour
 			{
 				try
 				{
-					try
+					if (this.onCameraFrame == 1)
 					{
-						agent.AgentOnCamera();
-					}
-					catch
-					{
-						agent.onCamera = true;
-					}
-					if (agent.onCamera && !agent.wasOnCamera)
-					{
-						agent.wasOnCamera = true;
-						agent.agentHitboxScript.headAnim.enabled = true;
-						agent.agentHitboxScript.armsAnim.enabled = true;
-						agent.agentHitboxScript.legsAnim.enabled = true;
-						agent.agentHitboxScript.MustRefresh();
-						if (!agent.onCameraOnce)
+						try
 						{
-							agent.OnCameraFirstTime();
+							agent.AgentOnCamera();
 						}
-					}
-					else if (!agent.onCamera && agent.wasOnCamera)
-					{
-						agent.wasOnCamera = false;
-						agent.agentHitboxScript.headAnim.enabled = false;
-						agent.agentHitboxScript.armsAnim.enabled = false;
-						agent.agentHitboxScript.legsAnim.enabled = false;
+						catch
+						{
+							agent.onCamera = true;
+						}
+						if (agent.onCamera && !agent.wasOnCamera)
+						{
+							agent.wasOnCamera = true;
+							agent.agentHitboxScript.headAnim.enabled = true;
+							agent.agentHitboxScript.armsAnim.enabled = true;
+							agent.agentHitboxScript.legsAnim.enabled = true;
+							agent.agentHitboxScript.MustRefresh();
+							if (!agent.onCameraOnce)
+							{
+								agent.OnCameraFirstTime();
+							}
+						}
+						else if (!agent.onCamera && agent.wasOnCamera)
+						{
+							agent.wasOnCamera = false;
+							agent.agentHitboxScript.headAnim.enabled = false;
+							agent.agentHitboxScript.armsAnim.enabled = false;
+							agent.agentHitboxScript.legsAnim.enabled = false;
+						}
 					}
 					try
 					{
@@ -130,7 +143,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_01BD;
+							goto IL_01E7;
 						}
 					}
 					try
@@ -152,7 +165,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_01BD:
+					IL_01E7:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();

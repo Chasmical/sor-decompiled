@@ -99,6 +99,8 @@ public class InvDatabase : MonoBehaviour
 
 	public bool cycledWeapon;
 
+	public bool updatingWeaponList;
+
 	public void RevertAllVars()
 	{
 		this.InvItemList = new List<InvItem>();
@@ -139,6 +141,7 @@ public class InvDatabase : MonoBehaviour
 		this.filledSpecialInv = false;
 		this.dontPlayPickupSound = false;
 		this.dontPlayPickupSound2 = false;
+		this.updatingWeaponList = false;
 	}
 
 	private void Awake()
@@ -1477,6 +1480,10 @@ public class InvDatabase : MonoBehaviour
 		InvItem invItem3 = new InvItem();
 		invItem3.invItemName = originalItem;
 		invItem3.SetupDetails(false);
+		if (this.agent != null && (invItem3.CharacterExclusiveSpecificCharacter(this.agent) || (this.agent.isDummy && this.agent.agentName == "Custom")))
+		{
+			return originalItem;
+		}
 		if ((invItem3.itemType == "WeaponProjectile" || invItem3.itemType == "WeaponMelee" || invItem3.Categories.Contains("GunAccessory") || invItem3.Categories.Contains("MeleeAccessory")) && invItem3.invItemName != "StealingGlove" && !invItem3.Categories.Contains("NotRealWeapons") && invItem3.invItemName != "WaterPistol" && invItem3.invItemName != "WaterCannon")
 		{
 			return string.Empty;
@@ -4961,34 +4968,43 @@ public class InvDatabase : MonoBehaviour
 
 	public void UpdateWeaponList()
 	{
-		if (this.agent != null)
+		if (this.agent != null && !this.updatingWeaponList && this.agent.isPlayer > 0)
 		{
-			if (this.agent.statusEffects.hasTrait("CantUseGuns"))
+			this.updatingWeaponList = true;
+			base.StartCoroutine(this.UpdateWeaponList2());
+		}
+	}
+
+	private IEnumerator UpdateWeaponList2()
+	{
+		if (!this.gc.loadComplete)
+		{
+			yield return new WaitForEndOfFrame();
+		}
+		this.updatingWeaponList = false;
+		if (this.agent.statusEffects.hasTrait("CantUseGuns"))
+		{
+		}
+		if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
+		{
+		}
+		if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+		{
+		}
+		this.weaponList.Clear();
+		this.weaponList.Add(this.fist);
+		List<string> currentWeaponList = new List<string>();
+		foreach (InvItem invItem in this.InvItemList)
+		{
+			if (invItem.isWeapon && invItem.invItemCount > 0 && this.DetermineIfCanUseWeapon(invItem) && !currentWeaponList.Contains(invItem.invItemName))
 			{
-			}
-			if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
-			{
-			}
-			if (this.agent.statusEffects.hasTrait("CantUseWeapons2"))
-			{
-			}
-			if (this.agent.isPlayer > 0)
-			{
-				this.weaponList.Clear();
-				this.weaponList.Add(this.fist);
-				List<string> list = new List<string>();
-				foreach (InvItem invItem in this.InvItemList)
-				{
-					if (invItem.isWeapon && invItem.invItemCount > 0 && this.DetermineIfCanUseWeapon(invItem) && !list.Contains(invItem.invItemName))
-					{
-						list.Add(invItem.invItemName);
-						this.weaponList.Add(invItem);
-					}
-				}
-				this.weaponList.Sort();
-				this.UpdateWeaponSelectImages();
+				currentWeaponList.Add(invItem.invItemName);
+				this.weaponList.Add(invItem);
 			}
 		}
+		this.weaponList.Sort();
+		this.UpdateWeaponSelectImages();
+		yield break;
 	}
 
 	public void AddItemOrDrop(string itemName, int itemCount)

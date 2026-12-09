@@ -381,6 +381,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public int saveSlot;
 
+	public bool loadedUnlockData;
+
 	public string multLANPlayerName;
 
 	public string multLANLevelSetting;

@@ -147,6 +147,14 @@ public class Item : PlayfieldObject
 
 	public bool didFakeStart;
 
+	public int lightBrightnessTiming;
+
+	public bool noJump;
+
+	private bool awoken;
+
+	private bool doTempAwake;
+
 	private int oldLightAlpha;
 
 	private bool cantExitWater;
@@ -297,7 +305,24 @@ public class Item : PlayfieldObject
 
 	protected override void Awake()
 	{
+		if (!this.awoken)
+		{
+			this.RealAwake();
+		}
+	}
+
+	public void RealAwake()
+	{
+		if (this.awoken)
+		{
+			return;
+		}
 		base.Awake();
+		if (!this.awoken)
+		{
+			this.objectSprite.Awake();
+		}
+		this.awoken = true;
 		if (base.CompareTag("Item"))
 		{
 			this.isItem = true;
@@ -358,6 +383,28 @@ public class Item : PlayfieldObject
 			this.objectSprite.GetComponent<Rigidbody2D>().simulated = false;
 			this.objectSprite.GetComponent<Rigidbody2D>().isKinematic = false;
 		}
+		if (this.gc.serverPlayer)
+		{
+			this.TempAwake();
+		}
+	}
+
+	public void TempAwake()
+	{
+		if (!this.gc.loadComplete)
+		{
+			this.doTempAwake = true;
+			this.go.SetActive(true);
+			base.StartCoroutine(this.TempAwake2());
+		}
+	}
+
+	private IEnumerator TempAwake2()
+	{
+		yield return null;
+		this.go.SetActive(false);
+		this.doTempAwake = false;
+		yield break;
 	}
 
 	public void RecycleAwakeClient()
@@ -376,7 +423,9 @@ public class Item : PlayfieldObject
 		this.overHole = false;
 		this.onIce = false;
 		this.burnt = false;
+		this.lightBrightnessTiming = 0;
 		this.timeSinceSpawn = 0f;
+		this.noJump = false;
 		this.tr.parent = this.gc.spawnerMain.itemTransform;
 		base.name = string.Concat(new object[] { this.itemName, " (", this.UID, ")" });
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
@@ -403,14 +452,14 @@ public class Item : PlayfieldObject
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_01F1;
+				goto IL_01FF;
 			}
 		}
 		component.radius = 0.16f;
 		component.offset = new Vector2(0f, 0f);
 		component2.radius = 0.32f;
 		component2.offset = new Vector2(0f, 0f);
-		IL_01F1:
+		IL_01FF:
 		this.FakeStart();
 	}
 
@@ -530,12 +579,19 @@ public class Item : PlayfieldObject
 				this.itemHitboxCollider.enabled = true;
 				this.isRealItem = true;
 				this.fakeActive = true;
-				this.rb.isKinematic = false;
+				if (this.rb.isKinematic)
+				{
+					this.rb.isKinematic = false;
+				}
 			}
 			else
 			{
 				this.gc.wreckageList.Add(this);
 			}
+		}
+		if (this.networkTransform != null)
+		{
+			this.networkTransform.enabled = true;
 		}
 		this.curPosition = this.tr.position;
 		this.destroySafeguard = false;
@@ -601,7 +657,10 @@ public class Item : PlayfieldObject
 			base.someoneInteracting = false;
 			this.makeObjectsHaveColliders = false;
 			this.important = false;
-			this.rb.isKinematic = false;
+			if (this.rb.isKinematic)
+			{
+				this.rb.isKinematic = false;
+			}
 			this.itemHitbox.item = this;
 			this.hazardType = string.Empty;
 			this.mouseable = true;
@@ -627,7 +686,9 @@ public class Item : PlayfieldObject
 			this.didExplode = false;
 			this.dontStealFromGround = false;
 			this.didFakeStart = false;
+			this.lightBrightnessTiming = 0;
 			this.timeSinceSpawn = 0f;
+			this.noJump = false;
 		}
 		else if (!this.gc.activePooling)
 		{
@@ -738,7 +799,7 @@ public class Item : PlayfieldObject
 					this.gc.spawnerMain.SpawnItemSprite(this.invItem, this.itemImageReal, this);
 				}
 				this.itemImageTransform.localPosition = Vector3.zero;
-				if (this.justSpilled && base.CompareTag("Item") && !this.underwater)
+				if (this.justSpilled && base.CompareTag("Item") && !this.underwater && !this.noJump)
 				{
 					this.animator.enabled = true;
 					this.animator.Play("ItemJump 1", -1, 0f);
@@ -1752,7 +1813,14 @@ public class Item : PlayfieldObject
 
 	public IEnumerator DestroyMe2()
 	{
-		this.SetupDestroyStuff(true);
+		if (this.gc.levelTransitioning)
+		{
+			this.SetupDestroyStuff(false);
+		}
+		else
+		{
+			this.SetupDestroyStuff(true);
+		}
 		this.animator.enabled = false;
 		this.itemImageRealTransform.localPosition = Vector3.zero;
 		base.CancelInvoke();
@@ -2262,47 +2330,70 @@ public class Item : PlayfieldObject
 		}
 		if (magnitude < 0.5f && !this.dangerPenalty && this.hasDanger)
 		{
-			this.danger.GetComponent<GraphUpdateScene>().penaltyDelta = this.dangerPenaltyAmount;
-			this.danger.GetComponent<GraphUpdateScene>().Apply();
-			this.dangerPenalty = true;
+			try
+			{
+				this.danger.GetComponent<GraphUpdateScene>().penaltyDelta = this.dangerPenaltyAmount;
+				this.danger.GetComponent<GraphUpdateScene>().Apply();
+				this.dangerPenalty = true;
+			}
+			catch
+			{
+			}
 		}
 		else if (magnitude >= 0.5f && this.dangerPenalty && this.hasDanger)
 		{
-			this.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
-			this.danger.GetComponent<GraphUpdateScene>().Apply();
-			this.gc.tileInfo.RefreshPenalties(this.danger.tr.position);
-			this.dangerPenalty = false;
+			try
+			{
+				this.danger.GetComponent<GraphUpdateScene>().penaltyDelta = 0;
+				this.danger.GetComponent<GraphUpdateScene>().Apply();
+				this.gc.tileInfo.RefreshPenalties(this.danger.tr.position);
+				this.dangerPenalty = false;
+			}
+			catch
+			{
+			}
 		}
 		if (this.isRealItem)
 		{
 			if (this.hasLightTemp)
 			{
 				bool flag = false;
-				if (Vector2.Distance(this.curPosition, this.gc.playerAgent.curPosLateUpdate) < 13.44f)
+				if (this.lightBrightnessTiming == 0)
 				{
-					flag = true;
+					this.lightBrightnessTiming = 1;
 				}
-				if ((this.gc.coopMode || this.gc.fourPlayerMode) && !flag)
+				else
 				{
-					if (Vector2.Distance(this.curPosition, this.gc.playerAgent2.curPosLateUpdate) < 13.44f)
+					this.lightBrightnessTiming = 0;
+				}
+				if (this.lightBrightnessTiming == 0)
+				{
+					if (Vector2.Distance(this.curPosition, this.gc.playerAgent.curPosLateUpdate) < 13.44f)
 					{
 						flag = true;
 					}
-					if (this.gc.fourPlayerMode)
+					if ((this.gc.coopMode || this.gc.fourPlayerMode) && !flag)
 					{
-						if (Vector2.Distance(this.curPosition, this.gc.playerAgent3.curPosLateUpdate) < 13.44f)
+						if (Vector2.Distance(this.curPosition, this.gc.playerAgent2.curPosLateUpdate) < 13.44f)
 						{
 							flag = true;
 						}
-						if (Vector2.Distance(this.curPosition, this.gc.playerAgent4.curPosLateUpdate) < 13.44f)
+						if (this.gc.fourPlayerMode)
 						{
-							flag = true;
+							if (Vector2.Distance(this.curPosition, this.gc.playerAgent3.curPosLateUpdate) < 13.44f)
+							{
+								flag = true;
+							}
+							if (Vector2.Distance(this.curPosition, this.gc.playerAgent4.curPosLateUpdate) < 13.44f)
+							{
+								flag = true;
+							}
 						}
 					}
-				}
-				if (flag)
-				{
-					this.SetLightBrightness();
+					if (flag)
+					{
+						this.SetLightBrightness();
+					}
 				}
 			}
 			if (this.recentlyKnockedBack > 0f)

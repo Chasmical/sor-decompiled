@@ -42,11 +42,11 @@ public class Turret : ObjectReal
 	{
 		get
 		{
-			return this.ora.floatList[0];
+			return this.ora.objectFloat1;
 		}
 		set
 		{
-			this.ora.floatList[0] = value;
+			this.ora.NetworkobjectFloat1 = value;
 		}
 	}
 

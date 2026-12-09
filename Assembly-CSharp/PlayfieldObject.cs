@@ -3533,6 +3533,19 @@ public class PlayfieldObject : MonoBehaviour
 					}
 				}
 			}
+			if (agent.isPlayer == 0)
+			{
+				this.gc.playfieldObjectDic.Remove(agent.UID);
+				this.gc.agentDic.Remove(agent.agentID);
+				this.gc.agentList.Remove(agent);
+				this.gc.activeBrainAgentList.Remove(agent);
+				this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
+				this.gc.agentFixedUpdateList.Remove(agent);
+				this.gc.lastSawAgentList.Remove(agent);
+				this.gc.deadAgentList.Remove(agent);
+				this.gc.quests.RemoveAgentFromQuestLists(agent);
+				this.gc.quests.bigQuestObjectList.Remove(agent);
+			}
 		}
 		else if (this.isItem)
 		{
@@ -3602,6 +3615,8 @@ public class PlayfieldObject : MonoBehaviour
 		this.gc.agentFixedUpdateList.Remove(agent);
 		this.gc.deadAgentList.Remove(agent);
 		this.gc.lastSawAgentList.Remove(agent);
+		this.gc.quests.RemoveAgentFromQuestLists(agent);
+		this.gc.quests.bigQuestObjectList.Remove(agent);
 		if (this.fire != null && !this.fire.destroying)
 		{
 			this.fire.agentDestroyed = true;
@@ -5189,11 +5204,11 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				this.MinimapDisplay();
 			}
-			base.StartCoroutine(this.SpawnBigQuestMapMarker());
+			base.StartCoroutine(this.SpawnBigQuestMapMarker(false));
 		}
 	}
 
-	public IEnumerator SpawnBigQuestMapMarker()
+	public IEnumerator SpawnBigQuestMapMarker(bool fromClient)
 	{
 		while (!this.gc.loadComplete)
 		{
@@ -5206,7 +5221,7 @@ public class PlayfieldObject : MonoBehaviour
 				yield return null;
 			}
 		}
-		if (this.go.activeSelf && this.gc.quests.CheckIfBigQuestObject(this) && !this.noBigQuestMarker)
+		if (this.go.activeSelf && this.gc.quests.CheckIfBigQuestObject(this) && !this.noBigQuestMarker && !fromClient)
 		{
 			if (this.nonQuestObjectMarker != null)
 			{

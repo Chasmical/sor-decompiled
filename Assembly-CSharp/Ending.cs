@@ -106,7 +106,10 @@ public class Ending : MonoBehaviour
 		{
 			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[i]);
 		}
-		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+		if (!this.gc.consoleVersion)
+		{
+			this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
 		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic(myWinnerAgent));
 	}
@@ -1079,6 +1082,16 @@ public class Ending : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator MusicDrumTiming()
+	{
+		do
+		{
+			yield return new WaitForSeconds(3.933f);
+		}
+		while (!this.startedEndingMusic);
+		yield break;
+	}
+
 	private IEnumerator MusicEnd()
 	{
 		this.startedEndingMusic = true;
@@ -1089,8 +1102,7 @@ public class Ending : MonoBehaviour
 			yield return null;
 		}
 		this.gc.audioHandler.MusicStop();
-		this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic["SpeechEnding"];
-		this.gc.audioHandler.MusicPlay();
+		this.gc.audioHandler.PlayMust(this.winnerAgent, "SpeechEnding");
 		this.gc.musicPlayer.loop = false;
 		yield return new WaitForSeconds(1.5f);
 		this.endingMusic = false;
@@ -1344,7 +1356,10 @@ public class Ending : MonoBehaviour
 			this.gc.audioHandler.StopSoundsOnDeath(this.gc.objectRealList[i]);
 		}
 		this.badEnding = true;
-		this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+		if (!this.gc.consoleVersion)
+		{
+			this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+		}
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
 		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic2(myWinnerAgent));
 	}

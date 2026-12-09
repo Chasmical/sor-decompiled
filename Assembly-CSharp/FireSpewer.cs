@@ -43,11 +43,11 @@ public class FireSpewer : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
@@ -55,11 +55,11 @@ public class FireSpewer : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_1;
+			return this.ora.vector2_1;
 		}
 		set
 		{
-			this.ora.Networkvector3_1 = value;
+			this.ora.Networkvector2_1 = value;
 		}
 	}
 
@@ -67,59 +67,35 @@ public class FireSpewer : ObjectReal
 	{
 		get
 		{
-			return this.ora.vector3_2;
+			return this.ora.vector2_2;
 		}
 		set
 		{
-			this.ora.Networkvector3_2 = value;
+			this.ora.Networkvector2_2 = value;
 		}
 	}
 
-	public float northLimit
+	public float limit1
 	{
 		get
 		{
-			return this.ora.floatList[0];
+			return this.ora.objectFloat1;
 		}
 		set
 		{
-			this.ora.floatList[0] = value;
+			this.ora.NetworkobjectFloat1 = value;
 		}
 	}
 
-	public float southLimit
+	public float limit2
 	{
 		get
 		{
-			return this.ora.floatList[1];
+			return this.ora.objectFloat2;
 		}
 		set
 		{
-			this.ora.floatList[1] = value;
-		}
-	}
-
-	public float eastLimit
-	{
-		get
-		{
-			return this.ora.floatList[2];
-		}
-		set
-		{
-			this.ora.floatList[2] = value;
-		}
-	}
-
-	public float westLimit
-	{
-		get
-		{
-			return this.ora.floatList[3];
-		}
-		set
-		{
-			this.ora.floatList[3] = value;
+			this.ora.NetworkobjectFloat2 = value;
 		}
 	}
 
@@ -164,10 +140,8 @@ public class FireSpewer : ObjectReal
 		this.movingDangerPos = Vector3.zero;
 		this.originalPosition = Vector3.zero;
 		this.firstTrackPosition = Vector3.zero;
-		this.eastLimit = 99999f;
-		this.northLimit = 99999f;
-		this.westLimit = 0f;
-		this.southLimit = 0f;
+		this.limit1 = 99999f;
+		this.limit2 = 0f;
 		this.myBlocker = null;
 		this.myBlockerMoving1 = null;
 		this.myBlockerMoving2 = null;
@@ -201,10 +175,8 @@ public class FireSpewer : ObjectReal
 		base.Start();
 		if (this.gc.serverPlayer)
 		{
-			this.eastLimit = 99999f;
-			this.northLimit = 99999f;
-			this.westLimit = 0f;
-			this.southLimit = 0f;
+			this.limit1 = 99999f;
+			this.limit2 = 0f;
 		}
 		base.StartCoroutine(this.StartLate());
 	}
@@ -347,7 +319,7 @@ public class FireSpewer : ObjectReal
 					if (this.myBlockerMoving1 != null)
 					{
 						this.foundWall = true;
-						this.eastLimit = this.myBlockerMoving1.transform.position.x + num;
+						this.limit1 = this.myBlockerMoving1.transform.position.x + num;
 					}
 				}
 				this.foundWall = false;
@@ -390,7 +362,7 @@ public class FireSpewer : ObjectReal
 					if (this.myBlockerMoving2 != null)
 					{
 						this.foundWall = true;
-						this.westLimit = this.myBlockerMoving2.transform.position.x + num2;
+						this.limit2 = this.myBlockerMoving2.transform.position.x + num2;
 					}
 				}
 			}
@@ -434,7 +406,7 @@ public class FireSpewer : ObjectReal
 					if (this.myBlockerMoving1 != null)
 					{
 						this.foundWall = true;
-						this.northLimit = this.myBlockerMoving1.transform.position.y + num3;
+						this.limit1 = this.myBlockerMoving1.transform.position.y + num3;
 					}
 				}
 				this.foundWall = false;
@@ -477,7 +449,7 @@ public class FireSpewer : ObjectReal
 					if (this.myBlockerMoving2 != null)
 					{
 						this.foundWall = true;
-						this.southLimit = this.myBlockerMoving2.transform.position.y + num4;
+						this.limit2 = this.myBlockerMoving2.transform.position.y + num4;
 					}
 				}
 			}
@@ -549,13 +521,13 @@ public class FireSpewer : ObjectReal
 			{
 				if (base.direction == "N" || base.direction == "S")
 				{
-					danger.GetComponent<BoxCollider2D>().size = new Vector2(this.eastLimit - this.westLimit, danger.GetComponent<BoxCollider2D>().size.y + 0.64f);
-					danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.eastLimit + this.westLimit) / 2f, danger.GetComponent<BoxCollider2D>().transform.position.y);
+					danger.GetComponent<BoxCollider2D>().size = new Vector2(this.limit1 - this.limit2, danger.GetComponent<BoxCollider2D>().size.y + 0.64f);
+					danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.limit1 + this.limit2) / 2f, danger.GetComponent<BoxCollider2D>().transform.position.y);
 				}
 				else
 				{
-					danger.GetComponent<BoxCollider2D>().size = new Vector2(danger.GetComponent<BoxCollider2D>().size.x, this.northLimit - this.southLimit);
-					danger.GetComponent<BoxCollider2D>().transform.position = new Vector2(danger.GetComponent<BoxCollider2D>().transform.position.x + 0.64f, (this.northLimit + this.southLimit) / 2f);
+					danger.GetComponent<BoxCollider2D>().size = new Vector2(danger.GetComponent<BoxCollider2D>().size.x, this.limit1 - this.limit2);
+					danger.GetComponent<BoxCollider2D>().transform.position = new Vector2(danger.GetComponent<BoxCollider2D>().transform.position.x + 0.64f, (this.limit1 + this.limit2) / 2f);
 				}
 				this.movingDanger = danger;
 				this.movingDangerPos = danger.transform.position;
@@ -748,13 +720,13 @@ public class FireSpewer : ObjectReal
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
 		if (this.dangerHelper.danger != null)
 		{
-			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)
 			{
-				Collider2D collider2D = colliderList[i];
-				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+				GameObject gameObject = colliderList[i];
+				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
 					agent.SetTempRun(false, 0f);
 				}
@@ -866,13 +838,13 @@ public class FireSpewer : ObjectReal
 		this.gc.audioHandler.Fade(this, "FireSpewerFire");
 		if (this.gc.serverPlayer && this.dangerHelper.danger != null)
 		{
-			List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 			for (int i = 0; i < colliderList.Count; i++)
 			{
-				Collider2D collider2D = colliderList[i];
-				if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+				GameObject gameObject = colliderList[i];
+				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 				{
-					Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 					agent.SetTempDontMove(false);
 					agent.SetTempRun(false, 0f);
 				}
@@ -929,13 +901,13 @@ public class FireSpewer : ObjectReal
 				}
 				if (this.gc.serverPlayer && this.timeToNextstate <= this.state0Time - 0.2f && !this.agentsCanMove && !this.movingObject)
 				{
-					List<Collider2D> colliderList = this.dangerHelper.danger.colliderList;
+					List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
 					for (int i = 0; i < colliderList.Count; i++)
 					{
-						Collider2D collider2D = colliderList[i];
-						if (collider2D != null && collider2D.CompareTag("AgentSprite"))
+						GameObject gameObject = colliderList[i];
+						if (gameObject != null && gameObject.CompareTag("AgentSprite"))
 						{
-							Agent agent = collider2D.GetComponent<ObjectSprite>().agent;
+							Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
 							agent.SetTempDontMove(false);
 							agent.SetTempRun(true, 0f);
 						}
@@ -944,13 +916,13 @@ public class FireSpewer : ObjectReal
 				}
 				if (this.timeToNextstate < 0.5f && this.gc.serverPlayer && !this.movingObject)
 				{
-					List<Collider2D> colliderList2 = this.dangerHelper.danger.colliderList;
+					List<GameObject> colliderList2 = this.dangerHelper.danger.colliderList;
 					for (int j = 0; j < colliderList2.Count; j++)
 					{
-						Collider2D collider2D2 = colliderList2[j];
-						if (collider2D2 != null && collider2D2.CompareTag("AgentSprite"))
+						GameObject gameObject2 = colliderList2[j];
+						if (gameObject2 != null && gameObject2.CompareTag("AgentSprite"))
 						{
-							Agent agent2 = collider2D2.GetComponent<ObjectSprite>().agent;
+							Agent agent2 = gameObject2.GetComponent<ObjectSprite>().agent;
 							agent2.pathfindingAI.rePath = true;
 							if (this.MustStop(agent2))
 							{
@@ -1014,13 +986,13 @@ public class FireSpewer : ObjectReal
 						this.timeSinceLastPathChange = 0.2f;
 						if (this.dangerHelper != null)
 						{
-							List<Collider2D> colliderList3 = this.dangerHelper.danger.colliderList;
+							List<GameObject> colliderList3 = this.dangerHelper.danger.colliderList;
 							for (int k = 0; k < colliderList3.Count; k++)
 							{
-								Collider2D collider2D3 = colliderList3[k];
-								if (collider2D3 != null && collider2D3.CompareTag("AgentSprite"))
+								GameObject gameObject3 = colliderList3[k];
+								if (gameObject3 != null && gameObject3.CompareTag("AgentSprite"))
 								{
-									Agent agent3 = collider2D3.GetComponent<ObjectSprite>().agent;
+									Agent agent3 = gameObject3.GetComponent<ObjectSprite>().agent;
 									if (this.MustStop(agent3))
 									{
 										agent3.SetTempDontMove(true);
@@ -1065,7 +1037,7 @@ public class FireSpewer : ObjectReal
 									if (base.direction == "N")
 									{
 										vector -= Vector2.right;
-										if (this.tr.position.x < this.westLimit)
+										if (this.tr.position.x < this.limit2)
 										{
 											this.MyCollision(null);
 										}
@@ -1073,7 +1045,7 @@ public class FireSpewer : ObjectReal
 									else
 									{
 										vector += Vector2.right;
-										if (this.tr.position.x < this.westLimit)
+										if (this.tr.position.x < this.limit2)
 										{
 											this.MyCollision(null);
 										}
@@ -1083,7 +1055,7 @@ public class FireSpewer : ObjectReal
 							else if (base.direction == "N")
 							{
 								vector += Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
+								if (this.tr.position.x > this.limit1)
 								{
 									this.MyCollision(null);
 								}
@@ -1091,7 +1063,7 @@ public class FireSpewer : ObjectReal
 							else
 							{
 								vector -= Vector2.right;
-								if (this.tr.position.x > this.eastLimit)
+								if (this.tr.position.x > this.limit1)
 								{
 									this.MyCollision(null);
 								}
@@ -1100,7 +1072,7 @@ public class FireSpewer : ObjectReal
 						else if (base.direction == "W")
 						{
 							vector -= Vector2.right;
-							if (this.tr.position.y < this.southLimit)
+							if (this.tr.position.y < this.limit2)
 							{
 								this.MyCollision(null);
 							}
@@ -1108,7 +1080,7 @@ public class FireSpewer : ObjectReal
 						else
 						{
 							vector += Vector2.right;
-							if (this.tr.position.y < this.southLimit)
+							if (this.tr.position.y < this.limit2)
 							{
 								this.MyCollision(null);
 							}
@@ -1117,7 +1089,7 @@ public class FireSpewer : ObjectReal
 					else if (base.direction == "W")
 					{
 						vector += Vector2.right;
-						if (this.tr.position.y > this.northLimit)
+						if (this.tr.position.y > this.limit1)
 						{
 							this.MyCollision(null);
 						}
@@ -1125,7 +1097,7 @@ public class FireSpewer : ObjectReal
 					else
 					{
 						vector -= Vector2.right;
-						if (this.tr.position.y > this.northLimit)
+						if (this.tr.position.y > this.limit1)
 						{
 							this.MyCollision(null);
 						}

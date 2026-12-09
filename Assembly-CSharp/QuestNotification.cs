@@ -79,6 +79,8 @@ public class QuestNotification : MonoBehaviour
 
 	public CanvasGroup canvasGroup;
 
+	public bool mustInvalidateSave;
+
 	public Vector3 myTextPosition;
 
 	public Vector3 myText2Position;
@@ -903,7 +905,14 @@ public class QuestNotification : MonoBehaviour
 				if (this.gc.playerAgent.suicided)
 				{
 					this.gc.sessionData.continues = 3;
-					this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+					if (!this.gc.consoleVersion)
+					{
+						this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+					}
+					else
+					{
+						this.mustInvalidateSave = true;
+					}
 				}
 				else
 				{
@@ -917,14 +926,25 @@ public class QuestNotification : MonoBehaviour
 					if (this.continues <= 0)
 					{
 						this.gc.sessionData.continues = 3;
-						this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+						if (!this.gc.consoleVersion)
+						{
+							this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+						}
+						else
+						{
+							this.mustInvalidateSave = true;
+						}
 					}
 				}
 				this.setContinues = this.continues;
 			}
-			else
+			else if (!this.gc.consoleVersion)
 			{
 				this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+			}
+			else
+			{
+				this.mustInvalidateSave = true;
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.serverPlayer)
 			{
@@ -1375,6 +1395,11 @@ public class QuestNotification : MonoBehaviour
 		}
 		while (this.gc.mainGUI.interfaceAnimPlaying);
 		this.deathAnimationComplete = true;
+		if (this.mustInvalidateSave)
+		{
+			this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+			this.mustInvalidateSave = false;
+		}
 		yield break;
 	}
 

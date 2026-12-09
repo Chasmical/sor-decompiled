@@ -7,6 +7,8 @@ public class AgentMouseBox : MonoBehaviour
 
 	public Transform tr;
 
+	public Transform parentTr;
+
 	public BoxCollider2D mouseBoxCollider;
 
 	public Agent agent;
@@ -14,21 +16,22 @@ public class AgentMouseBox : MonoBehaviour
 	private void Awake()
 	{
 		this.tr = base.transform;
+		this.parentTr = this.tr.parent;
 		this.mouseBoxCollider = base.GetComponent<BoxCollider2D>();
 	}
 
 	private void Start()
 	{
-		this.agent = base.transform.parent.GetComponent<Agent>();
+		this.agent = base.transform.parent.transform.parent.GetComponent<Agent>();
 		this.objectSprite = this.agent.objectSprite;
-		this.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y, -9.5f);
+		this.parentTr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y, -9.5f);
 		if (this.agent.name == "Playerr2" && GameController.gameController.debugMode)
 		{
-			this.tr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y, -10.5f);
+			this.parentTr.position = new Vector3(this.agent.tr.position.x, this.agent.tr.position.y, -10.5f);
 		}
 		if (this.agent.gc.consoleVersion)
 		{
-			base.gameObject.SetActive(false);
+			this.parentTr.gameObject.SetActive(false);
 		}
 	}
 

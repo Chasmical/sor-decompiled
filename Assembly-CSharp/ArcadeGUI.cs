@@ -422,9 +422,12 @@ public class ArcadeGUI : MonoBehaviour
 			this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
 		}
 		this.agent.EnableColliderIfPossible();
-		this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agent.EnableHitboxes(true);
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
-		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
+		if (!this.gc.consoleVersion)
+		{
+			this.agent.EnableMouseboxes(true);
+		}
 		this.agent.disappeared = false;
 		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.shadowGO.SetActive(true);

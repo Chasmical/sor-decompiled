@@ -31,11 +31,11 @@ public class EventTriggerFloor : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
@@ -55,11 +55,11 @@ public class EventTriggerFloor : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[1];
+			return this.ora.objectInt2;
 		}
 		set
 		{
-			this.ora.intList[1] = value;
+			this.ora.objectInt2 = value;
 		}
 	}
 

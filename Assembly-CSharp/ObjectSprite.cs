@@ -157,6 +157,8 @@ public class ObjectSprite : MonoBehaviour
 
 	public bool isItem;
 
+	private bool awoken;
+
 	public bool agentColorDirtyInitial;
 
 	private string cursorObjectRealRealName = string.Empty;
@@ -228,19 +230,22 @@ public class ObjectSprite : MonoBehaviour
 		this.agentColorDirtyInitial = false;
 	}
 
-	private void Awake()
+	public void Awake()
 	{
-		this.gc = GameController.gameController;
-		this.mainGUI = GameController.gameController.mainGUI;
-		this.worldSpaceGUI = GameController.gameController.worldSpaceGUI;
-		this.go = base.gameObject;
-		this.tr = base.transform;
-		this.rb = base.GetComponent<Rigidbody2D>();
-		this.meshRenderer = base.GetComponent<MeshRenderer>();
-		this.playFieldObject = this.tr.parent.GetComponent<PlayfieldObject>();
-		if (this.playFieldObject == null)
+		if (!this.awoken)
 		{
-			this.playFieldObject = this.tr.parent.transform.parent.GetComponent<PlayfieldObject>();
+			this.gc = GameController.gameController;
+			this.mainGUI = GameController.gameController.mainGUI;
+			this.worldSpaceGUI = GameController.gameController.worldSpaceGUI;
+			this.go = base.gameObject;
+			this.tr = base.transform;
+			this.rb = base.GetComponent<Rigidbody2D>();
+			this.meshRenderer = base.GetComponent<MeshRenderer>();
+			this.playFieldObject = this.tr.parent.GetComponent<PlayfieldObject>();
+			if (this.playFieldObject == null)
+			{
+				this.playFieldObject = this.tr.parent.transform.parent.GetComponent<PlayfieldObject>();
+			}
 		}
 		if (!this.go.activeSelf)
 		{
@@ -279,16 +284,22 @@ public class ObjectSprite : MonoBehaviour
 		}
 		if (base.CompareTag("ItemImage"))
 		{
-			this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
-			this.objectRenderer = this.spr.GetComponent<Renderer>();
-			this.sprGo = this.spr.gameObject;
-			this.sprTr = this.spr.transform;
+			if (!this.awoken)
+			{
+				this.spr = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+				this.objectRenderer = this.spr.GetComponent<Renderer>();
+				this.sprGo = this.spr.gameObject;
+				this.sprTr = this.spr.transform;
+			}
 			if (this.tr.Find("Highlight"))
 			{
-				this.sprH = this.tr.Find("Highlight").GetComponent<tk2dSprite>();
-				this.objectRendererH = this.sprH.GetComponent<Renderer>();
-				this.sprGoH = this.sprH.gameObject;
-				this.sprTrH = this.sprH.transform;
+				if (!this.awoken)
+				{
+					this.sprH = this.tr.Find("Highlight").GetComponent<tk2dSprite>();
+					this.objectRendererH = this.sprH.GetComponent<Renderer>();
+					this.sprGoH = this.sprH.gameObject;
+					this.sprTrH = this.sprH.transform;
+				}
 				this.sprGoH.SetActive(true);
 				this.sprH.color = ObjectSprite.clearColor;
 			}
@@ -326,7 +337,7 @@ public class ObjectSprite : MonoBehaviour
 				this.objectMouseBox.gameObject.SetActive(true);
 			}
 		}
-		else
+		else if (!this.awoken)
 		{
 			this.spr = base.GetComponent<tk2dSprite>();
 			if (this.spr != null)
@@ -336,11 +347,14 @@ public class ObjectSprite : MonoBehaviour
 		}
 		if (base.CompareTag("ObjectRealSprite"))
 		{
-			this.objectReal = this.tr.parent.GetComponent<ObjectReal>();
-			this.objectHitbox = base.GetComponent<BoxCollider2D>();
-			if (this.objectReal == null && this.tr.parent.transform.parent != null)
+			if (!this.awoken)
 			{
-				this.objectReal = this.tr.parent.transform.parent.GetComponent<ObjectReal>();
+				this.objectReal = this.tr.parent.GetComponent<ObjectReal>();
+				this.objectHitbox = base.GetComponent<BoxCollider2D>();
+				if (this.objectReal == null && this.tr.parent.transform.parent != null)
+				{
+					this.objectReal = this.tr.parent.transform.parent.GetComponent<ObjectReal>();
+				}
 			}
 			this.isObject = true;
 			this.sprH.SetSprite(this.spr.GetSpriteIdByName("Clear"));
@@ -348,26 +362,36 @@ public class ObjectSprite : MonoBehaviour
 		}
 		else if (base.CompareTag("AgentSprite"))
 		{
-			this.agent = this.tr.parent.transform.parent.GetComponent<Agent>();
-			this.agentHitbox = base.GetComponent<AgentHitbox>();
+			if (!this.awoken)
+			{
+				this.agent = this.tr.parent.transform.parent.GetComponent<Agent>();
+				this.agentHitbox = base.GetComponent<AgentHitbox>();
+			}
 			this.isAgent = true;
 			base.StartCoroutine(this.AgentColorDirtyInitial());
 		}
 		else if (base.CompareTag("ItemImage"))
 		{
-			this.item = this.tr.parent.GetComponent<Item>();
-			this.itemHitbox = base.GetComponent<CircleCollider2D>();
+			if (!this.awoken)
+			{
+				this.item = this.tr.parent.GetComponent<Item>();
+				this.itemHitbox = base.GetComponent<CircleCollider2D>();
+			}
 			this.isItem = true;
 		}
-		this.playerText = this.gc.nameDB.GetName("PlayerMarker", "Interface");
-		this.player1Text = this.gc.nameDB.GetName("PlayerMarker1", "Interface");
-		this.player2Text = this.gc.nameDB.GetName("PlayerMarker2", "Interface");
-		this.player3Text = this.gc.nameDB.GetName("PlayerMarker3", "Interface");
-		this.player4Text = this.gc.nameDB.GetName("PlayerMarker4", "Interface");
-		if (base.name.Contains("ExtraSprite"))
+		if (!this.awoken)
 		{
-			this.extraSprite = true;
+			this.playerText = this.gc.nameDB.GetName("PlayerMarker", "Interface");
+			this.player1Text = this.gc.nameDB.GetName("PlayerMarker1", "Interface");
+			this.player2Text = this.gc.nameDB.GetName("PlayerMarker2", "Interface");
+			this.player3Text = this.gc.nameDB.GetName("PlayerMarker3", "Interface");
+			this.player4Text = this.gc.nameDB.GetName("PlayerMarker4", "Interface");
+			if (base.name.Contains("ExtraSprite"))
+			{
+				this.extraSprite = true;
+			}
 		}
+		this.awoken = true;
 	}
 
 	private void Start()
@@ -1086,12 +1110,15 @@ public class ObjectSprite : MonoBehaviour
 		List<Renderer> agentSpriteRendererListH = this.agentHitbox.agentSpriteRendererListH;
 		if (!this.agentColorDirty && this.gc.loadCompleteReally && this.didSetRendererOffInitial)
 		{
+			if (agentSpriteRendererListH.Count > 0)
+			{
+			}
 			for (int i = 0; i < agentSpriteRendererListH.Count; i++)
 			{
 				agentSpriteRendererListH[i].enabled = false;
 				this.agentHitbox.agentSpriteRendererList[i].sharedMaterial = this.agentHitbox.offMaterials[i];
-				this.curShader[agentNum] = "Off";
 			}
+			this.curShader[agentNum] = "Off";
 		}
 		else
 		{
@@ -1106,6 +1133,9 @@ public class ObjectSprite : MonoBehaviour
 			}
 			List<tk2dSprite> agentSpriteList = this.agentHitbox.agentSpriteList;
 			List<Renderer> agentSpriteRendererList = this.agentHitbox.agentSpriteRendererList;
+			if (agentSpriteRendererListH.Count > 0)
+			{
+			}
 			for (int j = 0; j < agentSpriteList.Count; j++)
 			{
 				tk2dSprite tk2dSprite = agentSpriteList[j];
@@ -1132,7 +1162,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "Arm1":
 						if (!this.agent.gun.meshRenderer.enabled || j > 11)
 						{
@@ -1142,7 +1172,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "Arm2":
 						if (this.agent.hasSpecialAbilityArm2)
 						{
@@ -1156,17 +1186,17 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "Hair":
 						tk2dSprite.color = this.agentHitbox.hairColor;
 						if (this.agent.zombified && (this.agent.agentOriginalName == "Gorilla" || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0)))
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "FacialHair":
 						tk2dSprite.color = this.agentHitbox.facialHairColor;
-						goto IL_056B;
+						goto IL_05A7;
 					case "Body":
 						if (this.agent.shirtless)
 						{
@@ -1176,7 +1206,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.bodyColor;
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "Leg1":
 						if (this.agent.pantsless)
 						{
@@ -1186,7 +1216,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "Leg2":
 						if (this.agent.pantsless)
 						{
@@ -1196,7 +1226,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					case "Eyes":
 						if (this.agent.usesNewHead)
 						{
@@ -1206,11 +1236,11 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.eyesColor;
 						}
-						goto IL_056B;
+						goto IL_05A7;
 					}
 					tk2dSprite.color = this.playFieldObject.gc.normalColor;
 				}
-				IL_056B:
+				IL_05A7:
 				agentSpriteRendererListH[j].enabled = false;
 				this.agentHitbox.agentSpriteRendererList[j].sharedMaterial = this.agentHitbox.offMaterials[j];
 				this.curShader[agentNum] = "Off";
@@ -2015,17 +2045,10 @@ public class ObjectSprite : MonoBehaviour
 				this.flashTime -= Time.deltaTime * (1f / Time.timeScale);
 				if (this.flashTime < 0f)
 				{
-					if (this.curHighlight[0] != "Normal" && this.curHighlight[1] != "Normal" && this.curHighlight[2] != "Normal" && this.curHighlight[3] != "Normal")
+					this.SetRenderer("Off");
+					if (this.frozen)
 					{
-						this.SetRenderer("Off");
-						if (this.frozen)
-						{
-							this.agentColorDirty = true;
-						}
-					}
-					else if (this.agent != null && this.agent.hasGettingBitByAgent)
-					{
-						this.SetRenderer("Off");
+						this.agentColorDirty = true;
 					}
 				}
 				else

@@ -207,6 +207,7 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("Desk", this.objectPrefabList[108]);
 		this.objectPrefabDic.Add("Podium", this.objectPrefabList[109]);
 		this.objectPrefabDic.Add("AmbientObject", this.objectPrefabList[110]);
+		this.objectPrefabDic.Add("LightObject", this.objectPrefabList[111]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);

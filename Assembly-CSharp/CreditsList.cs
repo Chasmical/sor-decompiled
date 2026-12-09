@@ -163,7 +163,11 @@ public class CreditsList : MonoBehaviour
 		text += "\nJason Jorgenson";
 		text += "\nRyan Meyer";
 		text += "\nThomas O'Connor";
-		if (this.gc.sessionDataBig.gameLanguage == "english")
+		bool flag = false;
+		if (this.gc.consoleVersion)
+		{
+		}
+		if (!this.gc.consoleVersion || this.gc.sessionDataBig.gameLanguage == "english" || flag)
 		{
 			text = text + "\n\n\n<color=lime>- " + this.gc.nameDB.GetName("SpecialThanks", "Interface") + " -</color>";
 			text += "\n\nLauren, my muse";

@@ -497,7 +497,11 @@ public class AgentHitbox : MonoBehaviour
 	public void RevertAllVars()
 	{
 		base.gameObject.SetActive(true);
-		this.agent.agentMouseBox.gameObject.SetActive(true);
+		if (!this.gc.consoleVersion)
+		{
+			this.agent.agentMouseBoxNormal.gameObject.SetActive(true);
+			this.agent.agentMouseBoxDead.gameObject.SetActive(false);
+		}
 		this.shadowGO.SetActive(true);
 		this.eyes.gameObject.SetActive(true);
 		this.head.gameObject.SetActive(true);
@@ -1149,7 +1153,7 @@ public class AgentHitbox : MonoBehaviour
 		if (this.agent.objectAgent)
 		{
 			base.gameObject.SetActive(false);
-			this.agent.agentMouseBox.gameObject.SetActive(false);
+			this.agent.agentMouseBoxTr.gameObject.SetActive(false);
 			this.shadowGO.SetActive(false);
 		}
 		if (this.agent.hologram)
@@ -1850,22 +1854,24 @@ public class AgentHitbox : MonoBehaviour
 				{
 					if (myHitboxType == "Dead")
 					{
-						this.agent.agentHitbox.size = new Vector2(0.4f, 0.4f);
-						this.agent.agentHitbox.offset = new Vector2(0f, -0.3f);
-						this.agent.agentMouseBox.mouseBoxCollider.size = new Vector2(0.7f, 0.5f);
-						this.agent.agentMouseBox.mouseBoxCollider.offset = new Vector2(0f, -0.24f);
-						this.agent.agentItemCollider.size = this.agent.agentHitbox.size;
-						this.agent.agentItemCollider.offset = this.agent.agentHitbox.offset;
+						this.agent.agentColliderNormalGo.SetActive(false);
+						this.agent.agentColliderDeadGo.SetActive(true);
+						if (!this.gc.consoleVersion)
+						{
+							this.agent.agentMouseBoxNormal.gameObject.SetActive(false);
+							this.agent.agentMouseBoxDead.gameObject.SetActive(true);
+						}
 					}
 				}
 				else
 				{
-					this.agent.agentHitbox.size = new Vector2(0.4f, 0.4f);
-					this.agent.agentHitbox.offset = Vector2.zero;
-					this.agent.agentMouseBox.mouseBoxCollider.size = new Vector2(0.44f, 0.72f);
-					this.agent.agentMouseBox.mouseBoxCollider.offset = new Vector2(0f, 0.02f);
-					this.agent.agentItemCollider.size = this.agent.agentHitbox.size;
-					this.agent.agentItemCollider.offset = this.agent.agentHitbox.offset;
+					this.agent.agentColliderNormalGo.SetActive(true);
+					this.agent.agentColliderDeadGo.SetActive(false);
+					if (!this.gc.consoleVersion)
+					{
+						this.agent.agentMouseBoxNormal.gameObject.SetActive(true);
+						this.agent.agentMouseBoxDead.gameObject.SetActive(false);
+					}
 				}
 			}
 			this.hitBoxType = myHitboxType;
@@ -3247,6 +3253,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (hitObject.CompareTag("AgentSprite"))
 		{
+			hitObject = hitObject.GetComponent<AgentColliderBox>().objectSprite.go;
 			if (!this.objectList.Contains(hitObject) && this.gc.loadComplete && !this.gc.cinematic)
 			{
 				if (this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0 && !fromClient)
@@ -3417,12 +3424,17 @@ public class AgentHitbox : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
+		this.TriggerStay(other);
+	}
+
+	public void TriggerStay(Collider2D other)
+	{
 		if (other.CompareTag("AgentSprite"))
 		{
 			this.agent.movement.ContinueBumping();
 			if (this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
 			{
-				Agent agent = other.GetComponent<ObjectSprite>().agent;
+				Agent agent = other.GetComponent<AgentColliderBox>().objectSprite.agent;
 				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.oma.hidden && !this.agent.oma.hidden && !agent.sleeping && !this.agent.sleeping && agent.oma.sittingDir == 0 && this.agent.oma.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && !this.agent.cantBump && !agent.cantBump && this.agent.brain.active && agent.brain.active && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 				{
 					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)

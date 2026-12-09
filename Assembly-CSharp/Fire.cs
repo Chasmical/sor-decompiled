@@ -608,7 +608,6 @@ public class Fire : PlayfieldObject
 					this.tileInfo.DestroyWallTileAtPosition(this.burningObject.transform.position.x, this.burningObject.transform.position.y, true, this.agent, true);
 					this.gc.audioHandler.Play(this, "WallDestroyOnClients");
 					this.burningObject.gameObject.layer = 1;
-					this.burningObject.GetComponent<GraphUpdateScene>().Apply();
 					this.gc.spawnerMain.SpawnNoise(this.burningObject.transform.position, 1f, null, null, this.agent);
 					if (this.agent != null)
 					{

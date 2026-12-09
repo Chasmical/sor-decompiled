@@ -478,19 +478,26 @@ public class ObjectInfo : MonoBehaviour
 			this.myText.text = this.objectReal.objectRealRealName;
 		}
 		this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y - 0.72f + this.curPosY, -8f);
-		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
+		if (this.tr.localScale.x != this.curScale)
+		{
+			this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
+		}
 		float num = this.myTextRect.rect.width;
-		if (this.myTextRect2.rect.width > this.myTextRect.rect.width && (flag || flag2 || flag3))
+		float num2 = num;
+		float width = this.myTextRect2.rect.width;
+		float width2 = this.myTextRect3.rect.width;
+		float width3 = this.myTextRect4.rect.width;
+		if (width > num2 && (flag || flag2 || flag3))
 		{
-			num = this.myTextRect2.rect.width;
+			num = width;
 		}
-		if (this.myTextRect3.rect.width > this.myTextRect.rect.width && this.myTextRect3.rect.width > this.myTextRect2.rect.width && (flag2 || flag3))
+		if (width2 > num2 && width2 > width && (flag2 || flag3))
 		{
-			num = this.myTextRect3.rect.width;
+			num = width2;
 		}
-		if (this.myTextRect4.rect.width > this.myTextRect.rect.width && this.myTextRect4.rect.width > this.myTextRect2.rect.width && this.myTextRect4.rect.width > this.myTextRect3.rect.width && flag3)
+		if (width3 > num2 && width3 > width && width3 > width2 && flag3)
 		{
-			num = this.myTextRect4.rect.width;
+			num = width3;
 		}
 		this.myBackgroundRect.sizeDelta = new Vector2(num * 0.5f + 30f, this.myBackgroundRect.sizeDelta.y);
 		if (this.otherAgent != null && ((this.otherAgent.dead && !this.otherAgent.resurrect) || this.otherAgent.invisible || this.otherAgent.rogueVisionInvisible))

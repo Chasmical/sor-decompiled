@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 [Serializable]
 public class GoalInteract : Goal
@@ -20,6 +21,11 @@ public class GoalInteract : Goal
 	{
 		base.Process();
 		this.agent.movement.RotateToObject(this.interactingAgent.go);
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.interactingAgent.localPlayer && Vector2.Distance(this.agent.tr.position, this.interactingAgent.tr.position) > 2.2f)
+		{
+			this.interactingAgent.objectMult.CallRpcStopInteract();
+			this.agent.StopInteraction();
+		}
 	}
 
 	public override void Terminate()

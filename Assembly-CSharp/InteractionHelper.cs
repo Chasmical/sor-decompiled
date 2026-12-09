@@ -91,6 +91,10 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return;
 		}
+		if (myObject.CompareTag("AgentSprite"))
+		{
+			myObject = myObject.GetComponent<AgentColliderBox>().objectSprite.go;
+		}
 		for (int i = 0; i < this.TriggerList.Count; i++)
 		{
 			if (this.TriggerList[i] == myObject)
@@ -103,7 +107,7 @@ public class InteractionHelper : MonoBehaviour
 			bool flag = true;
 			if (myObject.CompareTag("AgentSprite"))
 			{
-				if (this.tr.parent.gameObject == myObject.transform.parent.transform.parent.gameObject)
+				if (this.tr.parent.gameObject == myObject.GetComponent<ObjectSprite>().agent.go)
 				{
 					flag = false;
 				}
@@ -197,7 +201,7 @@ public class InteractionHelper : MonoBehaviour
 								}
 								else
 								{
-									agent = gameObject.transform.parent.transform.parent.GetComponent<Agent>();
+									agent = gameObject.GetComponent<ObjectSprite>().agent;
 								}
 								if (agent.isPlayer != 0 && !agent.ghost)
 								{
@@ -329,32 +333,6 @@ public class InteractionHelper : MonoBehaviour
 								}
 								if (!this.agent.inventory.hasEmptySlotForItem(component.invItem))
 								{
-									if (this.gc.consoleVersion)
-									{
-										if (this.closestObject != null)
-										{
-											try
-											{
-												Debug.Log(string.Concat(new object[]
-												{
-													"InteractionHelper Test 3: ",
-													this.closestItem,
-													" - ",
-													this.closestObject.GetComponent<ObjectSprite>().playFieldObject,
-													" - ",
-													flag
-												}));
-											}
-											catch
-											{
-												Debug.Log("UG");
-											}
-										}
-										else
-										{
-											Debug.Log(string.Concat(new object[] { "InteractionHelper Test 4: ", this.closestItem, " - ", this.closestObject, " - ", flag }));
-										}
-									}
 									if (this.closestItem != null || flag)
 									{
 										flag5 = false;
@@ -433,19 +411,19 @@ public class InteractionHelper : MonoBehaviour
 						{
 							try
 							{
-								Agent component3;
+								Agent agent2;
 								if (this.interactionAgent != null)
 								{
-									component3 = this.interactionAgent;
+									agent2 = this.interactionAgent;
 								}
 								else
 								{
-									component3 = gameObject2.transform.parent.transform.parent.GetComponent<Agent>();
+									agent2 = gameObject2.GetComponent<ObjectSprite>().agent;
 								}
-								if (component3.brain.Goals.Count > 0)
+								if (agent2.brain.Goals.Count > 0)
 								{
-									relStatus relCode = component3.relationships.GetRelCode(this.agent);
-									if (component3.dead || (component3.mostRecentGoalCode == goalType.Battle && component3.questGiverQuest == null) || (component3.mostRecentGoalCode == goalType.Flee && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.FleeDanger && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && component3.isPlayer == 0)) || (component3.canWarn != null && !component3.gangLeader && !component3.copBot) || component3.frozen || component3.listeningToAgentsJoke != null || component3.isOperating || component3.disappeared || component3.oma.hidden || component3.challengedToFight != 0)
+									relStatus relCode = agent2.relationships.GetRelCode(this.agent);
+									if (agent2.dead || (agent2.mostRecentGoalCode == goalType.Battle && agent2.questGiverQuest == null) || (agent2.mostRecentGoalCode == goalType.Flee && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.FleeDanger && agent2.questGiverQuest == null && relCode != relStatus.Aligned) || (agent2.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && agent2.isPlayer == 0)) || (agent2.canWarn != null && !agent2.gangLeader && !agent2.copBot) || agent2.frozen || agent2.listeningToAgentsJoke != null || agent2.isOperating || agent2.disappeared || agent2.oma.hidden || agent2.challengedToFight != 0)
 									{
 										flag7 = false;
 									}
@@ -483,7 +461,7 @@ public class InteractionHelper : MonoBehaviour
 								}
 								if (playfieldObject == null)
 								{
-									playfieldObject = gameObject2.transform.parent.transform.parent.GetComponent<PlayfieldObject>();
+									playfieldObject = gameObject2.GetComponent<ObjectSprite>().playFieldObject;
 								}
 							}
 							catch
@@ -506,22 +484,22 @@ public class InteractionHelper : MonoBehaviour
 							{
 								if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode)
 								{
-									Agent agent2 = null;
+									Agent agent3 = null;
 									if (this.interactionAgent != null)
 									{
-										agent2 = this.interactionAgent;
+										agent3 = this.interactionAgent;
 									}
 									else
 									{
 										try
 										{
-											agent2 = gameObject2.transform.parent.transform.parent.GetComponent<Agent>();
+											agent3 = gameObject2.GetComponent<ObjectSprite>().agent;
 										}
 										catch
 										{
 										}
 									}
-									if (agent2 != null && agent2.isPlayer > 0 && !agent2.ghost)
+									if (agent3 != null && agent3.isPlayer > 0 && !agent3.ghost)
 									{
 										flag8 = false;
 									}
@@ -570,7 +548,7 @@ public class InteractionHelper : MonoBehaviour
 								}
 								if (playfieldObject2 == null)
 								{
-									playfieldObject2 = gameObject2.transform.parent.transform.parent.GetComponent<PlayfieldObject>();
+									playfieldObject2 = gameObject2.GetComponent<ObjectSprite>().playFieldObject;
 								}
 								if (playfieldObject2.interactable)
 								{
@@ -624,7 +602,12 @@ public class InteractionHelper : MonoBehaviour
 
 	private void OnTriggerExit2D(Collider2D other)
 	{
-		this.ExitRange(other.gameObject);
+		GameObject gameObject = other.gameObject;
+		if (other.gameObject.CompareTag("AgentSprite"))
+		{
+			gameObject = other.GetComponent<AgentColliderBox>().objectSprite.go;
+		}
+		this.ExitRange(gameObject);
 		if (!this.agent.disappeared && this.go.activeSelf && !this.agent.revertingAgent)
 		{
 			base.StartCoroutine(this.RefreshMe());
@@ -684,8 +667,8 @@ public class InteractionHelper : MonoBehaviour
 			}
 			else if (this.interactionObject.CompareTag("AgentSprite"))
 			{
-				this.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().interactingAgent = this.agent;
-				this.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+				this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.interactingAgent = this.agent;
+				this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.StopInteraction();
 			}
 		}
 	}
@@ -809,7 +792,7 @@ public class InteractionHelper : MonoBehaviour
 			}
 			else if (this.interactionObject.CompareTag("AgentSprite"))
 			{
-				this.interactionAgent = this.interactionObject.transform.parent.transform.parent.GetComponent<Agent>();
+				this.interactionAgent = this.interactionObject.GetComponent<ObjectSprite>().agent;
 			}
 		}
 		if (this.interactionObjectReal != null)
@@ -891,7 +874,7 @@ public class InteractionHelper : MonoBehaviour
 					{
 						if (this.closestObject.CompareTag("AgentSprite"))
 						{
-							if (this.closestObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().interactable)
+							if (this.closestObject.GetComponent<ObjectSprite>().playFieldObject.interactable)
 							{
 								flag3 = true;
 							}
@@ -906,8 +889,8 @@ public class InteractionHelper : MonoBehaviour
 						bool flag4 = true;
 						if (this.closestObject.CompareTag("AgentSprite"))
 						{
-							Agent component2 = this.closestObject.transform.parent.transform.parent.GetComponent<Agent>();
-							flag4 = this.CanInteractWithAgent(component2);
+							Agent agent = this.closestObject.GetComponent<ObjectSprite>().agent;
+							flag4 = this.CanInteractWithAgent(agent);
 						}
 						else if (this.closestObject.CompareTag("ObjectRealSprite"))
 						{
@@ -960,7 +943,7 @@ public class InteractionHelper : MonoBehaviour
 							{
 								if (this.interactionObject.CompareTag("AgentSprite"))
 								{
-									this.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+									this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.StopInteraction();
 								}
 								else
 								{
@@ -976,7 +959,7 @@ public class InteractionHelper : MonoBehaviour
 							PlayfieldObject playfieldObject;
 							if (this.closestObject.CompareTag("AgentSprite"))
 							{
-								playfieldObject = this.closestObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>();
+								playfieldObject = this.closestObject.GetComponent<ObjectSprite>().playFieldObject;
 							}
 							else
 							{
@@ -1042,7 +1025,7 @@ public class InteractionHelper : MonoBehaviour
 			{
 				if (this.interactionObject.CompareTag("AgentSprite"))
 				{
-					this.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+					this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.StopInteraction();
 				}
 				else
 				{
@@ -1053,7 +1036,7 @@ public class InteractionHelper : MonoBehaviour
 			{
 				if (this.interactionObject.CompareTag("AgentSprite"))
 				{
-					this.interactionObject.transform.parent.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+					this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.StopInteraction();
 				}
 				else
 				{

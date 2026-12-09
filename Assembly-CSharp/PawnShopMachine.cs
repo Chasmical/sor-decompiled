@@ -9,23 +9,23 @@ public class PawnShopMachine : ObjectReal
 	{
 		get
 		{
-			return this.ora.intList[0];
+			return this.ora.objectInt1;
 		}
 		set
 		{
-			this.ora.intList[0] = value;
+			this.ora.objectInt1 = value;
 		}
 	}
 
-	public int moneyEarned
+	public float moneyEarned
 	{
 		get
 		{
-			return this.ora.intList[1];
+			return this.ora.objectFloat1;
 		}
 		set
 		{
-			this.ora.intList[1] = value;
+			this.ora.NetworkobjectFloat1 = value;
 		}
 	}
 
@@ -50,7 +50,7 @@ public class PawnShopMachine : ObjectReal
 	{
 		base.RevertAllVars();
 		this.hacked = 0;
-		this.moneyEarned = 0;
+		this.moneyEarned = 0f;
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -79,7 +79,7 @@ public class PawnShopMachine : ObjectReal
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			if (this.moneyEarned >= this.moneyLimit)
+			if (this.moneyEarned >= (float)this.moneyLimit)
 			{
 				this.interactingAgent.SayDialogue("PawnShopMachineOut");
 				this.gc.audioHandler.Play(this, "CantDo");
@@ -156,7 +156,7 @@ public class PawnShopMachine : ObjectReal
 			{
 				if (myAction == "IncreaseItemsBought")
 				{
-					this.moneyEarned += (int)extraFloat;
+					this.moneyEarned += extraFloat;
 				}
 			}
 			else
@@ -198,7 +198,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (combineType == "Combine")
 			{
-				if (this.moneyEarned >= this.moneyLimit)
+				if (this.moneyEarned >= (float)this.moneyLimit)
 				{
 					this.interactingAgent.SayDialogue("PawnShopMachineOut");
 					this.gc.audioHandler.Play(this, "CantDo");
@@ -232,7 +232,7 @@ public class PawnShopMachine : ObjectReal
 						this.gc.audioHandler.Play(this.interactingAgent, "BuyItem");
 						this.interactingAgent.SayDialogue("PawnShopMachineItem");
 						base.PlayAnim("MachineOperate", this.interactingAgent);
-						this.moneyEarned += num;
+						this.moneyEarned += (float)num;
 						if (!this.gc.serverPlayer)
 						{
 							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseMoneyEarned", (float)num);
