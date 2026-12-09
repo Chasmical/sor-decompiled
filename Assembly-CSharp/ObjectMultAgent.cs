@@ -1978,7 +1978,7 @@ public class ObjectMultAgent : ObjectMult
 	{
 		get
 		{
-			if (this.agent.localPlayer && !this.gc.serverPlayer)
+			if ((this.agent.localPlayer || this.agent.diedOnClient) && !this.gc.serverPlayer)
 			{
 				return this._dead;
 			}
@@ -1987,7 +1987,7 @@ public class ObjectMultAgent : ObjectMult
 		}
 		set
 		{
-			if (!this.agent.localPlayer || this.gc.serverPlayer)
+			if ((!this.agent.localPlayer && !this.agent.diedOnClient) || this.gc.serverPlayer)
 			{
 				base.NetworkboolsPack = Convert.ToUInt32((this.boolsPack & 4294963199U) | (Convert.ToUInt32(value) << 12));
 			}

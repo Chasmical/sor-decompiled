@@ -186,6 +186,30 @@ public class FeedbackForm : MonoBehaviour
 		yield break;
 	}
 
+	public void TextChangedName()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.feedbackName.text = this.gc.linuxFixString(this.feedbackName.text);
+		}
+	}
+
+	public void TextChangedEmail()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.feedbackEmail.text = this.gc.linuxFixString(this.feedbackEmail.text);
+		}
+	}
+
+	public void TextChangedBody()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.feedbackText.text = this.gc.linuxFixString(this.feedbackText.text);
+		}
+	}
+
 	private void updateStatus()
 	{
 		switch (this.uploadReturn)

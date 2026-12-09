@@ -348,7 +348,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("SettingsButton", "Interface");
 		}
-		else if (base.name == "ReadThisButton")
+		else if (base.name == "ReadThisButton" && !this.gc.freeVersion)
 		{
 			this.myText.text = this.gc.nameDB.GetName("GameCredits", "Interface");
 		}

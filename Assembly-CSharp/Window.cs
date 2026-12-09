@@ -393,6 +393,7 @@ public class Window : ObjectReal
 			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
 		}
 		float num = 15f;
+		myAgent.deathMethod = "BrokenGlass";
 		if (this.gc.challenges.Contains("LowHealth"))
 		{
 			num = 7f;

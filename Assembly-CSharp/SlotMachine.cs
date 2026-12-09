@@ -156,6 +156,7 @@ public class SlotMachine : ObjectReal
 			}
 			if (buttonText == "IncreaseSlotMachineOdds")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.IncreaseSlotMachineOdds(this.interactingAgent);
 				base.StopInteraction();
 				return;

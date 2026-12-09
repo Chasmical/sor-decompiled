@@ -4232,7 +4232,7 @@ public class CharacterCreation : MonoBehaviour
 			if (randomElement.rName == text3)
 			{
 				color3 = AgentHitbox.white;
-				if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask")
+				if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask" && randomElement.rName != "SlavemasterMask")
 				{
 					flag2 = true;
 				}
@@ -4700,11 +4700,11 @@ public class CharacterCreation : MonoBehaviour
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
-			if (!Directory.Exists(text + "/Characters/"))
+			if (!Directory.Exists(text + "/CloudData/Characters/"))
 			{
-				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/Characters/");
 			}
-			DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Characters/");
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/Characters/");
 			FileInfo[] files = directoryInfo2.GetFiles();
 			this.numButtonsLoad = (float)files.Length;
 			List<SaveCharacterData> list = new List<SaveCharacterData>();
@@ -4712,12 +4712,12 @@ public class CharacterCreation : MonoBehaviour
 			while ((float)num < this.numButtonsLoad)
 			{
 				string text2 = files[num].Name.ToString();
-				if (File.Exists(text + "/Characters/" + text2))
+				if (File.Exists(text + "/CloudData/Characters/" + text2))
 				{
 					try
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Open(text + "/Characters/" + text2, FileMode.Open);
+						FileStream fileStream = File.Open(text + "/CloudData/Characters/" + text2, FileMode.Open);
 						list.Add((SaveCharacterData)binaryFormatter.Deserialize(fileStream));
 						fileStream.Close();
 					}
@@ -4856,12 +4856,12 @@ public class CharacterCreation : MonoBehaviour
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 			}
-			if (!Directory.Exists(text + "/Characters/"))
+			if (!Directory.Exists(text + "/CloudData/Characters/"))
 			{
-				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/Characters/");
 			}
 		}
-		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Characters/");
+		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/Characters/");
 		FileInfo[] files = directoryInfo2.GetFiles();
 		this.numButtonsLoad = (float)files.Length;
 		if (this.numButtonsLoad <= this.numButtonsOnScreen)
@@ -4923,12 +4923,12 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else
 			{
-				if (File.Exists(text + "/Characters/" + buttonData2.scrollingButtonType + ".dat"))
+				if (File.Exists(text + "/CloudData/Characters/" + buttonData2.scrollingButtonType + ".dat"))
 				{
 					try
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Open(text + "/Characters/" + buttonData2.scrollingButtonType + ".dat", FileMode.Open);
+						FileStream fileStream = File.Open(text + "/CloudData/Characters/" + buttonData2.scrollingButtonType + ".dat", FileMode.Open);
 						saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 						fileStream.Close();
 					}
@@ -4956,7 +4956,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text2 = "/Characters/" + this.characterName + ".dat";
+		string text2 = "/CloudData/Characters/" + this.characterName + ".dat";
 		this.openLoadCount++;
 		ButtonData component = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(buttonNum).GetComponent<ButtonData>();
 		if (this.openLoadCount == this.buttonsDataLoad.Count)
@@ -4969,7 +4969,7 @@ public class CharacterCreation : MonoBehaviour
 			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(text + "/Characters/" + component.scrollingButtonType + ".dat", FileMode.Open);
+				FileStream fileStream = File.Open(text + "/CloudData/Characters/" + component.scrollingButtonType + ".dat", FileMode.Open);
 				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
@@ -5303,11 +5303,11 @@ public class CharacterCreation : MonoBehaviour
 				{
 					DirectoryInfo directoryInfo = Directory.CreateDirectory(text);
 				}
-				if (!Directory.Exists(text + "/Characters/"))
+				if (!Directory.Exists(text + "/CloudData/Characters/"))
 				{
-					DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/Characters/");
+					DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/CloudData/Characters/");
 				}
-				if (!Directory.Exists(text + "/Characters/"))
+				if (!Directory.Exists(text + "/CloudData/Characters/"))
 				{
 					Debug.LogError("Could not create directory");
 					this.OpenNotification("CantCreateFile");
@@ -5356,20 +5356,20 @@ public class CharacterCreation : MonoBehaviour
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream;
-				if (!File.Exists(text + "/Characters/" + this.nameChosen + ".dat"))
+				if (!File.Exists(text + "/CloudData/Characters/" + this.nameChosen + ".dat"))
 				{
 					flag = true;
-					fileStream = File.Create(text + "/Characters/" + this.nameChosen + ".dat");
+					fileStream = File.Create(text + "/CloudData/Characters/" + this.nameChosen + ".dat");
 				}
 				else
 				{
-					fileStream = File.Create(text + "/Characters/Temp.dat");
+					fileStream = File.Create(text + "/CloudData/Characters/Temp.dat");
 				}
 				binaryFormatter.Serialize(fileStream, saveCharacterData);
 				fileStream.Close();
 				if (!flag)
 				{
-					File.Replace(text + "/Characters/Temp.dat", text + "/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
+					File.Replace(text + "/CloudData/Characters/Temp.dat", text + "/CloudData/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
 					base.StartCoroutine(this.BackupCharacter(text, this.nameChosen, saveCharacterData));
 				}
 			}
@@ -5404,7 +5404,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text3 = "/Characters/" + text + ".dat";
+		string text3 = "/CloudData/Characters/" + text + ".dat";
 		if (secondTry)
 		{
 			text3 = "/BackupData/Backup" + text + "2.dat";
@@ -5432,7 +5432,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text3 = "/Characters/" + text + ".dat";
+		string text3 = "/CloudData/Characters/" + text + ".dat";
 		if (secondTry)
 		{
 			text3 = "/BackupData/Backup" + text + "2.dat";
@@ -5485,7 +5485,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text2 = "/Characters/" + characterName + ".dat";
+		string text2 = "/CloudData/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
 			text2 = "/BackupData/Backup" + characterName + "2.dat";
@@ -5522,7 +5522,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		string text2 = "/Characters/" + characterName + ".dat";
+		string text2 = "/CloudData/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
 			text2 = "/BackupData/Backup" + characterName + "2.dat";
@@ -5675,7 +5675,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
 		}
-		File.Delete(text2 + "/Characters/" + text + ".dat");
+		File.Delete(text2 + "/CloudData/Characters/" + text + ".dat");
 	}
 
 	public void ToggleDeleteMode()

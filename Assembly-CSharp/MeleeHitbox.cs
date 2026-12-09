@@ -599,7 +599,8 @@ public class MeleeHitbox : MonoBehaviour
 							{
 								invItem2.contents.Add(invItem.contents[j]);
 							}
-							this.myMelee.agent.inventory.AddItem(invItem2);
+							InvItem invItem3 = this.myMelee.agent.inventory.AddItem(invItem2);
+							invItem3.doSpill = true;
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
 						}
 						this.myMelee.agent.inventory.DontPlayPickupSounds(false);

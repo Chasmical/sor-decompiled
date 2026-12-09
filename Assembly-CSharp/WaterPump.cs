@@ -188,13 +188,13 @@ public class WaterPump : ObjectReal
 			invItem.SetupDetails(true);
 			if (this.lake != null)
 			{
-				this.lake.SpreadPoisonStart(invItem, false);
+				this.lake.SpreadPoisonStart(invItem, false, causerAgent);
 			}
 			else if (this.lakeList.Count > 0)
 			{
 				for (int i = 0; i < this.lakeList.Count; i++)
 				{
-					this.lakeList[i].SpreadPoisonStart(invItem, false);
+					this.lakeList[i].SpreadPoisonStart(invItem, false, causerAgent);
 				}
 			}
 			this.SpreadPoisonStart(invItem, false);
@@ -231,13 +231,13 @@ public class WaterPump : ObjectReal
 		{
 			if (this.lake != null)
 			{
-				this.lake.SpreadPoisonStart(this.operatingItem, false);
+				this.lake.SpreadPoisonStart(this.operatingItem, false, this.operatingAgent);
 			}
 			else if (this.lakeList.Count > 0)
 			{
 				for (int i = 0; i < this.lakeList.Count; i++)
 				{
-					this.lakeList[i].SpreadPoisonStart(this.operatingItem, false);
+					this.lakeList[i].SpreadPoisonStart(this.operatingItem, false, this.operatingAgent);
 				}
 				Danger danger = this.gc.spawnerMain.SpawnDanger(this.lakeList[0], "Water", "ChunkSize");
 				danger.tr.position = this.startingChunkReal.transform.position;

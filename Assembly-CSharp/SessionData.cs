@@ -63,6 +63,16 @@ public class SessionData : MonoBehaviour
 
 	public bool[] mutinous;
 
+	public bool[] preventsMindControl;
+
+	public bool[] preventStatusEffects;
+
+	public bool[] wontFlee;
+
+	public bool[] mustFlee;
+
+	public bool[] originalWerewolf;
+
 	public bool[] superSpecialAbility;
 
 	public bool[] feelingLucky;
@@ -295,6 +305,11 @@ public class SessionData : MonoBehaviour
 			this.upperCrusty = new bool[30];
 			this.enslavedByPlayer = new bool[30];
 			this.mutinous = new bool[30];
+			this.preventsMindControl = new bool[30];
+			this.preventStatusEffects = new bool[30];
+			this.wontFlee = new bool[30];
+			this.mustFlee = new bool[30];
+			this.originalWerewolf = new bool[30];
 			this.superSpecialAbility = new bool[30];
 			this.timeSinceLastTookDrugs = new float[30];
 			this.hardToSeeFromDistance = new float[30];
@@ -615,6 +630,17 @@ public class SessionData : MonoBehaviour
 		this.mutinous[playerNum] = agent.mutinous;
 		try
 		{
+			this.preventsMindControl[playerNum] = agent.preventsMindControl;
+			this.preventStatusEffects[playerNum] = agent.preventStatusEffects;
+			this.wontFlee[playerNum] = agent.wontFlee;
+			this.mustFlee[playerNum] = agent.mustFlee;
+			this.originalWerewolf[playerNum] = agent.originalWerewolf;
+		}
+		catch
+		{
+		}
+		try
+		{
 			this.superSpecialAbility[playerNum] = agent.oma.superSpecialAbility;
 		}
 		catch
@@ -624,6 +650,7 @@ public class SessionData : MonoBehaviour
 		this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
 		if ((agent.dead || agent.ghost || agent.health <= 0f) && (agent.isPlayer > 0 || agent.playerColor != 0) && (gameController.serverPlayer || agent.localPlayer))
 		{
+			Debug.Log(string.Concat(new object[] { "SessionData Ghost: ", agent, " - ", agent.playerColor, " - ", agent.dead, " - ", agent.ghost, " - ", agent.health }));
 			this.ghost[playerNum] = true;
 			agent.health = 0f;
 		}
@@ -1384,11 +1411,11 @@ public class SessionData : MonoBehaviour
 					{
 						if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel"))
 						{
-							invItem17.invItemCount += (int)((float)invItem17.maxAmmo * 0.45f);
+							invItem17.invItemCount += (int)((float)invItem17.maxAmmo * 0.4f);
 						}
 						else if (myAgent.statusEffects.hasTrait("ReloadWeaponsNewLevel2"))
 						{
-							invItem17.invItemCount += (int)((float)invItem17.maxAmmo * 0.7f);
+							invItem17.invItemCount += (int)((float)invItem17.maxAmmo * 0.65f);
 						}
 						if (invItem17.invItemCount > invItem17.maxAmmo)
 						{
@@ -1727,6 +1754,17 @@ public class SessionData : MonoBehaviour
 			{
 			}
 			myAgent.mutinous = this.mutinous[playerNum];
+			try
+			{
+				myAgent.preventsMindControl = this.preventsMindControl[playerNum];
+				myAgent.preventStatusEffects = this.preventStatusEffects[playerNum];
+				myAgent.wontFlee = this.wontFlee[playerNum];
+				myAgent.mustFlee = this.mustFlee[playerNum];
+				myAgent.originalWerewolf = this.originalWerewolf[playerNum];
+			}
+			catch
+			{
+			}
 			myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 			myAgent.feelingLucky = this.feelingLucky[playerNum];
 			myAgent.feelingUnlucky = this.feelingUnlucky[playerNum];
@@ -1752,6 +1790,7 @@ public class SessionData : MonoBehaviour
 		{
 			if ((myAgent.ghost || (myAgent.health <= 0f && (myAgent.isPlayer > 0 || myAgent.playerColor != 0))) && (gc.serverPlayer || myAgent.localPlayer))
 			{
+				Debug.Log(string.Concat(new object[] { "SessionData Ghost 2: ", myAgent, " - ", myAgent.playerColor, " - ", myAgent.ghost, " - ", myAgent.health }));
 				base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
 			}
 		}
@@ -2151,6 +2190,17 @@ public class SessionData : MonoBehaviour
 		this.upperCrusty[i] = false;
 		this.enslavedByPlayer[i] = false;
 		this.mutinous[i] = false;
+		try
+		{
+			this.preventsMindControl[i] = false;
+			this.preventStatusEffects[i] = false;
+			this.wontFlee[i] = false;
+			this.mustFlee[i] = false;
+			this.originalWerewolf[i] = false;
+		}
+		catch
+		{
+		}
 		try
 		{
 			this.superSpecialAbility[i] = false;

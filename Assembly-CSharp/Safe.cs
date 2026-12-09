@@ -161,6 +161,7 @@ public class Safe : ObjectReal
 			}
 			if (buttonText == "HackSafe")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.UnlockSafe();
 				base.StopInteraction();
 				return;

@@ -91,7 +91,14 @@ public class LogoMenu : MonoBehaviour
 			this.logoBlockerTr.gameObject.SetActive(false);
 			this.tr.localScale = new Vector3(3f, 3f, 1f);
 			this.tr.localPosition = new Vector3(0f, 0f, 0f);
+			this.creditsTr.GetComponent<CanvasGroup>().alpha = 0f;
+			this.tinyBuildLogoTr.GetComponent<CanvasGroup>().alpha = 0f;
+			this.followButtonsTr.GetComponent<CanvasGroup>().alpha = 0f;
+			this.copyrightTr.GetComponent<CanvasGroup>().alpha = 0f;
+			this.versionNumberTr.GetComponent<CanvasGroup>().alpha = 0f;
+			this.instructionTextTr.GetComponent<CanvasGroup>().alpha = 0f;
 			this.creditsTr.localPosition = new Vector3(540f, -50f, 0f);
+			this.instructionTextTr.localPosition = new Vector3(540f, -50f, 0f);
 			this.tinyBuildLogoTr.localPosition = new Vector3(1174f, -362f, 0f);
 			this.followButtonsTr.localPosition = new Vector3(-1296f, -99f, 0f);
 			this.copyrightTr.localPosition = new Vector3(1270f, -523f, 0f);
@@ -251,6 +258,12 @@ public class LogoMenu : MonoBehaviour
 		this.mainButtonsCover.raycastTarget = false;
 		this.gc.SetCursorVisible(true);
 		this.gc.hideCursor = false;
+		this.creditsTr.GetComponent<CanvasGroup>().alpha = 1f;
+		this.tinyBuildLogoTr.GetComponent<CanvasGroup>().alpha = 1f;
+		this.followButtonsTr.GetComponent<CanvasGroup>().alpha = 1f;
+		this.copyrightTr.GetComponent<CanvasGroup>().alpha = 1f;
+		this.versionNumberTr.GetComponent<CanvasGroup>().alpha = 1f;
+		this.instructionTextTr.GetComponent<CanvasGroup>().alpha = 1f;
 		base.StartCoroutine(this.MoveMainMenu());
 		base.StartCoroutine(this.MoveCredits());
 		base.StartCoroutine(this.MoveTinyBuildLogo());

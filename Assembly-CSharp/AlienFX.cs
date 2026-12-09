@@ -39,6 +39,14 @@ public class AlienFX : MonoBehaviour
 		}
 	}
 
+	public void ReleaseAlienFX()
+	{
+		if (this.initializedAlienFX)
+		{
+			this.lightFX.LFX_Release();
+		}
+	}
+
 	public bool CanDoEffect(Agent agent)
 	{
 		if (agent == null)

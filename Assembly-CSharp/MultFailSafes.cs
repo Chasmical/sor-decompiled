@@ -155,7 +155,7 @@ public class MultFailSafes : MonoBehaviour
 				{
 					Debug.LogError("Doing Client RetryPlayerReady Again: " + checkNum);
 					Debug.Log("Doing Client RetryPlayerReady Again: " + checkNum);
-					this.gc.playerAgent.objectMult.CallCmdPlayerReady();
+					this.gc.playerAgent.objectMult.CallCmdPlayerReady(this.gc.playerAgent.health, this.gc.playerAgent.ghost);
 				}
 			}
 		}

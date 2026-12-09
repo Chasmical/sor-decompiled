@@ -1362,7 +1362,7 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcAttackMeleeObject(NetworkInstanceId attackObjectID, bool specialAbility, bool specialLunge)
 	{
-		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee)
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee && !this.agent.diedOnClient)
 		{
 			this.AttackMeleeObject(attackObjectID, specialAbility, specialLunge);
 		}
@@ -1409,7 +1409,7 @@ public class ObjectMult : ObjectMultPlayfield
 	[ClientRpc]
 	public void RpcAttackMeleePos(Vector2 aimPosition, bool specialAbility, bool specialLunge)
 	{
-		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee)
+		if (!base.isLocalPlayer && !this.gc.serverPlayer && !this.agent.combat.clientMelee && !this.agent.diedOnClient)
 		{
 			this.AttackMeleePos(aimPosition, specialAbility, specialLunge);
 		}
@@ -2261,12 +2261,20 @@ public class ObjectMult : ObjectMultPlayfield
 	public void CmdGoUnderwater()
 	{
 		this.agent.underWater = true;
+		if (this.agent.jumped)
+		{
+			this.agent.clientRecentlyLandedOnWater = true;
+		}
 	}
 
 	[Command]
 	public void CmdLandOnLand()
 	{
 		this.agent.underWater = false;
+		if (this.agent.jumped)
+		{
+			this.agent.clientRecentlyLandedOnLand = true;
+		}
 	}
 
 	[Command]
@@ -6992,6 +7000,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.agent.meleeCanPass = true;
 			this.agent.knockedOut = false;
 			this.agent.knockedOutLocal = false;
+			this.agent.gibbed = false;
 			this.agent.gun.enabled = true;
 			this.agent.melee.enabled = true;
 			this.agent.SetOverHole(false);
@@ -7299,6 +7308,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				return;
 			}
+			this.agent.diedOnClient = false;
 			this.agent.dead = false;
 			if (agentHealth > 0)
 			{
@@ -7306,6 +7316,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			this.agent.bodyVanished = false;
 			this.agent.resurrect = false;
+			this.agent.gibbed = false;
 			if (!this.gc.serverPlayer)
 			{
 				this.agent.networkTransform.enabled = true;
@@ -11741,16 +11752,28 @@ public class ObjectMult : ObjectMultPlayfield
 				agent.GetComponent<CircleCollider2D>().enabled = false;
 				agent.statusEffects.Disappear();
 				agent.stopTime = true;
-				if (agent.localPlayer && agent.possessing)
+				if (agent.localPlayer)
 				{
-					if (this.gc.serverPlayer)
+					if (agent.possessing)
 					{
-						agent.statusEffects.DepossessStart(agent.inventory.FindItem("Depossessor"), false);
-						agent.objectMult.SpecialAbility("Depossess", null);
+						if (this.gc.serverPlayer)
+						{
+							agent.statusEffects.DepossessStart(agent.inventory.FindItem("Depossessor"), false);
+							agent.objectMult.SpecialAbility("Depossess", null);
+						}
+						else
+						{
+							agent.objectMult.SpecialAbility("DepossessStart", null);
+						}
 					}
-					else
+					try
 					{
-						agent.objectMult.SpecialAbility("DepossessStart", null);
+						agent.mainGUI.invInterface.HideTarget();
+						agent.mainGUI.invInterface.PutDraggedItemBack();
+					}
+					catch
+					{
+						Debug.LogError("FinishLevelAll2 Error");
 					}
 				}
 				if (!agent.ghost && !agent.KnockedOut())
@@ -12270,9 +12293,9 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdPlayerReady()
+	public void CmdPlayerReady(float myHealth, bool myGhost)
 	{
-		Debug.Log(string.Concat(new object[] { "CmdPlayerReady ", this, " - ", this.gotPlayerReady }));
+		Debug.Log(string.Concat(new object[] { "CmdPlayerReady ", this, " - ", this.gotPlayerReady, " - ", myHealth, " - ", myGhost }));
 		if (!this.gotPlayerReady)
 		{
 			this.gotPlayerReady = true;
@@ -12287,6 +12310,17 @@ public class ObjectMult : ObjectMultPlayfield
 			for (int k = 0; k < this.gc.itemList.Count; k++)
 			{
 				base.StartCoroutine(this.gc.itemList[k].SpawnBigQuestMapMarker(true));
+			}
+			this.agent.health = myHealth;
+			if (!myGhost)
+			{
+				this.agent.statusEffects.StopRespawnAsGhost();
+				this.agent.ghost = false;
+				this.agent.objectSprite.agentColorDirty = true;
+			}
+			else
+			{
+				this.agent.statusEffects.RestartRespawnAsGhost();
 			}
 			this.CallRpcPlayerReady();
 		}
@@ -13730,7 +13764,10 @@ public class ObjectMult : ObjectMultPlayfield
 						{
 							this.agent.SetOpponent(this.gc.playerAgent);
 							this.agent.combat.ClientMelee();
-							this.agent.agentCollider.enabled = true;
+							if (this.agent.combat.clientBattle)
+							{
+								this.agent.agentCollider.enabled = true;
+							}
 						}
 						else if (this.agent.opponent == this.gc.playerAgent)
 						{
@@ -16303,7 +16340,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdPlayerReady called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdPlayerReady();
+		((ObjectMult)obj).CmdPlayerReady(reader.ReadSingle(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdReadyForObjects(NetworkBehaviour obj, NetworkReader reader)
@@ -20080,7 +20117,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdFinalCheckBeforSceneChange");
 	}
 
-	public void CallCmdPlayerReady()
+	public void CallCmdPlayerReady(float myHealth, bool myGhost)
 	{
 		if (!NetworkClient.active)
 		{
@@ -20089,7 +20126,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdPlayerReady();
+			this.CmdPlayerReady(myHealth, myGhost);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -20097,6 +20134,8 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write((short)((ushort)5));
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdPlayerReady);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myHealth);
+		networkWriter.Write(myGhost);
 		base.SendCommandInternal(networkWriter, 0, "CmdPlayerReady");
 	}
 

@@ -527,7 +527,6 @@ public class MenuGUI : MonoBehaviour
 			this.websiteCTA = base.transform.Find("Website CTA").gameObject;
 			this.websiteCTABeta = base.transform.Find("Website CTA Beta").gameObject;
 			this.devlogCTA = base.transform.Find("Devlog CTA").gameObject;
-			this.steamButton = base.transform.Find("SteamButton").gameObject;
 			this.soundtrackButton = base.transform.Find("GetSoundtrack").gameObject;
 			this.creditsTitle = base.transform.Find("CreditsTitle").gameObject;
 			this.creditsTitle2 = base.transform.Find("Credits").transform.Find("CreditsTitle2").gameObject;
@@ -538,6 +537,7 @@ public class MenuGUI : MonoBehaviour
 			this.copyrightText = base.transform.Find("CopyrightText").gameObject;
 			this.tinyBuildLogo = base.transform.Find("tinyBuildLogo").gameObject;
 			this.followButtons = base.transform.Find("FollowButtons").gameObject;
+			this.steamButton = this.followButtons.transform.Find("SteamButton").gameObject;
 			this.pressInteractConsole = base.transform.Find("PressInteractConsole").gameObject;
 			this.pressInteractConsoleText = this.pressInteractConsole.transform.Find("PressInteractConsoleText").GetComponent<Text>();
 			this.pressInteractConsoleImage = this.pressInteractConsole.transform.Find("PressInteractConsoleImage").GetComponent<Image>();
@@ -610,6 +610,15 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.websiteCTABeta.SetActive(false);
 			}
+			this.creditsTitle.SetActive(false);
+			this.creditsTitle2.SetActive(true);
+			this.creditsTitle3.SetActive(true);
+			this.creditsTitle4.SetActive(true);
+			this.creditsTitle5.SetActive(true);
+			this.creditsTitle6.SetActive(true);
+			this.soundtrackButton.SetActive(false);
+			this.copyrightText.transform.localPosition = new Vector2(928f, this.copyrightText.transform.localPosition.y);
+			this.tinyBuildLogo.transform.localPosition = new Vector2(634f, -362f);
 		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
@@ -646,10 +655,6 @@ public class MenuGUI : MonoBehaviour
 		if (this.gc.chineseVersion)
 		{
 			base.transform.Find("GiveFeedback").gameObject.SetActive(false);
-			if (this.titleScreen)
-			{
-				base.transform.Find("ReadThisButton").gameObject.SetActive(false);
-			}
 			base.transform.Find("FollowButtons").gameObject.SetActive(false);
 			if (!this.gc.consoleVersion)
 			{
@@ -664,7 +669,7 @@ public class MenuGUI : MonoBehaviour
 							Transform transform = (Transform)obj;
 							if (transform.GetComponent<MenuButtonHelper>())
 							{
-								transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 70f);
+								transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, transform.transform.localPosition.y - 35f);
 							}
 						}
 					}
@@ -676,7 +681,7 @@ public class MenuGUI : MonoBehaviour
 							disposable.Dispose();
 						}
 					}
-					base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 140f);
+					base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 70f);
 					base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
 						.sizeDelta = new Vector2(500f, 355f);
 					base.transform.Find("MainButtons").Find("PanelEdges").GetComponent<RectTransform>()
@@ -705,11 +710,11 @@ public class MenuGUI : MonoBehaviour
 							disposable2.Dispose();
 						}
 					}
-					base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 68f);
+					base.transform.Find("Quit").transform.localPosition = new Vector2(base.transform.Find("Quit").transform.localPosition.x, base.transform.Find("Quit").transform.localPosition.y + 70f);
 					base.transform.Find("MainButtons").Find("Image").GetComponent<RectTransform>()
-						.sizeDelta = new Vector2(500f, 425f);
+						.sizeDelta = new Vector2(500f, 355f);
 					base.transform.Find("MainButtons").Find("PanelEdges").GetComponent<RectTransform>()
-						.sizeDelta = new Vector2(510f, 435f);
+						.sizeDelta = new Vector2(510f, 365f);
 				}
 			}
 			this.settingsContent.transform.Find("TwitchButton").gameObject.SetActive(false);
@@ -1520,7 +1525,7 @@ public class MenuGUI : MonoBehaviour
 		else
 		{
 			this.resumeGame.SetActive(true);
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver)
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel)
 			{
 				this.startNewGame.GetComponent<Button>().interactable = false;
 				Color color2 = this.startNewGame.transform.Find("Text").GetComponent<Text>().color;
@@ -2177,9 +2182,25 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.player1Controller = "Gamepad";
 			this.gc.sessionDataBig.player2Controller = "Gamepad";
 			this.PressedStartGame(2);
-			return;
 		}
-		this.OpenCreditsMenu();
+		else if (!this.gc.freeVersion)
+		{
+			this.OpenCreditsMenu();
+		}
+		else
+		{
+			this.readThis.SetActive(true);
+			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
+			this.curSelected = this.readThis.transform.Find("ReadThisCloseButton").GetComponent<Selectable>();
+			if (this.gc.freeVersion)
+			{
+				this.readThis.transform.Find("FreeText").gameObject.SetActive(true);
+			}
+			else
+			{
+				this.readThis.transform.Find("SteamText").gameObject.SetActive(true);
+			}
+		}
 	}
 
 	public void CloseReadThis()
@@ -2493,6 +2514,8 @@ public class MenuGUI : MonoBehaviour
 		this.instructionText.text = string.Empty;
 		Text component = this.creditsMenuContent.transform.Find("CreditsText").GetComponent<Text>();
 		component.text = GameObject.Find("CreditsList").GetComponent<CreditsList>().GetCreditsList();
+		Text text = component;
+		text.text += "\n";
 		this.curNumChoices = 20f;
 		this.curScrollBar = this.creditsMenu.transform.Find("Scrollbar").GetComponent<Scrollbar>();
 		this.curScrollBar.value = 1f;
@@ -5358,7 +5381,10 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedMultiplayerMenu()
 	{
-		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		if (!this.gc.freeVersion)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
+		}
 		if (this.gc.betaBranch || !this.gc.freeVersion)
 		{
 			this.OpenMultiplayerMenu();
@@ -5568,7 +5594,7 @@ public class MenuGUI : MonoBehaviour
 			this.yesNoType = "SkipEndingPrompt";
 			this.OpenYesNoScreen();
 		}
-		else if (!this.endedGame && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver)
+		else if (!this.endedGame && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.questNotification.gameIsOver && !this.gc.finishedLevel)
 		{
 			this.yesNoType = "EndGame";
 			this.OpenYesNoScreen();
@@ -11329,6 +11355,70 @@ public class MenuGUI : MonoBehaviour
 		Application.OpenURL("https://steamcommunity.com/app/512900/discussions/0/1696046342852778210/");
 	}
 
+	public void TextChangedHostName()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("HostNameField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("HostNameField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedHostPlayerName()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedHostPassword()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("HostPasswordField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("HostPasswordField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedLANPlayerName()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("LANPlayerNameField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedPasswordEntry()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("PasswordEntryField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("PasswordEntryField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedClientName()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = this.gc.linuxFixString(this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedCharacterName()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("CharacterNameField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("CharacterNameField").GetComponent<InputField>().text);
+		}
+	}
+
+	public void TextChangedCharacterDescription()
+	{
+		if (this.gc.linuxVersion)
+		{
+			GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text = this.gc.linuxFixString(GameObject.Find("CharacterDescriptionField").GetComponent<InputField>().text);
+		}
+	}
+
 	public void GamepadNavigation()
 	{
 		this.selectionBoxBrightness = Mathf.Sin(6f * this.timePassed) * 40f + this.selectionBoxBrightnessStart;
@@ -11580,7 +11670,7 @@ public class MenuGUI : MonoBehaviour
 		switch (name)
 		{
 		case "ResumeGame":
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver)
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel)
 			{
 				text = "SettingsButton";
 			}
@@ -11597,14 +11687,7 @@ public class MenuGUI : MonoBehaviour
 		case "SettingsButton":
 			if (this.gc.chineseVersion)
 			{
-				if (this.titleScreen)
-				{
-					text = "Quit";
-				}
-				else
-				{
-					text = "ReadThisButton";
-				}
+				text = "ReadThisButton";
 			}
 			else
 			{
@@ -12644,7 +12727,7 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Home";
 			break;
 		case "SettingsButton":
-			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver)
+			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer || this.gc.questNotification.gameIsOver || this.gc.finishedLevel)
 			{
 				text = "ResumeGame";
 			}
@@ -12665,14 +12748,7 @@ public class MenuGUI : MonoBehaviour
 		case "Quit":
 			if (this.gc.chineseVersion)
 			{
-				if (this.titleScreen)
-				{
-					text = "SettingsButton";
-				}
-				else
-				{
-					text = "ReadThisButton";
-				}
+				text = "ReadThisButton";
 			}
 			else if (this.gc.consoleVersion)
 			{

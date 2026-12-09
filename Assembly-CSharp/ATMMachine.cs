@@ -190,6 +190,7 @@ public class ATMMachine : ObjectReal
 			base.StopInteraction();
 			return;
 		case "SpitOutMoney":
+			this.gc.audioHandler.Play(this.interactingAgent, "Success");
 			this.SpitOutMoney(this.interactingAgent);
 			base.StopInteraction();
 			return;

@@ -1540,7 +1540,7 @@ public class ObjectSprite : MonoBehaviour
 			case "Burnt":
 				if (this.isAgent)
 				{
-					if (this.agentColorDirty)
+					if (this.agentColorDirty && !this.agent.rogueVisionInvisible)
 					{
 						this.agentColorDirty = false;
 						List<tk2dSprite> agentSpriteList3 = this.agentHitbox.agentSpriteList;
@@ -1582,7 +1582,7 @@ public class ObjectSprite : MonoBehaviour
 			case "Frozen":
 				if (this.isAgent)
 				{
-					if (this.agentColorDirty)
+					if (this.agentColorDirty && !this.agent.rogueVisionInvisible)
 					{
 						this.agentColorDirty = false;
 						List<tk2dSprite> agentSpriteList4 = this.agentHitbox.agentSpriteList;
@@ -1605,48 +1605,51 @@ public class ObjectSprite : MonoBehaviour
 				{
 					if (this.isAgent)
 					{
-						bool flag6 = false;
-						List<tk2dSprite> agentSpriteList5 = this.agentHitbox.agentSpriteList;
-						List<tk2dSprite> agentSpriteListH3 = this.agentHitbox.agentSpriteListH;
-						if (this.flashRepeatedlyOn)
+						if (!this.agent.rogueVisionInvisible)
 						{
-							this.flashRepeatedlyOn = false;
-						}
-						else
-						{
-							this.flashRepeatedlyOn = true;
-						}
-						for (int m = 0; m < agentSpriteList5.Count; m++)
-						{
+							bool flag6 = false;
+							List<tk2dSprite> agentSpriteList5 = this.agentHitbox.agentSpriteList;
+							List<tk2dSprite> agentSpriteListH3 = this.agentHitbox.agentSpriteListH;
 							if (this.flashRepeatedlyOn)
 							{
-								this.SetAgentOff(agentNum);
+								this.flashRepeatedlyOn = false;
 							}
 							else
 							{
-								bool flag7 = true;
-								if (this.agent.usesNewHead && (m == 3 || m == 4 || m == 15 || m == 16))
+								this.flashRepeatedlyOn = true;
+							}
+							for (int m = 0; m < agentSpriteList5.Count; m++)
+							{
+								if (this.flashRepeatedlyOn)
 								{
-									flag7 = false;
+									this.SetAgentOff(agentNum);
 								}
-								if (flag7)
+								else
 								{
-									this.SetAgentHighlight(m, agentNum);
-									if (this.mySpriteColor != spriteColor.RedHighlight || flag6 || this.mustRefreshColor)
+									bool flag7 = true;
+									if (this.agent.usesNewHead && (m == 3 || m == 4 || m == 15 || m == 16))
 									{
-										agentSpriteListH3[m].color = Color.red;
-										this.mySpriteColor = spriteColor.RedHighlight;
-										flag6 = true;
+										flag7 = false;
+									}
+									if (flag7)
+									{
+										this.SetAgentHighlight(m, agentNum);
+										if (this.mySpriteColor != spriteColor.RedHighlight || flag6 || this.mustRefreshColor)
+										{
+											agentSpriteListH3[m].color = Color.red;
+											this.mySpriteColor = spriteColor.RedHighlight;
+											flag6 = true;
+										}
 									}
 								}
 							}
-						}
-						this.spriteRendererDirty = false;
-						this.curShader[agentNum] = "FlashRepeatedly";
-						this.flashRepeatedlySequence++;
-						if (this.flashRepeatedlySequence == 4)
-						{
-							this.flashRepeatedlySequence = 0;
+							this.spriteRendererDirty = false;
+							this.curShader[agentNum] = "FlashRepeatedly";
+							this.flashRepeatedlySequence++;
+							if (this.flashRepeatedlySequence == 4)
+							{
+								this.flashRepeatedlySequence = 0;
+							}
 						}
 					}
 					else
@@ -1680,29 +1683,32 @@ public class ObjectSprite : MonoBehaviour
 				{
 					if (this.isAgent)
 					{
-						bool flag8 = false;
-						List<tk2dSprite> agentSpriteList6 = this.agentHitbox.agentSpriteList;
-						List<tk2dSprite> agentSpriteListH4 = this.agentHitbox.agentSpriteListH;
-						for (int n = 0; n < agentSpriteList6.Count; n++)
+						if (!this.agent.rogueVisionInvisible)
 						{
-							bool flag9 = true;
-							if (this.agent.usesNewHead && (n == 3 || n == 4 || n == 15 || n == 16))
+							bool flag8 = false;
+							List<tk2dSprite> agentSpriteList6 = this.agentHitbox.agentSpriteList;
+							List<tk2dSprite> agentSpriteListH4 = this.agentHitbox.agentSpriteListH;
+							for (int n = 0; n < agentSpriteList6.Count; n++)
 							{
-								flag9 = false;
-							}
-							if (flag9)
-							{
-								this.SetAgentHighlight(n, agentNum);
-								if (this.mySpriteColor != spriteColor.Flash || flag8 || this.mustRefreshColor)
+								bool flag9 = true;
+								if (this.agent.usesNewHead && (n == 3 || n == 4 || n == 15 || n == 16))
 								{
-									agentSpriteListH4[n].color = this.playFieldObject.gc.flashColor;
-									this.mySpriteColor = spriteColor.Flash;
-									flag8 = true;
+									flag9 = false;
 								}
+								if (flag9)
+								{
+									this.SetAgentHighlight(n, agentNum);
+									if (this.mySpriteColor != spriteColor.Flash || flag8 || this.mustRefreshColor)
+									{
+										agentSpriteListH4[n].color = this.playFieldObject.gc.flashColor;
+										this.mySpriteColor = spriteColor.Flash;
+										flag8 = true;
+									}
+								}
+								this.curShader[agentNum] = "Dangerous";
 							}
-							this.curShader[agentNum] = "Dangerous";
+							this.spriteRendererDirty = false;
 						}
-						this.spriteRendererDirty = false;
 					}
 					else
 					{

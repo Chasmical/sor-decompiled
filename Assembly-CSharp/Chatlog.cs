@@ -150,6 +150,14 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 		yield break;
 	}
 
+	public void TextChanged()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.inputField.text = this.gc.linuxFixString(this.inputField.text);
+		}
+	}
+
 	private void Update()
 	{
 		if (EventSystem.current.currentSelectedGameObject == this.inputFieldGo)

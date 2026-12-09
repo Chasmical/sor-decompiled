@@ -880,8 +880,8 @@ public class InvItem : IComparable<InvItem>
 			this.behindHair = false;
 			this.cantShowHair = true;
 			this.hierarchy = 8f;
-			this.itemValue = 70;
-			this.initCount = 100;
+			this.itemValue = 60;
+			this.initCount = 75;
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 4;
@@ -941,6 +941,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.noCountText = true;
+			this.shadowOffset = 2;
 			break;
 		case "MayorHat":
 			this.LoadItemSprite("MayorHat");
@@ -953,7 +954,7 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 1;
 			this.stackable = false;
 			this.throwDamage = 0;
-			this.shadowOffset = 5;
+			this.shadowOffset = 3;
 			this.questItem = true;
 			this.questItemCanBuy = true;
 			this.noCountText = true;
@@ -996,7 +997,7 @@ public class InvItem : IComparable<InvItem>
 			this.behindHair = false;
 			this.cantShowHair = true;
 			this.hierarchy = 9f;
-			this.itemValue = 100;
+			this.itemValue = 80;
 			this.initCount = 100;
 			this.stackable = false;
 			this.throwDamage = 0;
@@ -1106,17 +1107,17 @@ public class InvItem : IComparable<InvItem>
 		case "Blueprints":
 			this.LoadItemSprite("Blueprints");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			break;
 		case "Briefcase":
 			this.LoadItemSprite("Briefcase");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			break;
 		case "CircuitBoard":
 			this.LoadItemSprite("CircuitBoard");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 0;
 			break;
 		case "Evidence":
 			this.LoadItemSprite("Evidence");
@@ -1126,32 +1127,32 @@ public class InvItem : IComparable<InvItem>
 		case "HardDrive":
 			this.LoadItemSprite("HardDrive");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			break;
 		case "IncriminatingPhoto":
 			this.LoadItemSprite("IncriminatingPhoto");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			break;
 		case "MacguffinMuffin":
 			this.LoadItemSprite("MacguffinMuffin");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 0;
 			break;
 		case "SignedBaseball":
 			this.LoadItemSprite("SignedBaseball");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			break;
 		case "Tooth":
 			this.LoadItemSprite("Tooth");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 1;
 			break;
 		case "Will":
 			this.LoadItemSprite("Will");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 0;
 			break;
 		case "BigBomb":
 			this.LoadItemSprite("BigBomb");
@@ -1163,7 +1164,7 @@ public class InvItem : IComparable<InvItem>
 		case "MayorEvidence":
 			this.LoadItemSprite("MayorEvidence");
 			this.questItem = true;
-			this.shadowOffset = 2;
+			this.shadowOffset = 0;
 			break;
 		case "Note":
 			this.LoadItemSprite("Note");
@@ -3381,7 +3382,15 @@ public class InvItem : IComparable<InvItem>
 
 	public bool CantDrop(Agent myAgent)
 	{
-		return this.cantDrop || (myAgent != null && (this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null)) && !myAgent.possessing);
+		int num = 0;
+		foreach (InvItem invItem in myAgent.inventory.InvItemList)
+		{
+			if (invItem.invItemName == this.invItemName)
+			{
+				num++;
+			}
+		}
+		return num <= 1 && (this.cantDrop || (myAgent != null && (this.cantDropSpecificCharacter == myAgent.agentName || (myAgent.agentName == "Custom" && this.startingItem && this.cantDropSpecificCharacter != string.Empty && this.cantDropSpecificCharacter != null)) && !myAgent.possessing));
 	}
 
 	public bool CharacterExclusiveSpecificCharacter(string agentName)

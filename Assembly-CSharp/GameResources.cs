@@ -785,6 +785,7 @@ public class GameResources : MonoBehaviour
 		this.hairDic.Add("CopBotHeadSE", this.hairList[94]);
 		this.hairDic.Add("AlienHeadS", this.hairList[95]);
 		this.hairDic.Add("AlienHeadSE", this.hairList[96]);
+		this.hairDic.Add("SlavemasterMaskSpecialS", this.hairList[97]);
 		this.facialHairDic.Add("BeardS", this.facialHairList[0]);
 		this.facialHairDic.Add("MustacheS", this.facialHairList[1]);
 		this.facialHairDic.Add("MustacheCircusS", this.facialHairList[2]);

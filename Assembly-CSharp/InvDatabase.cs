@@ -364,7 +364,7 @@ public class InvDatabase : MonoBehaviour
 	{
 		if (!this.gc.serverPlayer && this.agent.playerColor == 1)
 		{
-			while (this.agent.playerColor == 1)
+			while (this.agent.playerColor == 1 && (!this.gc.loadLevel.creatingMultPlayerAgent || !this.gc.loadLevel.passedFirstLevelClient))
 			{
 				yield return null;
 			}
@@ -2216,11 +2216,14 @@ public class InvDatabase : MonoBehaviour
 						{
 							this.InvItemList[i].invItemCount = this.InvItemList[i].maxAmmo;
 						}
-						foreach (string text2 in item.contents)
+						if (this.InvItemList[i].invItemName != "WaterPistol")
 						{
-							if (!this.InvItemList[i].contents.Contains(text2))
+							foreach (string text2 in item.contents)
 							{
-								this.InvItemList[i].contents.Add(text2);
+								if (!this.InvItemList[i].contents.Contains(text2))
+								{
+									this.InvItemList[i].contents.Add(text2);
+								}
 							}
 						}
 					}
@@ -2476,6 +2479,10 @@ public class InvDatabase : MonoBehaviour
 
 	public Item DropItem(InvItem item, bool actionsAfterDrop, Vector2 teleportingItemLocation)
 	{
+		if (this.agent.localPlayer && !this.HasItem(item.invItemName))
+		{
+			return null;
+		}
 		Debug.Log("DropItem: " + item.invItemName);
 		if (item.equipped && item.isWeapon)
 		{
@@ -2679,7 +2686,7 @@ public class InvDatabase : MonoBehaviour
 			this.SubtractFromItemCount(myItem, 1);
 			this.agent.mainGUI.HideInventory();
 		}
-		else if (myItem.itemType != "WeaponProjectile" && myItem.itemType != "WeaponMelee" && !myItem.isArmor && !myItem.isArmorHead && (myItem.stackable || myItem.stackableContents))
+		else if (myItem.itemType != "WeaponProjectile" && myItem.itemType != "WeaponMelee" && !myItem.isArmor && !myItem.isArmorHead && !myItem.hasCharges && (myItem.stackable || myItem.stackableContents))
 		{
 			if (this.gc.serverPlayer)
 			{
@@ -3016,6 +3023,7 @@ public class InvDatabase : MonoBehaviour
 		invItem.invItemCount -= amount;
 		if (invItem.invItemCount <= 0)
 		{
+			string invItemName = invItem.invItemName;
 			invItem.invItemCount = 0;
 			if (armorType == "Normal")
 			{
@@ -3047,11 +3055,11 @@ public class InvDatabase : MonoBehaviour
 			}
 			if (armorType == "Normal")
 			{
-				this.ChooseArmor();
+				this.ChooseArmor(invItemName);
 			}
 			else if (armorType == "Head")
 			{
-				this.ChooseArmorHead();
+				this.ChooseArmorHead(invItemName);
 			}
 		}
 	}
@@ -4685,10 +4693,20 @@ public class InvDatabase : MonoBehaviour
 
 	public void ChooseArmor()
 	{
+		this.ChooseArmor(string.Empty);
+	}
+
+	public void ChooseArmor(string previousArmorName)
+	{
 		InvItem invItem = null;
 		float num = 0f;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
+			if (invItem2.invItemName == previousArmorName)
+			{
+				invItem = invItem2;
+				break;
+			}
 			if (invItem2.isArmor && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem2.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem = invItem2;
@@ -4703,6 +4721,11 @@ public class InvDatabase : MonoBehaviour
 
 	public void ChooseArmorHead()
 	{
+		this.ChooseArmorHead(string.Empty);
+	}
+
+	public void ChooseArmorHead(string previousArmorName)
+	{
 		InvItem invItem = null;
 		float num = 0f;
 		if (this.equippedArmorHead != null && this.equippedArmorHead.invItemName == "SlaveHelmet")
@@ -4711,6 +4734,11 @@ public class InvDatabase : MonoBehaviour
 		}
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
+			if (invItem2.invItemName == previousArmorName)
+			{
+				invItem = invItem2;
+				break;
+			}
 			if (invItem2.isArmorHead && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem2.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem = invItem2;
@@ -5395,11 +5423,14 @@ public class InvDatabase : MonoBehaviour
 							{
 								this.InvItemList[i].invItemCount = this.InvItemList[i].maxAmmo;
 							}
-							foreach (string text2 in invItem.contents)
+							if (this.InvItemList[i].invItemName != "WaterPistol")
 							{
-								if (!this.InvItemList[i].contents.Contains(text2))
+								foreach (string text2 in invItem.contents)
 								{
-									this.InvItemList[i].contents.Add(text2);
+									if (!this.InvItemList[i].contents.Contains(text2))
+									{
+										this.InvItemList[i].contents.Add(text2);
+									}
 								}
 							}
 						}

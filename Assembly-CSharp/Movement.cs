@@ -847,7 +847,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector2 * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.rb.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(false);
 		this.BouncyPhysics(strength);
 	}
 
@@ -877,7 +877,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector2 * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.rb.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(false);
 		this.BouncyPhysics(strength);
 	}
 
@@ -899,7 +899,7 @@ public class Movement : MonoBehaviour
 		Vector2 vector = -(Quaternion.AngleAxis(this.rb.rotation, Vector3.forward) * Vector3.right).normalized;
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(false);
 	}
 
 	public void KnockBackRocket(Vector3 rot, float strength, PlayfieldObject knockerObject)
@@ -921,7 +921,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(false);
 		this.BouncyPhysics(strength);
 	}
 
@@ -1081,7 +1081,7 @@ public class Movement : MonoBehaviour
 		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(false);
 		this.BouncyPhysics(strength);
 	}
 
@@ -1111,7 +1111,7 @@ public class Movement : MonoBehaviour
 		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(false);
 		this.BouncyPhysics(strength);
 	}
 
@@ -1146,15 +1146,43 @@ public class Movement : MonoBehaviour
 		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, (float)num2), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
-		this.TurnOnCollisionMult();
+		this.TurnOnCollisionMult(true);
 	}
 
-	public void TurnOnCollisionMult()
+	public void TurnOnCollisionMult(bool knockingForward)
 	{
-		if (this.gc.multiplayerMode && this.isAgent && this.agent.isPlayer == 0)
+		if (this.gc.multiplayerMode && this.isAgent && this.agent.isPlayer == 0 && (!knockingForward || this.agent.combat.clientBattle))
 		{
 			this.agent.agentCollider.enabled = true;
+			if (!this.gc.serverPlayer)
+			{
+				if (this.agent.turnOnCollisionMult2Running)
+				{
+					this.agent.turnOnCollisionMult2RunAgain = true;
+				}
+				else
+				{
+					base.StartCoroutine(this.TurnOnCollisionMult2());
+				}
+			}
 		}
+	}
+
+	private IEnumerator TurnOnCollisionMult2()
+	{
+		this.agent.turnOnCollisionMult2Running = true;
+		do
+		{
+			this.agent.turnOnCollisionMult2RunAgain = false;
+			yield return new WaitForSeconds(1f);
+		}
+		while (this.agent.turnOnCollisionMult2RunAgain);
+		this.agent.turnOnCollisionMult2Running = false;
+		if (!this.agent.combat.clientBattle)
+		{
+			this.agent.agentCollider.enabled = false;
+		}
+		yield break;
 	}
 
 	private IEnumerator LungeAfter()

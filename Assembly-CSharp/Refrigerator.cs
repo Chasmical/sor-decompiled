@@ -141,6 +141,7 @@ public class Refrigerator : ObjectReal
 		{
 			if (buttonText == "RefrigeratorRun")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.RefrigeratorRun(this.interactingAgent);
 				base.StopInteraction();
 				return;

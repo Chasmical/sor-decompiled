@@ -27,6 +27,8 @@ public class Water : PlayfieldObject
 
 	public List<string> syringeContents = new List<string>();
 
+	public Agent causerAgent;
+
 	public WaterPump waterPump;
 
 	public List<Vector2> waterTiles = new List<Vector2>();
@@ -131,11 +133,17 @@ public class Water : PlayfieldObject
 
 	public void SpreadPoisonStart(InvItem item, bool doClean)
 	{
+		this.SpreadPoisonStart(item, doClean, null);
+	}
+
+	public void SpreadPoisonStart(InvItem item, bool doClean, Agent myCauserAgent)
+	{
 		if (this.gc.serverPlayer)
 		{
 			string text = string.Empty;
 			if (doClean)
 			{
+				this.causerAgent = null;
 				TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 				this.SpreadPoison(tileData.posX, tileData.posY, true, "Clean");
 				this.gc.tileInfo.tilemapFloors4.Build();
@@ -155,6 +163,7 @@ public class Water : PlayfieldObject
 			}
 			else if (item == null)
 			{
+				this.causerAgent = myCauserAgent;
 				TileData tileData2 = this.gc.tileInfo.GetTileData(this.tr.position);
 				this.SpreadPoison(tileData2.posX, tileData2.posY, true, text);
 			}
@@ -175,6 +184,7 @@ public class Water : PlayfieldObject
 					text = item.statusEffect;
 					this.EffectCountdown(item.statusEffect, "PermEffect");
 				}
+				this.causerAgent = myCauserAgent;
 				TileData tileData3 = this.gc.tileInfo.GetTileData(this.tr.position);
 				this.SpreadPoison(tileData3.posX, tileData3.posY, true, text);
 				this.gc.tileInfo.tilemapFloors4.Build();

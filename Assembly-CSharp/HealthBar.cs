@@ -207,7 +207,14 @@ public class HealthBar : MonoBehaviour
 		{
 			this.face.transform.Find("Head").GetComponent<Image>().color = this.agent.agentHitboxScript.skinColor;
 		}
-		this.face.transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"];
+		if (this.agent.agentName == "Slavemaster")
+		{
+			this.face.transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic["SlavemasterMaskSpecialS"];
+		}
+		else
+		{
+			this.face.transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.agent.agentHitboxScript.hairType + "S"];
+		}
 		this.face.transform.Find("Hair").GetComponent<Image>().color = this.agent.agentHitboxScript.hairColor;
 		if (this.agent.agentHitboxScript.hairType != null)
 		{

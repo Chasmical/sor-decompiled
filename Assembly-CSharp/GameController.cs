@@ -86,8 +86,6 @@ public class GameController : MonoBehaviour
 
 	public string levelFeeling;
 
-	public bool basicSpawns;
-
 	public bool releaseReady;
 
 	public string testAddTrait;
@@ -127,6 +125,8 @@ public class GameController : MonoBehaviour
 	public bool objectPools;
 
 	public bool agentPools;
+
+	public bool basicSpawns;
 
 	public bool oneTimeVersion;
 
@@ -1338,6 +1338,17 @@ public class GameController : MonoBehaviour
 						Debug.LogError("Couldn't Create BackupData directory");
 					}
 				}
+				if (!Directory.Exists(text4 + text2 + "CloudData/Characters/"))
+				{
+					if (Directory.Exists(text4 + text2 + "/Characters/"))
+					{
+						Directory.Move(text4 + text2 + "/Characters/", text4 + text2 + "/CloudData/Characters/");
+					}
+					else
+					{
+						Directory.CreateDirectory(text4 + text2 + "CloudData/Characters/");
+					}
+				}
 			}
 			this.saveLoad.SetBuildsToBeCleared();
 			this.unlocks.SetBuildsToBeCleared();
@@ -1993,6 +2004,7 @@ public class GameController : MonoBehaviour
 	public void CreateMultPlayerAgent(GameObject myMultPlayerAgent, int playerNum)
 	{
 		Debug.Log(string.Concat(new object[] { "CreateMultPlayerAgent ", myMultPlayerAgent, " - ", playerNum }));
+		this.loadLevel.creatingMultPlayerAgent = true;
 		Agent agent = this.AddMultPlayerDetails(myMultPlayerAgent, playerNum);
 		if (playerNum < 3)
 		{
@@ -3177,18 +3189,39 @@ public class GameController : MonoBehaviour
 		}
 	}
 
+	public string linuxFixString(string originalString)
+	{
+		string text = originalString.Replace("İ", string.Empty);
+		text = text.Replace("į", string.Empty);
+		text = text.Replace("Ĳ", string.Empty);
+		text = text.Replace("ı", string.Empty);
+		text = text.Replace("Ĵ", string.Empty);
+		text = text.Replace("Ě", string.Empty);
+		text = text.Replace("ě", string.Empty);
+		text = text.Replace("Ĝ", string.Empty);
+		text = text.Replace("ĝ", string.Empty);
+		text = text.Replace("Ğ", string.Empty);
+		text = text.Replace("ğ", string.Empty);
+		text = text.Replace("Ġ", string.Empty);
+		text = text.Replace("ġ", string.Empty);
+		text = text.Replace("Ģ", string.Empty);
+		text = text.Replace("ģ", string.Empty);
+		text = text.Replace("Ĥ", string.Empty);
+		text = text.Replace("ĥ", string.Empty);
+		text = text.Replace("Ę", string.Empty);
+		text = text.Replace("ę", string.Empty);
+		text = text.Replace("ĕ", string.Empty);
+		text = text.Replace("Ĭ", string.Empty);
+		text = text.Replace("&Euml;", string.Empty);
+		return text.Replace("Ķ", string.Empty);
+	}
+
 	public void SetVersionText()
 	{
 		if (this.version.Contains("special"))
 		{
 			this.versionText.gameObject.SetActive(false);
 			this.versionText2.gameObject.SetActive(false);
-		}
-		else if (!this.coopMode && !this.multiplayerMode && this.freeVersion)
-		{
-			this.versionText.gameObject.SetActive(true);
-			this.versionText2.gameObject.SetActive(false);
-			this.versionText.text = string.Concat(new string[] { "Streets of Rogue\nVersion ", this.version, "\n", this.versionDate, "\nBy Matt Dabrowski\nStreetsOfRogue.com\n@madguy90" });
 		}
 		else if (this.demoMode)
 		{

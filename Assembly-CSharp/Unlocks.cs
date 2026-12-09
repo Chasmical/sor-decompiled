@@ -1524,14 +1524,14 @@ public class Unlocks : MonoBehaviour
 		unlock6.categories.Add("Trade");
 		unlock6.isUpgrade = true;
 		unlock6.unavailable = true;
-		unlock5 = new Unlock("ReloadWeaponsNewLevel", "Trait", false, num4, 0, num14);
+		unlock5 = new Unlock("ReloadWeaponsNewLevel", "Trait", false, num4, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MoreAmmoInDroppedWeapons");
 		unlock6.categories.Add("Guns");
 		unlock6.categories.Add("Trade");
 		unlock6.unavailable = false;
 		unlock6.upgrade = "ReloadWeaponsNewLevel2";
-		unlock5 = new Unlock("ReloadWeaponsNewLevel2", "Trait", false, num5, 0, num15);
+		unlock5 = new Unlock("ReloadWeaponsNewLevel2", "Trait", false, num5, 0, num16);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MoreAmmoInDroppedWeapons");
 		unlock6.categories.Add("Guns");

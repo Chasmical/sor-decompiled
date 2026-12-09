@@ -28,12 +28,26 @@ public class ItemFunctions
 			this.gc.audioHandler.Play(agent, "CantDo");
 			return;
 		}
-		if (agent.localPlayer && (item.Categories.Contains("Usable") || item.itemType == "Consumable") && !item.used)
+		if (agent.localPlayer)
 		{
-			item.used = true;
-			if (agent.isPlayer > 0)
+			if (!agent.inventory.HasItem(item.invItemName))
 			{
-				this.gc.sessionData.endStats[agent.isPlayer].itemsUsed++;
+				if (agent.inventory.equippedSpecialAbility == null)
+				{
+					return;
+				}
+				if (agent.inventory.equippedSpecialAbility.invItemName != item.invItemName)
+				{
+					return;
+				}
+			}
+			if ((item.Categories.Contains("Usable") || item.itemType == "Consumable") && !item.used)
+			{
+				item.used = true;
+				if (agent.isPlayer > 0)
+				{
+					this.gc.sessionData.endStats[agent.isPlayer].itemsUsed++;
+				}
 			}
 		}
 		string invItemName = item.invItemName;
@@ -758,9 +772,13 @@ public class ItemFunctions
 						{
 							if (this.gc.agentList[num17].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num17].inventory.UnequipArmorHead();
 								this.gc.agentList[num17].relationships.SetRel(agent, "Hateful");
 								this.gc.agentList[num17].relationships.SetRelHate(agent, 5);
+								if (this.gc.agentList[num17].agentName == "Slave")
+								{
+									this.gc.agentList[num17].SetDefaultGoal("WanderFar");
+								}
+								this.gc.agentList[num17].inventory.UnequipArmorHead();
 							}
 							this.gc.agentList[num17].inventory.DestroyItem(invItem);
 							this.gc.agentList[num17].lastHitByAgent = agent;

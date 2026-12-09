@@ -2520,7 +2520,7 @@ public class PlayerControl : MonoBehaviour
 							this.pressedSpecialAbilityTime[i] = 0f;
 							this.player[i].statusEffects.ReleasedSpecialAbility();
 						}
-						if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsPB[i] == 0 && !this.gc.cinematic)
+						if (!this.player[i].dead && !this.player[i].FellInHole() && !this.gc.mainGUI.menuGUI.onMenu && this.cantPressGameplayButtonsPB[i] == 0 && !this.gc.cinematic && !this.gc.chatLog.chatting)
 						{
 							if (i == 0 && this.rewiredPlayer[0].GetButton("ExtraInfo"))
 							{
@@ -2537,6 +2537,10 @@ public class PlayerControl : MonoBehaviour
 							if (this.rewiredPlayer[i].GetButton(this.interactStr[i]))
 							{
 								this.heldInteract[i] = true;
+							}
+							if (this.rewiredPlayer[i].GetButtonDown(this.statsStr[i]))
+							{
+								this.pressedStats[i] = true;
 							}
 						}
 					}
@@ -2555,16 +2559,37 @@ public class PlayerControl : MonoBehaviour
 				}
 			}
 		}
-		for (int j = 0; j < this.players; j++)
+		if (this.gc.finishedLevel)
 		{
-			if (j == 0 || (this.gc.coopMode && j <= 1) || this.gc.fourPlayerMode)
+			if (!this.gc.loadLevel.switchingLevel && !this.gc.loadLevel.restartingGame && !this.gc.loadLevel.quittingToMainMenu)
+			{
+				if (Input.GetButtonDown("Menu") && !this.gc.playerAgent.mainGUI.invInterface.justClosedMainMenu && !this.gc.mainGUI.menuGUI.gameObject.activeSelf)
+				{
+					this.gc.mainGUI.ShowMainMenu();
+				}
+				for (int j = 0; j < this.players; j++)
+				{
+					if (this.rewiredPlayer[j].GetButtonDown(this.menuJStr[j]) && !this.gc.playerAgent.mainGUI.invInterface.justClosedMainMenu && !this.gc.mainGUI.menuGUI.gameObject.activeSelf)
+					{
+						this.gc.mainGUI.ShowMainMenu();
+					}
+				}
+			}
+			if ((!this.gc.multiplayerMode || !this.gc.mainGUI.justOpenedClosedMenuMult) && !this.gc.mainGUI.menuGUI.gameObject.activeSelf && this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.closingMenu)
+			{
+				base.StartCoroutine(this.gc.mainGUI.ClosingMenu());
+			}
+		}
+		for (int k = 0; k < this.players; k++)
+		{
+			if (k == 0 || (this.gc.coopMode && k <= 1) || this.gc.fourPlayerMode)
 			{
 				string text2 = string.Empty;
-				if (j > 0)
+				if (k > 0)
 				{
-					text2 += j + 1;
+					text2 += k + 1;
 				}
-				if ((this.rewiredPlayer[j].GetButtonDown("UISubmit") || this.rewiredPlayer[j].GetButtonDown("UISubmit2")) && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu)
+				if ((this.rewiredPlayer[k].GetButtonDown("UISubmit") || this.rewiredPlayer[k].GetButtonDown("UISubmit2")) && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu)
 				{
 					if (!this.gc.chatLog.chatting)
 					{
@@ -2578,7 +2603,7 @@ public class PlayerControl : MonoBehaviour
 						}
 						else if (this.gc.finishedLevel)
 						{
-							this.player[j].mainGUI.statsScreenScript.Continue();
+							this.player[k].mainGUI.statsScreenScript.Continue();
 						}
 						else if (this.player[0].dead && !this.player[0].fakeDead && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.mainGUI.questNotification.deathAnimationComplete)
 						{
@@ -2612,7 +2637,7 @@ public class PlayerControl : MonoBehaviour
 							}
 							else
 							{
-								if (this.mainGUI[j].openedCharacterSelect)
+								if (this.mainGUI[k].openedCharacterSelect)
 								{
 									this.gc.mainGUI.HideCharacterSelect();
 								}
@@ -2667,7 +2692,7 @@ public class PlayerControl : MonoBehaviour
 						}
 					}
 				}
-				if (this.rewiredPlayer[j].GetButtonDown("UIExtra") && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu)
+				if (this.rewiredPlayer[k].GetButtonDown("UIExtra") && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.menuGUI.onMenu)
 				{
 					if (!this.gc.mainGUI.questNotification.showingWinMessage)
 					{
@@ -2691,366 +2716,366 @@ public class PlayerControl : MonoBehaviour
 						}
 					}
 				}
-				if (!this.mainGUI[j].noInterfaceControl && !this.mainGUI[j].noGameplayControl && this.cantPressGameplayButtons == 0)
+				if (!this.mainGUI[k].noInterfaceControl && !this.mainGUI[k].noGameplayControl && this.cantPressGameplayButtons == 0)
 				{
-					if (this.releasedInventory[j])
+					if (this.releasedInventory[k])
 					{
 					}
-					if (this.pressedInventory[j] && this.useItemCheck(buttonType.Inventory, j + 1) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
+					if (this.pressedInventory[k] && this.useItemCheck(buttonType.Inventory, k + 1) && !this.mainGUI[k].characterSelectScript.canvas.enabled)
 					{
-						this.mainGUI[j].ToggleInventory();
+						this.mainGUI[k].ToggleInventory();
 					}
-					if (this.pressedStats[j] && this.useItemCheck(buttonType.Stats, j + 1) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
+					if (this.pressedStats[k] && this.useItemCheck(buttonType.Stats, k + 1) && !this.mainGUI[k].characterSelectScript.canvas.enabled)
 					{
-						this.mainGUI[j].ToggleCharacterSheet();
+						this.mainGUI[k].ToggleCharacterSheet();
 					}
 					if (!this.gc.mainGUI.openedQuestSheet)
 					{
-						if (this.pressedSelectPrev[j] && !this.player[j].mainGUI.openedScrollingMenu && !this.player[j].mainGUI.openedScrollingMenuPersonal && this.gc.levelType != "HomeBase" && (!(this.player[j].controllerType == "Keyboard") || !this.player[j].mainGUI.openedCharacterSheet || !this.player[j].mainGUI.overInterface))
+						if (this.pressedSelectPrev[k] && !this.player[k].mainGUI.openedScrollingMenu && !this.player[k].mainGUI.openedScrollingMenuPersonal && this.gc.levelType != "HomeBase" && (!(this.player[k].controllerType == "Keyboard") || !this.player[k].mainGUI.openedCharacterSheet || !this.player[k].mainGUI.overInterface))
 						{
-							this.player[j].inventory.cycleWeapon("Up");
+							this.player[k].inventory.cycleWeapon("Up");
 						}
-						if (this.pressedSelectNext[j] && !this.player[j].mainGUI.openedScrollingMenu && !this.player[j].mainGUI.openedScrollingMenuPersonal && this.gc.levelType != "HomeBase" && (!(this.player[j].controllerType == "Keyboard") || !this.player[j].mainGUI.openedCharacterSheet || !this.player[j].mainGUI.overInterface))
+						if (this.pressedSelectNext[k] && !this.player[k].mainGUI.openedScrollingMenu && !this.player[k].mainGUI.openedScrollingMenuPersonal && this.gc.levelType != "HomeBase" && (!(this.player[k].controllerType == "Keyboard") || !this.player[k].mainGUI.openedCharacterSheet || !this.player[k].mainGUI.overInterface))
 						{
-							this.player[j].inventory.cycleWeapon("Down");
+							this.player[k].inventory.cycleWeapon("Down");
 						}
-						if (this.pressedSelectUp[j] && (!this.mainGUI[j].showingInterface || this.mainGUI[j].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedSelectUp[k] && (!this.mainGUI[k].showingInterface || this.mainGUI[k].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
-								this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots].OperateItem();
+								this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots].OperateItem();
 							}
 							else
 							{
-								this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots].OperateItem();
+								this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots].OperateItem();
 							}
 						}
-						if (this.pressedSelectDown[j] && (!this.mainGUI[j].showingInterface || this.mainGUI[j].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedSelectDown[k] && (!this.mainGUI[k].showingInterface || this.mainGUI[k].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
-								this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 3].OperateItem();
+								this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 3].OperateItem();
 							}
 							else
 							{
-								this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 3].OperateItem();
+								this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 3].OperateItem();
 							}
 						}
-						if (this.pressedSelectLeft[j] && (!this.mainGUI[j].showingInterface || this.mainGUI[j].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedSelectLeft[k] && (!this.mainGUI[k].showingInterface || this.mainGUI[k].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
-								this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 1].OperateItem();
+								this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 1].OperateItem();
 							}
 							else
 							{
-								this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 1].OperateItem();
+								this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 1].OperateItem();
 							}
 						}
-						if (this.pressedSelectRight[j] && (!this.mainGUI[j].showingInterface || this.mainGUI[j].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedSelectRight[k] && (!this.mainGUI[k].showingInterface || this.mainGUI[k].invInterface.transparentInventory) && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
-								this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 2].OperateItem();
+								this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 2].OperateItem();
 							}
 							else
 							{
-								this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 2].OperateItem();
+								this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 2].OperateItem();
 							}
 						}
-						if (this.pressedUseItem[j] && (!this.mainGUI[j].showingInterface || this.mainGUI[j].invInterface.transparentInventory))
+						if (this.pressedUseItem[k] && (!this.mainGUI[k].showingInterface || this.mainGUI[k].invInterface.transparentInventory))
 						{
 							if (InvSlot.autoSort)
 							{
-								this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 4].OperateItem();
+								this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 4].OperateItem();
 							}
 							else
 							{
-								this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 4].OperateItem();
+								this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 4].OperateItem();
 							}
 						}
-						if (this.pressedSelectNext[j])
+						if (this.pressedSelectNext[k])
 						{
 						}
-						if (this.pressedSelectPrev[j])
+						if (this.pressedSelectPrev[k])
 						{
 						}
-						if (this.heldItemA[j] && this.heldItemATime[j] > 0f)
+						if (this.heldItemA[k] && this.heldItemATime[k] > 0f)
 						{
-							this.heldItemATime[j] += Time.deltaTime;
+							this.heldItemATime[k] += Time.deltaTime;
 						}
-						if (this.releasedItemA[j])
+						if (this.releasedItemA[k])
 						{
-							this.heldItemATime[j] = 0f;
+							this.heldItemATime[k] = 0f;
 						}
-						if (this.pressedItemA[j])
+						if (this.pressedItemA[k])
 						{
-							if (!this.justMovedToToolbar[j] && this.heldUseItem[j] && (!this.mainGUI[j].openedInventory || this.mainGUI[j].invInterface.transparentInventory))
+							if (!this.justMovedToToolbar[k] && this.heldUseItem[k] && (!this.mainGUI[k].openedInventory || this.mainGUI[k].invInterface.transparentInventory))
 							{
 								if (InvSlot.autoSort)
 								{
-									this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 3].OperateItem();
+									this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 3].OperateItem();
 								}
 								else
 								{
-									this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 3].OperateItem();
+									this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 3].OperateItem();
 								}
 							}
-							this.heldItemATime[j] = 0.01f;
+							this.heldItemATime[k] = 0.01f;
 						}
-						if (this.heldItemB[j] && this.heldItemBTime[j] > 0f)
+						if (this.heldItemB[k] && this.heldItemBTime[k] > 0f)
 						{
-							this.heldItemBTime[j] += Time.deltaTime;
+							this.heldItemBTime[k] += Time.deltaTime;
 						}
-						if (this.releasedItemB[j])
+						if (this.releasedItemB[k])
 						{
-							this.heldItemBTime[j] = 0f;
+							this.heldItemBTime[k] = 0f;
 						}
-						if (this.pressedItemB[j])
+						if (this.pressedItemB[k])
 						{
-							if (!this.justMovedToToolbar[j] && this.heldUseItem[j] && (!this.mainGUI[j].openedInventory || this.mainGUI[j].invInterface.transparentInventory))
+							if (!this.justMovedToToolbar[k] && this.heldUseItem[k] && (!this.mainGUI[k].openedInventory || this.mainGUI[k].invInterface.transparentInventory))
 							{
 								if (InvSlot.autoSort)
 								{
-									this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 2].OperateItem();
+									this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 2].OperateItem();
 								}
 								else
 								{
-									this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 2].OperateItem();
+									this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 2].OperateItem();
 								}
 							}
-							this.heldItemBTime[j] = 0.01f;
+							this.heldItemBTime[k] = 0.01f;
 						}
-						if (this.heldItemX[j] && this.heldItemXTime[j] > 0f)
+						if (this.heldItemX[k] && this.heldItemXTime[k] > 0f)
 						{
-							this.heldItemXTime[j] += Time.deltaTime;
+							this.heldItemXTime[k] += Time.deltaTime;
 						}
-						if (this.releasedItemX[j])
+						if (this.releasedItemX[k])
 						{
-							this.heldItemXTime[j] = 0f;
+							this.heldItemXTime[k] = 0f;
 						}
-						if (this.pressedItemX[j])
+						if (this.pressedItemX[k])
 						{
-							if (!this.justMovedToToolbar[j] && this.heldUseItem[j] && (!this.mainGUI[j].openedInventory || this.mainGUI[j].invInterface.transparentInventory))
+							if (!this.justMovedToToolbar[k] && this.heldUseItem[k] && (!this.mainGUI[k].openedInventory || this.mainGUI[k].invInterface.transparentInventory))
 							{
 								if (InvSlot.autoSort)
 								{
-									this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots + 1].OperateItem();
+									this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots + 1].OperateItem();
 								}
 								else
 								{
-									this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots + 1].OperateItem();
+									this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots + 1].OperateItem();
 								}
 							}
-							this.heldItemXTime[j] = 0.01f;
+							this.heldItemXTime[k] = 0.01f;
 						}
-						if (this.heldItemY[j] && this.heldItemYTime[j] > 0f)
+						if (this.heldItemY[k] && this.heldItemYTime[k] > 0f)
 						{
-							this.heldItemYTime[j] += Time.deltaTime;
+							this.heldItemYTime[k] += Time.deltaTime;
 						}
-						if (this.releasedItemY[j])
+						if (this.releasedItemY[k])
 						{
-							this.heldItemYTime[j] = 0f;
+							this.heldItemYTime[k] = 0f;
 						}
-						if (this.pressedItemY[j])
+						if (this.pressedItemY[k])
 						{
-							if (!this.justMovedToToolbar[j] && this.heldUseItem[j] && (!this.mainGUI[j].openedInventory || this.mainGUI[j].invInterface.transparentInventory))
+							if (!this.justMovedToToolbar[k] && this.heldUseItem[k] && (!this.mainGUI[k].openedInventory || this.mainGUI[k].invInterface.transparentInventory))
 							{
 								if (InvSlot.autoSort)
 								{
-									this.player[j].inventory.sortedItemList[this.player[j].inventory.playerInvSlots].OperateItem();
+									this.player[k].inventory.sortedItemList[this.player[k].inventory.playerInvSlots].OperateItem();
 								}
 								else
 								{
-									this.player[j].inventory.InvItemList[this.player[j].inventory.playerInvSlots].OperateItem();
+									this.player[k].inventory.InvItemList[this.player[k].inventory.playerInvSlots].OperateItem();
 								}
 							}
-							this.heldItemYTime[j] = 0.01f;
+							this.heldItemYTime[k] = 0.01f;
 						}
-						if (this.pressedItem1[j])
+						if (this.pressedItem1[k])
 						{
 						}
-						if (this.pressedItem2[j])
+						if (this.pressedItem2[k])
 						{
 						}
-						if (this.pressedItem3[j])
+						if (this.pressedItem3[k])
 						{
 						}
-						if (this.pressedItem4[j])
+						if (this.pressedItem4[k])
 						{
 						}
-						if (this.pressedItem5[j])
+						if (this.pressedItem5[k])
 						{
 						}
 					}
-					if (this.pressedAttack[j])
+					if (this.pressedAttack[k])
 					{
-						this.pressedSpecialAbilityTime[j] = 0f;
-						this.player[j].statusEffects.ReleasedSpecialAbility();
+						this.pressedSpecialAbilityTime[k] = 0f;
+						this.player[k].statusEffects.ReleasedSpecialAbility();
 					}
-					if (this.pressedSpecialAbility[j])
+					if (this.pressedSpecialAbility[k])
 					{
 						bool flag = false;
-						if (this.mainGUI[j].showingTarget)
+						if (this.mainGUI[k].showingTarget)
 						{
 							flag = true;
-							if (this.mainGUI[j].targetItem != null && this.mainGUI[j].targetItem.invItemName == "Laptop")
+							if (this.mainGUI[k].targetItem != null && this.mainGUI[k].targetItem.invItemName == "Laptop")
 							{
 								flag = false;
 							}
 						}
-						if (!(this.player[j].controllerType == "Keyboard") || (!this.mainGUI[j].overInterface && !this.worldSpaceGUI[j].overInterface && !this.cantRightClick))
+						if (!(this.player[k].controllerType == "Keyboard") || (!this.mainGUI[k].overInterface && !this.worldSpaceGUI[k].overInterface && !this.cantRightClick))
 						{
-							if (!this.mainGUI[j].showingInterface && !this.player[j].isOperating && !flag && !this.mainGUI[j].invInterface.justPressedAttackOnInterface && Time.timeScale > 0f && this.pressedSpecialAbilityTime[j] == 0f)
+							if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && Time.timeScale > 0f && this.pressedSpecialAbilityTime[k] == 0f)
 							{
-								this.pressedSpecialAbilityTime[j] += Time.deltaTime;
-								this.player[j].statusEffects.PressedSpecialAbility();
+								this.pressedSpecialAbilityTime[k] += Time.deltaTime;
+								this.player[k].statusEffects.PressedSpecialAbility();
 							}
 						}
 					}
-					if (this.heldSpecialAbility[j])
+					if (this.heldSpecialAbility[k])
 					{
 						bool flag2 = false;
-						if (this.mainGUI[j].showingTarget)
+						if (this.mainGUI[k].showingTarget)
 						{
 							flag2 = true;
-							if (this.mainGUI[j].targetItem != null && this.mainGUI[j].targetItem.invItemName == "Laptop")
+							if (this.mainGUI[k].targetItem != null && this.mainGUI[k].targetItem.invItemName == "Laptop")
 							{
 								flag2 = false;
 							}
 						}
 						if (Time.timeScale > 0f)
 						{
-							if (!this.mainGUI[j].showingInterface && !this.player[j].isOperating && !flag2 && !this.mainGUI[j].invInterface.justPressedAttackOnInterface && this.pressedSpecialAbilityTime[j] > 0f)
+							if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && !flag2 && !this.mainGUI[k].invInterface.justPressedAttackOnInterface && this.pressedSpecialAbilityTime[k] > 0f)
 							{
-								this.pressedSpecialAbilityTime[j] += Time.deltaTime;
-								this.player[j].statusEffects.HeldSpecialAbility();
+								this.pressedSpecialAbilityTime[k] += Time.deltaTime;
+								this.player[k].statusEffects.HeldSpecialAbility();
 							}
 							else
 							{
-								this.pressedSpecialAbilityTime[j] = 0f;
-								this.player[j].statusEffects.ReleasedSpecialAbility();
+								this.pressedSpecialAbilityTime[k] = 0f;
+								this.player[k].statusEffects.ReleasedSpecialAbility();
 							}
 						}
 					}
-					if (this.releasedSpecialAbility[j])
+					if (this.releasedSpecialAbility[k])
 					{
-						this.pressedSpecialAbilityTime[j] = 0f;
-						this.player[j].statusEffects.ReleasedSpecialAbility();
+						this.pressedSpecialAbilityTime[k] = 0f;
+						this.player[k].statusEffects.ReleasedSpecialAbility();
 					}
-					if (this.pressedChatA[j] && this.gc.multiplayerMode && !this.gc.mainGUI.openedCharacterSelect && this.gc.loadCompleteReally)
+					if (this.pressedChatA[k] && this.gc.multiplayerMode && !this.gc.mainGUI.openedCharacterSelect && this.gc.loadCompleteReally)
 					{
 						this.gc.mainGUI.HideEverything();
 						this.gc.playerAgent.mainGUI.invInterface.SetTooltipPosition("LowImmediate", "Under");
-						this.player[j].interactionHelper.interactionObject = this.player[j].go;
-						this.player[j].worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("Emote", "Interface");
-						this.player[j].personalObjectButtonsType = "Emote";
-						this.player[j].Interact(this.player[j]);
+						this.player[k].interactionHelper.interactionObject = this.player[k].go;
+						this.player[k].worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("Emote", "Interface");
+						this.player[k].personalObjectButtonsType = "Emote";
+						this.player[k].Interact(this.player[k]);
 					}
-					if (this.heldQuests[j] && this.player[j].controllerType != "Keyboard" && !this.mainGUI[j].showingInterface && this.pressedQuestsTime[j] > 0f && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard" && !this.player[j].teleporting && !this.gc.arcadeMode)
+					if (this.heldQuests[k] && this.player[k].controllerType != "Keyboard" && !this.mainGUI[k].showingInterface && this.pressedQuestsTime[k] > 0f && Time.timeScale > 0f && this.player[k].controllerType != "Keyboard" && !this.player[k].teleporting && !this.gc.arcadeMode)
 					{
-						this.pressedQuestsTime[j] += Time.deltaTime * (1f / Time.timeScale);
-						if (this.pressedQuestsTime[j] > 0.4f)
+						this.pressedQuestsTime[k] += Time.deltaTime * (1f / Time.timeScale);
+						if (this.pressedQuestsTime[k] > 0.4f)
 						{
-							this.player[j].TeleportToObjective();
-							this.pressedQuestsTime[j] = 0f;
+							this.player[k].TeleportToObjective();
+							this.pressedQuestsTime[k] = 0f;
 						}
 					}
-					if (this.releasedQuests[j])
+					if (this.releasedQuests[k])
 					{
-						if (this.player[j].controllerType != "Keyboard" && this.useItemCheck(buttonType.Quests, j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled && this.pressedQuestsTime[j] > 0f && !this.gc.arcadeMode)
+						if (this.player[k].controllerType != "Keyboard" && this.useItemCheck(buttonType.Quests, k + 1) && (this.mainGUI[k].questSheetScript.openedByPlayer == null || this.mainGUI[k].questSheetScript.openedByPlayer == this.mainGUI[k].agent) && !this.mainGUI[k].characterSelectScript.canvas.enabled && this.pressedQuestsTime[k] > 0f && !this.gc.arcadeMode)
 						{
-							this.mainGUI[j].ToggleQuestSheet();
+							this.mainGUI[k].ToggleQuestSheet();
 						}
-						this.pressedQuestsTime[j] = 0f;
+						this.pressedQuestsTime[k] = 0f;
 					}
-					if (this.pressedQuests[j])
+					if (this.pressedQuests[k])
 					{
-						if (this.player[j].controllerType == "Keyboard" || this.mainGUI[j].openedBigImage || this.mainGUI[j].openedCharacterSheet || this.mainGUI[j].openedInventory || this.worldSpaceGUI[j].openedObjectButtons)
+						if (this.player[k].controllerType == "Keyboard" || this.mainGUI[k].openedBigImage || this.mainGUI[k].openedCharacterSheet || this.mainGUI[k].openedInventory || this.worldSpaceGUI[k].openedObjectButtons)
 						{
-							if (this.useItemCheck(buttonType.Quests, j + 1) && (this.mainGUI[j].questSheetScript.openedByPlayer == null || this.mainGUI[j].questSheetScript.openedByPlayer == this.mainGUI[j].agent) && !this.mainGUI[j].characterSelectScript.canvas.enabled)
+							if (this.useItemCheck(buttonType.Quests, k + 1) && (this.mainGUI[k].questSheetScript.openedByPlayer == null || this.mainGUI[k].questSheetScript.openedByPlayer == this.mainGUI[k].agent) && !this.mainGUI[k].characterSelectScript.canvas.enabled)
 							{
-								this.mainGUI[j].ToggleQuestSheet();
+								this.mainGUI[k].ToggleQuestSheet();
 							}
 						}
 						else
 						{
-							if (this.gc.multiplayerMode && this.mainGUI[j].openedQuestSheet)
+							if (this.gc.multiplayerMode && this.mainGUI[k].openedQuestSheet)
 							{
-								this.mainGUI[j].HideQuestSheet();
+								this.mainGUI[k].HideQuestSheet();
 							}
 							if (this.gc.arcadeMode)
 							{
-								this.mainGUI[j].ToggleQuestSheet();
+								this.mainGUI[k].ToggleQuestSheet();
 							}
-							else if (!this.mainGUI[j].showingInterface && !this.player[j].isOperating && Time.timeScale > 0f && !this.mainGUI[j].justClosedQuestSheet && !this.player[j].teleporting && this.player[j].controllerType != "Keyboard")
+							else if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && Time.timeScale > 0f && !this.mainGUI[k].justClosedQuestSheet && !this.player[k].teleporting && this.player[k].controllerType != "Keyboard")
 							{
-								this.pressedQuestsTime[j] += Time.deltaTime * (1f / Time.timeScale);
+								this.pressedQuestsTime[k] += Time.deltaTime * (1f / Time.timeScale);
 							}
 						}
 					}
-					if (this.heldCancel[j])
+					if (this.heldCancel[k])
 					{
 					}
-					if (this.releasedCancel[j])
+					if (this.releasedCancel[k])
 					{
-						this.pressedCancelTime[j] = 0f;
+						this.pressedCancelTime[k] = 0f;
 					}
-					if (this.pressedCancel[j])
+					if (this.pressedCancel[k])
 					{
-						if (!this.mainGUI[j].showingInterface && !this.player[j].isOperating && !this.mainGUI[j].showingTarget && Time.timeScale > 0f)
+						if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && !this.mainGUI[k].showingTarget && Time.timeScale > 0f)
 						{
-							this.player[j].inventory.ChooseHealthItem();
+							this.player[k].inventory.ChooseHealthItem();
 						}
-						if (!this.mainGUI[j].showingInterface)
+						if (!this.mainGUI[k].showingInterface)
 						{
-							this.mainGUI[j].invInterface.HideThrownItem();
+							this.mainGUI[k].invInterface.HideThrownItem();
 						}
-						if (this.mainGUI[j].showingTarget && this.player[j].controllerType != "Keyboard")
+						if (this.mainGUI[k].showingTarget && this.player[k].controllerType != "Keyboard")
 						{
-							this.gc.audioHandler.Play(this.player[j], "BeginCombine");
-							this.mainGUI[j].invInterface.HideTarget();
+							this.gc.audioHandler.Play(this.player[k], "BeginCombine");
+							this.mainGUI[k].invInterface.HideTarget();
 						}
-						if (this.useItemCheck(buttonType.Cancel, j + 1) && this.player[j].controllerType != "Keyboard")
+						if (this.useItemCheck(buttonType.Cancel, k + 1) && this.player[k].controllerType != "Keyboard")
 						{
-							this.CancelThings(j);
+							this.CancelThings(k);
 						}
-						if (!this.mainGUI[j].showingInterface && !this.player[j].isOperating && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard")
+						if (!this.mainGUI[k].showingInterface && !this.player[k].isOperating && Time.timeScale > 0f && this.player[k].controllerType != "Keyboard")
 						{
-							this.pressedCancelTime[j] += Time.deltaTime * (1f / Time.timeScale);
-						}
-					}
-					if (this.heldInteract[j] && !this.mainGUI[j].showingInterface && this.pressedInteractTime[j] > 0f && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard")
-					{
-						this.pressedInteractTime[j] += Time.deltaTime * (1f / Time.timeScale);
-						if (this.pressedInteractTime[j] > 0.25f)
-						{
-							this.mainGUI[j].HeldExtraInfo();
+							this.pressedCancelTime[k] += Time.deltaTime * (1f / Time.timeScale);
 						}
 					}
-					if (this.releasedInteract[j])
+					if (this.heldInteract[k] && !this.mainGUI[k].showingInterface && this.pressedInteractTime[k] > 0f && Time.timeScale > 0f && this.player[k].controllerType != "Keyboard")
 					{
-						this.mainGUI[j].invInterface.justClosedInterface = false;
-						this.mainGUI[j].invInterface.justPressedInteract = false;
-						if (this.pressedInteractTime[j] > 0.25f && this.player[j].controllerType != "Keyboard")
+						this.pressedInteractTime[k] += Time.deltaTime * (1f / Time.timeScale);
+						if (this.pressedInteractTime[k] > 0.25f)
 						{
-							this.mainGUI[j].ReleasedExtraInfo();
-						}
-						this.pressedInteractTime[j] = 0f;
-					}
-					if (this.pressedInteract[j])
-					{
-						if (this.mainGUI[j].openedBigImage && this.mainGUI[j].interfaceAnimsPlaying == 0)
-						{
-							this.mainGUI[j].HideBigImage();
-							this.mainGUI[j].invInterface.justClosedInterface = true;
-						}
-						if (!this.mainGUI[j].showingInterface && !this.mainGUI[j].showingTarget && Time.timeScale > 0f && this.player[j].controllerType != "Keyboard")
-						{
-							this.pressedInteractTime[j] += Time.deltaTime * (1f / Time.timeScale);
+							this.mainGUI[k].HeldExtraInfo();
 						}
 					}
-					if (j == 0 && this.player[j].controllerType == "Keyboard")
+					if (this.releasedInteract[k])
+					{
+						this.mainGUI[k].invInterface.justClosedInterface = false;
+						this.mainGUI[k].invInterface.justPressedInteract = false;
+						if (this.pressedInteractTime[k] > 0.25f && this.player[k].controllerType != "Keyboard")
+						{
+							this.mainGUI[k].ReleasedExtraInfo();
+						}
+						this.pressedInteractTime[k] = 0f;
+					}
+					if (this.pressedInteract[k])
+					{
+						if (this.mainGUI[k].openedBigImage && this.mainGUI[k].interfaceAnimsPlaying == 0)
+						{
+							this.mainGUI[k].HideBigImage();
+							this.mainGUI[k].invInterface.justClosedInterface = true;
+						}
+						if (!this.mainGUI[k].showingInterface && !this.mainGUI[k].showingTarget && Time.timeScale > 0f && this.player[k].controllerType != "Keyboard")
+						{
+							this.pressedInteractTime[k] += Time.deltaTime * (1f / Time.timeScale);
+						}
+					}
+					if (k == 0 && this.player[k].controllerType == "Keyboard")
 					{
 						if (this.pressedExtraInfo)
 						{
@@ -3063,34 +3088,34 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.mainGUI.ReleasedExtraInfo();
 						}
-						if (this.pressedTeleportToObjective && !this.player[j].teleporting && !this.player[j].justEndedTeleport && this.gc.staticChunk == string.Empty && !this.gc.arcadeMode)
+						if (this.pressedTeleportToObjective && !this.player[k].teleporting && !this.player[k].justEndedTeleport && this.gc.staticChunk == string.Empty && !this.gc.arcadeMode)
 						{
-							this.player[j].TeleportToObjective();
+							this.player[k].TeleportToObjective();
 						}
 					}
-					if (this.heldUseHealth[j])
+					if (this.heldUseHealth[k])
 					{
 					}
-					if (this.releasedUseHealth[j])
+					if (this.releasedUseHealth[k])
 					{
 					}
-					if (this.pressedUseHealth[j])
+					if (this.pressedUseHealth[k])
 					{
-						this.player[j].inventory.ChooseHealthItem();
+						this.player[k].inventory.ChooseHealthItem();
 					}
-					if (this.heldMenu[j])
-					{
-					}
-					if (this.releasedMenu[j])
+					if (this.heldMenu[k])
 					{
 					}
-					if (!this.pressedMenu[j] || !this.gc.mainGUI.menuGUI.titleScreen)
+					if (this.releasedMenu[k])
 					{
-						if (this.pressedMenu[j] && this.gc.chatLog.chatting)
+					}
+					if (!this.pressedMenu[k] || !this.gc.mainGUI.menuGUI.titleScreen)
+					{
+						if (this.pressedMenu[k] && this.gc.chatLog.chatting)
 						{
 							EventSystem.current.SetSelectedGameObject(null);
 						}
-						else if (this.pressedMenu[j] && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.openedCharacterCreation && !this.gc.mainGUI.justClosedCharacterCreation)
+						else if (this.pressedMenu[k] && !this.gc.mainGUI.menuGUI.onMenu && !this.gc.mainGUI.openedCharacterCreation && !this.gc.mainGUI.justClosedCharacterCreation)
 						{
 							if (this.gc.mainGUI.menuGUI.gameObject.activeSelf)
 							{
@@ -3100,19 +3125,19 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.gc.levelEditor.ReturnToLevelEditor();
 							}
-							else if ((this.player[j].mainGUI.showingInterface || this.player[j].mainGUI.showingTarget) && !this.rewiredPlayer[j].GetButton(this.menuJStr[j]))
+							else if ((this.player[k].mainGUI.showingInterface || this.player[k].mainGUI.showingTarget) && !this.rewiredPlayer[k].GetButton(this.menuJStr[k]))
 							{
-								this.CancelThings(j);
-								if (this.gc.mainGUI.questNotification.deathSequenceBegan && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.openedCharacterCreation && !this.player[j].disappearedArcade)
+								this.CancelThings(k);
+								if (this.gc.mainGUI.questNotification.deathSequenceBegan && !this.gc.mainGUI.openedCharacterSelect && !this.gc.mainGUI.openedCharacterCreation && !this.player[k].disappearedArcade)
 								{
 									this.gc.mainGUI.ShowMainMenu();
 								}
-								if (this.mainGUI[j].openedCharacterSelect && !this.mainGUI[j].openedCharacterCreation)
+								if (this.mainGUI[k].openedCharacterSelect && !this.mainGUI[k].openedCharacterCreation)
 								{
-									this.mainGUI[j].HideCharacterSelect();
+									this.mainGUI[k].HideCharacterSelect();
 								}
 							}
-							else if (!this.player[j].disappearedArcade)
+							else if (!this.player[k].disappearedArcade)
 							{
 								this.gc.mainGUI.ShowMainMenu();
 							}
@@ -3128,7 +3153,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.chatLog.PlayerEntersInput();
 						}
-						else if (this.pressedChat[j])
+						else if (this.pressedChat[k])
 						{
 							bool flag3 = true;
 							if (this.gc.mainGUI.openedCharacterCreation && (EventSystem.current.currentSelectedGameObject == this.gc.mainGUI.characterCreationScript.characterNameField.gameObject || EventSystem.current.currentSelectedGameObject == this.gc.mainGUI.characterCreationScript.descriptionField.gameObject))
@@ -3142,7 +3167,7 @@ public class PlayerControl : MonoBehaviour
 							}
 						}
 					}
-					if ((this.pressedItem1[j] || this.pressedItem2[j] || this.pressedItem3[j] || this.pressedItem4[j] || this.pressedItem5[j]) && this.keyboardPlayer.worldSpaceGUI.openedObjectButtons)
+					if ((this.pressedItem1[k] || this.pressedItem2[k] || this.pressedItem3[k] || this.pressedItem4[k] || this.pressedItem5[k]) && this.keyboardPlayer.worldSpaceGUI.openedObjectButtons)
 					{
 						if (this.keyboardPlayer.interactionHelper.interactionObjectReal != null)
 						{
@@ -3155,7 +3180,7 @@ public class PlayerControl : MonoBehaviour
 					}
 					if (!this.gc.mainGUI.openedQuestSheet)
 					{
-						if (this.pressedItem1[j] && !this.player[j].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedItem1[k] && !this.player[k].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
@@ -3166,7 +3191,7 @@ public class PlayerControl : MonoBehaviour
 								this.keyboardPlayer.inventory.InvItemList[this.keyboardPlayer.inventory.playerInvSlots].OperateItem();
 							}
 						}
-						if (this.pressedItem2[j] && !this.player[j].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedItem2[k] && !this.player[k].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
@@ -3177,7 +3202,7 @@ public class PlayerControl : MonoBehaviour
 								this.keyboardPlayer.inventory.InvItemList[this.keyboardPlayer.inventory.playerInvSlots + 1].OperateItem();
 							}
 						}
-						if (this.pressedItem3[j] && !this.player[j].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedItem3[k] && !this.player[k].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
@@ -3188,7 +3213,7 @@ public class PlayerControl : MonoBehaviour
 								this.keyboardPlayer.inventory.InvItemList[this.keyboardPlayer.inventory.playerInvSlots + 2].OperateItem();
 							}
 						}
-						if (this.pressedItem4[j] && !this.player[j].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedItem4[k] && !this.player[k].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
@@ -3199,7 +3224,7 @@ public class PlayerControl : MonoBehaviour
 								this.keyboardPlayer.inventory.InvItemList[this.keyboardPlayer.inventory.playerInvSlots + 3].OperateItem();
 							}
 						}
-						if (this.pressedItem5[j] && !this.player[j].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[j].fourPlayerNoToolbar))
+						if (this.pressedItem5[k] && !this.player[k].worldSpaceGUI.openedUseOn && (!this.gc.fourPlayerMode || !this.mainGUI[k].fourPlayerNoToolbar))
 						{
 							if (InvSlot.autoSort)
 							{
@@ -3419,71 +3444,71 @@ public class PlayerControl : MonoBehaviour
 						this.gc.loadLevel.NextLevel();
 					}
 				}
-				if (Time.timeScale == 0f && this.gc.freezeFrame == -1f && !this.gc.justEndedFreezeFrame && this.pressedSpecialAbilityTime[j] > 0f)
+				if (Time.timeScale == 0f && this.gc.freezeFrame == -1f && !this.gc.justEndedFreezeFrame && this.pressedSpecialAbilityTime[k] > 0f)
 				{
-					this.pressedSpecialAbilityTime[j] = 0f;
-					this.player[j].statusEffects.ReleasedSpecialAbility();
+					this.pressedSpecialAbilityTime[k] = 0f;
+					this.player[k].statusEffects.ReleasedSpecialAbility();
 				}
 			}
-			this.pressedCancel[j] = false;
-			this.releasedCancel[j] = false;
-			this.heldCancel[j] = false;
-			this.pressedInteract[j] = false;
-			this.releasedInteract[j] = false;
-			this.heldInteract[j] = false;
-			this.pressedInventory[j] = false;
-			this.releasedInventory[j] = false;
-			this.heldInventory[j] = false;
-			this.pressedQuests[j] = false;
-			this.releasedQuests[j] = false;
-			this.heldQuests[j] = false;
-			this.pressedStats[j] = false;
-			this.releasedStats[j] = false;
-			this.heldStats[j] = false;
-			this.pressedUseItem[j] = false;
-			this.releasedUseItem[j] = false;
-			this.heldUseItem[j] = false;
-			this.pressedUseHealth[j] = false;
-			this.releasedUseHealth[j] = false;
-			this.heldUseHealth[j] = false;
-			this.pressedItemA[j] = false;
-			this.releasedItemA[j] = false;
-			this.heldItemA[j] = false;
-			this.pressedItemB[j] = false;
-			this.releasedItemB[j] = false;
-			this.heldItemB[j] = false;
-			this.pressedItemX[j] = false;
-			this.releasedItemX[j] = false;
-			this.heldItemX[j] = false;
-			this.pressedItemY[j] = false;
-			this.releasedItemY[j] = false;
-			this.heldItemY[j] = false;
-			this.pressedItem1[j] = false;
-			this.releasedItem1[j] = false;
-			this.heldItem1[j] = false;
-			this.pressedItem2[j] = false;
-			this.releasedItem2[j] = false;
-			this.heldItem2[j] = false;
-			this.pressedItem3[j] = false;
-			this.releasedItem3[j] = false;
-			this.heldItem3[j] = false;
-			this.pressedItem4[j] = false;
-			this.releasedItem4[j] = false;
-			this.heldItem4[j] = false;
-			this.pressedItem5[j] = false;
-			this.releasedItem5[j] = false;
-			this.heldItem5[j] = false;
-			this.pressedMenu[j] = false;
-			this.releasedMenu[j] = false;
-			this.heldMenu[j] = false;
-			this.pressedChat[j] = false;
-			this.pressedChatA[j] = false;
-			this.pressedSelectUp[j] = false;
-			this.pressedSelectDown[j] = false;
-			this.pressedSelectLeft[j] = false;
-			this.pressedSelectRight[j] = false;
-			this.pressedSelectNext[j] = false;
-			this.pressedSelectPrev[j] = false;
+			this.pressedCancel[k] = false;
+			this.releasedCancel[k] = false;
+			this.heldCancel[k] = false;
+			this.pressedInteract[k] = false;
+			this.releasedInteract[k] = false;
+			this.heldInteract[k] = false;
+			this.pressedInventory[k] = false;
+			this.releasedInventory[k] = false;
+			this.heldInventory[k] = false;
+			this.pressedQuests[k] = false;
+			this.releasedQuests[k] = false;
+			this.heldQuests[k] = false;
+			this.pressedStats[k] = false;
+			this.releasedStats[k] = false;
+			this.heldStats[k] = false;
+			this.pressedUseItem[k] = false;
+			this.releasedUseItem[k] = false;
+			this.heldUseItem[k] = false;
+			this.pressedUseHealth[k] = false;
+			this.releasedUseHealth[k] = false;
+			this.heldUseHealth[k] = false;
+			this.pressedItemA[k] = false;
+			this.releasedItemA[k] = false;
+			this.heldItemA[k] = false;
+			this.pressedItemB[k] = false;
+			this.releasedItemB[k] = false;
+			this.heldItemB[k] = false;
+			this.pressedItemX[k] = false;
+			this.releasedItemX[k] = false;
+			this.heldItemX[k] = false;
+			this.pressedItemY[k] = false;
+			this.releasedItemY[k] = false;
+			this.heldItemY[k] = false;
+			this.pressedItem1[k] = false;
+			this.releasedItem1[k] = false;
+			this.heldItem1[k] = false;
+			this.pressedItem2[k] = false;
+			this.releasedItem2[k] = false;
+			this.heldItem2[k] = false;
+			this.pressedItem3[k] = false;
+			this.releasedItem3[k] = false;
+			this.heldItem3[k] = false;
+			this.pressedItem4[k] = false;
+			this.releasedItem4[k] = false;
+			this.heldItem4[k] = false;
+			this.pressedItem5[k] = false;
+			this.releasedItem5[k] = false;
+			this.heldItem5[k] = false;
+			this.pressedMenu[k] = false;
+			this.releasedMenu[k] = false;
+			this.heldMenu[k] = false;
+			this.pressedChat[k] = false;
+			this.pressedChatA[k] = false;
+			this.pressedSelectUp[k] = false;
+			this.pressedSelectDown[k] = false;
+			this.pressedSelectLeft[k] = false;
+			this.pressedSelectRight[k] = false;
+			this.pressedSelectNext[k] = false;
+			this.pressedSelectPrev[k] = false;
 			this.pressedShift = false;
 			this.pressedExtraInfo = false;
 			this.pressedTeleportToObjective = false;
@@ -3513,8 +3538,8 @@ public class PlayerControl : MonoBehaviour
 			this.pressedNextLevel = false;
 			this.pressedIncreaseMusicVol = false;
 			this.pressedDecreaseMusicVol = false;
-			this.justMovedToToolbar[j] = false;
-			if (j == 0 && this.gc.playerAgent.controllerType == "Keyboard")
+			this.justMovedToToolbar[k] = false;
+			if (k == 0 && this.gc.playerAgent.controllerType == "Keyboard")
 			{
 				if (this.timeSinceLastRightClick > 0f && Time.timeScale > 0f)
 				{
@@ -3585,33 +3610,8 @@ public class PlayerControl : MonoBehaviour
 			string prevAnalogNEWSdir = this.analogNEWSDir[i];
 			this.analogNEWSDir[i] = "None";
 			float timeToAdd = 0.02f;
-			float timeTotal = 0.23f;
 			string analogNews = this.GetAnalogNEWS(i + 1);
-			if (Time.timeScale == 0f)
-			{
-				if (analogNews != "None")
-				{
-					if (this.analogNEWSTime[i] == 0f)
-					{
-						this.analogNEWSDir[i] = analogNews;
-						this.analogNEWSTime[i] += timeToAdd;
-					}
-					else
-					{
-						this.analogNEWSTime[i] += timeToAdd;
-						if (this.analogNEWSTime[i] >= timeTotal && (!this.gc.menuGUI.onMenu || QualitySettings.vSyncCount != 0))
-						{
-							this.analogNEWSDir[i] = analogNews;
-							this.analogNEWSTime[i] = 0.0001f;
-						}
-					}
-				}
-				else
-				{
-					this.analogNEWSTime[i] = 0f;
-				}
-			}
-			else if (analogNews != "None" || this.startedNewAnalogNEWS[i])
+			if (analogNews != "None" || this.startedNewAnalogNEWS[i])
 			{
 				if (this.analogNEWSTime[i] == 0f)
 				{
@@ -3681,14 +3681,7 @@ public class PlayerControl : MonoBehaviour
 		this.analogNewsUpdateHelperRunning[0] = true;
 		while (this.analogNEWSTime[0] != 0f)
 		{
-			if (Time.timeScale > 0f)
-			{
-				yield return new WaitForSeconds(0.17f * Time.timeScale);
-			}
-			else
-			{
-				yield return null;
-			}
+			yield return new WaitForSecondsRealtime(0.17f);
 			if (this.analogNewsUpdateHelperRunning[0])
 			{
 				this.doAnalogNewsChange[0] = true;
@@ -3703,14 +3696,7 @@ public class PlayerControl : MonoBehaviour
 		this.analogNewsUpdateHelperRunning[1] = true;
 		while (this.analogNEWSTime[1] != 0f)
 		{
-			if (Time.timeScale > 0f)
-			{
-				yield return new WaitForSeconds(0.17f * Time.timeScale);
-			}
-			else
-			{
-				yield return null;
-			}
+			yield return new WaitForSecondsRealtime(0.17f);
 			if (this.analogNewsUpdateHelperRunning[1])
 			{
 				this.doAnalogNewsChange[1] = true;
@@ -3725,14 +3711,7 @@ public class PlayerControl : MonoBehaviour
 		this.analogNewsUpdateHelperRunning[2] = true;
 		while (this.analogNEWSTime[2] != 0f)
 		{
-			if (Time.timeScale > 0f)
-			{
-				yield return new WaitForSeconds(0.17f * Time.timeScale);
-			}
-			else
-			{
-				yield return null;
-			}
+			yield return new WaitForSecondsRealtime(0.17f);
 			if (this.analogNewsUpdateHelperRunning[2])
 			{
 				this.doAnalogNewsChange[2] = true;
@@ -3747,14 +3726,7 @@ public class PlayerControl : MonoBehaviour
 		this.analogNewsUpdateHelperRunning[3] = true;
 		while (this.analogNEWSTime[3] != 0f)
 		{
-			if (Time.timeScale > 0f)
-			{
-				yield return new WaitForSeconds(0.17f * Time.timeScale);
-			}
-			else
-			{
-				yield return null;
-			}
+			yield return new WaitForSecondsRealtime(0.17f);
 			if (this.analogNewsUpdateHelperRunning[3])
 			{
 				this.doAnalogNewsChange[3] = true;
@@ -4536,6 +4508,14 @@ public class PlayerControl : MonoBehaviour
 			{
 				base.StartCoroutine(this.gc.chatLog.RetainCurrentVal());
 			}
+		}
+	}
+
+	private void OnApplicationQuit()
+	{
+		if (!this.gc.consoleVersion)
+		{
+			this.gc.alienFX.ReleaseAlienFX();
 		}
 	}
 

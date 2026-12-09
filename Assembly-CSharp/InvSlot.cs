@@ -1305,6 +1305,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				this.invInterface.HideTooltip();
 			}
+			this.invInterface.DirtySlotsMoreTime();
 		}
 		else if (this.item.itemType == "Combine")
 		{

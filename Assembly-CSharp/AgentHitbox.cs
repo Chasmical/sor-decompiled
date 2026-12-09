@@ -3551,6 +3551,8 @@ public class AgentHitbox : MonoBehaviour
 		base.StartCoroutine(this.SetAgentSpritePosLate());
 		this.gc.audioHandler.Play(this.agent, "Land");
 		this.agent.justLanded = true;
+		this.agent.clientRecentlyLandedOnLand = false;
+		this.agent.clientRecentlyLandedOnWater = false;
 		base.StartCoroutine(this.JustLandedFrame());
 		this.agent.SetOverHole(false);
 	}
@@ -3566,13 +3568,40 @@ public class AgentHitbox : MonoBehaviour
 		this.agent.justGotUp = true;
 		if (this.agent.overHole)
 		{
-			this.EnterWater();
+			if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+			{
+				if (this.agent.clientRecentlyLandedOnLand)
+				{
+					this.LandedOnLand();
+				}
+				else
+				{
+					this.EnterWater();
+				}
+			}
+			else
+			{
+				this.EnterWater();
+			}
+		}
+		else if (this.gc.serverPlayer && this.agent.isPlayer != 0 && !this.agent.localPlayer)
+		{
+			if (this.agent.clientRecentlyLandedOnWater)
+			{
+				this.EnterWater();
+			}
+			else
+			{
+				this.LandedOnLand();
+			}
 		}
 		else
 		{
 			this.LandedOnLand();
 		}
 		this.agent.justLanded = true;
+		this.agent.clientRecentlyLandedOnLand = false;
+		this.agent.clientRecentlyLandedOnWater = false;
 		base.StartCoroutine(this.JustLandedFrame());
 	}
 

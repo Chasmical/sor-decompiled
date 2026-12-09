@@ -1029,6 +1029,20 @@ public class ScrollingMenu : MonoBehaviour
 					if (this.numButtons == 0f)
 					{
 						this.agent.skillPoints.levelsGained = 0;
+						try
+						{
+							if (this.agent == this.gc.playerAgent)
+							{
+								this.gc.sessionData.levelsGained[this.gc.playerAgent.isPlayer] = 0;
+							}
+							else
+							{
+								this.gc.sessionData.levelsGained[this.agent.isPlayer]--;
+							}
+						}
+						catch
+						{
+						}
 						if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 						{
 							if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && (this.gc.sessionData.nextLevelFeeling == string.Empty || this.gc.sessionData.nextLevelFeeling == null) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
@@ -1120,11 +1134,11 @@ public class ScrollingMenu : MonoBehaviour
 				this.SetupChangeTraitsRandom(buttonData2, this.customTraitList[num4]);
 				break;
 			}
-			IL_1C4F:
+			IL_1CC1:
 			num3++;
 			num4++;
 			continue;
-			goto IL_1C4F;
+			goto IL_1CC1;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))

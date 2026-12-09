@@ -226,6 +226,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool justOpenedClosedMenuMult;
 
+	public bool closingMenu;
+
 	private float interfaceFadeSpeed = 1f;
 
 	private GameObject lastUseObject;
@@ -910,11 +912,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public IEnumerator ClosingMenu()
 	{
+		this.closingMenu = true;
 		yield return new WaitForSeconds(0.1f);
 		if (!this.menuGUI.titleScreen)
 		{
 			this.menuGUI.onMenu = false;
 		}
+		this.closingMenu = false;
 		yield break;
 	}
 
@@ -2450,7 +2454,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideScrollingMenu()
 	{
-		if (this.openedScrollingMenu && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
+		if (this.openedScrollingMenu && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("AddTrait"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
 		}
@@ -2542,7 +2546,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideScrollingMenuPersonal()
 	{
-		if (this.openedScrollingMenuPersonal && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"))
+		if (this.openedScrollingMenuPersonal && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("AddTrait"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
 		}

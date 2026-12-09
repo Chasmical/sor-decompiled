@@ -61,6 +61,10 @@ public class Gravestone : ObjectReal
 				if (this.gc.percentChance(num))
 				{
 					Agent agent = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, null, 0.96f, 1.28f, true, true), this, "Ghost", "Gravestone", this.lastHitByAgent);
+					if (this.gc.percentChance(66))
+					{
+						agent.inventory.FillAgent();
+					}
 				}
 			}
 		}

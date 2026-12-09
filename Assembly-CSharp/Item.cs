@@ -1298,13 +1298,13 @@ public class Item : PlayfieldObject
 				waterPump.SpreadPoisonStart(this.invItem, false);
 				if (waterPump.lake != null)
 				{
-					waterPump.lake.SpreadPoisonStart(this.invItem, false);
+					waterPump.lake.SpreadPoisonStart(this.invItem, false, this.invItem.agent);
 				}
 				else if (waterPump.lakeList.Count > 0)
 				{
 					for (int i = 0; i < waterPump.lakeList.Count; i++)
 					{
-						waterPump.lakeList[i].SpreadPoisonStart(this.invItem, false);
+						waterPump.lakeList[i].SpreadPoisonStart(this.invItem, false, this.invItem.agent);
 					}
 				}
 				this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);

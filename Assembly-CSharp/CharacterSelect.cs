@@ -265,18 +265,10 @@ public class CharacterSelect : MonoBehaviour
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");
 		this.unlockedInFreeVersion.Add("Thief");
-		this.unlockedInFreeVersion.Add("Shopkeeper");
-		this.unlockedInFreeVersion.Add("GangbangerB");
-		this.unlockedInFreeVersion.Add("Bartender");
 		this.unlockedInFreeVersion.Add("Hacker");
 		this.unlockedInFreeVersion.Add("Doctor");
 		this.unlockedInFreeVersion.Add("Scientist");
 		this.unlockedInFreeVersion.Add("Gorilla");
-		this.unlockedInFreeVersion.Add("Cop");
-		this.unlockedInFreeVersion.Add("Vampire");
-		this.unlockedInFreeVersion.Add("Wrestler");
-		this.unlockedInFreeVersion.Add("Assassin");
-		this.unlockedInFreeVersion.Add("ShapeShifter");
 		for (int i = 0; i < this.slotAgentTypes.Count; i++)
 		{
 			this.slotAgentTypesComplete.Add(this.slotAgentTypes[i]);
@@ -1370,7 +1362,14 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = this.hairType[curPlayer.isPlayer - 1, n];
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text + "S"];
+			if (this.dummyAgent.agentName == "Slavemaster")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic["SlavemasterMaskSpecialS"];
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text + "S"];
+			}
 			bool flag = false;
 			bool flag2 = false;
 			foreach (RandomElement randomElement in this.gc.rnd.randomListTableStatic["NotHairStyles"].elementList)
@@ -1382,7 +1381,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag = true;
 					}
-					if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask")
+					if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask" && randomElement.rName != "SlavemasterMask")
 					{
 						flag2 = true;
 					}
@@ -1722,7 +1721,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag4 = true;
 					}
-					if (randomElement3.rName != "Hoodie" && randomElement3.rName != "AssassinMask")
+					if (randomElement3.rName != "Hoodie" && randomElement3.rName != "AssassinMask" && randomElement3.rName != "SlavemasterMask")
 					{
 						flag5 = true;
 					}
@@ -1743,7 +1742,14 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").gameObject.SetActive(true);
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").gameObject.SetActive(true);
 			}
-			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S"];
+			if (this.dummyAgent.agentName == "Slavemaster")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic["SlavemasterMaskSpecialS"];
+			}
+			else
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[text3 + "S"];
+			}
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<Image>().color = color2;
 			Vector2 vector2 = new Vector2(this.gr.hairDic[text3 + "S"].bounds.size.x * 100f, this.gr.hairDic[text3 + "S"].bounds.size.y * 100f);
 			this.slotAgent[n].transform.Find("Head").transform.Find("Hair").GetComponent<RectTransform>().sizeDelta = vector2;
@@ -2119,6 +2125,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.dummyAgent.agentHitboxScript.hairType + "S"];
 			}
+			else if (this.dummyAgent.agentName == "Slavemaster")
+			{
+				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic["SlavemasterMaskSpecialS"];
+			}
 			else
 			{
 				gameObject2.transform.Find("Head").transform.Find("Hair").GetComponent<Image>().sprite = this.gr.hairDic[this.hairType[curPlayer.isPlayer - 1, num] + "S"];
@@ -2143,7 +2153,7 @@ public class CharacterSelect : MonoBehaviour
 					{
 						flag7 = true;
 					}
-					if (randomElement5.rName != "Hoodie" && randomElement5.rName != "AssassinMask")
+					if (randomElement5.rName != "Hoodie" && randomElement5.rName != "AssassinMask" && randomElement5.rName != "SlavemasterMask")
 					{
 						flag8 = true;
 					}
@@ -2897,7 +2907,7 @@ public class CharacterSelect : MonoBehaviour
 						{
 							flag = true;
 						}
-						if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask")
+						if (randomElement.rName != "Hoodie" && randomElement.rName != "AssassinMask" && randomElement.rName != "SlavemasterMask")
 						{
 							flag2 = true;
 						}
@@ -3149,6 +3159,7 @@ public class CharacterSelect : MonoBehaviour
 			else if (!this.unlocked[this.curSelectedNum[playerNum]])
 			{
 				Debug.Log("BadAccept - Two");
+				this.gc.audioHandler.PlayMust(this.agent, "CantDo");
 			}
 			else if (this.selectedInvSlot[playerNum].slotNumber >= 32 && this.gc.multiplayerMode && ((flag2 && !this.gc.debugMode) || this.gc.challenges.Contains("NoCustomCharacters")))
 			{

@@ -18,6 +18,12 @@ public class SkillPoints : MonoBehaviour
 		this.agent = base.GetComponent<Agent>();
 	}
 
+	public void RevertAllVars()
+	{
+		this.levelsGained = 0;
+		this.justGainedLevel = false;
+	}
+
 	public void AddPoints(string pointsType)
 	{
 		this.AddPoints(pointsType, 1);

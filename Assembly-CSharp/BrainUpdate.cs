@@ -783,6 +783,18 @@ public class BrainUpdate : MonoBehaviour
 				{
 					if (this.agent.inventory.HasItem("SlaveHelmet"))
 					{
+						if (this.agent.statusEffects.hasStatusEffect("Resurrection"))
+						{
+							for (int num13 = 0; num13 < slaveOwners.Count; num13++)
+							{
+								this.agent.relationships.SetRel(slaveOwners[num13], "Hateful");
+								this.agent.relationships.SetRelHate(slaveOwners[num13], 5);
+							}
+							if (this.agent.agentName == "Slave")
+							{
+								this.agent.SetDefaultGoal("WanderFar");
+							}
+						}
 						this.agent.DestroySlaveHelmetRemote(this.agent.inventory.FindItem("SlaveHelmet").tiedToItemCode);
 						this.agent.inventory.DestroyItem(this.agent.inventory.FindItem("SlaveHelmet"));
 					}
@@ -2103,6 +2115,8 @@ public class BrainUpdate : MonoBehaviour
 							num4 = 0f;
 						}
 						bool flag2 = false;
+						this.curDesirability = 0f;
+						this.curDesirability2 = 0f;
 						if (num3 >= num5 && num7 < 21.6f)
 						{
 							if (this.brain.Goals[0].goalCode != goalType.Battle && (relationship.HasLOS(string.Empty) || this.agent.justHitByAgent.agentID == agent.agentID) && num7 < 13.44f)

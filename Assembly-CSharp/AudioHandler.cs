@@ -1833,6 +1833,18 @@ public class AudioHandler : MonoBehaviour
 			case "PushTrapRetract":
 				num4 = 18;
 				break;
+			case "RadiationBlast":
+				flag3 = true;
+				break;
+			case "StatusEffectShift":
+				flag3 = true;
+				break;
+			case "LockdownWallUp":
+				flag3 = true;
+				break;
+			case "LockdownWallDown":
+				flag3 = true;
+				break;
 			case "RobotWalk":
 				flag6 = true;
 				num4 = 18;
@@ -2282,6 +2294,7 @@ public class AudioHandler : MonoBehaviour
 				num3 = 0.1f;
 				break;
 			case "ElectroZap":
+				flag9 = true;
 				text = this.gc.Choose<string>("ElectroZap", "ElectroZap2", new string[0]);
 				break;
 			case "FireballHitAgent":
@@ -2648,6 +2661,7 @@ public class AudioHandler : MonoBehaviour
 				flag3 = true;
 				break;
 			case "Success":
+				num2 = 0.75f;
 				flag2 = true;
 				flag3 = true;
 				break;

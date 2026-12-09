@@ -147,6 +147,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (buttonText == "IncreasePawnShopMachinePrices")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.IncreasePawnShopMachinePrices(this.interactingAgent);
 				base.StopInteraction();
 				return;

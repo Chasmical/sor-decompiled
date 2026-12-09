@@ -3735,7 +3735,7 @@ public class AgentInteractions
 					{
 						agent.inventory.DestroyItem(invItem);
 						interactingAgent.inventory.AddItemAtEmptySlot(invItem, false, false);
-						agent.SayDialogue("ThreatenedScared");
+						agent.SayDialogue("ThreatenedScared", true);
 						agent.killForQuest.boughtItem = true;
 						agent.cantSleep = true;
 						agent.oma.didAsk = true;
@@ -3772,7 +3772,7 @@ public class AgentInteractions
 					{
 						agent.inventory.DestroyItem(invItem);
 						interactingAgent.inventory.AddItemAtEmptySlot(invItem, false, false);
-						agent.SayDialogue("ThreatenedScared");
+						agent.SayDialogue("ThreatenedScared", true);
 						agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
 						agent.gc.ending.SetMayorTurnover("ThreatenedMayor");
 					}
@@ -3803,7 +3803,7 @@ public class AgentInteractions
 				{
 					agent.inventory.DestroyItem(invItem);
 					interactingAgent.inventory.AddItemAtEmptySlot(invItem, false, false);
-					agent.SayDialogue("GaveHat");
+					agent.SayDialogue("GaveHat", true);
 					agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
 					agent.SetFollowing(null);
 				}
@@ -3828,7 +3828,7 @@ public class AgentInteractions
 					{
 						agent.inventory.DestroyItem(invItem);
 						interactingAgent.inventory.AddItemAtEmptySlot(invItem, false, false);
-						agent.SayDialogue("ThreatenedScared");
+						agent.SayDialogue("ThreatenedScared", true);
 						agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
 						for (int i = 0; i < agent.gc.agentList.Count; i++)
 						{
@@ -3886,6 +3886,11 @@ public class AgentInteractions
 					agent.killForQuest.playerTally[interactingAgent.isPlayer - 1]++;
 					agent.killForQuest.player = interactingAgent;
 				}
+				string rel = agent.relationships.GetRel(interactingAgent);
+				if (rel == "Friendly" || rel == "Loyal" || rel == "Aligned")
+				{
+					agent.relationships.SetRel(interactingAgent, "Neutral");
+				}
 			}
 			else
 			{
@@ -3922,7 +3927,7 @@ public class AgentInteractions
 				{
 					interactingAgent.objectMult.CallRpcUnlockEarly("AskNPCLeaveLevel", "Extra");
 				}
-				agent.SayDialogue("AskLeaveTownSucceeded");
+				agent.SayDialogue("AskLeaveTownSucceeded", true);
 				agent.wantsToExit = true;
 				float num2 = Vector2.Distance(agent.transform.position, agent.gc.startingPoint.tr.position);
 				float num3 = Vector2.Distance(agent.transform.position, agent.gc.exitPoint.tr.position);
@@ -3970,7 +3975,7 @@ public class AgentInteractions
 					{
 						agent.inventory.DestroyItem(invItem);
 						interactingAgent.inventory.AddItemAtEmptySlot(invItem, false, false);
-						agent.SayDialogue("GaveHatAsked");
+						agent.SayDialogue("GaveHatAsked", true);
 						agent.gc.audioHandler.Play(interactingAgent, "SelectItem");
 						agent.gc.ending.SetMayorTurnover("AskedForHat");
 					}

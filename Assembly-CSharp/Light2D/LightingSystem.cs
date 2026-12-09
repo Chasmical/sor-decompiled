@@ -206,19 +206,6 @@ namespace Light2D
 
 		private void RenderObstacles()
 		{
-			if (!this.setMediumLighting)
-			{
-				this.gc = GameController.gameController;
-				if (this.gc.lightingType == "Med" || this.gc.consoleVersion)
-				{
-					this.mediumLighting = true;
-				}
-				this.setMediumLighting = true;
-				if (this.gc.loadComplete)
-				{
-					return;
-				}
-			}
 			this.LightCamera.enabled = false;
 			this.LightCamera.targetTexture = this._obstaclesTexture;
 			this.LightCamera.cullingMask = 1 << this.LightObstaclesLayer;
@@ -228,6 +215,16 @@ namespace Light2D
 			this.LightCamera.targetTexture = null;
 			this.LightCamera.cullingMask = 0;
 			this.LightCamera.backgroundColor = new Color(0f, 0f, 0f, 0f);
+			if (!this.setMediumLighting)
+			{
+				this.gc = GameController.gameController;
+				if (this.gc.lightingType == "Med" || this.gc.consoleVersion)
+				{
+					this.mediumLighting = true;
+				}
+				this.setMediumLighting = true;
+				return;
+			}
 			if (this.LightObstaclesAntialiasing && this._obstaclesDownsampledTexture != null)
 			{
 				this._obstaclesDownsampledTexture.DiscardContents();

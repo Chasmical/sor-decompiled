@@ -967,6 +967,7 @@ public class Ending : MonoBehaviour
 				}
 			}
 		}
+		this.SetDialogueBox("Large");
 		this.gc.mainGUI.ShowDialogueBox();
 		string myTurnover = this.winnerAgent.oma.convertIntToMayorTurnover(this.winnerAgent.oma.mayorTurnover);
 		if (myTurnover != string.Empty && myTurnover != null)
@@ -1454,6 +1455,7 @@ public class Ending : MonoBehaviour
 		{
 			this.gc.agentList[i].movement.PathStop();
 		}
+		this.SetDialogueBox("Large");
 		this.gc.mainGUI.ShowDialogueBox();
 		this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("HatGoneEndingDialog1", "Dialogue")));
 		while (!this.gc.dialogueBox.finished)

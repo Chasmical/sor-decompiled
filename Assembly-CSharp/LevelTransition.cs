@@ -934,7 +934,12 @@ public class LevelTransition : MonoBehaviour
 			{
 			}
 		}
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.loadLevel.passedFirstLevelClient = true;
+		}
 		this.gc.loadLevel.spawnFromPreviousLevel = false;
+		this.gc.loadLevel.creatingMultPlayerAgent = false;
 		this.gc.loadLevel.recentlyStartedLevel = false;
 		this.gc.loadLevel.readyForSetupMore2 = false;
 		this.gc.loadLevel.startedLoadStuff2 = false;
@@ -966,6 +971,8 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.setArsonist = false;
 		this.gc.loadLevel.shapeshifterSpawned = false;
 		this.gc.loadLevel.waitingForCompletedRebuildChangedObjectsOverTime = false;
+		this.gc.loadLevel.mustInvalidateSave = false;
+		this.gc.loadLevel.mustDepleteContinue = false;
 		try
 		{
 			this.gc.loadLevel.StopCoroutine(this.gc.loadLevel.AIOffsetGroupsCoroutine);
@@ -1175,7 +1182,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_3138;
+					goto IL_318C;
 				}
 			}
 			try
@@ -1199,7 +1206,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_3138:
+			IL_318C:
 			if (this.gc.fourPlayerMode)
 			{
 				try

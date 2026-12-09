@@ -102,6 +102,7 @@ public class PoliceBox : ObjectReal
 			}
 			if (buttonText == "HackTeleporterParameters")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.HackTeleporterParameters(this.interactingAgent);
 				base.StopInteraction();
 				return;

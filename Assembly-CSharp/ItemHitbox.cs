@@ -210,6 +210,13 @@ public class ItemHitbox : MonoBehaviour
 
 	public void DestroyMe()
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"ItemHitbox DestroyMe ",
+			this.item.go.activeSelf,
+			" - ",
+			this.item.destroySafeguard
+		}));
 		this.item.DestroyMe();
 	}
 }

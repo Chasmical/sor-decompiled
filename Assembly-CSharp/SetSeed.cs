@@ -124,4 +124,12 @@ public class SetSeed : MonoBehaviour
 		}
 		yield break;
 	}
+
+	public void TextChanged()
+	{
+		if (this.gc.linuxVersion)
+		{
+			this.setSeedInputField.text = this.gc.linuxFixString(this.setSeedInputField.text);
+		}
+	}
 }

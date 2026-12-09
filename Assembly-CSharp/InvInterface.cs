@@ -326,6 +326,8 @@ public class InvInterface : MonoBehaviour
 
 	private bool isRealAwake;
 
+	private Coroutine targetingCoroutine;
+
 	public bool cursorHighlight;
 
 	public bool cursorHighlightTargetAnywhere;
@@ -2406,7 +2408,7 @@ public class InvInterface : MonoBehaviour
 				component.StopInteraction();
 			}
 		}
-		this.ShowTarget2();
+		this.targetingCoroutine = base.StartCoroutine(this.ShowTargetCoroutine());
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus)
 		{
 			this.gc.mainTimeScale = 0.2f;
@@ -2430,11 +2432,21 @@ public class InvInterface : MonoBehaviour
 			this.mainGUI.agent.worldSpaceGUI.intObject.GetComponent<PlayfieldObject>().StopInteraction();
 		}
 		this.mainGUI.agent.worldSpaceGUI.HideEverything();
-		this.ShowTarget2();
+		this.targetingCoroutine = base.StartCoroutine(this.ShowTargetCoroutine());
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionMenus)
 		{
 			this.gc.mainTimeScale = 0.2f;
 		}
+	}
+
+	private IEnumerator ShowTargetCoroutine()
+	{
+		while (this.showingTarget)
+		{
+			this.ShowTarget2();
+			yield return new WaitForSeconds(0.5f);
+		}
+		yield break;
 	}
 
 	public void ShowTarget2()
@@ -2561,6 +2573,11 @@ public class InvInterface : MonoBehaviour
 		this.mainGUI.targetObject = null;
 		this.cursorHighlight = false;
 		this.cursorHighlightTargetAnywhere = false;
+		if (this.targetingCoroutine != null)
+		{
+			base.StopCoroutine(this.targetingCoroutine);
+			this.targetingCoroutine = null;
+		}
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
@@ -3716,6 +3733,21 @@ public class InvInterface : MonoBehaviour
 
 	private IEnumerator DirtySlots2()
 	{
+		this.slotsDirty = true;
+		yield return null;
+		this.slotsDirty = false;
+		yield break;
+	}
+
+	public void DirtySlotsMoreTime()
+	{
+		base.StartCoroutine(this.DirtySlotsMoreTime2());
+	}
+
+	private IEnumerator DirtySlotsMoreTime2()
+	{
+		this.slotsDirty = true;
+		yield return null;
 		this.slotsDirty = true;
 		yield return null;
 		this.slotsDirty = false;

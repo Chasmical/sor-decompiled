@@ -273,6 +273,8 @@ public class Agent : PlayfieldObject
 
 	public bool justDied2;
 
+	public bool diedOnClient;
+
 	public bool sleepKnockedOut;
 
 	public bool knockedOutLocal;
@@ -626,6 +628,14 @@ public class Agent : PlayfieldObject
 	public bool gibbed;
 
 	public bool clientSpawnedAssassins;
+
+	public bool clientRecentlyLandedOnLand;
+
+	public bool clientRecentlyLandedOnWater;
+
+	public bool turnOnCollisionMult2Running;
+
+	public bool turnOnCollisionMult2RunAgain;
 
 	public int justPlayedJumpIntoWater;
 
@@ -1550,6 +1560,7 @@ public class Agent : PlayfieldObject
 		this.multWalking = false;
 		this.agentName = string.Empty;
 		this.agentOriginalName = string.Empty;
+		this.diedOnClient = false;
 		this.dead = false;
 		this.knockedOut = false;
 		this.knockedOutLocal = false;
@@ -1797,6 +1808,10 @@ public class Agent : PlayfieldObject
 		this.canStealProperty = false;
 		this.gibbed = false;
 		this.clientSpawnedAssassins = false;
+		this.clientRecentlyLandedOnLand = false;
+		this.clientRecentlyLandedOnWater = false;
+		this.turnOnCollisionMult2Running = false;
+		this.turnOnCollisionMult2RunAgain = false;
 		this.justPlayedJumpIntoWater = 0;
 		this.stunLocked = 0;
 		this.lightBrightnessTiming = 0;
@@ -2135,6 +2150,7 @@ public class Agent : PlayfieldObject
 			this.SetFormerEmployer(null);
 			this.go.layer = 20;
 			this.interactionHelper.RevertAllVars();
+			this.skillPoints.RevertAllVars();
 		}
 	}
 
@@ -5548,6 +5564,10 @@ public class Agent : PlayfieldObject
 			{
 				this.RetreatIndoors();
 			}
+			if (myGoal == "WanderFar")
+			{
+				this.modLeashes = 0;
+			}
 		}
 	}
 
@@ -8069,15 +8089,59 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		else if (this.gc.levelFeeling == "Zombies" && this.statusEffects.hasTrait("Zombify"))
+		else if (this.gc.levelFeeling == "Zombies")
 		{
-			flag = true;
+			if (this.statusEffects.hasTrait("Zombify"))
+			{
+				flag = true;
+			}
+			bool flag2 = false;
+			for (int k = 0; k < this.gc.agentList.Count; k++)
+			{
+				if (this.gc.agentList[k].zombified && !this.gc.agentList[k].dead)
+				{
+					flag2 = true;
+					break;
+				}
+			}
+			if (!flag2)
+			{
+				flag = true;
+			}
+		}
+		else if (this.gc.levelFeeling == "Lockdown")
+		{
+			bool flag3 = false;
+			for (int l = 0; l < this.gc.agentList.Count; l++)
+			{
+				if (this.gc.agentList[l].enforcer && !this.gc.agentList[l].dead)
+				{
+					flag3 = true;
+					break;
+				}
+			}
+			if (!flag3)
+			{
+				flag = true;
+			}
+		}
+		bool flag4 = false;
+		if (this.bigQuest == "Hacker")
+		{
+			for (int m = 0; m < this.gc.agentList.Count; m++)
+			{
+				if (this.gc.agentList[m].copBot && !this.gc.agentList[m].dead)
+				{
+					flag4 = true;
+					break;
+				}
+			}
 		}
 		if (!(text != "Yes"))
 		{
 			if (!this.ghost)
 			{
-				if (this.bigQuest == "Hacker" && this.oma.bigQuestObjectCount > 0 && !this.statusEffects.hasTrait("TeleportAnytime"))
+				if (this.bigQuest == "Hacker" && this.oma.bigQuestObjectCount > 0 && !this.statusEffects.hasTrait("TeleportAnytime") && flag4)
 				{
 					if (sayDialogue)
 					{
@@ -8124,9 +8188,9 @@ public class Agent : PlayfieldObject
 				}
 				else
 				{
-					for (int k = 0; k < this.gc.agentList.Count; k++)
+					for (int n = 0; n < this.gc.agentList.Count; n++)
 					{
-						if (this.gc.agentList[k].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[k].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[k].mostRecentGoal == "Battle" || this.gc.agentList[k].mostRecentGoal == "Flee" || this.gc.agentList[k].mostRecentGoal == "FleeDanger" || this.gc.agentList[k].mostRecentGoal == "Follow" || this.gc.agentList[k].mostRecentGoal == "DoJob" || this.gc.agentList[k].mostRecentGoal == "NoiseReact" || this.gc.agentList[k].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[k].mostRecentGoal == "Investigate" || this.gc.agentList[k].mostRecentGoal == "Trip" || this.gc.agentList[k].mostRecentGoal == "RobotFollow" || this.gc.agentList[k].mostRecentGoal == "RobotClean"))
+						if (this.gc.agentList[n].relationships.GetRel(this) == "Hateful" && !this.gc.agentList[n].dead && (Vector2.Distance(this.tr.position, this.gc.agentList[n].tr.position) < 10.24f || this.gc.levelType == "Tutorial") && (this.gc.agentList[n].mostRecentGoal == "Battle" || this.gc.agentList[n].mostRecentGoal == "Flee" || this.gc.agentList[n].mostRecentGoal == "FleeDanger" || this.gc.agentList[n].mostRecentGoal == "Follow" || this.gc.agentList[n].mostRecentGoal == "DoJob" || this.gc.agentList[n].mostRecentGoal == "NoiseReact" || this.gc.agentList[n].mostRecentGoal == "WaitForDangerEnd" || this.gc.agentList[n].mostRecentGoal == "Investigate" || this.gc.agentList[n].mostRecentGoal == "Trip" || this.gc.agentList[n].mostRecentGoal == "RobotFollow" || this.gc.agentList[n].mostRecentGoal == "RobotClean"))
 						{
 							if (sayDialogue)
 							{
@@ -8141,9 +8205,9 @@ public class Agent : PlayfieldObject
 		}
 		if (this.gangMugging != 0)
 		{
-			for (int l = 0; l < this.gc.agentList.Count; l++)
+			for (int num = 0; num < this.gc.agentList.Count; num++)
 			{
-				Agent agent = this.gc.agentList[l];
+				Agent agent = this.gc.agentList[num];
 				if (agent.gang == this.gangMugging && Vector2.Distance(agent.curPosition, this.curPosition) < 13.44f)
 				{
 					if (sayDialogue)
@@ -8157,9 +8221,9 @@ public class Agent : PlayfieldObject
 		}
 		else if (this.copBotAccosting != -1)
 		{
-			for (int m = 0; m < this.gc.agentList.Count; m++)
+			for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
 			{
-				Agent agent2 = this.gc.agentList[m];
+				Agent agent2 = this.gc.agentList[num2];
 				if (agent2.agentID == this.copBotAccosting && Vector2.Distance(agent2.curPosition, this.curPosition) < 13.44f)
 				{
 					if (sayDialogue)
@@ -11005,43 +11069,52 @@ public class Agent : PlayfieldObject
 		}
 		if (this.brain.active || (flag && this.deadTime < 1f))
 		{
-			if (!this.ghost && (this.bouncy || this.chargingForward))
+			if (!this.ghost)
 			{
-				this.curWallDestroyVelocity = this.rb.velocity;
-				float magnitude = this.curWallDestroyVelocity.magnitude;
-				if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.revertingMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
+				if (this.bouncy || this.chargingForward)
 				{
-					this.wallDestroyDetector.RaycastCollisions();
-				}
-				this.wallDestroyDetector.previousPreviousPosition = this.previousPosition;
-				this.wallDestroyDetector.previousPosition = this.tr.position;
-				if ((magnitude > 17f || this.chargingForward) && !this.melee.specialLunge)
-				{
-					if (!this.wallDestroyDetector.wallsStop)
+					this.curWallDestroyVelocity = this.rb.velocity;
+					float magnitude = this.curWallDestroyVelocity.magnitude;
+					if (magnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.previousPreviousMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier) || this.wallDestroyDetector.revertingMagnitude > (float)(17 - this.wallDestroyDetector.breakSpeedModifier))
 					{
-						if (!this.testingNewWallDestroy)
-						{
-							this.go.layer = 10;
-						}
-						this.wallDestroyDetectorCollider.enabled = true;
-						this.wallDestroyDetector.rb.simulated = true;
-						this.wallDestroyDetector.mySmallerDetectorCollider.enabled = true;
-						if ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0 && this.recentlyKnockedBack > 0f) || (!this.gc.serverPlayer && !this.localPlayer && this.recentlyKnockedBack > 0f))
-						{
-							this.agentCollider.enabled = true;
-						}
-						this.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+						this.wallDestroyDetector.RaycastCollisions();
 					}
-					else
+					this.wallDestroyDetector.previousPreviousPosition = this.previousPosition;
+					this.wallDestroyDetector.previousPosition = this.tr.position;
+					if ((magnitude > 17f || this.chargingForward) && !this.melee.specialLunge)
 					{
+						if (!this.wallDestroyDetector.wallsStop)
+						{
+							if (!this.testingNewWallDestroy)
+							{
+								this.go.layer = 10;
+							}
+							this.wallDestroyDetectorCollider.enabled = true;
+							this.wallDestroyDetector.rb.simulated = true;
+							this.wallDestroyDetector.mySmallerDetectorCollider.enabled = true;
+							if ((this.gc.serverPlayer && !this.localPlayer && this.isPlayer != 0 && this.recentlyKnockedBack > 0f) || (!this.gc.serverPlayer && !this.localPlayer && this.recentlyKnockedBack > 0f))
+							{
+								this.agentCollider.enabled = true;
+							}
+							this.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+						}
+						else
+						{
+							this.go.layer = 20;
+							this.wallDestroyDetector.DisableIfPossible();
+							base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector(false));
+						}
+					}
+					else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10 || this.wallDestroyDetectorCollider.enabled)
+					{
+						this.wallDestroyDetector.wallsStop = false;
 						this.go.layer = 20;
 						this.wallDestroyDetector.DisableIfPossible();
 						base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector(false));
 					}
 				}
-				else if (this.wallDestroyDetector.wallsStop || this.go.layer == 10 || this.wallDestroyDetectorCollider.enabled)
+				else if (this.go.layer == 10)
 				{
-					this.wallDestroyDetector.wallsStop = false;
 					this.go.layer = 20;
 					this.wallDestroyDetector.DisableIfPossible();
 					base.StartCoroutine(this.wallDestroyDetector.RevertWallDestroyDetector(false));
@@ -11291,7 +11364,7 @@ public class Agent : PlayfieldObject
 					}
 					if (!flag5)
 					{
-						this.statusEffects.AddStatusEffectSpecial(text, null, this, false);
+						this.statusEffects.AddStatusEffectSpecial(text, null, this.curTileData.waterReal.causerAgent, false);
 						if (this.curTileData.waterReal != null)
 						{
 							for (int i = 0; i < this.curTileData.waterReal.syringeContents.Count; i++)
@@ -11329,7 +11402,7 @@ public class Agent : PlayfieldObject
 						}
 						else
 						{
-							this.statusEffects.AddStatusEffectSpecial(text2, null, this, false);
+							this.statusEffects.AddStatusEffectSpecial(text2, null, this.curTileData.waterReal.causerAgent, false);
 						}
 					}
 				}

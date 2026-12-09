@@ -79,8 +79,6 @@ public class QuestNotification : MonoBehaviour
 
 	public CanvasGroup canvasGroup;
 
-	public bool mustInvalidateSave;
-
 	public Vector3 myTextPosition;
 
 	public Vector3 myText2Position;
@@ -922,18 +920,26 @@ public class QuestNotification : MonoBehaviour
 					}
 					else
 					{
-						this.mustInvalidateSave = true;
+						this.gc.loadLevel.mustInvalidateSave = true;
 					}
 				}
 				else
 				{
-					this.gc.saveGame.DepleteContinue();
-					while (!this.gc.saveGame.depletedContinue)
+					if (this.gc.consoleVersion)
 					{
-						yield return null;
+						this.gc.loadLevel.mustDepleteContinue = true;
+						this.continues = this.gc.sessionData.continues - 1;
 					}
-					this.gc.saveGame.depletedContinue = false;
-					this.continues = this.gc.saveGame.continuesAfterDepletion;
+					else
+					{
+						this.gc.saveGame.DepleteContinue();
+						while (!this.gc.saveGame.depletedContinue)
+						{
+							yield return null;
+						}
+						this.gc.saveGame.depletedContinue = false;
+						this.continues = this.gc.saveGame.continuesAfterDepletion;
+					}
 					if (this.continues <= 0)
 					{
 						this.gc.sessionData.continues = 3;
@@ -943,7 +949,7 @@ public class QuestNotification : MonoBehaviour
 						}
 						else
 						{
-							this.mustInvalidateSave = true;
+							this.gc.loadLevel.mustInvalidateSave = true;
 						}
 					}
 				}
@@ -955,7 +961,7 @@ public class QuestNotification : MonoBehaviour
 			}
 			else
 			{
-				this.mustInvalidateSave = true;
+				this.gc.loadLevel.mustInvalidateSave = true;
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.serverPlayer)
 			{
@@ -1406,11 +1412,6 @@ public class QuestNotification : MonoBehaviour
 		}
 		while (this.gc.mainGUI.interfaceAnimPlaying);
 		this.deathAnimationComplete = true;
-		if (this.mustInvalidateSave)
-		{
-			this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
-			this.mustInvalidateSave = false;
-		}
 		yield break;
 	}
 

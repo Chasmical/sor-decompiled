@@ -173,6 +173,7 @@ public class AmmoDispenser : ObjectReal
 			}
 			if (buttonText == "ReduceAmmoPrices")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.ReduceAmmoPrices(this.interactingAgent);
 				base.StopInteraction();
 				return;

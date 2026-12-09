@@ -519,10 +519,11 @@ public class Computer : ObjectReal
 				{
 					if (water.waterTiles.Count == 0)
 					{
-						water.SpreadPoisonStart(null, false);
+						water.SpreadPoisonStart(null, false, causerAgent);
 					}
 					water.effectContents.Add("Poisoned");
 					water.poisonedWholeLevel = true;
+					water.causerAgent = causerAgent;
 				}
 			}
 			for (int i = 0; i < this.gc.loadLevel.levelSizeAxis * 16; i++)

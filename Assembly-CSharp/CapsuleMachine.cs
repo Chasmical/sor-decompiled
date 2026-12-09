@@ -148,6 +148,7 @@ public class CapsuleMachine : ObjectReal
 			}
 			if (buttonText == "LowerCapsuleMachinePrice")
 			{
+				this.gc.audioHandler.Play(this.interactingAgent, "Success");
 				this.LowerCapsuleMachinePrice(this.interactingAgent);
 				base.StopInteraction();
 				return;
