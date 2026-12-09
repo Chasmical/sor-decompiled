@@ -77,6 +77,8 @@ namespace Light2D
 
 		private static LightingSystem _instance;
 
+		private tk2dCamera _tk2dCamera;
+
 		private bool setMediumLighting;
 
 		private float LightPixelsPerUnityMeter
@@ -181,10 +183,21 @@ namespace Light2D
 
 		private void InitTK2D()
 		{
+			this._tk2dCamera = base.GetComponent<tk2dCamera>();
+			if (this._tk2dCamera != null && this._tk2dCamera.CameraSettings.projection == tk2dCameraSettings.ProjectionType.Orthographic)
+			{
+				this._camera.orthographic = true;
+				this._camera.orthographicSize = this._tk2dCamera.ScreenExtents.yMax;
+			}
 		}
 
 		private void Update2DTK()
 		{
+			if (this._tk2dCamera != null && this._tk2dCamera.CameraSettings.projection == tk2dCameraSettings.ProjectionType.Orthographic)
+			{
+				this._camera.orthographic = true;
+				this._camera.orthographicSize = this._tk2dCamera.ScreenExtents.yMax;
+			}
 		}
 
 		private void LateUpdate()

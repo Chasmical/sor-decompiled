@@ -780,7 +780,7 @@ public class GameController : MonoBehaviour
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
 		this.analyticsFunctions = base.GetComponent<AnalyticsFunctions>();
 		this.movie = GameObject.Find("Movie").GetComponent<Movie>();
-		if (this.consoleVersion)
+		if (this.consoleVersion || !this.demoMode)
 		{
 			GameObject.Find("MovieCamera").gameObject.SetActive(false);
 		}
