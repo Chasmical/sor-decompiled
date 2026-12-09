@@ -101,8 +101,8 @@ namespace Google2u
 			"Chat_HelpWho", "Chat_HelpDance", "Chat_HelpPing", "DailyRun", "Mutator", "TryAgain", "GameOver", "FourPlayerCameraButton", "MultMsg_ChangedPVPMode", "StartButton3",
 			"StartButton4", "GeneratingHomeFromTutorial", "ServerQuit", "MultMsg_WantsToGo", "MultMsg_NeedsMoreTime", "Steam", "ExtraInfo", "ModifierKey", "MenuKey", "Chat",
 			"QuestsGamepad", "QuickHealthGamepad", "InteractGamepad", "KeyboardMouse", "FreeItemsInstr", "MultMsg_AddedChallenge", "MultMsg_RemovedChallenge", "Home", "HostOnly", "CantTeleportGhost",
-			"Esc", "FilterButton", "Chat_HelpInvite", "MultMsg_ClearedAllChallenges", "MultMsg_LevelEndTimeout", "MultMsg_LevelEndTimeout2", "MultMsg_LevelEndTimeout3", "MultMsg_WaitingForCharacterSelections", "FloorUnlocked", "Blahhhhhh",
-			"Blahh"
+			"Esc", "FilterButton", "Chat_HelpInvite", "MultMsg_ClearedAllChallenges", "MultMsg_LevelEndTimeout", "MultMsg_LevelEndTimeout2", "MultMsg_LevelEndTimeout3", "MultMsg_WaitingForCharacterSelections", "FloorUnlocked", "StartOnline",
+			"Reward", "Testfdffsd", "Blahhhhhh"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1114,8 +1114,10 @@ namespace Google2u
 			MultMsg_LevelEndTimeout3,
 			MultMsg_WaitingForCharacterSelections,
 			FloorUnlocked,
-			Blahhhhhh,
-			Blahh
+			StartOnline,
+			Reward,
+			Testfdffsd,
+			Blahhhhhh
 		}
 	}
 }

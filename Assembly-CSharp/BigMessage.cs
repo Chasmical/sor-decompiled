@@ -95,5 +95,9 @@ public class BigMessage : MonoBehaviour
 			this.instructionText1.rectTransform.localPosition = new Vector3(0f, localPosition2.y, localPosition2.z);
 			this.instructionTextImage1.gameObject.SetActive(true);
 		}
+		if (this.gc.sessionDataBig.gameLanguage == "schinese")
+		{
+			this.myText.resizeTextForBestFit = false;
+		}
 	}
 }

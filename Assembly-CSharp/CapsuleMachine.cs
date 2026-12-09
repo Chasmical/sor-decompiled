@@ -156,7 +156,16 @@ public class CapsuleMachine : ObjectReal
 		else
 		{
 			InvItem invItem = new InvItem();
-			invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
+			int num = 0;
+			while (num < 300 && (!(invItem.invItemName != string.Empty) || invItem.invItemName == null))
+			{
+				invItem.invItemName = this.gc.randomSelection.RandomSelect("DefaultChallenge", "Items");
+				if (this.gc.quests.ItemRemovedFromGame(invItem.invItemName))
+				{
+					invItem.invItemName = string.Empty;
+				}
+				num++;
+			}
 			invItem.ItemSetup(true);
 			invItem.invItemCount = invItem.rewardCount;
 			invItem.ShowPickingUpText(this.interactingAgent);

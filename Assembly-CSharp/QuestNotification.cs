@@ -93,6 +93,8 @@ public class QuestNotification : MonoBehaviour
 
 	public Vector3 extraTextGamepadImage2Position;
 
+	public string curAnim;
+
 	public int addTimeForNotifications;
 
 	private bool fadingOut;
@@ -132,6 +134,7 @@ public class QuestNotification : MonoBehaviour
 		this.extraTextGamepad2Position = this.extraTextGamepad2.transform.localPosition;
 		this.extraTextGamepadImage1Position = this.extraTextGamepadImage1.transform.localPosition;
 		this.extraTextGamepadImage2Position = this.extraTextGamepadImage2.transform.localPosition;
+		this.rewardText.text = this.gc.nameDB.GetName("Reward", "Interface");
 		base.gameObject.SetActive(false);
 	}
 
@@ -177,6 +180,22 @@ public class QuestNotification : MonoBehaviour
 					yield return null;
 				}
 				yield return new WaitForSeconds(0.2f);
+				if (this.messageOnScreen)
+				{
+					while (this.messageOnScreen)
+					{
+						yield return null;
+					}
+					yield return new WaitForSeconds(0.2f);
+					if (this.messageOnScreen)
+					{
+						while (this.messageOnScreen)
+						{
+							yield return null;
+						}
+						yield return new WaitForSeconds(0.2f);
+					}
+				}
 			}
 			else
 			{
@@ -199,6 +218,8 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (this.CanDisplayNotification())
 			{
+				this.messageOnScreen = true;
+				this.curAnim = "MissionComplete";
 				this.gc.mainGUI.HideExtraInfoAndMinimap();
 				this.textHolder.localPosition = new Vector3(-4000f, -42f, this.textHolder.localPosition.z);
 				this.backgroundImage.color = new Color32(0, 0, 0, 0);
@@ -326,6 +347,22 @@ public class QuestNotification : MonoBehaviour
 					yield return null;
 				}
 				yield return new WaitForSeconds(0.2f);
+				if (this.messageOnScreen)
+				{
+					while (this.messageOnScreen)
+					{
+						yield return null;
+					}
+					yield return new WaitForSeconds(0.2f);
+					if (this.messageOnScreen)
+					{
+						while (this.messageOnScreen)
+						{
+							yield return null;
+						}
+						yield return new WaitForSeconds(0.2f);
+					}
+				}
 			}
 			else
 			{
@@ -334,6 +371,8 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (this.CanDisplayNotification())
 			{
+				this.messageOnScreen = true;
+				this.curAnim = "MissionFailed";
 				this.gc.mainGUI.HideExtraInfoAndMinimap();
 				this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 				this.blocker.SetActive(true);
@@ -382,6 +421,7 @@ public class QuestNotification : MonoBehaviour
 		}
 		this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 		this.messageOnScreen = true;
+		this.curAnim = "LevelStart";
 		base.gameObject.SetActive(true);
 		this.canvasGroup.alpha = 1f;
 		this.myText.gameObject.SetActive(true);
@@ -424,6 +464,7 @@ public class QuestNotification : MonoBehaviour
 					this.gc.mainGUI.HideExtraInfoAndMinimap();
 					this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 					this.messageOnScreen = true;
+					this.curAnim = "FloorComplete";
 					this.blocker.SetActive(true);
 					base.gameObject.SetActive(true);
 					this.canvasGroup.alpha = 1f;
@@ -512,6 +553,22 @@ public class QuestNotification : MonoBehaviour
 					yield return null;
 				}
 				yield return new WaitForSeconds(0.2f);
+				if (this.messageOnScreen)
+				{
+					while (this.messageOnScreen)
+					{
+						yield return null;
+					}
+					yield return new WaitForSeconds(0.2f);
+					if (this.messageOnScreen)
+					{
+						while (this.messageOnScreen)
+						{
+							yield return null;
+						}
+						yield return new WaitForSeconds(0.2f);
+					}
+				}
 			}
 			else
 			{
@@ -521,6 +578,7 @@ public class QuestNotification : MonoBehaviour
 			this.gc.mainGUI.HideExtraInfoAndMinimap();
 			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 			this.messageOnScreen = true;
+			this.curAnim = "Unlock";
 			this.blocker.SetActive(true);
 			base.gameObject.SetActive(true);
 			this.canvasGroup.alpha = 1f;
@@ -580,12 +638,30 @@ public class QuestNotification : MonoBehaviour
 					yield return null;
 				}
 				yield return new WaitForSeconds(0.2f);
+				if (this.messageOnScreen)
+				{
+					while (this.messageOnScreen)
+					{
+						yield return null;
+					}
+					yield return new WaitForSeconds(0.2f);
+					if (this.messageOnScreen)
+					{
+						while (this.messageOnScreen)
+						{
+							yield return null;
+						}
+						yield return new WaitForSeconds(0.2f);
+					}
+				}
 			}
 			else
 			{
 				this.messageOnScreen = true;
 				yield return new WaitForSeconds(1f);
 			}
+			this.curAnim = "Dead";
+			base.transform.SetParent(GameObject.Find("QuestNotificationBehindHolder").transform);
 			this.gc.mainGUI.HideExtraInfoAndMinimap();
 			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 			this.deathSequenceBegan = true;
@@ -928,7 +1004,7 @@ public class QuestNotification : MonoBehaviour
 				base.gameObject.SetActive(false);
 			}
 		}
-		if (this.canStopAnim)
+		if (this.canStopAnim && this.curAnim != "Unlock")
 		{
 			bool flag = false;
 			if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.cancelStr[0]) || this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.interactStr[0]) || this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.attackStr[0]) || (this.gc.playerAgent.controllerType == "Keyboard" && this.gc.playerControl.rewiredPlayer[0].GetButtonDown(this.gc.playerControl.specialAbilityStr[0])))

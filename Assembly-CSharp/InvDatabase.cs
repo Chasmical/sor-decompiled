@@ -268,7 +268,11 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("WaterPistol", 10);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
-				this.AddItem("BananaPeel", 100);
+				this.AddItem("Syringe", 1);
+				this.AddItem("Syringe", 1);
+				this.AddItem("Syringe", 1);
+				this.AddItem("Syringe", 1);
+				this.AddItem("Syringe", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{

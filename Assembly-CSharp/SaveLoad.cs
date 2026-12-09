@@ -223,14 +223,6 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.twitchLevelFeelings = settingsSaveData.twitchLevelFeelings;
 				this.gc.sessionDataBig.twitchRewards = settingsSaveData.twitchRewards;
 				this.gc.sessionDataBig.fanTranslationsOn = settingsSaveData.fanTranslationsOn;
-				if (this.gc.translationFiles)
-				{
-					this.gc.sessionDataBig.fanTranslationsOn = true;
-				}
-				else
-				{
-					this.gc.sessionDataBig.fanTranslationsOn = false;
-				}
 				this.gc.sessionDataBig.proTips = settingsSaveData.proTips;
 				this.gc.sessionDataBig.earlyProTips = settingsSaveData.earlyProTips;
 				this.gc.sessionDataBig.finishedEarlyProTips = settingsSaveData.finishedEarlyProTips;
@@ -362,14 +354,6 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.twitchLevelFeelings = true;
 		this.gc.sessionDataBig.twitchRewards = true;
 		this.gc.sessionDataBig.fanTranslationsOn = false;
-		if (this.gc.translationFiles)
-		{
-			this.gc.sessionDataBig.fanTranslationsOn = true;
-		}
-		else
-		{
-			this.gc.sessionDataBig.fanTranslationsOn = false;
-		}
 		Resolution[] resolutions = Screen.resolutions;
 		int num = 0;
 		foreach (Resolution resolution in resolutions)
@@ -401,52 +385,49 @@ public class SaveLoad : MonoBehaviour
 		{
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
-			SettingsSaveData settingsSaveData = new SettingsSaveData();
-			settingsSaveData.musicVolume = 60;
-			settingsSaveData.SFXVolume = 70;
-			settingsSaveData.gameLanguage = string.Empty;
-			settingsSaveData.screenShakeDisabled = false;
-			settingsSaveData.freezeFramesDisabled = false;
-			settingsSaveData.damageNumbersDisabled = false;
-			settingsSaveData.objectGlowDisabled = false;
-			settingsSaveData.autoSortInventory = true;
-			settingsSaveData.autoAim = "Full";
-			settingsSaveData.pvp = true;
-			settingsSaveData.slowMotionMenus = true;
-			settingsSaveData.slowMotionCinematic = true;
-			settingsSaveData.autoEquipWeapons = true;
-			settingsSaveData.bloodEnabled = true;
-			settingsSaveData.splitScreenMode = "FullAndSplit";
-			settingsSaveData.splitScreenModeFourPlayer = "Full";
-			settingsSaveData.cameraSpeedKeyboard = 0.1f;
-			settingsSaveData.cameraSpeedG1 = 0.025f;
-			settingsSaveData.cameraSpeedG2 = 0.025f;
-			settingsSaveData.cameraSpeedG3 = 0.025f;
-			settingsSaveData.cameraSpeedG4 = 0.025f;
-			settingsSaveData.vibrationG1 = 100;
-			settingsSaveData.vibrationG2 = 100;
-			settingsSaveData.vibrationG3 = 100;
-			settingsSaveData.vibrationG4 = 100;
-			settingsSaveData.buttonImagesG1 = "Recommended";
-			settingsSaveData.buttonImagesG2 = "Recommended";
-			settingsSaveData.buttonImagesG3 = "Recommended";
-			settingsSaveData.buttonImagesG4 = "Recommended";
-			settingsSaveData.swapMouseButtons = false;
-			settingsSaveData.minimapSetting = "AlwaysOn";
-			settingsSaveData.twitchOn = false;
-			settingsSaveData.twitchName = string.Empty;
-			settingsSaveData.twitchChannel = string.Empty;
-			settingsSaveData.twitchOAuth = string.Empty;
-			settingsSaveData.twitchVoteDuration = 30;
-			settingsSaveData.twitchTraits = true;
-			settingsSaveData.twitchLevelFeelings = true;
-			settingsSaveData.twitchRewards = true;
-			settingsSaveData.fanTranslationsOn = false;
-			if (this.gc.translationFiles)
+			binaryFormatter.Serialize(fileStream, new SettingsSaveData
 			{
-				settingsSaveData.fanTranslationsOn = true;
-			}
-			binaryFormatter.Serialize(fileStream, settingsSaveData);
+				musicVolume = 60,
+				SFXVolume = 70,
+				gameLanguage = string.Empty,
+				screenShakeDisabled = false,
+				freezeFramesDisabled = false,
+				damageNumbersDisabled = false,
+				objectGlowDisabled = false,
+				autoSortInventory = true,
+				autoAim = "Full",
+				pvp = true,
+				slowMotionMenus = true,
+				slowMotionCinematic = true,
+				autoEquipWeapons = true,
+				bloodEnabled = true,
+				splitScreenMode = "FullAndSplit",
+				splitScreenModeFourPlayer = "Full",
+				cameraSpeedKeyboard = 0.1f,
+				cameraSpeedG1 = 0.025f,
+				cameraSpeedG2 = 0.025f,
+				cameraSpeedG3 = 0.025f,
+				cameraSpeedG4 = 0.025f,
+				vibrationG1 = 100,
+				vibrationG2 = 100,
+				vibrationG3 = 100,
+				vibrationG4 = 100,
+				buttonImagesG1 = "Recommended",
+				buttonImagesG2 = "Recommended",
+				buttonImagesG3 = "Recommended",
+				buttonImagesG4 = "Recommended",
+				swapMouseButtons = false,
+				minimapSetting = "AlwaysOn",
+				twitchOn = false,
+				twitchName = string.Empty,
+				twitchChannel = string.Empty,
+				twitchOAuth = string.Empty,
+				twitchVoteDuration = 30,
+				twitchTraits = true,
+				twitchLevelFeelings = true,
+				twitchRewards = true,
+				fanTranslationsOn = false
+			});
 			fileStream.Close();
 			this.LoadSettings();
 		}

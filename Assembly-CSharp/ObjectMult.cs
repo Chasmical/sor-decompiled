@@ -5612,17 +5612,18 @@ public class ObjectMult : NetworkBehaviour
 			break;
 		}
 		case "/teleport":
-		{
-			Vector3 vector = Vector3.zero;
-			do
+			if (this.gc.levelType != "HomeBase")
 			{
-				vector = this.gc.tileInfo.FindRandLocation(this.agent);
+				Vector3 vector = Vector3.zero;
+				do
+				{
+					vector = this.gc.tileInfo.FindRandLocation(this.agent);
+				}
+				while (Vector2.Distance(vector, this.agent.tr.position) < 20f);
+				this.agent.Teleport(vector);
+				this.agent.agentCamera.fastLerpTime = 1f;
 			}
-			while (Vector2.Distance(vector, this.agent.tr.position) < 20f);
-			this.agent.Teleport(vector);
-			this.agent.agentCamera.fastLerpTime = 1f;
 			break;
-		}
 		case "/invite":
 			if (this.gc.networkManagerExtra.usingSteam && SteamManager.Initialized)
 			{
@@ -7394,6 +7395,8 @@ public class ObjectMult : NetworkBehaviour
 		{
 			this.gc.menuGUI.endedGame = true;
 			this.gc.menuGUI.demoOver = true;
+			this.gc.mainGUI.statsScreenScript.DoStatsScreenUnlocks(this.agent.isPlayer);
+			this.gc.exitPoint.DoExitUnlocks();
 			this.gc.playerAgent.Suicide();
 		}
 	}
@@ -7407,6 +7410,7 @@ public class ObjectMult : NetworkBehaviour
 			if (demoOver)
 			{
 				this.gc.menuGUI.demoOver = true;
+				this.gc.exitPoint.DoExitUnlocks();
 			}
 			this.gc.mainGUI.doingInitialCharacterSelect = false;
 			if (this.gc.mainGUI.openedCharacterSelect)

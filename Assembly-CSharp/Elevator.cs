@@ -73,15 +73,8 @@ public class Elevator : ObjectReal
 			}
 			else if (this.extraVar == 2)
 			{
-				if ((this.gc.justFinishedTutorial && !this.gc.cinematics.playedResistanceLeaderIntro) || this.gc.multiplayerMode)
-				{
-					this.interactingAgent.SayDialogue("ElevatorWontGoDown");
-					base.StopInteraction();
-				}
-				else
-				{
-					base.ShowObjectButtons();
-				}
+				this.interactingAgent.SayDialogue("ElevatorWontGoDown");
+				base.StopInteraction();
 			}
 			else
 			{

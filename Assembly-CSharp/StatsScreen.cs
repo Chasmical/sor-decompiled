@@ -161,6 +161,121 @@ public class StatsScreen : MonoBehaviour
 		}
 	}
 
+	public void DoStatsScreenUnlocks(int agentNum)
+	{
+		bool flag = false;
+		bool flag2 = false;
+		if (!this.gc.stats.gunsUsed[agentNum])
+		{
+			this.agent.skillPoints.AddPoints("NoGuns");
+		}
+		if (!this.gc.stats.meleeUsed[agentNum] && !this.gc.stats.gunsUsed[agentNum])
+		{
+			this.agent.skillPoints.AddPoints("OnlyFists");
+			flag2 = true;
+		}
+		if (this.gc.stats.destruction[agentNum] >= 30)
+		{
+			this.agent.skillPoints.AddPoints("Destruction");
+		}
+		if (this.gc.stats.destruction[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoDestruction");
+		}
+		if (this.gc.stats.stoleItems[agentNum] >= 15)
+		{
+			this.agent.skillPoints.AddPoints("StoleLots");
+		}
+		if (this.gc.stats.angered[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoAngerLevel");
+		}
+		if (this.gc.stats.killed[agentNum] == 0 && this.gc.stats.indirectlyKilled[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoKillLevel");
+			flag = true;
+		}
+		if (this.gc.stats.killed[agentNum] >= 20)
+		{
+			this.agent.skillPoints.AddPoints("Massacre");
+		}
+		if (this.gc.stats.knockedOut[agentNum] >= 20)
+		{
+			this.agent.skillPoints.AddPoints("ManySleeping");
+		}
+		if (this.gc.stats.damageTaken[agentNum] == 0)
+		{
+			this.agent.skillPoints.AddPoints("NoDamageTaken");
+		}
+		if (this.gc.stats.timeTaken[agentNum] < 120f)
+		{
+			this.agent.skillPoints.AddPoints("TimeBonus");
+		}
+		this.gc.unlocks.SetAchievement("CompleteAnyLevel");
+		if (this.gc.sessionDataBig.curLevelEndless == 3)
+		{
+			this.gc.unlocks.SetAchievement("CompleteLevel1");
+		}
+		if (this.gc.sessionDataBig.curLevelEndless == 6)
+		{
+			this.gc.unlocks.SetAchievement("CompleteLevel2");
+		}
+		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
+		if (flag && this.gc.stats.hostiled[agentNum] == 0)
+		{
+			this.gc.unlocks.DoUnlock("Assassin", "Agent");
+		}
+		if (this.gc.stats.destruction[agentNum] >= 75)
+		{
+			this.gc.unlocks.DoUnlock("Athlete", "Agent");
+		}
+		this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
+		if (this.gc.sessionDataBig.curLevelEndless == 3)
+		{
+			this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
+		}
+		if (this.gc.sessionDataBig.curLevelEndless == 6 && this.gc.challenges.Contains("TimeLimit"))
+		{
+			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
+		}
+		if (flag2)
+		{
+			if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3)
+			{
+				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer]++;
+				if (this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] == 3)
+				{
+					this.gc.unlocks.DoUnlock("Wrestler", "Agent");
+				}
+			}
+			if (this.gc.sessionDataBig.curLevelEndless == 3)
+			{
+				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] = 0;
+			}
+		}
+		foreach (Agent agent in this.gc.playerAgentList)
+		{
+			bool flag3 = true;
+			if (agent.localPlayer)
+			{
+				for (int i = 0; i < this.gc.agentList.Count; i++)
+				{
+					Agent agent2 = this.gc.agentList[i];
+					if (agent2.isPlayer == 0 && !agent2.dead && this.agent.employer == null && !this.agent.objectAgent && agent2.relationships.GetRel(agent) != "Hateful")
+					{
+						flag3 = false;
+						break;
+					}
+				}
+			}
+			if (flag3)
+			{
+				this.gc.unlocks.DoUnlock("EveryoneHatesYou", "Challenge");
+				break;
+			}
+		}
+	}
+
 	public void ShowStats()
 	{
 		int isPlayer = this.agent.isPlayer;
@@ -531,119 +646,7 @@ public class StatsScreen : MonoBehaviour
 				this.timeToNextStep = 0f;
 				if (this.agent.health != 0f && !this.dontGiveBonuses && !this.gc.arcadeMode)
 				{
-					bool flag2 = false;
-					bool flag3 = false;
-					bool flag4 = false;
-					if (!this.gc.stats.gunsUsed[isPlayer])
-					{
-						this.agent.skillPoints.AddPoints("NoGuns");
-					}
-					if (!this.gc.stats.meleeUsed[isPlayer] && !this.gc.stats.gunsUsed[isPlayer])
-					{
-						this.agent.skillPoints.AddPoints("OnlyFists");
-						flag4 = true;
-					}
-					if (this.gc.stats.destruction[isPlayer] >= 30)
-					{
-						this.agent.skillPoints.AddPoints("Destruction");
-					}
-					if (this.gc.stats.destruction[isPlayer] == 0)
-					{
-						this.agent.skillPoints.AddPoints("NoDestruction");
-					}
-					if (this.gc.stats.stoleItems[isPlayer] >= 15)
-					{
-						this.agent.skillPoints.AddPoints("StoleLots");
-					}
-					if (this.gc.stats.angered[isPlayer] == 0)
-					{
-						this.agent.skillPoints.AddPoints("NoAngerLevel");
-						flag2 = true;
-					}
-					if (this.gc.stats.killed[isPlayer] == 0 && this.gc.stats.indirectlyKilled[isPlayer] == 0)
-					{
-						this.agent.skillPoints.AddPoints("NoKillLevel");
-						flag3 = true;
-					}
-					if (this.gc.stats.killed[isPlayer] >= 20)
-					{
-						this.agent.skillPoints.AddPoints("Massacre");
-					}
-					if (this.gc.stats.knockedOut[isPlayer] >= 20)
-					{
-						this.agent.skillPoints.AddPoints("ManySleeping");
-					}
-					if (this.gc.stats.damageTaken[isPlayer] == 0)
-					{
-						this.agent.skillPoints.AddPoints("NoDamageTaken");
-					}
-					if (this.gc.stats.timeTaken[isPlayer] < 120f)
-					{
-						this.agent.skillPoints.AddPoints("TimeBonus");
-					}
-					this.gc.unlocks.SetAchievement("CompleteAnyLevel");
-					if (this.gc.sessionDataBig.curLevelEndless == 3)
-					{
-						this.gc.unlocks.SetAchievement("CompleteLevel1");
-					}
-					if (this.gc.sessionDataBig.curLevelEndless == 6)
-					{
-						this.gc.unlocks.SetAchievement("CompleteLevel2");
-					}
-					this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
-					if (flag3 && flag2)
-					{
-						this.gc.unlocks.DoUnlock("Assassin", "Agent");
-					}
-					if (this.gc.stats.destruction[isPlayer] >= 75)
-					{
-						this.gc.unlocks.DoUnlock("Athlete", "Agent");
-					}
-					this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
-					if (this.gc.sessionDataBig.curLevelEndless == 3)
-					{
-						this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
-					}
-					if (this.gc.sessionDataBig.curLevelEndless == 6 && this.gc.challenges.Contains("TimeLimit"))
-					{
-						this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
-					}
-					if (flag4)
-					{
-						if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3)
-						{
-							this.gc.sessionData.usedOnlyFists[this.agent.isPlayer]++;
-							if (this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] == 3)
-							{
-								this.gc.unlocks.DoUnlock("Wrestler", "Agent");
-							}
-						}
-						if (this.gc.sessionDataBig.curLevelEndless == 3)
-						{
-							this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] = 0;
-						}
-					}
-					foreach (Agent agent in this.gc.playerAgentList)
-					{
-						bool flag5 = true;
-						if (agent.localPlayer)
-						{
-							for (int i = 0; i < this.gc.agentList.Count; i++)
-							{
-								Agent agent2 = this.gc.agentList[i];
-								if (agent2.isPlayer == 0 && !agent2.dead && this.agent.employer == null && !this.agent.objectAgent && agent2.relationships.GetRel(agent) != "Hateful")
-								{
-									flag5 = false;
-									break;
-								}
-							}
-						}
-						if (flag5)
-						{
-							this.gc.unlocks.DoUnlock("EveryoneHatesYou", "Challenge");
-							break;
-						}
-					}
+					this.DoStatsScreenUnlocks(isPlayer);
 				}
 			}
 			this.firstTimeNormal = false;

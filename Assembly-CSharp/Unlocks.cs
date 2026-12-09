@@ -24,7 +24,7 @@ public class Unlocks : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gangbangerUnlockAmount = 10;
 		this.gravestoneUnlockAmount = 20;
-		this.bartenderUnlockAmount = 15;
+		this.bartenderUnlockAmount = 10;
 	}
 
 	public void SetAchievement(string achievementName)
@@ -677,7 +677,6 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("BulletproofVest", "Item", false, num4, num9);
 		unlock6 = this.AddUnlock(unlock5);
-		unlock6.prerequisites.Add("BulletproofVest");
 		unlock5 = new Unlock("ArmorDurabilityDoubler", "Item", false, num2, num7);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MeleeDurabilityDoubler");

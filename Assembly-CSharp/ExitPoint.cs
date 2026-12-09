@@ -25,6 +25,20 @@ public class ExitPoint : ObjectReal
 		}
 	}
 
+	public void DoExitUnlocks()
+	{
+		this.gc.unlocks.SetAchievement("CompleteLevel2");
+		this.gc.unlocks.DoUnlock("Endless", "Challenge");
+		if (this.gc.challenges.Contains("TimeLimit"))
+		{
+			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
+		}
+		if (this.gc.challenges.Contains("NoMelee"))
+		{
+			this.gc.unlocks.DoUnlock("RocketLaunchers", "Challenge");
+		}
+	}
+
 	public void TryToExit(Agent myAgent)
 	{
 		if (myAgent.isPlayer > 0 && !myAgent.dead)
@@ -35,18 +49,16 @@ public class ExitPoint : ObjectReal
 				{
 					if (this.gc.serverPlayer)
 					{
-						this.gc.unlocks.SetAchievement("CompleteLevel2");
-						this.gc.unlocks.DoUnlock("Endless", "Challenge");
-						if (this.gc.challenges.Contains("TimeLimit"))
-						{
-							this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
-						}
-						if (this.gc.challenges.Contains("NoMelee"))
-						{
-							this.gc.unlocks.DoUnlock("RocketLaunchers", "Challenge");
-						}
 						this.gc.menuGUI.endedGame = true;
 						this.gc.menuGUI.demoOver = true;
+						for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+						{
+							if (this.gc.playerAgentList[i].localPlayer)
+							{
+								this.gc.mainGUI.statsScreenScript.DoStatsScreenUnlocks(this.gc.playerAgentList[i].isPlayer);
+							}
+						}
+						this.DoExitUnlocks();
 						this.gc.playerAgent.Suicide();
 					}
 					else

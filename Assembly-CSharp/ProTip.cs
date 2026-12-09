@@ -163,19 +163,24 @@ public class ProTip : MonoBehaviour
 		{
 			this.loadAmount += 1f;
 			this.myText.text = this.gc.sessionDataBig.generatingFloorText;
-			Text text = this.myText;
-			string text2 = text.text;
-			text.text = string.Concat(new object[]
+			if (this.gc.sessionDataBig.gameLanguage == "schinese")
 			{
-				text2,
+				Text text = this.myText;
+				text.text += "\n";
+			}
+			Text text2 = this.myText;
+			string text3 = text2.text;
+			text2.text = string.Concat(new object[]
+			{
+				text3,
 				"\n",
 				(int)(this.loadAmount / this.loadTotal * 100f),
 				"%"
 			});
 			if (this.gc.sessionDataBig.proTipText != string.Empty && this.gc.sessionDataBig.proTipText != null)
 			{
-				Text text3 = this.myText;
-				text3.text = text3.text + "\n\n" + this.gc.sessionDataBig.proTipText;
+				Text text4 = this.myText;
+				text4.text = text4.text + "\n\n" + this.gc.sessionDataBig.proTipText;
 			}
 		}
 	}
@@ -253,11 +258,16 @@ public class ProTip : MonoBehaviour
 		this.myText.text = generatingFloorText;
 		if (this.gc.sessionDataBig.nextLevelType != "HomeBase" && this.gc.sessionDataBig.nextLevelType != "Tutorial")
 		{
-			Text text = this.myText;
-			text.text += "\n0%";
+			if (this.gc.sessionDataBig.gameLanguage == "schinese")
+			{
+				Text text = this.myText;
+				text.text += "\n";
+			}
+			Text text2 = this.myText;
+			text2.text += "\n0%";
 		}
-		Text text2 = this.myText;
-		text2.text = text2.text + "\n\n" + proTipText;
+		Text text3 = this.myText;
+		text3.text = text3.text + "\n\n" + proTipText;
 		this.gc.sessionDataBig.generatingFloorText = generatingFloorText;
 		this.gc.sessionDataBig.proTipText = proTipText;
 		base.GetComponent<Canvas>().sortingOrder = 9;

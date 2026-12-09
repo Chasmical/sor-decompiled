@@ -1577,6 +1577,11 @@ public class BrainUpdate : MonoBehaviour
 							relationship2.didAnger = true;
 							this.gc.stats.AddToStat(this.tempGoalBattle.battlingAgent, "Angered", 1);
 						}
+						if (!relationship2.didHostile)
+						{
+							relationship2.didHostile = true;
+							this.gc.stats.AddToStat(this.tempGoalBattle.battlingAgent, "Hostiled", 1);
+						}
 					}
 				}
 				this.CancelSearchStaticStateIndicator();

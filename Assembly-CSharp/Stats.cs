@@ -15,6 +15,8 @@ public class Stats : MonoBehaviour
 
 	public int[] angered;
 
+	public int[] hostiled;
+
 	public int[] damageTaken;
 
 	public float[] timeTaken;
@@ -47,6 +49,7 @@ public class Stats : MonoBehaviour
 		this.indirectlyKilled = new int[10];
 		this.innocentsKilled = new int[10];
 		this.angered = new int[10];
+		this.hostiled = new int[10];
 		this.damageTaken = new int[10];
 		this.timeTaken = new float[10];
 		this.destruction = new int[10];
@@ -105,6 +108,9 @@ public class Stats : MonoBehaviour
 			break;
 		case "Angered":
 			this.angered[myAgent.isPlayer] += numPoints;
+			break;
+		case "Hostiled":
+			this.hostiled[myAgent.isPlayer] += numPoints;
 			break;
 		case "DamageTaken":
 			this.damageTaken[myAgent.isPlayer] += numPoints;

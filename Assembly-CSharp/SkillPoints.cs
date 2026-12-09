@@ -389,7 +389,7 @@ public class SkillPoints : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.health > 0f)
+			if (this.agent.health > 0f && !this.gc.menuGUI.demoOver)
 			{
 				this.agent.statusEffects.ChangeHealth(this.agent.healthMax);
 			}

@@ -50,6 +50,8 @@ public class Relationship
 
 	public bool didAnger;
 
+	public bool didHostile;
+
 	public bool sawUnderBox;
 
 	public int hitNumberOfTimes;

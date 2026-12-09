@@ -54,11 +54,11 @@ namespace Google2u
 			"Tut_ExitTutorial_2", "Tut_ExitTutorial_3A", "Tut_ExitTutorial_3B", "Tut_ExitTutorial_3C", "Tut_ExitTutorial_3D", "Tut_ExitTutorial_4", "Tut_ExitTutorial_5", "Tut_ExitTutorial_6", "Tut_ExitTutorial_7", "HB_ResistanceLeader_Intro1",
 			"HB_ResistanceLeader_Intro2", "HB_ResistanceLeader_Intro3", "HB_ResistanceLeader_Intro4", "HB_ResistanceLeader_Intro5", "HB_ResistanceLeader_Intro6", "HB_ResistanceLeader_Intro7", "HB_ResistanceLeader_Intro8", "HB_ResistanceLeader_Intro9", "HB_ResistanceLeader_Intro10", "HB_ResistanceLeader_Intro11",
 			"HB_ResistanceLeader_Intro12", "HB_ResistanceLeader_Intro13", "HB_ResistanceLeader_Intro14", "HB_ResistanceLeader_Intro15", "HB_ResistanceLeader_Intro16", "HB_ResistanceLeader_Intro17", "HB_Doctor_Intro1", "Doctor_InteractHB_1", "Soldier_InteractHB_1", "ResistanceLeader_InteractHB_1",
-			"ShapeShifter_InteractHB_1", "Gorilla_InteractHB_1", "Hacker_InteractHB_1", "Scientist_InteractHB_1", "Thief_InteractHB_1", "Gangbanger_InteractHB_1", "Zombie_InteractHB_1", "GangbangerB_InteractHB_1", "Werewolf_InteractHB_1", "Vampire_InteractHB_1",
+			"ShapeShifter_InteractHB_1", "Gorilla_InteractHB_1", "Hacker_InteractHB_1", "Scientist_InteractHB_1", "Thief_InteractHB_1", "Gangbanger_InteractHB_1", "Zombie_InteractHB_1", "GangbangerB_InteractHB_1", "WerewolfB_InteractHB_1", "Vampire_InteractHB_1",
 			"Hobo_InteractHB_1", "Shopkeeper_InteractHB_1", "Cop_InteractHB_1", "Wrestler_InteractHB_1", "Athlete_InteractHB_1", "Comedian_InteractHB_1", "InvestmentBanker_InteractHB_1", "NA_InteractHB_1", "Intro_1", "Intro_2",
 			"Intro_3", "Intro_4", "Intro_5", "Intro_6", "Intro_7", "Intro_8", "Intro_9", "Intro_10", "Intro_11", "CompletedAllLevels",
 			"CompletedAllLevels2", "CompletedAllLevels3", "CompletedAllLevelsDemo", "CompletedAllLevelsDemo2", "CompletedAllLevelsDemo3", "NEWSTUFF", "Tut_TranquilizedResistanceLeader", "Tut_RockedResistanceLeader", "Tut_BananaPeeledResistanceLeader", "Tut_DidntTakeLaserDamage",
-			"Tut_BlewUpTV"
+			"Tut_BlewUpTV", "ResistanceLeaderGiveTutorialHB"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -599,7 +599,7 @@ namespace Google2u
 			Gangbanger_InteractHB_1,
 			Zombie_InteractHB_1,
 			GangbangerB_InteractHB_1,
-			Werewolf_InteractHB_1,
+			WerewolfB_InteractHB_1,
 			Vampire_InteractHB_1,
 			Hobo_InteractHB_1,
 			Shopkeeper_InteractHB_1,
@@ -631,7 +631,8 @@ namespace Google2u
 			Tut_RockedResistanceLeader,
 			Tut_BananaPeeledResistanceLeader,
 			Tut_DidntTakeLaserDamage,
-			Tut_BlewUpTV
+			Tut_BlewUpTV,
+			ResistanceLeaderGiveTutorialHB
 		}
 	}
 }

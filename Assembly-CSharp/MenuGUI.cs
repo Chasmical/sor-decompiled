@@ -509,10 +509,20 @@ public class MenuGUI : MonoBehaviour
 			this.multiplayerSettings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("MultiplayerSettings", "Interface") + " -";
 			this.firstControllerSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstControllerSelect", "Interface");
 			this.firstLanguageSelect.transform.FindChild("Text1").GetComponent<Text>().text = this.gc.nameDB.GetName("FirstLanguageSelect", "Interface");
-			this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
-			this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
-			this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
-			this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			if (this.gc.sessionDataBig.gameLanguage == "schinese")
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\n\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "\n<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\n\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "\n\n<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\n\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			}
+			else
+			{
+				this.creditsTitle2.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("GameDevelopment", "Interface") + "</color>\nMatt Dabrowski\n<color=orange>@madguy90</color>";
+				this.creditsTitle3.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("EnvironmentalArt", "Interface") + "</color>\nMatthew Weekes\n<color=orange>@matwekpixel</color>";
+				this.creditsTitle4.GetComponent<Text>().text = "<color=yellow>" + this.gc.nameDB.GetName("MusicAndSoundDesign", "Interface") + "</color>\nCraig Barnes\n<color=orange>cb-sound.com</color>";
+				this.creditsTitle5.GetComponent<Text>().text = this.gc.nameDB.GetName("PublishedBy", "Interface");
+			}
 			this.soundtrackButton.transform.FindChild("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("GetSoundtrack", "Interface");
 		}
 		this.settings.transform.FindChild("TitleText").GetComponent<Text>().text = "- " + this.gc.nameDB.GetName("Settings", "Interface") + " -";
@@ -906,6 +916,11 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelect")
 			{
 				this.OpenGameStartMenu();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "OpenOnline")
+			{
+				this.OpenGameStartMenu();
+				this.OpenMultiplayerMenu();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "CancelFromCharacterSelectMultHost")
 			{
@@ -7875,7 +7890,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDevlogButton()
 	{
-		Application.OpenURL("http://streetsofrogue.tumblr.com/");
+		Application.OpenURL("http://steamcommunity.com/games/512900/announcements/");
 	}
 
 	public void PressedWikiButton()

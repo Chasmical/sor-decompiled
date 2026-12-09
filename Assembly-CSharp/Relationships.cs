@@ -509,6 +509,7 @@ public class Relationships : MonoBehaviour
 				relationship10.saidStrike1 = relationship11.saidStrike1;
 				relationship10.saidStrike2 = relationship11.saidStrike2;
 				relationship10.didAnger = relationship11.didAnger;
+				relationship10.didHostile = relationship11.didHostile;
 				relationship10.sawUnderBox = relationship11.sawUnderBox;
 				relationship10.hitNumberOfTimes = relationship11.hitNumberOfTimes;
 				relationship10.hitNumberOfTimesInCombat = relationship11.hitNumberOfTimesInCombat;
@@ -646,6 +647,7 @@ public class Relationships : MonoBehaviour
 				relationship9.saidStrike1 = relationship10.saidStrike1;
 				relationship9.saidStrike2 = relationship10.saidStrike2;
 				relationship9.didAnger = relationship10.didAnger;
+				relationship9.didHostile = relationship10.didHostile;
 				relationship9.sawUnderBox = relationship10.sawUnderBox;
 				relationship9.hitNumberOfTimes = relationship10.hitNumberOfTimes;
 				relationship9.hitNumberOfTimesInCombat = relationship10.hitNumberOfTimesInCombat;
@@ -746,6 +748,11 @@ public class Relationships : MonoBehaviour
 				if (relationship.agent == otherAgent)
 				{
 					this.agent.objectMult.SetRel(otherAgent, newRel);
+					if (otherAgent.isPlayer > 0 && newRel == "Hateful" && relationship.relType != newRel && this.gc.loadComplete && !relationship.didHostile && !this.agent.dead)
+					{
+						this.gc.stats.AddToStat(otherAgent, "Hostiled", 1);
+						relationship.didHostile = true;
+					}
 					if (otherAgent.isPlayer > 0 && (newRel == "Hateful" || newRel == "Annoyed") && relationship.relType != newRel && this.gc.loadComplete && !relationship.didAnger)
 					{
 						this.AddToAngerStat(otherAgent, relationship);
@@ -1005,6 +1012,10 @@ public class Relationships : MonoBehaviour
 
 	public void SetupRelationshipOriginal(Agent otherAgent)
 	{
+		if (this.gc.levelType == "HomeBase")
+		{
+			return;
+		}
 		if ((this.agent.isPlayer > 0 || this.agent.playerColor != 0) && (otherAgent.isPlayer > 0 || otherAgent.playerColor != 0))
 		{
 			this.SetRelInitial(otherAgent, "Aligned");

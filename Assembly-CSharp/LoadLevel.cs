@@ -2111,6 +2111,10 @@ public class LoadLevel : MonoBehaviour
 						agent.agentHitboxScript.hairType = this.gc.rnd.RandomSelect("FemaleStyles", "HairTypes");
 						agent.agentHitboxScript.UpdateAnim();
 					}
+					else if (!this.gc.multiplayerMode && agent.extraVar == 3)
+					{
+						this.gc.quests.CreateQuestMarker(agent, null, "HomeBaseMarker", "TutorialMarker");
+					}
 				}
 			}
 		}
@@ -2120,12 +2124,8 @@ public class LoadLevel : MonoBehaviour
 			string objectName = objectReal.objectName;
 			if (objectName != null)
 			{
-				if (objectName == "Elevator")
+				if (!(objectName == "Elevator"))
 				{
-					if (!this.gc.multiplayerMode && objectReal.extraVar == 2 && !this.gc.sessionDataBig.justFinishedTutorial)
-					{
-						this.gc.quests.CreateQuestMarker(objectReal, null, "HomeBaseMarker", "TutorialMarker");
-					}
 				}
 			}
 		}
@@ -2203,6 +2203,11 @@ public class LoadLevel : MonoBehaviour
 					break;
 				case "Werewolf":
 					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(60.8f, 43.5033f, 0f), null, "WerewolfB");
+					agent2.defaultGoal = "Guard";
+					agent2.startingAngle = 270;
+					break;
+				case "Wrestler":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(62.108f, 43.5033f, 0f), null, unlock.unlockName);
 					agent2.defaultGoal = "Guard";
 					agent2.startingAngle = 270;
 					break;

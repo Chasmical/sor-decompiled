@@ -2600,7 +2600,7 @@ public class StatusEffects : MonoBehaviour
 				flag = false;
 				foreach (StatusEffect statusEffect in this.StatusEffectList)
 				{
-					if (!statusEffect.keepBetweenLevels)
+					if (!statusEffect.keepBetweenLevels || statusEffect.curTime == 0)
 					{
 						this.RemoveStatusEffect(statusEffect.statusEffectName);
 						flag = true;
