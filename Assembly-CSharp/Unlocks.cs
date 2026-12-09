@@ -174,11 +174,14 @@ public class Unlocks : MonoBehaviour
 
 	public bool CanDoUnlocks()
 	{
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		if (this.gc.levelType != "HomeBase")
 		{
-			if (this.gc.playerAgentList[i].agentName == "Custom")
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				return false;
+				if (this.gc.playerAgentList[i].agentName == "Custom")
+				{
+					return false;
+				}
 			}
 		}
 		return (!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed));
@@ -731,7 +734,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("NoStealPenalty", "Trait", false, num4, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("NoOwnCheckOnBreak");
-		unlock5 = new Unlock("SleepKiller", "Trait", false, num5, 0, num15);
+		unlock5 = new Unlock("SleepKiller", "Trait", false, num5, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("GoodTrader", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
@@ -762,7 +765,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("MapFilled", "Trait", true, 0, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.notOnClient = true;
-		unlock5 = new Unlock("MoreSkillPoints", "Trait", false, num5, 0, num15);
+		unlock5 = new Unlock("MoreSkillPoints", "Trait", false, num5, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("CantUseWeapons", "Trait", true, 0, 0, num19);
 		unlock6 = this.AddUnlock(unlock5);
@@ -773,7 +776,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("KnockbackMore", "Trait", true, 0, 0, num16);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.onlyInCharacterCreation = true;
-		unlock5 = new Unlock("MoreSkillPoints2", "Trait", true, 0, 0, num14);
+		unlock5 = new Unlock("MoreSkillPoints2", "Trait", true, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("MoreTraitChoices", "Trait", true, 0, 0, num12);

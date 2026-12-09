@@ -738,30 +738,23 @@ public class AgentInteractions
 		}
 		if (agent.isPlayer == 0)
 		{
-			string agentName4 = interactingAgent.agentName;
-			if (agentName4 != null)
+			if (interactingAgent.statusEffects.hasTrait("ArtOfTheDeal"))
 			{
-				if (!(agentName4 == "Bartender"))
+				for (int i = 0; i < agent.inventory.InvItemList.Count; i++)
 				{
-					if (agentName4 == "Shopkeeper")
+					InvItem invItem4 = agent.inventory.InvItemList[i];
+					if (invItem4.questItem || !(invItem4.invItemName != "Money") || invItem4.itemValue != 0)
 					{
-						for (int i = 0; i < agent.inventory.InvItemList.Count; i++)
-						{
-							InvItem invItem4 = agent.inventory.InvItemList[i];
-							if (invItem4.questItem || !(invItem4.invItemName != "Money") || invItem4.itemValue != 0)
-							{
-							}
-						}
-						if (!interactingAgent.ghost)
-						{
-							this.AddButton("BuyItem");
-						}
 					}
 				}
-				else if (interactingAgent.inventory.HasItem("Cocktail"))
+				if (!interactingAgent.ghost)
 				{
-					this.AddButton("OfferDrink");
+					this.AddButton("BuyItem");
 				}
+			}
+			if (interactingAgent.statusEffects.hasTrait("ServeDrinks") && interactingAgent.inventory.HasItem("Cocktail"))
+			{
+				this.AddButton("OfferDrink");
 			}
 		}
 		if (flag4 && !this.buttons.Contains("GiveItem"))

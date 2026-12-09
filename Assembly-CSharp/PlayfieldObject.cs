@@ -778,13 +778,13 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (agent2.melee.specialLunge)
 			{
-				if (agent2.agentName == "Gorilla")
-				{
-					num *= 2f;
-				}
-				else if (agent2.agentName == "WerewolfB")
+				if (agent2.agentName == "WerewolfB")
 				{
 					num *= 1.3f;
+				}
+				else
+				{
+					num *= 2f;
 				}
 			}
 			if (agent2.inventory.equippedWeapon.invItemName == "Fist")

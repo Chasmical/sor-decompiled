@@ -3513,22 +3513,25 @@ public class LoadLevel : MonoBehaviour
 				IL_02B2:;
 			}
 		}
-		if (!this.gc.multiplayerMode)
+		if (this.gc.levelType != "HomeBase")
 		{
-			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			if (!this.gc.multiplayerMode)
 			{
-				Agent agent3 = this.gc.playerAgentList[k];
-				if (agent3.statusEffects.hasTrait("StartWithFollowers"))
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
-					Agent agent4 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent3.tr.position, agent3, 0.32f, 0.96f, true, false), agent3, agent3.agentName);
-					agent4.agentInteractions.HireUnofficially(agent4, agent3);
-					agent4.canGoBetweenLevels = true;
+					Agent agent3 = this.gc.playerAgentList[k];
+					if (agent3.statusEffects.hasTrait("StartWithFollowers"))
+					{
+						Agent agent4 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent3.tr.position, agent3, 0.32f, 0.96f, true, false), agent3, agent3.agentName, string.Empty, agent3);
+						agent4.agentInteractions.HireUnofficially(agent4, agent3);
+						agent4.canGoBetweenLevels = true;
+					}
 				}
 			}
-		}
-		else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers"))
-		{
-			this.gc.playerAgent.objectMult.StartWithFollowers();
+			else if (this.gc.playerAgent.statusEffects.hasTrait("StartWithFollowers"))
+			{
+				this.gc.playerAgent.objectMult.StartWithFollowers();
+			}
 		}
 	}
 

@@ -922,6 +922,7 @@ public class InvItem : IComparable<InvItem>
 		case "TossItem":
 			this.itemType = "WeaponThrown";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.specialDamage = true;
 			this.initCount = 1;

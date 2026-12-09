@@ -1762,7 +1762,7 @@ public class Agent : PlayfieldObject
 				}
 				foreach (string text2 in this.customCharacterData.items)
 				{
-					this.inventory.AddItemPlayerStart(text2, 0);
+					this.inventory.AddItemPlayerStart(text2, -1);
 				}
 				this.agentHitboxScript.GetColorFromString(this.customCharacterData.bodyColorName, "Body");
 				this.agentHitboxScript.GetColorFromString(this.customCharacterData.legsColorName, "Legs");
