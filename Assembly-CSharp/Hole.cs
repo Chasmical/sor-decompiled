@@ -368,6 +368,11 @@ public class Hole : PlayfieldObject
 
 	public IEnumerator AgentFell(Agent myAgent)
 	{
+		bool canTakeHealth = true;
+		if (myAgent.health <= 0f && myAgent.resurrect)
+		{
+			canTakeHealth = false;
+		}
 		yield return new WaitForSeconds(1.5f);
 		this.agentsInHole--;
 		if (myAgent.isPlayer > 0)
@@ -377,13 +382,16 @@ public class Hole : PlayfieldObject
 				myAgent.deathMethod = "FellInHole";
 				myAgent.deathKiller = "Self";
 			}
-			if (this.gc.challenges.Contains("LowHealth"))
+			if (canTakeHealth)
 			{
-				myAgent.statusEffects.ChangeHealth(-15f);
-			}
-			else
-			{
-				myAgent.statusEffects.ChangeHealth(-30f);
+				if (this.gc.challenges.Contains("LowHealth"))
+				{
+					myAgent.statusEffects.ChangeHealth(-15f);
+				}
+				else
+				{
+					myAgent.statusEffects.ChangeHealth(-30f);
+				}
 			}
 			myAgent.fakeDead = false;
 			if (myAgent.ghost)
@@ -455,8 +463,11 @@ public class Hole : PlayfieldObject
 				{
 					myAgent.tr.position = myAgent.mostRecentLandPos2;
 				}
-				this.gc.spawnerMain.SpawnParticleEffect("Spawn", myAgent.tr.position, 0f);
-				this.gc.audioHandler.Play(myAgent, "Spawn");
+				if (canTakeHealth)
+				{
+					this.gc.spawnerMain.SpawnParticleEffect("Spawn", myAgent.tr.position, 0f);
+					this.gc.audioHandler.Play(myAgent, "Spawn");
+				}
 			}
 		}
 		else if (myAgent.go != null)

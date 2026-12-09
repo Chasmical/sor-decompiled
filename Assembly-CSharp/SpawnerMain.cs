@@ -1538,6 +1538,13 @@ public class SpawnerMain : MonoBehaviour
 				component6.attachedToObject = bullet;
 				component6.attachedToObjectTr = bullet.tr;
 				component6.ps.Play();
+				try
+				{
+					bullet.lightTemp.fancyLightRenderer.enabled = true;
+				}
+				catch
+				{
+				}
 			}
 			else
 			{

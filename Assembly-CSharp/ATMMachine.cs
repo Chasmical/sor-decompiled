@@ -104,7 +104,10 @@ public class ATMMachine : ObjectReal
 		else
 		{
 			bool flag = false;
-			this.buttons.Add("StoreItem");
+			if (!this.gc.challenges.Contains("Sandbox"))
+			{
+				this.buttons.Add("StoreItem");
+			}
 			this.buttonPrices.Add(0);
 			this.buttonsExtra.Add(string.Empty);
 			if (this.specialInvDatabase.InvItemList[0].invItemName != string.Empty && this.specialInvDatabase.InvItemList[0].invItemName != null)
@@ -343,7 +346,7 @@ public class ATMMachine : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (item.questItem || !(item.invItemName != "Money") || item.itemValue == 0 || item.CantDrop(this.interactingAgent))
+		if (item.questItem || !(item.invItemName != "Money") || item.itemValue == 0 || item.CantDrop(this.interactingAgent) || !(item.invItemName != "Syringe"))
 		{
 			return false;
 		}

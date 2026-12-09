@@ -74,33 +74,75 @@ public class LevelTransition : MonoBehaviour
 		}
 		for (int j = 0; j < this.gc.agentList.Count; j++)
 		{
-			if (this.gc.agentList[j].agentSecurityBeams != null)
+			try
 			{
-				this.gc.agentList[j].agentSecurityBeams.RemoveParticles(false, false);
+				if (this.gc.agentList[j].agentSecurityBeams != null)
+				{
+					this.gc.agentList[j].agentSecurityBeams.RemoveParticles(false, false);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error Removing agentSecurityBeams Particles: " + this.gc.agentList[j]);
 			}
 		}
 		for (int k = 0; k < this.gc.agentListWithBackups.Count; k++)
 		{
-			if (this.gc.agentListWithBackups[k].talkText != null)
+			try
 			{
-				this.gc.agentListWithBackups[k].talkText.DestroyMe();
+				if (this.gc.agentListWithBackups[k].talkText != null)
+				{
+					this.gc.agentListWithBackups[k].talkText.DestroyMe();
+				}
 			}
-			if (this.gc.agentListWithBackups[k].stateIndicator != null)
+			catch
 			{
-				this.gc.agentListWithBackups[k].stateIndicator.StateIndicatorOff();
+				Debug.LogError("Error Destroying Agent TalkText: " + this.gc.agentListWithBackups[k]);
 			}
-			if (this.gc.agentListWithBackups[k].agentHealthBar != null)
+			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[k].agentHealthBar.gameObject);
+				if (this.gc.agentListWithBackups[k].stateIndicator != null)
+				{
+					this.gc.agentListWithBackups[k].stateIndicator.StateIndicatorOff();
+				}
 			}
-			if (!this.gc.agentPools || this.gc.agentListWithBackups[k].isPlayer != 0)
+			catch
 			{
-				global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[k].gameObject);
+				Debug.LogError("Error Destroying Agent StateIndicator: " + this.gc.agentListWithBackups[k]);
+			}
+			try
+			{
+				if (this.gc.agentListWithBackups[k].agentHealthBar != null)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[k].agentHealthBar.gameObject);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error Destroying AgentHealthBar: " + this.gc.agentListWithBackups[k]);
+			}
+			try
+			{
+				if (!this.gc.agentPools || this.gc.agentListWithBackups[k].isPlayer != 0)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.agentListWithBackups[k].gameObject);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error Destroying Agent: " + this.gc.agentListWithBackups[k]);
 			}
 		}
-		if (this.gc.agentPools)
+		try
 		{
-			this.gc.poolsScene.ResetPoolAgent();
+			if (this.gc.agentPools)
+			{
+				this.gc.poolsScene.ResetPoolAgent();
+			}
+		}
+		catch
+		{
+			Debug.LogError("Error in ResetPoolAgent");
 		}
 		this.gc.agentList.Clear();
 		this.gc.agentListWithBackups.Clear();
@@ -118,13 +160,27 @@ public class LevelTransition : MonoBehaviour
 		}
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
-			if (this.gc.objectRealList[l].objectName == "SecurityCam")
+			try
 			{
-				this.gc.objectRealList[l].GetComponent<SecurityCam>().RemoveParticles(false, false);
+				if (this.gc.objectRealList[l].objectName == "SecurityCam")
+				{
+					this.gc.objectRealList[l].GetComponent<SecurityCam>().RemoveParticles(false, false);
+				}
 			}
-			if (this.gc.objectRealList[l].lightTemp != null)
+			catch
 			{
-				this.gc.objectRealList[l].lightTemp.RecycleMe();
+				Debug.LogError("Error Removing SecurityCam Particles : " + this.gc.objectRealList[l]);
+			}
+			try
+			{
+				if (this.gc.objectRealList[l].lightTemp != null)
+				{
+					this.gc.objectRealList[l].lightTemp.RecycleMe();
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error Removing LightTemp on: " + this.gc.objectRealList[l]);
 			}
 		}
 		for (int m = 0; m < this.gc.objectRealListWithDestroyed.Count; m++)
@@ -132,17 +188,38 @@ public class LevelTransition : MonoBehaviour
 			try
 			{
 				ObjectReal objectReal = this.gc.objectRealListWithDestroyed[m];
-				if (objectReal.talkText != null)
+				try
 				{
-					objectReal.talkText.DestroyMe();
+					if (objectReal.talkText != null)
+					{
+						objectReal.talkText.DestroyMe();
+					}
 				}
-				if (objectReal.stateIndicator != null)
+				catch
 				{
-					objectReal.stateIndicator.StateIndicatorOff();
+					Debug.LogError("Error Destroying ObjectReal TalkText: " + objectReal);
 				}
-				if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools || objectReal.mustDestroyNotRecycle) && objectReal && (!objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle))
+				try
 				{
-					global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[m].gameObject);
+					if (objectReal.stateIndicator != null)
+					{
+						objectReal.stateIndicator.StateIndicatorOff();
+					}
+				}
+				catch
+				{
+					Debug.LogError("Error Destroying ObjectReal StateIndicator: " + objectReal);
+				}
+				try
+				{
+					if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools || objectReal.mustDestroyNotRecycle) && objectReal && (!objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle))
+					{
+						global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[m].gameObject);
+					}
+				}
+				catch
+				{
+					Debug.LogError("Error Destroying ObjectReal: " + objectReal);
 				}
 			}
 			catch
@@ -537,13 +614,27 @@ public class LevelTransition : MonoBehaviour
 		this.gc.playfieldObjectDic.Clear();
 		for (int num11 = 0; num11 < this.gc.playerAgentList.Count; num11++)
 		{
-			if (this.gc.playerAgentList[num11].playerIndicator != null)
+			try
 			{
-				global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num11].playerIndicator.gameObject);
+				if (this.gc.playerAgentList[num11].playerIndicator != null)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num11].playerIndicator.gameObject);
+				}
 			}
-			if (this.gc.playerAgentList[num11].operatingBar != null)
+			catch
 			{
-				global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num11].operatingBar.gameObject);
+				Debug.LogError("Error Destroying PlayerIndicator for: " + this.gc.playerAgentList[num11]);
+			}
+			try
+			{
+				if (this.gc.playerAgentList[num11].operatingBar != null)
+				{
+					global::UnityEngine.Object.Destroy(this.gc.playerAgentList[num11].operatingBar.gameObject);
+				}
+			}
+			catch
+			{
+				Debug.LogError("Error Destroying OperatingBar for: " + this.gc.playerAgentList[num11]);
 			}
 		}
 		this.gc.quests.mainQuestList.Clear();
@@ -848,7 +939,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2683;
+					goto IL_2871;
 				}
 			}
 			try
@@ -872,7 +963,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2683:
+			IL_2871:
 			if (this.gc.fourPlayerMode)
 			{
 				try

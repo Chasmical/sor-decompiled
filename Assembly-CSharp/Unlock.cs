@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 [Serializable]
 public class Unlock : IComparable<Unlock>
@@ -170,7 +171,27 @@ public class Unlock : IComparable<Unlock>
 		{
 			if (this.unlocked || this.cost == 0)
 			{
-				return gameController.nameDB.GetName(this.unlockName, this.unlockNameType).CompareTo(gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType));
+				string text = this.unlockName;
+				string text2 = otherUnlock.unlockName;
+				if (text.Contains("NoD_"))
+				{
+					string text3 = Regex.Replace(text, "NoD_", string.Empty);
+					text = gameController.nameDB.GetName("Remove", "Interface") + " - " + gameController.nameDB.GetName("LevelFeeling" + text3 + "_Name", "Interface");
+				}
+				else
+				{
+					text = gameController.nameDB.GetName(this.unlockName, this.unlockNameType);
+				}
+				if (text2.Contains("NoD_"))
+				{
+					string text4 = Regex.Replace(text2, "NoD_", string.Empty);
+					text2 = gameController.nameDB.GetName("Remove", "Interface") + " - " + gameController.nameDB.GetName("LevelFeeling" + text4 + "_Name", "Interface");
+				}
+				else
+				{
+					text2 = gameController.nameDB.GetName(otherUnlock.unlockName, this.unlockNameType);
+				}
+				return text.CompareTo(text2);
 			}
 			if (this.cost > otherUnlock.cost)
 			{

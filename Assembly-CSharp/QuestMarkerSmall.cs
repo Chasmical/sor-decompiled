@@ -208,13 +208,21 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 			}
 			else if (this.gc.mainGUI.questSheetScript.lastOpenedByPlayer != null && this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.controllerType == "Keyboard")
 			{
-				this.invInterface.ShowCursorText(this.markerName);
-				if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
+				bool flag = true;
+				if (this.questMarker != null && this.myImage.color == this.questMarker.invis)
 				{
-					string text = this.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
-					if (!(text == "Yes"))
+					flag = false;
+				}
+				if (flag)
+				{
+					this.invInterface.ShowCursorText(this.markerName);
+					if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
 					{
-						this.invInterface.ShowCursorText(this.markerName, text);
+						string text = this.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
+						if (!(text == "Yes"))
+						{
+							this.invInterface.ShowCursorText(this.markerName, text);
+						}
 					}
 				}
 			}

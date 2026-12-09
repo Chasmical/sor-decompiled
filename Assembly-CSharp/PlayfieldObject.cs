@@ -2969,7 +2969,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num *= (float)myItem.invItemCount;
 		}
-		if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && transactionType == "ATMMachine")
+		if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && transactionType == "ATMMachine" && myItem.invItemName != "WaterPistol")
 		{
 			num *= (float)myItem.invItemCount;
 		}
@@ -3228,7 +3228,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num /= 2f;
 			flag = true;
-			if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")))
+			if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && myItem.invItemName != "WaterPistol")
 			{
 				num *= (float)myItem.invItemCount;
 			}
@@ -3374,14 +3374,6 @@ public class PlayfieldObject : NetworkBehaviour
 					num += num2 * (float)statusEffect.curTime / 60f;
 				}
 				num += num4;
-				if (num > 100f)
-				{
-					num = 100f;
-				}
-				else if (num < 0f)
-				{
-					num = 0f;
-				}
 			}
 			else if (this.playfieldObjectAgent.feelingUnlucky)
 			{
@@ -3399,18 +3391,18 @@ public class PlayfieldObject : NetworkBehaviour
 					num -= num3 * (float)statusEffect2.curTime / 60f;
 				}
 				num -= num5;
-				if (num > 100f)
-				{
-					num = 100f;
-				}
-				else if (num < 0f)
-				{
-					num = 0f;
-				}
 			}
 			if (this.playfieldObjectAgent.inventory.HasItem("FourLeafClover"))
 			{
 				num += num6;
+			}
+			if (num > 100f)
+			{
+				num = 100f;
+			}
+			else if (num < 0f)
+			{
+				num = 0f;
 			}
 		}
 		return (int)num;

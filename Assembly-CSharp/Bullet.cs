@@ -1148,6 +1148,10 @@ public class Bullet : PlayfieldObject
 				this.lightTemp.fancyLightRenderer.enabled = false;
 			}
 		}
+		if (this.lightTemp != null)
+		{
+			this.lightTemp.fancyLightRenderer.enabled = false;
+		}
 		this.meshRenderer.enabled = false;
 		try
 		{

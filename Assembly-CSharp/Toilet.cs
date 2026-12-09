@@ -52,7 +52,7 @@ public class Toilet : ObjectReal
 		bool flag = false;
 		if (this.gc.levelType != "HomeBase")
 		{
-			if (this.interactingAgent.statusEffects.hasTrait("Diminutive"))
+			if (this.interactingAgent.statusEffects.hasTrait("Diminutive") || this.interactingAgent.statusEffects.hasStatusEffect("Shrunk"))
 			{
 				this.buttons.Add("FlushYourself");
 				flag = true;
@@ -130,77 +130,80 @@ public class Toilet : ObjectReal
 
 	public void FlushYourself()
 	{
-		List<ObjectReal> list = new List<ObjectReal>();
-		float num = 0f;
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		if (this.interactingAgent.statusEffects.hasTrait("Diminutive") || this.interactingAgent.statusEffects.hasStatusEffect("Shrunk"))
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "Toilet" && objectReal != this && !objectReal.destroyed && objectReal.startingChunk != this.startingChunk)
+			List<ObjectReal> list = new List<ObjectReal>();
+			float num = 0f;
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				list.Add(objectReal);
-				float num2 = Vector2.Distance(this.tr.position, objectReal.tr.position);
-				if (num2 > num)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "Toilet" && objectReal != this && !objectReal.destroyed && objectReal.startingChunk != this.startingChunk)
 				{
-					num = num2;
-				}
-			}
-		}
-		if (list.Count == 0)
-		{
-			for (int j = 0; j < this.gc.objectRealList.Count; j++)
-			{
-				ObjectReal objectReal2 = this.gc.objectRealList[j];
-				if (objectReal2.objectName == "Toilet" && objectReal2 != this && !objectReal2.destroyed)
-				{
-					list.Add(objectReal2);
-					float num3 = Vector2.Distance(this.tr.position, objectReal2.tr.position);
-					if (num3 > num)
+					list.Add(objectReal);
+					float num2 = Vector2.Distance(this.tr.position, objectReal.tr.position);
+					if (num2 > num)
 					{
-						num = num3;
+						num = num2;
 					}
 				}
 			}
-		}
-		ObjectReal objectReal3;
-		if (list.Count > 0)
-		{
-			objectReal3 = list[global::UnityEngine.Random.Range(0, list.Count)];
-		}
-		else
-		{
-			objectReal3 = this;
-		}
-		Vector3 zero = Vector3.zero;
-		string direction = objectReal3.direction;
-		if (direction != null)
-		{
-			if (!(direction == "N"))
+			if (list.Count == 0)
 			{
-				if (!(direction == "S"))
+				for (int j = 0; j < this.gc.objectRealList.Count; j++)
 				{
-					if (!(direction == "E"))
+					ObjectReal objectReal2 = this.gc.objectRealList[j];
+					if (objectReal2.objectName == "Toilet" && objectReal2 != this && !objectReal2.destroyed)
 					{
-						if (direction == "W")
+						list.Add(objectReal2);
+						float num3 = Vector2.Distance(this.tr.position, objectReal2.tr.position);
+						if (num3 > num)
 						{
-							zero = new Vector3(objectReal3.tr.position.x - 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
+							num = num3;
+						}
+					}
+				}
+			}
+			ObjectReal objectReal3;
+			if (list.Count > 0)
+			{
+				objectReal3 = list[global::UnityEngine.Random.Range(0, list.Count)];
+			}
+			else
+			{
+				objectReal3 = this;
+			}
+			Vector3 zero = Vector3.zero;
+			string direction = objectReal3.direction;
+			if (direction != null)
+			{
+				if (!(direction == "N"))
+				{
+					if (!(direction == "S"))
+					{
+						if (!(direction == "E"))
+						{
+							if (direction == "W")
+							{
+								zero = new Vector3(objectReal3.tr.position.x - 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
+							}
+						}
+						else
+						{
+							zero = new Vector3(objectReal3.tr.position.x + 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
 						}
 					}
 					else
 					{
-						zero = new Vector3(objectReal3.tr.position.x + 0.32f, objectReal3.tr.position.y, objectReal3.tr.position.z);
+						zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y - 0.32f, objectReal3.tr.position.z);
 					}
 				}
 				else
 				{
-					zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y - 0.32f, objectReal3.tr.position.z);
+					zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y + 0.32f, objectReal3.tr.position.z);
 				}
 			}
-			else
-			{
-				zero = new Vector3(objectReal3.tr.position.x, objectReal3.tr.position.y + 0.32f, objectReal3.tr.position.z);
-			}
+			this.interactingAgent.Teleport(zero);
 		}
-		this.interactingAgent.Teleport(zero);
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

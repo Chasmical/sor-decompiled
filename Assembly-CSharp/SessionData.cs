@@ -512,8 +512,14 @@ public class SessionData : MonoBehaviour
 		this.shirtless[playerNum] = agent.shirtless;
 		this.pantsless[playerNum] = agent.pantsless;
 		this.scary[playerNum] = agent.scary;
-		this.feelingLucky[playerNum] = agent.feelingLucky;
-		this.feelingUnlucky[playerNum] = agent.feelingUnlucky;
+		try
+		{
+			this.feelingLucky[playerNum] = agent.feelingLucky;
+			this.feelingUnlucky[playerNum] = agent.feelingUnlucky;
+		}
+		catch
+		{
+		}
 		this.confused[playerNum] = agent.confused;
 		this.upperCrusty[playerNum] = agent.upperCrusty;
 		this.enslavedByPlayer[playerNum] = agent.enslavedByPlayer;
@@ -1403,8 +1409,14 @@ public class SessionData : MonoBehaviour
 	{
 		for (int i = 0; i < 30; i++)
 		{
-			this.debtAmount[i] = 0;
-			this.investment[i] = 0;
+			try
+			{
+				this.debtAmount[i] = 0;
+				this.investment[i] = 0;
+			}
+			catch
+			{
+			}
 		}
 	}
 
@@ -1462,7 +1474,13 @@ public class SessionData : MonoBehaviour
 		this.gravestonesDestroyed = 0;
 		this.critChance[i] = 0;
 		this.debtAmount[i] = 0;
-		this.investment[i] = 0;
+		try
+		{
+			this.investment[i] = 0;
+		}
+		catch
+		{
+		}
 		this.levelsGained[i] = 0;
 		this.deathMethod[i] = string.Empty;
 		this.deathMethodItem[i] = string.Empty;

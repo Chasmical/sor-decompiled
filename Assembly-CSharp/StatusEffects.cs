@@ -1628,7 +1628,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.gc.deadAgentList.Add(this.agent);
 			}
-			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && this.agent.agentName != "ShapeShifter")
+			if (this.gc.percentChance(1) && this.gc.serverPlayer && this.agent.isPlayer == 0 && !this.agent.objectMultExtraVars.secretWerewolf && !this.agent.inhuman && !this.agent.ghost && !this.agent.objectAgent && this.agent.agentName != "ShapeShifter" && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 			{
 				Agent agent = this.gc.spawnerMain.SpawnAgent(this.agent.tr.position, this.agent, "ShapeShifter", "SecretShapeshifter", this.agent);
 			}
@@ -2779,6 +2779,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.gangMembers.Clear();
 			this.agent.enforcer = false;
 			this.agent.shapeShifter = false;
+			this.agent.combat.canTakeDrugs = false;
 			if (this.agent.isPlayer == 0)
 			{
 				this.agent.agentHealthBar.ChangeHealth();
@@ -7080,6 +7081,7 @@ public class StatusEffects : MonoBehaviour
 		base.StartCoroutine(this.WerewolfTransform2(z));
 		this.agent.FindSpeed();
 		this.agent.noEnforcerAlert = true;
+		this.agent.combat.canTakeDrugs = false;
 		if (this.gc.serverPlayer && this.agent.isPlayer == 0)
 		{
 			this.ChangeHealth(1000f);

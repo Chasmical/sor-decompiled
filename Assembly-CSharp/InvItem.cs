@@ -1774,9 +1774,9 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Weird");
 			this.Categories.Add("Usable");
-			this.itemValue = 60;
+			this.itemValue = 40;
 			this.initCount = 1;
-			this.rewardCount = 1;
+			this.rewardCount = 2;
 			this.stackable = true;
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
@@ -2423,7 +2423,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("NonStandardWeapons2");
 			this.isWeapon = false;
 			this.hierarchy = 30f;
-			this.itemValue = 30;
+			this.itemValue = 100;
 			this.initCount = 0;
 			this.maxAmmo = 5;
 			this.initCountAI = 5;

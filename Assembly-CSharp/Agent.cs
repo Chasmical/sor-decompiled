@@ -3621,6 +3621,7 @@ public class Agent : PlayfieldObject
 				this.pantsless = true;
 				this.agentHitboxScript.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 				this.agentHitboxScript.GetColorFromString("Red", "Eyes");
+				this.cantChallengeToFight = true;
 				if (!this.shapeShifter || this.isDummy)
 				{
 					this.inventory.AddItemPlayerStart("Depossessor", 0);
@@ -8342,7 +8343,7 @@ public class Agent : PlayfieldObject
 		{
 			this.justKnocked -= Time.deltaTime;
 		}
-		if (this.butlerBot)
+		if (this.butlerBot && this.gc.serverPlayer)
 		{
 			this.timeSinceCleaned += Time.deltaTime;
 			if (this.timeSinceCleaned > 20f && !this.spawnedAnotherButlerBot)
@@ -8391,7 +8392,14 @@ public class Agent : PlayfieldObject
 					this.justHitByAgent2 = null;
 					this.deathMethod = "Ooze";
 					this.deathKiller = "Nature";
-					this.statusEffects.ChangeHealth(-3f);
+					if (this.gc.challenges.Contains("LowHealth"))
+					{
+						this.statusEffects.ChangeHealth(-1f);
+					}
+					else
+					{
+						this.statusEffects.ChangeHealth(-3f);
+					}
 					this.gc.audioHandler.Play(this, "WithdrawalDamage");
 					this.oozeTime = 0f;
 				}
@@ -9150,7 +9158,7 @@ public class Agent : PlayfieldObject
 			{
 				float num = 0f;
 				float num2 = 0f;
-				if ((this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust || this.electrocuted) && !this.dead && Time.timeScale != 0f)
+				if ((this.objectMult.chargingSpecialLunge || this.objectMult.gettingBitByAgent != null || this.aboutToCombust || this.electrocuted) && !this.dead && !this.zombified && !this.frozen && Time.timeScale != 0f)
 				{
 					num = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);

@@ -148,38 +148,46 @@ public class InterfaceTarget : MonoBehaviour
 						QuestMarkerSmall component = collider2D.GetComponent<QuestMarkerSmall>();
 						if (component.minimapBig)
 						{
-							this.gc.mainGUI.invInterface.ShowCursorText(component.markerName);
-							showingCursorText = true;
-							component.highlighted = true;
-							if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
+							bool flag = true;
+							if (component.questMarker != null && component.myImage.color == component.questMarker.invis)
 							{
-								string text = component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
-								if (text == "Yes")
+								flag = false;
+							}
+							if (flag)
+							{
+								this.gc.mainGUI.invInterface.ShowCursorText(component.markerName);
+								showingCursorText = true;
+								component.highlighted = true;
+								if (this.gc.mainGUI.questSheetScript.teleportMessage == "Yes")
 								{
-									this.myImage.sprite = InterfaceTarget.highlightedSprite;
-									if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
+									string text = component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, true);
+									if (text == "Yes")
 									{
-										component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, false);
+										this.myImage.sprite = InterfaceTarget.highlightedSprite;
+										if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
+										{
+											component.TeleportToMarker(this.gc.mainGUI.questSheetScript.lastOpenedByPlayer, false);
+										}
+									}
+									else
+									{
+										this.myImage.sprite = InterfaceTarget.negativeSprite;
+										this.gc.mainGUI.invInterface.ShowCursorText(component.markerName, text);
+										showingCursorText = true;
+										if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
+										{
+											this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
+										}
 									}
 								}
 								else
 								{
 									this.myImage.sprite = InterfaceTarget.negativeSprite;
-									this.gc.mainGUI.invInterface.ShowCursorText(component.markerName, text);
-									showingCursorText = true;
 									if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
 									{
 										this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
+										this.gc.mainGUI.questSheetScript.FlashTeleportMessage();
 									}
-								}
-							}
-							else
-							{
-								this.myImage.sprite = InterfaceTarget.negativeSprite;
-								if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1], this.gc.mainGUI.questSheetScript.lastOpenedByPlayer))
-								{
-									this.gc.audioHandler.Play(this.gc.playerAgent, "CantDo");
-									this.gc.mainGUI.questSheetScript.FlashTeleportMessage();
 								}
 							}
 						}
@@ -187,14 +195,14 @@ public class InterfaceTarget : MonoBehaviour
 					else if (collider2D.tag == "QuestInvSlot")
 					{
 						InvSlot component2 = collider2D.GetComponent<InvSlot>();
-						bool flag = false;
+						bool flag2 = false;
 						if (component2.item != null && component2.item.invItemName != string.Empty)
 						{
 							this.mainGUI.invInterface.ShowTooltip(this.tr.position, component2);
 							this.mainGUI.invInterface.TooltipUpdate();
 							showingTooltip = true;
 						}
-						if (!flag)
+						if (!flag2)
 						{
 							if (component2.slotAgent != null)
 							{

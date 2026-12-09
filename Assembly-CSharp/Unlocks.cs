@@ -1454,7 +1454,7 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("FriendPhone", "Item", false, num5, num9, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Boombox");
-		unlock7 = new Unlock("Necronomicon", "Item", false, num5, num9, num27);
+		unlock7 = new Unlock("Necronomicon", "Item", false, num4, num8, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("FriendPhone");
 		unlock7 = new Unlock("BaconCheeseburger", "Item", true, 0, num6, num25);

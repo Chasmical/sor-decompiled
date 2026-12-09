@@ -1208,7 +1208,10 @@ public class ObjectMult : NetworkBehaviour
 
 	public void AttackProjectilePos(Vector2 aimPosition, bool specialAbility, int bulletNetID)
 	{
-		Debug.Log("AimPosition: " + aimPosition);
+		if (this.gc.debugMode)
+		{
+			Debug.Log("AimPosition: " + aimPosition);
+		}
 		this.agent.melee.attackObject = null;
 		this.agent.melee.attackPosition = aimPosition;
 		if (specialAbility)
@@ -1244,7 +1247,10 @@ public class ObjectMult : NetworkBehaviour
 
 	public void AttackProjectilePosMore(Vector2[] aimPosition, bool specialAbility, int[] bulletNetID)
 	{
-		Debug.Log("AimPosition: " + aimPosition[0]);
+		if (this.gc.debugMode)
+		{
+			Debug.Log("AimPosition: " + aimPosition[0]);
+		}
 		this.agent.melee.attackObject = null;
 		for (int i = 0; i < aimPosition.Length; i++)
 		{

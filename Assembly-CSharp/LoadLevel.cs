@@ -5645,7 +5645,7 @@ public class LoadLevel : MonoBehaviour
 
 	public void SpawnCopNearLocation(Vector2 myObjectLocation, float nearPosition, float farPosition)
 	{
-		if (this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "WarZone" && this.gc.sessionDataBig.curLevelEndless > 1)
+		if (this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "WarZone" && this.gc.sessionDataBig.curLevelEndless > 1 && this.gc.levelTheme != 2)
 		{
 			int num = this.gc.Choose<int>(1, 2, new int[0]);
 			for (int i = 0; i < num; i++)

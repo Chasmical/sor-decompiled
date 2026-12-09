@@ -3535,34 +3535,34 @@ public class GameController : MonoBehaviour
 					{
 						if (changeType == "Random")
 						{
-							this.sessionData.currentStockPrice *= this.Choose<float>(0.9f, 0.95f, new float[] { 1.05f, 1.1f, 1.1f, 1.15f });
+							this.sessionData.currentStockPrice += this.Choose<float>(0.05f, 0.1f, new float[] { 0.1f, 0.15f });
 						}
 					}
 					else
 					{
-						this.sessionData.currentStockPrice *= 0.85f;
+						this.sessionData.currentStockPrice -= 0.15f;
 					}
 				}
 				else
 				{
-					this.sessionData.currentStockPrice *= 0.95f;
+					this.sessionData.currentStockPrice -= 0.05f;
 				}
 			}
 			else
 			{
-				this.sessionData.currentStockPrice *= 1.15f;
+				this.sessionData.currentStockPrice += 0.15f;
 			}
 		}
 	}
 
 	public void SetMainStockPrice()
 	{
-		this.sessionData.stockPrice = (float)Math.Round((double)this.sessionData.currentStockPrice, 2);
+		this.sessionData.stockPrice = (float)Math.Round((double)this.sessionData.currentStockPrice, 1);
 	}
 
 	public int FindStockMoney(int myMoney)
 	{
-		float num = Mathf.Floor(this.sessionData.stockPrice * (float)myMoney);
+		float num = this.sessionData.stockPrice * 100f / 100f * (float)myMoney;
 		return (int)num;
 	}
 

@@ -9841,9 +9841,17 @@ public class MenuGUI : MonoBehaviour
 		else if (this.yesNoType == "EndGame")
 		{
 			this.CloseYesNoScreen();
-			this.CloseMainMenu();
-			this.endedGame = true;
-			this.gc.playerAgent.Suicide();
+			if (this.gc.playerAgent.dead)
+			{
+				this.notificationType = "CantEndGame";
+				this.OpenNotification();
+			}
+			else
+			{
+				this.CloseMainMenu();
+				this.endedGame = true;
+				this.gc.playerAgent.Suicide();
+			}
 		}
 		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameNoSave" || this.yesNoType == "QuitGameClient")
 		{
