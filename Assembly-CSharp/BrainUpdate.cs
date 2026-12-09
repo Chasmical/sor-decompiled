@@ -441,7 +441,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						this.agent.SetBrainActive(false);
 						this.slowAIWait = 0;
-						if (this.collidersEnabled && this.agent.rb.velocity.magnitude <= 17f && !this.agent.frozen)
+						if (this.gc.serverPlayer && this.collidersEnabled && this.agent.rb.velocity.magnitude <= 17f && !this.agent.frozen)
 						{
 							this.TurnOffCollision();
 						}
