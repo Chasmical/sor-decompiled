@@ -12,17 +12,21 @@ public class Relationship
 
 	public string initialRelType;
 
+	public string relBeforeRage;
+
+	public string relBeforeRageOtherAgent;
+
 	public relStatus relTypeCode;
 
 	public relStatus initialRelTypeCode;
 
-	public string relBeforeRage;
+	public relStatus relBeforeRageCode;
+
+	public relStatus relBeforeRageOtherAgentCode;
 
 	public float relHate;
 
 	public float relHateBeforeRage;
-
-	public string relBeforeRageOtherAgent;
 
 	public int relStrikes;
 

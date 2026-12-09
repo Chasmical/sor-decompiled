@@ -52,6 +52,32 @@ public class Updater : MonoBehaviour
 		{
 			Agent agent = this.gc.agentList[i];
 			agent.AgentOnCamera();
+			if (agent.onCamera && !agent.wasOnCamera)
+			{
+				agent.wasOnCamera = true;
+				agent.agentSpriteAnimator.enabled = true;
+				agent.gun.gunAnim.enabled = true;
+				agent.gun.gunContainerAnim.enabled = true;
+				agent.melee.meleeContainerAnim.enabled = true;
+				agent.agentHitboxScript.headAnim.enabled = true;
+				agent.agentHitboxScript.bodyAnim.enabled = true;
+				agent.agentHitboxScript.armsAnim.enabled = true;
+				agent.agentHitboxScript.legsAnim.enabled = true;
+				agent.agentHitboxScript.wholeBodyAnim.enabled = true;
+			}
+			else if (!agent.onCamera && agent.wasOnCamera)
+			{
+				agent.wasOnCamera = false;
+				agent.agentSpriteAnimator.enabled = false;
+				agent.gun.gunAnim.enabled = false;
+				agent.gun.gunContainerAnim.enabled = false;
+				agent.melee.meleeContainerAnim.enabled = false;
+				agent.agentHitboxScript.headAnim.enabled = false;
+				agent.agentHitboxScript.bodyAnim.enabled = false;
+				agent.agentHitboxScript.armsAnim.enabled = false;
+				agent.agentHitboxScript.legsAnim.enabled = false;
+				agent.agentHitboxScript.wholeBodyAnim.enabled = false;
+			}
 			agent.statusEffects.StatusEffectsUpdate();
 			if (agent.brain.active || agent.dead)
 			{
@@ -83,6 +109,22 @@ public class Updater : MonoBehaviour
 			{
 				agent.agentHitboxScript.UpdateAnim();
 			}
+			if (agent.hasDanger)
+			{
+				if (!agent.dangerWasEnabled)
+				{
+					if (agent.brain.active)
+					{
+						agent.danger.myCollider.enabled = true;
+						agent.dangerWasEnabled = true;
+					}
+				}
+				else if (agent.dangerWasEnabled && !agent.brain.active)
+				{
+					agent.danger.myCollider.enabled = false;
+					agent.dangerWasEnabled = false;
+				}
+			}
 			if (this.gc.multiplayerMode)
 			{
 				agent.objectMult.UpdateObjectMult();
@@ -97,6 +139,19 @@ public class Updater : MonoBehaviour
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
 			objectReal.ObjectRealOnCamera();
+			if (objectReal.hasAnimator)
+			{
+				if (objectReal.onCamera && !objectReal.wasOnCamera)
+				{
+					objectReal.wasOnCamera = true;
+					objectReal.animator.enabled = true;
+				}
+				else if (!objectReal.onCamera && objectReal.wasOnCamera)
+				{
+					objectReal.wasOnCamera = false;
+					objectReal.animator.enabled = false;
+				}
+			}
 			objectReal.ObjectUpdate();
 			if (this.gc.multiplayerMode && !objectReal.notRealObject)
 			{

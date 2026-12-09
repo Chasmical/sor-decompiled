@@ -126,6 +126,8 @@ public class Gun : MonoBehaviour
 
 	private void Start()
 	{
+		this.mainGUI = this.agent.mainGUI;
+		this.worldSpaceGUI = this.agent.worldSpaceGUI;
 		this.arm1Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.arm2Sprite.color = this.agent.agentHitboxScript.skinColor;
 		this.HideGun();

@@ -1983,11 +1983,13 @@ public class SpawnerMain : MonoBehaviour
 				if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent" && playfieldObject.danger.dangerType != "MajorMinor")
 				{
 					playfieldObject.danger = danger2;
+					playfieldObject.hasDanger = true;
 				}
 			}
 			else
 			{
 				playfieldObject.danger = danger2;
+				playfieldObject.hasDanger = true;
 			}
 			danger2.agent = this.FindSourceAgent(playfieldObject);
 			if (playfieldObject.hazardType == "NoFlee")

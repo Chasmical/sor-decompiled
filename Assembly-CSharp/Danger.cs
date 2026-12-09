@@ -40,6 +40,8 @@ public class Danger : MonoBehaviour
 
 	public List<Collider2D> colliderList = new List<Collider2D>();
 
+	public Collider2D myCollider;
+
 	private void OnEnable()
 	{
 		this.gc.dangerList.Add(this);
@@ -61,7 +63,6 @@ public class Danger : MonoBehaviour
 
 	private void OnDisable()
 	{
-		this.DestroyMe(true);
 	}
 
 	private void Awake()
@@ -69,6 +70,7 @@ public class Danger : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.tr = base.transform;
 		this.go = base.gameObject;
+		this.myCollider = base.GetComponent<Collider2D>();
 	}
 
 	private void Start()
@@ -185,6 +187,7 @@ public class Danger : MonoBehaviour
 		if (this.playfieldObject != null && this.playfieldObject.danger == this)
 		{
 			this.playfieldObject.danger = null;
+			this.playfieldObject.hasDanger = false;
 		}
 		if (!noRecycle)
 		{

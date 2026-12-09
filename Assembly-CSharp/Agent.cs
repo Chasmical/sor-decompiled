@@ -1230,6 +1230,7 @@ public class Agent : PlayfieldObject
 		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
 		this.rogueLight = this.agentHitboxScript.transform.Find("RogueLight").GetComponent<LightSprite>();
 		this.depthMask = this.tr.GetChild(0).Find("DepthMask").gameObject;
+		this.wasOnCamera = true;
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
 		this.brain = base.GetComponent<Brain>();

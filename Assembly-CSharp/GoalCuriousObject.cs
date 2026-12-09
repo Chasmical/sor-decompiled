@@ -11,6 +11,7 @@ public class GoalCuriousObject : Goal
 	public GoalCuriousObject()
 	{
 		this.goalName = "CuriousObject";
+		this.goalCode = goalType.CuriousObject;
 	}
 
 	public override void Activate()

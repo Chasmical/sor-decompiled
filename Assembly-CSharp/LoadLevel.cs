@@ -2269,7 +2269,7 @@ public class LoadLevel : MonoBehaviour
 				bool flag12 = false;
 				if (this.gc.levelTheme == 3 || this.gc.levelTheme == 4)
 				{
-					flag12 = true;
+					flag12 = false;
 				}
 				if (flag12)
 				{

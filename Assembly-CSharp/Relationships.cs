@@ -317,7 +317,7 @@ public class Relationships : MonoBehaviour
 					agent.relationships.RelDic.Remove(relationship.agent.UID);
 					Relationship relationship2 = new Relationship();
 					relationship2.agent = this.agent;
-					relationship2.thisAgent = relationship.agent;
+					relationship2.thisAgent = agent;
 					relationship2.SetRelType("Neutral");
 					relationship2.SetInitialRelType("Neutral");
 					relationship2.relHate = 0f;
@@ -517,12 +517,25 @@ public class Relationships : MonoBehaviour
 				agent.objectMult.SetRel(this.agent, relationship11.relType);
 				relationship10.relType = relationship11.relType;
 				relationship10.relTypeCode = relationship11.relTypeCode;
+				if (relationship10.relTypeCode == relStatus.Hostile)
+				{
+					if (!agent.relationships.hateList.Contains(this.agent))
+					{
+						agent.relationships.hateList.Add(this.agent);
+					}
+				}
+				else if (agent.relationships.hateList.Contains(this.agent))
+				{
+					agent.relationships.hateList.Remove(this.agent);
+				}
 				relationship10.initialRelType = relationship11.initialRelType;
 				relationship10.initialRelTypeCode = relationship11.initialRelTypeCode;
 				relationship10.relBeforeRage = relationship11.relBeforeRage;
+				relationship10.relBeforeRageCode = relationship11.relBeforeRageCode;
 				relationship10.relHate = relationship11.relHate;
 				relationship10.relHateBeforeRage = relationship11.relHateBeforeRage;
 				relationship10.relBeforeRageOtherAgent = relationship11.relBeforeRageOtherAgent;
+				relationship10.relBeforeRageOtherAgentCode = relationship11.relBeforeRageOtherAgentCode;
 				relationship10.relStrikes = relationship11.relStrikes;
 				relationship10.lastSawPosition = relationship11.lastSawPosition;
 				relationship10.lastSawAngle = relationship11.lastSawAngle;
@@ -659,12 +672,25 @@ public class Relationships : MonoBehaviour
 				agent.objectMult.SetRel(this.agent, relationship10.relType);
 				relationship9.relType = relationship10.relType;
 				relationship9.relTypeCode = relationship10.relTypeCode;
+				if (relationship9.relTypeCode == relStatus.Hostile)
+				{
+					if (!agent.relationships.hateList.Contains(this.agent))
+					{
+						agent.relationships.hateList.Add(this.agent);
+					}
+				}
+				else if (agent.relationships.hateList.Contains(this.agent))
+				{
+					agent.relationships.hateList.Remove(this.agent);
+				}
 				relationship9.initialRelType = relationship10.initialRelType;
 				relationship9.initialRelTypeCode = relationship10.initialRelTypeCode;
 				relationship9.relBeforeRage = relationship10.relBeforeRage;
+				relationship9.relBeforeRageCode = relationship10.relBeforeRageCode;
 				relationship9.relHate = relationship10.relHate;
 				relationship9.relHateBeforeRage = relationship10.relHateBeforeRage;
 				relationship9.relBeforeRageOtherAgent = relationship10.relBeforeRageOtherAgent;
+				relationship9.relBeforeRageOtherAgentCode = relationship10.relBeforeRageOtherAgentCode;
 				relationship9.relStrikes = relationship10.relStrikes;
 				relationship9.lastSawPosition = relationship10.lastSawPosition;
 				relationship9.lastSawAngle = relationship10.lastSawAngle;
@@ -1849,7 +1875,7 @@ public class Relationships : MonoBehaviour
 
 	public void LastSaw(Agent otherAgent)
 	{
-		if (!otherAgent.brain.active && !this.agent.dead)
+		if (!otherAgent.brain.active && !otherAgent.dead)
 		{
 			return;
 		}
@@ -1995,7 +2021,7 @@ public class Relationships : MonoBehaviour
 
 	public void AlignmentCheck(Agent otherAgent, Relationship myRelationship, bool needsLOSCheck)
 	{
-		if ((otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.isPlayer != 0) && this.agent != otherAgent && (!otherAgent.dead || (otherAgent.dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f)))
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.isPlayer != 0 || (otherAgent.dead && otherAgent.deadTime < 8f)) && this.agent != otherAgent && (!otherAgent.dead || (otherAgent.dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f)))
 		{
 			relStatus relTypeCode = myRelationship.relTypeCode;
 			if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Loyal)

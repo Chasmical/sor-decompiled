@@ -63,6 +63,8 @@ public class Movement : MonoBehaviour
 
 	public static List<int> recentlySpilledAngles = new List<int>();
 
+	public bool knockBackBumpedRecently;
+
 	private Coroutine knockBackAfterCoroutine;
 
 	public float dizzyCountdown;
@@ -758,6 +760,8 @@ public class Movement : MonoBehaviour
 
 	public void KnockBackBump(PlayfieldObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
+		this.knockBackBumpedRecently = true;
+		base.StartCoroutine(this.KnockBackBumpWait());
 		this.playfieldObject.knockedByObject = knockerObject;
 		strength = this.FindKnockBackStrength(strength);
 		Quaternion rotation = this.tr.rotation;
@@ -765,6 +769,13 @@ public class Movement : MonoBehaviour
 		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
 		this.rb.AddForce(vector * strength * 5f * 0.01f, ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+	}
+
+	private IEnumerator KnockBackBumpWait()
+	{
+		yield return new WaitForSeconds(0.2f);
+		this.knockBackBumpedRecently = false;
+		yield break;
 	}
 
 	public void KnockBackBullet(GameObject otherObject, float strength, bool offset, PlayfieldObject knockerObject)

@@ -3473,11 +3473,14 @@ public class StatusEffects : MonoBehaviour
 					{
 						Relationship relationship = this.agent.relationships.RelDic[agent2.UID];
 						relationship.relBeforeRage = relationship.relType;
+						relationship.relBeforeRageCode = relationship.relTypeCode;
 						relationship.relHateBeforeRage = relationship.relHate;
 						this.agent.relationships.SetRel(agent2, "Hateful");
 						this.agent.relationships.SetRelHate(agent2, 5);
 						string rel = agent2.relationships.GetRel(this.agent);
+						relStatus relCode = agent2.relationships.GetRelCode(this.agent);
 						agent2.relationships.RelDic[this.agent.UID].relBeforeRageOtherAgent = rel;
+						agent2.relationships.RelDic[this.agent.UID].relBeforeRageOtherAgentCode = relCode;
 						if ((rel == "Aligned" || rel == "Submissive") && agent2.isPlayer == 0)
 						{
 							agent2.relationships.SetRel(this.agent, "Friendly");
@@ -5882,66 +5885,88 @@ public class StatusEffects : MonoBehaviour
 			agent.melee.MeleeLateUpdate();
 			agent.gun.GunLateUpdate();
 			agent.objectSprite.MouseExitAgent();
+			agent.curPosition = agent.tr.position;
 		}
 		for (int j = 0; j < this.gc.agentList.Count; j++)
 		{
 			Agent agent3 = this.gc.agentList[j];
-			if (Vector2.Distance(agent3.tr.position, this.agent.tr.position) < agent3.LOSRange / this.agent.hardToSeeFromDistance && agent3 != this.agent && agent3 != agent)
+			if (agent3.agentName == "Slavemaster")
 			{
-				Relationship relationship = agent3.relationships.GetRelationship(agent);
+				Debug.LogError("HURRR5: " + agent3.relationships.RelDic[agent.UID].relType);
+			}
+		}
+		for (int k = 0; k < this.gc.agentList.Count; k++)
+		{
+			Agent agent4 = this.gc.agentList[k];
+			if (Vector2.Distance(agent4.tr.position, this.agent.tr.position) < agent4.LOSRange / this.agent.hardToSeeFromDistance && agent4 != this.agent && agent4 != agent)
+			{
+				Relationship relationship = agent4.relationships.GetRelationship(agent);
 				if (relationship != null)
 				{
-					string initialRelType = relationship.initialRelType;
-					if (agent != null)
+					Debug.LogError(string.Concat(new object[] { "HasLOS00: ", agent4, " - ", agent }));
+					if (agent4.movement.HasLOSAgent360(agent))
 					{
-						Relationship relationship2 = agent.relationships.GetRelationship(agent3);
-						string initialRelType2 = relationship2.initialRelType;
-						if (initialRelType == "Aligned" || initialRelType == "Loyal")
+						Debug.LogError(string.Concat(new object[] { "HasLOS: ", agent4, " - ", agent }));
+						string initialRelType = relationship.initialRelType;
+						if (agent != null)
 						{
-							agent3.relationships.SetRelHate(agent, 0);
-							agent.relationships.SetRelHate(agent3, 0);
-							if (initialRelType == "Aligned")
+							Relationship relationship2 = agent.relationships.GetRelationship(agent4);
+							string initialRelType2 = relationship2.initialRelType;
+							if (initialRelType == "Aligned" || initialRelType == "Loyal")
 							{
-								agent3.relationships.SetRel(agent, "Aligned");
-								agent.relationships.SetRel(agent3, "Aligned");
+								agent4.relationships.SetRelHate(agent, 0);
+								agent.relationships.SetRelHate(agent4, 0);
+								if (initialRelType == "Aligned")
+								{
+									agent4.relationships.SetRel(agent, "Aligned");
+									agent.relationships.SetRel(agent4, "Aligned");
+								}
+								else if (initialRelType == "Loyal")
+								{
+									agent4.relationships.SetRel(agent, "Loyal");
+									agent.relationships.SetRel(agent4, "Loyal");
+								}
+								this.haters.Add(agent4);
 							}
-							else if (initialRelType == "Loyal")
+							else
 							{
-								agent3.relationships.SetRel(agent, "Loyal");
-								agent.relationships.SetRel(agent3, "Loyal");
-							}
-							this.haters.Add(agent3);
-						}
-						else
-						{
-							if (initialRelType != "Submissive" && initialRelType != "Hateful")
-							{
-								agent3.relationships.SetRelHate(agent, 0);
-								agent3.relationships.SetRel(agent, initialRelType);
-							}
-							if (initialRelType2 != "Submissive" && initialRelType2 != "Hateful")
-							{
-								agent.relationships.SetRelHate(agent3, 0);
-								agent.relationships.SetRel(agent3, initialRelType2);
+								if (initialRelType != "Submissive" && initialRelType != "Hateful")
+								{
+									agent4.relationships.SetRelHate(agent, 0);
+									agent4.relationships.SetRel(agent, initialRelType);
+								}
+								if (initialRelType2 != "Submissive" && initialRelType2 != "Hateful")
+								{
+									agent.relationships.SetRelHate(agent4, 0);
+									agent.relationships.SetRel(agent4, initialRelType2);
+								}
 							}
 						}
 					}
 				}
 			}
 		}
+		for (int l = 0; l < this.gc.agentList.Count; l++)
+		{
+			Agent agent5 = this.gc.agentList[l];
+			if (agent5.agentName == "Slavemaster")
+			{
+				Debug.LogError("HURRR4: " + agent5.relationships.RelDic[agent.UID].relType);
+			}
+		}
 		if (this.gc.serverPlayer)
 		{
-			for (int k = 0; k < this.haters.Count; k++)
+			for (int m = 0; m < this.haters.Count; m++)
 			{
-				this.haters[k].relationships.SetRel(this.agent, "Hateful");
-				this.haters[k].relationships.AddRelHate(this.agent, 5);
-				this.agent.relationships.SetRel(this.haters[k], "Hateful");
-				this.agent.relationships.AddRelHate(this.haters[k], 5);
+				this.haters[m].relationships.SetRel(this.agent, "Hateful");
+				this.haters[m].relationships.AddRelHate(this.agent, 5);
+				this.agent.relationships.SetRel(this.haters[m], "Hateful");
+				this.agent.relationships.AddRelHate(this.haters[m], 5);
 			}
-			for (int l = 0; l < this.annoyeders.Count; l++)
+			for (int n = 0; n < this.annoyeders.Count; n++)
 			{
-				this.annoyeders[l].relationships.SetRel(this.agent, "Annoyed");
-				this.annoyeders[l].relationships.SetStrikes(this.agent, 2);
+				this.annoyeders[n].relationships.SetRel(this.agent, "Annoyed");
+				this.annoyeders[n].relationships.SetStrikes(this.agent, 2);
 			}
 		}
 		this.RemoveAllTraits();
@@ -5956,26 +5981,42 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.RemoveStatusEffect("Shrunk");
 		}
-		for (int m = 0; m < this.tempTraitList.Count; m++)
+		for (int num = 0; num < this.gc.agentList.Count; num++)
 		{
-			this.AddTrait(this.tempTraitList[m].traitName);
+			Agent agent6 = this.gc.agentList[num];
+			if (agent6.agentName == "Slavemaster")
+			{
+				Debug.LogError("HURRR3: " + agent6.relationships.RelDic[agent.UID].relType);
+			}
+		}
+		for (int num2 = 0; num2 < this.tempTraitList.Count; num2++)
+		{
+			this.AddTrait(this.tempTraitList[num2].traitName);
 		}
 		if (agent != null)
 		{
-			for (int n = 0; n < this.gc.agentList.Count; n++)
+			for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
 			{
-				Agent agent4 = this.gc.agentList[n];
+				Agent agent7 = this.gc.agentList[num3];
 				if (agent.enforcer)
 				{
 				}
-				if (agent4.slaveOwners.Contains(this.agent) && !agent4.gotSlaveLegit)
+				if (agent7.slaveOwners.Contains(this.agent) && !agent7.gotSlaveLegit)
 				{
-					agent4.slaveOwners.Remove(this.agent);
-					agent4.slaveOwners.Add(agent);
-					agent4.SetEmployer(null);
-					agent4.SetFollowing(agent);
-					this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent4);
+					agent7.slaveOwners.Remove(this.agent);
+					agent7.slaveOwners.Add(agent);
+					agent7.SetEmployer(null);
+					agent7.SetFollowing(agent);
+					this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent7);
 				}
+			}
+		}
+		for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
+		{
+			Agent agent8 = this.gc.agentList[num4];
+			if (agent8.agentName == "Slavemaster")
+			{
+				Debug.LogError("HURRR2222: " + agent8.relationships.RelDic[agent.UID].relType);
 			}
 		}
 		if (this.gc.serverPlayer)
@@ -5987,9 +6028,9 @@ public class StatusEffects : MonoBehaviour
 					base.StartCoroutine(this.ExchangeSlaveHelmet(agent, invItem));
 				}
 				bool flag2 = false;
-				for (int num = 0; num < this.agent.slaveOwners.Count; num++)
+				for (int num5 = 0; num5 < this.agent.slaveOwners.Count; num5++)
 				{
-					agent.slaveOwners.Add(this.agent.slaveOwners[num]);
+					agent.slaveOwners.Add(this.agent.slaveOwners[num5]);
 				}
 				if (flag2)
 				{
@@ -6006,14 +6047,22 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.inventory.equippedArmorHead = null;
 		}
+		for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+		{
+			Agent agent9 = this.gc.agentList[num6];
+			if (agent9.agentName == "Slavemaster")
+			{
+				Debug.LogError("HURRR: " + agent9.relationships.RelDic[agent.UID].relType);
+			}
+		}
 		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && agent != null && !agent.zombified)
 		{
-			for (int num2 = 0; num2 < this.gc.playerAgentList.Count; num2++)
+			for (int num7 = 0; num7 < this.gc.playerAgentList.Count; num7++)
 			{
-				this.gc.playerAgentList[num2].relationships.RelDic[agent.UID].SetRelType("Hateful");
-				this.gc.playerAgentList[num2].relationships.AddRelHate(agent, 5);
-				agent.relationships.RelDic[this.gc.playerAgentList[num2].UID].SetRelType("Hateful");
-				agent.relationships.AddRelHate(this.gc.playerAgentList[num2], 5);
+				this.gc.playerAgentList[num7].relationships.RelDic[agent.UID].SetRelType("Hateful");
+				this.gc.playerAgentList[num7].relationships.AddRelHate(agent, 5);
+				agent.relationships.RelDic[this.gc.playerAgentList[num7].UID].SetRelType("Hateful");
+				agent.relationships.AddRelHate(this.gc.playerAgentList[num7], 5);
 			}
 		}
 		this.agent.inventory.equippedSpecialAbility.invItemCount = 5;

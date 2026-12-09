@@ -55,7 +55,14 @@ public class SpawnerFloor : Spawner
 					num5 = 0;
 					break;
 				case "Normal":
-					num5 = 110;
+					if (this.gc.levelTheme >= 3)
+					{
+						num5 = 924;
+					}
+					else
+					{
+						num5 = 110;
+					}
 					break;
 				case "MetalFloor":
 					num5 = 86;
@@ -124,6 +131,44 @@ public class SpawnerFloor : Spawner
 				case "DirtFloor":
 					num5 = 756;
 					break;
+				case "Bathhouse":
+					num5 = 824;
+					break;
+				case "DanceFloor":
+					num5 = 844;
+					break;
+				case "Gym":
+					num5 = 864;
+					break;
+				case "Mall":
+					num5 = 884;
+					break;
+				case "Posh":
+					num5 = 904;
+					break;
+				case "WoodClean":
+					num5 = 924;
+					break;
+				case "WoodSlats":
+					num5 = 944;
+					break;
+				case "Bridge":
+					num5 = 964;
+					break;
+				case "IceRink":
+					num5 = 984;
+					this.tileInfo.tileArray[num, num2].ice = true;
+					break;
+				case "Pool":
+					num5 = 1024;
+					this.tileInfo.tileArray[num, num2].water = true;
+					this.floorLayer = 0;
+					break;
+				case "Canal":
+					num5 = 1004;
+					this.tileInfo.tileArray[num, num2].water = true;
+					this.floorLayer = 0;
+					break;
 				case "Hole":
 					if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 					{
@@ -171,7 +216,7 @@ public class SpawnerFloor : Spawner
 					this.floorLayer = 2;
 					break;
 				}
-				IL_0719:
+				IL_08DC:
 				if (floorName == "ClearFloor")
 				{
 					this.ownedByID = 88;
@@ -195,7 +240,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_0719;
+				goto IL_08DC;
 			}
 		}
 		this.spawned = true;
@@ -228,26 +273,26 @@ public class SpawnerFloor : Spawner
 					if (text == "N")
 					{
 						text2 = "N";
-						goto IL_0A7C;
+						goto IL_0C3F;
 					}
 					if (text == "S")
 					{
 						text2 = "S";
-						goto IL_0A7C;
+						goto IL_0C3F;
 					}
 					if (text == "E")
 					{
 						text2 = "E";
-						goto IL_0A7C;
+						goto IL_0C3F;
 					}
 					if (text == "W")
 					{
 						text2 = "W";
-						goto IL_0A7C;
+						goto IL_0C3F;
 					}
 				}
 				text2 = "S";
-				IL_0A7C:
+				IL_0C3F:
 				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
 					if (!(text2 == "N"))

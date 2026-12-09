@@ -228,6 +228,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public Vector2 curPosition;
 
+	public bool hasDanger;
+
+	public bool dangerWasEnabled;
+
 	public int hasStatusText;
 
 	public bool nonLethal;
@@ -263,6 +267,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public bool importantToClient;
 
 	public bool onCamera;
+
+	public bool wasOnCamera;
 
 	public List<string> potentialQuestTypes = new List<string>();
 

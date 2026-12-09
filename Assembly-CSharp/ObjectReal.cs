@@ -228,6 +228,8 @@ public class ObjectReal : PlayfieldObject
 
 	public Animator animator;
 
+	public bool hasAnimator;
+
 	public tk2dSpriteAnimator tk2dAnimator;
 
 	public tk2dSprite objectShadow;
@@ -318,6 +320,10 @@ public class ObjectReal : PlayfieldObject
 		this.mainGUI = this.gc.mainGUI;
 		this.worldSpaceGUI = this.gc.worldSpaceGUI;
 		this.animator = base.GetComponent<Animator>();
+		if (this.animator != null)
+		{
+			this.hasAnimator = true;
+		}
 		if (this.objectSprite != null)
 		{
 			this.tk2dAnimator = this.objectSprite.GetComponent<tk2dSpriteAnimator>();
