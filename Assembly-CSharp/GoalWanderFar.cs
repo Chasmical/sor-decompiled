@@ -113,6 +113,7 @@ public class GoalWanderFar : Goal
 		this.brain.ReactivateIfFailed(this);
 		if (this.agent.pathing == 2 || this.agent.wanderRepath || this.gc.wanderersNeedRepath)
 		{
+			this.agent.wanderRepath = false;
 			this.brain.RemoveAllSubgoals(this);
 			Vector3 vector = Vector3.zero;
 			if (this.agent.enraged)

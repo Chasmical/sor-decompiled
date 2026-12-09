@@ -4434,7 +4434,7 @@ public class LoadLevel : MonoBehaviour
 								if (myObjectLocation25 != Vector2.zero)
 								{
 									Crate component = this.gc.spawnerMain.spawnObjectReal(myObjectLocation25, null, "Crate").GetComponent<Crate>();
-									component.supplyCrate = "Soldier";
+									component.NetworksupplyCrate = "Soldier";
 									TileData tileData12 = this.gc.tileInfo.GetTileData(myObjectLocation25);
 									spawnedInChunks4.Add(tileData12.chunkID);
 								}
@@ -4470,7 +4470,7 @@ public class LoadLevel : MonoBehaviour
 							if (myObjectLocation26 != Vector2.zero)
 							{
 								Crate component2 = this.gc.spawnerMain.spawnObjectReal(myObjectLocation26, null, "Crate").GetComponent<Crate>();
-								component2.supplyCrate = "Bartender";
+								component2.NetworksupplyCrate = "Bartender";
 							}
 							if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 							{

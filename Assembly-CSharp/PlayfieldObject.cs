@@ -1870,7 +1870,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.removingObjectRealLate = true;
 			this.gc.objectRealListAnimatedSprite.Add(myObjectReal);
 			int extraTime = 0;
-			while (this.objectSprite.flashTime > 0f && this.onCamera && extraTime < 10)
+			while ((this.objectSprite.flashTime > 0f && this.onCamera && extraTime < 10) || !myObjectReal.destroyed)
 			{
 				extraTime++;
 				yield return null;
@@ -2582,11 +2582,18 @@ public class PlayfieldObject : NetworkBehaviour
 	public void DestroyObjectExtras()
 	{
 		ObjectReal component = base.GetComponent<ObjectReal>();
-		if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite)
+		try
 		{
-			this.spr.SetSprite(this.objectName + "Broken");
+			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite)
+			{
+				this.spr.SetSprite(this.objectName + "Broken");
+			}
+			else
+			{
+				this.spr.SetSprite("Clear");
+			}
 		}
-		else
+		catch
 		{
 			this.spr.SetSprite("Clear");
 		}
@@ -2613,8 +2620,14 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (component.attachedParticleEffect != null)
 		{
-			ParticleSystem component2 = component.attachedParticleEffect.GetComponent<ParticleSystem>();
-			component2.emission.enabled = false;
+			try
+			{
+				ParticleSystem component2 = component.attachedParticleEffect.GetComponent<ParticleSystem>();
+				component2.emission.enabled = false;
+			}
+			catch
+			{
+			}
 		}
 		component.NetworknoLight = true;
 		if (this.lightReal != null)
@@ -2623,7 +2636,13 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (this.lightTemp != null)
 		{
-			this.lightTemp.RecycleMe();
+			try
+			{
+				this.lightTemp.RecycleMe();
+			}
+			catch
+			{
+			}
 		}
 		if (this.lightRealSpecial != null)
 		{
@@ -2643,26 +2662,32 @@ public class PlayfieldObject : NetworkBehaviour
 		component.curTileData.solidObject = false;
 		this.gc.tileInfo.DirtyWalls();
 		this.objectSprite.dangerous = false;
-		this.objectSprite.useWithItem[0] = false;
-		this.objectSprite.useWithItem2[0] = false;
-		this.objectSprite.useWithItemB[0] = false;
-		this.objectSprite.useWithItem[1] = false;
-		this.objectSprite.useWithItem2[1] = false;
-		this.objectSprite.useWithItemB[1] = false;
-		this.objectSprite.useWithItem[2] = false;
-		this.objectSprite.useWithItem2[2] = false;
-		this.objectSprite.useWithItemB[2] = false;
-		this.objectSprite.useWithItem[3] = false;
-		this.objectSprite.useWithItem2[3] = false;
-		this.objectSprite.useWithItemB[3] = false;
-		this.objectSprite.curShader[0] = "Off";
-		this.objectSprite.curHighlight[0] = "Off";
-		this.objectSprite.curShader[1] = "Off";
-		this.objectSprite.curHighlight[1] = "Off";
-		this.objectSprite.curShader[2] = "Off";
-		this.objectSprite.curHighlight[2] = "Off";
-		this.objectSprite.curShader[3] = "Off";
-		this.objectSprite.curHighlight[3] = "Off";
+		try
+		{
+			this.objectSprite.useWithItem[0] = false;
+			this.objectSprite.useWithItem2[0] = false;
+			this.objectSprite.useWithItemB[0] = false;
+			this.objectSprite.useWithItem[1] = false;
+			this.objectSprite.useWithItem2[1] = false;
+			this.objectSprite.useWithItemB[1] = false;
+			this.objectSprite.useWithItem[2] = false;
+			this.objectSprite.useWithItem2[2] = false;
+			this.objectSprite.useWithItemB[2] = false;
+			this.objectSprite.useWithItem[3] = false;
+			this.objectSprite.useWithItem2[3] = false;
+			this.objectSprite.useWithItemB[3] = false;
+			this.objectSprite.curShader[0] = "Off";
+			this.objectSprite.curHighlight[0] = "Off";
+			this.objectSprite.curShader[1] = "Off";
+			this.objectSprite.curHighlight[1] = "Off";
+			this.objectSprite.curShader[2] = "Off";
+			this.objectSprite.curHighlight[2] = "Off";
+			this.objectSprite.curShader[3] = "Off";
+			this.objectSprite.curHighlight[3] = "Off";
+		}
+		catch
+		{
+		}
 		this.objectSprite.RefreshRenderer();
 		base.StartCoroutine(this.RemoveObjectRealLate());
 		if (this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
@@ -2737,39 +2762,45 @@ public class PlayfieldObject : NetworkBehaviour
 			component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 		}
-		if (component.extraSprites.Count > 0)
+		try
 		{
-			for (int i = 0; i < component.extraSprites.Count; i++)
+			if (component.extraSprites.Count > 0)
 			{
-				if (component.extraSprites[i] != component.objectSprite)
+				for (int i = 0; i < component.extraSprites.Count; i++)
 				{
-					component.extraSprites[i].spr.SetSprite("Clear");
-					component.extraSprites[i].SetHighlight("Off");
-					component.extraSprites[i].flashingRepeatedly = false;
-					component.extraSprites[i].dangerous = false;
-					component.extraSprites[i].useWithItem[0] = false;
-					component.extraSprites[i].useWithItem2[0] = false;
-					component.extraSprites[i].useWithItemB[0] = false;
-					component.extraSprites[i].useWithItem[1] = false;
-					component.extraSprites[i].useWithItem2[1] = false;
-					component.extraSprites[i].useWithItemB[1] = false;
-					component.extraSprites[i].useWithItem[2] = false;
-					component.extraSprites[i].useWithItem2[2] = false;
-					component.extraSprites[i].useWithItemB[2] = false;
-					component.extraSprites[i].useWithItem[3] = false;
-					component.extraSprites[i].useWithItem2[3] = false;
-					component.extraSprites[i].useWithItemB[3] = false;
-					component.extraSprites[i].curShader[0] = "Off";
-					component.extraSprites[i].curHighlight[0] = "Off";
-					component.extraSprites[i].curShader[1] = "Off";
-					component.extraSprites[i].curHighlight[1] = "Off";
-					component.extraSprites[i].curShader[2] = "Off";
-					component.extraSprites[i].curHighlight[2] = "Off";
-					component.extraSprites[i].curShader[3] = "Off";
-					component.extraSprites[i].curHighlight[3] = "Off";
-					component.extraSprites[i].RefreshRenderer();
+					if (component.extraSprites[i] != component.objectSprite)
+					{
+						component.extraSprites[i].spr.SetSprite("Clear");
+						component.extraSprites[i].SetHighlight("Off");
+						component.extraSprites[i].flashingRepeatedly = false;
+						component.extraSprites[i].dangerous = false;
+						component.extraSprites[i].useWithItem[0] = false;
+						component.extraSprites[i].useWithItem2[0] = false;
+						component.extraSprites[i].useWithItemB[0] = false;
+						component.extraSprites[i].useWithItem[1] = false;
+						component.extraSprites[i].useWithItem2[1] = false;
+						component.extraSprites[i].useWithItemB[1] = false;
+						component.extraSprites[i].useWithItem[2] = false;
+						component.extraSprites[i].useWithItem2[2] = false;
+						component.extraSprites[i].useWithItemB[2] = false;
+						component.extraSprites[i].useWithItem[3] = false;
+						component.extraSprites[i].useWithItem2[3] = false;
+						component.extraSprites[i].useWithItemB[3] = false;
+						component.extraSprites[i].curShader[0] = "Off";
+						component.extraSprites[i].curHighlight[0] = "Off";
+						component.extraSprites[i].curShader[1] = "Off";
+						component.extraSprites[i].curHighlight[1] = "Off";
+						component.extraSprites[i].curShader[2] = "Off";
+						component.extraSprites[i].curHighlight[2] = "Off";
+						component.extraSprites[i].curShader[3] = "Off";
+						component.extraSprites[i].curHighlight[3] = "Off";
+						component.extraSprites[i].RefreshRenderer();
+					}
 				}
 			}
+		}
+		catch
+		{
 		}
 		component.Networkdestroyed = true;
 		this.go.isStatic = true;

@@ -151,7 +151,6 @@ public class Elevator : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		this.buttons.Add("StartTutorial");
 	}
 
 	public override void PressedButton(string buttonText)
@@ -159,12 +158,6 @@ public class Elevator : ObjectReal
 		base.PressedButton(buttonText);
 		if (buttonText != null)
 		{
-			if (buttonText == "Read Email")
-			{
-				Debug.Log("Reading email");
-				base.StopInteraction();
-				return;
-			}
 			if (buttonText == "StartTutorial")
 			{
 				this.gc.challenges.Clear();
@@ -174,6 +167,12 @@ public class Elevator : ObjectReal
 				this.gc.sessionDataBig.threePlayer = false;
 				this.gc.sessionDataBig.newCharacter = "Hobo";
 				this.gc.loadLevel.RestartGame(101);
+				return;
+			}
+			if (buttonText == "ElevatorGoUp")
+			{
+				this.gc.exitPoint.TryToExit(this.interactingAgent);
+				base.StopInteraction();
 				return;
 			}
 		}

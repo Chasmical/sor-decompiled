@@ -4462,7 +4462,7 @@ public class TileInfo : MonoBehaviour
 
 	public void DoWandererRepathSpecific(Agent myAgent)
 	{
-		base.StartCoroutine(this.DoWandererRepathSpecific2(myAgent));
+		myAgent.wanderRepath = true;
 	}
 
 	private IEnumerator DoWandererRepathSpecific2(Agent myAgent)

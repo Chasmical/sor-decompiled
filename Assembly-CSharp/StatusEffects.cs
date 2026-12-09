@@ -1871,25 +1871,20 @@ public class StatusEffects : MonoBehaviour
 			}
 			this.agent.objectMult.SetGangMuggingOff();
 		}
-		if (this.agent.objectMultExtraVars.assassinTarget && this.gc.serverPlayer && this.agent.justHitByAgent2 != null)
+		if (this.agent.objectMultExtraVars.assassinTarget && this.gc.serverPlayer)
 		{
-			Debug.LogError(string.Concat(new object[]
+			List<Agent> list2 = new List<Agent>();
+			for (int m = 0; m < this.agent.gangMembers.Count; m++)
 			{
-				this.agent.justHitByAgent,
-				" - ",
-				this.agent.justHitByAgent2,
-				" - ",
-				this.agent.killedByAgent,
-				" - ",
-				this.agent.killedOnClient
-			}));
-			if (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.employer != null)
+				list2.Add(this.agent.gangMembers[m]);
+			}
+			if (this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.employer != null))
 			{
 				Agent justHitByAgent = this.agent.justHitByAgent2;
 				List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
-				for (int m = 0; m < activeBrainAgentList.Count; m++)
+				for (int n = 0; n < activeBrainAgentList.Count; n++)
 				{
-					Agent agent2 = activeBrainAgentList[m];
+					Agent agent2 = activeBrainAgentList[n];
 					if (agent2 != justHitByAgent && !agent2.dead)
 					{
 						Relationship relationship = agent2.relationships.RelDic[justHitByAgent.UID];
@@ -1910,6 +1905,14 @@ public class StatusEffects : MonoBehaviour
 						}
 					}
 				}
+			}
+			for (int num2 = 0; num2 < list2.Count; num2++)
+			{
+				Agent agent3 = list2[num2];
+				agent3.gang = 0;
+				agent3.gangLeader = false;
+				agent3.gangMembers.Clear();
+				this.gc.tileInfo.DoWandererRepathSpecific(agent3);
 			}
 		}
 		if (this.gc.serverPlayer && this.agent.danger != null)

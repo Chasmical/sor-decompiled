@@ -1091,6 +1091,10 @@ public class ObjectReal : PlayfieldObject
 	public IEnumerator DestroyMe2(PlayfieldObject damagerObject)
 	{
 		this.destroying = true;
+		if (this.animator != null)
+		{
+			this.StopAnim();
+		}
 		this.objectSprite.Flash();
 		this.go.layer = 1;
 		if (this.objectName == "Door")

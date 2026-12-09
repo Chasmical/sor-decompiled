@@ -4773,7 +4773,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -4801,7 +4801,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -4832,7 +4832,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -4856,7 +4856,7 @@ public class Quests : MonoBehaviour
 						agent.objectMultExtraVars.NetworkbigQuestTarget1 = "x";
 						return true;
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				case "Athlete":
 					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -4948,7 +4948,7 @@ public class Quests : MonoBehaviour
 						myObject.bigQuestType = agent.bigQuest;
 						return true;
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && myObject.startingChunkRealDescription != "MilitaryOutpost")
 					{
@@ -4976,7 +4976,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5015,7 +5015,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5077,9 +5077,29 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_0CE1;
+					goto IL_0D6E;
+				case "Scientist":
+					if (myObject.objectName == "Crate")
+					{
+						Crate crate = (Crate)myObject;
+						if (crate.supplyCrate == "Scientist")
+						{
+							if (!this.bigQuestObjectList.Contains(myObject))
+							{
+								this.bigQuestObjectList.Add(myObject);
+							}
+							if (!agent.localPlayer)
+							{
+								myObject.noBigQuestMarker = true;
+							}
+							myObject.isBigQuestObject = true;
+							myObject.bigQuestType = agent.bigQuest;
+							return true;
+						}
+					}
+					goto IL_0D6E;
 
-					goto IL_0CE1;
+					goto IL_0D6E;
 				}
 				if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
 				{
@@ -5087,7 +5107,30 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_0CE1:;
+			IL_0D6E:;
+		}
+		return false;
+	}
+
+	public bool CheckIfBigQuestFinishedElevator(Agent myPlayer)
+	{
+		if (myPlayer.bigQuest == "Doctor" || myPlayer.bigQuest == "Businessman")
+		{
+			return true;
+		}
+		if (this.CanHaveBigQuest(myPlayer.agentName))
+		{
+			if (this.BigQuestBasedOnTotal(myPlayer))
+			{
+				if (this.CheckIfBigQuestCompleteFloor(myPlayer))
+				{
+					return true;
+				}
+			}
+			else if (myPlayer.objectMultExtraVars.bigQuestObjectCountTotal != 0 && this.CheckIfBigQuestCompleteFloor(myPlayer))
+			{
+				return true;
+			}
 		}
 		return false;
 	}
@@ -5214,14 +5257,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Hobo":
-			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9))
-			{
-				if (myPlayer.agentName == "UpperCruster")
-				{
-					return true;
-				}
-			}
-			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= 50)
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= 50)
 			{
 				return true;
 			}
@@ -5403,14 +5439,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Hobo":
-			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
-			{
-				if (myPlayer.agentName == "UpperCruster")
-				{
-					return true;
-				}
-			}
-			else if (flag)
+			if (flag)
 			{
 				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 100)
 				{
@@ -5548,14 +5577,7 @@ public class Quests : MonoBehaviour
 		case "Vampire":
 			return this.StandardRunCheck(myPlayer);
 		case "Hobo":
-			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
-			{
-				if (myPlayer.agentName == "UpperCruster")
-				{
-					return true;
-				}
-			}
-			else if (flag)
+			if (flag)
 			{
 				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 500)
 				{
@@ -6629,7 +6651,7 @@ public class Quests : MonoBehaviour
 				}
 				break;
 			case "Assassin":
-				if (!this.gc.loadCompleteReally && !this.createdAssassinTargets)
+				if (this.gc.loadCompleteEarly && !this.gc.loadCompleteReally && !this.createdAssassinTargets)
 				{
 					this.createdAssassinTargets = true;
 					if (this.gc.levelFeeling != "Riot" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.levelFeeling != "Lockdown" && this.gc.levelFeeling != "WarZone")
@@ -6742,7 +6764,7 @@ public class Quests : MonoBehaviour
 						}
 					}
 				}
-				if (!agent.setUpBigQuestDetails)
+				if (!agent.setUpBigQuestDetails && this.gc.loadCompleteEarly)
 				{
 					if (!flag)
 					{
@@ -6776,7 +6798,7 @@ public class Quests : MonoBehaviour
 						if (vector2 != Vector2.zero)
 						{
 							Crate component = this.gc.spawnerMain.spawnObjectReal(vector2, null, "Crate").GetComponent<Crate>();
-							component.supplyCrate = "Scientist";
+							component.NetworksupplyCrate = "Scientist";
 							component.scientistForBigQuest = agent;
 							component.AddSuppliesLate();
 							if (this.gc.loadCompleteReally)
@@ -7314,7 +7336,7 @@ public class Quests : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning)
+		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning && this.gc.sessionDataBig.curLevel >= 1)
 		{
 			this.QuestUpdate();
 			this.BigQuestUpdate();

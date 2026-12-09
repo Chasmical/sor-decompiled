@@ -299,7 +299,14 @@ public class LightTemp : MonoBehaviour
 	{
 		this.tr.SetParent(this.gc.lightsNest.transform);
 		this.animator.enabled = false;
-		base.StartCoroutine(this.LightFade2());
+		if (this.go.activeSelf)
+		{
+			base.StartCoroutine(this.LightFade2());
+		}
+		else if (!this.destroying)
+		{
+			this.RecycleMe();
+		}
 	}
 
 	private IEnumerator LightFade2()
