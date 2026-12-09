@@ -3170,10 +3170,9 @@ public class TileInfo : MonoBehaviour
 		yield break;
 	}
 
-	public void CreateLake(Vector2 pos, int expandLevel, string lakeType)
+	public void CreateLake(Vector2 pos, int expandLevel, int expandLimit, string lakeType)
 	{
-		int num = global::UnityEngine.Random.Range(7, 12);
-		if (expandLevel > num)
+		if (expandLevel >= expandLimit)
 		{
 			return;
 		}
@@ -3185,20 +3184,39 @@ public class TileInfo : MonoBehaviour
 		{
 			return;
 		}
+		if (this.GetTileData(pos).organic && expandLevel != 0)
+		{
+			return;
+		}
 		TileData tileData = this.GetTileData(pos);
 		if (tileData.wallMaterial != string.Empty && !tileData.destroyedWall)
 		{
 			return;
 		}
+		for (int i = -2; i < 3; i++)
+		{
+			for (int j = -2; j < 3; j++)
+			{
+				if (this.tileArray[tileData.posX + i, tileData.posY + j].wallMaterial != string.Empty || (this.tileArray[tileData.posX + i, tileData.posY + j].floorMaterial != "Water" && this.tileArray[tileData.posX + i, tileData.posY + j].floorMaterial != "Ice" && this.tileArray[tileData.posX + i, tileData.posY + j].floorMaterial != string.Empty))
+				{
+					return;
+				}
+			}
+		}
 		this.CreateLakeTile(new Vector2(pos.x, pos.y), lakeType);
-		this.CreateLake(new Vector2(pos.x + 0.64f, pos.y), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x, pos.y + 0.64f), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x - 0.64f, pos.y), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x, pos.y - 0.64f), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x + 0.64f, pos.y + 0.64f), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x - 0.64f, pos.y + 0.64f), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x - 0.64f, pos.y - 0.64f), expandLevel + 1, lakeType);
-		this.CreateLake(new Vector2(pos.x + 0.64f, pos.y - 0.64f), expandLevel + 1, lakeType);
+		expandLevel++;
+		if (expandLevel >= expandLimit)
+		{
+			return;
+		}
+		this.CreateLake(new Vector2(pos.x + 0.64f, pos.y), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x, pos.y + 0.64f), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x - 0.64f, pos.y), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x, pos.y - 0.64f), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x + 0.64f, pos.y + 0.64f), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x - 0.64f, pos.y + 0.64f), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x - 0.64f, pos.y - 0.64f), expandLevel, expandLimit, lakeType);
+		this.CreateLake(new Vector2(pos.x + 0.64f, pos.y - 0.64f), expandLevel, expandLimit, lakeType);
 	}
 
 	public bool CreateLakeTile(Vector2 pos, string lakeType)
@@ -3228,6 +3246,10 @@ public class TileInfo : MonoBehaviour
 			return false;
 		}
 		if (lakeType == "Ice" && tileData.ice)
+		{
+			return false;
+		}
+		if (tileData.organic)
 		{
 			return false;
 		}
