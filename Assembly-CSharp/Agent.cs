@@ -1877,6 +1877,9 @@ public class Agent : PlayfieldObject
 			if (!this.objectAgent)
 			{
 				base.GetComponent<Rigidbody2D>().isKinematic = true;
+				this.spr.GetComponent<BoxCollider2D>().enabled = false;
+				this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = false;
+				this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = false;
 			}
 			this.bulletsCanPass = true;
 			this.meleeCanPass = true;

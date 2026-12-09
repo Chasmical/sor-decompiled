@@ -96,6 +96,8 @@ public class Item : PlayfieldObject
 
 	public Renderer shadowRenderer;
 
+	public MeshRenderer itemMeshRenderer;
+
 	public ItemHitbox itemHitbox;
 
 	public CircleCollider2D itemCollider;
@@ -204,6 +206,13 @@ public class Item : PlayfieldObject
 		this.shadowTr = this.spr.transform.Find("Shadow").transform;
 		this.shadowGO = this.spr.transform.Find("Shadow").gameObject;
 		this.shadowImage = this.shadowGO.GetComponent<tk2dSprite>();
+		try
+		{
+			this.itemMeshRenderer = this.itemHitbox.GetComponent<MeshRenderer>();
+		}
+		catch
+		{
+		}
 		this.shadowRenderer = this.shadowGO.GetComponent<Renderer>();
 		this.originalShadowPos = this.shadowTr.localPosition.y;
 		this.playfieldObjectType = "Item";
@@ -579,6 +588,21 @@ public class Item : PlayfieldObject
 				if (this.invItem.itemType == "NonItem")
 				{
 					this.SetCantPickUp(true);
+				}
+				if (!base.RogueVisionCheck())
+				{
+					this.rogueVisionSeen = false;
+					this.rogueVisionInvisible = true;
+					this.itemImageReal.GetComponent<MeshRenderer>().enabled = false;
+					this.shadowTr.GetComponent<MeshRenderer>().enabled = false;
+					if (this.lightTemp != null)
+					{
+						this.lightTemp.GetComponent<MeshRenderer>().enabled = false;
+					}
+					if (this.lightReal != null)
+					{
+						this.lightReal.gameObject.SetActive(false);
+					}
 				}
 			}
 		}

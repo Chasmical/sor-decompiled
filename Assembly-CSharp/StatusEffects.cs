@@ -2449,10 +2449,13 @@ public class StatusEffects : MonoBehaviour
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.Networkdisappeared = false;
 		this.agent.agentSprite.gameObject.SetActive(true);
-		this.agent.agentHitboxScript.shadowGO.SetActive(true);
-		if (this.agent.lightReal != null)
+		if (this.agent.RogueVisionCheck())
 		{
-			this.agent.lightReal.gameObject.SetActive(true);
+			this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			if (this.agent.lightReal != null)
+			{
+				this.agent.lightReal.gameObject.SetActive(true);
+			}
 		}
 		if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 		{

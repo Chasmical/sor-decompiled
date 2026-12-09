@@ -233,7 +233,7 @@ public class Explosion : PlayfieldObject
 		{
 			for (int k = 0; k < this.gc.agentList.Count; k++)
 			{
-				if (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) <= this.circleCollider2D.radius)
+				if (Vector2.Distance(this.tr.position, this.gc.agentList[k].tr.position) <= this.circleCollider2D.radius && !this.gc.agentList[k].objectAgent)
 				{
 					this.ExplosionHit(this.gc.agentList[k].agentHitbox.gameObject, false);
 				}

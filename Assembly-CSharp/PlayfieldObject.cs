@@ -3352,6 +3352,22 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 	}
 
+	public bool RogueVisionCheck()
+	{
+		if (this.gc.sessionDataBig.challenges.Contains("RogueVision"))
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				if (this.gc.playerAgentList[i].localPlayer && this.gc.playerAgentList[i].movement.HasLOSObject360(this))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+		return true;
+	}
+
 	public void MinimapDisplay()
 	{
 		if (this.gc.multiplayerMode && !this.gc.serverPlayer)
