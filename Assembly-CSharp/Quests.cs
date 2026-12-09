@@ -4533,10 +4533,13 @@ public class Quests : MonoBehaviour
 					{
 						flag = true;
 					}
-					else if (agent8.questTrigger == 0 && (!agent8.dead || agent8.teleporting || agent8.resurrect) && agent8.questObjectMarker != null)
+					else if (agent8.questTrigger == 0 && (!agent8.dead || agent8.teleporting || agent8.resurrect))
 					{
 						agent8.questTrigger = 1;
-						global::UnityEngine.Object.Destroy(agent8.questObjectMarker.gameObject);
+						if (agent8.questObjectMarker != null)
+						{
+							global::UnityEngine.Object.Destroy(agent8.questObjectMarker.gameObject);
+						}
 						if (!agent8.dead)
 						{
 							agent8.SpawnNewMapMarker();
@@ -7716,7 +7719,10 @@ public class Quests : MonoBehaviour
 	{
 		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning)
 		{
-			this.QuestUpdate();
+			if (this.gc.loadComplete)
+			{
+				this.QuestUpdate();
+			}
 			if (this.gc.sessionDataBig.curLevel >= 1)
 			{
 				this.BigQuestUpdate();

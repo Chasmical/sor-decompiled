@@ -70,6 +70,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	private bool addingPlayersNewLevel;
 
+	private bool dontNeedVerification;
+
 	public bool waitingForClientsToExitLevel;
 
 	private List<NetworkConnection> replacedDisconnects = new List<NetworkConnection>();
@@ -298,6 +300,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		foreach (NetworkConnection networkConnection in this.networkConnectionList)
 		{
 			this.addingPlayersNewLevel = true;
+			this.dontNeedVerification = true;
 			this.OnServerAddPlayer(networkConnection, 0);
 		}
 	}
@@ -305,10 +308,16 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public override void OnServerAddPlayer(NetworkConnection conn, short playerControllerId)
 	{
 		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer: ", conn, " - ", playerControllerId }));
+		bool flag = true;
+		if (this.dontNeedVerification)
+		{
+			flag = false;
+		}
+		this.dontNeedVerification = false;
 		this.gc = GameController.gameController;
 		if (this.playerNum == 0 && this.gc.menuGUI.startingGame)
 		{
-			Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId));
+			Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer2(conn, playerControllerId, flag));
 			if (coroutine != null)
 			{
 				this.myCoroutineList.Add(coroutine);
@@ -317,7 +326,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else
 		{
-			Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer3(conn, playerControllerId));
+			Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer3(conn, playerControllerId, flag));
 			if (coroutine != null)
 			{
 				this.myCoroutineList.Add(coroutine);
@@ -326,7 +335,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 	}
 
-	private IEnumerator OnServerAddPlayer2(NetworkConnection conn, short playerControllerId)
+	private IEnumerator OnServerAddPlayer2(NetworkConnection conn, short playerControllerId, bool verifyPlayer)
 	{
 		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer2: ", conn, " - ", playerControllerId }));
 		while (!this.canAddPlayer)
@@ -334,18 +343,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			yield return null;
 		}
 		this.canAddPlayer = false;
-		this.OnServerAddPlayer2_2(conn, playerControllerId);
+		this.OnServerAddPlayer2_2(conn, playerControllerId, verifyPlayer);
 		yield break;
 	}
 
-	public void OnServerAddPlayer2_2(NetworkConnection conn, short playerControllerId)
+	public void OnServerAddPlayer2_2(NetworkConnection conn, short playerControllerId, bool verifyPlayer)
 	{
-		Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer3(conn, playerControllerId));
+		Coroutine coroutine = base.StartCoroutine(this.OnServerAddPlayer3(conn, playerControllerId, verifyPlayer));
 		this.myCoroutineList.Add(coroutine);
 		this.myCoroutineNames.Add("OnServerAddPlayer3");
 	}
 
-	private IEnumerator OnServerAddPlayer3(NetworkConnection conn, short playerControllerId)
+	private IEnumerator OnServerAddPlayer3(NetworkConnection conn, short playerControllerId, bool verifyPlayer)
 	{
 		Debug.Log(string.Concat(new object[] { "OnServerAddPlayer3: ", conn, " - ", playerControllerId }));
 		Debug.Log("ADDED PLAYER");
@@ -467,19 +476,19 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		else if (this.gc.multiplayerMode)
 		{
-			this.OnServerAddPlayer3_2(conn, playerControllerId, foundPreviousConnection, this.playerNum);
+			this.OnServerAddPlayer3_2(conn, playerControllerId, foundPreviousConnection, this.playerNum, verifyPlayer);
 		}
 		yield break;
 	}
 
-	public void OnServerAddPlayer3_2(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum)
+	public void OnServerAddPlayer3_2(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum, bool verifyPlayer)
 	{
-		Coroutine coroutine = base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, foundPreviousConnection, this.playerNum));
+		Coroutine coroutine = base.StartCoroutine(this.WaitUntilLoadComplete(conn, playerControllerId, foundPreviousConnection, this.playerNum, verifyPlayer));
 		this.myCoroutineList.Add(coroutine);
 		this.myCoroutineNames.Add("WaitUntilLoadComplete");
 	}
 
-	private IEnumerator WaitUntilLoadComplete(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum)
+	private IEnumerator WaitUntilLoadComplete(NetworkConnection conn, short playerControllerId, bool foundPreviousConnection, int myPlayerNum, bool verifyPlayer)
 	{
 		Debug.Log(string.Concat(new object[] { "Network WaitUntilLoadComplete: ", conn, " - ", playerControllerId, " - ", foundPreviousConnection, " - ", myPlayerNum }));
 		while (!this.gc.loadCompleteEarly || this.gc.playerAgent == null)
@@ -706,9 +715,26 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 			}
 			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", myAgent, " - ", myAgent.playerUniqueID, " - ", myAgent.playerUniqueNum, " - ", myAgent.UID }));
-			while (!this.verifiedList[myPlayerColor - 1])
+			if (verifyPlayer)
 			{
-				yield return null;
+				Debug.Log(string.Concat(new object[]
+				{
+					"Verifying... ",
+					myPlayerColor - 1,
+					" - ",
+					myAgent
+				}));
+				while (!this.verifiedList[myPlayerColor - 1] && !myAgent.verifiedAgent)
+				{
+					yield return null;
+				}
+				Debug.Log(string.Concat(new object[]
+				{
+					"Verified ",
+					myPlayerColor - 1,
+					" - ",
+					myAgent
+				}));
 			}
 			myAgent.objectMult.RetrieveLoadLevelStuff(conn);
 			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)

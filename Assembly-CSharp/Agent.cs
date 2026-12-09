@@ -635,6 +635,8 @@ public class Agent : PlayfieldObject
 
 	public bool stoleStuff;
 
+	public bool verifiedAgent;
+
 	public int stunLocked;
 
 	public int losCheckAtIntervalsTime;
@@ -1458,6 +1460,7 @@ public class Agent : PlayfieldObject
 		this.justHypnotized = false;
 		this.toiletTeleporting = false;
 		this.stoleStuff = false;
+		this.verifiedAgent = false;
 		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
@@ -2030,6 +2033,7 @@ public class Agent : PlayfieldObject
 		{
 			try
 			{
+				this.verifiedAgent = true;
 				this.gc.networkManagerExtra.verifiedList[this.playerColor - 1] = true;
 				if (this != this.gc.playerAgent)
 				{
