@@ -521,6 +521,7 @@ public class LoadLevel : MonoBehaviour
 				if (!this.gc.serverPlayer)
 				{
 					this.gc.sessionDataBig.curLevel = this.gc.playerAgent.objectMultExtra.curLevel;
+					Debug.LogError("CURLEVEL CLIENT ONLY_6: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.objectMultExtra.curLevelEndless;
 				}
 				GameObject homeBase = this.gc.chunkLoad.homeBase;
@@ -600,12 +601,22 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (!this.gc.serverPlayer)
 				{
+					if (this.gc.playerAgent.objectMultExtra.curLevel == -1)
+					{
+						Debug.LogError("Waiting for proper level number from server");
+						while (this.gc.playerAgent.objectMultExtra.curLevel == -1)
+						{
+							yield return null;
+						}
+					}
 					this.gc.sessionDataBig.curLevel = this.gc.playerAgent.objectMultExtra.curLevel;
+					Debug.LogError("CURLEVEL CLIENT ONLY_7: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = this.gc.playerAgent.objectMultExtra.curLevelEndless;
 				}
 				else if (this.gc.sessionDataBig.curLevel == 0)
 				{
 					this.gc.sessionDataBig.curLevel = 1;
+					Debug.LogError("CURLEVEL SERVER ONLY_8: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = 1;
 				}
 				this.SetLevelTheme();
@@ -6761,11 +6772,13 @@ public class LoadLevel : MonoBehaviour
 		if ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && ((!this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 9) || (this.gc.level4Ready && this.gc.sessionDataBig.curLevel == 12)))
 		{
 			this.gc.sessionDataBig.curLevel = 1;
+			Debug.LogError("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
 		}
 		else
 		{
 			this.gc.sessionDataBig.curLevel++;
+			Debug.LogError("CURLEVEL_10: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
 		}
 	}
@@ -6797,6 +6810,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.sessionData.ClearNPCData();
 			this.SetNextLevelSkinHair();
+			this.ResetStatics();
 			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 			{
 				if (this.gc.multiplayerMode)
@@ -6950,6 +6964,7 @@ public class LoadLevel : MonoBehaviour
 			}
 		}
 		this.gc.sessionDataBig.curLevel = myLevel;
+		Debug.LogError("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = myLevel;
 		if (this.gc.sessionDataBig.dailyRun)
 		{
@@ -6976,6 +6991,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			this.gc.sessionDataBig.loadoutNuggetsSpent = 0;
 		}
+		this.ResetStatics();
 		if (this.gc.serverPlayer)
 		{
 			if (this.gc.sessionDataBig.customData1 != null)
@@ -7144,6 +7160,7 @@ public class LoadLevel : MonoBehaviour
 	public void QuitToMainMenuClearStuff()
 	{
 		this.gc.sessionDataBig.curLevel = 0;
+		Debug.LogError("CURLEVEL_12: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 0;
 		this.gc.sessionDataBig.elevatorLevel = -1;
 		this.gc.sessionData.ClearData();
@@ -7158,6 +7175,183 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.coopMode = false;
 		this.gc.sessionDataBig.fourPlayerMode = false;
 		this.gc.sessionDataBig.threePlayer = false;
+		this.gc.sessionDataBig.dailyRun = false;
+		this.gc.sessionDataBig.restoringGame = false;
+		this.gc.sessionDataBig.comingFromElevator = false;
+		this.gc.sessionDataBig.userSetSeed = string.Empty;
+		this.gc.sessionDataBig.multiplayerMode = false;
+	}
+
+	public void ResetStatics()
+	{
+		try
+		{
+			BarbedWire.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			Door.freerAgent = null;
+		}
+		catch
+		{
+		}
+		try
+		{
+			Door.playerFreed = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			Door.freedPrisoners = 0;
+		}
+		catch
+		{
+		}
+		try
+		{
+			Fire.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			Fire.AgentCollisions.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			KillerPlant.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			MineCart.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			Movement.recentlySpilledAngles.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			MovieScreen.movieScreenAnimationCountdown = 0f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			MovieScreen.movieScreenAnimationCountedDown = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			MenuButtonHelper.biggestSize = 0f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			MenuButtonHelper.biggestSize2 = 0f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			MenuButtonHelper.revertBiggestSize = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			MenuButtonHelper.revertBiggestSize2 = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			Refrigerator.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			SawBlade.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			SelectableHelper.biggestSize = 0f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			SelectableHelper.biggestSize2 = 0f;
+		}
+		catch
+		{
+		}
+		try
+		{
+			SelectableHelper.revertBiggestSize = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			SelectableHelper.revertBiggestSize2 = false;
+		}
+		catch
+		{
+		}
+		try
+		{
+			Train.recentlyHitAgents.Clear();
+		}
+		catch
+		{
+		}
+		try
+		{
+			WeaponSelectImage.weaponSelectNumTotal = 0;
+		}
+		catch
+		{
+		}
+		try
+		{
+			NetworkVisibilityPlayer.primaryObserversList.Clear();
+		}
+		catch
+		{
+		}
 	}
 
 	public void QuitToMainMenu(string quitReason)
@@ -7165,6 +7359,7 @@ public class LoadLevel : MonoBehaviour
 		Debug.Log("QuitToMainMenu");
 		this.restartingGame = true;
 		this.QuitToMainMenuClearStuff();
+		this.ResetStatics();
 		this.gc.sessionDataBig.quitToMainMenuReason = quitReason;
 		if (!this.gc.sessionDataBig.finishedTutorial)
 		{

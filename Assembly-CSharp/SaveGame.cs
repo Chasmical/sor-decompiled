@@ -739,6 +739,7 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;
 				this.gc.sessionDataBig.multiplayerMode = saveGameData.multiplayerMode;
 				this.gc.sessionDataBig.curLevel = saveGameData.curLevel;
+				Debug.LogError("CURLEVEL_20: " + this.gc.sessionDataBig.curLevel);
 				this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
 				this.gc.sessionData.didCanalHoles = saveGameData.didCanalHoles;
 			}

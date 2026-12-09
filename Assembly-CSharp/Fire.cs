@@ -90,7 +90,7 @@ public class Fire : PlayfieldObject
 
 	public bool burningObjectWall;
 
-	private static List<Agent> AgentCollisions = new List<Agent>();
+	public static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
 	{

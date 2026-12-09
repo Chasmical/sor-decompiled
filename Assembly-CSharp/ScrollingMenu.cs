@@ -610,6 +610,7 @@ public class ScrollingMenu : MonoBehaviour
 			buttonHelper.scrollingHighlighted = false;
 			buttonHelper.scrollingHighlighted2 = false;
 			buttonHelper.scrollingHighlighted3 = false;
+			buttonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState = default(SpriteState);
 			spriteState.highlightedSprite = buttonHelper.solidObjectButton;
 			buttonHelper.button.spriteState = spriteState;
@@ -838,10 +839,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_1994:
+			IL_199C:
 			num4++;
 			continue;
-			goto IL_1994;
+			goto IL_199C;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -991,6 +992,7 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.scrollingHighlighted = false;
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState3 = default(SpriteState);
 			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
 			myButtonHelper.button.spriteState = spriteState3;
@@ -1031,6 +1033,7 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item") + " - $" + myUnlock.cost;
 			myButtonHelper.scrollingHighlighted2 = true;
 			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState2 = default(SpriteState);
 			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonLocked;
 			myButtonHelper.button.spriteState = spriteState2;
@@ -1099,6 +1102,7 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "Item");
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState3 = default(SpriteState);
 			spriteState3.highlightedSprite = myButtonHelper.solidObjectButton;
 			myButtonHelper.button.spriteState = spriteState3;
@@ -1113,6 +1117,7 @@ public class ScrollingMenu : MonoBehaviour
 		myButtonHelper.myText.text = this.gc.nameDB.GetName(agentName, "Agent");
 		myButtonHelper.scrollingHighlighted2 = false;
 		myButtonHelper.scrollingHighlighted3 = false;
+		myButtonHelper.scrollingHighlighted4 = false;
 		SpriteState spriteState = default(SpriteState);
 		spriteState.highlightedSprite = myButtonHelper.solidObjectButton;
 		myButtonHelper.button.spriteState = spriteState;
@@ -1154,6 +1159,7 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.myText.text = this.gc.nameDB.GetName(myUnlock.unlockName, "StatusEffect") + " - $" + myUnlock.cost;
 			myButtonHelper.scrollingHighlighted2 = true;
 			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState2 = default(SpriteState);
 			spriteState2.highlightedSprite = myButtonHelper.solidObjectButtonLocked;
 			myButtonHelper.button.spriteState = spriteState2;
@@ -1222,6 +1228,7 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.scrollingHighlighted = true;
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState = default(SpriteState);
 			spriteState.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
 			myButtonHelper.button.spriteState = spriteState;
@@ -1249,6 +1256,7 @@ public class ScrollingMenu : MonoBehaviour
 			myButtonHelper.scrollingHighlighted = false;
 			myButtonHelper.scrollingHighlighted2 = false;
 			myButtonHelper.scrollingHighlighted3 = false;
+			myButtonHelper.scrollingHighlighted4 = false;
 			SpriteState spriteState2 = default(SpriteState);
 			spriteState2.highlightedSprite = myButtonHelper.solidObjectButton;
 			myButtonHelper.button.spriteState = spriteState2;

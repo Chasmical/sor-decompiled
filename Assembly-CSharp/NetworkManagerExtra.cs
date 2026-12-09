@@ -508,6 +508,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			component2.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
 			component2.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
 			component2.NetworkcurLevel = this.gc.sessionDataBig.curLevel;
+			Debug.LogError("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
 			component2.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 			component2.NetworklevelFeeling = this.gc.levelFeeling;
 			component2.NetworkcanalHoles = this.gc.canalHoles;
@@ -1220,7 +1221,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
 		string personaName = SteamFriends.GetPersonaName();
-		Debug.LogError("HAAAAARE: " + this.externalIP + " - " + Network.player.externalIP);
+		Debug.Log("HAAAAARE: " + this.externalIP + " - " + Network.player.externalIP);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ipAddress", Network.player.externalIP);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ping", this.gc.sessionDataBig.fakePing);
 		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "port", base.networkPort.ToString());
