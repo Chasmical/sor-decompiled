@@ -478,9 +478,15 @@ public class BasicObject : MonoBehaviour
 					int num9;
 					int num10;
 					this.tilemapWalls.GetTileAtPosition(new Vector2(myPos.x, myPos.y), out num9, out num10);
-					if (this.tileInfo.tileArray[num9, num10 - 1].wallMaterial != wallMaterialType.None)
+					try
 					{
-						component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - component.shiftAmountS, component.transform.position.z);
+						if (this.tileInfo.tileArray[num9, num10 - 1].wallMaterial != wallMaterialType.None)
+						{
+							component.transform.position = new Vector3(component.transform.position.x, component.transform.position.y - component.shiftAmountS, component.transform.position.z);
+						}
+					}
+					catch
+					{
 					}
 				}
 				if (component.fourDirection)

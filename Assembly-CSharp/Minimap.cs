@@ -555,7 +555,7 @@ public class Minimap : MonoBehaviour
 		float markerOffsetBig = 5f;
 		this.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * markerOffset, this.gc.exitPoint.tr.position.y / 0.64f * markerOffset);
 		this.minimapBig.endingChunk.GetComponent<RectTransform>().anchoredPosition = new Vector2(this.gc.exitPoint.tr.position.x / 0.64f * markerOffsetBig, this.gc.exitPoint.tr.position.y / 0.64f * markerOffsetBig);
-		if (!this.endingChunk.gameObject.activeSelf)
+		if (!this.endingChunk.gameObject.activeSelf && this.gc.levelType != "Tutorial")
 		{
 			this.endingChunk.gameObject.SetActive(true);
 			this.minimapBig.endingChunk.gameObject.SetActive(true);

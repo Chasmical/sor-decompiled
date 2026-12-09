@@ -2369,7 +2369,7 @@ public class TileInfo : MonoBehaviour
 		int num = (int)((agentPos.x + 0.32f) / 0.64f);
 		int num2 = (int)((agentPos.y + 0.32f) / 0.64f);
 		TileData tileData;
-		if ((this.gc.levelTheme == 0 || this.gc.levelTheme == 1) && !this.gc.loadLevel.hasLakes && !this.gc.customLevel && !this.gc.wasLevelEditingChunk)
+		if ((this.gc.levelTheme == 0 || this.gc.levelTheme == 1) && !this.gc.loadLevel.hasLakes && !this.gc.customLevel && !this.gc.sessionDataBig.useCustomLevelChunks && !this.gc.wasLevelEditingChunk)
 		{
 			myAgent.nearWater = false;
 			tileData = this.gc.tileInfo.tileArray[Mathf.Clamp(num, 0, 159), Mathf.Clamp(num2, 0, 159)];

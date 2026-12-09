@@ -10685,7 +10685,6 @@ public class LoadLevel : MonoBehaviour
 								if (num16 > 50 && this.gc.sessionDataBig.useOnlyChunkPackChunks)
 								{
 									list = this.chunkListBasicBackup;
-									Debug.LogError("HEERE" + list.Count);
 								}
 								if (mapChunk2.customLevelChunk)
 								{
