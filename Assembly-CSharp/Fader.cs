@@ -81,6 +81,7 @@ public class Fader : MonoBehaviour
 		this.RemoveLetterboxSides();
 		this.gc.mainGUI.fader.GetComponent<Animator>().enabled = false;
 		this.gc.mainGUI.fader.GetComponent<Canvas>().enabled = false;
+		this.gc.mainGUI.fader.GetComponent<CanvasGroup>().blocksRaycasts = false;
 	}
 
 	public void FadedOut()

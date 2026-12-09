@@ -103,6 +103,8 @@ public class WorldSpaceGUI : MonoBehaviour
 
 	private bool destroyStartingInfo;
 
+	private bool didSetStartingInfo;
+
 	private bool dontPlayCloseSound;
 
 	public Transform worldSpaceGUIScalerTR;
@@ -468,6 +470,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 			this.agent = this.gc.playerAgent;
 		}
+		this.SetStartingInfo();
 	}
 
 	public void EnterWorldSpaceGUI()
@@ -577,6 +580,8 @@ public class WorldSpaceGUI : MonoBehaviour
 		{
 			yield return null;
 		}
+		this.startingInfo.gameObject.SetActive(true);
+		this.startingInfo2.gameObject.SetActive(true);
 		GameObject myStartingInfo;
 		if (this.agent.isPlayer == 1)
 		{
@@ -690,19 +695,22 @@ public class WorldSpaceGUI : MonoBehaviour
 				Vector3 localPosition11 = component11.rectTransform.localPosition;
 				Vector3 localPosition12 = component12.rectTransform.localPosition;
 				Vector3 localPosition13 = component13.rectTransform.localPosition;
-				component.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition.y, localPosition.z);
-				component2.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition2.y, localPosition2.z);
-				component3.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition3.y, localPosition3.z);
-				component4.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition4.y, localPosition4.z);
-				component5.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition5.y, localPosition5.z);
-				component6.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition6.y, localPosition6.z);
-				component7.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition7.y, localPosition7.z);
-				component8.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition8.y, localPosition8.z);
-				component9.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition9.y, localPosition9.z);
-				component10.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition10.y, localPosition10.z);
-				component11.rectTransform.localPosition = new Vector3(localPosition.x + 60f, localPosition11.y, localPosition11.z);
-				component12.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition12.y, localPosition10.z);
-				component13.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition13.y, localPosition10.z);
+				if (!this.didSetStartingInfo)
+				{
+					component.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition.y, localPosition.z);
+					component2.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition2.y, localPosition2.z);
+					component3.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition3.y, localPosition3.z);
+					component4.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition4.y, localPosition4.z);
+					component5.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition5.y, localPosition5.z);
+					component6.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition6.y, localPosition6.z);
+					component7.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition7.y, localPosition7.z);
+					component8.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition8.y, localPosition8.z);
+					component9.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition9.y, localPosition9.z);
+					component10.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition10.y, localPosition10.z);
+					component11.rectTransform.localPosition = new Vector3(localPosition.x + 60f, localPosition11.y, localPosition11.z);
+					component12.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition12.y, localPosition10.z);
+					component13.rectTransform.localPosition = new Vector3(localPosition.x + 20f, localPosition13.y, localPosition10.z);
+				}
 				if (this.gc.demoMode)
 				{
 					for (int i = 0; i < 2; i++)
@@ -929,9 +937,10 @@ public class WorldSpaceGUI : MonoBehaviour
 		}
 		if (this.destroyStartingInfo && this.startingInfo != null)
 		{
-			global::UnityEngine.Object.Destroy(this.startingInfo.gameObject);
-			global::UnityEngine.Object.Destroy(this.startingInfo2.gameObject);
+			this.startingInfo.gameObject.SetActive(false);
+			this.startingInfo2.gameObject.SetActive(false);
 		}
+		this.didSetStartingInfo = true;
 		yield break;
 	}
 
@@ -996,7 +1005,14 @@ public class WorldSpaceGUI : MonoBehaviour
 					component.buttonEdgesImage.sprite = component.edgesNoTopOrBottom;
 				}
 				Text component2 = this.objectButtons.transform.GetChild(0).transform.GetChild(num).gameObject.transform.Find("Text").GetComponent<Text>();
-				component2.text = this.gc.nameDB.GetName(text, "Interface");
+				if (this.agent.personalObjectButtonsType == "Kick" || this.agent.personalObjectButtonsType == "Ban")
+				{
+					component2.text = text;
+				}
+				else
+				{
+					component2.text = this.gc.nameDB.GetName(text, "Interface");
+				}
 				if (buttonsExtra.Count > 0 && num <= buttonsExtra.Count - 1)
 				{
 					Text text2 = component2;

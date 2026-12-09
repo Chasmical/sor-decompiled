@@ -4712,7 +4712,7 @@ public class Quests : MonoBehaviour
 	public bool StandardRunCheck(Agent myPlayer)
 	{
 		bool flag = this.gc.challenges.Contains("QuickGame");
-		return ((this.gc.sessionDataBig.curLevel == 15 && !flag) || (this.gc.sessionDataBig.curLevel == 10 && flag)) && this.CheckIfBigQuestCompleteFloor(myPlayer) && !(this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] == "QuestWaitForNextGame");
+		return ((this.gc.sessionDataBig.curLevel == 15 && !flag) || (this.gc.sessionDataBig.curLevel == 10 && flag)) && this.CheckIfBigQuestCompleteFloor(myPlayer) && !(this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] == "QuestWaitForNextGame") && !(this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] == "QuestStartFromBeginning");
 	}
 
 	public bool CheckIfBigQuestCompleteRun(Agent myPlayer, bool ignoreFloor)
@@ -4742,7 +4742,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Doctor":
-			if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 30 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame")
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 30 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 			{
 				return true;
 			}

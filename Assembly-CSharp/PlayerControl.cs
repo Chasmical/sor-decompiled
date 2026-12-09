@@ -2287,7 +2287,10 @@ public class PlayerControl : MonoBehaviour
 							}
 							else if (this.gc.mainGUI.questNotification.continues > 0)
 							{
-								this.gc.loadLevel.ContinueGame();
+								if (this.gc.serverPlayer)
+								{
+									this.gc.loadLevel.ContinueGame();
+								}
 							}
 							else
 							{
@@ -2315,7 +2318,10 @@ public class PlayerControl : MonoBehaviour
 								}
 								else if (this.gc.mainGUI.questNotification.continues > 0)
 								{
-									this.gc.loadLevel.ContinueGame();
+									if (this.gc.serverPlayer)
+									{
+										this.gc.loadLevel.ContinueGame();
+									}
 								}
 								else
 								{
@@ -2331,7 +2337,10 @@ public class PlayerControl : MonoBehaviour
 							}
 							else if (this.gc.mainGUI.questNotification.continues > 0)
 							{
-								this.gc.loadLevel.ContinueGame();
+								if (this.gc.serverPlayer)
+								{
+									this.gc.loadLevel.ContinueGame();
+								}
 							}
 							else
 							{

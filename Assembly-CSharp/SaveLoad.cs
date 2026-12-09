@@ -14,6 +14,10 @@ public class SaveLoad : MonoBehaviour
 
 	public List<string> controlsToBeCleared = new List<string>();
 
+	public bool loadedSettings;
+
+	public bool loadedTechSettings;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -144,14 +148,22 @@ public class SaveLoad : MonoBehaviour
 		{
 			return;
 		}
-		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+		string text = Application.persistentDataPath;
+		if (!this.gc.consoleVersion)
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
-		}
-		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
-		{
-			Debug.LogError("Could not create directory");
-			return;
+			if (this.gc.usingMyDocuments)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (!Directory.Exists(text + "/CloudData/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/");
+			}
+			if (!Directory.Exists(text + "/CloudData/"))
+			{
+				Debug.LogError("Could not create directory");
+				return;
+			}
 		}
 		try
 		{
@@ -217,6 +229,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.proTips = this.gc.sessionDataBig.proTips;
 			settingsSaveData.earlyProTips = this.gc.sessionDataBig.earlyProTips;
 			settingsSaveData.finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips;
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			if (this.gc.switchVersion)
 			{
 				this.gc.switchSaveLoad.SaveSettings(settingsSaveData);
@@ -226,14 +239,14 @@ public class SaveLoad : MonoBehaviour
 				if (!this.gc.ps4Version)
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-					if (!File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+					FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
+					if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameSettings.dat"))
 					{
-						File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+						File.Create(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
 					}
 					binaryFormatter.Serialize(fileStream, settingsSaveData);
 					fileStream.Close();
-					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameSettings.dat", Application.persistentDataPath + "/CloudData/BackupGameSettings.dat");
+					File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameSettings.dat", text + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
 				}
 			}
 		}
@@ -274,21 +287,27 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.player1Gamepad = this.gc.sessionDataBig.player1Gamepad;
 			techSettingsSaveData.player2Gamepad = this.gc.sessionDataBig.player2Gamepad;
 			techSettingsSaveData.currentVersion = this.gc.version;
+			techSettingsSaveData.saveSlot = this.gc.sessionDataBig.saveSlot;
 			if (this.gc.switchVersion)
 			{
 				this.gc.switchSaveLoad.SaveTechSettings(techSettingsSaveData);
 			}
 			else if (!this.gc.xboxVersion)
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/Temp.dat");
-				if (!File.Exists(Application.persistentDataPath + "/TechSettings.dat"))
+				string text = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments)
 				{
-					File.Create(Application.persistentDataPath + "/TechSettings.dat");
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(text + "/Temp.dat");
+				if (!File.Exists(text + "/TechSettings.dat"))
+				{
+					File.Create(text + "/TechSettings.dat");
 				}
 				binaryFormatter.Serialize(fileStream, techSettingsSaveData);
 				fileStream.Close();
-				File.Replace(Application.persistentDataPath + "/Temp.dat", Application.persistentDataPath + "/TechSettings.dat", Application.persistentDataPath + "/BackupTechSettings.dat");
+				File.Replace(text + "/Temp.dat", text + "/TechSettings.dat", text + "/BackupData/BackupTechSettings.dat");
 			}
 		}
 		catch
@@ -300,14 +319,20 @@ public class SaveLoad : MonoBehaviour
 	public void LoadSettings(bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		string text = "/CloudData/GameSettings.dat";
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text = "/CloudData/" + saveSlotText + "GameSettings.dat";
 		if (secondTry)
 		{
-			text = "/CloudData/BackupGameSettings.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameSettings.dat";
 		}
 		if (!this.gc.xboxVersion)
 		{
-			if (File.Exists(Application.persistentDataPath + text))
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(text2 + text))
 			{
 				this.LoadSettings2(secondTry, true, null);
 			}
@@ -321,11 +346,13 @@ public class SaveLoad : MonoBehaviour
 	public void LoadSettings2(bool secondTry, bool foundFile, object mySaveObject)
 	{
 		this.gc = GameController.gameController;
-		string text = "/CloudData/GameSettings.dat";
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text = "/CloudData/" + saveSlotText + "GameSettings.dat";
 		if (secondTry)
 		{
-			text = "/CloudData/BackupGameSettings.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameSettings.dat";
 		}
+		this.loadedSettings = true;
 		if (foundFile)
 		{
 			try
@@ -341,8 +368,13 @@ public class SaveLoad : MonoBehaviour
 				}
 				else
 				{
+					string text2 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments)
+					{
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
+					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
 					settingsSaveData = (SettingsSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -438,11 +470,16 @@ public class SaveLoad : MonoBehaviour
 		string text = "/TechSettings.dat";
 		if (secondTry)
 		{
-			text = "/BackupTechSettings.dat";
+			text = "/BackupData/BackupTechSettings.dat";
 		}
 		if (!this.gc.xboxVersion)
 		{
-			if (File.Exists(Application.persistentDataPath + text))
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(text2 + text))
 			{
 				this.LoadTechSettings2(secondTry, true, null);
 			}
@@ -459,13 +496,14 @@ public class SaveLoad : MonoBehaviour
 		string text = "/TechSettings.dat";
 		if (secondTry)
 		{
-			text = "/BackupTechSettings.dat";
+			text = "/BackupData/BackupTechSettings.dat";
 		}
+		this.loadedTechSettings = true;
 		if (foundFile)
 		{
 			try
 			{
-				TechSettingsSaveData techSettingsSaveData;
+				TechSettingsSaveData techSettingsSaveData = null;
 				if (this.gc.switchVersion)
 				{
 					techSettingsSaveData = this.gc.switchSaveLoad.LoadTechSettings();
@@ -476,8 +514,13 @@ public class SaveLoad : MonoBehaviour
 				}
 				else
 				{
+					string text2 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments)
+					{
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
+					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
 					techSettingsSaveData = (TechSettingsSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -501,6 +544,18 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.player1Keyboard = techSettingsSaveData.player1Keyboard;
 				this.gc.sessionDataBig.player1Gamepad = techSettingsSaveData.player1Gamepad;
 				this.gc.sessionDataBig.player2Gamepad = techSettingsSaveData.player2Gamepad;
+				try
+				{
+					this.gc.sessionDataBig.saveSlot = techSettingsSaveData.saveSlot;
+				}
+				catch
+				{
+					this.gc.sessionDataBig.saveSlot = 1;
+				}
+				if (this.gc.sessionDataBig.saveSlot == 0)
+				{
+					this.gc.sessionDataBig.saveSlot = 1;
+				}
 				if (techSettingsSaveData.currentVersion != this.gc.version || techSettingsSaveData.currentVersion == null)
 				{
 					string currentVersion = techSettingsSaveData.currentVersion;
@@ -509,7 +564,8 @@ public class SaveLoad : MonoBehaviour
 					{
 						this.CreateSettingsFile();
 						this.CreateTechSettingsFile();
-						this.gc.saveGame.Invalidate();
+						this.gc.saveGame.Invalidate(false);
+						this.gc.saveGame.Invalidate(true);
 					}
 					if (this.controlsToBeCleared.Contains(currentVersion) || currentVersion == null)
 					{
@@ -585,6 +641,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.vSyncEnabled = true;
 		this.gc.sessionDataBig.monitorNum = 0;
 		this.gc.sessionDataBig.cameraSpeedKeyboard = 0.1f;
+		this.gc.sessionDataBig.saveSlot = 1;
 		this.gc.sessionDataBig.cameraSpeedG1 = 0.025f;
 		this.gc.sessionDataBig.cameraSpeedG2 = 0.025f;
 		this.gc.sessionDataBig.cameraSpeedG3 = 0.025f;
@@ -638,17 +695,25 @@ public class SaveLoad : MonoBehaviour
 		Debug.Log("CREATE SETTINGS FILE");
 		this.gc = GameController.gameController;
 		Debug.Log("CreateSettings -5");
-		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+		string text = Application.persistentDataPath;
+		if (!this.gc.consoleVersion)
 		{
-			Debug.Log("CreateSettings -4");
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
-		}
-		Debug.Log("CreateSettings -3");
-		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
-		{
-			Debug.Log("CreateSettings -2");
-			Debug.LogError("Could not create directory");
-			this.LoadSettingsNoFile();
+			if (this.gc.usingMyDocuments)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (!Directory.Exists(text + "/CloudData/"))
+			{
+				Debug.Log("CreateSettings -4");
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/");
+			}
+			Debug.Log("CreateSettings -3");
+			if (!Directory.Exists(text + "/CloudData/"))
+			{
+				Debug.Log("CreateSettings -2");
+				Debug.LogError("Could not create directory");
+				this.LoadSettingsNoFile();
+			}
 		}
 		Debug.Log("CreateSettings -1");
 		try
@@ -717,6 +782,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.joystickAssignments.Add(1);
 			settingsSaveData.joystickAssignments.Add(2);
 			settingsSaveData.joystickAssignments.Add(3);
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			if (this.gc.switchVersion)
 			{
 				this.gc.switchSaveLoad.CreateSettingsFile(settingsSaveData);
@@ -724,7 +790,7 @@ public class SaveLoad : MonoBehaviour
 			else if (!this.gc.xboxVersion)
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+				FileStream fileStream = File.Create(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
 				binaryFormatter.Serialize(fileStream, settingsSaveData);
 				Debug.Log("CreateSettings 3");
 				fileStream.Close();
@@ -761,14 +827,20 @@ public class SaveLoad : MonoBehaviour
 				num++;
 			}
 			techSettingsSaveData.currentVersion = this.gc.version;
+			techSettingsSaveData.saveSlot = 1;
 			if (this.gc.switchVersion)
 			{
 				this.gc.switchSaveLoad.CreateTechSettingsFile(techSettingsSaveData);
 			}
 			else if (!this.gc.xboxVersion)
 			{
+				string text = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/TechSettings.dat");
+				FileStream fileStream = File.Create(text + "/TechSettings.dat");
 				binaryFormatter.Serialize(fileStream, techSettingsSaveData);
 				fileStream.Close();
 			}

@@ -10,6 +10,12 @@ public class SaveGame : MonoBehaviour
 
 	public bool isValidMultiplayerCheck;
 
+	public bool depletedContinue;
+
+	public int continuesAfterDepletion;
+
+	public bool loadedGame;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -342,35 +348,47 @@ public class SaveGame : MonoBehaviour
 		};
 	}
 
-	public void Invalidate()
+	public void Invalidate(bool isMultiplayer)
 	{
 		if (this.gc.serverPlayer)
 		{
 			try
 			{
-				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				string text = "SavedGame";
+				if (isMultiplayer)
 				{
-					DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
+					text = "SavedGameHost";
 				}
-				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+				string text2 = Application.persistentDataPath;
+				if (!this.gc.consoleVersion)
 				{
-					Debug.LogError("Could not create directory");
+					if (this.gc.usingMyDocuments)
+					{
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
+					if (!Directory.Exists(text2 + "/CloudData/"))
+					{
+						DirectoryInfo directoryInfo = Directory.CreateDirectory(text2 + "/CloudData/");
+					}
+					if (!Directory.Exists(text2 + "/CloudData/"))
+					{
+						Debug.LogError("Could not create directory");
+						return;
+					}
 				}
-				else
+				SaveGameData saveGameData = new SaveGameData();
+				saveGameData.invalidate = true;
+				if (this.gc.switchVersion)
 				{
-					SaveGameData saveGameData = new SaveGameData();
-					saveGameData.invalidate = true;
-					if (this.gc.switchVersion)
-					{
-						this.gc.switchSaveLoad.InvalidateSaveGame(saveGameData);
-					}
-					else if (!this.gc.xboxVersion)
-					{
-						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
-						binaryFormatter.Serialize(fileStream, saveGameData);
-						fileStream.Close();
-					}
+					this.gc.switchSaveLoad.InvalidateSaveGame(saveGameData);
+				}
+				else if (!this.gc.xboxVersion)
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }));
+					binaryFormatter.Serialize(fileStream, saveGameData);
+					fileStream.Close();
 				}
 			}
 			catch
@@ -380,23 +398,99 @@ public class SaveGame : MonoBehaviour
 		}
 	}
 
-	public bool IsValid()
+	public void CreateSavedGameClient()
 	{
-		if (this.gc.xboxVersion)
+		try
 		{
-			return false;
+			string text = Application.persistentDataPath;
+			if (!this.gc.consoleVersion)
+			{
+				if (this.gc.usingMyDocuments)
+				{
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
+				if (!Directory.Exists(text + "/CloudData/"))
+				{
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/");
+				}
+				if (!Directory.Exists(text + "/CloudData/"))
+				{
+					Debug.LogError("Could not create directory");
+					return;
+				}
+			}
+			SaveGameData saveGameData = new SaveGameData();
+			saveGameData.invalidate = true;
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+			if (this.gc.switchVersion)
+			{
+				this.gc.switchSaveLoad.CreateSavedGameClient(saveGameData);
+			}
+			else if (!this.gc.xboxVersion)
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(text + "/CloudData/" + saveSlotText + "SavedGameClient.dat");
+				binaryFormatter.Serialize(fileStream, saveGameData);
+				fileStream.Close();
+			}
 		}
-		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		catch
 		{
-			return this.IsValid2(true, null);
+			Debug.LogError("Couldn't save game data!");
 		}
-		return this.IsValid2(false, null);
 	}
 
-	public bool IsValid2(bool foundFile, object mySaveObject)
+	public void IsValid(bool isMultiplayer, bool isClient)
+	{
+		this.gc = GameController.gameController;
+		string text = "SavedGame";
+		if (isMultiplayer)
+		{
+			if (isClient)
+			{
+				text = "SavedGameClient";
+			}
+			else
+			{
+				text = "SavedGameHost";
+			}
+		}
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		if (!this.gc.xboxVersion)
+		{
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" })))
+			{
+				this.IsValid2(true, null, isMultiplayer, isClient);
+			}
+			else
+			{
+				this.IsValid2(false, null, isMultiplayer, isClient);
+			}
+		}
+	}
+
+	public void IsValid2(bool foundFile, object mySaveObject, bool isMultiplayer, bool isClient)
 	{
 		if (foundFile)
 		{
+			string text = "SavedGame";
+			if (isMultiplayer)
+			{
+				if (isClient)
+				{
+					text = "SavedGameClient";
+				}
+				else
+				{
+					text = "SavedGameHost";
+				}
+			}
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			SaveGameData saveGameData;
 			if (this.gc.switchVersion)
 			{
@@ -408,44 +502,100 @@ public class SaveGame : MonoBehaviour
 			}
 			else
 			{
+				string text2 = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments)
+				{
+					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+				FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }), FileMode.Open);
 				saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
-			if (saveGameData.multiplayerMode)
+			if (isMultiplayer)
 			{
-				this.isValidMultiplayerCheck = true;
-			}
-			else
-			{
-				this.isValidMultiplayerCheck = false;
+				if (saveGameData.multiplayerMode)
+				{
+					this.isValidMultiplayerCheck = true;
+				}
+				else
+				{
+					this.isValidMultiplayerCheck = false;
+				}
 			}
 			if (!saveGameData.invalidate)
 			{
-				return true;
+				if (isMultiplayer)
+				{
+					if (!isClient)
+					{
+						this.gc.menuGUI.onlineHostSaveValid = 2;
+					}
+					else
+					{
+						this.gc.menuGUI.onlineClientSaveValid = 2;
+					}
+				}
+				else
+				{
+					this.gc.menuGUI.offlineSaveValid = 2;
+				}
+				return;
 			}
 		}
-		return false;
+		if (isMultiplayer)
+		{
+			if (!isClient)
+			{
+				this.gc.menuGUI.onlineHostSaveValid = 1;
+			}
+			else
+			{
+				this.gc.menuGUI.onlineClientSaveValid = 1;
+			}
+		}
+		else
+		{
+			this.gc.menuGUI.offlineSaveValid = 1;
+		}
 	}
 
-	public int DepleteContinue()
+	public void DepleteContinue()
 	{
-		if (this.gc.xboxVersion)
+		string text = "SavedGame";
+		if (this.gc.multiplayerMode)
 		{
-			return 0;
+			text = "SavedGameHost";
 		}
-		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		if (!this.gc.xboxVersion)
 		{
-			return this.DepleteContinue2(true, null);
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" })))
+			{
+				this.DepleteContinue2(true, null);
+			}
+			else
+			{
+				this.DepleteContinue2(false, null);
+			}
 		}
-		return this.DepleteContinue2(false, null);
 	}
 
-	public int DepleteContinue2(bool foundFile, object mySaveObject)
+	public void DepleteContinue2(bool foundFile, object mySaveObject)
 	{
 		if (foundFile)
 		{
+			string text = "SavedGame";
+			if (this.gc.multiplayerMode)
+			{
+				text = "SavedGameHost";
+			}
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			SaveGameData saveGameData;
 			if (this.gc.switchVersion)
 			{
@@ -457,15 +607,20 @@ public class SaveGame : MonoBehaviour
 			}
 			else
 			{
+				string text2 = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments)
+				{
+					text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+				FileStream fileStream = File.Open(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }), FileMode.Open);
 				saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
 				fileStream.Close();
 			}
 			saveGameData.continues--;
 			if (saveGameData.continues == 0)
 			{
-				this.Invalidate();
+				this.Invalidate(this.gc.multiplayerMode);
 			}
 			else if (this.gc.switchVersion)
 			{
@@ -473,15 +628,21 @@ public class SaveGame : MonoBehaviour
 			}
 			else if (!this.gc.xboxVersion)
 			{
+				string text3 = Application.persistentDataPath;
+				if (this.gc.usingMyDocuments)
+				{
+					text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				}
 				BinaryFormatter binaryFormatter2 = new BinaryFormatter();
-				FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+				FileStream fileStream2 = File.Create(string.Concat(new string[] { text3, "/CloudData/", saveSlotText, text, ".dat" }));
 				binaryFormatter2.Serialize(fileStream2, saveGameData);
 				fileStream2.Close();
 			}
-			return saveGameData.continues;
+			this.depletedContinue = true;
+			this.continuesAfterDepletion = saveGameData.continues;
+			return;
 		}
-		this.Invalidate();
-		return 0;
+		this.Invalidate(this.gc.multiplayerMode);
 	}
 
 	public void Save()
@@ -490,234 +651,306 @@ public class SaveGame : MonoBehaviour
 		{
 			return;
 		}
-		if (this.gc.serverPlayer)
+		if (!this.gc.serverPlayer)
 		{
-			try
+			if (this.gc.serverPlayer)
 			{
-				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				return;
+			}
+		}
+		try
+		{
+			string text = Application.persistentDataPath;
+			if (!this.gc.consoleVersion)
+			{
+				if (this.gc.usingMyDocuments)
 				{
-					DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}
-				if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+				if (!Directory.Exists(text + "/CloudData/"))
+				{
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/");
+				}
+				if (!Directory.Exists(text + "/CloudData/"))
 				{
 					Debug.LogError("Could not create directory");
+					return;
+				}
+			}
+			SaveGameData saveGameData = new SaveGameData();
+			saveGameData.randomSeedLetter = this.gc.sessionData.randomSeedLetter;
+			saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
+			try
+			{
+				if (this.gc.serverPlayer)
+				{
+					saveGameData.gameCode = this.gc.sessionData.gameCode;
 				}
 				else
 				{
-					SaveGameData saveGameData = new SaveGameData();
-					saveGameData.randomSeedLetter = this.gc.sessionData.randomSeedLetter;
-					saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
-					saveGameData.filled = this.gc.sessionData.filled;
-					saveGameData.agentName = this.gc.sessionData.agentName;
-					saveGameData.agentOriginalName = this.gc.sessionData.agentOriginalName;
-					saveGameData.gender = this.gc.sessionData.gender;
-					saveGameData.firstName = this.gc.sessionData.firstName;
-					saveGameData.lastName = this.gc.sessionData.lastName;
-					saveGameData.health = this.gc.sessionData.health;
-					saveGameData.healthMax = this.gc.sessionData.healthMax;
-					saveGameData.ghost = this.gc.sessionData.ghost;
-					saveGameData.zombified = this.gc.sessionData.zombified;
-					saveGameData.loud = this.gc.sessionData.loud;
-					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
-					saveGameData.inhuman = this.gc.sessionData.inhuman;
-					saveGameData.enforcer = this.gc.sessionData.enforcer;
-					saveGameData.shirtless = this.gc.sessionData.shirtless;
-					saveGameData.pantsless = this.gc.sessionData.pantsless;
-					saveGameData.scary = this.gc.sessionData.scary;
-					saveGameData.confused = this.gc.sessionData.confused;
-					saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
-					saveGameData.hardToSeeFromDistance = this.gc.sessionData.hardToSeeFromDistance;
-					saveGameData.timeSinceLastTookDrugs = this.gc.sessionData.timeSinceLastTookDrugs;
-					saveGameData.enduranceStatDefault = this.gc.sessionData.enduranceStatDefault;
-					saveGameData.enduranceStatMod = this.gc.sessionData.enduranceStatMod;
-					saveGameData.speedMax = this.gc.sessionData.speedMax;
-					saveGameData.speedStatDefault = this.gc.sessionData.speedStatDefault;
-					saveGameData.speedStatMod = this.gc.sessionData.speedStatMod;
-					saveGameData.strength = this.gc.sessionData.strength;
-					saveGameData.strengthMax = this.gc.sessionData.strengthMax;
-					saveGameData.strengthStatDefault = this.gc.sessionData.strengthStatDefault;
-					saveGameData.strengthStatMod = this.gc.sessionData.strengthStatMod;
-					saveGameData.accuracyStatDefault = this.gc.sessionData.accuracyStatDefault;
-					saveGameData.accuracyStatMod = this.gc.sessionData.accuracyStatMod;
-					saveGameData.critChance = this.gc.sessionData.critChance;
-					saveGameData.employerNum = this.gc.sessionData.employerNum;
-					saveGameData.debtAmount = this.gc.sessionData.debtAmount;
-					saveGameData.deathMethod = this.gc.sessionData.deathMethod;
-					saveGameData.deathMethodItem = this.gc.sessionData.deathMethodItem;
-					saveGameData.deathMethodObject = this.gc.sessionData.deathMethodObject;
-					saveGameData.deathKiller = this.gc.sessionData.deathKiller;
-					saveGameData.modMeleeSkill = this.gc.sessionData.modMeleeSkill;
-					saveGameData.modGunSkill = this.gc.sessionData.modGunSkill;
-					saveGameData.modToughness = this.gc.sessionData.modToughness;
-					saveGameData.modVigilant = this.gc.sessionData.modVigilant;
-					saveGameData.statusEffectList = new List<StatusEffectLight>[30];
-					for (int i = 0; i < this.gc.sessionData.statusEffectList.Length; i++)
-					{
-						saveGameData.statusEffectList[i] = new List<StatusEffectLight>();
-						if (this.gc.sessionData.statusEffectList[i] != null)
-						{
-							for (int j = 0; j < this.gc.sessionData.statusEffectList[i].Count; j++)
-							{
-								StatusEffectLight statusEffectLight = this.GetStatusEffectLight(this.gc.sessionData.statusEffectList[i][j]);
-								saveGameData.statusEffectList[i].Add(statusEffectLight);
-							}
-						}
-					}
-					saveGameData.invItemList = new List<InvItemLight>[30];
-					for (int k = 0; k < this.gc.sessionData.invItemList.Length; k++)
-					{
-						saveGameData.invItemList[k] = new List<InvItemLight>();
-						if (this.gc.sessionData.invItemList[k] != null)
-						{
-							for (int l = 0; l < this.gc.sessionData.invItemList[k].Count; l++)
-							{
-								InvItemLight itemLight = this.GetItemLight(this.gc.sessionData.invItemList[k][l]);
-								saveGameData.invItemList[k].Add(itemLight);
-							}
-						}
-					}
-					saveGameData.traitList = this.gc.sessionData.traitList;
-					saveGameData.equippedWeapon = new InvItemLight[30];
-					saveGameData.equippedSpecialAbility = new InvItemLight[30];
-					saveGameData.equippedArmor = new InvItemLight[30];
-					saveGameData.equippedArmorHead = new InvItemLight[30];
-					saveGameData.defaultArmorHead = new InvItemLight[30];
-					for (int m = 0; m < saveGameData.equippedWeapon.Length; m++)
-					{
-						if (this.gc.sessionData.equippedWeapon[m] != null)
-						{
-							saveGameData.equippedWeapon[m] = this.GetItemLight(this.gc.sessionData.equippedWeapon[m]);
-						}
-						if (this.gc.sessionData.equippedSpecialAbility[m] != null)
-						{
-							saveGameData.equippedSpecialAbility[m] = this.GetItemLight(this.gc.sessionData.equippedSpecialAbility[m]);
-						}
-						if (this.gc.sessionData.equippedArmor[m] != null)
-						{
-							saveGameData.equippedArmor[m] = this.GetItemLight(this.gc.sessionData.equippedArmor[m]);
-						}
-						if (this.gc.sessionData.equippedArmorHead[m] != null)
-						{
-							saveGameData.equippedArmorHead[m] = this.GetItemLight(this.gc.sessionData.equippedArmorHead[m]);
-						}
-						if (this.gc.sessionData.defaultArmorHead[m] != null)
-						{
-							saveGameData.defaultArmorHead[m] = this.GetItemLight(this.gc.sessionData.defaultArmorHead[m]);
-						}
-					}
-					saveGameData.skillPoints = this.gc.sessionData.skillPoints;
-					saveGameData.skillLevel = this.gc.sessionData.skillLevel;
-					saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
-					saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
-					saveGameData.bigQuest = this.gc.sessionData.bigQuest;
-					saveGameData.bigQuestStatusGame = this.gc.sessionData.bigQuestStatusGame;
-					saveGameData.bigQuestStatusTheme = this.gc.sessionData.bigQuestStatusTheme;
-					saveGameData.bigQuestCountGame = this.gc.sessionData.bigQuestCountGame;
-					saveGameData.bigQuestCountTheme = this.gc.sessionData.bigQuestCountTheme;
-					saveGameData.gangbangersKilled = this.gc.sessionData.gangbangersKilled;
-					saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
-					saveGameData.skinColor = new Color32Light[30];
-					saveGameData.hairColor = new Color32Light[30];
-					saveGameData.facialHairColor = new Color32Light[30];
-					saveGameData.bodyColor = new Color32Light[30];
-					saveGameData.legsColor = new Color32Light[30];
-					saveGameData.eyesColor = new Color32Light[30];
-					for (int n = 0; n < saveGameData.skinColor.Length; n++)
-					{
-						saveGameData.skinColor[n] = this.GetColor32Light(this.gc.sessionData.skinColor[n]);
-						saveGameData.hairColor[n] = this.GetColor32Light(this.gc.sessionData.hairColor[n]);
-						saveGameData.facialHairColor[n] = this.GetColor32Light(this.gc.sessionData.facialHairColor[n]);
-						saveGameData.bodyColor[n] = this.GetColor32Light(this.gc.sessionData.bodyColor[n]);
-						saveGameData.legsColor[n] = this.GetColor32Light(this.gc.sessionData.legsColor[n]);
-						saveGameData.eyesColor[n] = this.GetColor32Light(this.gc.sessionData.eyesColor[n]);
-					}
-					saveGameData.skinColorName = this.gc.sessionData.skinColorName;
-					saveGameData.hairColorName = this.gc.sessionData.hairColorName;
-					saveGameData.facialHairColorName = this.gc.sessionData.facialHairColorName;
-					saveGameData.hairType = this.gc.sessionData.hairType;
-					saveGameData.facialHairType = this.gc.sessionData.facialHairType;
-					saveGameData.headPieceType = this.gc.sessionData.headPieceType;
-					saveGameData.canHaveFacialHair = this.gc.sessionData.canHaveFacialHair;
-					saveGameData.cantShowHairUnderHeadPiece = this.gc.sessionData.cantShowHairUnderHeadPiece;
-					saveGameData.customCharacterData = this.gc.sessionData.customCharacterData;
-					saveGameData.endStats = this.gc.sessionData.endStats;
-					saveGameData.syringesIdentified = this.gc.sessionData.syringesIdentified;
-					saveGameData.syringeReferences = this.gc.sessionData.syringeReferences;
-					saveGameData.syringeColorsAvailable = this.gc.sessionData.syringeColorsAvailable;
-					saveGameData.questItemsGiven = this.gc.sessionData.questItemsGiven;
-					saveGameData.loadoutsForMachine1 = this.gc.sessionDataBig.loadoutsForMachine1;
-					saveGameData.loadoutsForMachine2 = this.gc.sessionDataBig.loadoutsForMachine2;
-					saveGameData.loadoutsForMachine3 = this.gc.sessionDataBig.loadoutsForMachine3;
-					saveGameData.loadoutsForMachine4 = this.gc.sessionDataBig.loadoutsForMachine4;
-					saveGameData.characterStartingItems1 = this.gc.sessionDataBig.characterStartingItems1;
-					saveGameData.characterStartingItems2 = this.gc.sessionDataBig.characterStartingItems2;
-					saveGameData.characterStartingItems3 = this.gc.sessionDataBig.characterStartingItems3;
-					saveGameData.characterStartingItems4 = this.gc.sessionDataBig.characterStartingItems4;
-					saveGameData.usedChunks = this.gc.sessionData.usedChunks;
-					saveGameData.challenges = this.gc.sessionDataBig.challenges;
-					saveGameData.originalChallenges = this.gc.sessionDataBig.originalChallenges;
-					saveGameData.coopMode = this.gc.sessionDataBig.coopMode;
-					saveGameData.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
-					saveGameData.threePlayer = this.gc.sessionDataBig.threePlayer;
-					saveGameData.multiplayerMode = this.gc.sessionDataBig.multiplayerMode;
-					saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
-					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
-					saveGameData.levelTheme = this.gc.levelTheme;
-					saveGameData.continues = this.gc.sessionData.continues;
-					if (this.gc.switchVersion)
-					{
-						this.gc.switchSaveLoad.SaveGame(saveGameData);
-					}
-					else if (!this.gc.xboxVersion)
-					{
-						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-						if (!File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
-						{
-							File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
-						}
-						binaryFormatter.Serialize(fileStream, saveGameData);
-						fileStream.Close();
-						File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/SavedGame.dat", Application.persistentDataPath + "/CloudData/BackupSavedGame.dat");
-					}
+					saveGameData.gameCode = this.gc.playerAgent.objectMultExtraVars.gameCode;
 				}
 			}
 			catch
 			{
-				Debug.LogError("Couldn't save game data!");
 			}
+			saveGameData.filled = this.gc.sessionData.filled;
+			saveGameData.agentName = this.gc.sessionData.agentName;
+			saveGameData.agentOriginalName = this.gc.sessionData.agentOriginalName;
+			saveGameData.gender = this.gc.sessionData.gender;
+			saveGameData.firstName = this.gc.sessionData.firstName;
+			saveGameData.lastName = this.gc.sessionData.lastName;
+			saveGameData.health = this.gc.sessionData.health;
+			saveGameData.healthMax = this.gc.sessionData.healthMax;
+			saveGameData.ghost = this.gc.sessionData.ghost;
+			saveGameData.zombified = this.gc.sessionData.zombified;
+			saveGameData.loud = this.gc.sessionData.loud;
+			saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
+			saveGameData.inhuman = this.gc.sessionData.inhuman;
+			saveGameData.enforcer = this.gc.sessionData.enforcer;
+			saveGameData.shirtless = this.gc.sessionData.shirtless;
+			saveGameData.pantsless = this.gc.sessionData.pantsless;
+			saveGameData.scary = this.gc.sessionData.scary;
+			saveGameData.confused = this.gc.sessionData.confused;
+			saveGameData.upperCrusty = this.gc.sessionData.upperCrusty;
+			saveGameData.hardToSeeFromDistance = this.gc.sessionData.hardToSeeFromDistance;
+			saveGameData.timeSinceLastTookDrugs = this.gc.sessionData.timeSinceLastTookDrugs;
+			saveGameData.enduranceStatDefault = this.gc.sessionData.enduranceStatDefault;
+			saveGameData.enduranceStatMod = this.gc.sessionData.enduranceStatMod;
+			saveGameData.speedMax = this.gc.sessionData.speedMax;
+			saveGameData.speedStatDefault = this.gc.sessionData.speedStatDefault;
+			saveGameData.speedStatMod = this.gc.sessionData.speedStatMod;
+			saveGameData.strength = this.gc.sessionData.strength;
+			saveGameData.strengthMax = this.gc.sessionData.strengthMax;
+			saveGameData.strengthStatDefault = this.gc.sessionData.strengthStatDefault;
+			saveGameData.strengthStatMod = this.gc.sessionData.strengthStatMod;
+			saveGameData.accuracyStatDefault = this.gc.sessionData.accuracyStatDefault;
+			saveGameData.accuracyStatMod = this.gc.sessionData.accuracyStatMod;
+			saveGameData.critChance = this.gc.sessionData.critChance;
+			saveGameData.employerNum = this.gc.sessionData.employerNum;
+			saveGameData.debtAmount = this.gc.sessionData.debtAmount;
+			saveGameData.deathMethod = this.gc.sessionData.deathMethod;
+			saveGameData.deathMethodItem = this.gc.sessionData.deathMethodItem;
+			saveGameData.deathMethodObject = this.gc.sessionData.deathMethodObject;
+			saveGameData.deathKiller = this.gc.sessionData.deathKiller;
+			saveGameData.modMeleeSkill = this.gc.sessionData.modMeleeSkill;
+			saveGameData.modGunSkill = this.gc.sessionData.modGunSkill;
+			saveGameData.modToughness = this.gc.sessionData.modToughness;
+			saveGameData.modVigilant = this.gc.sessionData.modVigilant;
+			try
+			{
+				saveGameData.playerColor = this.gc.playerAgent.playerColor;
+			}
+			catch
+			{
+			}
+			Debug.LogError(string.Concat(new object[]
+			{
+				"SAAAVE ",
+				saveGameData.playerColor,
+				" - ",
+				this.gc.sessionData.agentName[saveGameData.playerColor]
+			}));
+			saveGameData.statusEffectList = new List<StatusEffectLight>[30];
+			for (int i = 0; i < this.gc.sessionData.statusEffectList.Length; i++)
+			{
+				saveGameData.statusEffectList[i] = new List<StatusEffectLight>();
+				if (this.gc.sessionData.statusEffectList[i] != null)
+				{
+					for (int j = 0; j < this.gc.sessionData.statusEffectList[i].Count; j++)
+					{
+						StatusEffectLight statusEffectLight = this.GetStatusEffectLight(this.gc.sessionData.statusEffectList[i][j]);
+						saveGameData.statusEffectList[i].Add(statusEffectLight);
+					}
+				}
+			}
+			saveGameData.invItemList = new List<InvItemLight>[30];
+			for (int k = 0; k < this.gc.sessionData.invItemList.Length; k++)
+			{
+				saveGameData.invItemList[k] = new List<InvItemLight>();
+				if (this.gc.sessionData.invItemList[k] != null)
+				{
+					for (int l = 0; l < this.gc.sessionData.invItemList[k].Count; l++)
+					{
+						InvItemLight invItemLight = this.GetItemLight(this.gc.sessionData.invItemList[k][l]);
+						if (!this.gc.serverPlayer && (invItemLight.questItem || invItemLight.invItemName == "Key" || invItemLight.invItemName == "KeyCard" || invItemLight.invItemName == "SafeCombination"))
+						{
+							invItemLight = new InvItemLight();
+						}
+						saveGameData.invItemList[k].Add(invItemLight);
+					}
+				}
+			}
+			saveGameData.traitList = this.gc.sessionData.traitList;
+			saveGameData.equippedWeapon = new InvItemLight[30];
+			saveGameData.equippedSpecialAbility = new InvItemLight[30];
+			saveGameData.equippedArmor = new InvItemLight[30];
+			saveGameData.equippedArmorHead = new InvItemLight[30];
+			saveGameData.defaultArmorHead = new InvItemLight[30];
+			for (int m = 0; m < saveGameData.equippedWeapon.Length; m++)
+			{
+				if (this.gc.sessionData.equippedWeapon[m] != null)
+				{
+					saveGameData.equippedWeapon[m] = this.GetItemLight(this.gc.sessionData.equippedWeapon[m]);
+				}
+				if (this.gc.sessionData.equippedSpecialAbility[m] != null)
+				{
+					saveGameData.equippedSpecialAbility[m] = this.GetItemLight(this.gc.sessionData.equippedSpecialAbility[m]);
+				}
+				if (this.gc.sessionData.equippedArmor[m] != null)
+				{
+					saveGameData.equippedArmor[m] = this.GetItemLight(this.gc.sessionData.equippedArmor[m]);
+				}
+				if (this.gc.sessionData.equippedArmorHead[m] != null)
+				{
+					saveGameData.equippedArmorHead[m] = this.GetItemLight(this.gc.sessionData.equippedArmorHead[m]);
+				}
+				if (this.gc.sessionData.defaultArmorHead[m] != null)
+				{
+					saveGameData.defaultArmorHead[m] = this.GetItemLight(this.gc.sessionData.defaultArmorHead[m]);
+				}
+			}
+			saveGameData.skillPoints = this.gc.sessionData.skillPoints;
+			saveGameData.skillLevel = this.gc.sessionData.skillLevel;
+			saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
+			saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
+			saveGameData.bigQuest = this.gc.sessionData.bigQuest;
+			saveGameData.bigQuestStatusGame = this.gc.sessionData.bigQuestStatusGame;
+			saveGameData.bigQuestStatusTheme = this.gc.sessionData.bigQuestStatusTheme;
+			saveGameData.bigQuestCountGame = this.gc.sessionData.bigQuestCountGame;
+			saveGameData.bigQuestCountTheme = this.gc.sessionData.bigQuestCountTheme;
+			saveGameData.gangbangersKilled = this.gc.sessionData.gangbangersKilled;
+			saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
+			saveGameData.skinColor = new Color32Light[30];
+			saveGameData.hairColor = new Color32Light[30];
+			saveGameData.facialHairColor = new Color32Light[30];
+			saveGameData.bodyColor = new Color32Light[30];
+			saveGameData.legsColor = new Color32Light[30];
+			saveGameData.eyesColor = new Color32Light[30];
+			for (int n = 0; n < saveGameData.skinColor.Length; n++)
+			{
+				saveGameData.skinColor[n] = this.GetColor32Light(this.gc.sessionData.skinColor[n]);
+				saveGameData.hairColor[n] = this.GetColor32Light(this.gc.sessionData.hairColor[n]);
+				saveGameData.facialHairColor[n] = this.GetColor32Light(this.gc.sessionData.facialHairColor[n]);
+				saveGameData.bodyColor[n] = this.GetColor32Light(this.gc.sessionData.bodyColor[n]);
+				saveGameData.legsColor[n] = this.GetColor32Light(this.gc.sessionData.legsColor[n]);
+				saveGameData.eyesColor[n] = this.GetColor32Light(this.gc.sessionData.eyesColor[n]);
+			}
+			saveGameData.skinColorName = this.gc.sessionData.skinColorName;
+			saveGameData.hairColorName = this.gc.sessionData.hairColorName;
+			saveGameData.facialHairColorName = this.gc.sessionData.facialHairColorName;
+			saveGameData.hairType = this.gc.sessionData.hairType;
+			saveGameData.facialHairType = this.gc.sessionData.facialHairType;
+			saveGameData.headPieceType = this.gc.sessionData.headPieceType;
+			saveGameData.canHaveFacialHair = this.gc.sessionData.canHaveFacialHair;
+			saveGameData.cantShowHairUnderHeadPiece = this.gc.sessionData.cantShowHairUnderHeadPiece;
+			saveGameData.customCharacterData = this.gc.sessionData.customCharacterData;
+			saveGameData.endStats = this.gc.sessionData.endStats;
+			saveGameData.syringesIdentified = this.gc.sessionData.syringesIdentified;
+			saveGameData.syringeReferences = this.gc.sessionData.syringeReferences;
+			saveGameData.syringeColorsAvailable = this.gc.sessionData.syringeColorsAvailable;
+			saveGameData.questItemsGiven = this.gc.sessionData.questItemsGiven;
+			saveGameData.loadoutsForMachine1 = this.gc.sessionDataBig.loadoutsForMachine1;
+			saveGameData.loadoutsForMachine2 = this.gc.sessionDataBig.loadoutsForMachine2;
+			saveGameData.loadoutsForMachine3 = this.gc.sessionDataBig.loadoutsForMachine3;
+			saveGameData.loadoutsForMachine4 = this.gc.sessionDataBig.loadoutsForMachine4;
+			saveGameData.characterStartingItems1 = this.gc.sessionDataBig.characterStartingItems1;
+			saveGameData.characterStartingItems2 = this.gc.sessionDataBig.characterStartingItems2;
+			saveGameData.characterStartingItems3 = this.gc.sessionDataBig.characterStartingItems3;
+			saveGameData.characterStartingItems4 = this.gc.sessionDataBig.characterStartingItems4;
+			saveGameData.usedChunks = this.gc.sessionData.usedChunks;
+			saveGameData.challenges = this.gc.sessionDataBig.challenges;
+			saveGameData.originalChallenges = this.gc.sessionDataBig.originalChallenges;
+			saveGameData.coopMode = this.gc.sessionDataBig.coopMode;
+			saveGameData.fourPlayerMode = this.gc.sessionDataBig.fourPlayerMode;
+			saveGameData.threePlayer = this.gc.sessionDataBig.threePlayer;
+			saveGameData.multiplayerMode = this.gc.sessionDataBig.multiplayerMode;
+			saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
+			saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+			saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
+			saveGameData.levelTheme = this.gc.levelTheme;
+			saveGameData.continues = this.gc.sessionData.continues;
+			string text2 = "SavedGame";
+			if (this.gc.multiplayerMode)
+			{
+				if (this.gc.serverPlayer)
+				{
+					text2 = "SavedGameHost";
+				}
+				else
+				{
+					text2 = "SavedGameClient";
+				}
+			}
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+			if (this.gc.switchVersion)
+			{
+				this.gc.switchSaveLoad.SaveGame(saveGameData);
+			}
+			else if (!this.gc.xboxVersion)
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
+				if (!File.Exists(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text2, ".dat" })))
+				{
+					File.Create(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text2, ".dat" }));
+				}
+				binaryFormatter.Serialize(fileStream, saveGameData);
+				fileStream.Close();
+				File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text2, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text2, ".dat" }));
+			}
+		}
+		catch
+		{
+			Debug.LogError("Couldn't save game data!");
 		}
 	}
 
-	public void Load(bool secondTry)
+	public void Load(bool secondTry, bool isMultiplayer)
 	{
 		this.gc = GameController.gameController;
-		string text = "/CloudData/SavedGame.dat";
+		string text = "SavedGame";
+		if (isMultiplayer)
+		{
+			text = "SavedGameHost";
+		}
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text2 = "/CloudData/" + saveSlotText + text + ".dat";
 		if (secondTry)
 		{
-			text = "/CloudData/BackupSavedGame.dat";
+			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, ".dat" });
 		}
 		if (!this.gc.xboxVersion)
 		{
-			if (File.Exists(Application.persistentDataPath + text))
+			string text3 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
 			{
-				this.Load2(secondTry, true, null);
+				text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(text3 + text2))
+			{
+				this.Load2(secondTry, true, null, isMultiplayer);
 			}
 			else
 			{
-				this.Load2(secondTry, false, null);
+				this.Load2(secondTry, false, null, isMultiplayer);
 			}
 		}
 	}
 
-	public void Load2(bool secondTry, bool foundFile, object mySaveObject)
+	public void Load2(bool secondTry, bool foundFile, object mySaveObject, bool isMultiplayer)
 	{
 		this.gc = GameController.gameController;
-		string text = "/CloudData/SavedGame.dat";
+		string text = "SavedGame";
+		if (isMultiplayer)
+		{
+			text = "SavedGameHost";
+		}
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text2 = "/CloudData/" + saveSlotText + text + ".dat";
 		if (secondTry)
 		{
-			text = "/CloudData/BackupSavedGame.dat";
+			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, ".dat" });
 		}
 		if (foundFile)
 		{
@@ -734,13 +967,25 @@ public class SaveGame : MonoBehaviour
 				}
 				else
 				{
+					string text3 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments)
+					{
+						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
+					FileStream fileStream = File.Open(text3 + text2, FileMode.Open);
 					saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
 				this.gc.sessionData.randomSeedLetter = saveGameData.randomSeedLetter;
 				this.gc.sessionData.randomSeedNum = saveGameData.randomSeedNum;
+				try
+				{
+					this.gc.sessionData.gameCode = saveGameData.gameCode;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.filled = saveGameData.filled;
 				this.gc.sessionData.agentName = saveGameData.agentName;
 				this.gc.sessionData.agentOriginalName = saveGameData.agentOriginalName;
@@ -791,6 +1036,22 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.modGunSkill = saveGameData.modGunSkill;
 				this.gc.sessionData.modToughness = saveGameData.modToughness;
 				this.gc.sessionData.modVigilant = saveGameData.modVigilant;
+				try
+				{
+					this.gc.loadedPlayerColor = saveGameData.playerColor;
+				}
+				catch
+				{
+				}
+				Debug.LogError(string.Concat(new object[]
+				{
+					"LOAD: ",
+					this.gc.multiplayerMode,
+					" - ",
+					saveGameData.playerColor,
+					" - ",
+					this.gc.sessionData.agentName[this.gc.loadedPlayerColor]
+				}));
 				for (int i = 0; i < saveGameData.statusEffectList.Length; i++)
 				{
 					this.gc.sessionData.statusEffectList[i] = new List<StatusEffect>();
@@ -919,6 +1180,12 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.usedChunks = saveGameData.usedChunks;
 				this.gc.sessionDataBig.challenges = saveGameData.challenges;
 				this.gc.sessionDataBig.originalChallenges = saveGameData.originalChallenges;
+				if (isMultiplayer)
+				{
+					this.gc.challenges = this.gc.sessionDataBig.challenges;
+					this.gc.originalChallenges = this.gc.sessionDataBig.originalChallenges;
+					this.gc.SetDailyRunText();
+				}
 				this.gc.sessionDataBig.coopMode = saveGameData.coopMode;
 				this.gc.sessionDataBig.fourPlayerMode = saveGameData.fourPlayerMode;
 				this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;
@@ -929,13 +1196,286 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.didCanalHoles = saveGameData.didCanalHoles;
 				this.gc.sessionData.levelTheme = saveGameData.levelTheme;
 				this.gc.sessionData.continues = saveGameData.continues;
+				this.loadedGame = true;
 			}
 			catch
 			{
 				if (!secondTry)
 				{
 					Debug.LogError("Failed to Load SavedGame.dat, Trying Backup");
-					this.Load(true);
+					this.Load(true, isMultiplayer);
+				}
+				else
+				{
+					Debug.LogError("Failed to Load Saved Game!");
+				}
+			}
+		}
+	}
+
+	public void LoadClient(bool secondTry)
+	{
+		Debug.LogError("LOADCLIENT");
+		this.gc = GameController.gameController;
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text = "/CloudData/" + saveSlotText + "SavedGameClient.dat";
+		if (secondTry)
+		{
+			text = "/BackupData/" + saveSlotText + "BackupSavedGameClient.dat";
+		}
+		if (!this.gc.xboxVersion)
+		{
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(text2 + text))
+			{
+				this.LoadClient2(secondTry, true, null);
+			}
+			else
+			{
+				this.LoadClient2(secondTry, false, null);
+			}
+		}
+	}
+
+	public void LoadClient2(bool secondTry, bool foundFile, object mySaveObject)
+	{
+		Debug.LogError("LOADCLIENT2 " + foundFile);
+		this.gc = GameController.gameController;
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text = "/CloudData/" + saveSlotText + "SavedGameClient.dat";
+		if (secondTry)
+		{
+			text = "/BackupData/" + saveSlotText + "BackupSavedGameClient.dat";
+		}
+		if (foundFile)
+		{
+			try
+			{
+				SaveGameData saveGameData = null;
+				if (this.gc.switchVersion)
+				{
+					saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+				}
+				else if (this.gc.xboxVersion)
+				{
+					saveGameData = (SaveGameData)mySaveObject;
+				}
+				else
+				{
+					string text2 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments)
+					{
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
+					saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
+				this.gc.loadedClientData = true;
+				if (saveGameData.gameCode != this.gc.playerAgent.objectMultExtraVars.gameCode)
+				{
+					this.gc.clientRestoringCharacter = false;
+					this.gc.clientRestoringCharacterFail = true;
+				}
+				else
+				{
+					this.gc.loadedPlayerColor = saveGameData.playerColor;
+					int playerColor = this.gc.playerAgent.playerColor;
+					int loadedPlayerColor = this.gc.loadedPlayerColor;
+					this.gc.sessionData.filled[playerColor] = saveGameData.filled[loadedPlayerColor];
+					this.gc.sessionData.agentName[playerColor] = saveGameData.agentName[loadedPlayerColor];
+					this.gc.sessionData.agentOriginalName[playerColor] = saveGameData.agentOriginalName[loadedPlayerColor];
+					this.gc.sessionData.gender[playerColor] = saveGameData.gender[loadedPlayerColor];
+					this.gc.sessionData.firstName[playerColor] = saveGameData.firstName[loadedPlayerColor];
+					this.gc.sessionData.lastName[playerColor] = saveGameData.lastName[loadedPlayerColor];
+					this.gc.sessionData.health[playerColor] = saveGameData.health[loadedPlayerColor];
+					this.gc.sessionData.healthMax[playerColor] = saveGameData.healthMax[loadedPlayerColor];
+					this.gc.sessionData.health[playerColor] = saveGameData.health[loadedPlayerColor];
+					this.gc.sessionData.ghost[playerColor] = saveGameData.ghost[loadedPlayerColor];
+					this.gc.sessionData.zombified[playerColor] = saveGameData.zombified[loadedPlayerColor];
+					this.gc.sessionData.loud[playerColor] = saveGameData.loud[loadedPlayerColor];
+					this.gc.sessionData.shapeShifter[playerColor] = saveGameData.shapeShifter[loadedPlayerColor];
+					this.gc.sessionData.inhuman[playerColor] = saveGameData.inhuman[loadedPlayerColor];
+					this.gc.sessionData.enforcer[playerColor] = saveGameData.enforcer[loadedPlayerColor];
+					this.gc.sessionData.shirtless[playerColor] = saveGameData.shirtless[loadedPlayerColor];
+					this.gc.sessionData.pantsless[playerColor] = saveGameData.pantsless[loadedPlayerColor];
+					this.gc.sessionData.scary[playerColor] = saveGameData.scary[loadedPlayerColor];
+					this.gc.sessionData.confused[playerColor] = saveGameData.confused[loadedPlayerColor];
+					try
+					{
+						this.gc.sessionData.upperCrusty[playerColor] = saveGameData.upperCrusty[loadedPlayerColor];
+					}
+					catch
+					{
+					}
+					this.gc.sessionData.hardToSeeFromDistance[playerColor] = saveGameData.hardToSeeFromDistance[loadedPlayerColor];
+					this.gc.sessionData.timeSinceLastTookDrugs[playerColor] = saveGameData.timeSinceLastTookDrugs[loadedPlayerColor];
+					this.gc.sessionData.enduranceStatDefault[playerColor] = saveGameData.enduranceStatDefault[loadedPlayerColor];
+					this.gc.sessionData.enduranceStatMod[playerColor] = saveGameData.enduranceStatMod[loadedPlayerColor];
+					this.gc.sessionData.speedMax[playerColor] = saveGameData.speedMax[loadedPlayerColor];
+					this.gc.sessionData.speedStatDefault[playerColor] = saveGameData.speedStatDefault[loadedPlayerColor];
+					this.gc.sessionData.speedStatMod[playerColor] = saveGameData.speedStatMod[loadedPlayerColor];
+					this.gc.sessionData.strength[playerColor] = saveGameData.strength[loadedPlayerColor];
+					this.gc.sessionData.strengthMax[playerColor] = saveGameData.strengthMax[loadedPlayerColor];
+					this.gc.sessionData.strengthStatDefault[playerColor] = saveGameData.strengthStatDefault[loadedPlayerColor];
+					this.gc.sessionData.strengthStatMod[playerColor] = saveGameData.strengthStatMod[loadedPlayerColor];
+					this.gc.sessionData.accuracyStatDefault[playerColor] = saveGameData.accuracyStatDefault[loadedPlayerColor];
+					this.gc.sessionData.accuracyStatMod[playerColor] = saveGameData.accuracyStatMod[loadedPlayerColor];
+					this.gc.sessionData.critChance[playerColor] = saveGameData.critChance[loadedPlayerColor];
+					this.gc.sessionData.employerNum[playerColor] = saveGameData.employerNum[loadedPlayerColor];
+					this.gc.sessionData.debtAmount[playerColor] = saveGameData.debtAmount[loadedPlayerColor];
+					this.gc.sessionData.deathMethod[playerColor] = saveGameData.deathMethod[loadedPlayerColor];
+					this.gc.sessionData.deathMethodItem[playerColor] = saveGameData.deathMethodItem[loadedPlayerColor];
+					this.gc.sessionData.deathMethodObject[playerColor] = saveGameData.deathMethodObject[loadedPlayerColor];
+					this.gc.sessionData.deathKiller[playerColor] = saveGameData.deathKiller[loadedPlayerColor];
+					this.gc.sessionData.modMeleeSkill[playerColor] = saveGameData.modMeleeSkill[loadedPlayerColor];
+					this.gc.sessionData.modGunSkill[playerColor] = saveGameData.modGunSkill[loadedPlayerColor];
+					this.gc.sessionData.modToughness[playerColor] = saveGameData.modToughness[loadedPlayerColor];
+					this.gc.sessionData.modVigilant[playerColor] = saveGameData.modVigilant[loadedPlayerColor];
+					Debug.LogError(string.Concat(new object[]
+					{
+						"LOAD: ",
+						this.gc.multiplayerMode,
+						" - ",
+						saveGameData.playerColor,
+						" - ",
+						this.gc.sessionData.agentName[this.gc.loadedPlayerColor]
+					}));
+					this.gc.sessionData.statusEffectList[playerColor] = new List<StatusEffect>();
+					if (saveGameData.statusEffectList[loadedPlayerColor] != null)
+					{
+						for (int i = 0; i < saveGameData.statusEffectList[loadedPlayerColor].Count; i++)
+						{
+							StatusEffect statusEffect = this.GetStatusEffect(saveGameData.statusEffectList[loadedPlayerColor][i]);
+							this.gc.sessionData.statusEffectList[playerColor].Add(statusEffect);
+						}
+					}
+					this.gc.sessionData.invItemList[playerColor] = new List<InvItem>();
+					if (saveGameData.invItemList[loadedPlayerColor] != null)
+					{
+						for (int j = 0; j < saveGameData.invItemList[loadedPlayerColor].Count; j++)
+						{
+							InvItem item = this.GetItem(saveGameData.invItemList[loadedPlayerColor][j]);
+							this.gc.sessionData.invItemList[playerColor].Add(item);
+						}
+					}
+					this.gc.sessionData.traitList[playerColor] = new List<Trait>();
+					if (saveGameData.traitList[loadedPlayerColor] != null)
+					{
+						for (int k = 0; k < saveGameData.traitList[loadedPlayerColor].Count; k++)
+						{
+							Trait trait = saveGameData.traitList[loadedPlayerColor][k];
+							this.gc.sessionData.traitList[playerColor].Add(trait);
+						}
+					}
+					this.gc.sessionData.equippedWeapon[playerColor] = new InvItem();
+					this.gc.sessionData.equippedSpecialAbility[playerColor] = new InvItem();
+					this.gc.sessionData.equippedArmor[playerColor] = new InvItem();
+					this.gc.sessionData.equippedArmorHead[playerColor] = new InvItem();
+					this.gc.sessionData.defaultArmorHead[playerColor] = new InvItem();
+					if (saveGameData.equippedWeapon[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.equippedWeapon[playerColor] = this.GetItem(saveGameData.equippedWeapon[loadedPlayerColor]);
+					}
+					if (saveGameData.equippedSpecialAbility[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.equippedSpecialAbility[playerColor] = this.GetItem(saveGameData.equippedSpecialAbility[loadedPlayerColor]);
+					}
+					if (saveGameData.equippedArmor[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.equippedArmor[playerColor] = this.GetItem(saveGameData.equippedArmor[loadedPlayerColor]);
+					}
+					if (saveGameData.equippedArmorHead[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.equippedArmorHead[playerColor] = this.GetItem(saveGameData.equippedArmorHead[loadedPlayerColor]);
+					}
+					if (saveGameData.defaultArmorHead[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.defaultArmorHead[playerColor] = this.GetItem(saveGameData.defaultArmorHead[loadedPlayerColor]);
+					}
+					this.gc.sessionData.skillPoints[playerColor] = saveGameData.skillPoints[loadedPlayerColor];
+					this.gc.sessionData.skillLevel[playerColor] = saveGameData.skillLevel[loadedPlayerColor];
+					this.gc.sessionData.drankAlcoholicBeverages[playerColor] = saveGameData.drankAlcoholicBeverages[loadedPlayerColor];
+					this.gc.sessionData.usedOnlyFists[playerColor] = saveGameData.usedOnlyFists[loadedPlayerColor];
+					this.gc.sessionData.bigQuest[playerColor] = saveGameData.bigQuest[loadedPlayerColor];
+					this.gc.sessionData.bigQuestStatusGame[playerColor] = saveGameData.bigQuestStatusGame[loadedPlayerColor];
+					this.gc.sessionData.bigQuestStatusTheme[playerColor] = saveGameData.bigQuestStatusTheme[loadedPlayerColor];
+					this.gc.sessionData.bigQuestCountGame[playerColor] = saveGameData.bigQuestCountGame[loadedPlayerColor];
+					this.gc.sessionData.bigQuestCountTheme[playerColor] = saveGameData.bigQuestCountTheme[loadedPlayerColor];
+					this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
+					this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
+					this.gc.sessionData.skinColor[playerColor] = default(Color32);
+					this.gc.sessionData.hairColor[playerColor] = default(Color32);
+					this.gc.sessionData.facialHairColor[playerColor] = default(Color32);
+					this.gc.sessionData.bodyColor[playerColor] = default(Color32);
+					this.gc.sessionData.legsColor[playerColor] = default(Color32);
+					this.gc.sessionData.eyesColor[playerColor] = default(Color32);
+					if (saveGameData.skinColor[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.skinColor[playerColor] = this.GetColor32(saveGameData.skinColor[loadedPlayerColor]);
+					}
+					if (saveGameData.hairColor[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.hairColor[playerColor] = this.GetColor32(saveGameData.hairColor[loadedPlayerColor]);
+					}
+					if (saveGameData.facialHairColor[playerColor] != null)
+					{
+						this.gc.sessionData.facialHairColor[playerColor] = this.GetColor32(saveGameData.facialHairColor[loadedPlayerColor]);
+					}
+					if (saveGameData.bodyColor[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.bodyColor[playerColor] = this.GetColor32(saveGameData.bodyColor[loadedPlayerColor]);
+					}
+					if (saveGameData.legsColor[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.legsColor[playerColor] = this.GetColor32(saveGameData.legsColor[loadedPlayerColor]);
+					}
+					if (saveGameData.eyesColor[loadedPlayerColor] != null)
+					{
+						this.gc.sessionData.eyesColor[playerColor] = this.GetColor32(saveGameData.eyesColor[loadedPlayerColor]);
+					}
+					this.gc.sessionData.skinColorName[playerColor] = saveGameData.skinColorName[loadedPlayerColor];
+					this.gc.sessionData.hairColorName[playerColor] = saveGameData.hairColorName[loadedPlayerColor];
+					this.gc.sessionData.facialHairColorName[playerColor] = saveGameData.facialHairColorName[loadedPlayerColor];
+					this.gc.sessionData.hairType[playerColor] = saveGameData.hairType[loadedPlayerColor];
+					this.gc.sessionData.facialHairType[playerColor] = saveGameData.facialHairType[loadedPlayerColor];
+					this.gc.sessionData.headPieceType[playerColor] = saveGameData.headPieceType[loadedPlayerColor];
+					this.gc.sessionData.canHaveFacialHair[playerColor] = saveGameData.canHaveFacialHair[loadedPlayerColor];
+					this.gc.sessionData.cantShowHairUnderHeadPiece[playerColor] = saveGameData.cantShowHairUnderHeadPiece[loadedPlayerColor];
+					this.gc.sessionData.customCharacterData[playerColor] = saveGameData.customCharacterData[loadedPlayerColor];
+					this.gc.sessionData.endStats[playerColor] = saveGameData.endStats[loadedPlayerColor];
+					this.gc.sessionData.syringesIdentified = saveGameData.syringesIdentified;
+					this.gc.sessionData.syringeReferences = saveGameData.syringeReferences;
+					this.gc.sessionData.syringeColorsAvailable = saveGameData.syringeColorsAvailable;
+					this.gc.sessionData.questItemsGiven = saveGameData.questItemsGiven;
+					try
+					{
+						this.gc.sessionDataBig.loadoutsForMachine1 = saveGameData.loadoutsForMachine1;
+						this.gc.sessionDataBig.loadoutsForMachine2 = saveGameData.loadoutsForMachine2;
+						this.gc.sessionDataBig.loadoutsForMachine3 = saveGameData.loadoutsForMachine3;
+						this.gc.sessionDataBig.loadoutsForMachine4 = saveGameData.loadoutsForMachine4;
+						this.gc.sessionDataBig.characterStartingItems1 = saveGameData.characterStartingItems1;
+						this.gc.sessionDataBig.characterStartingItems2 = saveGameData.characterStartingItems2;
+						this.gc.sessionDataBig.characterStartingItems3 = saveGameData.characterStartingItems3;
+						this.gc.sessionDataBig.characterStartingItems4 = saveGameData.characterStartingItems4;
+					}
+					catch
+					{
+					}
+					this.loadedGame = true;
+				}
+			}
+			catch
+			{
+				if (!secondTry)
+				{
+					Debug.LogError("Failed to Load SavedGameClient.dat, Trying Backup");
+					this.LoadClient(true);
 				}
 				else
 				{

@@ -803,9 +803,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map55 == null)
+			if (Door.<>f__switch$map56 == null)
 			{
-				Door.<>f__switch$map55 = new Dictionary<string, int>(11)
+				Door.<>f__switch$map56 = new Dictionary<string, int>(11)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -821,7 +821,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map55.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map56.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -2078,7 +2078,7 @@ public class Door : ObjectReal
 			{
 				this.fire.OnTriggerEnter2D(agent.agentCollider);
 			}
-			else if (!agent.bouncy && agent.pathing > 0)
+			else if (!agent.bouncy && (agent.pathing > 0 || agent.inCombat))
 			{
 				if ((agent.isPlayer == 0 || agent.outOfControl) && this.doorCooldown <= 0f && !this.open && !this.locked)
 				{

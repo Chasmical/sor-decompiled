@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using Google2u;
 using Steamworks;
 using UnityEngine;
@@ -118,6 +119,8 @@ public class GameController : MonoBehaviour
 	public bool allChunks;
 
 	public bool activePooling;
+
+	public bool usingMyDocuments;
 
 	public MainGUI mainGUIPrefab;
 
@@ -246,6 +249,14 @@ public class GameController : MonoBehaviour
 	public bool tutorialSeeDoctor;
 
 	public bool clientControlling;
+
+	public int loadedPlayerColor;
+
+	public bool clientRestoringCharacter;
+
+	public bool clientRestoringCharacterFail;
+
+	public bool loadedClientData;
 
 	public Agent playerAgent;
 
@@ -829,6 +840,7 @@ public class GameController : MonoBehaviour
 			this.player1Joy = false;
 			this.startInHomeBase = false;
 		}
+		this.SetCursorLocked(false);
 		if (this.switchVersion)
 		{
 			this.consoleVersion = true;
@@ -991,6 +1003,104 @@ public class GameController : MonoBehaviour
 		this.ChangeFontProtip();
 		if (!this.sessionDataBig.loaded && !this.debugMode)
 		{
+			if (this.usingMyDocuments && !this.consoleVersion)
+			{
+				string persistentDataPath = Application.persistentDataPath;
+				string folderPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+				if (!Directory.Exists(folderPath + "/Streets of Rogue/"))
+				{
+					Directory.CreateDirectory(folderPath + "/Streets of Rogue/");
+				}
+				if (!Directory.Exists(folderPath + "/Streets of Rogue/CloudData/"))
+				{
+					if (Directory.Exists(persistentDataPath) && File.Exists(persistentDataPath + "/TechSettings.dat"))
+					{
+						try
+						{
+							File.Copy(persistentDataPath + "/TechSettings.dat", folderPath + "/Streets of Rogue/TechSettings.dat");
+						}
+						catch
+						{
+						}
+					}
+					Directory.CreateDirectory(folderPath + "/Streets of Rogue/CloudData/");
+					if (Directory.Exists(persistentDataPath + "/CloudData/"))
+					{
+						if (File.Exists(persistentDataPath + "/CloudData/GameSettings.dat"))
+						{
+							try
+							{
+								File.Copy(persistentDataPath + "/CloudData/GameSettings.dat", folderPath + "/Streets of Rogue/CloudData/GameSettings.dat");
+							}
+							catch
+							{
+							}
+						}
+						if (File.Exists(persistentDataPath + "/CloudData/GameUnlocks.dat"))
+						{
+							try
+							{
+								File.Copy(persistentDataPath + "/CloudData/GameUnlocks.dat", folderPath + "/Streets of Rogue/CloudData/GameUnlocks.dat");
+							}
+							catch
+							{
+							}
+						}
+						if (File.Exists(persistentDataPath + "/CloudData/SavedGame.dat"))
+						{
+							try
+							{
+								File.Copy(persistentDataPath + "/CloudData/SavedGame.dat", folderPath + "/Streets of Rogue/CloudData/SavedGame.dat");
+							}
+							catch
+							{
+							}
+						}
+					}
+					if (Directory.Exists(folderPath + "/Streets of Rogue/Characters/"))
+					{
+						DirectoryInfo directoryInfo = new DirectoryInfo(folderPath + "/Streets of Rogue/Characters/");
+						DirectoryInfo[] directories = directoryInfo.GetDirectories();
+						for (int j = 0; j < directories.Length; j++)
+						{
+							if (File.Exists(string.Concat(new string[]
+							{
+								folderPath,
+								"/Streets of Rogue/Characters/",
+								directories[j].Name,
+								"/",
+								directories[j].Name,
+								".dat"
+							})))
+							{
+								try
+								{
+									File.Copy(string.Concat(new string[]
+									{
+										folderPath,
+										"/Streets of Rogue/Characters/",
+										directories[j].Name,
+										"/",
+										directories[j].Name,
+										".dat"
+									}), folderPath + "/Streets of Rogue/Characters/" + directories[j].Name + ".dat");
+								}
+								catch
+								{
+								}
+							}
+						}
+					}
+				}
+				if (!Directory.Exists(folderPath + "/Streets of Rogue/BackupData/"))
+				{
+					Directory.CreateDirectory(folderPath + "/Streets of Rogue/BackupData/");
+				}
+				if (!Directory.Exists(folderPath + "/Streets of Rogue/Characters/"))
+				{
+					Directory.CreateDirectory(folderPath + "/Streets of Rogue/Characters/");
+				}
+			}
 			this.saveLoad.SetBuildsToBeCleared();
 			this.unlocks.SetBuildsToBeCleared();
 			this.saveLoad.LoadTechSettings(false);
@@ -1006,30 +1116,15 @@ public class GameController : MonoBehaviour
 
 	private IEnumerator Awake2()
 	{
-		if ((this.xboxVersion || this.switchVersion || this.ps4Version) && !this.debugMode)
+		if (!this.sessionDataBig.loaded && !this.debugMode)
 		{
-			bool doneWaiting = true;
-			if (this.waitingForSaveLoad)
-			{
-				doneWaiting = false;
-			}
-			while (!doneWaiting)
+			while (!this.saveLoad.loadedSettings || !this.saveLoad.loadedTechSettings)
 			{
 				yield return null;
-				if (!this.waitingForSaveLoad)
-				{
-					doneWaiting = true;
-				}
-				if (doneWaiting)
-				{
-					yield return null;
-					if (this.waitingForSaveLoad)
-					{
-						doneWaiting = false;
-					}
-				}
 			}
 		}
+		this.saveLoad.loadedSettings = false;
+		this.saveLoad.loadedTechSettings = false;
 		this.Awake3();
 		yield break;
 	}
@@ -1147,6 +1242,9 @@ public class GameController : MonoBehaviour
 			this.playerControl.RealStart();
 			base.StartCoroutine(this.playerControl.analogNEWSUpdate(0));
 			base.StartCoroutine(this.NewStuff2());
+			this.saveGame.IsValid(false, false);
+			this.saveGame.IsValid(true, false);
+			this.saveGame.IsValid(true, true);
 		}
 		Debug.Log("GC Network Manager Setup");
 		if (NetworkManagerExtra.networkManagerExtra == null)
@@ -1306,6 +1404,10 @@ public class GameController : MonoBehaviour
 	private IEnumerator NewStuff2()
 	{
 		yield return null;
+		while (this.menuGUI.offlineSaveValid == 0 || this.menuGUI.onlineHostSaveValid == 0 || this.menuGUI.onlineClientSaveValid == 0)
+		{
+			yield return null;
+		}
 		this.menuGUI.OpenMainMenu();
 		yield break;
 	}
@@ -1395,29 +1497,13 @@ public class GameController : MonoBehaviour
 			{
 				this.menuGUI.SetResolution(640, 480, false);
 			}
-			if ((this.xboxVersion || this.switchVersion || this.ps4Version) && !this.debugMode)
+			if (this.doLoadUnlockData && !this.debugMode)
 			{
-				bool doneWaiting = true;
-				if (this.waitingForSaveLoad)
-				{
-					doneWaiting = false;
-				}
-				while (!doneWaiting)
+				while (!this.unlocks.loadedUnlockData)
 				{
 					yield return null;
-					if (!this.waitingForSaveLoad)
-					{
-						doneWaiting = true;
-					}
-					if (doneWaiting)
-					{
-						yield return null;
-						if (this.waitingForSaveLoad)
-						{
-							doneWaiting = false;
-						}
-					}
 				}
+				this.unlocks.loadedUnlockData = false;
 			}
 			yield return new WaitForSeconds(0.1f);
 			Debug.Log("WaitForRealStart 2");
@@ -1542,6 +1628,11 @@ public class GameController : MonoBehaviour
 		this.proTip.IncreaseLoadAmount();
 		if (playerNum == 1)
 		{
+			if (this.sessionDataBig.nextLevelType != string.Empty)
+			{
+				this.levelType = this.sessionDataBig.nextLevelType;
+				this.sessionDataBig.nextLevelType = string.Empty;
+			}
 			this.RealAwake();
 			this.AwakenObjects();
 		}
@@ -1860,22 +1951,26 @@ public class GameController : MonoBehaviour
 			{
 				this.playerAgent2.healthBar.agent = this.playerAgent2;
 				this.playerAgent2.healthBar.RealAwakeB();
+				this.playerAgent2.healthBar.RealStartB();
 				this.playerAgent2.skillBar.agent = this.playerAgent2;
 				this.playerAgent2.skillBar.RealAwakeB();
 				if (this.fourPlayerMode)
 				{
 					this.playerAgent3.healthBar.agent = this.playerAgent3;
 					this.playerAgent3.healthBar.RealAwakeB();
+					this.playerAgent3.healthBar.RealStartB();
 					this.playerAgent3.skillBar.agent = this.playerAgent3;
 					this.playerAgent3.skillBar.RealAwakeB();
 					this.playerAgent4.healthBar.agent = this.playerAgent4;
 					this.playerAgent4.healthBar.RealAwakeB();
+					this.playerAgent4.healthBar.RealStartB();
 					this.playerAgent4.skillBar.agent = this.playerAgent4;
 					this.playerAgent4.skillBar.RealAwakeB();
 				}
 			}
 			this.playerAgent.healthBar.agent = this.playerAgent;
 			this.playerAgent.healthBar.RealAwakeB();
+			this.playerAgent.healthBar.RealStartB();
 			this.playerAgent.skillBar.agent = this.playerAgent;
 			this.playerAgent.skillBar.RealAwakeB();
 			if (this.coopMode)
@@ -2623,7 +2718,7 @@ public class GameController : MonoBehaviour
 				for (int i = 0; i < this.sessionDataBig.challenges.Count; i++)
 				{
 					Text mutatorList = this.menuGUI.mutatorList;
-					mutatorList.text = mutatorList.text + this.nameDB.GetName(this.challenges[i], "Unlock") + "\n";
+					mutatorList.text = mutatorList.text + this.nameDB.GetName(this.sessionDataBig.challenges[i], "Unlock") + "\n";
 				}
 				Text mutatorList2 = this.menuGUI.mutatorList;
 				mutatorList2.text += "\n";
@@ -2654,6 +2749,8 @@ public class GameController : MonoBehaviour
 			this.unlocks.LoadInitialUnlocks();
 			this.unlocks.UnlockEverything();
 		}
+		this.mainGUI.characterSelectScript = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>();
+		this.mainGUI.characterSelectScript.LoadCharacters();
 	}
 
 	public void SpawnDummyAndBackupAgents()
@@ -3336,6 +3433,21 @@ public class GameController : MonoBehaviour
 		if (!this.consoleVersion)
 		{
 			Cursor.visible = isVisible;
+		}
+	}
+
+	public void SetCursorLocked(bool isLocked)
+	{
+		if (!this.consoleVersion)
+		{
+			if (isLocked)
+			{
+				Cursor.lockState = CursorLockMode.Confined;
+			}
+			else
+			{
+				Cursor.lockState = CursorLockMode.None;
+			}
 		}
 	}
 

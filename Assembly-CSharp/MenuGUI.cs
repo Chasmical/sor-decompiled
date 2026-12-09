@@ -169,6 +169,8 @@ public class MenuGUI : MonoBehaviour
 
 	public Text mutatorList;
 
+	public CanvasGroup blackScreenCanvasGroup;
+
 	public Transform mainInstructionText;
 
 	public Text mainInstructionText1;
@@ -242,6 +244,12 @@ public class MenuGUI : MonoBehaviour
 	protected Callback<GamepadTextInputDismissed_t> gamepadTextInputDismissed;
 
 	private bool devCheat;
+
+	public int offlineSaveValid;
+
+	public int onlineHostSaveValid;
+
+	public int onlineClientSaveValid;
 
 	private bool forNow;
 
@@ -337,6 +345,10 @@ public class MenuGUI : MonoBehaviour
 
 	public int SFXVol = 100;
 
+	public int startingSaveSlotSetting;
+
+	public int saveSlotSetting;
+
 	public bool stoppedModifyingTwitchField;
 
 	public bool changingKey;
@@ -419,6 +431,7 @@ public class MenuGUI : MonoBehaviour
 		this.screenBlocker = this.controlSetupOld.transform.Find("ScreenBlocker").gameObject;
 		this.characterSelect = base.transform.Find("CharacterSelect").gameObject;
 		this.blackScreen = base.transform.Find("BlackScreen").gameObject;
+		this.blackScreenCanvasGroup = this.blackScreen.GetComponent<CanvasGroup>();
 		this.feedbackFormGo = base.transform.Find("Feedback").gameObject;
 		this.feedbackForm = base.transform.Find("Feedback").GetComponent<FeedbackForm>();
 		if (!this.gc.demoMode)
@@ -840,7 +853,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			base.transform.Find("GameLogo").transform.Find("LogoSprite").gameObject.SetActive(false);
 			base.transform.Find("GameLogo").transform.Find("LogoChinese").gameObject.SetActive(true);
-			this.gc.mainGUI.transform.Find("AnimatedLogo").GetComponent<Image>().sprite = Resources.Load<Sprite>("LogoChinese");
+			this.gc.mainGUI.transform.Find("AnimatedLogo").GetComponent<Image>().sprite = this.gc.mainGUI.transform.Find("AnimatedLogo").GetComponent<AnimatedLogo>().logoChinese;
 		}
 	}
 
@@ -1184,22 +1197,19 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.titleScreen)
 		{
-			if ((!this.gc.saveGame.IsValid() || this.gc.freeVersion) && !this.gc.demoMode)
+			if ((this.offlineSaveValid == 1 || this.gc.freeVersion) && !this.gc.demoMode)
 			{
 				this.resumeGame.GetComponent<Button>().interactable = false;
 				Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
 				this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 0.5f);
 			}
-			else if (this.gc.saveGame.isValidMultiplayerCheck)
-			{
-				this.canResumeSavedMultGame = true;
-				this.resumeGame.GetComponent<Button>().interactable = false;
-				Color color2 = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
-				this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color2.r, color2.g, color2.b, 0.5f);
-			}
 			else
 			{
 				this.canResumeSavedGame = true;
+			}
+			if (this.onlineHostSaveValid == 2)
+			{
+				this.canResumeSavedMultGame = true;
 			}
 			this.gc.sessionDataBig.ClearLoadouts();
 		}
@@ -1209,8 +1219,14 @@ public class MenuGUI : MonoBehaviour
 			if (this.gc.levelType == "HomeBase" || !this.gc.serverPlayer)
 			{
 				this.startNewGame.GetComponent<Button>().interactable = false;
+				Color color2 = this.startNewGame.transform.Find("Text").GetComponent<Text>().color;
+				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color2.r, color2.g, color2.b, 0.5f);
+			}
+			else
+			{
+				this.startNewGame.GetComponent<Button>().interactable = true;
 				Color color3 = this.startNewGame.transform.Find("Text").GetComponent<Text>().color;
-				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 0.5f);
+				this.startNewGame.transform.Find("Text").GetComponent<Text>().color = new Color(color3.r, color3.g, color3.b, 1f);
 			}
 		}
 		if (!this.gc.multiplayerMode)
@@ -1246,6 +1262,7 @@ public class MenuGUI : MonoBehaviour
 				this.curSelected = base.transform.Find("ResumeGame").GetComponent<Selectable>();
 			}
 		}
+		this.resumeGame.GetComponent<MenuButtonHelper>().SetupText();
 		this.startNewGame.GetComponent<MenuButtonHelper>().SetupText();
 		this.SetInstructionText();
 		this.gc.proTip.SetProTipEscText();
@@ -1397,6 +1414,23 @@ public class MenuGUI : MonoBehaviour
 					this.OpenMultiplayerLAN();
 				}
 				this.notificationType = "Kicked";
+				this.OpenNotification();
+			}
+			else if (this.gc.sessionDataBig.quitToMainMenuReason == "Banned")
+			{
+				if (this.gc.sessionDataBig.multGameType == "Internet")
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerJoin();
+				}
+				else
+				{
+					this.OpenGameStartMenu();
+					this.OpenMultiplayerMenu();
+					this.OpenMultiplayerLAN();
+				}
+				this.notificationType = "Banned";
 				this.OpenNotification();
 			}
 			else if (this.gc.sessionDataBig.quitToMainMenuReason == "WrongVersion")
@@ -2124,7 +2158,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.levelSettingHost = "ResumeGame";
+			this.levelSettingHost = "ResumeSavedGame";
 		}
 		this.SetLevelTextHost();
 		if (this.gc.freeVersion)
@@ -2588,7 +2622,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.levelSettingLAN = "ResumeGame";
+			this.levelSettingLAN = "ResumeSavedGame";
 		}
 		this.SetLevelTextLAN();
 		if (this.gc.freeVersion)
@@ -2950,20 +2984,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (this.gc.chineseVersion)
 			{
-				this.curNumChoices = 18f;
+				this.curNumChoices = 19f;
 			}
 			else
 			{
-				this.curNumChoices = 19f;
+				this.curNumChoices = 20f;
 			}
 		}
 		else if (this.gc.chineseVersion)
 		{
-			this.curNumChoices = 19f;
+			this.curNumChoices = 20f;
 		}
 		else
 		{
-			this.curNumChoices = 20f;
+			this.curNumChoices = 21f;
 		}
 		this.settingsGameplayContent.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, this.curNumChoices * 80f);
 		this.curScrollBar = this.settingsGameplay.transform.Find("Scrollbar").GetComponent<Scrollbar>();
@@ -2985,6 +3019,9 @@ public class MenuGUI : MonoBehaviour
 		this.SetSlowMotionCinematicText();
 		this.SetShowPlayerIdentifierText();
 		this.SetTimerOnText();
+		this.saveSlotSetting = this.gc.sessionDataBig.saveSlot;
+		this.startingSaveSlotSetting = this.saveSlotSetting;
+		this.SetSaveSlotText();
 	}
 
 	public void CloseSettingsGameplay()
@@ -3018,6 +3055,11 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 		this.instructionText = this.settings.transform.Find("InstructionText").GetComponent<Text>();
+		if (this.saveSlotSetting != this.startingSaveSlotSetting)
+		{
+			this.yesNoType = "SaveSlotWarning";
+			this.OpenYesNoScreen();
+		}
 	}
 
 	public void ResetDefaultsGameplay()
@@ -3609,7 +3651,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 		}
-		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo")
+		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameClient")
 		{
 			this.curSelected = this.previousCurSelected;
 		}
@@ -3617,9 +3659,13 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = this.previousCurSelected;
 		}
-		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo")
+		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo" || this.yesNoType == "QuitToMainMenuTutorial" || this.yesNoType == "QuitToMainMenuClient")
 		{
 			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "SkipTutorialPrompt")
+		{
+			this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 		}
 		else if (this.yesNoType == "RestartDemo")
 		{
@@ -3685,6 +3731,10 @@ public class MenuGUI : MonoBehaviour
 		else if (this.yesNoType == "DeleteSaveDataWarning2")
 		{
 			this.curSelected = this.settingsGameplayContent.transform.Find("DeleteSaveDataButton").GetComponent<Selectable>();
+		}
+		else if (this.yesNoType == "SaveSlotWarning")
+		{
+			this.curSelected = this.settingsContent.transform.Find("GameplayButton").GetComponent<Selectable>();
 		}
 		this.yesNoType = string.Empty;
 	}
@@ -4069,9 +4119,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		else
 		{
-			this.genericJustClosed = true;
-			base.StartCoroutine(this.GenericJustClosed());
-			this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
+			base.StartCoroutine(this.JustCreatedTechSettingsReload());
 		}
 	}
 
@@ -4490,6 +4538,14 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.yesNoType = "QuitToMainMenuDemo";
 			}
+			else if (this.gc.levelType == "Tutorial")
+			{
+				this.yesNoType = "QuitToMainMenuTutorial";
+			}
+			else if (!this.gc.serverPlayer)
+			{
+				this.yesNoType = "QuitToMainMenuClient";
+			}
 			else
 			{
 				this.yesNoType = "QuitToMainMenu";
@@ -4629,12 +4685,8 @@ public class MenuGUI : MonoBehaviour
 				this.gc.sessionDataBig.finishedTutorial = true;
 				this.gc.unlocks.SaveUnlockData();
 			}
-			this.CloseMainMenu();
-			if (this.gc.playerAgent.controllerType == "Keyboard")
-			{
-				this.gc.SetCursorVisible(true);
-			}
-			this.gc.loadLevel.RestartGame(0);
+			this.yesNoType = "SkipTutorialPrompt";
+			this.OpenYesNoScreen();
 		}
 		else if (this.gc.cinematic)
 		{
@@ -4681,6 +4733,10 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.yesNoType = "QuitGameDemo";
 			}
+			else if (!this.gc.serverPlayer)
+			{
+				this.yesNoType = "QuitGameClient";
+			}
 			else
 			{
 				this.yesNoType = "QuitGame";
@@ -4725,18 +4781,9 @@ public class MenuGUI : MonoBehaviour
 		this.PressedStartHostMatch();
 	}
 
-	public void ResumeMultGameSetup()
-	{
-		this.gc.sessionDataBig.restoringGame = true;
-		this.gc.saveGame.Load(false);
-		this.gc.sessionDataBig.nextLevelType = "Normal";
-		this.gc.sessionData.gotData = true;
-		this.gc.loadLevel.IncreaseLevel();
-	}
-
 	public void PressedStartHostMatch()
 	{
-		if (this.levelSettingHost == "ResumeGame")
+		if (this.levelSettingHost == "ResumeSavedGame")
 		{
 			this.resumingMultGame = true;
 		}
@@ -4798,17 +4845,34 @@ public class MenuGUI : MonoBehaviour
 			this.resumingMultGame = false;
 			return;
 		}
+		base.StartCoroutine(this.PressedStartHostMatch2(text2, text, text3));
+	}
+
+	private IEnumerator PressedStartHostMatch2(string myHostPlayerName, string myHostName, string myHostPassword)
+	{
 		if (this.resumingMultGame)
 		{
-			this.ResumeMultGameSetup();
+			this.gc.sessionDataBig.restoringGame = true;
+			this.gc.saveGame.Load(false, true);
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+			this.gc.sessionDataBig.generatingFloorText = string.Empty;
+			while (!this.gc.saveGame.loadedGame)
+			{
+				yield return null;
+			}
+			this.gc.saveGame.loadedGame = false;
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
+			this.gc.sessionDataBig.nextLevelType = "Normal";
+			this.gc.sessionData.gotData = true;
+			this.gc.loadLevel.IncreaseLevel();
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
-			text2 = SteamFriends.GetPersonaName();
+			myHostPlayerName = SteamFriends.GetPersonaName();
 		}
-		this.gc.sessionDataBig.multPlayerName = text2;
+		this.gc.sessionDataBig.multPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multGameType = "Internet";
-		if (text3 != string.Empty && text3 != null)
+		if (myHostPassword != string.Empty && myHostPassword != null)
 		{
 			this.gc.sessionDataBig.passwordProtection = true;
 		}
@@ -4818,29 +4882,29 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (!this.gc.sessionDataBig.usingSteam)
 		{
-			string text4 = text;
-			text = string.Concat(new string[]
+			string text = myHostName;
+			myHostName = string.Concat(new string[]
 			{
-				text4,
+				text,
 				"^",
-				text2,
+				myHostPlayerName,
 				"^",
 				this.gc.version,
 				"^",
-				text3,
+				myHostPassword,
 				"^"
 			});
 		}
 		this.gc.sessionDataBig.multInternetLevelSetting = this.levelSettingHost;
-		if (text.Contains("Game "))
+		if (myHostName.Contains("Game "))
 		{
 			this.gc.sessionDataBig.multGameTitle = string.Empty;
 		}
 		else
 		{
-			this.gc.sessionDataBig.multGameTitle = text;
+			this.gc.sessionDataBig.multGameTitle = myHostName;
 		}
-		this.gc.sessionDataBig.multPassword = text3;
+		this.gc.sessionDataBig.multPassword = myHostPassword;
 		this.gc.sessionDataBig.multPlayerLimit = this.playerLimitSetting;
 		this.gc.saveLoad.SaveSettings();
 		this.currentConnectingType = "Host";
@@ -4856,12 +4920,13 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
-			this.gc.networkManagerExtra.CreateMatchSteam(text, text2, this.playerLimitSetting, text3);
+			this.gc.networkManagerExtra.CreateMatchSteam(myHostName, myHostPlayerName, this.playerLimitSetting, myHostPassword);
 		}
 		else
 		{
-			this.gc.networkManagerExtra.CreateMatch(text, this.playerLimitSetting, text3);
+			this.gc.networkManagerExtra.CreateMatch(myHostName, this.playerLimitSetting, myHostPassword);
 		}
+		yield break;
 	}
 
 	public void PressedResumeLANHostButton()
@@ -4872,7 +4937,7 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedStartLANHostButton()
 	{
-		if (this.levelSettingLAN == "ResumeGame")
+		if (this.levelSettingLAN == "ResumeSavedGame")
 		{
 			this.resumingMultGame = true;
 		}
@@ -4902,20 +4967,38 @@ public class MenuGUI : MonoBehaviour
 			this.resumingMultGame = false;
 			return;
 		}
+		base.StartCoroutine(this.PressedStartLANHostButton2(text, text2));
+	}
+
+	private IEnumerator PressedStartLANHostButton2(string myHostPlayerName, string myHostPort)
+	{
 		if (this.resumingMultGame)
 		{
-			this.ResumeMultGameSetup();
+			this.gc.sessionDataBig.restoringGame = true;
+			this.gc.saveGame.Load(false, true);
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+			this.gc.sessionDataBig.generatingFloorText = string.Empty;
+			while (!this.gc.saveGame.loadedGame)
+			{
+				yield return null;
+			}
+			this.gc.saveGame.loadedGame = false;
+			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
+			this.gc.sessionDataBig.nextLevelType = "Normal";
+			this.gc.sessionData.gotData = true;
+			this.gc.loadLevel.IncreaseLevel();
 		}
-		this.gc.sessionDataBig.multPlayerName = text;
+		this.gc.sessionDataBig.multPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multGameType = "LAN";
 		this.gc.sessionDataBig.passwordProtection = true;
-		this.gc.networkManagerExtra.networkPort = int.Parse(text2);
-		this.gc.sessionDataBig.multLANPlayerName = text;
+		this.gc.networkManagerExtra.networkPort = int.Parse(myHostPort);
+		this.gc.sessionDataBig.multLANPlayerName = myHostPlayerName;
 		this.gc.sessionDataBig.multLANLevelSetting = this.levelSettingLAN;
-		this.gc.sessionDataBig.multHostPort = text2;
+		this.gc.sessionDataBig.multHostPort = myHostPort;
 		this.gc.saveLoad.SaveSettings();
 		this.BeginLANHostMatch();
 		this.gc.networkManagerExtra.StartHost();
+		yield break;
 	}
 
 	public IEnumerator CheckForHostStarted()
@@ -4977,16 +5060,19 @@ public class MenuGUI : MonoBehaviour
 		Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
 		this.resumeGame.transform.Find("Text").GetComponent<Text>().color = new Color(color.r, color.g, color.b, 1f);
 		this.resumeGame.SetActive(true);
-		this.gc.sessionData.ClearData();
-		this.gc.sessionData.ClearNPCData();
-		this.gc.sessionData.gotData = false;
-		this.gc.sessionData.usedChunks.Clear();
+		if (!this.gc.sessionDataBig.restoringGame)
+		{
+			this.gc.sessionData.ClearData();
+			this.gc.sessionData.ClearNPCData();
+			this.gc.sessionData.gotData = false;
+			this.gc.sessionData.usedChunks.Clear();
+		}
 		if (!this.gc.sessionDataBig.restoringGame)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_1: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 1;
-			this.gc.saveGame.Invalidate();
+			this.gc.saveGame.Invalidate(true);
 		}
 		this.gc.sessionDataBig.startedGame = true;
 		this.gc.SetControllersAndLighting();
@@ -5026,12 +5112,15 @@ public class MenuGUI : MonoBehaviour
 		}
 		this.gc.sessionDataBig.coopMode = this.coopMode;
 		this.gc.sessionDataBig.fourPlayerMode = this.fourPlayerMode;
-		this.gc.sessionDataBig.newCharacter = string.Empty;
-		this.gc.sessionDataBig.newCharacter2 = string.Empty;
-		this.gc.sessionDataBig.customData1 = null;
-		this.gc.sessionDataBig.customData2 = null;
-		this.gc.sessionDataBig.customData3 = null;
-		this.gc.sessionDataBig.customData4 = null;
+		if (!this.gc.sessionDataBig.restoringGame)
+		{
+			this.gc.sessionDataBig.newCharacter = string.Empty;
+			this.gc.sessionDataBig.newCharacter2 = string.Empty;
+			this.gc.sessionDataBig.customData1 = null;
+			this.gc.sessionDataBig.customData2 = null;
+			this.gc.sessionDataBig.customData3 = null;
+			this.gc.sessionDataBig.customData4 = null;
+		}
 		for (int i = 0; i < this.gc.networkManagerExtra.nextCharacter.Count; i++)
 		{
 			this.gc.networkManagerExtra.nextCharacter[i] = string.Empty;
@@ -5311,6 +5400,16 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionData.ClearNPCData();
 		this.gc.sessionData.gotData = false;
 		this.gc.sessionData.usedChunks.Clear();
+		this.gc.clientRestoringCharacter = false;
+		if (this.onlineClientSaveValid == 2)
+		{
+			this.gc.clientRestoringCharacter = true;
+		}
+		else
+		{
+			this.gc.saveGame.CreateSavedGameClient();
+		}
+		Debug.LogError("CLIENT RESTORING: " + this.gc.clientRestoringCharacter);
 		this.gc.sessionDataBig.curLevel = 1;
 		Debug.Log("CURLEVEL_3: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 1;
@@ -5873,10 +5972,10 @@ public class MenuGUI : MonoBehaviour
 				}
 				else
 				{
-					this.levelSettingHost = "ResumeGame";
+					this.levelSettingHost = "ResumeSavedGame";
 				}
 			}
-			else if (this.levelSettingHost == "ResumeGame")
+			else if (this.levelSettingHost == "ResumeSavedGame")
 			{
 				this.levelSettingHost = "NewGame";
 			}
@@ -5897,7 +5996,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				else
 				{
-					this.levelSettingHost = "ResumeGame";
+					this.levelSettingHost = "ResumeSavedGame";
 				}
 			}
 			else if (this.levelSettingHost == "HomeBase")
@@ -5939,7 +6038,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.levelSettingHost = "Floor4";
 			}
-			else if (this.levelSettingHost == "ResumeGame")
+			else if (this.levelSettingHost == "ResumeSavedGame")
 			{
 				this.levelSettingHost = "HomeBase";
 			}
@@ -6014,10 +6113,10 @@ public class MenuGUI : MonoBehaviour
 				}
 				else
 				{
-					this.levelSettingLAN = "ResumeGame";
+					this.levelSettingLAN = "ResumeSavedGame";
 				}
 			}
-			else if (this.levelSettingLAN == "ResumeGame")
+			else if (this.levelSettingLAN == "ResumeSavedGame")
 			{
 				this.levelSettingLAN = "NewGame";
 			}
@@ -6038,7 +6137,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				else
 				{
-					this.levelSettingLAN = "ResumeGame";
+					this.levelSettingLAN = "ResumeSavedGame";
 				}
 			}
 			else if (this.levelSettingLAN == "HomeBase")
@@ -6080,7 +6179,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.levelSettingLAN = "Floor4";
 			}
-			else if (this.levelSettingLAN == "ResumeGame")
+			else if (this.levelSettingLAN == "ResumeSavedGame")
 			{
 				this.levelSettingLAN = "HomeBase";
 			}
@@ -6968,6 +7067,56 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.slowMotionCinematic = true;
 		}
 		this.SetSlowMotionCinematicText();
+	}
+
+	public void SetSaveSlotText()
+	{
+		Text component = this.settingsGameplayContent.transform.Find("ChangeSaveSlotButton").transform.Find("Text2").GetComponent<Text>();
+		component.text = string.Empty + this.saveSlotSetting;
+	}
+
+	public void PressedIncreaseSaveSlot()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.titleScreen)
+		{
+			if (this.saveSlotSetting < 5)
+			{
+				this.saveSlotSetting++;
+			}
+			else
+			{
+				this.saveSlotSetting = 1;
+			}
+			this.SetSaveSlotText();
+		}
+		else
+		{
+			this.notificationType = "SaveSlotCantChange";
+			this.OpenNotification();
+		}
+	}
+
+	public void PressedDecreaseSaveSlot()
+	{
+		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
+		if (this.titleScreen)
+		{
+			if (this.saveSlotSetting > 1)
+			{
+				this.saveSlotSetting--;
+			}
+			else
+			{
+				this.saveSlotSetting = 5;
+			}
+			this.SetSaveSlotText();
+		}
+		else
+		{
+			this.notificationType = "SaveSlotCantChange";
+			this.OpenNotification();
+		}
 	}
 
 	public void SetShowPlayerIdentifierText()
@@ -8866,11 +9015,18 @@ public class MenuGUI : MonoBehaviour
 			ReInput.userDataStore.Save();
 			this.gc.saveLoad.SaveSettings();
 			this.gc.saveLoad.SaveTechSettings();
-			if (this.gc.sessionDataBig.finishedTutorial && this.gc.levelType != "HomeBase")
+			if (this.gc.sessionDataBig.finishedTutorial && this.gc.levelType != "HomeBase" && !this.firstStartup)
 			{
 				base.StartCoroutine(this.ChangeControllerTypeReload());
 			}
 		}
+	}
+
+	private IEnumerator JustCreatedTechSettingsReload()
+	{
+		yield return null;
+		this.gc.loadLevel.QuitToMainMenu(string.Empty);
+		yield break;
 	}
 
 	private IEnumerator ChangeControllerTypeReload()
@@ -9012,6 +9168,7 @@ public class MenuGUI : MonoBehaviour
 				this.gc.sessionDataBig.startedGame = true;
 				this.gc.sessionDataBig.nextLevelType = "HomeBase";
 				base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().alpha = 1f;
+				base.transform.Find("BlackScreen").GetComponent<CanvasGroup>().blocksRaycasts = true;
 				if (this.gc.sessionData != null)
 				{
 					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
@@ -9085,13 +9242,14 @@ public class MenuGUI : MonoBehaviour
 				}
 				this.gc.sessionDataBig.player2Controller = "Gamepad";
 				this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
+				this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
 				if (this.gc.sessionData != null)
 				{
 					global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
 				}
 				this.gc.sessionDataBig.generatingFloorText = string.Empty;
 				this.gc.sessionDataBig.ResetCharacterLooks();
-				this.gc.saveGame.Invalidate();
+				this.gc.saveGame.Invalidate(false);
 				if (NetworkManagerExtra.networkManagerExtra != null)
 				{
 					global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
@@ -9116,19 +9274,43 @@ public class MenuGUI : MonoBehaviour
 	public void RestoreGame()
 	{
 		this.gc.sessionDataBig.restoringGame = true;
-		this.gc.saveGame.Load(false);
+		this.gc.saveGame.Load(false, false);
+		this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
+		this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
+		this.gc.sessionDataBig.generatingFloorText = string.Empty;
+		base.StartCoroutine(this.RestoreGame2());
+	}
+
+	private IEnumerator RestoreGame2()
+	{
+		while (!this.gc.saveGame.loadedGame)
+		{
+			yield return null;
+		}
+		this.gc.saveGame.loadedGame = false;
 		this.gc.sessionDataBig.nextLevelType = "Normal";
 		this.gc.sessionData.gotData = true;
 		this.gc.loadLevel.IncreaseLevel();
 		this.gc.sessionDataBig.startedGame = true;
-		this.blackScreen.GetComponent<CanvasGroup>().alpha = 1f;
-		this.gc.sessionDataBig.generatingFloorText = string.Empty;
 		if (NetworkManagerExtra.networkManagerExtra != null)
 		{
 			global::UnityEngine.Object.Destroy(NetworkManagerExtra.networkManagerExtra.gameObject);
 			NetworkManagerExtra.networkManagerExtra = null;
 		}
 		this.gc.StartCoroutine(this.gc.mainGUI.transform.Find("ProTip").GetComponent<ProTip>().SetProTipLevelEnd());
+		yield break;
+	}
+
+	private IEnumerator QuitGame()
+	{
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer && (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameClient"))
+		{
+			this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
+			this.gc.saveGame.Save();
+			yield return null;
+		}
+		Application.Quit();
+		yield break;
 	}
 
 	public void PressedDeleteSaveData()
@@ -9335,9 +9517,9 @@ public class MenuGUI : MonoBehaviour
 			this.endedGame = true;
 			this.gc.playerAgent.Suicide();
 		}
-		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameNoSave")
+		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameDemo" || this.yesNoType == "QuitGameNoSave" || this.yesNoType == "QuitGameClient")
 		{
-			Application.Quit();
+			base.StartCoroutine(this.QuitGame());
 		}
 		else if (this.yesNoType == "RestartDemo")
 		{
@@ -9374,9 +9556,18 @@ public class MenuGUI : MonoBehaviour
 			this.CloseYesNoScreen();
 			this.CloseMainMenu();
 		}
-		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo")
+		else if (this.yesNoType == "QuitToMainMenu" || this.yesNoType == "QuitToMainMenuDemo" || this.yesNoType == "QuitToMainMenuTutorial" || this.yesNoType == "QuitToMainMenuClient")
 		{
 			this.gc.loadLevel.QuitToMainMenu();
+		}
+		else if (this.yesNoType == "SkipTutorialPrompt")
+		{
+			this.CloseMainMenu();
+			if (this.gc.playerAgent.controllerType == "Keyboard")
+			{
+				this.gc.SetCursorVisible(true);
+			}
+			this.gc.loadLevel.RestartGame(0);
 		}
 		else if (this.yesNoType == "ControllerTypeWarning")
 		{
@@ -9421,6 +9612,20 @@ public class MenuGUI : MonoBehaviour
 		else if (this.yesNoType == "DeleteSaveDataWarning2")
 		{
 			this.gc.unlocks.DeleteUnlockData();
+		}
+		else if (this.yesNoType == "SaveSlotWarning")
+		{
+			this.gc.sessionDataBig.saveSlot = this.saveSlotSetting;
+			if (!this.gc.debugMode)
+			{
+				this.gc.saveLoad.SaveTechSettings();
+			}
+			this.gc.unlocks.ResetStaticVars();
+			this.gc.sessionDataBig.loaded = false;
+			SessionDataBig.sessionDataBig = null;
+			global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
+			global::UnityEngine.Object.Destroy(this.gc.sessionData.gameObject);
+			this.gc.loadLevel.QuitToMainMenu(string.Empty);
 		}
 	}
 
@@ -9536,6 +9741,11 @@ public class MenuGUI : MonoBehaviour
 		Application.OpenURL("http://streetsofrogue.com/sordownloadsbeta.html");
 	}
 
+	public void PressedTempNotificationButton()
+	{
+		Application.OpenURL("https://steamcommunity.com/app/512900/discussions/0/1696046342852778210/");
+	}
+
 	public void GamepadNavigation()
 	{
 		if (this.feedbackFormGo.activeSelf || this.accessingVirtualKeyboard)
@@ -9615,7 +9825,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		if (this.gc.playerAgent.controllerType == "Gamepad" || flag)
 		{
-			if (!this.screenBlocker.activeSelf && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed && !this.genericJustClosed)
+			if (!this.screenBlocker.activeSelf && !this.controlMapper.isOpen && !this.controlMapper2.isOpen && !this.controlMapperJustClosed && !this.genericJustClosed && !this.blackScreenCanvasGroup.blocksRaycasts)
 			{
 				int num = 0;
 				if (this.gc.mainGUI.openedCharacterCreation)
@@ -10223,6 +10433,10 @@ public class MenuGUI : MonoBehaviour
 			text2 = "Gameplay";
 			break;
 		case "SlowMotionCinematic1PButton":
+			text = "ChangeSaveSlotButton";
+			text2 = "Gameplay";
+			break;
+		case "ChangeSaveSlotButton":
 			text = "DeleteSaveDataButton";
 			text2 = "Gameplay";
 			break;
@@ -11218,8 +11432,12 @@ public class MenuGUI : MonoBehaviour
 			text = "SlowMotionMenus1PButton";
 			text2 = "Gameplay";
 			break;
-		case "DeleteSaveDataButton":
+		case "ChangeSaveSlotButton":
 			text = "SlowMotionCinematic1PButton";
+			text2 = "Gameplay";
+			break;
+		case "DeleteSaveDataButton":
+			text = "ChangeSaveSlotButton";
 			text2 = "Gameplay";
 			break;
 		case "ResetDefaultsButtonGameplay":
@@ -11815,6 +12033,9 @@ public class MenuGUI : MonoBehaviour
 		case "SlowMotionCinematic1PButton":
 			this.PressedIncreaseSlowMotionCinematic();
 			break;
+		case "ChangeSaveSlotButton":
+			this.PressedDecreaseSaveSlot();
+			break;
 		case "NoButton":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			if (this.gc.mainGUI.openedCharacterCreation)
@@ -12076,6 +12297,9 @@ public class MenuGUI : MonoBehaviour
 			break;
 		case "SlowMotionCinematic1PButton":
 			this.PressedIncreaseSlowMotionCinematic();
+			break;
+		case "ChangeSaveSlotButton":
+			this.PressedIncreaseSaveSlot();
 			break;
 		case "YesButton":
 			this.curSelected.GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;

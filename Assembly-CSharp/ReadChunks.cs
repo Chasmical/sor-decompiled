@@ -292,18 +292,23 @@ public class ReadChunks : MonoBehaviour
 	public void SaveChunk(Chunk myChunk, ChunkData data)
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+		}
 		Debug.LogError(string.Concat(new object[]
 		{
 			"HERE1 ",
-			Application.persistentDataPath,
+			text,
 			"/Chunks/ - ",
 			this.gc.serverPlayer
 		}));
-		if (!Directory.Exists(Application.persistentDataPath + "/Chunks/"))
+		if (!Directory.Exists(text + "/Chunks/"))
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/Chunks/");
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Chunks/");
 		}
-		if (!Directory.Exists(Application.persistentDataPath + "/Chunks/"))
+		if (!Directory.Exists(text + "/Chunks/"))
 		{
 			Debug.LogError("Could not create directory");
 			return;
@@ -317,25 +322,30 @@ public class ReadChunks : MonoBehaviour
 			if (!this.gc.xboxVersion)
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/Chunks/Temp.dat");
-				if (!File.Exists(Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat"))
+				FileStream fileStream = File.Create(text + "/Chunks/Temp.dat");
+				if (!File.Exists(text + "/Chunks/" + myChunk.name + ".dat"))
 				{
-					File.Create(Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat");
+					File.Create(text + "/Chunks/" + myChunk.name + ".dat");
 				}
 				binaryFormatter.Serialize(fileStream, data);
 				fileStream.Close();
-				File.Replace(Application.persistentDataPath + "/Chunks/Temp.dat", Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat", Application.persistentDataPath + "/Chunks/Backup" + myChunk.name + ".dat");
+				File.Replace(text + "/Chunks/Temp.dat", text + "/Chunks/" + myChunk.name + ".dat", text + "/Chunks/Backup" + myChunk.name + ".dat");
 			}
 		}
 	}
 
 	public void LoadAllChunks()
 	{
-		if (!Directory.Exists(Application.persistentDataPath + "/Chunks/"))
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments)
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/Chunks/");
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 		}
-		DirectoryInfo directoryInfo2 = new DirectoryInfo(Application.persistentDataPath + "/Chunks/");
+		if (!Directory.Exists(text + "/Chunks/"))
+		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Chunks/");
+		}
+		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Chunks/");
 		FileInfo[] files = directoryInfo2.GetFiles();
 		foreach (FileInfo fileInfo in files)
 		{
@@ -347,11 +357,16 @@ public class ReadChunks : MonoBehaviour
 	public void LoadChunk(bool secondTry, string myFileName)
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+		}
 		if (secondTry)
 		{
 			myFileName = "Backup" + myFileName;
 		}
-		if (File.Exists(Application.persistentDataPath + "/Chunks/" + myFileName + ".dat"))
+		if (File.Exists(text + "/Chunks/" + myFileName + ".dat"))
 		{
 			try
 			{
@@ -359,7 +374,7 @@ public class ReadChunks : MonoBehaviour
 				if (!this.gc.switchVersion)
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + "/Chunks/" + myFileName + ".dat", FileMode.Open);
+					FileStream fileStream = File.Open(text + "/Chunks/" + myFileName + ".dat", FileMode.Open);
 					chunkData = (ChunkData)binaryFormatter.Deserialize(fileStream);
 					Debug.LogError(chunkData.chunkName);
 					fileStream.Close();

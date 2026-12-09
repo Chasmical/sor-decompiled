@@ -26,4 +26,6 @@ public class TechSettingsSaveData
 	public ControllerScheme player2Gamepad;
 
 	public string currentVersion;
+
+	public int saveSlot;
 }

@@ -140,6 +140,14 @@ public class CharacterSelect : MonoBehaviour
 
 	public bool unlockedNewCharacters;
 
+	public bool[] characterLoaded;
+
+	public bool[] attemptedCharacterLoad;
+
+	public bool allSlotsLoaded;
+
+	public bool didSetupCharacters2;
+
 	private bool removingCustomCharacter;
 
 	public float pauseCountdown;
@@ -195,6 +203,8 @@ public class CharacterSelect : MonoBehaviour
 		this.unlockedInFreeVersion.Add("Businessman");
 		this.unlockedInFreeVersion.Add("Werewolf");
 		this.canvas = base.GetComponent<Canvas>();
+		this.characterLoaded = new bool[8];
+		this.attemptedCharacterLoad = new bool[8];
 	}
 
 	private void Start()
@@ -225,6 +235,56 @@ public class CharacterSelect : MonoBehaviour
 		{
 			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
 		}
+	}
+
+	public void LoadCharacters()
+	{
+		base.StartCoroutine(this.LoadCharacters2());
+	}
+
+	private IEnumerator LoadCharacters2()
+	{
+		yield return null;
+		CharacterCreation characterCreationScript = GameObject.Find("CharacterCreation").GetComponent<CharacterCreation>();
+		for (int i = 40; i < 48; i++)
+		{
+			if (this.gc.sessionDataBig.customCharacterSlots[i - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[i - 40] != null)
+			{
+				if (this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[i - 40].characterName != null)
+				{
+					this.characterLoaded[i - 40] = false;
+					this.attemptedCharacterLoad[i - 40] = true;
+				}
+				else
+				{
+					characterCreationScript.LoadCharacterLight(i - 40, false);
+				}
+			}
+			else
+			{
+				this.characterLoaded[i - 40] = false;
+				this.attemptedCharacterLoad[i - 40] = true;
+			}
+		}
+		bool slotsLoaded = false;
+		do
+		{
+			slotsLoaded = true;
+			for (int j = 0; j < 8; j++)
+			{
+				if (!this.attemptedCharacterLoad[j])
+				{
+					slotsLoaded = false;
+				}
+			}
+			if (!slotsLoaded)
+			{
+				yield return null;
+			}
+		}
+		while (!slotsLoaded);
+		this.allSlotsLoaded = true;
+		yield break;
 	}
 
 	public void SetupCharacters()
@@ -288,7 +348,7 @@ public class CharacterSelect : MonoBehaviour
 				bool flag = false;
 				if (this.gc.sessionDataBig.customCharacterSlots[l - 40] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[l - 40] != null)
 				{
-					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.gc.mainGUI.characterCreationScript.LoadCharacterLight(l - 40, false);
+					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.characterLoaded[l - 40];
 					if (flag2)
 					{
 						this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
@@ -317,6 +377,7 @@ public class CharacterSelect : MonoBehaviour
 				this.slotAgent[l].gameObject.SetActive(false);
 			}
 		}
+		this.didSetupCharacters2 = true;
 	}
 
 	public void SelectInitialAgent()
@@ -2638,7 +2699,7 @@ public class CharacterSelect : MonoBehaviour
 		{
 			Debug.Log("UNACCEPTED");
 			this.choiceAccepted[playerNum] = false;
-			if (doAnnounce)
+			if (doAnnounce && !this.gc.levelTransitioning)
 			{
 				this.gc.audioHandler.PlayMust(this.agent, "HideInterface");
 				if (sendChatAnnouncement)
@@ -2827,6 +2888,11 @@ public class CharacterSelect : MonoBehaviour
 				base.transform.Find("BlackBackground").gameObject.SetActive(false);
 				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
 				this.gc.loadLevel.SetupMore5();
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.sessionData.Store(this.gc.playerAgent.playerColor, null, false);
+					this.gc.saveGame.Save();
+				}
 			}
 			bool flag = false;
 			if (this.gc.sessionDataBig.mustSelectCharacter)
@@ -2838,7 +2904,6 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (flag)
 				{
-					this.gc.mustDoSceneChange = true;
 				}
 				if (this.gc.sessionDataBig.elevatorLevel != -1)
 				{

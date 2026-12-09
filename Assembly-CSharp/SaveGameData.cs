@@ -10,6 +10,8 @@ public class SaveGameData
 
 	public int randomSeedNum;
 
+	public string gameCode;
+
 	public bool[] filled;
 
 	public string[] agentName;
@@ -95,6 +97,8 @@ public class SaveGameData
 	public int[] modToughness;
 
 	public int[] modVigilant;
+
+	public int playerColor;
 
 	public List<StatusEffectLight>[] statusEffectList;
 

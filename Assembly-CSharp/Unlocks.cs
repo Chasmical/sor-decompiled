@@ -25,6 +25,8 @@ public class Unlocks : MonoBehaviour
 
 	public List<Unlock> tempUnlocks = new List<Unlock>();
 
+	public bool loadedUnlockData;
+
 	private bool loadedInitialUnlocks;
 
 	private void Awake()
@@ -34,6 +36,24 @@ public class Unlocks : MonoBehaviour
 		this.gravestoneUnlockAmount = 20;
 		this.bartenderUnlockAmount = 10;
 		this.slavemasterUnlockAmount = 4;
+	}
+
+	public void ResetStaticVars()
+	{
+		Unlock.extraCount = 0;
+		Unlock.homeBaseCount = 0;
+		Unlock.agentCount = 0;
+		Unlock.bigQuestCount = 0;
+		Unlock.challengeCount = 0;
+		Unlock.floorCount = 0;
+		Unlock.traitCount = 0;
+		Unlock.traitCountCharacterCreation = 0;
+		Unlock.abilityCount = 0;
+		Unlock.itemCount = 0;
+		Unlock.itemCountCharacterCreation = 0;
+		Unlock.itemCountFree = 0;
+		Unlock.loadoutCount = 0;
+		Unlock.achievementCount = 0;
 	}
 
 	public void SetAchievement(string achievementName)
@@ -248,45 +268,52 @@ public class Unlocks : MonoBehaviour
 		}
 		try
 		{
-			if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
+			string text = Application.persistentDataPath;
+			if (!this.gc.consoleVersion)
 			{
-				DirectoryInfo directoryInfo = Directory.CreateDirectory(Application.persistentDataPath + "/CloudData/");
-			}
-			if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
-			{
-				Debug.LogError("Could not create directory");
-			}
-			else
-			{
-				this.gc = GameController.gameController;
-				UnlockSaveData unlockSaveData = new UnlockSaveData();
-				unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
-				unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
-				unlockSaveData.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
-				unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
-				unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
-				unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
-				unlockSaveData.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
-				unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
-				unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
-				unlockSaveData.currentVersion = this.gc.version;
-				Debug.Log("SAVE UNLOCK DATA");
-				if (this.gc.switchVersion)
+				if (this.gc.usingMyDocuments)
 				{
-					this.gc.switchSaveLoad.SaveUnlocks(unlockSaveData);
+					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 				}
-				else if (!this.gc.xboxVersion)
+				if (!Directory.Exists(text + "/CloudData/"))
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-					if (!File.Exists(Application.persistentDataPath + "/CloudData/GameUnlocks.dat"))
-					{
-						File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
-					}
-					binaryFormatter.Serialize(fileStream, unlockSaveData);
-					fileStream.Close();
-					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameUnlocks.dat", Application.persistentDataPath + "/CloudData/BackupGameUnlocks.dat");
+					DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/");
 				}
+				if (!Directory.Exists(text + "/CloudData/"))
+				{
+					Debug.LogError("Could not create directory");
+					return;
+				}
+			}
+			this.gc = GameController.gameController;
+			UnlockSaveData unlockSaveData = new UnlockSaveData();
+			unlockSaveData.unlocks = this.gc.sessionDataBig.unlocks;
+			unlockSaveData.highScores = this.gc.sessionDataBig.highScores;
+			unlockSaveData.customCharacterSlots = this.gc.sessionDataBig.customCharacterSlots;
+			unlockSaveData.totalDeaths = this.gc.sessionDataBig.totalDeaths;
+			unlockSaveData.totalWins = this.gc.sessionDataBig.totalWins;
+			unlockSaveData.nuggets = this.gc.sessionDataBig.nuggets;
+			unlockSaveData.lastDailyRun = this.gc.sessionDataBig.lastDailyRun;
+			unlockSaveData.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
+			unlockSaveData.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
+			unlockSaveData.currentVersion = this.gc.version;
+			Debug.Log("SAVE UNLOCK DATA");
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+			if (this.gc.switchVersion)
+			{
+				this.gc.switchSaveLoad.SaveUnlocks(unlockSaveData);
+			}
+			else if (!this.gc.xboxVersion)
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
+				if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat"))
+				{
+					File.Create(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+				}
+				binaryFormatter.Serialize(fileStream, unlockSaveData);
+				fileStream.Close();
+				File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
 			}
 		}
 		catch
@@ -353,14 +380,20 @@ public class Unlocks : MonoBehaviour
 	public void LoadUnlockData(bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		string text = "/CloudData/GameUnlocks.dat";
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text = "/CloudData/" + saveSlotText + "GameUnlocks.dat";
 		if (secondTry)
 		{
-			text = "/CloudData/BackupGameUnlocks.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
 		}
 		if (!this.gc.xboxVersion)
 		{
-			if (File.Exists(Application.persistentDataPath + text))
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			if (File.Exists(text2 + text))
 			{
 				this.LoadUnlockData2(secondTry, true, null);
 			}
@@ -374,11 +407,13 @@ public class Unlocks : MonoBehaviour
 	public void LoadUnlockData2(bool secondTry, bool foundFile, object mySaveObject)
 	{
 		this.gc = GameController.gameController;
-		string text = "/CloudData/GameUnlocks.dat";
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		string text = "/CloudData/" + saveSlotText + "GameUnlocks.dat";
 		if (secondTry)
 		{
-			text = "/CloudData/BackupGameUnlocks.dat";
+			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
 		}
+		this.loadedUnlockData = true;
 		if (foundFile)
 		{
 			try
@@ -394,8 +429,13 @@ public class Unlocks : MonoBehaviour
 				}
 				else
 				{
+					string text2 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments)
+					{
+						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(Application.persistentDataPath + text, FileMode.Open);
+					FileStream fileStream = File.Open(text2 + text, FileMode.Open);
 					unlockSaveData = (UnlockSaveData)binaryFormatter.Deserialize(fileStream);
 					fileStream.Close();
 				}
@@ -476,8 +516,13 @@ public class Unlocks : MonoBehaviour
 				}
 				else if (!this.gc.xboxVersion)
 				{
+					string text3 = Application.persistentDataPath;
+					if (this.gc.usingMyDocuments)
+					{
+						text3 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					}
 					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
-					FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
+					FileStream fileStream2 = File.Create(text3 + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
 					binaryFormatter2.Serialize(fileStream2, unlockSaveData2);
 					fileStream2.Close();
 				}
@@ -499,9 +544,16 @@ public class Unlocks : MonoBehaviour
 		}
 		else if (!this.gc.xboxVersion)
 		{
-			File.Delete(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
-			File.Delete(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+			string text = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+			}
+			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+			File.Delete(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
+			File.Delete(text + "/CloudData/" + saveSlotText + "SavedGame.dat");
 		}
+		this.ResetStaticVars();
 		this.gc.sessionDataBig.loaded = false;
 		SessionDataBig.sessionDataBig = null;
 		global::UnityEngine.Object.Destroy(this.gc.sessionDataBig.gameObject);
@@ -701,6 +753,28 @@ public class Unlocks : MonoBehaviour
 		unlock = new Unlock("Endless", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("Sandbox", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_HarmAtIntervals", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_DropBombs", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_Ooze", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_WarZone", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_StatusEffectChange", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_Zombies", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_FindBombs", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_Lockdown", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_Riot", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_Killer", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoD_Bounty", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		this.AddUnlock("Assassin", "Agent", false);
 		this.AddUnlock("Athlete", "Agent", false);

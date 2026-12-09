@@ -107,6 +107,10 @@ public class BuffDisplay : MonoBehaviour
 
 	public void AddArmor(string armorType)
 	{
+		if (this.gc.levelType == "HomeBase")
+		{
+			return;
+		}
 		for (int i = 0; i < this.myArmors.Count; i++)
 		{
 			if (this.myArmors[i].slotType == "ArmorSlot" && armorType == "Armor")

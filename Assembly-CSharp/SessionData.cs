@@ -13,6 +13,8 @@ public class SessionData : MonoBehaviour
 
 	public int randomSeedNum;
 
+	public string gameCode;
+
 	public bool[] filled;
 
 	public string[] agentName;
@@ -322,6 +324,7 @@ public class SessionData : MonoBehaviour
 			this.randomListTableStatic = new Dictionary<string, RandomList>();
 			this.availableAgentsNewCharacterEveryLevel = new List<string>();
 			this.continues = 3;
+			this.levelTheme = -1;
 		}
 	}
 
@@ -329,7 +332,7 @@ public class SessionData : MonoBehaviour
 	{
 	}
 
-	public void Store(int playerNum, Agent npcAgent)
+	public void Store(int playerNum, Agent npcAgent, bool isLevelEnd)
 	{
 		Debug.Log(string.Concat(new object[] { "SessionData Store: ", playerNum, " - ", npcAgent }));
 		GameController gameController = GameController.gameController;
@@ -422,7 +425,7 @@ public class SessionData : MonoBehaviour
 				}
 				if (agent2 != agent && agent2.employer == agent && !flag && agent2.canGoBetweenLevels)
 				{
-					gameController.sessionData.Store(num, agent2);
+					gameController.sessionData.Store(num, agent2, isLevelEnd);
 					num2++;
 					num++;
 					if (num2 == 8)
@@ -583,11 +586,14 @@ public class SessionData : MonoBehaviour
 		this.canHaveFacialHair[playerNum] = agent.agentHitboxScript.canHaveFacialHair;
 		this.cantShowHairUnderHeadPiece[playerNum] = agent.agentHitboxScript.cantShowHairUnderHeadPiece;
 		this.customCharacterData[playerNum] = agent.customCharacterData;
-		foreach (InvItem invItem2 in this.invItemList[playerNum])
+		if (isLevelEnd)
 		{
-			if (invItem2.destroyAtLevelEnd)
+			foreach (InvItem invItem2 in this.invItemList[playerNum])
 			{
-				agent.inventory.DestroyItem(invItem2);
+				if (invItem2.destroyAtLevelEnd)
+				{
+					agent.inventory.DestroyItem(invItem2);
+				}
 			}
 		}
 		gameController = null;
@@ -841,8 +847,11 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			myAgent.inventory.InvItemList.Clear();
-			myAgent.inventory.InvItemList = this.invItemList[playerNum];
+			if (this.invItemList[playerNum] != null)
+			{
+				myAgent.inventory.InvItemList.Clear();
+				myAgent.inventory.InvItemList = this.invItemList[playerNum];
+			}
 		}
 		catch
 		{
@@ -1340,6 +1349,12 @@ public class SessionData : MonoBehaviour
 		}
 		Debug.Log(string.Concat(new object[] { "RetrievedAllData: ", myAgent, " - ", myAgent.playerUniqueID }));
 		myAgent.retrievedAllData = true;
+		if (gc.clientRestoringCharacter && myAgent.isPlayer == 1 && myAgent.localPlayer && !gc.serverPlayer)
+		{
+			Debug.LogError("LOAD SAVED CLIENT");
+			myAgent.objectMult.LoadSavedClient();
+			gc.clientRestoringCharacter = false;
+		}
 		yield break;
 	}
 
@@ -1368,6 +1383,7 @@ public class SessionData : MonoBehaviour
 	public void ClearData()
 	{
 		Debug.Log("CLEAR DATA");
+		GameController gameController = GameController.gameController;
 		for (int i = 0; i < 30; i++)
 		{
 			if (this.endStats[i] != null)
@@ -1385,6 +1401,10 @@ public class SessionData : MonoBehaviour
 		this.questItemsGiven.Clear();
 		this.availableAgentsNewCharacterEveryLevel.Clear();
 		this.continues = 3;
+		this.levelTheme = -1;
+		gameController.levelTheme = 0;
+		gameController.levelType = "Normal";
+		this.gameCode = string.Empty;
 	}
 
 	public void ClearDataIndividual(int i)
@@ -1418,6 +1438,7 @@ public class SessionData : MonoBehaviour
 		this.deathKiller[i] = string.Empty;
 		this.agentOriginalName[i] = string.Empty;
 		this.previousAgentName[i] = string.Empty;
+		this.agentName[i] = string.Empty;
 		this.ClearNormalData(i);
 	}
 

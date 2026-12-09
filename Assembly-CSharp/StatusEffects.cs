@@ -158,7 +158,7 @@ public class StatusEffects : MonoBehaviour
 				this.gc.sessionData.filled[this.agent.playerColor]
 			}));
 		}
-		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.agent.playerColor])
+		if (this.gc.multiplayerMode && this.agent.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this.agent == this.gc.playerAgent)) && this.gc.sessionData.filled[this.agent.playerColor])
 		{
 			this.gc.sessionData.RetrieveStatusEffects(this.agent.playerColor, this.agent);
 		}
@@ -1321,7 +1321,7 @@ public class StatusEffects : MonoBehaviour
 
 	public IEnumerator DestroySoon()
 	{
-		yield return new WaitForSeconds(0.2f);
+		yield return new WaitForSeconds(1.5f);
 		this.agent.DestroyMe();
 		yield break;
 	}
@@ -1566,22 +1566,19 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (!this.agent.resurrect)
 		{
-			if (this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode || this.agent.isPlayer == 0)
+			this.agent.inventory.UnequipArmor();
+			bool flag = false;
+			if (this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 			{
-				this.agent.inventory.UnequipArmor();
-				bool flag = false;
-				if (this.agent.inventory.equippedArmorHead != null && this.agent.inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+				base.StartCoroutine(this.UnequipSlaveHelmetLate());
+				flag = true;
+			}
+			if (!flag)
+			{
+				this.agent.inventory.UnequipArmorHead(false);
+				if (this.gc.challenges.Contains("ExplodingBodies"))
 				{
-					base.StartCoroutine(this.UnequipSlaveHelmetLate());
-					flag = true;
-				}
-				if (!flag)
-				{
-					this.agent.inventory.UnequipArmorHead(false);
-					if (this.gc.challenges.Contains("ExplodingBodies"))
-					{
-						base.StartCoroutine(this.ExplodeBody());
-					}
+					base.StartCoroutine(this.ExplodeBody());
 				}
 			}
 			this.agent.inventory.UnequipWeapon(false);
@@ -3737,9 +3734,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map8A == null)
+			if (StatusEffects.<>f__switch$map8B == null)
 			{
-				StatusEffects.<>f__switch$map8A = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map8B = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3769,7 +3766,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map8A.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map8B.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -4357,6 +4354,10 @@ public class StatusEffects : MonoBehaviour
 							agent.relationships.SetRel(this.agent, relationship2.relBeforeRageOtherAgent);
 						}
 					}
+				}
+				if (this.agent.isPlayer != 0 && this.agent.localPlayer)
+				{
+					this.agent.mainGUI.invInterface.slotsDirty = true;
 				}
 				break;
 			}

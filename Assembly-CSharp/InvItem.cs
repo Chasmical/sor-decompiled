@@ -5,6 +5,8 @@ using UnityEngine;
 [Serializable]
 public class InvItem : IComparable<InvItem>
 {
+	public string invItemName;
+
 	public GameController gc;
 
 	public GameResources gr;
@@ -16,8 +18,6 @@ public class InvItem : IComparable<InvItem>
 	public int invItemID;
 
 	public int itemNetID;
-
-	public string invItemName;
 
 	public string invItemRealName;
 

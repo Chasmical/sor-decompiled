@@ -2980,7 +2980,7 @@ public class SpawnerMain : MonoBehaviour
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			case "Tracks":
-				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 2000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
 			}

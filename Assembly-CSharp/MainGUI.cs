@@ -188,6 +188,8 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public bool noInterfaceControl;
 
+	public bool noInterfaceControlExternal;
+
 	public bool noGameplayControl;
 
 	public bool fourPlayerNoToolbar;
@@ -1594,7 +1596,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (imageName != string.Empty)
 		{
 			this.bigImageScript.myImage.gameObject.SetActive(true);
-			this.bigImageScript.myImage.sprite = Resources.Load<Sprite>(imageName);
 		}
 		else
 		{
@@ -1653,7 +1654,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (imageName != string.Empty)
 		{
 			this.bigMessageScript.myImage.gameObject.SetActive(true);
-			this.bigMessageScript.myImage.sprite = Resources.Load<Sprite>(imageName);
 		}
 		else
 		{
@@ -1767,6 +1767,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			yield return null;
 		}
+		while (!this.characterSelectScript.allSlotsLoaded)
+		{
+			yield return null;
+		}
 		this.characterSelectScript.SetupCharacters2();
 		yield break;
 	}
@@ -1806,9 +1810,26 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowCharacterSelect()
 	{
+		if (this.openedCharacterSelect)
+		{
+			return;
+		}
+		base.StartCoroutine(this.ShowCharacterSelect1());
+	}
+
+	private IEnumerator ShowCharacterSelect1()
+	{
+		while (!this.characterSelectScript.didSetupCharacters2)
+		{
+			yield return null;
+		}
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
 		this.HideLocalCoopStuff();
+		if (!this.gc.serverPlayer)
+		{
+			this.characterSelectScript.UnAcceptChoice(0, false, false);
+		}
 		base.StartCoroutine(this.ShowCharacterSelect2());
 		this.gc.nonClickableGUI.gameObject.SetActive(false);
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -1879,6 +1900,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.characterSelectScript.SelectInitialAgent();
 		base.StartCoroutine(this.ShowInterfaceAnim("CharacterSelect"));
+		yield break;
 	}
 
 	private IEnumerator ShowCharacterSelect2()
@@ -1958,78 +1980,109 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (!this.doingInitialCharacterSelect && !this.gc.loadCompleteEarly && this.agent.isPlayer == 1 && !this.questNotification.gameIsOver && ((this.gc.levelType == "HomeBase" && (this.gc.alphasMode || this.gc.sessionDataBig.mustSelectCharacter)) || (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == string.Empty || this.gc.sessionDataBig.newCharacter == null))))
 		{
+			if (this.gc.multiplayerMode && (this.gc.sessionDataBig.newCharacter == string.Empty || this.gc.sessionDataBig.newCharacter == null))
+			{
+				int num = 1;
+				if (this.gc.loadedPlayerColor != 0)
+				{
+					num = this.gc.loadedPlayerColor;
+				}
+				if (this.gc.sessionData.agentName[num] != string.Empty && this.gc.sessionData.agentName[num] != null)
+				{
+					this.gc.sessionDataBig.newCharacter = this.gc.sessionData.agentName[num];
+					return;
+				}
+			}
 			base.StartCoroutine(this.InitialCharacterSelect());
 		}
 	}
 
 	public IEnumerator InitialCharacterSelect()
 	{
+		Debug.Log("InitialCharacterSelect");
 		this.agent.SetInvisible(true);
 		this.agent.statusEffects.Disappear(true);
-		Debug.Log("InitialCharacterSelect");
 		if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase" && !this.questNotification.gameIsOver)
 		{
 			this.doingInitialCharacterSelect = true;
 		}
-		while (!this.gc.loadCompleteEarly)
+		bool doingClientRestoringCharacter = this.gc.clientRestoringCharacter;
+		if (!this.gc.serverPlayer)
 		{
-			yield return null;
-		}
-		Debug.Log("InitialCharacterSelect2");
-		do
-		{
-			yield return null;
-		}
-		while (this.gc.mainGUI.menuGUI.gameObject.activeSelf);
-		Debug.Log("InitialCharacterSelect3 " + this.gc.levelType);
-		if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase")
-		{
-			this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
-		}
-		this.gc.mainGUI.proTip.gameObject.SetActive(false);
-		if (this.gc.multiplayerMode)
-		{
-			this.gc.playerAgent.objectMult.ShowChatCommand("Welcome");
-		}
-		if (!this.gc.multiplayerMode || !(this.gc.levelType == "HomeBase"))
-		{
-			this.ShowCharacterSelect();
-		}
-		if (this.gc.multiplayerMode && this.gc.levelType == "HomeBase")
-		{
-			this.agent.statusEffects.Reappear();
-			if (this.agent.playerColor == 1)
+			while (!this.gc.loadedClientData)
 			{
-				this.gc.sessionDataBig.newCharacter = "Hobo";
+				yield return null;
 			}
-			else if (this.agent.playerColor == 2)
-			{
-				this.gc.sessionDataBig.newCharacter = "Soldier";
-			}
-			else if (this.agent.playerColor == 3)
-			{
-				this.gc.sessionDataBig.newCharacter = "Gangbanger";
-			}
-			else if (this.agent.playerColor == 4)
-			{
-				this.gc.sessionDataBig.newCharacter = "Thief";
-			}
-			this.gc.spawnerMain.TransformAgent(this.agent, this.gc.sessionDataBig.newCharacter);
-			this.agent.agentHitboxScript.hasSetup = false;
-			this.agent.agentHitboxScript.StartSetup2();
-			this.agent.agentHitboxScript.prevDir = string.Empty;
-			this.gc.mainGUI.curtains.SetActive(true);
-			this.gc.mainGUI.fader.SetActive(true);
-			this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
-			if (!this.gc.serverPlayer)
-			{
-				this.gc.loadLevel.SetupMore5();
-			}
-			this.agent.objectMult.CharacterSelected(this.gc.sessionDataBig.newCharacter);
+		}
+		bool canContinue = true;
+		if (doingClientRestoringCharacter && !this.gc.clientRestoringCharacterFail)
+		{
 			this.doingInitialCharacterSelect = false;
-			if (!this.gc.serverPlayer)
+			canContinue = false;
+		}
+		this.gc.clientRestoringCharacterFail = false;
+		if (canContinue)
+		{
+			while (!this.gc.loadCompleteEarly)
 			{
-				this.gc.playerAgent.objectMult.CallCmdCheckIfOnHomeBaseCharacterSelect();
+				yield return null;
+			}
+			Debug.Log("InitialCharacterSelect2");
+			do
+			{
+				yield return null;
+			}
+			while (this.gc.mainGUI.menuGUI.gameObject.activeSelf);
+			Debug.Log("InitialCharacterSelect3 " + this.gc.levelType);
+			if (this.gc.multiplayerMode && this.gc.levelType != "HomeBase")
+			{
+				this.gc.mainGUI.fader.GetComponent<Fader>().FadeIn();
+			}
+			this.gc.mainGUI.proTip.gameObject.SetActive(false);
+			if (this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.objectMult.ShowChatCommand("Welcome");
+			}
+			if (!this.gc.multiplayerMode || !(this.gc.levelType == "HomeBase"))
+			{
+				this.ShowCharacterSelect();
+			}
+			if (this.gc.multiplayerMode && this.gc.levelType == "HomeBase")
+			{
+				this.agent.statusEffects.Reappear();
+				if (this.agent.playerColor == 1)
+				{
+					this.gc.sessionDataBig.newCharacter = "Hobo";
+				}
+				else if (this.agent.playerColor == 2)
+				{
+					this.gc.sessionDataBig.newCharacter = "Soldier";
+				}
+				else if (this.agent.playerColor == 3)
+				{
+					this.gc.sessionDataBig.newCharacter = "Gangbanger";
+				}
+				else if (this.agent.playerColor == 4)
+				{
+					this.gc.sessionDataBig.newCharacter = "Thief";
+				}
+				this.gc.spawnerMain.TransformAgent(this.agent, this.gc.sessionDataBig.newCharacter);
+				this.agent.agentHitboxScript.hasSetup = false;
+				this.agent.agentHitboxScript.StartSetup2();
+				this.agent.agentHitboxScript.prevDir = string.Empty;
+				this.gc.mainGUI.curtains.SetActive(true);
+				this.gc.mainGUI.fader.SetActive(true);
+				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", 0, 0f);
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.loadLevel.SetupMore5();
+				}
+				this.agent.objectMult.CharacterSelected(this.gc.sessionDataBig.newCharacter);
+				this.doingInitialCharacterSelect = false;
+				if (!this.gc.serverPlayer)
+				{
+					this.gc.playerAgent.objectMult.CallCmdCheckIfOnHomeBaseCharacterSelect();
+				}
 			}
 		}
 		yield break;
@@ -2204,13 +2257,11 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 			return;
 		}
-		this.gc.audioHandler.PlayMust(this.agent, "ShowInterface");
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			this.gc.playerAgentList[i].mainGUI.previousCurSelectedCharSelect = this.gc.playerAgentList[i].mainGUI.curSelected;
 		}
 		this.openedCharacterCreation = true;
-		this.characterCreation.GetComponent<Canvas>().enabled = true;
 		this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
 		this.characterCreationScript.scrollViewLoad.enabled = true;
 		this.characterCreationScript.scrollViewTraits.enabled = true;
@@ -2233,6 +2284,22 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		this.curSelectedChild = 0;
 		this.characterCreationScript.OpenCharacterCreation();
+		base.StartCoroutine(this.ShowCharacterCreation2(otherObject, myAgent, slotNumber));
+	}
+
+	private IEnumerator ShowCharacterCreation2(PlayfieldObject otherObject, Agent myAgent, int slotNumber)
+	{
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
+		this.gc.mainGUI.noInterfaceControl = true;
+		while (!this.characterCreationScript.loadedCharacter)
+		{
+			yield return null;
+		}
+		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
+		this.gc.mainGUI.noInterfaceControl = false;
+		this.gc.audioHandler.PlayMust(this.agent, "ShowInterface");
+		this.characterCreation.GetComponent<Canvas>().enabled = true;
+		this.characterCreationScript.loadedCharacter = true;
 		this.characterCreation.GetComponent<Canvas>().enabled = true;
 		this.characterCreation.GetComponent<GraphicRaycaster>().enabled = true;
 		this.characterCreationScript.scrollViewLoad.enabled = true;
@@ -2242,6 +2309,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		base.StartCoroutine(this.characterCreationScript.ScrollingMenuCoroutine());
 		this.HideExtraInfoAndMinimap();
 		this.gc.SetCursorVisible(true);
+		yield break;
 	}
 
 	public void HideCharacterCreation()
@@ -5176,7 +5244,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					{
 						this.noInterfaceControl = true;
 					}
-					if (!this.noInterfaceControl)
+					if (!this.noInterfaceControl && !this.noInterfaceControlExternal)
 					{
 						this.GamepadNav();
 					}

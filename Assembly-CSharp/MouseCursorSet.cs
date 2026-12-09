@@ -74,21 +74,25 @@ public class MouseCursorSet : MonoBehaviour
 							if (cursorType == "TargetHighlight")
 							{
 								Cursor.SetCursor(this.cursorTargetHighlight, new Vector2(32f, 32f), CursorMode.Auto);
+								this.gc.SetCursorLocked(true);
 							}
 						}
 						else
 						{
 							Cursor.SetCursor(this.cursorTarget2, new Vector2(32f, 32f), CursorMode.Auto);
+							this.gc.SetCursorLocked(true);
 						}
 					}
 					else
 					{
 						Cursor.SetCursor(this.cursorTarget, new Vector2(32f, 32f), CursorMode.Auto);
+						this.gc.SetCursorLocked(true);
 					}
 				}
 				else
 				{
 					Cursor.SetCursor(this.cursorNormal, Vector2.zero, CursorMode.Auto);
+					this.gc.SetCursorLocked(false);
 				}
 			}
 		}

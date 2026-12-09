@@ -82,6 +82,10 @@ public class SwitchSaveLoad : MonoBehaviour
 		File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/SavedGame.dat", Application.persistentDataPath + "/CloudData/BackupSavedGame.dat");
 	}
 
+	public void CreateSavedGameClient(SaveGameData data)
+	{
+	}
+
 	public SaveGameData LoadSavedGame()
 	{
 		BinaryFormatter binaryFormatter = new BinaryFormatter();

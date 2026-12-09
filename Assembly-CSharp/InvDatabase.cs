@@ -317,7 +317,7 @@ public class InvDatabase : MonoBehaviour
 					this.gc.sessionData.filled[this.agent.playerColor]
 				}));
 			}
-			if (this.gc.multiplayerMode && this.agent.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.agent.playerColor])
+			if (this.gc.multiplayerMode && this.agent.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this.agent == this.gc.playerAgent)) && this.gc.sessionData.filled[this.agent.playerColor])
 			{
 				this.gc.sessionData.RetrieveInventory(this.agent.playerColor, this.agent);
 			}
@@ -3439,28 +3439,35 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.gc.audioHandler.Play(this.agent, "EquipWeapon");
 			}
-			foreach (InvItem invItem in this.InvItemList)
+			try
 			{
-				if (invItem.equipped && invItem.isWeapon)
+				foreach (InvItem invItem in this.InvItemList)
 				{
-					if (invItem.agent == this.agent)
+					if (invItem.equipped && invItem.isWeapon)
 					{
-						invItem.equipped = false;
-						if (this.gc.multiplayerMode && !dontUnequipMulti)
+						if (invItem.agent == this.agent)
 						{
-							this.agent.objectMult.UnequipItem(invItem);
+							invItem.equipped = false;
+							if (this.gc.multiplayerMode && !dontUnequipMulti)
+							{
+								this.agent.objectMult.UnequipItem(invItem);
+							}
+						}
+						this.equippedWeapon = this.fist;
+						if (this.gc.serverPlayer)
+						{
+							this.agent.objectMult.NetworkequippedWeapon = "Fist";
+						}
+						if (!this.gc.serverPlayer && this.agent.localPlayer)
+						{
+							this.agent.objectMult.EquipItem(this.fist);
 						}
 					}
-					this.equippedWeapon = this.fist;
-					if (this.gc.serverPlayer)
-					{
-						this.agent.objectMult.NetworkequippedWeapon = "Fist";
-					}
-					if (!this.gc.serverPlayer && this.agent.localPlayer)
-					{
-						this.agent.objectMult.EquipItem(this.fist);
-					}
 				}
+			}
+			catch
+			{
+				Debug.LogError("UnequipWeapon Error");
 			}
 			this.agent.melee.refreshWeapon = true;
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.invInterface.draggedItem.activeSelf && this.invInterface.draggedInvItem.equipped && this.invInterface.draggedInvItem.isWeapon)

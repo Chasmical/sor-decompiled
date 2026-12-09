@@ -244,6 +244,24 @@ public class Cinematics : MonoBehaviour
 		}
 	}
 
+	public void ShowInterface()
+	{
+		this.gc.nonClickableGUI.gameObject.SetActive(true);
+		this.gc.mainGUI.toolbar.SetActive(true);
+		if (this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			this.gc.nonClickableGUI2.gameObject.SetActive(true);
+			this.gc.mainGUI2.toolbar.SetActive(true);
+			if (this.gc.fourPlayerMode)
+			{
+				this.gc.nonClickableGUI3.gameObject.SetActive(true);
+				this.gc.mainGUI3.toolbar.SetActive(true);
+				this.gc.nonClickableGUI4.gameObject.SetActive(true);
+				this.gc.mainGUI4.toolbar.SetActive(true);
+			}
+		}
+	}
+
 	public void EndCinematic()
 	{
 		this.gc.cinematic = false;

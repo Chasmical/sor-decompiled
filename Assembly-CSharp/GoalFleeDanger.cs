@@ -42,6 +42,10 @@ public class GoalFleeDanger : Goal
 		{
 			goalPathTo.pathToPosition = this.gc.tileInfo.FindFleeDangerLocation(this.agent, this.danger, true);
 		}
+		if (goalPathTo.pathToPosition == this.agent.tr.position && (this.dangerType == "Gas" || this.dangerType == "Prison" || this.dangerType == "Fire"))
+		{
+			goalPathTo.pathToPosition = this.gc.tileInfo.FindWanderLocation(this.agent, false, true, false);
+		}
 		this.brain.AddSubgoal(this, goalPathTo);
 		GoalRotate180 goalRotate = new GoalRotate180();
 		this.brain.AddSubgoal(this, goalRotate);

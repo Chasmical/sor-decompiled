@@ -2307,6 +2307,10 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						this.gc.playerAgent.objectMult.SendChatAnnouncement("KickedPlayer2", component3.playerUniqueID, component3.playerColor + string.Empty);
 					}
+					else if (component3.clientBeingBanned)
+					{
+						this.gc.playerAgent.objectMult.SendChatAnnouncement("BannedPlayer2", component3.playerUniqueID, component3.playerColor + string.Empty);
+					}
 					else
 					{
 						this.gc.playerAgent.objectMult.SendChatAnnouncement("LeftGame", component3.playerUniqueID, component3.playerColor + string.Empty);
@@ -3125,7 +3129,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				float num2 = timeToUnlock / originalTimeToUnlock;
 				myAgent.operatingBar.dTr.localScale = new Vector3(num2, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
-				if (this.firstTicks > 40 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
+				if (this.firstTicks > 30 && (this.gc.playerControl.keyCheck("Cancel", myAgent) || this.gc.playerControl.keyCheck("SpecialAbility", myAgent) || this.gc.playerControl.keyCheck("Attack", myAgent)))
 				{
 					stoppedOperating = true;
 				}
@@ -3474,6 +3478,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hackingToolUsed = false;
 		if (this.interactingAgent != null)
 		{
+			this.interactingAgent.personalObjectButtonsType = string.Empty;
 			if (this.interactingAgent.interactionHelper.isActiveAndEnabled)
 			{
 				this.interactingAgent.StartCoroutine(this.interactingAgent.interactionHelper.RefreshMe());
@@ -3541,7 +3546,6 @@ public class PlayfieldObject : NetworkBehaviour
 		Agent thisAgent = (Agent)this;
 		thisAgent.agentHitboxScript.mustRefresh = true;
 		thisAgent.objectSprite.RefreshRenderer();
-		Debug.Log("HERE");
 		yield break;
 	}
 

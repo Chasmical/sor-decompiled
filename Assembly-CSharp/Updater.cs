@@ -72,25 +72,6 @@ public class Updater : MonoBehaviour
 					catch
 					{
 						agent.onCamera = true;
-						Debug.LogError(string.Concat(new object[]
-						{
-							"Caught AgentOnCamera Error: ",
-							agent,
-							" - ",
-							this.gc.playerAgent
-						}));
-						if (this.gc.playerAgent != null)
-						{
-							Debug.LogError(this.gc.playerAgent.agentCamera);
-							if (this.gc.playerAgent.agentCamera != null)
-							{
-								Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera);
-								if (this.gc.playerAgent.agentCamera.originalCamera != null)
-								{
-									Debug.LogError(this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(agent.transform.position));
-								}
-							}
-						}
 					}
 					if (agent.onCamera && !agent.wasOnCamera)
 					{
@@ -118,7 +99,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_0282;
+							goto IL_01A1;
 						}
 					}
 					try
@@ -140,7 +121,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_0282:
+					IL_01A1:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();

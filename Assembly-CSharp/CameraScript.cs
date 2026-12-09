@@ -535,19 +535,23 @@ public class CameraScript : MonoBehaviour
 		}
 	}
 
-	public void ChangeLayers()
+	public void ChangeLayers(bool doChangeInterfaceSizes)
 	{
+		if (this.gc == null)
+		{
+			return;
+		}
 		if (this.gc.splitScreen)
 		{
-			this.gc.cameraScriptS1.StartCoroutine(this.gc.cameraScriptS1.ChangeLayers2());
+			this.gc.cameraScriptS1.StartCoroutine(this.gc.cameraScriptS1.ChangeLayers2(doChangeInterfaceSizes));
 		}
 		else
 		{
-			this.gc.cameraScript.StartCoroutine(this.gc.cameraScript.ChangeLayers2());
+			this.gc.cameraScript.StartCoroutine(this.gc.cameraScript.ChangeLayers2(doChangeInterfaceSizes));
 		}
 	}
 
-	private IEnumerator ChangeLayers2()
+	private IEnumerator ChangeLayers2(bool doChangeInterfaceSizes)
 	{
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -626,7 +630,10 @@ public class CameraScript : MonoBehaviour
 				}
 			}
 		}
-		this.gc.cameraScript.ChangeInterfaceSizes();
+		if (doChangeInterfaceSizes)
+		{
+			this.gc.cameraScript.ChangeInterfaceSizes();
+		}
 		yield break;
 	}
 
@@ -1336,7 +1343,7 @@ public class CameraScript : MonoBehaviour
 						num14 = Mathf.Abs(num16 - num18);
 						num15 = Mathf.Abs(num17 - num19);
 					}
-					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && (((num14 > num10 || num15 > num12) && !this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreenMode == "Split" && !this.gc.splitScreen)))
+					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && (((num14 > num10 || num15 > num12) && !this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreenMode == "Split" && !this.gc.splitScreen)) && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.gameObject.SetActive(false);
@@ -1358,7 +1365,7 @@ public class CameraScript : MonoBehaviour
 						this.gc.playerAgent2.agentCamera = this.cameraScriptS2;
 						this.dividerImage.enabled = true;
 						this.gc.splitScreen = true;
-						this.ChangeLayers();
+						this.ChangeLayers(true);
 						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = true;
@@ -1376,7 +1383,7 @@ public class CameraScript : MonoBehaviour
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
 					}
-					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen)
+					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.gameObject.SetActive(false);
@@ -1425,7 +1432,7 @@ public class CameraScript : MonoBehaviour
 							this.player4Blocker.enabled = true;
 						}
 						this.gc.splitScreen = true;
-						this.ChangeLayers();
+						this.ChangeLayers(true);
 						this.cameraScriptS2.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScriptS3.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScriptS4.GetComponent<LightingSystem>().enabled = false;
@@ -1512,7 +1519,7 @@ public class CameraScript : MonoBehaviour
 							}
 						}
 					}
-					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && num14 < num11 && num15 < num13 && this.gc.splitScreen && (this.gc.splitScreenMode == "FullAndSplit" || this.gc.splitScreenMode == "Full"))
+					if (!this.gc.fourPlayerMode && num14 < num11 && num15 < num13 && this.gc.splitScreen && (this.gc.splitScreenMode == "FullAndSplit" || this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase") && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);
@@ -1523,7 +1530,7 @@ public class CameraScript : MonoBehaviour
 						this.gc.playerAgent2.agentCamera = this.cameraScript;
 						this.dividerImage.enabled = false;
 						this.gc.splitScreen = false;
-						this.ChangeLayers();
+						this.ChangeLayers(true);
 						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						if (this.gc.loadComplete)
@@ -1541,7 +1548,7 @@ public class CameraScript : MonoBehaviour
 						this.gc.playerAgent.playerIndicator.tr.position = new Vector3(this.cameraScript.containerTr.position.x - this.cameraScript.originalCamera.orthographicSize, this.cameraScript.containerTr.position.y - this.cameraScript.originalCamera.orthographicSize, this.gc.playerAgent.playerIndicator.tr.position.z);
 						this.gc.playerAgent2.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
 					}
-					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreen && this.gc.splitScreenModeFourPlayer == "Full")
+					else if (this.gc.fourPlayerMode && this.gc.splitScreen && (this.gc.splitScreenModeFourPlayer == "Full" || this.gc.levelType == "HomeBase") && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);
@@ -1574,7 +1581,7 @@ public class CameraScript : MonoBehaviour
 						this.dividerImage2.enabled = false;
 						this.player4Blocker.enabled = false;
 						this.gc.splitScreen = false;
-						this.ChangeLayers();
+						this.ChangeLayers(true);
 						this.cameraScript.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						if (this.gc.loadComplete)
@@ -1836,7 +1843,7 @@ public class CameraScript : MonoBehaviour
 						this.dividerImage.enabled = false;
 						this.player4Blocker.enabled = false;
 						this.gc.splitScreen = false;
-						this.ChangeLayers();
+						this.ChangeLayers(true);
 						this.gc.cameraScript.actualCamera.ZoomFactor = 0.49999997f;
 						this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
 						this.cameraScript.GetComponent<LightingSystem>().enabled = false;

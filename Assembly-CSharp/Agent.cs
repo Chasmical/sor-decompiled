@@ -448,6 +448,8 @@ public class Agent : PlayfieldObject
 
 	public bool clientBeingKicked;
 
+	public bool clientBeingBanned;
+
 	public bool rogueVisionSeenDead;
 
 	public bool dontStopForDanger;
@@ -850,6 +852,8 @@ public class Agent : PlayfieldObject
 
 	public float oozeTime;
 
+	public string personalObjectButtonsType;
+
 	public int pathing;
 
 	public bool turning;
@@ -1205,6 +1209,7 @@ public class Agent : PlayfieldObject
 		this.isHoisting = false;
 		this.clientQuitting = false;
 		this.clientBeingKicked = false;
+		this.clientBeingBanned = false;
 		this.enslavedByPlayer = false;
 		this.mutinous = false;
 		this.hasSecretHate = false;
@@ -1608,6 +1613,14 @@ public class Agent : PlayfieldObject
 		}
 		this.startedLocalPlayer = true;
 		Debug.Log(string.Concat(new object[] { "Did OnStartLocalPlayer: ", this, " - ", this.playerUniqueID, " - ", base.isServer, " - ", this.localPlayer }));
+		if (this.gc.clientRestoringCharacter)
+		{
+			this.gc.saveGame.LoadClient(false);
+		}
+		else
+		{
+			this.gc.loadedClientData = true;
+		}
 	}
 
 	[Client]
@@ -1650,6 +1663,10 @@ public class Agent : PlayfieldObject
 	{
 		this.NetworkplayerUniqueID = myName;
 		this.NetworkplayerUniqueNum = myNum;
+		if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID))
+		{
+			this.gc.playerAgent.objectMult.KickPlayer(this.playerUniqueID, true);
+		}
 	}
 
 	private void Start()
@@ -2254,9 +2271,16 @@ public class Agent : PlayfieldObject
 			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestInProgress";
 			this.gc.sessionData.bigQuestCountTheme[this.isPlayer - 1] = 0;
 		}
-		if (!this.gc.serverPlayer && (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == string.Empty || this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == null) && this.gc.sessionDataBig.curLevel != 1)
+		if ((!this.gc.serverPlayer || this.gc.loadLevel.didComeFromElevator) && (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == string.Empty || this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == null) && this.gc.sessionDataBig.curLevel != 1)
 		{
-			this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] = "QuestWaitForNextGame";
+			if (this.gc.loadLevel.didComeFromElevator)
+			{
+				this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] = "QuestStartFromBeginning";
+			}
+			else
+			{
+				this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] = "QuestWaitForNextGame";
+			}
 		}
 		else if (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] != "QuestCompleted" && this.gc.sessionDataBig.curLevel == 1)
 		{
@@ -2362,7 +2386,7 @@ public class Agent : PlayfieldObject
 				this.gc.sessionData.availableAgentsNewCharacterEveryLevel.Remove(this.agentName);
 			}
 		}
-		if (((this.isPlayer > 0 && this.localPlayer) || (this.gc.serverPlayer && this.npcFromPreviousLevel > 0) || this.gc.sessionData.filled[this.playerColor]) && this.gc.sessionData.gotData && !this.transforming && !this.possessing && !this.wasPossessing)
+		if (((this.isPlayer > 0 && this.localPlayer) || (this.gc.serverPlayer && this.npcFromPreviousLevel > 0) || this.gc.sessionData.filled[this.playerColor]) && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this == this.gc.playerAgent)) && !this.transforming && !this.possessing && !this.wasPossessing)
 		{
 			flag = true;
 			if (this.gc.fourPlayerMode && this.isPlayer > 0)
@@ -3511,10 +3535,16 @@ public class Agent : PlayfieldObject
 					}
 					else
 					{
-						string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
-						if (text3 != "Empty")
+						try
 						{
-							this.inventory.startingHeadPiece = text3;
+							string text3 = this.gc.rnd.RandomSelect("SoldierArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+							if (text3 != "Empty")
+							{
+								this.inventory.startingHeadPiece = text3;
+							}
+						}
+						catch
+						{
 						}
 					}
 				}
@@ -3660,10 +3690,16 @@ public class Agent : PlayfieldObject
 					}
 					else
 					{
-						string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
-						if (text4 != "Empty")
+						try
 						{
-							this.inventory.startingHeadPiece = text4;
+							string text4 = this.gc.rnd.RandomSelect("WorkerArmor" + this.gc.FindScenarioDifficulty(this), "AgentWeapons");
+							if (text4 != "Empty")
+							{
+								this.inventory.startingHeadPiece = text4;
+							}
+						}
+						catch
+						{
 						}
 					}
 				}
@@ -3781,7 +3817,7 @@ public class Agent : PlayfieldObject
 		}
 		if (transformationType == string.Empty && !this.wasPossessing)
 		{
-			if (this.gc.multiplayerMode && this.playerColor != 0 && this.gc.sessionData.gotData && this.gc.sessionData.filled[this.playerColor])
+			if (this.gc.multiplayerMode && this.playerColor != 0 && (this.gc.sessionData.gotData || (this.gc.clientRestoringCharacter && this == this.gc.playerAgent)) && this.gc.sessionData.filled[this.playerColor])
 			{
 				this.gc.sessionData.RetrieveStats(this.playerColor, null);
 			}
@@ -7004,7 +7040,7 @@ public class Agent : PlayfieldObject
 	{
 		if (isActive)
 		{
-			if (!this.brain.active)
+			if (!this.brain.active && this.go != null)
 			{
 				this.brain.active = true;
 				this.gc.activeBrainAgentListIDs.Add(this.agentID);
@@ -7021,7 +7057,7 @@ public class Agent : PlayfieldObject
 			this.brain.active = false;
 			this.gc.activeBrainAgentListIDs.Remove(this.agentID);
 			this.gc.activeBrainAgentList.Remove(this);
-			if (!this.dead || this.deadFiveSeconds)
+			if (!this.dead || this.deadFiveSeconds || this.warZoneAgent)
 			{
 				this.gc.agentFixedUpdateList.Remove(this);
 			}

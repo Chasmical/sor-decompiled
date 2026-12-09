@@ -576,7 +576,7 @@ public class QuestSlotBig : MonoBehaviour
 
 	public void DisplayRunFail()
 	{
-		if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestWaitForNextGame")
+		if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestWaitForNextGame" || this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestStartFromBeginning")
 		{
 			Text text = this.questDescription;
 			string text2 = text.text;
@@ -656,7 +656,7 @@ public class QuestSlotBig : MonoBehaviour
 					"\n</color>"
 				});
 			}
-			else if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestFailed" || this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestWaitForNextGame")
+			else if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestFailed" || this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestWaitForNextGame" || this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestStartFromBeginning")
 			{
 				Text text3 = this.questDescription;
 				string text2 = text3.text;
@@ -876,7 +876,7 @@ public class QuestSlotBig : MonoBehaviour
 			}
 			else if (useRed)
 			{
-				if (useWaitForNextGame && this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestWaitForNextGame")
+				if (useWaitForNextGame && (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestWaitForNextGame" || this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] == "QuestStartFromBeginning"))
 				{
 					Text text3 = this.questDescription;
 					string text2 = text3.text;
@@ -886,7 +886,7 @@ public class QuestSlotBig : MonoBehaviour
 						"<color=red>",
 						this.gc.nameDB.GetName("CurrentRun", "Interface"),
 						": ",
-						this.gc.nameDB.GetName("QuestWaitForNextGame", "Interface"),
+						this.gc.nameDB.GetName(this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1], "Interface"),
 						"\n</color>"
 					});
 				}

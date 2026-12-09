@@ -605,6 +605,8 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			myObjectMultExtra.Networkpvp = this.gc.sessionDataBig.pvp;
 			myObjectMultExtra.NetworknotReadyToEnterLevel = true;
 			myObjectMultExtraVars.NetworklevelTheme = this.gc.levelTheme;
+			myObjectMultExtraVars.NetworkgameCode = this.gc.sessionData.gameCode;
+			myObjectMultExtraVars.Networkcontinues = this.gc.sessionData.continues;
 			if (this.gc.challenges.Contains("QuickGame"))
 			{
 				myObjectMultExtra.NetworkquickGame = true;

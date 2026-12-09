@@ -422,7 +422,7 @@ public class Hole : PlayfieldObject
 				this.gc.audioHandler.Play(myAgent, "Spawn");
 			}
 		}
-		else
+		else if (myAgent.go != null)
 		{
 			if (myAgent.health > 0f)
 			{

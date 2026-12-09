@@ -367,6 +367,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool timerOn;
 
+	public int saveSlot;
+
 	public string multLANPlayerName;
 
 	public string multLANLevelSetting;
@@ -396,6 +398,8 @@ public class SessionDataBig : MonoBehaviour
 	public bool extraLifeMode;
 
 	public List<GameObject> chunkList;
+
+	public List<string> banList;
 
 	private void Awake()
 	{
@@ -607,5 +611,14 @@ public class SessionDataBig : MonoBehaviour
 		}
 		agent.agentHitboxScript.hasSetup = true;
 		agent.inventory.ChooseWeapon();
+	}
+
+	public string GetSaveSlotText()
+	{
+		if (this.saveSlot <= 1)
+		{
+			return string.Empty;
+		}
+		return this.saveSlot + "_";
 	}
 }

@@ -27,7 +27,7 @@ namespace Google2u
 			"ContinuesMode", "D_ContinuesMode", "MixedUpLevels", "D_MixedUpLevels", "QuickGame", "D_QuickGame", "CompleteBigQuest", "Gangbanger_BQ", "D_Gangbanger_BQ", "D2_Gangbanger_BQ",
 			"Zombie_BQ", "D_Zombie_BQ", "D2_Zombie_BQ", "Cop_BQ", "D_Cop_BQ", "D2_Cop_BQ", "Doctor_BQ", "D_Doctor_BQ", "D2_Doctor_BQ", "Businessman_BQ",
 			"D_Businessman_BQ", "D2_Businessman_BQ", "ShapeShifter_BQ", "D_ShapeShifter_BQ", "D2_ShapeShifter_BQ", "Hacker_BQ", "D_Hacker_BQ", "D2_Hacker_BQ", "Werewolf_BQ", "D_Werewolf_BQ",
-			"D2_Werewolf_BQ", "NoCops_Chinese", "D_NoCops_Chinese"
+			"D2_Werewolf_BQ", "NoDisasterDescription", "NoCops_Chinese", "D_NoCops_Chinese"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -291,6 +291,7 @@ namespace Google2u
 			Werewolf_BQ,
 			D_Werewolf_BQ,
 			D2_Werewolf_BQ,
+			NoDisasterDescription,
 			NoCops_Chinese,
 			D_NoCops_Chinese
 		}

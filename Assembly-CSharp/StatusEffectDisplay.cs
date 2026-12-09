@@ -283,6 +283,14 @@ public class StatusEffectDisplay : MonoBehaviour
 		myPiece.go.Recycle();
 	}
 
+	public void DestroyAllDisplayPieces()
+	{
+		while (this.textPieces.Count > 0)
+		{
+			this.DestroyDisplayPiece(this.textPieces[0]);
+		}
+	}
+
 	public bool HasPiece(string pieceName)
 	{
 		for (int i = 0; i < this.textPieces.Count; i++)

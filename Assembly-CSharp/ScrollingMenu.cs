@@ -79,6 +79,10 @@ public class ScrollingMenu : MonoBehaviour
 
 	public GameObject controlInstructions;
 
+	public Vector2 instructionText2OriginalPosition;
+
+	public Vector2 instructionTextImage2OriginalPosition;
+
 	public GameObject scrollingMenuButtonGo;
 
 	public ButtonHelper scrollingMenuButton;
@@ -197,6 +201,8 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			this.detailsText.resizeTextForBestFit = false;
 		}
+		this.instructionText2OriginalPosition = this.instructionText2.transform.localPosition;
+		this.instructionTextImage2OriginalPosition = this.instructionTextImage2.transform.localPosition;
 		this.nuggetSlot = this.tr.Find("NuggetSlot").GetComponent<NuggetSlot>();
 		this.yOffset = 46f;
 		this.numButtonsOnScreen = 12f;
@@ -1418,8 +1424,8 @@ public class ScrollingMenu : MonoBehaviour
 			this.instructionText3.text = string.Empty;
 			if (this.isPersonal)
 			{
-				this.instructionText2.transform.localPosition = new Vector2(this.instructionText2.transform.localPosition.x, this.instructionText2.transform.localPosition.y - 30f);
-				this.instructionTextImage2.transform.localPosition = new Vector2(-180f, this.instructionTextImage2.transform.localPosition.y - 30f);
+				this.instructionText2.transform.localPosition = new Vector2(this.instructionText2OriginalPosition.x, this.instructionText2OriginalPosition.y - 30f);
+				this.instructionTextImage2.transform.localPosition = new Vector2(-180f, this.instructionTextImage2OriginalPosition.y - 30f);
 				this.instructionText4.text = string.Empty;
 				this.instructionTextImage5.gameObject.SetActive(false);
 				if (this.menuType == "Traits" && (this.gc.twitchMode || (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchTraits)))
@@ -2181,10 +2187,26 @@ public class ScrollingMenu : MonoBehaviour
 		}
 		else
 		{
-			this.detailsTitle.text = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockNameType);
+			if (myButton.scrollingButtonUnlock.unlockName.Contains("NoD_"))
+			{
+				string text = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
+				this.detailsTitle.text = this.gc.nameDB.GetName("Remove", "Interface") + " - " + this.gc.nameDB.GetName("LevelFeeling" + text + "_Name", "Interface");
+			}
+			else
+			{
+				this.detailsTitle.text = this.gc.nameDB.GetName(myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockNameType);
+			}
 			if (myButton.scrollingButtonUnlock.unlockType == "Challenge")
 			{
-				this.detailsText.text = this.gc.nameDB.GetName("D_" + myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
+				if (myButton.scrollingButtonUnlock.unlockName.Contains("NoD_"))
+				{
+					string text2 = Regex.Replace(myButton.scrollingButtonUnlock.unlockName, "NoD_", string.Empty);
+					this.detailsText.text = this.gc.nameDB.GetName("NoDisasterDescription", "Unlock");
+				}
+				else
+				{
+					this.detailsText.text = this.gc.nameDB.GetName("D_" + myButton.scrollingButtonUnlock.unlockName, myButton.scrollingButtonUnlock.unlockDescriptionType);
+				}
 			}
 			else if (myButton.scrollingButtonUnlock.unlockType == "Floor")
 			{
@@ -2207,11 +2229,11 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				if (!myButton.scrollingButtonUnlock.unlocked)
 				{
-					Text text = this.detailsText;
-					string text2 = text.text;
-					text.text = string.Concat(new string[]
+					Text text3 = this.detailsText;
+					string text4 = text3.text;
+					text3.text = string.Concat(new string[]
 					{
-						text2,
+						text4,
 						"\n\n<color=cyan>",
 						this.gc.nameDB.GetName("Prerequisites", "Unlock"),
 						"\n</color>",
@@ -2235,44 +2257,18 @@ public class ScrollingMenu : MonoBehaviour
 				this.detailsTitle.text = "?????";
 				this.detailsImage.gameObject.SetActive(false);
 				this.detailsText.text = "<color=cyan>" + this.gc.nameDB.GetName("Prerequisites", "Unlock") + "\n</color>";
-				foreach (string text3 in myButton.scrollingButtonUnlock.prerequisites)
+				foreach (string text5 in myButton.scrollingButtonUnlock.prerequisites)
 				{
 					bool flag = false;
 					if (myButton.scrollingButtonUnlock.unlockType == "Item")
 					{
-						if (!this.gc.unlocks.IsUnlocked(text3, "Item"))
+						if (!this.gc.unlocks.IsUnlocked(text5, "Item"))
 						{
 							if (myButton.scrollingButtonUnlock.unlockType == "Item")
 							{
 								foreach (Unlock unlock in this.listUnlocks)
 								{
-									if (unlock.unlockName == text3 && !unlock.nowAvailable)
-									{
-										flag = true;
-									}
-								}
-							}
-							if (flag)
-							{
-								Text text4 = this.detailsText;
-								text4.text += "?????\n";
-							}
-							else if (myButton.scrollingButtonUnlock.unlockType == "Item")
-							{
-								Text text5 = this.detailsText;
-								text5.text = text5.text + this.gc.nameDB.GetName(text3, "Item") + "\n";
-							}
-						}
-					}
-					else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
-					{
-						if (!this.gc.unlocks.IsUnlocked(text3, "Loadout"))
-						{
-							if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
-							{
-								foreach (Unlock unlock2 in this.listUnlocks)
-								{
-									if (unlock2.unlockName == text3 && !unlock2.nowAvailable)
+									if (unlock.unlockName == text5 && !unlock.nowAvailable)
 									{
 										flag = true;
 									}
@@ -2283,20 +2279,46 @@ public class ScrollingMenu : MonoBehaviour
 								Text text6 = this.detailsText;
 								text6.text += "?????\n";
 							}
-							else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
+							else if (myButton.scrollingButtonUnlock.unlockType == "Item")
 							{
 								Text text7 = this.detailsText;
-								text7.text = text7.text + this.gc.nameDB.GetName(text3, "Item") + "\n";
+								text7.text = text7.text + this.gc.nameDB.GetName(text5, "Item") + "\n";
 							}
 						}
 					}
-					else if (myButton.scrollingButtonUnlock.unlockType == "Trait" && !this.gc.unlocks.IsUnlocked(text3, "Trait"))
+					else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
+					{
+						if (!this.gc.unlocks.IsUnlocked(text5, "Loadout"))
+						{
+							if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
+							{
+								foreach (Unlock unlock2 in this.listUnlocks)
+								{
+									if (unlock2.unlockName == text5 && !unlock2.nowAvailable)
+									{
+										flag = true;
+									}
+								}
+							}
+							if (flag)
+							{
+								Text text8 = this.detailsText;
+								text8.text += "?????\n";
+							}
+							else if (myButton.scrollingButtonUnlock.unlockType == "Loadout")
+							{
+								Text text9 = this.detailsText;
+								text9.text = text9.text + this.gc.nameDB.GetName(text5, "Item") + "\n";
+							}
+						}
+					}
+					else if (myButton.scrollingButtonUnlock.unlockType == "Trait" && !this.gc.unlocks.IsUnlocked(text5, "Trait"))
 					{
 						if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 						{
 							foreach (Unlock unlock3 in this.gc.sessionDataBig.traitUnlocks)
 							{
-								if (unlock3.unlockName == text3 && !unlock3.nowAvailable)
+								if (unlock3.unlockName == text5 && !unlock3.nowAvailable)
 								{
 									flag = true;
 								}
@@ -2304,13 +2326,13 @@ public class ScrollingMenu : MonoBehaviour
 						}
 						if (flag)
 						{
-							Text text8 = this.detailsText;
-							text8.text += "?????\n";
+							Text text10 = this.detailsText;
+							text10.text += "?????\n";
 						}
 						else if (myButton.scrollingButtonUnlock.unlockType == "Trait")
 						{
-							Text text9 = this.detailsText;
-							text9.text = text9.text + this.gc.nameDB.GetName(text3, "StatusEffect") + "\n";
+							Text text11 = this.detailsText;
+							text11.text = text11.text + this.gc.nameDB.GetName(text5, "StatusEffect") + "\n";
 						}
 					}
 				}
@@ -2606,7 +2628,7 @@ public class ScrollingMenu : MonoBehaviour
 					}
 				}
 			}
-			this.timeOnMenu += Time.deltaTime;
+			this.timeOnMenu += Time.deltaTime * (1f / Time.timeScale);
 			if (this.twitchCountdownOn && this.agent == this.gc.playerAgent)
 			{
 				this.twitchCountdown += Time.deltaTime;

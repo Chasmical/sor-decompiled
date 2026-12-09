@@ -702,6 +702,10 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdFinishLevelRealMult;
 
+	private static int kCmdCmdLoadSavedClient;
+
+	private static int kRpcRpcLoadSavedClient;
+
 	private static int kCmdCmdCharacterSelected;
 
 	private static int kCmdCmdCharacterSelectedCustom;
@@ -759,6 +763,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kRpcRpcFadeOut;
 
 	private static int kRpcRpcNextLevel;
+
+	private static int kRpcRpcContinueGame;
 
 	private static int kRpcRpcFloorComplete;
 
@@ -5920,6 +5926,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			return;
 		}
+		this.gc.sessionData.usedChunks.Clear();
 		for (int i = 0; i < usedChunksArray.Length; i++)
 		{
 			this.gc.sessionData.usedChunks.Add((int)usedChunksArray[i]);
@@ -6124,7 +6131,7 @@ public class ObjectMult : NetworkBehaviour
 			flag = false;
 		}
 		string text = this.GetChatPlayerColor(this.agent.playerColor);
-		if (myMessage == "LeftGame" || myMessage == "KickedPlayer2")
+		if (myMessage == "LeftGame" || myMessage == "KickedPlayer2" || myMessage == "BannedPlayer2")
 		{
 			text = this.GetChatPlayerColor(int.Parse(myMessage3));
 		}
@@ -6156,7 +6163,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "DiedPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6178,7 +6185,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "DiedOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6196,7 +6203,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "DiedSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6214,7 +6221,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "KnockedOutAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6236,7 +6243,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "KnockedOutPlayer":
 			text2 = string.Concat(new string[]
 			{
@@ -6258,7 +6265,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "KnockedOutOther":
 			text2 = string.Concat(new string[]
 			{
@@ -6276,7 +6283,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "KnockedOutSelf":
 			text2 = string.Concat(new string[]
 			{
@@ -6294,10 +6301,10 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "Suicided":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_Suicided", "Interface") + "</color>";
-			goto IL_1E43;
+			goto IL_2000;
 		case "RevivedAgent":
 			text2 = string.Concat(new string[]
 			{
@@ -6315,7 +6322,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "AcceptedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6329,7 +6336,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage2, "Interface"),
 				"\"</color>"
 			});
-			goto IL_1E43;
+			goto IL_2000;
 		case "CompletedQuest":
 			if (this.gc.multiplayerMode && myMessage3 == "Nugget")
 			{
@@ -6379,7 +6386,7 @@ public class ObjectMult : NetworkBehaviour
 					text2 = string.Concat(new object[] { text3, " (", myMessage4, ")" });
 				}
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "FailedQuest":
 			text2 = string.Concat(new string[]
 			{
@@ -6391,14 +6398,14 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.nameDB.GetName(myMessage3, "Interface"),
 				"</color>"
 			});
-			goto IL_1E43;
+			goto IL_2000;
 		case "AllQuestsComplete":
 			text2 = "<color=yellow>* " + this.gc.nameDB.GetName("MultMsg_AllQuestsComplete", "Interface") + "</color>";
 			if (this.agent != this.gc.playerAgent)
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "JoinedGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6414,7 +6421,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "LeftGame":
 			text2 = string.Concat(new string[]
 			{
@@ -6435,7 +6442,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.loadLevel.QuitToMainMenu("Disconnected");
 				}
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "SelectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6468,7 +6475,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "DeselectedCharacter":
 			text2 = string.Concat(new string[]
 			{
@@ -6492,7 +6499,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				base.StartCoroutine(this.ExceedCheckLate());
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "WantsToGo":
 			text2 = string.Concat(new string[]
 			{
@@ -6570,7 +6577,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "NeedsMoreTime":
 			text2 = string.Concat(new string[]
 			{
@@ -6586,7 +6593,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "FinishedLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6602,7 +6609,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "LevelUp":
 			text2 = string.Concat(new string[]
 			{
@@ -6620,7 +6627,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "ReadyForNextLevel":
 			text2 = string.Concat(new string[]
 			{
@@ -6636,7 +6643,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "ChoseTrait":
 			text2 = string.Concat(new string[]
 			{
@@ -6657,7 +6664,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(this.agent);
-			goto IL_1E43;
+			goto IL_2000;
 		case "KickedPlayer":
 			if (this.agent == this.gc.playerAgent)
 			{
@@ -6680,7 +6687,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 				}
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "KickedPlayer2":
 			text2 = string.Concat(new string[]
 			{
@@ -6697,7 +6704,47 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.loadLevel.QuitToMainMenu("Disconnected");
 			}
-			goto IL_1E43;
+			goto IL_2000;
+		case "BannedPlayer":
+			if (this.agent == this.gc.playerAgent)
+			{
+				this.gc.loadLevel.QuitToMainMenu("Banned");
+			}
+			else
+			{
+				text2 = string.Concat(new string[]
+				{
+					"<color=",
+					text,
+					">",
+					this.agent.playerUniqueID,
+					" </color><color=yellow>",
+					this.gc.nameDB.GetName("MultMsg_BannedPlayer", "Interface"),
+					"</color>"
+				});
+				if (this.agent != this.gc.playerAgent)
+				{
+					this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+				}
+			}
+			goto IL_2000;
+		case "BannedPlayer2":
+			text2 = string.Concat(new string[]
+			{
+				"<color=",
+				text,
+				">",
+				myMessage2,
+				" </color><color=yellow>",
+				this.gc.nameDB.GetName("MultMsg_BannedPlayer", "Interface"),
+				"</color>"
+			});
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
+			if (this.gc.playerAgent.playerColor == int.Parse(myMessage3) && !this.gc.loadLevel.restartingGame)
+			{
+				this.gc.loadLevel.QuitToMainMenu("Disconnected");
+			}
+			goto IL_2000;
 		case "ChangedPVPMode":
 			text2 = string.Concat(new string[]
 			{
@@ -6718,7 +6765,7 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.pvp = true;
 				}
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "AddedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6741,7 +6788,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "RemovedChallenge":
 			text2 = string.Concat(new string[]
 			{
@@ -6764,7 +6811,7 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.SetDailyRunText();
 				this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
 			}
-			goto IL_1E43;
+			goto IL_2000;
 		case "ClearedAllChallenges":
 			text2 = string.Concat(new string[]
 			{
@@ -6782,7 +6829,7 @@ public class ObjectMult : NetworkBehaviour
 			this.gc.sessionDataBig.originalChallenges = this.gc.originalChallenges;
 			this.gc.SetDailyRunText();
 			this.gc.mainGUI.scrollingMenuScript.UpdateOtherVisibleMenus("Challenges");
-			goto IL_1E43;
+			goto IL_2000;
 		case "WaitingForTwitchVoteDisasters":
 			text2 = string.Concat(new string[]
 			{
@@ -6795,7 +6842,7 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_1E43;
+			goto IL_2000;
 		case "WaitingForTwitchVoteTraits":
 			text2 = string.Concat(new string[]
 			{
@@ -6808,7 +6855,7 @@ public class ObjectMult : NetworkBehaviour
 				"</color>"
 			});
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Add(this.agent);
-			goto IL_1E43;
+			goto IL_2000;
 		case "ChoseDisaster":
 			text2 = string.Concat(new string[]
 			{
@@ -6827,10 +6874,10 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatAnnouncement");
 			}
 			this.gc.playerAgent.objectMult.pauseEndLevelCountdowns.Remove(this.agent);
-			goto IL_1E43;
+			goto IL_2000;
 		}
 		text2 = "<color=yellow>" + this.gc.nameDB.GetName("MultMsg_" + myMessage, "Interface") + "</color> ";
-		IL_1E43:
+		IL_2000:
 		Debug.Log(text2);
 		this.gc.chatLog.AddChatlogText(text2, flag);
 	}
@@ -6872,80 +6919,170 @@ public class ObjectMult : NetworkBehaviour
 	{
 		string chatPlayerColor = this.GetChatPlayerColor(this.agent.playerColor);
 		string text = string.Empty;
-		if (myMessage != null)
+		switch (myMessage)
 		{
-			if (!(myMessage == "Welcome"))
+		case "Welcome":
+			text = this.gc.nameDB.GetName("Chat_Welcome", "Interface");
+			break;
+		case "/help":
+			text = string.Concat(new string[]
 			{
-				if (!(myMessage == "/help"))
+				string.Empty,
+				this.gc.nameDB.GetName("Chat_HelpKick", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpBan", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpMe", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpWho", "Interface"),
+				"\n",
+				this.gc.nameDB.GetName("Chat_HelpInvite", "Interface")
+			});
+			break;
+		case "/ping":
+			text = this.gc.playerAgent.clientPing.ToString();
+			break;
+		case "/who":
+		{
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				string chatPlayerColor2 = this.GetChatPlayerColor(this.gc.playerAgentList[i].playerColor);
+				if (i > 0)
 				{
-					if (!(myMessage == "/ping"))
-					{
-						if (!(myMessage == "/who"))
-						{
-							if (!(myMessage == "/invite"))
-							{
-								if (myMessage == "/cheat")
-								{
-									if (!this.gc.sessionDataBig.cheatMode)
-									{
-									}
-								}
-							}
-							else if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && SteamManager.Initialized)
-							{
-								SteamFriends.ActivateGameOverlay("LobbyInvite");
-							}
-						}
-						else
-						{
-							for (int i = 0; i < this.gc.playerAgentList.Count; i++)
-							{
-								string chatPlayerColor2 = this.GetChatPlayerColor(this.gc.playerAgentList[i].playerColor);
-								if (i > 0)
-								{
-									text += "\n";
-								}
-								string text2 = text;
-								text = string.Concat(new string[]
-								{
-									text2,
-									"<color=",
-									chatPlayerColor2,
-									">",
-									this.gc.playerAgentList[i].playerUniqueID,
-									"</color>"
-								});
-								if (this.gc.playerAgentList[i].agentRealName != "E_" && this.gc.playerAgentList[i].agentRealName != string.Empty && this.gc.playerAgentList[i].agentRealName != null)
-								{
-									text = text + " (" + this.gc.playerAgentList[i].agentRealName + ")";
-								}
-							}
-						}
-					}
-					else
-					{
-						text = this.gc.playerAgent.clientPing.ToString();
-					}
+					text += "\n";
 				}
-				else
+				string text2 = text;
+				text = string.Concat(new string[]
 				{
-					text = string.Concat(new string[]
-					{
-						string.Empty,
-						this.gc.nameDB.GetName("Chat_HelpKick", "Interface"),
-						"\n",
-						this.gc.nameDB.GetName("Chat_HelpMe", "Interface"),
-						"\n",
-						this.gc.nameDB.GetName("Chat_HelpWho", "Interface"),
-						"\n",
-						this.gc.nameDB.GetName("Chat_HelpInvite", "Interface")
-					});
+					text2,
+					"<color=",
+					chatPlayerColor2,
+					">",
+					this.gc.playerAgentList[i].playerUniqueID,
+					"</color>"
+				});
+				if (this.gc.playerAgentList[i].agentRealName != "E_" && this.gc.playerAgentList[i].agentRealName != string.Empty && this.gc.playerAgentList[i].agentRealName != null)
+				{
+					text = text + " (" + this.gc.playerAgentList[i].agentRealName + ")";
 				}
 			}
-			else
+			break;
+		}
+		case "/invite":
+			if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.multGameType == "Internet" && SteamManager.Initialized)
 			{
-				text = this.gc.nameDB.GetName("Chat_Welcome", "Interface");
+				SteamFriends.ActivateGameOverlay("LobbyInvite");
 			}
+			break;
+		case "/cheat":
+			if (!this.gc.sessionDataBig.cheatMode)
+			{
+			}
+			break;
+		case "/kick":
+			if (this.gc.serverPlayer)
+			{
+				text += this.gc.nameDB.GetName("WhichPlayerKick", "Interface");
+				bool flag = false;
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					Agent agent = this.gc.playerAgentList[j];
+					if (agent != this.agent.gc.playerAgent)
+					{
+						flag = true;
+						string chatPlayerColor3 = this.GetChatPlayerColor(this.gc.playerAgentList[j].playerColor);
+						if (j > 0)
+						{
+							text += "\n";
+						}
+						string text2 = text;
+						text = string.Concat(new object[]
+						{
+							text2,
+							"<color=",
+							chatPlayerColor3,
+							">",
+							this.gc.playerAgentList[j].playerColor,
+							". ",
+							this.gc.playerAgentList[j].playerUniqueID,
+							"</color>"
+						});
+						if (this.gc.playerAgentList[j].agentRealName != "E_" && this.gc.playerAgentList[j].agentRealName != string.Empty && this.gc.playerAgentList[j].agentRealName != null)
+						{
+							text = text + " (" + this.gc.playerAgentList[j].agentRealName + ")";
+						}
+					}
+				}
+				if (!flag)
+				{
+					text = text + "\n" + this.gc.nameDB.GetName("NoPlayersToKick", "Interface");
+				}
+			}
+			break;
+		case "/kick 1":
+			this.KickPlayerNum(1, false);
+			break;
+		case "/kick 2":
+			this.KickPlayerNum(2, false);
+			break;
+		case "/kick 3":
+			this.KickPlayerNum(3, false);
+			break;
+		case "/kick 4":
+			this.KickPlayerNum(4, false);
+			break;
+		case "/ban":
+			if (this.gc.serverPlayer)
+			{
+				text += this.gc.nameDB.GetName("WhichPlayerBan", "Interface");
+				bool flag2 = false;
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					Agent agent2 = this.gc.playerAgentList[k];
+					if (agent2 != this.agent.gc.playerAgent)
+					{
+						flag2 = true;
+						string chatPlayerColor4 = this.GetChatPlayerColor(this.gc.playerAgentList[k].playerColor);
+						if (k > 0)
+						{
+							text += "\n";
+						}
+						string text2 = text;
+						text = string.Concat(new object[]
+						{
+							text2,
+							"<color=",
+							chatPlayerColor4,
+							">",
+							this.gc.playerAgentList[k].playerColor,
+							". ",
+							this.gc.playerAgentList[k].playerUniqueID,
+							"</color>"
+						});
+						if (this.gc.playerAgentList[k].agentRealName != "E_" && this.gc.playerAgentList[k].agentRealName != string.Empty && this.gc.playerAgentList[k].agentRealName != null)
+						{
+							text = text + " (" + this.gc.playerAgentList[k].agentRealName + ")";
+						}
+					}
+				}
+				if (!flag2)
+				{
+					text = text + "\n" + this.gc.nameDB.GetName("NoPlayersToBan", "Interface");
+				}
+			}
+			break;
+		case "/ban 1":
+			this.KickPlayerNum(1, true);
+			break;
+		case "/ban 2":
+			this.KickPlayerNum(2, true);
+			break;
+		case "/ban 3":
+			this.KickPlayerNum(3, true);
+			break;
+		case "/ban 4":
+			this.KickPlayerNum(4, true);
+			break;
 		}
 		if (myMessage.Contains("/me "))
 		{
@@ -6963,37 +7100,21 @@ public class ObjectMult : NetworkBehaviour
 		}
 		else if (myMessage.Contains("/kick ") && this.gc.serverPlayer)
 		{
-			Agent agent = null;
-			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
-			{
-				if (myMessage.ToLower().Contains(this.gc.playerAgentList[j].playerUniqueID.ToLower()))
-				{
-					agent = this.gc.playerAgentList[j];
-				}
-			}
-			if (agent != null && agent != this.gc.playerAgent)
-			{
-				agent.clientQuitting = true;
-				agent.clientBeingKicked = true;
-				for (int k = 0; k < this.gc.networkManagerExtra.agentList.Count; k++)
-				{
-					if (this.gc.networkManagerExtra.agentList[k] == agent)
-					{
-						this.gc.networkManagerExtra.DisconnectReal(k);
-						break;
-					}
-				}
-			}
+			this.KickPlayer(myMessage, false);
+		}
+		else if (myMessage.Contains("/ban ") && this.gc.serverPlayer)
+		{
+			this.KickPlayer(myMessage, true);
 		}
 		if (text != string.Empty)
 		{
-			bool flag = true;
+			bool flag3 = true;
 			if (this.gc.chatLog.scrollBar.value != 0f && this.gc.chatLog.scrollBarGo.activeSelf)
 			{
-				flag = false;
+				flag3 = false;
 			}
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatCommand");
-			this.gc.chatLog.AddChatlogText(text, flag);
+			this.gc.chatLog.AddChatlogText(text, flag3);
 		}
 	}
 
@@ -7033,6 +7154,80 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
 			this.ShowChatMessage(myMessage);
+		}
+	}
+
+	public void KickPlayer(string myMessage, bool isBanned)
+	{
+		Agent agent = null;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			if (myMessage.ToLower().Contains(this.gc.playerAgentList[i].playerUniqueID.ToLower()))
+			{
+				agent = this.gc.playerAgentList[i];
+			}
+		}
+		if (agent != null && agent != this.gc.playerAgent)
+		{
+			agent.clientQuitting = true;
+			if (isBanned)
+			{
+				if (!this.gc.sessionDataBig.banList.Contains(agent.playerUniqueID))
+				{
+					this.gc.sessionDataBig.banList.Add(agent.playerUniqueID);
+				}
+				agent.clientBeingBanned = true;
+			}
+			else
+			{
+				agent.clientBeingKicked = true;
+			}
+			for (int j = 0; j < this.gc.networkManagerExtra.agentList.Count; j++)
+			{
+				if (this.gc.networkManagerExtra.agentList[j] == agent)
+				{
+					this.gc.networkManagerExtra.DisconnectReal(j);
+					break;
+				}
+			}
+		}
+	}
+
+	public void KickPlayerNum(int myNum, bool isBanned)
+	{
+		Agent agent = null;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent2 = this.gc.playerAgentList[i];
+			if (agent2 != this.agent.gc.playerAgent && agent2.playerColor == myNum)
+			{
+				agent = agent2;
+				break;
+			}
+		}
+		if (agent != null && agent != this.gc.playerAgent)
+		{
+			agent.clientQuitting = true;
+			if (isBanned)
+			{
+				if (!this.gc.sessionDataBig.banList.Contains(agent.playerUniqueID))
+				{
+					this.gc.sessionDataBig.banList.Add(agent.playerUniqueID);
+				}
+				agent.clientBeingBanned = true;
+			}
+			else
+			{
+				agent.clientBeingKicked = true;
+			}
+			for (int j = 0; j < this.gc.networkManagerExtra.agentList.Count; j++)
+			{
+				if (this.gc.networkManagerExtra.agentList[j] == agent)
+				{
+					this.gc.networkManagerExtra.DisconnectReal(j);
+					break;
+				}
+			}
 		}
 	}
 
@@ -8939,7 +9134,7 @@ public class ObjectMult : NetworkBehaviour
 					{
 						array[i] = this.gc.sessionDataBig.customData1.traits[i];
 					}
-					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array);
+					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array, null);
 				}
 				else
 				{
@@ -8955,7 +9150,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				if (!this.gc.mainGUI.doingInitialCharacterSelect)
 				{
-					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2);
+					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2, null);
 				}
 				else
 				{
@@ -8973,6 +9168,56 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	public void LoadSavedClient()
+	{
+		int playerColor = this.agent.playerColor;
+		string[] array = new string[this.agent.statusEffects.TraitList.Count];
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			array[i] = this.agent.statusEffects.TraitList[i].traitName;
+		}
+		string[] array2 = new string[this.agent.statusEffects.StatusEffectList.Count];
+		for (int j = 0; j < this.agent.statusEffects.StatusEffectList.Count; j++)
+		{
+			array2[j] = this.agent.statusEffects.StatusEffectList[j].statusEffectName;
+		}
+		if (this.agent.agentName == "Custom")
+		{
+			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array2);
+		}
+		else
+		{
+			this.CallCmdLoadSavedClient(this.agent.agentName, array, array2);
+		}
+		this.AddItemsPlayerStart();
+	}
+
+	[Command]
+	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	{
+		this.agent.multNextCharacter = characterName;
+		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
+		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray);
+	}
+
+	[ClientRpc]
+	public void RpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	{
+		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
+		if (this.agent.agentRealName.Contains("E_"))
+		{
+			this.agent.agentRealName = characterName;
+		}
+		base.StartCoroutine(this.AddTraitsLate(traitArray));
+		base.StartCoroutine(this.AddStatusEffectsLate(statusEffectArray));
+		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
+		{
+			this.agent.justStartedGameClient = true;
+			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
+			this.agent.justStartedGameClient = false;
+		}
+	}
+
 	[Command]
 	public void CmdCharacterSelected(string characterName)
 	{
@@ -8985,13 +9230,13 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
+	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray);
 		}
 	}
 
@@ -9011,7 +9256,7 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, null);
 		}
 	}
 
@@ -9036,7 +9281,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
+	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
 	{
 		if (characterName == string.Empty)
 		{
@@ -9086,6 +9331,10 @@ public class ObjectMult : NetworkBehaviour
 		this.agent.inventory.AddStartingHeadPiece(startingHeadPiece);
 		this.agent.agentHitboxScript.SetUsesNewHead();
 		base.StartCoroutine(this.AddTraitsLate(traitArray));
+		if (statusEffectArray != null)
+		{
+			base.StartCoroutine(this.AddStatusEffectsLate(statusEffectArray));
+		}
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
 			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
@@ -9101,9 +9350,28 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.statusEffects.AddTrait(traitArray[i]);
 			}
-			if (!this.agent.customCharacterData.traits.Contains(traitArray[i]) && traitArray[i] != null && traitArray[i] != string.Empty)
+			try
 			{
-				this.agent.customCharacterData.traits.Add(traitArray[i]);
+				if (!this.agent.customCharacterData.traits.Contains(traitArray[i]) && traitArray[i] != null && traitArray[i] != string.Empty)
+				{
+					this.agent.customCharacterData.traits.Add(traitArray[i]);
+				}
+			}
+			catch
+			{
+			}
+		}
+		yield break;
+	}
+
+	private IEnumerator AddStatusEffectsLate(string[] statusEffectArray)
+	{
+		yield return null;
+		for (int i = 0; i < statusEffectArray.Length; i++)
+		{
+			if (!this.agent.statusEffects.hasStatusEffect(statusEffectArray[i]) && statusEffectArray[i] != null && statusEffectArray[i] != string.Empty)
+			{
+				this.agent.statusEffects.AddStatusEffect(statusEffectArray[i]);
 			}
 		}
 		yield break;
@@ -9472,6 +9740,24 @@ public class ObjectMult : NetworkBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.loadLevel.NextLevel();
+		}
+	}
+
+	public void ContinueGame()
+	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.multExitedLevel = true;
+			this.CallRpcContinueGame();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcContinueGame()
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.gc.loadLevel.ContinueGame();
 		}
 	}
 
@@ -12387,6 +12673,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdFinishLevelRealMult();
 	}
 
+	protected static void InvokeCmdCmdLoadSavedClient(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdLoadSavedClient called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
 	protected static void InvokeCmdCmdCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -12404,7 +12700,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelectedCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeCmdCmdCharacterSelectedInitial(NetworkBehaviour obj, NetworkReader reader)
@@ -15424,6 +15720,29 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdFinishLevelRealMult");
 	}
 
+	public void CallCmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdLoadSavedClient called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdLoadSavedClient(characterName, traitArray, statusEffectArray);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdLoadSavedClient);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(characterName);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		base.SendCommandInternal(networkWriter, 0, "CmdLoadSavedClient");
+	}
+
 	public void CallCmdCharacterSelected(string characterName)
 	{
 		if (!NetworkClient.active)
@@ -15445,7 +15764,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelected");
 	}
 
-	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
+	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
 	{
 		if (!NetworkClient.active)
 		{
@@ -15454,7 +15773,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
+			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray, statusEffectArray);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -15476,6 +15795,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(startingHeadPiece);
 		networkWriter.Write(exceededPoints);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedCustom");
 	}
 
@@ -16961,6 +17281,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcFinishLevelAll();
 	}
 
+	protected static void InvokeRpcRpcLoadSavedClient(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcLoadSavedClient called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+	}
+
 	protected static void InvokeRpcRpcCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -16978,7 +17308,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcCharacterSelectedCustom called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeRpcRpcCharactersExceed(NetworkBehaviour obj, NetworkReader reader)
@@ -17109,6 +17439,16 @@ public class ObjectMult : NetworkBehaviour
 			return;
 		}
 		((ObjectMult)obj).RpcNextLevel();
+	}
+
+	protected static void InvokeRpcRpcContinueGame(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcContinueGame called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcContinueGame();
 	}
 
 	protected static void InvokeRpcRpcFloorComplete(NetworkBehaviour obj, NetworkReader reader)
@@ -19074,6 +19414,24 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcFinishLevelAll");
 	}
 
+	public void CallRpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcLoadSavedClient called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcLoadSavedClient);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(characterName);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		this.SendRPCInternal(networkWriter, 0, "RpcLoadSavedClient");
+	}
+
 	public void CallRpcCharacterSelected(string characterName)
 	{
 		if (!NetworkServer.active)
@@ -19090,7 +19448,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelected");
 	}
 
-	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
+	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray, string[] statusEffectArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -19116,6 +19474,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(startingHeadPiece);
 		networkWriter.Write(exceededPoints);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelectedCustom");
 	}
 
@@ -19315,6 +19674,21 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcNextLevel);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		this.SendRPCInternal(networkWriter, 0, "RpcNextLevel");
+	}
+
+	public void CallRpcContinueGame()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcContinueGame called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcContinueGame);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcContinueGame");
 	}
 
 	public void CallRpcFloorComplete()
@@ -19968,6 +20342,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFinishLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFinishLevel));
 		ObjectMult.kCmdCmdFinishLevelRealMult = 967095760;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdFinishLevelRealMult, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdFinishLevelRealMult));
+		ObjectMult.kCmdCmdLoadSavedClient = -1380244227;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdLoadSavedClient, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdLoadSavedClient));
 		ObjectMult.kCmdCmdCharacterSelected = -1575741131;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdCharacterSelected, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdCharacterSelected));
 		ObjectMult.kCmdCmdCharacterSelectedCustom = -1417472762;
@@ -20222,6 +20598,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFinishLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFinishLevel));
 		ObjectMult.kRpcRpcFinishLevelAll = 1130558421;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFinishLevelAll, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFinishLevelAll));
+		ObjectMult.kRpcRpcLoadSavedClient = 1655839335;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcLoadSavedClient, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcLoadSavedClient));
 		ObjectMult.kRpcRpcCharacterSelected = -182232033;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCharacterSelected, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCharacterSelected));
 		ObjectMult.kRpcRpcCharacterSelectedCustom = -318046096;
@@ -20252,6 +20630,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFadeOut, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFadeOut));
 		ObjectMult.kRpcRpcNextLevel = -1132466548;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcNextLevel, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcNextLevel));
+		ObjectMult.kRpcRpcContinueGame = 2077582622;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcContinueGame, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcContinueGame));
 		ObjectMult.kRpcRpcFloorComplete = 417220128;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFloorComplete, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFloorComplete));
 		ObjectMult.kRpcRpcRestartGame = 2002979356;

@@ -6,6 +6,9 @@ using UnityEngine.Networking;
 public class ObjectMultExtraVars : NetworkBehaviour
 {
 	[SyncVar]
+	public string gameCode;
+
+	[SyncVar]
 	public int levelTheme;
 
 	[SyncVar]
@@ -20,17 +23,35 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public string bigQuestTarget2;
 
+	[SyncVar]
+	public int continues;
+
 	public void RevertAllVars()
 	{
+		this.NetworkgameCode = string.Empty;
 		this.NetworklevelTheme = -1;
 		this.NetworkbigQuestObjectCount = 0;
 		this.NetworkbigQuestObjectCountTotal = 0;
 		this.NetworkbigQuestTarget1 = string.Empty;
 		this.NetworkbigQuestTarget2 = string.Empty;
+		this.Networkcontinues = 0;
 	}
 
 	private void UNetVersion()
 	{
+	}
+
+	public string NetworkgameCode
+	{
+		get
+		{
+			return this.gameCode;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.gameCode, 1U);
+		}
 	}
 
 	public int NetworklevelTheme
@@ -42,7 +63,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.levelTheme, 1U);
+			base.SetSyncVar<int>(value, ref this.levelTheme, 2U);
 		}
 	}
 
@@ -55,7 +76,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.bigQuestObjectCount, 2U);
+			base.SetSyncVar<int>(value, ref this.bigQuestObjectCount, 4U);
 		}
 	}
 
@@ -68,7 +89,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.bigQuestObjectCountTotal, 4U);
+			base.SetSyncVar<int>(value, ref this.bigQuestObjectCountTotal, 8U);
 		}
 	}
 
@@ -81,7 +102,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.bigQuestTarget1, 8U);
+			base.SetSyncVar<string>(value, ref this.bigQuestTarget1, 16U);
 		}
 	}
 
@@ -94,7 +115,20 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.bigQuestTarget2, 16U);
+			base.SetSyncVar<string>(value, ref this.bigQuestTarget2, 32U);
+		}
+	}
+
+	public int Networkcontinues
+	{
+		get
+		{
+			return this.continues;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.continues, 64U);
 		}
 	}
 
@@ -107,11 +141,13 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	{
 		if (forceAll)
 		{
+			writer.Write(this.gameCode);
 			writer.WritePackedUInt32((uint)this.levelTheme);
 			writer.WritePackedUInt32((uint)this.bigQuestObjectCount);
 			writer.WritePackedUInt32((uint)this.bigQuestObjectCountTotal);
 			writer.Write(this.bigQuestTarget1);
 			writer.Write(this.bigQuestTarget2);
+			writer.WritePackedUInt32((uint)this.continues);
 			return true;
 		}
 		bool flag = false;
@@ -122,7 +158,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.levelTheme);
+			writer.Write(this.gameCode);
 		}
 		if ((base.syncVarDirtyBits & 2U) != 0U)
 		{
@@ -131,7 +167,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.bigQuestObjectCount);
+			writer.WritePackedUInt32((uint)this.levelTheme);
 		}
 		if ((base.syncVarDirtyBits & 4U) != 0U)
 		{
@@ -140,7 +176,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.WritePackedUInt32((uint)this.bigQuestObjectCountTotal);
+			writer.WritePackedUInt32((uint)this.bigQuestObjectCount);
 		}
 		if ((base.syncVarDirtyBits & 8U) != 0U)
 		{
@@ -149,7 +185,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
-			writer.Write(this.bigQuestTarget1);
+			writer.WritePackedUInt32((uint)this.bigQuestObjectCountTotal);
 		}
 		if ((base.syncVarDirtyBits & 16U) != 0U)
 		{
@@ -158,7 +194,25 @@ public class ObjectMultExtraVars : NetworkBehaviour
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag = true;
 			}
+			writer.Write(this.bigQuestTarget1);
+		}
+		if ((base.syncVarDirtyBits & 32U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
 			writer.Write(this.bigQuestTarget2);
+		}
+		if ((base.syncVarDirtyBits & 64U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)this.continues);
 		}
 		if (!flag)
 		{
@@ -171,33 +225,43 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	{
 		if (initialState)
 		{
+			this.gameCode = reader.ReadString();
 			this.levelTheme = (int)reader.ReadPackedUInt32();
 			this.bigQuestObjectCount = (int)reader.ReadPackedUInt32();
 			this.bigQuestObjectCountTotal = (int)reader.ReadPackedUInt32();
 			this.bigQuestTarget1 = reader.ReadString();
 			this.bigQuestTarget2 = reader.ReadString();
+			this.continues = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1) != 0)
 		{
-			this.levelTheme = (int)reader.ReadPackedUInt32();
+			this.gameCode = reader.ReadString();
 		}
 		if ((num & 2) != 0)
 		{
-			this.bigQuestObjectCount = (int)reader.ReadPackedUInt32();
+			this.levelTheme = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 4) != 0)
 		{
-			this.bigQuestObjectCountTotal = (int)reader.ReadPackedUInt32();
+			this.bigQuestObjectCount = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 8) != 0)
 		{
-			this.bigQuestTarget1 = reader.ReadString();
+			this.bigQuestObjectCountTotal = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 16) != 0)
 		{
+			this.bigQuestTarget1 = reader.ReadString();
+		}
+		if ((num & 32) != 0)
+		{
 			this.bigQuestTarget2 = reader.ReadString();
+		}
+		if ((num & 64) != 0)
+		{
+			this.continues = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

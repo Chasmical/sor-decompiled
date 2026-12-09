@@ -3225,20 +3225,30 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindWanderLocation(Agent searcher, bool wanderInOwnedProperty)
 	{
-		return this.FindWanderLocation(searcher, false, wanderInOwnedProperty, Vector2.zero);
+		return this.FindWanderLocation(searcher, false, false, wanderInOwnedProperty, Vector2.zero);
 	}
 
 	public Vector2 FindWanderLocation(Agent searcher, bool wanderInOwnedProperty, Vector2 customPosition)
 	{
-		return this.FindWanderLocation(searcher, false, wanderInOwnedProperty, customPosition);
+		return this.FindWanderLocation(searcher, false, false, wanderInOwnedProperty, customPosition);
+	}
+
+	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool mustBeOutdoors, bool wanderInOwnedProperty)
+	{
+		return this.FindWanderLocation(searcher, mustStayIndoors, mustBeOutdoors, wanderInOwnedProperty, Vector2.zero);
 	}
 
 	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool wanderInOwnedProperty)
 	{
-		return this.FindWanderLocation(searcher, mustStayIndoors, wanderInOwnedProperty, Vector2.zero);
+		return this.FindWanderLocation(searcher, mustStayIndoors, false, wanderInOwnedProperty, Vector2.zero);
 	}
 
 	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool wanderInOwnedProperty, Vector2 customPosition)
+	{
+		return this.FindWanderLocation(searcher, mustStayIndoors, false, wanderInOwnedProperty, customPosition);
+	}
+
+	public Vector2 FindWanderLocation(Agent searcher, bool mustStayIndoors, bool mustBeOutdoors, bool wanderInOwnedProperty, Vector2 customPosition)
 	{
 		searcher.SetFinalDestObject(null);
 		bool flag = false;
@@ -3352,6 +3362,10 @@ public class TileInfo : MonoBehaviour
 				flag5 = true;
 			}
 			if (flag4 && !this.IsIndoors(vector2))
+			{
+				flag5 = true;
+			}
+			if (mustBeOutdoors && this.IsIndoors(vector2))
 			{
 				flag5 = true;
 			}

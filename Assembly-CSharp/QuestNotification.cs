@@ -738,26 +738,47 @@ public class QuestNotification : MonoBehaviour
 			this.gc.audioHandler.MusicStop();
 			this.gc.alienFX.Death();
 			this.continues = 0;
-			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.multiplayerMode)
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("Ghost", false);
+			}
+			if (this.gc.challenges.Contains("ContinuesMode") && this.gc.serverPlayer)
 			{
 				if (this.gc.playerAgent.suicided)
 				{
 					this.gc.sessionData.continues = 3;
-					this.gc.saveGame.Invalidate();
+					this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 				}
 				else
 				{
-					this.continues = this.gc.saveGame.DepleteContinue();
+					this.gc.saveGame.DepleteContinue();
+					while (!this.gc.saveGame.depletedContinue)
+					{
+						yield return null;
+					}
+					this.gc.saveGame.depletedContinue = false;
+					this.continues = this.gc.saveGame.continuesAfterDepletion;
 					if (this.continues <= 0)
 					{
 						this.gc.sessionData.continues = 3;
-						this.gc.saveGame.Invalidate();
+						this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
 					}
 				}
 			}
 			else
 			{
-				this.gc.saveGame.Invalidate();
+				this.gc.saveGame.Invalidate(this.gc.multiplayerMode);
+			}
+			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.serverPlayer)
+			{
+				if (this.gc.sessionDataBig.curLevelEndless <= 1)
+				{
+					this.continues = -1;
+				}
+				else
+				{
+					this.continues = this.gc.playerAgent.objectMultExtraVars.continues - 1;
+				}
 			}
 			if (this.gc.menuGUI.demoOver)
 			{
@@ -906,15 +927,29 @@ public class QuestNotification : MonoBehaviour
 				}
 				else if (this.continues > 0)
 				{
-					this.extraText.text = string.Concat(new object[]
+					if (this.gc.serverPlayer)
 					{
-						"E - ",
-						this.gc.nameDB.GetName("Continue", "Interface"),
-						" x",
-						this.continues,
-						"\nQ - ",
-						this.gc.nameDB.GetName("HomeBase", "Interface")
-					});
+						this.extraText.text = string.Concat(new object[]
+						{
+							"E - ",
+							this.gc.nameDB.GetName("Continue", "Interface"),
+							" x",
+							this.continues,
+							"\nQ - ",
+							this.gc.nameDB.GetName("HomeBase", "Interface")
+						});
+					}
+					else
+					{
+						this.extraText.text = string.Concat(new object[]
+						{
+							this.gc.nameDB.GetName("Continue", "Interface"),
+							" x",
+							this.continues,
+							"\n",
+							this.gc.nameDB.GetName("WaitingForHost", "Interface")
+						});
+					}
 				}
 				else if (this.gc.serverPlayer)
 				{
@@ -939,13 +974,35 @@ public class QuestNotification : MonoBehaviour
 				}
 				else if (this.continues > 0)
 				{
-					this.extraTextGamepad1.text = this.gc.nameDB.GetName("Continue", "Interface") + " x" + this.continues;
+					if (this.gc.serverPlayer)
+					{
+						this.extraTextGamepad1.text = this.gc.nameDB.GetName("Continue", "Interface") + " x" + this.continues;
+					}
+					else
+					{
+						this.extraTextGamepad1.text = string.Empty;
+						this.extraText.gameObject.SetActive(true);
+						this.extraText.text = string.Concat(new object[]
+						{
+							this.gc.nameDB.GetName("Continue", "Interface"),
+							" x",
+							this.continues,
+							"\n",
+							this.gc.nameDB.GetName("WaitingForHost", "Interface")
+						});
+						this.extraTextGamepadImage1.gameObject.SetActive(false);
+					}
 				}
 				else
 				{
 					this.extraTextGamepad1.text = this.gc.nameDB.GetName("QuickRestart", "Interface");
 				}
-				if (this.gc.sessionDataBig.dailyRun)
+				if (!this.gc.serverPlayer && this.continues > 0)
+				{
+					this.extraTextGamepad2.text = string.Empty;
+					this.extraTextGamepadImage2.gameObject.SetActive(false);
+				}
+				else if (this.gc.sessionDataBig.dailyRun)
 				{
 					this.extraTextGamepad2.text = this.gc.nameDB.GetName("Menu", "Interface");
 				}

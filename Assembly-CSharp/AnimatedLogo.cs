@@ -5,6 +5,8 @@ public class AnimatedLogo : MonoBehaviour
 {
 	private GameController gc;
 
+	public Sprite logoChinese;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;

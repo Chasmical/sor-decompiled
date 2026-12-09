@@ -421,11 +421,21 @@ public class Minimap : MonoBehaviour
 					{
 						this.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 24 + 12), (float)(240 - l * 24 - 12));
 						this.minimapBig.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 80 + 40), (float)(800 - l * 80 - 40));
+						if (!this.startingChunk.gameObject.activeSelf)
+						{
+							this.startingChunk.gameObject.SetActive(true);
+							this.minimapBig.startingChunk.gameObject.SetActive(true);
+						}
 					}
 					if (this.loadLevel.mapChunkArray[k, l].special == "LevelEnd")
 					{
 						this.endingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 24 + 12), (float)(240 - l * 24 - 12));
 						this.minimapBig.endingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 80 + 40), (float)(800 - l * 80 - 40));
+						if (!this.endingChunk.gameObject.activeSelf)
+						{
+							this.endingChunk.gameObject.SetActive(true);
+							this.minimapBig.endingChunk.gameObject.SetActive(true);
+						}
 					}
 				}
 			}

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -440,11 +441,15 @@ public class CharacterCreation : MonoBehaviour
 
 	private string previousButtonName;
 
+	private int openLoadCount;
+
 	public bool cantPressButtons;
 
 	private bool justDeleted;
 
 	private List<string> removeCustomCharacters = new List<string>();
+
+	public bool loadedCharacter;
 
 	public bool deleteMode;
 
@@ -1348,114 +1353,116 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.justOpened = true;
 		this.showingCharacterCreation = true;
-		if (!resetting)
+		if (resetting)
 		{
-			if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] != null)
+			this.loadedCharacter = true;
+		}
+		else if (this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] != string.Empty && this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] != null)
+		{
+			this.selectedSpace = "BasicDetails";
+			if (this.agent.controllerType != "Keyboard")
 			{
-				this.selectedSpace = "BasicDetails";
-				if (this.agent.controllerType != "Keyboard")
-				{
-					this.gc.menuGUI.curSelected = this.characterName.GetComponent<Selectable>();
-					this.curSelectedBasicDetails = this.gc.menuGUI.curSelected;
-				}
-				this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
-				this.deletePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptDeleteCharacter", "Interface");
-				this.basicDetails.gameObject.SetActive(true);
-				this.appearance.gameObject.SetActive(false);
-				this.savePrompt.gameObject.SetActive(false);
-				this.clearCharacterPrompt.gameObject.SetActive(false);
-				this.cancelPrompt.gameObject.SetActive(false);
-				this.notification.gameObject.SetActive(false);
-				this.deletePrompt.gameObject.SetActive(false);
-				this.attributesMenu.gameObject.SetActive(false);
-				this.loadMenu.gameObject.SetActive(false);
-				this.traitsMenu.gameObject.SetActive(false);
-				this.itemsMenu.gameObject.SetActive(false);
-				this.abilitiesMenu.gameObject.SetActive(false);
-				this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
-				this.LoadCharacter(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber], false);
+				this.gc.menuGUI.curSelected = this.characterName.GetComponent<Selectable>();
+				this.curSelectedBasicDetails = this.gc.menuGUI.curSelected;
 			}
-			else
+			this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
+			this.deletePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptDeleteCharacter", "Interface");
+			this.basicDetails.gameObject.SetActive(true);
+			this.appearance.gameObject.SetActive(false);
+			this.savePrompt.gameObject.SetActive(false);
+			this.clearCharacterPrompt.gameObject.SetActive(false);
+			this.cancelPrompt.gameObject.SetActive(false);
+			this.notification.gameObject.SetActive(false);
+			this.deletePrompt.gameObject.SetActive(false);
+			this.attributesMenu.gameObject.SetActive(false);
+			this.loadMenu.gameObject.SetActive(false);
+			this.traitsMenu.gameObject.SetActive(false);
+			this.itemsMenu.gameObject.SetActive(false);
+			this.abilitiesMenu.gameObject.SetActive(false);
+			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+			this.LoadCharacter(this.gc.sessionDataBig.customCharacterSlots[this.slotNumber], false);
+		}
+		else
+		{
+			this.selectedSpace = "BasicDetails";
+			if (this.agent.controllerType != "Keyboard")
 			{
-				this.selectedSpace = "BasicDetails";
-				if (this.agent.controllerType != "Keyboard")
-				{
-					this.gc.menuGUI.curSelected = this.characterName.GetComponent<Selectable>();
-					this.curSelectedBasicDetails = this.gc.menuGUI.curSelected;
-				}
-				this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
-				this.deletePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptDeleteCharacter", "Interface");
-				this.basicDetails.gameObject.SetActive(true);
-				this.appearance.gameObject.SetActive(false);
-				this.savePrompt.gameObject.SetActive(false);
-				this.clearCharacterPrompt.gameObject.SetActive(false);
-				this.cancelPrompt.gameObject.SetActive(false);
-				this.notification.gameObject.SetActive(false);
-				this.deletePrompt.gameObject.SetActive(false);
-				this.attributesMenu.gameObject.SetActive(false);
-				this.loadMenu.gameObject.SetActive(false);
-				this.traitsMenu.gameObject.SetActive(false);
-				this.itemsMenu.gameObject.SetActive(false);
-				this.abilitiesMenu.gameObject.SetActive(false);
-				this.nameChosen = string.Empty;
-				this.descriptionChosen = string.Empty;
-				this.bodyType = this.bodyTypes[0];
-				this.bodyColor = this.bodyColors[0];
-				this.hairType = this.hairTypes[0];
-				this.hairColor = this.hairColors[0];
-				this.facialHair = this.facialHairTypes[0];
-				this.skinColor = this.skinColors[0];
-				this.legsColor = this.legsColors[0];
-				this.eyesType = this.eyesTypes[0];
-				this.eyesColor = this.eyesColors[0];
-				this.startingHeadPiece = this.startingHeadPieces[0];
-				this.endurance = 0;
-				this.strength = 0;
-				this.accuracy = 0;
-				this.speed = 0;
-				this.traitsChosen.Clear();
-				this.itemsChosen.Clear();
-				this.abilityChosen = string.Empty;
-				this.characterNameField.text = this.nameChosen;
-				this.descriptionField.text = this.descriptionChosen;
-				this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
-				this.strengthTextAmount.text = string.Empty + (this.strength + 1);
-				this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
-				this.speedTextAmount.text = string.Empty + (this.speed + 1);
-				this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
-				this.ShowSlotAgent();
-				foreach (ButtonHelper buttonHelper in this.buttonsTraits)
-				{
-					buttonHelper.scrollingHighlighted = false;
-					buttonHelper.scrollingHighlighted2 = false;
-					buttonHelper.scrollingHighlighted3 = false;
-					SpriteState spriteState = default(SpriteState);
-					spriteState.highlightedSprite = buttonHelper.solidObjectButton;
-					buttonHelper.button.spriteState = spriteState;
-					buttonHelper.button.interactable = true;
-				}
-				foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
-				{
-					buttonHelper2.scrollingHighlighted = false;
-					buttonHelper2.scrollingHighlighted2 = false;
-					buttonHelper2.scrollingHighlighted3 = false;
-					SpriteState spriteState2 = default(SpriteState);
-					spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
-					buttonHelper2.button.spriteState = spriteState2;
-					buttonHelper2.button.interactable = true;
-				}
-				foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
-				{
-					buttonHelper3.scrollingHighlighted = false;
-					buttonHelper3.scrollingHighlighted2 = false;
-					buttonHelper3.scrollingHighlighted3 = false;
-					SpriteState spriteState3 = default(SpriteState);
-					spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
-					buttonHelper3.button.spriteState = spriteState3;
-					buttonHelper3.button.interactable = true;
-				}
-				this.CreatePointTallyText();
+				this.gc.menuGUI.curSelected = this.characterName.GetComponent<Selectable>();
+				this.curSelectedBasicDetails = this.gc.menuGUI.curSelected;
 			}
+			this.menuSelectorText.text = this.gc.nameDB.GetName("BasicDetails", "Interface");
+			this.deletePrompt.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("PromptDeleteCharacter", "Interface");
+			this.basicDetails.gameObject.SetActive(true);
+			this.appearance.gameObject.SetActive(false);
+			this.savePrompt.gameObject.SetActive(false);
+			this.clearCharacterPrompt.gameObject.SetActive(false);
+			this.cancelPrompt.gameObject.SetActive(false);
+			this.notification.gameObject.SetActive(false);
+			this.deletePrompt.gameObject.SetActive(false);
+			this.attributesMenu.gameObject.SetActive(false);
+			this.loadMenu.gameObject.SetActive(false);
+			this.traitsMenu.gameObject.SetActive(false);
+			this.itemsMenu.gameObject.SetActive(false);
+			this.abilitiesMenu.gameObject.SetActive(false);
+			this.nameChosen = string.Empty;
+			this.descriptionChosen = string.Empty;
+			this.bodyType = this.bodyTypes[0];
+			this.bodyColor = this.bodyColors[0];
+			this.hairType = this.hairTypes[0];
+			this.hairColor = this.hairColors[0];
+			this.facialHair = this.facialHairTypes[0];
+			this.skinColor = this.skinColors[0];
+			this.legsColor = this.legsColors[0];
+			this.eyesType = this.eyesTypes[0];
+			this.eyesColor = this.eyesColors[0];
+			this.startingHeadPiece = this.startingHeadPieces[0];
+			this.endurance = 0;
+			this.strength = 0;
+			this.accuracy = 0;
+			this.speed = 0;
+			this.traitsChosen.Clear();
+			this.itemsChosen.Clear();
+			this.abilityChosen = string.Empty;
+			this.characterNameField.text = this.nameChosen;
+			this.descriptionField.text = this.descriptionChosen;
+			this.enduranceTextAmount.text = string.Empty + (this.endurance + 1);
+			this.strengthTextAmount.text = string.Empty + (this.strength + 1);
+			this.accuracyTextAmount.text = string.Empty + (this.accuracy + 1);
+			this.speedTextAmount.text = string.Empty + (this.speed + 1);
+			this.dummyAgent = GameObject.Find("DummyAgent").GetComponent<Agent>();
+			this.ShowSlotAgent();
+			foreach (ButtonHelper buttonHelper in this.buttonsTraits)
+			{
+				buttonHelper.scrollingHighlighted = false;
+				buttonHelper.scrollingHighlighted2 = false;
+				buttonHelper.scrollingHighlighted3 = false;
+				SpriteState spriteState = default(SpriteState);
+				spriteState.highlightedSprite = buttonHelper.solidObjectButton;
+				buttonHelper.button.spriteState = spriteState;
+				buttonHelper.button.interactable = true;
+			}
+			foreach (ButtonHelper buttonHelper2 in this.buttonsItems)
+			{
+				buttonHelper2.scrollingHighlighted = false;
+				buttonHelper2.scrollingHighlighted2 = false;
+				buttonHelper2.scrollingHighlighted3 = false;
+				SpriteState spriteState2 = default(SpriteState);
+				spriteState2.highlightedSprite = buttonHelper2.solidObjectButton;
+				buttonHelper2.button.spriteState = spriteState2;
+				buttonHelper2.button.interactable = true;
+			}
+			foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
+			{
+				buttonHelper3.scrollingHighlighted = false;
+				buttonHelper3.scrollingHighlighted2 = false;
+				buttonHelper3.scrollingHighlighted3 = false;
+				SpriteState spriteState3 = default(SpriteState);
+				spriteState3.highlightedSprite = buttonHelper3.solidObjectButton;
+				buttonHelper3.button.spriteState = spriteState3;
+				buttonHelper3.button.interactable = true;
+			}
+			this.CreatePointTallyText();
+			this.loadedCharacter = true;
 		}
 		if (this.selectedSpace == "Abilities" || this.selectedSpace == "Traits" || this.selectedSpace == "Items")
 		{
@@ -1594,6 +1601,7 @@ public class CharacterCreation : MonoBehaviour
 		this.titleText.color = Color.white;
 		this.numButtonsItems = (float)Unlock.itemCountCharacterCreation;
 		this.listUnlocksItems.Clear();
+		Debug.LogError("NUMBUTTONSITEMS: " + this.numButtonsItems);
 		this.SortUnlocks(this.gc.sessionDataBig.itemUnlocksCharacterCreation, "Item");
 		this.numButtonsTraits = (float)Unlock.traitCountCharacterCreation;
 		this.listUnlocksTraits.Clear();
@@ -4262,11 +4270,8 @@ public class CharacterCreation : MonoBehaviour
 			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
 		}
 		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Characters/");
-		DirectoryInfo[] directories = directoryInfo2.GetDirectories();
-		this.numButtonsLoad = (float)directories.Length;
-		foreach (DirectoryInfo directoryInfo3 in directories)
-		{
-		}
+		FileInfo[] files = directoryInfo2.GetFiles();
+		this.numButtonsLoad = (float)files.Length;
 		if (this.numButtonsLoad <= this.numButtonsOnScreen)
 		{
 			this.scrollBarLoad.gameObject.SetActive(false);
@@ -4296,6 +4301,7 @@ public class CharacterCreation : MonoBehaviour
 		this.scrollBarLoad.value = 1f;
 		base.StartCoroutine(this.MakeButtonsVisible2());
 		float num = -(this.yOffset / 2f);
+		this.openLoadCount = 0;
 		int num2 = 0;
 		while ((float)num2 < this.numButtonsLoad)
 		{
@@ -4317,7 +4323,8 @@ public class CharacterCreation : MonoBehaviour
 			component2.GetComponent<CanvasGroup>().alpha = 0f;
 			this.buttonsLoad.Add(component2);
 			num -= this.yOffset;
-			component2.scrollingButtonType = directories[num2].Name.ToString();
+			string text2 = Regex.Replace(files[num2].Name.ToString(), ".dat", string.Empty);
+			component2.scrollingButtonType = text2;
 			component2.myText.text = component2.scrollingButtonType;
 			component2.scrollingHighlighted = false;
 			component2.scrollingHighlighted2 = false;
@@ -4333,12 +4340,12 @@ public class CharacterCreation : MonoBehaviour
 			}
 			else if (!this.gc.xboxVersion)
 			{
-				if (File.Exists(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" })))
+				if (File.Exists(text + "/Characters/" + component2.scrollingButtonType + ".dat"))
 				{
 					try
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
-						FileStream fileStream = File.Open(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" }), FileMode.Open);
+						FileStream fileStream = File.Open(text + "/Characters/" + component2.scrollingButtonType + ".dat", FileMode.Open);
 						saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
 						fileStream.Close();
 					}
@@ -4360,13 +4367,17 @@ public class CharacterCreation : MonoBehaviour
 
 	public void OpenLoad2(int buttonNum, object mySaveObject)
 	{
-		SaveCharacterData saveCharacterData = (SaveCharacterData)mySaveObject;
-		for (int i = 0; i < this.buttonsLoad.Count; i++)
+		this.openLoadCount++;
+		if (this.openLoadCount == this.buttonsLoad.Count)
 		{
-			if (this.buttonsLoad[i].scrollingButtonNum == i)
+			SaveCharacterData saveCharacterData = (SaveCharacterData)mySaveObject;
+			for (int i = 0; i < this.buttonsLoad.Count; i++)
 			{
-				this.buttonsLoad[i].saveCharacterData = saveCharacterData;
-				break;
+				if (this.buttonsLoad[i].scrollingButtonNum == i)
+				{
+					this.buttonsLoad[i].saveCharacterData = saveCharacterData;
+					break;
+				}
 			}
 		}
 	}
@@ -4555,6 +4566,19 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
 		this.LoadCharacter(characterName, false);
+		base.StartCoroutine(this.DoLoad2());
+	}
+
+	private IEnumerator DoLoad2()
+	{
+		this.gc.mainGUI.noInterfaceControlExternal = true;
+		this.cantPressButtons = true;
+		while (!this.loadedCharacter)
+		{
+			yield return null;
+		}
+		this.gc.mainGUI.noInterfaceControlExternal = false;
+		this.cantPressButtons = false;
 		if (!this.notification.gameObject.activeSelf)
 		{
 			this.loadMenu.gameObject.SetActive(false);
@@ -4565,6 +4589,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			this.gc.menuGUI.curSelected = this.previousCurSelectedMenuGUI;
 		}
+		yield break;
 	}
 
 	public void DoClearCharacter()
@@ -4664,19 +4689,10 @@ public class CharacterCreation : MonoBehaviour
 			{
 				DirectoryInfo directoryInfo2 = Directory.CreateDirectory(text + "/Characters/");
 			}
-			if (!Directory.Exists(text + "/Characters/" + this.nameChosen + "/"))
-			{
-				DirectoryInfo directoryInfo3 = Directory.CreateDirectory(text + "/Characters/" + this.nameChosen + "/");
-			}
 			if (!Directory.Exists(text + "/Characters/"))
 			{
 				Debug.LogError("Could not create directory");
 				this.OpenNotification("CantCreateFile");
-			}
-			else if (!Directory.Exists(text + "/Characters/" + this.nameChosen + "/"))
-			{
-				Debug.LogError("Could not create directory");
-				this.OpenNotification("CantCreateCharacterFile");
 			}
 			else
 			{
@@ -4722,20 +4738,20 @@ public class CharacterCreation : MonoBehaviour
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream;
-					if (!File.Exists(string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" })))
+					if (!File.Exists(text + "/Characters/" + this.nameChosen + ".dat"))
 					{
 						flag = true;
-						fileStream = File.Create(string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }));
+						fileStream = File.Create(text + "/Characters/" + this.nameChosen + ".dat");
 					}
 					else
 					{
-						fileStream = File.Create(text + "/Characters/" + this.nameChosen + "/Temp.dat");
+						fileStream = File.Create(text + "/Characters/Temp.dat");
 					}
 					binaryFormatter.Serialize(fileStream, saveCharacterData);
 					fileStream.Close();
 					if (!flag)
 					{
-						File.Replace(text + "/Characters/" + this.nameChosen + "/Temp.dat", string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/", this.nameChosen, ".dat" }), string.Concat(new string[] { text, "/Characters/", this.nameChosen, "/Backup", this.nameChosen, ".dat" }));
+						File.Replace(text + "/Characters/Temp.dat", text + "/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
 					}
 				}
 				this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
@@ -4750,7 +4766,7 @@ public class CharacterCreation : MonoBehaviour
 		}
 	}
 
-	public bool LoadCharacterLight(int slotNum, bool secondTry)
+	public void LoadCharacterLight(int slotNum, bool secondTry)
 	{
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
@@ -4760,23 +4776,25 @@ public class CharacterCreation : MonoBehaviour
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		}
 		text2 += "/Streets of Rogue";
-		string text3 = string.Concat(new string[] { "/Characters/", text, "/", text, ".dat" });
+		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
 		{
-			text3 = string.Concat(new string[] { "/Characters/Backup", text, "/Backup", text, ".dat" });
+			text3 = "/BackupData/Backup" + text + ".dat";
 		}
-		if (this.gc.xboxVersion)
+		if (!this.gc.xboxVersion)
 		{
-			return false;
+			if (File.Exists(text2 + text3))
+			{
+				this.LoadCharacterLight2(slotNum, secondTry, true, null);
+			}
+			else
+			{
+				this.LoadCharacterLight2(slotNum, secondTry, false, null);
+			}
 		}
-		if (File.Exists(text2 + text3))
-		{
-			return this.LoadCharacterLight2(slotNum, secondTry, true, null);
-		}
-		return this.LoadCharacterLight2(slotNum, secondTry, false, null);
 	}
 
-	public bool LoadCharacterLight2(int slotNum, bool secondTry, bool foundFile, object mySaveObject)
+	public void LoadCharacterLight2(int slotNum, bool secondTry, bool foundFile, object mySaveObject)
 	{
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
@@ -4786,12 +4804,13 @@ public class CharacterCreation : MonoBehaviour
 			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		}
 		text2 += "/Streets of Rogue";
-		string text3 = string.Concat(new string[] { "/Characters/", text, "/", text, ".dat" });
+		string text3 = "/Characters/" + text + ".dat";
 		if (secondTry)
 		{
-			text3 = string.Concat(new string[] { "/Characters/Backup", text, "/Backup", text, ".dat" });
+			text3 = "/BackupData/Backup" + text + ".dat";
 		}
 		SaveCharacterData saveCharacterData = null;
+		this.gc.mainGUI.characterSelectScript.attemptedCharacterLoad[slotNum] = true;
 		if (foundFile)
 		{
 			try
@@ -4828,9 +4847,10 @@ public class CharacterCreation : MonoBehaviour
 		if (saveCharacterData != null)
 		{
 			this.gc.sessionDataBig.customCharacterSlotsDetails[slotNum] = saveCharacterData;
-			return true;
+			this.gc.mainGUI.characterSelectScript.characterLoaded[slotNum] = true;
+			return;
 		}
-		return false;
+		this.gc.mainGUI.characterSelectScript.characterLoaded[slotNum] = false;
 	}
 
 	public void LoadCharacter(string characterName, bool secondTry)
@@ -4842,10 +4862,10 @@ public class CharacterCreation : MonoBehaviour
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		}
 		text += "/Streets of Rogue";
-		string text2 = string.Concat(new string[] { "/Characters/", characterName, "/", characterName, ".dat" });
+		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
-			text2 = string.Concat(new string[] { "/Characters/Backup", characterName, "/Backup", characterName, ".dat" });
+			text2 = "/BackupData/Backup" + characterName + ".dat";
 		}
 		if (!this.gc.xboxVersion)
 		{
@@ -4869,12 +4889,13 @@ public class CharacterCreation : MonoBehaviour
 			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		}
 		text += "/Streets of Rogue";
-		string text2 = string.Concat(new string[] { "/Characters/", characterName, "/", characterName, ".dat" });
+		string text2 = "/Characters/" + characterName + ".dat";
 		if (secondTry)
 		{
-			text2 = string.Concat(new string[] { "/Characters/Backup", characterName, "/Backup", characterName, ".dat" });
+			text2 = "/BackupData/Backup" + characterName + ".dat";
 		}
 		SaveCharacterData saveCharacterData = null;
+		this.loadedCharacter = true;
 		if (foundFile)
 		{
 			try
@@ -5028,12 +5049,7 @@ public class CharacterCreation : MonoBehaviour
 		string text = this.curDeleting;
 		string text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		text2 += "/Streets of Rogue";
-		string[] files = Directory.GetFiles(text2 + "/Characters/" + text + "/");
-		for (int i = 0; i < files.Length; i++)
-		{
-			File.Delete(files[i]);
-		}
-		Directory.Delete(text2 + "/Characters/" + text + "/");
+		File.Delete(text2 + "/Characters/" + text + ".dat");
 	}
 
 	public void ToggleDeleteMode()

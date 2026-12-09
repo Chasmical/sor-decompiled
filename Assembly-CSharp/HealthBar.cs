@@ -134,6 +134,11 @@ public class HealthBar : MonoBehaviour
 		base.StartCoroutine(this.WaitToSetupFace());
 	}
 
+	public void RealStartB()
+	{
+		base.StartCoroutine(this.WaitToSetupFace());
+	}
+
 	public void SetHealthBarSprite()
 	{
 		if (!this.gc.fourPlayerMode)

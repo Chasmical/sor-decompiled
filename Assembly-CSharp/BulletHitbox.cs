@@ -392,6 +392,10 @@ public class BulletHitbox : MonoBehaviour
 					noise8.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
+				if (agent.objectMultExtra.hidden)
+				{
+					agent.statusEffects.BecomeNotHidden();
+				}
 				agent.movement.KnockBackBullet(this.myBullet.go, 200f, false, this.myBullet);
 				agent.SetJustHitByAgent(this.myBullet.agent);
 				agent.justHitByAgent2 = this.myBullet.agent;
