@@ -602,6 +602,19 @@ public class QuestNotification : MonoBehaviour
 					"\"</color>"
 				});
 			}
+			else if (unlockType == "BigQuest")
+			{
+				string text = unlockMessage;
+				unlockMessage = string.Concat(new string[]
+				{
+					text,
+					"<color=yellow>",
+					this.gc.nameDB.GetName("BigQuestCompleted", "Interface"),
+					"</color><color=white> \"",
+					this.gc.nameDB.GetName(unlockName, "Unlock"),
+					"\"</color>"
+				});
+			}
 			else if (unlockType == "Floor")
 			{
 				string text = unlockMessage;
@@ -687,6 +700,11 @@ public class QuestNotification : MonoBehaviour
 			{
 				this.myText.text = this.gc.nameDB.GetName("FloorUnlocked", "Interface") + "...";
 				this.myText2.text = this.gc.nameDB.GetName(unlockName + "Name", "Interface") + "!";
+			}
+			else if (unlockType == "BigQuest")
+			{
+				this.myText.text = this.gc.nameDB.GetName("BigQuestCompleted", "Interface") + "...";
+				this.myText2.text = this.gc.nameDB.GetName(unlockName, "Unlock") + "!";
 			}
 			this.rewardText.gameObject.SetActive(false);
 			this.itemImage.gameObject.SetActive(false);

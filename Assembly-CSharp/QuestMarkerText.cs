@@ -39,6 +39,10 @@ public class QuestMarkerText : NetworkBehaviour
 
 	public string previousText;
 
+	public bool isBigQuest;
+
+	public string bigQuestType;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -195,6 +199,17 @@ public class QuestMarkerText : NetworkBehaviour
 			this.SetText("FindBombsMarker");
 			break;
 		}
+		if (this.isBigQuest)
+		{
+			string text2 = this.bigQuestType;
+			if (text2 != null)
+			{
+				if (text2 == "Gangbanger")
+				{
+					this.SetText("KillMarker");
+				}
+			}
+		}
 	}
 
 	public void SetText(string newText)
@@ -217,7 +232,11 @@ public class QuestMarkerText : NetworkBehaviour
 			{
 				this.canvasGroup.alpha = 1f;
 			}
-			if (this.questMarker.homeBaseMarkerType != string.Empty && this.questMarker.homeBaseMarkerType != null)
+			if (this.isBigQuest)
+			{
+				this.canvasGroup.alpha = 1f;
+			}
+			else if (this.questMarker.homeBaseMarkerType != string.Empty && this.questMarker.homeBaseMarkerType != null)
 			{
 				this.canvasGroup.alpha = 1f;
 			}

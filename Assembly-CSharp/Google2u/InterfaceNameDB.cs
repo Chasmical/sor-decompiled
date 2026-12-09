@@ -120,7 +120,7 @@ namespace Google2u
 			"TrackpadModeButton_Instr", "ShowPlayerIdentifierButton", "ShowPlayerIdentifierButton_Instr", "TimerOnButton", "TimerOnButton_Instr", "TurnOffGas", "AllFollow", "DeactivateHelmet", "BlowUpHelmet", "TamperRobotAim",
 			"ThreatenLeaveTown", "AskLeaveTown", "KillPointsRival", "IndirectlyKillRival", "MultMsg_CompletedQuest2Everyone", "AutoAimButton", "AutoAimButton_Instr", "Deactivate", "AdministerTreatment", "BorderlessWindowButton",
 			"BorderlessWindowButton_Instr", "CantTeleportLockdown", "MugDrugsAlcohol", "MugWeapons", "MugID", "SatelliteBroadcast", "AdjustSatellite", "UseWrenchToAdjustSatellite", "RobotEnrage", "LevelFeelingOoze_Name",
-			"FloorSelectMarker", "DeathMethod_Ooze", "LevelFeelingBounty_Name", "LevelFeelingStatusEffectChange_Name", "gfg", "tbbghf", "yyuyuyuyu", "bvbnbb", "aartrrsdrf"
+			"FloorSelectMarker", "DeathMethod_Ooze", "LevelFeelingBounty_Name", "LevelFeelingStatusEffectChange_Name", "QuestInProgress", "CurrentRun", "Neutralized", "yyuyuyuyu", "bvbnbb", "aartrrsdrf"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1317,8 +1317,9 @@ namespace Google2u
 			DeathMethod_Ooze,
 			LevelFeelingBounty_Name,
 			LevelFeelingStatusEffectChange_Name,
-			gfg,
-			tbbghf,
+			QuestInProgress,
+			CurrentRun,
+			Neutralized,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf

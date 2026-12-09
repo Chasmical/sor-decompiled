@@ -351,6 +351,7 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.controlInstructions.SetActive(false);
 		}
+		this.agent.addedEndLevelTrait = false;
 		if (this.menuType == "Items" || this.menuType == "FreeItems" || this.menuType == "Loadouts")
 		{
 			this.detailsText.GetComponent<RectTransform>().sizeDelta = new Vector2(557.3f, 473f);
@@ -376,12 +377,12 @@ public class ScrollingMenu : MonoBehaviour
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)(Unlock.challengeCount + 1);
 			this.SortUnlocks(this.gc.sessionDataBig.challengeUnlocks, "Challenge");
-			goto IL_0D56;
+			goto IL_0D62;
 		case "Floors":
 			this.titleText.text = this.gc.nameDB.GetName("Floors", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.floorCount;
-			goto IL_0D56;
+			goto IL_0D62;
 		case "Items":
 			this.titleText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -398,13 +399,13 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.numButtons = (float)Unlock.itemCount;
 			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-			goto IL_0D56;
+			goto IL_0D62;
 		case "FreeItems":
 			this.titleText.text = this.gc.nameDB.GetName("ItemTeleporter", "Item");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.itemCountFree;
 			this.SortUnlocks(this.gc.sessionDataBig.freeItemUnlocks, "Item");
-			goto IL_0D56;
+			goto IL_0D62;
 		case "CharacterSelect":
 		{
 			this.titleText.text = this.gc.nameDB.GetName("CharacterSelectScrolling", "Interface");
@@ -417,7 +418,7 @@ public class ScrollingMenu : MonoBehaviour
 			RectTransform component = this.detailsText.GetComponent<RectTransform>();
 			component.anchoredPosition = new Vector2(0f, this.MinDetailsScroll);
 			this.controlInstructions.SetActive(true);
-			goto IL_0D56;
+			goto IL_0D62;
 		}
 		case "Loadouts":
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -489,7 +490,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.SortUnlocks(this.loadoutList, "Loadout");
 			this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 			this.numButtons = 5f;
-			goto IL_0D56;
+			goto IL_0D62;
 		case "TraitUnlocks":
 			this.titleText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -506,7 +507,7 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.numButtons = (float)Unlock.traitCount;
 			this.SortUnlocks(this.gc.sessionDataBig.traitUnlocks, "Trait");
-			goto IL_0D56;
+			goto IL_0D62;
 		case "Traits":
 			if (this.gc.coopMode)
 			{
@@ -550,7 +551,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.numButtons = 3f;
 			}
-			goto IL_0D56;
+			goto IL_0D62;
 		case "Rewards":
 			if (this.gc.coopMode)
 			{
@@ -579,20 +580,20 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = 4f;
-			goto IL_0D56;
+			goto IL_0D62;
 		case "Achievements":
 			this.titleText.text = this.gc.nameDB.GetName("Achievements", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.achievementCount;
-			goto IL_0D56;
+			goto IL_0D62;
 		case "LevelFeelings":
 			this.titleText.text = this.gc.nameDB.GetName("LevelFeelings", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = 3f;
-			goto IL_0D56;
+			goto IL_0D62;
 		}
 		this.numButtons = 24f;
-		IL_0D56:
+		IL_0D62:
 		if (this.numButtons <= this.numButtonsOnScreen)
 		{
 			this.scrollBar.gameObject.SetActive(false);
@@ -849,10 +850,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_19C5:
+			IL_19D1:
 			num4++;
 			continue;
-			goto IL_19C5;
+			goto IL_19D1;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -1751,7 +1752,7 @@ public class ScrollingMenu : MonoBehaviour
 				if (this.agent == this.gc.playerAgent)
 				{
 					this.gc.playerAgent.statusEffects.AddTrait(myButton.scrollingButtonType);
-					this.gc.playerAgent.addedEndLevelTrait = true;
+					this.agent.addedEndLevelTrait = true;
 					this.gc.playerAgent.skillPoints.levelsGained--;
 					this.gc.audioHandler.Play(this.agent, "AddTrait");
 					this.gc.playerAgent.objectMult.SendChatAnnouncement("ChoseTrait", myButton.scrollingButtonType, string.Empty);

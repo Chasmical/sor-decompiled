@@ -105,18 +105,24 @@ public class LevelTransition : MonoBehaviour
 		}
 		for (int k = 0; k < this.gc.objectRealListWithDestroyed.Count; k++)
 		{
-			ObjectReal objectReal = this.gc.objectRealListWithDestroyed[k];
-			if (objectReal.talkText != null)
+			try
 			{
-				objectReal.talkText.DestroyMe();
+				ObjectReal objectReal = this.gc.objectRealListWithDestroyed[k];
+				if (objectReal.talkText != null)
+				{
+					objectReal.talkText.DestroyMe();
+				}
+				if (objectReal.stateIndicator != null)
+				{
+					objectReal.stateIndicator.StateIndicatorOff();
+				}
+				if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools || objectReal.mustDestroyNotRecycle) && objectReal && (!objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle))
+				{
+					global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
+				}
 			}
-			if (objectReal.stateIndicator != null)
+			catch
 			{
-				objectReal.stateIndicator.StateIndicatorOff();
-			}
-			if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools || objectReal.mustDestroyNotRecycle) && objectReal && (!objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle))
-			{
-				global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
 			}
 		}
 		if (this.gc.objectPools)
@@ -484,6 +490,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.questTriesTotal = 4;
 		this.gc.quests.totalQuests = 4;
 		this.gc.quests.oneQuest = string.Empty;
+		this.gc.quests.bigQuestObjectList.Clear();
 		try
 		{
 			for (int num7 = 0; num7 < this.gc.mainGUI.questSheetScript.questSlot.Length; num7++)
@@ -702,7 +709,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_1F67;
+					goto IL_1F87;
 				}
 			}
 			try
@@ -726,7 +733,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_1F67:
+			IL_1F87:
 			if (this.gc.fourPlayerMode)
 			{
 				try

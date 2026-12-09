@@ -316,6 +316,10 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public Fire objectAgentFire;
 
+	public bool isBigQuestObject;
+
+	public string bigQuestType;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -454,6 +458,8 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hasObjectAgentFire = false;
 		this.hasWallFire = false;
 		this.objectAgentFire = null;
+		this.isBigQuestObject = false;
+		this.bigQuestType = string.Empty;
 	}
 
 	protected virtual void Awake()
@@ -3342,6 +3348,20 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.MinimapDisplay();
 		}
+		base.StartCoroutine(this.SpawnBigQuestMapMarker());
+	}
+
+	private IEnumerator SpawnBigQuestMapMarker()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.gc.quests.CheckIfBigQuestObject(this))
+		{
+			this.MinimapDisplay();
+		}
+		yield break;
 	}
 
 	public bool RogueVisionCheck()

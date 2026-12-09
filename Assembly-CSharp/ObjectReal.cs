@@ -683,6 +683,7 @@ public class ObjectReal : PlayfieldObject
 			}
 		}
 		this.curPosition = this.tr.position;
+		base.SpawnNewMapMarker();
 	}
 
 	private IEnumerator TurnOffLightReal()

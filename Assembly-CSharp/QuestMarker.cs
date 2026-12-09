@@ -94,6 +94,8 @@ public class QuestMarker : NetworkBehaviour
 
 	public int targetSpriteMagenta;
 
+	public int targetSpriteOrange;
+
 	public Sprite missionMarkerSmall;
 
 	public Sprite missionCompleteSmall;
@@ -110,6 +112,8 @@ public class QuestMarker : NetworkBehaviour
 
 	public Sprite nonQuestAgentSprite;
 
+	public Sprite nonQuestObjectSprite;
+
 	public Color vis;
 
 	public Color invis;
@@ -119,6 +123,8 @@ public class QuestMarker : NetworkBehaviour
 	public Color transparentMore;
 
 	public Color orangeish;
+
+	public Color orange;
 
 	public float visDistance;
 
@@ -332,6 +338,7 @@ public class QuestMarker : NetworkBehaviour
 		this.targetSpriteYellow = this.mySprite.GetSpriteIdByName("ArrowYellow");
 		this.targetSpriteBlue = this.mySprite.GetSpriteIdByName("ArrowBlue");
 		this.targetSpriteMagenta = this.mySprite.GetSpriteIdByName("ArrowMagenta");
+		this.targetSpriteOrange = this.mySprite.GetSpriteIdByName("ArrowOrange");
 		this.missionMarkerSmall = this.gr.minimapImages[4];
 		this.missionCompleteSmall = this.gr.minimapImages[5];
 		this.targetSmall = this.gr.minimapImages[6];
@@ -361,11 +368,13 @@ public class QuestMarker : NetworkBehaviour
 		{
 		}
 		this.nonQuestAgentSprite = null;
+		this.nonQuestObjectSprite = null;
 		this.vis = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		this.invis = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
 		this.transparent = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 128);
 		this.transparentMore = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 96);
 		this.orangeish = new Color32(byte.MaxValue, 207, 0, byte.MaxValue);
+		this.orange = new Color32(253, 112, 0, byte.MaxValue);
 		if (this.nonQuestObject || this.nonQuestAgent)
 		{
 			this.mySprite.color = this.invis;
@@ -494,7 +503,30 @@ public class QuestMarker : NetworkBehaviour
 						}
 					}
 				}
-				if (this.playerSeen && this.nonQuestObject)
+				if (this.nonQuestObject && this.myObject.isBigQuestObject)
+				{
+					this.nonQuestObjectSprite = this.gr.minimapImages[15];
+					this.mySprite.SetSprite(this.targetSpriteOrange);
+					this.mySprite.color = this.vis;
+					this.smallImage.sprite = this.nonQuestObjectSprite;
+					this.smallImage2.sprite = this.nonQuestObjectSprite;
+					if (this.playerSeen)
+					{
+						this.smallImage.color = this.vis;
+						this.smallImage2.color = this.vis;
+					}
+					else
+					{
+						this.smallImage2.color = this.transparent;
+						this.smallImage2.color = this.transparent;
+					}
+					this.colorVis = true;
+					this.colorInvis = false;
+					this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
+					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
+					this.questMarkerText.myText.color = this.orange;
+				}
+				else if (this.playerSeen && this.nonQuestObject && !this.myObject.isBigQuestObject)
 				{
 					this.smallImage2.sprite = this.nonQuestSprite;
 					this.smallImage2.color = this.vis;
@@ -504,7 +536,30 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else if (this.nonQuestAgent)
 				{
-					if (this.myObject.objectName == "Robot")
+					if (this.myObject.isBigQuestObject)
+					{
+						this.nonQuestAgentSprite = this.gr.minimapImages[15];
+						this.mySprite.SetSprite(this.targetSpriteOrange);
+						this.mySprite.color = this.vis;
+						this.smallImage.sprite = this.nonQuestAgentSprite;
+						this.smallImage2.sprite = this.nonQuestAgentSprite;
+						if (this.playerSeen)
+						{
+							this.smallImage.color = this.vis;
+							this.smallImage2.color = this.vis;
+						}
+						else
+						{
+							this.smallImage.color = this.transparent;
+							this.smallImage2.color = this.transparent;
+						}
+						this.colorVis = true;
+						this.colorInvis = false;
+						this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+						this.questMarkerText.myText.color = this.orange;
+					}
+					else if (this.myObject.objectName == "Robot")
 					{
 						this.playerSeen = true;
 						this.nonQuestAgentSprite = this.gr.minimapImages[14];

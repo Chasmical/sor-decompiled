@@ -613,7 +613,7 @@ public class TileInfo : MonoBehaviour
 					this.tilemapFloors.SetTile(x, y, 0, tileNum + tileData.floorMaterialOffset);
 				}
 			}
-			else if (tileData.ice)
+			else if (tileData.ice && tileData.floorMaterial != floorMaterialType.IceRink)
 			{
 				this.tilemapFloors.SetTile(x, y, 0, tileNum + tileData.floorMaterialOffset);
 			}
@@ -656,7 +656,7 @@ public class TileInfo : MonoBehaviour
 			{
 				this.tilemapFloors3.SetTile(x, y, 0, tileNum + tileData2.floorMaterialOffset3);
 			}
-			else if (tileData2.ice)
+			else if (tileData2.ice && tileData2.floorMaterial3 != floorMaterialType.IceRink)
 			{
 				if (tileNum == 1)
 				{
@@ -724,7 +724,7 @@ public class TileInfo : MonoBehaviour
 					this.tilemapFloors4.SetTile(x, y, 0, tileNum + tileData3.floorMaterialOffset4);
 				}
 			}
-			else if (tileData3.ice)
+			else if (tileData3.ice && tileData3.floorMaterial4 != floorMaterialType.IceRink)
 			{
 				if (tileNum == 15)
 				{

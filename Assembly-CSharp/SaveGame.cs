@@ -575,6 +575,8 @@ public class SaveGame : MonoBehaviour
 					saveGameData.skillLevel = this.gc.sessionData.skillLevel;
 					saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
 					saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
+					saveGameData.bigQuestStatusGame = this.gc.sessionData.bigQuestStatusGame;
+					saveGameData.bigQuestStatusTheme = this.gc.sessionData.bigQuestStatusTheme;
 					saveGameData.gangbangersKilled = this.gc.sessionData.gangbangersKilled;
 					saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
 					saveGameData.skinColor = new Color32Light[30];
@@ -784,6 +786,8 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.skillLevel = saveGameData.skillLevel;
 				this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
 				this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
+				this.gc.sessionData.bigQuestStatusGame = saveGameData.bigQuestStatusGame;
+				this.gc.sessionData.bigQuestStatusTheme = saveGameData.bigQuestStatusTheme;
 				this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
 				this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
 				this.gc.sessionData.skinColor = new Color32[30];

@@ -1912,6 +1912,10 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 12");
 			}
 		}
+		if (this.isPlayer != 0 && !this.gc.challenges.Contains("QuickGame") && this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] != "QuestCompleted" && (this.gc.sessionDataBig.curLevel == 1 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 7 || this.gc.sessionDataBig.curLevel == 10 || this.gc.sessionDataBig.curLevel == 13))
+		{
+			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestInProgress";
+		}
 		this.interest = null;
 		this.patrolPointInterest = null;
 		this.danger = null;

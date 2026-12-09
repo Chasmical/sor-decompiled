@@ -65,6 +65,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 	[SyncVar]
 	public bool controlledByServer;
 
+	public bool isBigQuest;
+
+	public Color orange;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -94,6 +98,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 				this.NetworkmarkerName = this.gc.nameDB.GetName(base.name, "Interface");
 			}
 		}
+		this.orange = new Color32(253, 112, 0, byte.MaxValue);
 	}
 
 	private void Start()
@@ -265,17 +270,28 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		}
 		else if (this.questMarker != null)
 		{
-			if (testing)
+			if (!this.questMarker.playerSeen)
 			{
-				return myAgent.CanTeleportToObject(this.questMarker.myObject, false);
-			}
-			if (this.questMarker.myObject != null)
-			{
-				myAgent.TeleportToObject(this.questMarker.myObject);
+				if (testing)
+				{
+					return "CantTeleportNoDiscoveries";
+				}
+				myAgent.SayDialogue("CantTeleportNoDiscoveries");
 			}
 			else
 			{
-				myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos));
+				if (testing)
+				{
+					return myAgent.CanTeleportToObject(this.questMarker.myObject, false);
+				}
+				if (this.questMarker.myObject != null)
+				{
+					myAgent.TeleportToObject(this.questMarker.myObject);
+				}
+				else
+				{
+					myAgent.Teleport(myAgent.FindTeleportLocation(this.questMarker.objectPos));
+				}
 			}
 		}
 		else
@@ -349,7 +365,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 	public void SetupLine()
 	{
 		List<Vector2> list = new List<Vector2>();
-		this.questSlot = this.quest.questSlot;
+		if (this.quest != null)
+		{
+			this.questSlot = this.quest.questSlot;
+		}
 		if (this.questSlot == null)
 		{
 			this.questSlot = this.questSheet.questSlot[3];
@@ -370,33 +389,31 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		string slotColor = this.questSlot.slotColor;
 		if (slotColor != null)
 		{
-			if (!(slotColor == "Red"))
-			{
-				if (!(slotColor == "Blue"))
-				{
-					if (!(slotColor == "Magenta"))
-					{
-						if (slotColor == "Yellow")
-						{
-							this.myLine.color = Color.yellow;
-							this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
-						}
-					}
-					else
-					{
-						this.myLine.color = Color.magenta;
-					}
-				}
-				else
-				{
-					this.myLine.color = Color.cyan;
-				}
-			}
-			else
+			if (slotColor == "Red")
 			{
 				this.myLine.color = Color.red;
+				goto IL_016F;
+			}
+			if (slotColor == "Blue")
+			{
+				this.myLine.color = Color.cyan;
+				goto IL_016F;
+			}
+			if (slotColor == "Magenta")
+			{
+				this.myLine.color = Color.magenta;
+				goto IL_016F;
+			}
+			if (slotColor == "Yellow")
+			{
+				this.myLine.color = Color.yellow;
+				this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+				goto IL_016F;
 			}
 		}
+		this.myLine.color = this.orange;
+		this.questSlot.questColorIndicatorTr.localPosition = new Vector3(-205f, this.questSlot.questColorIndicatorTr.localPosition.y, this.questSlot.questColorIndicatorTr.localPosition.z);
+		IL_016F:
 		this.myLine.points2.Clear();
 		this.myLine.points2.Add(new Vector2(this.questColorIndicatorTr.position.x, this.questColorIndicatorTr.position.y));
 		this.myLine.points2.Add(new Vector2(this.tr.position.x, this.tr.position.y));
@@ -474,7 +491,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 						}
 					}
 				}
-				if (this.minimapBig && this.questMarker.target && this.quest != null && this.gc.loadComplete && this.gc.mainGUI.interfaceAnimsPlaying == 0 && !flag && !flag2 && !flag3)
+				if (this.minimapBig && ((this.questMarker.target && this.quest != null) || this.isBigQuest) && this.gc.loadComplete && this.gc.mainGUI.interfaceAnimsPlaying == 0 && !flag && !flag2 && !flag3)
 				{
 					if (!this.lineExists)
 					{
@@ -482,7 +499,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 					}
 					if (this.lineExists)
 					{
-						if (this.showingLine && this.questSlot.quest != null && this.questSlot.questBackground.enabled)
+						if (this.showingLine && ((this.questSlot.quest != null && this.questSlot.questBackground.enabled) || this.isBigQuest))
 						{
 							this.ModifyLine();
 						}

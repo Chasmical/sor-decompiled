@@ -129,6 +129,10 @@ public class SessionData : MonoBehaviour
 
 	public int[] usedOnlyFists;
 
+	public string[] bigQuestStatusGame;
+
+	public string[] bigQuestStatusTheme;
+
 	public int gangbangersKilled;
 
 	public int gravestonesDestroyed;
@@ -275,6 +279,13 @@ public class SessionData : MonoBehaviour
 			this.skillPoints = new int[30];
 			this.drankAlcoholicBeverages = new int[30];
 			this.usedOnlyFists = new int[30];
+			this.bigQuestStatusGame = new string[30];
+			this.bigQuestStatusTheme = new string[30];
+			for (int j = 0; j < 30; j++)
+			{
+				this.bigQuestStatusGame[j] = "QuestInProgress";
+				this.bigQuestStatusTheme[j] = "QuestInProgress";
+			}
 			this.skinColor = new Color32[30];
 			this.skinColorName = new string[30];
 			this.hairColor = new Color32[30];
@@ -294,9 +305,9 @@ public class SessionData : MonoBehaviour
 			this.cantShowHairUnderHeadPiece = new bool[30];
 			this.customCharacterData = new SaveCharacterData[30];
 			this.endStats = new EndStats[30];
-			for (int j = 1; j < 30; j++)
+			for (int k = 1; k < 30; k++)
 			{
-				this.endStats[j] = new EndStats();
+				this.endStats[k] = new EndStats();
 			}
 			this.fourPlayerActive = new bool[4];
 			this.usedChunks = new List<int>();

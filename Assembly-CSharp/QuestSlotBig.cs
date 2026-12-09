@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Vectrosity;
 
 public class QuestSlotBig : MonoBehaviour
 {
@@ -18,6 +20,16 @@ public class QuestSlotBig : MonoBehaviour
 
 	public Text questDescription;
 
+	public List<VectorLine> questLines = new List<VectorLine>();
+
+	public Material lineMaterial;
+
+	public Texture lineTexture;
+
+	public CanvasGroup canvasGroup;
+
+	public Text optionalText;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -26,15 +38,34 @@ public class QuestSlotBig : MonoBehaviour
 		this.questBackground = base.transform.Find("QuestBackground").GetComponent<Image>();
 		this.questTitle = base.transform.Find("QuestTitle").GetComponent<Text>();
 		this.questDescription = base.transform.Find("QuestDescription").GetComponent<Text>();
+		this.canvasGroup = base.GetComponent<CanvasGroup>();
+		this.optionalText = base.transform.Find("OptionalText").GetComponent<Text>();
+		this.optionalText.text = this.gc.nameDB.GetName("BigQuest", "Interface") + " (" + this.gc.nameDB.GetName("Optional", "Interface") + ")";
+	}
+
+	public string GetLevelName()
+	{
+		switch (this.gc.levelTheme)
+		{
+		case 0:
+			return this.gc.nameDB.GetName("Floor1Name", "Interface");
+		case 1:
+			return this.gc.nameDB.GetName("Floor2Name", "Interface");
+		case 2:
+			return this.gc.nameDB.GetName("Floor3Name", "Interface");
+		case 3:
+			return this.gc.nameDB.GetName("Floor4Name", "Interface");
+		case 4:
+			return this.gc.nameDB.GetName("Floor5Name", "Interface");
+		default:
+			return string.Empty;
+		}
 	}
 
 	public void GetQuestInfo()
 	{
 		this.agent = this.questSheet.openedByPlayer;
-		this.questTitle.text = this.gc.nameDB.GetName(this.agent.agentName + "_Q", "Unlock");
-		this.questDescription.text = this.gc.nameDB.GetName("D_" + this.agent.agentName + "_Q", "Unlock");
-		this.questTitle.text = this.gc.nameDB.GetName("BigQuest", "Interface") + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
-		this.questDescription.text = string.Empty;
+		this.canvasGroup.alpha = 0f;
 	}
 
 	private void Update()

@@ -1937,14 +1937,17 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectDescriptionText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName, "Description") + "\n";
 			}
-			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_Q", "Unlock") + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_Q", "Unlock");
+			this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_BQ", "Unlock") + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_BQ", "Unlock");
 			if (this.dummyAgent.agentName == "Custom")
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = string.Empty;
 			}
 			else
 			{
-				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = this.gc.nameDB.GetName("BigQuest", "Interface") + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
+				string name = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_BQ", "Unlock");
+				Text text20 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+				text20.text = text20.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 			}
 			if (this.gc.freeVersion && !this.unlockedInFreeVersion.Contains(this.dummyAgent.agentName))
 			{

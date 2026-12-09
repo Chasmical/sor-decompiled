@@ -120,6 +120,10 @@ public class SaveGameData
 
 	public int[] usedOnlyFists;
 
+	public string[] bigQuestStatusGame;
+
+	public string[] bigQuestStatusTheme;
+
 	public int gangbangersKilled;
 
 	public int gravestonesDestroyed;

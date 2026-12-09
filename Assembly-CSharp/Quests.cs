@@ -34,6 +34,8 @@ public class Quests : MonoBehaviour
 
 	public List<string> levelQuestTypes = new List<string>();
 
+	public List<PlayfieldObject> bigQuestObjectList = new List<PlayfieldObject>();
+
 	public List<Coroutine> questCoroutineList = new List<Coroutine>();
 
 	public bool settingUpQuests;
@@ -2262,7 +2264,7 @@ public class Quests : MonoBehaviour
 		component2.quest = newQuest;
 		component3.quest = newQuest;
 		float num = 1.5f;
-		if (markerType == "NonQuestObject" || markerType == "NonQuestAgent")
+		if ((markerType == "NonQuestObject" || markerType == "NonQuestAgent") && !myObject.isBigQuestObject)
 		{
 			num = 1f;
 		}
@@ -2385,10 +2387,38 @@ public class Quests : MonoBehaviour
 		case "NonQuestObject":
 			component.NetworknonQuestObject = true;
 			myObject.nonQuestObjectMarker = component;
+			if (myObject.isBigQuestObject)
+			{
+				component2.isBigQuest = true;
+				component3.isBigQuest = true;
+				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
+				gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
+				questMarkerText.playfieldObject = myObject;
+				questMarkerText.isBigQuest = true;
+				questMarkerText.questMarker = component;
+				component.questMarkerText = questMarkerText;
+				questMarkerText.bigQuestType = myObject.bigQuestType;
+			}
 			break;
 		case "NonQuestAgent":
 			component.NetworknonQuestAgent = true;
 			myObject.nonQuestObjectMarker = component;
+			if (myObject.isBigQuestObject)
+			{
+				component2.isBigQuest = true;
+				component3.isBigQuest = true;
+				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
+				gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
+				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
+				questMarkerText.playfieldObject = myObject;
+				questMarkerText.isBigQuest = true;
+				questMarkerText.questMarker = component;
+				component.questMarkerText = questMarkerText;
+				questMarkerText.bigQuestType = myObject.bigQuestType;
+			}
 			break;
 		case "HomeBaseMarker":
 		{
@@ -4481,11 +4511,41 @@ public class Quests : MonoBehaviour
 		return null;
 	}
 
+	public bool CheckIfBigQuestObject(PlayfieldObject myObject)
+	{
+		if (this.gc.arcadeMode)
+		{
+			return false;
+		}
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+			}
+		}
+		return false;
+	}
+
+	public void BigQuestUpdate()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.gc.playerAgentList[i].objectMultExtraVars.NetworkbigQuestObjectCount = 0;
+			this.gc.playerAgentList[i].objectMultExtraVars.NetworkbigQuestObjectCountTotal = 0;
+		}
+		for (int j = 0; j < this.bigQuestObjectList.Count; j++)
+		{
+			PlayfieldObject playfieldObject = this.bigQuestObjectList[j];
+		}
+	}
+
 	private void Update()
 	{
 		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning)
 		{
 			this.QuestUpdate();
+			this.BigQuestUpdate();
 			if (this.gc.multiplayerMode)
 			{
 				for (int i = 0; i < this.unchangingQuestList.Count; i++)
