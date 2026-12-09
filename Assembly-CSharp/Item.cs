@@ -3289,7 +3289,7 @@ public class Item : PlayfieldObject
 						num = Vector2.Distance(agent.tr.position, this.curPosition);
 					}
 				}
-				this.tr.position = this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false);
+				this.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false));
 				this.curPosition = this.tr.position;
 				this.curTileData = this.gc.tileInfo.GetTileData(this.curPosition);
 				this.rb.velocity = Vector2.zero;

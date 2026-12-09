@@ -5681,6 +5681,45 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkWriterPool.Return(networkWriterPooled);
 	}
 
+	[Command]
+	public void CmdMovementTeleport(Vector3 destination, Quaternion rotation)
+	{
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		networkWriterPooled.WriteVector3(destination);
+		networkWriterPooled.WriteQuaternion(rotation);
+		base.SendCommandInternal("System.Void ObjectMult::CmdMovementTeleport(UnityEngine.Vector3,UnityEngine.Quaternion)", -1979577562, networkWriterPooled, 0, true);
+		NetworkWriterPool.Return(networkWriterPooled);
+	}
+
+	[ClientRpc]
+	public void RpcMovementTeleport(Vector3 destination, Quaternion rotation)
+	{
+		NetworkWriterPooled networkWriterPooled = NetworkWriterPool.Get();
+		networkWriterPooled.WriteVector3(destination);
+		networkWriterPooled.WriteQuaternion(rotation);
+		this.SendRPCInternal("System.Void ObjectMult::RpcMovementTeleport(UnityEngine.Vector3,UnityEngine.Quaternion)", 1050408065, networkWriterPooled, 0, true);
+		NetworkWriterPool.Return(networkWriterPooled);
+	}
+
+	[Server]
+	public void ServerMovementTeleport(Vector3 destination, Quaternion rotation)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogWarning("[Server] function 'System.Void ObjectMult::ServerMovementTeleport(UnityEngine.Vector3,UnityEngine.Quaternion)' called when server was not active");
+			return;
+		}
+		this.OnMovementTeleport(destination, rotation);
+		this.RpcMovementTeleport(destination, rotation);
+	}
+
+	public void OnMovementTeleport(Vector3 destination, Quaternion rotation)
+	{
+		this.agent.tr.position = destination;
+		this.agent.tr.rotation = rotation;
+		this.agent.networkRigidbody.ResetState();
+	}
+
 	public void Gib(int gibType)
 	{
 		if (this.gc.multiplayerMode)
@@ -8879,7 +8918,7 @@ public class ObjectMult : ObjectMultPlayfield
 		else if (gameState == 2)
 		{
 			yield return new WaitForSeconds(1f);
-			this.agent.tr.position = new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, this.agent.tr.position.z);
+			this.agent.movement.Teleport(new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, this.agent.tr.position.z));
 			this.gc.quests.floorComplete = true;
 			this.agent.finishedLevel = true;
 			this.agent.finishedLevelImmediate = true;
@@ -9799,7 +9838,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.gc.spawnerMain.SpawnStateIndicator(agent2, "NoAnim");
 				if (agent2.localPlayer)
 				{
-					agent2.tr.position = new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, agent2.tr.position.z);
+					agent2.movement.Teleport(new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, agent2.tr.position.z));
 				}
 				agent2.GetComponent<CircleCollider2D>().enabled = false;
 				agent2.statusEffects.Disappear();
@@ -10290,7 +10329,25 @@ public class ObjectMult : ObjectMultPlayfield
 				invItem.SetupDetails(false);
 				invItem.invItemCount = invItem.initCount;
 				invItem.startingItem = true;
-				this.agent.inventory.InvItemList[i] = invItem;
+				try
+				{
+					this.agent.inventory.InvItemList[i] = invItem;
+				}
+				catch
+				{
+					string[] array = new string[8];
+					array[0] = "AddItemsLate Error: ";
+					int num = 1;
+					PlayfieldObject playfieldObject = this.playfieldObject;
+					array[num] = ((playfieldObject != null) ? playfieldObject.ToString() : null);
+					array[2] = " - ";
+					array[3] = invItem.invItemName;
+					array[4] = " - ";
+					array[5] = invItemArray.Length.ToString();
+					array[6] = " - ";
+					array[7] = this.agent.inventory.InvItemList.Count.ToString();
+					Debug.LogError(string.Concat(array));
+				}
 			}
 		}
 		yield break;
@@ -10462,6 +10519,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (!false)
 		{
+			this.agent.movement.MultiplayerTeleport();
 			this.agent.SetInvisible(false);
 			this.agent.statusEffects.Reappear();
 			this.agent.agentHitboxScript.hasSetup = false;
@@ -12335,7 +12393,7 @@ public class ObjectMult : ObjectMultPlayfield
 					if (this.agent.isPlayer == 0)
 					{
 						bool flag = false;
-						if (this.agent.oma.mindControlled && !this.agent.mindControlAgent.localPlayer && Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) < 5f)
+						if (this.agent.oma.mindControlled && !this.agent.mindControlAgent.localPlayer && !this.agent.mindControlAgent.playerDisconnecting && Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) < 5f)
 						{
 							flag = true;
 							if (!this.clientHasControl && !this.givingClientControl)
@@ -12373,7 +12431,7 @@ public class ObjectMult : ObjectMultPlayfield
 							{
 								agent2 = this.agent.opponent;
 							}
-							if (!this.agent.opponent.localPlayer && (this.agent.opponent.isPlayer != 0 || agent2 != null) && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible)
+							if (!this.agent.opponent.localPlayer && (this.agent.opponent.isPlayer != 0 || agent2 != null) && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible && !this.agent.opponent.playerDisconnecting)
 							{
 								if (this.agent.opponent.isPlayer == 0)
 								{
@@ -17432,10 +17490,13 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				((ObjectReal)playfieldObject).lastHitByAgent = this.agent;
 			}
-			explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
-			return;
+			if (explosion != null)
+			{
+				explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
+				return;
+			}
 		}
-		if (objectFromNetID != null)
+		else if (objectFromNetID != null && explosion != null)
 		{
 			explosion.ExplosionHit(objectFromNetID, true);
 		}
@@ -17549,10 +17610,13 @@ public class ObjectMult : ObjectMultPlayfield
 				Debug.Log(string.Concat(array3));
 				item.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, this.agent);
 			}
-			explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
-			return;
+			if (explosion != null)
+			{
+				explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
+				return;
+			}
 		}
-		if (objectFromNetID != null)
+		else if (objectFromNetID != null && explosion != null)
 		{
 			explosion.ExplosionHit(objectFromNetID, true);
 		}
@@ -19822,6 +19886,40 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).UserCode_RpcTeleportToLocation__Vector3(reader.ReadVector3());
+	}
+
+	protected void UserCode_CmdMovementTeleport__Vector3__Quaternion(Vector3 destination, Quaternion rotation)
+	{
+		this.OnMovementTeleport(destination, rotation);
+		this.RpcMovementTeleport(destination, rotation);
+	}
+
+	protected static void InvokeUserCode_CmdMovementTeleport__Vector3__Quaternion(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdMovementTeleport called on client.");
+			return;
+		}
+		((ObjectMult)obj).UserCode_CmdMovementTeleport__Vector3__Quaternion(reader.ReadVector3(), reader.ReadQuaternion());
+	}
+
+	protected void UserCode_RpcMovementTeleport__Vector3__Quaternion(Vector3 destination, Quaternion rotation)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			this.OnMovementTeleport(destination, rotation);
+		}
+	}
+
+	protected static void InvokeUserCode_RpcMovementTeleport__Vector3__Quaternion(NetworkBehaviour obj, NetworkReader reader, NetworkConnectionToClient senderConnection)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcMovementTeleport called on server.");
+			return;
+		}
+		((ObjectMult)obj).UserCode_RpcMovementTeleport__Vector3__Quaternion(reader.ReadVector3(), reader.ReadQuaternion());
 	}
 
 	protected void UserCode_CmdGib__Int32(int gibType)
@@ -26781,6 +26879,7 @@ public class ObjectMult : ObjectMultPlayfield
 		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdTeleport(UnityEngine.Vector3,UnityEngine.Vector3,System.Boolean,System.Boolean)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdTeleport__Vector3__Vector3__Boolean__Boolean), true);
 		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdTeleportEffects(UnityEngine.Vector3)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdTeleportEffects__Vector3), true);
 		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdTeleportReturnEffects(UnityEngine.Vector3)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdTeleportReturnEffects__Vector3), true);
+		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdMovementTeleport(UnityEngine.Vector3,UnityEngine.Quaternion)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdMovementTeleport__Vector3__Quaternion), true);
 		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdGib(System.Int32)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdGib__Int32), true);
 		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdDisappearEndOfLevel()", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdDisappearEndOfLevel), true);
 		RemoteProcedureCalls.RegisterCommand(typeof(ObjectMult), "System.Void ObjectMult::CmdDisappear()", new RemoteCallDelegate(ObjectMult.InvokeUserCode_CmdDisappear), true);
@@ -26947,6 +27046,7 @@ public class ObjectMult : ObjectMultPlayfield
 		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcTeleportEffects(UnityEngine.Vector3)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcTeleportEffects__Vector3));
 		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcTeleportReturnEffects(UnityEngine.Vector3)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcTeleportReturnEffects__Vector3));
 		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcTeleportToLocation(UnityEngine.Vector3)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcTeleportToLocation__Vector3));
+		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcMovementTeleport(UnityEngine.Vector3,UnityEngine.Quaternion)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcMovementTeleport__Vector3__Quaternion));
 		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcGib(System.Int32)", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcGib__Int32));
 		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcDisappear()", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcDisappear));
 		RemoteProcedureCalls.RegisterRpc(typeof(ObjectMult), "System.Void ObjectMult::RpcDisappearNoDead()", new RemoteCallDelegate(ObjectMult.InvokeUserCode_RpcDisappearNoDead));

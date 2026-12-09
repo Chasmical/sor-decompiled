@@ -304,7 +304,6 @@ public class LightTemp : MonoBehaviour
 				{
 					if (text == "PowerSap")
 					{
-						this.tr.GetChild(0).GetComponent<Light>().intensity = 2f;
 						if (flag)
 						{
 							this.wallsBlock = true;

@@ -222,6 +222,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 
 	public void StartReal()
 	{
+		if (this == null)
+		{
+			return;
+		}
 		this.reallyStarted = true;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !this.simpleMarker)
 		{

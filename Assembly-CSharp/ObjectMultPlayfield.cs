@@ -65,7 +65,9 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public bool clientHasControl;
 
-	private Agent clientWithControl;
+	public bool clientHadControl;
+
+	public Agent clientWithControl;
 
 	public Coroutine giveClientControlCoroutine;
 
@@ -141,6 +143,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.currentLerp = 0;
 		this.stoppingGiveClientControl.Clear();
 		this.clientHasControl = false;
+		this.clientHadControl = false;
 		this.clientWithControl = null;
 		this.deadSetPosOn = false;
 		base.StopAllCoroutines();
@@ -516,6 +519,18 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		yield break;
 	}
 
+	public void StopAllGiveClientControl()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.objectMultPlayfield.clientWithControl == this.agent)
+			{
+				agent.objectMultPlayfield.StopGiveClientControl(false);
+			}
+		}
+	}
+
 	public void StopGiveClientControl(bool givingControl)
 	{
 		string[] array = new string[10];
@@ -558,6 +573,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			array2[7] = this.playfieldObject.networkRigidbody.isOwned.ToString();
 			Debug.LogError(string.Concat(array2));
 		}
+		this.clientWithControl = null;
 		this.stoppingGiveClientControl.Add(this.currentLerp);
 		if (!givingControl && this.giveClientControlCoroutine != null)
 		{
@@ -599,6 +615,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.givingClientControl = false;
 		this.giveClientControlCoroutine = null;
 		this.clientHasControl = true;
+		this.clientHadControl = true;
 		this.playfieldObject.networkRigidbody.syncDirection = SyncDirection.ClientToServer;
 		if (this.gc.serverPlayer)
 		{

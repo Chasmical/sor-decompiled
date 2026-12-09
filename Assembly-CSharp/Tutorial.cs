@@ -661,7 +661,7 @@ public class Tutorial : MonoBehaviour
 		this.tutorialAgent.preventStatusEffects = true;
 		this.gc.musicPlayer.Pause();
 		this.tutorialAgent.statusEffects.Disappear();
-		this.tutorialAgent.tr.position = new Vector3(48.4f, 40.5f, this.tutorialAgent.tr.position.z);
+		this.tutorialAgent.movement.Teleport(new Vector3(48.4f, 40.5f, this.tutorialAgent.tr.position.z));
 		this.tutorialAgent.movement.RotateToObject(this.gc.playerAgent.gameObject);
 		yield return new WaitForSeconds(2.5f);
 		this.tutorialAgent.statusEffects.Reappear();
@@ -1055,7 +1055,7 @@ public class Tutorial : MonoBehaviour
 			if (this.tutorialAgent.tr.position.x != 32.4f)
 			{
 				this.tutorialAgent.SpawnParticleEffect("Spawn", this.tutorialAgent.tr.position, false);
-				this.tutorialAgent.tr.position = new Vector3(32.4f, 53f, this.tutorialAgent.tr.position.z);
+				this.tutorialAgent.movement.Teleport(new Vector3(32.4f, 53f, this.tutorialAgent.tr.position.z));
 				this.tutorialAgent.SpawnParticleEffect("Spawn", this.tutorialAgent.tr.position, false);
 				this.gc.audioHandler.Play(this.tutorialAgent, "SpawnOnClients");
 			}

@@ -940,7 +940,25 @@ public class NetworkManagerUWP : NetworkManager
 		Debug.Log("OnServerDisconnect: " + ((conn != null) ? conn.ToString() : null));
 		if (true)
 		{
-			Debug.Log("Start Disconnect: " + ((conn != null) ? conn.ToString() : null) + " - " + conn.ToString().Contains("channel count: 0").ToString());
+			string[] array = new string[6];
+			array[0] = "Start Disconnect: ";
+			array[1] = ((conn != null) ? conn.ToString() : null);
+			array[2] = " - ";
+			array[3] = conn.ToString().Contains("channel count: 0").ToString();
+			array[4] = " - ";
+			int num = 5;
+			NetworkIdentity identity = conn.identity;
+			array[num] = ((identity != null) ? identity.ToString() : null);
+			Debug.Log(string.Concat(array));
+			if (conn.identity != null)
+			{
+				Agent component = conn.identity.GetComponent<Agent>();
+				if (component != null)
+				{
+					component.playerDisconnecting = true;
+					component.objectMultPlayfield.StopAllGiveClientControl();
+				}
+			}
 			base.OnServerDisconnect(conn);
 			Coroutine coroutine = base.StartCoroutine(this.DisconnectWait(conn));
 			this.myCoroutineList.Add(coroutine);
@@ -1050,6 +1068,7 @@ public class NetworkManagerUWP : NetworkManager
 			Debug.Log("Reconnect: " + myPlayerUniqueID);
 			if (disconnectingAgent != null)
 			{
+				disconnectingAgent.playerDisconnecting = false;
 				this.gc.playerAgent.objectMult.RpcSuccessfulReconnect(myPlayerUniqueID, 2);
 			}
 			yield return null;

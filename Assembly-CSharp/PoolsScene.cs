@@ -2942,6 +2942,10 @@ public class PoolsScene : MonoBehaviour
 				myObjectReal.gameObject.activeSelf.ToString()
 			}));
 		}
+		if ((myObjectReal.didAwake && !myObjectReal.didStartOnce) || recycling)
+		{
+			myObjectReal.RecycleAwake();
+		}
 		while (myObjectReal.objectMultObject.objectName == "" || myObjectReal.objectMultObject.objectName == null)
 		{
 			yield return null;
@@ -2996,13 +3000,8 @@ public class PoolsScene : MonoBehaviour
 				myObjectReal.didStartOnce.ToString()
 			}));
 		}
-		if (myObjectReal.didAwake && !myObjectReal.didStartOnce)
+		if ((!myObjectReal.didAwake || myObjectReal.didStartOnce) && recycling)
 		{
-			myObjectReal.RecycleAwake();
-		}
-		else if (recycling)
-		{
-			myObjectReal.RecycleAwake();
 			myObjectReal.RecycleStart();
 		}
 		yield break;
@@ -3746,6 +3745,7 @@ public class PoolsScene : MonoBehaviour
 
 	private IEnumerator WaitToRemoveAgent(Agent myAgent)
 	{
+		Debug.Log("WaitToRemoveAgent: " + ((myAgent != null) ? myAgent.ToString() : null) + " - " + myAgent.isPlayer.ToString());
 		int num;
 		for (int i = 0; i < 10; i = num + 1)
 		{
@@ -3982,6 +3982,11 @@ public class PoolsScene : MonoBehaviour
 			myAgent.revertingAgent = true;
 			if (myAgent.isPlayer == 0)
 			{
+				if (myAgent.gameObject == null)
+				{
+					Debug.LogError("ResetAgent Null: " + ((myAgent != null) ? myAgent.ToString() : null));
+					return;
+				}
 				myAgent.gameObject.SetActive(false);
 			}
 			if (this.gc.streamingWorld)
@@ -4291,7 +4296,7 @@ public class PoolsScene : MonoBehaviour
 				Object.Destroy(spawned);
 				return;
 			}
-			if (component.gameObject.activeSelf)
+			if (component.gameObject.activeSelf && !component.objectMultPlayfield.clientHadControl)
 			{
 				component.DestroyMe();
 			}

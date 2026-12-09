@@ -1527,7 +1527,7 @@ public class ObjectSprite : MonoBehaviour
 					if (this.flashType == "GhostBlaster")
 					{
 						bool flag2 = true;
-						if (this.agent.usesNewHead && (i == 3 || i == 4 || i == 15 || i == 16))
+						if (this.agent.usesNewHead && (i == 3 || i == 4 || i == 17 || i == 18))
 						{
 							flag2 = false;
 						}
@@ -1545,7 +1545,7 @@ public class ObjectSprite : MonoBehaviour
 					else
 					{
 						bool flag3 = true;
-						if (this.agent.usesNewHead && (i == 3 || i == 4 || i == 15 || i == 16))
+						if (this.agent.usesNewHead && (i == 3 || i == 4 || i == 17 || i == 18))
 						{
 							flag3 = false;
 						}
@@ -1713,7 +1713,7 @@ public class ObjectSprite : MonoBehaviour
 										else
 										{
 											bool flag5 = true;
-											if (this.agent.usesNewHead && (j == 3 || j == 4 || j == 15 || j == 16))
+											if (this.agent.usesNewHead && (j == 3 || j == 4 || j == 17 || j == 18))
 											{
 												flag5 = false;
 											}
@@ -1808,7 +1808,7 @@ public class ObjectSprite : MonoBehaviour
 						for (int k = 0; k < agentSpriteList3.Count; k++)
 						{
 							bool flag7 = true;
-							if (this.agent.usesNewHead && (k == 3 || k == 4 || k == 15 || k == 16))
+							if (this.agent.usesNewHead && (k == 3 || k == 4 || k == 17 || k == 18))
 							{
 								flag7 = false;
 							}
@@ -1880,7 +1880,7 @@ public class ObjectSprite : MonoBehaviour
 								for (int l = 0; l < agentSpriteList4.Count; l++)
 								{
 									bool flag8 = true;
-									if (this.agent.usesNewHead && (l == 3 || l == 4 || l == 15 || l == 16))
+									if (this.agent.usesNewHead && (l == 3 || l == 4 || l == 17 || l == 18))
 									{
 										flag8 = false;
 									}
@@ -1956,7 +1956,7 @@ public class ObjectSprite : MonoBehaviour
 								for (int n = 0; n < agentSpriteList6.Count; n++)
 								{
 									bool flag10 = true;
-									if (this.agent.usesNewHead && (n == 3 || n == 4 || n == 15 || n == 16))
+									if (this.agent.usesNewHead && (n == 3 || n == 4 || n == 17 || n == 18))
 									{
 										flag10 = false;
 									}
@@ -2031,7 +2031,7 @@ public class ObjectSprite : MonoBehaviour
 						List<tk2dSprite> agentSpriteList7 = this.agentHitbox.agentSpriteList;
 						for (int num2 = 0; num2 < agentSpriteList7.Count; num2++)
 						{
-							if (num2 == 3 || num2 == 15)
+							if (num2 == 3 || num2 == 17)
 							{
 								if (!this.agent.usesNewHead)
 								{

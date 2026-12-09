@@ -185,7 +185,7 @@ public class ExitPoint : ObjectReal
 						this.gc.minimap.SetPlayerMarkerInactiveLocal(myAgent.isPlayer);
 						this.gc.minimapBig.SetPlayerMarkerInactiveLocal(myAgent.isPlayer);
 					}
-					myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
+					myAgent.movement.Teleport(new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z));
 					myAgent.GetComponent<CircleCollider2D>().enabled = false;
 					myAgent.statusEffects.Disappear();
 					myAgent.objectMult.DisappearEndOfLevel();
@@ -228,7 +228,7 @@ public class ExitPoint : ObjectReal
 						{
 							this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.gc.playerAgent2.tr.position, 0f);
 							this.gc.audioHandler.Play(this.gc.playerAgent2, "Spawn");
-							myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
+							myAgent.movement.Teleport(new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z));
 							this.gc.playerAgent2.GetComponent<CircleCollider2D>().enabled = false;
 							this.gc.playerAgent2.statusEffects.Disappear();
 							myAgent.objectMult.Disappear();
@@ -256,7 +256,7 @@ public class ExitPoint : ObjectReal
 						{
 							this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.gc.playerAgent.tr.position, 0f);
 							this.gc.audioHandler.Play(this.gc.playerAgent, "Spawn");
-							myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
+							myAgent.movement.Teleport(new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z));
 							this.gc.playerAgent.GetComponent<CircleCollider2D>().enabled = false;
 							this.gc.playerAgent.statusEffects.Disappear();
 							myAgent.objectMult.Disappear();
@@ -355,7 +355,7 @@ public class ExitPoint : ObjectReal
 				this.gc.spawnerMain.SpawnStateIndicator(agent2, "NoAnim");
 				if (agent2.localPlayer)
 				{
-					agent2.tr.position = new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, agent2.tr.position.z);
+					agent2.movement.Teleport(new Vector3(this.gc.exitPoint.tr.position.x, this.gc.exitPoint.tr.position.y, agent2.tr.position.z));
 				}
 				agent2.GetComponent<CircleCollider2D>().enabled = false;
 				agent2.statusEffects.Disappear();

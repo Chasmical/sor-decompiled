@@ -433,20 +433,20 @@ public class Window : ObjectReal
 		{
 			if (myAgent.tr.position.x < this.tr.position.x)
 			{
-				myAgent.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z);
+				myAgent.movement.Teleport(new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, myAgent.tr.position.z));
 			}
 			else
 			{
-				myAgent.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z);
+				myAgent.movement.Teleport(new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, myAgent.tr.position.z));
 			}
 		}
 		else if (myAgent.tr.position.y < this.tr.position.y)
 		{
-			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z);
+			myAgent.movement.Teleport(new Vector3(this.tr.position.x, this.tr.position.y + 0.32f, myAgent.tr.position.z));
 		}
 		else
 		{
-			myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z);
+			myAgent.movement.Teleport(new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, myAgent.tr.position.z));
 		}
 		float num = 15f;
 		myAgent.deathMethod = "BrokenGlass";

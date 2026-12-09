@@ -23,6 +23,8 @@ public class Movement : MonoBehaviour
 
 	private PlayfieldObject playfieldObject;
 
+	public bool isPlayfieldObject;
+
 	private Agent agent;
 
 	private PathfindingAI pathfindingAI;
@@ -103,6 +105,10 @@ public class Movement : MonoBehaviour
 		this.myCircleCollider = base.GetComponent<CircleCollider2D>();
 		this.hitsAlloc = new RaycastHit2D[15];
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
+		if (this.playfieldObject != null)
+		{
+			this.isPlayfieldObject = true;
+		}
 		this.agent = base.GetComponent<Agent>();
 		if (this.agent != null)
 		{
@@ -138,21 +144,57 @@ public class Movement : MonoBehaviour
 		this.MoveForwardAtSpeed(30);
 	}
 
+	public void Teleport(float x, float y)
+	{
+		this.Teleport(new Vector2(x, y));
+	}
+
+	public void Teleport(Vector2 newPosition)
+	{
+		this.tr.position = newPosition;
+		this.MultiplayerTeleport();
+	}
+
+	public void Teleport(Vector3 newPosition)
+	{
+		this.tr.position = newPosition;
+		this.MultiplayerTeleport();
+	}
+
+	public void MultiplayerTeleport()
+	{
+		if (this.gc.multiplayerMode && this.isPlayfieldObject)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.playfieldObject.networkRigidbody.ServerTeleport(this.tr.position, this.tr.rotation);
+				return;
+			}
+			if (this.isAgent && this.agent.localPlayer)
+			{
+				this.agent.objectMult.CmdMovementTeleport(this.tr.position, this.tr.rotation);
+			}
+		}
+	}
+
 	public void SetPositionTransform(int x, int y)
 	{
 		Vector2 vector = new Vector2((float)x, (float)y);
 		this.tr.position = vector;
+		this.MultiplayerTeleport();
 	}
 
 	public void SetPositionRigidBody(int x, int y)
 	{
 		Vector2 vector = new Vector2((float)x, (float)y);
 		this.rb.MovePosition(vector);
+		this.MultiplayerTeleport();
 	}
 
 	public void SetPositionToObject(GameObject otherObject)
 	{
 		this.tr.position = new Vector3(otherObject.transform.position.x, otherObject.transform.position.y, this.tr.position.z);
+		this.MultiplayerTeleport();
 	}
 
 	public void SetPositionToMouse(tk2dCamera myCamera)
@@ -161,7 +203,7 @@ public class Movement : MonoBehaviour
 		{
 			this.tr.position = myCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition);
 			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -1f);
-			this.tr.position = vector;
+			this.Teleport(vector);
 		}
 		catch
 		{

@@ -393,7 +393,7 @@ public class Ending : MonoBehaviour
 		}
 		if (this.winnerAgent.localPlayer)
 		{
-			this.winnerAgent.tr.position = new Vector3(myPodiumPos.x, myPodiumPos.y + 0.32f, this.winnerAgent.tr.position.z);
+			this.winnerAgent.movement.Teleport(new Vector3(myPodiumPos.x, myPodiumPos.y + 0.32f, this.winnerAgent.tr.position.z));
 		}
 		this.gc.cinematics.cameraFocus = podium.cameraFocus;
 		if (this.gc.serverPlayer && this.winnerAgent.agentName == "Bouncer")
@@ -412,7 +412,7 @@ public class Ending : MonoBehaviour
 					if (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) > 14f)
 					{
 						agent.SpawnParticleEffect("Spawn", agent.tr.position);
-						agent.tr.position = new Vector3(this.winnerAgent.tr.position.x + 1.28f, this.winnerAgent.tr.position.y - 4f, agent.tr.position.z);
+						agent.movement.Teleport(new Vector3(this.winnerAgent.tr.position.x + 1.28f, this.winnerAgent.tr.position.y - 4f, agent.tr.position.z));
 						agent.SpawnParticleEffect("Spawn", agent.tr.position);
 						this.gc.audioHandler.Play(agent, "SpawnOnClients");
 						flag = true;
@@ -477,7 +477,7 @@ public class Ending : MonoBehaviour
 		else if (this.gc.playerAgent != this.winnerAgent)
 		{
 			Vector2 vector2 = new Vector2(Random.Range(westPos, eastPos), Random.Range(southPos, northPos));
-			this.gc.playerAgent.tr.position = vector2;
+			this.gc.playerAgent.movement.Teleport(vector2);
 			this.gc.playerAgent.movement.RotateToObject(this.winnerAgent.gameObject);
 		}
 		this.setDancingCoroutine = base.StartCoroutine(this.SetDancingWhenPossible());

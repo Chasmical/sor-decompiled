@@ -143,6 +143,8 @@ public class Agent : PlayfieldObject
 
 	public bool localPlayer;
 
+	public bool playerDisconnecting;
+
 	public int npcFromPreviousLevel;
 
 	public string controllerType;
@@ -1940,6 +1942,7 @@ public class Agent : PlayfieldObject
 		this.streamingModified = false;
 		this.agentRealName = "";
 		this.agentActive = false;
+		this.playerDisconnecting = false;
 		this.npcFromPreviousLevel = 0;
 		this.playerDir = "";
 		this.previousPlayerDir = "";
@@ -2706,7 +2709,7 @@ public class Agent : PlayfieldObject
 		this.health = (float)worldData.healthList[elementPosition];
 		if (this.dead)
 		{
-			this.tr.position = this.gc.streamingWorldController.GetWorldActualPos(new Vector2(worldData.newPosListX[elementPosition] + base.startingPosition.x, worldData.newPosListY[elementPosition] + base.startingPosition.y));
+			this.movement.Teleport(this.gc.streamingWorldController.GetWorldActualPos(new Vector2(worldData.newPosListX[elementPosition] + base.startingPosition.x, worldData.newPosListY[elementPosition] + base.startingPosition.y)));
 			this.tr.eulerAngles = new Vector3(0f, 0f, (float)worldData.angleList[elementPosition]);
 		}
 		this.relationships.LoadWorldDataRels(worldData, elementPosition);
@@ -9598,7 +9601,7 @@ public class Agent : PlayfieldObject
 					this.gc.audioHandler.Play(this, "Spawn");
 				}
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
-				this.tr.position = pos;
+				this.movement.Teleport(pos);
 				this.rb.velocity = Vector2.zero;
 				this.movement.StopChargingForward();
 				this.SetBitingAgent(null);
@@ -9850,7 +9853,7 @@ public class Agent : PlayfieldObject
 		{
 			if (this.isPlayer == 0)
 			{
-				this.tr.position = pos;
+				this.movement.Teleport(pos);
 				if (this.employer != null)
 				{
 					Fader myFader = this.gc.mainGUI.faderReal;
@@ -9868,7 +9871,7 @@ public class Agent : PlayfieldObject
 					}
 					if (this.employer != null)
 					{
-						this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.employer.tr.position, this.employer, 0.32f, 0.96f, true, false);
+						this.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(this.employer.tr.position, this.employer, 0.32f, 0.96f, true, false));
 					}
 					myFader = null;
 				}
@@ -9892,7 +9895,7 @@ public class Agent : PlayfieldObject
 					this.enteringBuilding = false;
 				}
 				Vector2 vector = this.tr.position;
-				this.tr.position = pos;
+				this.movement.Teleport(pos);
 				this.gc.streamingWorldController.RemoveChunksAroundPosition(vector);
 				this.gc.streamingWorldController.SetupChunksAroundPosition(this, this.tr.position, true);
 				while (this.gc.streamingWorldController.quickLoadChunks)
@@ -9956,7 +9959,7 @@ public class Agent : PlayfieldObject
 					this.enteringBuilding = false;
 				}
 				Vector2 vector2 = this.tr.position;
-				this.tr.position = pos;
+				this.movement.Teleport(pos);
 				this.gc.streamingWorldController.RemoveChunksAroundPosition(vector2);
 				this.gc.streamingWorldController.SetupChunksAroundPosition(this, this.tr.position, false);
 				yield return null;
@@ -10006,7 +10009,7 @@ public class Agent : PlayfieldObject
 		}
 		else
 		{
-			this.tr.position = pos;
+			this.movement.Teleport(pos);
 		}
 		if (this.gc.loadComplete && (this.gc.coopMode || this.gc.fourPlayerMode))
 		{
@@ -10036,7 +10039,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!this.gc.mainGUI.faderP1Real.fadingInStreaming)
 				{
-					goto IL_0BFB;
+					goto IL_0BF6;
 				}
 			}
 			while (this.gc.mainGUI.faderP1Real.fadingOutStreaming || this.gc.mainGUI.faderP1Real.fadedOutStreaming || this.gc.mainGUI.faderP1Real.fadingInStreaming)
@@ -10054,7 +10057,7 @@ public class Agent : PlayfieldObject
 				yield return new WaitForSeconds(0.7f);
 			}
 		}
-		IL_0BFB:
+		IL_0BF6:
 		if (!this.finishedLevel)
 		{
 			this.TeleportReturnEffects(pos);
@@ -12834,11 +12837,11 @@ public class Agent : PlayfieldObject
 				}
 				if (this.gc.tileInfo.GetTileData(this.mostRecentLandPos2).hole || this.gc.tileInfo.IsOverlapping(this.mostRecentLandPos2, "Hole"))
 				{
-					this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.mostRecentLandPos2, this, 2f, 5f, true, false);
+					this.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(this.mostRecentLandPos2, this, 2f, 5f, true, false));
 				}
 				else
 				{
-					this.tr.position = this.mostRecentLandPos2;
+					this.movement.Teleport(this.mostRecentLandPos2);
 				}
 				if (this.mechFilled && this.health <= 0f)
 				{
@@ -12946,17 +12949,17 @@ public class Agent : PlayfieldObject
 					}
 					if (agent != null)
 					{
-						this.tr.position = this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, this, 2f, 5f, true, false);
+						this.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, this, 2f, 5f, true, false));
 					}
 				}
 				else
 				{
-					this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.mostRecentLandPos2, this, 2f, 5f, true, false);
+					this.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(this.mostRecentLandPos2, this, 2f, 5f, true, false));
 				}
 			}
 			else
 			{
-				this.tr.position = this.mostRecentLandPos2;
+				this.movement.Teleport(this.mostRecentLandPos2);
 			}
 			this.curPosLateUpdate = this.tr.position;
 			this.curTileData = this.gc.tileInfo.GetTileDataAndNearWater(this, this.curPosLateUpdate);
@@ -13617,7 +13620,7 @@ public class Agent : PlayfieldObject
 				{
 					invItem2.invItemCount = num2;
 				}
-				this.inventory.DropItem(invItem2).tr.position = this.gc.tileInfo.FindLocationNearLocation(this.tr.position, this, 0.32f, 0.64f, true, false);
+				this.inventory.DropItem(invItem2).movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(this.tr.position, this, 0.32f, 0.64f, true, false));
 			}
 			if (this.relationships.GetRelCode(this.employer) == relStatus.Hostile && !this.bodyguardedWantsRevenge)
 			{
@@ -14983,7 +14986,7 @@ public class Agent : PlayfieldObject
 							TileData tileData11 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.64f, this.tr.position.y, this.tr.position.z));
 							if (tileData4.wallMaterial != wallMaterialType.None && !tileData4.destroyedWall && tileData5.wallMaterial != wallMaterialType.None && !tileData5.destroyedWall && tileData6.wallMaterial != wallMaterialType.None && !tileData6.destroyedWall && tileData7.wallMaterial != wallMaterialType.None && !tileData7.destroyedWall && tileData8.wallMaterial != wallMaterialType.None && !tileData8.destroyedWall && tileData9.wallMaterial != wallMaterialType.None && !tileData9.destroyedWall && tileData10.wallMaterial != wallMaterialType.None && !tileData10.destroyedWall && tileData11.wallMaterial != wallMaterialType.None && !tileData11.destroyedWall)
 							{
-								this.tr.position = this.mostRecentLandPosLight2;
+								this.movement.Teleport(this.mostRecentLandPosLight2);
 								this.curPosLateUpdate = this.mostRecentLandPosLight2;
 							}
 							goto IL_12D8;
@@ -15238,7 +15241,7 @@ public class Agent : PlayfieldObject
 				{
 					if (this.employer != null && (this.jobCode != jobType.GoHere || this.jobBigCode != jobType.GoHere))
 					{
-						this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.employer.tr.position, this.employer, 0.32f, 0.96f, true, false);
+						this.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(this.employer.tr.position, this.employer, 0.32f, 0.96f, true, false));
 						this.SpawnParticleEffect("Spawn", this.tr.position);
 						this.gc.audioHandler.Play(this, "SpawnOnClients");
 						return;
@@ -15270,7 +15273,7 @@ public class Agent : PlayfieldObject
 						this.movement.PathStop();
 						if (this.startingChunkWander == 0)
 						{
-							this.tr.position = base.startingPosition;
+							this.movement.Teleport(base.startingPosition);
 						}
 					}
 					this.CheckSaveWorldData();

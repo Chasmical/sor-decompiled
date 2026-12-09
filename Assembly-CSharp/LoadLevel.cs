@@ -3180,13 +3180,13 @@ public class LoadLevel : MonoBehaviour
 				}
 				else if (agent.isPlayer == 0 && agent.npcFromPreviousLevel > 0)
 				{
-					agent.tr.position = this.gc.playerAgent.tr.position;
+					agent.movement.Teleport(this.gc.playerAgent.tr.position);
 				}
 				else if (agent.isPlayer > 0 && this.gc.levelType == "Tutorial")
 				{
 					if (agent.isPlayer == 1)
 					{
-						agent.tr.position = new Vector3(56.3f, 31.6f, agent.tr.position.z);
+						agent.movement.Teleport(new Vector3(56.3f, 31.6f, agent.tr.position.z));
 					}
 					this.gc.cameraContainer.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 				}
@@ -3196,7 +3196,7 @@ public class LoadLevel : MonoBehaviour
 					{
 						if (agent.isPlayer == 1)
 						{
-							agent.tr.position = new Vector3(58.3f + this.halfTileSize, 32.6f + this.halfTileSize, agent.tr.position.z);
+							agent.movement.Teleport(new Vector3(58.3f + this.halfTileSize, 32.6f + this.halfTileSize, agent.tr.position.z));
 							agent.startingAngle = 180;
 							this.gc.cameraContainer.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 							agent.agentHitboxScript.canHaveFacialHair = false;
@@ -3216,19 +3216,19 @@ public class LoadLevel : MonoBehaviour
 					{
 						if (agent.isPlayer == 1)
 						{
-							agent.tr.position = new Vector3(51.2f + this.halfTileSize, 51.2f + this.halfTileSize, agent.tr.position.z);
+							agent.movement.Teleport(new Vector3(51.2f + this.halfTileSize, 51.2f + this.halfTileSize, agent.tr.position.z));
 						}
 						else if (agent.isPlayer == 2)
 						{
-							agent.tr.position = new Vector3(52.2f + this.halfTileSize, 51.2f + this.halfTileSize, agent.tr.position.z);
+							agent.movement.Teleport(new Vector3(52.2f + this.halfTileSize, 51.2f + this.halfTileSize, agent.tr.position.z));
 						}
 						else if (agent.isPlayer == 3)
 						{
-							agent.tr.position = new Vector3(51.2f + this.halfTileSize, 52.2f + this.halfTileSize, agent.tr.position.z);
+							agent.movement.Teleport(new Vector3(51.2f + this.halfTileSize, 52.2f + this.halfTileSize, agent.tr.position.z));
 						}
 						else if (agent.isPlayer == 4)
 						{
-							agent.tr.position = new Vector3(52.2f + this.halfTileSize, 52.2f + this.halfTileSize, agent.tr.position.z);
+							agent.movement.Teleport(new Vector3(52.2f + this.halfTileSize, 52.2f + this.halfTileSize, agent.tr.position.z));
 						}
 						agent.startingAngle = 180;
 						this.gc.cameraContainer.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
@@ -3250,7 +3250,7 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.debugMode || this.gc.levelEditing || this.gc.wasLevelEditingChunk)
 					{
-						agent.tr.position = new Vector2(this.levelSizePixels / 2f, this.levelSizePixels / 2f);
+						agent.movement.Teleport(new Vector2(this.levelSizePixels / 2f, this.levelSizePixels / 2f));
 						this.gc.cameraContainer.transform.position = new Vector3(agent.tr.position.x, agent.tr.position.y, -10f);
 						if (this.gc.coopMode && this.gc.sessionDataBig.splitScreenMode == "Split")
 						{
@@ -3276,21 +3276,21 @@ public class LoadLevel : MonoBehaviour
 							{
 								if (agent.isPlayer == 1)
 								{
-									agent.tr.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y + 1.28f, agent.tr.position.z);
+									agent.movement.Teleport(new Vector3(objectReal.tr.position.x, objectReal.tr.position.y + 1.28f, agent.tr.position.z));
 								}
 								else if (agent.isPlayer == 2)
 								{
-									agent.tr.position = new Vector3(objectReal.tr.position.x + 1.28f, objectReal.tr.position.y + 1.28f, agent.tr.position.z);
+									agent.movement.Teleport(new Vector3(objectReal.tr.position.x + 1.28f, objectReal.tr.position.y + 1.28f, agent.tr.position.z));
 								}
 								else if (this.gc.fourPlayerMode)
 								{
 									if (agent.isPlayer == 3)
 									{
-										agent.tr.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y + 2.56f, agent.tr.position.z);
+										agent.movement.Teleport(new Vector3(objectReal.tr.position.x, objectReal.tr.position.y + 2.56f, agent.tr.position.z));
 									}
 									else if (agent.isPlayer == 4)
 									{
-										agent.tr.position = new Vector3(objectReal.tr.position.x + 1.28f, objectReal.tr.position.y + 2.56f, agent.tr.position.z);
+										agent.movement.Teleport(new Vector3(objectReal.tr.position.x + 1.28f, objectReal.tr.position.y + 2.56f, agent.tr.position.z));
 									}
 								}
 								this.gc.cameraContainer.transform.position = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, -10f);
@@ -3323,11 +3323,11 @@ public class LoadLevel : MonoBehaviour
 				}
 				else if (agent.isPlayer > 0 && this.gc.staticChunk == "Streaming")
 				{
-					agent.tr.position = new Vector2(48f, 48f);
+					agent.movement.Teleport(new Vector2(48f, 48f));
 				}
 				else if (agent.isPlayer > 0 && this.gc.staticChunk != "")
 				{
-					agent.tr.position = new Vector2(9.6f, 9.6f);
+					agent.movement.Teleport(new Vector2(9.6f, 9.6f));
 				}
 				agent.relationships.SetupRelationshipList();
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)

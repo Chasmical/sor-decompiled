@@ -3861,7 +3861,7 @@ public class StatusEffects : MonoBehaviour
 			this.agent.fellInHole = false;
 			this.agent.fellInHoleLocal = false;
 			this.agent.fellInHoleWhileDead = false;
-			this.agent.tr.position = this.agent.mostRecentLandPos2;
+			this.agent.movement.Teleport(this.agent.mostRecentLandPos2);
 			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 			this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 			if (flag)
@@ -14728,7 +14728,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (!this.agent.FellInHole())
 		{
-			this.agent.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.96f, true, false);
+			this.agent.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.96f, true, false));
 			this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 		}
 		if (agent != null)

@@ -372,7 +372,7 @@ public class ArcadeGUI : MonoBehaviour
 		}
 		if (agent != null)
 		{
-			this.agent.tr.position = this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 1.28f, true, false);
+			this.agent.movement.Teleport(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 1.28f, true, false));
 		}
 		base.StartCoroutine(this.SelectedCharacter2(characterClass));
 	}

@@ -3174,7 +3174,7 @@ public class InvDatabase : MonoBehaviour
 				yield return null;
 			}
 		}
-		myItem.tr.position = this.agent.tr.position;
+		myItem.movement.Teleport(this.agent.tr.position);
 		yield break;
 	}
 
