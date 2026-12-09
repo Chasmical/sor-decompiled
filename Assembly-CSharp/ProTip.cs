@@ -287,7 +287,7 @@ public class ProTip : MonoBehaviour
 			}
 			else if (this.gc.levelType == "Tutorial")
 			{
-				text = this.gc.nameDB.GetName("GeneratingHomeFromTutorial", "Interface");
+				text = this.gc.nameDB.GetName("Loading", "Interface");
 			}
 			else
 			{
@@ -302,7 +302,12 @@ public class ProTip : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.nextLevelType == "Tutorial")
 		{
-			text = string.Empty;
+			text = this.gc.nameDB.GetName("Loading", "Interface");
+			text2 = string.Empty;
+		}
+		else if (this.gc.loadLevel.quittingToMainMenu)
+		{
+			text = this.gc.nameDB.GetName("Loading", "Interface");
 			text2 = string.Empty;
 		}
 		else if (!this.gc.sessionDataBig.startedGame && !this.gc.debugMode)
@@ -353,7 +358,7 @@ public class ProTip : MonoBehaviour
 			}
 		}
 		this.myText.text = text;
-		if (this.gc.sessionDataBig.nextLevelType != "HomeBase" && this.gc.sessionDataBig.nextLevelType != "Tutorial")
+		if (this.gc.sessionDataBig.nextLevelType != "HomeBase" && this.gc.sessionDataBig.nextLevelType != "Tutorial" && !this.gc.loadLevel.quittingToMainMenu)
 		{
 			if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.gameLanguage == "koreana" || this.gc.sessionDataBig.specialCharacterSizeFitting)
 			{

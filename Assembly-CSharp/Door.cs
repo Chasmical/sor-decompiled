@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Light2D;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Door : ObjectReal
 {
@@ -14,19 +12,7 @@ public class Door : ObjectReal
 
 	public CornerCombatHelper cornerCombatHelper;
 
-	[SyncVar]
-	public bool locked;
-
-	[SyncVar]
-	public bool wasLocked;
-
-	[SyncVar]
-	public bool open;
-
 	public bool outsideDoor;
-
-	[SyncVar]
-	public bool placedDetonatorInitial;
 
 	public Agent distributedKey;
 
@@ -46,9 +32,6 @@ public class Door : ObjectReal
 
 	public GameObject lightObstacle;
 
-	[SyncVar]
-	public string doorType;
-
 	public static Agent freerAgent;
 
 	public static bool playerFreed;
@@ -56,9 +39,6 @@ public class Door : ObjectReal
 	public bool openingOwnCheck;
 
 	public Agent doorDetonatorAgent;
-
-	[SyncVar]
-	public bool hasDetonator;
 
 	public bool hasLightObstacle;
 
@@ -70,28 +50,145 @@ public class Door : ObjectReal
 
 	private bool usedTutorialKey;
 
-	[SyncVar]
-	public bool doMakeHard;
-
 	private Collider2D[] hitsAlloc;
 
 	private bool destroyingDoor;
 
-	[SyncVar]
-	public Vector3 doorHelperPosition;
-
-	[SyncVar]
-	public Vector3 doorHelper2Position;
-
-	[SyncVar]
-	public Vector3 doorHelperScale;
-
-	[SyncVar]
-	public Vector3 doorHelper2Scale;
-
 	private Vector3 lightObstacleOriginalPosition;
 
 	private bool interactingImmediate;
+
+	public bool locked
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public bool wasLocked
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
+	public bool open
+	{
+		get
+		{
+			return this.ora.bool3;
+		}
+		set
+		{
+			this.ora.bool3 = value;
+		}
+	}
+
+	public int placedDetonatorInitial
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
+	public string doorType
+	{
+		get
+		{
+			return this.ora.stringList[0];
+		}
+		set
+		{
+			this.ora.stringList[0] = value;
+		}
+	}
+
+	public bool doMakeHard
+	{
+		get
+		{
+			return this.ora.bool4;
+		}
+		set
+		{
+			this.ora.bool4 = value;
+		}
+	}
+
+	public bool hasDetonator
+	{
+		get
+		{
+			return this.ora.bool5;
+		}
+		set
+		{
+			this.ora.bool5 = value;
+		}
+	}
+
+	public Vector3 doorHelperPosition
+	{
+		get
+		{
+			return this.ora.vector3_1;
+		}
+		set
+		{
+			this.ora.Networkvector3_1 = value;
+		}
+	}
+
+	public Vector3 doorHelper2Position
+	{
+		get
+		{
+			return this.ora.vector3_2;
+		}
+		set
+		{
+			this.ora.Networkvector3_2 = value;
+		}
+	}
+
+	public Vector3 doorHelperScale
+	{
+		get
+		{
+			return this.ora.vector3_3;
+		}
+		set
+		{
+			this.ora.Networkvector3_3 = value;
+		}
+	}
+
+	public Vector3 doorHelper2Scale
+	{
+		get
+		{
+			return this.ora.vector3_4;
+		}
+		set
+		{
+			this.ora.Networkvector3_4 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -107,17 +204,17 @@ public class Door : ObjectReal
 		this.needsObjectCollideStay = true;
 		this.hasUpdate = true;
 		this.hasLateUpdate = true;
-		base.NetworkdamageAccumulates = true;
+		base.damageAccumulates = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networklocked = false;
-		this.NetworkwasLocked = false;
-		this.Networkopen = false;
+		this.locked = false;
+		this.wasLocked = false;
+		this.open = false;
 		this.outsideDoor = false;
-		this.NetworkplacedDetonatorInitial = false;
+		this.placedDetonatorInitial = 0;
 		this.distributedKey = null;
 		this.prisonDoor = 0;
 		this.prisonWallDown = false;
@@ -131,23 +228,23 @@ public class Door : ObjectReal
 			this.lightObstacle.gameObject.SetActive(true);
 		}
 		this.lightObstacle = null;
-		this.NetworkdoorType = string.Empty;
+		this.doorType = string.Empty;
 		Door.freerAgent = null;
 		Door.playerFreed = false;
 		this.openingOwnCheck = false;
 		this.doorDetonatorAgent = null;
-		this.NetworkhasDetonator = false;
+		this.hasDetonator = false;
 		this.hasLightObstacle = false;
 		Door.freedPrisoners = 0;
 		this.boughtKeyInChunk = false;
 		this.doorMustBeHard = false;
 		this.usedTutorialKey = false;
-		this.NetworkdoMakeHard = false;
+		this.doMakeHard = false;
 		this.destroyingDoor = false;
-		this.NetworkdoorHelperPosition = Vector3.zero;
-		this.NetworkdoorHelper2Position = Vector3.zero;
-		this.NetworkdoorHelperScale = Vector3.zero;
-		this.NetworkdoorHelper2Scale = Vector3.zero;
+		this.doorHelperPosition = Vector3.zero;
+		this.doorHelper2Position = Vector3.zero;
+		this.doorHelperScale = Vector3.zero;
+		this.doorHelper2Scale = Vector3.zero;
 		try
 		{
 			this.doorHelper.tr.localScale = Vector3.one;
@@ -231,6 +328,97 @@ public class Door : ObjectReal
 		base.StartCoroutine(this.WaitToStart());
 	}
 
+	public void SpawnActions(Vector3 spawnPosition2, Vector3 spawnPosition3, int ownedByID, int myStartingChunk, string tempDir, int myExtraVar, BoxCollider2D boxCollider2D, tk2dTileMap tilemapWalls)
+	{
+		this.doorHelper = base.transform.Find("DoorHelper").GetComponent<DoorHelper>();
+		this.doorHelper.transform.position = spawnPosition2;
+		this.doorHelper.objectName = "DoorHelper";
+		this.doorHelper.owner = ownedByID;
+		this.doorHelper.startingChunk = myStartingChunk;
+		this.doorHelper.startingPosition = base.transform.position;
+		this.doorHelper.transform.SetParent(base.transform);
+		this.doorHelper2 = base.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
+		this.doorHelper2.transform.position = spawnPosition3;
+		this.doorHelper2.objectName = "DoorHelper2";
+		this.doorHelper2.owner = ownedByID;
+		this.doorHelper2.startingChunk = myStartingChunk;
+		this.doorHelper2.startingPosition = base.transform.position;
+		this.doorHelper2.transform.SetParent(base.transform);
+		this.doorHelper.GetComponent<DoorHelper>().door = this;
+		this.doorHelper2.GetComponent<DoorHelper2>().door = this;
+		base.direction = tempDir;
+		if (tempDir == "N" || tempDir == "S")
+		{
+			boxCollider2D.size = new Vector2(0.64f, 0.4f);
+			boxCollider2D.offset = new Vector2(0f, 0.12f);
+			this.spr.transform.position = new Vector3(this.spr.transform.position.x, this.spr.transform.position.y + 0.12f, this.spr.transform.position.z);
+		}
+		else if (tempDir == "W" || tempDir == "E")
+		{
+			boxCollider2D.size = new Vector2(0.24f, 0.84f);
+			boxCollider2D.offset = new Vector2(0f, -0.1f);
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.28f, base.transform.position.z);
+			base.ChangeSprite("DoorNS");
+		}
+		if (myExtraVar == 1 && (this.gc.serverPlayer || this.gc.clientControlling))
+		{
+			this.Lock();
+			this.doMakeHard = true;
+		}
+		else if (myExtraVar == 7 && (this.gc.serverPlayer || this.gc.clientControlling))
+		{
+			this.Lock();
+			this.doMakeHard = true;
+		}
+		else if (myExtraVar == 8 && (this.gc.serverPlayer || this.gc.clientControlling))
+		{
+			this.Lock();
+			this.doMakeHard = false;
+		}
+		if (myExtraVar == 2 && (this.gc.serverPlayer || this.gc.clientControlling))
+		{
+			string text = string.Empty;
+			if (base.direction == "E" || base.direction == "W")
+			{
+				text = "NS";
+			}
+			base.ChangeSprite("DoorNoEntry" + text);
+			this.doorType = "DoorNoEntry";
+		}
+		if (myExtraVar == 3)
+		{
+			this.LockOrDetonatorOrNo();
+		}
+		if (myExtraVar == 4)
+		{
+			this.DetonatorOrNo();
+		}
+		if (myExtraVar == 5)
+		{
+			this.LockOrDetonator();
+		}
+		if (myExtraVar == 9)
+		{
+			this.Lock();
+			this.doMakeHard = true;
+			this.doorType = "DoorAutomatic";
+			this.openAfterLoad = true;
+		}
+		else if (myExtraVar == 10)
+		{
+			this.Lock();
+			this.doMakeHard = true;
+			this.doorType = "DoorPanicRoom";
+			this.openAfterLoad = true;
+		}
+		int num;
+		int num2;
+		tilemapWalls.GetTileAtPosition(new Vector2(base.transform.position.x, base.transform.position.y), out num, out num2);
+		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffset = 0;
+		this.gc.tileInfo.tileArray[num, num2].wallMaterialOffsetTop = 0;
+		this.gc.tileInfo.tileArray[num, num2].wallMaterial = wallMaterialType.Door;
+	}
+
 	private IEnumerator WaitToStart()
 	{
 		while (!this.gc.loadCompleteEarly)
@@ -276,7 +464,7 @@ public class Door : ObjectReal
 				this.doorHelper.GetComponent<DoorHelper>().door = this;
 				this.doorHelper.tr.position = this.doorHelperPosition;
 				this.doorHelper.tr.localScale = this.doorHelperScale;
-				this.doorHelper.NetworkstartingChunk = this.startingChunk;
+				this.doorHelper.startingChunk = base.startingChunk;
 				this.doorHelper.startingChunkReal = this.startingChunkReal;
 				this.doorHelper.hasStartingChunkReal = true;
 			}
@@ -286,56 +474,56 @@ public class Door : ObjectReal
 				this.doorHelper2.GetComponent<DoorHelper2>().door = this;
 				this.doorHelper2.tr.position = this.doorHelper2Position;
 				this.doorHelper2.tr.localScale = this.doorHelper2Scale;
-				this.doorHelper2.NetworkstartingChunk = this.startingChunk;
+				this.doorHelper2.startingChunk = base.startingChunk;
 				this.doorHelper2.startingChunkReal = this.startingChunkReal;
 				this.doorHelper.hasStartingChunkReal = true;
 			}
-			if (this.hasDetonator && !this.destroyed)
+			if (this.hasDetonator && !base.destroyed)
 			{
 				this.AddDetonatorAttachmentImage();
 			}
-			if (this.placedDetonatorInitial)
+			if (this.placedDetonatorInitial == 1)
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorArmed", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorArmed", "Object"));
 			}
 			else if (this.doorType != "Hard" && this.locked)
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 			}
 			else if (this.doorType == "Hard" && this.locked)
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
 			}
 			else if (this.doorType == "Hard" && !this.locked)
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
 			}
 			else if (this.doorType == "DoorNoEntry")
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorNoEntry", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorNoEntry", "Object"));
 			}
 			else if (this.doorType == "DoorAutomatic")
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
 			}
 			else if (this.doorType == "DoorPanicRoom")
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
 			}
 			else
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"));
 			}
 			string text = string.Empty;
-			if (!this.damageAccumulates && this.locked)
+			if (!base.damageAccumulates && this.locked)
 			{
 				text = "DoorHardLocked";
 			}
-			else if (!this.damageAccumulates && !this.locked)
+			else if (!base.damageAccumulates && !this.locked)
 			{
 				text = "DoorHard";
 			}
-			else if (this.damageAccumulates && this.locked)
+			else if (base.damageAccumulates && this.locked)
 			{
 				text = "DoorLocked";
 			}
@@ -351,15 +539,15 @@ public class Door : ObjectReal
 			{
 				text = "DoorHardLocked";
 			}
-			else if (this.damageAccumulates && !this.locked)
+			else if (base.damageAccumulates && !this.locked)
 			{
 				text = "Door";
 			}
-			if (this.direction == "E" || this.direction == "W")
+			if (base.direction == "E" || base.direction == "W")
 			{
 				text += "NS";
 			}
-			if (!this.destroyed)
+			if (!base.destroyed)
 			{
 				base.SetObjectSprite(text);
 			}
@@ -380,19 +568,19 @@ public class Door : ObjectReal
 		this.graphUpdateScene.modifyTag = true;
 		if (this.doorType == string.Empty || this.doorType == null)
 		{
-			this.NetworkdoorType = "Normal";
+			this.doorType = "Normal";
 		}
 		if (this.doorType == "Normal" || this.doorType == "DoorNoEntry")
 		{
-			base.NetworkdamageAccumulates = true;
-			base.NetworkdamageThreshold = 30;
+			base.damageAccumulates = true;
+			base.damageThreshold = 30;
 		}
 		else
 		{
-			base.NetworkdamageAccumulates = false;
-			base.NetworkdamageThreshold = 50;
+			base.damageAccumulates = false;
+			base.damageThreshold = 50;
 		}
-		if (this.direction == "N" || this.direction == "S")
+		if (base.direction == "N" || base.direction == "S")
 		{
 			this.customShadow = true;
 		}
@@ -401,32 +589,32 @@ public class Door : ObjectReal
 			this.customShadow = false;
 		}
 		this.DetermineIfOutsideDoor();
-		if (this.doorType == "Normal" && this.outsideDoor && (this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory" || this.startingChunkRealDescription == "Greenhouse" || this.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
+		if (this.doorType == "Normal" && this.outsideDoor && (base.startingChunkRealDescription == "Hideout" || base.startingChunkRealDescription == "Factory" || base.startingChunkRealDescription == "Greenhouse" || base.startingChunkRealDescription == "MilitaryOutpost") && !this.locked && !this.hasDetonator)
 		{
 			string text2 = string.Empty;
-			if (this.direction == "E" || this.direction == "W")
+			if (base.direction == "E" || base.direction == "W")
 			{
 				text2 = "NS";
 			}
-			if (!this.destroyed)
+			if (!base.destroyed)
 			{
 				base.SetObjectSprite("DoorNoEntry" + text2);
 			}
-			this.NetworkdoorType = "DoorNoEntry";
+			this.doorType = "DoorNoEntry";
 		}
 		if (this.gc.serverPlayer || this.gc.clientControlling)
 		{
-			if (this.placedDetonatorInitial)
+			if (this.placedDetonatorInitial == 1)
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorArmed", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorArmed", "Object"));
 			}
 			else if (this.doorType != "Hard" && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom" && this.locked)
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 			}
 			else if (this.doorType == "DoorNoEntry")
 			{
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorNoEntry", "Object"));
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorNoEntry", "Object"));
 				if (this.outsideDoor)
 				{
 					this.graphUpdateScene.setTag = 8;
@@ -440,7 +628,7 @@ public class Door : ObjectReal
 				for (int j = 0; j < 160; j++)
 				{
 					TileData tileData = this.gc.tileInfo.tileArray[i, j];
-					if (tileData.prison == this.curTileData.prison && tileData.chunkID == this.startingChunk)
+					if (tileData.prison == this.curTileData.prison && tileData.chunkID == base.startingChunk)
 					{
 						tileData.panicRoom = true;
 					}
@@ -458,7 +646,7 @@ public class Door : ObjectReal
 			this.lightObstacle.transform.localPosition = this.lightObstacleOriginalPosition;
 		}
 		this.lightObstacle.SetActive(true);
-		if (this.direction == "E" || this.direction == "W")
+		if (base.direction == "E" || base.direction == "W")
 		{
 			this.objectSprite.objectHitbox.size = new Vector2(0.56f, 1.04f);
 			this.lightObstacle.transform.position = new Vector3(this.lightObstacle.transform.position.x, this.lightObstacle.transform.position.y - 0.3f, this.lightObstacle.transform.position.z);
@@ -478,7 +666,7 @@ public class Door : ObjectReal
 		base.StartCoroutine(this.SetDoorAsWall());
 		if (!this.outsideDoor && !this.locked && (this.gc.serverPlayer || this.gc.clientControlling))
 		{
-			if (this.direction == "N" || this.direction == "S")
+			if (base.direction == "N" || base.direction == "S")
 			{
 				this.doorHelper.tr.localPosition = new Vector3(0f, this.doorHelper2.tr.localPosition.y, 0f);
 				this.doorHelper.tr.localScale = new Vector3(1f, 2f, 1f);
@@ -500,10 +688,10 @@ public class Door : ObjectReal
 				base.StartCoroutine(this.MakeDoorHard());
 			}
 		}
-		this.NetworkdoorHelperPosition = this.doorHelper.tr.position;
-		this.NetworkdoorHelperScale = this.doorHelper.tr.localScale;
-		this.NetworkdoorHelper2Position = this.doorHelper2.tr.position;
-		this.NetworkdoorHelper2Scale = this.doorHelper2.tr.localScale;
+		this.doorHelperPosition = this.doorHelper.tr.position;
+		this.doorHelperScale = this.doorHelper.tr.localScale;
+		this.doorHelper2Position = this.doorHelper2.tr.position;
+		this.doorHelper2Scale = this.doorHelper2.tr.localScale;
 		if (!this.locked && this.doorType != "DoorNoEntry" && !this.hasDetonator)
 		{
 			this.immediateInteractions = true;
@@ -522,7 +710,7 @@ public class Door : ObjectReal
 		{
 			this.OpenDoor(null);
 		}
-		if (this.prisonObject != 0)
+		if (base.prisonObject != 0)
 		{
 			if (this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.64f, this.tr.position.y, this.tr.position.z)).prison == 0)
 			{
@@ -586,7 +774,7 @@ public class Door : ObjectReal
 				this.hasLightObstacle = false;
 				this.noShadow = false;
 			}
-			if ((this.open || this.destroyed || this.destroying) && this.hasLightObstacle && this.lightObstacle.activeSelf)
+			if ((this.open || base.destroyed || this.destroying) && this.hasLightObstacle && this.lightObstacle.activeSelf)
 			{
 				this.lightObstacle.SetActive(false);
 			}
@@ -621,7 +809,7 @@ public class Door : ObjectReal
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.Door;
 		this.gc.tileInfo.DestroyDoorAloneShadows(tileData.posX, tileData.posY);
-		if (!this.destroyed)
+		if (!base.destroyed)
 		{
 			this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, this.open);
 		}
@@ -655,19 +843,19 @@ public class Door : ObjectReal
 			{
 				if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 				{
-					this.NetworkdoorType = "Hard";
+					this.doorType = "Hard";
 				}
-				base.NetworkcantMakeFollowersAttack = true;
+				base.cantMakeFollowersAttack = true;
 				string text = string.Empty;
-				if (this.direction == "E" || this.direction == "W")
+				if (base.direction == "E" || base.direction == "W")
 				{
 					text = "NS";
 				}
 				base.SetObjectSprite("DoorHardLocked" + text);
-				base.NetworkdamageAccumulates = false;
-				base.NetworkdamageThreshold = 50;
-				base.NetworkfireProof = true;
-				base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
+				base.damageAccumulates = false;
+				base.damageThreshold = 50;
+				base.fireProof = true;
+				base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHardLocked", "Object"));
 			}
 		}
 		yield break;
@@ -711,7 +899,7 @@ public class Door : ObjectReal
 		{
 			Agent interactingAgent = this.interactingAgent;
 			bool flag = false;
-			if (this.locked && !this.placedDetonatorInitial && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
+			if (this.locked && this.placedDetonatorInitial == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 			{
 				if (agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
@@ -739,7 +927,7 @@ public class Door : ObjectReal
 			}
 			else if (this.doorType == "DoorNoEntry")
 			{
-				if ((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0) || this.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
+				if ((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
 				{
 					if (!this.open)
 					{
@@ -767,7 +955,7 @@ public class Door : ObjectReal
 			{
 				base.StopInteraction();
 			}
-			else if (this.placedDetonatorInitial)
+			else if (this.placedDetonatorInitial == 1)
 			{
 				base.ShowObjectButtons();
 			}
@@ -804,11 +992,11 @@ public class Door : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			if (this.placedDetonatorInitial)
+			if (this.placedDetonatorInitial == 1)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
-				if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+				if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 				{
 					this.buttons.Add("HackExplode");
 					this.buttonsExtra.Add(string.Empty);
@@ -817,7 +1005,7 @@ public class Door : ObjectReal
 		}
 		else if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 		{
-			if (this.placedDetonatorInitial)
+			if (this.placedDetonatorInitial == 1)
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
@@ -829,7 +1017,7 @@ public class Door : ObjectReal
 					this.buttons.Add("Open");
 					this.buttonsExtra.Add(string.Empty);
 				}
-				if (this.prisonObject == 0 && this.gc.levelShape == 0 && this.extraVar != 7 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+				if (base.prisonObject == 0 && this.gc.levelShape == 0 && this.extraVar != 7 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					this.buttons.Add("Knock");
 					this.buttonsExtra.Add(string.Empty);
@@ -844,7 +1032,7 @@ public class Door : ObjectReal
 					bool flag = false;
 					foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
 					{
-						if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(this.startingChunk) || (invItem.sectors.Contains(this.startingSector) && this.startingSector != 0)))
+						if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(base.startingChunk) || (invItem.sectors.Contains(base.startingSector) && base.startingSector != 0)))
 						{
 							this.buttons.Add("UseKey");
 							this.buttonsExtra.Add(string.Empty);
@@ -931,9 +1119,9 @@ public class Door : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Door.<>f__switch$map5D == null)
+			if (Door.<>f__switch$map67 == null)
 			{
-				Door.<>f__switch$map5D = new Dictionary<string, int>(12)
+				Door.<>f__switch$map67 = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoor", 0 },
 					{ "CloseDoor", 1 },
@@ -950,7 +1138,7 @@ public class Door : ObjectReal
 				};
 			}
 			int num;
-			if (Door.<>f__switch$map5D.TryGetValue(myAction, out num))
+			if (Door.<>f__switch$map67.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -978,11 +1166,11 @@ public class Door : ObjectReal
 				case 7:
 					if (this.doorType == "Hard")
 					{
-						base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
+						base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
 					}
 					else
 					{
-						base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"));
+						base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"));
 					}
 					break;
 				case 8:
@@ -1065,8 +1253,8 @@ public class Door : ObjectReal
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling)
 		{
-			this.Networklocked = true;
-			this.NetworkwasLocked = true;
+			this.locked = true;
+			this.wasLocked = true;
 			if (this.prisonDoor > 0)
 			{
 				this.graphUpdateScene.setTag = 5;
@@ -1079,28 +1267,28 @@ public class Door : ObjectReal
 			}
 			if (this.extraVar == 9 || this.extraVar == 10 || this.doorType == "Hard")
 			{
-				if (this.direction == "N" || this.direction == "S")
+				if (base.direction == "N" || base.direction == "S")
 				{
 					base.SetObjectSprite("DoorHardLocked");
 				}
-				else if (this.direction == "E" || this.direction == "W")
+				else if (base.direction == "E" || base.direction == "W")
 				{
 					base.SetObjectSprite("DoorHardLockedNS");
 				}
 			}
-			else if (this.direction == "N" || this.direction == "S")
+			else if (base.direction == "N" || base.direction == "S")
 			{
 				base.SetObjectSprite("DoorLocked");
 			}
-			else if (this.direction == "E" || this.direction == "W")
+			else if (base.direction == "E" || base.direction == "W")
 			{
 				base.SetObjectSprite("DoorLockedNS");
 			}
 			if (this.doorType == "DoorNoEntry")
 			{
-				this.NetworkdoorType = "Normal";
+				this.doorType = "Normal";
 			}
-			base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
+			base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 		}
 		else if (this.interactingAgent != null)
 		{
@@ -1116,7 +1304,7 @@ public class Door : ObjectReal
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling)
 		{
-			this.Networklocked = false;
+			this.locked = false;
 			if (this.prisonDoor > 0 && !this.open)
 			{
 				this.graphUpdateScene.setTag = 2;
@@ -1128,7 +1316,7 @@ public class Door : ObjectReal
 			}
 			if (!this.destroyingDoor)
 			{
-				if (this.direction == "N" || this.direction == "S")
+				if (base.direction == "N" || base.direction == "S")
 				{
 					if (this.doorType == "Hard")
 					{
@@ -1139,7 +1327,7 @@ public class Door : ObjectReal
 						base.SetObjectSprite("Door");
 					}
 				}
-				else if (this.direction == "E" || this.direction == "W")
+				else if (base.direction == "E" || base.direction == "W")
 				{
 					if (this.doorType == "Hard")
 					{
@@ -1152,11 +1340,11 @@ public class Door : ObjectReal
 				}
 				if (this.doorType == "Hard")
 				{
-					base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
+					base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"), this.gc.nameDB.GetName("DoorHard", "Object"));
 				}
 				else
 				{
-					base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"));
+					base.ChangeObjectRealName(this.gc.nameDB.GetName(base.objectName, "Object"));
 				}
 			}
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
@@ -1188,11 +1376,11 @@ public class Door : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkhasDetonator = false;
-			this.NetworkplacedDetonatorInitial = false;
-			base.NetworkdamageAccumulates = true;
-			base.Networkhackable = false;
-			base.NetworkdamageThreshold = 30;
+			this.hasDetonator = false;
+			this.placedDetonatorInitial = 0;
+			base.damageAccumulates = true;
+			base.hackable = false;
+			base.damageThreshold = 30;
 			base.RemoveAttachmentImage();
 			this.noInterest = true;
 			this.timeCountdownClock = -1;
@@ -1238,15 +1426,15 @@ public class Door : ObjectReal
 		{
 			if (this.hasDetonator)
 			{
-				if (myAgent.ownerID != this.owner)
+				if (myAgent.ownerID != base.owner)
 				{
 					this.doorDetonatorAgent = myAgent;
 				}
 				this.DoorDetonatorExplode();
 			}
-			else if (!this.open && !this.destroyed)
+			else if (!this.open && !base.destroyed)
 			{
-				this.Networkopen = true;
+				this.open = true;
 				if (myAgent != null)
 				{
 					if (myAgent.isPlayer > 0)
@@ -1307,7 +1495,7 @@ public class Door : ObjectReal
 				if (myAgent != null && !remote && !this.boughtKeyInChunk)
 				{
 					this.gc.OwnCheck(myAgent, this.go, "Door", 0);
-					if ((this.prisonObject > 0 || this.doorType == "DoorNoEntry") && this.interactingAgent != null)
+					if ((base.prisonObject > 0 || this.doorType == "DoorNoEntry") && this.interactingAgent != null)
 					{
 						base.StartCoroutine(this.delayedOwnCheck(this.interactingAgent));
 						this.openingOwnCheck = true;
@@ -1318,7 +1506,7 @@ public class Door : ObjectReal
 					this.graphUpdateScene.setTag = 8;
 					this.graphUpdateScene.Apply();
 				}
-				if (this.prisonObject > 0 && !this.prisonWallDown)
+				if (base.prisonObject > 0 && !this.prisonWallDown)
 				{
 					Door.freerAgent = myAgent;
 					this.FreeFromPrison("Door");
@@ -1336,7 +1524,7 @@ public class Door : ObjectReal
 						this.usedTutorialKey = true;
 					}
 				}
-				else if (this.wasLocked && !this.locked && ((this.prisonDoor > 0 && flag) || this.startingChunkRealDescription == "Hotel"))
+				else if (this.wasLocked && !this.locked && ((this.prisonDoor > 0 && flag) || base.startingChunkRealDescription == "Hotel"))
 				{
 					base.DestroyKeyItem("Key");
 				}
@@ -1437,7 +1625,7 @@ public class Door : ObjectReal
 
 	public void OpenDoorClient(Agent myAgent)
 	{
-		if (!this.destroyed)
+		if (!base.destroyed)
 		{
 			base.GetComponent<BoxCollider2D>().enabled = false;
 			this.objectHitbox.GetComponent<MeshRenderer>().enabled = false;
@@ -1507,9 +1695,9 @@ public class Door : ObjectReal
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling || (this.immediateInteractions && this.interactingAgent == this.gc.playerAgent))
 		{
-			if (this.open && !this.destroyed)
+			if (this.open && !base.destroyed)
 			{
-				this.Networkopen = false;
+				this.open = false;
 				if (myAgent != null)
 				{
 					if (myAgent.isPlayer > 0 && myAgent.localPlayer)
@@ -1562,7 +1750,7 @@ public class Door : ObjectReal
 				}
 				if (this.locked)
 				{
-					if (this.prisonObject > 0 && !this.prisonWallDown)
+					if (base.prisonObject > 0 && !this.prisonWallDown)
 					{
 						for (int i = 0; i < this.gc.agentList.Count; i++)
 						{
@@ -1570,7 +1758,7 @@ public class Door : ObjectReal
 							TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
 							if (tileData.chunkID == agent.startingChunk && tileData.prison == agent.prisoner && tileData.prison > 0)
 							{
-								agent.prisoner = this.prisonObject;
+								agent.prisoner = base.prisonObject;
 							}
 						}
 					}
@@ -1656,7 +1844,7 @@ public class Door : ObjectReal
 
 	public void CloseDoorClient(Agent myAgent)
 	{
-		if (!this.destroyed)
+		if (!base.destroyed)
 		{
 			base.GetComponent<BoxCollider2D>().enabled = true;
 			this.objectHitbox.GetComponent<MeshRenderer>().enabled = true;
@@ -1752,7 +1940,7 @@ public class Door : ObjectReal
 		{
 			for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
 			{
-				if (this.gc.tileInfo.tileArray[j, k].prison == this.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == this.startingChunk)
+				if (this.gc.tileInfo.tileArray[j, k].prison == base.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == base.startingChunk)
 				{
 					this.gc.tileInfo.tileArray[j, k].prisonOpened = false;
 				}
@@ -1761,19 +1949,19 @@ public class Door : ObjectReal
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[l];
-			if (objectReal.startingChunk == this.startingChunk)
+			if (objectReal.startingChunk == base.startingChunk)
 			{
 				TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal.tr.position);
 				if (tileData2.prison > 0 && objectReal != this)
 				{
-					objectReal.NetworkprisonObject = tileData2.prison;
+					objectReal.prisonObject = tileData2.prison;
 				}
 			}
 		}
 		foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
 		{
 			Item value = keyValuePair.Value;
-			if (value.startingChunk == this.startingChunk)
+			if (value.startingChunk == base.startingChunk)
 			{
 				TileData tileData3 = this.gc.tileInfo.GetTileData(value.tr.position);
 				if (tileData3.prison > 0)
@@ -1791,19 +1979,19 @@ public class Door : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (agent.startingChunk == this.startingChunk)
+				if (agent.startingChunk == base.startingChunk)
 				{
 					agent.agentActive = true;
-					if (agent.prisoner == this.prisonObject)
+					if (agent.prisoner == base.prisonObject)
 					{
 						if (agent.ownerID == 0)
 						{
 							agent.prisoner = 0;
 							if (agent.zombified)
 							{
-								agent.NetworkstartingChunk = 0;
+								agent.startingChunk = 0;
 							}
-							agent.prisonEscape = this.prisonObject;
+							agent.prisonEscape = base.prisonObject;
 							agent.cantSleep = true;
 							agent.agentActive = true;
 							agent.SetDefaultGoal("WanderFar");
@@ -1835,15 +2023,15 @@ public class Door : ObjectReal
 			for (int j = 0; j < this.gc.objectRealList.Count; j++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[j];
-				if (objectReal.startingChunk == this.startingChunk && objectReal.prisonObject == this.prisonObject && objectReal != this)
+				if (objectReal.startingChunk == base.startingChunk && objectReal.prisonObject == base.prisonObject && objectReal != this)
 				{
-					objectReal.NetworkprisonObject = 0;
+					objectReal.prisonObject = 0;
 				}
 			}
 			foreach (KeyValuePair<int, Item> keyValuePair in this.gc.itemDic)
 			{
 				Item value = keyValuePair.Value;
-				if (value.startingChunk == this.startingChunk && value.prisonObject == this.prisonObject)
+				if (value.startingChunk == base.startingChunk && value.prisonObject == base.prisonObject)
 				{
 					value.prisonObject = 0;
 				}
@@ -1852,7 +2040,7 @@ public class Door : ObjectReal
 			{
 				for (int l = 0; l < this.gc.loadLevel.levelSizeAxis * 16; l++)
 				{
-					if (this.gc.tileInfo.tileArray[k, l].prison == this.prisonObject && this.gc.tileInfo.tileArray[k, l].chunkID == this.startingChunk)
+					if (this.gc.tileInfo.tileArray[k, l].prison == base.prisonObject && this.gc.tileInfo.tileArray[k, l].chunkID == base.startingChunk)
 					{
 						this.gc.tileInfo.tileArray[k, l].prisonOpened = true;
 					}
@@ -1949,7 +2137,7 @@ public class Door : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (item.invItemName == "Key" && item.specificChunk == this.startingChunk)
+		if (item.invItemName == "Key" && item.specificChunk == base.startingChunk)
 		{
 			if (combineType == "Combine")
 			{
@@ -1999,13 +2187,13 @@ public class Door : ObjectReal
 			}
 			if (myItem.isKey)
 			{
-				if (myItem.specificSector == this.startingSector && this.startingSector != 0)
+				if (myItem.specificSector == base.startingSector && base.startingSector != 0)
 				{
 					return true;
 				}
 				for (int i = 0; i < myItem.chunks.Count; i++)
 				{
-					if (myItem.chunks[i] == this.startingChunk)
+					if (myItem.chunks[i] == base.startingChunk)
 					{
 						return true;
 					}
@@ -2104,7 +2292,7 @@ public class Door : ObjectReal
 	public bool DoorIsInFrontOfAgent(Agent myAgent)
 	{
 		myAgent.agentHelperTr.localPosition = new Vector3(1.28f, 0f, 0f);
-		if (this.direction == "E" || this.direction == "W")
+		if (base.direction == "E" || base.direction == "W")
 		{
 			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x)
 			{
@@ -2131,11 +2319,11 @@ public class Door : ObjectReal
 
 	public void PlaceDetonatorInitial()
 	{
-		this.NetworkplacedDetonatorInitial = true;
-		this.Networklocked = true;
-		this.NetworkwasLocked = true;
+		this.placedDetonatorInitial = 1;
+		this.locked = true;
+		this.wasLocked = true;
 		this.noInterest = false;
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.graphUpdateScene.setTag = 5;
 		this.graphUpdateScene.Apply();
 		this.PlaceDetonator();
@@ -2145,9 +2333,9 @@ public class Door : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkhasDetonator = true;
-			base.NetworkdamageAccumulates = true;
-			base.NetworkdamageThreshold = 30;
+			this.hasDetonator = true;
+			base.damageAccumulates = true;
+			base.damageThreshold = 30;
 			this.AddDetonatorAttachmentImage();
 		}
 		else
@@ -2159,7 +2347,7 @@ public class Door : ObjectReal
 	public void AddDetonatorAttachmentImage()
 	{
 		Vector3 localPosition = this.attachmentImage.transform.localPosition;
-		if (this.direction == "N" || this.direction == "S")
+		if (base.direction == "N" || base.direction == "S")
 		{
 			base.AddAttachmentImage("DoorDetonator", new Vector3(localPosition.x, localPosition.y + 0.08f, localPosition.z));
 		}
@@ -2174,7 +2362,7 @@ public class Door : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.doorDetonatorAgent = this.interactingAgent;
-			if (this.placedDetonatorInitial)
+			if (this.placedDetonatorInitial == 1)
 			{
 				this.timer = 1f;
 				this.gc.spawnerMain.SpawnStatusText(this, "Canceled", this.gc.nameDB.GetName("Failed", "Interface"));
@@ -2197,6 +2385,10 @@ public class Door : ObjectReal
 		if (this.interactingAgent.statusEffects.hasTrait("TechExpert"))
 		{
 			return this.interactingAgent.DetermineLuck(100, "DoorDetonator", doingCalculation);
+		}
+		if (this.interactingAgent.statusEffects.hasTrait("NoTechSkill"))
+		{
+			return this.interactingAgent.DetermineLuck(20, "DoorDetonator", doingCalculation);
 		}
 		return this.interactingAgent.DetermineLuck(50, "DoorDetonator", doingCalculation);
 	}
@@ -2223,7 +2415,7 @@ public class Door : ObjectReal
 			this.gc.spawnerMain.SpawnExplosion(this.doorDetonatorAgent, this.tr.position, "Big", false, -1, false, flag);
 		}
 		this.doorDetonatorAgent = null;
-		this.NetworkhasDetonator = false;
+		this.hasDetonator = false;
 		base.RemoveAttachmentImage();
 		this.FreeFromPrison("Door");
 	}
@@ -2258,7 +2450,7 @@ public class Door : ObjectReal
 				if ((agent.isPlayer == 0 || agent.outOfControl) && this.doorCooldown <= 0f && !this.open && !this.locked)
 				{
 					bool flag = true;
-					if (this.doorType == "DoorNoEntry" && this.startingChunk != agent.startingChunk && agent.brain.Goals[0].goalName != "DoJob" && agent.brain.Goals[0].goalName != "GetElectionResults" && !this.noEntryCleared && !agent.enraged && !agent.objectMult.rioter && !agent.zombified)
+					if (this.doorType == "DoorNoEntry" && base.startingChunk != agent.startingChunk && agent.brain.Goals[0].goalName != "DoJob" && agent.brain.Goals[0].goalName != "GetElectionResults" && !this.noEntryCleared && !agent.enraged && !agent.oma.rioter && !agent.zombified)
 					{
 						flag = false;
 						if (this.DoorIsInFrontOfAgent(agent))
@@ -2291,15 +2483,15 @@ public class Door : ObjectReal
 				else if ((agent.isPlayer == 0 || agent.outOfControl) && this.doorCooldown <= 0f && !this.open && this.locked)
 				{
 					bool flag2 = false;
-					if (this.owner == agent.ownerID && this.startingChunk == agent.startingChunk && this.prisonWallDown)
+					if (base.owner == agent.ownerID && base.startingChunk == agent.startingChunk && this.prisonWallDown)
 					{
 						flag2 = true;
 					}
-					else if (this.owner == agent.ownerID && this.startingChunk == agent.startingChunk && ((agent.prisoner == 0 && this.prisonObject == 0) || (agent.prisoner == 0 && this.graphUpdateScene.setTag == 4) || (this.prisonObject != 0 && this.prisonObject == agent.prisoner && agent.mostRecentGoal == "FleeDanger")))
+					else if (base.owner == agent.ownerID && base.startingChunk == agent.startingChunk && ((agent.prisoner == 0 && base.prisonObject == 0) || (agent.prisoner == 0 && this.graphUpdateScene.setTag == 4) || (base.prisonObject != 0 && base.prisonObject == agent.prisoner && agent.mostRecentGoal == "FleeDanger")))
 					{
 						flag2 = true;
 					}
-					if (!flag2 && this.prisonObject == 0)
+					if (!flag2 && base.prisonObject == 0)
 					{
 						int num = Physics2D.OverlapCircleNonAlloc(agent.tr.position, 0.08f, this.hitsAlloc);
 						for (int i = 0; i < num; i++)
@@ -2384,7 +2576,7 @@ public class Door : ObjectReal
 		{
 			this.DoorDetonatorExplode();
 		}
-		else if (damageAmount >= (float)this.damageThreshold)
+		else if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -2398,7 +2590,7 @@ public class Door : ObjectReal
 		{
 			flag = true;
 		}
-		if (this.locked && this.prisonObject > 0 && !this.prisonWallDown)
+		if (this.locked && base.prisonObject > 0 && !this.prisonWallDown)
 		{
 			Door.freerAgent = this.lastHitByAgent;
 			this.FreeFromPrison("Door");
@@ -2411,24 +2603,33 @@ public class Door : ObjectReal
 		this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, true, true);
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		tileData.wallSide = wallSideType.None;
-		if (this.wasLocked && !this.locked && (flag || this.startingChunkRealDescription == "Hotel"))
+		if (this.wasLocked && !this.locked && (flag || base.startingChunkRealDescription == "Hotel"))
 		{
 			base.DestroyKeyItem("Key");
 		}
-		this.gc.playfieldObjectDic.Remove(this.doorHelper.UID);
-		this.gc.playfieldObjectDic.Remove(this.doorHelper2.UID);
-		this.gc.objectRealList.Remove(this.doorHelper);
-		this.gc.objectRealList.Remove(this.doorHelper2);
-		this.gc.objectRealListActive.Remove(this.doorHelper);
-		this.gc.objectRealListAnimator.Remove(this.doorHelper);
-		this.gc.objectRealListUpdate.Remove(this.doorHelper);
-		this.gc.objectRealListActive.Remove(this.doorHelper2);
-		this.gc.objectRealListAnimator.Remove(this.doorHelper2);
-		this.gc.objectRealListUpdate.Remove(this.doorHelper2);
-		this.gc.objectRealListLateUpdate.Remove(this.doorHelper2);
-		this.doorHelper.gameObject.SetActive(false);
-		this.doorHelper2.gameObject.SetActive(false);
-		this.lightObstacle.gameObject.SetActive(false);
+		if (this.doorHelper != null)
+		{
+			this.gc.playfieldObjectDic.Remove(this.doorHelper.UID);
+			this.gc.objectRealList.Remove(this.doorHelper);
+			this.gc.objectRealListActive.Remove(this.doorHelper);
+			this.gc.objectRealListAnimator.Remove(this.doorHelper);
+			this.gc.objectRealListUpdate.Remove(this.doorHelper);
+			this.doorHelper.gameObject.SetActive(false);
+		}
+		if (this.doorHelper2 != null)
+		{
+			this.gc.playfieldObjectDic.Remove(this.doorHelper2.UID);
+			this.gc.objectRealList.Remove(this.doorHelper2);
+			this.gc.objectRealListActive.Remove(this.doorHelper2);
+			this.gc.objectRealListAnimator.Remove(this.doorHelper2);
+			this.gc.objectRealListUpdate.Remove(this.doorHelper2);
+			this.gc.objectRealListLateUpdate.Remove(this.doorHelper2);
+			this.doorHelper2.gameObject.SetActive(false);
+		}
+		if (this.lightObstacle != null)
+		{
+			this.lightObstacle.gameObject.SetActive(false);
+		}
 		base.DestroyMe(damagerObject);
 		if (this.gc.levelType == "Tutorial")
 		{
@@ -2489,343 +2690,6 @@ public class Door : ObjectReal
 			{
 				Door.freerAgent.freedAgents.Clear();
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool Networklocked
-	{
-		get
-		{
-			return this.locked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.locked, 1048576U);
-		}
-	}
-
-	public bool NetworkwasLocked
-	{
-		get
-		{
-			return this.wasLocked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.wasLocked, 2097152U);
-		}
-	}
-
-	public bool Networkopen
-	{
-		get
-		{
-			return this.open;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.open, 4194304U);
-		}
-	}
-
-	public bool NetworkplacedDetonatorInitial
-	{
-		get
-		{
-			return this.placedDetonatorInitial;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.placedDetonatorInitial, 8388608U);
-		}
-	}
-
-	public string NetworkdoorType
-	{
-		get
-		{
-			return this.doorType;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.doorType, 16777216U);
-		}
-	}
-
-	public bool NetworkhasDetonator
-	{
-		get
-		{
-			return this.hasDetonator;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hasDetonator, 33554432U);
-		}
-	}
-
-	public bool NetworkdoMakeHard
-	{
-		get
-		{
-			return this.doMakeHard;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.doMakeHard, 67108864U);
-		}
-	}
-
-	public Vector3 NetworkdoorHelperPosition
-	{
-		get
-		{
-			return this.doorHelperPosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.doorHelperPosition, 134217728U);
-		}
-	}
-
-	public Vector3 NetworkdoorHelper2Position
-	{
-		get
-		{
-			return this.doorHelper2Position;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.doorHelper2Position, 268435456U);
-		}
-	}
-
-	public Vector3 NetworkdoorHelperScale
-	{
-		get
-		{
-			return this.doorHelperScale;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.doorHelperScale, 536870912U);
-		}
-	}
-
-	public Vector3 NetworkdoorHelper2Scale
-	{
-		get
-		{
-			return this.doorHelper2Scale;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.doorHelper2Scale, 1073741824U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.locked);
-			writer.Write(this.wasLocked);
-			writer.Write(this.open);
-			writer.Write(this.placedDetonatorInitial);
-			writer.Write(this.doorType);
-			writer.Write(this.hasDetonator);
-			writer.Write(this.doMakeHard);
-			writer.Write(this.doorHelperPosition);
-			writer.Write(this.doorHelper2Position);
-			writer.Write(this.doorHelperScale);
-			writer.Write(this.doorHelper2Scale);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.locked);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.wasLocked);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.open);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.placedDetonatorInitial);
-		}
-		if ((base.syncVarDirtyBits & 16777216U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.doorType);
-		}
-		if ((base.syncVarDirtyBits & 33554432U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.hasDetonator);
-		}
-		if ((base.syncVarDirtyBits & 67108864U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.doMakeHard);
-		}
-		if ((base.syncVarDirtyBits & 134217728U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.doorHelperPosition);
-		}
-		if ((base.syncVarDirtyBits & 268435456U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.doorHelper2Position);
-		}
-		if ((base.syncVarDirtyBits & 536870912U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.doorHelperScale);
-		}
-		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.doorHelper2Scale);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.locked = reader.ReadBoolean();
-			this.wasLocked = reader.ReadBoolean();
-			this.open = reader.ReadBoolean();
-			this.placedDetonatorInitial = reader.ReadBoolean();
-			this.doorType = reader.ReadString();
-			this.hasDetonator = reader.ReadBoolean();
-			this.doMakeHard = reader.ReadBoolean();
-			this.doorHelperPosition = reader.ReadVector3();
-			this.doorHelper2Position = reader.ReadVector3();
-			this.doorHelperScale = reader.ReadVector3();
-			this.doorHelper2Scale = reader.ReadVector3();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.locked = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.wasLocked = reader.ReadBoolean();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.open = reader.ReadBoolean();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.placedDetonatorInitial = reader.ReadBoolean();
-		}
-		if ((num & 16777216) != 0)
-		{
-			this.doorType = reader.ReadString();
-		}
-		if ((num & 33554432) != 0)
-		{
-			this.hasDetonator = reader.ReadBoolean();
-		}
-		if ((num & 67108864) != 0)
-		{
-			this.doMakeHard = reader.ReadBoolean();
-		}
-		if ((num & 134217728) != 0)
-		{
-			this.doorHelperPosition = reader.ReadVector3();
-		}
-		if ((num & 268435456) != 0)
-		{
-			this.doorHelper2Position = reader.ReadVector3();
-		}
-		if ((num & 536870912) != 0)
-		{
-			this.doorHelperScale = reader.ReadVector3();
-		}
-		if ((num & 1073741824) != 0)
-		{
-			this.doorHelper2Scale = reader.ReadVector3();
 		}
 	}
 }

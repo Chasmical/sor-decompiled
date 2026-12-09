@@ -1,16 +1,37 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
-[NetworkSettings(channel = 4, sendInterval = 0.1f)]
-public class ObjectMultObject : NetworkBehaviour
+public class ObjectMultObject : ObjectMultPlayfield
 {
 	[SyncVar]
-	public bool hasParticleEffect;
+	public ulong intsPack;
 
 	[SyncVar]
-	public bool onFire;
+	public ulong intsPack5;
+
+	[SyncVar]
+	public uint boolsPack2;
+
+	[SyncVar]
+	public string objectName;
+
+	[SyncVar]
+	public string startingChunkRealDescription;
+
+	[SyncVar]
+	public Vector2 startingPosition;
+
+	[SerializeField]
+	public SyncListString stringList = new SyncListString();
+
+	[SerializeField]
+	public SyncListInt intList = new SyncListInt();
+
+	[SerializeField]
+	public SyncListFloat floatList = new SyncListFloat();
 
 	[SyncVar]
 	public string chestItem1;
@@ -21,11 +42,116 @@ public class ObjectMultObject : NetworkBehaviour
 	[SyncVar]
 	public string chestItem3;
 
-	private GameController gc;
+	[SyncVar]
+	public Vector2 startingBoxColliderSize;
 
-	private PlayfieldObject playfieldObject;
+	[SyncVar]
+	public Vector2 startingBoxColliderOffset;
 
-	private ObjectReal objectReal;
+	[SyncVar]
+	public Vector2 startingSpriteBoxColliderSize;
+
+	[SyncVar]
+	public Vector2 startingSpriteBoxColliderOffset;
+
+	[SyncVar]
+	public Vector3 startingObjectSpritePosition;
+
+	[SyncVar]
+	public float damageTotal;
+
+	[SyncVar]
+	public NetworkInstanceId objectAgentID;
+
+	[SyncVar]
+	public string startingObjectSprite;
+
+	[SyncVar]
+	public NetworkInstanceId trapSwitch;
+
+	[SyncVar]
+	public NetworkInstanceId networkInstanceId2;
+
+	[SyncVar]
+	public NetworkInstanceId networkInstanceId3;
+
+	[SyncVar]
+	public Color color1;
+
+	[SyncVar]
+	public NetworkInstanceId networkInstanceId1;
+
+	[SyncVar]
+	public Vector3 vector3_1;
+
+	[SyncVar]
+	public Vector3 vector3_2;
+
+	[SyncVar]
+	public Vector3 vector3_3;
+
+	[SyncVar]
+	public Vector3 vector3_4;
+
+	public bool _functional;
+
+	public bool _hackable;
+
+	public bool _interactable;
+
+	public bool _someoneInteracting;
+
+	public bool _noHighlighting;
+
+	public int _questNum;
+
+	public int _startingChunk;
+
+	public int _startingSector;
+
+	public int _hazardDamage;
+
+	public bool _bool5;
+
+	public bool _usedObject;
+
+	public bool _questChest;
+
+	public bool _noLight;
+
+	public bool _fireProof;
+
+	public bool _damageAccumulates;
+
+	public bool _hasParticleEffect;
+
+	public bool _onFire;
+
+	public bool _destroyed;
+
+	public bool _cantMakeFollowersAttack;
+
+	public bool _bool1;
+
+	public bool _bool2;
+
+	public bool _bool3;
+
+	public bool _bool4;
+
+	public int _damageThreshold;
+
+	public int _prisonObject;
+
+	public int _owner;
+
+	public int _direction;
+
+	private static int kListstringList;
+
+	private static int kListintList;
+
+	private static int kListfloatList;
 
 	private static int kRpcRpcDestroyLightReal = 1497763198;
 
@@ -39,20 +165,23 @@ public class ObjectMultObject : NetworkBehaviour
 
 	private static int kRpcRpcSayDialogueObject;
 
-	private void Awake()
+	private void OnEnable()
 	{
-		this.gc = GameController.gameController;
-		this.playfieldObject = base.GetComponent<PlayfieldObject>();
-		this.objectReal = base.GetComponent<ObjectReal>();
+		for (int i = 0; i < 5; i++)
+		{
+			this.ora.stringList.Add(string.Empty);
+			this.ora.intList.Add(0);
+			this.ora.floatList.Add(0f);
+		}
 	}
 
-	public void RevertAllVars()
+	public new void RevertAllVars()
 	{
-		this.NetworkhasParticleEffect = false;
-		this.NetworkonFire = false;
-		this.NetworkchestItem1 = string.Empty;
-		this.NetworkchestItem2 = string.Empty;
-		this.NetworkchestItem3 = string.Empty;
+		this.ora.hasParticleEffect = false;
+		this.ora.onFire = false;
+		this.ora.NetworkchestItem1 = string.Empty;
+		this.ora.NetworkchestItem2 = string.Empty;
+		this.ora.NetworkchestItem3 = string.Empty;
 	}
 
 	[ClientRpc]
@@ -155,33 +284,526 @@ public class ObjectMultObject : NetworkBehaviour
 		}
 	}
 
+	public override bool OnRebuildObservers(HashSet<NetworkConnection> observers, bool initial)
+	{
+		return base.DoRebuildObservers(observers, initial);
+	}
+
+	public override bool OnCheckObserver(NetworkConnection newObserver)
+	{
+		return base.DoCheckObserver(newObserver);
+	}
+
+	public int convertDirectionToInt(string myType)
+	{
+		switch (myType)
+		{
+
+			return 0;
+		case "N":
+			return 1;
+		case "S":
+			return 2;
+		case "E":
+			return 3;
+		case "W":
+			return 4;
+		case "NE":
+			return 5;
+		case "NW":
+			return 6;
+		case "SE":
+			return 7;
+		case "SW":
+			return 8;
+		}
+		return 0;
+	}
+
+	public string convertIntToDirection(int myType)
+	{
+		switch (myType)
+		{
+		case 0:
+			return string.Empty;
+		case 1:
+			return "N";
+		case 2:
+			return "S";
+		case 3:
+			return "E";
+		case 4:
+			return "W";
+		case 5:
+			return "NE";
+		case 6:
+			return "NW";
+		case 7:
+			return "SE";
+		case 8:
+			return "SW";
+		default:
+			return string.Empty;
+		}
+	}
+
+	public bool functional
+	{
+		get
+		{
+			this._functional = (this.boolsPack2 & 1U) != 0U;
+			return (this.boolsPack2 & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967294U) | Convert.ToUInt32(value));
+			this._functional = value;
+		}
+	}
+
+	public bool hackable
+	{
+		get
+		{
+			this._hackable = ((this.boolsPack2 >> 1) & 1U) != 0U;
+			return ((this.boolsPack2 >> 1) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967293U) | (Convert.ToUInt32(value) << 1));
+			this._hackable = value;
+		}
+	}
+
+	public bool interactable
+	{
+		get
+		{
+			this._interactable = ((this.boolsPack2 >> 2) & 1U) != 0U;
+			return ((this.boolsPack2 >> 2) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967291U) | (Convert.ToUInt32(value) << 2));
+			this._interactable = value;
+		}
+	}
+
+	public bool someoneInteracting
+	{
+		get
+		{
+			this._someoneInteracting = ((this.boolsPack2 >> 3) & 1U) != 0U;
+			return ((this.boolsPack2 >> 3) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967287U) | (Convert.ToUInt32(value) << 3));
+			this._someoneInteracting = value;
+		}
+	}
+
+	public bool noHighlighting
+	{
+		get
+		{
+			this._noHighlighting = ((this.boolsPack2 >> 4) & 1U) != 0U;
+			return ((this.boolsPack2 >> 4) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967279U) | (Convert.ToUInt32(value) << 4));
+			this._noHighlighting = value;
+		}
+	}
+
+	public int questNum
+	{
+		get
+		{
+			this._questNum = (int)(this.intsPack5 & 255UL);
+			return (int)(this.intsPack5 & 255UL);
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18446744073709551360UL) | (ulong)((long)value);
+			this._questNum = value;
+		}
+	}
+
+	public int startingChunk
+	{
+		get
+		{
+			this._startingChunk = (int)((this.intsPack5 >> 8) & 255UL);
+			return (int)((this.intsPack5 >> 8) & 255UL);
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18446744073709486335UL) | (ulong)((ulong)((long)value) << 8);
+			this._startingChunk = value;
+		}
+	}
+
+	public int startingSector
+	{
+		get
+		{
+			this._startingSector = (int)((this.intsPack5 >> 16) & 255UL);
+			return (int)(this.intsPack5 >> 16) & 255;
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18446744073692839935UL) | (ulong)((ulong)((long)value) << 16);
+			this._startingSector = value;
+		}
+	}
+
+	public int hazardDamage
+	{
+		get
+		{
+			this._hazardDamage = (int)((this.intsPack5 >> 24) & 255UL);
+			return (int)(this.intsPack5 >> 24) & 255;
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18446744069431361535UL) | (ulong)((ulong)((long)value) << 24);
+			this._hazardDamage = value;
+		}
+	}
+
+	public bool bool5
+	{
+		get
+		{
+			this._bool5 = ((this.boolsPack2 >> 5) & 1U) != 0U;
+			return ((this.boolsPack2 >> 5) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967263U) | (Convert.ToUInt32(value) << 5));
+			this._bool5 = value;
+		}
+	}
+
+	public bool usedObject
+	{
+		get
+		{
+			this._usedObject = ((this.boolsPack2 >> 6) & 1U) != 0U;
+			return ((this.boolsPack2 >> 6) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967231U) | (Convert.ToUInt32(value) << 6));
+			this._usedObject = value;
+		}
+	}
+
+	public bool questChest
+	{
+		get
+		{
+			this._questChest = ((this.boolsPack2 >> 7) & 1U) != 0U;
+			return ((this.boolsPack2 >> 7) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967167U) | (Convert.ToUInt32(value) << 7));
+			this._questChest = value;
+		}
+	}
+
+	public bool noLight
+	{
+		get
+		{
+			this._noLight = ((this.boolsPack2 >> 8) & 1U) != 0U;
+			return ((this.boolsPack2 >> 8) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294967039U) | (Convert.ToUInt32(value) << 8));
+			this._noLight = value;
+		}
+	}
+
+	public bool fireProof
+	{
+		get
+		{
+			this._fireProof = ((this.boolsPack2 >> 9) & 1U) != 0U;
+			return ((this.boolsPack2 >> 9) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294966783U) | (Convert.ToUInt32(value) << 9));
+			this._fireProof = value;
+		}
+	}
+
+	public bool damageAccumulates
+	{
+		get
+		{
+			this._damageAccumulates = ((this.boolsPack2 >> 10) & 1U) != 0U;
+			return ((this.boolsPack2 >> 10) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294966271U) | (Convert.ToUInt32(value) << 10));
+			this._damageAccumulates = value;
+		}
+	}
+
+	public bool hasParticleEffect
+	{
+		get
+		{
+			this._hasParticleEffect = ((this.boolsPack2 >> 11) & 1U) != 0U;
+			return ((this.boolsPack2 >> 11) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294965247U) | (Convert.ToUInt32(value) << 11));
+			this._hasParticleEffect = value;
+		}
+	}
+
+	public bool onFire
+	{
+		get
+		{
+			this._onFire = ((this.boolsPack2 >> 12) & 1U) != 0U;
+			return ((this.boolsPack2 >> 12) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294963199U) | (Convert.ToUInt32(value) << 12));
+			this._onFire = value;
+		}
+	}
+
+	public bool destroyed
+	{
+		get
+		{
+			this._destroyed = ((this.boolsPack2 >> 13) & 1U) != 0U;
+			return ((this.boolsPack2 >> 13) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294959103U) | (Convert.ToUInt32(value) << 13));
+			this._destroyed = value;
+		}
+	}
+
+	public bool cantMakeFollowersAttack
+	{
+		get
+		{
+			this._cantMakeFollowersAttack = ((this.boolsPack2 >> 14) & 1U) != 0U;
+			return ((this.boolsPack2 >> 14) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294950911U) | (Convert.ToUInt32(value) << 14));
+			this._cantMakeFollowersAttack = value;
+		}
+	}
+
+	public bool bool1
+	{
+		get
+		{
+			this._bool1 = ((this.boolsPack2 >> 15) & 1U) != 0U;
+			return ((this.boolsPack2 >> 15) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294934527U) | (Convert.ToUInt32(value) << 15));
+			this._bool1 = value;
+		}
+	}
+
+	public bool bool2
+	{
+		get
+		{
+			this._bool2 = ((this.boolsPack2 >> 16) & 1U) != 0U;
+			return ((this.boolsPack2 >> 16) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294901759U) | (Convert.ToUInt32(value) << 16));
+			this._bool2 = value;
+		}
+	}
+
+	public bool bool3
+	{
+		get
+		{
+			this._bool3 = ((this.boolsPack2 >> 17) & 1U) != 0U;
+			return ((this.boolsPack2 >> 17) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294836223U) | (Convert.ToUInt32(value) << 17));
+			this._bool3 = value;
+		}
+	}
+
+	public bool bool4
+	{
+		get
+		{
+			this._bool4 = ((this.boolsPack2 >> 18) & 1U) != 0U;
+			return ((this.boolsPack2 >> 18) & 1U) != 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294705151U) | (Convert.ToUInt32(value) << 18));
+			this._bool4 = value;
+		}
+	}
+
+	public int damageThreshold
+	{
+		get
+		{
+			this._damageThreshold = (int)((this.intsPack5 >> 32) & 255UL);
+			return (int)(this.intsPack5 >> 32) & 255;
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18446742978492891135UL) | (ulong)((ulong)((long)value) << 32);
+			this._damageThreshold = value;
+		}
+	}
+
+	public int prisonObject
+	{
+		get
+		{
+			this._prisonObject = (int)((this.intsPack5 >> 40) & 255UL);
+			return (int)(this.intsPack5 >> 40) & 255;
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18446463698244468735UL) | (ulong)((ulong)((long)value) << 40);
+			this._prisonObject = value;
+		}
+	}
+
+	public int owner
+	{
+		get
+		{
+			this._owner = (int)((this.intsPack5 >> 48) & 255UL);
+			return (int)(this.intsPack5 >> 48) & 255;
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 18374967954648334335UL) | (ulong)((ulong)((long)value) << 48);
+			this._owner = value;
+		}
+	}
+
+	public int direction
+	{
+		get
+		{
+			this._direction = (int)((this.intsPack5 >> 56) & 255UL);
+			return (int)(this.intsPack5 >> 56) & 255;
+		}
+		set
+		{
+			this.NetworkintsPack5 = (this.intsPack5 & 72057594037927935UL) | (ulong)((ulong)((long)value) << 56);
+			this._direction = value;
+		}
+	}
+
 	private void UNetVersion()
 	{
 	}
 
-	public bool NetworkhasParticleEffect
+	public ulong NetworkintsPack
 	{
 		get
 		{
-			return this.hasParticleEffect;
+			return this.intsPack;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.hasParticleEffect, 1U);
+			base.SetSyncVar<ulong>(value, ref this.intsPack, 1U);
 		}
 	}
 
-	public bool NetworkonFire
+	public ulong NetworkintsPack5
 	{
 		get
 		{
-			return this.onFire;
+			return this.intsPack5;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.onFire, 2U);
+			base.SetSyncVar<ulong>(value, ref this.intsPack5, 2U);
+		}
+	}
+
+	public uint NetworkboolsPack2
+	{
+		get
+		{
+			return this.boolsPack2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<uint>(value, ref this.boolsPack2, 4U);
+		}
+	}
+
+	public string NetworkobjectName
+	{
+		get
+		{
+			return this.objectName;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.objectName, 8U);
+		}
+	}
+
+	public string NetworkstartingChunkRealDescription
+	{
+		get
+		{
+			return this.startingChunkRealDescription;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 16U);
+		}
+	}
+
+	public Vector2 NetworkstartingPosition
+	{
+		get
+		{
+			return this.startingPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 32U);
 		}
 	}
 
@@ -194,7 +816,7 @@ public class ObjectMultObject : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.chestItem1, 4U);
+			base.SetSyncVar<string>(value, ref this.chestItem1, 512U);
 		}
 	}
 
@@ -207,7 +829,7 @@ public class ObjectMultObject : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.chestItem2, 8U);
+			base.SetSyncVar<string>(value, ref this.chestItem2, 1024U);
 		}
 	}
 
@@ -220,8 +842,259 @@ public class ObjectMultObject : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.chestItem3, 16U);
+			base.SetSyncVar<string>(value, ref this.chestItem3, 2048U);
 		}
+	}
+
+	public Vector2 NetworkstartingBoxColliderSize
+	{
+		get
+		{
+			return this.startingBoxColliderSize;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingBoxColliderSize, 4096U);
+		}
+	}
+
+	public Vector2 NetworkstartingBoxColliderOffset
+	{
+		get
+		{
+			return this.startingBoxColliderOffset;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingBoxColliderOffset, 8192U);
+		}
+	}
+
+	public Vector2 NetworkstartingSpriteBoxColliderSize
+	{
+		get
+		{
+			return this.startingSpriteBoxColliderSize;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingSpriteBoxColliderSize, 16384U);
+		}
+	}
+
+	public Vector2 NetworkstartingSpriteBoxColliderOffset
+	{
+		get
+		{
+			return this.startingSpriteBoxColliderOffset;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingSpriteBoxColliderOffset, 32768U);
+		}
+	}
+
+	public Vector3 NetworkstartingObjectSpritePosition
+	{
+		get
+		{
+			return this.startingObjectSpritePosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.startingObjectSpritePosition, 65536U);
+		}
+	}
+
+	public float NetworkdamageTotal
+	{
+		get
+		{
+			return this.damageTotal;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<float>(value, ref this.damageTotal, 131072U);
+		}
+	}
+
+	public NetworkInstanceId NetworkobjectAgentID
+	{
+		get
+		{
+			return this.objectAgentID;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.objectAgentID, 262144U);
+		}
+	}
+
+	public string NetworkstartingObjectSprite
+	{
+		get
+		{
+			return this.startingObjectSprite;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.startingObjectSprite, 524288U);
+		}
+	}
+
+	public NetworkInstanceId NetworktrapSwitch
+	{
+		get
+		{
+			return this.trapSwitch;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.trapSwitch, 1048576U);
+		}
+	}
+
+	public NetworkInstanceId NetworknetworkInstanceId2
+	{
+		get
+		{
+			return this.networkInstanceId2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.networkInstanceId2, 2097152U);
+		}
+	}
+
+	public NetworkInstanceId NetworknetworkInstanceId3
+	{
+		get
+		{
+			return this.networkInstanceId3;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.networkInstanceId3, 4194304U);
+		}
+	}
+
+	public Color Networkcolor1
+	{
+		get
+		{
+			return this.color1;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Color>(value, ref this.color1, 8388608U);
+		}
+	}
+
+	public NetworkInstanceId NetworknetworkInstanceId1
+	{
+		get
+		{
+			return this.networkInstanceId1;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.networkInstanceId1, 16777216U);
+		}
+	}
+
+	public Vector3 Networkvector3_1
+	{
+		get
+		{
+			return this.vector3_1;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.vector3_1, 33554432U);
+		}
+	}
+
+	public Vector3 Networkvector3_2
+	{
+		get
+		{
+			return this.vector3_2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.vector3_2, 67108864U);
+		}
+	}
+
+	public Vector3 Networkvector3_3
+	{
+		get
+		{
+			return this.vector3_3;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.vector3_3, 134217728U);
+		}
+	}
+
+	public Vector3 Networkvector3_4
+	{
+		get
+		{
+			return this.vector3_4;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector3>(value, ref this.vector3_4, 268435456U);
+		}
+	}
+
+	protected static void InvokeSyncListstringList(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("SyncList stringList called on server.");
+			return;
+		}
+		((ObjectMultObject)obj).stringList.HandleMsg(reader);
+	}
+
+	protected static void InvokeSyncListintList(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("SyncList intList called on server.");
+			return;
+		}
+		((ObjectMultObject)obj).intList.HandleMsg(reader);
+	}
+
+	protected static void InvokeSyncListfloatList(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("SyncList floatList called on server.");
+			return;
+		}
+		((ObjectMultObject)obj).floatList.HandleMsg(reader);
 	}
 
 	protected static void InvokeRpcRpcDestroyLightReal(NetworkBehaviour obj, NetworkReader reader)
@@ -380,11 +1253,6 @@ public class ObjectMultObject : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSayDialogueObject");
 	}
 
-	public override int GetNetworkChannel()
-	{
-		return 4;
-	}
-
 	static ObjectMultObject()
 	{
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcDestroyLightReal, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcDestroyLightReal));
@@ -398,104 +1266,480 @@ public class ObjectMultObject : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcRemoveAttachmentImage, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcRemoveAttachmentImage));
 		ObjectMultObject.kRpcRpcSayDialogueObject = 1973902334;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultObject), ObjectMultObject.kRpcRpcSayDialogueObject, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeRpcRpcSayDialogueObject));
-		NetworkCRC.RegisterBehaviour("ObjectMultObject", 4);
+		ObjectMultObject.kListstringList = -47852961;
+		NetworkBehaviour.RegisterSyncListDelegate(typeof(ObjectMultObject), ObjectMultObject.kListstringList, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeSyncListstringList));
+		ObjectMultObject.kListintList = 1238673693;
+		NetworkBehaviour.RegisterSyncListDelegate(typeof(ObjectMultObject), ObjectMultObject.kListintList, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeSyncListintList));
+		ObjectMultObject.kListfloatList = -1231095542;
+		NetworkBehaviour.RegisterSyncListDelegate(typeof(ObjectMultObject), ObjectMultObject.kListfloatList, new NetworkBehaviour.CmdDelegate(ObjectMultObject.InvokeSyncListfloatList));
+		NetworkCRC.RegisterBehaviour("ObjectMultObject", 0);
+	}
+
+	private new void Awake()
+	{
+		base.Awake();
+		this.stringList.InitializeBehaviour(this, ObjectMultObject.kListstringList);
+		this.intList.InitializeBehaviour(this, ObjectMultObject.kListintList);
+		this.floatList.InitializeBehaviour(this, ObjectMultObject.kListfloatList);
 	}
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
+		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.hasParticleEffect);
-			writer.Write(this.onFire);
+			writer.WritePackedUInt64(this.intsPack);
+			writer.WritePackedUInt64(this.intsPack5);
+			writer.WritePackedUInt32(this.boolsPack2);
+			writer.Write(this.objectName);
+			writer.Write(this.startingChunkRealDescription);
+			writer.Write(this.startingPosition);
+			SyncListString.WriteInstance(writer, this.stringList);
+			SyncListInt.WriteInstance(writer, this.intList);
+			SyncListFloat.WriteInstance(writer, this.floatList);
 			writer.Write(this.chestItem1);
 			writer.Write(this.chestItem2);
 			writer.Write(this.chestItem3);
+			writer.Write(this.startingBoxColliderSize);
+			writer.Write(this.startingBoxColliderOffset);
+			writer.Write(this.startingSpriteBoxColliderSize);
+			writer.Write(this.startingSpriteBoxColliderOffset);
+			writer.Write(this.startingObjectSpritePosition);
+			writer.Write(this.damageTotal);
+			writer.Write(this.objectAgentID);
+			writer.Write(this.startingObjectSprite);
+			writer.Write(this.trapSwitch);
+			writer.Write(this.networkInstanceId2);
+			writer.Write(this.networkInstanceId3);
+			writer.Write(this.color1);
+			writer.Write(this.networkInstanceId1);
+			writer.Write(this.vector3_1);
+			writer.Write(this.vector3_2);
+			writer.Write(this.vector3_3);
+			writer.Write(this.vector3_4);
 			return true;
 		}
-		bool flag = false;
+		bool flag2 = false;
 		if ((base.syncVarDirtyBits & 1U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hasParticleEffect);
+			writer.WritePackedUInt64(this.intsPack);
 		}
 		if ((base.syncVarDirtyBits & 2U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.onFire);
+			writer.WritePackedUInt64(this.intsPack5);
 		}
 		if ((base.syncVarDirtyBits & 4U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.chestItem1);
+			writer.WritePackedUInt32(this.boolsPack2);
 		}
 		if ((base.syncVarDirtyBits & 8U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.chestItem2);
+			writer.Write(this.objectName);
 		}
 		if ((base.syncVarDirtyBits & 16U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
+			}
+			writer.Write(this.startingChunkRealDescription);
+		}
+		if ((base.syncVarDirtyBits & 32U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingPosition);
+		}
+		if ((base.syncVarDirtyBits & 64U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			SyncListString.WriteInstance(writer, this.stringList);
+		}
+		if ((base.syncVarDirtyBits & 128U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			SyncListInt.WriteInstance(writer, this.intList);
+		}
+		if ((base.syncVarDirtyBits & 256U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			SyncListFloat.WriteInstance(writer, this.floatList);
+		}
+		if ((base.syncVarDirtyBits & 512U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.chestItem1);
+		}
+		if ((base.syncVarDirtyBits & 1024U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.chestItem2);
+		}
+		if ((base.syncVarDirtyBits & 2048U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
 			}
 			writer.Write(this.chestItem3);
 		}
-		if (!flag)
+		if ((base.syncVarDirtyBits & 4096U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingBoxColliderSize);
+		}
+		if ((base.syncVarDirtyBits & 8192U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingBoxColliderOffset);
+		}
+		if ((base.syncVarDirtyBits & 16384U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingSpriteBoxColliderSize);
+		}
+		if ((base.syncVarDirtyBits & 32768U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingSpriteBoxColliderOffset);
+		}
+		if ((base.syncVarDirtyBits & 65536U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingObjectSpritePosition);
+		}
+		if ((base.syncVarDirtyBits & 131072U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.damageTotal);
+		}
+		if ((base.syncVarDirtyBits & 262144U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.objectAgentID);
+		}
+		if ((base.syncVarDirtyBits & 524288U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.startingObjectSprite);
+		}
+		if ((base.syncVarDirtyBits & 1048576U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.trapSwitch);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.networkInstanceId2);
+		}
+		if ((base.syncVarDirtyBits & 4194304U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.networkInstanceId3);
+		}
+		if ((base.syncVarDirtyBits & 8388608U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.color1);
+		}
+		if ((base.syncVarDirtyBits & 16777216U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.networkInstanceId1);
+		}
+		if ((base.syncVarDirtyBits & 33554432U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.vector3_1);
+		}
+		if ((base.syncVarDirtyBits & 67108864U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.vector3_2);
+		}
+		if ((base.syncVarDirtyBits & 134217728U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.vector3_3);
+		}
+		if ((base.syncVarDirtyBits & 268435456U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.vector3_4);
+		}
+		if (!flag2)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
 		}
-		return flag;
+		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
+		base.OnDeserialize(reader, initialState);
 		if (initialState)
 		{
-			this.hasParticleEffect = reader.ReadBoolean();
-			this.onFire = reader.ReadBoolean();
+			this.intsPack = reader.ReadPackedUInt64();
+			this.intsPack5 = reader.ReadPackedUInt64();
+			this.boolsPack2 = reader.ReadPackedUInt32();
+			this.objectName = reader.ReadString();
+			this.startingChunkRealDescription = reader.ReadString();
+			this.startingPosition = reader.ReadVector2();
+			SyncListString.ReadReference(reader, this.stringList);
+			SyncListInt.ReadReference(reader, this.intList);
+			SyncListFloat.ReadReference(reader, this.floatList);
 			this.chestItem1 = reader.ReadString();
 			this.chestItem2 = reader.ReadString();
 			this.chestItem3 = reader.ReadString();
+			this.startingBoxColliderSize = reader.ReadVector2();
+			this.startingBoxColliderOffset = reader.ReadVector2();
+			this.startingSpriteBoxColliderSize = reader.ReadVector2();
+			this.startingSpriteBoxColliderOffset = reader.ReadVector2();
+			this.startingObjectSpritePosition = reader.ReadVector3();
+			this.damageTotal = reader.ReadSingle();
+			this.objectAgentID = reader.ReadNetworkId();
+			this.startingObjectSprite = reader.ReadString();
+			this.trapSwitch = reader.ReadNetworkId();
+			this.networkInstanceId2 = reader.ReadNetworkId();
+			this.networkInstanceId3 = reader.ReadNetworkId();
+			this.color1 = reader.ReadColor();
+			this.networkInstanceId1 = reader.ReadNetworkId();
+			this.vector3_1 = reader.ReadVector3();
+			this.vector3_2 = reader.ReadVector3();
+			this.vector3_3 = reader.ReadVector3();
+			this.vector3_4 = reader.ReadVector3();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1) != 0)
 		{
-			this.hasParticleEffect = reader.ReadBoolean();
+			this.intsPack = reader.ReadPackedUInt64();
 		}
 		if ((num & 2) != 0)
 		{
-			this.onFire = reader.ReadBoolean();
+			this.intsPack5 = reader.ReadPackedUInt64();
 		}
 		if ((num & 4) != 0)
 		{
-			this.chestItem1 = reader.ReadString();
+			this.boolsPack2 = reader.ReadPackedUInt32();
 		}
 		if ((num & 8) != 0)
 		{
-			this.chestItem2 = reader.ReadString();
+			this.objectName = reader.ReadString();
 		}
 		if ((num & 16) != 0)
 		{
+			this.startingChunkRealDescription = reader.ReadString();
+		}
+		if ((num & 32) != 0)
+		{
+			this.startingPosition = reader.ReadVector2();
+		}
+		if ((num & 64) != 0)
+		{
+			SyncListString.ReadReference(reader, this.stringList);
+		}
+		if ((num & 128) != 0)
+		{
+			SyncListInt.ReadReference(reader, this.intList);
+		}
+		if ((num & 256) != 0)
+		{
+			SyncListFloat.ReadReference(reader, this.floatList);
+		}
+		if ((num & 512) != 0)
+		{
+			this.chestItem1 = reader.ReadString();
+		}
+		if ((num & 1024) != 0)
+		{
+			this.chestItem2 = reader.ReadString();
+		}
+		if ((num & 2048) != 0)
+		{
 			this.chestItem3 = reader.ReadString();
+		}
+		if ((num & 4096) != 0)
+		{
+			this.startingBoxColliderSize = reader.ReadVector2();
+		}
+		if ((num & 8192) != 0)
+		{
+			this.startingBoxColliderOffset = reader.ReadVector2();
+		}
+		if ((num & 16384) != 0)
+		{
+			this.startingSpriteBoxColliderSize = reader.ReadVector2();
+		}
+		if ((num & 32768) != 0)
+		{
+			this.startingSpriteBoxColliderOffset = reader.ReadVector2();
+		}
+		if ((num & 65536) != 0)
+		{
+			this.startingObjectSpritePosition = reader.ReadVector3();
+		}
+		if ((num & 131072) != 0)
+		{
+			this.damageTotal = reader.ReadSingle();
+		}
+		if ((num & 262144) != 0)
+		{
+			this.objectAgentID = reader.ReadNetworkId();
+		}
+		if ((num & 524288) != 0)
+		{
+			this.startingObjectSprite = reader.ReadString();
+		}
+		if ((num & 1048576) != 0)
+		{
+			this.trapSwitch = reader.ReadNetworkId();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.networkInstanceId2 = reader.ReadNetworkId();
+		}
+		if ((num & 4194304) != 0)
+		{
+			this.networkInstanceId3 = reader.ReadNetworkId();
+		}
+		if ((num & 8388608) != 0)
+		{
+			this.color1 = reader.ReadColor();
+		}
+		if ((num & 16777216) != 0)
+		{
+			this.networkInstanceId1 = reader.ReadNetworkId();
+		}
+		if ((num & 33554432) != 0)
+		{
+			this.vector3_1 = reader.ReadVector3();
+		}
+		if ((num & 67108864) != 0)
+		{
+			this.vector3_2 = reader.ReadVector3();
+		}
+		if ((num & 134217728) != 0)
+		{
+			this.vector3_3 = reader.ReadVector3();
+		}
+		if ((num & 268435456) != 0)
+		{
+			this.vector3_4 = reader.ReadVector3();
 		}
 	}
 }

@@ -48,7 +48,7 @@ public class GoalCombatEngage : Goal
 		this.agent.inCombat = false;
 		this.agent.SetOpponent(null);
 		this.agent.combat.inMeleeRange = false;
-		this.agent.combat.NetworkinGunRange = false;
+		this.agent.oma.combatInGunRange = false;
 		this.agent.combat.advanceRetreat = 0;
 		this.agent.combat.avoidDanger = null;
 		this.agent.combat.strafe = 0;

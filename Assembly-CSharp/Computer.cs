@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Computer : ObjectReal
 {
@@ -19,12 +17,6 @@ public class Computer : ObjectReal
 
 	public bool openedTutorialDoor;
 
-	[SyncVar]
-	public bool canPoison;
-
-	[SyncVar]
-	public bool electionHacked;
-
 	public bool doAnimate;
 
 	public int animateSpriteID;
@@ -37,20 +29,44 @@ public class Computer : ObjectReal
 
 	private int animationFrame;
 
+	public bool canPoison
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public bool electionHacked
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		this.electronic = true;
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.pickUppable = true;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.customShadow = true;
 		this.animates = true;
 		if (this.gc.levelType == "HomeBase")
 		{
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -69,8 +85,8 @@ public class Computer : ObjectReal
 		this.justTurnedOnSecuritySystem = false;
 		this.justInstalledMalware = false;
 		this.openedTutorialDoor = false;
-		this.NetworkcanPoison = false;
-		this.NetworkelectionHacked = false;
+		this.canPoison = false;
+		this.electionHacked = false;
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
@@ -103,7 +119,7 @@ public class Computer : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.functional)
+		if (base.functional)
 		{
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
@@ -112,17 +128,17 @@ public class Computer : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (this.direction == string.Empty)
+		while (base.direction == string.Empty)
 		{
 			yield return null;
 		}
-		if (this.direction != "N")
+		if (base.direction != "N")
 		{
 			this.doAnimate = true;
 			string text = string.Empty;
-			if (this.direction == "E" || this.direction == "W")
+			if (base.direction == "E" || base.direction == "W")
 			{
-				text = this.direction;
+				text = base.direction;
 			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("Computer" + text);
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("Computer" + text + "2");
@@ -136,9 +152,9 @@ public class Computer : ObjectReal
 		{
 			yield return null;
 		}
-		if ((this.startingChunkRealDescription == "Hideout" || this.startingChunkRealDescription == "Factory") && this.gc.watersList.Count > 0 && this.gc.levelTheme == 2)
+		if ((base.startingChunkRealDescription == "Hideout" || base.startingChunkRealDescription == "Factory") && this.gc.watersList.Count > 0 && this.gc.levelTheme == 2)
 		{
-			this.NetworkcanPoison = true;
+			this.canPoison = true;
 		}
 		yield break;
 	}
@@ -186,7 +202,7 @@ public class Computer : ObjectReal
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "Door" && !this.justOpenedDoors && (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0)))
+			if (objectReal.objectName == "Door" && !this.justOpenedDoors && (base.startingChunk == objectReal.startingChunk || (base.startingSector == objectReal.startingSector && base.startingSector != 0)))
 			{
 				Door door = (Door)objectReal;
 				if (door.wasLocked)
@@ -206,7 +222,7 @@ public class Computer : ObjectReal
 		{
 			flag = false;
 		}
-		if (this.startingChunkRealDescription == "MayorOffice" && !this.electionHacked && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+		if (base.startingChunkRealDescription == "MayorOffice" && !this.electionHacked && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 		{
 			this.buttons.Add("HackElection");
 		}
@@ -220,7 +236,7 @@ public class Computer : ObjectReal
 		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
 			ObjectReal objectReal2 = this.gc.objectRealList[j];
-			if (objectReal2 != null && objectReal2.objectName == "GasVent" && (this.startingChunk == objectReal2.startingChunk || (this.startingSector == objectReal2.startingSector && this.startingSector != 0)))
+			if (objectReal2 != null && objectReal2.objectName == "GasVent" && (base.startingChunk == objectReal2.startingChunk || (base.startingSector == objectReal2.startingSector && base.startingSector != 0)))
 			{
 				GasVent gasVent = (GasVent)objectReal2;
 				if ((this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking) && !gasVent.releasedGas)
@@ -242,7 +258,7 @@ public class Computer : ObjectReal
 		for (int k = 0; k < this.gc.objectRealList.Count; k++)
 		{
 			ObjectReal objectReal3 = this.gc.objectRealList[k];
-			if (objectReal3.objectName == "TrapDoor" && (this.startingChunk == objectReal3.startingChunk || (this.startingSector == objectReal3.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			if (objectReal3.objectName == "TrapDoor" && (base.startingChunk == objectReal3.startingChunk || (base.startingSector == objectReal3.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				TrapDoor trapDoor = (TrapDoor)objectReal3;
 				this.buttons.Add("OpenTrapDoors");
@@ -252,7 +268,7 @@ public class Computer : ObjectReal
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
 			ObjectReal objectReal4 = this.gc.objectRealList[l];
-			if (objectReal4.objectName == "Crusher" && (this.startingChunk == objectReal4.startingChunk || (this.startingSector == objectReal4.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			if (objectReal4.objectName == "Crusher" && (base.startingChunk == objectReal4.startingChunk || (base.startingSector == objectReal4.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				Crusher crusher = (Crusher)objectReal4;
 				this.buttons.Add("OperateCrushers");
@@ -262,7 +278,7 @@ public class Computer : ObjectReal
 		for (int m = 0; m < this.gc.objectRealList.Count; m++)
 		{
 			ObjectReal objectReal5 = this.gc.objectRealList[m];
-			if (objectReal5.objectName == "SatelliteDish" && (this.startingChunk == objectReal5.startingChunk || (this.startingSector == objectReal5.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			if (objectReal5.objectName == "SatelliteDish" && (base.startingChunk == objectReal5.startingChunk || (base.startingSector == objectReal5.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				SatelliteDish satelliteDish = (SatelliteDish)objectReal5;
 				if (!satelliteDish.broadcasted)
@@ -280,7 +296,7 @@ public class Computer : ObjectReal
 		for (int n = 0; n < this.gc.objectRealList.Count; n++)
 		{
 			ObjectReal objectReal6 = this.gc.objectRealList[n];
-			if ((this.startingChunk == objectReal6.startingChunk || (this.startingSector == objectReal6.startingSector && this.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
+			if ((base.startingChunk == objectReal6.startingChunk || (base.startingSector == objectReal6.startingSector && base.startingSector != 0)) && (this.interactingAgent.statusEffects.hasTrait("TechExpert") || this.hiredHackerHacking))
 			{
 				if (objectReal6.objectName == "LaserEmitter")
 				{
@@ -318,7 +334,7 @@ public class Computer : ObjectReal
 		for (int num = 0; num < this.gc.objectRealList.Count; num++)
 		{
 			ObjectReal objectReal7 = this.gc.objectRealList[num];
-			if (objectReal7.objectName == "Safe" && !this.justUnlockedSafe && (this.startingChunk == objectReal7.startingChunk || (this.startingSector == objectReal7.startingSector && this.startingSector != 0)))
+			if (objectReal7.objectName == "Safe" && !this.justUnlockedSafe && (base.startingChunk == objectReal7.startingChunk || (base.startingSector == objectReal7.startingSector && base.startingSector != 0)))
 			{
 				Safe safe = (Safe)objectReal7;
 				if (safe.locked)
@@ -328,12 +344,12 @@ public class Computer : ObjectReal
 				}
 			}
 		}
-		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.objectMultExtraVars.bigQuestObjectCount == 0 && !this.justInstalledMalware)
+		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.oma.bigQuestObjectCount == 0 && !this.justInstalledMalware)
 		{
 			this.buttons.Add("InstallMalware");
 		}
 		this.buttons.Add("ReadEmail");
-		if (this.interactingAgent.interactionHelper.interactingFar && ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+		if (this.interactingAgent.interactionHelper.interactingFar && ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
 		}
@@ -371,7 +387,7 @@ public class Computer : ObjectReal
 			for (int i = 0; i < this.gc.gasesList.Count; i++)
 			{
 				Gas gas = this.gc.gasesList[i];
-				if (this.startingChunk == gas.startingChunk)
+				if (base.startingChunk == gas.startingChunk)
 				{
 					this.interactingAgent.SayDialogue("AlreadyGassing");
 					flag = true;
@@ -532,7 +548,7 @@ public class Computer : ObjectReal
 		{
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "PoisonWater");
 		}
-		this.NetworkcanPoison = false;
+		this.canPoison = false;
 	}
 
 	public void ReleaseGas(Agent causerAgent)
@@ -542,11 +558,11 @@ public class Computer : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "GasVent" && this.startingChunk == objectReal.startingChunk)
+				if (objectReal.objectName == "GasVent" && base.startingChunk == objectReal.startingChunk)
 				{
 					GasVent gasVent = (GasVent)objectReal;
 					gasVent.contents.Add("Poisoned");
-					gasVent.NetworkreleasedGas = true;
+					gasVent.releasedGas = true;
 				}
 			}
 			base.SwitchLinkOperate("GasVents", null, causerAgent);
@@ -565,7 +581,7 @@ public class Computer : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "GasVent" && this.startingChunk == objectReal.startingChunk)
+				if (objectReal.objectName == "GasVent" && base.startingChunk == objectReal.startingChunk)
 				{
 					GasVent gasVent = (GasVent)objectReal;
 					if (!gasVent.stoppedGas)
@@ -615,7 +631,7 @@ public class Computer : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "SatelliteDish" && (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0)))
+				if (objectReal.objectName == "SatelliteDish" && (base.startingChunk == objectReal.startingChunk || (base.startingSector == objectReal.startingSector && base.startingSector != 0)))
 				{
 					SatelliteDish satelliteDish = (SatelliteDish)objectReal;
 					satelliteDish.SatelliteBroadcast();
@@ -637,7 +653,7 @@ public class Computer : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "SatelliteDish" && (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0)))
+				if (objectReal.objectName == "SatelliteDish" && (base.startingChunk == objectReal.startingChunk || (base.startingSector == objectReal.startingSector && base.startingSector != 0)))
 				{
 					SatelliteDish satelliteDish = (SatelliteDish)objectReal;
 					satelliteDish.SatelliteBroadcastHappy();
@@ -703,7 +719,7 @@ public class Computer : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "Safe" && this.startingChunk == objectReal.startingChunk)
+				if (objectReal.objectName == "Safe" && base.startingChunk == objectReal.startingChunk)
 				{
 					Safe safe = (Safe)objectReal;
 					safe.UnlockSafe();
@@ -740,7 +756,7 @@ public class Computer : ObjectReal
 				{
 					if (this.gc.agentList[j].copBot)
 					{
-						this.gc.agentList[j].agentSecurityBeams.NetworksecurityType = "Laptop";
+						this.gc.agentList[j].oma.securityType = this.gc.agentList[j].oma.convertSecurityTypeToInt("Laptop");
 						this.gc.agentList[j].agentSecurityBeams.RemoveThenSpawnParticles(string.Empty);
 					}
 				}
@@ -765,7 +781,7 @@ public class Computer : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkelectionHacked = true;
+			this.electionHacked = true;
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
 				this.gc.playerAgentList[i].ChangeMainElectionScore(2);
@@ -773,7 +789,7 @@ public class Computer : ObjectReal
 		}
 		else
 		{
-			this.NetworkelectionHacked = true;
+			this.electionHacked = true;
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "HackElection");
 		}
 	}
@@ -794,9 +810,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map5A == null)
+			if (Computer.<>f__switch$map64 == null)
 			{
-				Computer.<>f__switch$map5A = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map64 = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -815,7 +831,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map5A.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map64.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -870,7 +886,7 @@ public class Computer : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -900,9 +916,9 @@ public class Computer : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 			this.gc.audioHandler.Play(this, "SecurityShutdown");
 			this.gc.audioHandler.StopSoundsOnDeath(this);
@@ -929,7 +945,7 @@ public class Computer : ObjectReal
 			if (combineType == "Combine")
 			{
 				this.playerInvDatabase.DestroyItem(item);
-				base.Networkfunctional = false;
+				base.functional = false;
 				Debug.Log("You broke the computer!");
 			}
 			return true;
@@ -944,17 +960,17 @@ public class Computer : ObjectReal
 
 	public void AnimationSequence()
 	{
-		if (!this.destroying && this.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
+		if (!this.destroying && base.direction != "N" && this.activeObject && !this.notInOriginalLocation && this.spawnedShadow && this.onCamera)
 		{
 			this.animationCountdown -= Time.deltaTime;
 			string text = string.Empty;
-			if (this.direction != "S")
+			if (base.direction != "S")
 			{
-				text = this.direction;
+				text = base.direction;
 			}
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.animationFrame == 0 && this.functional)
+				if (this.animationFrame == 0 && base.functional)
 				{
 					base.ChangeSpriteByID(this.animateSpriteID2);
 					this.animationFrame = 1;
@@ -972,90 +988,5 @@ public class Computer : ObjectReal
 	public override void ObjectUpdate()
 	{
 		this.AnimationSequence();
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkcanPoison
-	{
-		get
-		{
-			return this.canPoison;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.canPoison, 1048576U);
-		}
-	}
-
-	public bool NetworkelectionHacked
-	{
-		get
-		{
-			return this.electionHacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.electionHacked, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.canPoison);
-			writer.Write(this.electionHacked);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.canPoison);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.electionHacked);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.canPoison = reader.ReadBoolean();
-			this.electionHacked = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.canPoison = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.electionHacked = reader.ReadBoolean();
-		}
 	}
 }

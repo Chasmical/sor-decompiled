@@ -478,7 +478,7 @@ public class Movement : MonoBehaviour
 		{
 			Agent agent = activeBrainAgentList[i];
 			relStatus relCode = agent.relationships.GetRelCode(this.agent);
-			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.objectMultExtra.hidden && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
+			if (agent != this.agent && agent.brain.active && !agent.dead && !agent.oma.hidden && (relCode == relStatus.Hostile || relCode == relStatus.Annoyed || relCode == relStatus.Neutral) && !agent.ghost && !agent.hologram && !agent.invisible && !agent.disappeared)
 			{
 				float num3 = Vector2.Distance(this.agent.tr.position, agent.tr.position);
 				if (num3 < num2)
@@ -1685,7 +1685,7 @@ public class Movement : MonoBehaviour
 		{
 			float num = this.tr.eulerAngles.z - 90f;
 			Vector2 vector2 = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
-			if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("FasterCharge"))
+			if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("FasterCharge"))
 			{
 				this.rb.AddForce(vector2 * 54f);
 			}
@@ -1792,16 +1792,7 @@ public class Movement : MonoBehaviour
 			}
 			else
 			{
-				bool underWater = this.agent.underWater;
-				if (underWater)
-				{
-					this.agent.NetworkunderWater = false;
-				}
-				this.agent.jumpSpeed = this.agent.GetCurSpeed();
-				if (underWater)
-				{
-					this.agent.NetworkunderWater = true;
-				}
+				this.agent.jumpSpeed = this.agent.GetCurSpeed(true);
 			}
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
@@ -1859,7 +1850,7 @@ public class Movement : MonoBehaviour
 		return text;
 	}
 
-	public string FindAngleFromByte(byte myAngle)
+	public string FindAngleFromByte(int myAngle)
 	{
 		string text = string.Empty;
 		switch (myAngle)
@@ -1892,7 +1883,7 @@ public class Movement : MonoBehaviour
 		return text;
 	}
 
-	public float FindRotationFromByte(byte myAngle)
+	public float FindRotationFromByte(int myAngle)
 	{
 		float num = 0f;
 		switch (myAngle)

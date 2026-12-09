@@ -73,15 +73,15 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 50;
 			break;
 		case "KillPointsInnocent":
-			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -20;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = 0;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -40;
 			}
@@ -94,15 +94,15 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 75;
 			break;
 		case "KnockOutPointsInnocent":
-			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -20;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = 0;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -40;
 			}
@@ -121,15 +121,15 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 100;
 			break;
 		case "ArrestedPointsInnocent":
-			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -40;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = 0;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -80;
 			}
@@ -142,15 +142,15 @@ public class SkillPoints : MonoBehaviour
 			myPoints = 30;
 			break;
 		case "IndirectlyKillInnocent":
-			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -15;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = 0;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = -30;
 			}
@@ -198,7 +198,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			break;
 		case "StealPointsNegative":
-			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("LessArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				if (extraNum == 1)
 				{
@@ -213,11 +213,11 @@ public class SkillPoints : MonoBehaviour
 					myPoints = -15;
 				}
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && this.agent.statusEffects.hasTrait("NoArrestXPLoss") && !this.agent.oma.superSpecialAbility)
 			{
 				myPoints = 0;
 			}
-			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.objectMultExtraVars.superSpecialAbility)
+			else if (this.agent.statusEffects.hasTrait("TheLaw") && !this.agent.oma.superSpecialAbility)
 			{
 				if (extraNum == 1)
 				{

@@ -1,16 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class SwitchFloor : ObjectReal
 {
-	[SyncVar]
-	public bool switchOn;
-
 	public bool moveNS;
 
 	public int stepCountN;
@@ -25,17 +21,29 @@ public class SwitchFloor : ObjectReal
 
 	public List<ObjectReal> myTraps = new List<ObjectReal>();
 
+	public bool switchOn
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.OnFloor = true;
-		base.Networkinteractable = false;
-		base.NetworkfireProof = true;
+		base.interactable = false;
+		base.fireProof = true;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
 		this.noInterest = true;
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.collidersDontDisappear = true;
-		base.NetworkdamageAccumulates = false;
+		base.damageAccumulates = false;
 		this.noShadow = true;
 		base.StartCoroutine(base.FindTraps());
 		this.alwaysVisibleRogueVision = true;
@@ -53,7 +61,7 @@ public class SwitchFloor : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkswitchOn = false;
+		this.switchOn = false;
 		this.moveNS = false;
 		this.stepCountN = 0;
 		this.stepCountS = 0;
@@ -314,36 +322,36 @@ public class SwitchFloor : ObjectReal
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = string.Concat(new object[] { trapType, " (", component.UID, ")" });
-			component.NetworkobjectName = trapType;
-			component.Networkowner = this.owner;
-			component.NetworkstartingChunk = this.startingChunk;
-			component.NetworkstartingPosition = component.transform.position;
+			component.objectName = trapType;
+			component.owner = base.owner;
+			component.startingChunk = base.startingChunk;
+			component.startingPosition = component.transform.position;
 			component.transform.parent = this.gc.objectRealsNest.transform;
 			component.extraVar = this.extraVar;
 			if (trapType == "TrapDoor")
 			{
-				component.Networkdirection = myDir;
+				component.direction = myDir;
 				component.GetComponent<TrapDoor>().switchFloor = this;
 			}
 			this.myTraps.Add(component);
-			component.NetworktrapSwitch = this.objectNetID;
+			component.trapSwitch = this.objectNetID;
 			Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
 			component.transform.position = vector2;
 			if (myDir == "N")
 			{
-				component.Networkdirection = "S";
+				component.direction = "S";
 			}
 			else if (myDir == "S")
 			{
-				component.Networkdirection = "N";
+				component.direction = "N";
 			}
 			else if (myDir == "E")
 			{
-				component.Networkdirection = "W";
+				component.direction = "W";
 			}
 			else if (myDir == "W")
 			{
-				component.Networkdirection = "E";
+				component.direction = "E";
 			}
 			if (component.attachedToWall)
 			{
@@ -384,7 +392,7 @@ public class SwitchFloor : ObjectReal
 	{
 		if (!this.switchOn)
 		{
-			this.NetworkswitchOn = true;
+			this.switchOn = true;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
 			base.SetObjectSprite("SwitchFloorOn");
@@ -439,63 +447,6 @@ public class SwitchFloor : ObjectReal
 					this.gc.objectRealList[j].Trap(myAgent);
 				}
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkswitchOn
-	{
-		get
-		{
-			return this.switchOn;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.switchOn, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.switchOn);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.switchOn);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.switchOn = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.switchOn = reader.ReadBoolean();
 		}
 	}
 }

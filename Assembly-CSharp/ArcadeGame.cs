@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ArcadeGame : ObjectReal
 {
@@ -12,9 +11,9 @@ public class ArcadeGame : ObjectReal
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
-		base.NetworkdamageThreshold = 30;
-		base.Networkinteractable = false;
-		base.Networkhackable = true;
+		base.damageThreshold = 30;
+		base.interactable = false;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -51,9 +50,9 @@ public class ArcadeGame : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -73,7 +72,7 @@ public class ArcadeGame : ObjectReal
 		{
 			this.buttons.Add("IncreaseVolume");
 		}
-		if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+		if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 		{
 			this.buttons.Add("HackExplode");
 		}
@@ -126,11 +125,11 @@ public class ArcadeGame : ObjectReal
 		this.gc.audioHandler.Play(this, "HighVolume");
 		for (int i = 0; i < 4; i++)
 		{
-			if (this.functional && !this.destroyed)
+			if (base.functional && !base.destroyed)
 			{
 				float num = 0f;
 				float num2 = 0f;
-				string direction = this.direction;
+				string direction = base.direction;
 				if (direction != null)
 				{
 					if (!(direction == "N"))
@@ -181,25 +180,9 @@ public class ArcadeGame : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

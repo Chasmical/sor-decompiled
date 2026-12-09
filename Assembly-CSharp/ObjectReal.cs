@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Light2D;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -11,66 +10,6 @@ public class ObjectReal : PlayfieldObject
 	public int objectRealID;
 
 	public int chestID;
-
-	[SyncVar]
-	public string direction;
-
-	[SyncVar]
-	public Vector2 startingBoxColliderSize;
-
-	[SyncVar]
-	public Vector2 startingBoxColliderOffset;
-
-	[SyncVar]
-	public Vector2 startingSpriteBoxColliderSize;
-
-	[SyncVar]
-	public Vector2 startingSpriteBoxColliderOffset;
-
-	[SyncVar]
-	public Vector3 startingObjectSpritePosition;
-
-	[SyncVar]
-	public bool destroyed;
-
-	[SyncVar]
-	public bool cantMakeFollowersAttack;
-
-	[SyncVar]
-	public int damageThreshold;
-
-	[SyncVar]
-	public float damageTotal;
-
-	[SyncVar]
-	public NetworkInstanceId objectAgentID;
-
-	[SyncVar]
-	public bool damageAccumulates = true;
-
-	[SyncVar]
-	public bool fireProof;
-
-	[SyncVar]
-	public string startingObjectSprite;
-
-	[SyncVar]
-	public NetworkInstanceId trapSwitch;
-
-	[SyncVar]
-	public int prisonObject;
-
-	[SyncVar]
-	public bool noLight;
-
-	[SyncVar]
-	public int owner;
-
-	[SyncVar]
-	public bool usedObject;
-
-	[SyncVar]
-	public bool questChest;
 
 	public Vector2 originalBoxColliderSize;
 
@@ -344,31 +283,271 @@ public class ObjectReal : PlayfieldObject
 
 	public List<string> potentialTrapTypes = new List<string>();
 
+	public string direction
+	{
+		get
+		{
+			return this.ora.convertIntToDirection(this.ora.direction);
+		}
+		set
+		{
+			this.ora.direction = this.ora.convertDirectionToInt(value);
+		}
+	}
+
+	public Vector2 startingBoxColliderSize
+	{
+		get
+		{
+			return this.ora.startingBoxColliderSize;
+		}
+		set
+		{
+			this.ora.NetworkstartingBoxColliderSize = value;
+		}
+	}
+
+	public Vector2 startingBoxColliderOffset
+	{
+		get
+		{
+			return this.ora.startingBoxColliderOffset;
+		}
+		set
+		{
+			this.ora.NetworkstartingBoxColliderOffset = value;
+		}
+	}
+
+	public Vector2 startingSpriteBoxColliderSize
+	{
+		get
+		{
+			return this.ora.startingSpriteBoxColliderSize;
+		}
+		set
+		{
+			this.ora.NetworkstartingSpriteBoxColliderSize = value;
+		}
+	}
+
+	public Vector2 startingSpriteBoxColliderOffset
+	{
+		get
+		{
+			return this.ora.startingSpriteBoxColliderOffset;
+		}
+		set
+		{
+			this.ora.NetworkstartingSpriteBoxColliderOffset = value;
+		}
+	}
+
+	public Vector3 startingObjectSpritePosition
+	{
+		get
+		{
+			return this.ora.startingObjectSpritePosition;
+		}
+		set
+		{
+			this.ora.NetworkstartingObjectSpritePosition = value;
+		}
+	}
+
+	public bool destroyed
+	{
+		get
+		{
+			return this.ora.destroyed;
+		}
+		set
+		{
+			this.ora.destroyed = value;
+		}
+	}
+
+	public bool cantMakeFollowersAttack
+	{
+		get
+		{
+			return this.ora.cantMakeFollowersAttack;
+		}
+		set
+		{
+			this.ora.cantMakeFollowersAttack = value;
+		}
+	}
+
+	public int damageThreshold
+	{
+		get
+		{
+			return this.ora.damageThreshold;
+		}
+		set
+		{
+			this.ora.damageThreshold = value;
+		}
+	}
+
+	public float damageTotal
+	{
+		get
+		{
+			return this.ora.damageTotal;
+		}
+		set
+		{
+			this.ora.NetworkdamageTotal = value;
+		}
+	}
+
+	public NetworkInstanceId objectAgentID
+	{
+		get
+		{
+			return this.ora.objectAgentID;
+		}
+		set
+		{
+			this.ora.NetworkobjectAgentID = value;
+		}
+	}
+
+	public bool damageAccumulates
+	{
+		get
+		{
+			return this.ora.damageAccumulates;
+		}
+		set
+		{
+			this.ora.damageAccumulates = value;
+		}
+	}
+
+	public bool fireProof
+	{
+		get
+		{
+			return this.ora.fireProof;
+		}
+		set
+		{
+			this.ora.fireProof = value;
+		}
+	}
+
+	public string startingObjectSprite
+	{
+		get
+		{
+			return this.ora.startingObjectSprite;
+		}
+		set
+		{
+			this.ora.NetworkstartingObjectSprite = value;
+		}
+	}
+
+	public NetworkInstanceId trapSwitch
+	{
+		get
+		{
+			return this.ora.trapSwitch;
+		}
+		set
+		{
+			this.ora.NetworktrapSwitch = value;
+		}
+	}
+
+	public int prisonObject
+	{
+		get
+		{
+			return this.ora.prisonObject;
+		}
+		set
+		{
+			this.ora.prisonObject = value;
+		}
+	}
+
+	public bool noLight
+	{
+		get
+		{
+			return this.ora.noLight;
+		}
+		set
+		{
+			this.ora.noLight = value;
+		}
+	}
+
+	public int owner
+	{
+		get
+		{
+			return this.ora.owner;
+		}
+		set
+		{
+			this.ora.owner = value;
+		}
+	}
+
+	public bool usedObject
+	{
+		get
+		{
+			return this.ora.usedObject;
+		}
+		set
+		{
+			this.ora.usedObject = value;
+		}
+	}
+
+	public bool questChest
+	{
+		get
+		{
+			return this.ora.questChest;
+		}
+		set
+		{
+			this.ora.questChest = value;
+		}
+	}
+
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
 		this.objectRealID = 0;
 		this.chestID = 0;
-		this.Networkdirection = string.Empty;
-		this.NetworkstartingBoxColliderSize = Vector2.zero;
-		this.NetworkstartingBoxColliderOffset = Vector2.zero;
-		this.NetworkstartingSpriteBoxColliderSize = Vector2.zero;
-		this.NetworkstartingSpriteBoxColliderOffset = Vector2.zero;
-		this.NetworkstartingObjectSpritePosition = Vector3.zero;
-		this.Networkdestroyed = false;
-		this.NetworkcantMakeFollowersAttack = false;
-		this.NetworkdamageThreshold = 0;
-		this.NetworkdamageTotal = 0f;
-		this.NetworkobjectAgentID = NetworkInstanceId.Invalid;
-		this.NetworkdamageAccumulates = true;
-		this.NetworkfireProof = false;
-		this.NetworkstartingObjectSprite = string.Empty;
-		this.NetworktrapSwitch = NetworkInstanceId.Invalid;
-		this.NetworkprisonObject = 0;
-		this.NetworknoLight = false;
-		this.Networkowner = 0;
-		this.NetworkusedObject = false;
-		this.NetworkquestChest = false;
+		this.direction = string.Empty;
+		this.startingBoxColliderSize = Vector2.zero;
+		this.startingBoxColliderOffset = Vector2.zero;
+		this.startingSpriteBoxColliderSize = Vector2.zero;
+		this.startingSpriteBoxColliderOffset = Vector2.zero;
+		this.startingObjectSpritePosition = Vector3.zero;
+		this.destroyed = false;
+		this.cantMakeFollowersAttack = false;
+		this.damageThreshold = 0;
+		this.damageTotal = 0f;
+		this.objectAgentID = NetworkInstanceId.Invalid;
+		this.damageAccumulates = true;
+		this.fireProof = false;
+		this.startingObjectSprite = string.Empty;
+		this.trapSwitch = NetworkInstanceId.Invalid;
+		this.prisonObject = 0;
+		this.noLight = false;
+		this.owner = 0;
+		this.usedObject = false;
+		this.questChest = false;
 		this.fireDoesntDestroy = false;
 		this.fireDoesntDamage = false;
 		this.removeClientVersion = false;
@@ -518,6 +697,9 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealList.Add(this);
 		this.gc.objectRealListWithDestroyed.Add(this);
 		this.isObjectReal = true;
+		this.damageAccumulates = true;
+		base.interactable = true;
+		base.functional = true;
 		this.objectCollider = base.GetComponent<BoxCollider2D>();
 		try
 		{
@@ -567,7 +749,7 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealListWithDestroyed.Add(this);
 		this.curTileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		this.activeObject = false;
-		this.Networkdestroyed = false;
+		this.destroyed = false;
 		this.setInitialActiveness = false;
 		if (this.objectSprite != null)
 		{
@@ -645,9 +827,9 @@ public class ObjectReal : PlayfieldObject
 			this.gc.chestDic.Add(this.chestID, this);
 			this.gc.chestList.Add(this);
 		}
-		this.objectRealRealName = this.gc.nameDB.GetName(this.objectName, "Object");
+		this.objectRealRealName = this.gc.nameDB.GetName(base.objectName, "Object");
 		this.objectRealRealName2 = null;
-		this.description = this.gc.nameDB.GetName(this.objectName, "Description");
+		this.description = this.gc.nameDB.GetName(base.objectName, "Description");
 		this.destroyForQuest = null;
 		this.useForQuest = null;
 		if (!this.removeClientVersion)
@@ -674,7 +856,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.simpleObject && this.gc.serverPlayer)
 		{
-			this.gc.tileInfo.simpleObjects.Add(this.objectName);
+			this.gc.tileInfo.simpleObjects.Add(base.objectName);
 			this.gc.tileInfo.simpleObjectPositions.Add(this.originalLocation);
 		}
 		if (!this.gc.serverPlayer)
@@ -718,7 +900,7 @@ public class ObjectReal : PlayfieldObject
 					this.objectAgent.assignedObjectReal = this;
 				}
 			}
-			if (this.gc.challenges.Contains("RogueVision") && (!this.gc.playerAgent.movement.HasLOSObject360(this) || this.destroyed) && this.objectName != "Door" && this.objectName != "Window" && this.objectName != "Shelf")
+			if (this.gc.challenges.Contains("RogueVision") && (!this.gc.playerAgent.movement.HasLOSObject360(this) || this.destroyed) && base.objectName != "Door" && base.objectName != "Window" && base.objectName != "Shelf")
 			{
 				base.StartCoroutine(this.TurnOffLightReal());
 				base.StartCoroutine(this.TurnOffLightTemp());
@@ -969,7 +1151,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (agent.gc.serverPlayer)
 		{
-			if (!agent.objectMultExtraVars.superSpecialAbility && !agent.statusEffects.hasTrait("HackingMakesNoSound"))
+			if (!agent.oma.superSpecialAbility && !agent.statusEffects.hasTrait("HackingMakesNoSound"))
 			{
 				if (!agent.statusEffects.hasTrait("OperateSecretly"))
 				{
@@ -1073,7 +1255,7 @@ public class ObjectReal : PlayfieldObject
 				{
 					if (this.gc.serverPlayer)
 					{
-						this.NetworkdamageTotal = this.damageTotal + (float)num;
+						this.damageTotal += (float)num;
 						this.DamagedObject(damagerObject, this.damageTotal);
 					}
 					if (!this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.localPlayer)
@@ -1145,7 +1327,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		this.objectSprite.Flash();
 		this.go.layer = 1;
-		if (this.objectName == "Door")
+		if (base.objectName == "Door")
 		{
 			Door door = (Door)this;
 			if ((door.wasLocked || door.doorType == "DoorNoEntry") && door.outsideDoor)
@@ -1157,7 +1339,7 @@ public class ObjectReal : PlayfieldObject
 				this.graphUpdateScene.setTag = 0;
 			}
 		}
-		else if (this.objectName == "Window")
+		else if (base.objectName == "Window")
 		{
 			this.graphUpdateScene.modifyTag = true;
 			this.graphUpdateScene.setTag = 8;
@@ -1196,8 +1378,8 @@ public class ObjectReal : PlayfieldObject
 					Item item = this.gc.spawnerMain.SpillItem(base.transform.position, invItem);
 					item.SetCantPickUp(false);
 					item.containerExplosion = this.damagerExplosion;
-					item.NetworkstartingChunk = this.startingChunk;
-					item.NetworkstartingSector = this.startingSector;
+					item.startingChunk = base.startingChunk;
+					item.startingSector = base.startingSector;
 					if (invItem.canHaveStartingOwner)
 					{
 						item.startingOwner = this.owner;
@@ -1213,7 +1395,7 @@ public class ObjectReal : PlayfieldObject
 			invItem2.invItemName = "Wreckage";
 			invItem2.SetupDetails(false);
 			string text;
-			if (this.objectName == "Door")
+			if (base.objectName == "Door")
 			{
 				Door door2 = (Door)this;
 				if (door2.doorType == "Hard" || door2.doorType == "Automatic" || door2.doorType == "PanicRoom")
@@ -1229,7 +1411,7 @@ public class ObjectReal : PlayfieldObject
 					text = "Door";
 				}
 			}
-			else if (this.objectName == "SwitchBasic")
+			else if (base.objectName == "SwitchBasic")
 			{
 				SwitchBasic switchBasic = (SwitchBasic)this;
 				if (switchBasic.countdownSwitch)
@@ -1241,7 +1423,7 @@ public class ObjectReal : PlayfieldObject
 					text = "SwitchBasic";
 				}
 			}
-			else if (this.objectName == "Turret")
+			else if (base.objectName == "Turret")
 			{
 				Turret turret = (Turret)this;
 				if (turret.superTurret)
@@ -1255,7 +1437,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			else
 			{
-				text = this.objectName;
+				text = base.objectName;
 			}
 			invItem2.LoadItemSprite(text + "Wreckage1");
 			this.gc.spawnerMain.SpawnWreckage(this.tr.position, invItem2, this, damagerObject, false);
@@ -1279,7 +1461,7 @@ public class ObjectReal : PlayfieldObject
 			component.emission.enabled = false;
 			if (!this.destroying && !this.destroyed)
 			{
-				this.objectMultObject.NetworkhasParticleEffect = false;
+				this.ora.hasParticleEffect = false;
 			}
 		}
 		try
@@ -1317,7 +1499,7 @@ public class ObjectReal : PlayfieldObject
 	private IEnumerator SwitchLinkOperate2(string type, string state, Agent myAgent, ObjectReal otherObject)
 	{
 		yield return null;
-		if (otherObject.startingChunk == this.startingChunk || (otherObject.startingSector == this.startingSector && this.startingSector != 0))
+		if (otherObject.startingChunk == base.startingChunk || (otherObject.startingSector == base.startingSector && base.startingSector != 0))
 		{
 			if (otherObject.objectName == "Door" && (type == "Doors" || type == null))
 			{
@@ -1335,7 +1517,7 @@ public class ObjectReal : PlayfieldObject
 					}
 					else if (state == "Off")
 					{
-						if (door.placedDetonatorInitial)
+						if (door.placedDetonatorInitial == 1)
 						{
 							door.Disarm();
 						}
@@ -1534,7 +1716,7 @@ public class ObjectReal : PlayfieldObject
 		if (!this.destroyed && !this.destroying && this.spr != null)
 		{
 			this.spr.SetSprite(newSprite);
-			this.NetworkstartingObjectSprite = newSprite;
+			this.startingObjectSprite = newSprite;
 			this.objectSprite.RefreshRenderer();
 			if (this.gc.loadCompleteEarly)
 			{
@@ -1674,7 +1856,7 @@ public class ObjectReal : PlayfieldObject
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (this.startingChunk == objectReal.startingChunk || (this.startingSector == objectReal.startingSector && this.startingSector != 0))
+			if (base.startingChunk == objectReal.startingChunk || (base.startingSector == objectReal.startingSector && base.startingSector != 0))
 			{
 				if (objectReal.objectName == "DartTrap" && this.extraVar == objectReal.extraVar)
 				{
@@ -1713,7 +1895,7 @@ public class ObjectReal : PlayfieldObject
 				}
 			}
 		}
-		if (this.objectName == "LaserEmitter")
+		if (base.objectName == "LaserEmitter")
 		{
 			LaserEmitter laserEmitter = (LaserEmitter)this;
 			laserEmitter.SetupAfterLoadComplete();
@@ -1738,7 +1920,7 @@ public class ObjectReal : PlayfieldObject
 
 	public bool isBroken()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			return false;
 		}
@@ -1892,18 +2074,18 @@ public class ObjectReal : PlayfieldObject
 				}
 				this.objectShadowCustom.transform.localPosition = new Vector3(0f, -0.08f, 0f);
 				this.objectShadowCustom.color = new Color32(0, 0, 0, 96);
-				if (this.objectName == "Door")
+				if (base.objectName == "Door")
 				{
 					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName("DoorShadow"));
 				}
 				else if (this.animates)
 				{
-					string empty = string.Empty;
+					string text = string.Empty;
 					if (this.direction != "S" && this.fourDirection)
 					{
-						empty = this.direction;
+						text = this.direction;
 					}
-					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName(this.objectName + empty + "Shadow"));
+					this.objectShadowCustom.SetSprite(this.spr.GetSpriteIdByName(base.objectName + text + "Shadow"));
 				}
 				else
 				{
@@ -1946,7 +2128,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		foreach (Quest quest in this.gc.quests.mainQuestList)
 		{
-			if ((quest.chunkTarget == this.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == this.startingChunk || quest.chunkQuestEnder == this.startingChunk)
+			if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
 			{
 				this.objectInvDatabase.ClearInventory(false);
 				this.objectInvDatabase.FillChest(true);
@@ -1971,7 +2153,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.gc.objectPools)
 		{
-			if (this.gc.poolsScene.CanPoolObject(this.objectName) && !this.gc.multiplayerMode)
+			if (this.gc.poolsScene.CanPoolObject(base.objectName) && !this.gc.multiplayerMode)
 			{
 				base.gameObject.SetActive(false);
 			}
@@ -2031,12 +2213,12 @@ public class ObjectReal : PlayfieldObject
 		while (!this.gc.loadComplete);
 		foreach (Quest quest in this.gc.quests.mainQuestList)
 		{
-			if ((quest.chunkTarget == this.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == this.startingChunk || quest.chunkQuestEnder == this.startingChunk)
+			if ((quest.chunkTarget == base.startingChunk && quest.questType != "Retrieve" && quest.questType != "RetrieveDontKill" && quest.questType != "FindBombs") || quest.chunkQuestGiver == base.startingChunk || quest.chunkQuestEnder == base.startingChunk)
 			{
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (agent.startingChunk == this.startingChunk && agent.inventory.HasItem("SafeCombination"))
+					if (agent.startingChunk == base.startingChunk && agent.inventory.HasItem("SafeCombination"))
 					{
 						InvItem invItem = agent.inventory.FindItem("SafeCombination");
 						agent.inventory.DestroyItem(invItem);
@@ -2126,7 +2308,7 @@ public class ObjectReal : PlayfieldObject
 		if (this.gc.serverPlayer)
 		{
 			Vector3 vector = this.tr.position;
-			if (this.objectName == "Door")
+			if (base.objectName == "Door")
 			{
 				vector = this.FindDoorObjectAgentPos();
 			}
@@ -2169,7 +2351,7 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (this.objectAgent != null)
 		{
-			this.objectAgent.Networkdead = true;
+			this.objectAgent.dead = true;
 			this.objectAgent.DestroyMe();
 			this.objectAgent = null;
 			this.hasObjectAgent = false;
@@ -2179,7 +2361,7 @@ public class ObjectReal : PlayfieldObject
 	public void UseObjectForQuest(Agent myAgent)
 	{
 		this.usedQuestObject = myAgent;
-		this.NetworkusedObject = true;
+		this.usedObject = true;
 		if (this.usedQuestObject.isPlayer > 0 && this.useForQuest != null)
 		{
 			this.useForQuest.playerTally[this.usedQuestObject.isPlayer - 1]++;
@@ -2219,7 +2401,7 @@ public class ObjectReal : PlayfieldObject
 		{
 			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 			component.emission.enabled = false;
-			this.objectMultObject.NetworkhasParticleEffect = false;
+			this.ora.hasParticleEffect = false;
 		}
 	}
 
@@ -2348,12 +2530,12 @@ public class ObjectReal : PlayfieldObject
 			if (damagerObject.playfieldObjectType == "Item")
 			{
 				Item item = (Item)damagerObject;
-				Agent hitCauser = item.owner;
-				if (hitCauser == null)
+				Agent agent2 = item.owner;
+				if (agent2 == null)
 				{
-					hitCauser = item.hitCauser;
+					agent2 = item.hitCauser;
 				}
-				if (hitCauser != null && hitCauser.isPlayer > 0 && !hitCauser.localPlayer)
+				if (agent2 != null && agent2.isPlayer > 0 && !agent2.localPlayer)
 				{
 					return true;
 				}
@@ -2523,7 +2705,7 @@ public class ObjectReal : PlayfieldObject
 
 	public void HackObject(Agent agent)
 	{
-		if (agent.agentName == "Hacker" && (agent.objectMultExtraVars.superSpecialAbility || agent.statusEffects.hasTrait("HackImmediate")))
+		if ((agent.agentName == "Hacker" && agent.oma.superSpecialAbility) || agent.statusEffects.hasTrait("HackImmediate"))
 		{
 			base.ShowObjectButtons();
 		}
@@ -2543,594 +2725,5 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void ObjectLateUpdate()
 	{
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string Networkdirection
-	{
-		get
-		{
-			return this.direction;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.direction, 2048U);
-		}
-	}
-
-	public Vector2 NetworkstartingBoxColliderSize
-	{
-		get
-		{
-			return this.startingBoxColliderSize;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.startingBoxColliderSize, 4096U);
-		}
-	}
-
-	public Vector2 NetworkstartingBoxColliderOffset
-	{
-		get
-		{
-			return this.startingBoxColliderOffset;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.startingBoxColliderOffset, 8192U);
-		}
-	}
-
-	public Vector2 NetworkstartingSpriteBoxColliderSize
-	{
-		get
-		{
-			return this.startingSpriteBoxColliderSize;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.startingSpriteBoxColliderSize, 16384U);
-		}
-	}
-
-	public Vector2 NetworkstartingSpriteBoxColliderOffset
-	{
-		get
-		{
-			return this.startingSpriteBoxColliderOffset;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.startingSpriteBoxColliderOffset, 32768U);
-		}
-	}
-
-	public Vector3 NetworkstartingObjectSpritePosition
-	{
-		get
-		{
-			return this.startingObjectSpritePosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.startingObjectSpritePosition, 65536U);
-		}
-	}
-
-	public bool Networkdestroyed
-	{
-		get
-		{
-			return this.destroyed;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.destroyed, 131072U);
-		}
-	}
-
-	public bool NetworkcantMakeFollowersAttack
-	{
-		get
-		{
-			return this.cantMakeFollowersAttack;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.cantMakeFollowersAttack, 262144U);
-		}
-	}
-
-	public int NetworkdamageThreshold
-	{
-		get
-		{
-			return this.damageThreshold;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.damageThreshold, 524288U);
-		}
-	}
-
-	public float NetworkdamageTotal
-	{
-		get
-		{
-			return this.damageTotal;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.damageTotal, 1048576U);
-		}
-	}
-
-	public NetworkInstanceId NetworkobjectAgentID
-	{
-		get
-		{
-			return this.objectAgentID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.objectAgentID, 2097152U);
-		}
-	}
-
-	public bool NetworkdamageAccumulates
-	{
-		get
-		{
-			return this.damageAccumulates;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.damageAccumulates, 4194304U);
-		}
-	}
-
-	public bool NetworkfireProof
-	{
-		get
-		{
-			return this.fireProof;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.fireProof, 8388608U);
-		}
-	}
-
-	public string NetworkstartingObjectSprite
-	{
-		get
-		{
-			return this.startingObjectSprite;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.startingObjectSprite, 16777216U);
-		}
-	}
-
-	public NetworkInstanceId NetworktrapSwitch
-	{
-		get
-		{
-			return this.trapSwitch;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.trapSwitch, 33554432U);
-		}
-	}
-
-	public int NetworkprisonObject
-	{
-		get
-		{
-			return this.prisonObject;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.prisonObject, 67108864U);
-		}
-	}
-
-	public bool NetworknoLight
-	{
-		get
-		{
-			return this.noLight;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.noLight, 134217728U);
-		}
-	}
-
-	public int Networkowner
-	{
-		get
-		{
-			return this.owner;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.owner, 268435456U);
-		}
-	}
-
-	public bool NetworkusedObject
-	{
-		get
-		{
-			return this.usedObject;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.usedObject, 536870912U);
-		}
-	}
-
-	public bool NetworkquestChest
-	{
-		get
-		{
-			return this.questChest;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.questChest, 1073741824U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.direction);
-			writer.Write(this.startingBoxColliderSize);
-			writer.Write(this.startingBoxColliderOffset);
-			writer.Write(this.startingSpriteBoxColliderSize);
-			writer.Write(this.startingSpriteBoxColliderOffset);
-			writer.Write(this.startingObjectSpritePosition);
-			writer.Write(this.destroyed);
-			writer.Write(this.cantMakeFollowersAttack);
-			writer.WritePackedUInt32((uint)this.damageThreshold);
-			writer.Write(this.damageTotal);
-			writer.Write(this.objectAgentID);
-			writer.Write(this.damageAccumulates);
-			writer.Write(this.fireProof);
-			writer.Write(this.startingObjectSprite);
-			writer.Write(this.trapSwitch);
-			writer.WritePackedUInt32((uint)this.prisonObject);
-			writer.Write(this.noLight);
-			writer.WritePackedUInt32((uint)this.owner);
-			writer.Write(this.usedObject);
-			writer.Write(this.questChest);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.direction);
-		}
-		if ((base.syncVarDirtyBits & 4096U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingBoxColliderSize);
-		}
-		if ((base.syncVarDirtyBits & 8192U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingBoxColliderOffset);
-		}
-		if ((base.syncVarDirtyBits & 16384U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingSpriteBoxColliderSize);
-		}
-		if ((base.syncVarDirtyBits & 32768U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingSpriteBoxColliderOffset);
-		}
-		if ((base.syncVarDirtyBits & 65536U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingObjectSpritePosition);
-		}
-		if ((base.syncVarDirtyBits & 131072U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.destroyed);
-		}
-		if ((base.syncVarDirtyBits & 262144U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.cantMakeFollowersAttack);
-		}
-		if ((base.syncVarDirtyBits & 524288U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.damageThreshold);
-		}
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.damageTotal);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.objectAgentID);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.damageAccumulates);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.fireProof);
-		}
-		if ((base.syncVarDirtyBits & 16777216U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.startingObjectSprite);
-		}
-		if ((base.syncVarDirtyBits & 33554432U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.trapSwitch);
-		}
-		if ((base.syncVarDirtyBits & 67108864U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.prisonObject);
-		}
-		if ((base.syncVarDirtyBits & 134217728U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.noLight);
-		}
-		if ((base.syncVarDirtyBits & 268435456U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.owner);
-		}
-		if ((base.syncVarDirtyBits & 536870912U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.usedObject);
-		}
-		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.questChest);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.direction = reader.ReadString();
-			this.startingBoxColliderSize = reader.ReadVector2();
-			this.startingBoxColliderOffset = reader.ReadVector2();
-			this.startingSpriteBoxColliderSize = reader.ReadVector2();
-			this.startingSpriteBoxColliderOffset = reader.ReadVector2();
-			this.startingObjectSpritePosition = reader.ReadVector3();
-			this.destroyed = reader.ReadBoolean();
-			this.cantMakeFollowersAttack = reader.ReadBoolean();
-			this.damageThreshold = (int)reader.ReadPackedUInt32();
-			this.damageTotal = reader.ReadSingle();
-			this.objectAgentID = reader.ReadNetworkId();
-			this.damageAccumulates = reader.ReadBoolean();
-			this.fireProof = reader.ReadBoolean();
-			this.startingObjectSprite = reader.ReadString();
-			this.trapSwitch = reader.ReadNetworkId();
-			this.prisonObject = (int)reader.ReadPackedUInt32();
-			this.noLight = reader.ReadBoolean();
-			this.owner = (int)reader.ReadPackedUInt32();
-			this.usedObject = reader.ReadBoolean();
-			this.questChest = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 2048) != 0)
-		{
-			this.direction = reader.ReadString();
-		}
-		if ((num & 4096) != 0)
-		{
-			this.startingBoxColliderSize = reader.ReadVector2();
-		}
-		if ((num & 8192) != 0)
-		{
-			this.startingBoxColliderOffset = reader.ReadVector2();
-		}
-		if ((num & 16384) != 0)
-		{
-			this.startingSpriteBoxColliderSize = reader.ReadVector2();
-		}
-		if ((num & 32768) != 0)
-		{
-			this.startingSpriteBoxColliderOffset = reader.ReadVector2();
-		}
-		if ((num & 65536) != 0)
-		{
-			this.startingObjectSpritePosition = reader.ReadVector3();
-		}
-		if ((num & 131072) != 0)
-		{
-			this.destroyed = reader.ReadBoolean();
-		}
-		if ((num & 262144) != 0)
-		{
-			this.cantMakeFollowersAttack = reader.ReadBoolean();
-		}
-		if ((num & 524288) != 0)
-		{
-			this.damageThreshold = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 1048576) != 0)
-		{
-			this.damageTotal = reader.ReadSingle();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.objectAgentID = reader.ReadNetworkId();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.damageAccumulates = reader.ReadBoolean();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.fireProof = reader.ReadBoolean();
-		}
-		if ((num & 16777216) != 0)
-		{
-			this.startingObjectSprite = reader.ReadString();
-		}
-		if ((num & 33554432) != 0)
-		{
-			this.trapSwitch = reader.ReadNetworkId();
-		}
-		if ((num & 67108864) != 0)
-		{
-			this.prisonObject = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 134217728) != 0)
-		{
-			this.noLight = reader.ReadBoolean();
-		}
-		if ((num & 268435456) != 0)
-		{
-			this.owner = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 536870912) != 0)
-		{
-			this.usedObject = reader.ReadBoolean();
-		}
-		if ((num & 1073741824) != 0)
-		{
-			this.questChest = reader.ReadBoolean();
-		}
 	}
 }

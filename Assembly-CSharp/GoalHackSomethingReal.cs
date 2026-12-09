@@ -61,18 +61,18 @@ public class GoalHackSomethingReal : Goal
 				this.agent.SetEmployer(null);
 				this.agent.SetTraversable(string.Empty);
 				this.agent.SetFollowing(null);
-				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = false;
+				this.agent.oma.cantDoMoreTasks = false;
 			}
 			else
 			{
 				this.agent.job = "Follow";
 				this.agent.jobCode = jobType.Follow;
 				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
-				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = true;
+				this.agent.oma.cantDoMoreTasks = true;
 			}
 		}
 		this.agent.goalDetails.goalTimer2 = 0f;
 		this.gc.audioHandler.StopOnClients(this.agent, "Operating");
-		this.agent.NetworkisOperating = false;
+		this.agent.isOperating = false;
 	}
 }

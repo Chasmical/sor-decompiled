@@ -352,7 +352,7 @@ public class Minimap : MonoBehaviour
 
 	public void SetPlayerMarkerActive(Agent myAgent, int playerMarkerNum)
 	{
-		if (myAgent.objectMultExtra.finishedLevel)
+		if (myAgent.oma.finishedLevel)
 		{
 			return;
 		}

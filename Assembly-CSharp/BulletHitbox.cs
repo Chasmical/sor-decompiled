@@ -135,7 +135,7 @@ public class BulletHitbox : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
+			if (this.CanCauseFire())
 			{
 				flag2 = true;
 			}
@@ -170,7 +170,7 @@ public class BulletHitbox : MonoBehaviour
 			if (!this.myBullet.doingFakeHit && !agent.dead)
 			{
 				bool flag3 = false;
-				if (this.myBullet.agent != null && (this.myBullet.agent.objectMultExtraVars.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon")))
+				if (this.myBullet.agent != null && (this.myBullet.agent.oma.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon")))
 				{
 					flag3 = true;
 				}
@@ -180,9 +180,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						Relationship relationship = agent.relationships.GetRelationship(this.myBullet.agent);
 						relationship.waterHitNumberOfTimes++;
-						if (relationship.waterHitNumberOfTimes > 20 || (flag3 && relationship.waterHitNumberOfTimes > 5) || agent.objectMultExtra.hidden)
+						if (relationship.waterHitNumberOfTimes > 20 || (flag3 && relationship.waterHitNumberOfTimes > 5) || agent.oma.hidden)
 						{
-							if (agent.objectMultExtra.hidden)
+							if (agent.oma.hidden)
 							{
 								agent.statusEffects.BecomeNotHidden();
 							}
@@ -217,9 +217,9 @@ public class BulletHitbox : MonoBehaviour
 					{
 						Relationship relationship2 = agent.relationships.GetRelationship(this.myBullet.agent);
 						relationship2.waterHitNumberOfTimes++;
-						if (relationship2.waterHitNumberOfTimes > 20 || agent.objectMultExtra.hidden)
+						if (relationship2.waterHitNumberOfTimes > 20 || agent.oma.hidden)
 						{
-							if (agent.objectMultExtra.hidden)
+							if (agent.oma.hidden)
 							{
 								agent.statusEffects.BecomeNotHidden();
 							}
@@ -300,7 +300,7 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
-				if (!this.myBullet.agent.killerRobot && !agent.killerRobot && (!(this.myBullet.agent.agentName == "Slavemaster") || !this.myBullet.agent.objectMultExtraVars.superSpecialAbility) && !this.myBullet.agent.statusEffects.hasTrait("LegalEnslavement"))
+				if (!this.myBullet.agent.killerRobot && !agent.killerRobot && (!(this.myBullet.agent.agentName == "Slavemaster") || !this.myBullet.agent.oma.superSpecialAbility) && !this.myBullet.agent.statusEffects.hasTrait("LegalEnslavement"))
 				{
 					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 				}
@@ -460,7 +460,7 @@ public class BulletHitbox : MonoBehaviour
 					noise9.transform.Translate(Vector3.up * -0.32f, Space.Self);
 					this.gc.tileInfo.DirtyWalls();
 				}
-				if (agent.objectMultExtra.hidden)
+				if (agent.oma.hidden)
 				{
 					agent.statusEffects.BecomeNotHidden();
 				}
@@ -476,7 +476,7 @@ public class BulletHitbox : MonoBehaviour
 		}
 		else if (this.myBullet.bulletType == bulletStatus.ResearchGun)
 		{
-			if (this.gc.serverPlayer && (this.myBullet.agent.objectMultExtraVars.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("ResearchGunStatusEffects")))
+			if (this.gc.serverPlayer && (this.myBullet.agent.oma.superSpecialAbility || this.myBullet.agent.statusEffects.hasTrait("ResearchGunStatusEffects")))
 			{
 				if (this.gc.serverPlayer && !agent.researchedFully)
 				{
@@ -489,7 +489,7 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.tileInfo.DirtyWalls();
 				}
 			}
-			else if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.objectMultExtraVars.bigQuestTarget1 && this.myBullet.agent.objectMultExtraVars.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.objectMultExtraVars.bigQuestTarget2))
+			else if (!this.myBullet.doingFakeHit && this.myBullet.agent.localPlayer && !agent.researchedFully && this.myBullet.agent.localPlayer && agent.agentName == this.myBullet.agent.oma.bigQuestTarget1 && this.myBullet.agent.oma.bigQuestObjectCount == 0 && agent.statusEffects.hasStatusEffect(this.myBullet.agent.oma.bigQuestTarget2))
 			{
 				agent.researchedAmount++;
 				if (agent.researchedAmount > 15)
@@ -804,7 +804,7 @@ public class BulletHitbox : MonoBehaviour
 								else
 								{
 									flag3 = true;
-									window.NetworkhitWindowOnce = true;
+									window.hitWindowOnce = true;
 								}
 							}
 						}
@@ -965,11 +965,11 @@ public class BulletHitbox : MonoBehaviour
 							if (!this.myBullet.doingFakeHit)
 							{
 								bool flag7 = false;
-								if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
+								if (this.myBullet.agent != null && this.CanCauseFire())
 								{
 									flag7 = true;
 								}
-								if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || flag7) && !objectReal.fireProof && !objectReal.objectMultObject.onFire)
+								if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || flag7) && !objectReal.fireProof && !objectReal.ora.onFire)
 								{
 									this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 								}
@@ -995,11 +995,11 @@ public class BulletHitbox : MonoBehaviour
 						if (!this.myBullet.doingFakeHit && flag6)
 						{
 							bool flag9 = false;
-							if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
+							if (this.myBullet.agent != null && this.CanCauseFire())
 							{
 								flag9 = true;
 							}
-							if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || flag9) && !objectReal.fireProof && !objectReal.objectMultObject.onFire)
+							if ((this.myBullet.bulletType == bulletStatus.Fire || this.myBullet.bulletType == bulletStatus.Fireball || flag9) && !objectReal.fireProof && !objectReal.ora.onFire)
 							{
 								this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
 							}
@@ -1386,12 +1386,12 @@ public class BulletHitbox : MonoBehaviour
 							bullet.alteredSpeed = true;
 						}
 					}
-					else if (this.myBullet.bulletType == bulletStatus.Water2 && (this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || this.myBullet.agent.objectMultExtraVars.superSpecialAbility) && this.myBullet.agent != bullet.agent)
+					else if (this.myBullet.bulletType == bulletStatus.Water2 && (this.myBullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || this.myBullet.agent.oma.superSpecialAbility) && this.myBullet.agent != bullet.agent)
 					{
 						bullet.BulletHitEffect(base.gameObject);
 						bullet.bulletHitboxScript.DestroyBullet(base.gameObject);
 					}
-					if (bullet.bulletType == bulletStatus.Water2 && (bullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || bullet.agent.objectMultExtraVars.superSpecialAbility) && bullet.agent != this.myBullet.agent)
+					if (bullet.bulletType == bulletStatus.Water2 && (bullet.agent.statusEffects.hasTrait("StrongerWaterCannon") || bullet.agent.oma.superSpecialAbility) && bullet.agent != this.myBullet.agent)
 					{
 						this.myBullet.BulletHitEffect(base.gameObject);
 						this.myBullet.bulletHitboxScript.DestroyBullet(base.gameObject);
@@ -1405,6 +1405,11 @@ public class BulletHitbox : MonoBehaviour
 			}
 			return;
 		}
+	}
+
+	public bool CanCauseFire()
+	{
+		return this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire") && this.myBullet.bulletType != bulletStatus.LeafBlower && this.myBullet.bulletType != bulletStatus.ResearchGun && this.myBullet.bulletType != bulletStatus.Water && this.myBullet.bulletType != bulletStatus.Water2 && this.myBullet.bulletType != bulletStatus.FireExtinguisher;
 	}
 
 	public void PutOutFire(Fire myFire, bool bulletLocalPlayer)
@@ -1464,7 +1469,7 @@ public class BulletHitbox : MonoBehaviour
 			{
 				this.myBullet.BulletHitEffect(other.gameObject);
 				bool flag2 = false;
-				if (this.myBullet.agent != null && this.myBullet.agent.statusEffects.hasTrait("BulletsCauseFire"))
+				if (this.myBullet.agent != null && this.CanCauseFire())
 				{
 					flag2 = true;
 				}

@@ -192,43 +192,87 @@ public class Cinematics : MonoBehaviour
 			}
 			try
 			{
-				if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+				if (this.gc.consoleVersion)
 				{
-					this.interactText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+					{
+						this.interactText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+					{
+						this.inventoryText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+					{
+						this.questSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+					{
+						this.characterSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName, false);
+					}
+					this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
+					this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
+					if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
+					{
+						this.cycleWeapon1Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
+					{
+						this.cycleWeapon2Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
+					{
+						this.useHealthText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+					{
+						this.extraInfoText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName, false);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+					{
+						this.quickTeleportText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
+					}
 				}
-				if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+				else
 				{
-					this.inventoryText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName);
-				}
-				if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-				{
-					this.questSheetText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
-				}
-				if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
-				{
-					this.characterSheetText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName);
-				}
-				this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
-				this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
-				if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
-				{
-					this.cycleWeapon1Text = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName);
-				}
-				if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
-				{
-					this.cycleWeapon2Text = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName);
-				}
-				if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
-				{
-					this.useHealthText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName);
-				}
-				if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
-				{
-					this.extraInfoText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
-				}
-				if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
-				{
-					this.quickTeleportText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+					{
+						this.interactText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("InventoryJ") != null)
+					{
+						this.inventoryText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InventoryJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+					{
+						this.questSheetText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+					{
+						this.characterSheetText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName);
+					}
+					this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
+					this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
+					if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
+					{
+						this.cycleWeapon1Text = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("SelectPrevJ") != null)
+					{
+						this.cycleWeapon2Text = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("SelectPrevJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("CancelJ") != null)
+					{
+						this.useHealthText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("CancelJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("InteractJ") != null)
+					{
+						this.extraInfoText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("InteractJ").elementIdentifierName);
+					}
+					if (controllerMap.GetFirstButtonMapWithAction("QuestsJ") != null)
+					{
+						this.quickTeleportText = this.gc.menuGUI.FixText(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName);
+					}
 				}
 			}
 			catch
@@ -382,7 +426,7 @@ public class Cinematics : MonoBehaviour
 		}
 		myDoctor.Say("Hello");
 		yield return new WaitForSeconds(3f);
-		myDoctor.Networktripped = true;
+		myDoctor.tripped = true;
 		myDoctor.Say("Good Morning!");
 		yield return new WaitForSeconds(3f);
 		myDoctor.movement.RotateToObject(this.gc.playerAgent.gameObject);
@@ -565,12 +609,8 @@ public class Cinematics : MonoBehaviour
 			string objectName = objectReal.objectName;
 			if (objectName != null)
 			{
-				if (objectName == "Elevator")
+				if (!(objectName == "Elevator"))
 				{
-					if (!this.gc.multiplayerMode && objectReal.extraVar == 2)
-					{
-						this.gc.quests.CreateQuestMarker(objectReal, null, "HomeBaseMarker", "TutorialMarker");
-					}
 				}
 			}
 		}
@@ -644,7 +684,7 @@ public class Cinematics : MonoBehaviour
 				}
 				agent.tr.position = new Vector3(15.85f, 5.03f, agent.tr.position.z);
 				agent.movement.RotateToObject(this.gc.playerAgent.gameObject);
-				agent.Networktripped = false;
+				agent.tripped = false;
 			}
 		}
 		this.gc.mainGUI.HideDialogueBox();

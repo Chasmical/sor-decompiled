@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using UnityEngine.Networking;
 
 public class LoadoutMachine : ObjectReal
 {
@@ -19,7 +18,7 @@ public class LoadoutMachine : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -124,9 +123,9 @@ public class LoadoutMachine : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -193,25 +192,9 @@ public class LoadoutMachine : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

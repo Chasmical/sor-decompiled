@@ -1,14 +1,13 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using Smooth;
 using UnityEngine;
 using UnityEngine.Networking;
 
 [NetworkSettings(channel = 3, sendInterval = 0.1f)]
-public class PlayfieldObject : NetworkBehaviour
+public class PlayfieldObject : MonoBehaviour
 {
 	public int UID;
 
@@ -26,38 +25,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public NetworkInstanceId objectNetID;
 
-	[SyncVar]
-	public string objectName;
-
-	[SyncVar]
-	public bool functional;
-
-	[SyncVar]
-	public bool hackable;
-
-	[SyncVar]
-	public bool interactable = true;
-
-	[SyncVar]
-	public int startingChunk;
-
-	[SyncVar]
-	public string startingChunkRealDescription;
-
-	[SyncVar]
-	public int startingSector;
-
-	[SyncVar]
-	public Vector2 startingPosition;
-
-	[SyncVar]
-	public int hazardDamage;
-
-	[SyncVar]
-	public bool someoneInteracting;
-
-	[SyncVar]
-	public bool noHighlighting;
+	public string objectName2;
 
 	public bool fakeActive;
 
@@ -84,6 +52,22 @@ public class PlayfieldObject : NetworkBehaviour
 	public ObjectMultItem objectMultItem;
 
 	public ObjectMultPlayfield objectMultPlayfield;
+
+	public ObjectMultAgent objectMultAgent;
+
+	public ObjectMultObject ora;
+
+	public ObjectMultAgent oma;
+
+	public ObjectMultItem oia;
+
+	public ObjectMultFire ofa;
+
+	public ObjectMultGas osa;
+
+	public ObjectMultHole oha;
+
+	public ObjectMultGeneric oga;
 
 	public InvDatabase playerInvDatabase;
 
@@ -343,6 +327,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool isGas;
 
+	public bool isHole;
+
 	public bool dontRecycleOrDestroy;
 
 	public bool mustDestroyNotRecycle;
@@ -352,6 +338,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public bool hasWallFire;
 
 	public Fire objectAgentFire;
+
+	public bool isQuestObject;
 
 	public bool isBigQuestObject;
 
@@ -391,6 +379,778 @@ public class PlayfieldObject : NetworkBehaviour
 
 	private bool tickEndShakes = true;
 
+	public string objectName
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.objectName;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.objectName;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.objectName;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.objectName;
+			}
+			if (this.isGas)
+			{
+				return this.osa.objectName;
+			}
+			if (this.isHole)
+			{
+				return this.oha.objectName;
+			}
+			string objectName;
+			try
+			{
+				objectName = this.oga.objectName;
+			}
+			catch
+			{
+				objectName = this.objectName2;
+			}
+			return objectName;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.NetworkobjectName = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.NetworkobjectName = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.NetworkobjectName = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.NetworkobjectName = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.NetworkobjectName = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.NetworkobjectName = value;
+			}
+			else
+			{
+				try
+				{
+					this.oga.NetworkobjectName = value;
+				}
+				catch
+				{
+					this.objectName2 = value;
+				}
+			}
+		}
+	}
+
+	public int questNum
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.questNum;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.questNum;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.questNum;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.questNum;
+			}
+			if (this.isGas)
+			{
+				return this.osa.questNum;
+			}
+			if (this.isHole)
+			{
+				return this.oha.questNum;
+			}
+			return this.oga.questNum;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.questNum = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.questNum = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.questNum = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.questNum = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.questNum = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.questNum = value;
+			}
+			else
+			{
+				this.oga.questNum = value;
+			}
+		}
+	}
+
+	public bool functional
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.functional;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.functional;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.functional;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.functional;
+			}
+			if (this.isGas)
+			{
+				return this.osa.functional;
+			}
+			if (this.isHole)
+			{
+				return this.oha.functional;
+			}
+			return this.oga.functional;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.functional = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.functional = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.functional = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.functional = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.functional = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.functional = value;
+			}
+			else
+			{
+				this.oga.functional = value;
+			}
+		}
+	}
+
+	public bool hackable
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.hackable;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.hackable;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.hackable;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.hackable;
+			}
+			if (this.isGas)
+			{
+				return this.osa.hackable;
+			}
+			if (this.isHole)
+			{
+				return this.oha.hackable;
+			}
+			return this.oga.hackable;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.hackable = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.hackable = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.hackable = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.hackable = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.hackable = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.hackable = value;
+			}
+			else
+			{
+				this.oga.hackable = value;
+			}
+		}
+	}
+
+	public bool interactable
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.interactable;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.interactable;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.interactable;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.interactable;
+			}
+			if (this.isGas)
+			{
+				return this.osa.interactable;
+			}
+			if (this.isHole)
+			{
+				return this.oha.interactable;
+			}
+			return this.oga.interactable;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.interactable = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.interactable = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.interactable = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.interactable = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.interactable = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.interactable = value;
+			}
+			else
+			{
+				this.oga.interactable = value;
+			}
+		}
+	}
+
+	public bool someoneInteracting
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.someoneInteracting;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.someoneInteracting;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.someoneInteracting;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.someoneInteracting;
+			}
+			if (this.isGas)
+			{
+				return this.osa.someoneInteracting;
+			}
+			if (this.isHole)
+			{
+				return this.oha.someoneInteracting;
+			}
+			return this.oga.someoneInteracting;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.someoneInteracting = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.someoneInteracting = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.someoneInteracting = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.someoneInteracting = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.someoneInteracting = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.someoneInteracting = value;
+			}
+			else
+			{
+				this.oga.someoneInteracting = value;
+			}
+		}
+	}
+
+	public bool noHighlighting
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.noHighlighting;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.noHighlighting;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.noHighlighting;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.noHighlighting;
+			}
+			if (this.isGas)
+			{
+				return this.osa.noHighlighting;
+			}
+			if (this.isHole)
+			{
+				return this.oha.noHighlighting;
+			}
+			return this.oga.noHighlighting;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.noHighlighting = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.noHighlighting = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.noHighlighting = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.noHighlighting = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.noHighlighting = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.noHighlighting = value;
+			}
+			else
+			{
+				this.oga.noHighlighting = value;
+			}
+		}
+	}
+
+	public int startingChunk
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.startingChunk;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.startingChunk;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.startingChunk;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.startingChunk;
+			}
+			if (this.isGas)
+			{
+				return this.osa.startingChunk;
+			}
+			if (this.isHole)
+			{
+				return this.oha.startingChunk;
+			}
+			return this.oga.startingChunk;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.startingChunk = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.startingChunk = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.startingChunk = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.startingChunk = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.startingChunk = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.startingChunk = value;
+			}
+			else
+			{
+				this.oga.startingChunk = value;
+			}
+		}
+	}
+
+	public int startingSector
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.startingSector;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.startingSector;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.startingSector;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.startingSector;
+			}
+			if (this.isGas)
+			{
+				return this.osa.startingSector;
+			}
+			if (this.isHole)
+			{
+				return this.oha.startingSector;
+			}
+			return this.oga.startingSector;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.startingSector = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.startingSector = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.startingSector = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.startingSector = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.startingSector = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.startingSector = value;
+			}
+			else
+			{
+				this.oga.startingSector = value;
+			}
+		}
+	}
+
+	public int hazardDamage
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.hazardDamage;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.hazardDamage;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.hazardDamage;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.hazardDamage;
+			}
+			if (this.isGas)
+			{
+				return this.osa.hazardDamage;
+			}
+			if (this.isHole)
+			{
+				return this.oha.hazardDamage;
+			}
+			return this.oga.hazardDamage;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.hazardDamage = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.hazardDamage = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.hazardDamage = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.hazardDamage = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.hazardDamage = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.hazardDamage = value;
+			}
+			else
+			{
+				this.oga.hazardDamage = value;
+			}
+		}
+	}
+
+	public string startingChunkRealDescription
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.startingChunkRealDescription;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.startingChunkRealDescription;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.startingChunkRealDescription;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.startingChunkRealDescription;
+			}
+			if (this.isGas)
+			{
+				return this.osa.startingChunkRealDescription;
+			}
+			if (this.isHole)
+			{
+				return this.oha.startingChunkRealDescription;
+			}
+			return this.oga.startingChunkRealDescription;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.NetworkstartingChunkRealDescription = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.NetworkstartingChunkRealDescription = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.NetworkstartingChunkRealDescription = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.NetworkstartingChunkRealDescription = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.NetworkstartingChunkRealDescription = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.NetworkstartingChunkRealDescription = value;
+			}
+			else
+			{
+				this.oga.NetworkstartingChunkRealDescription = value;
+			}
+		}
+	}
+
+	public Vector2 startingPosition
+	{
+		get
+		{
+			if (this.isAgent)
+			{
+				return this.oma.startingPosition;
+			}
+			if (this.isObjectReal)
+			{
+				return this.ora.startingPosition;
+			}
+			if (this.isItem || this.isWreckage)
+			{
+				return this.oia.startingPosition;
+			}
+			if (this.isFire)
+			{
+				return this.ofa.startingPosition;
+			}
+			if (this.isGas)
+			{
+				return this.osa.startingPosition;
+			}
+			if (this.isHole)
+			{
+				return this.oha.startingPosition;
+			}
+			return this.oga.startingPosition;
+		}
+		set
+		{
+			if (this.isAgent)
+			{
+				this.oma.NetworkstartingPosition = value;
+			}
+			else if (this.isObjectReal)
+			{
+				this.ora.NetworkstartingPosition = value;
+			}
+			else if (this.isItem || this.isWreckage)
+			{
+				this.oia.NetworkstartingPosition = value;
+			}
+			else if (this.isFire)
+			{
+				this.ofa.NetworkstartingPosition = value;
+			}
+			else if (this.isGas)
+			{
+				this.osa.NetworkstartingPosition = value;
+			}
+			else if (this.isHole)
+			{
+				this.oha.NetworkstartingPosition = value;
+			}
+			else
+			{
+				this.oga.NetworkstartingPosition = value;
+			}
+		}
+	}
+
 	public virtual void RevertAllVars()
 	{
 		this.curChunk = 0;
@@ -399,18 +1159,28 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hasStartingChunkReal = false;
 		this.chunkFunctionType = string.Empty;
 		this.scenarioChoice = string.Empty;
+		if (this.objectMultPlayfield == null)
+		{
+			this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
+		}
 		this.objectNetID = NetworkInstanceId.Invalid;
-		this.NetworkobjectName = string.Empty;
-		this.Networkfunctional = true;
-		this.Networkhackable = false;
-		this.Networkinteractable = true;
-		this.NetworkstartingChunk = 0;
-		this.NetworkstartingChunkRealDescription = string.Empty;
-		this.NetworkstartingSector = 0;
-		this.NetworkstartingPosition = Vector2.zero;
-		this.NetworkhazardDamage = 0;
-		this.NetworksomeoneInteracting = false;
-		this.NetworknoHighlighting = false;
+		try
+		{
+			this.objectName = string.Empty;
+		}
+		catch
+		{
+		}
+		this.functional = true;
+		this.hackable = false;
+		this.interactable = true;
+		this.startingChunk = 0;
+		this.startingChunkRealDescription = string.Empty;
+		this.startingSector = 0;
+		this.startingPosition = Vector2.zero;
+		this.hazardDamage = 0;
+		this.someoneInteracting = false;
+		this.noHighlighting = false;
 		this.fakeActive = false;
 		this.immediateInteractions = false;
 		this.justInteractedImmediate = false;
@@ -511,6 +1281,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hasObjectAgentFire = false;
 		this.hasWallFire = false;
 		this.objectAgentFire = null;
+		this.isQuestObject = false;
 		this.isBigQuestObject = false;
 		this.noBigQuestMarker = false;
 		this.bigQuestType = string.Empty;
@@ -531,11 +1302,19 @@ public class PlayfieldObject : NetworkBehaviour
 		this.objectMultUnreliable = base.GetComponent<ObjectMultUnreliable>();
 		this.objectMultReliableFragmented = base.GetComponent<ObjectMultReliableFragmented>();
 		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
+		this.objectMultAgent = base.GetComponent<ObjectMultAgent>();
 		this.networkTransform = base.GetComponent<NetworkTransform>();
 		this.networkTransformMod = base.GetComponent<NetworkTransformMod>();
 		this.smoothSync = base.GetComponent<SmoothSync>();
 		this.networkVisibility = base.GetComponent<NetworkVisibility>();
 		this.networkIdentity = base.GetComponent<NetworkIdentity>();
+		this.oma = base.GetComponent<ObjectMultAgent>();
+		this.ora = base.GetComponent<ObjectMultObject>();
+		this.oia = base.GetComponent<ObjectMultItem>();
+		this.ofa = base.GetComponent<ObjectMultFire>();
+		this.osa = base.GetComponent<ObjectMultGas>();
+		this.oha = base.GetComponent<ObjectMultHole>();
+		this.oga = base.GetComponent<ObjectMultGeneric>();
 		if (!this.gc.multiplayerMode)
 		{
 			if (this.networkTransform != null)
@@ -566,7 +1345,6 @@ public class PlayfieldObject : NetworkBehaviour
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.objectInfo = new ObjectInfo[4];
 		this.visibleToMultPlayer = new bool[4];
-		this.Networkfunctional = true;
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
 		{
 			this.gc.playerAgent.glowDirty = true;
@@ -609,7 +1387,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public virtual void RecycleAwake()
 	{
-		this.Networkfunctional = true;
+		this.functional = true;
 		if (!this.gc.serverPlayer && this.gc.loadComplete)
 		{
 			this.gc.playerAgent.glowDirty = true;
@@ -620,7 +1398,7 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		this.interactingAgent = agent;
 		this.hasInteracted = true;
-		this.NetworksomeoneInteracting = true;
+		this.someoneInteracting = true;
 		this.DetermineButtons();
 		if (this.playfieldObjectReal != null)
 		{
@@ -650,7 +1428,7 @@ public class PlayfieldObject : NetworkBehaviour
 			Debug.Log("CmdInteractFar");
 			agent.objectMult.CallCmdInteractFar(this.objectNetID);
 		}
-		this.NetworksomeoneInteracting = true;
+		this.someoneInteracting = true;
 		agent.interactionHelper.interactingFar = true;
 		this.DetermineButtons();
 		if (this.playfieldObjectReal != null)
@@ -781,7 +1559,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				if (flag)
 				{
-					if (!agent2.objectMultExtraVars.superSpecialAbility && !agent2.statusEffects.hasTrait("ChargeMorePowerful"))
+					if (!agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("ChargeMorePowerful"))
 					{
 						num = 10f;
 					}
@@ -1077,7 +1855,7 @@ public class PlayfieldObject : NetworkBehaviour
 					flag2 = true;
 				}
 				num = (float)item.invItem.throwDamage;
-				if (flag2 && item.invItem.invItemName == "TossItem" && (agent2.objectMultExtraVars.superSpecialAbility || agent2.statusEffects.hasTrait("GoodThrower")))
+				if (flag2 && item.invItem.invItemName == "TossItem" && (agent2.oma.superSpecialAbility || agent2.statusEffects.hasTrait("GoodThrower")))
 				{
 					num *= 2f;
 				}
@@ -1220,7 +1998,7 @@ public class PlayfieldObject : NetworkBehaviour
 					{
 						flag9 = true;
 					}
-					if (!flag8 && !flag9 && !agent2.objectMultExtraVars.superSpecialAbility && !agent2.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
+					if (!flag8 && !flag9 && !agent2.oma.superSpecialAbility && !agent2.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 					{
 						agent2.statusEffects.RemoveInvisibleLimited();
 					}
@@ -1307,7 +2085,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				agent.bloodyMessed = true;
 			}
-			if ((agent2.invisible && !agent2.objectMultExtra.hidden) || agent2.ghost)
+			if ((agent2.invisible && !agent2.oma.hidden) || agent2.ghost)
 			{
 				agent2.gc.spawnerMain.SpawnDanger(agent2, "Targeted", "Spooked", agent);
 				relStatus relCode = agent2.relationships.GetRelCode(agent);
@@ -1581,7 +2359,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			if (agent.isPlayer == 0 && !agent.hasEmployer && !agent.zombified && !agent.noEnforcerAlert)
 			{
-				agent2.objectMult.NetworkhasAttacked = true;
+				agent2.oma.hasAttacked = true;
 			}
 		}
 		if (flag3)
@@ -1692,8 +2470,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public void MakeChestNonInteractable()
 	{
 		ObjectReal component = base.GetComponent<ObjectReal>();
-		component.NetworknoLight = true;
-		this.NetworknoHighlighting = true;
+		component.noLight = true;
+		this.noHighlighting = true;
 		component.objectRealRealName = this.gc.nameDB.GetName(this.objectName, "Object") + " " + this.gc.nameDB.GetName("Empty", "Object");
 		component.objectRealRealName2 = this.gc.nameDB.GetName(this.objectName, "Object") + "\n" + this.gc.nameDB.GetName("Empty", "Object");
 		if (this.lightReal != null)
@@ -2054,7 +2832,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				Debug.Log(this.objectName + " RemoveObjectLate3 - " + myObjectReal.destroyed);
 			}
-			myObjectReal.Networkdestroyed = true;
+			myObjectReal.destroyed = true;
 		}
 		yield break;
 	}
@@ -2847,7 +3625,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (this.gc.objectRealList[k].interactingAgent == agent)
 				{
 					this.gc.objectRealList[k].interactingAgent = null;
-					this.gc.objectRealList[k].NetworksomeoneInteracting = false;
+					this.gc.objectRealList[k].someoneInteracting = false;
 				}
 			}
 			for (int l = 0; l < this.gc.agentList.Count; l++)
@@ -2855,7 +3633,7 @@ public class PlayfieldObject : NetworkBehaviour
 				if (this.gc.agentList[l].interactingAgent == agent)
 				{
 					this.gc.agentList[l].interactingAgent = null;
-					this.gc.agentList[l].NetworksomeoneInteracting = false;
+					this.gc.agentList[l].someoneInteracting = false;
 				}
 			}
 		}
@@ -2904,7 +3682,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		try
 		{
-			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite && !this.gc.tileInfo.GetTileData(component.tr.position).water)
+			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite && !this.gc.tileInfo.GetTileData(component.tr.position).water && !this.gc.tileInfo.GetTileData(component.tr.position).conveyorBelt)
 			{
 				this.spr.SetSprite(this.objectName + "Broken");
 			}
@@ -2949,7 +3727,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 			}
 		}
-		component.NetworknoLight = true;
+		component.noLight = true;
 		if (this.lightReal != null)
 		{
 			this.lightReal.gameObject.SetActive(false);
@@ -3167,7 +3945,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			Debug.Log(this.objectName + " DestroyObjectExtras2 - " + component.destroyed);
 		}
-		component.Networkdestroyed = true;
+		component.destroyed = true;
 		this.go.isStatic = true;
 		if (component.simpleObject && !component.destroyedSimpleObject && this.gc.multiplayerMode)
 		{
@@ -3229,6 +4007,14 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 				moneyAmtFloat += (float)Mathf.Clamp((myItem.contents.Count - 1) * 30, 0, 100);
 			}
+			else if (myItem.hasCharges)
+			{
+				moneyAmtFloat = (float)(myItem.invItemCount * moneyAmt);
+				if (moneyAmtFloat <= (float)moneyAmt * 0.1f)
+				{
+					moneyAmtFloat = (float)moneyAmt * 0.1f;
+				}
+			}
 		}
 		return moneyAmtFloat;
 	}
@@ -3251,11 +4037,11 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num *= (float)myItem.invItemCount;
 		}
-		if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && transactionType == "ATMMachine" && myItem.invItemName != "WaterPistol")
+		if (!myItem.isArmor && !myItem.isArmorHead && !myItem.hasCharges && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && transactionType == "ATMMachine" && myItem.invItemName != "WaterPistol")
 		{
 			num *= (float)myItem.invItemCount;
 		}
-		if (this.interactingAgent != null && transactionType == "ArtOfTheDealSale" && this.interactingAgent.bigQuest == "Shopkeeper" && this.interactingAgent.objectMultExtraVars.bigQuestTarget1 == myItem.invItemName)
+		if (this.interactingAgent != null && transactionType == "ArtOfTheDealSale" && this.interactingAgent.bigQuest == "Shopkeeper" && this.interactingAgent.oma.bigQuestTarget1 == myItem.invItemName)
 		{
 			num /= 2f;
 		}
@@ -3294,7 +4080,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				if (this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				if (this.interactingAgent.oma.superSpecialAbility)
 				{
 					num *= 0.4f;
 				}
@@ -3333,7 +4119,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				if (this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				if (this.interactingAgent.oma.superSpecialAbility)
 				{
 					num *= 0.4f;
 				}
@@ -3353,7 +4139,7 @@ public class PlayfieldObject : NetworkBehaviour
 			flag2 = true;
 			break;
 		case "LoadoutMachine":
-			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.oma.superSpecialAbility)
 			{
 				num = 0f;
 			}
@@ -3378,7 +4164,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 0.75f;
 			}
-			if ((this.interactingAgent.agentName == "Soldier" || this.interactingAgent.agentName == "Doctor") && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if ((this.interactingAgent.agentName == "Soldier" || this.interactingAgent.agentName == "Doctor") && this.interactingAgent.oma.superSpecialAbility)
 			{
 				num = 0f;
 			}
@@ -3543,7 +4329,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (this.playfieldObjectType == "Agent")
 		{
-			if (this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Shopkeeper" && transactionType != "AgentItemSale" && transactionType != "ArtOfTheDealSale")
+			if (this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Shopkeeper" && transactionType != "AgentItemSale" && transactionType != "ArtOfTheDealSale")
 			{
 				num *= 0.6f;
 			}
@@ -3605,7 +4391,7 @@ public class PlayfieldObject : NetworkBehaviour
 		if (transactionType == "PortableSellOMatic")
 		{
 			bool flag2 = false;
-			if (this.playfieldObjectAgent.bigQuest == "Shopkeeper" && this.playfieldObjectAgent.objectMultExtraVars.bigQuestTarget1 == myItem.invItemName)
+			if (this.playfieldObjectAgent.bigQuest == "Shopkeeper" && this.playfieldObjectAgent.oma.bigQuestTarget1 == myItem.invItemName)
 			{
 				num *= 2.5f;
 				flag2 = true;
@@ -3636,7 +4422,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			num /= 2f;
 			flag = true;
-			if (!myItem.isArmor && !myItem.isArmorHead && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && myItem.invItemName != "WaterPistol")
+			if (!myItem.isArmor && !myItem.isArmorHead && !myItem.hasCharges && (!myItem.isWeapon || !(myItem.itemType != "WeaponThrown")) && myItem.invItemName != "WaterPistol")
 			{
 				num *= (float)myItem.invItemCount;
 			}
@@ -3645,7 +4431,7 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
 			{
-				if (this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+				if (this.interactingAgent.oma.superSpecialAbility)
 				{
 					num *= 1.6f;
 				}
@@ -3883,6 +4669,11 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				myObjectReal = (ObjectReal)this;
 			}
+			bool legallyEnslaving = false;
+			if (myAgent.statusEffects.hasTrait("LegalEnslavement"))
+			{
+				legallyEnslaving = true;
+			}
 			if (barType == "Arresting")
 			{
 				this.gc.audioHandler.Play(myAgent, "OperatingArrest");
@@ -3895,11 +4686,11 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				this.gc.audioHandler.Play(myAgent, "Operating");
 			}
-			if (barType == "Grilling" || (barType == "Hacking" && myAgent.agentName == "Hacker" && myAgent.objectMultExtraVars.superSpecialAbility) || myAgent.statusEffects.hasTrait("OperateSecretly"))
+			if (barType == "Grilling" || (barType == "Hacking" && myAgent.agentName == "Hacker" && myAgent.oma.superSpecialAbility) || myAgent.statusEffects.hasTrait("OperateSecretly"))
 			{
 				doOwnCheck = false;
 			}
-			myAgent.NetworkisOperating = true;
+			myAgent.isOperating = true;
 			if (!this.gc.serverPlayer)
 			{
 				myAgent.objectMult.CallCmdStartOperating();
@@ -3987,14 +4778,17 @@ public class PlayfieldObject : NetworkBehaviour
 							}
 							else if (barType == "Enslaving")
 							{
-								if (!myAgent.objectMultExtraVars.superSpecialAbility)
+								if (!myAgent.oma.superSpecialAbility)
 								{
 									Agent agent2 = (Agent)this;
-									this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
+									if (!legallyEnslaving)
+									{
+										this.gc.EnforcerAlertAttack(myAgent, agent2, 7.4f);
+									}
 									for (int i = 0; i < this.gc.agentList.Count; i++)
 									{
 										Agent agent3 = this.gc.agentList[i];
-										if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave"))
+										if (Vector2.Distance(agent3.tr.position, myAgent.tr.position) < agent3.LOSRange / myAgent.hardToSeeFromDistance && agent3 != myAgent && agent3 != agent2 && agent3.agentName != "Slavemaster" && !agent3.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent3.enforcer))
 										{
 											string rel = agent3.relationships.GetRel(myAgent);
 											if (rel == "Neutral" && agent3.relationships.GetRelationship(myAgent).hasLOS)
@@ -4067,7 +4861,7 @@ public class PlayfieldObject : NetworkBehaviour
 				this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 				this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
 				this.gc.audioHandler.StopOnClients(myAgent, "GrillOperate");
-				myAgent.NetworkisOperating = false;
+				myAgent.isOperating = false;
 				if (!this.gc.serverPlayer)
 				{
 					myAgent.objectMult.CallCmdStopOperating();
@@ -4098,7 +4892,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 					this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
 					this.gc.audioHandler.StopOnClients(myAgent, "GrillOperate");
-					myAgent.NetworkisOperating = false;
+					myAgent.isOperating = false;
 					if (!this.gc.serverPlayer)
 					{
 						myAgent.objectMult.CallCmdStopOperating();
@@ -4113,7 +4907,7 @@ public class PlayfieldObject : NetworkBehaviour
 					this.gc.audioHandler.StopOnClients(myAgent, "Operating");
 					this.gc.audioHandler.StopOnClients(myAgent, "OperatingArrest");
 					this.gc.audioHandler.StopOnClients(myAgent, "GrillOperate");
-					myAgent.NetworkisOperating = false;
+					myAgent.isOperating = false;
 					if (!this.gc.serverPlayer)
 					{
 						myAgent.objectMult.CallCmdStopOperating();
@@ -4175,10 +4969,10 @@ public class PlayfieldObject : NetworkBehaviour
 		if (this.objectName == "Door")
 		{
 			Door door = (Door)this.playfieldObjectReal;
-			if (door.placedDetonatorInitial)
+			if (door.placedDetonatorInitial == 1)
 			{
 				flag = false;
-				door.NetworkplacedDetonatorInitial = false;
+				door.placedDetonatorInitial = 0;
 			}
 		}
 		if (!this.gc.cinematic)
@@ -4320,7 +5114,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (!this.gc.serverPlayer)
 		{
-			while (this.gc.playerAgent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+			while (this.gc.playerAgent.oma.bigQuestTarget1 == string.Empty)
 			{
 				yield return null;
 			}
@@ -4440,7 +5234,7 @@ public class PlayfieldObject : NetworkBehaviour
 				}
 			}
 		}
-		this.NetworksomeoneInteracting = false;
+		this.someoneInteracting = false;
 		this.hackingToolUsed = false;
 		this.hiredHackerHacking = false;
 		if (this.interactingAgent != null)
@@ -4670,8 +5464,7 @@ public class PlayfieldObject : NetworkBehaviour
 				else
 				{
 					this.objectSprite.Flash();
-					ObjectReal objectReal2 = objectReal;
-					objectReal2.NetworkdamageTotal = objectReal2.damageTotal + (float)this.tickEndDamage;
+					objectReal.damageTotal += (float)this.tickEndDamage;
 					objectReal.DamagedObject(this.tickEndObject, objectReal.damageTotal);
 					if ((float)this.tickEndDamage + objectReal.damageTotal >= (float)objectReal.damageThreshold && !objectReal.dontDestroyImmediateOnClient)
 					{
@@ -4690,14 +5483,14 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.gc.OwnCheck(this.tickEndBullet.agent, this.go, "Normal", 1);
 			this.shotgunHitsThisTick = false;
-			ObjectReal objectReal3 = (ObjectReal)this;
-			if (!objectReal3.damageAccumulates)
+			ObjectReal objectReal2 = (ObjectReal)this;
+			if (!objectReal2.damageAccumulates)
 			{
-				if (objectReal3.damageImmediateOnClient)
+				if (objectReal2.damageImmediateOnClient)
 				{
-					objectReal3.DamagedObject(this.tickEndObject, objectReal3.damageTotal);
+					objectReal2.DamagedObject(this.tickEndObject, objectReal2.damageTotal);
 				}
-				if (objectReal3.damageTotal >= (float)objectReal3.damageThreshold && !objectReal3.dontDestroyImmediateOnClient)
+				if (objectReal2.damageTotal >= (float)objectReal2.damageThreshold && !objectReal2.dontDestroyImmediateOnClient)
 				{
 					this.gc.ScreenShake(0.2f, 80f, this.tickEndBullet.agent.tr.position, this.tickEndBullet.agent);
 					this.gc.FreezeFrames(1);
@@ -4706,11 +5499,11 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else
 			{
-				if (objectReal3.damageImmediateOnClient)
+				if (objectReal2.damageImmediateOnClient)
 				{
-					objectReal3.DamagedObject(this.tickEndObject, objectReal3.damageTotal);
+					objectReal2.DamagedObject(this.tickEndObject, objectReal2.damageTotal);
 				}
-				if ((float)this.damageThisTick + objectReal3.damageTotal >= (float)objectReal3.damageThreshold && !objectReal3.dontDestroyImmediateOnClient)
+				if ((float)this.damageThisTick + objectReal2.damageTotal >= (float)objectReal2.damageThreshold && !objectReal2.dontDestroyImmediateOnClient)
 				{
 					this.gc.ScreenShake(0.2f, 80f, this.tickEndBullet.agent.tr.position, this.tickEndBullet.agent);
 					this.gc.FreezeFrames(1);
@@ -4729,345 +5522,5 @@ public class PlayfieldObject : NetworkBehaviour
 	public virtual void FakeSetInactive()
 	{
 		this.fakeActive = false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string NetworkobjectName
-	{
-		get
-		{
-			return this.objectName;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.objectName, 1U);
-		}
-	}
-
-	public bool Networkfunctional
-	{
-		get
-		{
-			return this.functional;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.functional, 2U);
-		}
-	}
-
-	public bool Networkhackable
-	{
-		get
-		{
-			return this.hackable;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hackable, 4U);
-		}
-	}
-
-	public bool Networkinteractable
-	{
-		get
-		{
-			return this.interactable;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.interactable, 8U);
-		}
-	}
-
-	public int NetworkstartingChunk
-	{
-		get
-		{
-			return this.startingChunk;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.startingChunk, 16U);
-		}
-	}
-
-	public string NetworkstartingChunkRealDescription
-	{
-		get
-		{
-			return this.startingChunkRealDescription;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 32U);
-		}
-	}
-
-	public int NetworkstartingSector
-	{
-		get
-		{
-			return this.startingSector;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.startingSector, 64U);
-		}
-	}
-
-	public Vector2 NetworkstartingPosition
-	{
-		get
-		{
-			return this.startingPosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 128U);
-		}
-	}
-
-	public int NetworkhazardDamage
-	{
-		get
-		{
-			return this.hazardDamage;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.hazardDamage, 256U);
-		}
-	}
-
-	public bool NetworksomeoneInteracting
-	{
-		get
-		{
-			return this.someoneInteracting;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.someoneInteracting, 512U);
-		}
-	}
-
-	public bool NetworknoHighlighting
-	{
-		get
-		{
-			return this.noHighlighting;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.noHighlighting, 1024U);
-		}
-	}
-
-	public override int GetNetworkChannel()
-	{
-		return 3;
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		if (forceAll)
-		{
-			writer.Write(this.objectName);
-			writer.Write(this.functional);
-			writer.Write(this.hackable);
-			writer.Write(this.interactable);
-			writer.WritePackedUInt32((uint)this.startingChunk);
-			writer.Write(this.startingChunkRealDescription);
-			writer.WritePackedUInt32((uint)this.startingSector);
-			writer.Write(this.startingPosition);
-			writer.WritePackedUInt32((uint)this.hazardDamage);
-			writer.Write(this.someoneInteracting);
-			writer.Write(this.noHighlighting);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.objectName);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.functional);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.hackable);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.interactable);
-		}
-		if ((base.syncVarDirtyBits & 16U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.WritePackedUInt32((uint)this.startingChunk);
-		}
-		if ((base.syncVarDirtyBits & 32U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.startingChunkRealDescription);
-		}
-		if ((base.syncVarDirtyBits & 64U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.WritePackedUInt32((uint)this.startingSector);
-		}
-		if ((base.syncVarDirtyBits & 128U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.startingPosition);
-		}
-		if ((base.syncVarDirtyBits & 256U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.WritePackedUInt32((uint)this.hazardDamage);
-		}
-		if ((base.syncVarDirtyBits & 512U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.someoneInteracting);
-		}
-		if ((base.syncVarDirtyBits & 1024U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.noHighlighting);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		if (initialState)
-		{
-			this.objectName = reader.ReadString();
-			this.functional = reader.ReadBoolean();
-			this.hackable = reader.ReadBoolean();
-			this.interactable = reader.ReadBoolean();
-			this.startingChunk = (int)reader.ReadPackedUInt32();
-			this.startingChunkRealDescription = reader.ReadString();
-			this.startingSector = (int)reader.ReadPackedUInt32();
-			this.startingPosition = reader.ReadVector2();
-			this.hazardDamage = (int)reader.ReadPackedUInt32();
-			this.someoneInteracting = reader.ReadBoolean();
-			this.noHighlighting = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
-		{
-			this.objectName = reader.ReadString();
-		}
-		if ((num & 2) != 0)
-		{
-			this.functional = reader.ReadBoolean();
-		}
-		if ((num & 4) != 0)
-		{
-			this.hackable = reader.ReadBoolean();
-		}
-		if ((num & 8) != 0)
-		{
-			this.interactable = reader.ReadBoolean();
-		}
-		if ((num & 16) != 0)
-		{
-			this.startingChunk = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 32) != 0)
-		{
-			this.startingChunkRealDescription = reader.ReadString();
-		}
-		if ((num & 64) != 0)
-		{
-			this.startingSector = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 128) != 0)
-		{
-			this.startingPosition = reader.ReadVector2();
-		}
-		if ((num & 256) != 0)
-		{
-			this.hazardDamage = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 512) != 0)
-		{
-			this.someoneInteracting = reader.ReadBoolean();
-		}
-		if ((num & 1024) != 0)
-		{
-			this.noHighlighting = reader.ReadBoolean();
-		}
 	}
 }

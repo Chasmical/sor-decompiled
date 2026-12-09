@@ -1222,7 +1222,7 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.hasSpecialAbilityArm2 = false;
 			if (n >= 32 && n < 48)
 			{
-				this.dummyAgent.NetworkagentName = "Custom";
+				this.dummyAgent.agentName = "Custom";
 				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 32];
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
@@ -1239,7 +1239,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else
 			{
-				this.dummyAgent.NetworkagentName = mySlotAgentType;
+				this.dummyAgent.agentName = mySlotAgentType;
 			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.slotAgent[n].gameObject.SetActive(true);
@@ -1550,7 +1550,7 @@ public class CharacterSelect : MonoBehaviour
 			this.dummyAgent.hasSpecialAbilityArm2 = false;
 			if (n >= 32 && n < 48)
 			{
-				this.dummyAgent.NetworkagentName = "Custom";
+				this.dummyAgent.agentName = "Custom";
 				this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[n - 32];
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
 				this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
@@ -1567,7 +1567,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			else
 			{
-				this.dummyAgent.NetworkagentName = mySlotAgentType;
+				this.dummyAgent.agentName = mySlotAgentType;
 			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			this.slotAgent[n].gameObject.SetActive(true);
@@ -1933,7 +1933,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (this.slotAgent[i].transform.parent.GetComponent<InvSlot>().characterSelectType == mySlotAgentType)
 				{
-					this.dummyAgent.NetworkagentName = "Custom";
+					this.dummyAgent.agentName = "Custom";
 					this.dummyAgent.customCharacterData = this.gc.sessionDataBig.customCharacterSlotsDetails[i - 32];
 					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.bodyColorName, "Body");
 					this.dummyAgent.agentHitboxScript.GetColorFromString(this.dummyAgent.customCharacterData.hairColorName, "Hair");
@@ -1954,7 +1954,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (!flag6)
 			{
-				this.dummyAgent.NetworkagentName = mySlotAgentType;
+				this.dummyAgent.agentName = mySlotAgentType;
 			}
 			this.dummyAgent.SetupAgentStats(string.Empty);
 			gameObject2.transform.Find("Body").gameObject.SetActive(true);
@@ -2443,7 +2443,7 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = string.Empty;
 			}
-			else if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.objectMultExtraVars.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "UpperCruster")
+			else if ((this.gc.challenges.Contains("SuperSpecialCharacters") && this.dummyAgent.oma.superSpecialAbility) || this.dummyAgent.agentName == "Cop2" || this.dummyAgent.agentName == "UpperCruster")
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=magenta>" + this.gc.nameDB.GetName("SuperSpecialAbility", "Interface") + "</color>";
 				string text22 = this.dummyAgent.agentName;
@@ -3299,7 +3299,7 @@ public class CharacterSelect : MonoBehaviour
 			}
 			if (this.gc.playerAgent.playerColor == 1)
 			{
-				this.gc.playerAgent.objectMultExtra.NetworknotReadyToEnterLevel = false;
+				this.gc.playerAgent.oma.notReadyToEnterLevel = false;
 			}
 			if (this.selectedInvSlot[0].slotNumber >= 32)
 			{
@@ -3725,10 +3725,14 @@ public class CharacterSelect : MonoBehaviour
 				Vector3 localPosition12 = this.instructionText2[playerNum].rectTransform.localPosition;
 				Vector3 localPosition13 = this.instructionText3[playerNum].rectTransform.localPosition;
 				Vector3 localPosition14 = this.instructionText4[playerNum].rectTransform.localPosition;
-				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(172f, 57.25f, localPosition11.z);
-				this.instructionText2[playerNum].rectTransform.localPosition = new Vector3(172f, localPosition12.y, localPosition12.z);
-				this.instructionText3[playerNum].rectTransform.localPosition = new Vector3(172f, localPosition13.y, localPosition13.z);
-				this.instructionText4[playerNum].rectTransform.localPosition = new Vector3(172f, localPosition14.y, localPosition14.z);
+				this.instructionText1[playerNum].rectTransform.localPosition = new Vector3(143.7f, 57.25f, localPosition11.z);
+				this.instructionText2[playerNum].rectTransform.localPosition = new Vector3(143.7f, localPosition12.y, localPosition12.z);
+				this.instructionText3[playerNum].rectTransform.localPosition = new Vector3(143.7f, localPosition13.y, localPosition13.z);
+				this.instructionText4[playerNum].rectTransform.localPosition = new Vector3(143.7f, localPosition14.y, localPosition14.z);
+				this.instructionText1[playerNum].rectTransform.sizeDelta = new Vector2(623.9f, 71f);
+				this.instructionText2[playerNum].rectTransform.sizeDelta = new Vector2(623.9f, 71f);
+				this.instructionText3[playerNum].rectTransform.sizeDelta = new Vector2(623.9f, 71f);
+				this.instructionText4[playerNum].rectTransform.sizeDelta = new Vector2(623.9f, 71f);
 				this.instructionTextImage1[playerNum].sprite = this.gc.playerControl.buttonA;
 				if (this.gc.switchVersion)
 				{
@@ -3968,6 +3972,7 @@ public class CharacterSelect : MonoBehaviour
 			else
 			{
 				bool flag4 = false;
+				global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 				do
 				{
 					int num3 = global::UnityEngine.Random.Range(0, 48);
@@ -4078,6 +4083,7 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					bool flag7 = false;
+					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					do
 					{
 						int num6 = global::UnityEngine.Random.Range(0, 48);
@@ -4189,6 +4195,7 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					bool flag10 = false;
+					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					do
 					{
 						int num9 = global::UnityEngine.Random.Range(0, 48);
@@ -4300,6 +4307,7 @@ public class CharacterSelect : MonoBehaviour
 				else
 				{
 					bool flag13 = false;
+					global::UnityEngine.Random.InitState((int)(Time.timeSinceLevelLoad * 1000f));
 					do
 					{
 						int num12 = global::UnityEngine.Random.Range(0, 48);

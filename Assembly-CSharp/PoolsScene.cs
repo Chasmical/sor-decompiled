@@ -935,10 +935,10 @@ public class PoolsScene : MonoBehaviour
 			myObjectReal.objectSprite.RevertAllVars();
 		}
 		myObjectReal.RevertAllVars();
-		if (myObjectReal.networkVisibility != null)
+		if (myObjectReal.objectMultObject != null)
 		{
-			myObjectReal.networkVisibility.playersObserving.Clear();
-			myObjectReal.networkVisibility.networkIdentity.RebuildObservers(true);
+			myObjectReal.objectMultObject.playersObserving.Clear();
+			myObjectReal.objectMultObject.networkIdentity.RebuildObservers(true);
 		}
 		if (!this.gc.levelTransitioning)
 		{
@@ -1010,7 +1010,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject.transform.position = spawnPosition;
 					gameObject.SetActive(true);
 					Agent agent = this.objectAgentList[this.objectAgentIterator];
-					agent.NetworkagentName = agentName;
+					agent.agentName = agentName;
 					agent.recyclingAgent = true;
 					agent.RecycleAwake();
 				}
@@ -1048,7 +1048,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject2.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 					gameObject2.SetActive(true);
 					Agent agent2 = this.agentLocalList[this.agentLocalIterator];
-					agent2.NetworkagentName = agentName;
+					agent2.agentName = agentName;
 					agent2.recyclingAgent = true;
 					agent2.RecycleAwake();
 				}
@@ -1093,7 +1093,7 @@ public class PoolsScene : MonoBehaviour
 					gameObject3.transform.eulerAngles = new Vector3(0f, 0f, 270f);
 					gameObject3.SetActive(true);
 					Agent agent4 = this.agentList[this.agentIterator];
-					agent4.NetworkagentName = agentName;
+					agent4.agentName = agentName;
 					agent4.recyclingAgent = true;
 					agent4.RecycleAwake();
 				}
@@ -1334,7 +1334,7 @@ public class PoolsScene : MonoBehaviour
 			if (myAgent.fellInHole)
 			{
 				myAgent.SetOverHole(false);
-				myAgent.NetworkfellInHole = false;
+				myAgent.fellInHole = false;
 				myAgent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 			}
 			if (myAgent.lightReal != null)
@@ -1348,6 +1348,17 @@ public class PoolsScene : MonoBehaviour
 			myAgent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			myAgent.agentSpriteTransform.gameObject.SetActive(true);
 			myAgent.agentHitboxScript.shadowGO.SetActive(true);
+			ParticleEffect componentInChildren = myAgent.tr.GetComponentInChildren<ParticleEffect>();
+			if (componentInChildren != null)
+			{
+				try
+				{
+					componentInChildren.gameObject.Recycle();
+				}
+				catch
+				{
+				}
+			}
 			if (!this.gc.levelTransitioning)
 			{
 				myAgent.tr.position = new Vector3(-100f, -100f, myAgent.tr.position.z);
@@ -1357,6 +1368,8 @@ public class PoolsScene : MonoBehaviour
 			myAgent.StopAllCoroutines();
 			myAgent.agentHitboxScript.hasSetup = false;
 			myAgent.agentHitboxScript.SetupBodyStrings();
+			myAgent.objectMultAgent.playersObserving.Clear();
+			myAgent.objectMultAgent.networkIdentity.RebuildObservers(true);
 			if (!this.gc.levelTransitioning)
 			{
 				for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)

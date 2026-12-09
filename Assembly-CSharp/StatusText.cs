@@ -58,7 +58,10 @@ public class StatusText : MonoBehaviour
 		{
 			this.gc.SetFont(this.myText);
 		}
-		this.animator.enabled = false;
+		if (!this.fakeActive)
+		{
+			this.animator.enabled = false;
+		}
 	}
 
 	public void DestroyMe()

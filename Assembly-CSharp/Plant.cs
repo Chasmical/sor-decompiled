@@ -1,14 +1,13 @@
 ﻿using System;
-using UnityEngine.Networking;
 
 public class Plant : ObjectReal
 {
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
-		base.NetworknoLight = true;
-		base.Networkinteractable = false;
-		base.NetworkdamageThreshold = 5;
+		base.noLight = true;
+		base.interactable = false;
+		base.damageThreshold = 5;
 		this.pickUppable = true;
 		this.customShadow = true;
 	}
@@ -33,25 +32,9 @@ public class Plant : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

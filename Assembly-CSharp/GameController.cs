@@ -96,6 +96,8 @@ public class GameController : MonoBehaviour
 
 	public bool testMe;
 
+	public bool testMe2;
+
 	public int __________________;
 
 	public string levelType;
@@ -169,6 +171,8 @@ public class GameController : MonoBehaviour
 	public PS4Functions ps4FunctionsPrefab;
 
 	public Movie moviePrefab;
+
+	public ControlMapper controlMapper;
 
 	public LanguageData controlMapperEnglish;
 
@@ -1945,6 +1949,7 @@ public class GameController : MonoBehaviour
 			if (!this.multiplayerMode && (this.sessionDataBig.startedGame || this.debugMode))
 			{
 				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.spawnerMain.agentPrefab, new Vector3(7f, 1f, 0f), Quaternion.Euler(0f, 0f, 270f));
+				gameObject.GetComponent<Agent>().agentName = "Playerr";
 				this.CreateMultPlayerAgent(gameObject, 1);
 			}
 		}
@@ -1983,8 +1988,7 @@ public class GameController : MonoBehaviour
 			component.isPlayer = playerNum;
 			if (!component.GetComponent<NetworkVisibilityPlayer>())
 			{
-				NetworkVisibilityPlayer networkVisibilityPlayer = component.gameObject.AddComponent<NetworkVisibilityPlayer>();
-				component.networkVisibilityPlayer = networkVisibilityPlayer;
+				component.updateNetworkVisibilityPlayer = true;
 			}
 		}
 		else

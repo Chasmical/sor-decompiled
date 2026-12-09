@@ -36,6 +36,8 @@ public class Ending : MonoBehaviour
 
 	public bool startedEndingMusic;
 
+	public bool badEnding;
+
 	public List<Agent> crowdAgents = new List<Agent>();
 
 	public List<Agent> crowdAgentsListening = new List<Agent>();
@@ -153,7 +155,7 @@ public class Ending : MonoBehaviour
 			{
 				if (this.gc.playerAgentList[k] != this.winnerAgent)
 				{
-					this.gc.playerAgentList[k].networkVisibilityPlayer.agent = this.winnerAgent;
+					this.gc.playerAgentList[k].objectMultAgent.netAgent = this.winnerAgent;
 				}
 			}
 			for (int l = 0; l < this.gc.objectRealList.Count; l++)
@@ -333,7 +335,7 @@ public class Ending : MonoBehaviour
 					agent.SetTraversable("AttackFlee");
 					agent.dontWalkGang = false;
 					agent.StartCoroutine(this.WalkToPodium(agent));
-					agent.objectMultExtraVars.NetworkendingCrowdAgent = 1;
+					agent.oma.endingCrowdAgent = 1;
 				}
 			}
 		}
@@ -367,7 +369,7 @@ public class Ending : MonoBehaviour
 			yield return new WaitForSeconds(3f);
 			for (int l = 0; l < this.gc.agentList.Count; l++)
 			{
-				if (this.gc.agentList[l].objectMultExtraVars.endingCrowdAgent > 0)
+				if (this.gc.agentList[l].oma.endingCrowdAgent > 0)
 				{
 					this.crowdAgents.Add(this.gc.agentList[l]);
 				}
@@ -379,7 +381,7 @@ public class Ending : MonoBehaviour
 					this.crowdAgentsListening.Clear();
 					for (int m = 0; m < this.gc.agentList.Count; m++)
 					{
-						if (this.gc.agentList[m].objectMultExtraVars.endingCrowdAgent == 2)
+						if (this.gc.agentList[m].oma.endingCrowdAgent == 2)
 						{
 							this.crowdAgentsListening.Add(this.gc.agentList[m]);
 						}
@@ -397,12 +399,12 @@ public class Ending : MonoBehaviour
 			bool changedName = false;
 			if (this.winnerAgent.agentName == "Cop2")
 			{
-				this.winnerAgent.NetworkagentName = "Cop";
+				this.winnerAgent.agentName = "Cop";
 				changedName = true;
 			}
 			else if (this.winnerAgent.agentName == "UpperCruster")
 			{
-				this.winnerAgent.NetworkagentName = "Hobo";
+				this.winnerAgent.agentName = "Hobo";
 				changedName = true;
 			}
 			string agentName = this.winnerAgent.agentName;
@@ -890,18 +892,19 @@ public class Ending : MonoBehaviour
 			{
 				if (this.winnerAgent.agentName == "Cop")
 				{
-					this.winnerAgent.NetworkagentName = "Cop2";
+					this.winnerAgent.agentName = "Cop2";
 				}
 				else if (this.winnerAgent.agentName == "Hobo")
 				{
-					this.winnerAgent.NetworkagentName = "UpperCruster";
+					this.winnerAgent.agentName = "UpperCruster";
 				}
 			}
 		}
 		this.gc.mainGUI.ShowDialogueBox();
-		if (this.winnerAgent.objectMultExtraVars.mayorTurnover != string.Empty && this.winnerAgent.objectMultExtraVars.mayorTurnover != null)
+		string myTurnover = this.winnerAgent.oma.convertIntToMayorTurnover(this.winnerAgent.oma.mayorTurnover);
+		if (myTurnover != string.Empty && myTurnover != null)
 		{
-			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Ending" + this.winnerAgent.objectMultExtraVars.mayorTurnover, "Dialogue")));
+			this.dialogueBoxCoroutine = base.StartCoroutine(this.gc.dialogueBox.ShowText(this.tutorialAgent, this.gc.nameDB.GetName("Ending" + myTurnover, "Dialogue")));
 			while (!this.gc.dialogueBox.finished)
 			{
 				yield return null;
@@ -1117,7 +1120,7 @@ public class Ending : MonoBehaviour
 			this.crowdAgentsListening.Clear();
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
-				if (this.gc.agentList[i].objectMultExtraVars.endingCrowdAgent == 2)
+				if (this.gc.agentList[i].oma.endingCrowdAgent == 2)
 				{
 					this.crowdAgentsListening.Add(this.gc.agentList[i]);
 				}
@@ -1209,16 +1212,16 @@ public class Ending : MonoBehaviour
 					{
 						if (this.crowdAgents[i].walking && this.crowdAgents[i].dancing)
 						{
-							this.crowdAgents[i].Networkdancing = false;
+							this.crowdAgents[i].dancing = false;
 						}
 						else if (!this.crowdAgents[i].walking && !this.crowdAgents[i].dancing)
 						{
-							this.crowdAgents[i].Networkdancing = true;
+							this.crowdAgents[i].dancing = true;
 						}
 					}
 					else if (this.crowdAgents[i].dancing)
 					{
-						this.crowdAgents[i].Networkdancing = false;
+						this.crowdAgents[i].dancing = false;
 					}
 				}
 			}
@@ -1226,22 +1229,22 @@ public class Ending : MonoBehaviour
 			{
 				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{
-					if (this.gc.agentList[j].objectMultExtraVars.endingCrowdAgent > 0)
+					if (this.gc.agentList[j].oma.endingCrowdAgent > 0)
 					{
 						if (this.readyForDancing)
 						{
 							if (this.gc.agentList[j].walking && this.gc.agentList[j].dancing)
 							{
-								this.gc.agentList[j].Networkdancing = false;
+								this.gc.agentList[j].dancing = false;
 							}
 							else if (!this.gc.agentList[j].walking && !this.gc.agentList[j].dancing)
 							{
-								this.gc.agentList[j].Networkdancing = true;
+								this.gc.agentList[j].dancing = true;
 							}
 						}
 						else if (this.gc.agentList[j].dancing)
 						{
-							this.gc.agentList[j].Networkdancing = false;
+							this.gc.agentList[j].dancing = false;
 						}
 					}
 				}
@@ -1284,7 +1287,7 @@ public class Ending : MonoBehaviour
 			yield return null;
 		}
 		this.crowdAgentsListening.Add(myWalkingAgent);
-		myWalkingAgent.objectMultExtraVars.NetworkendingCrowdAgent = 2;
+		myWalkingAgent.oma.endingCrowdAgent = 2;
 		yield break;
 	}
 
@@ -1331,6 +1334,7 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgent4.stopTime = true;
 			}
 		}
+		this.badEnding = true;
 		this.endingCoroutine = base.StartCoroutine(this.EndingCinematicStart(myWinnerAgent));
 		this.endingCoroutine2 = base.StartCoroutine(this.EndingCinematic2(myWinnerAgent));
 	}
@@ -1427,21 +1431,21 @@ public class Ending : MonoBehaviour
 		else
 		{
 			string text = myTurnover;
-			string mayorTurnover = this.gc.playerAgentList[0].objectMultExtraVars.mayorTurnover;
+			string text2 = this.gc.playerAgentList[0].oma.convertIntToMayorTurnover(this.gc.playerAgentList[0].oma.mayorTurnover);
 			if (myTurnover == "Dead" || myTurnover == "KnockedOut")
 			{
-				if (mayorTurnover == "StoleHat" || mayorTurnover == "WonElection" || mayorTurnover == "ThreatenedMayor" || mayorTurnover == "BoughtHat" || mayorTurnover == "Zombified" || mayorTurnover == "AskedForHat" || mayorTurnover == "PlayedEvidence")
+				if (text2 == "StoleHat" || text2 == "WonElection" || text2 == "ThreatenedMayor" || text2 == "BoughtHat" || text2 == "Zombified" || text2 == "AskedForHat" || text2 == "PlayedEvidence")
 				{
-					text = mayorTurnover;
+					text = text2;
 				}
 			}
-			else if (myTurnover == "Zombified" && (mayorTurnover == "StoleHat" || mayorTurnover == "WonElection" || mayorTurnover == "ThreatenedMayor" || mayorTurnover == "BoughtHat" || mayorTurnover == "AskedForHat" || mayorTurnover == "PlayedEvidence"))
+			else if (myTurnover == "Zombified" && (text2 == "StoleHat" || text2 == "WonElection" || text2 == "ThreatenedMayor" || text2 == "BoughtHat" || text2 == "AskedForHat" || text2 == "PlayedEvidence"))
 			{
-				text = mayorTurnover;
+				text = text2;
 			}
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				this.gc.playerAgentList[i].objectMultExtraVars.NetworkmayorTurnover = text;
+				this.gc.playerAgentList[i].oma.mayorTurnover = this.gc.playerAgentList[i].oma.convertMayorTurnoverToInt(text);
 			}
 		}
 	}

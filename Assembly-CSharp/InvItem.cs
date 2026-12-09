@@ -1212,6 +1212,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
+			this.hasCharges = true;
 			this.stackable = true;
 			this.initCount = 10;
 			this.rewardCount = 10;
@@ -1359,6 +1360,7 @@ public class InvItem : IComparable<InvItem>
 			this.shadowOffset = 0;
 			this.cantBeCloned = true;
 			this.notInLoadoutMachine = true;
+			this.hasCharges = true;
 			this.stackable = true;
 			this.initCount = 10;
 			this.rewardCount = 10;
@@ -1402,6 +1404,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.notInLoadoutMachine = true;
+			this.hasCharges = true;
 			this.stackable = true;
 			this.initCount = 10;
 			this.rewardCount = 10;

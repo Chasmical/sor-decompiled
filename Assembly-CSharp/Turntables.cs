@@ -1,32 +1,48 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Turntables : ObjectReal
 {
-	[SyncVar]
-	public bool clubMusicPlaying;
-
-	[SyncVar]
-	public bool playedEvidence;
-
 	private List<Agent> agentsSpun = new List<Agent>();
 
 	public bool badMusicPlaying;
 
 	public Danger badMusicDanger;
 
+	public bool clubMusicPlaying
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public bool playedEvidence
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
 	public void SetVars()
 	{
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.shiftTowardWalls = true;
-		base.Networkinteractable = true;
-		base.Networkhackable = true;
+		base.interactable = true;
+		base.hackable = true;
 		this.pickUppable = true;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
@@ -41,8 +57,8 @@ public class Turntables : ObjectReal
 	{
 		base.RevertAllVars();
 		this.agentsSpun = new List<Agent>();
-		this.NetworkclubMusicPlaying = true;
-		this.NetworkplayedEvidence = false;
+		this.clubMusicPlaying = true;
+		this.playedEvidence = false;
 		this.badMusicPlaying = false;
 		this.badMusicDanger = null;
 	}
@@ -75,9 +91,9 @@ public class Turntables : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.functional && this.startingChunkRealDescription == "MayorHouse")
+		if (base.functional && base.startingChunkRealDescription == "MayorHouse")
 		{
-			base.Networkhackable = false;
+			base.hackable = false;
 		}
 		yield break;
 	}
@@ -109,9 +125,9 @@ public class Turntables : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 		}
 	}
 
@@ -120,7 +136,7 @@ public class Turntables : ObjectReal
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.agentName == "Musician" && agent.startingChunk == this.startingChunk)
+			if (agent.agentName == "Musician" && agent.startingChunk == base.startingChunk)
 			{
 				return agent;
 			}
@@ -149,7 +165,7 @@ public class Turntables : ObjectReal
 		{
 			this.buttons.Add("PlayBadMusic");
 			this.buttons.Add("PlayBadMusic2");
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -167,7 +183,7 @@ public class Turntables : ObjectReal
 				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
-			if (this.startingChunkRealDescription != "MayorHouse")
+			if (base.startingChunkRealDescription != "MayorHouse")
 			{
 				if (this.agentsSpun.Contains(this.interactingAgent))
 				{
@@ -283,7 +299,7 @@ public class Turntables : ObjectReal
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (agent.startingChunk == this.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0)
+					if (agent.startingChunk == base.startingChunk && agent.ownerID == 0 && agent.isPlayer == 0)
 					{
 						relStatus relCode = agent.relationships.GetRelCode(this.interactingAgent);
 						if (relCode != relStatus.Hostile && relCode != relStatus.Annoyed)
@@ -350,7 +366,7 @@ public class Turntables : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.startingChunk == this.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
+				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
 				{
 					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 					agent2.SayDialogue("HateMusic_" + num, true);
@@ -413,7 +429,7 @@ public class Turntables : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.startingChunk == this.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
+				if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && agent2.prisoner == 0 && agent2.isPlayer == 0)
 				{
 					int num = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 					agent2.SayDialogue("ReallyHateMusic_" + num, true);
@@ -451,7 +467,7 @@ public class Turntables : ObjectReal
 			this.badMusicDanger.curPosition = this.badMusicDanger.tr.position;
 		}
 		yield return new WaitForSeconds(15f);
-		if (this.functional && !this.destroyed)
+		if (base.functional && !base.destroyed)
 		{
 			if (this.stateIndicator != null)
 			{
@@ -475,12 +491,12 @@ public class Turntables : ObjectReal
 		}
 		else if (this.gc.serverPlayer)
 		{
-			this.NetworkplayedEvidence = true;
+			this.playedEvidence = true;
 			base.StartCoroutine(this.PlayMayorEvidence2());
 		}
 		else
 		{
-			this.NetworkplayedEvidence = true;
+			this.playedEvidence = true;
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
 		}
 	}
@@ -494,7 +510,7 @@ public class Turntables : ObjectReal
 			if (this.gc.objectRealList[i].objectName == "Speaker")
 			{
 				Speaker speaker = (Speaker)this.gc.objectRealList[i];
-				if (speaker.startingChunk == this.startingChunk && speaker.functional && !speaker.destroyed)
+				if (speaker.startingChunk == base.startingChunk && speaker.functional && !speaker.destroyed)
 				{
 					speaker.TurnOffMusicNotes();
 					speaker.Say(myMayorEvidence);
@@ -515,7 +531,7 @@ public class Turntables : ObjectReal
 		for (int k = 0; k < this.gc.agentList.Count; k++)
 		{
 			Agent agent = this.gc.agentList[k];
-			if (agent.startingChunk == this.startingChunk && agent.prisoner == 0 && agent.isPlayer == 0)
+			if (agent.startingChunk == base.startingChunk && agent.prisoner == 0 && agent.isPlayer == 0)
 			{
 				if (agent.isMayor)
 				{
@@ -549,7 +565,7 @@ public class Turntables : ObjectReal
 						agent.SetDefaultGoal("Investigate");
 						agent.investigation = 9;
 						agent.modVigilant = 0;
-						agent.objectMult.NetworkmodProtectsProperty = 0;
+						agent.oma.modProtectsProperty = 0;
 						agent.SetFollowing(null);
 						agent.angryAtMayor = true;
 					}
@@ -577,7 +593,7 @@ public class Turntables : ObjectReal
 			if (this.gc.objectRealList[num].objectName == "Speaker")
 			{
 				Speaker speaker2 = (Speaker)this.gc.objectRealList[num];
-				if (speaker2.startingChunk == this.startingChunk && speaker2.functional && !speaker2.destroyed)
+				if (speaker2.startingChunk == base.startingChunk && speaker2.functional && !speaker2.destroyed)
 				{
 					speaker2.SpeakerPlay();
 				}
@@ -596,7 +612,7 @@ public class Turntables : ObjectReal
 			if (this.gc.objectRealList[i].objectName == "Speaker")
 			{
 				Speaker speaker = (Speaker)this.gc.objectRealList[i];
-				if (speaker.startingChunk == this.startingChunk && speaker.functional && !speaker.destroyed)
+				if (speaker.startingChunk == base.startingChunk && speaker.functional && !speaker.destroyed)
 				{
 					return true;
 				}
@@ -608,7 +624,7 @@ public class Turntables : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -627,7 +643,7 @@ public class Turntables : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.startingChunk == this.startingChunk && !objectReal.destroyed && !objectReal.destroying && objectReal.objectRealRealName == "Speaker")
+				if (objectReal.startingChunk == base.startingChunk && !objectReal.destroyed && !objectReal.destroying && objectReal.objectRealRealName == "Speaker")
 				{
 					objectReal.MakeNonFunctional(null);
 				}
@@ -635,7 +651,7 @@ public class Turntables : ObjectReal
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
 				Agent agent = this.gc.agentList[j];
-				if (agent.defaultGoalCode == goalType.Dance && agent.startingChunk == this.startingChunk)
+				if (agent.defaultGoalCode == goalType.Dance && agent.startingChunk == base.startingChunk)
 				{
 					agent.SetDefaultGoal("WanderFar");
 				}
@@ -646,91 +662,6 @@ public class Turntables : ObjectReal
 				this.gc.audioHandler.Stop(this, "BadMusic1");
 				this.gc.audioHandler.Stop(this, "BadMusic2");
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkclubMusicPlaying
-	{
-		get
-		{
-			return this.clubMusicPlaying;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.clubMusicPlaying, 1048576U);
-		}
-	}
-
-	public bool NetworkplayedEvidence
-	{
-		get
-		{
-			return this.playedEvidence;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.playedEvidence, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.clubMusicPlaying);
-			writer.Write(this.playedEvidence);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.clubMusicPlaying);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.playedEvidence);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.clubMusicPlaying = reader.ReadBoolean();
-			this.playedEvidence = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.clubMusicPlaying = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.playedEvidence = reader.ReadBoolean();
 		}
 	}
 }

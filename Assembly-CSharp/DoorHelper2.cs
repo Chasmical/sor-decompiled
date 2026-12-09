@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class DoorHelper2 : ObjectReal
 {
@@ -17,7 +16,7 @@ public class DoorHelper2 : ObjectReal
 	public void SetVars()
 	{
 		this.notRealObject = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
@@ -80,7 +79,7 @@ public class DoorHelper2 : ObjectReal
 				Vector3 vector = new Vector3(component.tr.position.x + num, component.tr.position.y + num3, component.tr.position.z);
 				Vector3 vector2 = new Vector3(this.tr.position.x + num, this.tr.position.y + num2, this.tr.position.z);
 				TileData tileData = this.gc.tileInfo.GetTileData(vector);
-				if ((tileData.owner != this.owner || this.door.wasLocked) && this.gc.serverPlayer)
+				if ((tileData.owner != base.owner || this.door.wasLocked) && this.gc.serverPlayer)
 				{
 					this.gc.spawnerMain.SpawnNoise(vector2, 0.2f, null, null, component);
 				}
@@ -143,21 +142,5 @@ public class DoorHelper2 : ObjectReal
 				this.hasTryToCloseDoorAgent = false;
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

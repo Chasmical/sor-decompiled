@@ -805,7 +805,7 @@ public class SaveGame : MonoBehaviour
 						}
 						else
 						{
-							saveGameData.gameCode = this.gc.playerAgent.objectMultExtraVars.gameCode;
+							saveGameData.gameCode = this.gc.playerAgent.oma.gameCode;
 						}
 					}
 					catch
@@ -1672,7 +1672,7 @@ public class SaveGame : MonoBehaviour
 		int loadedPlayerColor = this.gc.loadedPlayerColor;
 		this.gc.loadedClientData = true;
 		bool flag = true;
-		if (saveGameData.gameCode != this.gc.playerAgent.objectMultExtraVars.gameCode || saveGameData.agentName[loadedPlayerColor] == string.Empty || saveGameData.agentName[loadedPlayerColor] == null || saveGameData.agentOriginalName[loadedPlayerColor] == string.Empty || saveGameData.agentOriginalName[loadedPlayerColor] == null)
+		if (saveGameData.gameCode != this.gc.playerAgent.oma.gameCode || saveGameData.agentName[loadedPlayerColor] == string.Empty || saveGameData.agentName[loadedPlayerColor] == null || saveGameData.agentOriginalName[loadedPlayerColor] == string.Empty || saveGameData.agentOriginalName[loadedPlayerColor] == null)
 		{
 			this.gc.clientRestoringCharacter = false;
 			this.gc.clientRestoringCharacterFail = true;

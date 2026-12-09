@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class PowerBox : ObjectReal
 {
@@ -20,9 +19,9 @@ public class PowerBox : ObjectReal
 
 	public void SetVars()
 	{
-		base.Networkinteractable = true;
-		base.Networkhackable = true;
-		base.NetworkdamageThreshold = 30;
+		base.interactable = true;
+		base.hackable = true;
+		base.damageThreshold = 30;
 		this.customShadow = true;
 		this.electronic = true;
 		this.animates = true;
@@ -69,7 +68,7 @@ public class PowerBox : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.functional)
+		if (base.functional)
 		{
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
@@ -81,7 +80,15 @@ public class PowerBox : ObjectReal
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			base.ShowObjectButtons();
+			if (this.interactingAgent.statusEffects.hasTrait("NoTechSkill"))
+			{
+				this.interactingAgent.SayDialogue("CantUseTech");
+				base.StopInteraction();
+			}
+			else
+			{
+				base.ShowObjectButtons();
+			}
 		}
 	}
 
@@ -97,7 +104,7 @@ public class PowerBox : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
 			this.ShutDown();
 		}
@@ -109,7 +116,7 @@ public class PowerBox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("HackPowerBox");
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -175,9 +182,9 @@ public class PowerBox : ObjectReal
 
 	public void ShutDown()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 			this.gc.audioHandler.Play(this, "SecurityShutdown");
 			this.gc.audioHandler.StopSoundsOnDeath(this);
@@ -251,7 +258,7 @@ public class PowerBox : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -275,7 +282,7 @@ public class PowerBox : ObjectReal
 					base.ChangeSpriteByID(this.animateSpriteID2);
 					this.animationFrame = 1;
 				}
-				else if (this.functional)
+				else if (base.functional)
 				{
 					base.ChangeSpriteByID(this.animateSpriteID);
 					this.animationFrame = 0;
@@ -296,21 +303,5 @@ public class PowerBox : ObjectReal
 				this.DestroyMe(this.savedDamagerObject);
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

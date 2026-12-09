@@ -1,15 +1,10 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Pipe : ObjectReal
 {
-	[SyncVar]
-	public int state;
-
 	public float timeSinceLastBullet;
 
 	public float timeSinceLastPipeFire;
@@ -28,17 +23,29 @@ public class Pipe : ObjectReal
 
 	private int stepCount;
 
+	public int state
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 50;
+		base.damageThreshold = 50;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.hazardType = "NoFlee";
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.noInterest = true;
 		this.attachedToWall = true;
 		this.agentsCanMove = true;
@@ -49,7 +56,7 @@ public class Pipe : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkstate = 0;
+		this.state = 0;
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastPipeFire = 0f;
 		this.timeSinceLastPathChange = 0f;
@@ -84,7 +91,7 @@ public class Pipe : ObjectReal
 		base.Start();
 		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
-			base.NetworkobjectName = "Pipe";
+			base.objectName = "Pipe";
 			base.RemoveMe();
 			return;
 		}
@@ -99,7 +106,7 @@ public class Pipe : ObjectReal
 		}
 		this.originalPosition = this.tr.position;
 		float myDir = 0f;
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -136,19 +143,19 @@ public class Pipe : ObjectReal
 		{
 			this.stepCount++;
 			Vector2 zero = Vector2.zero;
-			if (this.direction == "E")
+			if (base.direction == "E")
 			{
 				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
-			else if (this.direction == "S")
+			else if (base.direction == "S")
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
@@ -173,19 +180,19 @@ public class Pipe : ObjectReal
 		{
 			num++;
 			Vector2 zero = Vector2.zero;
-			if (this.direction == "E")
+			if (base.direction == "E")
 			{
 				zero = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				zero = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num * 0.64f + 0.08f);
 			}
-			else if (this.direction == "S")
+			else if (base.direction == "S")
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num * 0.64f);
 			}
@@ -202,19 +209,19 @@ public class Pipe : ObjectReal
 		{
 			float num2 = 5f;
 			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num2);
-			if (this.direction == "S")
+			if (base.direction == "S")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num2 / 2f);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num2 / 2f);
 			}
-			else if (this.direction == "E")
+			else if (base.direction == "E")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num2 / 2f, this.tr.position.y);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num2, this.tr.position.y);
 			}
@@ -226,22 +233,22 @@ public class Pipe : ObjectReal
 			Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
 			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
 			this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
-			if (this.direction == "N")
+			if (base.direction == "N")
 			{
 				danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
 				danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.16f);
 			}
-			else if (this.direction == "S")
+			else if (base.direction == "S")
 			{
 				danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.64f);
 				danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.32f);
 			}
-			else if (this.direction == "E")
+			else if (base.direction == "E")
 			{
 				danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 				danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 				danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
@@ -278,12 +285,12 @@ public class Pipe : ObjectReal
 	public void BecomeMovingObject()
 	{
 		this.movingObject = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.go.isStatic = false;
 		this.objectCollider.isTrigger = true;
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -406,7 +413,7 @@ public class Pipe : ObjectReal
 		base.DamagedObject(damagerObject, damageAmount);
 		if (damageAmount >= 5f && this.state == 0)
 		{
-			this.Networkstate = 1;
+			this.state = 1;
 			base.SetObjectSprite("PipeBroken");
 			this.gc.audioHandler.Play(this, "ObjectDestroy");
 			if (this.gc.serverPlayer)
@@ -427,7 +434,7 @@ public class Pipe : ObjectReal
 	private IEnumerator SetupBrokenPipe()
 	{
 		yield return null;
-		base.NetworkdamageAccumulates = false;
+		base.damageAccumulates = false;
 		yield break;
 	}
 
@@ -474,8 +481,8 @@ public class Pipe : ObjectReal
 		{
 			return false;
 		}
-		base.SetMustStopAgentHelperPos(myAgent, this.direction);
-		if (this.direction == "N" || this.direction == "S")
+		base.SetMustStopAgentHelperPos(myAgent, base.direction);
+		if (base.direction == "N" || base.direction == "S")
 		{
 			if (myAgent.agentHelperTr.position.x > this.tr.position.x && myAgent.tr.position.x < this.tr.position.x && this.tr.position.x - myAgent.tr.position.x > 0.96f)
 			{
@@ -506,7 +513,7 @@ public class Pipe : ObjectReal
 		this.timeSinceLastPathChange = 0f;
 		if (this.gc.serverPlayer)
 		{
-			this.Networkstate = 1;
+			this.state = 1;
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -527,7 +534,7 @@ public class Pipe : ObjectReal
 
 	public void ToggleFunctional()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
 		}
@@ -540,9 +547,9 @@ public class Pipe : ObjectReal
 	public override void MakeFunctional()
 	{
 		base.MakeFunctional();
-		if (!this.functional)
+		if (!base.functional)
 		{
-			base.Networkfunctional = true;
+			base.functional = true;
 			this.SwitchOn();
 		}
 	}
@@ -550,9 +557,9 @@ public class Pipe : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.SwitchOff();
 		}
 	}
@@ -592,7 +599,7 @@ public class Pipe : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (!this.destroyed && !this.destroying && this.functional && this.state == 1)
+		if (!base.destroyed && !this.destroying && base.functional && this.state == 1)
 		{
 			this.timeSinceLastBullet -= Time.deltaTime;
 			this.timeSinceLastPathChange -= Time.deltaTime;
@@ -601,7 +608,7 @@ public class Pipe : ObjectReal
 				this.timeSinceLastBullet = 0.05f;
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fire, this);
 				float num = 0f;
-				string direction = this.direction;
+				string direction = base.direction;
 				if (direction != null)
 				{
 					if (!(direction == "N"))
@@ -638,63 +645,6 @@ public class Pipe : ObjectReal
 			{
 				this.timeSinceLastPathChange = 0.2f;
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int Networkstate
-	{
-		get
-		{
-			return this.state;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.state, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.state);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.state);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

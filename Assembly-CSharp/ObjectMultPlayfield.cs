@@ -1,36 +1,42 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Smooth;
 using UnityEngine;
 using UnityEngine.Networking;
 
-[NetworkSettings(channel = 4, sendInterval = 0.1f)]
+[NetworkSettings(channel = 0, sendInterval = 0.1f)]
 public class ObjectMultPlayfield : NetworkBehaviour
 {
-	[SyncVar]
-	public int questNum = -1;
+	public GameController gc;
 
-	private GameController gc;
+	public GameResources gr;
 
-	private PlayfieldObject playfieldObject;
+	public PlayfieldObject playfieldObject;
 
-	private ObjectReal objectReal;
+	public ObjectReal objectReal;
 
-	private Agent agent;
+	public Agent agent;
 
-	private ObjectMult objectMult;
+	public ObjectMult objectMult;
 
-	private ObjectMultObject objectMultObject;
+	public ObjectMultObject objectMultObject;
 
-	private ObjectMultItem objectMultItem;
+	public ObjectMultItem objectMultItem;
 
-	private ObjectMultExtra objectMultExtra;
+	public ObjectMultExtra objectMultExtra;
 
-	private ObjectMultUnreliable objectMultUnreliable;
+	public ObjectMultExtraVars objectMultExtraVars;
 
-	private Item item;
+	public ObjectMultUnreliable objectMultUnreliable;
+
+	public Item item;
+
+	public ObjectMultAgent oma;
+
+	public ObjectMultObject ora;
+
+	public NetworkIdentity networkIdentity;
 
 	public bool usingNetworkTransform;
 
@@ -53,6 +59,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	public bool clientHasControl;
 
 	private Agent clientWithControl;
+
+	public List<NetworkConnection> playersObserving = new List<NetworkConnection>();
+
+	public bool isPlayer;
 
 	private static int kRpcRpcDestroy;
 
@@ -98,9 +108,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	private static int kCmdCmdStopCombat;
 
-	private void Awake()
+	protected virtual void Awake()
 	{
 		this.gc = GameController.gameController;
+		this.gr = this.gc.gameResources;
 		this.playfieldObject = base.GetComponent<PlayfieldObject>();
 		this.objectReal = this.playfieldObject.playfieldObjectReal;
 		this.agent = this.playfieldObject.playfieldObjectAgent;
@@ -109,12 +120,20 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.objectMultObject = this.playfieldObject.objectMultObject;
 		this.objectMultItem = this.playfieldObject.objectMultItem;
 		this.objectMultExtra = this.playfieldObject.objectMultExtra;
+		this.objectMultExtraVars = base.GetComponent<ObjectMultExtraVars>();
 		this.objectMultUnreliable = this.playfieldObject.objectMultUnreliable;
+		this.oma = base.GetComponent<ObjectMultAgent>();
+		this.ora = base.GetComponent<ObjectMultObject>();
+		this.networkIdentity = base.GetComponent<NetworkIdentity>();
+		if (this.oma != null)
+		{
+			this.oma.facialHairType = this.oma.convertFacialHairTypeToInt("None");
+		}
 		this.usingNetworkTransform = true;
 		this.usingNetworkTransformMod = false;
 	}
 
-	private void Start()
+	protected virtual void Start()
 	{
 		this.objectReal = this.playfieldObject.playfieldObjectReal;
 		this.agent = this.playfieldObject.playfieldObjectAgent;
@@ -317,7 +336,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	public IEnumerator GiveClientControl(Agent myClient)
 	{
 		this.StopGiveClientControl();
-		while (Vector2.Distance(this.agent.objectMultExtra.multPos, this.agent.tr.position) > 8f)
+		while (Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) > 8f)
 		{
 			yield return null;
 		}
@@ -887,7 +906,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
-			component.objectMultExtra.NetworkmultPos = agentPos;
+			component.oma.NetworkmultPos = agentPos;
 		}
 	}
 
@@ -936,7 +955,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					Vector2 zero = Vector2.zero;
 					if (this.agent != null)
 					{
-						this.objectMultExtra.NetworkmultPos = this.playfieldObject.tr.position;
+						this.oma.NetworkmultPos = this.playfieldObject.tr.position;
 					}
 					else if (this.item != null)
 					{
@@ -951,7 +970,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 						vector += new Vector2(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y);
 					}
 					Vector2 vector2 = Vector2.zero;
-					vector2 = this.objectMultExtra.multPos;
+					vector2 = this.oma.multPos;
 					for (int j = 0; j < this.lerpingB; j++)
 					{
 						vector += vector2;
@@ -985,7 +1004,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					Vector2 vector4 = Vector2.zero;
 					if (this.agent != null)
 					{
-						vector4 = this.objectMultExtra.multPos;
+						vector4 = this.oma.multPos;
 					}
 					else if (this.item != null)
 					{
@@ -1034,21 +1053,33 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		}
 	}
 
-	private void UNetVersion()
+	public bool DoRebuildObservers(HashSet<NetworkConnection> observers, bool initial)
 	{
+		if (initial && (this.isPlayer || base.name.Contains("Playerr")))
+		{
+			this.isPlayer = true;
+			Debug.Log("Initial RebuildObservers: " + base.name);
+			return base.OnRebuildObservers(observers, initial);
+		}
+		foreach (NetworkConnection networkConnection in this.playersObserving)
+		{
+			observers.Add(networkConnection);
+		}
+		return true;
 	}
 
-	public int NetworkquestNum
+	public bool DoCheckObserver(NetworkConnection newObserver)
 	{
-		get
+		if (base.name.Contains("Playerr"))
 		{
-			return this.questNum;
+			this.isPlayer = true;
+			return true;
 		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.questNum, 1U);
-		}
+		return false;
+	}
+
+	private void UNetVersion()
+	{
 	}
 
 	protected static void InvokeCmdCmdDestroyKeyItem(NetworkBehaviour obj, NetworkReader reader)
@@ -1689,11 +1720,6 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcSpawnStatusText");
 	}
 
-	public override int GetNetworkChannel()
-	{
-		return 4;
-	}
-
 	static ObjectMultPlayfield()
 	{
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kCmdCmdDestroyKeyItem, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeCmdCmdDestroyKeyItem));
@@ -1739,44 +1765,16 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kRpcRpcStateIndicatorOff, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeRpcRpcStateIndicatorOff));
 		ObjectMultPlayfield.kRpcRpcSpawnStatusText = -701584787;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMultPlayfield), ObjectMultPlayfield.kRpcRpcSpawnStatusText, new NetworkBehaviour.CmdDelegate(ObjectMultPlayfield.InvokeRpcRpcSpawnStatusText));
-		NetworkCRC.RegisterBehaviour("ObjectMultPlayfield", 4);
+		NetworkCRC.RegisterBehaviour("ObjectMultPlayfield", 0);
 	}
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.questNum);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.WritePackedUInt32((uint)this.questNum);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
+		bool flag;
 		return flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
-		if (initialState)
-		{
-			this.questNum = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
-		{
-			this.questNum = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

@@ -1,19 +1,14 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Train : ObjectReal
 {
 	private string movementDirection;
 
 	public bool agentsCanMove;
-
-	[SyncVar]
-	private Vector3 originalPosition;
 
 	private GameObject myBlocker;
 
@@ -31,19 +26,31 @@ public class Train : ObjectReal
 
 	private PlayfieldObject savedDamagerObject;
 
+	public Vector3 originalPosition
+	{
+		get
+		{
+			return this.ora.vector3_1;
+		}
+		set
+		{
+			this.ora.Networkvector3_1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.hazardType = "NoFlee";
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.fireDoesntDestroy = true;
-		base.NetworkhazardDamage = 30;
+		base.hazardDamage = 30;
 		this.damageOnTouch = true;
-		base.NetworkdamageThreshold = 50;
-		base.NetworkdamageAccumulates = false;
+		base.damageThreshold = 50;
+		base.damageAccumulates = false;
 		this.noInterest = true;
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
@@ -65,7 +72,7 @@ public class Train : ObjectReal
 	{
 		base.RevertAllVars();
 		string empty = string.Empty;
-		this.NetworkoriginalPosition = Vector3.zero;
+		this.originalPosition = Vector3.zero;
 		this.myBlocker = null;
 		this.pathingHelperOriginalPos = Vector3.zero;
 		this.dangerHelperOriginalPos = Vector3.zero;
@@ -116,9 +123,9 @@ public class Train : ObjectReal
 		base.Start();
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkoriginalPosition = this.tr.position;
+			this.originalPosition = this.tr.position;
 		}
-		this.movementDirection = this.direction;
+		this.movementDirection = base.direction;
 		if (this.gc.serverPlayer)
 		{
 			try
@@ -195,6 +202,7 @@ public class Train : ObjectReal
 				yield return null;
 			}
 			this.spr.scale = new Vector3(-1f, 1f, 1f);
+			this.objectSprite.sprH.scale = new Vector3(-1f, 1f, 1f);
 			this.objectShadow.scale = new Vector3(-1f, 1f, 1f);
 		}
 		yield break;
@@ -205,16 +213,16 @@ public class Train : ObjectReal
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
 		float num = 35f;
 		float num2 = 2f;
-		if (!(this.direction == "N"))
+		if (!(base.direction == "N"))
 		{
-			if (!(this.direction == "S"))
+			if (!(base.direction == "S"))
 			{
-				if (this.direction == "E")
+				if (base.direction == "E")
 				{
 					danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
 					this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x + num / 2f - 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
 				}
-				else if (this.direction == "W")
+				else if (base.direction == "W")
 				{
 					danger.GetComponent<BoxCollider2D>().size = new Vector2(num, num2);
 					this.dangerHelper.tr.localPosition = new Vector3(this.dangerHelper.tr.localPosition.x - num / 2f + 0.64f, this.dangerHelper.tr.localPosition.y, this.dangerHelper.tr.localPosition.z);
@@ -263,11 +271,11 @@ public class Train : ObjectReal
 		{
 			return false;
 		}
-		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		base.SetMustStopAgentHelperPos(myAgent, base.direction);
 		Vector3 position = myAgent.agentHelperTr.position;
 		Vector3 position2 = myAgent.tr.position;
 		this.curPosition = this.tr.position;
-		if (this.direction == "N" || this.direction == "S")
+		if (base.direction == "N" || base.direction == "S")
 		{
 			if (this.curPosition.x - position2.x > 0.5f || this.curPosition.x - position2.x < -0.5f)
 			{
@@ -430,7 +438,7 @@ public class Train : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.savedDamagerObject = damagerObject;
 			this.DestroyMe(damagerObject);
@@ -508,7 +516,7 @@ public class Train : ObjectReal
 				this.fire.DestroyMe();
 			}
 		}
-		if (this.gc.serverPlayer && !this.destroyed && !this.destroying && this.dangerHelper.danger != null)
+		if (this.gc.serverPlayer && !base.destroyed && !this.destroying && this.dangerHelper.danger != null)
 		{
 			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
 			{
@@ -526,63 +534,6 @@ public class Train : ObjectReal
 				}
 			}
 			this.agentsCanMove = false;
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public Vector3 NetworkoriginalPosition
-	{
-		get
-		{
-			return this.originalPosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.originalPosition, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.originalPosition);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.originalPosition);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.originalPosition = reader.ReadVector3();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.originalPosition = reader.ReadVector3();
 		}
 	}
 }

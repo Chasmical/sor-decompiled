@@ -37,9 +37,9 @@ public class SpawnerPatrolPoint : Spawner
 		gameObject.name = "PatrolPoint (" + component.UID + ")";
 		component.patrolNum = this.patrolNum;
 		component.pointNum = this.pointNum;
-		component.NetworkstartingChunk = this.startingChunk;
+		component.startingChunk = this.startingChunk;
 		component.scenarioChoice = this.scenarioChoice;
-		component.NetworkstartingPosition = base.transform.position;
+		component.startingPosition = base.transform.position;
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}

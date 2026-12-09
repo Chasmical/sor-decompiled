@@ -1,19 +1,11 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class FireHydrant : ObjectReal
 {
-	[SyncVar]
-	public int state;
-
-	[SyncVar]
-	public Vector3 particleStoppingPointFireHydrant;
-
 	public float timeSinceLastBullet;
 
 	public float timeSinceLastWaterSpewed;
@@ -32,12 +24,36 @@ public class FireHydrant : ObjectReal
 
 	private int stepCount;
 
+	public int state
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
+	public Vector3 particleStoppingPointFireHydrant
+	{
+		get
+		{
+			return this.ora.vector3_1;
+		}
+		set
+		{
+			this.ora.Networkvector3_1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 30;
-		base.Networkinteractable = true;
+		base.damageThreshold = 30;
+		base.interactable = true;
 		this.hazardType = "NoFlee";
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.fireDoesntDamage = true;
 		this.agentsCanMove = true;
 		this.pickUppable = false;
@@ -51,7 +67,7 @@ public class FireHydrant : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkstate = 0;
+		this.state = 0;
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastPathChange = 0f;
 		this.movementDirection = string.Empty;
@@ -90,7 +106,7 @@ public class FireHydrant : ObjectReal
 	public void SetupDangerStart()
 	{
 		float num = 0f;
-		string direction = this.direction;
+		string direction = base.direction;
 		switch (direction)
 		{
 		case "N":
@@ -128,35 +144,35 @@ public class FireHydrant : ObjectReal
 			}
 			this.stepCount++;
 			Vector2 zero = Vector2.zero;
-			if (this.direction == "E")
+			if (base.direction == "E")
 			{
 				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "NE")
+			else if (base.direction == "NE")
 			{
 				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.32f, this.originalPosition.y + (float)this.stepCount * 0.32f);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
-			else if (this.direction == "NW")
+			else if (base.direction == "NW")
 			{
 				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.32f, this.originalPosition.y + (float)this.stepCount * 0.32f);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "SW")
+			else if (base.direction == "SW")
 			{
 				zero = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.32f, this.originalPosition.y - (float)this.stepCount * 0.32f);
 			}
-			else if (this.direction == "S")
+			else if (base.direction == "S")
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
-			else if (this.direction == "SE")
+			else if (base.direction == "SE")
 			{
 				zero = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.32f, this.originalPosition.y - (float)this.stepCount * 0.32f);
 			}
@@ -183,41 +199,41 @@ public class FireHydrant : ObjectReal
 			float num = 6f;
 			this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
 			this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, num);
-			if (this.direction == "S")
+			if (base.direction == "S")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y - num / 2f + 0.5f);
 			}
-			else if (this.direction == "SE")
+			else if (base.direction == "SE")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 1.28f, this.tr.position.y - num / 2f + 1.28f);
 				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
 				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
-			else if (this.direction == "E")
+			else if (base.direction == "E")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 0.5f, this.tr.position.y);
 			}
-			else if (this.direction == "NE")
+			else if (base.direction == "NE")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x + num / 2f - 1.28f, this.tr.position.y + num / 2f - 1.28f);
 				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
 				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x, this.tr.position.y + num / 2f - 0.5f);
 			}
-			else if (this.direction == "NW")
+			else if (base.direction == "NW")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 1.28f, this.tr.position.y + num / 2f - 1.28f);
 				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
 				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(num - 1f, num - 1f);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 0.5f, this.tr.position.y);
 			}
-			else if (this.direction == "SW")
+			else if (base.direction == "SW")
 			{
 				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2(this.tr.position.x - num / 2f + 1.28f, this.tr.position.y - num / 2f + 1.28f);
 				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
@@ -230,7 +246,7 @@ public class FireHydrant : ObjectReal
 		}
 		else
 		{
-			if (this.direction == "NW" || this.direction == "NE" || this.direction == "SW" || this.direction == "SE")
+			if (base.direction == "NW" || base.direction == "NE" || base.direction == "SW" || base.direction == "SE")
 			{
 				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
 				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position), Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
@@ -479,7 +495,7 @@ public class FireHydrant : ObjectReal
 
 	public void BreakHydrant()
 	{
-		this.Networkstate = 1;
+		this.state = 1;
 		this.gc.audioHandler.Play(this, "FireHydrantBreak");
 		if (this.gc.serverPlayer)
 		{
@@ -498,7 +514,7 @@ public class FireHydrant : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -509,7 +525,7 @@ public class FireHydrant : ObjectReal
 			{
 				if (this.lastHitByAgent.localPlayer || (this.gc.serverPlayer && this.lastHitByAgent.isPlayer == 0) || (base.FindMustSpawnExplosionOnClients(damagerObject) && damagerObject.playfieldObjectType == "Item"))
 				{
-					base.Networkdirection = this.FindSprayDir(damagerObject);
+					base.direction = this.FindSprayDir(damagerObject);
 				}
 				else
 				{
@@ -526,7 +542,7 @@ public class FireHydrant : ObjectReal
 	private IEnumerator SetupBrokenFireHydrant()
 	{
 		yield return null;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		yield break;
 	}
 
@@ -556,7 +572,7 @@ public class FireHydrant : ObjectReal
 		{
 			if (myAction == "BreakHydrant")
 			{
-				base.Networkdirection = extraString;
+				base.direction = extraString;
 				this.BreakHydrant();
 			}
 		}
@@ -580,7 +596,7 @@ public class FireHydrant : ObjectReal
 		this.timeSinceLastPathChange = 0f;
 		if (this.gc.serverPlayer)
 		{
-			this.Networkstate = 1;
+			this.state = 1;
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -599,7 +615,7 @@ public class FireHydrant : ObjectReal
 
 	public void ToggleFunctional()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
 		}
@@ -612,9 +628,9 @@ public class FireHydrant : ObjectReal
 	public override void MakeFunctional()
 	{
 		base.MakeFunctional();
-		if (!this.functional)
+		if (!base.functional)
 		{
-			base.Networkfunctional = true;
+			base.functional = true;
 			this.SwitchOn();
 		}
 	}
@@ -622,9 +638,9 @@ public class FireHydrant : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.SwitchOff();
 		}
 	}
@@ -659,7 +675,7 @@ public class FireHydrant : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (!this.destroyed && !this.destroying && this.functional && this.state == 1)
+		if (!base.destroyed && !this.destroying && base.functional && this.state == 1)
 		{
 			this.timeSinceLastBullet -= Time.deltaTime;
 			this.timeSinceLastPathChange -= Time.deltaTime;
@@ -668,7 +684,7 @@ public class FireHydrant : ObjectReal
 				this.timeSinceLastBullet = 0.05f;
 				Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Water, this);
 				float num = 0f;
-				string direction = this.direction;
+				string direction = base.direction;
 				switch (direction)
 				{
 				case "N":
@@ -705,91 +721,6 @@ public class FireHydrant : ObjectReal
 			{
 				this.timeSinceLastPathChange = 0.2f;
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int Networkstate
-	{
-		get
-		{
-			return this.state;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.state, 1048576U);
-		}
-	}
-
-	public Vector3 NetworkparticleStoppingPointFireHydrant
-	{
-		get
-		{
-			return this.particleStoppingPointFireHydrant;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.particleStoppingPointFireHydrant, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.state);
-			writer.Write(this.particleStoppingPointFireHydrant);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.state);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.particleStoppingPointFireHydrant);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
-			this.particleStoppingPointFireHydrant = reader.ReadVector3();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.particleStoppingPointFireHydrant = reader.ReadVector3();
 		}
 	}
 }

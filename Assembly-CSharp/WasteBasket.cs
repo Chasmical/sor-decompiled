@@ -1,30 +1,37 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class WasteBasket : ObjectReal
 {
-	[SyncVar]
-	public bool itemPlanted;
+	public bool itemPlanted
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.plantable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		if (this.gc.levelType == "HomeBase")
 		{
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkitemPlanted = false;
+		this.itemPlanted = false;
 	}
 
 	protected override void Awake()
@@ -119,16 +126,16 @@ public class WasteBasket : ObjectReal
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.NetworkitemPlanted = true;
+				this.itemPlanted = true;
 				this.determineCloserAgent();
 				base.UseObjectForQuest(this.lastHitByAgent);
-				base.Networkinteractable = false;
+				base.interactable = false;
 				this.objectSprite.SetHighlight("Off");
 			}
 			else
 			{
-				base.Networkinteractable = false;
-				this.NetworkitemPlanted = true;
+				base.interactable = false;
+				this.itemPlanted = true;
 				this.objectSprite.SetHighlight("Off");
 				causerAgent.objectMult.ObjectAction(this.objectNetID, "PlantItem");
 			}
@@ -138,66 +145,9 @@ public class WasteBasket : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkitemPlanted
-	{
-		get
-		{
-			return this.itemPlanted;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.itemPlanted, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.itemPlanted);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.itemPlanted);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.itemPlanted = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.itemPlanted = reader.ReadBoolean();
 		}
 	}
 }

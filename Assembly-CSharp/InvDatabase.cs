@@ -173,15 +173,15 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.agent.objectMult.NetworkequippedWeapon = "Fist";
+				this.agent.oma.NetworkequippedWeapon = "Fist";
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.agent.objectMult.NetworkequippedArmor = string.Empty;
+				this.agent.oma.equippedArmor = 0;
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.agent.objectMult.NetworkequippedArmorHead = string.Empty;
+				this.agent.oma.equippedArmorHead = 0;
 			}
 		}
 		this.weaponList.Add(this.fist);
@@ -573,7 +573,7 @@ public class InvDatabase : MonoBehaviour
 									door.distributedKey = this.agent;
 									num++;
 									flag = true;
-									this.agent.objectMult.NetworkhasKey = true;
+									this.agent.oma.hasKey = true;
 								}
 							}
 						}
@@ -619,7 +619,7 @@ public class InvDatabase : MonoBehaviour
 								door2.distributedKey = this.agent;
 								num++;
 								flag = true;
-								this.agent.objectMult.NetworkhasKey = true;
+								this.agent.oma.hasKey = true;
 							}
 						}
 					}
@@ -655,7 +655,7 @@ public class InvDatabase : MonoBehaviour
 								safe.distributedKey = this.agent;
 								num++;
 								flag2 = true;
-								this.agent.objectMult.NetworkhasSafeCombination = true;
+								this.agent.oma.hasSafeCombination = true;
 							}
 						}
 					}
@@ -669,7 +669,7 @@ public class InvDatabase : MonoBehaviour
 		if (this.agent.agentName == "Clerk" && this.agent.startingChunkRealDescription == "MayorOffice")
 		{
 			InvItem invItem4 = this.AddItem("MayorBadge", 1);
-			this.agent.objectMultExtraVars.NetworkhasMayorBadge = true;
+			this.agent.oma.hasMayorBadge = true;
 			num++;
 		}
 		int num2 = 1;
@@ -718,19 +718,19 @@ public class InvDatabase : MonoBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			bool flag = false;
-			if (component.objectMultObject.chestItem1 != string.Empty && component.objectMultObject.chestItem1 != null)
+			if (component.ora.chestItem1 != string.Empty && component.ora.chestItem1 != null)
 			{
-				this.AddItem(component.objectMultObject.chestItem1, 1);
+				this.AddItem(component.ora.chestItem1, 1);
 				flag = true;
 			}
-			if (component.objectMultObject.chestItem2 != string.Empty && component.objectMultObject.chestItem2 != null)
+			if (component.ora.chestItem2 != string.Empty && component.ora.chestItem2 != null)
 			{
-				this.AddItem(component.objectMultObject.chestItem2, 1);
+				this.AddItem(component.ora.chestItem2, 1);
 				flag = true;
 			}
-			if (component.objectMultObject.chestItem3 != string.Empty && component.objectMultObject.chestItem3 != null)
+			if (component.ora.chestItem3 != string.Empty && component.ora.chestItem3 != null)
 			{
-				this.AddItem(component.objectMultObject.chestItem3, 1);
+				this.AddItem(component.ora.chestItem3, 1);
 				flag = true;
 			}
 			if (!flag && this.objectReal.chestReal)
@@ -1591,7 +1591,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.agent.isPlayer != 0)
 		{
-			this.agent.objectMultExtra.NetworkstartingHeadPiece = itemName;
+			this.agent.oma.startingHeadPiece = this.agent.oma.convertArmorHeadToInt(itemName);
 		}
 		this.SaveStartingItemSessionData(itemName);
 		this.agent.agentHitboxScript.MustRefresh();
@@ -2182,15 +2182,15 @@ public class InvDatabase : MonoBehaviour
 					{
 						if (n == 0)
 						{
-							this.objectReal.objectMultObject.NetworkchestItem1 = item.invItemName;
+							this.objectReal.ora.NetworkchestItem1 = item.invItemName;
 						}
 						else if (n == 1)
 						{
-							this.objectReal.objectMultObject.NetworkchestItem2 = item.invItemName;
+							this.objectReal.ora.NetworkchestItem2 = item.invItemName;
 						}
 						else if (n == 2)
 						{
-							this.objectReal.objectMultObject.NetworkchestItem3 = item.invItemName;
+							this.objectReal.ora.NetworkchestItem3 = item.invItemName;
 						}
 					}
 					this.UpdateWeaponList();
@@ -2760,7 +2760,7 @@ public class InvDatabase : MonoBehaviour
 								{
 									flag = true;
 								}
-								else if (agent.assignedObjectReal.objectMultObject.onFire)
+								else if (agent.assignedObjectReal.ora.onFire)
 								{
 									flag = true;
 								}
@@ -2785,7 +2785,7 @@ public class InvDatabase : MonoBehaviour
 							{
 								flag2 = true;
 							}
-							else if (agent2.assignedObjectReal.objectMultObject.onFire)
+							else if (agent2.assignedObjectReal.ora.onFire)
 							{
 								flag2 = true;
 							}
@@ -3395,15 +3395,15 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (invItem.invItemName == "Key")
 		{
-			this.agent.objectMult.NetworkhasKey = false;
+			this.agent.oma.hasKey = false;
 		}
 		if (invItem.invItemName == "SafeCombination")
 		{
-			this.agent.objectMult.NetworkhasSafeCombination = false;
+			this.agent.oma.hasSafeCombination = false;
 		}
 		if (invItem.invItemName == "MayorBadge")
 		{
-			this.agent.objectMultExtraVars.NetworkhasMayorBadge = false;
+			this.agent.oma.hasMayorBadge = false;
 		}
 		if (invItem.invItemName == "PropertyDeed")
 		{
@@ -3415,15 +3415,15 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (slotNum == 0)
 			{
-				this.objectReal.objectMultObject.NetworkchestItem1 = string.Empty;
+				this.objectReal.ora.NetworkchestItem1 = string.Empty;
 			}
 			else if (slotNum == 1)
 			{
-				this.objectReal.objectMultObject.NetworkchestItem2 = string.Empty;
+				this.objectReal.ora.NetworkchestItem2 = string.Empty;
 			}
 			else if (slotNum == 2)
 			{
-				this.objectReal.objectMultObject.NetworkchestItem3 = string.Empty;
+				this.objectReal.ora.NetworkchestItem3 = string.Empty;
 			}
 		}
 		if (toolbarMove && slotNum >= this.playerInvSlots && slotNum < this.playerInvSlots + this.toolbarSlots)
@@ -3487,19 +3487,19 @@ public class InvDatabase : MonoBehaviour
 		}
 		if (item.invItemName == "Key" && this.agent != null)
 		{
-			this.agent.objectMult.NetworkhasKey = false;
+			this.agent.oma.hasKey = false;
 		}
 		if (item.invItemName == "SafeCombination" && this.agent != null)
 		{
-			this.agent.objectMult.NetworkhasSafeCombination = false;
+			this.agent.oma.hasSafeCombination = false;
 		}
 		if (item.invItemName == "MayorBadge")
 		{
-			this.agent.objectMultExtraVars.NetworkhasMayorBadge = false;
+			this.agent.oma.hasMayorBadge = false;
 		}
 		if (item.questItem && this.agent != null)
 		{
-			this.agent.objectMult.NetworkhasQuestItem = false;
+			this.agent.oma.hasQuestItem = false;
 		}
 		if (item.invItemName == "PropertyDeed")
 		{
@@ -3542,15 +3542,15 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (num == 0)
 			{
-				this.objectReal.objectMultObject.NetworkchestItem1 = string.Empty;
+				this.objectReal.ora.NetworkchestItem1 = string.Empty;
 			}
 			else if (num == 1)
 			{
-				this.objectReal.objectMultObject.NetworkchestItem2 = string.Empty;
+				this.objectReal.ora.NetworkchestItem2 = string.Empty;
 			}
 			else if (num == 2)
 			{
-				this.objectReal.objectMultObject.NetworkchestItem3 = string.Empty;
+				this.objectReal.ora.NetworkchestItem3 = string.Empty;
 			}
 		}
 		if (toolbarMove && !flag && num >= this.playerInvSlots && num < this.playerInvSlots + this.toolbarSlots)
@@ -3637,7 +3637,7 @@ public class InvDatabase : MonoBehaviour
 				this.equippedWeapon = item;
 				if (this.gc.serverPlayer)
 				{
-					this.agent.objectMult.NetworkequippedWeapon = item.invItemName;
+					this.agent.oma.NetworkequippedWeapon = item.invItemName;
 				}
 				bool flag2 = true;
 				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
@@ -3728,7 +3728,7 @@ public class InvDatabase : MonoBehaviour
 			this.equippedArmor = item;
 			if (this.gc.serverPlayer)
 			{
-				this.agent.objectMult.NetworkequippedArmor = item.invItemName;
+				this.agent.oma.equippedArmor = this.agent.oma.convertArmorToInt(item.invItemName);
 			}
 			base.StartCoroutine(this.EnsureEquippedArmor());
 			bool flag = true;
@@ -3785,7 +3785,7 @@ public class InvDatabase : MonoBehaviour
 			this.equippedArmorHead = item;
 			if (this.gc.serverPlayer)
 			{
-				this.agent.objectMult.NetworkequippedArmorHead = item.invItemName;
+				this.agent.oma.equippedArmorHead = this.agent.oma.convertArmorHeadToInt(item.invItemName);
 			}
 			base.StartCoroutine(this.EnsureEquippedArmorHead());
 			bool flag = true;
@@ -3891,7 +3891,7 @@ public class InvDatabase : MonoBehaviour
 						this.equippedWeapon = this.fist;
 						if (this.gc.serverPlayer)
 						{
-							this.agent.objectMult.NetworkequippedWeapon = "Fist";
+							this.agent.oma.NetworkequippedWeapon = "Fist";
 						}
 						if (!this.gc.serverPlayer && this.agent.localPlayer)
 						{
@@ -3911,7 +3911,7 @@ public class InvDatabase : MonoBehaviour
 				this.equippedWeapon = this.fist;
 				if (this.gc.serverPlayer)
 				{
-					this.agent.objectMult.NetworkequippedWeapon = "Fist";
+					this.agent.oma.NetworkequippedWeapon = "Fist";
 				}
 				if (this.gc.multiplayerMode && !dontUnequipMulti)
 				{
@@ -3958,7 +3958,7 @@ public class InvDatabase : MonoBehaviour
 				this.equippedArmor = null;
 				if (this.gc.serverPlayer)
 				{
-					this.agent.objectMult.NetworkequippedArmor = string.Empty;
+					this.agent.oma.equippedArmor = 0;
 				}
 				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
 				this.agent.agentHitboxScript.prevDir = string.Empty;
@@ -3993,7 +3993,7 @@ public class InvDatabase : MonoBehaviour
 				this.equippedArmor = null;
 				if (this.gc.serverPlayer)
 				{
-					this.agent.objectMult.NetworkequippedArmor = string.Empty;
+					this.agent.oma.equippedArmor = 0;
 				}
 				bool flag2 = true;
 				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
@@ -4053,7 +4053,7 @@ public class InvDatabase : MonoBehaviour
 				this.equippedArmorHead = null;
 				if (this.gc.serverPlayer)
 				{
-					this.agent.objectMult.NetworkequippedArmorHead = string.Empty;
+					this.agent.oma.equippedArmorHead = 0;
 				}
 				invItem.itemFunctions.UnequipArmor(invItem, this.agent);
 				this.agent.agentHitboxScript.prevDir = string.Empty;
@@ -4089,7 +4089,7 @@ public class InvDatabase : MonoBehaviour
 				this.equippedArmorHead = null;
 				if (this.gc.serverPlayer)
 				{
-					this.agent.objectMult.NetworkequippedArmorHead = string.Empty;
+					this.agent.oma.equippedArmorHead = 0;
 				}
 				bool flag2 = true;
 				for (int j = 0; j < this.gc.soundHelperList.Count; j++)
@@ -4606,9 +4606,8 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (invItem.invItemName == "Money")
 			{
-				if (this.agent != null && this.agent.isPlayer != 0)
+				if (!(this.agent != null) || this.agent.isPlayer != 0)
 				{
-					Debug.Log(string.Concat(new object[] { "MoneyCheck SetMoney: ", this.agent, " - ", invItem.invItemCount }));
 				}
 				this.money = invItem;
 				flag = true;

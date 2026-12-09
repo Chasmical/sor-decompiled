@@ -1603,6 +1603,7 @@ public class AudioHandler : MonoBehaviour
 				num4 = 20;
 				break;
 			case "CopBotCam":
+				flag8 = true;
 				flag6 = true;
 				num4 = 16;
 				flag7 = true;
@@ -1851,6 +1852,7 @@ public class AudioHandler : MonoBehaviour
 				break;
 			case "Boombox":
 				text = this.gc.Choose<string>("Boombox1", "Boombox2", new string[0]);
+				num4 = 18;
 				flag6 = true;
 				break;
 			case "BadMusic1":
@@ -2522,6 +2524,7 @@ public class AudioHandler : MonoBehaviour
 				flag8 = true;
 				break;
 			case "BuyItem":
+				Debug.Log("Play BuyItem");
 				flag2 = true;
 				flag4 = true;
 				flag8 = true;

@@ -141,7 +141,7 @@ public class Updater : MonoBehaviour
 					{
 						Debug.LogError("Error in AgentUpdate: " + agent);
 					}
-					if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+					if (this.gc.loadComplete && !agent.oma.notReadyToEnterLevel)
 					{
 						try
 						{
@@ -156,7 +156,7 @@ public class Updater : MonoBehaviour
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();
-						if (this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+						if (this.gc.loadComplete && !agent.oma.notReadyToEnterLevel)
 						{
 							try
 							{
@@ -224,6 +224,10 @@ public class Updater : MonoBehaviour
 						catch
 						{
 							Debug.LogError("Error in UpdateObjectMultPlayfield: " + agent);
+						}
+						if (agent.updateNetworkVisibilityPlayer)
+						{
+							agent.objectMultAgent.UpdateNetworkVisibilityPlayer();
 						}
 					}
 				}
@@ -456,7 +460,7 @@ public class Updater : MonoBehaviour
 				}
 				if (!agent.objectAgent)
 				{
-					if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.objectMultExtra.notReadyToEnterLevel)
+					if ((agent.onCamera || this.gc.multiplayerMode) && this.gc.loadComplete && !agent.oma.notReadyToEnterLevel)
 					{
 						agent.melee.MeleeLateUpdate();
 						agent.gun.GunLateUpdate();

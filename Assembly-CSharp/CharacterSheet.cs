@@ -253,7 +253,7 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 					});
 				}
 			}
-			if (this.agent.objectMultExtraVars.superSpecialAbility)
+			if (this.agent.oma.superSpecialAbility)
 			{
 				string text6 = this.agent.agentName;
 				if (this.agent.agentName == "Cop2")

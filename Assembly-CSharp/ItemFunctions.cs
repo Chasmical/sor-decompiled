@@ -1205,7 +1205,7 @@ public class ItemFunctions
 			if (combineType == "Combine")
 			{
 				bool flag2 = true;
-				if (agent.agentName == "Hacker" && (agent.objectMultExtraVars.superSpecialAbility || agent.statusEffects.hasTrait("HackImmediate")))
+				if ((agent.agentName == "Hacker" && agent.oma.superSpecialAbility) || agent.statusEffects.hasTrait("HackImmediate"))
 				{
 					flag2 = false;
 				}
@@ -1243,7 +1243,7 @@ public class ItemFunctions
 			if (combineType == "Combine")
 			{
 				bool flag3 = true;
-				if (agent.agentName == "Hacker" && (agent.objectMultExtraVars.superSpecialAbility || agent.statusEffects.hasTrait("HackImmediate")))
+				if ((agent.agentName == "Hacker" && agent.oma.superSpecialAbility) || agent.statusEffects.hasTrait("HackImmediate"))
 				{
 					flag3 = false;
 				}
@@ -1438,7 +1438,7 @@ public class ItemFunctions
 					invItem.itemType = "WeaponProjectile";
 					invItem.isWeapon = true;
 					invItem.invItemCount = 5;
-					if (otherItem.isArmor || otherItem.isArmorHead || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
+					if (otherItem.isArmor || otherItem.isArmorHead || otherItem.hasCharges || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
 					{
 						agent.agentInvDatabase.DestroyItem(otherItem);
 					}
@@ -1579,7 +1579,7 @@ public class ItemFunctions
 						{
 							agent.agentInvDatabase.UnequipArmorHead();
 						}
-						if (otherItem.isArmor || otherItem.isArmorHead || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
+						if (otherItem.isArmor || otherItem.isArmorHead || otherItem.hasCharges || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
 						{
 							agent.agentInvDatabase.DestroyItem(otherItem);
 						}
@@ -1638,7 +1638,7 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.UnequipArmorHead();
 					}
-					if (invItem7.isArmor || invItem7.isArmorHead || (invItem7.isWeapon && invItem7.itemType != "WeaponThrown"))
+					if (invItem7.isArmor || invItem7.isArmorHead || invItem7.hasCharges || (invItem7.isWeapon && invItem7.itemType != "WeaponThrown"))
 					{
 						agent.agentInvDatabase.DestroyItem(invItem7);
 					}
@@ -1701,7 +1701,7 @@ public class ItemFunctions
 						{
 							agent.agentInvDatabase.UnequipArmorHead();
 						}
-						if (invItem10.isArmor || invItem10.isArmorHead || (invItem10.isWeapon && invItem10.itemType != "WeaponThrown"))
+						if (invItem10.isArmor || invItem10.isArmorHead || invItem10.hasCharges || (invItem10.isWeapon && invItem10.itemType != "WeaponThrown"))
 						{
 							agent.agentInvDatabase.DestroyItem(invItem10);
 						}
@@ -1759,7 +1759,7 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.UnequipArmorHead();
 					}
-					if (otherItem.invItemName == agent.objectMultExtraVars.bigQuestTarget1)
+					if (otherItem.invItemName == agent.oma.bigQuestTarget1)
 					{
 						if (this.gc.serverPlayer)
 						{
@@ -1770,7 +1770,7 @@ public class ItemFunctions
 							this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("SellItem");
 						}
 					}
-					if (otherItem.isArmor || otherItem.isArmorHead || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
+					if (otherItem.isArmor || otherItem.isArmorHead || otherItem.hasCharges || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
 					{
 						agent.agentInvDatabase.DestroyItem(otherItem);
 					}

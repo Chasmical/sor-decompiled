@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ConveyorBelt : PlayfieldObject
 {
@@ -60,21 +59,33 @@ public class ConveyorBelt : PlayfieldObject
 	{
 		this.gc.conveyorBeltList.Add(this);
 		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
-		base.NetworkobjectName = "ConveyorBelt";
+		base.objectName = "ConveyorBelt";
 		this.beltSpeed = 4f;
 		tk2dSpriteCollectionData tk2dSpriteCollectionData = this.conveyorBeltSprites;
-		if (this.startingChunkRealDescription != "Mall")
+		base.GetComponent<ObjectMultGeneric>().functional = true;
+		bool flag = true;
+		for (int i = 0; i < this.gc.conveyorBeltList.Count; i++)
 		{
-			this.ambientAudio = "ConveyorBelt";
-			this.specialCaseAmbient = true;
-			base.StartCoroutine(base.WaitToStartAmbientAudio());
+			if (this.gc.conveyorBeltList[i] != this && this.gc.conveyorBeltList[i].startingChunk == base.startingChunk)
+			{
+				flag = false;
+			}
 		}
-		else
+		if (flag)
 		{
-			tk2dSpriteCollectionData = this.conveyorBeltMallSprites;
-			this.ambientAudio = "EscalatorAmbience";
-			this.specialCaseAmbient = true;
-			base.StartCoroutine(base.WaitToStartAmbientAudio());
+			if (base.startingChunkRealDescription != "Mall")
+			{
+				this.ambientAudio = "ConveyorBelt";
+				this.specialCaseAmbient = true;
+				base.StartCoroutine(base.WaitToStartAmbientAudio());
+			}
+			else
+			{
+				tk2dSpriteCollectionData = this.conveyorBeltMallSprites;
+				this.ambientAudio = "EscalatorAmbience";
+				this.specialCaseAmbient = true;
+				base.StartCoroutine(base.WaitToStartAmbientAudio());
+			}
 		}
 		string text = this.direction;
 		if (text != null)
@@ -108,37 +119,37 @@ public class ConveyorBelt : PlayfieldObject
 			}
 		}
 		this.myForce = this.moveDir * this.beltSpeed;
-		for (int i = 0; i < this.imageList.Count; i++)
+		for (int j = 0; j < this.imageList.Count; j++)
 		{
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(0).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(1).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(2).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(3).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(4).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(5).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(6).GetComponent<MeshRenderer>());
-			this.meshRendererList.Add(this.imageList[i].transform.GetChild(7).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(0).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(1).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(2).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(3).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(4).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(5).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(6).GetComponent<MeshRenderer>());
+			this.meshRendererList.Add(this.imageList[j].transform.GetChild(7).GetComponent<MeshRenderer>());
 			if (this.direction == "E" || this.direction == "W")
 			{
-				this.imageList[i].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 8);
-				this.imageList[i].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 9);
-				this.imageList[i].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 10);
-				this.imageList[i].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 11);
-				this.imageList[i].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 12);
-				this.imageList[i].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 13);
-				this.imageList[i].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 14);
-				this.imageList[i].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 15);
+				this.imageList[j].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 8);
+				this.imageList[j].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 9);
+				this.imageList[j].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 10);
+				this.imageList[j].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 11);
+				this.imageList[j].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 12);
+				this.imageList[j].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 13);
+				this.imageList[j].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 14);
+				this.imageList[j].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 15);
 			}
 			else
 			{
-				this.imageList[i].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 0);
-				this.imageList[i].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 1);
-				this.imageList[i].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 2);
-				this.imageList[i].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 3);
-				this.imageList[i].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 4);
-				this.imageList[i].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 5);
-				this.imageList[i].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 6);
-				this.imageList[i].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 7);
+				this.imageList[j].transform.GetChild(0).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 0);
+				this.imageList[j].transform.GetChild(1).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 1);
+				this.imageList[j].transform.GetChild(2).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 2);
+				this.imageList[j].transform.GetChild(3).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 3);
+				this.imageList[j].transform.GetChild(4).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 4);
+				this.imageList[j].transform.GetChild(5).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 5);
+				this.imageList[j].transform.GetChild(6).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 6);
+				this.imageList[j].transform.GetChild(7).GetComponent<tk2dSprite>().SetSprite(tk2dSpriteCollectionData, 7);
 			}
 		}
 	}
@@ -150,7 +161,7 @@ public class ConveyorBelt : PlayfieldObject
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (!this.functional)
+		if (!base.functional)
 		{
 			return;
 		}
@@ -268,7 +279,7 @@ public class ConveyorBelt : PlayfieldObject
 
 	public void TurnOff()
 	{
-		base.Networkfunctional = false;
+		base.functional = false;
 		if (this.danger != null)
 		{
 			this.danger.DestroyMe(true);
@@ -281,7 +292,7 @@ public class ConveyorBelt : PlayfieldObject
 
 	private void FixedUpdate()
 	{
-		if (!this.functional)
+		if (!base.functional)
 		{
 			return;
 		}
@@ -380,21 +391,5 @@ public class ConveyorBelt : PlayfieldObject
 			}
 			this.animTimer = 0f;
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

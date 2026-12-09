@@ -1,21 +1,20 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Boulder : ObjectReal
 {
 	public void SetVars()
 	{
-		base.Networkinteractable = false;
-		base.NetworkdamageThreshold = 100;
-		base.NetworkdamageAccumulates = false;
+		base.interactable = false;
+		base.damageThreshold = 100;
+		base.damageAccumulates = false;
 		this.pickUppable = false;
 		this.customShadow = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.lightAlpha = 64;
 		this.simpleObject = true;
 		this.blocksView = true;
-		base.NetworkcantMakeFollowersAttack = true;
+		base.cantMakeFollowersAttack = true;
 		this.alwaysVisibleRogueVision = true;
 		this.noMetallicSound = true;
 	}
@@ -48,7 +47,7 @@ public class Boulder : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -58,21 +57,5 @@ public class Boulder : ObjectReal
 	{
 		base.DestroyMe(damagerObject);
 		this.tr.Find("BoulderWall").gameObject.SetActive(false);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine.Networking;
 
 public class BarStool : ObjectReal
 {
@@ -9,10 +8,10 @@ public class BarStool : ObjectReal
 
 	public void SetVars()
 	{
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.bulletsCanPass = true;
-		base.Networkinteractable = false;
-		base.NetworkdamageThreshold = 5;
+		base.interactable = false;
+		base.damageThreshold = 5;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.hasUpdate = true;
@@ -65,7 +64,7 @@ public class BarStool : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -91,7 +90,7 @@ public class BarStool : ObjectReal
 	{
 		if (this.hasSitterAgent)
 		{
-			if (this.sitterAgent.objectMultExtra.sittingDir != 0)
+			if (this.sitterAgent.oma.sittingDir != 0)
 			{
 				this.tempNoInteractions = true;
 				this.tempNoMeleeHits = true;
@@ -110,21 +109,5 @@ public class BarStool : ObjectReal
 			this.tempNoMeleeHits = false;
 			this.pickUppable = true;
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

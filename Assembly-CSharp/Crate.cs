@@ -1,25 +1,32 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Crate : ObjectReal
 {
-	[SyncVar]
-	public string supplyCrate;
-
 	public Agent scientistForBigQuest;
+
+	public string supplyCrate
+	{
+		get
+		{
+			return this.ora.stringList[0];
+		}
+		set
+		{
+			this.ora.stringList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
 		this.chestMoneyTier = 1;
 		this.chestReal = true;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.destroyableForQuest = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.pickUppable = false;
 		this.customShadow = true;
 	}
@@ -27,7 +34,7 @@ public class Crate : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworksupplyCrate = string.Empty;
+		this.supplyCrate = string.Empty;
 		this.scientistForBigQuest = null;
 	}
 
@@ -157,7 +164,7 @@ public class Crate : ObjectReal
 							invItem3.LoadItemSprite("Syringe" + syringeReference.myColor);
 						}
 					}
-					this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = invItem3.contents[0];
+					this.scientistForBigQuest.oma.NetworkbigQuestTarget2 = invItem3.contents[0];
 				}
 				else
 				{
@@ -166,19 +173,19 @@ public class Crate : ObjectReal
 					invItem3.invItemCount = 1;
 					if (text2 == "Giantizer")
 					{
-						this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "Giant";
+						this.scientistForBigQuest.oma.NetworkbigQuestTarget2 = "Giant";
 					}
 					else if (text2 == "Shrinker")
 					{
-						this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "Shrunk";
+						this.scientistForBigQuest.oma.NetworkbigQuestTarget2 = "Shrunk";
 					}
 					else if (text2 == "RagePoison")
 					{
-						this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "Enraged";
+						this.scientistForBigQuest.oma.NetworkbigQuestTarget2 = "Enraged";
 					}
 					else if (text2 == "ElectroPill")
 					{
-						this.scientistForBigQuest.objectMultExtraVars.NetworkbigQuestTarget2 = "ElectroTouch";
+						this.scientistForBigQuest.oma.NetworkbigQuestTarget2 = "ElectroTouch";
 					}
 				}
 				this.objectInvDatabase.AddItem(invItem3);
@@ -189,66 +196,9 @@ public class Crate : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string NetworksupplyCrate
-	{
-		get
-		{
-			return this.supplyCrate;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.supplyCrate, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.supplyCrate);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.supplyCrate);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.supplyCrate = reader.ReadString();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.supplyCrate = reader.ReadString();
 		}
 	}
 }

@@ -1,15 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SecurityBot : ObjectReal
 {
-	[SyncVar]
-	private bool running;
-
 	private float timeRunning;
 
 	private Agent myCauserAgent;
@@ -20,6 +15,18 @@ public class SecurityBot : ObjectReal
 
 	public Rigidbody2D movingObjectItemColliderRb;
 
+	public bool running
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -27,17 +34,17 @@ public class SecurityBot : ObjectReal
 		this.fourDirection = true;
 		this.chestMoneyTier = 1;
 		this.chestReal = true;
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.shiftAmountN = 0.36f;
 		this.shiftAmountEW = 0.2f;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.chestType = "Steal";
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		if (this.gc.levelType == "HomeBase")
 		{
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 		this.itemObjectStatusEffect = "Frozen";
 		SecurityBot.recentlyHitAgents = new List<Agent>();
@@ -47,7 +54,7 @@ public class SecurityBot : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkrunning = false;
+		this.running = false;
 		this.timeRunning = 0f;
 		this.myCauserAgent = null;
 		base.StopAllCoroutines();
@@ -94,9 +101,9 @@ public class SecurityBot : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 		}
 	}
 
@@ -112,7 +119,7 @@ public class SecurityBot : ObjectReal
 	{
 		base.DetermineButtons();
 		this.buttons.Add("RefrigeratorRun");
-		if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+		if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 		{
 			this.buttons.Add("HackExplode");
 		}
@@ -158,40 +165,40 @@ public class SecurityBot : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.myCauserAgent = causerAgent;
-			base.Networkinteractable = false;
-			base.Networkhackable = false;
-			base.NetworkhazardDamage = 5;
-			base.NetworkdamageThreshold = 30;
+			base.interactable = false;
+			base.hackable = false;
+			base.hazardDamage = 5;
+			base.damageThreshold = 30;
 			this.movingObject = true;
 			this.damageOnTouch = true;
 			this.go.isStatic = false;
 			this.objectCollider.isTrigger = true;
 			this.go.layer = 23;
 			this.noBrokenSprite = true;
-			this.Networkrunning = true;
+			this.running = true;
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRunClients");
 		}
 		else
 		{
-			base.Networkinteractable = false;
-			base.Networkhackable = false;
+			base.interactable = false;
+			base.hackable = false;
 			causerAgent.objectMult.ObjectAction(this.objectNetID, "RefrigeratorRun");
 		}
 	}
 
 	public void RefrigeratorRunClients()
 	{
-		base.Networkinteractable = false;
-		base.Networkhackable = false;
-		base.NetworkhazardDamage = 5;
-		base.NetworkdamageThreshold = 30;
+		base.interactable = false;
+		base.hackable = false;
+		base.hazardDamage = 5;
+		base.damageThreshold = 30;
 		this.movingObject = true;
 		this.damageOnTouch = true;
 		this.go.isStatic = false;
 		this.objectCollider.isTrigger = true;
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
-		this.Networkrunning = true;
+		this.running = true;
 		this.SimulateRb(true, true);
 	}
 
@@ -229,7 +236,7 @@ public class SecurityBot : ObjectReal
 		{
 			if (this.timeRunning > 0.1f)
 			{
-				this.Networkrunning = false;
+				this.running = false;
 				base.DestroyMeGeneric(this, this.myCauserAgent);
 			}
 		}
@@ -263,7 +270,7 @@ public class SecurityBot : ObjectReal
 					}
 					else
 					{
-						this.Networkrunning = false;
+						this.running = false;
 						base.DestroyMeGeneric(this, this.myCauserAgent);
 					}
 				}
@@ -316,7 +323,7 @@ public class SecurityBot : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -340,7 +347,7 @@ public class SecurityBot : ObjectReal
 			this.rb.Sleep();
 			this.movingObjectItemColliderRb.Sleep();
 		}
-		if (this.activeObject && !this.destroying && !this.destroyed)
+		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			if (this.rb != null)
 			{
@@ -358,10 +365,10 @@ public class SecurityBot : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (this.running && !this.destroyed)
+		if (this.running && !base.destroyed)
 		{
 			Vector2 vector = new Vector2(0f, 0f);
-			string direction = this.direction;
+			string direction = base.direction;
 			if (direction != null)
 			{
 				if (!(direction == "N"))
@@ -393,63 +400,6 @@ public class SecurityBot : ObjectReal
 			this.tr.Translate(vector * Time.deltaTime * 6f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
 			this.timeRunning += Time.deltaTime;
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool Networkrunning
-	{
-		get
-		{
-			return this.running;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.running, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.running);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.running);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.running = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.running = reader.ReadBoolean();
 		}
 	}
 }

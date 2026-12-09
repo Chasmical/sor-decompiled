@@ -40,9 +40,9 @@ public class BasicPatrolPoint : MonoBehaviour
 		gameObject.name = "PatrolPoint (" + component.UID + ")";
 		component.patrolNum = spawner.patrolNum;
 		component.pointNum = spawner.pointNum;
-		component.NetworkstartingChunk = spawner.startingChunk;
+		component.startingChunk = spawner.startingChunk;
 		component.scenarioChoice = spawner.scenarioChoice;
-		component.NetworkstartingPosition = myPos;
+		component.startingPosition = myPos;
 		spawner.spawned = true;
 	}
 }

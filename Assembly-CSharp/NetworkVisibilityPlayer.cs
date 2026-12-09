@@ -15,9 +15,9 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 
 	private CircleCollider2D myCollider;
 
-	private List<NetworkVisibility> changedObjects = new List<NetworkVisibility>();
+	private List<ObjectMultPlayfield> changedObjects = new List<ObjectMultPlayfield>();
 
-	private List<NetworkVisibility2> changedObjects2 = new List<NetworkVisibility2>();
+	private List<ObjectMultPlayfield> changedObjects2 = new List<ObjectMultPlayfield>();
 
 	private float visUpdateTime;
 
@@ -60,7 +60,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 	{
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
-			this.gc.playerAgentList[i].networkVisibilityPlayer.doRefresh = true;
+			this.gc.playerAgentList[i].objectMultAgent.doRefresh = true;
 		}
 	}
 
@@ -89,11 +89,11 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				{
 					if (!this.currentObjectIDs.Contains(list[j].UID))
 					{
-						NetworkVisibility networkVisibility = list[j].networkVisibility;
-						if (networkVisibility != null && base.connectionToClient != null)
+						ObjectMultPlayfield objectMultPlayfield = list[j].objectMultPlayfield;
+						if (objectMultPlayfield != null && base.connectionToClient != null)
 						{
-							networkVisibility.playersObserving.Add(base.connectionToClient);
-							this.changedObjects.Add(networkVisibility);
+							objectMultPlayfield.playersObserving.Add(base.connectionToClient);
+							this.changedObjects.Add(objectMultPlayfield);
 						}
 					}
 				}
@@ -101,10 +101,10 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				{
 					if (!list2.Contains(this.currentObjectIDs[k]) && this.currentObjects[k] != null)
 					{
-						NetworkVisibility networkVisibility2 = this.currentObjects[k].networkVisibility;
-						if (networkVisibility2 != null && base.connectionToClient != null)
+						ObjectMultPlayfield objectMultPlayfield2 = this.currentObjects[k].objectMultPlayfield;
+						if (objectMultPlayfield2 != null && base.connectionToClient != null)
 						{
-							networkVisibility2.playersObserving.Remove(base.connectionToClient);
+							objectMultPlayfield2.playersObserving.Remove(base.connectionToClient);
 						}
 					}
 				}
@@ -122,11 +122,11 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				{
 					if (!this.currentAgentIDs.Contains(list4[m]))
 					{
-						NetworkVisibility networkVisibility3 = list3[m].networkVisibility;
-						if (networkVisibility3 != null && base.connectionToClient != null && !networkVisibility3.isPlayer)
+						ObjectMultPlayfield objectMultPlayfield3 = list3[m].objectMultPlayfield;
+						if (objectMultPlayfield3 != null && base.connectionToClient != null && !objectMultPlayfield3.isPlayer)
 						{
-							networkVisibility3.playersObserving.Add(base.connectionToClient);
-							this.changedObjects.Add(networkVisibility3);
+							objectMultPlayfield3.playersObserving.Add(base.connectionToClient);
+							this.changedObjects.Add(objectMultPlayfield3);
 						}
 					}
 				}
@@ -134,10 +134,10 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				{
 					if (!list4.Contains(this.currentAgentIDs[n]) && this.currentAgents[n] != null && this.currentAgents[n].playerColor == 0)
 					{
-						NetworkVisibility networkVisibility4 = this.currentAgents[n].networkVisibility;
-						if (networkVisibility4 != null && base.connectionToClient != null && !networkVisibility4.isPlayer)
+						ObjectMultPlayfield objectMultPlayfield4 = this.currentAgents[n].objectMultPlayfield;
+						if (objectMultPlayfield4 != null && base.connectionToClient != null && !objectMultPlayfield4.isPlayer)
 						{
-							networkVisibility4.playersObserving.Remove(base.connectionToClient);
+							objectMultPlayfield4.playersObserving.Remove(base.connectionToClient);
 						}
 					}
 				}
@@ -152,11 +152,11 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				{
 					if (!this.currentItemIDs.Contains(list6[num2]))
 					{
-						NetworkVisibility networkVisibility5 = list5[num2].networkVisibility;
-						if (networkVisibility5 != null && base.connectionToClient != null)
+						ObjectMultPlayfield objectMultPlayfield5 = list5[num2].objectMultPlayfield;
+						if (objectMultPlayfield5 != null && base.connectionToClient != null)
 						{
-							networkVisibility5.playersObserving.Add(base.connectionToClient);
-							this.changedObjects.Add(networkVisibility5);
+							objectMultPlayfield5.playersObserving.Add(base.connectionToClient);
+							this.changedObjects.Add(objectMultPlayfield5);
 						}
 					}
 				}
@@ -164,10 +164,10 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 				{
 					if (!list6.Contains(this.currentItemIDs[num3]) && this.currentItems[num3] != null)
 					{
-						NetworkVisibility networkVisibility6 = this.currentItems[num3].networkVisibility;
-						if (networkVisibility6 != null && base.connectionToClient != null)
+						ObjectMultPlayfield objectMultPlayfield6 = this.currentItems[num3].objectMultPlayfield;
+						if (objectMultPlayfield6 != null && base.connectionToClient != null)
 						{
-							networkVisibility6.playersObserving.Remove(base.connectionToClient);
+							objectMultPlayfield6.playersObserving.Remove(base.connectionToClient);
 						}
 					}
 				}
@@ -189,7 +189,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 			{
 				if (this.agent.networkIdentity.observers.Count > 0)
 				{
-					NetworkVisibility networkVisibility7 = this.agent.networkVisibility;
+					ObjectMultPlayfield objectMultPlayfield7 = this.agent.objectMultPlayfield;
 					foreach (NetworkConnection networkConnection in this.agent.networkIdentity.observers)
 					{
 						if (!NetworkVisibilityPlayer.primaryObserversList.Contains(networkConnection))
@@ -200,7 +200,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						if (networkConnection.playerControllers == null)
 						{
 							Debug.Log("NetConnection Null");
-							base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+							base.StartCoroutine(this.CheckBadConnectionAgain(objectMultPlayfield7, networkConnection));
 							NetworkVisibilityPlayer.primaryObserversList.Remove(networkConnection);
 							this.doRebuildPlayerAgents = true;
 						}
@@ -218,7 +218,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 							if (flag)
 							{
 								Debug.Log("PlayerController 0 on Connection");
-								base.StartCoroutine(this.CheckBadConnectionAgain(networkVisibility7, networkConnection));
+								base.StartCoroutine(this.CheckBadConnectionAgain(objectMultPlayfield7, networkConnection));
 							}
 						}
 					}
@@ -233,16 +233,16 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 						}));
 						for (int num4 = 0; num4 < NetworkVisibilityPlayer.primaryObserversList.Count; num4++)
 						{
-							networkVisibility7.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
+							objectMultPlayfield7.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[num4]);
 						}
 						for (int num5 = 0; num5 < this.gc.playerAgentList.Count; num5++)
 						{
-							this.gc.playerAgentList[num5].networkVisibilityPlayer.primaryObserversListDirty = true;
+							this.gc.playerAgentList[num5].objectMultAgent.primaryObserversListDirty = true;
 						}
-						networkVisibility7.networkIdentity.RebuildObservers(false);
+						objectMultPlayfield7.networkIdentity.RebuildObservers(false);
 					}
 					this.doRebuildPlayerAgents = false;
-					networkVisibility7.playersObserving.Clear();
+					objectMultPlayfield7.playersObserving.Clear();
 					this.primaryObserversListDirty = false;
 				}
 			}
@@ -253,7 +253,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 		}
 	}
 
-	private IEnumerator CheckBadConnectionAgain(NetworkVisibility net2, NetworkConnection netConnection)
+	private IEnumerator CheckBadConnectionAgain(ObjectMultPlayfield net2, NetworkConnection netConnection)
 	{
 		if (!this.checkingBadConnectionAgain)
 		{
@@ -273,7 +273,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 							{
 								for (int i = 0; i < NetworkVisibilityPlayer.primaryObserversList.Count; i++)
 								{
-									agent.networkVisibility.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[i]);
+									agent.objectMultPlayfield.playersObserving.Add(NetworkVisibilityPlayer.primaryObserversList[i]);
 								}
 								agent.networkIdentity.RebuildObservers(false);
 							}
@@ -292,9 +292,9 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 
 	private void RebuildChangedObjects()
 	{
-		foreach (NetworkVisibility networkVisibility in this.changedObjects)
+		foreach (ObjectMultPlayfield objectMultPlayfield in this.changedObjects)
 		{
-			networkVisibility.networkIdentity.RebuildObservers(false);
+			objectMultPlayfield.networkIdentity.RebuildObservers(false);
 		}
 		this.changedObjects.Clear();
 	}
@@ -305,7 +305,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 		{
 			return;
 		}
-		NetworkVisibility component = col.transform.parent.GetComponent<NetworkVisibility>();
+		ObjectMultPlayfield component = col.transform.parent.GetComponent<ObjectMultPlayfield>();
 		if (component != null && base.connectionToClient != null)
 		{
 			component.playersObserving.Add(base.connectionToClient);
@@ -319,7 +319,7 @@ public class NetworkVisibilityPlayer : NetworkBehaviour
 		{
 			return;
 		}
-		NetworkVisibility component = col.transform.parent.GetComponent<NetworkVisibility>();
+		ObjectMultPlayfield component = col.transform.parent.GetComponent<ObjectMultPlayfield>();
 		if (component != null && base.connectionToClient != null)
 		{
 			component.playersObserving.Remove(base.connectionToClient);

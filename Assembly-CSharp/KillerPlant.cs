@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class KillerPlant : ObjectReal
 {
@@ -29,10 +28,10 @@ public class KillerPlant : ObjectReal
 
 	public void SetVars()
 	{
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.noInterest = true;
-		base.NetworkdamageThreshold = 30;
-		base.NetworkhazardDamage = 10;
+		base.damageThreshold = 30;
+		base.hazardDamage = 10;
 		this.pickUppable = false;
 		this.customShadow = true;
 		KillerPlant.recentlyHitAgents = new List<Agent>();
@@ -102,7 +101,7 @@ public class KillerPlant : ObjectReal
 
 	public void PlantUpdate()
 	{
-		if (this.gc.loadComplete && this.activeObject && !this.snapping && !this.destroying && !this.destroyed)
+		if (this.gc.loadComplete && this.activeObject && !this.snapping && !this.destroying && !base.destroyed)
 		{
 			float num = 9999f;
 			Agent agent = null;
@@ -161,7 +160,7 @@ public class KillerPlant : ObjectReal
 	{
 		this.plantHeadContainer.transform.rotation = Quaternion.identity;
 		this.snapping = false;
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.plantHeadSprite.SetSprite("KillerPlantHead");
 		}
@@ -172,7 +171,7 @@ public class KillerPlant : ObjectReal
 
 	public void Bite()
 	{
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.plantHeadSprite.SetSprite("KillerPlantHeadBite2");
 			base.StartCoroutine(this.JustBit());
@@ -259,7 +258,7 @@ public class KillerPlant : ObjectReal
 		{
 			this.simulatedRb = isSimulated;
 		}
-		if (this.activeObject && !this.destroying && !this.destroyed)
+		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			this.plantHeadRb.simulated = true;
 		}
@@ -273,7 +272,7 @@ public class KillerPlant : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -288,21 +287,5 @@ public class KillerPlant : ObjectReal
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		base.DestroyMe(damagerObject);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

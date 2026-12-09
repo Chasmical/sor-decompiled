@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SecurityCam : ObjectReal
 {
@@ -12,9 +10,6 @@ public class SecurityCam : ObjectReal
 	public int stage;
 
 	public float timeToNextStage;
-
-	[SyncVar]
-	public string targets;
 
 	public LayerMask myLayerMaskEfficient;
 
@@ -40,13 +35,7 @@ public class SecurityCam : ObjectReal
 
 	public int numBeams;
 
-	[SyncVar]
-	public float initialRotation;
-
 	public bool rotatingCamera;
-
-	[SyncVar]
-	public string securityType;
 
 	private bool agentsPreviouslyInView;
 
@@ -55,9 +44,6 @@ public class SecurityCam : ObjectReal
 	public float blindSpotDistance;
 
 	public bool spottedSomeone;
-
-	[SyncVar]
-	public int cameraTurningState;
 
 	public float zRot;
 
@@ -71,6 +57,54 @@ public class SecurityCam : ObjectReal
 
 	private int particleShapeTimer;
 
+	public string targets
+	{
+		get
+		{
+			return this.ora.stringList[0];
+		}
+		set
+		{
+			this.ora.stringList[0] = value;
+		}
+	}
+
+	public string securityType
+	{
+		get
+		{
+			return this.ora.stringList[1];
+		}
+		set
+		{
+			this.ora.stringList[1] = value;
+		}
+	}
+
+	public float initialRotation
+	{
+		get
+		{
+			return this.ora.floatList[0];
+		}
+		set
+		{
+			this.ora.floatList[0] = value;
+		}
+	}
+
+	public int cameraTurningState
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.numBeams = 4;
@@ -79,13 +113,12 @@ public class SecurityCam : ObjectReal
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
 		this.noShadow = true;
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.attachedToWall = true;
 		this.hazardType = "NoFlee";
 		this.timeToNextStage = 3f;
-		this.Networktargets = "NonOwners";
 		this.hitsAlloc = new RaycastHit2D[20];
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.blindSpotDistance = 0.96f;
 		if (this.gc.levelType == "Tutorial")
 		{
@@ -124,12 +157,12 @@ public class SecurityCam : ObjectReal
 		this.beamDirHelper = new List<Transform>();
 		this.beamMovement = new List<Movement>();
 		this.beamDirection = new List<int>();
-		this.NetworkinitialRotation = 0f;
-		this.NetworksecurityType = string.Empty;
+		this.initialRotation = 0f;
+		this.securityType = string.Empty;
 		this.agentsPreviouslyInView = false;
 		this.countdownToNoise = 0f;
 		this.spottedSomeone = false;
-		this.NetworkcameraTurningState = 0;
+		this.cameraTurningState = 0;
 		this.zRot = 0f;
 		this.pauseTime = 0f;
 		this.rogueVisionOn = false;
@@ -152,6 +185,10 @@ public class SecurityCam : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			this.targets = "NonOwners";
+		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 		if ((tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
 		{
@@ -172,12 +209,12 @@ public class SecurityCam : ObjectReal
 		this.SetupBeams();
 		if (this.gc.serverPlayer)
 		{
-			this.NetworksecurityType = "Noise";
+			this.securityType = "Noise";
 			foreach (ObjectReal objectReal in this.gc.objectRealList)
 			{
-				if (objectReal.objectName == "Turret" && (objectReal.startingChunk == this.startingChunk || (objectReal.startingSector == this.startingSector && this.startingSector != 0)) && objectReal.extraVar == this.extraVar)
+				if (objectReal.objectName == "Turret" && (objectReal.startingChunk == base.startingChunk || (objectReal.startingSector == base.startingSector && base.startingSector != 0)) && objectReal.extraVar == this.extraVar)
 				{
-					this.NetworksecurityType = "Turret";
+					this.securityType = "Turret";
 					break;
 				}
 			}
@@ -188,7 +225,7 @@ public class SecurityCam : ObjectReal
 			base.StartCoroutine(base.SpawnObjectAgentAtStart());
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				if (this.gc.objectRealList[i].objectName == "Turret" && (this.gc.objectRealList[i].startingChunk == this.startingChunk || (this.gc.objectRealList[i].startingSector == this.startingSector && this.startingSector != 0)) && this.gc.objectRealList[i].extraVar == this.extraVar)
+				if (this.gc.objectRealList[i].objectName == "Turret" && (this.gc.objectRealList[i].startingChunk == base.startingChunk || (this.gc.objectRealList[i].startingSector == base.startingSector && base.startingSector != 0)) && this.gc.objectRealList[i].extraVar == this.extraVar)
 				{
 					this.turrets.Add((Turret)this.gc.objectRealList[i]);
 				}
@@ -197,7 +234,7 @@ public class SecurityCam : ObjectReal
 			int num = 0;
 			int num2 = 0;
 			this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(this.tr.position.x, this.tr.position.y - 0.16f), out num, out num2);
-			string direction = this.direction;
+			string direction = base.direction;
 			if (direction != null)
 			{
 				if (!(direction == "N"))
@@ -258,7 +295,7 @@ public class SecurityCam : ObjectReal
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.NetworkinitialRotation = this.tr.eulerAngles.z;
+				this.initialRotation = this.tr.eulerAngles.z;
 			}
 			this.zRot = this.tr.eulerAngles.z;
 			if (this.rotatingCamera)
@@ -347,7 +384,7 @@ public class SecurityCam : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			if (this.functional)
+			if (base.functional)
 			{
 				this.buttons.Add("TurnCameraOff");
 			}
@@ -383,7 +420,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.buttonsExtra.Add(string.Empty);
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 				this.buttonsExtra.Add(string.Empty);
@@ -421,7 +458,7 @@ public class SecurityCam : ObjectReal
 			base.RefreshButtons();
 			return;
 		case "CamerasCaptureEveryone":
-			this.Networktargets = "Everyone";
+			this.targets = "Everyone";
 			if (!this.gc.serverPlayer)
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEveryone");
@@ -429,7 +466,7 @@ public class SecurityCam : ObjectReal
 			base.RefreshButtons();
 			return;
 		case "CamerasCaptureAllies":
-			this.Networktargets = "Allies";
+			this.targets = "Allies";
 			if (!this.gc.serverPlayer)
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureAllies");
@@ -437,7 +474,7 @@ public class SecurityCam : ObjectReal
 			base.RefreshButtons();
 			return;
 		case "CamerasCaptureEnemies":
-			this.Networktargets = "Enemies";
+			this.targets = "Enemies";
 			if (!this.gc.serverPlayer)
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureEnemies");
@@ -445,7 +482,7 @@ public class SecurityCam : ObjectReal
 			base.RefreshButtons();
 			return;
 		case "CamerasCaptureOwners":
-			this.Networktargets = "Owners";
+			this.targets = "Owners";
 			if (!this.gc.serverPlayer)
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureOwners");
@@ -453,7 +490,7 @@ public class SecurityCam : ObjectReal
 			base.RefreshButtons();
 			return;
 		case "CamerasCaptureNonOwners":
-			this.Networktargets = "NonOwners";
+			this.targets = "NonOwners";
 			if (!this.gc.serverPlayer)
 			{
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "CamerasCaptureNonOwners");
@@ -472,9 +509,9 @@ public class SecurityCam : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (SecurityCam.<>f__switch$map61 == null)
+			if (SecurityCam.<>f__switch$map6B == null)
 			{
-				SecurityCam.<>f__switch$map61 = new Dictionary<string, int>(11)
+				SecurityCam.<>f__switch$map6B = new Dictionary<string, int>(11)
 				{
 					{ "TurnCameraOff", 0 },
 					{ "TurnCameraOn", 1 },
@@ -490,7 +527,7 @@ public class SecurityCam : ObjectReal
 				};
 			}
 			int num;
-			if (SecurityCam.<>f__switch$map61.TryGetValue(myAction, out num))
+			if (SecurityCam.<>f__switch$map6B.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{
@@ -501,33 +538,33 @@ public class SecurityCam : ObjectReal
 					this.MakeFunctional();
 					break;
 				case 2:
-					this.Networktargets = "Everyone";
+					this.targets = "Everyone";
 					break;
 				case 3:
-					this.Networktargets = "Allies";
+					this.targets = "Allies";
 					break;
 				case 4:
-					this.Networktargets = "Enemies";
+					this.targets = "Enemies";
 					break;
 				case 5:
-					this.Networktargets = "Owners";
+					this.targets = "Owners";
 					break;
 				case 6:
-					this.Networktargets = "NonOwners";
+					this.targets = "NonOwners";
 					break;
 				case 7:
 					this.FailToDisable();
 					break;
 				case 8:
-					base.Networkfunctional = true;
+					base.functional = true;
 					this.SpawnParticles(false);
 					break;
 				case 9:
-					base.Networkfunctional = false;
+					base.functional = false;
 					this.RemoveParticles(true, false);
 					break;
 				case 10:
-					base.Networkfunctional = true;
+					base.functional = true;
 					this.RemoveThenSpawnParticles(extraString);
 					break;
 				}
@@ -557,7 +594,7 @@ public class SecurityCam : ObjectReal
 
 	public void ToggleFunctional()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
 		}
@@ -586,9 +623,9 @@ public class SecurityCam : ObjectReal
 	public override void MakeFunctional()
 	{
 		base.MakeFunctional();
-		if (!this.functional)
+		if (!base.functional)
 		{
-			base.Networkfunctional = true;
+			base.functional = true;
 			this.SwitchOn();
 		}
 	}
@@ -596,9 +633,9 @@ public class SecurityCam : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.SwitchOff();
 		}
 	}
@@ -615,7 +652,7 @@ public class SecurityCam : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -788,7 +825,7 @@ public class SecurityCam : ObjectReal
 
 	public void RemoveAllParticles()
 	{
-		base.Networkfunctional = false;
+		base.functional = false;
 		this.RemoveParticles(false, false);
 		for (int i = 0; i < this.beam.Count; i++)
 		{
@@ -829,7 +866,7 @@ public class SecurityCam : ObjectReal
 					this.gc.audioHandler.Stop(this, "SecurityCamTurn");
 					if (this.gc.serverPlayer)
 					{
-						this.NetworkcameraTurningState = 1;
+						this.cameraTurningState = 1;
 					}
 				}
 			}
@@ -845,7 +882,7 @@ public class SecurityCam : ObjectReal
 						{
 							this.gc.audioHandler.Play(this, "SecurityCamTurn");
 						}
-						this.NetworkcameraTurningState = 2;
+						this.cameraTurningState = 2;
 					}
 				}
 			}
@@ -858,7 +895,7 @@ public class SecurityCam : ObjectReal
 					this.gc.audioHandler.Stop(this, "SecurityCamTurn");
 					if (this.gc.serverPlayer)
 					{
-						this.NetworkcameraTurningState = 3;
+						this.cameraTurningState = 3;
 					}
 				}
 			}
@@ -872,7 +909,7 @@ public class SecurityCam : ObjectReal
 					{
 						this.gc.audioHandler.Play(this, "SecurityCamTurn");
 					}
-					this.NetworkcameraTurningState = 0;
+					this.cameraTurningState = 0;
 				}
 			}
 			localEulerAngles = new Vector3(localEulerAngles.x, localEulerAngles.y, this.zRot);
@@ -946,7 +983,7 @@ public class SecurityCam : ObjectReal
 		bool flag = false;
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
-			if (this.gc.objectRealList[i].startingChunk == this.startingChunk && this.gc.objectRealList[i].prisonObject > 0 && this.gc.objectRealList[i].prisonObject == this.prisonObject && this.gc.objectRealList[i].objectName == "Door")
+			if (this.gc.objectRealList[i].startingChunk == base.startingChunk && this.gc.objectRealList[i].prisonObject > 0 && this.gc.objectRealList[i].prisonObject == base.prisonObject && this.gc.objectRealList[i].objectName == "Door")
 			{
 				Door door = (Door)this.gc.objectRealList[i];
 				if (door.locked)
@@ -966,7 +1003,7 @@ public class SecurityCam : ObjectReal
 			{
 				for (int k = 0; k < this.gc.loadLevel.levelSizeAxis * 16; k++)
 				{
-					if (this.gc.tileInfo.tileArray[j, k].prison == this.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == this.startingChunk)
+					if (this.gc.tileInfo.tileArray[j, k].prison == base.prisonObject && this.gc.tileInfo.tileArray[j, k].chunkID == base.startingChunk)
 					{
 						this.gc.tileInfo.tileArray[j, k].prisonOpened = true;
 					}
@@ -981,7 +1018,7 @@ public class SecurityCam : ObjectReal
 		{
 			this.simulatedRb = isSimulated;
 		}
-		if (this.activeObject && !this.destroying && !this.destroyed)
+		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			this.rb.simulated = true;
 			this.objectSprite.rb.simulated = true;
@@ -1025,7 +1062,7 @@ public class SecurityCam : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (this.functional && !this.destroyed)
+		if (base.functional && !base.destroyed)
 		{
 			if (this.activeObject)
 			{
@@ -1068,7 +1105,7 @@ public class SecurityCam : ObjectReal
 	{
 		for (;;)
 		{
-			if (this.functional && !this.destroyed && this.activeObject)
+			if (base.functional && !base.destroyed && this.activeObject)
 			{
 				this.agentsInView.Clear();
 				for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
@@ -1079,14 +1116,14 @@ public class SecurityCam : ObjectReal
 					{
 						if (this.targets == "NonOwners")
 						{
-							if ((agent.ownerID != this.owner && agent.ownerID != 99) || (agent.startingChunk != this.startingChunk && (this.startingSector == 0 || agent.startingSector != this.startingSector)))
+							if ((agent.ownerID != base.owner && agent.ownerID != 99) || (agent.startingChunk != base.startingChunk && (base.startingSector == 0 || agent.startingSector != base.startingSector)))
 							{
 								flag = true;
 							}
 						}
 						else if (this.targets == "Owners")
 						{
-							if ((agent.ownerID == this.owner || agent.ownerID == 99) && (agent.startingChunk == this.startingChunk || (this.startingSector != 0 && agent.startingSector == this.startingSector)))
+							if ((agent.ownerID == base.owner || agent.ownerID == 99) && (agent.startingChunk == base.startingChunk || (base.startingSector != 0 && agent.startingSector == base.startingSector)))
 							{
 								flag = true;
 							}
@@ -1096,10 +1133,10 @@ public class SecurityCam : ObjectReal
 							flag = true;
 						}
 					}
-					if (flag && agent.curTileData.chunkID == this.startingChunk && agent.curTileData.floorMaterial != floorMaterialType.None)
+					if (flag && agent.curTileData.chunkID == base.startingChunk && agent.curTileData.floorMaterial != floorMaterialType.None)
 					{
 						float num = Vector2.Distance(agent.tr.position, this.tr.position);
-						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent, num) && agent.curOwnerTile == this.owner && !agent.statusEffects.hasTrait("InvisibleToCameras"))
+						if (num > this.blindSpotDistance && num < 9f && this.HasLOSObjectNormal(agent, num) && agent.curOwnerTile == base.owner && !agent.statusEffects.hasTrait("InvisibleToCameras"))
 						{
 							this.agentsInView.Add(agent);
 						}
@@ -1132,7 +1169,7 @@ public class SecurityCam : ObjectReal
 							}
 							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 							this.gc.spawnerMain.SpawnNoise(this.agentsInView[k].tr.position, 4f, this, "Alarm", this.agentsInView[k]);
-							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[k].ownerID == this.owner || this.agentsInView[k].ownerID == 99) && this.agentsInView[k].startingChunk == this.startingChunk)
+							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[k].ownerID == base.owner || this.agentsInView[k].ownerID == 99) && this.agentsInView[k].startingChunk == base.startingChunk)
 							{
 								this.agentsInView[k].relationships.SetRel(this.objectAgent, "Hateful");
 								this.agentsInView[k].relationships.SetRelHate(this.objectAgent, 5);
@@ -1158,7 +1195,7 @@ public class SecurityCam : ObjectReal
 							}
 							this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 							this.gc.spawnerMain.SpawnNoise(this.agentsInView[l].tr.position, 4f, this, "Alarm", this.agentsInView[l]);
-							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[l].ownerID == this.owner || this.agentsInView[l].ownerID == 99) && this.agentsInView[l].startingChunk == this.startingChunk)
+							if ((this.targets == "Everyone" || this.targets == "Owners") && (this.agentsInView[l].ownerID == base.owner || this.agentsInView[l].ownerID == 99) && this.agentsInView[l].startingChunk == base.startingChunk)
 							{
 								this.agentsInView[l].relationships.SetRel(this.objectAgent, "Hateful");
 								this.agentsInView[l].relationships.SetRelHate(this.objectAgent, 5);
@@ -1185,146 +1222,5 @@ public class SecurityCam : ObjectReal
 			yield return new WaitForSeconds(0.1f);
 		}
 		yield break;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string Networktargets
-	{
-		get
-		{
-			return this.targets;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.targets, 1048576U);
-		}
-	}
-
-	public float NetworkinitialRotation
-	{
-		get
-		{
-			return this.initialRotation;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.initialRotation, 2097152U);
-		}
-	}
-
-	public string NetworksecurityType
-	{
-		get
-		{
-			return this.securityType;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.securityType, 4194304U);
-		}
-	}
-
-	public int NetworkcameraTurningState
-	{
-		get
-		{
-			return this.cameraTurningState;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.cameraTurningState, 8388608U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.targets);
-			writer.Write(this.initialRotation);
-			writer.Write(this.securityType);
-			writer.WritePackedUInt32((uint)this.cameraTurningState);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.targets);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.initialRotation);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.securityType);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.cameraTurningState);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.targets = reader.ReadString();
-			this.initialRotation = reader.ReadSingle();
-			this.securityType = reader.ReadString();
-			this.cameraTurningState = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.targets = reader.ReadString();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.initialRotation = reader.ReadSingle();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.securityType = reader.ReadString();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.cameraTurningState = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

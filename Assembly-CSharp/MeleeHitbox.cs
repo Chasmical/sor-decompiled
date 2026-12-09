@@ -448,7 +448,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp))
 			{
-				otherAgent.NetworkknockedOut = true;
+				otherAgent.knockedOut = true;
 				if (this.gc.serverPlayer)
 				{
 					this.gc.tileInfo.DirtyWalls();
@@ -466,7 +466,7 @@ public class MeleeHitbox : MonoBehaviour
 				this.gc.ScreenShake(0.25f, 160f, this.myMelee.agent.tr.position, this.myMelee.agent);
 				this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, 0.15f, 0.2f);
 				this.gc.playerControl.Vibrate(otherAgent.isPlayer, 0.15f, 0.2f);
-				if (this.myMelee.agent.localPlayer && !this.myMelee.agent.objectMultExtraVars.superSpecialAbility && !this.myMelee.agent.statusEffects.hasTrait("NoChloroformCooldown"))
+				if (this.myMelee.agent.localPlayer && !this.myMelee.agent.oma.superSpecialAbility && !this.myMelee.agent.statusEffects.hasTrait("NoChloroformCooldown"))
 				{
 					this.myMelee.agent.inventory.equippedSpecialAbility.invItemCount = 5;
 					this.myMelee.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
@@ -477,7 +477,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent);
-			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible)
+			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && this.gc.serverPlayer)
 			{
 				if (invItem != null)
 				{
@@ -595,7 +595,7 @@ public class MeleeHitbox : MonoBehaviour
 				{
 					this.myMelee.agent.SetFleeDontMakeNoise();
 				}
-				if (!this.myMelee.agent.objectMultExtraVars.superSpecialAbility && !this.myMelee.agent.statusEffects.hasTrait("AgentsDontSeePickpocket"))
+				if (!this.myMelee.agent.oma.superSpecialAbility && !this.myMelee.agent.statusEffects.hasTrait("AgentsDontSeePickpocket"))
 				{
 					this.gc.EnforcerAlert(this.myMelee.agent, 0f, Vector2.zero, 0);
 					if (this.myMelee.agent.relationships.HurtFriendCheck(otherAgent))
@@ -869,7 +869,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (this.myMelee.invItem.meleeNoHit && !agent3.dead)
 					{
 						Relationship relationship = agent3.relationships.GetRelationship(this.myMelee.agent);
-						if (!agent3.movement.HasLOSObjectBehind(this.myMelee.agent) || agent3.sleeping || this.myMelee.agent.isPlayer == 0 || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.objectMultExtraVars.superSpecialAbility))
+						if (!agent3.movement.HasLOSObjectBehind(this.myMelee.agent) || agent3.sleeping || this.myMelee.agent.isPlayer == 0 || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.oma.superSpecialAbility))
 						{
 							this.canHitMore = false;
 							if (this.myMelee.invItem.invItemName == "ChloroformHankie")
@@ -881,7 +881,7 @@ public class MeleeHitbox : MonoBehaviour
 							}
 							else if (this.myMelee.invItem.invItemName == "StealingGlove")
 							{
-								if (this.myMelee.agent.objectMultExtraVars.superSpecialAbility)
+								if (this.myMelee.agent.oma.superSpecialAbility)
 								{
 									this.HitAftermath(hitObject, fromClient, agent3, this.myMelee.invItem.invItemName);
 								}
@@ -1387,7 +1387,7 @@ public class MeleeHitbox : MonoBehaviour
 									this.myMelee.depletedDuringThisAttack = false;
 									this.myMelee.agent.inventory.equippedWeapon.invItemCount += this.myMelee.depletedDuringThisAttackAmount;
 								}
-								this.myMelee.agent.inventory.DepleteMelee(40);
+								this.myMelee.agent.inventory.DepleteMelee(20);
 							}
 						}
 					}
@@ -1398,6 +1398,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (!this.myMelee.successfullySleepKilled && !this.myMelee.agent.statusEffects.hasTrait("HitObjectsNoNoise") && (this.gc.serverPlayer || (!this.gc.serverPlayer && this.myMelee.agent.localPlayer)))
 					{
 						this.gc.spawnerMain.SpawnNoise(this.myMelee.agent.tr.position, 1f, null, null, this.myMelee.agent);
+						this.gc.spawnerMain.SpawnNoise(hitObject.transform.position, 1f, null, null, this.myMelee.agent);
 					}
 					if (flag6 && this.myMelee.agent != null)
 					{

@@ -29,7 +29,10 @@ public class GoalSleepReal : Goal
 			this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			this.agent.agentActive = false;
 		}
-		this.agent.Networksleeping = true;
+		if (!this.agent.sleeping)
+		{
+			this.agent.sleeping = true;
+		}
 	}
 
 	public override void Terminate()
@@ -37,7 +40,10 @@ public class GoalSleepReal : Goal
 		base.Terminate();
 		this.agent.LOSRange = 13.44f;
 		this.agent.LOSCone = 96f;
-		this.agent.Networksleeping = false;
+		if (this.agent.sleeping)
+		{
+			this.agent.sleeping = false;
+		}
 		this.agent.needsCurAngle = false;
 	}
 }

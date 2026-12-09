@@ -1225,7 +1225,7 @@ public class Unlocks : MonoBehaviour
 			unlock5 = new Unlock("BloodyMess", "Trait", true, 0, 0, num11);
 			unlock6 = this.AddUnlock(unlock5);
 			unlock6.cancellations.Add("CannibalizeRestoresHealth");
-			unlock5.onlyInCharacterCreation = true;
+			unlock6.onlyInCharacterCreation = true;
 		}
 		unlock5 = new Unlock("DontHitAligned", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1330,7 +1330,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("FastMelee", "Trait", true, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
-		unlock6.upgrade = "FastMelee2";
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("FastMelee2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
@@ -1396,6 +1396,18 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("BlocksSometimesHit2", "Trait", false, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.categories.Add("Melee");
+		unlock6.isUpgrade = true;
+		unlock5.unavailable = true;
+		unlock5 = new Unlock("MeleeHoldDeflectsBullets", "Trait", false, num4, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.categories.Add("Melee");
+		unlock6.categories.Add("Defense");
+		unlock6.upgrade = "MeleeHoldDeflectsBullets2";
+		unlock5.unavailable = true;
+		unlock5 = new Unlock("MeleeHoldDeflectsBullets2", "Trait", false, 0, 0, num15);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.categories.Add("Melee");
+		unlock6.categories.Add("Defense");
 		unlock6.isUpgrade = true;
 		unlock5.unavailable = true;
 		unlock5 = new Unlock("MeleeDestroysWalls", "Trait", false, num5, 0, num15);
@@ -1507,6 +1519,11 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("NoOwnCheckOnBreak");
 		unlock6.categories.Add("Social");
 		unlock6.categories.Add("Stealth");
+		unlock5 = new Unlock("SleepKiller", "Trait", false, num2, 0, num11);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.categories.Add("Melee");
+		unlock6.categories.Add("Stealth");
+		unlock6.unavailable = true;
 		unlock5 = new Unlock("TeleportAnytime", "Trait", false, num3, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.unavailable = false;
@@ -2525,6 +2542,10 @@ public class Unlocks : MonoBehaviour
 		unlock8.cancellations.Add("CantSpeakEnglish");
 		unlock7 = new Unlock("FireproofSuit", "Item", true, 0, num7, num27);
 		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("PortableSellOMatic", "Item", true, 0, num7, num27);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.freeItem = true;
+		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("DrinkMixer", "Item", false, 0, 0, num11);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Bartender");

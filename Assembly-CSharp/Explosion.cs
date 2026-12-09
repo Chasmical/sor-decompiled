@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Explosion : PlayfieldObject
 {
@@ -57,7 +56,7 @@ public class Explosion : PlayfieldObject
 	{
 		base.Awake();
 		this.playfieldObjectType = "Explosion";
-		base.NetworkobjectName = "Explosion";
+		base.objectName = "Explosion";
 		this.playfieldObjectExplosion = this;
 		this.isExplosion = true;
 	}
@@ -288,7 +287,7 @@ public class Explosion : PlayfieldObject
 		yield return new WaitForSeconds(0.2f);
 		if (this.explosionType == "Water")
 		{
-			this.gc.tileInfo.SpillLiquidLarge(this.tr.position, "Water", true, 0);
+			this.gc.tileInfo.SpillLiquidLarge(this.tr.position, "Water", true, 0, true);
 		}
 		else if (!(this.explosionType == "Slime") || this.gc.serverPlayer)
 		{
@@ -715,7 +714,7 @@ public class Explosion : PlayfieldObject
 					else if (this.explosionType == "FireBomb")
 					{
 						bool flag4 = false;
-						if (objectReal.objectMultObject != null && objectReal.objectMultObject.onFire)
+						if (objectReal.objectMultObject != null && objectReal.ora.onFire)
 						{
 							flag4 = true;
 						}
@@ -756,7 +755,7 @@ public class Explosion : PlayfieldObject
 						}
 						if (item.justSpilled)
 						{
-							item.NetworkjustSpilled = false;
+							item.justSpilled = false;
 						}
 						if (this.agent != null)
 						{
@@ -1092,21 +1091,5 @@ public class Explosion : PlayfieldObject
 	{
 		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
 		this.tr.position = vector;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

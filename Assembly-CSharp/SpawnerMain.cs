@@ -687,20 +687,20 @@ public class SpawnerMain : MonoBehaviour
 		}
 		Agent component = gameObject2.GetComponent<Agent>();
 		gameObject2.name = string.Concat(new object[] { agentType, " (", component.UID, ")" });
-		component.NetworkagentName = agentType;
+		component.agentName = agentType;
 		component.canHaveSuperSpecialAbility = superSpecial;
 		if (agentType == "Custom" && cameFromAgent != null && cameFromAgent.customCharacterData != null)
 		{
 			component.customCharacterData = cameFromAgent.customCharacterData;
 		}
-		component.NetworkobjectName = agentType;
+		component.objectName = agentType;
 		if (playerColor != 0)
 		{
-			component.NetworkplayerColor = playerColor;
+			component.playerColor = playerColor;
 		}
 		component.mult_NotPlayer = false;
-		component.NetworkstartingChunk = 0;
-		component.NetworkstartingPosition = component.tr.position;
+		component.startingChunk = 0;
+		component.startingPosition = component.tr.position;
 		component.startingChunkReal = null;
 		component.hasStartingChunkReal = false;
 		component.npcFromPreviousLevel = fromPreviousLevel;
@@ -804,7 +804,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.serverPlayer && this.gc.multiplayerMode)
 		{
-			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		if (component.recyclingAgent)
 		{
@@ -911,7 +911,7 @@ public class SpawnerMain : MonoBehaviour
 			Debug.LogError(string.Concat(new object[] { "TransformAgent Error in RemoveTrait: ", myAgent, " - ", agentType, " - ", transformationType }));
 		}
 		myAgent.StartCoroutine(myAgent.JustSpawned());
-		myAgent.NetworkagentName = agentType;
+		myAgent.agentName = agentType;
 		if (myAgent.isPlayer != 0 && myAgent.localPlayer && transformationType != "Possessing")
 		{
 			try
@@ -964,7 +964,7 @@ public class SpawnerMain : MonoBehaviour
 					{
 						myAgent.agentHitboxScript.hairColor = AgentHitbox.white;
 						myAgent.agentHitboxScript.hairColorName = "White";
-						myAgent.objectMult.NetworkhairColor = "White";
+						myAgent.oma.hairColor = myAgent.oma.convertColorToInt("White");
 						break;
 					}
 				}
@@ -987,14 +987,14 @@ public class SpawnerMain : MonoBehaviour
 		case "ButlerBot":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "CloneMachine":
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SayDialogue("CloneMachineAgent");
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			myAgent.inventory.DontPlayPickupSounds(true);
@@ -1007,7 +1007,7 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.SayDialogue("CloneMachineAgent");
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
@@ -1031,14 +1031,14 @@ public class SpawnerMain : MonoBehaviour
 			}
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			myAgent.SetDefaultGoal("Wander");
 			ObjectReal objectReal = (ObjectReal)agentSource;
 			myAgent.ownerID = objectReal.owner;
-			myAgent.NetworkstartingChunk = objectReal.startingChunk;
+			myAgent.startingChunk = objectReal.startingChunk;
 			myAgent.startingChunkReal = objectReal.startingChunkReal;
 			myAgent.hasStartingChunkReal = true;
-			myAgent.NetworkstartingSector = objectReal.startingSector;
+			myAgent.startingSector = objectReal.startingSector;
 			if (cameFromAgent != null)
 			{
 				myAgent.movement.RotateToObject(cameFromAgent);
@@ -1057,14 +1057,14 @@ public class SpawnerMain : MonoBehaviour
 		case "Hologram":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "Necronomicon":
 		{
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
@@ -1079,27 +1079,27 @@ public class SpawnerMain : MonoBehaviour
 		case "PoliceBox":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "InstallMalware":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "MayorTrigger":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "WarZoneHero":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "SatelliteDish":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			break;
@@ -1107,19 +1107,21 @@ public class SpawnerMain : MonoBehaviour
 		{
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
-			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			myAgent.oma.effectsOnSpawn = true;
 			myAgent.canGoBetweenLevels = true;
 			myAgent.mustFlee = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			myAgent.alwaysRun = true;
-			myAgent.objectMult.NetworkmustBeGuilty = true;
+			myAgent.oma.mustBeGuilty = true;
 			myAgent.noEnforcerAlert = true;
 			myAgent.StartCoroutine(myAgent.JustSpawnedNoHitbox());
 			InvItem invItem = new InvItem();
 			invItem.invItemName = "Money";
 			invItem.invItemCount = global::UnityEngine.Random.Range(80, 101);
 			invItem.ItemSetup(false);
+			myAgent.inventory.DontPlayPickupSounds(true);
 			myAgent.inventory.AddItem(invItem);
+			myAgent.inventory.DontPlayPickupSounds(false);
 			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
 				myAgent.relationships.SetRelHate(this.gc.playerAgentList[k], 5);
@@ -1176,14 +1178,7 @@ public class SpawnerMain : MonoBehaviour
 		for (int i = 0; i < num; i++)
 		{
 			list.Add(this.gc.spawnerMain.SpawnAgent(vector, spawnedFromObject, text, spawnType, causerAgent));
-			if (spawnType == "InstallMalware")
-			{
-				list[i].agentSecurityBeams.NetworksecurityType = "Laptop";
-			}
-			else if (spawnType == "MayorTrigger")
-			{
-				list[i].agentSecurityBeams.NetworksecurityType = "MayorTrigger";
-			}
+			base.StartCoroutine(this.SetSecurityType(list[i], spawnType));
 		}
 		bool flag = false;
 		if (spawnedFromObject.objectName == "PoliceBox")
@@ -1252,6 +1247,21 @@ public class SpawnerMain : MonoBehaviour
 		}
 	}
 
+	private IEnumerator SetSecurityType(Agent myAgent, string spawnType)
+	{
+		yield return null;
+		string mySecurityType = myAgent.oma.convertIntToSecurityType(myAgent.oma.securityType);
+		if (spawnType == "InstallMalware")
+		{
+			myAgent.oma.securityType = myAgent.oma.convertSecurityTypeToInt("Laptop");
+		}
+		else if (spawnType == "MayorTrigger")
+		{
+			myAgent.oma.securityType = myAgent.oma.convertSecurityTypeToInt("MayorTrigger");
+		}
+		yield break;
+	}
+
 	public void SpawnButlerBot()
 	{
 		Vector3 vector = new Vector3(this.gc.elevatorDown.tr.position.x, this.gc.elevatorDown.tr.position.y - 0.64f, this.gc.elevatorDown.tr.position.z);
@@ -1277,9 +1287,9 @@ public class SpawnerMain : MonoBehaviour
 		}
 		ObjectReal component = gameObject.GetComponent<ObjectReal>();
 		gameObject.name = string.Concat(new object[] { objectType, " (", component.UID, ")" });
-		component.NetworkobjectName = objectType;
-		component.NetworkstartingChunk = 0;
-		component.NetworkstartingPosition = component.tr.position;
+		component.objectName = objectType;
+		component.startingChunk = 0;
+		component.startingPosition = component.tr.position;
 		component.startingChunkReal = null;
 		component.hasStartingChunkReal = false;
 		if (!component.movingObject)
@@ -1290,9 +1300,9 @@ public class SpawnerMain : MonoBehaviour
 		{
 			component.gameObject.layer = 8;
 		}
-		component.Networkdirection = "S";
+		component.direction = "S";
 		TileData tileData = this.gc.tileInfo.GetTileData(objectPos);
-		component.NetworkstartingChunk = tileData.chunkID;
+		component.startingChunk = tileData.chunkID;
 		Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
 		component.transform.position = vector2;
 		if (component.OnFloor)
@@ -1310,15 +1320,15 @@ public class SpawnerMain : MonoBehaviour
 		this.gc.tileInfo.DirtyWalls(1.5f);
 		if (component.objectCollider != null)
 		{
-			component.NetworkstartingBoxColliderSize = component.objectCollider.size;
-			component.NetworkstartingBoxColliderOffset = component.objectCollider.offset;
+			component.startingBoxColliderSize = component.objectCollider.size;
+			component.startingBoxColliderOffset = component.objectCollider.offset;
 		}
 		if (component.objectHitbox != null)
 		{
-			component.NetworkstartingSpriteBoxColliderSize = component.objectHitbox.size;
-			component.NetworkstartingSpriteBoxColliderOffset = component.objectHitbox.offset;
+			component.startingSpriteBoxColliderSize = component.objectHitbox.size;
+			component.startingSpriteBoxColliderOffset = component.objectHitbox.offset;
 		}
-		component.NetworkstartingObjectSprite = component.objectName;
+		component.startingObjectSprite = component.objectName;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !component.simpleObject)
 		{
 			if (this.gc.objectPools)
@@ -1335,7 +1345,7 @@ public class SpawnerMain : MonoBehaviour
 				{
 					if (!this.gc.playerAgentList[i].localPlayer)
 					{
-						this.gc.playerAgentList[i].networkVisibilityPlayer.RefreshAll();
+						this.gc.playerAgentList[i].objectMultAgent.RefreshAll();
 					}
 				}
 			}
@@ -2335,7 +2345,6 @@ public class SpawnerMain : MonoBehaviour
 			}
 			fire3 = this.firePrefab.Spawn(zero);
 			fire3.DoEnable();
-			Debug.Log("SPAWN: " + fire3.UID);
 			fire3.agent = this.FindSourceAgent(sourceObject);
 			if (fire3.agent != null)
 			{
@@ -2366,7 +2375,7 @@ public class SpawnerMain : MonoBehaviour
 				component2.fire = fire3;
 				if (component2.objectMultObject != null)
 				{
-					component2.objectMultObject.NetworkonFire = true;
+					component2.ora.onFire = true;
 					if (component2.playfieldObjectReal.objectAgent != null)
 					{
 						component2.playfieldObjectReal.objectAgent.onFireServer = true;
@@ -2377,7 +2386,7 @@ public class SpawnerMain : MonoBehaviour
 				{
 					burningObject.GetComponent<Agent>().objectSprite.agentColorDirty = true;
 				}
-				fire3.NetworkburningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
+				fire3.burningObjectID = burningObject.transform.GetComponent<PlayfieldObject>().objectNetID;
 			}
 			bool flag2 = false;
 			bool flag3 = false;
@@ -2477,11 +2486,11 @@ public class SpawnerMain : MonoBehaviour
 			}
 			if (sourceObject != null)
 			{
-				fire3.NetworkfireParticlesPosition = sourceObject.tr.position;
+				fire3.fireParticlesPosition = sourceObject.tr.position;
 			}
 			else
 			{
-				fire3.NetworkfireParticlesPosition = firePos;
+				fire3.fireParticlesPosition = firePos;
 			}
 			fire3.SetParticlesAndLight();
 			fire3.noObject = noObject;
@@ -2498,7 +2507,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				tileData2 = this.gc.tileInfo.GetTileData(fire3.tr.position);
 			}
-			fire3.NetworkstartingChunk = tileData2.chunkID;
+			fire3.startingChunk = tileData2.chunkID;
 			if (fire3.startingChunkReal == null)
 			{
 				foreach (Chunk chunk in this.gc.loadLevel.levelChunks)
@@ -2506,7 +2515,7 @@ public class SpawnerMain : MonoBehaviour
 					if (chunk.chunkID == tileData2.chunkID)
 					{
 						fire3.startingChunkReal = chunk;
-						fire3.NetworkstartingChunk = chunk.chunkID;
+						fire3.startingChunk = chunk.chunkID;
 						fire3.hasStartingChunkReal = true;
 					}
 				}
@@ -2714,11 +2723,11 @@ public class SpawnerMain : MonoBehaviour
 		{
 			gas.contents.Add(text);
 		}
-		gas.NetworkgasEffect = contents[0];
-		gas.NetworkgasParticlesPosition = sourceObject.tr.position;
+		gas.gasEffect = contents[0];
+		gas.gasParticlesPosition = sourceObject.tr.position;
 		gas.SetParticles();
 		gas.sourceObject = (ObjectReal)sourceObject;
-		gas.NetworkstartingChunk = sourceObject.startingChunk;
+		gas.startingChunk = sourceObject.startingChunk;
 		gas.startingChunkReal = sourceObject.startingChunkReal;
 		if (gas.startingChunkReal == null)
 		{
@@ -2835,19 +2844,19 @@ public class SpawnerMain : MonoBehaviour
 		item2.tr.parent = this.itemTransform;
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
 		item2.invItem = item;
-		item2.NetworkitemName = item.invItemName;
-		item2.NetworkitemCount = item.invItemCount;
-		item2.NetworkobjectName = item.invItemName;
+		item2.itemName = item.invItemName;
+		item2.itemCount = item.invItemCount;
+		item2.objectName = item.invItemName;
 		if (item.contents.Count > 0)
 		{
-			item2.NetworkfirstContents = item.contents[0];
+			item2.firstContents = item.contents[0];
 		}
 		if (this.gc.scaledDown)
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
 		this.SpawnItemSprite(item, component, item2);
-		item2.NetworkspriteName = item2.invItem.spriteName;
+		item2.spriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
 		TileData tileData = this.gc.tileInfo.GetTileData(item2.tr.position);
 		if (tileData.water)
@@ -2898,7 +2907,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -2933,25 +2942,25 @@ public class SpawnerMain : MonoBehaviour
 		item2.invItem = item;
 		item.equipped = false;
 		item.autoSortToolbarSlot = -1;
-		item2.NetworkitemName = item.invItemName;
-		item2.NetworkobjectName = item.invItemName;
-		item2.NetworkitemCount = item.invItemCount;
+		item2.itemName = item.invItemName;
+		item2.objectName = item.invItemName;
+		item2.itemCount = item.invItemCount;
 		if (item.contents.Count > 0)
 		{
-			item2.NetworkfirstContents = item.contents[0];
+			item2.firstContents = item.contents[0];
 		}
 		if (this.gc.scaledDown)
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
 		this.SpawnItemSprite(item, component, item2);
-		item2.NetworkspriteName = item2.invItem.spriteName;
+		item2.spriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
 		item2.animator.enabled = true;
 		item2.animator.Play("ItemJump 1", -1, 0f);
 		if (!item2.justSpilled)
 		{
-			item2.NetworkjustSpilled = true;
+			item2.justSpilled = true;
 		}
 		int num = 40;
 		if (item.invItemName == "Wreckage" || item.invItemName == "Giblet")
@@ -2979,7 +2988,7 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -3075,7 +3084,7 @@ public class SpawnerMain : MonoBehaviour
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
 		item2.invItem = item;
 		item.equipped = false;
-		item2.NetworkitemName = item.invItemName;
+		item2.itemName = item.invItemName;
 		item2.isWreckage = true;
 		if (this.gc.scaledDown)
 		{
@@ -3105,7 +3114,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (!item2.justSpilled)
 		{
-			item2.NetworkjustSpilled = true;
+			item2.justSpilled = true;
 		}
 		item2.source = sourceObject;
 		int num = global::UnityEngine.Random.Range(70, 90);
@@ -3132,19 +3141,19 @@ public class SpawnerMain : MonoBehaviour
 		item2.owner = owner;
 		if (this.gc.multiplayerMode)
 		{
-			item2.NetworkownerID = owner.objectNetID;
+			item2.ownerID = owner.objectNetID;
 		}
 		InvItem invItem = new InvItem();
 		invItem.invItemName = item.invItemName;
 		invItem.invItemCount = 1;
 		invItem.ItemSetup(false);
 		item2.invItem = invItem;
-		item2.NetworkitemName = item.invItemName;
-		item2.NetworkitemCount = item.invItemCount;
+		item2.itemName = item.invItemName;
+		item2.itemCount = item.invItemCount;
 		item2.isRealItem = true;
 		if (item.contents.Count > 0)
 		{
-			item2.NetworkfirstContents = item.contents[0];
+			item2.firstContents = item.contents[0];
 		}
 		if (this.gc.scaledDown)
 		{
@@ -3153,7 +3162,7 @@ public class SpawnerMain : MonoBehaviour
 		if (invItem.invItemName == "TossItem")
 		{
 			invItem.spriteName = objectItem.objectName;
-			item2.NetworkspriteName = objectItem.objectName;
+			item2.spriteName = objectItem.objectName;
 			component.GetComponent<Renderer>().sharedMaterial = this.gc.spawnerMain.objectRealsMaterial;
 			component.SetSprite(this.gc.spawnerMain.objectSprites, invItem.spriteName);
 		}
@@ -3168,11 +3177,11 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.ThrowAsWeapon();
 		}
-		item2.Networkairborne = true;
+		item2.airborne = true;
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			NetworkServer.Spawn(item2.gameObject, item2.GetComponent<NetworkIdentity>().assetId);
-			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
+			this.gc.playerAgent.objectMultAgent.RefreshAll();
 		}
 		item2.FakeStart();
 		return item2;
@@ -3308,7 +3317,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && networkHole)
 		{
-			component.NetworkobjectHoleType = playfieldObject.objectName;
+			component.objectHoleType = playfieldObject.objectName;
 			NetworkServer.Spawn(component.gameObject);
 		}
 		return component;
@@ -3335,7 +3344,7 @@ public class SpawnerMain : MonoBehaviour
 		if (myChunk != null)
 		{
 			component.hasStartingChunkReal = true;
-			component.NetworkstartingChunk = myChunk.chunkID;
+			component.startingChunk = myChunk.chunkID;
 			component.startingChunkReal = myChunk;
 		}
 		return component;
@@ -3431,9 +3440,9 @@ public class SpawnerMain : MonoBehaviour
 				}
 			}
 		}
-		component.NetworkstartingChunk = myChunk.chunkID;
+		component.startingChunk = myChunk.chunkID;
 		component.startingChunkReal = myChunk;
-		component.NetworkstartingChunkRealDescription = myChunk.description;
+		component.startingChunkRealDescription = myChunk.description;
 		if (component.startingChunkRealDescription == "Mall")
 		{
 			component3.enabled = false;
@@ -3650,11 +3659,11 @@ public class SpawnerMain : MonoBehaviour
 			Danger danger2 = danger.Spawn(vector);
 			if (dangerType == "Prison")
 			{
-				danger2.tr.parent = GameObject.Find("Dangers").transform;
+				danger2.tr.SetParent(GameObject.Find("Dangers").transform);
 			}
 			else
 			{
-				danger2.tr.parent = playfieldObject.tr;
+				danger2.tr.SetParent(playfieldObject.tr);
 			}
 			danger2.DoEnable();
 			danger2.playfieldObject = playfieldObject;

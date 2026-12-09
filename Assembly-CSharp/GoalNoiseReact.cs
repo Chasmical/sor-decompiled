@@ -160,7 +160,7 @@ public class GoalNoiseReact : Goal
 				{
 					this.agent.SayDialogue("NoiseReact");
 				}
-				if (this.agent.objectMult.modProtectsProperty > 0 && flag9)
+				if (this.agent.oma.modProtectsProperty > 0 && flag9)
 				{
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
@@ -176,7 +176,7 @@ public class GoalNoiseReact : Goal
 				{
 					this.agent.SayDialogue("NoiseReact");
 				}
-				if (this.agent.objectMult.modProtectsProperty > 0 && flag9)
+				if (this.agent.oma.modProtectsProperty > 0 && flag9)
 				{
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
@@ -192,7 +192,7 @@ public class GoalNoiseReact : Goal
 				{
 					this.agent.SayDialogue("NoiseReact");
 				}
-				if (this.agent.objectMult.modProtectsProperty > 0 && flag9)
+				if (this.agent.oma.modProtectsProperty > 0 && flag9)
 				{
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
@@ -207,7 +207,7 @@ public class GoalNoiseReact : Goal
 				{
 					this.agent.SayDialogue("NoiseReact");
 				}
-				if (this.agent.objectMult.modProtectsProperty > 0 && flag9)
+				if (this.agent.oma.modProtectsProperty > 0 && flag9)
 				{
 					this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 				}
@@ -386,22 +386,25 @@ public class GoalNoiseReact : Goal
 			{
 				if (this.noise.playfieldObject.functional)
 				{
-					this.agent.Networkdancing = true;
+					if (!this.agent.dancing)
+					{
+						this.agent.dancing = true;
+					}
 					this.agent.movement.RotateToAngleTransform(270f);
 				}
-				else
+				else if (this.agent.dancing)
 				{
-					this.agent.Networkdancing = false;
+					this.agent.dancing = false;
 				}
 			}
-			else
+			else if (this.agent.dancing)
 			{
-				this.agent.Networkdancing = false;
+				this.agent.dancing = false;
 			}
 		}
-		else
+		else if (this.agent.dancing)
 		{
-			this.agent.Networkdancing = false;
+			this.agent.dancing = false;
 		}
 		if (this.crimeInvestigation > 0 && this.SubGoals.Count > 0 && this.noise.searchAgentSource != null)
 		{
@@ -482,7 +485,10 @@ public class GoalNoiseReact : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.agent.answeringDoor = false;
-		this.agent.Networkdancing = false;
+		if (this.agent.dancing)
+		{
+			this.agent.dancing = false;
+		}
 		this.agent.SetTraversable("Normal");
 		this.agent.pathfindingAI.DoMustChangeDirection();
 	}

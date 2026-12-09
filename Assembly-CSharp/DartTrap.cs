@@ -5,8 +5,6 @@ using UnityEngine.Networking;
 
 public class DartTrap : ObjectReal
 {
-	private static int kRpcRpcFireDart = 2147281271;
-
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -17,16 +15,16 @@ public class DartTrap : ObjectReal
 		this.noInterest = true;
 		this.attachedToWall = true;
 		this.noWreckage = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
 		this.OnFloor = true;
-		base.NetworknoLight = true;
-		base.NetworkfireProof = true;
-		base.Networkinteractable = false;
-		base.NetworkdamageThreshold = 15;
-		base.NetworkcantMakeFollowersAttack = true;
+		base.noLight = true;
+		base.fireProof = true;
+		base.interactable = false;
+		base.damageThreshold = 15;
+		base.cantMakeFollowersAttack = true;
 	}
 
 	public override void RevertAllVars()
@@ -77,28 +75,12 @@ public class DartTrap : ObjectReal
 		{
 			yield return null;
 		}
-		while (this.functional)
+		while (base.functional)
 		{
 			this.Operate(null);
 			yield return new WaitForSeconds(1f);
 		}
 		yield break;
-	}
-
-	[ClientRpc]
-	public void RpcFireDart(int bulletNetID, NetworkInstanceId playerAgentID)
-	{
-		Debug.Log("RpcFireDart");
-		if (!this.gc.serverPlayer)
-		{
-			GameObject gameObject = ClientScene.FindLocalObject(playerAgentID);
-			Agent agent = null;
-			if (gameObject != null)
-			{
-				agent = gameObject.GetComponent<Agent>();
-			}
-			this.FireDart(bulletNetID, agent, false);
-		}
 	}
 
 	public void FireDart(int bulletNetID, Agent myAgent, bool canSendCmd)
@@ -109,7 +91,7 @@ public class DartTrap : ObjectReal
 		}
 		Debug.Log("FireDart");
 		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Dart, this);
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -176,58 +158,9 @@ public class DartTrap : ObjectReal
 
 	public void Operate(Agent myAgent)
 	{
-		if (!this.destroyed)
+		if (!base.destroyed)
 		{
 			this.FireDart(-1, null, true);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	protected static void InvokeRpcRpcFireDart(NetworkBehaviour obj, NetworkReader reader)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("RPC RpcFireDart called on server.");
-			return;
-		}
-		((DartTrap)obj).RpcFireDart((int)reader.ReadPackedUInt32(), reader.ReadNetworkId());
-	}
-
-	public void CallRpcFireDart(int bulletNetID, NetworkInstanceId playerAgentID)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("RPC Function RpcFireDart called on client.");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)DartTrap.kRpcRpcFireDart);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.WritePackedUInt32((uint)bulletNetID);
-		networkWriter.Write(playerAgentID);
-		this.SendRPCInternal(networkWriter, 0, "RpcFireDart");
-	}
-
-	static DartTrap()
-	{
-		NetworkBehaviour.RegisterRpcDelegate(typeof(DartTrap), DartTrap.kRpcRpcFireDart, new NetworkBehaviour.CmdDelegate(DartTrap.InvokeRpcRpcFireDart));
-		NetworkCRC.RegisterBehaviour("DartTrap", 0);
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

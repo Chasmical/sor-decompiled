@@ -1,13 +1,20 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ATMMachine : ObjectReal
 {
-	[SyncVar]
-	public bool didSpitOutMoney;
+	public bool didSpitOutMoney
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -16,8 +23,8 @@ public class ATMMachine : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 30;
-		base.Networkhackable = true;
+		base.damageThreshold = 30;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -27,7 +34,7 @@ public class ATMMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkdidSpitOutMoney = false;
+		this.didSpitOutMoney = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
@@ -86,9 +93,9 @@ public class ATMMachine : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -110,7 +117,7 @@ public class ATMMachine : ObjectReal
 			{
 				this.buttons.Add("SpitOutMoney");
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -315,7 +322,7 @@ public class ATMMachine : ObjectReal
 
 	public void PutMoneyTowardHome()
 	{
-		if (this.interactingAgent.objectMultExtraVars.bigQuestObjectCount >= 100)
+		if (this.interactingAgent.oma.bigQuestObjectCount >= 100)
 		{
 			this.interactingAgent.SayDialogue("CantPutMoreMoneyTowardHome");
 		}
@@ -425,18 +432,18 @@ public class ATMMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
-			this.NetworkdidSpitOutMoney = true;
+			this.didSpitOutMoney = true;
 			InvItem invItem = new InvItem();
 			invItem.invItemName = "Money";
 			invItem.ItemSetup(false);
 			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			invItem.invItemCount = global::UnityEngine.Random.Range(10, 41);
 			Vector3 position = this.tr.position;
-			string direction = this.direction;
+			string direction = base.direction;
 			if (direction != null)
 			{
 				if (!(direction == "N"))
@@ -470,11 +477,11 @@ public class ATMMachine : ObjectReal
 		}
 		else
 		{
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
-			this.NetworkdidSpitOutMoney = true;
+			this.didSpitOutMoney = true;
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SpitOutMoney");
 		}
 	}
@@ -482,69 +489,12 @@ public class ATMMachine : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
 		else if (damageAmount >= 5f)
 		{
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkdidSpitOutMoney
-	{
-		get
-		{
-			return this.didSpitOutMoney;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.didSpitOutMoney, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.didSpitOutMoney);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.didSpitOutMoney);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.didSpitOutMoney = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.didSpitOutMoney = reader.ReadBoolean();
 		}
 	}
 }

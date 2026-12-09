@@ -46,11 +46,14 @@ public class GoalDance : Goal
 			{
 				this.agent.movement.RotateToAngleTransform((float)this.agent.startingAngle);
 			}
-			this.agent.Networkdancing = true;
+			if (!this.agent.dancing)
+			{
+				this.agent.dancing = true;
+			}
 		}
-		else
+		else if (this.agent.dancing)
 		{
-			this.agent.Networkdancing = false;
+			this.agent.dancing = false;
 		}
 	}
 
@@ -59,9 +62,9 @@ public class GoalDance : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.agent.needsCurAngle = false;
-		if (!this.agent.dead)
+		if (!this.agent.dead && this.agent.dancing)
 		{
-			this.agent.Networkdancing = false;
+			this.agent.dancing = false;
 		}
 	}
 }

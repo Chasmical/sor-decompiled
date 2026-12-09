@@ -1,14 +1,9 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class LockdownWall : ObjectReal
 {
-	[SyncVar]
-	public bool wallUp;
-
 	private MeshRenderer meshRendererSprite1;
 
 	private MeshRenderer meshRendererSprite2;
@@ -19,16 +14,28 @@ public class LockdownWall : ObjectReal
 
 	public GameObject lightObstacle;
 
+	public bool wallUp
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.colliderSize = "Wide";
-		base.NetworknoLight = true;
-		base.Networkinteractable = false;
+		base.noLight = true;
+		base.interactable = false;
 		this.blocksView = true;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkdamageThreshold = 50;
-		base.NetworkcantMakeFollowersAttack = true;
-		base.NetworkfireProof = true;
+		base.damageAccumulates = false;
+		base.damageThreshold = 50;
+		base.cantMakeFollowersAttack = true;
+		base.fireProof = true;
 		this.collidersDontDisappear = true;
 		this.customShadow = true;
 		this.noShadow = true;
@@ -43,7 +50,7 @@ public class LockdownWall : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkwallUp = false;
+		this.wallUp = false;
 		this.doingAnim = false;
 		base.StopAllCoroutines();
 	}
@@ -113,7 +120,7 @@ public class LockdownWall : ObjectReal
 
 	public void SetLockdownSprite()
 	{
-		if (this.direction == "E" || this.direction == "W")
+		if (base.direction == "E" || base.direction == "W")
 		{
 			this.objectCollider.offset = new Vector2(0f, -0.08f);
 			this.objectCollider.size = new Vector2(0.64f, 0.88f);
@@ -125,14 +132,14 @@ public class LockdownWall : ObjectReal
 			this.objectCollider.offset = new Vector2(0f, 0.02f);
 			this.objectSprite.objectHitbox.size = new Vector2(0.64f, 0.52f);
 		}
-		base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-		base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+		base.startingBoxColliderOffset = this.objectCollider.offset;
+		base.startingBoxColliderSize = this.objectCollider.size;
 		base.AdjustZ();
 	}
 
 	public void SetWallUp()
 	{
-		if (this.destroyed || this.destroying)
+		if (base.destroyed || this.destroying)
 		{
 			return;
 		}
@@ -141,13 +148,16 @@ public class LockdownWall : ObjectReal
 		this.objectSprite.objectHitbox.enabled = true;
 		this.objectSprite.objectRenderer.enabled = true;
 		this.graphUpdateScene.Apply();
-		this.objectShadowCustom.gameObject.SetActive(true);
+		if (this.objectShadowCustom != null)
+		{
+			this.objectShadowCustom.gameObject.SetActive(true);
+		}
 		base.StartCoroutine(this.SetWallJustWentUp());
 	}
 
 	public void SetWallUpAnim()
 	{
-		if (this.destroyed || this.destroying)
+		if (base.destroyed || this.destroying)
 		{
 			return;
 		}
@@ -172,21 +182,24 @@ public class LockdownWall : ObjectReal
 		{
 			yield return null;
 		}
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.doingAnim = true;
-			this.objectShadowCustom.gameObject.SetActive(true);
+			if (this.objectShadowCustom != null)
+			{
+				this.objectShadowCustom.gameObject.SetActive(true);
+			}
 			this.meshRendererSprite1.enabled = false;
 			this.meshRendererSprite2.enabled = true;
 		}
 		yield return new WaitForSeconds(0.05f);
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.meshRendererSprite2.enabled = false;
 			this.meshRendererSprite3.enabled = true;
 		}
 		yield return new WaitForSeconds(0.05f);
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.meshRendererSprite3.enabled = false;
 			this.objectSprite.objectRenderer.enabled = true;
@@ -208,7 +221,7 @@ public class LockdownWall : ObjectReal
 
 	public void SetWallDown()
 	{
-		if (this.destroyed || this.destroying)
+		if (base.destroyed || this.destroying)
 		{
 			return;
 		}
@@ -220,12 +233,15 @@ public class LockdownWall : ObjectReal
 		this.meshRendererSprite1.enabled = true;
 		this.meshRendererSprite2.enabled = false;
 		this.meshRendererSprite3.enabled = false;
-		this.objectShadowCustom.gameObject.SetActive(false);
+		if (this.objectShadowCustom != null)
+		{
+			this.objectShadowCustom.gameObject.SetActive(false);
+		}
 	}
 
 	public void SetWallDownAnim()
 	{
-		if (this.destroyed || this.destroying)
+		if (base.destroyed || this.destroying)
 		{
 			return;
 		}
@@ -242,24 +258,27 @@ public class LockdownWall : ObjectReal
 		{
 			yield return null;
 		}
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.doingAnim = true;
 			this.objectSprite.objectRenderer.enabled = false;
 			this.meshRendererSprite3.enabled = true;
 		}
 		yield return new WaitForSeconds(0.05f);
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.meshRendererSprite3.enabled = false;
 			this.meshRendererSprite2.enabled = true;
 		}
 		yield return new WaitForSeconds(0.05f);
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.meshRendererSprite2.enabled = false;
 			this.meshRendererSprite1.enabled = true;
-			this.objectShadowCustom.gameObject.SetActive(false);
+			if (this.objectShadowCustom != null)
+			{
+				this.objectShadowCustom.gameObject.SetActive(false);
+			}
 		}
 		this.doingAnim = false;
 		yield break;
@@ -268,7 +287,7 @@ public class LockdownWall : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -287,7 +306,7 @@ public class LockdownWall : ObjectReal
 			if (objectReal.objectName == "Door")
 			{
 				Door door = (Door)objectReal;
-				if (door.locked && door.prisonDoor == this.prisonObject && door.startingChunk == this.startingChunk)
+				if (door.locked && door.prisonDoor == base.prisonObject && door.startingChunk == base.startingChunk)
 				{
 					if (door.prisonObject > 0 && !door.prisonWallDown)
 					{
@@ -297,63 +316,6 @@ public class LockdownWall : ObjectReal
 					door.prisonWallDown = true;
 				}
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkwallUp
-	{
-		get
-		{
-			return this.wallUp;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.wallUp, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.wallUp);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.wallUp);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.wallUp = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.wallUp = reader.ReadBoolean();
 		}
 	}
 }

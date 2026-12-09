@@ -1,17 +1,33 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class CapsuleMachine : ObjectReal
 {
-	[SyncVar]
-	public bool hacked;
-
-	[SyncVar]
-	public int numPurchases;
-
 	public int normalPrice;
+
+	public bool hacked
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public int numPurchases
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -19,8 +35,8 @@ public class CapsuleMachine : ObjectReal
 		this.faceAwayFromWalls = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
-		base.Networkhackable = true;
+		base.damageThreshold = 15;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -29,8 +45,8 @@ public class CapsuleMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkhacked = false;
-		this.NetworknumPurchases = 0;
+		this.hacked = false;
+		this.numPurchases = 0;
 		this.normalPrice = 0;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -83,9 +99,9 @@ public class CapsuleMachine : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -107,7 +123,7 @@ public class CapsuleMachine : ObjectReal
 			{
 				this.buttons.Add("LowerCapsuleMachinePrice");
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -163,10 +179,10 @@ public class CapsuleMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.Networkhacked = true;
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			this.hacked = true;
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
 		}
 		else
@@ -179,7 +195,7 @@ public class CapsuleMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworknumPurchases = this.numPurchases + 1;
+			this.numPurchases++;
 		}
 		else
 		{
@@ -190,7 +206,7 @@ public class CapsuleMachine : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -235,91 +251,6 @@ public class CapsuleMachine : ObjectReal
 			this.IncreaseNumPurchases();
 			base.PlayAnim("MachineOperate", this.interactingAgent);
 			base.StopInteraction();
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool Networkhacked
-	{
-		get
-		{
-			return this.hacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hacked, 1048576U);
-		}
-	}
-
-	public int NetworknumPurchases
-	{
-		get
-		{
-			return this.numPurchases;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.numPurchases, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.hacked);
-			writer.WritePackedUInt32((uint)this.numPurchases);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.hacked);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.numPurchases);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.hacked = reader.ReadBoolean();
-			this.numPurchases = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.hacked = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.numPurchases = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

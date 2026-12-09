@@ -1,15 +1,14 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Billboard : ObjectReal
 {
 	public void SetVars()
 	{
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.chestMoneyTier = 1;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.canSpill = false;
 		this.colliderSize = "Long";
 		this.pickUppable = false;
@@ -58,7 +57,7 @@ public class Billboard : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -68,21 +67,5 @@ public class Billboard : ObjectReal
 	{
 		base.DestroyMe(damagerObject);
 		this.tr.Find("TreeWall").gameObject.SetActive(false);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

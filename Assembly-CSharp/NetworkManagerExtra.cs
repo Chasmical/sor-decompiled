@@ -412,13 +412,13 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.gc.CreateMultPlayerAgent(player, 1);
 			Agent myAgent = player.GetComponent<Agent>();
 			this.playerNum += 3;
-			myAgent.NetworkplayerColor = 1;
+			myAgent.playerColor = 1;
 			this.colorsAvailable[0] = false;
 			Debug.Log(string.Concat(new object[] { "IsPlayer (Host): ", myAgent, " - ", myAgent.isPlayer }));
-			myAgent.NetworkagentName = this.nextCharacter[0];
+			myAgent.agentName = this.nextCharacter[0];
 			myAgent.agentRealName = this.gc.nameDB.GetName(myAgent.agentName, "Agent");
 			myAgent.canHaveSuperSpecialAbility = this.nextCharacterSuperSpecial[0];
-			myAgent.GetComponent<ObjectMult>().NetworkhostPlayer = true;
+			myAgent.GetComponent<ObjectMultAgent>().hostPlayer = true;
 			this.currentNum++;
 			this.networkConnectionList[0] = conn;
 			this.playerControllerIDList[0] = playerControllerId;
@@ -653,28 +653,29 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			ObjectMultExtra component2 = agent.GetComponent<ObjectMultExtra>();
 			ObjectMultExtraVars component3 = agent.GetComponent<ObjectMultExtraVars>();
-			component2.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
-			component2.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
-			component2.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
-			component2.NetworkcurLevel = this.gc.sessionDataBig.curLevel;
+			ObjectMultAgent component4 = agent.GetComponent<ObjectMultAgent>();
+			component4.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
+			component4.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
+			component4.clientDifficulty = this.gc.loadLevel.clientDifficulty;
+			component4.curLevel = this.gc.sessionDataBig.curLevel;
 			Debug.Log("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
-			component2.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
-			component2.NetworklevelFeeling = this.gc.levelFeeling;
-			component2.NetworkhasTracks = this.gc.loadLevel.hasTracks;
-			component2.NetworklevelType = this.gc.levelType;
-			component2.NetworkserverVersion = this.gc.version;
-			component2.Networkpvp = this.gc.sessionDataBig.pvp;
-			component2.NetworknotReadyToEnterLevel = true;
-			component3.NetworklevelTheme = this.gc.levelTheme;
-			component3.NetworkgameCode = this.gc.sessionData.gameCode;
-			component3.Networkcontinues = this.gc.sessionData.continues;
+			component4.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
+			component4.levelFeeling = component2.oma.convertLevelFeelingToInt(this.gc.levelFeeling);
+			component4.hasTracks = this.gc.loadLevel.hasTracks;
+			component4.levelType = component2.oma.convertLevelTypeToInt(this.gc.levelType);
+			component4.NetworkserverVersion = this.gc.version;
+			component4.pvp = this.gc.sessionDataBig.pvp;
+			component4.notReadyToEnterLevel = true;
+			component4.levelTheme = this.gc.levelTheme;
+			component4.NetworkgameCode = this.gc.sessionData.gameCode;
+			component4.continues = this.gc.sessionData.continues;
 			if (this.gc.challenges.Contains("QuickGame"))
 			{
-				component2.NetworkquickGame = true;
+				component4.quickGame = true;
 			}
 			if (this.FindNumPlayers() > 4)
 			{
-				component2.NetworkserverInitiallyFull = true;
+				component4.serverInitiallyFull = true;
 			}
 			agent.SetInvisible(true);
 			agent.statusEffects.Disappear(true);
@@ -756,7 +757,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.waitingForClientsToExitLevel = false;
 		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 		{
-			if (this.gc.playerAgentList[j].objectMultExtra.notReadyToEnterLevel)
+			if (this.gc.playerAgentList[j].oma.notReadyToEnterLevel)
 			{
 				Debug.Log(string.Concat(new object[]
 				{

@@ -29,22 +29,22 @@ public class GoalSitReal : Goal
 						{
 							if (startingDir == "W")
 							{
-								this.agent.objectMultExtra.NetworksittingDir = 4;
+								this.agent.oma.sittingDir = 4;
 							}
 						}
 						else
 						{
-							this.agent.objectMultExtra.NetworksittingDir = 3;
+							this.agent.oma.sittingDir = 3;
 						}
 					}
 					else
 					{
-						this.agent.objectMultExtra.NetworksittingDir = 2;
+						this.agent.oma.sittingDir = 2;
 					}
 				}
 				else
 				{
-					this.agent.objectMultExtra.NetworksittingDir = 1;
+					this.agent.oma.sittingDir = 1;
 				}
 			}
 		}
@@ -69,7 +69,7 @@ public class GoalSitReal : Goal
 		base.Terminate();
 		if (!this.agent.dead)
 		{
-			this.agent.objectMultExtra.NetworksittingDir = 0;
+			this.agent.oma.sittingDir = 0;
 		}
 		this.agent.needsCurAngle = false;
 	}

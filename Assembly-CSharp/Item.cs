@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -9,39 +8,6 @@ using UnityEngine.Networking;
 public class Item : PlayfieldObject
 {
 	public Movement movement;
-
-	[SyncVar]
-	public string itemName;
-
-	[SyncVar]
-	public bool cantPickUp;
-
-	[SyncVar]
-	public int itemCount;
-
-	[SyncVar]
-	public string firstContents;
-
-	[SyncVar]
-	public bool justSpilled;
-
-	[SyncVar]
-	public bool dangerous;
-
-	[SyncVar]
-	public bool flashingRepeatedly;
-
-	[SyncVar]
-	public bool airborne;
-
-	[SyncVar]
-	public NetworkInstanceId ownerID;
-
-	[SyncVar]
-	public string spriteName;
-
-	[SyncVar]
-	public bool clientActionsAfterDrop;
 
 	public int itemID;
 
@@ -183,6 +149,138 @@ public class Item : PlayfieldObject
 
 	private bool cantExitWater;
 
+	public string itemName
+	{
+		get
+		{
+			return this.objectMultItem.itemName;
+		}
+		set
+		{
+			this.objectMultItem.NetworkitemName = value;
+		}
+	}
+
+	public bool cantPickUp
+	{
+		get
+		{
+			return this.objectMultItem.cantPickUp;
+		}
+		set
+		{
+			this.objectMultItem.NetworkcantPickUp = value;
+		}
+	}
+
+	public int itemCount
+	{
+		get
+		{
+			return this.objectMultItem.itemCount;
+		}
+		set
+		{
+			this.objectMultItem.NetworkitemCount = value;
+		}
+	}
+
+	public string firstContents
+	{
+		get
+		{
+			return this.objectMultItem.firstContents;
+		}
+		set
+		{
+			this.objectMultItem.NetworkfirstContents = value;
+		}
+	}
+
+	public bool justSpilled
+	{
+		get
+		{
+			return this.objectMultItem.justSpilled;
+		}
+		set
+		{
+			this.objectMultItem.NetworkjustSpilled = value;
+		}
+	}
+
+	public bool dangerous
+	{
+		get
+		{
+			return this.objectMultItem.dangerous;
+		}
+		set
+		{
+			this.objectMultItem.Networkdangerous = value;
+		}
+	}
+
+	public bool flashingRepeatedly
+	{
+		get
+		{
+			return this.objectMultItem.flashingRepeatedly;
+		}
+		set
+		{
+			this.objectMultItem.NetworkflashingRepeatedly = value;
+		}
+	}
+
+	public bool airborne
+	{
+		get
+		{
+			return this.objectMultItem.airborne;
+		}
+		set
+		{
+			this.objectMultItem.Networkairborne = value;
+		}
+	}
+
+	public NetworkInstanceId ownerID
+	{
+		get
+		{
+			return this.objectMultItem.ownerID;
+		}
+		set
+		{
+			this.objectMultItem.NetworkownerID = value;
+		}
+	}
+
+	public string spriteName
+	{
+		get
+		{
+			return this.objectMultItem.spriteName;
+		}
+		set
+		{
+			this.objectMultItem.NetworkspriteName = value;
+		}
+	}
+
+	public bool clientActionsAfterDrop
+	{
+		get
+		{
+			return this.objectMultItem.clientActionsAfterDrop;
+		}
+		set
+		{
+			this.objectMultItem.NetworkclientActionsAfterDrop = value;
+		}
+	}
+
 	public virtual void UseItem()
 	{
 	}
@@ -201,6 +299,7 @@ public class Item : PlayfieldObject
 		if (base.CompareTag("Item"))
 		{
 			this.isItem = true;
+			base.functional = true;
 		}
 		else
 		{
@@ -331,7 +430,7 @@ public class Item : PlayfieldObject
 			{
 				agent.inventory.PlayerFullResponse(agent);
 				this.interactingAgent = null;
-				base.NetworksomeoneInteracting = false;
+				base.someoneInteracting = false;
 			}
 			else
 			{
@@ -382,7 +481,7 @@ public class Item : PlayfieldObject
 					this.gc.stats.AddToStat(agent, "StoleItems", 1);
 				}
 				this.pickingUp = true;
-				if (this.startingOwner != 0)
+				if (this.startingOwner != 0 && (this.startingOwner != 888 || !agent.statusEffects.hasStatusEffect("AboveTheLaw")))
 				{
 					this.gc.OwnCheck(agent, this.go, "Normal", 0);
 				}
@@ -458,11 +557,11 @@ public class Item : PlayfieldObject
 			this.source = null;
 			this.startingOwner = 0;
 			this.timer = -1f;
-			this.NetworkcantPickUp = false;
-			base.Networkfunctional = true;
+			this.cantPickUp = false;
+			base.functional = true;
 			this.fellInHole = false;
 			this.overHole = false;
-			this.NetworkitemCount = 0;
+			this.itemCount = 0;
 			this.throwDamage = 0;
 			this.throwDamageMod = 0;
 			this.pause = -50f;
@@ -470,17 +569,17 @@ public class Item : PlayfieldObject
 			this.prisonObject = 0;
 			this.invItem = null;
 			this.canHitOwner = true;
-			base.Networkinteractable = true;
+			base.interactable = true;
 			this.pickingUp = false;
-			this.NetworkjustSpilled = false;
-			this.Networkairborne = false;
+			this.justSpilled = false;
+			this.airborne = false;
 			this.wasAirborne = false;
 			this.beingThrown = false;
 			this.dangerPenalty = false;
 			this.otherDamageMode = false;
 			this.containerExplosion = null;
 			this.interactingAgent = null;
-			base.NetworksomeoneInteracting = false;
+			base.someoneInteracting = false;
 			this.makeObjectsHaveColliders = false;
 			this.important = false;
 			this.rb.isKinematic = false;
@@ -886,7 +985,7 @@ public class Item : PlayfieldObject
 							this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 							this.DestroyMeFromClient();
 						}
-						if (!component2.disappeared && !component2.sleeping && component2.objectMultExtra.sittingDir == 0)
+						if (!component2.disappeared && !component2.sleeping && component2.oma.sittingDir == 0)
 						{
 							if (this.itemObject != null)
 							{
@@ -899,7 +998,7 @@ public class Item : PlayfieldObject
 							this.gc.playerControl.Vibrate(component2.isPlayer, 0.1f, 0.075f);
 						}
 					}
-					else if (!component2.disappeared && !component2.sleeping && component2.objectMultExtra.sittingDir == 0)
+					else if (!component2.disappeared && !component2.sleeping && component2.oma.sittingDir == 0)
 					{
 						component2.movement.KnockBack(this.go, Mathf.Clamp(this.rb.velocity.magnitude / 4f * 50f, 0f, 150f), component2);
 					}
@@ -980,17 +1079,17 @@ public class Item : PlayfieldObject
 		this.objectSprite.useWithItemB[1] = false;
 		this.objectSprite.useWithItemB[2] = false;
 		this.objectSprite.useWithItemB[3] = false;
-		string text = this.itemName;
-		switch (text)
+		string itemName = this.itemName;
+		switch (itemName)
 		{
 		case "BearTrap":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.objectSprite.dangerous = true;
 			break;
 		case "Grenade":
 			this.timer = 1f;
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.hasDanger = true;
@@ -1002,7 +1101,7 @@ public class Item : PlayfieldObject
 			break;
 		case "GrenadeEMP":
 			this.timer = 1f;
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.hasDanger = true;
@@ -1014,7 +1113,7 @@ public class Item : PlayfieldObject
 			break;
 		case "GrenadeKnocker":
 			this.timer = 1f;
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.hasDanger = true;
@@ -1026,7 +1125,7 @@ public class Item : PlayfieldObject
 			break;
 		case "GrenadeDizzy":
 			this.timer = 1f;
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.hasDanger = true;
@@ -1037,24 +1136,24 @@ public class Item : PlayfieldObject
 			this.gc.objectModifyEnvironmentList.Add(this);
 			break;
 		case "LandMine":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.objectSprite.dangerous = true;
 			this.makeObjectsHaveColliders = true;
 			this.gc.objectModifyEnvironmentList.Add(this);
 			break;
 		case "BananaPeel":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.objectSprite.dangerous = true;
 			break;
 		case "ParalyzerTrap":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.objectSprite.dangerous = true;
 			break;
 		case "MolotovCocktail":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.danger.avoidInCombat = false;
@@ -1063,29 +1162,29 @@ public class Item : PlayfieldObject
 			this.gc.objectModifyEnvironmentList.Add(this);
 			break;
 		case "StickyMine":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.hasDanger = true;
 			break;
 		case "TripMine":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			this.danger = this.gc.spawnerMain.SpawnDanger(this, "Major", "Large");
 			this.hasDanger = true;
 			break;
 		case "TossItem":
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.SetCantPickUp(true);
 			break;
 		}
 		if (this.objectSprite.dangerous)
 		{
-			this.Networkdangerous = true;
+			this.dangerous = true;
 		}
 		if (this.objectSprite.flashingRepeatedly)
 		{
-			this.NetworkflashingRepeatedly = true;
+			this.flashingRepeatedly = true;
 		}
 	}
 
@@ -1128,7 +1227,7 @@ public class Item : PlayfieldObject
 				if (damagerObject.CompareTag("Agent"))
 				{
 					Agent agent = (Agent)damagerObject;
-					if (!agent.dead && !agent.sleeping && agent.objectMultExtra.sittingDir == 0 && !this.underwater && !agent.underWater)
+					if (!agent.dead && !agent.sleeping && agent.oma.sittingDir == 0 && !this.underwater && !agent.underWater)
 					{
 						agent.Trip(this);
 						this.gc.audioHandler.Play(agent, "Slip");
@@ -1170,7 +1269,7 @@ public class Item : PlayfieldObject
 		case "Boombox":
 			if (this.cantPickUp)
 			{
-				base.Networkfunctional = false;
+				base.functional = false;
 				this.animator.enabled = false;
 				if (this.stateIndicator != null)
 				{
@@ -1387,8 +1486,8 @@ public class Item : PlayfieldObject
 		if (!this.didExplode)
 		{
 			this.didExplode = true;
-			string text = this.itemName;
-			switch (text)
+			string itemName = this.itemName;
+			switch (itemName)
 			{
 			case "Grenade":
 			{
@@ -1468,7 +1567,7 @@ public class Item : PlayfieldObject
 
 	public void SetCantPickUp(bool type)
 	{
-		this.NetworkcantPickUp = type;
+		this.cantPickUp = type;
 		if (type)
 		{
 			this.objectSprite.useWithItemB[0] = false;
@@ -1488,7 +1587,7 @@ public class Item : PlayfieldObject
 	public IEnumerator BoomboxPlay()
 	{
 		float boomBoxTimer = 1f;
-		while (this.functional)
+		while (base.functional)
 		{
 			boomBoxTimer -= Time.deltaTime;
 			if (boomBoxTimer <= 0f)
@@ -1751,8 +1850,8 @@ public class Item : PlayfieldObject
 		{
 			this.itemHitboxStay.objectList.Clear();
 		}
-		this.NetworkflashingRepeatedly = false;
-		this.Networkdangerous = false;
+		this.flashingRepeatedly = false;
+		this.dangerous = false;
 		if (this.movement != null)
 		{
 			this.movement.SetPhysics("Normal");
@@ -1967,12 +2066,12 @@ public class Item : PlayfieldObject
 
 	public void ActionsAfterDrop()
 	{
-		string text = this.itemName;
-		if (text != null)
+		string itemName = this.itemName;
+		if (itemName != null)
 		{
-			if (!(text == "Boombox"))
+			if (!(itemName == "Boombox"))
 			{
-				if (text == "TimeBomb")
+				if (itemName == "TimeBomb")
 				{
 					this.timer = 10f;
 					this.SetCantPickUp(true);
@@ -1988,7 +2087,7 @@ public class Item : PlayfieldObject
 			}
 			else if (!this.boomboxPlaying)
 			{
-				this.NetworkclientActionsAfterDrop = true;
+				this.clientActionsAfterDrop = true;
 				this.boomboxPlaying = true;
 				this.gc.audioHandler.Play(this, "Boombox");
 				this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
@@ -2002,11 +2101,11 @@ public class Item : PlayfieldObject
 		}
 		if (this.objectSprite.dangerous)
 		{
-			this.Networkdangerous = true;
+			this.dangerous = true;
 		}
 		if (this.objectSprite.flashingRepeatedly)
 		{
-			this.NetworkflashingRepeatedly = true;
+			this.flashingRepeatedly = true;
 		}
 	}
 
@@ -2027,7 +2126,7 @@ public class Item : PlayfieldObject
 		float magnitude = this.rb.velocity.magnitude;
 		if (this.hasItemObject)
 		{
-			if ((this.gc.serverPlayer && magnitude <= 8f && !this.overHole) || (!this.gc.serverPlayer && !this.overHole))
+			if ((this.gc.serverPlayer && magnitude <= 8f && (!this.overHole || this.curTileData.conveyorBelt)) || (!this.gc.serverPlayer && (!this.overHole || this.curTileData.conveyorBelt)))
 			{
 				this.SpecialDamage(null);
 			}
@@ -2051,7 +2150,7 @@ public class Item : PlayfieldObject
 		{
 			if (this.airborne)
 			{
-				this.Networkairborne = false;
+				this.airborne = false;
 				if (this.gc.serverPlayer && !this.overHole)
 				{
 					this.LandOnGround();
@@ -2091,7 +2190,7 @@ public class Item : PlayfieldObject
 				this.source = null;
 				if (this.justSpilled)
 				{
-					this.NetworkjustSpilled = false;
+					this.justSpilled = false;
 				}
 				if (!this.isRealItem && this.itemCollider.enabled)
 				{
@@ -2112,7 +2211,7 @@ public class Item : PlayfieldObject
 		{
 			if (!this.airborne)
 			{
-				this.Networkairborne = true;
+				this.airborne = true;
 			}
 			if (this.go.layer != 19)
 			{
@@ -2228,21 +2327,21 @@ public class Item : PlayfieldObject
 		{
 			this.gc.audioHandler.Play(this, "JumpIntoWater");
 		}
-		string text = this.itemName;
-		if (text != null)
+		string itemName = this.itemName;
+		if (itemName != null)
 		{
-			if (text == "BananaPeel")
+			if (itemName == "BananaPeel")
 			{
-				if (!this.interactable)
+				if (!base.interactable)
 				{
 					this.objectSprite.useWithItemB[0] = true;
 					this.objectSprite.useWithItemB[1] = true;
 					this.objectSprite.useWithItemB[2] = true;
 					this.objectSprite.useWithItemB[3] = true;
-					base.Networkinteractable = true;
+					base.interactable = true;
 					this.SetCantPickUp(false);
 					this.objectSprite.dangerous = false;
-					this.Networkdangerous = false;
+					this.dangerous = false;
 				}
 			}
 		}
@@ -2436,342 +2535,5 @@ public class Item : PlayfieldObject
 			this.itemImageTransform.position = zero;
 		}
 		this.wasAirborne = false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string NetworkitemName
-	{
-		get
-		{
-			return this.itemName;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.itemName, 2048U);
-		}
-	}
-
-	public bool NetworkcantPickUp
-	{
-		get
-		{
-			return this.cantPickUp;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.cantPickUp, 4096U);
-		}
-	}
-
-	public int NetworkitemCount
-	{
-		get
-		{
-			return this.itemCount;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.itemCount, 8192U);
-		}
-	}
-
-	public string NetworkfirstContents
-	{
-		get
-		{
-			return this.firstContents;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.firstContents, 16384U);
-		}
-	}
-
-	public bool NetworkjustSpilled
-	{
-		get
-		{
-			return this.justSpilled;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.justSpilled, 32768U);
-		}
-	}
-
-	public bool Networkdangerous
-	{
-		get
-		{
-			return this.dangerous;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.dangerous, 65536U);
-		}
-	}
-
-	public bool NetworkflashingRepeatedly
-	{
-		get
-		{
-			return this.flashingRepeatedly;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.flashingRepeatedly, 131072U);
-		}
-	}
-
-	public bool Networkairborne
-	{
-		get
-		{
-			return this.airborne;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.airborne, 262144U);
-		}
-	}
-
-	public NetworkInstanceId NetworkownerID
-	{
-		get
-		{
-			return this.ownerID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.ownerID, 524288U);
-		}
-	}
-
-	public string NetworkspriteName
-	{
-		get
-		{
-			return this.spriteName;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.spriteName, 1048576U);
-		}
-	}
-
-	public bool NetworkclientActionsAfterDrop
-	{
-		get
-		{
-			return this.clientActionsAfterDrop;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.clientActionsAfterDrop, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.itemName);
-			writer.Write(this.cantPickUp);
-			writer.WritePackedUInt32((uint)this.itemCount);
-			writer.Write(this.firstContents);
-			writer.Write(this.justSpilled);
-			writer.Write(this.dangerous);
-			writer.Write(this.flashingRepeatedly);
-			writer.Write(this.airborne);
-			writer.Write(this.ownerID);
-			writer.Write(this.spriteName);
-			writer.Write(this.clientActionsAfterDrop);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.itemName);
-		}
-		if ((base.syncVarDirtyBits & 4096U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.cantPickUp);
-		}
-		if ((base.syncVarDirtyBits & 8192U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.itemCount);
-		}
-		if ((base.syncVarDirtyBits & 16384U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.firstContents);
-		}
-		if ((base.syncVarDirtyBits & 32768U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.justSpilled);
-		}
-		if ((base.syncVarDirtyBits & 65536U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.dangerous);
-		}
-		if ((base.syncVarDirtyBits & 131072U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.flashingRepeatedly);
-		}
-		if ((base.syncVarDirtyBits & 262144U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.airborne);
-		}
-		if ((base.syncVarDirtyBits & 524288U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.ownerID);
-		}
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.spriteName);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.clientActionsAfterDrop);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.itemName = reader.ReadString();
-			this.cantPickUp = reader.ReadBoolean();
-			this.itemCount = (int)reader.ReadPackedUInt32();
-			this.firstContents = reader.ReadString();
-			this.justSpilled = reader.ReadBoolean();
-			this.dangerous = reader.ReadBoolean();
-			this.flashingRepeatedly = reader.ReadBoolean();
-			this.airborne = reader.ReadBoolean();
-			this.ownerID = reader.ReadNetworkId();
-			this.spriteName = reader.ReadString();
-			this.clientActionsAfterDrop = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 2048) != 0)
-		{
-			this.itemName = reader.ReadString();
-		}
-		if ((num & 4096) != 0)
-		{
-			this.cantPickUp = reader.ReadBoolean();
-		}
-		if ((num & 8192) != 0)
-		{
-			this.itemCount = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 16384) != 0)
-		{
-			this.firstContents = reader.ReadString();
-		}
-		if ((num & 32768) != 0)
-		{
-			this.justSpilled = reader.ReadBoolean();
-		}
-		if ((num & 65536) != 0)
-		{
-			this.dangerous = reader.ReadBoolean();
-		}
-		if ((num & 131072) != 0)
-		{
-			this.flashingRepeatedly = reader.ReadBoolean();
-		}
-		if ((num & 262144) != 0)
-		{
-			this.airborne = reader.ReadBoolean();
-		}
-		if ((num & 524288) != 0)
-		{
-			this.ownerID = reader.ReadNetworkId();
-		}
-		if ((num & 1048576) != 0)
-		{
-			this.spriteName = reader.ReadString();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.clientActionsAfterDrop = reader.ReadBoolean();
-		}
 	}
 }

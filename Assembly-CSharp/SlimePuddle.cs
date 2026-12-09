@@ -2,21 +2,20 @@
 using System.Collections;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SlimePuddle : ObjectReal
 {
 	public void SetVars()
 	{
 		this.OnFloor = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
-		base.NetworkdamageAccumulates = false;
+		base.damageAccumulates = false;
 		this.noInterest = true;
-		base.NetworknoLight = true;
-		base.NetworkfireProof = true;
-		base.NetworkdamageAccumulates = false;
+		base.noLight = true;
+		base.fireProof = true;
+		base.damageAccumulates = false;
 		this.noShadow = true;
 		this.onShadowLayer = true;
 		this.usingObjectColliderChild = true;
@@ -42,6 +41,7 @@ public class SlimePuddle : ObjectReal
 		this.originalBoxColliderSize = this.objectCollider.size;
 		this.originalBoxColliderOffset = this.objectCollider.offset;
 		this.originalBoxColliderActive = this.objectCollider.enabled;
+		base.objectName = "SlimePuddle";
 	}
 
 	public override void RecycleAwake()
@@ -49,6 +49,7 @@ public class SlimePuddle : ObjectReal
 		base.RecycleAwake();
 		this.SetVars();
 		this.objectCollider.enabled = true;
+		this.pathingHelper.oga = this.pathingHelper.GetComponent<ObjectMultGeneric>();
 		this.pathingHelper.RecycleAwake();
 	}
 
@@ -89,21 +90,5 @@ public class SlimePuddle : ObjectReal
 				agent.statusEffects.AddStatusEffect("Poisoned");
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

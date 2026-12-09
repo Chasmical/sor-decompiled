@@ -23,7 +23,7 @@ public class GoalLockpickDoorReal : Goal
 		if (Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) > 0.92f)
 		{
 			this.gc.audioHandler.StopOnClients(this.agent, "Operating");
-			this.agent.NetworkisOperating = false;
+			this.agent.isOperating = false;
 			base.SetGoalState("Failed");
 		}
 		else if (this.agent.goalDetails.goalTimer <= 0f)
@@ -36,6 +36,6 @@ public class GoalLockpickDoorReal : Goal
 	{
 		base.Terminate();
 		this.gc.audioHandler.StopOnClients(this.agent, "Operating");
-		this.agent.NetworkisOperating = false;
+		this.agent.isOperating = false;
 	}
 }

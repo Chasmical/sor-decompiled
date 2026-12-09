@@ -43,15 +43,15 @@ public class SpawnerItem : Spawner
 		}
 		invItem.ItemSetup(false);
 		component.invItem = invItem;
-		component.NetworkitemName = itemName;
+		component.itemName = itemName;
 		this.gc.spawnerMain.SpawnItemSprite(invItem, component2, component);
 		component2.transform.localPosition = Vector3.zero;
 		if (component.invItem.canHaveStartingOwner)
 		{
 			component.startingOwner = this.ownedByID;
 		}
-		component.NetworkstartingChunk = this.startingChunk;
-		component.NetworkstartingPosition = base.transform.position;
+		component.startingChunk = this.startingChunk;
+		component.startingPosition = base.transform.position;
 		component.scenarioChoice = this.scenarioChoice;
 		component.important = this.important;
 		component.extraVar = this.extraVar;

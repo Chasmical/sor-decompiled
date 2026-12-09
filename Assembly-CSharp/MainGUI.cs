@@ -995,6 +995,21 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				Debug.LogError("Failed StopInteraction");
 			}
 		}
+		Debug.Log(string.Concat(new object[]
+		{
+			"HideInventory Sound Debug: ",
+			this.openedInventory,
+			" - ",
+			this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface"),
+			" - ",
+			this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine"),
+			" - ",
+			this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem"),
+			" - ",
+			this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney"),
+			" - ",
+			this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem")
+		}));
 		if (this.openedInventory && !this.gc.audioHandler.soundsPlayingRecently.Contains("ShowInterface") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BeginCombine") && !this.gc.audioHandler.soundsPlayingRecently.Contains("SelectItem") && !this.gc.audioHandler.soundsPlayingRecently.Contains("TakeMoney") && !this.gc.audioHandler.soundsPlayingRecently.Contains("BuyItem"))
 		{
 			this.gc.audioHandler.Play(this.agent, "HideInterface");
@@ -1194,7 +1209,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		interactingAgent.mainGUI.invInterface.UpdateInvInterface();
 		this.agent.worldSpaceGUI.intObject = go;
 		go.GetComponent<PlayfieldObject>().interactingAgent = this.agent;
-		go.GetComponent<PlayfieldObject>().NetworksomeoneInteracting = true;
+		go.GetComponent<PlayfieldObject>().someoneInteracting = true;
 		this.agent.statusEffects.TempExitBox();
 		this.agent.statusEffects.RemoveInvisibleLimited();
 		this.agent.interactionHelper.interactionObject = this.lastUseObject.GetComponent<PlayfieldObject>().objectSprite.gameObject;
@@ -1260,13 +1275,13 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.agent.isOperating)
 		{
 			this.lastUseObject.GetComponent<PlayfieldObject>().interactingAgent = this.agent;
-			this.lastUseObject.GetComponent<PlayfieldObject>().NetworksomeoneInteracting = true;
+			this.lastUseObject.GetComponent<PlayfieldObject>().someoneInteracting = true;
 			this.agent.interactionHelper.interactionObject = this.lastUseObject.GetComponent<PlayfieldObject>().objectSprite.gameObject;
 		}
 		else
 		{
 			this.lastUseObject.GetComponent<PlayfieldObject>().interactingAgent = null;
-			this.lastUseObject.GetComponent<PlayfieldObject>().NetworksomeoneInteracting = true;
+			this.lastUseObject.GetComponent<PlayfieldObject>().someoneInteracting = true;
 			this.agent.interactionHelper.interactionObject = null;
 			this.agent.interactionHelper.interactionAgent = null;
 			this.agent.interactionHelper.interactionObjectReal = null;

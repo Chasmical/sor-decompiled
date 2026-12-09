@@ -1,15 +1,10 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class FireballSpitter : ObjectReal
 {
-	[SyncVar]
-	public int state;
-
 	public float timeToNextstate;
 
 	public float timeSinceLastBullet;
@@ -30,7 +25,17 @@ public class FireballSpitter : ObjectReal
 
 	private GameObject myBlocker;
 
-	private static int kRpcRpcSpitFireball = -1125708905;
+	public int state
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -39,14 +44,14 @@ public class FireballSpitter : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.hazardType = "NoFlee";
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.noInterest = true;
 		this.attachedToWall = true;
-		base.NetworkdamageThreshold = 200;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkcantMakeFollowersAttack = true;
+		base.damageThreshold = 200;
+		base.damageAccumulates = false;
+		base.cantMakeFollowersAttack = true;
 		this.state0Time = 2f;
 		this.state1Time = 2f;
 		this.timeToNextstate = this.state0Time;
@@ -59,7 +64,7 @@ public class FireballSpitter : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkstate = 0;
+		this.state = 0;
 		this.timeSinceLastBullet = 0f;
 		this.timeSinceLastFlamethrowerFire = 0f;
 		this.timeSinceLastPathChange = 0f;
@@ -92,7 +97,7 @@ public class FireballSpitter : ObjectReal
 		base.Start();
 		if (this.gc.levelTheme != 1 && this.gc.serverPlayer)
 		{
-			base.NetworkobjectName = "FireballSpitter";
+			base.objectName = "FireballSpitter";
 			base.RemoveMe();
 			return;
 		}
@@ -111,7 +116,7 @@ public class FireballSpitter : ObjectReal
 		this.state1Time = global::UnityEngine.Random.Range(1f, 3f);
 		this.timeToNextstate = this.state0Time;
 		float myDir = 0f;
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -154,19 +159,19 @@ public class FireballSpitter : ObjectReal
 			{
 				num++;
 				Vector2 zero = Vector2.zero;
-				if (this.direction == "E")
+				if (base.direction == "E")
 				{
 					zero = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y);
 				}
-				else if (this.direction == "W")
+				else if (base.direction == "W")
 				{
 					zero = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y);
 				}
-				else if (this.direction == "N")
+				else if (base.direction == "N")
 				{
 					zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num * 0.64f + 0.08f);
 				}
-				else if (this.direction == "S")
+				else if (base.direction == "S")
 				{
 					zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num * 0.64f);
 				}
@@ -192,22 +197,22 @@ public class FireballSpitter : ObjectReal
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "FireSpewer", "Varied");
 		this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
 		this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
-		if (this.direction == "N")
+		if (base.direction == "N")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.16f);
 		}
-		else if (this.direction == "S")
+		else if (base.direction == "S")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.64f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.32f);
 		}
-		else if (this.direction == "E")
+		else if (base.direction == "E")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 		}
-		else if (this.direction == "W")
+		else if (base.direction == "W")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
@@ -242,12 +247,12 @@ public class FireballSpitter : ObjectReal
 	public void BecomeMovingObject()
 	{
 		this.movingObject = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.go.isStatic = false;
 		this.objectCollider.isTrigger = true;
 		this.go.layer = 23;
 		this.noBrokenSprite = true;
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -368,7 +373,7 @@ public class FireballSpitter : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -417,10 +422,10 @@ public class FireballSpitter : ObjectReal
 		{
 			return false;
 		}
-		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		base.SetMustStopAgentHelperPos(myAgent, base.direction);
 		Vector3 position = myAgent.agentHelperTr.position;
 		Vector3 position2 = myAgent.tr.position;
-		if (this.direction == "N" || this.direction == "S")
+		if (base.direction == "N" || base.direction == "S")
 		{
 			if (position.x > this.curPosition.x && position2.x < this.curPosition.x && this.curPosition.x - position2.x > 0.96f)
 			{
@@ -452,7 +457,7 @@ public class FireballSpitter : ObjectReal
 		this.timeSinceLastPathChange = 0f;
 		if (this.gc.serverPlayer)
 		{
-			this.Networkstate = 1;
+			this.state = 1;
 		}
 		if (this.gc.serverPlayer && !this.movingObject)
 		{
@@ -473,7 +478,7 @@ public class FireballSpitter : ObjectReal
 
 	public void ToggleFunctional()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
 		}
@@ -486,9 +491,9 @@ public class FireballSpitter : ObjectReal
 	public override void MakeFunctional()
 	{
 		base.MakeFunctional();
-		if (!this.functional)
+		if (!base.functional)
 		{
-			base.Networkfunctional = true;
+			base.functional = true;
 			this.SwitchOn();
 		}
 	}
@@ -496,9 +501,9 @@ public class FireballSpitter : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.SwitchOff();
 		}
 	}
@@ -540,7 +545,7 @@ public class FireballSpitter : ObjectReal
 	{
 		for (;;)
 		{
-			if (this.gc.loadComplete && !this.destroyed)
+			if (this.gc.loadComplete && !base.destroyed)
 			{
 				this.SpitFireball(-1);
 			}
@@ -549,21 +554,12 @@ public class FireballSpitter : ObjectReal
 		yield break;
 	}
 
-	[ClientRpc]
-	public void RpcSpitFireball(int bulletNetID)
-	{
-		if (!this.gc.serverPlayer)
-		{
-			this.SpitFireball(bulletNetID);
-		}
-	}
-
 	public void SpitFireball(int bulletNetID)
 	{
 		Bullet bullet = this.gc.spawnerMain.SpawnBullet(this.tr.position, bulletStatus.Fireball, this);
 		this.gc.audioHandler.Play(this, "SpitFireball");
 		float num = 0f;
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -599,7 +595,6 @@ public class FireballSpitter : ObjectReal
 			if (this.gc.serverPlayer)
 			{
 				bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
-				this.CallRpcSpitFireball(bulletNetID);
 			}
 			else
 			{
@@ -610,7 +605,7 @@ public class FireballSpitter : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (!this.destroyed && !this.destroying && this.functional && this.movingObject)
+		if (!base.destroyed && !this.destroying && base.functional && this.movingObject)
 		{
 			Vector2 vector = new Vector2(0f, 0f);
 			string text = this.movementDirection;
@@ -644,95 +639,6 @@ public class FireballSpitter : ObjectReal
 			}
 			this.tr.Translate(vector * Time.deltaTime * 3f);
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, -2f + this.tr.position.y * 100f / 100000f);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int Networkstate
-	{
-		get
-		{
-			return this.state;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.state, 1048576U);
-		}
-	}
-
-	protected static void InvokeRpcRpcSpitFireball(NetworkBehaviour obj, NetworkReader reader)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("RPC RpcSpitFireball called on server.");
-			return;
-		}
-		((FireballSpitter)obj).RpcSpitFireball((int)reader.ReadPackedUInt32());
-	}
-
-	public void CallRpcSpitFireball(int bulletNetID)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("RPC Function RpcSpitFireball called on client.");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)FireballSpitter.kRpcRpcSpitFireball);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.WritePackedUInt32((uint)bulletNetID);
-		this.SendRPCInternal(networkWriter, 0, "RpcSpitFireball");
-	}
-
-	static FireballSpitter()
-	{
-		NetworkBehaviour.RegisterRpcDelegate(typeof(FireballSpitter), FireballSpitter.kRpcRpcSpitFireball, new NetworkBehaviour.CmdDelegate(FireballSpitter.InvokeRpcRpcSpitFireball));
-		NetworkCRC.RegisterBehaviour("FireballSpitter", 0);
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.state);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.state);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.state = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

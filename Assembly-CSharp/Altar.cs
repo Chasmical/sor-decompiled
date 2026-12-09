@@ -1,19 +1,26 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Altar : ObjectReal
 {
-	[SyncVar]
-	public int offeringsMade;
-
 	public int offeringLimit;
+
+	public int offeringsMade
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.offeringLimit = 3;
@@ -22,7 +29,7 @@ public class Altar : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkofferingsMade = 0;
+		this.offeringsMade = 0;
 		base.StopAllCoroutines();
 	}
 
@@ -146,7 +153,7 @@ public class Altar : ObjectReal
 			causerAgent.objectMult.ObjectAction(offeredObject.objectNetID, "LightningStrike");
 			this.LightningStrike(agent);
 			agent.statusEffects.ChangeHealth(-20f);
-			this.NetworkofferingsMade = this.offeringsMade + 1;
+			this.offeringsMade++;
 			this.gc.audioHandler.Play(this, "MakeOffering");
 		}
 		else
@@ -164,66 +171,9 @@ public class Altar : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int NetworkofferingsMade
-	{
-		get
-		{
-			return this.offeringsMade;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.offeringsMade, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.offeringsMade);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.offeringsMade);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.offeringsMade = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.offeringsMade = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

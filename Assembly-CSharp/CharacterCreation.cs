@@ -876,13 +876,25 @@ public class CharacterCreation : MonoBehaviour
 		}
 		foreach (Unlock unlock2 in this.traitsChosen)
 		{
-			this.usedPoints += unlock2.cost3;
-			this.traitCount++;
+			try
+			{
+				this.usedPoints += unlock2.cost3;
+				this.traitCount++;
+			}
+			catch
+			{
+			}
 		}
 		foreach (Unlock unlock3 in this.itemsChosen)
 		{
-			this.usedPoints += unlock3.cost3;
-			this.itemCount++;
+			try
+			{
+				this.usedPoints += unlock3.cost3;
+				this.itemCount++;
+			}
+			catch
+			{
+			}
 		}
 		this.pointTallyText.text = string.Empty;
 		if (this.nameChosen == string.Empty || this.nameChosen == null)
@@ -1060,19 +1072,25 @@ public class CharacterCreation : MonoBehaviour
 		}
 		foreach (Unlock unlock4 in this.traitsChosen)
 		{
-			Text text17 = this.pointTallyText;
-			text17.text += this.gc.nameDB.GetName(unlock4.unlockName, "StatusEffect");
-			if (unlock4.cost3 < 0)
+			try
 			{
-				Text text18 = this.pointTallyText;
-				text5 = text18.text;
-				text18.text = string.Concat(new object[] { text5, " | <color=lime>", unlock4.cost3, "</color>\n" });
+				Text text17 = this.pointTallyText;
+				text17.text += this.gc.nameDB.GetName(unlock4.unlockName, "StatusEffect");
+				if (unlock4.cost3 < 0)
+				{
+					Text text18 = this.pointTallyText;
+					text5 = text18.text;
+					text18.text = string.Concat(new object[] { text5, " | <color=lime>", unlock4.cost3, "</color>\n" });
+				}
+				else
+				{
+					Text text19 = this.pointTallyText;
+					text5 = text19.text;
+					text19.text = string.Concat(new object[] { text5, " | <color=orange>", unlock4.cost3, "</color>\n" });
+				}
 			}
-			else
+			catch
 			{
-				Text text19 = this.pointTallyText;
-				text5 = text19.text;
-				text19.text = string.Concat(new object[] { text5, " | <color=orange>", unlock4.cost3, "</color>\n" });
 			}
 		}
 		if (this.itemsChosen.Count > 0)
@@ -1082,18 +1100,24 @@ public class CharacterCreation : MonoBehaviour
 		}
 		foreach (Unlock unlock5 in this.itemsChosen)
 		{
-			Text text21 = this.pointTallyText;
-			text5 = text21.text;
-			text21.text = string.Concat(new object[]
+			try
 			{
-				text5,
-				this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
-				" | <color=orange>",
-				unlock5.cost3,
-				"</color>"
-			});
-			Text text22 = this.pointTallyText;
-			text22.text += "\n";
+				Text text21 = this.pointTallyText;
+				text5 = text21.text;
+				text21.text = string.Concat(new object[]
+				{
+					text5,
+					this.gc.nameDB.GetName(unlock5.unlockName, "Item"),
+					" | <color=orange>",
+					unlock5.cost3,
+					"</color>"
+				});
+				Text text22 = this.pointTallyText;
+				text22.text += "\n";
+			}
+			catch
+			{
+			}
 		}
 	}
 
@@ -1103,9 +1127,15 @@ public class CharacterCreation : MonoBehaviour
 		{
 			foreach (Unlock unlock in this.traitsChosen)
 			{
-				if (unlock.unlockName == unlockName)
+				try
 				{
-					return true;
+					if (unlock.unlockName == unlockName)
+					{
+						return true;
+					}
+				}
+				catch
+				{
 				}
 			}
 		}
@@ -1113,9 +1143,15 @@ public class CharacterCreation : MonoBehaviour
 		{
 			foreach (Unlock unlock2 in this.itemsChosen)
 			{
-				if (unlock2.unlockName == unlockName)
+				try
 				{
-					return true;
+					if (unlock2.unlockName == unlockName)
+					{
+						return true;
+					}
+				}
+				catch
+				{
 				}
 			}
 		}
@@ -3835,7 +3871,7 @@ public class CharacterCreation : MonoBehaviour
 		this.dummyAgent.inventory.defaultArmorHead = null;
 		this.dummyAgent.inventory.equippedArmor = null;
 		this.dummyAgent.inventory.equippedArmorHead = null;
-		this.dummyAgent.NetworkagentName = "Custom";
+		this.dummyAgent.agentName = "Custom";
 		this.slotAgent.gameObject.SetActive(true);
 		this.slotAgent.transform.parent.GetComponent<InvSlot>().characterSelectType = text;
 		string text2 = this.bodyType;

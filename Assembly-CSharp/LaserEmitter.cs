@@ -1,44 +1,97 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class LaserEmitter : ObjectReal
 {
-	[SyncVar]
-	public bool emittingLaser = true;
-
 	public Laser laser;
 
 	public LaserEmitter otherLaserEmitter;
 
 	public LaserEmitter originalLaserEmitter;
 
-	[SyncVar]
-	public string securityType;
-
-	[SyncVar]
-	public bool isOtherEmitter;
-
 	private int stepCount;
-
-	[SyncVar]
-	public NetworkInstanceId laserID;
-
-	[SyncVar]
-	public NetworkInstanceId otherLaserEmitterID;
-
-	[SyncVar]
-	public NetworkInstanceId originalLaserEmitterID;
 
 	public Vector3 laserPosition;
 
 	public Vector3 laserScale;
 
 	private PlayfieldObject savedDamagerObject;
+
+	public bool emittingLaser
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public string securityType
+	{
+		get
+		{
+			return this.ora.stringList[0];
+		}
+		set
+		{
+			this.ora.stringList[0] = value;
+		}
+	}
+
+	public bool isOtherEmitter
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
+	public NetworkInstanceId laserID
+	{
+		get
+		{
+			return this.ora.networkInstanceId1;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId1 = value;
+		}
+	}
+
+	public NetworkInstanceId otherLaserEmitterID
+	{
+		get
+		{
+			return this.ora.networkInstanceId2;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId2 = value;
+		}
+	}
+
+	public NetworkInstanceId originalLaserEmitterID
+	{
+		get
+		{
+			return this.ora.networkInstanceId3;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId3 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -54,28 +107,29 @@ public class LaserEmitter : ObjectReal
 		{
 			this.spawnChanceSpecial = true;
 		}
-		base.NetworkdamageThreshold = 5;
+		base.damageThreshold = 5;
 		base.StartCoroutine(base.FindTraps());
 		this.customShadow = true;
 		this.customShadowLate = true;
-		base.NetworkcantMakeFollowersAttack = true;
+		base.cantMakeFollowersAttack = true;
 		this.electronic = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
+		this.emittingLaser = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkemittingLaser = true;
+		this.emittingLaser = true;
 		this.laser = null;
 		this.otherLaserEmitter = null;
 		this.originalLaserEmitter = null;
-		this.NetworksecurityType = string.Empty;
-		this.NetworkisOtherEmitter = false;
+		this.securityType = string.Empty;
+		this.isOtherEmitter = false;
 		this.stepCount = 0;
-		this.NetworklaserID = NetworkInstanceId.Invalid;
-		this.NetworkotherLaserEmitterID = NetworkInstanceId.Invalid;
-		this.NetworkoriginalLaserEmitterID = NetworkInstanceId.Invalid;
+		this.laserID = NetworkInstanceId.Invalid;
+		this.otherLaserEmitterID = NetworkInstanceId.Invalid;
+		this.originalLaserEmitterID = NetworkInstanceId.Invalid;
 		this.savedDamagerObject = null;
 	}
 
@@ -110,7 +164,7 @@ public class LaserEmitter : ObjectReal
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (agent.startingChunk == this.startingChunk && agent.agentName == "Bouncer")
+				if (agent.startingChunk == base.startingChunk && agent.agentName == "Bouncer")
 				{
 					agent.DestroyMe();
 				}
@@ -127,10 +181,10 @@ public class LaserEmitter : ObjectReal
 				}
 				else if (this.gc.multiplayerMode)
 				{
-					this.NetworkotherLaserEmitterID = this.objectNetID;
-					this.NetworkoriginalLaserEmitterID = this.originalLaserEmitter.GetComponent<NetworkIdentity>().netId;
-					this.originalLaserEmitter.NetworkotherLaserEmitterID = this.otherLaserEmitterID;
-					this.originalLaserEmitter.NetworkoriginalLaserEmitterID = this.originalLaserEmitterID;
+					this.otherLaserEmitterID = this.objectNetID;
+					this.originalLaserEmitterID = this.originalLaserEmitter.GetComponent<NetworkIdentity>().netId;
+					this.originalLaserEmitter.otherLaserEmitterID = this.otherLaserEmitterID;
+					this.originalLaserEmitter.originalLaserEmitterID = this.originalLaserEmitterID;
 				}
 				this.SetupPos();
 			}
@@ -170,7 +224,7 @@ public class LaserEmitter : ObjectReal
 						this.laser.laserEmitter2 = this;
 					}
 				}
-				if (this.startingObjectSprite == string.Empty || this.startingObjectSprite == null)
+				if (base.startingObjectSprite == string.Empty || base.startingObjectSprite == null)
 				{
 					base.StartCoroutine(this.SetupPosDelay());
 				}
@@ -269,9 +323,9 @@ public class LaserEmitter : ObjectReal
 		}
 		else
 		{
-			base.Networkfunctional = false;
-			base.Networkinteractable = false;
-			base.Networkhackable = false;
+			base.functional = false;
+			base.interactable = false;
+			base.hackable = false;
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
 		}
@@ -280,24 +334,24 @@ public class LaserEmitter : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
-			base.Networkinteractable = false;
-			base.Networkhackable = false;
+			base.functional = false;
+			base.interactable = false;
+			base.hackable = false;
 			base.DestroyLightReal();
 		}
 		if (!this.isOtherEmitter)
 		{
 			this.LaserOff();
-			this.otherLaserEmitter.Networkinteractable = false;
-			this.otherLaserEmitter.Networkhackable = false;
+			this.otherLaserEmitter.interactable = false;
+			this.otherLaserEmitter.hackable = false;
 		}
 		else
 		{
 			this.originalLaserEmitter.LaserOff();
-			this.originalLaserEmitter.Networkinteractable = false;
-			this.originalLaserEmitter.Networkhackable = false;
+			this.originalLaserEmitter.interactable = false;
+			this.originalLaserEmitter.hackable = false;
 		}
 	}
 
@@ -310,7 +364,7 @@ public class LaserEmitter : ObjectReal
 			{
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					if (this.gc.agentList[i].isPlayer == 0 && (this.gc.agentList[i].startingChunk == this.startingChunk || (this.gc.agentList[i].startingSector == this.startingSector && this.startingSector != 0)) && this.gc.agentList[i].ownerID == this.owner)
+					if (this.gc.agentList[i].isPlayer == 0 && (this.gc.agentList[i].startingChunk == base.startingChunk || (this.gc.agentList[i].startingSector == base.startingSector && base.startingSector != 0)) && this.gc.agentList[i].ownerID == base.owner)
 					{
 						list.Add("Noise");
 						break;
@@ -323,14 +377,14 @@ public class LaserEmitter : ObjectReal
 			}
 			if (this.extraVar == 1)
 			{
-				this.NetworksecurityType = "MetalDetector";
+				this.securityType = "MetalDetector";
 			}
 			if (this.securityType == string.Empty || this.securityType == null)
 			{
 				global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
-				this.NetworksecurityType = list[global::UnityEngine.Random.Range(0, list.Count)];
+				this.securityType = list[global::UnityEngine.Random.Range(0, list.Count)];
 			}
-			this.otherLaserEmitter.NetworksecurityType = this.securityType;
+			this.otherLaserEmitter.securityType = this.securityType;
 			if (this.securityType == "Explosive")
 			{
 			}
@@ -353,22 +407,22 @@ public class LaserEmitter : ObjectReal
 
 	public void SetupPos()
 	{
-		if (this.direction == "E")
+		if (base.direction == "E")
 		{
 			this.tr.position = new Vector3(this.tr.position.x - 0.12f, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterE");
 		}
-		else if (this.direction == "W")
+		else if (base.direction == "W")
 		{
 			this.tr.position = new Vector3(this.tr.position.x + 0.12f, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterW");
 		}
-		else if (this.direction == "N")
+		else if (base.direction == "N")
 		{
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterN");
 		}
-		else if (this.direction == "S")
+		else if (base.direction == "S")
 		{
 			this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.tr.position.z);
 			base.SetObjectSprite("LaserEmitterS");
@@ -382,19 +436,19 @@ public class LaserEmitter : ObjectReal
 		{
 			this.stepCount++;
 			Vector2 zero = Vector2.zero;
-			if (this.direction == "E")
+			if (base.direction == "E")
 			{
 				zero = new Vector2(this.tr.position.x + (float)this.stepCount * 0.64f, this.tr.position.y);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				zero = new Vector2(this.tr.position.x - (float)this.stepCount * 0.64f, this.tr.position.y);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				zero = new Vector2(this.tr.position.x, this.tr.position.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
-			else if (this.direction == "S")
+			else if (base.direction == "S")
 			{
 				zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f);
 			}
@@ -404,19 +458,19 @@ public class LaserEmitter : ObjectReal
 				flag = true;
 				Vector2 zero2 = Vector2.zero;
 				GameObject gameObject2 = this.gr.objectPrefabDic["LaserEmitter"];
-				if (this.direction == "E")
+				if (base.direction == "E")
 				{
 					zero2 = new Vector2(this.tr.position.x + (float)(this.stepCount - 1) * 0.64f + 0.24f, this.tr.position.y);
 				}
-				else if (this.direction == "W")
+				else if (base.direction == "W")
 				{
 					zero2 = new Vector2(this.tr.position.x - (float)(this.stepCount - 1) * 0.64f - 0.24f, this.tr.position.y);
 				}
-				else if (this.direction == "N")
+				else if (base.direction == "N")
 				{
 					zero2 = new Vector2(this.tr.position.x, this.tr.position.y + (float)(this.stepCount - 1) * 0.64f + 0.08f);
 				}
-				else if (this.direction == "S")
+				else if (base.direction == "S")
 				{
 					zero2 = new Vector2(this.tr.position.x, this.tr.position.y - (float)(this.stepCount - 1) * 0.64f - 0.08f);
 				}
@@ -432,10 +486,10 @@ public class LaserEmitter : ObjectReal
 				}
 				ObjectReal component = gameObject3.GetComponent<ObjectReal>();
 				gameObject3.name = "LaserEmitter (" + component.UID + ")";
-				component.NetworkobjectName = "LaserEmitter";
-				component.Networkowner = this.owner;
-				component.NetworkstartingChunk = this.startingChunk;
-				component.NetworkstartingPosition = component.transform.position;
+				component.objectName = "LaserEmitter";
+				component.owner = base.owner;
+				component.startingChunk = base.startingChunk;
+				component.startingPosition = component.transform.position;
 				component.transform.parent = this.gc.objectRealsNest.transform;
 				component.extraVar = this.extraVar;
 				Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);
@@ -449,44 +503,44 @@ public class LaserEmitter : ObjectReal
 				component4.offset = component2.offset;
 				component5.size = component3.size;
 				component5.offset = component3.offset;
-				if (this.direction == "N")
+				if (base.direction == "N")
 				{
 					this.laserPosition = new Vector3((this.tr.position.x + zero.x) / 2f, (this.tr.position.y + zero.y - 0.64f) / 2f, this.tr.position.z + 0.002f);
 					this.laserScale = new Vector3(component.tr.localScale.x, Vector2.Distance(this.tr.position, zero2), component.tr.localScale.z);
 				}
-				if (this.direction == "S")
+				if (base.direction == "S")
 				{
 					this.laserPosition = new Vector3((this.tr.position.x + zero.x) / 2f, (this.tr.position.y + zero.y + 0.64f) / 2f, this.tr.position.z - 0.001f);
 					this.laserScale = new Vector3(component.tr.localScale.x, Vector2.Distance(this.tr.position, zero2), component.tr.localScale.z);
 				}
-				else if (this.direction == "E")
+				else if (base.direction == "E")
 				{
 					this.laserPosition = new Vector3((this.tr.position.x + zero2.x) / 2f, (this.tr.position.y + zero.y) / 2f, this.tr.position.z - 0.002f);
 					this.laserScale = new Vector3(Vector2.Distance(this.tr.position, zero2), component.tr.localScale.y, component.tr.localScale.z);
 				}
-				else if (this.direction == "W")
+				else if (base.direction == "W")
 				{
 					this.laserPosition = new Vector3((this.tr.position.x + zero2.x) / 2f, (this.tr.position.y + zero.y) / 2f, this.tr.position.z - 0.002f);
 					this.laserScale = new Vector3(Vector2.Distance(this.tr.position, zero2), component.tr.localScale.y, component.tr.localScale.z);
 				}
 				this.otherLaserEmitter = component.GetComponent<LaserEmitter>();
 				this.otherLaserEmitter.originalLaserEmitter = this;
-				this.otherLaserEmitter.NetworkisOtherEmitter = true;
-				if (this.direction == "N")
+				this.otherLaserEmitter.isOtherEmitter = true;
+				if (base.direction == "N")
 				{
-					this.otherLaserEmitter.Networkdirection = "S";
+					this.otherLaserEmitter.direction = "S";
 				}
-				else if (this.direction == "S")
+				else if (base.direction == "S")
 				{
-					this.otherLaserEmitter.Networkdirection = "N";
+					this.otherLaserEmitter.direction = "N";
 				}
-				else if (this.direction == "E")
+				else if (base.direction == "E")
 				{
-					this.otherLaserEmitter.Networkdirection = "W";
+					this.otherLaserEmitter.direction = "W";
 				}
-				else if (this.direction == "W")
+				else if (base.direction == "W")
 				{
-					this.otherLaserEmitter.Networkdirection = "E";
+					this.otherLaserEmitter.direction = "E";
 				}
 				if (this.gc.multiplayerMode && this.gc.serverPlayer)
 				{
@@ -499,10 +553,10 @@ public class LaserEmitter : ObjectReal
 						NetworkServer.Spawn(this.otherLaserEmitter.gameObject);
 					}
 				}
-				this.otherLaserEmitter.NetworkstartingBoxColliderSize = component2.size;
-				this.otherLaserEmitter.NetworkstartingBoxColliderOffset = component2.offset;
-				this.otherLaserEmitter.NetworkstartingSpriteBoxColliderSize = this.objectHitbox.size;
-				this.otherLaserEmitter.NetworkstartingSpriteBoxColliderOffset = this.objectHitbox.offset;
+				this.otherLaserEmitter.startingBoxColliderSize = component2.size;
+				this.otherLaserEmitter.startingBoxColliderOffset = component2.offset;
+				this.otherLaserEmitter.startingSpriteBoxColliderSize = this.objectHitbox.size;
+				this.otherLaserEmitter.startingSpriteBoxColliderOffset = this.objectHitbox.offset;
 			}
 		}
 	}
@@ -523,7 +577,7 @@ public class LaserEmitter : ObjectReal
 	{
 		if (!this.isOtherEmitter && this.otherLaserEmitter != null)
 		{
-			this.NetworkemittingLaser = true;
+			this.emittingLaser = true;
 			GameObject gameObject = this.gr.objectPrefabDic["Laser"];
 			GameObject gameObject2;
 			if (this.gc.objectPools)
@@ -536,18 +590,18 @@ public class LaserEmitter : ObjectReal
 			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = "Laser (" + component.UID + ")";
-			component.NetworkobjectName = "Laser";
-			component.Networkowner = this.owner;
-			component.NetworkstartingChunk = this.startingChunk;
-			component.NetworkstartingPosition = component.transform.position;
+			component.objectName = "Laser";
+			component.owner = base.owner;
+			component.startingChunk = base.startingChunk;
+			component.startingPosition = component.transform.position;
 			this.gc.spawnerMain.SetLighting(component);
 			component.transform.parent = this.gc.objectRealsNest.transform;
 			component.tr.localScale = this.laserScale;
 			this.laser = component.GetComponent<Laser>();
-			this.laser.NetworklaserScale = this.laserScale;
+			this.laser.laserScale = this.laserScale;
 			this.laser.laserEmitter = this;
 			this.laser.laserEmitter2 = this.otherLaserEmitter;
-			if (this.direction == "N" || this.direction == "S")
+			if (base.direction == "N" || base.direction == "S")
 			{
 				this.laser.lightSprite.transform.localEulerAngles = new Vector3(0f, 0f, 90f);
 				this.laser.lightSprite.transform.localScale = new Vector3(1f, 0.4f, 1f);
@@ -559,28 +613,28 @@ public class LaserEmitter : ObjectReal
 			}
 			if (this.securityType == "Explosive")
 			{
-				this.laser.NetworklaserColor = Color.red;
+				this.laser.laserColor = Color.red;
 				this.laser.SetColor();
 				this.laser.GetComponent<GraphUpdateScene>().setTag = 3;
 				this.gc.spawnerMain.SpawnDanger(this.laser, "Major", "Varied");
 			}
 			else if (this.securityType == "Trap")
 			{
-				this.laser.NetworklaserColor = Color.blue;
+				this.laser.laserColor = Color.blue;
 				this.laser.SetColor();
 				this.laser.GetComponent<GraphUpdateScene>().setTag = 3;
 				this.gc.spawnerMain.SpawnDanger(this.laser, "Major", "Varied");
 			}
 			else if (this.securityType == "Noise")
 			{
-				this.laser.NetworklaserColor = Color.yellow;
+				this.laser.laserColor = Color.yellow;
 				this.laser.SetColor();
 				this.laser.GetComponent<GraphUpdateScene>().setTag = 6;
 				this.gc.spawnerMain.SpawnDanger(this.laser, "Major", "Varied");
 			}
 			else if (this.securityType == "MetalDetector")
 			{
-				this.laser.NetworklaserColor = Color.blue;
+				this.laser.laserColor = Color.blue;
 				this.laser.SetColor();
 				this.laser.GetComponent<GraphUpdateScene>().setTag = 0;
 			}
@@ -602,10 +656,10 @@ public class LaserEmitter : ObjectReal
 	{
 		if (!this.isOtherEmitter && this.laser != null)
 		{
-			this.NetworkemittingLaser = false;
+			this.emittingLaser = false;
 			if (this.otherLaserEmitter != null && this.otherLaserEmitter.gameObject != null)
 			{
-				this.otherLaserEmitter.NetworkemittingLaser = false;
+				this.otherLaserEmitter.emittingLaser = false;
 			}
 			this.laser.DestroyMe();
 		}
@@ -632,12 +686,12 @@ public class LaserEmitter : ObjectReal
 						{
 							this.gc.OwnCheck(myAgent, this.laser.gameObject, "Security", 0);
 						}
-						this.NetworkemittingLaser = false;
-						this.otherLaserEmitter.NetworkemittingLaser = false;
+						this.emittingLaser = false;
+						this.otherLaserEmitter.emittingLaser = false;
 						this.laser.DestroyMe();
 						this.graphUpdateScene.Apply();
 					}
-					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && ((myAgent.ownerID != this.owner && myAgent.ownerID != 99) || myAgent.startingChunk != this.startingChunk) && (!(this.startingChunkRealDescription != "Arena") || !myAgent.enforcer || myAgent.isPlayer != 0) && !this.isOtherEmitter)
+					if (myAgent != null && (myAgent.inventory.HasWeapons() || (!myAgent.localPlayer && myAgent.isPlayer != 0) || thrownItem) && ((myAgent.ownerID != base.owner && myAgent.ownerID != 99) || myAgent.startingChunk != base.startingChunk) && (!(base.startingChunkRealDescription != "Arena") || !myAgent.enforcer || myAgent.isPlayer != 0) && !this.isOtherEmitter)
 					{
 						this.gc.audioHandler.Play(this.laser, "TripLaser");
 						this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
@@ -683,8 +737,8 @@ public class LaserEmitter : ObjectReal
 					if (!this.isOtherEmitter)
 					{
 						this.gc.audioHandler.Play(this.laser, "TripLaser");
-						this.NetworkemittingLaser = false;
-						this.otherLaserEmitter.NetworkemittingLaser = false;
+						this.emittingLaser = false;
+						this.otherLaserEmitter.emittingLaser = false;
 						this.laser.DestroyMe();
 						this.graphUpdateScene.Apply();
 					}
@@ -723,7 +777,7 @@ public class LaserEmitter : ObjectReal
 				}
 				else
 				{
-					this.NetworkemittingLaser = false;
+					this.emittingLaser = false;
 					myAgent.objectMult.ObjectAction(this.objectNetID, "TripLaser");
 				}
 			}
@@ -733,7 +787,7 @@ public class LaserEmitter : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.savedDamagerObject = damagerObject;
 			this.DestroyMe();
@@ -758,203 +812,6 @@ public class LaserEmitter : ObjectReal
 		if (this.securityType == "Explosive" && this.gc.serverPlayer)
 		{
 			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Normal", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkemittingLaser
-	{
-		get
-		{
-			return this.emittingLaser;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.emittingLaser, 1048576U);
-		}
-	}
-
-	public string NetworksecurityType
-	{
-		get
-		{
-			return this.securityType;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.securityType, 2097152U);
-		}
-	}
-
-	public bool NetworkisOtherEmitter
-	{
-		get
-		{
-			return this.isOtherEmitter;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.isOtherEmitter, 4194304U);
-		}
-	}
-
-	public NetworkInstanceId NetworklaserID
-	{
-		get
-		{
-			return this.laserID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.laserID, 8388608U);
-		}
-	}
-
-	public NetworkInstanceId NetworkotherLaserEmitterID
-	{
-		get
-		{
-			return this.otherLaserEmitterID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.otherLaserEmitterID, 16777216U);
-		}
-	}
-
-	public NetworkInstanceId NetworkoriginalLaserEmitterID
-	{
-		get
-		{
-			return this.originalLaserEmitterID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.originalLaserEmitterID, 33554432U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.emittingLaser);
-			writer.Write(this.securityType);
-			writer.Write(this.isOtherEmitter);
-			writer.Write(this.laserID);
-			writer.Write(this.otherLaserEmitterID);
-			writer.Write(this.originalLaserEmitterID);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.emittingLaser);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.securityType);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.isOtherEmitter);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.laserID);
-		}
-		if ((base.syncVarDirtyBits & 16777216U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.otherLaserEmitterID);
-		}
-		if ((base.syncVarDirtyBits & 33554432U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.originalLaserEmitterID);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.emittingLaser = reader.ReadBoolean();
-			this.securityType = reader.ReadString();
-			this.isOtherEmitter = reader.ReadBoolean();
-			this.laserID = reader.ReadNetworkId();
-			this.otherLaserEmitterID = reader.ReadNetworkId();
-			this.originalLaserEmitterID = reader.ReadNetworkId();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.emittingLaser = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.securityType = reader.ReadString();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.isOtherEmitter = reader.ReadBoolean();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.laserID = reader.ReadNetworkId();
-		}
-		if ((num & 16777216) != 0)
-		{
-			this.otherLaserEmitterID = reader.ReadNetworkId();
-		}
-		if ((num & 33554432) != 0)
-		{
-			this.originalLaserEmitterID = reader.ReadNetworkId();
 		}
 	}
 }

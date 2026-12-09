@@ -1,17 +1,33 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class PawnShopMachine : ObjectReal
 {
-	[SyncVar]
-	public int hacked;
-
-	[SyncVar]
-	public int moneyEarned;
-
 	public int moneyLimit;
+
+	public int hacked
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
+	public int moneyEarned
+	{
+		get
+		{
+			return this.ora.intList[1];
+		}
+		set
+		{
+			this.ora.intList[1] = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -20,8 +36,8 @@ public class PawnShopMachine : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
-		base.Networkhackable = true;
+		base.damageThreshold = 15;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -33,8 +49,8 @@ public class PawnShopMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkhacked = 0;
-		this.NetworkmoneyEarned = 0;
+		this.hacked = 0;
+		this.moneyEarned = 0;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
@@ -87,9 +103,9 @@ public class PawnShopMachine : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -109,7 +125,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			this.buttons.Add("IncreasePawnShopMachinePrices");
 		}
-		if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+		if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 		{
 			this.buttons.Add("HackExplode");
 		}
@@ -139,7 +155,7 @@ public class PawnShopMachine : ObjectReal
 			{
 				if (myAction == "IncreaseItemsBought")
 				{
-					this.NetworkmoneyEarned = this.moneyEarned + (int)extraFloat;
+					this.moneyEarned += (int)extraFloat;
 				}
 			}
 			else
@@ -154,10 +170,10 @@ public class PawnShopMachine : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.Networkhacked = 1;
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			this.hacked = 1;
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
 		}
 		else
@@ -169,7 +185,7 @@ public class PawnShopMachine : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -204,7 +220,7 @@ public class PawnShopMachine : ObjectReal
 					}
 					else
 					{
-						if (item.isArmor || item.isArmorHead || (item.isWeapon && item.itemType != "WeaponThrown"))
+						if (item.isArmor || item.isArmorHead || item.hasCharges || (item.isWeapon && item.itemType != "WeaponThrown"))
 						{
 							this.interactingAgent.inventory.DestroyItem(item);
 						}
@@ -216,7 +232,7 @@ public class PawnShopMachine : ObjectReal
 						this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
 						this.interactingAgent.SayDialogue("PawnShopMachineItem");
 						base.PlayAnim("MachineOperate", this.interactingAgent);
-						this.NetworkmoneyEarned = this.moneyEarned + num;
+						this.moneyEarned += num;
 						if (!this.gc.serverPlayer)
 						{
 							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseMoneyEarned", (float)num);
@@ -227,90 +243,5 @@ public class PawnShopMachine : ObjectReal
 			return true;
 		}
 		return false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int Networkhacked
-	{
-		get
-		{
-			return this.hacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.hacked, 1048576U);
-		}
-	}
-
-	public int NetworkmoneyEarned
-	{
-		get
-		{
-			return this.moneyEarned;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.moneyEarned, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.hacked);
-			writer.WritePackedUInt32((uint)this.moneyEarned);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.hacked);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.moneyEarned);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.hacked = (int)reader.ReadPackedUInt32();
-			this.moneyEarned = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.hacked = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.moneyEarned = (int)reader.ReadPackedUInt32();
-		}
 	}
 }

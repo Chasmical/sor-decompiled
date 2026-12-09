@@ -1,21 +1,46 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class CloneMachine : ObjectReal
 {
-	[SyncVar]
-	public int itemsCloned;
-
-	[SyncVar]
-	public int peopleCloned;
-
-	[SyncVar]
-	public bool hacked;
-
 	public int itemLimit;
+
+	public int itemsCloned
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
+	public int peopleCloned
+	{
+		get
+		{
+			return this.ora.intList[1];
+		}
+		set
+		{
+			this.ora.intList[1] = value;
+		}
+	}
+
+	public bool hacked
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -24,8 +49,8 @@ public class CloneMachine : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
-		base.Networkhackable = true;
+		base.damageThreshold = 15;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -35,9 +60,9 @@ public class CloneMachine : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkitemsCloned = 0;
-		this.NetworkpeopleCloned = 0;
-		this.Networkhacked = false;
+		this.itemsCloned = 0;
+		this.peopleCloned = 0;
+		this.hacked = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
@@ -81,9 +106,9 @@ public class CloneMachine : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -105,7 +130,7 @@ public class CloneMachine : ObjectReal
 			{
 				this.buttons.Add("CloneRandomPerson");
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -179,7 +204,7 @@ public class CloneMachine : ObjectReal
 				{
 					if (myAction == "IncreaseItemsCloned")
 					{
-						this.NetworkitemsCloned = this.itemsCloned + 1;
+						this.itemsCloned++;
 					}
 				}
 				else
@@ -212,11 +237,11 @@ public class CloneMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.ClonePerson("Random", causerAgent);
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
-			this.Networkhacked = true;
+			this.hacked = true;
 		}
 		else
 		{
@@ -293,7 +318,7 @@ public class CloneMachine : ObjectReal
 			}
 			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID + this.peopleCloned);
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
-			this.NetworkpeopleCloned = this.peopleCloned + 1;
+			this.peopleCloned++;
 		}
 		Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, text, "CloneMachine", causerAgent);
 		base.PlayAnim("MachineOperate", causerAgent);
@@ -302,7 +327,7 @@ public class CloneMachine : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -310,7 +335,7 @@ public class CloneMachine : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (!item.questItem && item.itemValue > 0 && !item.cantBeCloned && !item.isArmor && !item.isArmorHead && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee")
+		if (!item.questItem && item.itemValue > 0 && !item.cantBeCloned && !item.isArmor && !item.isArmorHead && item.itemType != "WeaponProjectile" && item.itemType != "WeaponMelee" && !item.hasCharges)
 		{
 			if (combineType == "Combine")
 			{
@@ -335,7 +360,7 @@ public class CloneMachine : ObjectReal
 					this.interactingAgent.inventory.AddItem(invItem);
 					this.interactingAgent.SayDialogue("CloneMachineItem");
 					base.PlayAnim("MachineOperate", this.interactingAgent);
-					this.NetworkitemsCloned = this.itemsCloned + 1;
+					this.itemsCloned++;
 					if (!this.gc.serverPlayer)
 					{
 						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseItemsCloned");
@@ -345,118 +370,5 @@ public class CloneMachine : ObjectReal
 			return true;
 		}
 		return false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int NetworkitemsCloned
-	{
-		get
-		{
-			return this.itemsCloned;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.itemsCloned, 1048576U);
-		}
-	}
-
-	public int NetworkpeopleCloned
-	{
-		get
-		{
-			return this.peopleCloned;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.peopleCloned, 2097152U);
-		}
-	}
-
-	public bool Networkhacked
-	{
-		get
-		{
-			return this.hacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hacked, 4194304U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.itemsCloned);
-			writer.WritePackedUInt32((uint)this.peopleCloned);
-			writer.Write(this.hacked);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.itemsCloned);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.peopleCloned);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.hacked);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.itemsCloned = (int)reader.ReadPackedUInt32();
-			this.peopleCloned = (int)reader.ReadPackedUInt32();
-			this.hacked = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.itemsCloned = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.peopleCloned = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.hacked = reader.ReadBoolean();
-		}
 	}
 }

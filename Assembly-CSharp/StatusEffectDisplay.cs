@@ -128,22 +128,22 @@ public class StatusEffectDisplay : MonoBehaviour
 		}
 		if (base.name == "TraitDisplay")
 		{
-			this.pieceYPosition = -171f;
+			this.pieceYPosition = -396f;
 			this.pieceYSeparation = -30f;
 		}
 		else if (!this.gc.fourPlayerMode)
 		{
-			this.pieceYPosition = -101f;
+			this.pieceYPosition = 115f;
 			this.pieceYSeparation = 40f;
 		}
 		else if (this.agent.isPlayer == 1 || this.agent.isPlayer == 2)
 		{
-			this.pieceYPosition = -101f;
+			this.pieceYPosition = 115f;
 			this.pieceYSeparation = 40f;
 		}
 		else if (this.agent.isPlayer == 3 || this.agent.isPlayer == 4)
 		{
-			this.pieceYPosition = -171f;
+			this.pieceYPosition = 45f;
 			this.pieceYSeparation = -40f;
 		}
 		if (base.name == "TraitDisplay" && this.agent.controllerTypeSpecific != "Keyboard")
@@ -235,6 +235,7 @@ public class StatusEffectDisplay : MonoBehaviour
 			statusEffectDisplayPiece.statusEffect = myStatusEffect;
 			statusEffectDisplayPiece.trait = null;
 			statusEffectDisplayPiece.myText.fontSize = 80;
+			statusEffectDisplayPiece.myText.resizeTextMaxSize = 80;
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				statusEffectDisplayPiece.myText.alignment = TextAnchor.UpperLeft;
@@ -250,6 +251,7 @@ public class StatusEffectDisplay : MonoBehaviour
 			statusEffectDisplayPiece.trait = myTrait;
 			statusEffectDisplayPiece.statusEffect = null;
 			statusEffectDisplayPiece.myText.fontSize = 60;
+			statusEffectDisplayPiece.myText.resizeTextMaxSize = 60;
 			if (this.agent.isPlayer == 1 || this.agent.isPlayer == 3)
 			{
 				statusEffectDisplayPiece.myText.alignment = TextAnchor.LowerLeft;

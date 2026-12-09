@@ -1213,6 +1213,7 @@ namespace Rewired.UI.ControlMapper
 
 		private void Awake()
 		{
+			GameController.gameController.controlMapper = this;
 			if (this._dontDestroyOnLoad)
 			{
 				global::UnityEngine.Object.DontDestroyOnLoad(base.transform.gameObject);

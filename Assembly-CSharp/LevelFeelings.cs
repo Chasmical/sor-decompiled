@@ -100,7 +100,7 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (this.gc.loadLevel.hasLockdownWalls && (text == "FindBombs" || text == "Lockdown"))
+			if (this.gc.loadLevel.hasLockdownWalls && text == "FindBombs")
 			{
 				flag = false;
 			}
@@ -299,9 +299,9 @@ public class LevelFeelings : MonoBehaviour
 							Agent agent = this.gc.agentList[i];
 							if (agent.ownerID > 0)
 							{
-								if (agent.objectMult.modProtectsProperty == 0)
+								if (agent.oma.modProtectsProperty == 0)
 								{
-									agent.objectMult.NetworkmodProtectsProperty = 2;
+									agent.oma.modProtectsProperty = 2;
 								}
 								if (agent.modVigilant == 1)
 								{
@@ -316,6 +316,10 @@ public class LevelFeelings : MonoBehaviour
 										agent.relationships.SetRel(agent2, "Friendly");
 									}
 								}
+							}
+							if (agent.agentName == "Cop" || agent.agentName == "Cop2")
+							{
+								agent.oma.modProtectsProperty = 1;
 							}
 						}
 						base.StartCoroutine(this.LockDoors());
@@ -423,7 +427,7 @@ public class LevelFeelings : MonoBehaviour
 						for (int n = 0; n < this.gc.agentList.Count; n++)
 						{
 							Agent agent6 = this.gc.agentList[n];
-							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.objectMult.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
+							if (agent6.isPlayer == 0 && !agent6.QuestInvolvementFull() && agent6.oma.modProtectsProperty != 1 && this.gc.tileInfo.GetTileData(agent6.tr.position).prison == 0 && !agent6.ghost && agent6.gang == 0 && agent6.agentName != "UpperCruster" && agent6.agentName != "ButlerBot" && agent6.agentName != "CopBot" && agent6.agentName != "Alien" && !agent6.enforcer && !agent6.arenaBattler && (!(agent6.agentName == "Slavemaster") || (!(agent6.agentName == "Slavemaster") && !agent6.statusEffects.hasSpecialAbility("Enslave") && !(agent6.agentName == "Slave"))))
 							{
 								bool flag = true;
 								for (int num6 = 0; num6 < this.gc.playerAgentList.Count; num6++)
@@ -625,7 +629,7 @@ public class LevelFeelings : MonoBehaviour
 				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, null, text);
 				agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
 				agent.lowerItemChance = true;
-				agent.objectMult.Networkrioter = true;
+				agent.oma.rioter = true;
 				global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
 			}
 		}
@@ -649,7 +653,7 @@ public class LevelFeelings : MonoBehaviour
 						agent.relationships.SetRelHate(agent2, 5);
 					}
 				}
-				agent.objectMult.Networkrioter = true;
+				agent.oma.rioter = true;
 				global::UnityEngine.Object.Destroy(agent.nonQuestObjectMarker);
 			}
 			if (!this.gc.tileInfo.IsIndoors(agent.tr.position))
@@ -685,7 +689,7 @@ public class LevelFeelings : MonoBehaviour
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent = this.gc.agentList[i];
-						if (!this.gc.tileInfo.IsIndoors(agent.tr.position, false) && !agent.finishedLevel && !agent.reachedExit && !agent.objectAgent && !agent.ghost && (!agent.objectMultExtra.hidden || agent.isPlayer != 0) && (!this.gc.mainGUI.questNotification.gameIsOver || !agent.disappeared) && (agent.isPlayer == 0 || agent.localPlayer))
+						if (!this.gc.tileInfo.IsIndoors(agent.tr.position, false) && !agent.finishedLevel && !agent.reachedExit && !agent.objectAgent && !agent.ghost && (!agent.oma.hidden || agent.isPlayer != 0) && (!this.gc.mainGUI.questNotification.gameIsOver || !agent.disappeared) && (agent.isPlayer == 0 || agent.localPlayer))
 						{
 							agent.deathMethod = "RadiationBlast";
 							agent.deathKiller = "Nature";
@@ -947,7 +951,7 @@ public class LevelFeelings : MonoBehaviour
 					agent3.warZoneAgent = true;
 					agent3.warZoneOpponent = true;
 					agent3.losCheckAtIntervals = false;
-					agent3.objectMult.Networkrioter = true;
+					agent3.oma.rioter = true;
 					agent3.noEnforcerAlert = true;
 					agent3.SetDefaultGoal("WanderFar");
 					agent3.gang = Agent.gangCount;
@@ -1014,7 +1018,7 @@ public class LevelFeelings : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (!agent.dead && !agent.ghost && !agent.disappeared && !agent.teleporting && !agent.finishedLevel && !agent.reachedExit && !agent.fellInHole && !agent.objectAgent && (!agent.objectMultExtra.hidden || agent.isPlayer != 0))
+				if (!agent.dead && !agent.ghost && !agent.disappeared && !agent.teleporting && !agent.finishedLevel && !agent.reachedExit && !agent.fellInHole && !agent.objectAgent && (!agent.oma.hidden || agent.isPlayer != 0))
 				{
 					string text = string.Empty;
 					if (agent.isPlayer == 0)

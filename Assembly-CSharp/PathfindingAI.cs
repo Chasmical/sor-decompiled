@@ -284,7 +284,7 @@ public class PathfindingAI : MonoBehaviour
 				Vector2 vector = this.path.vectorPath[this.currentWaypoint] - this.myPosition;
 				vector = new Vector2(vector.x, vector.y);
 				this.dir = vector.normalized;
-				if (!this.agent.bouncy && !this.agent.dead && this.agent.melee.canMove)
+				if (!this.agent.bouncy && !this.agent.objectMultAgent._dead && this.agent.melee.canMove)
 				{
 					goalType mostRecentGoalCode = this.agent.mostRecentGoalCode;
 					bool flag = false;
@@ -333,16 +333,7 @@ public class PathfindingAI : MonoBehaviour
 					}
 					else
 					{
-						bool underWater = this.agent.underWater;
-						if (underWater)
-						{
-							this.agent.NetworkunderWater = false;
-						}
-						this.agent.jumpSpeed = this.agent.GetCurSpeed();
-						if (underWater)
-						{
-							this.agent.NetworkunderWater = true;
-						}
+						this.agent.jumpSpeed = this.agent.GetCurSpeed(true);
 					}
 				}
 				if (this.currentWaypoint >= this.path.vectorPath.Count - 1 && Vector2.Distance(this.myPosition, this.targetPosition) < 0.32f)

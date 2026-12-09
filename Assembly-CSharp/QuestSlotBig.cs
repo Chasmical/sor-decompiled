@@ -48,6 +48,10 @@ public class QuestSlotBig : MonoBehaviour
 		this.optionalText = base.transform.Find("OptionalText").GetComponent<Text>();
 		this.questColorIndicator = base.transform.Find("QuestColorIndicator").GetComponent<Image>();
 		this.questColorIndicatorTr = this.questColorIndicator.transform;
+		if (this.gc.sessionDataBig.gameLanguage == "schinese" || this.gc.sessionDataBig.specialCharacterSizeFitting)
+		{
+			this.questDescription.resizeTextForBestFit = false;
+		}
 	}
 
 	public string GetLevelName()
@@ -141,8 +145,8 @@ public class QuestSlotBig : MonoBehaviour
 		Text text6 = this.questDescription;
 		text6.text += "\n";
 		bool flag = this.gc.challenges.Contains("QuickGame");
-		int bigQuestObjectCount = this.agent.objectMultExtraVars.bigQuestObjectCount;
-		int bigQuestObjectCountTotal = this.agent.objectMultExtraVars.bigQuestObjectCountTotal;
+		int bigQuestObjectCount = this.agent.oma.bigQuestObjectCount;
+		int bigQuestObjectCountTotal = this.agent.oma.bigQuestObjectCountTotal;
 		try
 		{
 			string bigQuest = this.agent.bigQuest;
@@ -190,7 +194,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "GangbangerB":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -233,7 +237,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Zombie":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -271,7 +275,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Zombified", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Cop":
 			{
 				int num2;
@@ -318,7 +322,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("CopPoints", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			}
 			case "Doctor":
 			{
@@ -368,7 +372,7 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			}
 			case "Businessman":
 			{
@@ -418,7 +422,7 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			}
 			case "Firefighter":
 			{
@@ -468,10 +472,10 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			}
 			case "ShapeShifter":
-				if (bigQuestObjectCountTotal == 999)
+				if (bigQuestObjectCountTotal == 255)
 				{
 					this.DisplayRunFail();
 					this.DisplayThemeFail();
@@ -508,15 +512,15 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Kill", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget2, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget2, "Agent"),
 							" ",
 							this.gc.nameDB.GetName("With", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color>"
 						});
 					}
-					else if (this.agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+					else if (this.agent.oma.bigQuestTarget1 == string.Empty)
 					{
 						Text text27 = this.questDescription;
 						string text9 = text27.text;
@@ -541,16 +545,16 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Kill", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget2, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget2, "Agent"),
 							"</color> ",
 							this.gc.nameDB.GetName("With", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color>"
 						});
 					}
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Hacker":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -573,7 +577,7 @@ public class QuestSlotBig : MonoBehaviour
 						"</color>"
 					});
 				}
-				else if (bigQuestObjectCountTotal == 999)
+				else if (bigQuestObjectCountTotal == 255)
 				{
 					Text text31 = this.questDescription;
 					string text9 = text31.text;
@@ -592,7 +596,7 @@ public class QuestSlotBig : MonoBehaviour
 					Text text32 = this.questDescription;
 					text32.text = text32.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("InstallMalware", "Interface");
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Werewolf":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -631,7 +635,7 @@ public class QuestSlotBig : MonoBehaviour
 						string.Empty
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Bartender":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -670,7 +674,7 @@ public class QuestSlotBig : MonoBehaviour
 						string.Empty
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Gorilla":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -713,7 +717,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Freed", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Thief":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -756,9 +760,9 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Robbed", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Wrestler":
-				if (bigQuestObjectCountTotal == 999)
+				if (bigQuestObjectCountTotal == 255)
 				{
 					this.DisplayRunFail();
 					this.DisplayThemeFail();
@@ -795,11 +799,11 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Defeat", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color>"
 						});
 					}
-					else if (this.agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+					else if (this.agent.oma.bigQuestTarget1 == string.Empty)
 					{
 						Text text46 = this.questDescription;
 						string text9 = text46.text;
@@ -824,12 +828,12 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Defeat", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color> "
 						});
 					}
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Athlete":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -850,7 +854,7 @@ public class QuestSlotBig : MonoBehaviour
 						": ",
 						this.gc.nameDB.GetName("Destroy", "Interface"),
 						" ",
-						this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Object"),
+						this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Object"),
 						" ",
 						bigQuestObjectCount,
 						"/",
@@ -869,7 +873,7 @@ public class QuestSlotBig : MonoBehaviour
 						": ",
 						this.gc.nameDB.GetName("Destroy", "Interface"),
 						" <color=yellow>",
-						this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Object"),
+						this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Object"),
 						"</color> ",
 						bigQuestObjectCount,
 						"/",
@@ -877,33 +881,41 @@ public class QuestSlotBig : MonoBehaviour
 						"\n"
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Comedian":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
 				if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 				{
-					Text text51 = this.questDescription;
-					string text9 = text51.text;
-					text51.text = string.Concat(new object[]
+					if (bigQuestObjectCountTotal == 0)
 					{
-						text9,
-						"<color=lime>",
-						this.gc.nameDB.GetName("Floor", "Interface"),
-						": ",
-						bigQuestObjectCount,
-						" / ",
-						bigQuestObjectCountTotal,
-						" ",
-						this.gc.nameDB.GetName("Entertained", "Interface"),
-						"</color>"
-					});
+						Text text51 = this.questDescription;
+						text51.text = text51.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+					}
+					else
+					{
+						Text text52 = this.questDescription;
+						string text9 = text52.text;
+						text52.text = string.Concat(new object[]
+						{
+							text9,
+							"<color=lime>",
+							this.gc.nameDB.GetName("Floor", "Interface"),
+							": ",
+							bigQuestObjectCount,
+							" / ",
+							bigQuestObjectCountTotal,
+							" ",
+							this.gc.nameDB.GetName("Entertained", "Interface"),
+							"</color>"
+						});
+					}
 				}
 				else
 				{
-					Text text52 = this.questDescription;
-					string text9 = text52.text;
-					text52.text = string.Concat(new object[]
+					Text text53 = this.questDescription;
+					string text9 = text53.text;
+					text53.text = string.Concat(new object[]
 					{
 						text9,
 						this.gc.nameDB.GetName("Floor", "Interface"),
@@ -915,15 +927,15 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Entertained", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Slavemaster":
-				if (bigQuestObjectCountTotal == 999)
+				if (bigQuestObjectCountTotal == 255)
 				{
 					this.DisplayRunFail();
 					this.DisplayThemeFail();
-					Text text53 = this.questDescription;
-					string text9 = text53.text;
-					text53.text = string.Concat(new string[]
+					Text text54 = this.questDescription;
+					string text9 = text54.text;
+					text54.text = string.Concat(new string[]
 					{
 						text9,
 						"<color=red>",
@@ -939,9 +951,9 @@ public class QuestSlotBig : MonoBehaviour
 					this.DisplayBasicThemeMessage();
 					if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 					{
-						Text text54 = this.questDescription;
-						string text9 = text54.text;
-						text54.text = string.Concat(new string[]
+						Text text55 = this.questDescription;
+						string text9 = text55.text;
+						text55.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=lime>",
@@ -949,15 +961,15 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Enslaved", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color>"
 						});
 					}
-					else if (this.agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+					else if (this.agent.oma.bigQuestTarget1 == string.Empty)
 					{
-						Text text55 = this.questDescription;
-						string text9 = text55.text;
-						text55.text = string.Concat(new string[]
+						Text text56 = this.questDescription;
+						string text9 = text56.text;
+						text56.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=red>",
@@ -969,35 +981,35 @@ public class QuestSlotBig : MonoBehaviour
 					}
 					else
 					{
-						Text text56 = this.questDescription;
-						string text9 = text56.text;
-						text56.text = string.Concat(new string[]
+						Text text57 = this.questDescription;
+						string text9 = text57.text;
+						text57.text = string.Concat(new string[]
 						{
 							text9,
 							this.gc.nameDB.GetName("Floor", "Interface"),
 							": ",
 							this.gc.nameDB.GetName("Enslave", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color> ",
 							this.gc.nameDB.GetName("EnslaveBringEntrance", "Interface")
 						});
 					}
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Soldier":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
 				if (bigQuestObjectCountTotal == 0)
 				{
-					Text text57 = this.questDescription;
-					text57.text = text57.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+					Text text58 = this.questDescription;
+					text58.text = text58.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
 				}
 				else if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 				{
-					Text text58 = this.questDescription;
-					string text9 = text58.text;
-					text58.text = string.Concat(new object[]
+					Text text59 = this.questDescription;
+					string text9 = text59.text;
+					text59.text = string.Concat(new object[]
 					{
 						text9,
 						"<color=lime>",
@@ -1013,9 +1025,9 @@ public class QuestSlotBig : MonoBehaviour
 				}
 				else
 				{
-					Text text59 = this.questDescription;
-					string text9 = text59.text;
-					text59.text = string.Concat(new object[]
+					Text text60 = this.questDescription;
+					string text9 = text60.text;
+					text60.text = string.Concat(new object[]
 					{
 						text9,
 						this.gc.nameDB.GetName("Floor", "Interface"),
@@ -1027,7 +1039,7 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Destroyed", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Vampire":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
@@ -1035,14 +1047,14 @@ public class QuestSlotBig : MonoBehaviour
 				{
 					if (bigQuestObjectCountTotal == 0)
 					{
-						Text text60 = this.questDescription;
-						text60.text = text60.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+						Text text61 = this.questDescription;
+						text61.text = text61.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
 					}
 					else if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 					{
-						Text text61 = this.questDescription;
-						string text9 = text61.text;
-						text61.text = string.Concat(new object[]
+						Text text62 = this.questDescription;
+						string text9 = text62.text;
+						text62.text = string.Concat(new object[]
 						{
 							text9,
 							"<color=lime>",
@@ -1058,9 +1070,9 @@ public class QuestSlotBig : MonoBehaviour
 					}
 					else
 					{
-						Text text62 = this.questDescription;
-						string text9 = text62.text;
-						text62.text = string.Concat(new object[]
+						Text text63 = this.questDescription;
+						string text9 = text63.text;
+						text63.text = string.Concat(new object[]
 						{
 							text9,
 							this.gc.nameDB.GetName("Floor", "Interface"),
@@ -1075,14 +1087,14 @@ public class QuestSlotBig : MonoBehaviour
 				}
 				else if (bigQuestObjectCountTotal == 0)
 				{
-					Text text63 = this.questDescription;
-					text63.text = text63.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+					Text text64 = this.questDescription;
+					text64.text = text64.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
 				}
 				else if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 				{
-					Text text64 = this.questDescription;
-					string text9 = text64.text;
-					text64.text = string.Concat(new string[]
+					Text text65 = this.questDescription;
+					string text9 = text65.text;
+					text65.text = string.Concat(new string[]
 					{
 						text9,
 						"<color=lime>",
@@ -1094,10 +1106,10 @@ public class QuestSlotBig : MonoBehaviour
 				}
 				else
 				{
-					Text text65 = this.questDescription;
-					text65.text = text65.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("KillWerewolf", "Interface");
+					Text text66 = this.questDescription;
+					text66.text = text66.text + this.gc.nameDB.GetName("Floor", "Interface") + ": " + this.gc.nameDB.GetName("KillWerewolf", "Interface");
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Hobo":
 			{
 				int num2;
@@ -1116,9 +1128,9 @@ public class QuestSlotBig : MonoBehaviour
 				this.DisplayDollarThemeMessage(bigQuestObjectCount, num3, false, false);
 				if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 				{
-					Text text66 = this.questDescription;
-					string text9 = text66.text;
-					text66.text = string.Concat(new object[]
+					Text text67 = this.questDescription;
+					string text9 = text67.text;
+					text67.text = string.Concat(new object[]
 					{
 						text9,
 						"<color=lime>",
@@ -1130,9 +1142,9 @@ public class QuestSlotBig : MonoBehaviour
 				}
 				else
 				{
-					Text text67 = this.questDescription;
-					string text9 = text67.text;
-					text67.text = string.Concat(new object[]
+					Text text68 = this.questDescription;
+					string text9 = text68.text;
+					text68.text = string.Concat(new object[]
 					{
 						text9,
 						this.gc.nameDB.GetName("Floor", "Interface"),
@@ -1141,16 +1153,16 @@ public class QuestSlotBig : MonoBehaviour
 						"/$50"
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			}
 			case "Cannibal":
-				if (bigQuestObjectCountTotal == 999)
+				if (bigQuestObjectCountTotal == 255)
 				{
 					this.DisplayRunFail();
 					this.DisplayThemeFail();
-					Text text68 = this.questDescription;
-					string text9 = text68.text;
-					text68.text = string.Concat(new string[]
+					Text text69 = this.questDescription;
+					string text9 = text69.text;
+					text69.text = string.Concat(new string[]
 					{
 						text9,
 						"<color=red>",
@@ -1166,14 +1178,14 @@ public class QuestSlotBig : MonoBehaviour
 					this.DisplayBasicThemeMessage();
 					if (bigQuestObjectCountTotal == 0)
 					{
-						Text text69 = this.questDescription;
-						text69.text = text69.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+						Text text70 = this.questDescription;
+						text70.text = text70.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
 					}
 					else if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 					{
-						Text text70 = this.questDescription;
-						string text9 = text70.text;
-						text70.text = string.Concat(new string[]
+						Text text71 = this.questDescription;
+						string text9 = text71.text;
+						text71.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=lime>",
@@ -1181,35 +1193,35 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("CannibalEat", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color>"
 						});
 					}
 					else
 					{
-						Text text71 = this.questDescription;
-						string text9 = text71.text;
-						text71.text = string.Concat(new string[]
+						Text text72 = this.questDescription;
+						string text9 = text72.text;
+						text72.text = string.Concat(new string[]
 						{
 							text9,
 							this.gc.nameDB.GetName("Floor", "Interface"),
 							": ",
 							this.gc.nameDB.GetName("CannibalEat", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color> "
 						});
 					}
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Shopkeeper":
-				if (bigQuestObjectCountTotal == 999)
+				if (bigQuestObjectCountTotal == 255)
 				{
 					this.DisplayRunFail();
 					this.DisplayThemeFail();
-					Text text72 = this.questDescription;
-					string text9 = text72.text;
-					text72.text = string.Concat(new string[]
+					Text text73 = this.questDescription;
+					string text9 = text73.text;
+					text73.text = string.Concat(new string[]
 					{
 						text9,
 						"<color=red>",
@@ -1225,9 +1237,9 @@ public class QuestSlotBig : MonoBehaviour
 					this.DisplayBasicThemeMessage();
 					if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 					{
-						Text text73 = this.questDescription;
-						string text9 = text73.text;
-						text73.text = string.Concat(new string[]
+						Text text74 = this.questDescription;
+						string text9 = text74.text;
+						text74.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=lime>",
@@ -1235,15 +1247,15 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Sell", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Item"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Item"),
 							"</color>"
 						});
 					}
-					else if (this.agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+					else if (this.agent.oma.bigQuestTarget1 == string.Empty)
 					{
-						Text text74 = this.questDescription;
-						string text9 = text74.text;
-						text74.text = string.Concat(new string[]
+						Text text75 = this.questDescription;
+						string text9 = text75.text;
+						text75.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=red>",
@@ -1255,34 +1267,34 @@ public class QuestSlotBig : MonoBehaviour
 					}
 					else
 					{
-						Text text75 = this.questDescription;
-						string text9 = text75.text;
-						text75.text = string.Concat(new string[]
+						Text text76 = this.questDescription;
+						string text9 = text76.text;
+						text76.text = string.Concat(new string[]
 						{
 							text9,
 							this.gc.nameDB.GetName("Floor", "Interface"),
 							": ",
 							this.gc.nameDB.GetName("Sell", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Item"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Item"),
 							"</color> "
 						});
 					}
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Assassin":
 				this.DisplayBasicRunMessage();
 				this.DisplayBasicThemeMessage();
 				if (bigQuestObjectCountTotal == 0)
 				{
-					Text text76 = this.questDescription;
-					text76.text = text76.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+					Text text77 = this.questDescription;
+					text77.text = text77.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
 				}
 				else if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 				{
-					Text text77 = this.questDescription;
-					string text9 = text77.text;
-					text77.text = string.Concat(new object[]
+					Text text78 = this.questDescription;
+					string text9 = text78.text;
+					text78.text = string.Concat(new object[]
 					{
 						text9,
 						"<color=lime>",
@@ -1298,9 +1310,9 @@ public class QuestSlotBig : MonoBehaviour
 				}
 				else
 				{
-					Text text78 = this.questDescription;
-					string text9 = text78.text;
-					text78.text = string.Concat(new object[]
+					Text text79 = this.questDescription;
+					string text9 = text79.text;
+					text79.text = string.Concat(new object[]
 					{
 						text9,
 						this.gc.nameDB.GetName("Floor", "Interface"),
@@ -1312,15 +1324,15 @@ public class QuestSlotBig : MonoBehaviour
 						this.gc.nameDB.GetName("Neutralized", "Interface")
 					});
 				}
-				goto IL_3410;
+				goto IL_3455;
 			case "Scientist":
-				if (bigQuestObjectCountTotal == 999)
+				if (bigQuestObjectCountTotal == 255)
 				{
 					this.DisplayRunFail();
 					this.DisplayThemeFail();
-					Text text79 = this.questDescription;
-					string text9 = text79.text;
-					text79.text = string.Concat(new string[]
+					Text text80 = this.questDescription;
+					string text9 = text80.text;
+					text80.text = string.Concat(new string[]
 					{
 						text9,
 						"<color=red>",
@@ -1336,14 +1348,14 @@ public class QuestSlotBig : MonoBehaviour
 					this.DisplayBasicThemeMessage();
 					if (bigQuestObjectCountTotal == 0)
 					{
-						Text text80 = this.questDescription;
-						text80.text = text80.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
+						Text text81 = this.questDescription;
+						text81.text = text81.text + "<color=lime>" + this.gc.nameDB.GetName("FloorClear2", "Interface") + "</color>";
 					}
 					else if (this.gc.quests.CheckIfBigQuestCompleteFloor(this.agent))
 					{
-						Text text81 = this.questDescription;
-						string text9 = text81.text;
-						text81.text = string.Concat(new string[]
+						Text text82 = this.questDescription;
+						string text9 = text82.text;
+						text82.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=lime>",
@@ -1351,19 +1363,19 @@ public class QuestSlotBig : MonoBehaviour
 							": ",
 							this.gc.nameDB.GetName("Research", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							" ",
 							this.gc.nameDB.GetName("InfectedWith", "Interface"),
 							" ",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget2, "StatusEffect"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget2, "StatusEffect"),
 							"</color>"
 						});
 					}
-					else if (this.agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+					else if (this.agent.oma.bigQuestTarget1 == string.Empty)
 					{
-						Text text82 = this.questDescription;
-						string text9 = text82.text;
-						text82.text = string.Concat(new string[]
+						Text text83 = this.questDescription;
+						string text9 = text83.text;
+						text83.text = string.Concat(new string[]
 						{
 							text9,
 							"<color=red>",
@@ -1375,25 +1387,25 @@ public class QuestSlotBig : MonoBehaviour
 					}
 					else
 					{
-						Text text83 = this.questDescription;
-						string text9 = text83.text;
-						text83.text = string.Concat(new string[]
+						Text text84 = this.questDescription;
+						string text9 = text84.text;
+						text84.text = string.Concat(new string[]
 						{
 							text9,
 							this.gc.nameDB.GetName("Floor", "Interface"),
 							": ",
 							this.gc.nameDB.GetName("Research", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget1, "Agent"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget1, "Agent"),
 							"</color> ",
 							this.gc.nameDB.GetName("InfectedWith", "Interface"),
 							" <color=yellow>",
-							this.gc.nameDB.GetName(this.agent.objectMultExtraVars.bigQuestTarget2, "StatusEffect"),
+							this.gc.nameDB.GetName(this.agent.oma.bigQuestTarget2, "StatusEffect"),
 							"</color>"
 						});
 					}
 				}
-				goto IL_3410;
+				goto IL_3455;
 			}
 			this.questTitle.gameObject.SetActive(true);
 			this.questTitle.text = string.Empty;
@@ -1405,7 +1417,7 @@ public class QuestSlotBig : MonoBehaviour
 				" - ",
 				this.agent.bigQuest
 			}));
-			IL_3410:;
+			IL_3455:;
 		}
 		catch
 		{
@@ -1509,7 +1521,7 @@ public class QuestSlotBig : MonoBehaviour
 					"\n</color>"
 				});
 			}
-			else if (this.agent.objectMultExtraVars.bigQuestObjectCountTotal == 999)
+			else if (this.agent.oma.bigQuestObjectCountTotal == 255)
 			{
 				Text text4 = this.questDescription;
 				string text2 = text4.text;
@@ -1569,7 +1581,7 @@ public class QuestSlotBig : MonoBehaviour
 				"\n</color>"
 			});
 		}
-		else if (this.agent.objectMultExtraVars.bigQuestObjectCountTotal == 999)
+		else if (this.agent.oma.bigQuestObjectCountTotal == 255)
 		{
 			Text text4 = this.questDescription;
 			string text2 = text4.text;

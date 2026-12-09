@@ -108,7 +108,7 @@ namespace Google2u
 			"Generic_FleeBattle_3", "Generic_FleeBattle_4", "Generic_FleeBattle_5", "Generic_FleeBattle_6", "Generic_FleeBattle_7", "Generic_FleeBattle_8", "Generic_FleeBattle_9", "Generic_FleeBattle_10", "Protip_40", "Protip_41",
 			"Protip_42", "Protip_43", "Protip_44", "Protip_45", "Protip_46", "Protip_47", "Protip_48", "Protip_49", "Protip_50", "Protip_51",
 			"Protip_52", "Protip_53", "Protip_54", "Sign_Park_Chinese", "Protip_53_Chinese", "Cannibal_Win1_Chinese", "Cannibal_Win2_Chinese", "NA_CannibalCrowdWin1_Chinese", "Gorilla_InteractHB_1", "Tut_UseItemInToolbarJDirectional_2",
-			"ResistanceLeader_Interact_1"
+			"ResistanceLeader_Interact_1", "N_CopBotAnnoyed", "N_CopBotAnnoyed2"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1181,7 +1181,9 @@ namespace Google2u
 			NA_CannibalCrowdWin1_Chinese,
 			Gorilla_InteractHB_1,
 			Tut_UseItemInToolbarJDirectional_2,
-			ResistanceLeader_Interact_1
+			ResistanceLeader_Interact_1,
+			N_CopBotAnnoyed,
+			N_CopBotAnnoyed2
 		}
 	}
 }

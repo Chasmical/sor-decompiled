@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -24,9 +23,6 @@ public class Fire : PlayfieldObject
 
 	public GameObject burningObject;
 
-	[SyncVar]
-	public NetworkInstanceId burningObjectID;
-
 	public bool hasBurningObject;
 
 	public bool itemFire;
@@ -45,15 +41,9 @@ public class Fire : PlayfieldObject
 
 	public GameObject particles;
 
-	[SyncVar]
-	public bool destroying;
-
 	public bool destroyingOnClient;
 
 	public int generation;
-
-	[SyncVar]
-	public int timesDamaged;
 
 	public bool noObject;
 
@@ -62,9 +52,6 @@ public class Fire : PlayfieldObject
 	public bool agentDestroyed;
 
 	public bool destroyNow;
-
-	[SyncVar]
-	public Vector3 fireParticlesPosition;
 
 	public bool clientDestroyed;
 
@@ -108,16 +95,67 @@ public class Fire : PlayfieldObject
 
 	public int numOwnChecks;
 
+	public ObjectMultFire objectMultFire;
+
 	public static List<Agent> AgentCollisions = new List<Agent>();
+
+	public NetworkInstanceId burningObjectID
+	{
+		get
+		{
+			return this.objectMultFire.burningObjectID;
+		}
+		set
+		{
+			this.objectMultFire.NetworkburningObjectID = value;
+		}
+	}
+
+	public bool destroying
+	{
+		get
+		{
+			return this.objectMultFire.destroying;
+		}
+		set
+		{
+			this.objectMultFire.Networkdestroying = value;
+		}
+	}
+
+	public int timesDamaged
+	{
+		get
+		{
+			return this.objectMultFire.timesDamaged;
+		}
+		set
+		{
+			this.objectMultFire.NetworktimesDamaged = value;
+		}
+	}
+
+	public Vector3 fireParticlesPosition
+	{
+		get
+		{
+			return this.objectMultFire.fireParticlesPosition;
+		}
+		set
+		{
+			this.objectMultFire.NetworkfireParticlesPosition = value;
+		}
+	}
 
 	protected override void Awake()
 	{
 		base.Awake();
 		this.playfieldObjectType = "Fire";
-		base.NetworkobjectName = "Fire";
+		base.objectName = "Fire";
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.playfieldObjectFire = this;
 		this.isFire = true;
+		this.objectMultFire = base.GetComponent<ObjectMultFire>();
 	}
 
 	public void RecycleAwakeClient()
@@ -145,14 +183,14 @@ public class Fire : PlayfieldObject
 		this.fireNetID = -1;
 		this.damage = 10;
 		this.generation = 0;
-		this.NetworktimesDamaged = 0;
+		this.timesDamaged = 0;
 		this.objectList.Clear();
 		this.burningObject = null;
-		this.NetworkburningObjectID = NetworkInstanceId.Invalid;
+		this.burningObjectID = NetworkInstanceId.Invalid;
 		this.hasBurningObject = false;
 		this.itemFire = false;
 		this.fireHasSpread = false;
-		this.Networkdestroying = false;
+		this.destroying = false;
 		this.destroyingOnClient = false;
 		this.particles = null;
 		this.gc.firesList.Add(this);
@@ -177,7 +215,7 @@ public class Fire : PlayfieldObject
 		this.burningObjectWall = false;
 		this.burningObjectWallGo = null;
 		this.puttingOutFire = false;
-		base.NetworkstartingChunk = 0;
+		base.startingChunk = 0;
 		this.startingChunkReal = null;
 		this.hasStartingChunkReal = false;
 		this.objectAgent = null;
@@ -210,7 +248,7 @@ public class Fire : PlayfieldObject
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.tileInfo = GameController.gameController.tileInfo;
-		base.NetworkobjectName = "Fire";
+		base.objectName = "Fire";
 		if (this.gc.multiplayerMode)
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
@@ -452,7 +490,7 @@ public class Fire : PlayfieldObject
 		{
 			for (int i = 0; i < this.gc.firesList.Count; i++)
 			{
-				if (this.gc.firesList[i] != this && !this.gc.firesList[i].destroying && this.gc.firesList[i].getOut && this.gc.firesList[i].startingChunk == this.startingChunk)
+				if (this.gc.firesList[i] != this && !this.gc.firesList[i].destroying && this.gc.firesList[i].getOut && this.gc.firesList[i].startingChunk == base.startingChunk)
 				{
 					this.danger.tr.SetParent(this.gc.firesList[i].tr);
 					this.gc.firesList[i].danger = this.danger;
@@ -467,7 +505,7 @@ public class Fire : PlayfieldObject
 			bool flag = false;
 			for (int j = 0; j < this.gc.firesList.Count; j++)
 			{
-				if (this.gc.firesList[j] != this && !this.gc.firesList[j].destroying && this.gc.firesList[j].startingChunk == this.startingChunk)
+				if (this.gc.firesList[j] != this && !this.gc.firesList[j].destroying && this.gc.firesList[j].startingChunk == base.startingChunk)
 				{
 					flag = true;
 					break;
@@ -477,14 +515,14 @@ public class Fire : PlayfieldObject
 			{
 				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
-					if (this.gc.agentList[k].startingChunk == this.startingChunk)
+					if (this.gc.agentList[k].startingChunk == base.startingChunk)
 					{
 						this.gc.agentList[k].fireChunkTime = 15f;
 					}
 				}
 			}
 		}
-		this.Networkdestroying = true;
+		this.destroying = true;
 		if (!this.gc.serverPlayer)
 		{
 			this.destroyingOnClient = true;
@@ -503,7 +541,7 @@ public class Fire : PlayfieldObject
 					ObjectReal component = this.burningObject.transform.GetComponent<ObjectReal>();
 					component.destroyedByFire = this;
 					component.fire = null;
-					component.objectMultObject.NetworkonFire = false;
+					component.ora.onFire = false;
 					if (this.puttingOutFire)
 					{
 						component.destroyedByFire = null;
@@ -625,7 +663,7 @@ public class Fire : PlayfieldObject
 		}
 		if (this.objectAgent != null)
 		{
-			this.objectAgent.Networkdead = true;
+			this.objectAgent.dead = true;
 			this.objectAgent.onFireServer = false;
 			this.objectAgent.DestroyMe();
 			this.objectAgent = null;
@@ -689,7 +727,7 @@ public class Fire : PlayfieldObject
 				}
 				else if (!Fire.AgentCollisions.Contains(component) && !component.dead && !component.ghost && !component.objectAgent && !component.hologram && !this.gc.cinematic)
 				{
-					if ((component.objectMultExtraVars.superSpecialAbility || component.statusEffects.hasTrait("FireproofSkin2")) && component.agentName == "Firefighter")
+					if ((component.oma.superSpecialAbility || component.statusEffects.hasTrait("FireproofSkin2")) && component.agentName == "Firefighter")
 					{
 						this.gc.audioHandler.Play(component, "Singe");
 						this.puttingOutFire = true;
@@ -756,7 +794,7 @@ public class Fire : PlayfieldObject
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworktimesDamaged = this.timesDamaged + myTimesDamaged;
+			this.timesDamaged += myTimesDamaged;
 			if (this.timesDamaged >= 2 && !this.neverGoOut)
 			{
 				this.DestroyMe();
@@ -890,147 +928,6 @@ public class Fire : PlayfieldObject
 		if (this.tr.eulerAngles != Vector3.zero)
 		{
 			this.tr.eulerAngles = Vector3.zero;
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public NetworkInstanceId NetworkburningObjectID
-	{
-		get
-		{
-			return this.burningObjectID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.burningObjectID, 2048U);
-		}
-	}
-
-	public bool Networkdestroying
-	{
-		get
-		{
-			return this.destroying;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.destroying, 4096U);
-		}
-	}
-
-	public int NetworktimesDamaged
-	{
-		get
-		{
-			return this.timesDamaged;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.timesDamaged, 8192U);
-		}
-	}
-
-	public Vector3 NetworkfireParticlesPosition
-	{
-		get
-		{
-			return this.fireParticlesPosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.fireParticlesPosition, 16384U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.burningObjectID);
-			writer.Write(this.destroying);
-			writer.WritePackedUInt32((uint)this.timesDamaged);
-			writer.Write(this.fireParticlesPosition);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.burningObjectID);
-		}
-		if ((base.syncVarDirtyBits & 4096U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.destroying);
-		}
-		if ((base.syncVarDirtyBits & 8192U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.timesDamaged);
-		}
-		if ((base.syncVarDirtyBits & 16384U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.fireParticlesPosition);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.burningObjectID = reader.ReadNetworkId();
-			this.destroying = reader.ReadBoolean();
-			this.timesDamaged = (int)reader.ReadPackedUInt32();
-			this.fireParticlesPosition = reader.ReadVector3();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 2048) != 0)
-		{
-			this.burningObjectID = reader.ReadNetworkId();
-		}
-		if ((num & 4096) != 0)
-		{
-			this.destroying = reader.ReadBoolean();
-		}
-		if ((num & 8192) != 0)
-		{
-			this.timesDamaged = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 16384) != 0)
-		{
-			this.fireParticlesPosition = reader.ReadVector3();
 		}
 	}
 }

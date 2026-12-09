@@ -770,10 +770,18 @@ public class QuestSlot : MonoBehaviour
 			if (this.questImage1.sprite != null)
 			{
 				this.questImage1.SetNativeSize();
+				if (this.questImage1.rectTransform.sizeDelta.x == 128f)
+				{
+					this.questImage1.rectTransform.sizeDelta = new Vector2(64f, 64f);
+				}
 			}
 			if (this.questImage2.sprite != null)
 			{
 				this.questImage2.SetNativeSize();
+				if (this.questImage2.rectTransform.sizeDelta.x == 128f)
+				{
+					this.questImage2.rectTransform.sizeDelta = new Vector2(64f, 64f);
+				}
 			}
 			if (this.quest.questType == "MayorQuest")
 			{

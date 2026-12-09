@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -25,14 +24,27 @@ public class Hole : PlayfieldObject
 
 	public TrapDoor trapDoor;
 
-	[SyncVar]
-	public string objectHoleType;
+	public ObjectMultHole objectMultHole;
+
+	public string objectHoleType
+	{
+		get
+		{
+			return this.objectMultHole.objectHoleType;
+		}
+		set
+		{
+			this.objectMultHole.NetworkobjectHoleType = value;
+		}
+	}
 
 	protected override void Awake()
 	{
 		base.Awake();
+		this.isHole = true;
 		this.holePos = base.transform.position;
 		this.boxCollider = base.GetComponent<BoxCollider2D>();
+		this.objectMultHole = base.GetComponent<ObjectMultHole>();
 		try
 		{
 			this.noWalkZone = base.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
@@ -55,7 +67,7 @@ public class Hole : PlayfieldObject
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
-		base.NetworkobjectName = "Hole";
+		base.objectName = "Hole";
 		if (this.gc.multiplayerMode)
 		{
 			try
@@ -168,7 +180,7 @@ public class Hole : PlayfieldObject
 		base.StartCoroutine(this.HoleJustOpened());
 		this.graphUpdateScene.Apply();
 		this.ChangePathing();
-		this.NetworkobjectHoleType = holeType;
+		this.objectHoleType = holeType;
 		yield break;
 	}
 
@@ -267,7 +279,7 @@ public class Hole : PlayfieldObject
 					this.agentsInHole++;
 					this.gc.audioHandler.Play(component, "FallInHole");
 					component.Say(string.Empty);
-					component.NetworkfellInHole = true;
+					component.fellInHole = true;
 					component.UnTrip();
 					component.UnJump();
 					if (component.isPlayer > 0 && component.localPlayer)
@@ -408,62 +420,5 @@ public class Hole : PlayfieldObject
 		yield return new WaitForSeconds(0.1f);
 		this.holeJustOpened = false;
 		yield break;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string NetworkobjectHoleType
-	{
-		get
-		{
-			return this.objectHoleType;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.objectHoleType, 2048U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.objectHoleType);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.objectHoleType);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.objectHoleType = reader.ReadString();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 2048) != 0)
-		{
-			this.objectHoleType = reader.ReadString();
-		}
 	}
 }

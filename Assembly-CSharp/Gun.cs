@@ -297,7 +297,7 @@ public class Gun : MonoBehaviour
 				{
 					bullet.tr.rotation = Quaternion.Euler(0f, 0f, this.FindWeaponAngleGamepad() - 90f);
 				}
-				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off" && bulletType != bulletStatus.ResearchGun && bulletType != bulletStatus.Rocket)
+				if (!flag2 && this.gc.sessionDataBig.autoAim != "Off" && bulletType != bulletStatus.ResearchGun)
 				{
 					int num6 = (num4 + 1 + num5) * 25;
 					if (this.gc.percentChance(num6) && i == 0)
@@ -514,7 +514,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && ((!this.agent.objectMultExtraVars.superSpecialAbility && this.agent.isPlayer != 0) || !this.agent.firefighter || !(myWeapon.invItemName == "WaterCannon")) && (this.agent.localPlayer || (this.agent.isPlayer == 0 && this.gc.serverPlayer)))
+		else if ((!this.gc.challenges.Contains("InfiniteAmmo") || !(myWeapon.invItemName != "WaterPistol")) && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")) && ((!this.agent.oma.superSpecialAbility && this.agent.isPlayer != 0) || !this.agent.firefighter || !(myWeapon.invItemName == "WaterCannon")) && (this.agent.localPlayer || (this.agent.isPlayer == 0 && this.gc.serverPlayer)))
 		{
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer)
 			{
@@ -667,7 +667,7 @@ public class Gun : MonoBehaviour
 			{
 				if (this.agent.mostRecentGoalCode == goalType.Flee)
 				{
-					if (this.agent.combat.inGunRange && this.agent.combat.canSee)
+					if (this.agent.oma.combatInGunRange && this.agent.oma.combatCanSee)
 					{
 						this.fleeingAndCanFire = 1f;
 						if (this.agent.hasOpponent)
@@ -742,6 +742,10 @@ public class Gun : MonoBehaviour
 
 	public void Shoot(bool specialAbility, bool silenced, int bulletNetID)
 	{
+		if (this.gc.testMe2 && this.agent.isPlayer == 0)
+		{
+			return;
+		}
 		InvItem invItem;
 		if (specialAbility)
 		{
@@ -1360,7 +1364,7 @@ public class Gun : MonoBehaviour
 		this.gunAnim.enabled = false;
 		this.gunContainerAnim.enabled = false;
 		this.usingSpecialGun = false;
-		if (this.agent.invisible)
+		if (this.agent.invisible || this.agent.rogueVisionInvisible)
 		{
 			Color32 color = this.agent.agentHitboxScript.arm1.color;
 			Color32 color2 = this.agent.agentHitboxScript.leg1.color;
@@ -1440,7 +1444,7 @@ public class Gun : MonoBehaviour
 			if (invItem.itemType == "WeaponProjectile")
 			{
 				this.Shoot(specialAbility, false);
-				if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
+				if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 				{
 					this.agent.statusEffects.RemoveInvisibleLimited();
 				}
@@ -1448,7 +1452,7 @@ public class Gun : MonoBehaviour
 			else if (invItem.itemType == "WeaponThrown")
 			{
 				Item item = this.agent.inventory.ThrowWeapon(true, specialAbility, 0f, string.Empty);
-				if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
+				if (!this.agent.oma.superSpecialAbility && !this.agent.statusEffects.hasTrait("FailedAttacksDontEndCamouflage"))
 				{
 					this.agent.statusEffects.RemoveInvisibleLimited();
 				}
@@ -1516,6 +1520,11 @@ public class Gun : MonoBehaviour
 		bool flag2 = false;
 		this.pressedFire = false;
 		this.heldFire = false;
+		bool flag3 = this.agent.oma._dead;
+		if (!this.gc.serverPlayer)
+		{
+			flag3 = this.agent.dead;
+		}
 		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
 		{
 			if (this.gc.playerControl.keyCheck(buttonType.Attack, this.agent) && !this.agent.ghost)
@@ -1574,7 +1583,7 @@ public class Gun : MonoBehaviour
 			}
 			if (this.thrownItemTarget != null)
 			{
-				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead && !this.gc.cinematic && !this.gc.menuGUI.onMenu && Time.timeScale != 0f)
+				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !flag3 && !this.gc.cinematic && !this.gc.menuGUI.onMenu && Time.timeScale != 0f)
 				{
 					if (!this.agent.mainGUI.showingInterface && (float)this.agent.inventory.equippedWeapon.throwDistance < Vector2.Distance(this.agent.tr.position, this.mainGUI.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition)))
 					{
@@ -1635,7 +1644,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.weaponCooldown -= Time.deltaTime;
 		}
-		if ((this.agent.isPlayer != 0 && !this.agent.outOfControl) || this.visibleGun != null || this.agent.dead || this.agent.inventory.equippedWeapon != null)
+		if ((this.agent.isPlayer != 0 && !this.agent.outOfControl) || this.visibleGun != null || flag3 || this.agent.inventory.equippedWeapon != null)
 		{
 		}
 		if (this.visibleTime > 0f)
@@ -1678,7 +1687,7 @@ public class Gun : MonoBehaviour
 
 	public void GunLateUpdate()
 	{
-		if (this.agent.dead)
+		if (this.agent.objectMultAgent._dead)
 		{
 			base.enabled = false;
 		}

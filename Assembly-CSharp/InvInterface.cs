@@ -2621,7 +2621,7 @@ public class InvInterface : MonoBehaviour
 							bool flag2 = false;
 							if (this.mainGUI.agent.target.targetType == "AllGoHere")
 							{
-								if (((agent2.employer != null && agent2.employer == this.mainGUI.agent) || (agent2.commander != null && agent2.commander == this.mainGUI.agent)) && agent2.CanCommandStandGuard(agent2, this.mainGUI.agent) && this.mainGUI.agent.CanUnderstandEachOther(agent2, true))
+								if (((agent2.employer != null && agent2.employer == this.mainGUI.agent) || (agent2.commander != null && agent2.commander == this.mainGUI.agent)) && agent2.CanCommandStandGuard(agent2, this.mainGUI.agent) && this.mainGUI.agent.CanUnderstandEachOther(agent2, true, false))
 								{
 									flag2 = true;
 								}

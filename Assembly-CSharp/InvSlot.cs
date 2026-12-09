@@ -2243,7 +2243,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					if (this.agent.interactionHelper.interactionObjectReal.objectName == "LoadoutMachine")
 					{
 						int num2 = this.agent.interactionHelper.interactionObjectReal.determineMoneyCost(this.item, this.item.itemValue, "LoadoutMachine");
-						if (this.agent.objectMultExtraVars.superSpecialAbility && this.agent.agentName == "Soldier")
+						if (this.agent.oma.superSpecialAbility && this.agent.agentName == "Soldier")
 						{
 							num2 = 0;
 						}
@@ -2440,7 +2440,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						{
 							num7 = 1;
 						}
-						if (this.agent.objectMultExtraVars.superSpecialAbility && (this.agent.agentName == "Soldier" || this.agent.agentName == "Doctor"))
+						if (this.agent.oma.superSpecialAbility && (this.agent.agentName == "Soldier" || this.agent.agentName == "Doctor"))
 						{
 							num7 = 0;
 						}

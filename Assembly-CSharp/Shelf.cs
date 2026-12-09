@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Shelf : ObjectReal
 {
@@ -10,13 +9,13 @@ public class Shelf : ObjectReal
 		this.colliderSize = "Wide";
 		this.faceAwayFromWalls = true;
 		this.shiftTowardWallsExclusive = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.blocksView = true;
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.shiftAmountEW = 0.32f;
 		this.shiftAmountN = 0.48f;
 		this.shiftAmountS = 0.12f;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.customShadowLate = true;
@@ -56,7 +55,7 @@ public class Shelf : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -84,7 +83,7 @@ public class Shelf : ObjectReal
 
 	public void SetShelfSprite()
 	{
-		if (this.direction == "E" || this.direction == "W")
+		if (base.direction == "E" || base.direction == "W")
 		{
 			base.SetObjectSprite("ShelfNS");
 			if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "Shelf") && this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "Shelf"))
@@ -111,28 +110,28 @@ public class Shelf : ObjectReal
 				this.objectCollider.size = new Vector2(0.24f, 0.16f);
 				this.objectSprite.objectHitbox.size = new Vector2(0.24f, 0.64f);
 			}
-			base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-			base.NetworkstartingBoxColliderSize = this.objectCollider.size;
-			base.NetworkstartingSpriteBoxColliderSize = this.objectSprite.objectHitbox.size;
+			base.startingBoxColliderOffset = this.objectCollider.offset;
+			base.startingBoxColliderSize = this.objectCollider.size;
+			base.startingSpriteBoxColliderSize = this.objectSprite.objectHitbox.size;
 			base.StartCoroutine(this.ReverseDirection());
 		}
 		else
 		{
 			base.SetObjectSprite("ShelfEW");
 		}
-		if (this.direction == "S")
+		if (base.direction == "S")
 		{
 			this.observeLocation = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
 		}
-		else if (this.direction == "N")
+		else if (base.direction == "N")
 		{
 			this.observeLocation = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, this.tr.position.z);
 		}
-		else if (this.direction == "E")
+		else if (base.direction == "E")
 		{
 			this.observeLocation = new Vector3(this.tr.position.x + 0.16f, this.tr.position.y, this.tr.position.z);
 		}
-		else if (this.direction == "W")
+		else if (base.direction == "W")
 		{
 			this.observeLocation = new Vector3(this.tr.position.x - 0.16f, this.tr.position.y, this.tr.position.z);
 		}
@@ -174,21 +173,5 @@ public class Shelf : ObjectReal
 		{
 			gameObject2.GetComponent<Shelf>().SetShelfSprite();
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

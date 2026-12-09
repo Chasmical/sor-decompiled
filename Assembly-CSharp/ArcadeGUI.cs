@@ -348,7 +348,7 @@ public class ArcadeGUI : MonoBehaviour
 		{
 			this.agent.danger.DestroyLate();
 		}
-		this.agent.Networkdead = true;
+		this.agent.dead = true;
 		this.gc.playerAgentList.Remove(this.agent);
 		Agent agent = this.CanGiveCamera(true);
 		if (agent != null)
@@ -410,7 +410,7 @@ public class ArcadeGUI : MonoBehaviour
 		if (this.agent.fellInHole)
 		{
 			this.agent.SetOverHole(false);
-			this.agent.NetworkfellInHole = false;
+			this.agent.fellInHole = false;
 			this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 		}
 		this.agent.cantShowHealthBar = 1f;
@@ -424,7 +424,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-		this.agent.Networkdisappeared = false;
+		this.agent.disappeared = false;
 		this.agent.agentSpriteTransform.gameObject.SetActive(true);
 		this.agent.agentHitboxScript.shadowGO.SetActive(true);
 		if (this.agent.lightReal != null)
@@ -433,7 +433,7 @@ public class ArcadeGUI : MonoBehaviour
 		}
 		this.agent.playerIdentifier.SetActive(true);
 		this.agent.interactionHelper.gameObject.SetActive(true);
-		this.agent.NetworkknockedOut = false;
+		this.agent.knockedOut = false;
 		this.gc.tileInfo.DirtyWalls();
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
 		this.agent.StartCoroutine(this.agent.JustSpawnedFourPlayer());

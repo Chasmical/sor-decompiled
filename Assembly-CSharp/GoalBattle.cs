@@ -66,14 +66,14 @@ public class GoalBattle : Goal
 			if (this.agent.combat.canTakeDrugs)
 			{
 				this.timeInCombat++;
-				if (!this.agent.combat.tookDrugs && this.timeInCombat > this.takeDrugsThreshold)
+				if (!this.agent.oma.combatTookDrugs && this.timeInCombat > this.takeDrugsThreshold)
 				{
 					global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.agent.agentID);
 					string text = this.agent.statusEffects.ChooseRandomDrugDealerStatusEffect();
 					this.agent.statusEffects.AddStatusEffect(text);
 					this.gc.spawnerMain.SpawnStatusText(this.agent, "UseItem", "Syringe");
 					this.gc.audioHandler.Play(this.agent, "UseSyringe");
-					this.agent.combat.NetworktookDrugs = true;
+					this.agent.oma.combatTookDrugs = true;
 				}
 			}
 			if ((Vector2.Distance(this.agent.tr.position, this.relationship.lastSawPosition) <= 0.64f && !this.relationship.HasLOS("360") && this.numSearches > 0 && !flag2) || (flag2 && flag))

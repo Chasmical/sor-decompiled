@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Bed : ObjectReal
 {
@@ -13,13 +12,13 @@ public class Bed : ObjectReal
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWallsFlipEW = true;
 		this.bulletsCanPass = true;
-		base.NetworkdamageThreshold = 30;
-		base.NetworknoLight = true;
+		base.damageThreshold = 30;
+		base.noLight = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		if (this.gc.levelType == "HomeBase")
 		{
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 		this.hasUpdate = true;
 		this.breakForAthleteQuest = true;
@@ -105,7 +104,7 @@ public class Bed : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -147,21 +146,5 @@ public class Bed : ObjectReal
 			this.tempNoMeleeHits = false;
 			this.pickUppable = true;
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine.Networking;
 
 public class PoliceBox : ObjectReal
 {
@@ -12,14 +11,14 @@ public class PoliceBox : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 50;
-		base.NetworkdamageAccumulates = false;
-		base.Networkhackable = true;
+		base.damageThreshold = 50;
+		base.damageAccumulates = false;
+		base.hackable = true;
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.electronic = true;
-		base.NetworkfireProof = true;
-		base.NetworkcantMakeFollowersAttack = true;
+		base.fireProof = true;
+		base.cantMakeFollowersAttack = true;
 	}
 
 	public override void RevertAllVars()
@@ -66,9 +65,9 @@ public class PoliceBox : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -155,7 +154,7 @@ public class PoliceBox : ObjectReal
 		}
 		else
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDeactivate");
 		}
@@ -165,7 +164,7 @@ public class PoliceBox : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			base.Networkhackable = false;
+			base.hackable = false;
 			this.hackedParameters = true;
 		}
 		else
@@ -177,25 +176,9 @@ public class PoliceBox : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -1,15 +1,14 @@
 ﻿using System;
 using System.Collections;
-using UnityEngine.Networking;
 
 public class Speaker : ObjectReal
 {
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.pickUppable = true;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.customShadow = true;
 		this.fourDirection = true;
 		this.electronic = true;
@@ -46,7 +45,7 @@ public class Speaker : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.startingChunkRealDescription != "MayorHouse")
+		if (base.startingChunkRealDescription != "MayorHouse")
 		{
 			this.SpeakerPlay();
 		}
@@ -61,9 +60,9 @@ public class Speaker : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.TurnOffMusicNotes();
 		}
 	}
@@ -79,7 +78,7 @@ public class Speaker : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -98,7 +97,7 @@ public class Speaker : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.startingChunk == this.startingChunk && !objectReal.destroyed && !objectReal.destroying && objectReal.objectRealRealName == "Speaker")
+				if (objectReal.startingChunk == base.startingChunk && !objectReal.destroyed && !objectReal.destroying && objectReal.objectRealRealName == "Speaker")
 				{
 					return;
 				}
@@ -106,27 +105,11 @@ public class Speaker : ObjectReal
 			for (int j = 0; j < this.gc.agentList.Count; j++)
 			{
 				Agent agent = this.gc.agentList[j];
-				if ((agent.defaultGoalCode == goalType.Dance || agent.agentName == "Musician") && agent.startingChunk == this.startingChunk)
+				if ((agent.defaultGoalCode == goalType.Dance || agent.agentName == "Musician") && agent.startingChunk == base.startingChunk)
 				{
 					agent.SetDefaultGoal("WanderFar");
 				}
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

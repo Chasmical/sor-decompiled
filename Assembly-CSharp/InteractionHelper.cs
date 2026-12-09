@@ -59,10 +59,6 @@ public class InteractionHelper : MonoBehaviour
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.boxCollider2D = base.GetComponent<BoxCollider2D>();
-	}
-
-	private void Start()
-	{
 		this.agent = base.transform.parent.GetComponent<Agent>();
 	}
 
@@ -211,7 +207,7 @@ public class InteractionHelper : MonoBehaviour
 									{
 										flag4 = false;
 									}
-									if (this.agent.objectMultExtra.hidden)
+									if (this.agent.oma.hidden)
 									{
 										flag4 = false;
 									}
@@ -397,7 +393,7 @@ public class InteractionHelper : MonoBehaviour
 								if (component3.brain.Goals.Count > 0)
 								{
 									relStatus relCode = component3.relationships.GetRelCode(this.agent);
-									if (component3.dead || (component3.mostRecentGoalCode == goalType.Battle && component3.questGiverQuest == null) || (component3.mostRecentGoalCode == goalType.Flee && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.FleeDanger && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && component3.isPlayer == 0)) || (component3.canWarn != null && !component3.gangLeader && !component3.copBot) || component3.frozen || component3.isOperating || component3.disappeared || component3.objectMultExtra.hidden || component3.challengedToFight != 0)
+									if (component3.dead || (component3.mostRecentGoalCode == goalType.Battle && component3.questGiverQuest == null) || (component3.mostRecentGoalCode == goalType.Flee && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.FleeDanger && component3.questGiverQuest == null && relCode != relStatus.Aligned) || (component3.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && component3.isPlayer == 0)) || (component3.canWarn != null && !component3.gangLeader && !component3.copBot) || component3.frozen || component3.isOperating || component3.disappeared || component3.oma.hidden || component3.challengedToFight != 0)
 									{
 										flag7 = false;
 									}
@@ -670,11 +666,11 @@ public class InteractionHelper : MonoBehaviour
 		{
 			return false;
 		}
-		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot)) || (otherAgent.frozen || otherAgent.isOperating || otherAgent.disappeared || otherAgent.objectMultExtra.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
+		if ((otherAgent.mostRecentGoalCode == goalType.Battle && otherAgent.questGiverQuest == null) || (otherAgent.mostRecentGoalCode == goalType.Flee && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.FleeDanger && otherAgent.questGiverQuest == null && relCode != relStatus.Aligned) || (otherAgent.mostRecentGoalCode == goalType.WalkToExit || (relCode == relStatus.Hostile && otherAgent.isPlayer == 0)) || (otherAgent.jobCode == jobType.Ruckus || (otherAgent.canWarn != null && !otherAgent.gangLeader && !otherAgent.copBot)) || (otherAgent.frozen || otherAgent.isOperating || otherAgent.disappeared || otherAgent.oma.hidden || otherAgent.interactingAgent != null || (otherAgent.commander != null && otherAgent.commander != this.agent)) || (otherAgent.isPlayer > 0 && !otherAgent.ghost) || otherAgent.challengedToFight != 0)
 		{
 			return false;
 		}
-		if (!this.agent.CanUnderstandEachOther(otherAgent, true))
+		if (!this.agent.CanUnderstandEachOther(otherAgent, true, true))
 		{
 			this.agent.SayDialogue("CantSpeakEnglish");
 			return false;
@@ -708,11 +704,11 @@ public class InteractionHelper : MonoBehaviour
 							return;
 						}
 						objectReal.counterAgent.interactingAgent = this.agent;
-						objectReal.counterAgent.NetworksomeoneInteracting = true;
+						objectReal.counterAgent.someoneInteracting = true;
 					}
 					this.agent.objectMult.InteractSuccess(objectReal);
 					myObject.interactingAgent = this.agent;
-					myObject.NetworksomeoneInteracting = true;
+					myObject.someoneInteracting = true;
 					this.gc.playerAgent.SetCheckUseWithItemsAgain(objectReal);
 					this.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 				}
@@ -728,7 +724,7 @@ public class InteractionHelper : MonoBehaviour
 				{
 					this.agent.objectMult.InteractSuccess(agent);
 					agent.interactingAgent = this.agent;
-					agent.NetworksomeoneInteracting = true;
+					agent.someoneInteracting = true;
 					this.boxCollider2D.size = new Vector2(1.7f, 1.7f);
 				}
 				else

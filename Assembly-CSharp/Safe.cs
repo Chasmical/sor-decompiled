@@ -1,13 +1,20 @@
 ﻿using System;
-using System.Runtime.InteropServices;
-using UnityEngine.Networking;
 
 public class Safe : ObjectReal
 {
-	[SyncVar]
-	public bool locked = true;
-
 	public Agent distributedKey;
+
+	public bool locked
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -18,20 +25,21 @@ public class Safe : ObjectReal
 		this.chestMoneyTier = 3;
 		this.distributedKey = null;
 		this.chestReal = true;
-		base.NetworkfireProof = true;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkcantMakeFollowersAttack = true;
-		base.NetworkdamageThreshold = 100;
+		base.fireProof = true;
+		base.damageAccumulates = false;
+		base.cantMakeFollowersAttack = true;
+		base.damageThreshold = 100;
 		this.chestType = "Treasure";
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.locked = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networklocked = true;
+		this.locked = true;
 		this.distributedKey = null;
 	}
 
@@ -79,9 +87,9 @@ public class Safe : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 		}
 		this.UnlockSafe();
 	}
@@ -98,7 +106,7 @@ public class Safe : ObjectReal
 			bool flag = false;
 			foreach (InvItem invItem in this.interactingAgent.inventory.InvItemList)
 			{
-				if (invItem.invItemName == "SafeCombination" && invItem.chunks.Contains(this.startingChunk))
+				if (invItem.invItemName == "SafeCombination" && invItem.chunks.Contains(base.startingChunk))
 				{
 					this.buttons.Add("UseSafeCombination");
 					this.buttonsExtra.Add(string.Empty);
@@ -177,8 +185,8 @@ public class Safe : ObjectReal
 	public void UnlockSafe()
 	{
 		base.DestroyKeyItem("SafeCombination");
-		this.Networklocked = false;
-		base.Networkhackable = false;
+		this.locked = false;
+		base.hackable = false;
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "Unlock");
@@ -187,7 +195,7 @@ public class Safe : ObjectReal
 
 	public override bool UseItemOnObject(InvItem item, int slotNum, string combineType, string useOnType)
 	{
-		if (item.invItemName == "SafeCombination" && item.specificChunk == this.startingChunk)
+		if (item.invItemName == "SafeCombination" && item.specificChunk == base.startingChunk)
 		{
 			if (combineType == "Combine")
 			{
@@ -223,7 +231,7 @@ public class Safe : ObjectReal
 		{
 			for (int i = 0; i < myItem.chunks.Count; i++)
 			{
-				if (myItem.chunks[i] == this.startingChunk)
+				if (myItem.chunks[i] == base.startingChunk)
 				{
 					return true;
 				}
@@ -283,68 +291,11 @@ public class Safe : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			base.DestroyKeyItem("SafeCombination");
 			this.DestroyMe(damagerObject);
 			base.TreasureBonus(this.lastHitByAgent);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool Networklocked
-	{
-		get
-		{
-			return this.locked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.locked, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.locked);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.locked);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.locked = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.locked = reader.ReadBoolean();
 		}
 	}
 }

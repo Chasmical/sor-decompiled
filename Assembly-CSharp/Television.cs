@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Television : ObjectReal
 {
@@ -24,10 +23,10 @@ public class Television : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.Networkinteractable = false;
-		base.Networkhackable = true;
+		base.interactable = false;
+		base.hackable = true;
 		this.pickUppable = true;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.customShadow = true;
 		this.electronic = true;
 		this.animates = true;
@@ -64,17 +63,17 @@ public class Television : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (this.direction == string.Empty)
+		while (base.direction == string.Empty)
 		{
 			yield return null;
 		}
-		if (this.direction != "N")
+		if (base.direction != "N")
 		{
 			this.doAnimate = true;
 			string text = string.Empty;
-			if (this.direction == "E" || this.direction == "W")
+			if (base.direction == "E" || base.direction == "W")
 			{
-				text = this.direction;
+				text = base.direction;
 			}
 			this.animateSpriteID = this.spr.GetSpriteIdByName("Television" + text);
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("Television" + text + "2");
@@ -94,9 +93,9 @@ public class Television : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -213,11 +212,11 @@ public class Television : ObjectReal
 		this.gc.audioHandler.Play(this, "HighVolume");
 		for (int i = 0; i < 4; i++)
 		{
-			if (this.functional && !this.destroyed)
+			if (base.functional && !base.destroyed)
 			{
 				float num = 0f;
 				float num2 = 0f;
-				string direction = this.direction;
+				string direction = base.direction;
 				if (direction != null)
 				{
 					if (!(direction == "N"))
@@ -262,7 +261,7 @@ public class Television : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -275,7 +274,7 @@ public class Television : ObjectReal
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.animationFrame == 0 && this.functional)
+				if (this.animationFrame == 0 && base.functional)
 				{
 					base.ChangeSpriteByID(this.animateSpriteID2);
 					this.animationFrame = 1;
@@ -296,21 +295,5 @@ public class Television : ObjectReal
 		{
 			this.AnimationSequence();
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

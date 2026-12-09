@@ -1,21 +1,29 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class Counter : ObjectReal
 {
-	[SyncVar]
-	public NetworkInstanceId counterAgentID;
+	public NetworkInstanceId counterAgentID
+	{
+		get
+		{
+			return this.ora.networkInstanceId1;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.noInterest = true;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.customShadow = true;
 		this.customShadowLate = true;
 	}
@@ -23,7 +31,7 @@ public class Counter : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkcounterAgentID = NetworkInstanceId.Invalid;
+		this.counterAgentID = NetworkInstanceId.Invalid;
 	}
 
 	protected override void Awake()
@@ -57,7 +65,7 @@ public class Counter : ObjectReal
 		}
 		else
 		{
-			if (this.startingObjectSprite == string.Empty || this.startingObjectSprite == null)
+			if (base.startingObjectSprite == string.Empty || base.startingObjectSprite == null)
 			{
 				base.StartCoroutine(this.SetCounterDelay());
 			}
@@ -79,7 +87,7 @@ public class Counter : ObjectReal
 			if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f && (agent.ownerID > 0 || this.gc.levelType == "Tutorial"))
 			{
 				this.counterAgent = agent;
-				this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
+				this.counterAgentID = agent.GetComponent<NetworkIdentity>().netId;
 				if ((agent.agentName == "OfficeDrone" || agent.agentName == "Clerk" || agent.agentName == "Cop") && agent.ownerID > 0)
 				{
 					agent.SetDefaultGoal("Guard");
@@ -149,7 +157,7 @@ public class Counter : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 			if (this.gc.levelType == "Tutorial")
@@ -248,68 +256,11 @@ public class Counter : ObjectReal
 				this.objectCollider.size = new Vector2(0.36f, 0.64f);
 			}
 		}
-		base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-		base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+		base.startingBoxColliderOffset = this.objectCollider.offset;
+		base.startingBoxColliderSize = this.objectCollider.size;
 	}
 
 	public override void DestroyMe3()
 	{
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public NetworkInstanceId NetworkcounterAgentID
-	{
-		get
-		{
-			return this.counterAgentID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.counterAgentID, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.counterAgentID);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.counterAgentID);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.counterAgentID = reader.ReadNetworkId();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.counterAgentID = reader.ReadNetworkId();
-		}
 	}
 }

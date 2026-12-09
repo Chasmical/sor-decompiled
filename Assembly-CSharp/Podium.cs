@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Podium : ObjectReal
 {
@@ -8,11 +7,11 @@ public class Podium : ObjectReal
 
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 30;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkdamageThreshold = 100;
+		base.damageThreshold = 30;
+		base.damageAccumulates = false;
+		base.damageThreshold = 100;
 		this.cantBeDestroyed = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.customShadow = true;
 		this.importantToClient = true;
 		this.noMetallicSound = true;
@@ -120,6 +119,10 @@ public class Podium : ObjectReal
 					this.interactingAgent.inventory.EquipArmorHead(invItem);
 				}
 			}
+			if (this.interactingAgent.inventory.equippedWeapon.invItemName != "Fist")
+			{
+				this.interactingAgent.inventory.UnequipWeapon();
+			}
 		}
 		if (this.interactingAgent.localPlayer && this.gc.multiplayerMode)
 		{
@@ -147,21 +150,5 @@ public class Podium : ObjectReal
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "MakeSpeech");
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

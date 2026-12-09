@@ -1,36 +1,51 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Barbecue : ObjectReal
 {
-	[SyncVar]
-	public bool burntOut;
-
-	[SyncVar]
-	public int fudGrilled;
-
 	private PlayfieldObject savedDamagerObject;
+
+	public bool burntOut
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public int fudGrilled
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.fireDoesntDamage = true;
 		this.canStartFireInObject = true;
 		this.customShadow = true;
 		this.ambientAudio = "FlamingBarrelCrackle";
-		this.NetworkfudGrilled = 5;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
 		this.savedDamagerObject = null;
-		this.NetworkburntOut = false;
-		this.NetworkfudGrilled = 5;
+		this.burntOut = false;
+		this.fudGrilled = 5;
 	}
 
 	protected override void Awake()
@@ -48,7 +63,11 @@ public class Barbecue : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (!this.objectMultObject.hasParticleEffect)
+		if (this.gc.serverPlayer)
+		{
+			this.fudGrilled = 5;
+		}
+		if (!this.ora.hasParticleEffect)
 		{
 			this.gc.audioHandler.Stop(this, "FlamingBarrelCrackle");
 		}
@@ -71,7 +90,7 @@ public class Barbecue : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("BarbecueBurntOut");
 		}
-		else if (this.objectMultObject.hasParticleEffect)
+		else if (this.ora.hasParticleEffect)
 		{
 			if (this.interactingAgent.inventory.HasItem("Fud"))
 			{
@@ -166,7 +185,7 @@ public class Barbecue : ObjectReal
 			base.StartFireInObject();
 			if (this.gc.serverPlayer)
 			{
-				if (!this.objectMultObject.hasParticleEffect)
+				if (!this.ora.hasParticleEffect)
 				{
 					this.CreateFireParticles();
 					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "CreateFireParticles");
@@ -175,7 +194,7 @@ public class Barbecue : ObjectReal
 			else
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartFireInObject");
-				this.objectMultObject.NetworkhasParticleEffect = true;
+				this.ora.hasParticleEffect = true;
 			}
 		}
 	}
@@ -183,12 +202,12 @@ public class Barbecue : ObjectReal
 	public void GrilledFud()
 	{
 		InvItem invItem = this.interactingAgent.inventory.FindItem("Fud");
-		int invItemCount = invItem.invItemCount;
-		if (invItemCount >= this.fudGrilled)
+		int num = invItem.invItemCount;
+		if (num >= this.fudGrilled)
 		{
-			invItemCount = this.fudGrilled;
+			num = this.fudGrilled;
 		}
-		invItem.invItemCount -= invItemCount;
+		invItem.invItemCount -= num;
 		if (invItem.invItemCount <= 0)
 		{
 			this.interactingAgent.inventory.DestroyItem(invItem);
@@ -196,21 +215,21 @@ public class Barbecue : ObjectReal
 		InvItem invItem2 = new InvItem();
 		invItem2.invItemName = "HotFud";
 		invItem2.SetupDetails(false);
-		invItem2.invItemCount = invItemCount;
+		invItem2.invItemCount = num;
 		this.interactingAgent.inventory.AddItemOrDrop(invItem2);
 		invItem2.ShowPickingUpText(this.interactingAgent);
 		this.gc.audioHandler.Play(this, "Grill");
-		this.GrilledFudAfter(invItemCount);
+		this.GrilledFudAfter(num);
 	}
 
 	public void GrilledFudAfter(int myCount)
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkfudGrilled = this.fudGrilled - myCount;
+			this.fudGrilled -= myCount;
 			if (this.fudGrilled <= 0)
 			{
-				this.NetworkburntOut = true;
+				this.burntOut = true;
 				this.StopFireInObject(null);
 			}
 		}
@@ -236,13 +255,13 @@ public class Barbecue : ObjectReal
 		this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
 		this.myParticleSystem.emission.enabled = true;
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
-		this.objectMultObject.NetworkhasParticleEffect = true;
+		this.ora.hasParticleEffect = true;
 	}
 
 	public override void StopFireInObject(Agent myAgent)
 	{
 		base.StopFireInObject(myAgent);
-		if (this.objectMultObject.hasParticleEffect)
+		if (this.ora.hasParticleEffect)
 		{
 			if (this.gc.serverPlayer)
 			{
@@ -277,7 +296,7 @@ public class Barbecue : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -291,94 +310,9 @@ public class Barbecue : ObjectReal
 
 	public override void DestroyMe3()
 	{
-		if ((this.gc.serverPlayer || !this.objectBeingThrown) && this.attachedParticleEffect != null && this.objectMultObject.hasParticleEffect)
+		if ((this.gc.serverPlayer || !this.objectBeingThrown) && this.attachedParticleEffect != null && this.ora.hasParticleEffect)
 		{
 			this.gc.spawnerMain.SpawnFire(this.tossedBy, this.tr.position);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkburntOut
-	{
-		get
-		{
-			return this.burntOut;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.burntOut, 1048576U);
-		}
-	}
-
-	public int NetworkfudGrilled
-	{
-		get
-		{
-			return this.fudGrilled;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.fudGrilled, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.burntOut);
-			writer.WritePackedUInt32((uint)this.fudGrilled);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.burntOut);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.fudGrilled);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.burntOut = reader.ReadBoolean();
-			this.fudGrilled = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.burntOut = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.fudGrilled = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

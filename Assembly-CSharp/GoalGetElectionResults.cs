@@ -59,13 +59,13 @@ public class GoalGetElectionResults : Goal
 				{
 					if (this.agent.assignedEventTrigger.triggerState == "RunningElection")
 					{
-						this.agent.assignedEventTrigger.NetworktriggerCount = 1;
+						this.agent.assignedEventTrigger.triggerCount = 1;
 						this.agent.cantBump = true;
 					}
 					else if (this.agent.assignedEventTrigger.triggerState == "ElectionDoneMayor")
 					{
 						this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
-						this.agent.NetworkstartingChunk = this.agent.initialStartingChunk;
+						this.agent.startingChunk = this.agent.initialStartingChunk;
 						this.agent.cantBump = false;
 						this.agent.SayDialogue("WonElection");
 						for (int i = 0; i < this.agent.gc.agentList.Count; i++)
@@ -74,14 +74,14 @@ public class GoalGetElectionResults : Goal
 							if (agent.defaultGoalCode == goalType.GetElectionResults)
 							{
 								agent.SetDefaultGoal(agent.previousDefaultGoal);
-								agent.NetworkstartingChunk = this.agent.initialStartingChunk;
+								agent.startingChunk = this.agent.initialStartingChunk;
 								agent.modLeashes = 1;
 								agent.gang = 0;
 								agent.gangMembers.Clear();
 								agent.SetRunBackToPosition(true);
 								if (this.agent.startingChunkRealDescription == "Mansion" || this.agent.startingChunkRealDescription == "MayorHouse")
 								{
-									agent.objectMult.NetworkmodProtectsProperty = 2;
+									agent.oma.modProtectsProperty = 2;
 									agent.ownerID = 1;
 								}
 							}
@@ -102,7 +102,7 @@ public class GoalGetElectionResults : Goal
 							if (agent2.defaultGoalCode == goalType.GetElectionResults)
 							{
 								agent2.SetDefaultGoal(agent2.previousDefaultGoal);
-								agent2.NetworkstartingChunk = this.agent.initialStartingChunk;
+								agent2.startingChunk = this.agent.initialStartingChunk;
 								agent2.modLeashes = 1;
 								agent2.gang = 0;
 								agent2.gangMembers.Clear();
@@ -110,7 +110,7 @@ public class GoalGetElectionResults : Goal
 								agent2.guardingMayor = false;
 								if (this.agent.startingChunkRealDescription == "Mansion" || this.agent.startingChunkRealDescription == "MayorHouse")
 								{
-									agent2.objectMult.NetworkmodProtectsProperty = 2;
+									agent2.oma.modProtectsProperty = 2;
 									agent2.ownerID = 1;
 								}
 							}
@@ -122,12 +122,12 @@ public class GoalGetElectionResults : Goal
 				{
 					if (this.agent.assignedEventTrigger2.triggerState == "RunningElection")
 					{
-						this.agent.assignedEventTrigger.NetworktriggerCount = 1;
+						this.agent.assignedEventTrigger.triggerCount = 1;
 						this.agent.cantBump = true;
 						if (this.agent.assignedEventTrigger2.triggerCount == 1)
 						{
-							this.agent.assignedEventTrigger2.NetworktriggerCount = 0;
-							this.agent.assignedEventTrigger2.NetworktriggerState = "ReadyToAnnounceElectionWinner";
+							this.agent.assignedEventTrigger2.triggerCount = 0;
+							this.agent.assignedEventTrigger2.triggerState = "ReadyToAnnounceElectionWinner";
 							this.agent.SayDialogue("ReadyToGiveResults");
 						}
 					}
@@ -140,7 +140,7 @@ public class GoalGetElectionResults : Goal
 							if (this.agent.assignedEventTrigger2.triggerBool)
 							{
 								this.agent.SayDialogue("PlayerWonElection");
-								this.agent.assignedEventTrigger2.NetworktriggerState = "ElectionWinnerAnnouncedPlayer";
+								this.agent.assignedEventTrigger2.triggerState = "ElectionWinnerAnnouncedPlayer";
 								if (this.agent.assignedEventTrigger2.triggerAgent.localPlayer)
 								{
 									this.gc.unlocks.DoUnlock("WinElection", "Extra");
@@ -153,7 +153,7 @@ public class GoalGetElectionResults : Goal
 							else
 							{
 								this.agent.SayDialogue("MayorWonElection");
-								this.agent.assignedEventTrigger2.NetworktriggerState = "ElectionWinnerAnnouncedMayor";
+								this.agent.assignedEventTrigger2.triggerState = "ElectionWinnerAnnouncedMayor";
 							}
 						}
 					}
@@ -162,7 +162,7 @@ public class GoalGetElectionResults : Goal
 						this.announcingWinnerTime += 1f;
 						if (this.announcingWinnerTime >= 15f)
 						{
-							this.agent.assignedEventTrigger2.NetworktriggerState = "ElectionDonePlayer";
+							this.agent.assignedEventTrigger2.triggerState = "ElectionDonePlayer";
 							this.gc.ending.SetMayorTurnover("WonElection");
 							this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 						}
@@ -172,7 +172,7 @@ public class GoalGetElectionResults : Goal
 						this.announcingWinnerTime += 1f;
 						if (this.announcingWinnerTime >= 15f)
 						{
-							this.agent.assignedEventTrigger2.NetworktriggerState = "ElectionDoneMayor";
+							this.agent.assignedEventTrigger2.triggerState = "ElectionDoneMayor";
 							this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
 						}
 					}
@@ -180,7 +180,7 @@ public class GoalGetElectionResults : Goal
 			}
 			else
 			{
-				this.agent.assignedEventTrigger.NetworktriggerCount = 0;
+				this.agent.assignedEventTrigger.triggerCount = 0;
 			}
 			this.agent.agentActive = false;
 			if (this.agent.prisoner == 0 && this.agent.prisonEscape == 0 && this.agent.startingAngle != 90)
@@ -193,13 +193,13 @@ public class GoalGetElectionResults : Goal
 			if (this.agent.assignedEventTrigger2.triggerAgent == null)
 			{
 				this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
-				this.agent.assignedEventTrigger2.NetworktriggerState = string.Empty;
+				this.agent.assignedEventTrigger2.triggerState = string.Empty;
 			}
 		}
 		else if (this.agent.agentName == "Mayor" && this.agent.assignedEventTrigger.triggerAgent == null)
 		{
 			this.agent.SetDefaultGoal(this.agent.previousDefaultGoal);
-			this.agent.NetworkstartingChunk = this.agent.initialStartingChunk;
+			this.agent.startingChunk = this.agent.initialStartingChunk;
 			this.agent.cantBump = false;
 			this.agent.SayDialogue("WonElection");
 			for (int k = 0; k < this.agent.gc.agentList.Count; k++)
@@ -208,7 +208,7 @@ public class GoalGetElectionResults : Goal
 				if (agent3.defaultGoalCode == goalType.GetElectionResults)
 				{
 					agent3.SetDefaultGoal(agent3.previousDefaultGoal);
-					agent3.NetworkstartingChunk = this.agent.initialStartingChunk;
+					agent3.startingChunk = this.agent.initialStartingChunk;
 					agent3.modLeashes = 1;
 					agent3.gang = 0;
 					agent3.SetRunBackToPosition(true);
@@ -223,7 +223,7 @@ public class GoalGetElectionResults : Goal
 		base.Terminate();
 		this.brain.RemoveAllSubgoals(this);
 		this.agent.needsCurAngle = false;
-		this.agent.assignedEventTrigger.NetworktriggerCount = 0;
+		this.agent.assignedEventTrigger.triggerCount = 0;
 		this.agent.cantBump = false;
 	}
 }

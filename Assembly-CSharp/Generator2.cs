@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Generator2 : ObjectReal
 {
@@ -19,16 +18,16 @@ public class Generator2 : ObjectReal
 
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 50;
+		base.damageThreshold = 50;
 		this.noDestroySound = true;
 		this.customShadow = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.electronic = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.animates = true;
 		if (this.gc.levelType == "HomeBase")
 		{
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 		this.aimAtObject = true;
 		this.hasUpdate = true;
@@ -75,7 +74,7 @@ public class Generator2 : ObjectReal
 		{
 			yield return null;
 		}
-		if (this.functional)
+		if (base.functional)
 		{
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
@@ -107,7 +106,7 @@ public class Generator2 : ObjectReal
 				this.timeCountdownClock = 10;
 			}
 			base.InvokeRepeating("Countdown", 0.01f, 1f);
-			base.Networkinteractable = false;
+			base.interactable = false;
 			this.savedDamagerObject = damagerObject;
 		}
 	}
@@ -181,7 +180,7 @@ public class Generator2 : ObjectReal
 		}
 		else
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "UseWrenchToDetonate");
 		}
@@ -192,12 +191,12 @@ public class Generator2 : ObjectReal
 		if (!this.gc.cinematic)
 		{
 			string text = this.timeCountdownClock + string.Empty;
-			if (this.timeCountdownClock > 0 && !this.destroyed && !this.destroying)
+			if (this.timeCountdownClock > 0 && !base.destroyed && !this.destroying)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
 			}
 			this.timeCountdownClock--;
-			if (this.timeCountdownClock == 0 || this.timeCountdownClock == -1 || this.destroyed)
+			if (this.timeCountdownClock == 0 || this.timeCountdownClock == -1 || base.destroyed)
 			{
 				base.CancelInvoke();
 			}
@@ -207,12 +206,12 @@ public class Generator2 : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= 30f && !this.startedFlashing && this.interactable)
+		if (damageAmount >= 30f && !this.startedFlashing && base.interactable)
 		{
 			this.savedDamagerObject = damagerObject;
 			this.AboutToExplode(damagerObject);
 		}
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 		}
 	}
@@ -234,7 +233,7 @@ public class Generator2 : ObjectReal
 
 	public void AboutToExplode(PlayfieldObject damagerObject)
 	{
-		base.Networkinteractable = false;
+		base.interactable = false;
 		base.PlayObjectSpriteEffect("FlashingRepeatedly");
 		if (this.lastHitByAgent != null)
 		{
@@ -250,7 +249,7 @@ public class Generator2 : ObjectReal
 		this.gc.audioHandler.Play(this, "GeneratorHiss");
 		this.animator.speed = 1.5f;
 		base.RemoveObjectAgent();
-		base.NetworkcantMakeFollowersAttack = true;
+		base.cantMakeFollowersAttack = true;
 		this.timer = 7f;
 		this.MakeNonFunctional(damagerObject);
 	}
@@ -288,21 +287,5 @@ public class Generator2 : ObjectReal
 				this.DestroyMe(null);
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

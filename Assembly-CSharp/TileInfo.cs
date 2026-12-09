@@ -219,14 +219,14 @@ public class TileInfo : MonoBehaviour
 						ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 						if (wallMaterial == wallMaterialType.Bars)
 						{
-							component.NetworkobjectName = "Bars";
+							component.objectName = "Bars";
 						}
 						else if (wallMaterial == wallMaterialType.BarbedWire)
 						{
-							component.NetworkobjectName = "BarbedWire";
+							component.objectName = "BarbedWire";
 						}
-						component.Networkowner = this.tileArray[i, j].barsOwner;
-						component.NetworkstartingChunk = this.tileArray[i, j].chunkID;
+						component.owner = this.tileArray[i, j].barsOwner;
+						component.startingChunk = this.tileArray[i, j].chunkID;
 					}
 				}
 			}
@@ -2563,7 +2563,7 @@ public class TileInfo : MonoBehaviour
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent.objectMult.modProtectsProperty == 1 && agent.ownerID > 0)
+			if (agent.oma.modProtectsProperty == 1 && agent.ownerID > 0)
 			{
 				int num = this.loadLevel.levelSizeAxis * 16 - 1;
 				for (int j = 0; j < num; j++)
@@ -2620,7 +2620,7 @@ public class TileInfo : MonoBehaviour
 				TileData tileData2 = this.tileArray[num2, num3];
 				if (tileData2.owner > 0 && objectReal.owner == 0 && this.gc.levelType != "HomeBase")
 				{
-					objectReal.Networkowner = tileData2.owner;
+					objectReal.owner = tileData2.owner;
 				}
 				if (objectReal.objectName == "Door")
 				{
@@ -2683,7 +2683,7 @@ public class TileInfo : MonoBehaviour
 				}
 				if (tileData.prison > 0)
 				{
-					objectReal.NetworkprisonObject = tileData.prison;
+					objectReal.prisonObject = tileData.prison;
 				}
 			}
 		}
@@ -3762,7 +3762,7 @@ public class TileInfo : MonoBehaviour
 					Agent agent2 = this.gc.agentList[j];
 					if (agent2.startingChunk == tileData.chunkID && agent2.ownerID != 0 && !agent2.dead)
 					{
-						if (agent2.objectMult.modProtectsProperty == 0 || thisTry >= 3)
+						if (agent2.oma.modProtectsProperty == 0 || thisTry >= 3)
 						{
 							flag = true;
 							agent = agent2;
@@ -4124,7 +4124,7 @@ public class TileInfo : MonoBehaviour
 		}
 	}
 
-	public void SpillLiquidLarge(Vector2 pos, string liquidType, bool sendToClients, int expandLevel)
+	public void SpillLiquidLarge(Vector2 pos, string liquidType, bool sendToClients, int expandLevel, bool canSpillIndoors)
 	{
 		int num = global::UnityEngine.Random.Range(2, 4);
 		if (expandLevel > num || !this.gc.serverPlayer)
@@ -4140,19 +4140,19 @@ public class TileInfo : MonoBehaviour
 			return;
 		}
 		TileData tileData = this.GetTileData(pos);
-		if ((tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall) || this.IsIndoors(pos))
+		if ((tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall) || (this.IsIndoors(pos) && !canSpillIndoors))
 		{
 			return;
 		}
 		this.SpillLiquid(new Vector2(pos.x, pos.y), liquidType, sendToClients);
-		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1);
-		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1);
+		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y + 0.64f), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x - 0.64f, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
+		this.SpillLiquidLarge(new Vector2(pos.x + 0.64f, pos.y - 0.64f), liquidType, sendToClients, expandLevel + 1, canSpillIndoors);
 	}
 
 	public bool SpillLiquid(Vector2 pos, string liquidType, bool sendToClients)
@@ -4774,7 +4774,7 @@ public class TileInfo : MonoBehaviour
 						this.tileArray[m, num7].wallMaterial = wallMaterialType.LockdownWall;
 						this.tileArray[m, num7].lockdownWall = true;
 						ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)m * 0.64f, (float)num7 * 0.64f), null, "LockdownWall");
-						objectReal.Networkdirection = "N";
+						objectReal.direction = "N";
 						num10++;
 					}
 				}
@@ -4859,7 +4859,7 @@ public class TileInfo : MonoBehaviour
 						this.tileArray[num12, num17].wallMaterial = wallMaterialType.LockdownWall;
 						this.tileArray[num12, num17].lockdownWall = true;
 						ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(new Vector3((float)num12 * 0.64f, (float)num17 * 0.64f), null, "LockdownWall");
-						objectReal2.Networkdirection = "E";
+						objectReal2.direction = "E";
 						num16++;
 					}
 				}
@@ -4952,14 +4952,14 @@ public class TileInfo : MonoBehaviour
 		{
 			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
 			MineCart mineCart = (MineCart)objectReal;
-			mineCart.Networkdirection = myDir;
+			mineCart.direction = myDir;
 			this.gc.spawnerMain.SpawnDanger(objectReal, "Tracks", "TrackSize");
 		}
 		else if (addTrain)
 		{
 			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train");
 			Train train = (Train)objectReal2;
-			train.Networkdirection = myDir;
+			train.direction = myDir;
 			this.gc.spawnerMain.SpawnDanger(objectReal2, "Tracks", "TrackSize");
 		}
 		yield break;

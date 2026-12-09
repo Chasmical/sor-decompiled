@@ -49,15 +49,15 @@ public class BasicItem : MonoBehaviour
 		}
 		invItem.ItemSetup(false);
 		component.invItem = invItem;
-		component.NetworkitemName = itemName;
+		component.itemName = itemName;
 		this.gc.spawnerMain.SpawnItemSprite(invItem, component2, component);
 		component2.transform.localPosition = Vector3.zero;
 		if (component.invItem.canHaveStartingOwner)
 		{
 			component.startingOwner = spawner.ownedByID;
 		}
-		component.NetworkstartingChunk = spawner.startingChunk;
-		component.NetworkstartingPosition = myPos;
+		component.startingChunk = spawner.startingChunk;
+		component.startingPosition = myPos;
 		component.scenarioChoice = spawner.scenarioChoice;
 		component.important = spawner.important;
 		component.extraVar = spawner.extraVar;

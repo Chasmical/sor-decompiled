@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Fountain : ObjectReal
 {
@@ -10,12 +9,12 @@ public class Fountain : ObjectReal
 
 	public void SetVars()
 	{
-		base.Networkinteractable = true;
-		base.NetworkdamageThreshold = 30;
+		base.interactable = true;
+		base.damageThreshold = 30;
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.chestMoneyTier = 1;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.lightAlpha = 64;
 	}
 
@@ -100,7 +99,7 @@ public class Fountain : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -114,21 +113,5 @@ public class Fountain : ObjectReal
 			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}
 		base.DestroyMe(damagerObject);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -1,30 +1,46 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Manhole : ObjectReal
 {
-	[SyncVar]
-	public bool opened;
-
-	[SyncVar]
-	public bool normalHole;
-
 	public Hole hole;
+
+	public bool opened
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public bool normalHole
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
 
 	public void SetVars()
 	{
 		this.OnFloor = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
-		base.NetworkdamageAccumulates = false;
+		base.damageAccumulates = false;
 		this.noInterest = true;
-		base.NetworkfireProof = true;
-		base.NetworkdamageAccumulates = false;
+		base.fireProof = true;
+		base.damageAccumulates = false;
 		this.noShadow = true;
 		base.SetSDangerousToWalk(true);
 	}
@@ -32,10 +48,10 @@ public class Manhole : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkopened = false;
+		this.opened = false;
 		this.hole = null;
 		this.objectSprite.meshRenderer.enabled = true;
-		this.NetworknormalHole = false;
+		this.normalHole = false;
 		base.StopAllCoroutines();
 		this.pathingHelper.RevertAllVars();
 	}
@@ -59,7 +75,7 @@ public class Manhole : ObjectReal
 		base.Start();
 		if (this.gc.levelTheme != 3 && !this.gc.challenges.Contains("MixedUpLevels") && this.gc.levelFeeling != "WarZone" && this.gc.serverPlayer)
 		{
-			base.NetworkobjectName = "Manhole";
+			base.objectName = "Manhole";
 			base.RemoveMe();
 			return;
 		}
@@ -157,99 +173,14 @@ public class Manhole : ObjectReal
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "HoleAppear");
 			}
 			this.objectSprite.meshRenderer.enabled = false;
-			this.Networkopened = true;
+			this.opened = true;
 			base.SetSDangerousToWalk(true);
 			this.gc.audioHandler.Play(this, "ManholeOpen");
 			if (this.gc.levelFeeling == "WarZone")
 			{
 				this.objectRealRealName = this.gc.nameDB.GetName("Hole", "Object");
-				this.NetworknormalHole = true;
+				this.normalHole = true;
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool Networkopened
-	{
-		get
-		{
-			return this.opened;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.opened, 1048576U);
-		}
-	}
-
-	public bool NetworknormalHole
-	{
-		get
-		{
-			return this.normalHole;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.normalHole, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.opened);
-			writer.Write(this.normalHole);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.opened);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.normalHole);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.opened = reader.ReadBoolean();
-			this.normalHole = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.opened = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.normalHole = reader.ReadBoolean();
 		}
 	}
 }

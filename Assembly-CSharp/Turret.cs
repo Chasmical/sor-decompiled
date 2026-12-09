@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -15,12 +14,6 @@ public class Turret : ObjectReal
 
 	public float timeSinceLastBullet;
 
-	[SyncVar]
-	public string targets;
-
-	[SyncVar]
-	public float initialTurretRotation;
-
 	public LayerMask myLayerMaskEfficient;
 
 	public List<Agent> agentsWhoObjectHates = new List<Agent>();
@@ -33,7 +26,29 @@ public class Turret : ObjectReal
 
 	public bool superTurret;
 
-	private static int kRpcRpcFireGun = 1691583012;
+	public string targets
+	{
+		get
+		{
+			return this.ora.stringList[0];
+		}
+		set
+		{
+			this.ora.stringList[0] = value;
+		}
+	}
+
+	public float initialTurretRotation
+	{
+		get
+		{
+			return this.ora.floatList[0];
+		}
+		set
+		{
+			this.ora.floatList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -41,13 +56,12 @@ public class Turret : ObjectReal
 		this.faceAwayFromWalls = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.attachedToWall = true;
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.hazardType = "NoFlee";
 		this.timeToNextStage = 3f;
-		this.Networktargets = "NonOwners";
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.movement = base.GetComponent<Movement>();
 		if (this.gc.levelType == "Tutorial")
 		{
@@ -69,7 +83,7 @@ public class Turret : ObjectReal
 		this.opponent = null;
 		this.stage = 0;
 		this.timeSinceLastBullet = 0f;
-		this.NetworkinitialTurretRotation = 0f;
+		this.initialTurretRotation = 0f;
 		this.agentsWhoObjectHates = new List<Agent>();
 		this.agentsInView = new List<Agent>();
 		this.camerasViewing = new List<int>();
@@ -93,10 +107,14 @@ public class Turret : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			this.targets = "NonOwners";
+		}
 		if ((!this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 9) || (this.gc.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevelEndless > 6))
 		{
 			this.superTurret = true;
-			base.NetworkdamageThreshold = 30;
+			base.damageThreshold = 30;
 			base.ChangeSprite("Turret2");
 			base.ChangeObjectRealName(this.gc.nameDB.GetName("Turret2", "Object"));
 		}
@@ -114,7 +132,7 @@ public class Turret : ObjectReal
 		this.gc.tileInfo.tilemapWalls.GetTileAtPosition(new Vector2(this.tr.position.x, this.tr.position.y - 0.16f), out num, out num2);
 		if (this.gc.serverPlayer)
 		{
-			string direction = this.direction;
+			string direction = base.direction;
 			if (direction != null)
 			{
 				if (!(direction == "N"))
@@ -173,7 +191,7 @@ public class Turret : ObjectReal
 					}
 				}
 			}
-			this.NetworkinitialTurretRotation = this.tr.eulerAngles.z;
+			this.initialTurretRotation = this.tr.eulerAngles.z;
 		}
 		else
 		{
@@ -246,7 +264,7 @@ public class Turret : ObjectReal
 		{
 			this.buttonsExtra.Add(string.Empty);
 		}
-		if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+		if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 		{
 			this.buttons.Add("HackExplode");
 			this.buttonsExtra.Add(string.Empty);
@@ -260,7 +278,7 @@ public class Turret : ObjectReal
 		{
 			if (buttonText == "TurretAttackEveryone")
 			{
-				this.Networktargets = "Everyone";
+				this.targets = "Everyone";
 				if (this.gc.serverPlayer)
 				{
 					this.SetTargetRelationships();
@@ -274,7 +292,7 @@ public class Turret : ObjectReal
 			}
 			if (buttonText == "TurretAttackAllies")
 			{
-				this.Networktargets = "Allies";
+				this.targets = "Allies";
 				if (this.gc.serverPlayer)
 				{
 					this.SetTargetRelationships();
@@ -288,7 +306,7 @@ public class Turret : ObjectReal
 			}
 			if (buttonText == "TurretAttackEnemies")
 			{
-				this.Networktargets = "Enemies";
+				this.targets = "Enemies";
 				if (this.gc.serverPlayer)
 				{
 					this.SetTargetRelationships();
@@ -302,7 +320,7 @@ public class Turret : ObjectReal
 			}
 			if (buttonText == "TurretAttackOwners")
 			{
-				this.Networktargets = "Owners";
+				this.targets = "Owners";
 				if (this.gc.serverPlayer)
 				{
 					this.SetTargetRelationships();
@@ -316,7 +334,7 @@ public class Turret : ObjectReal
 			}
 			if (buttonText == "TurretAttackNonOwners")
 			{
-				this.Networktargets = "NonOwners";
+				this.targets = "NonOwners";
 				if (this.gc.serverPlayer)
 				{
 					this.SetTargetRelationships();
@@ -345,33 +363,40 @@ public class Turret : ObjectReal
 					{
 						if (!(myAction == "TurretAttackOwners"))
 						{
-							if (myAction == "TurretAttackNonOwners")
+							if (!(myAction == "TurretAttackNonOwners"))
 							{
-								this.Networktargets = "NonOwners";
+								if (myAction == "FireGun")
+								{
+									this.FireGun((int)extraFloat, extraObject.objectNetID);
+								}
+							}
+							else
+							{
+								this.targets = "NonOwners";
 								this.SetTargetRelationships();
 							}
 						}
 						else
 						{
-							this.Networktargets = "Owners";
+							this.targets = "Owners";
 							this.SetTargetRelationships();
 						}
 					}
 					else
 					{
-						this.Networktargets = "Enemies";
+						this.targets = "Enemies";
 						this.SetTargetRelationships();
 					}
 				}
 				else
 				{
-					this.Networktargets = "Allies";
+					this.targets = "Allies";
 					this.SetTargetRelationships();
 				}
 			}
 			else
 			{
-				this.Networktargets = "Everyone";
+				this.targets = "Everyone";
 				this.SetTargetRelationships();
 			}
 		}
@@ -389,7 +414,7 @@ public class Turret : ObjectReal
 				this.gc.agentList[i].relationships.SetRel(this.objectAgent, "Neutral");
 				this.objectAgent.relationships.SetRel(this.gc.agentList[i], "Neutral");
 			}
-			else if (this.gc.agentList[i].ownerID == this.owner)
+			else if (this.gc.agentList[i].ownerID == base.owner)
 			{
 				this.gc.agentList[i].relationships.SetRelHate(this.objectAgent, 0);
 				this.gc.agentList[i].relationships.SetStrikes(this.objectAgent, 0);
@@ -401,7 +426,7 @@ public class Turret : ObjectReal
 
 	public void ToggleFunctional()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
 		}
@@ -422,9 +447,9 @@ public class Turret : ObjectReal
 	public override void MakeFunctional()
 	{
 		base.MakeFunctional();
-		if (!this.functional)
+		if (!base.functional)
 		{
-			base.Networkfunctional = true;
+			base.functional = true;
 			this.SwitchOn();
 		}
 	}
@@ -432,9 +457,9 @@ public class Turret : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 			this.SwitchOff();
 		}
@@ -450,7 +475,7 @@ public class Turret : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -462,14 +487,14 @@ public class Turret : ObjectReal
 		{
 			if (this.targets == "NonOwners")
 			{
-				if (myAgent.ownerID != this.owner || (myAgent.startingChunk != this.startingChunk && (this.startingSector == 0 || myAgent.startingSector != this.startingSector)))
+				if (myAgent.ownerID != base.owner || (myAgent.startingChunk != base.startingChunk && (base.startingSector == 0 || myAgent.startingSector != base.startingSector)))
 				{
 					return true;
 				}
 			}
 			else if (this.targets == "Owners")
 			{
-				if (myAgent.ownerID == this.owner && (myAgent.startingChunk == this.startingChunk || (this.startingSector != 0 && myAgent.startingSector == this.startingSector)))
+				if (myAgent.ownerID == base.owner && (myAgent.startingChunk == base.startingChunk || (base.startingSector != 0 && myAgent.startingSector == base.startingSector)))
 				{
 					return true;
 				}
@@ -484,13 +509,13 @@ public class Turret : ObjectReal
 
 	public void FindOpponent()
 	{
-		if (this.functional && !this.destroyed)
+		if (base.functional && !base.destroyed)
 		{
 			this.agentsInView.Clear();
 			this.opponent = null;
 			for (int i = 0; i < this.gc.activeBrainAgentList.Count; i++)
 			{
-				Agent agent = this.gc.agentList[i];
+				Agent agent = this.gc.activeBrainAgentList[i];
 				bool flag = this.isOpponent(agent, true);
 				if (flag && agent.curTileData.floorMaterial != floorMaterialType.None)
 				{
@@ -520,15 +545,6 @@ public class Turret : ObjectReal
 		}
 	}
 
-	[ClientRpc]
-	public void RpcFireGun(int bulletNetID, NetworkInstanceId opponentID)
-	{
-		if (!this.gc.serverPlayer)
-		{
-			this.FireGun(bulletNetID, opponentID);
-		}
-	}
-
 	public void FireGun(int bulletNetID, NetworkInstanceId opponentID)
 	{
 		if (!this.gc.serverPlayer)
@@ -547,7 +563,7 @@ public class Turret : ObjectReal
 				{
 					bullet.bulletNetID = global::UnityEngine.Random.Range(0, 10000);
 					opponentID = this.opponent.objectNetID;
-					this.CallRpcFireGun(bulletNetID, opponentID);
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "FireGun", (float)bulletNetID, opponentID);
 				}
 				else
 				{
@@ -563,7 +579,7 @@ public class Turret : ObjectReal
 		{
 			this.simulatedRb = isSimulated;
 		}
-		if (this.activeObject && !this.destroying && !this.destroyed)
+		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			this.rb.simulated = true;
 			this.objectSprite.rb.simulated = true;
@@ -579,7 +595,7 @@ public class Turret : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (!this.destroyed && this.activeObject && this.gc.serverPlayer)
+		if (!base.destroyed && this.activeObject && this.gc.serverPlayer)
 		{
 			if (this.camerasViewing.Count > 0)
 			{
@@ -623,124 +639,6 @@ public class Turret : ObjectReal
 					}
 				}
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string Networktargets
-	{
-		get
-		{
-			return this.targets;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.targets, 1048576U);
-		}
-	}
-
-	public float NetworkinitialTurretRotation
-	{
-		get
-		{
-			return this.initialTurretRotation;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.initialTurretRotation, 2097152U);
-		}
-	}
-
-	protected static void InvokeRpcRpcFireGun(NetworkBehaviour obj, NetworkReader reader)
-	{
-		if (!NetworkClient.active)
-		{
-			Debug.LogError("RPC RpcFireGun called on server.");
-			return;
-		}
-		((Turret)obj).RpcFireGun((int)reader.ReadPackedUInt32(), reader.ReadNetworkId());
-	}
-
-	public void CallRpcFireGun(int bulletNetID, NetworkInstanceId opponentID)
-	{
-		if (!NetworkServer.active)
-		{
-			Debug.LogError("RPC Function RpcFireGun called on client.");
-			return;
-		}
-		NetworkWriter networkWriter = new NetworkWriter();
-		networkWriter.Write(0);
-		networkWriter.Write((short)((ushort)2));
-		networkWriter.WritePackedUInt32((uint)Turret.kRpcRpcFireGun);
-		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
-		networkWriter.WritePackedUInt32((uint)bulletNetID);
-		networkWriter.Write(opponentID);
-		this.SendRPCInternal(networkWriter, 0, "RpcFireGun");
-	}
-
-	static Turret()
-	{
-		NetworkBehaviour.RegisterRpcDelegate(typeof(Turret), Turret.kRpcRpcFireGun, new NetworkBehaviour.CmdDelegate(Turret.InvokeRpcRpcFireGun));
-		NetworkCRC.RegisterBehaviour("Turret", 0);
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.targets);
-			writer.Write(this.initialTurretRotation);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.targets);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.initialTurretRotation);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.targets = reader.ReadString();
-			this.initialTurretRotation = reader.ReadSingle();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.targets = reader.ReadString();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.initialTurretRotation = reader.ReadSingle();
 		}
 	}
 }

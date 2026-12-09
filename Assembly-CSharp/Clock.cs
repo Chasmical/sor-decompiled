@@ -246,14 +246,14 @@ public class Clock : MonoBehaviour
 					this.clockText.text = string.Empty;
 					return;
 				}
-				this.timeLeft = (float)this.serverAgent.objectMultExtra.clockTime;
+				this.timeLeft = (float)this.serverAgent.oma.clockTime;
 			}
 			string text = Mathf.Floor(this.timeLeft / 60f).ToString("0");
 			string text2 = Mathf.Floor(this.timeLeft % 60f).ToString("00");
 			this.ChangeClockTime();
 			if (this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMultExtra.NetworkclockTime = (int)this.timeLeft;
+				this.gc.playerAgent.oma.NetworkclockTime = (int)this.timeLeft;
 			}
 			bool flag = true;
 			if (this.gc.levelFeeling != "FindBombs" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.serverPlayer)
@@ -282,7 +282,7 @@ public class Clock : MonoBehaviour
 					this.gc.levelFeelingsScript.HarmAtInterval();
 					this.timeLeft = 20.999f;
 					this.clockText.text = text + ":" + 20;
-					this.gc.playerAgent.objectMultExtra.NetworkclockTime = (int)this.timeLeft;
+					this.gc.playerAgent.oma.NetworkclockTime = (int)this.timeLeft;
 				}
 				else if (this.gc.levelFeeling == "FindBombs")
 				{

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -33,21 +32,59 @@ public class Gas : PlayfieldObject
 
 	public ObjectReal sourceObject;
 
-	[SyncVar]
-	public bool destroying;
-
 	public bool clientDestroyed;
 
-	[SyncVar]
-	public Vector3 gasParticlesPosition;
-
-	[SyncVar]
-	public string gasEffect;
-
-	[SyncVar]
-	public bool particlesFading;
-
 	public bool neverGoAway;
+
+	public ObjectMultGas objectMultGas;
+
+	public bool destroying
+	{
+		get
+		{
+			return this.objectMultGas.destroying;
+		}
+		set
+		{
+			this.objectMultGas.Networkdestroying = value;
+		}
+	}
+
+	public Vector3 gasParticlesPosition
+	{
+		get
+		{
+			return this.objectMultGas.gasParticlesPosition;
+		}
+		set
+		{
+			this.objectMultGas.NetworkgasParticlesPosition = value;
+		}
+	}
+
+	public string gasEffect
+	{
+		get
+		{
+			return this.objectMultGas.gasEffect;
+		}
+		set
+		{
+			this.objectMultGas.NetworkgasEffect = value;
+		}
+	}
+
+	public bool particlesFading
+	{
+		get
+		{
+			return this.objectMultGas.destroying;
+		}
+		set
+		{
+			this.objectMultGas.Networkdestroying = value;
+		}
+	}
 
 	private void OnEnable()
 	{
@@ -60,6 +97,7 @@ public class Gas : PlayfieldObject
 	public void DoEnable()
 	{
 		this.timeLeft = 10f;
+		this.isGas = true;
 		this.gc.gasesList.Add(this);
 		this.agent = null;
 		this.gasID = 0;
@@ -70,12 +108,12 @@ public class Gas : PlayfieldObject
 		this.syringe = null;
 		this.canCheck = false;
 		this.timeUntilCheck = 0.3f;
-		this.Networkdestroying = false;
+		this.destroying = false;
 		this.clientDestroyed = false;
-		this.NetworkparticlesFading = false;
+		this.particlesFading = false;
 		this.sourceObject = null;
-		this.NetworkgasEffect = string.Empty;
-		base.NetworkstartingChunk = 0;
+		this.gasEffect = string.Empty;
+		base.startingChunk = 0;
 		this.startingChunkReal = null;
 		this.hasStartingChunkReal = false;
 		this.neverGoAway = false;
@@ -90,12 +128,18 @@ public class Gas : PlayfieldObject
 		this.gc.gasesList.Remove(this);
 	}
 
+	protected override void Awake()
+	{
+		base.Awake();
+		this.objectMultGas = base.GetComponent<ObjectMultGas>();
+	}
+
 	private void Start()
 	{
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
-		base.NetworkobjectName = "Gas";
+		base.objectName = "Gas";
 		if (this.gc.multiplayerMode)
 		{
 			this.objectNetID = base.GetComponent<NetworkIdentity>().netId;
@@ -219,11 +263,11 @@ public class Gas : PlayfieldObject
 
 	private IEnumerator ParticlesFaded()
 	{
-		this.NetworkparticlesFading = true;
+		this.particlesFading = true;
 		yield return new WaitForSeconds(1f);
 		if (this.timeLeft <= 0f)
 		{
-			this.Networkdestroying = true;
+			this.destroying = true;
 			this.DestroyMe();
 		}
 		yield break;
@@ -243,147 +287,6 @@ public class Gas : PlayfieldObject
 			{
 				this.GasAgent(this.agentsInGas[i]);
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool Networkdestroying
-	{
-		get
-		{
-			return this.destroying;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.destroying, 2048U);
-		}
-	}
-
-	public Vector3 NetworkgasParticlesPosition
-	{
-		get
-		{
-			return this.gasParticlesPosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.gasParticlesPosition, 4096U);
-		}
-	}
-
-	public string NetworkgasEffect
-	{
-		get
-		{
-			return this.gasEffect;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.gasEffect, 8192U);
-		}
-	}
-
-	public bool NetworkparticlesFading
-	{
-		get
-		{
-			return this.particlesFading;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.particlesFading, 16384U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.destroying);
-			writer.Write(this.gasParticlesPosition);
-			writer.Write(this.gasEffect);
-			writer.Write(this.particlesFading);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 2048U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.destroying);
-		}
-		if ((base.syncVarDirtyBits & 4096U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.gasParticlesPosition);
-		}
-		if ((base.syncVarDirtyBits & 8192U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.gasEffect);
-		}
-		if ((base.syncVarDirtyBits & 16384U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.particlesFading);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.destroying = reader.ReadBoolean();
-			this.gasParticlesPosition = reader.ReadVector3();
-			this.gasEffect = reader.ReadString();
-			this.particlesFading = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 2048) != 0)
-		{
-			this.destroying = reader.ReadBoolean();
-		}
-		if ((num & 4096) != 0)
-		{
-			this.gasParticlesPosition = reader.ReadVector3();
-		}
-		if ((num & 8192) != 0)
-		{
-			this.gasEffect = reader.ReadString();
-		}
-		if ((num & 16384) != 0)
-		{
-			this.particlesFading = reader.ReadBoolean();
 		}
 	}
 }

@@ -1287,6 +1287,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.ending.enabled = false;
 		this.gc.ending.endingState = 0;
 		this.gc.tutorial.enabled = false;
+		this.gc.ending.badEnding = false;
 		this.gc.rnd.loadedRandomness = false;
 		this.gc.rnd.loadedRandomnessEarly = false;
 		this.gc.rnd.setupRandomness = false;

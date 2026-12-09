@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Noise : PlayfieldObject
 {
@@ -129,6 +128,7 @@ public class Noise : PlayfieldObject
 		{
 			return;
 		}
+		this.gc = GameController.gameController;
 		if (!this.gc.activePooling)
 		{
 			this.noiseID = this.gc.noiseCount++;
@@ -516,21 +516,5 @@ public class Noise : PlayfieldObject
 				this.state = 1;
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

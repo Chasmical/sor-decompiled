@@ -1,24 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Toilet : ObjectReal
 {
 	public void SetVars()
 	{
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
 		if (this.gc.levelType == "HomeBase")
 		{
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 		this.itemObjectStatusEffect = "Poisoned";
 	}
@@ -138,7 +137,7 @@ public class Toilet : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "Toilet" && objectReal != this && !objectReal.destroyed && objectReal.startingChunk != this.startingChunk)
+				if (objectReal.objectName == "Toilet" && objectReal != this && !objectReal.destroyed && objectReal.startingChunk != base.startingChunk)
 				{
 					list.Add(objectReal);
 					float num2 = Vector2.Distance(this.tr.position, objectReal.tr.position);
@@ -212,7 +211,7 @@ public class Toilet : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -223,28 +222,12 @@ public class Toilet : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			Vector3 position = this.tr.position;
-			if (this.direction == "S")
+			if (base.direction == "S")
 			{
 				position = new Vector3(this.tr.position.x, this.tr.position.y - 0.08f, this.tr.position.z);
 			}
 			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}
 		base.DestroyMe(damagerObject);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

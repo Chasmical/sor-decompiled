@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
-public class AgentSecurityBeams : NetworkBehaviour
+public class AgentSecurityBeams : MonoBehaviour
 {
 	private GameController gc;
 
@@ -14,15 +12,6 @@ public class AgentSecurityBeams : NetworkBehaviour
 	private Transform tr;
 
 	private Transform beamsObject;
-
-	[SyncVar]
-	public string targets;
-
-	[SyncVar]
-	public string securityType;
-
-	[SyncVar]
-	public bool beamsEnabled;
 
 	public bool particlesOn;
 
@@ -70,9 +59,9 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public void RevertAllVars()
 	{
-		this.Networktargets = string.Empty;
-		this.NetworksecurityType = string.Empty;
-		this.NetworkbeamsEnabled = false;
+		this.agent.oma.securityTargets = 0;
+		this.agent.oma.securityType = 0;
+		this.agent.oma.beamsEnabled = false;
 		this.particlesOn = false;
 		this.particlesChanging = false;
 		this.agentsInView = new List<Agent>();
@@ -111,11 +100,11 @@ public class AgentSecurityBeams : NetworkBehaviour
 		this.blindSpotDistance = 0.96f;
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkbeamsEnabled = true;
-			this.Networktargets = "NonLocals";
-			if (this.securityType == string.Empty || this.securityType == null)
+			this.agent.oma.beamsEnabled = true;
+			this.agent.oma.securityTargets = 1;
+			if (this.agent.oma.securityType == 0)
 			{
-				this.NetworksecurityType = "Normal";
+				this.agent.oma.securityType = this.agent.oma.convertSecurityTypeToInt("Normal");
 			}
 		}
 		this.particlesOn = true;
@@ -147,7 +136,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public void DisableBeams()
 	{
-		this.NetworkbeamsEnabled = false;
+		this.agent.oma.beamsEnabled = false;
 		this.SwitchOff();
 	}
 
@@ -242,7 +231,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.agent.objectNetID, "SecurityBeamSpawnParticles");
 			}
-			if (!removingFirst)
+			if (!removingFirst && this.gc.serverPlayer)
 			{
 				this.agent.StartCoroutine(this.agent.WaitToStartAmbientAudio());
 			}
@@ -251,23 +240,24 @@ public class AgentSecurityBeams : NetworkBehaviour
 				GameObject gameObject = null;
 				if ((this.gc.serverPlayer && this.agent.doingMugging == -1) || (!this.gc.serverPlayer && !this.spottedSomeone))
 				{
-					if (this.securityType == "Normal")
+					string text = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
+					if (text == "Normal")
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam4", this.tr.position, this.tr.eulerAngles.z);
 					}
-					else if (this.securityType == "ID")
+					else if (text == "ID")
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam5", this.tr.position, this.tr.eulerAngles.z);
 					}
-					else if (this.securityType == "Weapons")
+					else if (text == "Weapons")
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam3", this.tr.position, this.tr.eulerAngles.z);
 					}
-					else if (this.securityType == "Laptop")
+					else if (text == "Laptop")
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam6", this.tr.position, this.tr.eulerAngles.z);
 					}
-					else if (this.securityType == "MayorTrigger")
+					else if (text == "MayorTrigger")
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam6", this.tr.position, this.tr.eulerAngles.z);
 					}
@@ -426,6 +416,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public void ParticleUpdate()
 	{
+		if (!this.gc.loadCompleteReally)
+		{
+			return;
+		}
 		if (!this.gc.serverPlayer && this.agent.mostRecentGoalCode != goalType.Follow)
 		{
 			this.agent.doingMugging = -1;
@@ -434,7 +428,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.particlesOn = true;
 		}
-		else if (!this.beamsEnabled || (this.agent.mostRecentGoalCode != goalType.Wander && this.agent.mostRecentGoalCode != goalType.WanderFar && this.agent.mostRecentGoalCode != goalType.Investigate && this.agent.mostRecentGoalCode != goalType.Follow && this.agent.mostRecentGoalCode != goalType.NoiseReact))
+		else if (!this.agent.oma.beamsEnabled || (this.agent.mostRecentGoalCode != goalType.Wander && this.agent.mostRecentGoalCode != goalType.WanderFar && this.agent.mostRecentGoalCode != goalType.Investigate && this.agent.mostRecentGoalCode != goalType.Follow && this.agent.mostRecentGoalCode != goalType.NoiseReact))
 		{
 			if (!this.particlesChanging && this.particlesOn)
 			{
@@ -464,16 +458,19 @@ public class AgentSecurityBeams : NetworkBehaviour
 				if (j == 0 || this.gc.splitScreen)
 				{
 					Agent agent = this.gc.playerAgentList[j];
-					Vector3 position = agent.agentCamera.tr.position;
-					if (agent.localPlayer && position.x > this.agent.curPosX - 20f && position.x < this.agent.curPosX + 20f && position.y > this.agent.curPosY - 16f && position.y < this.agent.curPosY + 16f)
+					if (agent.localPlayer)
 					{
-						flag = false;
-						break;
+						Vector3 position = agent.agentCamera.tr.position;
+						if (position.x > this.agent.curPosX - 20f && position.x < this.agent.curPosX + 20f && position.y > this.agent.curPosY - 16f && position.y < this.agent.curPosY + 16f)
+						{
+							flag = false;
+							break;
+						}
 					}
 				}
 			}
 		}
-		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag && this.agent.go.activeSelf)
+		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag && this.agent.go.activeSelf && !this.gc.cinematic)
 		{
 			if (this.rogueVisionOn && !this.agent.rogueVisionSeen)
 			{
@@ -510,52 +507,53 @@ public class AgentSecurityBeams : NetworkBehaviour
 		bool flag = false;
 		if (myAgent.brain.active && !myAgent.invisible && !myAgent.ghost && !myAgent.objectAgent && !myAgent.dead && (myAgent.prisoner <= 0 || myAgent.ownerID != 0) && !myAgent.underBox)
 		{
-			if (this.targets == "NonLocals")
+			if (this.agent.oma.securityTargets == 1)
 			{
 				if (myAgent.isPlayer != 0 && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
 				{
-					if (this.securityType == "Normal")
+					string text = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
+					if (text == "Normal")
 					{
 						if (myAgent.inventory.HasDrugsAndAlcohol())
 						{
 							flag = true;
 						}
 					}
-					else if (this.securityType == "ID")
+					else if (text == "ID")
 					{
 						if (!myAgent.upperCrusty && !myAgent.possessing)
 						{
 							flag = true;
 						}
 					}
-					else if (this.securityType == "Weapons")
+					else if (text == "Weapons")
 					{
 						if (myAgent.inventory.HasNonStandardWeapons())
 						{
 							flag = true;
 						}
 					}
-					else if (this.securityType == "Laptop")
+					else if (text == "Laptop")
 					{
 						if (myAgent.statusEffects.hasSpecialAbility("Laptop"))
 						{
 							flag = true;
 						}
 					}
-					else if (this.securityType == "MayorTrigger")
+					else if (text == "MayorTrigger")
 					{
 						flag = true;
 					}
 				}
 			}
-			else if (this.targets == "Locals")
+			else if (this.agent.oma.securityTargets == 2)
 			{
 				if (myAgent.isPlayer == 0 && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
 				{
 					flag = true;
 				}
 			}
-			else if (this.targets == "Everyone" && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
+			else if (this.agent.oma.securityTargets == 3 && (myAgent.copBotAccosting == -1 || myAgent.copBotAccosting == this.agent.agentID))
 			{
 				flag = true;
 			}
@@ -569,7 +567,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);
 			if (num < 7f && this.HasLOSObjectNormal(myAgent, num) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner)
 			{
-				if (this.securityType == "Normal" || this.securityType == "ID" || this.securityType == "Weapons")
+				string text2 = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
+				if (text2 == "Normal" || text2 == "ID" || text2 == "Weapons")
 				{
 					if (this.countdownToNoise <= 0f)
 					{
@@ -581,13 +580,13 @@ public class AgentSecurityBeams : NetworkBehaviour
 					relStatus relCode = this.agent.relationships.GetRelCode(myAgent);
 					if (relCode != relStatus.Hostile && relCode != relStatus.Aligned)
 					{
-						if (this.securityType == "Laptop")
+						if (text2 == "Laptop")
 						{
 							this.agent.SayDialogue("LaptopDetected", true);
 							this.agent.relationships.SetRel(myAgent, "Hateful");
 							this.agent.relationships.SetRelHate(myAgent, 5);
 						}
-						else if (this.securityType == "MayorTrigger")
+						else if (text2 == "MayorTrigger")
 						{
 							this.agent.SayDialogue("MayorTrigger", true);
 							this.agent.relationships.SetRel(myAgent, "Hateful");
@@ -618,7 +617,8 @@ public class AgentSecurityBeams : NetworkBehaviour
 
 	public void DroppedItem(InvItem item, Agent otherAgent)
 	{
-		if (this.securityType == "Normal" && (item.Categories.Contains("Drugs") || item.Categories.Contains("Alcohol")))
+		string text = this.agent.oma.convertIntToSecurityType(this.agent.oma.securityType);
+		if (text == "Normal" && (item.Categories.Contains("Drugs") || item.Categories.Contains("Alcohol")))
 		{
 			this.agent.relationships.SetRelHate(otherAgent, 5);
 			otherAgent.copBotAccosting = -1;
@@ -628,7 +628,7 @@ public class AgentSecurityBeams : NetworkBehaviour
 			this.agent.doingMugging = -1;
 			this.agent.SayDialogue("DroppedItemAccosting", true);
 		}
-		if (this.securityType == "Weapons" && item.Categories.Contains("NonStandardWeapons"))
+		if (text == "Weapons" && item.Categories.Contains("NonStandardWeapons"))
 		{
 			this.agent.relationships.SetRelHate(otherAgent, 5);
 			otherAgent.copBotAccosting = -1;
@@ -643,116 +643,5 @@ public class AgentSecurityBeams : NetworkBehaviour
 	private void Update()
 	{
 		this.ParticleUpdate();
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string Networktargets
-	{
-		get
-		{
-			return this.targets;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.targets, 1U);
-		}
-	}
-
-	public string NetworksecurityType
-	{
-		get
-		{
-			return this.securityType;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.securityType, 2U);
-		}
-	}
-
-	public bool NetworkbeamsEnabled
-	{
-		get
-		{
-			return this.beamsEnabled;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.beamsEnabled, 4U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		if (forceAll)
-		{
-			writer.Write(this.targets);
-			writer.Write(this.securityType);
-			writer.Write(this.beamsEnabled);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.targets);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.securityType);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.beamsEnabled);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		if (initialState)
-		{
-			this.targets = reader.ReadString();
-			this.securityType = reader.ReadString();
-			this.beamsEnabled = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
-		{
-			this.targets = reader.ReadString();
-		}
-		if ((num & 2) != 0)
-		{
-			this.securityType = reader.ReadString();
-		}
-		if ((num & 4) != 0)
-		{
-			this.beamsEnabled = reader.ReadBoolean();
-		}
 	}
 }

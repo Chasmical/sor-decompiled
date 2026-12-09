@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Well : ObjectReal
 {
@@ -11,11 +10,11 @@ public class Well : ObjectReal
 
 	public void SetVars()
 	{
-		base.Networkinteractable = true;
-		base.NetworkdamageThreshold = 30;
+		base.interactable = true;
+		base.damageThreshold = 30;
 		this.pickUppable = false;
 		this.customShadow = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.customShadow = true;
 		base.SetSDangerousToWalk(true);
 	}
@@ -114,7 +113,7 @@ public class Well : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -130,21 +129,5 @@ public class Well : ObjectReal
 		{
 			this.lastHitByAgent.statusEffects.AddStatusEffect("FeelingUnlucky");
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

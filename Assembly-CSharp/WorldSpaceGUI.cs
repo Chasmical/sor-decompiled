@@ -1376,7 +1376,7 @@ public class WorldSpaceGUI : MonoBehaviour
 		this.mainGUI.invInterface.transparentInventory = false;
 		interactingAgent.interactionHelper.interactionObject = gameObject;
 		gameObject.transform.parent.GetComponent<ObjectReal>().interactingAgent = interactingAgent;
-		gameObject.transform.parent.GetComponent<ObjectReal>().NetworksomeoneInteracting = true;
+		gameObject.transform.parent.GetComponent<ObjectReal>().someoneInteracting = true;
 		if (this.agent.controllerType != "Keyboard" && !this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
 			this.mainGUI.invInterface.tooltipWorldSpace.SetActive(true);

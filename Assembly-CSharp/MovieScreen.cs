@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class MovieScreen : ObjectReal
 {
@@ -27,20 +26,20 @@ public class MovieScreen : ObjectReal
 		this.shiftAmountEW = 0.4f;
 		this.shiftAmountN = 0.68f;
 		this.shiftAmountS = 0.12f;
-		base.Networkinteractable = false;
-		base.NetworknoLight = true;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkfireProof = true;
+		base.interactable = false;
+		base.noLight = true;
+		base.damageAccumulates = false;
+		base.fireProof = true;
 		this.noInterest = true;
 		this.attachedToWall = true;
-		base.NetworkcantMakeFollowersAttack = true;
+		base.cantMakeFollowersAttack = true;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
 		this.noWreckage = true;
 		this.objectCollider.enabled = false;
 		this.noInterest = true;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.hasUpdate = true;
 		this.hasLateUpdate = true;
 		this.animates = true;
@@ -115,14 +114,14 @@ public class MovieScreen : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.gc.audioHandler.StopSoundsOnDeath(this);
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (agent.startingChunk == this.startingChunk && agent.defaultGoalCode == goalType.Sit)
+				if (agent.startingChunk == base.startingChunk && agent.defaultGoalCode == goalType.Sit)
 				{
 					agent.SetDefaultGoal("WanderFar");
 				}
@@ -143,7 +142,7 @@ public class MovieScreen : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -199,38 +198,38 @@ public class MovieScreen : ObjectReal
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndN");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndN2");
 		}
-		base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-		base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+		base.startingBoxColliderOffset = this.objectCollider.offset;
+		base.startingBoxColliderSize = this.objectCollider.size;
 	}
 
 	public void SetMovieScreenSpriteClient()
 	{
-		if (this.startingObjectSprite == "MovieScreenEW")
+		if (base.startingObjectSprite == "MovieScreenEW")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEW");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEW2");
 		}
-		else if (this.startingObjectSprite == "MovieScreenNS")
+		else if (base.startingObjectSprite == "MovieScreenNS")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNS");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNS2");
 		}
-		else if (this.startingObjectSprite == "MovieScreenEWEndW")
+		else if (base.startingObjectSprite == "MovieScreenEWEndW")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEWEndW");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEWEndW2");
 		}
-		else if (this.startingObjectSprite == "MovieScreenEWEndE")
+		else if (base.startingObjectSprite == "MovieScreenEWEndE")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenEWEndE");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenEWEndE2");
 		}
-		else if (this.startingObjectSprite == "MovieScreenNSEndS")
+		else if (base.startingObjectSprite == "MovieScreenNSEndS")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndS");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndS2");
 		}
-		else if (this.startingObjectSprite == "MovieScreenNSEndN")
+		else if (base.startingObjectSprite == "MovieScreenNSEndN")
 		{
 			this.animateSpriteID = this.spr.GetSpriteIdByName("MovieScreenNSEndN");
 			this.animateSpriteID2 = this.spr.GetSpriteIdByName("MovieScreenNSEndN2");
@@ -249,7 +248,7 @@ public class MovieScreen : ObjectReal
 			MovieScreen.movieScreenAnimationCountedDown = true;
 			if (MovieScreen.movieScreenAnimationCountdown <= 0f)
 			{
-				if (this.animationFrame == 0 && this.functional)
+				if (this.animationFrame == 0 && base.functional)
 				{
 					this.animationFrame = 1;
 				}
@@ -291,21 +290,5 @@ public class MovieScreen : ObjectReal
 	{
 		base.ObjectLateUpdate();
 		MovieScreen.movieScreenAnimationCountedDown = false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

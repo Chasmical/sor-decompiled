@@ -8,129 +8,134 @@ using Unity;
 using UnityEngine;
 using UnityEngine.Networking;
 
-[NetworkSettings(channel = 0, sendInterval = 0.1f)]
-public class ObjectMult : NetworkBehaviour
+public class ObjectMult : ObjectMultPlayfield
 {
 	[SyncVar]
-	public bool hostPlayer;
+	public ulong intsPack;
+
+	[SyncVar]
+	public ulong intsPack5;
+
+	[SyncVar]
+	public uint boolsPack2;
+
+	[SyncVar]
+	public string objectName;
+
+	[SyncVar]
+	public string startingChunkRealDescription;
+
+	[SyncVar]
+	public Vector2 startingPosition;
+
+	[SyncVar]
+	public ulong intsPack2;
+
+	[SyncVar]
+	public ulong intsPack3;
+
+	[SyncVar]
+	public ulong intsPack4;
+
+	[SyncVar]
+	public ulong intsPack6;
+
+	[SyncVar]
+	public uint boolsPack;
 
 	[SyncVar]
 	public string equippedWeapon;
 
 	[SyncVar]
-	public string equippedArmor;
-
-	[SyncVar]
-	public string equippedArmorHead;
-
-	[SyncVar]
 	public NetworkInstanceId employerID;
-
-	public NetworkInstanceId previousEmployerID;
 
 	[SyncVar]
 	public NetworkInstanceId followingID;
 
-	public NetworkInstanceId previousFollowingID;
-
 	[SyncVar]
 	public NetworkInstanceId opponentID;
 
-	public NetworkInstanceId previousOpponentID;
+	[SyncVar]
+	public string randomSeedLetter;
 
 	[SyncVar]
-	public int ownerID;
+	public int randomSeedNum;
+
+	[SyncVar]
+	public string serverVersion;
+
+	[SyncVar]
+	public Vector2 multPos;
+
+	[SyncVar]
+	public string gameCode;
+
+	[SyncVar]
+	public string bigQuestTarget1;
+
+	[SyncVar]
+	public string bigQuestTarget2;
+
+	[SyncVar]
+	public string originalName;
+
+	[SyncVar]
+	public string playerUniqueID;
+
+	[SyncVar]
+	public string agentName;
+
+	[SyncVar]
+	public NetworkInstanceId assignedObjectRealID;
+
+	[SyncVar]
+	public int currentHealth;
+
+	[SyncVar]
+	public int clockTime;
+
+	[SyncVar]
+	public string bodyType;
+
+	[SyncVar]
+	public string realName;
+
+	[SyncVar]
+	public Vector2 finalDest;
+
+	public NetworkInstanceId previousEmployerID;
+
+	public NetworkInstanceId previousFollowingID;
+
+	public NetworkInstanceId previousOpponentID;
 
 	public int previousOwnerID;
 
-	[SyncVar]
-	public bool ghost;
-
 	public bool previousGhost;
-
-	[SyncVar]
-	public bool frozen;
 
 	public bool previousFrozen;
 
-	[SyncVar]
-	public bool burnt;
-
 	public bool previousBurnt;
-
-	[SyncVar]
-	public bool shrunk;
 
 	public bool previousShrunk;
 
-	[SyncVar]
-	public string job;
-
-	public string previousJob;
-
-	[SyncVar]
-	public int prisoner;
+	public jobType previousJob;
 
 	public int previousPrisoner;
 
-	[SyncVar]
-	public string skinColor;
-
-	[SyncVar]
-	public string hairColor;
-
-	[SyncVar]
-	public string hairType;
-
-	[SyncVar]
-	public string facialHairType = "None";
-
-	[SyncVar]
-	public string questStatus1;
-
 	public string previousQuestStatus1;
-
-	[SyncVar]
-	public string questStatus2;
 
 	public string previousQuestStatus2;
 
-	[SyncVar]
-	public string questStatus3;
-
 	public string previousQuestStatus3;
-
-	[SyncVar]
-	public string questStatus4;
 
 	public string previousQuestStatus4;
 
-	[SyncVar]
-	public bool hasKey;
+	public bool previousDiminutive;
 
-	[SyncVar]
-	public bool hasSafeCombination;
+	public bool previousShirtless;
 
-	[SyncVar]
-	public bool hasQuestItem;
-
-	[SyncVar]
-	public bool hasAttacked;
-
-	[SyncVar]
-	public bool rescuingForQuest;
-
-	[SyncVar]
-	public int modProtectsProperty;
-
-	[SyncVar]
-	public bool mustBeGuilty;
-
-	[SyncVar]
-	public bool mustBeInnocent;
-
-	[SyncVar]
-	public bool rioter;
+	public bool previousPantsless;
 
 	public bool previousKnockedOut;
 
@@ -157,24 +162,6 @@ public class ObjectMult : NetworkBehaviour
 	public bool previousHidden;
 
 	public bool retrievedLoadLevelStuff;
-
-	private GameController gc;
-
-	private GameResources gr;
-
-	private PlayfieldObject playfieldObject;
-
-	private Agent agent;
-
-	private ObjectReal objectReal;
-
-	private Item item;
-
-	private ObjectMultExtra objectMultExtra;
-
-	private ObjectMultPlayfield objectMultPlayfield;
-
-	private ObjectMultExtraVars objectMultExtraVars;
 
 	public bool gotReadyForObjects;
 
@@ -415,6 +402,8 @@ public class ObjectMult : NetworkBehaviour
 	private static int kCmdCmdObjectActionExtraObjectID;
 
 	private static int kRpcRpcObjectActionExtraObjectID;
+
+	private static int kRpcRpcObjectActionExtraObjectIDAndFloat;
 
 	private static int kCmdCmdSpecialAbility;
 
@@ -920,53 +909,53 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kCmdCmdSetMayorTurnover;
 
-	public void RevertAllVars()
+	public new void RevertAllVars()
 	{
-		this.NetworkhostPlayer = false;
-		this.NetworkequippedWeapon = string.Empty;
-		this.NetworkequippedArmor = string.Empty;
-		this.NetworkequippedArmorHead = string.Empty;
-		this.NetworkemployerID = NetworkInstanceId.Invalid;
-		this.previousEmployerID = NetworkInstanceId.Invalid;
-		this.NetworkfollowingID = NetworkInstanceId.Invalid;
-		this.previousFollowingID = NetworkInstanceId.Invalid;
-		this.NetworkopponentID = NetworkInstanceId.Invalid;
-		this.previousOpponentID = NetworkInstanceId.Invalid;
-		this.NetworkownerID = 0;
-		this.previousOwnerID = 0;
-		this.Networkghost = false;
-		this.previousGhost = false;
-		this.Networkfrozen = false;
-		this.previousFrozen = false;
-		this.Networkburnt = false;
-		this.previousBurnt = false;
-		this.Networkshrunk = false;
-		this.previousShrunk = false;
-		this.Networkjob = string.Empty;
-		this.previousJob = string.Empty;
-		this.Networkprisoner = 0;
-		this.previousPrisoner = 0;
-		this.NetworkskinColor = string.Empty;
-		this.NetworkhairColor = string.Empty;
-		this.NetworkhairType = string.Empty;
-		this.NetworkfacialHairType = "None";
-		this.NetworkquestStatus1 = string.Empty;
-		this.previousQuestStatus1 = string.Empty;
-		this.NetworkquestStatus2 = string.Empty;
-		this.previousQuestStatus2 = string.Empty;
-		this.NetworkquestStatus3 = string.Empty;
-		this.previousQuestStatus3 = string.Empty;
-		this.NetworkquestStatus4 = string.Empty;
-		this.previousQuestStatus4 = string.Empty;
-		this.NetworkhasKey = false;
-		this.NetworkhasSafeCombination = false;
-		this.NetworkhasQuestItem = false;
-		this.NetworkhasAttacked = false;
-		this.NetworkrescuingForQuest = false;
-		this.NetworkmodProtectsProperty = 0;
-		this.NetworkmustBeGuilty = false;
-		this.NetworkmustBeInnocent = false;
-		this.Networkrioter = false;
+		this.oma.hostPlayer = false;
+		this.oma.NetworkequippedWeapon = string.Empty;
+		this.oma.equippedArmor = 0;
+		this.oma.equippedArmorHead = 0;
+		this.oma.NetworkemployerID = NetworkInstanceId.Invalid;
+		this.oma.previousEmployerID = NetworkInstanceId.Invalid;
+		this.oma.NetworkfollowingID = NetworkInstanceId.Invalid;
+		this.oma.previousFollowingID = NetworkInstanceId.Invalid;
+		this.oma.NetworkopponentID = NetworkInstanceId.Invalid;
+		this.oma.previousOpponentID = NetworkInstanceId.Invalid;
+		this.oma.ownerID = 0;
+		this.oma.previousOwnerID = 0;
+		this.oma.ghost = false;
+		this.oma.previousGhost = false;
+		this.oma.frozen = false;
+		this.oma.previousFrozen = false;
+		this.oma.burnt = false;
+		this.oma.previousBurnt = false;
+		this.oma.shrunk = false;
+		this.oma.previousShrunk = false;
+		this.oma.job = 0;
+		this.oma.previousJob = jobType.None;
+		this.oma.prisoner = 0;
+		this.oma.previousPrisoner = 0;
+		this.oma.skinColor = 0;
+		this.oma.hairColor = 0;
+		this.oma.hairType = 0;
+		this.oma.facialHairType = 0;
+		this.oma.questStatus1 = 0;
+		this.oma.previousQuestStatus1 = string.Empty;
+		this.oma.questStatus2 = 0;
+		this.oma.previousQuestStatus2 = string.Empty;
+		this.oma.questStatus3 = 0;
+		this.oma.previousQuestStatus3 = string.Empty;
+		this.oma.questStatus4 = 0;
+		this.oma.previousQuestStatus4 = string.Empty;
+		this.oma.hasKey = false;
+		this.oma.hasSafeCombination = false;
+		this.oma.hasQuestItem = false;
+		this.oma.hasAttacked = false;
+		this.oma.rescuingForQuest = false;
+		this.oma.modProtectsProperty = 0;
+		this.oma.mustBeGuilty = false;
+		this.oma.mustBeInnocent = false;
+		this.oma.rioter = false;
 		this.previousKnockedOut = false;
 		this.previousArrested = false;
 		this.previousChargingSpecialLunge = false;
@@ -992,20 +981,6 @@ public class ObjectMult : NetworkBehaviour
 		this.didSetRelPlayer2 = false;
 		this.didSetRelPlayer3 = false;
 		this.didSetRelPlayer4 = false;
-	}
-
-	private void Awake()
-	{
-		this.gc = GameController.gameController;
-		this.gr = this.gc.gameResources;
-		this.playfieldObject = base.GetComponent<PlayfieldObject>();
-		this.agent = base.GetComponent<Agent>();
-		this.objectReal = base.GetComponent<ObjectReal>();
-		this.item = base.GetComponent<Item>();
-		this.objectMultExtra = base.GetComponent<ObjectMultExtra>();
-		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
-		this.objectMultExtraVars = base.GetComponent<ObjectMultExtraVars>();
-		this.NetworkfacialHairType = "None";
 	}
 
 	public NetworkInstanceId IsFromClient()
@@ -1055,11 +1030,11 @@ public class ObjectMult : NetworkBehaviour
 			if (!this.gc.serverPlayer && this.agent.localPlayer)
 			{
 				this.agent.previousPlayerDir = this.agent.playerDir;
-				this.CallCmdProvideRotationToServer(this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir));
+				this.CallCmdProvideRotationToServer((int)this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir));
 			}
 			else if (this.gc.serverPlayer && (this.agent.localPlayer || (this.agent.isPlayer == 0 && this.agent.brainUpdate.collidersEnabled)))
 			{
-				this.agent.NetworksyncAngle = this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir);
+				this.agent.syncAngle = (int)this.agent.movement.FindByteFromPlayerDir(this.agent.playerDir);
 				this.agent.previousPlayerDir = this.agent.playerDir;
 			}
 		}
@@ -1071,15 +1046,15 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	private void CmdProvideRotationToServer(byte myRotation)
+	private void CmdProvideRotationToServer(int myRotation)
 	{
-		this.agent.NetworksyncAngle = myRotation;
+		this.agent.syncAngle = myRotation;
 	}
 
 	[Command]
-	private void CmdProvideInfluenceAngleToServer(byte myInfluence)
+	private void CmdProvideInfluenceAngleToServer(int myInfluence)
 	{
-		this.agent.NetworkinfluenceAngle = myInfluence;
+		this.agent.influenceAngle = myInfluence;
 	}
 
 	public void MultAttackMelee(PlayfieldObject aimObject, bool specialAbility)
@@ -2046,13 +2021,13 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdGoUnderwater()
 	{
-		this.agent.NetworkunderWater = true;
+		this.agent.underWater = true;
 	}
 
 	[Command]
 	public void CmdLandOnLand()
 	{
-		this.agent.NetworkunderWater = false;
+		this.agent.underWater = false;
 	}
 
 	[Command]
@@ -2129,7 +2104,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
 			Debug.Log("CmdInteractFar - " + component);
-			component.NetworksomeoneInteracting = true;
+			component.someoneInteracting = true;
 		}
 		else
 		{
@@ -2709,13 +2684,13 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdStartOperating()
 	{
-		this.agent.NetworkisOperating = true;
+		this.agent.isOperating = true;
 	}
 
 	[Command]
 	public void CmdStopOperating()
 	{
-		this.agent.NetworkisOperating = false;
+		this.agent.isOperating = false;
 	}
 
 	public void ObjectAction(NetworkInstanceId objectID, string myAction)
@@ -2738,13 +2713,22 @@ public class ObjectMult : NetworkBehaviour
 		this.ObjectAction(objectID, myAction, string.Empty, -999f, extraObjectID);
 	}
 
+	public void ObjectAction(NetworkInstanceId objectID, string myAction, float extraFloat, NetworkInstanceId extraObjectID)
+	{
+		this.ObjectAction(objectID, myAction, string.Empty, extraFloat, extraObjectID);
+	}
+
 	public void ObjectAction(NetworkInstanceId objectID, string myAction, string extraString, float extraFloat, NetworkInstanceId extraObjectID)
 	{
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
 			{
-				if (extraFloat != -999f)
+				if (extraObjectID != NetworkInstanceId.Invalid && extraFloat != -999f)
+				{
+					this.CallRpcObjectActionExtraObjectIDAndFloat(objectID, myAction, extraObjectID, extraFloat);
+				}
+				else if (extraFloat != -999f)
 				{
 					this.CallRpcObjectActionExtraFloat(objectID, myAction, extraFloat);
 				}
@@ -2893,6 +2877,26 @@ public class ObjectMult : NetworkBehaviour
 					PlayfieldObject component2 = gameObject2.GetComponent<PlayfieldObject>();
 					Debug.Log(string.Concat(new object[] { "RpcObjectActionExtraFloat - ", component2, " - ", myAction, " - ", extraObjectID }));
 					component.ObjectAction(myAction, string.Empty, -999f, this.agent, component2);
+				}
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcObjectActionExtraObjectIDAndFloat(NetworkInstanceId objectID, string myAction, NetworkInstanceId extraObjectID, float extraFloat)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(objectID);
+			if (gameObject != null)
+			{
+				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+				GameObject gameObject2 = ClientScene.FindLocalObject(extraObjectID);
+				if (gameObject2 != null)
+				{
+					PlayfieldObject component2 = gameObject2.GetComponent<PlayfieldObject>();
+					Debug.Log(string.Concat(new object[] { "RpcObjectActionExtraFloat - ", component2, " - ", myAction, " - ", extraObjectID }));
+					component.ObjectAction(myAction, string.Empty, extraFloat, this.agent, component2);
 				}
 			}
 		}
@@ -5153,7 +5157,7 @@ public class ObjectMult : NetworkBehaviour
 					text = "ZombieSpit";
 				}
 			}
-			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
+			if (!this.gc.serverPlayer && this.agent.objectMultAgent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
 			{
 				Debug.Log(string.Concat(new object[] { "CmdChangeHealth ", healthNum, " - ", finalHealthNum }));
 				this.CallCmdChangeHealth((int)healthNum, text, (int)finalHealthNum, b);
@@ -5321,8 +5325,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else
 			{
-				ObjectReal objectReal = component;
-				objectReal.NetworkdamageTotal = objectReal.damageTotal + (float)damageVal;
+				component.damageTotal += (float)damageVal;
 				component.DamagedObject(this.agent, component.damageTotal);
 			}
 		}
@@ -5354,8 +5357,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else
 			{
-				ObjectReal objectReal = component2;
-				objectReal.NetworkdamageTotal = objectReal.damageTotal + (float)damageVal;
+				component2.damageTotal += (float)damageVal;
 				component2.DamagedObject(this.agent, component2.damageTotal);
 				this.CallRpcDamageSimpleObject(objectPos, damageVal);
 				this.gc.OwnCheck(this.agent, gameObject, "Normal", 1);
@@ -5391,8 +5393,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				else
 				{
-					ObjectReal objectReal = component2;
-					objectReal.NetworkdamageTotal = objectReal.damageTotal + (float)damageVal;
+					component2.damageTotal += (float)damageVal;
 					component2.DamagedObject(this.agent, component2.damageTotal);
 				}
 			}
@@ -5523,7 +5524,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				networkInstanceId = causingAgent.objectNetID;
 			}
-			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
+			if (!this.gc.serverPlayer && this.agent.objectMultAgent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
 			{
 				this.agent.objectMult.CallCmdAddStatusEffect(statusEffectName, networkInstanceId, showText, dontPrevent, specificTime);
 				Debug.Log("CmdAddStatusEffect: " + statusEffectName);
@@ -5633,7 +5634,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (this.gc.multiplayerMode && !this.agent.isDummy)
 		{
-			if (!this.gc.serverPlayer && this.agent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
+			if (!this.gc.serverPlayer && this.agent.objectMultAgent.isLocalPlayer && cameFromClient != NetworkInstanceId.Invalid)
 			{
 				this.agent.objectMult.CallCmdRemoveStatusEffect(statusEffectName, showText);
 			}
@@ -5676,15 +5677,15 @@ public class ObjectMult : NetworkBehaviour
 	[Command]
 	public void CmdBecomeSuperSpecial()
 	{
-		this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
+		this.agent.oma.superSpecialAbility = true;
 		if (this.agent.agentName == "Cop")
 		{
-			this.agent.NetworkagentName = "Cop2";
+			this.agent.agentName = "Cop2";
 			this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
 		}
 		else if (this.agent.agentName == "Hobo")
 		{
-			this.agent.NetworkagentName = "UpperCruster";
+			this.agent.agentName = "UpperCruster";
 		}
 		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = this.agent.agentName;
 		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = true;
@@ -5941,7 +5942,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcDisappearWarZoneSpecial()
+	public new void RpcDisappearWarZoneSpecial()
 	{
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
@@ -6003,7 +6004,7 @@ public class ObjectMult : NetworkBehaviour
 				this.agent.lightReal.tr.localPosition = new Vector3(0f, -0.2f, 0f);
 			}
 			this.agent.Say(string.Empty, true);
-			this.agent.Networkdead = true;
+			this.agent.dead = true;
 			this.agent.justDied = true;
 			this.agent.justDied2 = true;
 			base.StartCoroutine(this.agent.statusEffects.JustDiedChange());
@@ -6066,7 +6067,7 @@ public class ObjectMult : NetworkBehaviour
 		if (this.agent.knockedOut)
 		{
 		}
-		this.agent.NetworkknockedOut = false;
+		this.agent.knockedOut = false;
 		this.agent.sleepKnockedOut = false;
 		this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 		this.agent.agentHitboxScript.eyesWBGO.SetActive(true);
@@ -6085,15 +6086,15 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
 		{
-			this.agent.Networkdead = false;
+			this.agent.dead = false;
 			this.agent.bodyVanished = false;
 			this.agent.bulletsCanPass = true;
 			this.agent.meleeCanPass = true;
-			this.agent.NetworkknockedOut = false;
+			this.agent.knockedOut = false;
 			this.agent.gun.enabled = true;
 			this.agent.melee.enabled = true;
 			this.agent.SetOverHole(false);
-			this.agent.NetworkfellInHole = false;
+			this.agent.fellInHole = false;
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
@@ -6116,7 +6117,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-			this.agent.Networkdisappeared = false;
+			this.agent.disappeared = false;
 			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
 			{
@@ -6261,7 +6262,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0))
 		{
-			this.agent.Networkdead = false;
+			this.agent.dead = false;
 			this.agent.bodyVanished = false;
 			this.agent.resurrect = false;
 			this.agent.knockedOutTime = 0f;
@@ -6278,7 +6279,7 @@ public class ObjectMult : NetworkBehaviour
 			if (this.agent.fellInHole)
 			{
 				this.agent.SetOverHole(false);
-				this.agent.NetworkfellInHole = false;
+				this.agent.fellInHole = false;
 				this.agent.agentHitboxScript.PlayWholeBodyAnim("Dead");
 				this.agent.wholeBody.transform.Find("WholeBodyContainer").transform.localScale = Vector3.one;
 				if (flag)
@@ -6330,7 +6331,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.sprTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
-			this.agent.Networkdisappeared = false;
+			this.agent.disappeared = false;
 			this.agent.agentSpriteTransform.gameObject.SetActive(true);
 			if (this.agent.RogueVisionCheck())
 			{
@@ -6358,7 +6359,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 			}
-			this.agent.NetworkknockedOut = false;
+			this.agent.knockedOut = false;
 			this.gc.tileInfo.DirtyWalls();
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
@@ -7520,7 +7521,7 @@ public class ObjectMult : NetworkBehaviour
 		});
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "ChatMessage");
 		this.gc.chatLog.AddChatlogText(text, flag);
-		if (!this.gc.ending.enabled && !this.agent.objectMultExtra.notReadyToEnterLevel)
+		if (!this.gc.ending.enabled && !this.agent.oma.notReadyToEnterLevel)
 		{
 			this.agent.Say(myMessage);
 		}
@@ -9890,7 +9891,7 @@ public class ObjectMult : NetworkBehaviour
 				if (gameObject != null)
 				{
 					Agent component = gameObject.GetComponent<Agent>();
-					component.objectMultExtraVars.NetworkassassinTargetExtra = true;
+					component.oma.assassinTargetExtra = true;
 					if (!this.gc.quests.bigQuestObjectList.Contains(component))
 					{
 						this.gc.quests.bigQuestObjectList.Add(component);
@@ -10196,7 +10197,7 @@ public class ObjectMult : NetworkBehaviour
 			bool flag = true;
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				if (this.gc.playerAgentList[i].objectMultExtra.notReadyToEnterLevel)
+				if (this.gc.playerAgentList[i].oma.notReadyToEnterLevel)
 				{
 				}
 			}
@@ -10281,7 +10282,7 @@ public class ObjectMult : NetworkBehaviour
 		this.gc.minimapBig.SetPlayerMarkerInactive(this.agent.playerColor);
 		if (this.gc.serverPlayer)
 		{
-			this.agent.objectMultExtra.NetworkfinishedLevel = true;
+			this.agent.oma.finishedLevel = true;
 			this.agent.objectMult.SendChatAnnouncement("FinishedLevel", string.Empty, string.Empty);
 		}
 		if (!this.gc.serverPlayer)
@@ -10294,7 +10295,7 @@ public class ObjectMult : NetworkBehaviour
 	[ClientRpc]
 	public void RpcFinishLevelAll()
 	{
-		if (this.gc.mainGUI.doingInitialCharacterSelect || this.gc.playerAgent.objectMultExtra.notReadyToEnterLevel)
+		if (this.gc.mainGUI.doingInitialCharacterSelect || this.gc.playerAgent.oma.notReadyToEnterLevel)
 		{
 			this.LevelEndTimeout(true);
 			this.gc.playerAgent.objectMult.waitingForClientCharacterSelection = true;
@@ -10387,7 +10388,7 @@ public class ObjectMult : NetworkBehaviour
 			bool fiveMoreSeconds = false;
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
-				if (this.gc.playerAgentList[i].objectMultExtra.notReadyToEnterLevel)
+				if (this.gc.playerAgentList[i].oma.notReadyToEnterLevel)
 				{
 					if (fullTime)
 					{
@@ -10413,7 +10414,7 @@ public class ObjectMult : NetworkBehaviour
 				}
 				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 				{
-					if (this.gc.playerAgentList[j].objectMultExtra.notReadyToEnterLevel && this.gc.playerAgentList[j].playerColor != 0)
+					if (this.gc.playerAgentList[j].oma.notReadyToEnterLevel && this.gc.playerAgentList[j].playerColor != 0)
 					{
 						this.gc.networkManagerExtra.networkConnectionList[this.gc.playerAgentList[j].playerColor - 1].Disconnect();
 					}
@@ -10428,7 +10429,7 @@ public class ObjectMult : NetworkBehaviour
 				yield return new WaitForSeconds(1f);
 				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
-					if (this.gc.playerAgentList[k].objectMultExtra.notReadyToEnterLevel && this.gc.playerAgentList[k].playerColor != 0)
+					if (this.gc.playerAgentList[k].oma.notReadyToEnterLevel && this.gc.playerAgentList[k].playerColor != 0)
 					{
 						this.gc.networkManagerExtra.networkConnectionList[this.gc.playerAgentList[k].playerColor - 1].Disconnect();
 					}
@@ -10672,15 +10673,15 @@ public class ObjectMult : NetworkBehaviour
 		this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 		this.agent.agentHitboxScript.hairType = this.agent.customCharacterData.hairType;
 		this.agent.agentHitboxScript.facialHairType = this.agent.customCharacterData.facialHair;
-		this.NetworkskinColor = skinColorName;
-		this.NetworkhairType = myHairType;
-		this.NetworkhairColor = hairColorName;
-		this.NetworkfacialHairType = facialHair;
-		this.objectMultExtra.NetworkbodyColor = bodyColorName;
-		this.objectMultExtra.NetworkbodyType = bodyType;
-		this.objectMultExtra.NetworklegsColor = legsColorName;
-		this.objectMultExtra.NetworkeyesType = eyesType;
-		this.objectMultExtra.NetworkeyesColor = eyesColorName;
+		this.oma.skinColor = this.oma.convertColorToInt(skinColorName);
+		this.oma.hairType = this.oma.convertHairTypeToInt(myHairType);
+		this.oma.hairColor = this.oma.convertColorToInt(hairColorName);
+		this.oma.facialHairType = this.agent.oma.convertFacialHairTypeToInt(facialHair);
+		this.oma.bodyColor = this.oma.convertColorToInt(bodyColorName);
+		this.oma.NetworkbodyType = bodyType;
+		this.oma.legsColor = this.oma.convertColorToInt(legsColorName);
+		this.oma.eyesType = this.oma.convertEyesTypeToInt(eyesType);
+		this.oma.eyesColor = this.oma.convertColorToInt(eyesColorName);
 		this.agent.inventory.AddStartingHeadPiece(startingHeadPiece);
 		this.agent.agentHitboxScript.SetUsesNewHead();
 		base.StartCoroutine(this.AddTraitsLate(traitArray));
@@ -10936,7 +10937,7 @@ public class ObjectMult : NetworkBehaviour
 		this.agent.SetBrainActive(true);
 		this.agent.AgentOnCamera();
 		this.agent.AgentLateUpdate();
-		this.agent.objectMultExtra.NetworknotReadyToEnterLevel = false;
+		this.agent.oma.notReadyToEnterLevel = false;
 		this.agent.readyToEnterLevel = true;
 		this.agent.agentHitboxScript.SetCantShowHairUnderHeadPiece();
 		this.agent.agentHitboxScript.MustRefresh();
@@ -10983,7 +10984,7 @@ public class ObjectMult : NetworkBehaviour
 		{
 			if (this.gc.playerAgentList[i].playerColor == myPlayerColor)
 			{
-				this.agent.networkVisibilityPlayer.agent = this.gc.playerAgentList[i];
+				this.agent.objectMultAgent.netAgent = this.gc.playerAgentList[i];
 				Debug.Log("SWITCH: " + this.gc.playerAgentList[i]);
 			}
 		}
@@ -11440,14 +11441,14 @@ public class ObjectMult : NetworkBehaviour
 			this.chargingSpecialCharge = setting;
 			break;
 		case 2:
-			this.agent.Networktripped = setting;
+			this.agent.tripped = setting;
 			if (!this.agent.tripped && this.agent.localPlayer)
 			{
 				this.gc.playerControl.SetCantPressGameplayButtons("Trip", 0, this.agent.isPlayer - 1);
 			}
 			break;
 		case 3:
-			this.agent.NetworkfellInHole = setting;
+			this.agent.fellInHole = setting;
 			if (!this.agent.fellInHole)
 			{
 				if (this.agent.isPlayer > 0 && this.agent.playerIdentifier != null)
@@ -11462,7 +11463,7 @@ public class ObjectMult : NetworkBehaviour
 			}
 			break;
 		case 4:
-			this.agent.NetworkknockedOut = setting;
+			this.agent.knockedOut = setting;
 			break;
 		}
 	}
@@ -11499,41 +11500,40 @@ public class ObjectMult : NetworkBehaviour
 
 	public void SetString(byte stringType, string setting)
 	{
-		Debug.Log(string.Concat(new object[] { "RpcSetString: ", stringType, " - ", setting }));
 		switch (stringType)
 		{
 		case 0:
-			this.NetworkskinColor = setting;
-			this.agent.agentHitboxScript.skinColorName = this.skinColor;
+			this.oma.skinColor = this.oma.convertColorToInt(setting);
+			this.agent.agentHitboxScript.skinColorName = this.oma.convertIntToColor(this.oma.skinColor);
 			if (this.agent.agentName == "Custom")
 			{
-				this.agent.customCharacterData.skinColorName = this.skinColor;
+				this.agent.customCharacterData.skinColorName = this.oma.convertIntToColor(this.oma.skinColor);
 			}
-			this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
+			this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.skinColor), "Skin");
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 1:
-			this.NetworkhairColor = setting;
-			this.agent.agentHitboxScript.hairColorName = this.hairColor;
+			this.oma.hairColor = this.oma.convertColorToInt(setting);
+			this.agent.agentHitboxScript.hairColorName = this.agent.oma.convertIntToColor(this.oma.hairColor);
 			if (this.agent.agentName == "Custom")
 			{
-				this.agent.customCharacterData.hairColorName = this.hairColor;
+				this.agent.customCharacterData.hairColorName = this.agent.oma.convertIntToColor(this.oma.hairColor);
 			}
-			this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
-			this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
+			this.agent.agentHitboxScript.facialHairColorName = this.agent.oma.convertIntToColor(this.oma.hairColor);
+			this.agent.agentHitboxScript.GetColorFromString(this.agent.oma.convertIntToColor(this.oma.hairColor), "Hair");
 			this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 2:
-			this.NetworkhairType = setting;
-			this.agent.agentHitboxScript.hairType = this.hairType;
+			this.oma.hairType = this.oma.convertHairTypeToInt(setting);
+			this.agent.agentHitboxScript.hairType = this.oma.convertIntToHairType(this.oma.hairType);
 			if (this.agent.agentName == "Custom")
 			{
-				this.agent.customCharacterData.hairType = this.hairType;
+				this.agent.customCharacterData.hairType = this.oma.convertIntToHairType(this.oma.hairType);
 			}
 			this.agent.agentHitboxScript.SetUsesNewHead();
 			this.agent.agentHitboxScript.MustRefresh();
@@ -11542,16 +11542,16 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 3:
-			this.NetworkfacialHairType = setting;
-			this.agent.agentHitboxScript.facialHairType = this.facialHairType;
+			this.oma.facialHairType = this.oma.convertFacialHairTypeToInt(setting);
+			this.agent.agentHitboxScript.facialHairType = this.oma.convertIntToFacialHairType(this.oma.facialHairType);
 			if (this.agent.agentName == "Custom")
 			{
-				this.agent.customCharacterData.facialHair = this.facialHairType;
+				this.agent.customCharacterData.facialHair = this.oma.convertIntToFacialHairType(this.oma.facialHairType);
 			}
 			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
-			if (this.facialHairType == "None")
+			if (this.oma.facialHairType == this.oma.convertFacialHairTypeToInt("None"))
 			{
 				this.agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
 			}
@@ -11561,57 +11561,57 @@ public class ObjectMult : NetworkBehaviour
 			}
 			break;
 		case 4:
-			this.objectMultExtra.NetworkbodyColor = setting;
-			this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
-			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
+			this.oma.bodyColor = this.oma.convertColorToInt(setting);
+			this.agent.customCharacterData.bodyColorName = this.oma.convertIntToColor(this.oma.bodyColor);
+			this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.bodyColor), "Body");
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 5:
-			this.objectMultExtra.NetworkbodyType = setting;
-			this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
+			this.oma.NetworkbodyType = setting;
+			this.agent.customCharacterData.bodyType = this.oma.bodyType;
 			this.agent.agentHitboxScript.SetupBodyStrings();
 			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 6:
-			this.objectMultExtra.NetworklegsColor = setting;
-			this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
-			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
+			this.oma.legsColor = this.oma.convertColorToInt(setting);
+			this.agent.customCharacterData.legsColorName = this.oma.convertIntToColor(this.oma.legsColor);
+			this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.legsColor), "Legs");
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 7:
-			this.objectMultExtra.NetworkeyesType = setting;
-			this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
+			this.oma.eyesType = this.oma.convertEyesTypeToInt(setting);
+			this.agent.customCharacterData.eyesType = this.oma.convertIntToEyesType(this.oma.eyesType);
 			this.agent.agentHitboxScript.SetupBodyStrings();
 			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 8:
-			this.objectMultExtra.NetworkeyesColor = setting;
-			this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
-			this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
+			this.oma.eyesColor = this.oma.convertColorToInt(setting);
+			this.agent.customCharacterData.eyesColorName = this.oma.convertIntToColor(this.oma.eyesColor);
+			this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.eyesColor), "Eyes");
 			this.agent.objectSprite.agentColorDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 9:
-			this.agent.objectMultExtra.NetworkstartingHeadPiece = setting;
-			this.agent.customCharacterData.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
-			this.agent.inventory.AddStartingHeadPiece(this.objectMultExtra.startingHeadPiece);
+			this.agent.oma.startingHeadPiece = this.agent.oma.convertArmorHeadToInt(setting);
+			this.agent.customCharacterData.startingHeadPiece = this.oma.convertIntToArmorHead(this.oma.startingHeadPiece);
+			this.agent.inventory.AddStartingHeadPiece(this.oma.convertIntToArmorHead(this.oma.startingHeadPiece));
 			this.agent.objectSprite.spriteRendererDirty = true;
 			this.agent.agentHitboxScript.MustRefresh();
 			this.agent.agentHitboxScript.UpdateAnim();
 			break;
 		case 10:
-			this.objectMultExtra.NetworkrealName = setting;
-			this.agent.customCharacterData.characterName = this.objectMultExtra.realName;
-			this.agent.agentRealName = this.objectMultExtra.realName;
+			this.oma.NetworkrealName = setting;
+			this.agent.customCharacterData.characterName = this.oma.realName;
+			this.agent.agentRealName = this.oma.realName;
 			if (this.agent.isPlayer == 0 && !this.agent.isDummy)
 			{
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -11900,17 +11900,17 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (myPlayerNum == 2)
 		{
-			this.objectMultExtra.NetworkrelPlayer2 = myRel;
+			this.oma.relPlayer2 = myRel;
 			this.didSetRelPlayer2 = true;
 		}
 		if (myPlayerNum == 3)
 		{
-			this.objectMultExtra.NetworkrelPlayer3 = myRel;
+			this.oma.relPlayer3 = myRel;
 			this.didSetRelPlayer3 = true;
 		}
 		if (myPlayerNum == 4)
 		{
-			this.objectMultExtra.NetworkrelPlayer4 = myRel;
+			this.oma.relPlayer4 = myRel;
 			this.didSetRelPlayer4 = true;
 		}
 	}
@@ -11989,142 +11989,160 @@ public class ObjectMult : NetworkBehaviour
 						this.agent.agentHitboxScript.wholeBodyMode = 0;
 						this.agent.agentHitboxScript.SetWBSprites();
 					}
-					if (this.agent.agentHitboxScript.skinColorName != this.skinColor)
+					if (this.agent.agentHitboxScript.skinColorName != this.oma.convertIntToColor(this.oma.skinColor))
 					{
-						this.NetworkskinColor = this.agent.agentHitboxScript.skinColorName;
+						this.oma.skinColor = this.oma.convertColorToInt(this.agent.agentHitboxScript.skinColorName);
 						if (!this.gc.serverPlayer)
 						{
-							this.CallCmdSetString(0, this.skinColor);
+							this.CallCmdSetString(0, this.oma.convertIntToColor(this.oma.skinColor));
 						}
 					}
-					if (this.agent.agentHitboxScript.hairColorName != this.hairColor)
+					if (this.agent.agentHitboxScript.hairColorName != this.agent.oma.convertIntToColor(this.oma.hairColor))
 					{
-						this.NetworkhairColor = this.agent.agentHitboxScript.hairColorName;
+						this.oma.hairColor = this.agent.oma.convertColorToInt(this.agent.agentHitboxScript.hairColorName);
 						if (!this.gc.serverPlayer)
 						{
-							this.CallCmdSetString(1, this.hairColor);
+							this.CallCmdSetString(1, this.agent.oma.convertIntToColor(this.oma.hairColor));
 						}
 					}
-					if (this.agent.agentHitboxScript.hairType != this.hairType)
+					if (this.agent.agentHitboxScript.hairType != this.oma.convertIntToHairType(this.oma.hairType))
 					{
-						this.NetworkhairType = this.agent.agentHitboxScript.hairType;
+						this.oma.hairType = this.oma.convertHairTypeToInt(this.agent.agentHitboxScript.hairType);
 						if (!this.gc.serverPlayer)
 						{
-							this.CallCmdSetString(2, this.hairType);
+							this.CallCmdSetString(2, this.oma.convertIntToHairType(this.oma.hairType));
 						}
 					}
-					if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
+					if (this.agent.agentHitboxScript.facialHairType != this.oma.convertIntToFacialHairType(this.oma.facialHairType))
 					{
-						this.NetworkfacialHairType = this.agent.agentHitboxScript.facialHairType;
+						this.oma.facialHairType = this.oma.convertFacialHairTypeToInt(this.agent.agentHitboxScript.facialHairType);
 						if (!this.gc.serverPlayer)
 						{
-							this.CallCmdSetString(3, this.facialHairType);
+							this.CallCmdSetString(3, this.oma.convertIntToFacialHairType(this.oma.facialHairType));
 						}
 					}
 					if (this.agent.agentName == "Custom")
 					{
-						if (this.agent.customCharacterData.bodyColorName != this.objectMultExtra.bodyColor)
+						if (this.agent.customCharacterData.bodyColorName != this.oma.convertIntToColor(this.oma.bodyColor))
 						{
-							this.objectMultExtra.NetworkbodyColor = this.agent.customCharacterData.bodyColorName;
+							this.oma.bodyColor = this.oma.convertColorToInt(this.agent.customCharacterData.bodyColorName);
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(4, this.objectMultExtra.bodyColor);
+								this.CallCmdSetString(4, this.oma.convertIntToColor(this.oma.bodyColor));
 							}
 						}
-						if (this.agent.customCharacterData.bodyType != this.objectMultExtra.bodyType)
+						if (this.agent.customCharacterData.bodyType != this.oma.bodyType)
 						{
-							this.objectMultExtra.NetworkbodyType = this.agent.customCharacterData.bodyType;
+							this.oma.NetworkbodyType = this.agent.customCharacterData.bodyType;
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(5, this.objectMultExtra.bodyType);
+								this.CallCmdSetString(5, this.oma.bodyType);
 							}
 						}
-						if (this.agent.customCharacterData.legsColorName != this.objectMultExtra.legsColor)
+						if (this.agent.customCharacterData.legsColorName != this.oma.convertIntToColor(this.oma.legsColor))
 						{
-							this.objectMultExtra.NetworklegsColor = this.agent.customCharacterData.legsColorName;
+							this.oma.legsColor = this.oma.convertColorToInt(this.agent.customCharacterData.legsColorName);
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(6, this.objectMultExtra.legsColor);
+								this.CallCmdSetString(6, this.oma.convertIntToColor(this.oma.legsColor));
 							}
 						}
-						if (this.agent.customCharacterData.eyesType != this.objectMultExtra.eyesType)
+						if (this.agent.customCharacterData.eyesType != this.oma.convertIntToEyesType(this.oma.eyesType))
 						{
-							this.objectMultExtra.NetworkeyesType = this.agent.customCharacterData.eyesType;
+							this.oma.eyesType = this.oma.convertEyesTypeToInt(this.agent.customCharacterData.eyesType);
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(7, this.objectMultExtra.eyesType);
+								this.CallCmdSetString(7, this.oma.convertIntToEyesType(this.oma.eyesType));
 							}
 						}
-						if (this.agent.customCharacterData.eyesColorName != this.objectMultExtra.eyesColor)
+						if (this.agent.customCharacterData.eyesColorName != this.oma.convertIntToColor(this.oma.eyesColor))
 						{
-							this.objectMultExtra.NetworkeyesColor = this.agent.customCharacterData.eyesColorName;
+							this.oma.eyesColor = this.oma.convertColorToInt(this.agent.customCharacterData.eyesColorName);
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(8, this.objectMultExtra.eyesColor);
+								this.CallCmdSetString(8, this.oma.convertIntToColor(this.oma.eyesColor));
 							}
 						}
-						if (this.agent.customCharacterData.startingHeadPiece != this.agent.objectMultExtra.startingHeadPiece)
+						if (this.agent.customCharacterData.startingHeadPiece != this.oma.convertIntToArmorHead(this.agent.oma.startingHeadPiece))
 						{
-							this.agent.objectMultExtra.NetworkstartingHeadPiece = this.agent.customCharacterData.startingHeadPiece;
+							this.agent.oma.startingHeadPiece = this.oma.convertArmorHeadToInt(this.agent.customCharacterData.startingHeadPiece);
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(9, this.agent.objectMultExtra.startingHeadPiece);
+								this.CallCmdSetString(9, this.oma.convertIntToArmorHead(this.agent.oma.startingHeadPiece));
 							}
 						}
-						if (this.agent.customCharacterData.characterName != this.objectMultExtra.realName)
+						if (this.agent.customCharacterData.characterName != this.oma.realName)
 						{
-							this.objectMultExtra.NetworkrealName = this.agent.customCharacterData.characterName;
+							this.oma.NetworkrealName = this.agent.customCharacterData.characterName;
 							if (!this.gc.serverPlayer)
 							{
-								this.CallCmdSetString(10, this.objectMultExtra.realName);
+								this.CallCmdSetString(10, this.oma.realName);
 							}
 						}
 					}
 				}
 				if (this.gc.serverPlayer)
 				{
-					this.NetworkownerID = this.agent.ownerID;
-					this.Networkfrozen = this.agent.frozen;
-					this.Networkghost = this.agent.ghost;
-					this.Networkjob = this.agent.job;
-					this.Networkburnt = this.agent.objectSprite.burnt;
-					this.Networkshrunk = this.agent.shrunk;
+					if (this.oma.ownerID != this.agent.ownerID)
+					{
+						this.oma.ownerID = this.agent.ownerID;
+					}
+					if (this.oma.frozen != this.agent.frozen)
+					{
+						this.oma.frozen = this.agent.frozen;
+					}
+					if (this.oma.ghost != this.agent.ghost)
+					{
+						this.oma.ghost = this.agent.ghost;
+					}
+					if (this.oma.job != (int)this.agent.jobCode)
+					{
+						this.oma.job = (int)this.agent.jobCode;
+					}
+					if (this.oma.burnt != this.agent.objectSprite.burnt)
+					{
+						this.oma.burnt = this.agent.objectSprite.burnt;
+					}
+					if (this.oma.shrunk != this.agent.shrunk)
+					{
+						this.oma.shrunk = this.agent.shrunk;
+					}
 					if (this.agent.isPlayer == 0)
 					{
 						if (this.agent.opponent != null)
 						{
 							if (!this.agent.opponent.localPlayer && this.agent.opponent.isPlayer != 0 && this.agent.inventory.equippedWeapon.itemType == "WeaponMelee" && !this.agent.combat.onSearch && !this.agent.opponent.invisible)
 							{
-								this.agent.combat.NetworkmeleeOpponentNum = this.agent.opponent.playerColor;
-								if (!this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoalCode == goalType.Battle)
+								this.agent.oma.combatMeleeOpponentNum = this.agent.opponent.playerColor;
+								if (!this.clientHasControl && this.agent.mostRecentGoalCode == goalType.Battle)
 								{
-									base.StartCoroutine(this.objectMultPlayfield.GiveClientControl(this.agent.opponent));
+									base.StartCoroutine(base.GiveClientControl(this.agent.opponent));
 								}
-								else if (this.objectMultPlayfield.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle)
+								else if (this.clientHasControl && this.agent.mostRecentGoalCode != goalType.Battle)
 								{
-									this.objectMultPlayfield.StopGiveClientControl();
+									base.StopGiveClientControl();
 								}
 							}
-							else if (this.agent.combat.meleeOpponentNum != 0)
+							else if (this.agent.oma.combatMeleeOpponentNum != 0)
 							{
-								this.agent.combat.NetworkmeleeOpponentNum = 0;
-								if (this.objectMultPlayfield.clientHasControl)
+								this.agent.oma.combatMeleeOpponentNum = 0;
+								if (this.clientHasControl)
 								{
-									this.objectMultPlayfield.StopGiveClientControl();
+									base.StopGiveClientControl();
 								}
 							}
 						}
-						else if (this.agent.combat.meleeOpponentNum != 0)
+						else if (this.agent.oma.combatMeleeOpponentNum != 0)
 						{
-							this.agent.combat.NetworkmeleeOpponentNum = 0;
-							if (this.objectMultPlayfield.clientHasControl)
+							this.agent.oma.combatMeleeOpponentNum = 0;
+							if (this.clientHasControl)
 							{
-								this.objectMultPlayfield.StopGiveClientControl();
+								base.StopGiveClientControl();
 							}
 						}
-						if (this.agent.dead && this.objectMultPlayfield.clientHasControl)
+						if (this.agent.dead && this.clientHasControl)
 						{
-							this.objectMultPlayfield.StopGiveClientControl();
+							base.StopGiveClientControl();
 						}
 						if (this.agent.finalDestPosition != this.agent.previousFinalDestPosition)
 						{
@@ -12135,7 +12153,7 @@ public class ObjectMult : NetworkBehaviour
 				{
 					if (this.gc.playerAgent != null && this.gc.loadComplete)
 					{
-						if (this.agent.combat.meleeOpponentNum == this.gc.playerAgent.playerColor)
+						if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor)
 						{
 							this.agent.SetOpponent(this.gc.playerAgent);
 							this.agent.combat.ClientMelee();
@@ -12147,15 +12165,15 @@ public class ObjectMult : NetworkBehaviour
 							this.agent.agentCollider.enabled = false;
 						}
 					}
-					if (new Vector2(this.agent.finalDestPosition.x, this.agent.finalDestPosition.y) != this.agent.objectMultExtra.finalDest)
+					if (new Vector2(this.agent.finalDestPosition.x, this.agent.finalDestPosition.y) != this.agent.oma.finalDest)
 					{
 					}
 				}
-				if (this.ghost != this.previousGhost)
+				if (this.oma.ghost != this.oma.previousGhost)
 				{
-					this.previousGhost = this.ghost;
-					this.agent.ghost = this.ghost;
-					if (this.ghost)
+					this.oma.previousGhost = this.oma.ghost;
+					this.agent.ghost = this.oma.ghost;
+					if (this.oma.ghost)
 					{
 						this.agent.go.layer = 17;
 					}
@@ -12164,7 +12182,7 @@ public class ObjectMult : NetworkBehaviour
 						this.agent.go.layer = 20;
 					}
 				}
-				if (this.ghost && this.agent.go.layer != 17)
+				if (this.oma.ghost && this.agent.go.layer != 17)
 				{
 					this.agent.go.layer = 17;
 				}
@@ -12172,7 +12190,7 @@ public class ObjectMult : NetworkBehaviour
 				{
 					if (this.gc.serverPlayer)
 					{
-						this.agent.NetworkcurrentHealth = (int)this.agent.health;
+						this.agent.currentHealth = (int)this.agent.health;
 					}
 					this.previousHealth = this.agent.health;
 					if (this.agent.agentHealthBar != null && this.gc.timeSinceLoad > 1f)
@@ -12184,10 +12202,10 @@ public class ObjectMult : NetworkBehaviour
 						this.ChangePlayerHealthBar();
 					}
 				}
-				if (!this.gc.serverPlayer && this.objectMultExtra.hidden != this.previousHidden)
+				if (!this.gc.serverPlayer && this.oma.hidden != this.previousHidden)
 				{
-					this.previousHidden = this.objectMultExtra.hidden;
-					if (this.objectMultExtra.hidden)
+					this.previousHidden = this.oma.hidden;
+					if (this.oma.hidden)
 					{
 						this.agent.SetInvisible(true);
 						if (this.agent.lightReal != null && this.agent.isPlayer == 0)
@@ -12200,11 +12218,11 @@ public class ObjectMult : NetworkBehaviour
 						this.agent.statusEffects.BecomeNotHidden();
 					}
 				}
-				if (this.frozen != this.previousFrozen)
+				if (this.oma.frozen != this.oma.previousFrozen)
 				{
-					this.previousFrozen = this.frozen;
-					this.agent.frozen = this.frozen;
-					if (this.frozen)
+					this.oma.previousFrozen = this.oma.frozen;
+					this.agent.frozen = this.oma.frozen;
+					if (this.oma.frozen)
 					{
 						this.agent.objectSprite.frozen = true;
 					}
@@ -12215,21 +12233,21 @@ public class ObjectMult : NetworkBehaviour
 					}
 					this.agent.objectSprite.agentColorDirty = true;
 				}
-				if (this.burnt != this.previousBurnt)
+				if (this.oma.burnt != this.oma.previousBurnt)
 				{
-					this.previousBurnt = this.burnt;
-					this.agent.objectSprite.burnt = this.burnt;
+					this.oma.previousBurnt = this.oma.burnt;
+					this.agent.objectSprite.burnt = this.oma.burnt;
 					this.agent.objectSprite.agentColorDirty = true;
 				}
-				if (this.shrunk != this.previousShrunk)
+				if (this.oma.shrunk != this.oma.previousShrunk)
 				{
-					this.previousShrunk = this.shrunk;
-					this.agent.shrunk = this.shrunk;
+					this.oma.previousShrunk = this.oma.shrunk;
+					this.agent.shrunk = this.oma.shrunk;
 				}
-				if (this.objectMultExtraVars.diminutive != this.objectMultExtraVars.previousDiminutive)
+				if (this.oma.diminutive != this.oma.previousDiminutive)
 				{
-					this.objectMultExtraVars.previousDiminutive = this.objectMultExtraVars.diminutive;
-					this.agent.diminutive = this.objectMultExtraVars.diminutive;
+					this.oma.previousDiminutive = this.oma.diminutive;
+					this.agent.diminutive = this.oma.diminutive;
 					if (this.agent.diminutive)
 					{
 						this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
@@ -12239,35 +12257,35 @@ public class ObjectMult : NetworkBehaviour
 						this.agent.agentSpriteTransform.localScale = Vector3.one;
 					}
 				}
-				if (this.objectMultExtraVars.shirtless != this.objectMultExtraVars.previousShirtless)
+				if (this.oma.shirtless != this.oma.previousShirtless)
 				{
-					this.objectMultExtraVars.previousShirtless = this.objectMultExtraVars.shirtless;
-					this.agent.shirtless = this.objectMultExtraVars.shirtless;
+					this.oma.previousShirtless = this.oma.shirtless;
+					this.agent.shirtless = this.oma.shirtless;
 				}
-				if (this.objectMultExtraVars.pantsless != this.objectMultExtraVars.previousPantsless)
+				if (this.oma.pantsless != this.oma.previousPantsless)
 				{
-					this.objectMultExtraVars.previousPantsless = this.objectMultExtraVars.pantsless;
-					this.agent.pantsless = this.objectMultExtraVars.pantsless;
+					this.oma.previousPantsless = this.oma.pantsless;
+					this.agent.pantsless = this.oma.pantsless;
 				}
 				if (this.gc.serverPlayer)
 				{
-					if (this.prisoner != this.agent.prisoner)
+					if (this.oma.prisoner != this.agent.prisoner)
 					{
-						this.Networkprisoner = this.agent.prisoner;
+						this.oma.prisoner = this.agent.prisoner;
 					}
 				}
 				else if (!this.gc.serverPlayer)
 				{
-					if (this.job != this.previousJob)
+					if (this.oma.job != (int)this.oma.previousJob)
 					{
-						this.previousJob = this.job;
-						this.agent.job = this.job;
+						this.oma.previousJob = (jobType)this.oma.job;
+						this.agent.job = this.agent.GetCodeFromJob(this.oma.job);
 						this.agent.jobCode = this.agent.GetJobCode(this.agent.job);
 					}
-					if (this.prisoner != this.previousPrisoner)
+					if (this.oma.prisoner != this.oma.previousPrisoner)
 					{
-						this.previousPrisoner = this.prisoner;
-						this.agent.prisoner = this.prisoner;
+						this.oma.previousPrisoner = this.oma.prisoner;
+						this.agent.prisoner = this.oma.prisoner;
 					}
 					if (this.agent.mostRecentGoalByte != this.agent.previousMostRecentGoalByte)
 					{
@@ -12280,61 +12298,72 @@ public class ObjectMult : NetworkBehaviour
 			{
 				if (!this.agent.localPlayer)
 				{
-					if (this.agent.inventory.equippedWeapon.invItemName != this.equippedWeapon && this.equippedWeapon != string.Empty && this.equippedWeapon != null)
+					if (this.agent.inventory.equippedWeapon.invItemName != this.oma.equippedWeapon && this.oma.equippedWeapon != string.Empty && this.oma.equippedWeapon != null)
 					{
-						this.EquipItem2(this.equippedWeapon, null, string.Empty, NetworkInstanceId.Invalid, false);
+						this.EquipItem2(this.oma.equippedWeapon, null, string.Empty, NetworkInstanceId.Invalid, false);
 					}
-					if (this.objectMultExtraVars.equippedSpecialAbility != string.Empty && this.objectMultExtraVars.equippedSpecialAbility != null)
+					string text = this.oma.convertIntToSpecialAbility(this.oma.equippedSpecialAbility);
+					if (text != string.Empty && text != null)
 					{
 						if (this.agent.inventory.equippedSpecialAbility == null)
 						{
-							this.agent.statusEffects.GiveSpecialAbility(this.objectMultExtraVars.equippedSpecialAbility);
+							this.agent.statusEffects.GiveSpecialAbility(text);
 						}
-						else if (this.agent.inventory.equippedSpecialAbility.invItemName != this.objectMultExtraVars.equippedSpecialAbility)
+						else if (this.agent.inventory.equippedSpecialAbility.invItemName != text)
 						{
-							this.agent.statusEffects.GiveSpecialAbility(this.objectMultExtraVars.equippedSpecialAbility);
+							this.agent.statusEffects.GiveSpecialAbility(text);
 						}
 					}
 					if (this.agent.inventory.equippedArmor == null)
 					{
-						if (this.equippedArmor != string.Empty && this.equippedArmor != null)
+						string text2 = this.oma.convertIntToArmor(this.oma.equippedArmor);
+						if (text2 != string.Empty && text2 != null)
 						{
-							this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, false);
+							this.EquipItem2(text2, null, string.Empty, NetworkInstanceId.Invalid, false);
 						}
 					}
-					else if (this.equippedArmor == string.Empty || this.equippedArmor == null)
+					else
 					{
-						this.agent.inventory.UnequipArmor();
-					}
-					else if (this.agent.inventory.equippedArmor.invItemName != this.equippedArmor && this.equippedArmor != string.Empty && this.equippedArmor != null)
-					{
-						this.EquipItem2(this.equippedArmor, null, string.Empty, NetworkInstanceId.Invalid, false);
+						string text3 = this.oma.convertIntToArmor(this.oma.equippedArmor);
+						if (text3 == string.Empty || text3 == null)
+						{
+							this.agent.inventory.UnequipArmor();
+						}
+						else if (this.agent.inventory.equippedArmor.invItemName != text3 && text3 != string.Empty && text3 != null)
+						{
+							this.EquipItem2(text3, null, string.Empty, NetworkInstanceId.Invalid, false);
+						}
 					}
 					if (this.agent.inventory.equippedArmorHead == null)
 					{
-						if (this.equippedArmorHead != string.Empty && this.equippedArmorHead != null)
+						string text4 = this.oma.convertIntToArmorHead(this.oma.equippedArmorHead);
+						if (text4 != string.Empty && text4 != null)
 						{
-							this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, false);
+							this.EquipItem2(text4, null, string.Empty, NetworkInstanceId.Invalid, false);
 						}
 					}
-					else if (this.equippedArmorHead == string.Empty || this.equippedArmorHead == null)
+					else
 					{
-						this.agent.inventory.UnequipArmorHead();
+						string text5 = this.oma.convertIntToArmorHead(this.oma.equippedArmorHead);
+						if (text5 == string.Empty || text5 == null)
+						{
+							this.agent.inventory.UnequipArmorHead();
+						}
+						else if (this.agent.inventory.equippedArmorHead.invItemName != text5 && text5 != string.Empty && text5 != null)
+						{
+							this.EquipItem2(text5, null, string.Empty, NetworkInstanceId.Invalid, false);
+						}
 					}
-					else if (this.agent.inventory.equippedArmorHead.invItemName != this.equippedArmorHead && this.equippedArmorHead != string.Empty && this.equippedArmorHead != null)
+					if (this.oma.opponentID != this.oma.previousOpponentID)
 					{
-						this.EquipItem2(this.equippedArmorHead, null, string.Empty, NetworkInstanceId.Invalid, false);
-					}
-					if (this.opponentID != this.previousOpponentID)
-					{
-						this.previousOpponentID = this.opponentID;
-						if (this.opponentID == NetworkInstanceId.Invalid)
+						this.oma.previousOpponentID = this.oma.opponentID;
+						if (this.oma.opponentID == NetworkInstanceId.Invalid)
 						{
 							this.agent.SetOpponent(null);
 						}
 						else
 						{
-							GameObject gameObject = ClientScene.FindLocalObject(this.opponentID);
+							GameObject gameObject = ClientScene.FindLocalObject(this.oma.opponentID);
 							if (gameObject != null)
 							{
 								this.agent.SetOpponent(gameObject.GetComponent<Agent>());
@@ -12345,16 +12374,16 @@ public class ObjectMult : NetworkBehaviour
 							}
 						}
 					}
-					if (this.employerID != this.previousEmployerID)
+					if (this.oma.employerID != this.oma.previousEmployerID)
 					{
-						this.previousEmployerID = this.employerID;
-						if (this.employerID == NetworkInstanceId.Invalid)
+						this.oma.previousEmployerID = this.oma.employerID;
+						if (this.oma.employerID == NetworkInstanceId.Invalid)
 						{
 							this.agent.SetEmployer(null);
 						}
 						else
 						{
-							GameObject gameObject2 = ClientScene.FindLocalObject(this.employerID);
+							GameObject gameObject2 = ClientScene.FindLocalObject(this.oma.employerID);
 							if (gameObject2 != null)
 							{
 								this.agent.SetEmployer(gameObject2.GetComponent<Agent>());
@@ -12365,16 +12394,16 @@ public class ObjectMult : NetworkBehaviour
 							}
 						}
 					}
-					if (this.followingID != this.previousFollowingID)
+					if (this.oma.followingID != this.oma.previousFollowingID)
 					{
-						this.previousFollowingID = this.followingID;
-						if (this.followingID == NetworkInstanceId.Invalid)
+						this.oma.previousFollowingID = this.oma.followingID;
+						if (this.oma.followingID == NetworkInstanceId.Invalid)
 						{
 							this.agent.SetFollowing(null);
 						}
 						else
 						{
-							GameObject gameObject3 = ClientScene.FindLocalObject(this.followingID);
+							GameObject gameObject3 = ClientScene.FindLocalObject(this.oma.followingID);
 							if (gameObject3 != null)
 							{
 								this.agent.SetFollowing(gameObject3.GetComponent<Agent>());
@@ -12385,10 +12414,10 @@ public class ObjectMult : NetworkBehaviour
 							}
 						}
 					}
-					if (this.ownerID != this.previousOwnerID)
+					if (this.oma.ownerID != this.oma.previousOwnerID)
 					{
-						this.previousOwnerID = this.ownerID;
-						this.agent.ownerID = this.ownerID;
+						this.oma.previousOwnerID = this.oma.ownerID;
+						this.agent.ownerID = this.oma.ownerID;
 					}
 					if (this.previousKnockedOut != this.agent.knockedOut)
 					{
@@ -12404,38 +12433,38 @@ public class ObjectMult : NetworkBehaviour
 					}
 					if (!this.agent.name.Contains("Backup") && !this.agent.isDummy)
 					{
-						if (this.agent.agentHitboxScript.skinColorName != this.skinColor)
+						if (this.agent.agentHitboxScript.skinColorName != this.oma.convertIntToColor(this.oma.skinColor))
 						{
-							this.agent.agentHitboxScript.skinColorName = this.skinColor;
+							this.agent.agentHitboxScript.skinColorName = this.oma.convertIntToColor(this.oma.skinColor);
 							if (this.agent.agentName == "Custom")
 							{
-								this.agent.customCharacterData.skinColorName = this.skinColor;
+								this.agent.customCharacterData.skinColorName = this.oma.convertIntToColor(this.oma.skinColor);
 							}
-							this.agent.agentHitboxScript.GetColorFromString(this.skinColor, "Skin");
+							this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.skinColor), "Skin");
 							this.agent.objectSprite.agentColorDirty = true;
 							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
-						if (this.agent.agentHitboxScript.hairColorName != this.hairColor)
+						if (this.agent.agentHitboxScript.hairColorName != this.agent.oma.convertIntToColor(this.oma.hairColor))
 						{
-							this.agent.agentHitboxScript.hairColorName = this.hairColor;
-							this.agent.agentHitboxScript.facialHairColorName = this.hairColor;
+							this.agent.agentHitboxScript.hairColorName = this.agent.oma.convertIntToColor(this.oma.hairColor);
+							this.agent.agentHitboxScript.facialHairColorName = this.agent.oma.convertIntToColor(this.oma.hairColor);
 							if (this.agent.agentName == "Custom")
 							{
-								this.agent.customCharacterData.hairColorName = this.hairColor;
+								this.agent.customCharacterData.hairColorName = this.agent.oma.convertIntToColor(this.oma.hairColor);
 							}
-							this.agent.agentHitboxScript.GetColorFromString(this.hairColor, "Hair");
+							this.agent.agentHitboxScript.GetColorFromString(this.agent.oma.convertIntToColor(this.oma.hairColor), "Hair");
 							this.agent.agentHitboxScript.facialHairColor = this.agent.agentHitboxScript.hairColor;
 							this.agent.objectSprite.agentColorDirty = true;
 							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
 						}
-						if (this.agent.agentHitboxScript.hairType != this.hairType)
+						if (this.agent.agentHitboxScript.hairType != this.oma.convertIntToHairType(this.oma.hairType))
 						{
-							this.agent.agentHitboxScript.hairType = this.hairType;
+							this.agent.agentHitboxScript.hairType = this.oma.convertIntToHairType(this.oma.hairType);
 							if (this.agent.agentName == "Custom")
 							{
-								this.agent.customCharacterData.hairType = this.hairType;
+								this.agent.customCharacterData.hairType = this.oma.convertIntToHairType(this.oma.hairType);
 							}
 							this.agent.objectSprite.spriteRendererDirty = true;
 							this.agent.agentHitboxScript.SetUsesNewHead();
@@ -12444,17 +12473,17 @@ public class ObjectMult : NetworkBehaviour
 							this.agent.objectSprite.SetRenderer("Off");
 							this.agent.objectSprite.RefreshRenderer();
 						}
-						if (this.agent.agentHitboxScript.facialHairType != this.facialHairType)
+						if (this.agent.agentHitboxScript.facialHairType != this.oma.convertIntToFacialHairType(this.oma.facialHairType))
 						{
-							this.agent.agentHitboxScript.facialHairType = this.facialHairType;
+							this.agent.agentHitboxScript.facialHairType = this.oma.convertIntToFacialHairType(this.oma.facialHairType);
 							if (this.agent.agentName == "Custom")
 							{
-								this.agent.customCharacterData.facialHair = this.facialHairType;
+								this.agent.customCharacterData.facialHair = this.oma.convertIntToFacialHairType(this.oma.facialHairType);
 							}
 							this.agent.objectSprite.spriteRendererDirty = true;
 							this.agent.agentHitboxScript.MustRefresh();
 							this.agent.agentHitboxScript.UpdateAnim();
-							if (this.facialHairType == "None")
+							if (this.oma.facialHairType == this.oma.convertFacialHairTypeToInt("None"))
 							{
 								this.agent.agentHitboxScript.facialHair.gameObject.SetActive(false);
 							}
@@ -12463,28 +12492,29 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.agentHitboxScript.facialHair.gameObject.SetActive(true);
 							}
 						}
-						if (this.agent.inventory.startingHeadPiece != this.objectMultExtra.startingHeadPiece)
+						string text6 = this.oma.convertIntToArmorHead(this.oma.startingHeadPiece);
+						if (this.agent.inventory.startingHeadPiece != text6)
 						{
-							this.agent.inventory.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
+							this.agent.inventory.startingHeadPiece = text6;
 							if (this.agent.agentName == "Custom")
 							{
-								this.agent.customCharacterData.startingHeadPiece = this.objectMultExtra.startingHeadPiece;
+								this.agent.customCharacterData.startingHeadPiece = text6;
 							}
 							this.agent.inventory.AddStartingHeadPiece(this.agent.inventory.startingHeadPiece);
 						}
 						if (this.agent.agentName == "Custom")
 						{
-							if (this.agent.customCharacterData.bodyColorName != this.objectMultExtra.bodyColor)
+							if (this.agent.customCharacterData.bodyColorName != this.oma.convertIntToColor(this.oma.bodyColor))
 							{
-								this.agent.customCharacterData.bodyColorName = this.objectMultExtra.bodyColor;
-								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.bodyColor, "Body");
+								this.agent.customCharacterData.bodyColorName = this.oma.convertIntToColor(this.oma.bodyColor);
+								this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.bodyColor), "Body");
 								this.agent.objectSprite.agentColorDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
-							if (this.agent.customCharacterData.bodyType != this.objectMultExtra.bodyType)
+							if (this.agent.customCharacterData.bodyType != this.oma.bodyType)
 							{
-								this.agent.customCharacterData.bodyType = this.objectMultExtra.bodyType;
+								this.agent.customCharacterData.bodyType = this.oma.bodyType;
 								this.agent.agentHitboxScript.SetupBodyStrings();
 								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
@@ -12492,42 +12522,43 @@ public class ObjectMult : NetworkBehaviour
 								this.agent.objectSprite.SetRenderer("Off");
 								this.agent.objectSprite.RefreshRenderer();
 							}
-							if (this.agent.customCharacterData.legsColorName != this.objectMultExtra.legsColor)
+							if (this.agent.customCharacterData.legsColorName != this.oma.convertIntToColor(this.oma.legsColor))
 							{
-								this.agent.customCharacterData.legsColorName = this.objectMultExtra.legsColor;
-								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.legsColor, "Legs");
+								this.agent.customCharacterData.legsColorName = this.oma.convertIntToColor(this.oma.legsColor);
+								this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.legsColor), "Legs");
 								this.agent.objectSprite.agentColorDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
-							if (this.agent.customCharacterData.eyesType != this.objectMultExtra.eyesType)
+							if (this.agent.customCharacterData.eyesType != this.oma.convertIntToEyesType(this.oma.eyesType))
 							{
-								this.agent.customCharacterData.eyesType = this.objectMultExtra.eyesType;
+								this.agent.customCharacterData.eyesType = this.oma.convertIntToEyesType(this.oma.eyesType);
 								this.agent.agentHitboxScript.SetupBodyStrings();
 								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
-							if (this.agent.customCharacterData.eyesColorName != this.objectMultExtra.eyesColor)
+							if (this.agent.customCharacterData.eyesColorName != this.oma.convertIntToColor(this.oma.eyesColor))
 							{
-								this.agent.customCharacterData.eyesColorName = this.objectMultExtra.eyesColor;
-								this.agent.agentHitboxScript.GetColorFromString(this.objectMultExtra.eyesColor, "Eyes");
+								this.agent.customCharacterData.eyesColorName = this.oma.convertIntToColor(this.oma.eyesColor);
+								this.agent.agentHitboxScript.GetColorFromString(this.oma.convertIntToColor(this.oma.eyesColor), "Eyes");
 								this.agent.objectSprite.agentColorDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
-							if (this.agent.customCharacterData.startingHeadPiece != this.agent.objectMultExtra.startingHeadPiece)
+							string text7 = this.oma.convertIntToArmorHead(this.agent.oma.startingHeadPiece);
+							if (this.agent.customCharacterData.startingHeadPiece != text7)
 							{
-								this.agent.customCharacterData.startingHeadPiece = this.agent.objectMultExtra.startingHeadPiece;
-								this.agent.inventory.AddStartingHeadPiece(this.agent.objectMultExtra.startingHeadPiece);
+								this.agent.customCharacterData.startingHeadPiece = text7;
+								this.agent.inventory.AddStartingHeadPiece(text7);
 								this.agent.objectSprite.spriteRendererDirty = true;
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
-							if (this.agent.customCharacterData.characterName != this.objectMultExtra.realName)
+							if (this.agent.customCharacterData.characterName != this.oma.realName)
 							{
-								this.agent.customCharacterData.characterName = this.objectMultExtra.realName;
-								this.agent.agentRealName = this.objectMultExtra.realName;
+								this.agent.customCharacterData.characterName = this.oma.realName;
+								this.agent.agentRealName = this.oma.realName;
 								if (this.agent.isPlayer == 0 && !this.agent.isDummy)
 								{
 									for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -12563,29 +12594,33 @@ public class ObjectMult : NetworkBehaviour
 				}
 				else if (this.agent.localPlayer && this.gotAllQuests && this.gc.hostPlayer != null)
 				{
-					if (this.gc.hostPlayer.objectMult.questStatus1 != this.previousQuestStatus1 && this.gc.hostPlayer.objectMult.questStatus1 != string.Empty && this.gc.hostPlayer.objectMult.questStatus1 != null)
+					string text8 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus1);
+					string text9 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus2);
+					string text10 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus3);
+					string text11 = this.oma.convertIntToQuestStatus(this.gc.hostPlayer.oma.questStatus4);
+					if (text8 != this.oma.previousQuestStatus1 && text8 != string.Empty && text8 != null)
 					{
-						this.previousQuestStatus1 = this.gc.hostPlayer.objectMult.questStatus1;
-						this.gc.quests.unchangingQuestList[0].questStatus = this.gc.hostPlayer.objectMult.questStatus1;
-						this.gc.quests.unchangingQuestList[0].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus1);
+						text8 = text8;
+						this.gc.quests.unchangingQuestList[0].questStatus = text8;
+						this.gc.quests.unchangingQuestList[0].questStatusCode = this.gc.quests.GetQuestStatusCode(text8);
 					}
-					if (this.gc.hostPlayer.objectMult.questStatus2 != this.previousQuestStatus2 && this.gc.hostPlayer.objectMult.questStatus2 != string.Empty && this.gc.hostPlayer.objectMult.questStatus2 != null)
+					if (text9 != this.oma.previousQuestStatus2 && text9 != string.Empty && text9 != null)
 					{
-						this.previousQuestStatus2 = this.gc.hostPlayer.objectMult.questStatus2;
-						this.gc.quests.unchangingQuestList[1].questStatus = this.gc.hostPlayer.objectMult.questStatus2;
-						this.gc.quests.unchangingQuestList[1].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus2);
+						this.oma.previousQuestStatus2 = text9;
+						this.gc.quests.unchangingQuestList[1].questStatus = text9;
+						this.gc.quests.unchangingQuestList[1].questStatusCode = this.gc.quests.GetQuestStatusCode(text9);
 					}
-					if (this.gc.hostPlayer.objectMult.questStatus3 != this.previousQuestStatus3 && this.gc.hostPlayer.objectMult.questStatus3 != string.Empty && this.gc.hostPlayer.objectMult.questStatus3 != null)
+					if (text10 != this.oma.previousQuestStatus3 && text10 != string.Empty && text10 != null)
 					{
-						this.previousQuestStatus3 = this.gc.hostPlayer.objectMult.questStatus3;
-						this.gc.quests.unchangingQuestList[2].questStatus = this.gc.hostPlayer.objectMult.questStatus3;
-						this.gc.quests.unchangingQuestList[2].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus3);
+						this.oma.previousQuestStatus3 = text10;
+						this.gc.quests.unchangingQuestList[2].questStatus = text10;
+						this.gc.quests.unchangingQuestList[2].questStatusCode = this.gc.quests.GetQuestStatusCode(text10);
 					}
-					if (this.gc.hostPlayer.objectMult.questStatus4 != this.previousQuestStatus4 && this.gc.hostPlayer.objectMult.questStatus4 != string.Empty && this.gc.hostPlayer.objectMult.questStatus4 != null)
+					if (text11 != this.oma.previousQuestStatus4 && text11 != string.Empty && text11 != null)
 					{
-						this.previousQuestStatus4 = this.gc.hostPlayer.objectMult.questStatus4;
-						this.gc.quests.unchangingQuestList[3].questStatus = this.gc.hostPlayer.objectMult.questStatus4;
-						this.gc.quests.unchangingQuestList[3].questStatusCode = this.gc.quests.GetQuestStatusCode(this.gc.hostPlayer.objectMult.questStatus4);
+						this.oma.previousQuestStatus4 = text11;
+						this.gc.quests.unchangingQuestList[3].questStatus = text11;
+						this.gc.quests.unchangingQuestList[3].questStatusCode = this.gc.quests.GetQuestStatusCode(text11);
 					}
 				}
 			}
@@ -12596,16 +12631,146 @@ public class ObjectMult : NetworkBehaviour
 	{
 	}
 
-	public bool NetworkhostPlayer
+	public ulong NetworkintsPack
 	{
 		get
 		{
-			return this.hostPlayer;
+			return this.intsPack;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.hostPlayer, 1U);
+			base.SetSyncVar<ulong>(value, ref this.intsPack, 1U);
+		}
+	}
+
+	public ulong NetworkintsPack5
+	{
+		get
+		{
+			return this.intsPack5;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<ulong>(value, ref this.intsPack5, 2U);
+		}
+	}
+
+	public uint NetworkboolsPack2
+	{
+		get
+		{
+			return this.boolsPack2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<uint>(value, ref this.boolsPack2, 4U);
+		}
+	}
+
+	public string NetworkobjectName
+	{
+		get
+		{
+			return this.objectName;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.objectName, 8U);
+		}
+	}
+
+	public string NetworkstartingChunkRealDescription
+	{
+		get
+		{
+			return this.startingChunkRealDescription;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.startingChunkRealDescription, 16U);
+		}
+	}
+
+	public Vector2 NetworkstartingPosition
+	{
+		get
+		{
+			return this.startingPosition;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<Vector2>(value, ref this.startingPosition, 32U);
+		}
+	}
+
+	public ulong NetworkintsPack2
+	{
+		get
+		{
+			return this.intsPack2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<ulong>(value, ref this.intsPack2, 64U);
+		}
+	}
+
+	public ulong NetworkintsPack3
+	{
+		get
+		{
+			return this.intsPack3;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<ulong>(value, ref this.intsPack3, 128U);
+		}
+	}
+
+	public ulong NetworkintsPack4
+	{
+		get
+		{
+			return this.intsPack4;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<ulong>(value, ref this.intsPack4, 256U);
+		}
+	}
+
+	public ulong NetworkintsPack6
+	{
+		get
+		{
+			return this.intsPack6;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<ulong>(value, ref this.intsPack6, 512U);
+		}
+	}
+
+	public uint NetworkboolsPack
+	{
+		get
+		{
+			return this.boolsPack;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<uint>(value, ref this.boolsPack, 1024U);
 		}
 	}
 
@@ -12618,33 +12783,7 @@ public class ObjectMult : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.equippedWeapon, 2U);
-		}
-	}
-
-	public string NetworkequippedArmor
-	{
-		get
-		{
-			return this.equippedArmor;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.equippedArmor, 4U);
-		}
-	}
-
-	public string NetworkequippedArmorHead
-	{
-		get
-		{
-			return this.equippedArmorHead;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.equippedArmorHead, 8U);
+			base.SetSyncVar<string>(value, ref this.equippedWeapon, 2048U);
 		}
 	}
 
@@ -12657,7 +12796,7 @@ public class ObjectMult : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.employerID, 16U);
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.employerID, 4096U);
 		}
 	}
 
@@ -12670,7 +12809,7 @@ public class ObjectMult : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.followingID, 32U);
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.followingID, 8192U);
 		}
 	}
 
@@ -12683,319 +12822,215 @@ public class ObjectMult : NetworkBehaviour
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.opponentID, 64U);
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.opponentID, 16384U);
 		}
 	}
 
-	public int NetworkownerID
+	public string NetworkrandomSeedLetter
 	{
 		get
 		{
-			return this.ownerID;
+			return this.randomSeedLetter;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.ownerID, 128U);
+			base.SetSyncVar<string>(value, ref this.randomSeedLetter, 32768U);
 		}
 	}
 
-	public bool Networkghost
+	public int NetworkrandomSeedNum
 	{
 		get
 		{
-			return this.ghost;
+			return this.randomSeedNum;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.ghost, 256U);
+			base.SetSyncVar<int>(value, ref this.randomSeedNum, 65536U);
 		}
 	}
 
-	public bool Networkfrozen
+	public string NetworkserverVersion
 	{
 		get
 		{
-			return this.frozen;
+			return this.serverVersion;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.frozen, 512U);
+			base.SetSyncVar<string>(value, ref this.serverVersion, 131072U);
 		}
 	}
 
-	public bool Networkburnt
+	public Vector2 NetworkmultPos
 	{
 		get
 		{
-			return this.burnt;
+			return this.multPos;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.burnt, 1024U);
+			base.SetSyncVar<Vector2>(value, ref this.multPos, 262144U);
 		}
 	}
 
-	public bool Networkshrunk
+	public string NetworkgameCode
 	{
 		get
 		{
-			return this.shrunk;
+			return this.gameCode;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.shrunk, 2048U);
+			base.SetSyncVar<string>(value, ref this.gameCode, 524288U);
 		}
 	}
 
-	public string Networkjob
+	public string NetworkbigQuestTarget1
 	{
 		get
 		{
-			return this.job;
+			return this.bigQuestTarget1;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.job, 4096U);
+			base.SetSyncVar<string>(value, ref this.bigQuestTarget1, 1048576U);
 		}
 	}
 
-	public int Networkprisoner
+	public string NetworkbigQuestTarget2
 	{
 		get
 		{
-			return this.prisoner;
+			return this.bigQuestTarget2;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.prisoner, 8192U);
+			base.SetSyncVar<string>(value, ref this.bigQuestTarget2, 2097152U);
 		}
 	}
 
-	public string NetworkskinColor
+	public string NetworkoriginalName
 	{
 		get
 		{
-			return this.skinColor;
+			return this.originalName;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.skinColor, 16384U);
+			base.SetSyncVar<string>(value, ref this.originalName, 4194304U);
 		}
 	}
 
-	public string NetworkhairColor
+	public string NetworkplayerUniqueID
 	{
 		get
 		{
-			return this.hairColor;
+			return this.playerUniqueID;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.hairColor, 32768U);
+			base.SetSyncVar<string>(value, ref this.playerUniqueID, 8388608U);
 		}
 	}
 
-	public string NetworkhairType
+	public string NetworkagentName
 	{
 		get
 		{
-			return this.hairType;
+			return this.agentName;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.hairType, 65536U);
+			base.SetSyncVar<string>(value, ref this.agentName, 16777216U);
 		}
 	}
 
-	public string NetworkfacialHairType
+	public NetworkInstanceId NetworkassignedObjectRealID
 	{
 		get
 		{
-			return this.facialHairType;
+			return this.assignedObjectRealID;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.facialHairType, 131072U);
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.assignedObjectRealID, 33554432U);
 		}
 	}
 
-	public string NetworkquestStatus1
+	public int NetworkcurrentHealth
 	{
 		get
 		{
-			return this.questStatus1;
+			return this.currentHealth;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.questStatus1, 262144U);
+			base.SetSyncVar<int>(value, ref this.currentHealth, 67108864U);
 		}
 	}
 
-	public string NetworkquestStatus2
+	public int NetworkclockTime
 	{
 		get
 		{
-			return this.questStatus2;
+			return this.clockTime;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.questStatus2, 524288U);
+			base.SetSyncVar<int>(value, ref this.clockTime, 134217728U);
 		}
 	}
 
-	public string NetworkquestStatus3
+	public string NetworkbodyType
 	{
 		get
 		{
-			return this.questStatus3;
+			return this.bodyType;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.questStatus3, 1048576U);
+			base.SetSyncVar<string>(value, ref this.bodyType, 268435456U);
 		}
 	}
 
-	public string NetworkquestStatus4
+	public string NetworkrealName
 	{
 		get
 		{
-			return this.questStatus4;
+			return this.realName;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<string>(value, ref this.questStatus4, 2097152U);
+			base.SetSyncVar<string>(value, ref this.realName, 536870912U);
 		}
 	}
 
-	public bool NetworkhasKey
+	public Vector2 NetworkfinalDest
 	{
 		get
 		{
-			return this.hasKey;
+			return this.finalDest;
 		}
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.hasKey, 4194304U);
-		}
-	}
-
-	public bool NetworkhasSafeCombination
-	{
-		get
-		{
-			return this.hasSafeCombination;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hasSafeCombination, 8388608U);
-		}
-	}
-
-	public bool NetworkhasQuestItem
-	{
-		get
-		{
-			return this.hasQuestItem;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hasQuestItem, 16777216U);
-		}
-	}
-
-	public bool NetworkhasAttacked
-	{
-		get
-		{
-			return this.hasAttacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hasAttacked, 33554432U);
-		}
-	}
-
-	public bool NetworkrescuingForQuest
-	{
-		get
-		{
-			return this.rescuingForQuest;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.rescuingForQuest, 67108864U);
-		}
-	}
-
-	public int NetworkmodProtectsProperty
-	{
-		get
-		{
-			return this.modProtectsProperty;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.modProtectsProperty, 134217728U);
-		}
-	}
-
-	public bool NetworkmustBeGuilty
-	{
-		get
-		{
-			return this.mustBeGuilty;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.mustBeGuilty, 268435456U);
-		}
-	}
-
-	public bool NetworkmustBeInnocent
-	{
-		get
-		{
-			return this.mustBeInnocent;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.mustBeInnocent, 536870912U);
-		}
-	}
-
-	public bool Networkrioter
-	{
-		get
-		{
-			return this.rioter;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.rioter, 1073741824U);
+			base.SetSyncVar<Vector2>(value, ref this.finalDest, 1073741824U);
 		}
 	}
 
@@ -13016,7 +13051,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdProvideRotationToServer called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdProvideRotationToServer((byte)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdProvideRotationToServer((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdProvideInfluenceAngleToServer(NetworkBehaviour obj, NetworkReader reader)
@@ -13026,7 +13061,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdProvideInfluenceAngleToServer called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdProvideInfluenceAngleToServer((byte)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdProvideInfluenceAngleToServer((int)reader.ReadPackedUInt32());
 	}
 
 	protected static void InvokeCmdCmdAttackMeleeObject(NetworkBehaviour obj, NetworkReader reader)
@@ -14670,7 +14705,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdProvideWalkingToServer");
 	}
 
-	public void CallCmdProvideRotationToServer(byte myRotation)
+	public void CallCmdProvideRotationToServer(int myRotation)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14691,7 +14726,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdProvideRotationToServer");
 	}
 
-	public void CallCmdProvideInfluenceAngleToServer(byte myInfluence)
+	public void CallCmdProvideInfluenceAngleToServer(int myInfluence)
 	{
 		if (!NetworkClient.active)
 		{
@@ -18642,6 +18677,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcObjectActionExtraObjectID(reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId());
 	}
 
+	protected static void InvokeRpcRpcObjectActionExtraObjectIDAndFloat(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcObjectActionExtraObjectIDAndFloat called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcObjectActionExtraObjectIDAndFloat(reader.ReadNetworkId(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadSingle());
+	}
+
 	protected static void InvokeRpcRpcStopSpecialAbility(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -18732,7 +18777,7 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcSpawnExplosion(reader.ReadNetworkId(), reader.ReadVector2(), (byte)reader.ReadPackedUInt32(), reader.ReadBoolean(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
-	protected static void InvokeRpcRpcSpawnParticleEffect(NetworkBehaviour obj, NetworkReader reader)
+	protected new static void InvokeRpcRpcSpawnParticleEffect(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
 		{
@@ -19052,7 +19097,7 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcDisappearNoDead();
 	}
 
-	protected static void InvokeRpcRpcDisappearWarZoneSpecial(NetworkBehaviour obj, NetworkReader reader)
+	protected new static void InvokeRpcRpcDisappearWarZoneSpecial(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
 		{
@@ -20491,6 +20536,25 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcObjectActionExtraObjectID");
 	}
 
+	public void CallRpcObjectActionExtraObjectIDAndFloat(NetworkInstanceId objectID, string myAction, NetworkInstanceId extraObjectID, float extraFloat)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcObjectActionExtraObjectIDAndFloat called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcObjectActionExtraObjectIDAndFloat);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(objectID);
+		networkWriter.Write(myAction);
+		networkWriter.Write(extraObjectID);
+		networkWriter.Write(extraFloat);
+		this.SendRPCInternal(networkWriter, 0, "RpcObjectActionExtraObjectIDAndFloat");
+	}
+
 	public void CallRpcStopSpecialAbility(string myAction)
 	{
 		if (!NetworkServer.active)
@@ -21205,7 +21269,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcDisappearNoDead");
 	}
 
-	public void CallRpcDisappearWarZoneSpecial()
+	public new void CallRpcDisappearWarZoneSpecial()
 	{
 		if (!NetworkServer.active)
 		{
@@ -23266,6 +23330,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraFloat, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraFloat));
 		ObjectMult.kRpcRpcObjectActionExtraObjectID = -2015110992;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraObjectID, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraObjectID));
+		ObjectMult.kRpcRpcObjectActionExtraObjectIDAndFloat = 1801704341;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcObjectActionExtraObjectIDAndFloat, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcObjectActionExtraObjectIDAndFloat));
 		ObjectMult.kRpcRpcStopSpecialAbility = -53737736;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStopSpecialAbility, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStopSpecialAbility));
 		ObjectMult.kRpcRpcSpecialAbility = 1337997526;
@@ -23543,489 +23609,491 @@ public class ObjectMult : NetworkBehaviour
 
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
+		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
-			writer.Write(this.hostPlayer);
+			writer.WritePackedUInt64(this.intsPack);
+			writer.WritePackedUInt64(this.intsPack5);
+			writer.WritePackedUInt32(this.boolsPack2);
+			writer.Write(this.objectName);
+			writer.Write(this.startingChunkRealDescription);
+			writer.Write(this.startingPosition);
+			writer.WritePackedUInt64(this.intsPack2);
+			writer.WritePackedUInt64(this.intsPack3);
+			writer.WritePackedUInt64(this.intsPack4);
+			writer.WritePackedUInt64(this.intsPack6);
+			writer.WritePackedUInt32(this.boolsPack);
 			writer.Write(this.equippedWeapon);
-			writer.Write(this.equippedArmor);
-			writer.Write(this.equippedArmorHead);
 			writer.Write(this.employerID);
 			writer.Write(this.followingID);
 			writer.Write(this.opponentID);
-			writer.WritePackedUInt32((uint)this.ownerID);
-			writer.Write(this.ghost);
-			writer.Write(this.frozen);
-			writer.Write(this.burnt);
-			writer.Write(this.shrunk);
-			writer.Write(this.job);
-			writer.WritePackedUInt32((uint)this.prisoner);
-			writer.Write(this.skinColor);
-			writer.Write(this.hairColor);
-			writer.Write(this.hairType);
-			writer.Write(this.facialHairType);
-			writer.Write(this.questStatus1);
-			writer.Write(this.questStatus2);
-			writer.Write(this.questStatus3);
-			writer.Write(this.questStatus4);
-			writer.Write(this.hasKey);
-			writer.Write(this.hasSafeCombination);
-			writer.Write(this.hasQuestItem);
-			writer.Write(this.hasAttacked);
-			writer.Write(this.rescuingForQuest);
-			writer.WritePackedUInt32((uint)this.modProtectsProperty);
-			writer.Write(this.mustBeGuilty);
-			writer.Write(this.mustBeInnocent);
-			writer.Write(this.rioter);
+			writer.Write(this.randomSeedLetter);
+			writer.WritePackedUInt32((uint)this.randomSeedNum);
+			writer.Write(this.serverVersion);
+			writer.Write(this.multPos);
+			writer.Write(this.gameCode);
+			writer.Write(this.bigQuestTarget1);
+			writer.Write(this.bigQuestTarget2);
+			writer.Write(this.originalName);
+			writer.Write(this.playerUniqueID);
+			writer.Write(this.agentName);
+			writer.Write(this.assignedObjectRealID);
+			writer.WritePackedUInt32((uint)this.currentHealth);
+			writer.WritePackedUInt32((uint)this.clockTime);
+			writer.Write(this.bodyType);
+			writer.Write(this.realName);
+			writer.Write(this.finalDest);
 			return true;
 		}
-		bool flag = false;
+		bool flag2 = false;
 		if ((base.syncVarDirtyBits & 1U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hostPlayer);
+			writer.WritePackedUInt64(this.intsPack);
 		}
 		if ((base.syncVarDirtyBits & 2U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.equippedWeapon);
+			writer.WritePackedUInt64(this.intsPack5);
 		}
 		if ((base.syncVarDirtyBits & 4U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.equippedArmor);
+			writer.WritePackedUInt32(this.boolsPack2);
 		}
 		if ((base.syncVarDirtyBits & 8U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.equippedArmorHead);
+			writer.Write(this.objectName);
 		}
 		if ((base.syncVarDirtyBits & 16U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.employerID);
+			writer.Write(this.startingChunkRealDescription);
 		}
 		if ((base.syncVarDirtyBits & 32U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.followingID);
+			writer.Write(this.startingPosition);
 		}
 		if ((base.syncVarDirtyBits & 64U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.opponentID);
+			writer.WritePackedUInt64(this.intsPack2);
 		}
 		if ((base.syncVarDirtyBits & 128U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.ownerID);
+			writer.WritePackedUInt64(this.intsPack3);
 		}
 		if ((base.syncVarDirtyBits & 256U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.ghost);
+			writer.WritePackedUInt64(this.intsPack4);
 		}
 		if ((base.syncVarDirtyBits & 512U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.frozen);
+			writer.WritePackedUInt64(this.intsPack6);
 		}
 		if ((base.syncVarDirtyBits & 1024U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.burnt);
+			writer.WritePackedUInt32(this.boolsPack);
 		}
 		if ((base.syncVarDirtyBits & 2048U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.shrunk);
+			writer.Write(this.equippedWeapon);
 		}
 		if ((base.syncVarDirtyBits & 4096U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.job);
+			writer.Write(this.employerID);
 		}
 		if ((base.syncVarDirtyBits & 8192U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.prisoner);
+			writer.Write(this.followingID);
 		}
 		if ((base.syncVarDirtyBits & 16384U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.skinColor);
+			writer.Write(this.opponentID);
 		}
 		if ((base.syncVarDirtyBits & 32768U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hairColor);
+			writer.Write(this.randomSeedLetter);
 		}
 		if ((base.syncVarDirtyBits & 65536U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hairType);
+			writer.WritePackedUInt32((uint)this.randomSeedNum);
 		}
 		if ((base.syncVarDirtyBits & 131072U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.facialHairType);
+			writer.Write(this.serverVersion);
 		}
 		if ((base.syncVarDirtyBits & 262144U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.questStatus1);
+			writer.Write(this.multPos);
 		}
 		if ((base.syncVarDirtyBits & 524288U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.questStatus2);
+			writer.Write(this.gameCode);
 		}
 		if ((base.syncVarDirtyBits & 1048576U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.questStatus3);
+			writer.Write(this.bigQuestTarget1);
 		}
 		if ((base.syncVarDirtyBits & 2097152U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.questStatus4);
+			writer.Write(this.bigQuestTarget2);
 		}
 		if ((base.syncVarDirtyBits & 4194304U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hasKey);
+			writer.Write(this.originalName);
 		}
 		if ((base.syncVarDirtyBits & 8388608U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hasSafeCombination);
+			writer.Write(this.playerUniqueID);
 		}
 		if ((base.syncVarDirtyBits & 16777216U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hasQuestItem);
+			writer.Write(this.agentName);
 		}
 		if ((base.syncVarDirtyBits & 33554432U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.hasAttacked);
+			writer.Write(this.assignedObjectRealID);
 		}
 		if ((base.syncVarDirtyBits & 67108864U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.rescuingForQuest);
+			writer.WritePackedUInt32((uint)this.currentHealth);
 		}
 		if ((base.syncVarDirtyBits & 134217728U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.modProtectsProperty);
+			writer.WritePackedUInt32((uint)this.clockTime);
 		}
 		if ((base.syncVarDirtyBits & 268435456U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.mustBeGuilty);
+			writer.Write(this.bodyType);
 		}
 		if ((base.syncVarDirtyBits & 536870912U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.mustBeInnocent);
+			writer.Write(this.realName);
 		}
 		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
 		{
-			if (!flag)
+			if (!flag2)
 			{
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
+				flag2 = true;
 			}
-			writer.Write(this.rioter);
+			writer.Write(this.finalDest);
 		}
-		if (!flag)
+		if (!flag2)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
 		}
-		return flag;
+		return flag2 || flag;
 	}
 
 	public override void OnDeserialize(NetworkReader reader, bool initialState)
 	{
+		base.OnDeserialize(reader, initialState);
 		if (initialState)
 		{
-			this.hostPlayer = reader.ReadBoolean();
+			this.intsPack = reader.ReadPackedUInt64();
+			this.intsPack5 = reader.ReadPackedUInt64();
+			this.boolsPack2 = reader.ReadPackedUInt32();
+			this.objectName = reader.ReadString();
+			this.startingChunkRealDescription = reader.ReadString();
+			this.startingPosition = reader.ReadVector2();
+			this.intsPack2 = reader.ReadPackedUInt64();
+			this.intsPack3 = reader.ReadPackedUInt64();
+			this.intsPack4 = reader.ReadPackedUInt64();
+			this.intsPack6 = reader.ReadPackedUInt64();
+			this.boolsPack = reader.ReadPackedUInt32();
 			this.equippedWeapon = reader.ReadString();
-			this.equippedArmor = reader.ReadString();
-			this.equippedArmorHead = reader.ReadString();
 			this.employerID = reader.ReadNetworkId();
 			this.followingID = reader.ReadNetworkId();
 			this.opponentID = reader.ReadNetworkId();
-			this.ownerID = (int)reader.ReadPackedUInt32();
-			this.ghost = reader.ReadBoolean();
-			this.frozen = reader.ReadBoolean();
-			this.burnt = reader.ReadBoolean();
-			this.shrunk = reader.ReadBoolean();
-			this.job = reader.ReadString();
-			this.prisoner = (int)reader.ReadPackedUInt32();
-			this.skinColor = reader.ReadString();
-			this.hairColor = reader.ReadString();
-			this.hairType = reader.ReadString();
-			this.facialHairType = reader.ReadString();
-			this.questStatus1 = reader.ReadString();
-			this.questStatus2 = reader.ReadString();
-			this.questStatus3 = reader.ReadString();
-			this.questStatus4 = reader.ReadString();
-			this.hasKey = reader.ReadBoolean();
-			this.hasSafeCombination = reader.ReadBoolean();
-			this.hasQuestItem = reader.ReadBoolean();
-			this.hasAttacked = reader.ReadBoolean();
-			this.rescuingForQuest = reader.ReadBoolean();
-			this.modProtectsProperty = (int)reader.ReadPackedUInt32();
-			this.mustBeGuilty = reader.ReadBoolean();
-			this.mustBeInnocent = reader.ReadBoolean();
-			this.rioter = reader.ReadBoolean();
+			this.randomSeedLetter = reader.ReadString();
+			this.randomSeedNum = (int)reader.ReadPackedUInt32();
+			this.serverVersion = reader.ReadString();
+			this.multPos = reader.ReadVector2();
+			this.gameCode = reader.ReadString();
+			this.bigQuestTarget1 = reader.ReadString();
+			this.bigQuestTarget2 = reader.ReadString();
+			this.originalName = reader.ReadString();
+			this.playerUniqueID = reader.ReadString();
+			this.agentName = reader.ReadString();
+			this.assignedObjectRealID = reader.ReadNetworkId();
+			this.currentHealth = (int)reader.ReadPackedUInt32();
+			this.clockTime = (int)reader.ReadPackedUInt32();
+			this.bodyType = reader.ReadString();
+			this.realName = reader.ReadString();
+			this.finalDest = reader.ReadVector2();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1) != 0)
 		{
-			this.hostPlayer = reader.ReadBoolean();
+			this.intsPack = reader.ReadPackedUInt64();
 		}
 		if ((num & 2) != 0)
 		{
-			this.equippedWeapon = reader.ReadString();
+			this.intsPack5 = reader.ReadPackedUInt64();
 		}
 		if ((num & 4) != 0)
 		{
-			this.equippedArmor = reader.ReadString();
+			this.boolsPack2 = reader.ReadPackedUInt32();
 		}
 		if ((num & 8) != 0)
 		{
-			this.equippedArmorHead = reader.ReadString();
+			this.objectName = reader.ReadString();
 		}
 		if ((num & 16) != 0)
 		{
-			this.employerID = reader.ReadNetworkId();
+			this.startingChunkRealDescription = reader.ReadString();
 		}
 		if ((num & 32) != 0)
 		{
-			this.followingID = reader.ReadNetworkId();
+			this.startingPosition = reader.ReadVector2();
 		}
 		if ((num & 64) != 0)
 		{
-			this.opponentID = reader.ReadNetworkId();
+			this.intsPack2 = reader.ReadPackedUInt64();
 		}
 		if ((num & 128) != 0)
 		{
-			this.ownerID = (int)reader.ReadPackedUInt32();
+			this.intsPack3 = reader.ReadPackedUInt64();
 		}
 		if ((num & 256) != 0)
 		{
-			this.ghost = reader.ReadBoolean();
+			this.intsPack4 = reader.ReadPackedUInt64();
 		}
 		if ((num & 512) != 0)
 		{
-			this.frozen = reader.ReadBoolean();
+			this.intsPack6 = reader.ReadPackedUInt64();
 		}
 		if ((num & 1024) != 0)
 		{
-			this.burnt = reader.ReadBoolean();
+			this.boolsPack = reader.ReadPackedUInt32();
 		}
 		if ((num & 2048) != 0)
 		{
-			this.shrunk = reader.ReadBoolean();
+			this.equippedWeapon = reader.ReadString();
 		}
 		if ((num & 4096) != 0)
 		{
-			this.job = reader.ReadString();
+			this.employerID = reader.ReadNetworkId();
 		}
 		if ((num & 8192) != 0)
 		{
-			this.prisoner = (int)reader.ReadPackedUInt32();
+			this.followingID = reader.ReadNetworkId();
 		}
 		if ((num & 16384) != 0)
 		{
-			this.skinColor = reader.ReadString();
+			this.opponentID = reader.ReadNetworkId();
 		}
 		if ((num & 32768) != 0)
 		{
-			this.hairColor = reader.ReadString();
+			this.randomSeedLetter = reader.ReadString();
 		}
 		if ((num & 65536) != 0)
 		{
-			this.hairType = reader.ReadString();
+			this.randomSeedNum = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 131072) != 0)
 		{
-			this.facialHairType = reader.ReadString();
+			this.serverVersion = reader.ReadString();
 		}
 		if ((num & 262144) != 0)
 		{
-			this.questStatus1 = reader.ReadString();
+			this.multPos = reader.ReadVector2();
 		}
 		if ((num & 524288) != 0)
 		{
-			this.questStatus2 = reader.ReadString();
+			this.gameCode = reader.ReadString();
 		}
 		if ((num & 1048576) != 0)
 		{
-			this.questStatus3 = reader.ReadString();
+			this.bigQuestTarget1 = reader.ReadString();
 		}
 		if ((num & 2097152) != 0)
 		{
-			this.questStatus4 = reader.ReadString();
+			this.bigQuestTarget2 = reader.ReadString();
 		}
 		if ((num & 4194304) != 0)
 		{
-			this.hasKey = reader.ReadBoolean();
+			this.originalName = reader.ReadString();
 		}
 		if ((num & 8388608) != 0)
 		{
-			this.hasSafeCombination = reader.ReadBoolean();
+			this.playerUniqueID = reader.ReadString();
 		}
 		if ((num & 16777216) != 0)
 		{
-			this.hasQuestItem = reader.ReadBoolean();
+			this.agentName = reader.ReadString();
 		}
 		if ((num & 33554432) != 0)
 		{
-			this.hasAttacked = reader.ReadBoolean();
+			this.assignedObjectRealID = reader.ReadNetworkId();
 		}
 		if ((num & 67108864) != 0)
 		{
-			this.rescuingForQuest = reader.ReadBoolean();
+			this.currentHealth = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 134217728) != 0)
 		{
-			this.modProtectsProperty = (int)reader.ReadPackedUInt32();
+			this.clockTime = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 268435456) != 0)
 		{
-			this.mustBeGuilty = reader.ReadBoolean();
+			this.bodyType = reader.ReadString();
 		}
 		if ((num & 536870912) != 0)
 		{
-			this.mustBeInnocent = reader.ReadBoolean();
+			this.realName = reader.ReadString();
 		}
 		if ((num & 1073741824) != 0)
 		{
-			this.rioter = reader.ReadBoolean();
+			this.finalDest = reader.ReadVector2();
 		}
 	}
 }

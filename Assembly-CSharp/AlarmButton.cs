@@ -1,21 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class AlarmButton : ObjectReal
 {
-	[SyncVar]
-	public bool switchOn;
-
-	[SyncVar]
-	public int numSpawns;
-
-	[SyncVar]
-	public bool hacked;
-
 	public bool noLockdown;
 
 	public static float lockdownTimer;
@@ -32,15 +21,51 @@ public class AlarmButton : ObjectReal
 
 	public bool mustKeepGoing;
 
+	public bool switchOn
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public int numSpawns
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
+	public bool hacked
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.usable = true;
 		this.customShadow = true;
 		this.animates = true;
 		this.pickUppable = false;
-		base.Networkhackable = true;
+		base.hackable = true;
 		this.noStrikesIfDestroyed = true;
 		AlarmButton.lockdownTimer = 7.5f;
 		AlarmButton.lockdownTimerBig = 40f;
@@ -51,10 +76,10 @@ public class AlarmButton : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkswitchOn = false;
-		this.NetworknumSpawns = 0;
+		this.switchOn = false;
+		this.numSpawns = 0;
 		this.noLockdown = false;
-		this.Networkhacked = false;
+		this.hacked = false;
 		this.endLockDownGoing = false;
 		this.keepGoing = false;
 		this.firstTick = false;
@@ -135,7 +160,7 @@ public class AlarmButton : ObjectReal
 			{
 				this.buttons.Add("AllAccessAlarmButton");
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -157,11 +182,11 @@ public class AlarmButton : ObjectReal
 		{
 			if (buttonText == "AllAccessAlarmButton")
 			{
-				if ((!this.interactingAgent.objectMultExtraVars.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+				if ((!this.interactingAgent.oma.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 				{
-					base.Networkhackable = false;
+					base.hackable = false;
 				}
-				this.Networkhacked = true;
+				this.hacked = true;
 				base.StopInteraction();
 				return;
 			}
@@ -202,9 +227,9 @@ public class AlarmButton : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -247,7 +272,7 @@ public class AlarmButton : ObjectReal
 				{
 					this.gc.audioHandler.Play(this, "AlarmButton");
 					this.SpawnEnforcer(causerAgent, criminal);
-					this.NetworknumSpawns = this.numSpawns + 1;
+					this.numSpawns++;
 					if (this.numSpawns >= 8)
 					{
 						this.MakeNonFunctional(causerAgent);
@@ -260,11 +285,11 @@ public class AlarmButton : ObjectReal
 				{
 					base.StartCoroutine(this.SetSwitchOn());
 				}
-				if (!this.destroyed || this.destroying)
+				if (!base.destroyed || this.destroying)
 				{
 					this.gc.audioHandler.Play(this, "AlarmButton");
 				}
-				if (this.functional)
+				if (base.functional)
 				{
 					base.StartCoroutine(this.WaitToBecomeActive());
 					this.SpawnEnforcer(causerAgent, criminal);
@@ -283,9 +308,9 @@ public class AlarmButton : ObjectReal
 
 	private IEnumerator SetSwitchOn()
 	{
-		this.NetworkswitchOn = true;
+		this.switchOn = true;
 		yield return new WaitForSeconds(0.5f);
-		this.NetworkswitchOn = false;
+		this.switchOn = false;
 		yield break;
 	}
 
@@ -407,13 +432,13 @@ public class AlarmButton : ObjectReal
 				for (int k = 0; k < this.gc.objectRealList.Count; k++)
 				{
 					ObjectReal objectReal = this.gc.objectRealList[k];
-					if (objectReal.startingChunk == this.startingChunk && objectReal.objectName == "Door" && prison != 0 && prison == this.gc.tileInfo.GetTileData(objectReal.tr.position).prison)
+					if (objectReal.startingChunk == base.startingChunk && objectReal.objectName == "Door" && prison != 0 && prison == this.gc.tileInfo.GetTileData(objectReal.tr.position).prison)
 					{
 						bool flag = true;
 						for (int l = 0; l < this.gc.agentList.Count; l++)
 						{
 							Agent agent = this.gc.agentList[l];
-							if (agent.curTileData.prison == prison && agent.curTileData.chunkID == this.startingChunk && (agent.ownerID != this.owner || agent.startingChunk != this.startingChunk) && !agent.upperCrusty)
+							if (agent.curTileData.prison == prison && agent.curTileData.chunkID == base.startingChunk && (agent.ownerID != base.owner || agent.startingChunk != base.startingChunk) && !agent.upperCrusty)
 							{
 								flag = false;
 							}
@@ -557,7 +582,7 @@ public class AlarmButton : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -580,118 +605,5 @@ public class AlarmButton : ObjectReal
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
 		return myItem.canBeUsedOnComputer;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkswitchOn
-	{
-		get
-		{
-			return this.switchOn;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.switchOn, 1048576U);
-		}
-	}
-
-	public int NetworknumSpawns
-	{
-		get
-		{
-			return this.numSpawns;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.numSpawns, 2097152U);
-		}
-	}
-
-	public bool Networkhacked
-	{
-		get
-		{
-			return this.hacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hacked, 4194304U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.switchOn);
-			writer.WritePackedUInt32((uint)this.numSpawns);
-			writer.Write(this.hacked);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.switchOn);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.numSpawns);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.hacked);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.switchOn = reader.ReadBoolean();
-			this.numSpawns = (int)reader.ReadPackedUInt32();
-			this.hacked = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.switchOn = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.numSpawns = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.hacked = reader.ReadBoolean();
-		}
 	}
 }

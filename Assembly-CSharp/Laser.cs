@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using Light2D;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -13,33 +12,69 @@ public class Laser : ObjectReal
 
 	public Sprite lineLight;
 
-	[SyncVar]
-	public NetworkInstanceId laserEmitterID;
-
-	[SyncVar]
-	public NetworkInstanceId laserEmitter2ID;
-
-	[SyncVar]
-	public Color laserColor;
-
-	[SyncVar]
-	public Vector3 laserScale;
-
 	public bool clientFoundLaserEmitters;
 
 	public bool tripLaserWaiting;
 
+	public NetworkInstanceId laserEmitterID
+	{
+		get
+		{
+			return this.ora.networkInstanceId1;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId1 = value;
+		}
+	}
+
+	public NetworkInstanceId laserEmitter2ID
+	{
+		get
+		{
+			return this.ora.networkInstanceId2;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId2 = value;
+		}
+	}
+
+	public Color laserColor
+	{
+		get
+		{
+			return this.ora.color1;
+		}
+		set
+		{
+			this.ora.Networkcolor1 = value;
+		}
+	}
+
+	public Vector3 laserScale
+	{
+		get
+		{
+			return this.ora.vector3_1;
+		}
+		set
+		{
+			this.ora.Networkvector3_1 = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.OnFloor = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.bulletsCanPass = true;
 		this.mouseable = false;
 		this.noInterest = true;
-		base.NetworknoLight = true;
+		base.noLight = true;
 		this.noWreckage = true;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkfireProof = true;
+		base.damageAccumulates = false;
+		base.fireProof = true;
 		this.noDestroySound = true;
 		this.collidersDontDisappear = true;
 		this.ambientAudio = "LaserAmbience";
@@ -50,9 +85,9 @@ public class Laser : ObjectReal
 		base.RevertAllVars();
 		this.laserEmitter = null;
 		this.laserEmitter2 = null;
-		this.NetworklaserEmitterID = NetworkInstanceId.Invalid;
-		this.NetworklaserEmitter2ID = NetworkInstanceId.Invalid;
-		this.NetworklaserScale = Vector3.zero;
+		this.laserEmitterID = NetworkInstanceId.Invalid;
+		this.laserEmitter2ID = NetworkInstanceId.Invalid;
+		this.laserScale = Vector3.zero;
 		this.clientFoundLaserEmitters = false;
 		this.tripLaserWaiting = false;
 		base.StopAllCoroutines();
@@ -79,10 +114,10 @@ public class Laser : ObjectReal
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.NetworklaserEmitterID = this.laserEmitter.GetComponent<NetworkIdentity>().netId;
-				this.NetworklaserEmitter2ID = this.laserEmitter2.GetComponent<NetworkIdentity>().netId;
-				this.laserEmitter.NetworklaserID = this.objectNetID;
-				this.laserEmitter2.NetworklaserID = this.objectNetID;
+				this.laserEmitterID = this.laserEmitter.GetComponent<NetworkIdentity>().netId;
+				this.laserEmitter2ID = this.laserEmitter2.GetComponent<NetworkIdentity>().netId;
+				this.laserEmitter.laserID = this.objectNetID;
+				this.laserEmitter2.laserID = this.objectNetID;
 			}
 			else
 			{
@@ -236,10 +271,10 @@ public class Laser : ObjectReal
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "EventTriggerFloor" && objectReal.startingChunk == this.startingChunk)
+			if (objectReal.objectName == "EventTriggerFloor" && objectReal.startingChunk == base.startingChunk)
 			{
 				EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
-				eventTriggerFloor.Networkfunctional = false;
+				eventTriggerFloor.functional = false;
 			}
 		}
 		base.DestroyMe();
@@ -296,147 +331,6 @@ public class Laser : ObjectReal
 			{
 				this.laserEmitter.TripLaser(agent, false);
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public NetworkInstanceId NetworklaserEmitterID
-	{
-		get
-		{
-			return this.laserEmitterID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.laserEmitterID, 1048576U);
-		}
-	}
-
-	public NetworkInstanceId NetworklaserEmitter2ID
-	{
-		get
-		{
-			return this.laserEmitter2ID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.laserEmitter2ID, 2097152U);
-		}
-	}
-
-	public Color NetworklaserColor
-	{
-		get
-		{
-			return this.laserColor;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Color>(value, ref this.laserColor, 4194304U);
-		}
-	}
-
-	public Vector3 NetworklaserScale
-	{
-		get
-		{
-			return this.laserScale;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.laserScale, 8388608U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.laserEmitterID);
-			writer.Write(this.laserEmitter2ID);
-			writer.Write(this.laserColor);
-			writer.Write(this.laserScale);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.laserEmitterID);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.laserEmitter2ID);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.laserColor);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.laserScale);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.laserEmitterID = reader.ReadNetworkId();
-			this.laserEmitter2ID = reader.ReadNetworkId();
-			this.laserColor = reader.ReadColor();
-			this.laserScale = reader.ReadVector3();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.laserEmitterID = reader.ReadNetworkId();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.laserEmitter2ID = reader.ReadNetworkId();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.laserColor = reader.ReadColor();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.laserScale = reader.ReadVector3();
 		}
 	}
 }

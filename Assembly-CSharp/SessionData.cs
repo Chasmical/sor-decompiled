@@ -605,7 +605,7 @@ public class SessionData : MonoBehaviour
 		this.mutinous[playerNum] = agent.mutinous;
 		try
 		{
-			this.superSpecialAbility[playerNum] = agent.objectMultExtraVars.superSpecialAbility;
+			this.superSpecialAbility[playerNum] = agent.oma.superSpecialAbility;
 		}
 		catch
 		{
@@ -826,14 +826,14 @@ public class SessionData : MonoBehaviour
 		{
 			if (gameController.multiplayerMode && !gameController.saveGame.loadingSavedGame)
 			{
-				myAgent.NetworkagentName = this.agentName[playerNum];
+				myAgent.agentName = this.agentName[playerNum];
 				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
 			}
 			myAgent.agentHitboxScript.SetupBodyStrings();
 		}
 		else
 		{
-			myAgent.NetworkagentName = this.agentName[playerNum];
+			myAgent.agentName = this.agentName[playerNum];
 			if (myAgent.agentName != "Custom")
 			{
 				myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
@@ -929,11 +929,11 @@ public class SessionData : MonoBehaviour
 			myAgent.agentHitboxScript.cantShowHairUnderHeadPiece = this.cantShowHairUnderHeadPiece[playerNum];
 			if (gameController.serverPlayer && gameController.multiplayerMode && myAgent.agentName == "Custom")
 			{
-				myAgent.objectMultExtra.NetworkbodyColor = this.bodyColorName[playerNum];
-				myAgent.objectMultExtra.NetworkbodyType = this.bodyType[playerNum];
-				myAgent.objectMultExtra.NetworklegsColor = this.legsColorName[playerNum];
-				myAgent.objectMult.NetworkhairColor = this.hairColorName[playerNum];
-				myAgent.objectMult.NetworkskinColor = this.skinColorName[playerNum];
+				myAgent.oma.bodyColor = myAgent.oma.convertColorToInt(this.bodyColorName[playerNum]);
+				myAgent.oma.NetworkbodyType = this.bodyType[playerNum];
+				myAgent.oma.legsColor = myAgent.oma.convertColorToInt(this.legsColorName[playerNum]);
+				myAgent.oma.hairColor = myAgent.oma.convertColorToInt(this.hairColorName[playerNum]);
+				myAgent.oma.skinColor = myAgent.oma.convertColorToInt(this.skinColorName[playerNum]);
 			}
 		}
 		myAgent.customCharacterData = this.customCharacterData[playerNum];
@@ -1253,7 +1253,7 @@ public class SessionData : MonoBehaviour
 						{
 							myAgent.inventory.equippedSpecialAbility.invItemCount = this.specialAbilityCount[playerNum];
 						}
-						if (myAgent.agentName == "Firefighter" && myAgent.objectMultExtraVars.superSpecialAbility)
+						if (myAgent.agentName == "Firefighter" && myAgent.oma.superSpecialAbility)
 						{
 							myAgent.inventory.equippedSpecialAbility.invItemCount = myAgent.inventory.equippedSpecialAbility.initCount;
 						}
@@ -1315,7 +1315,7 @@ public class SessionData : MonoBehaviour
 				myAgent.agentHitboxScript.prevDir = "XX";
 				if (gameController.serverPlayer && myAgent.isPlayer != 0 && myAgent.inventory.defaultArmorHead != null)
 				{
-					myAgent.objectMultExtra.NetworkstartingHeadPiece = myAgent.inventory.defaultArmorHead.invItemName;
+					myAgent.oma.startingHeadPiece = myAgent.oma.convertArmorHeadToInt(myAgent.inventory.defaultArmorHead.invItemName);
 				}
 			}
 		}
@@ -1661,7 +1661,7 @@ public class SessionData : MonoBehaviour
 			myAgent.enslavedByPlayer = this.enslavedByPlayer[playerNum];
 			try
 			{
-				myAgent.objectMultExtraVars.NetworksuperSpecialAbility = this.superSpecialAbility[playerNum];
+				myAgent.oma.superSpecialAbility = this.superSpecialAbility[playerNum];
 			}
 			catch
 			{
@@ -1756,7 +1756,7 @@ public class SessionData : MonoBehaviour
 			myAgent.objectMult.LoadSavedClient();
 			gc.clientRestoringCharacter = false;
 		}
-		if (myAgent.objectMultExtraVars.superSpecialAbility && gc.levelTheme == 5)
+		if (myAgent.oma.superSpecialAbility && gc.levelTheme == 5)
 		{
 			string text = myAgent.agentName;
 			switch (text)

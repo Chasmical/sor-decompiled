@@ -622,8 +622,8 @@ public class SessionDataBig : MonoBehaviour
 			agent.agentHitboxScript.facialHairColor = agent.agentHitboxScript.hairColor;
 			agent.agentHitboxScript.hairType = agent.customCharacterData.hairType;
 			agent.agentHitboxScript.facialHairType = agent.customCharacterData.facialHair;
-			agent.objectMult.NetworkhairColor = agent.customCharacterData.hairColorName;
-			agent.objectMult.NetworkskinColor = agent.customCharacterData.skinColorName;
+			agent.oma.hairColor = agent.oma.convertColorToInt(agent.customCharacterData.hairColorName);
+			agent.oma.skinColor = agent.oma.convertColorToInt(agent.customCharacterData.skinColorName);
 		}
 		else
 		{

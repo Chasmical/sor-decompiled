@@ -997,7 +997,7 @@ public class QuestMarker : NetworkBehaviour
 					if (flag && this.myObject.isAgent)
 					{
 						Vector3 position2 = this.myObject.objectSprite.tr.position;
-						position = new Vector3(position2.x, position2.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+						position = new Vector3(position2.x, position2.y + 0.75f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
 						flag2 = true;
 					}
 					if (!flag2)

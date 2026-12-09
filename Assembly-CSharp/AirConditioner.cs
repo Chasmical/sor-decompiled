@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class AirConditioner : ObjectReal
 {
@@ -9,7 +8,7 @@ public class AirConditioner : ObjectReal
 		this.shiftTowardWalls = true;
 		this.destroyIfBetweenWalls = true;
 		this.pickUppable = true;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.customShadow = true;
 		this.breakForAthleteQuest = true;
 		this.ambientAudio = "AirFiltrationAmbience";
@@ -47,7 +46,7 @@ public class AirConditioner : ObjectReal
 		for (int i = 0; i < this.gc.gasesList.Count; i++)
 		{
 			Gas gas = this.gc.gasesList[i];
-			if (this.startingChunk == gas.startingChunk)
+			if (base.startingChunk == gas.startingChunk)
 			{
 				this.interactingAgent.SayDialogue("AlreadyGassing");
 				base.StopInteraction();
@@ -147,7 +146,7 @@ public class AirConditioner : ObjectReal
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "GasVent" && this.startingChunk == objectReal.startingChunk)
+				if (objectReal.objectName == "GasVent" && base.startingChunk == objectReal.startingChunk)
 				{
 					GasVent gasVent = (GasVent)objectReal;
 					if (item.invItemName.Contains("Syringe") || item.invItemName == "Cocktail")
@@ -182,25 +181,9 @@ public class AirConditioner : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

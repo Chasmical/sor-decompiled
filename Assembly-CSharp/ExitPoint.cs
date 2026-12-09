@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class ExitPoint : ObjectReal
 {
@@ -9,7 +8,7 @@ public class ExitPoint : ObjectReal
 
 	public void SetVars()
 	{
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.mouseable = false;
 		this.gc.exitPoint = this;
 		base.GetComponent<BoxCollider2D>().enabled = false;
@@ -67,7 +66,7 @@ public class ExitPoint : ObjectReal
 					for (int j = 0; j < this.gc.agentList.Count; j++)
 					{
 						Agent agent = this.gc.agentList[j];
-						if (agent.isMayor && !agent.dead && !agent.zombified)
+						if (agent.isMayor && !agent.dead && !agent.zombified && !this.gc.ending.badEnding)
 						{
 							this.gc.unlocks.DoUnlock("NonViolentWin", "Extra");
 						}
@@ -451,21 +450,5 @@ public class ExitPoint : ObjectReal
 		}
 		this.gc.playerAgent.gc.loadLevel.RestartGame(0);
 		yield break;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

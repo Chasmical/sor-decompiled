@@ -508,6 +508,10 @@
     <Compile Include="ObjectMultAgent.cs" />
     <Compile Include="ObjectMultExtra.cs" />
     <Compile Include="ObjectMultExtraVars.cs" />
+    <Compile Include="ObjectMultFire.cs" />
+    <Compile Include="ObjectMultGas.cs" />
+    <Compile Include="ObjectMultGeneric.cs" />
+    <Compile Include="ObjectMultHole.cs" />
     <Compile Include="ObjectMultItem.cs" />
     <Compile Include="ObjectMultObject.cs" />
     <Compile Include="ObjectMultPlayfield.cs" />
@@ -878,6 +882,7 @@
     <Compile Include="Test1.cs" />
     <Compile Include="TestAI.cs" />
     <Compile Include="TestGamepads.cs" />
+    <Compile Include="Testing.cs" />
     <Compile Include="TestScript.cs" />
     <Compile Include="TileData.cs" />
     <Compile Include="tileExistType.cs" />

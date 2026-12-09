@@ -1,37 +1,53 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SwitchBasic : ObjectReal
 {
-	[SyncVar]
-	public bool switchOn;
-
-	[SyncVar]
-	public bool countdownSwitch;
-
 	public bool countdownSwitchToggled;
 
 	public bool setCountdown;
 
+	public bool switchOn
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public bool countdownSwitch
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.usable = true;
 		this.customShadow = true;
 		this.animates = true;
 		this.pickUppable = false;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.attractAutoAim = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkswitchOn = false;
-		this.NetworkcountdownSwitch = false;
+		this.switchOn = false;
+		this.countdownSwitch = false;
 		this.countdownSwitchToggled = false;
 		this.setCountdown = false;
 		base.CancelInvoke();
@@ -74,16 +90,16 @@ public class SwitchBasic : ObjectReal
 			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum + this.gc.sessionDataBig.curLevelEndless + this.objectRealID);
 			if (this.gc.percentChance(33))
 			{
-				this.NetworkcountdownSwitch = true;
+				this.countdownSwitch = true;
 			}
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
 				ObjectReal objectReal = this.gc.objectRealList[i];
-				if (objectReal.objectName == "SwitchBasic" && objectReal.startingChunk == this.startingChunk)
+				if (objectReal.objectName == "SwitchBasic" && objectReal.startingChunk == base.startingChunk)
 				{
 					SwitchBasic switchBasic = (SwitchBasic)objectReal;
 					switchBasic.setCountdown = true;
-					switchBasic.NetworkcountdownSwitch = this.countdownSwitch;
+					switchBasic.countdownSwitch = this.countdownSwitch;
 					if (this.countdownSwitch)
 					{
 						switchBasic.SetObjectSprite("SwitchBasic2");
@@ -96,7 +112,7 @@ public class SwitchBasic : ObjectReal
 
 	private IEnumerator WaitForQuest()
 	{
-		while (this.useForQuest == null && !this.destroyed && this.go.activeSelf)
+		while (this.useForQuest == null && !base.destroyed && this.go.activeSelf)
 		{
 			yield return null;
 		}
@@ -170,18 +186,18 @@ public class SwitchBasic : ObjectReal
 		{
 			if (this.gc.serverPlayer)
 			{
-				this.NetworkswitchOn = true;
+				this.switchOn = true;
 				if (this.gc.multiplayerMode)
 				{
 					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "TurnOffAttractAutoAim");
 				}
 				this.determineCloserAgent();
 				base.UseObjectForQuest(this.lastHitByAgent);
-				base.Networkinteractable = false;
+				base.interactable = false;
 				this.objectSprite.SetHighlight("Off");
 				base.DestroyLightReal();
 				this.gc.OwnCheck(this.lastHitByAgent, this.go, "Normal", 0);
-				if (!this.destroyed || this.destroying)
+				if (!base.destroyed || this.destroying)
 				{
 					if (this.countdownSwitch)
 					{
@@ -201,7 +217,7 @@ public class SwitchBasic : ObjectReal
 						for (int i = 0; i < this.gc.objectRealList.Count; i++)
 						{
 							ObjectReal objectReal = this.gc.objectRealList[i];
-							if (objectReal.objectName == "SwitchBasic" && objectReal.startingChunk == this.startingChunk && !objectReal.destroyed && !objectReal.destroying)
+							if (objectReal.objectName == "SwitchBasic" && objectReal.startingChunk == base.startingChunk && !objectReal.destroyed && !objectReal.destroying)
 							{
 								SwitchBasic switchBasic = (SwitchBasic)objectReal;
 								if (!switchBasic.countdownSwitchToggled && !switchBasic.switchOn)
@@ -217,7 +233,7 @@ public class SwitchBasic : ObjectReal
 			else
 			{
 				this.objectSprite.SetHighlight("Off");
-				base.Networkinteractable = false;
+				base.interactable = false;
 				this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "ToggleSwitch");
 			}
 		}
@@ -240,22 +256,23 @@ public class SwitchBasic : ObjectReal
 		if (!this.gc.cinematic)
 		{
 			string text = this.timeCountdownClock + string.Empty;
-			if (this.timeCountdownClock > 0 && !this.destroyed && !this.destroying)
+			if (this.timeCountdownClock > 0 && !base.destroyed && !this.destroying)
 			{
 				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
 			}
 			this.timeCountdownClock--;
-			if (this.timeCountdownClock == -1 || this.destroyed)
+			if (this.timeCountdownClock == -1 || base.destroyed)
 			{
 				base.CancelInvoke();
 			}
 			if (this.timeCountdownClock == -1 && this.gc.loadComplete && !this.gc.levelTransitioning)
 			{
 				this.failedUseObject = true;
-				base.Networkinteractable = false;
+				base.interactable = false;
 				this.objectSprite.SetHighlight("Off");
+				this.switchOn = true;
 				base.DestroyLightReal();
-				if (!this.destroyed || this.destroying)
+				if (!base.destroyed || this.destroying)
 				{
 					base.SetObjectSprite("SwitchBasic2Off");
 				}
@@ -267,94 +284,9 @@ public class SwitchBasic : ObjectReal
 	{
 		base.DamagedObject(damagerObject, damageAmount);
 		this.ToggleSwitch();
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkswitchOn
-	{
-		get
-		{
-			return this.switchOn;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.switchOn, 1048576U);
-		}
-	}
-
-	public bool NetworkcountdownSwitch
-	{
-		get
-		{
-			return this.countdownSwitch;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.countdownSwitch, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.switchOn);
-			writer.Write(this.countdownSwitch);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.switchOn);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.countdownSwitch);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.switchOn = reader.ReadBoolean();
-			this.countdownSwitch = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.switchOn = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.countdownSwitch = reader.ReadBoolean();
 		}
 	}
 }

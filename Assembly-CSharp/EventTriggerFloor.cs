@@ -1,28 +1,11 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class EventTriggerFloor : ObjectReal
 {
 	public List<Agent> agentsOnEventTrigger = new List<Agent>();
-
-	[SyncVar]
-	public string triggerState;
-
-	[SyncVar]
-	public int triggerCount;
-
-	[SyncVar]
-	public bool triggerBool;
-
-	[SyncVar]
-	public int triggerInt;
-
-	[SyncVar]
-	public string triggerType;
 
 	public Agent triggerAgent;
 
@@ -32,10 +15,70 @@ public class EventTriggerFloor : ObjectReal
 
 	public bool wallsBroken;
 
+	public string triggerState
+	{
+		get
+		{
+			return this.ora.stringList[0];
+		}
+		set
+		{
+			this.ora.stringList[0] = value;
+		}
+	}
+
+	public int triggerCount
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
+	public bool triggerBool
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public int triggerInt
+	{
+		get
+		{
+			return this.ora.intList[1];
+		}
+		set
+		{
+			this.ora.intList[1] = value;
+		}
+	}
+
+	public string triggerType
+	{
+		get
+		{
+			return this.ora.stringList[1];
+		}
+		set
+		{
+			this.ora.stringList[1] = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.notRealObject = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.mouseable = false;
 		this.bulletsCanPass = true;
 		this.meleeCanPass = true;
@@ -45,10 +88,6 @@ public class EventTriggerFloor : ObjectReal
 		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
 		this.hasLateUpdate = true;
 		this.canEnter = true;
-		if (this.gc.serverPlayer)
-		{
-			this.NetworktriggerState = "Initial";
-		}
 		this.powerBoxShutDown = true;
 		this.importantToClient = true;
 	}
@@ -58,11 +97,11 @@ public class EventTriggerFloor : ObjectReal
 		base.RevertAllVars();
 		base.StopAllCoroutines();
 		this.agentsOnEventTrigger = new List<Agent>();
-		this.NetworktriggerState = string.Empty;
-		this.NetworktriggerCount = 0;
-		this.NetworktriggerBool = false;
-		this.NetworktriggerInt = 0;
-		this.NetworktriggerType = string.Empty;
+		this.triggerState = string.Empty;
+		this.triggerCount = 0;
+		this.triggerBool = false;
+		this.triggerInt = 0;
+		this.triggerType = string.Empty;
 		this.triggerAgent = null;
 		this.canEnter = false;
 		this.canExit = false;
@@ -84,44 +123,48 @@ public class EventTriggerFloor : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.startingChunkRealDescription == "Arena")
+		if (this.gc.serverPlayer)
 		{
-			this.NetworktriggerType = "ArenaEnter";
+			this.triggerState = "Initial";
+		}
+		if (base.startingChunkRealDescription == "Arena")
+		{
+			this.triggerType = "ArenaEnter";
 			if (!this.gc.serverPlayer)
 			{
 				base.StartCoroutine(this.SetArenaWallsInitialState());
 			}
 		}
-		else if (this.startingChunkRealDescription == "DeportationCenter")
+		else if (base.startingChunkRealDescription == "DeportationCenter")
 		{
-			this.NetworktriggerType = "DeportationCenter";
+			this.triggerType = "DeportationCenter";
 		}
-		else if (this.startingChunkRealDescription == "ConfiscationCenter")
+		else if (base.startingChunkRealDescription == "ConfiscationCenter")
 		{
-			this.NetworktriggerType = "ConfiscationCenter";
+			this.triggerType = "ConfiscationCenter";
 			base.MinimapDisplay();
 		}
-		else if (this.startingChunkRealDescription == "DanceClub")
+		else if (base.startingChunkRealDescription == "DanceClub")
 		{
-			this.NetworktriggerType = "MayorDancePosition";
+			this.triggerType = "MayorDancePosition";
 		}
-		else if (this.startingChunkRealDescription == "Bathhouse")
+		else if (base.startingChunkRealDescription == "Bathhouse")
 		{
-			this.NetworktriggerType = "MayorSwimPosition";
+			this.triggerType = "MayorSwimPosition";
 		}
-		else if (this.startingChunkRealDescription == "MayorOffice")
+		else if (base.startingChunkRealDescription == "MayorOffice")
 		{
-			this.NetworktriggerType = "MayorOfficePosition";
+			this.triggerType = "MayorOfficePosition";
 		}
-		else if (this.startingChunkRealDescription == "PodiumPark" && this.gc.serverPlayer)
+		else if (base.startingChunkRealDescription == "PodiumPark" && this.gc.serverPlayer)
 		{
 			if (this.extraVar == 0)
 			{
-				this.NetworktriggerType = "MayorElectionResultsPosition";
+				this.triggerType = "MayorElectionResultsPosition";
 			}
 			else if (this.extraVar == 1)
 			{
-				this.NetworktriggerType = "ClerkElectionResultsPosition";
+				this.triggerType = "ClerkElectionResultsPosition";
 			}
 		}
 	}
@@ -148,12 +191,12 @@ public class EventTriggerFloor : ObjectReal
 
 	public void DoTriggerEnter(Agent myAgent)
 	{
-		string text = this.triggerType;
-		if (text != null)
+		string triggerType = this.triggerType;
+		if (triggerType != null)
 		{
-			if (text == "ArenaEnter")
+			if (triggerType == "ArenaEnter")
 			{
-				if (this.functional)
+				if (base.functional)
 				{
 					this.ArenaEnter(myAgent);
 				}
@@ -163,14 +206,15 @@ public class EventTriggerFloor : ObjectReal
 
 	public void DoTriggerExit(Agent myAgent)
 	{
+		string triggerType = this.triggerType;
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 		}
 	}
 
@@ -208,7 +252,7 @@ public class EventTriggerFloor : ObjectReal
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "LaserEmitter" && objectReal.startingChunk == this.startingChunk)
+			if (objectReal.objectName == "LaserEmitter" && objectReal.startingChunk == base.startingChunk)
 			{
 				LaserEmitter laserEmitter = (LaserEmitter)objectReal;
 				if (!laserEmitter.isOtherEmitter)
@@ -249,8 +293,8 @@ public class EventTriggerFloor : ObjectReal
 				list2.Add(myAgent);
 			}
 			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, myAgent, "Normal", myAgent);
-			this.NetworktriggerState = "FightStarted";
-			this.NetworktriggerCount = list.Count;
+			this.triggerState = "FightStarted";
+			this.triggerCount = list.Count;
 			base.StartCoroutine(this.ArenaCoroutine(myAgent, list, list2, door));
 		}
 		else
@@ -307,7 +351,7 @@ public class EventTriggerFloor : ObjectReal
 				for (int l = 0; l < this.gc.agentList.Count; l++)
 				{
 					Agent agent2 = this.gc.agentList[l];
-					if (agent2.startingChunk == this.startingChunk && agent2.ownerID == 0 && (agent2.mostRecentGoalCode == goalType.NoiseReact || agent2.mostRecentGoalCode == goalType.Idle))
+					if (agent2.startingChunk == base.startingChunk && agent2.ownerID == 0 && (agent2.mostRecentGoalCode == goalType.NoiseReact || agent2.mostRecentGoalCode == goalType.Idle))
 					{
 						list.Add(agent2);
 					}
@@ -329,7 +373,7 @@ public class EventTriggerFloor : ObjectReal
 		for (int m = 0; m < this.gc.agentList.Count; m++)
 		{
 			Agent agent4 = this.gc.agentList[m];
-			if (agent4.startingChunk == this.startingChunk && agent4.ownerID == 0 && (agent4.mostRecentGoalCode == goalType.NoiseReact || agent4.mostRecentGoalCode == goalType.Idle))
+			if (agent4.startingChunk == base.startingChunk && agent4.ownerID == 0 && (agent4.mostRecentGoalCode == goalType.NoiseReact || agent4.mostRecentGoalCode == goalType.Idle))
 			{
 				int num2 = this.gc.Choose<int>(1, 2, new int[] { 3, 4 });
 				agent4.SayDialogue("CheerFightOver_" + num2);
@@ -351,7 +395,7 @@ public class EventTriggerFloor : ObjectReal
 		}
 		if (allDead && !this.wallsBroken)
 		{
-			this.NetworktriggerState = "NeedToPayOut";
+			this.triggerState = "NeedToPayOut";
 			for (int num4 = 0; num4 < playerTeamList.Count; num4++)
 			{
 				Agent agent5 = playerTeamList[num4];
@@ -367,11 +411,11 @@ public class EventTriggerFloor : ObjectReal
 		}
 		else if (playerTeamList.Count > 1 || this.wallsBroken)
 		{
-			this.NetworktriggerState = "Cheated";
+			this.triggerState = "Cheated";
 		}
 		else
 		{
-			this.NetworktriggerState = "NoPayout";
+			this.triggerState = "NoPayout";
 			for (int num5 = 0; num5 < arenaAgentList.Count; num5++)
 			{
 				if (!arenaAgentList[num5].dead)
@@ -456,174 +500,5 @@ public class EventTriggerFloor : ObjectReal
 			}
 		}
 		this.noMoreObjectActions = false;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public string NetworktriggerState
-	{
-		get
-		{
-			return this.triggerState;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.triggerState, 1048576U);
-		}
-	}
-
-	public int NetworktriggerCount
-	{
-		get
-		{
-			return this.triggerCount;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.triggerCount, 2097152U);
-		}
-	}
-
-	public bool NetworktriggerBool
-	{
-		get
-		{
-			return this.triggerBool;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.triggerBool, 4194304U);
-		}
-	}
-
-	public int NetworktriggerInt
-	{
-		get
-		{
-			return this.triggerInt;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.triggerInt, 8388608U);
-		}
-	}
-
-	public string NetworktriggerType
-	{
-		get
-		{
-			return this.triggerType;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<string>(value, ref this.triggerType, 16777216U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.triggerState);
-			writer.WritePackedUInt32((uint)this.triggerCount);
-			writer.Write(this.triggerBool);
-			writer.WritePackedUInt32((uint)this.triggerInt);
-			writer.Write(this.triggerType);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.triggerState);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.triggerCount);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.triggerBool);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.triggerInt);
-		}
-		if ((base.syncVarDirtyBits & 16777216U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.triggerType);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.triggerState = reader.ReadString();
-			this.triggerCount = (int)reader.ReadPackedUInt32();
-			this.triggerBool = reader.ReadBoolean();
-			this.triggerInt = (int)reader.ReadPackedUInt32();
-			this.triggerType = reader.ReadString();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.triggerState = reader.ReadString();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.triggerCount = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.triggerBool = reader.ReadBoolean();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.triggerInt = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 16777216) != 0)
-		{
-			this.triggerType = reader.ReadString();
-		}
 	}
 }

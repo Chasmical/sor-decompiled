@@ -1,34 +1,41 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class Jukebox : ObjectReal
 {
-	[SyncVar]
-	public bool jukeboxPlaying;
-
 	public Danger jukeboxDanger;
+
+	public bool jukeboxPlaying
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
-		base.Networkinteractable = true;
+		base.interactable = true;
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 15;
+		base.damageThreshold = 15;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
-		base.Networkhackable = true;
+		base.hackable = true;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkjukeboxPlaying = false;
+		this.jukeboxPlaying = false;
 		this.jukeboxDanger = null;
 		base.StopAllCoroutines();
 	}
@@ -95,7 +102,7 @@ public class Jukebox : ObjectReal
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
 			this.buttons.Add("HackJukebox");
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -176,9 +183,9 @@ public class Jukebox : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			if (this.stateIndicator != null)
 			{
 				this.stateIndicator.StateIndicatorOff();
@@ -202,7 +209,7 @@ public class Jukebox : ObjectReal
 			this.gc.audioHandler.Play(this, "Jukebox");
 			this.gc.spawnerMain.SpawnStateIndicator(this, "MusicNotes");
 			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "PlayMusicClient");
-			this.NetworkjukeboxPlaying = true;
+			this.jukeboxPlaying = true;
 			base.StartCoroutine(this.JukeboxPlayTime());
 			if (!isHacked)
 			{
@@ -228,7 +235,7 @@ public class Jukebox : ObjectReal
 	private IEnumerator JukeboxPlayTime()
 	{
 		yield return new WaitForSeconds(15f);
-		if (this.functional && !this.destroyed)
+		if (base.functional && !base.destroyed)
 		{
 			if (this.stateIndicator != null)
 			{
@@ -243,7 +250,7 @@ public class Jukebox : ObjectReal
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StopMusicClient");
 			}
-			this.NetworkjukeboxPlaying = false;
+			this.jukeboxPlaying = false;
 		}
 		yield break;
 	}
@@ -290,7 +297,7 @@ public class Jukebox : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -300,62 +307,5 @@ public class Jukebox : ObjectReal
 	{
 		this.MakeNonFunctional(damagerObject);
 		base.DestroyMe(damagerObject);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkjukeboxPlaying
-	{
-		get
-		{
-			return this.jukeboxPlaying;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.jukeboxPlaying, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.jukeboxPlaying);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.jukeboxPlaying);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.jukeboxPlaying = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.jukeboxPlaying = reader.ReadBoolean();
-		}
 	}
 }

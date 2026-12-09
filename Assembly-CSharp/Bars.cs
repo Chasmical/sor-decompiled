@@ -1,24 +1,32 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 public class Bars : ObjectReal
 {
-	[SyncVar]
-	public NetworkInstanceId counterAgentID;
+	public NetworkInstanceId counterAgentID
+	{
+		get
+		{
+			return this.ora.networkInstanceId1;
+		}
+		set
+		{
+			this.ora.NetworknetworkInstanceId1 = value;
+		}
+	}
 
 	public void SetVars()
 	{
 		this.colliderSize = "Wide";
-		base.NetworknoLight = true;
-		base.Networkinteractable = false;
+		base.noLight = true;
+		base.interactable = false;
 		this.bulletsCanPass = true;
-		base.NetworkdamageAccumulates = false;
-		base.NetworkdamageThreshold = 30;
-		base.NetworkcantMakeFollowersAttack = true;
-		base.NetworkfireProof = true;
+		base.damageAccumulates = false;
+		base.damageThreshold = 30;
+		base.cantMakeFollowersAttack = true;
+		base.fireProof = true;
 		this.collidersDontDisappear = true;
 		this.customShadow = true;
 		this.mouseable = false;
@@ -32,7 +40,7 @@ public class Bars : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.NetworkcounterAgentID = NetworkInstanceId.Invalid;
+		this.counterAgentID = NetworkInstanceId.Invalid;
 	}
 
 	protected override void Awake()
@@ -74,7 +82,7 @@ public class Bars : ObjectReal
 		}
 		if (!justRemoved)
 		{
-			if (this.direction != "E" && this.direction != "W")
+			if (base.direction != "E" && base.direction != "W")
 			{
 				base.StartCoroutine(this.RemoveShadowNearHole());
 			}
@@ -97,7 +105,7 @@ public class Bars : ObjectReal
 				this.objectCollider.size = new Vector2(0.24f, 0.64f);
 				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
 			}
-			else if (this.direction == "E" || this.direction == "W")
+			else if (base.direction == "E" || base.direction == "W")
 			{
 				base.SetObjectSprite("BarsNS20");
 				this.objectCollider.offset = new Vector2(0f, 0f);
@@ -109,8 +117,8 @@ public class Bars : ObjectReal
 				this.objectCollider.size = new Vector2(0.64f, 0.2f);
 				this.objectCollider.offset = new Vector2(0f, 0.02f);
 			}
-			base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-			base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+			base.startingBoxColliderOffset = this.objectCollider.offset;
+			base.startingBoxColliderSize = this.objectCollider.size;
 			this.counterAgent = null;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
@@ -118,7 +126,7 @@ public class Bars : ObjectReal
 				if (Vector2.Distance(this.tr.position, agent.tr.position) < 0.74f)
 				{
 					this.counterAgent = agent;
-					this.NetworkcounterAgentID = agent.GetComponent<NetworkIdentity>().netId;
+					this.counterAgentID = agent.GetComponent<NetworkIdentity>().netId;
 					break;
 				}
 			}
@@ -193,7 +201,7 @@ public class Bars : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -212,7 +220,7 @@ public class Bars : ObjectReal
 			if (objectReal.objectName == "Door")
 			{
 				Door door = (Door)objectReal;
-				if (door.locked && door.prisonDoor == this.prisonObject && door.startingChunk == this.startingChunk)
+				if (door.locked && door.prisonDoor == base.prisonObject && door.startingChunk == base.startingChunk)
 				{
 					if (door.prisonObject > 0 && !door.prisonWallDown)
 					{
@@ -222,63 +230,6 @@ public class Bars : ObjectReal
 					door.prisonWallDown = true;
 				}
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public NetworkInstanceId NetworkcounterAgentID
-	{
-		get
-		{
-			return this.counterAgentID;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.counterAgentID, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.counterAgentID);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.counterAgentID);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.counterAgentID = reader.ReadNetworkId();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.counterAgentID = reader.ReadNetworkId();
 		}
 	}
 }

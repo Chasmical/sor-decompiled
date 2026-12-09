@@ -1,17 +1,33 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
-using UnityEngine.Networking;
 
 public class BridgeObject : ObjectReal
 {
 	private tk2dSprite mySprite;
 
-	[SyncVar]
-	public bool hasDir;
+	public bool hasDir
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
 
-	[SyncVar]
-	public bool facingNS;
+	public bool facingNS
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -23,8 +39,8 @@ public class BridgeObject : ObjectReal
 	{
 		base.RevertAllVars();
 		this.mySprite = null;
-		this.NetworkhasDir = false;
-		this.NetworkfacingNS = false;
+		this.hasDir = false;
+		this.facingNS = false;
 	}
 
 	protected override void Awake()
@@ -55,13 +71,13 @@ public class BridgeObject : ObjectReal
 				{
 					this.mySprite.SetSprite("B_BridgeNS");
 				}
-				this.NetworkfacingNS = true;
+				this.facingNS = true;
 			}
 			else
 			{
 				this.mySprite.SetSprite("B_Bridge");
 			}
-			this.NetworkhasDir = true;
+			this.hasDir = true;
 		}
 		else
 		{
@@ -91,90 +107,5 @@ public class BridgeObject : ObjectReal
 			this.mySprite.SetSprite("B_Bridge");
 		}
 		yield break;
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkhasDir
-	{
-		get
-		{
-			return this.hasDir;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.hasDir, 1048576U);
-		}
-	}
-
-	public bool NetworkfacingNS
-	{
-		get
-		{
-			return this.facingNS;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.facingNS, 2097152U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.hasDir);
-			writer.Write(this.facingNS);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.hasDir);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.facingNS);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.hasDir = reader.ReadBoolean();
-			this.facingNS = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.hasDir = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.facingNS = reader.ReadBoolean();
-		}
 	}
 }

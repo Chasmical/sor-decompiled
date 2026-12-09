@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SawBlade : ObjectReal
 {
@@ -12,33 +10,15 @@ public class SawBlade : ObjectReal
 
 	public bool agentsCanMove;
 
-	[SyncVar]
-	private Vector3 originalPosition;
-
 	private GameObject myBlocker;
 
 	private Vector3 pathingHelperOriginalPos;
 
 	private Vector3 dangerHelperOriginalPos;
 
-	[SyncVar]
-	private Vector3 sawBladeTrackOriginalPos;
-
 	private Transform sawBladeTrack;
 
 	public bool clientCanStartMoving;
-
-	[SyncVar]
-	public float northLimit;
-
-	[SyncVar]
-	public float southLimit;
-
-	[SyncVar]
-	public float eastLimit;
-
-	[SyncVar]
-	public float westLimit;
 
 	public static List<Agent> recentlyHitAgents;
 
@@ -58,17 +38,89 @@ public class SawBlade : ObjectReal
 
 	private int animationFrame;
 
+	public Vector3 originalPosition
+	{
+		get
+		{
+			return this.ora.vector3_1;
+		}
+		set
+		{
+			this.ora.Networkvector3_1 = value;
+		}
+	}
+
+	public Vector3 sawBladeTrackOriginalPos
+	{
+		get
+		{
+			return this.ora.vector3_2;
+		}
+		set
+		{
+			this.ora.Networkvector3_2 = value;
+		}
+	}
+
+	public float northLimit
+	{
+		get
+		{
+			return this.ora.floatList[0];
+		}
+		set
+		{
+			this.ora.floatList[0] = value;
+		}
+	}
+
+	public float southLimit
+	{
+		get
+		{
+			return this.ora.floatList[1];
+		}
+		set
+		{
+			this.ora.floatList[1] = value;
+		}
+	}
+
+	public float eastLimit
+	{
+		get
+		{
+			return this.ora.floatList[2];
+		}
+		set
+		{
+			this.ora.floatList[2] = value;
+		}
+	}
+
+	public float westLimit
+	{
+		get
+		{
+			return this.ora.floatList[3];
+		}
+		set
+		{
+			this.ora.floatList[3] = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 		this.hazardType = "NoFlee";
-		base.NetworkfireProof = true;
-		base.NetworkhazardDamage = 10;
+		base.fireProof = true;
+		base.hazardDamage = 10;
 		this.damageOnTouch = true;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.noInterest = true;
 		this.agentsCanMove = true;
 		this.startedLate = false;
@@ -76,11 +128,6 @@ public class SawBlade : ObjectReal
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
 		this.animates = true;
-		if (this.gc.serverPlayer)
-		{
-			this.NetworkeastLimit = 99999f;
-			this.NetworknorthLimit = 99999f;
-		}
 		SawBlade.recentlyHitAgents = new List<Agent>();
 		this.specialCaseAmbient = true;
 		this.ambientAudio = "SawBladeRun";
@@ -97,12 +144,12 @@ public class SawBlade : ObjectReal
 		this.myBlocker = null;
 		this.pathingHelperOriginalPos = Vector3.zero;
 		this.dangerHelperOriginalPos = Vector3.zero;
-		this.NetworksawBladeTrackOriginalPos = Vector3.zero;
+		this.sawBladeTrackOriginalPos = Vector3.zero;
 		this.clientCanStartMoving = false;
-		this.NetworknorthLimit = 0f;
-		this.NetworksouthLimit = 0f;
-		this.NetworkeastLimit = 0f;
-		this.NetworkwestLimit = 0f;
+		this.northLimit = 0f;
+		this.southLimit = 0f;
+		this.eastLimit = 0f;
+		this.westLimit = 0f;
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
@@ -136,9 +183,14 @@ public class SawBlade : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.serverPlayer)
+		{
+			this.eastLimit = 99999f;
+			this.northLimit = 99999f;
+		}
 		if (this.gc.levelTheme != 1)
 		{
-			base.NetworkobjectName = "SawBlade";
+			base.objectName = "SawBlade";
 			base.RemoveMe();
 			return;
 		}
@@ -154,10 +206,10 @@ public class SawBlade : ObjectReal
 		this.startedLate = true;
 		if (this.gc.serverPlayer)
 		{
-			this.NetworkoriginalPosition = this.tr.position;
+			this.originalPosition = this.tr.position;
 		}
 		float myDir = 0f;
-		string direction = this.direction;
+		string direction = base.direction;
 		if (direction != null)
 		{
 			if (!(direction == "N"))
@@ -188,7 +240,7 @@ public class SawBlade : ObjectReal
 				myDir = 0f;
 			}
 		}
-		this.movementDirection = this.direction;
+		this.movementDirection = base.direction;
 		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		Vector2 pos = Vector2.zero;
@@ -196,19 +248,19 @@ public class SawBlade : ObjectReal
 		{
 			this.stepCount++;
 			pos = Vector2.zero;
-			if (this.direction == "E")
+			if (base.direction == "E")
 			{
 				pos = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				pos = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
-			else if (this.direction == "N")
+			else if (base.direction == "N")
 			{
 				pos = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
-			else if (this.direction == "S")
+			else if (base.direction == "S")
 			{
 				pos = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
@@ -222,29 +274,29 @@ public class SawBlade : ObjectReal
 		{
 			this.stepCount = 6;
 		}
-		if (this.direction == "E")
+		if (base.direction == "E")
 		{
-			this.NetworkeastLimit = pos.x;
-			this.NetworkwestLimit = this.originalPosition.x;
-			this.NetworkeastLimit = this.eastLimit - 0.64f;
+			this.eastLimit = pos.x;
+			this.westLimit = this.originalPosition.x;
+			this.eastLimit -= 0.64f;
 		}
-		else if (this.direction == "W")
+		else if (base.direction == "W")
 		{
-			this.NetworkwestLimit = pos.x;
-			this.NetworkeastLimit = this.originalPosition.x;
-			this.NetworkwestLimit = this.westLimit + 0.64f;
+			this.westLimit = pos.x;
+			this.eastLimit = this.originalPosition.x;
+			this.westLimit += 0.64f;
 		}
-		else if (this.direction == "N")
+		else if (base.direction == "N")
 		{
-			this.NetworknorthLimit = pos.y;
-			this.NetworksouthLimit = this.originalPosition.y;
-			this.NetworknorthLimit = this.northLimit - 0.64f;
+			this.northLimit = pos.y;
+			this.southLimit = this.originalPosition.y;
+			this.northLimit -= 0.64f;
 		}
-		else if (this.direction == "S")
+		else if (base.direction == "S")
 		{
-			this.NetworksouthLimit = pos.y;
-			this.NetworknorthLimit = this.originalPosition.y;
-			this.NetworksouthLimit = this.southLimit + 0.64f;
+			this.southLimit = pos.y;
+			this.northLimit = this.originalPosition.y;
+			this.southLimit += 0.64f;
 		}
 		this.sawBladeTrack.localScale = new Vector3(1f, (float)this.stepCount + 1f, 1f);
 		this.sawBladeTrack.GetComponent<tk2dSprite>().SetSprite("SawBladeTrack");
@@ -255,25 +307,25 @@ public class SawBlade : ObjectReal
 		}
 		else
 		{
-			if (this.direction == "N")
+			if (base.direction == "N")
 			{
 				this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.64f, this.sawBladeTrack.transform.position.z);
 			}
-			if (this.direction == "S")
+			if (base.direction == "S")
 			{
 				this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.64f, this.sawBladeTrack.transform.position.z);
 			}
-			else if (this.direction == "E")
+			else if (base.direction == "E")
 			{
 				this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
 			}
-			else if (this.direction == "W")
+			else if (base.direction == "W")
 			{
 				this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
 			}
 			if (this.gc.serverPlayer)
 			{
-				this.NetworksawBladeTrackOriginalPos = this.sawBladeTrack.position;
+				this.sawBladeTrackOriginalPos = this.sawBladeTrack.position;
 			}
 			if (this.gc.serverPlayer)
 			{
@@ -294,12 +346,12 @@ public class SawBlade : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (this.direction == string.Empty)
+		while (base.direction == string.Empty)
 		{
 			yield return null;
 		}
 		string dir = string.Empty;
-		if (this.direction == "E" || this.direction == "W")
+		if (base.direction == "E" || base.direction == "W")
 		{
 			dir = "E";
 		}
@@ -313,27 +365,27 @@ public class SawBlade : ObjectReal
 		Danger danger = this.gc.spawnerMain.SpawnDanger(this.dangerHelper, "SawBlade", "Varied");
 		this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
 		this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
-		if (this.direction == "N")
+		if (base.direction == "N")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.16f);
 		}
-		else if (this.direction == "S")
+		else if (base.direction == "S")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.64f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.32f);
 		}
-		else if (this.direction == "E")
+		else if (base.direction == "E")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 		}
-		else if (this.direction == "W")
+		else if (base.direction == "W")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position) - 0.32f, 3f);
 			danger.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.16f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f);
 		}
-		if (this.direction == "N" || this.direction == "S")
+		if (base.direction == "N" || base.direction == "S")
 		{
 			danger.GetComponent<BoxCollider2D>().size = new Vector2(3f, 1.5f);
 			this.objectCollider.size = new Vector2(0.1f, 0.4f);
@@ -390,15 +442,15 @@ public class SawBlade : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
-		if (myAgent.dontStopForDanger || !this.functional || myAgent.ghost)
+		if (myAgent.dontStopForDanger || !base.functional || myAgent.ghost)
 		{
 			return false;
 		}
-		base.SetMustStopAgentHelperPos(myAgent, this.direction);
+		base.SetMustStopAgentHelperPos(myAgent, base.direction);
 		Vector3 position = myAgent.agentHelperTr.position;
 		Vector3 position2 = myAgent.tr.position;
 		this.curPosition = this.tr.position;
-		if (this.direction == "N" || this.direction == "S")
+		if (base.direction == "N" || base.direction == "S")
 		{
 			if (this.curPosition.x - position2.x > 0.5f || this.curPosition.x - position2.x < -0.5f)
 			{
@@ -473,7 +525,7 @@ public class SawBlade : ObjectReal
 
 	public void MyCollision(PlayfieldObject collidingObject)
 	{
-		if (!this.functional)
+		if (!base.functional)
 		{
 			return;
 		}
@@ -560,7 +612,7 @@ public class SawBlade : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -573,7 +625,7 @@ public class SawBlade : ObjectReal
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.animationFrame == 0 && this.functional)
+				if (this.animationFrame == 0 && base.functional)
 				{
 					base.ChangeSpriteByID(this.animateSpriteID2);
 					this.animationFrame = 1;
@@ -590,7 +642,7 @@ public class SawBlade : ObjectReal
 
 	public void ToggleFunctional()
 	{
-		if (this.functional)
+		if (base.functional)
 		{
 			this.MakeNonFunctional(null);
 		}
@@ -603,9 +655,9 @@ public class SawBlade : ObjectReal
 	public override void MakeFunctional()
 	{
 		base.MakeFunctional();
-		if (!this.functional)
+		if (!base.functional)
 		{
-			base.Networkfunctional = true;
+			base.functional = true;
 			this.SimulateRb(true, true);
 			base.StartCoroutine(base.WaitToStartAmbientAudio());
 		}
@@ -614,9 +666,9 @@ public class SawBlade : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			this.gc.audioHandler.Stop(this, "SawBladeRun");
 			if (this.rb != null)
 			{
@@ -635,7 +687,7 @@ public class SawBlade : ObjectReal
 		{
 			this.rb.Sleep();
 		}
-		if (this.activeObject && !this.destroying && !this.destroyed)
+		if (this.activeObject && !this.destroying && !base.destroyed)
 		{
 			this.objectSprite.rb.simulated = true;
 		}
@@ -652,13 +704,13 @@ public class SawBlade : ObjectReal
 		{
 			return;
 		}
-		if (this.destroyed || this.destroying || !this.startedLate)
+		if (base.destroyed || this.destroying || !this.startedLate)
 		{
 			return;
 		}
 		if (this.activeObject)
 		{
-			if (this.functional)
+			if (base.functional)
 			{
 				if (!this.simulatedRb)
 				{
@@ -717,7 +769,7 @@ public class SawBlade : ObjectReal
 			}
 			this.sawBladeTrack.position = this.sawBladeTrackOriginalPos;
 		}
-		if (this.gc.serverPlayer && !this.destroyed && !this.destroying)
+		if (this.gc.serverPlayer && !base.destroyed && !this.destroying)
 		{
 			if (this.dangerHelper != null)
 			{
@@ -741,7 +793,7 @@ public class SawBlade : ObjectReal
 			}
 			this.agentsCanMove = false;
 		}
-		if (!this.destroyed && !this.destroying)
+		if (!base.destroyed && !this.destroying)
 		{
 			this.AnimationSequence();
 		}
@@ -751,202 +803,5 @@ public class SawBlade : ObjectReal
 	{
 		base.DestroyMe(damagerObject);
 		this.SimulateRb(false, true);
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public Vector3 NetworkoriginalPosition
-	{
-		get
-		{
-			return this.originalPosition;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.originalPosition, 1048576U);
-		}
-	}
-
-	public Vector3 NetworksawBladeTrackOriginalPos
-	{
-		get
-		{
-			return this.sawBladeTrackOriginalPos;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<Vector3>(value, ref this.sawBladeTrackOriginalPos, 2097152U);
-		}
-	}
-
-	public float NetworknorthLimit
-	{
-		get
-		{
-			return this.northLimit;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.northLimit, 4194304U);
-		}
-	}
-
-	public float NetworksouthLimit
-	{
-		get
-		{
-			return this.southLimit;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.southLimit, 8388608U);
-		}
-	}
-
-	public float NetworkeastLimit
-	{
-		get
-		{
-			return this.eastLimit;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.eastLimit, 16777216U);
-		}
-	}
-
-	public float NetworkwestLimit
-	{
-		get
-		{
-			return this.westLimit;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<float>(value, ref this.westLimit, 33554432U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.originalPosition);
-			writer.Write(this.sawBladeTrackOriginalPos);
-			writer.Write(this.northLimit);
-			writer.Write(this.southLimit);
-			writer.Write(this.eastLimit);
-			writer.Write(this.westLimit);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.originalPosition);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.sawBladeTrackOriginalPos);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.northLimit);
-		}
-		if ((base.syncVarDirtyBits & 8388608U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.southLimit);
-		}
-		if ((base.syncVarDirtyBits & 16777216U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.eastLimit);
-		}
-		if ((base.syncVarDirtyBits & 33554432U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.westLimit);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.originalPosition = reader.ReadVector3();
-			this.sawBladeTrackOriginalPos = reader.ReadVector3();
-			this.northLimit = reader.ReadSingle();
-			this.southLimit = reader.ReadSingle();
-			this.eastLimit = reader.ReadSingle();
-			this.westLimit = reader.ReadSingle();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.originalPosition = reader.ReadVector3();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.sawBladeTrackOriginalPos = reader.ReadVector3();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.northLimit = reader.ReadSingle();
-		}
-		if ((num & 8388608) != 0)
-		{
-			this.southLimit = reader.ReadSingle();
-		}
-		if ((num & 16777216) != 0)
-		{
-			this.eastLimit = reader.ReadSingle();
-		}
-		if ((num & 33554432) != 0)
-		{
-			this.westLimit = reader.ReadSingle();
-		}
 	}
 }

@@ -1,18 +1,25 @@
 ﻿using System;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class VendorCart : ObjectReal
 {
-	[SyncVar]
-	public int hacked;
-
 	public bool doAnimate;
 
 	public int animateSpriteID;
 
 	public int animateSpriteID2;
+
+	public int hacked
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
 
 	public void SetVars()
 	{
@@ -21,11 +28,11 @@ public class VendorCart : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.pickUppable = false;
 		this.customShadow = true;
 		this.noStrikesIfDestroyed = true;
-		base.Networkinteractable = false;
+		base.interactable = false;
 	}
 
 	public override void RevertAllVars()
@@ -56,69 +63,12 @@ public class VendorCart : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
 		else if (damageAmount >= 15f)
 		{
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int Networkhacked
-	{
-		get
-		{
-			return this.hacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.hacked, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.hacked);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.hacked);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.hacked = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.hacked = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

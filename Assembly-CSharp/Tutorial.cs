@@ -390,7 +390,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.audioHandler.Play(this.gc.playerAgent, "SpawnOnClients");
 		this.gc.playerAgent.statusEffects.Reappear();
 		yield return new WaitForSeconds(1f);
-		this.tutorialAgent.Networkinteractable = false;
+		this.tutorialAgent.interactable = false;
 		this.tutorialAgent.SetFinalDestPosition(new Vector2(56.4f, 37.5f));
 		this.tutorialAgent.SetFinalDestObject(null);
 		this.tutorialAgent.pathing = 1;
@@ -647,7 +647,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.ScreenShake(0.5f, 40f, this.tutorialAgent.tr.position, null);
 		this.tutorialAgent.aboutToCombust = false;
 		this.tutorialAgent = this.tutorialAgent2;
-		this.tutorialAgent.Networkinteractable = false;
+		this.tutorialAgent.interactable = false;
 		this.tutorialAgent.preventStatusEffects = true;
 		this.gc.musicPlayer.Pause();
 		this.tutorialAgent.statusEffects.Disappear();

@@ -32,6 +32,8 @@ public class SyncVarLimitWorkaround : NetworkBehaviour
 
 	private SyncListBool bools = new SyncListBool();
 
+	private Agent agent;
+
 	private static int kListstrings = -1734101005;
 
 	private static int kListfloats;
@@ -95,6 +97,7 @@ public class SyncVarLimitWorkaround : NetworkBehaviour
 				}
 			}
 		}
+		this.agent = base.GetComponent<Agent>();
 		this.strings.InitializeBehaviour(this, SyncVarLimitWorkaround.kListstrings);
 		this.floats.InitializeBehaviour(this, SyncVarLimitWorkaround.kListfloats);
 		this.ints.InitializeBehaviour(this, SyncVarLimitWorkaround.kListints);
@@ -138,58 +141,61 @@ public class SyncVarLimitWorkaround : NetworkBehaviour
 		{
 			return;
 		}
-		for (int i = 0; i < this.stringFields.Count; i++)
+		if (!this.agent.isDummy && !this.agent.objectAgent)
 		{
-			FieldInfoAndObject fieldInfoAndObject = this.stringFields[i];
-			string text = (string)fieldInfoAndObject.field.GetValue(fieldInfoAndObject.obj);
-			if (this.strings[i] != text)
+			for (int i = 0; i < this.stringFields.Count; i++)
 			{
-				this.strings[i] = text;
+				FieldInfoAndObject fieldInfoAndObject = this.stringFields[i];
+				string text = (string)fieldInfoAndObject.field.GetValue(fieldInfoAndObject.obj);
+				if (this.strings[i] != text)
+				{
+					this.strings[i] = text;
+				}
 			}
-		}
-		for (int j = 0; j < this.floatFields.Count; j++)
-		{
-			FieldInfoAndObject fieldInfoAndObject2 = this.floatFields[j];
-			float num = (float)fieldInfoAndObject2.field.GetValue(fieldInfoAndObject2.obj);
-			if (this.floats[j] != num)
+			for (int j = 0; j < this.floatFields.Count; j++)
 			{
-				this.floats[j] = num;
+				FieldInfoAndObject fieldInfoAndObject2 = this.floatFields[j];
+				float num = (float)fieldInfoAndObject2.field.GetValue(fieldInfoAndObject2.obj);
+				if (this.floats[j] != num)
+				{
+					this.floats[j] = num;
+				}
 			}
-		}
-		for (int k = 0; k < this.intFields.Count; k++)
-		{
-			FieldInfoAndObject fieldInfoAndObject3 = this.intFields[k];
-			int num2 = (int)fieldInfoAndObject3.field.GetValue(fieldInfoAndObject3.obj);
-			if (this.ints[k] != num2)
+			for (int k = 0; k < this.intFields.Count; k++)
 			{
-				this.ints[k] = num2;
+				FieldInfoAndObject fieldInfoAndObject3 = this.intFields[k];
+				int num2 = (int)fieldInfoAndObject3.field.GetValue(fieldInfoAndObject3.obj);
+				if (this.ints[k] != num2)
+				{
+					this.ints[k] = num2;
+				}
 			}
-		}
-		for (int l = 0; l < this.uintFields.Count; l++)
-		{
-			FieldInfoAndObject fieldInfoAndObject4 = this.uintFields[l];
-			uint num3 = (uint)fieldInfoAndObject4.field.GetValue(fieldInfoAndObject4.obj);
-			if (this.uints[l] != num3)
+			for (int l = 0; l < this.uintFields.Count; l++)
 			{
-				this.uints[l] = num3;
+				FieldInfoAndObject fieldInfoAndObject4 = this.uintFields[l];
+				uint num3 = (uint)fieldInfoAndObject4.field.GetValue(fieldInfoAndObject4.obj);
+				if (this.uints[l] != num3)
+				{
+					this.uints[l] = num3;
+				}
 			}
-		}
-		for (int m = 0; m < this.longFields.Count; m++)
-		{
-			FieldInfoAndObject fieldInfoAndObject5 = this.longFields[m];
-			long num4 = (long)fieldInfoAndObject5.field.GetValue(fieldInfoAndObject5.obj);
-			if (this.longs[m].value != num4)
+			for (int m = 0; m < this.longFields.Count; m++)
 			{
-				this.longs[m] = new LongWrapper(num4);
+				FieldInfoAndObject fieldInfoAndObject5 = this.longFields[m];
+				long num4 = (long)fieldInfoAndObject5.field.GetValue(fieldInfoAndObject5.obj);
+				if (this.longs[m].value != num4)
+				{
+					this.longs[m] = new LongWrapper(num4);
+				}
 			}
-		}
-		for (int n = 0; n < this.boolFields.Count; n++)
-		{
-			FieldInfoAndObject fieldInfoAndObject6 = this.boolFields[n];
-			bool flag = (bool)fieldInfoAndObject6.field.GetValue(fieldInfoAndObject6.obj);
-			if (this.bools[n] != flag)
+			for (int n = 0; n < this.boolFields.Count; n++)
 			{
-				this.bools[n] = flag;
+				FieldInfoAndObject fieldInfoAndObject6 = this.boolFields[n];
+				bool flag = (bool)fieldInfoAndObject6.field.GetValue(fieldInfoAndObject6.obj);
+				if (this.bools[n] != flag)
+				{
+					this.bools[n] = flag;
+				}
 			}
 		}
 	}

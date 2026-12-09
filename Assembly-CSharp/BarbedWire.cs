@@ -2,7 +2,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class BarbedWire : ObjectReal
 {
@@ -11,15 +10,15 @@ public class BarbedWire : ObjectReal
 	public void SetVars()
 	{
 		this.colliderSize = "Wide";
-		base.NetworknoLight = true;
-		base.Networkinteractable = false;
+		base.noLight = true;
+		base.interactable = false;
 		this.bulletsCanPass = true;
-		base.NetworkdamageAccumulates = true;
-		base.NetworkdamageThreshold = 15;
-		base.NetworkhazardDamage = 5;
+		base.damageAccumulates = true;
+		base.damageThreshold = 15;
+		base.hazardDamage = 5;
 		this.damageOnTouch = true;
-		base.NetworkcantMakeFollowersAttack = true;
-		base.NetworkfireProof = true;
+		base.cantMakeFollowersAttack = true;
+		base.fireProof = true;
 		this.collidersDontDisappear = true;
 		this.mouseable = false;
 		this.simpleObject = true;
@@ -88,7 +87,7 @@ public class BarbedWire : ObjectReal
 				this.objectCollider.size = new Vector2(0.24f, 0.64f);
 				base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
 			}
-			else if (this.direction == "E" || this.direction == "W")
+			else if (base.direction == "E" || base.direction == "W")
 			{
 				base.SetObjectSprite("BarbedWireNS20");
 				this.objectCollider.offset = new Vector2(0f, 0f);
@@ -100,8 +99,8 @@ public class BarbedWire : ObjectReal
 				this.objectCollider.size = new Vector2(0.64f, 0.2f);
 				this.objectCollider.offset = new Vector2(0f, 0.02f);
 			}
-			base.NetworkstartingBoxColliderOffset = this.objectCollider.offset;
-			base.NetworkstartingBoxColliderSize = this.objectCollider.size;
+			base.startingBoxColliderOffset = this.objectCollider.offset;
+			base.startingBoxColliderSize = this.objectCollider.size;
 			this.counterAgent = null;
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
@@ -120,7 +119,7 @@ public class BarbedWire : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -183,7 +182,7 @@ public class BarbedWire : ObjectReal
 			if (objectReal.objectName == "Door")
 			{
 				Door door = (Door)objectReal;
-				if (door.locked && door.prisonDoor == this.prisonObject && door.startingChunk == this.startingChunk)
+				if (door.locked && door.prisonDoor == base.prisonObject && door.startingChunk == base.startingChunk)
 				{
 					if (door.prisonObject > 0 && !door.prisonWallDown)
 					{
@@ -194,21 +193,5 @@ public class BarbedWire : ObjectReal
 				}
 			}
 		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		bool flag2;
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
 	}
 }

@@ -1,34 +1,59 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class SatelliteDish : ObjectReal
 {
-	[SyncVar]
-	public bool adjustedSatellite;
-
-	[SyncVar]
-	public bool broadcasted;
-
-	[SyncVar]
-	public bool broadcastedHappy;
-
 	private bool mustSpawnExplosionOnClients;
 
 	private List<int> chunksAffected = new List<int>();
 
+	public bool adjustedSatellite
+	{
+		get
+		{
+			return this.ora.bool1;
+		}
+		set
+		{
+			this.ora.bool1 = value;
+		}
+	}
+
+	public bool broadcasted
+	{
+		get
+		{
+			return this.ora.bool2;
+		}
+		set
+		{
+			this.ora.bool2 = value;
+		}
+	}
+
+	public bool broadcastedHappy
+	{
+		get
+		{
+			return this.ora.bool3;
+		}
+		set
+		{
+			this.ora.bool3 = value;
+		}
+	}
+
 	public void SetVars()
 	{
-		base.NetworkdamageThreshold = 30;
+		base.damageThreshold = 30;
 		this.customShadow = true;
-		base.NetworkfireProof = true;
+		base.fireProof = true;
 		this.electronic = true;
 		this.dontDestroyImmediateOnClient = true;
-		base.Networkinteractable = true;
+		base.interactable = true;
 		this.aimAtObject = true;
-		base.Networkhackable = true;
+		base.hackable = true;
 	}
 
 	public override void RevertAllVars()
@@ -36,9 +61,9 @@ public class SatelliteDish : ObjectReal
 		base.RevertAllVars();
 		this.chunksAffected = new List<int>();
 		this.mustSpawnExplosionOnClients = false;
-		this.NetworkadjustedSatellite = false;
-		this.Networkbroadcasted = false;
-		this.NetworkbroadcastedHappy = false;
+		this.adjustedSatellite = false;
+		this.broadcasted = false;
+		this.broadcastedHappy = false;
 	}
 
 	protected override void Awake()
@@ -80,9 +105,9 @@ public class SatelliteDish : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -96,7 +121,7 @@ public class SatelliteDish : ObjectReal
 			{
 				this.buttons.Add("AdjustSatellite");
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -210,12 +235,12 @@ public class SatelliteDish : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.gc.audioHandler.Play(this, "SatelliteAdjust");
-			this.NetworkadjustedSatellite = true;
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			this.adjustedSatellite = true;
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
-			base.Networkinteractable = false;
+			base.interactable = false;
 		}
 		else
 		{
@@ -261,13 +286,13 @@ public class SatelliteDish : ObjectReal
 					this.gc.playerAgent.objectMult.CallRpcUnlockAllEarly("FoundAlien", "Extra");
 				}
 			}
-			this.Networkbroadcasted = true;
+			this.broadcasted = true;
 			this.gc.audioHandler.Play(this, "SatelliteBroadcast");
 		}
 		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
-			this.Networkbroadcasted = true;
+			this.broadcasted = true;
 		}
 	}
 
@@ -309,13 +334,13 @@ public class SatelliteDish : ObjectReal
 					this.MakeAgentHappy(agent2);
 				}
 			}
-			this.NetworkbroadcastedHappy = true;
+			this.broadcastedHappy = true;
 			this.gc.audioHandler.Play(this, "SatelliteBroadcast");
 		}
 		else
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcastHappy");
-			this.NetworkbroadcastedHappy = true;
+			this.broadcastedHappy = true;
 		}
 	}
 
@@ -343,7 +368,7 @@ public class SatelliteDish : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -352,118 +377,5 @@ public class SatelliteDish : ObjectReal
 	public override bool playerHasUsableItem(InvItem myItem)
 	{
 		return myItem.invItemName == "Wrench";
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkadjustedSatellite
-	{
-		get
-		{
-			return this.adjustedSatellite;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.adjustedSatellite, 1048576U);
-		}
-	}
-
-	public bool Networkbroadcasted
-	{
-		get
-		{
-			return this.broadcasted;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.broadcasted, 2097152U);
-		}
-	}
-
-	public bool NetworkbroadcastedHappy
-	{
-		get
-		{
-			return this.broadcastedHappy;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.broadcastedHappy, 4194304U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.Write(this.adjustedSatellite);
-			writer.Write(this.broadcasted);
-			writer.Write(this.broadcastedHappy);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.adjustedSatellite);
-		}
-		if ((base.syncVarDirtyBits & 2097152U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.broadcasted);
-		}
-		if ((base.syncVarDirtyBits & 4194304U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.Write(this.broadcastedHappy);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.adjustedSatellite = reader.ReadBoolean();
-			this.broadcasted = reader.ReadBoolean();
-			this.broadcastedHappy = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.adjustedSatellite = reader.ReadBoolean();
-		}
-		if ((num & 2097152) != 0)
-		{
-			this.broadcasted = reader.ReadBoolean();
-		}
-		if ((num & 4194304) != 0)
-		{
-			this.broadcastedHappy = reader.ReadBoolean();
-		}
 	}
 }

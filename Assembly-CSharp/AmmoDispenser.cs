@@ -1,14 +1,9 @@
 ﻿using System;
 using System.Collections;
-using System.Runtime.InteropServices;
 using UnityEngine;
-using UnityEngine.Networking;
 
 public class AmmoDispenser : ObjectReal
 {
-	[SyncVar]
-	public int hacked;
-
 	public bool doAnimate;
 
 	public int animateSpriteID;
@@ -19,6 +14,18 @@ public class AmmoDispenser : ObjectReal
 
 	private int animationFrame;
 
+	public int hacked
+	{
+		get
+		{
+			return this.ora.intList[0];
+		}
+		set
+		{
+			this.ora.intList[0] = value;
+		}
+	}
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -26,8 +33,8 @@ public class AmmoDispenser : ObjectReal
 		this.fourDirection = true;
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
-		base.NetworkdamageThreshold = 30;
-		base.Networkhackable = true;
+		base.damageThreshold = 30;
+		base.hackable = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
@@ -38,7 +45,7 @@ public class AmmoDispenser : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networkhacked = 0;
+		this.hacked = 0;
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
@@ -67,11 +74,11 @@ public class AmmoDispenser : ObjectReal
 
 	private IEnumerator SetAnimationFrames()
 	{
-		while (this.direction == string.Empty)
+		while (base.direction == string.Empty)
 		{
 			yield return null;
 		}
-		if (this.direction == "S")
+		if (base.direction == "S")
 		{
 			this.doAnimate = true;
 			this.animateSpriteID = this.spr.GetSpriteIdByName("AmmoDispenser");
@@ -109,9 +116,9 @@ public class AmmoDispenser : ObjectReal
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)
 	{
 		base.MakeNonFunctional(damagerObject);
-		if (this.functional)
+		if (base.functional)
 		{
-			base.Networkfunctional = false;
+			base.functional = false;
 			base.DestroyLightReal();
 		}
 	}
@@ -142,7 +149,7 @@ public class AmmoDispenser : ObjectReal
 			{
 				this.buttons.Add("ReduceAmmoPrices");
 			}
-			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -190,10 +197,10 @@ public class AmmoDispenser : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.Networkhacked = 1;
-			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			this.hacked = 1;
+			if ((!causerAgent.oma.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
-				base.Networkhackable = false;
+				base.hackable = false;
 			}
 		}
 		else
@@ -254,7 +261,7 @@ public class AmmoDispenser : ObjectReal
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
 	{
 		base.DamagedObject(damagerObject, damageAmount);
-		if (damageAmount >= (float)this.damageThreshold)
+		if (damageAmount >= (float)base.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
 		}
@@ -270,7 +277,7 @@ public class AmmoDispenser : ObjectReal
 			this.animationCountdown -= Time.deltaTime;
 			if (this.animationCountdown <= 0f)
 			{
-				if (this.animationFrame == 0 && this.functional)
+				if (this.animationFrame == 0 && base.functional)
 				{
 					base.ChangeSpriteByID(this.animateSpriteID2);
 					this.animationFrame = 1;
@@ -290,63 +297,6 @@ public class AmmoDispenser : ObjectReal
 		if (this.doAnimate)
 		{
 			this.AnimationSequence();
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public int Networkhacked
-	{
-		get
-		{
-			return this.hacked;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.hacked, 1048576U);
-		}
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		bool flag = base.OnSerialize(writer, forceAll);
-		if (forceAll)
-		{
-			writer.WritePackedUInt32((uint)this.hacked);
-			return true;
-		}
-		bool flag2 = false;
-		if ((base.syncVarDirtyBits & 1048576U) != 0U)
-		{
-			if (!flag2)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag2 = true;
-			}
-			writer.WritePackedUInt32((uint)this.hacked);
-		}
-		if (!flag2)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag2 || flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		base.OnDeserialize(reader, initialState);
-		if (initialState)
-		{
-			this.hacked = (int)reader.ReadPackedUInt32();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1048576) != 0)
-		{
-			this.hacked = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

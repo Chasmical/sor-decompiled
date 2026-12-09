@@ -84,7 +84,7 @@ public class GoalDetails : MonoBehaviour
 		if (this.goalTimer2 <= 0f && Vector2.Distance(this.agent.curPosition, this.agent.assignedPos) <= 0.92f)
 		{
 			this.agent.gc.audioHandler.Play(this.agent, "Operating");
-			this.agent.NetworkisOperating = true;
+			this.agent.isOperating = true;
 			this.goalTimer = 2f;
 			this.goalTimer2 = 9999f;
 		}
@@ -111,7 +111,7 @@ public class GoalDetails : MonoBehaviour
 					Window window = (Window)this.agent.assignedObject;
 					window.FinishWindowCutter(this.agent);
 				}
-				this.agent.NetworkisOperating = false;
+				this.agent.isOperating = false;
 				this.gc.audioHandler.StopOnClients(this.agent, "Operating");
 			}
 			bool flag = true;
@@ -124,14 +124,14 @@ public class GoalDetails : MonoBehaviour
 				this.agent.SetEmployer(null);
 				this.agent.SetTraversable(string.Empty);
 				this.agent.SetFollowing(null);
-				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = false;
+				this.agent.oma.cantDoMoreTasks = false;
 			}
 			else
 			{
 				this.agent.job = "Follow";
 				this.agent.jobCode = jobType.Follow;
 				this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
-				this.agent.objectMultExtraVars.NetworkcantDoMoreTasks = true;
+				this.agent.oma.cantDoMoreTasks = true;
 			}
 			this.goalTimer = 9999f;
 			this.goalTimer2 = 5f;
@@ -143,7 +143,7 @@ public class GoalDetails : MonoBehaviour
 		if (this.goalTimer2 <= 0f)
 		{
 			this.agent.gc.audioHandler.Play(this.agent, "Operating");
-			this.agent.NetworkisOperating = true;
+			this.agent.isOperating = true;
 			this.goalTimer = 2f;
 			this.goalTimer2 = 9999f;
 		}
@@ -206,7 +206,7 @@ public class GoalDetails : MonoBehaviour
 						this.goalTimer = -9999f;
 					}
 				}
-				this.agent.NetworkisOperating = false;
+				this.agent.isOperating = false;
 				this.gc.audioHandler.StopOnClients(this.agent, "Operating");
 			}
 		}

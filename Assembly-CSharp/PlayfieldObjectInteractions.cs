@@ -38,7 +38,7 @@ public class PlayfieldObjectInteractions
 									for (int i = 0; i < agent.gc.agentList.Count; i++)
 									{
 										Agent agent3 = agent.gc.agentList[i];
-										if (((agent3.employer != null && agent3.employer == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.employer) && agent3.CanUnderstandEachOther(agent3.employer, false)) || (agent3.commander != null && agent3.commander == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.commander) && agent3.CanUnderstandEachOther(agent3.commander, false))) && (agent.agentInteractions.allAttack || agent3 == agent))
+										if (((agent3.employer != null && agent3.employer == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.employer) && agent3.CanUnderstandEachOther(agent3.employer, false, false)) || (agent3.commander != null && agent3.commander == agent.agentInteractions.interactor && agent3.CanCommandAttack(agent3, agent3.commander) && agent3.CanUnderstandEachOther(agent3.commander, false, false))) && (agent.agentInteractions.allAttack || agent3 == agent))
 										{
 											int teamSize = agent3.relationships.GetTeamSize(false);
 											int teamSize2 = agent2.relationships.GetTeamSize(false);
@@ -132,7 +132,7 @@ public class PlayfieldObjectInteractions
 								for (int j = 0; j < agent.gc.agentList.Count; j++)
 								{
 									Agent agent4 = agent.gc.agentList[j];
-									if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
+									if (((agent4.employer != null && agent4.employer == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.employer) && agent4.CanUnderstandEachOther(agent4.employer, false, false)) || (agent4.commander != null && agent4.commander == agent.agentInteractions.interactor && agent4.CanCommandAttack(agent4, agent4.commander) && agent4.CanUnderstandEachOther(agent4.commander, false, false))) && (agent.agentInteractions.allAttack || agent4 == agent))
 									{
 										agent4.agentInteractions.Attack(agent4, agent.agentInteractions.interactor, objectReal);
 										agent.agentInteractions.interactor.mainGUI.invInterface.HideTarget();

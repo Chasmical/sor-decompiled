@@ -1,12 +1,11 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Networking;
 
 [NetworkSettings(channel = 4, sendInterval = 0.1f)]
-public class Combat : NetworkBehaviour
+public class Combat : MonoBehaviour
 {
 	private GameController gc;
 
@@ -17,9 +16,6 @@ public class Combat : NetworkBehaviour
 	public GameObject go;
 
 	public bool inMeleeRange;
-
-	[SyncVar]
-	public bool inGunRange;
 
 	public int advanceRetreat;
 
@@ -46,9 +42,6 @@ public class Combat : NetworkBehaviour
 	public bool canChangeDirection;
 
 	public int forwardBackChoice;
-
-	[SyncVar]
-	public bool canSee;
 
 	public float personalCooldown;
 
@@ -80,9 +73,6 @@ public class Combat : NetworkBehaviour
 
 	public bool choseMeleeForLowObject;
 
-	[SyncVar]
-	public int meleeOpponentNum;
-
 	public Agent previousMeleeOpponent;
 
 	public bool clientMelee;
@@ -101,9 +91,6 @@ public class Combat : NetworkBehaviour
 
 	public bool canTakeDrugs;
 
-	[SyncVar]
-	public bool tookDrugs;
-
 	public bool usingSpecialAbilityWeapon;
 
 	public bool wasUsingSpecialAbilityWeapon;
@@ -111,7 +98,7 @@ public class Combat : NetworkBehaviour
 	public void RevertAllVars()
 	{
 		this.inMeleeRange = false;
-		this.NetworkinGunRange = false;
+		this.agent.oma.combatInGunRange = false;
 		this.advanceRetreat = 0;
 		this.strafe = 0;
 		this.avoidDanger = null;
@@ -125,7 +112,7 @@ public class Combat : NetworkBehaviour
 		this.meleeStrength = 0;
 		this.canChangeDirection = false;
 		this.forwardBackChoice = 0;
-		this.NetworkcanSee = false;
+		this.agent.oma.combatCanSee = false;
 		this.personalCooldown = 0f;
 		this.meleeJustHitCooldown = 0f;
 		this.meleeJustHitTimeStart = 0f;
@@ -141,7 +128,7 @@ public class Combat : NetworkBehaviour
 		this.distOffset = 0f;
 		this.gunPercentMod = 0f;
 		this.choseMeleeForLowObject = false;
-		this.NetworkmeleeOpponentNum = 0;
+		this.agent.oma.combatMeleeOpponentNum = 0;
 		this.previousMeleeOpponent = null;
 		this.clientMelee = false;
 		this.clientBattle = false;
@@ -151,7 +138,7 @@ public class Combat : NetworkBehaviour
 		this.clientSaysStop = false;
 		this.chargingAngle = 0f;
 		this.canTakeDrugs = false;
-		this.NetworktookDrugs = false;
+		this.agent.oma.combatTookDrugs = false;
 		this.usingSpecialAbilityWeapon = false;
 		this.wasUsingSpecialAbilityWeapon = false;
 	}
@@ -426,17 +413,34 @@ public class Combat : NetworkBehaviour
 		}
 		if (this.gc.serverPlayer || this.agent.clientOutOfControl)
 		{
-			this.NetworkcanSee = relationship.HasLOS(string.Empty);
+			if (relationship.HasLOS(string.Empty))
+			{
+				if (!this.agent.oma.combatCanSee)
+				{
+					this.agent.oma.combatCanSee = true;
+				}
+			}
+			else if (this.agent.oma.combatCanSee)
+			{
+				this.agent.oma.combatCanSee = false;
+			}
 		}
-		else
+		else if (this.clientCanSee)
 		{
-			this.NetworkcanSee = this.clientCanSee;
+			if (!this.agent.oma.combatCanSee)
+			{
+				this.agent.oma.combatCanSee = true;
+			}
+		}
+		else if (this.agent.oma.combatCanSee)
+		{
+			this.agent.oma.combatCanSee = false;
 		}
 		bool flag = false;
 		this.SetSawProjectileWeapon(opponent, relationship);
 		InvItem invItem = this.agent.inventory.equippedWeapon;
 		this.usingSpecialAbilityWeapon = false;
-		if (!this.canSee)
+		if (!this.agent.oma.combatCanSee)
 		{
 			if (this.gc.serverPlayer || this.agent.clientOutOfControl)
 			{
@@ -518,7 +522,7 @@ public class Combat : NetworkBehaviour
 				}
 				else if (opponent.assignedObjectReal != null)
 				{
-					if (opponent.assignedObjectReal.objectMultObject.onFire)
+					if (opponent.assignedObjectReal.ora.onFire)
 					{
 						InvItem invItem4 = this.agent.inventory.FindItem("FireExtinguisher");
 						if (invItem4 != null)
@@ -571,7 +575,7 @@ public class Combat : NetworkBehaviour
 			}
 		}
 		bool flag3 = false;
-		if (invItem.weaponCode == weaponType.WeaponMelee && this.canSee)
+		if (invItem.weaponCode == weaponType.WeaponMelee && this.agent.oma.combatCanSee)
 		{
 			if (this.gc.weaponList.Count > 0 && invItem.invItemName == "Fist" && !this.agent.ghost && !this.agent.zombified && this.gc.levelType != "Tutorial" && !this.agent.dontPickUpWeapons)
 			{
@@ -1035,7 +1039,7 @@ public class Combat : NetworkBehaviour
 				}
 			}
 		}
-		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.canSee)
+		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.agent.oma.combatCanSee)
 		{
 			bool flag11 = true;
 			if (this.agent.movement.HasShotLineGlassWall(opponent))
@@ -1053,7 +1057,7 @@ public class Combat : NetworkBehaviour
 				num14 = 5;
 				num15 = 7;
 			}
-			if ((num > this.distOffset * (float)num15 && !this.inGunRange) || flag11)
+			if ((num > this.distOffset * (float)num15 && !this.agent.oma.combatInGunRange) || flag11)
 			{
 				this.agent.SetFinalDestObject(opponent);
 				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
@@ -1074,9 +1078,9 @@ public class Combat : NetworkBehaviour
 					this.ShootFar(relationship, num);
 				}
 			}
-			else if (num > this.distOffset * (float)num14 && this.inGunRange)
+			else if (num > this.distOffset * (float)num14 && this.agent.oma.combatInGunRange)
 			{
-				this.NetworkinGunRange = false;
+				this.agent.oma.combatInGunRange = false;
 				this.agent.SetFinalDestObject(opponent);
 				this.agent.SetFinalDestPosition(opponent.curPosLateUpdate);
 				if (this.agent.pathing != 2)
@@ -1100,7 +1104,7 @@ public class Combat : NetworkBehaviour
 			{
 				this.agent.movement.PathStop();
 				this.agent.pathing = 0;
-				this.NetworkinGunRange = true;
+				this.agent.oma.combatInGunRange = true;
 				this.agent.movement.RotateToObject(opponent.go);
 				this.hasAvoidDanger = false;
 				if (this.agent.dangersAvoid.Count > 0)
@@ -1296,7 +1300,17 @@ public class Combat : NetworkBehaviour
 		Agent opponent = this.agent.opponent;
 		Relationship relationship = this.agent.relationships.GetRelationship(opponent);
 		float num = Vector2.Distance(this.agent.curPosLateUpdate, opponent.curPosLateUpdate);
-		this.NetworkcanSee = relationship.HasLOS("360");
+		if (relationship.HasLOS("360"))
+		{
+			if (!this.agent.oma.combatCanSee)
+			{
+				this.agent.oma.combatCanSee = true;
+			}
+		}
+		else if (this.agent.oma.combatCanSee)
+		{
+			this.agent.oma.combatCanSee = false;
+		}
 		bool flag = false;
 		this.SetSawProjectileWeapon(opponent, relationship);
 		InvItem invItem = this.agent.inventory.equippedWeapon;
@@ -1304,7 +1318,7 @@ public class Combat : NetworkBehaviour
 		{
 			invItem = this.agent.inventory.equippedSpecialAbility;
 		}
-		if (invItem.weaponCode == weaponType.WeaponMelee && this.canSee)
+		if (invItem.weaponCode == weaponType.WeaponMelee && this.agent.oma.combatCanSee)
 		{
 			if (num < this.distOffset * 1.5f)
 			{
@@ -1338,11 +1352,11 @@ public class Combat : NetworkBehaviour
 				this.AIHold = 0.1f;
 			}
 		}
-		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.canSee)
+		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.agent.oma.combatCanSee)
 		{
 			if (num <= this.distOffset * 8f)
 			{
-				this.NetworkinGunRange = true;
+				this.agent.oma.combatInGunRange = true;
 				if (this.agent.weaponCooldown <= 0f && this.personalCooldown <= 0f && this.rapidFireTime <= 0f)
 				{
 					if (invItem.rapidFire)
@@ -1400,7 +1414,7 @@ public class Combat : NetworkBehaviour
 			}
 			else
 			{
-				this.NetworkinGunRange = false;
+				this.agent.oma.combatInGunRange = false;
 			}
 		}
 	}
@@ -1408,16 +1422,26 @@ public class Combat : NetworkBehaviour
 	public void ShootFar(Relationship rel, float dist)
 	{
 		Agent opponent = this.agent.opponent;
-		this.NetworkcanSee = rel.HasLOS("360");
+		if (rel.HasLOS("360"))
+		{
+			if (!this.agent.oma.combatCanSee)
+			{
+				this.agent.oma.combatCanSee = true;
+			}
+		}
+		else if (this.agent.oma.combatCanSee)
+		{
+			this.agent.oma.combatCanSee = false;
+		}
 		bool flag = false;
 		InvItem invItem = this.agent.inventory.equippedWeapon;
 		if (this.usingSpecialAbilityWeapon)
 		{
 			invItem = this.agent.inventory.equippedSpecialAbility;
 		}
-		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.canSee && ((this.agent.accuracyStatMod == 1 && dist <= this.distOffset * 12f) || (this.agent.accuracyStatMod == 2 && dist <= this.distOffset * 14f) || (this.agent.accuracyStatMod == 3 && dist <= this.distOffset * 16f)))
+		if ((invItem.weaponCode == weaponType.WeaponProjectile || invItem.weaponCode == weaponType.WeaponThrown) && this.agent.oma.combatCanSee && ((this.agent.accuracyStatMod == 1 && dist <= this.distOffset * 12f) || (this.agent.accuracyStatMod == 2 && dist <= this.distOffset * 14f) || (this.agent.accuracyStatMod == 3 && dist <= this.distOffset * 16f)))
 		{
-			this.NetworkinGunRange = true;
+			this.agent.oma.combatInGunRange = true;
 			if (this.agent.weaponCooldown <= 0f && this.personalCooldown <= 0f && this.rapidFireTime <= 0f)
 			{
 				if (invItem.rapidFire)
@@ -1739,7 +1763,7 @@ public class Combat : NetworkBehaviour
 	{
 		if (this.gc.multiplayerMode)
 		{
-			if ((this.gc.serverPlayer || this.agent.clientOutOfControl) && this.meleeOpponentNum != 0)
+			if ((this.gc.serverPlayer || this.agent.clientOutOfControl) && this.agent.oma.combatMeleeOpponentNum != 0)
 			{
 				this.agent.walking = true;
 				return;
@@ -1824,150 +1848,6 @@ public class Combat : NetworkBehaviour
 			{
 				this.agent.movement.RotateToAgent(this.agent.opponent);
 			}
-		}
-	}
-
-	private void UNetVersion()
-	{
-	}
-
-	public bool NetworkinGunRange
-	{
-		get
-		{
-			return this.inGunRange;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.inGunRange, 1U);
-		}
-	}
-
-	public bool NetworkcanSee
-	{
-		get
-		{
-			return this.canSee;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.canSee, 2U);
-		}
-	}
-
-	public int NetworkmeleeOpponentNum
-	{
-		get
-		{
-			return this.meleeOpponentNum;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<int>(value, ref this.meleeOpponentNum, 4U);
-		}
-	}
-
-	public bool NetworktookDrugs
-	{
-		get
-		{
-			return this.tookDrugs;
-		}
-		[param: In]
-		set
-		{
-			base.SetSyncVar<bool>(value, ref this.tookDrugs, 8U);
-		}
-	}
-
-	public override int GetNetworkChannel()
-	{
-		return 4;
-	}
-
-	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
-	{
-		if (forceAll)
-		{
-			writer.Write(this.inGunRange);
-			writer.Write(this.canSee);
-			writer.WritePackedUInt32((uint)this.meleeOpponentNum);
-			writer.Write(this.tookDrugs);
-			return true;
-		}
-		bool flag = false;
-		if ((base.syncVarDirtyBits & 1U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.inGunRange);
-		}
-		if ((base.syncVarDirtyBits & 2U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.canSee);
-		}
-		if ((base.syncVarDirtyBits & 4U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.WritePackedUInt32((uint)this.meleeOpponentNum);
-		}
-		if ((base.syncVarDirtyBits & 8U) != 0U)
-		{
-			if (!flag)
-			{
-				writer.WritePackedUInt32(base.syncVarDirtyBits);
-				flag = true;
-			}
-			writer.Write(this.tookDrugs);
-		}
-		if (!flag)
-		{
-			writer.WritePackedUInt32(base.syncVarDirtyBits);
-		}
-		return flag;
-	}
-
-	public override void OnDeserialize(NetworkReader reader, bool initialState)
-	{
-		if (initialState)
-		{
-			this.inGunRange = reader.ReadBoolean();
-			this.canSee = reader.ReadBoolean();
-			this.meleeOpponentNum = (int)reader.ReadPackedUInt32();
-			this.tookDrugs = reader.ReadBoolean();
-			return;
-		}
-		int num = (int)reader.ReadPackedUInt32();
-		if ((num & 1) != 0)
-		{
-			this.inGunRange = reader.ReadBoolean();
-		}
-		if ((num & 2) != 0)
-		{
-			this.canSee = reader.ReadBoolean();
-		}
-		if ((num & 4) != 0)
-		{
-			this.meleeOpponentNum = (int)reader.ReadPackedUInt32();
-		}
-		if ((num & 8) != 0)
-		{
-			this.tookDrugs = reader.ReadBoolean();
 		}
 	}
 }
