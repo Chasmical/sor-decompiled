@@ -21,7 +21,7 @@ namespace Google2u
 			"RogueVision", "D_RogueVision", "Unlock", "InSingleGame", "FreeFromCage", "Destroy", "Purchase", "Kill", "Drink", "Poison",
 			"CurrentProgress", "KillYourself", "KillWith", "KillWithYourselfIncluded", "MakeEveryoneHateYou", "AlcoholicBeverages", "WithoutKilling", "WithoutAlerting", "CompleteAnyFloorWith", "CompleteFloor1With",
 			"CompleteFloor2With", "CompleteFloor3With", "CompleteFloor4With", "CompleteFloor5With", "CompleteFloor1", "CompleteFloor2", "CompleteFloor3", "CompleteFloor4", "CompleteFloor5", "ClearAll",
-			"D_ClearAll", "LevelFeelingsEveryLevel", "D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "UnlockInHomeBase"
+			"D_ClearAll", "LevelFeelingsEveryLevel", "D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "UnlockInHomeBase", "NonCustomCharacters"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -229,7 +229,8 @@ namespace Google2u
 			D_LevelFeelingsEveryLevel,
 			RealisticMode,
 			D_RealisticMode,
-			UnlockInHomeBase
+			UnlockInHomeBase,
+			NonCustomCharacters
 		}
 	}
 }

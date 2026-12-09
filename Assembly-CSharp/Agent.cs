@@ -1657,7 +1657,14 @@ public class Agent : PlayfieldObject
 		}
 		if (this.objectMult.firstCharacter == string.Empty || this.objectMult.firstCharacter == null)
 		{
-			this.objectMult.firstCharacter = this.agentName;
+			if (this.agentName == "Custom")
+			{
+				this.objectMult.firstCharacter = this.agentRealName;
+			}
+			else
+			{
+				this.objectMult.firstCharacter = this.agentName;
+			}
 		}
 		if (this.isPlayer > 0 && this.gc.debugMode && !this.possessing)
 		{
@@ -6255,7 +6262,14 @@ public class Agent : PlayfieldObject
 				}
 				if (!flag3)
 				{
-					this.statusEffects.AddStatusEffectSpecial(text2, null, this);
+					if (this.gc.multiplayer && this.gc.serverPlayer && this.playerColor != 0 && !this.localPlayer)
+					{
+						this.objectMult.CallRpcAddStatusEffectSpecial(text2, this.objectNetID, true, NetworkInstanceId.Invalid, false);
+					}
+					else
+					{
+						this.statusEffects.AddStatusEffectSpecial(text2, null, this);
+					}
 				}
 			}
 		}

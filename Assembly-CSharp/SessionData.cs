@@ -1076,7 +1076,7 @@ public class SessionData : MonoBehaviour
 		myAgent.mutinous = this.mutinous[playerNum];
 		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 		myAgent.scary = this.scary[playerNum];
-		if (myAgent.zombified && gc.serverPlayer)
+		if (myAgent.statusEffects.hasTrait("EveryoneHatesZombie") && gc.serverPlayer)
 		{
 			gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
 		}

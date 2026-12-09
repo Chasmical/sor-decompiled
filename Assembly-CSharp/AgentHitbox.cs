@@ -271,6 +271,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 purple;
 
+	public static Color32 yellow;
+
 	public static Color32 skinWhite;
 
 	public static Color32 skinPink;
@@ -350,6 +352,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.pink = new Color32(217, 60, 161, byte.MaxValue);
 			AgentHitbox.blue = new Color32(60, 81, 217, byte.MaxValue);
 			AgentHitbox.purple = new Color32(152, 0, 161, byte.MaxValue);
+			AgentHitbox.yellow = Color.yellow;
 			AgentHitbox.skinPink = new Color32(byte.MaxValue, 166, 133, byte.MaxValue);
 			AgentHitbox.skinPale = new Color32(249, 197, 158, byte.MaxValue);
 			AgentHitbox.skinSuperPale = new Color32(byte.MaxValue, 225, 225, byte.MaxValue);
@@ -1334,6 +1337,9 @@ public class AgentHitbox : MonoBehaviour
 			break;
 		case "Pink":
 			color = AgentHitbox.pink;
+			break;
+		case "Yellow":
+			color = AgentHitbox.yellow;
 			break;
 		}
 		if (bodyPart != null)

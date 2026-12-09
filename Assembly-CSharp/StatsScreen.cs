@@ -237,14 +237,17 @@ public class StatsScreen : MonoBehaviour
 		{
 			this.gc.unlocks.DoUnlock("Cannibal", "Agent");
 		}
-		this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
-		if (this.gc.sessionDataBig.curLevelEndless == 3)
+		if (this.agent.agentName != "Custom")
 		{
-			this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
-		}
-		if (this.gc.sessionDataBig.curLevelEndless == 6)
-		{
-			this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
+			this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
+			if (this.gc.sessionDataBig.curLevelEndless == 3)
+			{
+				this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
+			}
+			if (this.gc.sessionDataBig.curLevelEndless == 6)
+			{
+				this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
+			}
 		}
 		if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.challenges.Contains("TimeLimit"))
 		{

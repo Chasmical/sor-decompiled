@@ -511,6 +511,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcAddStatusEffect;
 
+	private static int kRpcRpcAddStatusEffectSpecial;
+
 	private static int kCmdCmdRemoveStatusEffect;
 
 	private static int kRpcRpcRemoveStatusEffect;
@@ -4851,6 +4853,38 @@ public class ObjectMult : NetworkBehaviour
 		}
 	}
 
+	[ClientRpc]
+	public void RpcAddStatusEffectSpecial(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient, bool dontPrevent)
+	{
+		Agent agent = null;
+		if (cameFromClient != NetworkInstanceId.Invalid)
+		{
+			GameObject gameObject = ClientScene.FindLocalObject(cameFromClient);
+			if (gameObject != null)
+			{
+				agent = gameObject.GetComponent<Agent>();
+			}
+		}
+		bool flag = false;
+		if (agent != null && agent.localPlayer)
+		{
+			flag = true;
+		}
+		if (!this.gc.serverPlayer && !flag)
+		{
+			Agent agent2 = null;
+			if (causingAgentID != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject2 = ClientScene.FindLocalObject(causingAgentID);
+				if (gameObject2 != null)
+				{
+					agent2 = gameObject2.GetComponent<Agent>();
+				}
+			}
+			this.agent.statusEffects.AddStatusEffectSpecial(statusEffectName, null, agent2);
+		}
+	}
+
 	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
 	{
 		if (this.gc.multiplayerMode && !this.agent.isDummy)
@@ -5264,6 +5298,12 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.burnt = false;
 			this.agent.ghost = true;
 			this.agent.health = 0f;
+			this.agent.NetworkunderWater = false;
+			this.agent.depthMask.SetActive(false);
+			if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
+			{
+				this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			}
 			this.agent.objectSprite.SetRenderer("Off");
 			if (this.agent.lightReal != null)
 			{
@@ -8347,7 +8387,12 @@ public class ObjectMult : NetworkBehaviour
 				this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
 				if (characterName == "Custom")
 				{
-					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints);
+					string[] array = new string[this.agent.statusEffects.TraitList.Count];
+					for (int i = 0; i < this.gc.sessionDataBig.customData1.traits.Count; i++)
+					{
+						array[i] = this.gc.sessionDataBig.customData1.traits[i];
+					}
+					this.CallRpcCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array);
 				}
 				else
 				{
@@ -8356,13 +8401,18 @@ public class ObjectMult : NetworkBehaviour
 			}
 			else if (characterName == "Custom")
 			{
+				string[] array2 = new string[this.agent.statusEffects.TraitList.Count];
+				for (int j = 0; j < this.gc.sessionDataBig.customData1.traits.Count; j++)
+				{
+					array2[j] = this.gc.sessionDataBig.customData1.traits[j];
+				}
 				if (!this.gc.mainGUI.doingInitialCharacterSelect)
 				{
-					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints);
+					this.CallCmdCharacterSelectedCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2);
 				}
 				else
 				{
-					this.CallCmdCharacterSelectedInitialCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints);
+					this.CallCmdCharacterSelectedInitialCustom(characterName, this.gc.sessionDataBig.customData1.characterName, this.gc.sessionDataBig.customData1.bodyType, this.gc.sessionDataBig.customData1.bodyColorName, this.gc.sessionDataBig.customData1.hairType, this.gc.sessionDataBig.customData1.hairColorName, this.gc.sessionDataBig.customData1.facialHair, this.gc.sessionDataBig.customData1.skinColorName, this.gc.sessionDataBig.customData1.legsColorName, this.gc.sessionDataBig.customData1.eyesType, this.gc.sessionDataBig.customData1.eyesColorName, this.gc.sessionDataBig.customData1.startingHeadPiece, this.gc.sessionDataBig.customData1.exceededPoints, array2);
 				}
 			}
 			else if (!this.gc.mainGUI.doingInitialCharacterSelect)
@@ -8388,13 +8438,13 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints)
+	public void CmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.agent.multNextCharacter = characterName;
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
 		}
 	}
 
@@ -8409,12 +8459,12 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[Command]
-	public void CmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints)
+	public void CmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
 	{
 		if (!this.gc.loadLevel.restartingGame)
 		{
 			this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
-			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints);
+			this.CallRpcCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
 		}
 	}
 
@@ -8426,6 +8476,10 @@ public class ObjectMult : NetworkBehaviour
 			characterName = this.firstCharacter;
 		}
 		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
+		if (this.agent.agentRealName.Contains("E_"))
+		{
+			this.agent.agentRealName = characterName;
+		}
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
 			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
@@ -8433,7 +8487,7 @@ public class ObjectMult : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints)
+	public void RpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
 	{
 		if (characterName == string.Empty)
 		{
@@ -8482,10 +8536,24 @@ public class ObjectMult : NetworkBehaviour
 		this.objectMultExtra.NetworkeyesColor = eyesColorName;
 		this.agent.inventory.AddStartingHeadPiece(startingHeadPiece);
 		this.agent.agentHitboxScript.SetUsesNewHead();
+		base.StartCoroutine(this.AddTraitsLate(traitArray));
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
 			this.gc.spawnerMain.TransformAgent(this.agent, characterName);
 		}
+	}
+
+	private IEnumerator AddTraitsLate(string[] traitArray)
+	{
+		yield return null;
+		for (int i = 0; i < traitArray.Length; i++)
+		{
+			if (!this.agent.statusEffects.hasTrait(traitArray[i]) && traitArray[i] != null && traitArray[i] != string.Empty)
+			{
+				this.agent.statusEffects.AddTrait(traitArray[i]);
+			}
+		}
+		yield break;
 	}
 
 	private IEnumerator ExceedCheckLate()
@@ -11581,7 +11649,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelectedCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeCmdCmdCharacterSelectedInitial(NetworkBehaviour obj, NetworkReader reader)
@@ -11601,7 +11669,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("Command CmdCharacterSelectedInitialCustom called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdCharacterSelectedInitialCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdCharacterSelectedInitialCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeCmdCmdForceShowCharacterSelect(NetworkBehaviour obj, NetworkReader reader)
@@ -14518,7 +14586,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelected");
 	}
 
-	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints)
+	public void CallCmdCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14527,7 +14595,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints);
+			this.CmdCharacterSelectedCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14548,6 +14616,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(eyesColorName);
 		networkWriter.Write(startingHeadPiece);
 		networkWriter.Write(exceededPoints);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedCustom");
 	}
 
@@ -14572,7 +14641,7 @@ public class ObjectMult : NetworkBehaviour
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitial");
 	}
 
-	public void CallCmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints)
+	public void CallCmdCharacterSelectedInitialCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
 	{
 		if (!NetworkClient.active)
 		{
@@ -14581,7 +14650,7 @@ public class ObjectMult : NetworkBehaviour
 		}
 		if (base.isServer)
 		{
-			this.CmdCharacterSelectedInitialCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints);
+			this.CmdCharacterSelectedInitialCustom(characterName, realName, bodyType, bodyColorName, myHairType, hairColorName, facialHair, skinColorName, legsColorName, eyesType, eyesColorName, startingHeadPiece, exceededPoints, traitArray);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -14602,6 +14671,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(eyesColorName);
 		networkWriter.Write(startingHeadPiece);
 		networkWriter.Write(exceededPoints);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		base.SendCommandInternal(networkWriter, 0, "CmdCharacterSelectedInitialCustom");
 	}
 
@@ -15512,6 +15582,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcAddStatusEffect(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadNetworkId(), reader.ReadBoolean());
 	}
 
+	protected static void InvokeRpcRpcAddStatusEffectSpecial(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAddStatusEffectSpecial called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAddStatusEffectSpecial(reader.ReadString(), reader.ReadNetworkId(), reader.ReadBoolean(), reader.ReadNetworkId(), reader.ReadBoolean());
+	}
+
 	protected static void InvokeRpcRpcRemoveStatusEffect(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -15959,7 +16039,7 @@ public class ObjectMult : NetworkBehaviour
 			Debug.LogError("RPC RpcCharacterSelectedCustom called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean());
+		((ObjectMult)obj).RpcCharacterSelectedCustom(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadBoolean(), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeRpcRpcCharactersExceed(NetworkBehaviour obj, NetworkReader reader)
@@ -17179,6 +17259,26 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcAddStatusEffect");
 	}
 
+	public void CallRpcAddStatusEffectSpecial(string statusEffectName, NetworkInstanceId causingAgentID, bool showText, NetworkInstanceId cameFromClient, bool dontPrevent)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAddStatusEffectSpecial called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAddStatusEffectSpecial);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(statusEffectName);
+		networkWriter.Write(causingAgentID);
+		networkWriter.Write(showText);
+		networkWriter.Write(cameFromClient);
+		networkWriter.Write(dontPrevent);
+		this.SendRPCInternal(networkWriter, 0, "RpcAddStatusEffectSpecial");
+	}
+
 	public void CallRpcRemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
 	{
 		if (!NetworkServer.active)
@@ -17897,7 +17997,7 @@ public class ObjectMult : NetworkBehaviour
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelected");
 	}
 
-	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints)
+	public void CallRpcCharacterSelectedCustom(string characterName, string realName, string bodyType, string bodyColorName, string myHairType, string hairColorName, string facialHair, string skinColorName, string legsColorName, string eyesType, string eyesColorName, string startingHeadPiece, bool exceededPoints, string[] traitArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -17922,6 +18022,7 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(eyesColorName);
 		networkWriter.Write(startingHeadPiece);
 		networkWriter.Write(exceededPoints);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcCharacterSelectedCustom");
 	}
 
@@ -18899,6 +19000,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveTrait, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveTrait));
 		ObjectMult.kRpcRpcAddStatusEffect = -1106235041;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddStatusEffect));
+		ObjectMult.kRpcRpcAddStatusEffectSpecial = -510120358;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAddStatusEffectSpecial, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAddStatusEffectSpecial));
 		ObjectMult.kRpcRpcRemoveStatusEffect = -2069118228;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRemoveStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRemoveStatusEffect));
 		ObjectMult.kRpcRpcEnterBox = -934195656;

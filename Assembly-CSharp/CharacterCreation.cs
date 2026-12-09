@@ -610,7 +610,7 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("Hobo");
 		this.bodyTypes.Add("OfficeDrone");
 		this.bodyTypes.Add("ResistanceLeader");
-		this.bodyTypes.Add("G_Robot");
+		this.bodyTypes.Add("Robot");
 		this.bodyTypes.Add("Scientist");
 		this.bodyTypes.Add("ShapeShifter");
 		this.bodyTypes.Add("Shopkeeper");
@@ -622,7 +622,6 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("WerewolfB");
 		this.bodyTypes.Add("Worker");
 		this.bodyTypes.Add("Wrestler");
-		this.bodyTypes.Add("G_Zombie");
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
 		this.bodyTypes.Add("G_Bartender");
@@ -643,7 +642,6 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("G_ResistanceLeader");
 		this.bodyTypes.Add("G_Robot");
 		this.bodyTypes.Add("G_Scientist");
-		this.bodyTypes.Add("ShapeShifter");
 		this.bodyTypes.Add("G_Shopkeeper");
 		this.bodyTypes.Add("G_Slave");
 		this.bodyTypes.Add("G_Slavemaster");
@@ -1161,7 +1159,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			foreach (ButtonHelper buttonHelper3 in this.buttonsAbilities)
 			{
-				if (buttonHelper3.scrollingButtonType == text)
+				if (buttonHelper3.scrollingButtonType == text && text == this.abilityChosen)
 				{
 					buttonHelper3.scrollingHighlighted = false;
 					SpriteState spriteState3 = default(SpriteState);

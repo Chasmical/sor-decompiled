@@ -819,13 +819,16 @@ public class Unlocks : MonoBehaviour
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("HatesGorilla", "Trait", true, 0, 0, num19);
 		unlock6 = this.AddUnlock(unlock5);
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("HatesCrepes", "Trait", false, 0, 0, num20);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("GangbangerB");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("HatesBlahds", "Trait", true, 0, 0, num20);
 		unlock6 = this.AddUnlock(unlock5);
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("IncreaseStatEvery2Levels", "Trait", true, 0, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
@@ -906,6 +909,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("HatesScientist", "Trait", false, 0, 0, num19);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Gorilla");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("BananaLover", "Trait", false, 0, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
@@ -914,6 +918,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("Naked", "Trait", false, 0, 0, num20);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("ShapeShifter");
+		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Diminutive", "Trait", false, 0, 0, num21);
 		unlock6 = this.AddUnlock(unlock5);
@@ -969,6 +974,11 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("EveryoneHatesZombie", "Trait", false, 0, 0, num24);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Zombie");
+		unlock6.cancellations.Add("HatesBlahds");
+		unlock6.cancellations.Add("HatesCrepes");
+		unlock6.cancellations.Add("HatesGorilla");
+		unlock6.cancellations.Add("HatesScientist");
+		unlock6.cancellations.Add("Naked");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("Unlikeable", "Trait", false, 0, 0, num23);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1196,6 +1206,8 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("FreezeRay", "Item", true, 0, num8, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("GhostBlaster", "Item", true, 0, num8, num27);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock7 = new Unlock("SafeCrackingTool", "Item", true, 0, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("Translator", "Item", true, 0, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
@@ -1498,7 +1510,7 @@ public class Unlocks : MonoBehaviour
 		}
 		case "ShapeShifter":
 		{
-			text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n5 " + this.gc.nameDB.GetName("Characters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{
@@ -1576,7 +1588,7 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "Floor2":
 		{
-			text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("Characters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{
@@ -1595,7 +1607,7 @@ public class Unlocks : MonoBehaviour
 		}
 		case "Floor3":
 		{
-			text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("Characters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{

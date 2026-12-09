@@ -1017,7 +1017,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			if (this.gc.serverPlayer && !this.agent.lastHitByAgent.localPlayer)
 			{
-				this.agent.lastHitByAgent.objectMult.SpecialAbility("Bloodlust2", null);
+				this.agent.lastHitByAgent.objectMult.SpecialAbility("Bloodlust", null);
 			}
 			else
 			{
@@ -1961,6 +1961,12 @@ public class StatusEffects : MonoBehaviour
 			this.AddStatusEffect("Ghost", false);
 			this.agent.ghost = true;
 			this.agent.health = 0f;
+			this.agent.NetworkunderWater = false;
+			this.agent.depthMask.SetActive(false);
+			if (!this.gc.challenges.Contains("RogueVision") || !this.agent.rogueVisionInvisible)
+			{
+				this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			}
 			this.agent.FindSpeed();
 			this.agent.objectSprite.SetRenderer("Off");
 			if (this.gc.coopMode)
