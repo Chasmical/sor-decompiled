@@ -1220,6 +1220,7 @@ public class StatusEffects : MonoBehaviour
 				if (this.agent.justHitByAgent2 != null && (this.agent.justHitByAgent2.melee.successfullyBackstabbed || this.agent.justHitByAgent2.melee.successfullySleepKilled) && !this.agent.justHitByAgent2.statusEffects.hasTrait("BloodyMess"))
 				{
 					flag18 = false;
+					this.agent.health = 0f;
 				}
 				if (flag18 && (this.gc.serverPlayer || (!this.gc.serverPlayer && (this.agent.localPlayer || flag8))))
 				{

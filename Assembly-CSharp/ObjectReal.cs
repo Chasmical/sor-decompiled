@@ -1189,6 +1189,18 @@ public class ObjectReal : PlayfieldObject
 					text = "Door";
 				}
 			}
+			else if (this.objectName == "SwitchBasic")
+			{
+				SwitchBasic switchBasic = (SwitchBasic)this;
+				if (switchBasic.countdownSwitch)
+				{
+					text = "SwitchBasic2";
+				}
+				else
+				{
+					text = "SwitchBasic";
+				}
+			}
 			else
 			{
 				text = this.objectName;

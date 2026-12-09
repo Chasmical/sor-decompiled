@@ -6480,6 +6480,7 @@ public class Agent : PlayfieldObject
 						this.SayDialogue("CantTeleportRescuing");
 					}
 					text = "CantTeleportRescuing";
+					break;
 				}
 			}
 			else if (!this.gc.serverPlayer && this.gc.agentList[i].objectMult.rescuingForQuest && this.gc.agentList[i].employer == this && this.gc.agentList[i].mostRecentGoalCode != goalType.DoJob)
@@ -6489,7 +6490,11 @@ public class Agent : PlayfieldObject
 					this.SayDialogue("CantTeleportRescuing");
 				}
 				text = "CantTeleportRescuing";
+				break;
 			}
+		}
+		if (!(this.bigQuest == "Slavemaster") || this.objectMultExtraVars.bigQuestObjectCount == 0)
+		{
 		}
 		bool flag = false;
 		if (this.gc.levelFeeling == "Killer")

@@ -1471,11 +1471,12 @@ public class Item : PlayfieldObject
 			this.stateIndicator.StateIndicatorOff();
 		}
 		this.itemHitbox.transform.localScale = Vector3.one;
-		if (!this.pickingUp && !this.fellInHole && !base.CompareTag("Wreckage") && (this.gc.serverPlayer || this.cantPickUp))
+		if (!this.pickingUp && !this.fellInHole && !base.CompareTag("Wreckage") && this.itemName != "FactoryObject" && (this.gc.serverPlayer || this.cantPickUp))
 		{
 			this.objectSprite.Flash();
 			yield return new WaitForSeconds(0.05f);
-			this.objectSprite.SetRenderer("Off");
+			this.objectSprite.flashTime = 0f;
+			this.objectSprite.SetHighlight("Off");
 		}
 		if (this.invItem.questItem && this.gc.serverPlayer)
 		{

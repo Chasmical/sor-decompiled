@@ -5871,7 +5871,7 @@ public class Quests : MonoBehaviour
 				for (int j = 0; j < this.gc.agentList.Count; j++)
 				{
 					Agent agent2 = this.gc.agentList[j];
-					if (agent2.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent2.isPlayer == 0 && !agent2.dead && !agent2.objectAgent && !agent2.ghost && !agent2.inhuman && !agent2.zombified && !agent2.warZoneAgent)
+					if (agent2.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent2.isPlayer == 0 && (!agent2.dead || agent2.teleporting) && !agent2.objectAgent && !agent2.ghost && !agent2.inhuman && !agent2.zombified && !agent2.warZoneAgent)
 					{
 						num3 += 1f;
 					}
@@ -5924,7 +5924,7 @@ public class Quests : MonoBehaviour
 							Agent agent3 = this.gc.agentList[k];
 							if (agent3.agentName == agent.objectMultExtraVars.bigQuestTarget1)
 							{
-								if (agent3.isPlayer == 0 && !agent3.dead && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.QuestInvolvementFull())
+								if (agent3.isPlayer == 0 && (!agent3.dead || agent3.teleporting) && !agent3.objectAgent && !agent3.ghost && !agent3.inhuman && !agent3.QuestInvolvementFull())
 								{
 									num4++;
 								}
@@ -5972,7 +5972,7 @@ public class Quests : MonoBehaviour
 					for (int m = 0; m < this.gc.agentList.Count; m++)
 					{
 						Agent agent5 = this.gc.agentList[m];
-						if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.ghost)
+						if (agent5.isPlayer == 0 && (!agent5.dead || agent5.teleporting) && !agent5.objectAgent && !agent5.ghost)
 						{
 							if (!agent5.QuestInvolvementFull())
 							{
@@ -6215,7 +6215,7 @@ public class Quests : MonoBehaviour
 						for (int num17 = 0; num17 < this.gc.agentList.Count; num17++)
 						{
 							Agent agent6 = this.gc.agentList[num17];
-							if (agent6.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent6.isPlayer == 0 && !agent6.dead && !agent6.objectAgent && !agent6.ghost && !agent6.inhuman && !agent6.QuestInvolvementFull())
+							if (agent6.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent6.isPlayer == 0 && (!agent6.dead || agent6.teleporting) && !agent6.objectAgent && !agent6.ghost && !agent6.inhuman && !agent6.QuestInvolvementFull())
 							{
 								num16++;
 							}
@@ -6246,7 +6246,7 @@ public class Quests : MonoBehaviour
 					for (int num19 = 0; num19 < this.gc.agentList.Count; num19++)
 					{
 						Agent agent8 = this.gc.agentList[num19];
-						if (agent8.isPlayer == 0 && !agent8.dead && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.objectMult.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.objectMult.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent8.QuestInvolvementFull())
+						if (agent8.isPlayer == 0 && (!agent8.dead || agent8.teleporting) && !agent8.objectAgent && !agent8.ghost && !agent8.cantChallengeToFight && agent8.objectMult.modProtectsProperty == 0 && agent8.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee && agent8.prisoner == 0 && !agent8.objectMult.rioter && (!agent8.enforcer || !(this.gc.levelFeeling == "Lockdown")) && !agent8.QuestInvolvementFull())
 						{
 							if (!list6.Contains(agent8.agentName))
 							{
@@ -6375,7 +6375,7 @@ public class Quests : MonoBehaviour
 				for (int num30 = 0; num30 < this.gc.agentList.Count; num30++)
 				{
 					Agent agent9 = this.gc.agentList[num30];
-					if (agent9.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent9.isPlayer == 0 && !agent9.dead && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.zombified && !agent9.warZoneAgent)
+					if (agent9.objectMultExtraVars.bigQuestObjectCountTotal == 0 && this.gc.loadLevel.startedSetupMore && agent9.isPlayer == 0 && (!agent9.dead || agent9.teleporting) && !agent9.objectAgent && !agent9.ghost && !agent9.inhuman && !agent9.zombified && !agent9.warZoneAgent)
 					{
 						num29 += 1f;
 					}
@@ -6416,7 +6416,7 @@ public class Quests : MonoBehaviour
 						for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
 						{
 							Agent agent10 = this.gc.agentList[num32];
-							if (agent10.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.QuestInvolvementFull())
+							if (agent10.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent10.isPlayer == 0 && (!agent10.dead || agent10.teleporting) && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.QuestInvolvementFull())
 							{
 								num31++;
 							}
@@ -6477,7 +6477,7 @@ public class Quests : MonoBehaviour
 					for (int num38 = 0; num38 < this.gc.agentList.Count; num38++)
 					{
 						Agent agent15 = this.gc.agentList[num38];
-						if (agent15.isPlayer == 0 && !agent15.dead && !agent15.objectAgent && !agent15.ghost && !agent15.inhuman && !agent15.zombified && agent15.slaveOwners.Count == 0 && agent15.agentName != "Slave" && !agent15.QuestInvolvementFull())
+						if (agent15.isPlayer == 0 && (!agent15.dead || agent15.teleporting) && !agent15.objectAgent && !agent15.ghost && !agent15.inhuman && !agent15.zombified && agent15.slaveOwners.Count == 0 && agent15.agentName != "Slave" && !agent15.QuestInvolvementFull())
 						{
 							if (!list12.Contains(agent15.agentName))
 							{
@@ -6580,7 +6580,7 @@ public class Quests : MonoBehaviour
 					for (int num45 = 0; num45 < this.gc.agentList.Count; num45++)
 					{
 						Agent agent16 = this.gc.agentList[num45];
-						if (agent16.isPlayer == 0 && !agent16.dead && !agent16.objectAgent && !agent16.ghost && !agent16.inhuman && agent16.agentName != "Slave" && !agent16.cantCannibalize && !agent16.QuestInvolvementFull())
+						if (agent16.isPlayer == 0 && (!agent16.dead || agent16.teleporting) && !agent16.objectAgent && !agent16.ghost && !agent16.inhuman && agent16.agentName != "Slave" && !agent16.cantCannibalize && !agent16.QuestInvolvementFull())
 						{
 							if (!list14.Contains(agent16.agentName))
 							{
@@ -6694,7 +6694,7 @@ public class Quests : MonoBehaviour
 					for (int num53 = 0; num53 < this.gc.agentList.Count; num53++)
 					{
 						Agent agent18 = this.gc.agentList[num53];
-						if (agent18.isPlayer == 0 && !agent18.dead && !agent18.objectAgent && !agent18.ghost && !agent18.QuestInvolvementFull())
+						if (agent18.isPlayer == 0 && (!agent18.dead || agent18.teleporting) && !agent18.objectAgent && !agent18.ghost && !agent18.QuestInvolvementFull())
 						{
 							for (int num54 = 0; num54 < agent18.inventory.InvItemList.Count; num54++)
 							{
@@ -6858,7 +6858,7 @@ public class Quests : MonoBehaviour
 						for (int num68 = 0; num68 < this.gc.agentList.Count; num68++)
 						{
 							Agent agent19 = this.gc.agentList[num68];
-							if (!agent19.dead && !agent19.objectAgent && !agent19.ghost)
+							if ((!agent19.dead || agent19.teleporting) && !agent19.objectAgent && !agent19.ghost)
 							{
 								for (int num69 = 0; num69 < agent19.inventory.InvItemList.Count; num69++)
 								{
@@ -6995,7 +6995,7 @@ public class Quests : MonoBehaviour
 						for (int num79 = 0; num79 < this.gc.agentList.Count; num79++)
 						{
 							Agent agent24 = this.gc.agentList[num79];
-							if (agent24.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent24.isPlayer == 0 && !agent24.dead && !agent24.objectAgent && !agent24.ghost && !agent24.inhuman && !agent24.QuestInvolvementFull())
+							if (agent24.agentName == agent.objectMultExtraVars.bigQuestTarget1 && agent24.isPlayer == 0 && (!agent24.dead || agent24.teleporting) && !agent24.objectAgent && !agent24.ghost && !agent24.inhuman && !agent24.QuestInvolvementFull())
 							{
 								num78++;
 							}
@@ -7068,7 +7068,7 @@ public class Quests : MonoBehaviour
 					for (int num82 = 0; num82 < this.gc.agentList.Count; num82++)
 					{
 						Agent agent26 = this.gc.agentList[num82];
-						if (agent26.isPlayer == 0 && !agent26.dead && !agent26.objectAgent && !agent26.ghost && !agent26.preventStatusEffects && !agent26.inhuman && !agent26.QuestInvolvementFull())
+						if (agent26.isPlayer == 0 && (!agent26.dead || agent26.teleporting) && !agent26.objectAgent && !agent26.ghost && !agent26.preventStatusEffects && !agent26.inhuman && !agent26.QuestInvolvementFull())
 						{
 							if (!list18.Contains(agent26.agentName))
 							{

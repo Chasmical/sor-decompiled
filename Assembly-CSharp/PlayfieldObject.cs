@@ -1178,10 +1178,6 @@ public class PlayfieldObject : NetworkBehaviour
 						agent.statusEffects.CreateBuffText("Backstab", agent.objectNetID);
 						if (agent2.statusEffects.hasStatusEffect("InvisibleLimited") || (agent2.statusEffects.hasStatusEffect("Invisible") && agent2.statusEffects.hasSpecialAbility("InvisibleLimitedItem")))
 						{
-							if (agent2.isPlayer == 0 || agent2.localPlayer)
-							{
-								agent2.statusEffects.ChangeStatusEffectTime("InvisibleLimited", -2);
-							}
 							num *= 10f;
 							agent2.melee.successfullyBackstabbed = true;
 							this.gc.OwnCheck(agent2, agent.go, "Normal", 0);

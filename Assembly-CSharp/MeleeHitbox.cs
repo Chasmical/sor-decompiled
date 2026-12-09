@@ -900,9 +900,16 @@ public class MeleeHitbox : MonoBehaviour
 						this.gc.alienFX.PlayerHitEnemy(this.myMelee.agent);
 						this.myMelee.agent.combat.meleeJustHitCooldown = this.myMelee.agent.combat.meleeJustHitTimeStart;
 						this.myMelee.agent.combat.meleeJustHitCloseCooldown = this.myMelee.agent.combat.meleeJustHitCloseTimeStart;
-						if (this.gc.serverPlayer && !this.myMelee.successfullySleepKilled)
+						if (this.gc.serverPlayer)
 						{
-							this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);
+							if (this.myMelee.successfullyBackstabbed)
+							{
+								this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.7f, null, null, this.myMelee.agent);
+							}
+							else if (!this.myMelee.successfullySleepKilled)
+							{
+								this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, null, null, this.myMelee.agent);
+							}
 						}
 						this.MeleeHitEffect(hitObject);
 						this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, Mathf.Clamp((float)agent2.damagedAmount / 100f + 0.05f, 0f, 0.25f), Mathf.Clamp((float)agent2.damagedAmount / 132f + 0.05f, 0f, 0.2f));

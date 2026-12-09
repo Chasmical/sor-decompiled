@@ -228,6 +228,10 @@ public class Noise : PlayfieldObject
 		{
 			this.noiseDistance = 1.92f;
 		}
+		else if (this.volume == 0.7f)
+		{
+			this.noiseDistance = 1.92f;
+		}
 		else if (this.volume == 1f)
 		{
 			this.noiseDistance = 7.4f;
