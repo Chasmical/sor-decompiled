@@ -95,6 +95,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void RealAwake()
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
+		base.connectionConfig.MaxSentMessageQueueSize = 256;
+		base.connectionConfig.NetworkDropThreshold = 20;
+		base.connectionConfig.PacketSize = 1400;
 		this.currentCreatedMatchInfo = null;
 		this.usingSteam = true;
 		this.useUnityMatchmaking = false;
