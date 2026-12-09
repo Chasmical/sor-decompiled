@@ -14,6 +14,8 @@ internal class SaveGameData
 
 	public string[] agentName;
 
+	public string[] agentOriginalName;
+
 	public string[] gender;
 
 	public string[] firstName;
@@ -25,6 +27,8 @@ internal class SaveGameData
 	public float[] healthMax;
 
 	public bool[] ghost;
+
+	public bool[] zombified;
 
 	public bool[] shapeShifter;
 

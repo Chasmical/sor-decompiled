@@ -636,6 +636,7 @@ public class ObjectReal : PlayfieldObject
 			this.gc.spawnerMain.SpawnNoise(this.tr.position, 1f, agent, "Normal", agent);
 			this.gc.audioHandler.Play(this, "Hack");
 			this.SpawnParticleEffect("Hack", this.tr.position);
+			this.gc.spawnerMain.SpawnStateIndicator(this, "HighVolume");
 			this.gc.OwnCheck(agent, this.go, "Normal", 0);
 		}
 		else
@@ -1745,6 +1746,35 @@ public class ObjectReal : PlayfieldObject
 			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).dangerousToWalk = true;
 			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).dangerousToWalk = true;
 		}
+	}
+
+	public bool FindMustSpawnExplosionOnClients(PlayfieldObject damagerObject)
+	{
+		if (damagerObject != null)
+		{
+			if (damagerObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)damagerObject;
+				if (agent.isPlayer > 0 && !agent.localPlayer)
+				{
+					return true;
+				}
+			}
+			if (damagerObject.playfieldObjectType == "Item")
+			{
+				Item item = (Item)damagerObject;
+				Agent hitCauser = item.owner;
+				if (hitCauser == null)
+				{
+					hitCauser = item.hitCauser;
+				}
+				if (hitCauser != null && hitCauser.isPlayer > 0 && !hitCauser.localPlayer)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	public void SetLightBrightness()

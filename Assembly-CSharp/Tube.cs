@@ -74,6 +74,7 @@ public class Tube : ObjectReal
 		this.eastLimit = 99999f;
 		this.northLimit = 99999f;
 		this.objectCollider.enabled = false;
+		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
 			base.RemoveMe();

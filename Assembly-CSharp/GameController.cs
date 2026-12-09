@@ -2198,6 +2198,28 @@ public class GameController : MonoBehaviour
 		}
 	}
 
+	public void OwnCheckPosition(Agent otherAgent, Vector2 myPosition, int strikes)
+	{
+		if (!this.serverPlayer)
+		{
+			otherAgent.objectMult.OwnCheckPosition(myPosition, strikes);
+			return;
+		}
+		if (otherAgent != null && !otherAgent.inventory.HasItem("PropertyDeed"))
+		{
+			TileData tileData = this.tileInfo.GetTileData(myPosition);
+			int owner = tileData.owner;
+			int chunkID = tileData.chunkID;
+			for (int i = 0; i < this.agentList.Count; i++)
+			{
+				if (this.agentList[i] != otherAgent && !this.agentList[i].dead && this.agentList[i].isPlayer == 0)
+				{
+					this.agentList[i].relationships.OwnCheckPosition(otherAgent, myPosition, owner, chunkID, strikes);
+				}
+			}
+		}
+	}
+
 	public void OwnCheck(Agent otherAgent, GameObject affectedGameObject, string ownCheckType, int strikes)
 	{
 		this.OwnCheck(otherAgent, affectedGameObject, ownCheckType, strikes, null);
@@ -2358,15 +2380,18 @@ public class GameController : MonoBehaviour
 
 	public IEnumerator SetSecondaryTimeScale(float amount, float myTime)
 	{
-		if (this.secondaryTimeScale == -1f)
+		if (!this.mainGUI.openedCharacterSelect)
 		{
-			this.secondaryTimeScale = amount;
-			yield return new WaitForSeconds(myTime);
-			this.secondaryTimeScale = -1f;
-		}
-		else
-		{
-			yield return null;
+			if (this.secondaryTimeScale == -1f)
+			{
+				this.secondaryTimeScale = amount;
+				yield return new WaitForSeconds(myTime);
+				this.secondaryTimeScale = -1f;
+			}
+			else
+			{
+				yield return null;
+			}
 		}
 		yield break;
 	}

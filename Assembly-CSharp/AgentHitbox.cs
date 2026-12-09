@@ -291,6 +291,14 @@ public class AgentHitbox : MonoBehaviour
 
 	public static Color32 skinWerewolf;
 
+	public static Color32 skinZombie1;
+
+	public static Color32 skinZombie2;
+
+	public static Color32 skinZombie3;
+
+	public static Color32 skinZombie4;
+
 	public static Color32 skinClear;
 
 	public List<string> agentBodyStrings = new List<string>();
@@ -351,6 +359,10 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinGorilla = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinRobot = new Color32(23, 76, 90, byte.MaxValue);
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
+			AgentHitbox.skinZombie1 = new Color32(60, 195, 73, byte.MaxValue);
+			AgentHitbox.skinZombie2 = new Color32(40, 159, 51, byte.MaxValue);
+			AgentHitbox.skinZombie3 = new Color32(70, 129, 76, byte.MaxValue);
+			AgentHitbox.skinZombie4 = new Color32(47, 96, 51, byte.MaxValue);
 			AgentHitbox.skinClear = new Color32(0, 0, 0, 0);
 		}
 		this.agent = base.transform.parent.transform.parent.GetComponent<Agent>();
@@ -1099,7 +1111,18 @@ public class AgentHitbox : MonoBehaviour
 				text = "NW";
 				break;
 			}
-			this.agentBodyStrings.Add(this.agent.agentName + text);
+			if (this.agent.agentName == "Zombie")
+			{
+				if (this.agent.agentOriginalName == string.Empty || this.agent.agentOriginalName == null || this.agent.agentOriginalName.Contains("Playerr"))
+				{
+					this.agent.agentOriginalName = "Zombie";
+				}
+				this.agentBodyStrings.Add(this.agent.agentOriginalName + text);
+			}
+			else
+			{
+				this.agentBodyStrings.Add(this.agent.agentName + text);
+			}
 			if (this.agent.agentName == "Cannibal")
 			{
 				this.headStrings.Add("HeadCannibal" + text);
@@ -1112,6 +1135,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.eyesStrings.Add("EyesCannibal" + text);
 			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesStrings.Add("EyesZombie" + text);
+			}
 			else
 			{
 				this.eyesStrings.Add("Eyes" + text);
@@ -1119,6 +1146,10 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.agentName == "Cannibal")
 			{
 				this.eyesDeadStrings.Add("EyesCannibal" + text);
+			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesDeadStrings.Add("EyesZombie" + text);
 			}
 			else
 			{
@@ -1128,6 +1159,10 @@ public class AgentHitbox : MonoBehaviour
 			{
 				this.eyesNarrowStrings.Add("EyesCannibal" + text);
 			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesNarrowStrings.Add("EyesZombie" + text);
+			}
 			else
 			{
 				this.eyesNarrowStrings.Add("EyesNarrow" + text);
@@ -1135,6 +1170,10 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.agentName == "Cannibal")
 			{
 				this.eyesWideStrings.Add("EyesCannibal" + text);
+			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesWideStrings.Add("EyesZombie" + text);
 			}
 			else
 			{
@@ -1218,6 +1257,18 @@ public class AgentHitbox : MonoBehaviour
 			break;
 		case "WerewolfSkin":
 			this.skinColor = AgentHitbox.skinWerewolf;
+			break;
+		case "ZombieSkin1":
+			this.skinColor = AgentHitbox.skinZombie1;
+			break;
+		case "ZombieSkin2":
+			this.skinColor = AgentHitbox.skinZombie2;
+			break;
+		case "ZombieSkin3":
+			this.skinColor = AgentHitbox.skinZombie3;
+			break;
+		case "ZombieSkin4":
+			this.skinColor = AgentHitbox.skinZombie4;
 			break;
 		}
 	}
@@ -1414,16 +1465,33 @@ public class AgentHitbox : MonoBehaviour
 		{
 			this.hasSetup = false;
 		}
+		if (this.agent.zombified)
+		{
+			if (this.agent.wasPossessed)
+			{
+				this.hasSetup = false;
+			}
+			if (this.agent.agentOriginalName == string.Empty || this.agent.agentOriginalName == null || this.agent.agentOriginalName.Contains("Playerr"))
+			{
+				this.agent.agentOriginalName = "Zombie";
+			}
+		}
 		if (!this.hasSetup)
 		{
 			this.canHaveFacialHair = false;
 			this.cantShowHairUnderHeadPiece = false;
 			this.chooseSkinColor(this.agent.agentName);
-			this.chooseHairType(this.agent.agentName);
+			if (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie"))
+			{
+				this.chooseHairType(this.agent.agentName);
+			}
 		}
-		this.chooseFacialHairType(this.agent.agentName);
+		if (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie"))
+		{
+			this.chooseFacialHairType(this.agent.agentName);
+		}
 		this.SetCantShowHairUnderHeadPiece();
-		if (!this.hasSetup)
+		if (!this.hasSetup && (!this.agent.zombified || !(this.agent.agentOriginalName != "Zombie")))
 		{
 			this.chooseHairColor(this.agent.agentName, false);
 		}
@@ -1678,7 +1746,7 @@ public class AgentHitbox : MonoBehaviour
 			}
 			this.wholeBodyMode = 1;
 		}
-		else if (this.agent.sleeping)
+		else if (this.agent.sleeping && this.agent.objectMult.gettingBitByAgent == null)
 		{
 			if (this.wholeBodyMode != 1)
 			{
@@ -1728,7 +1796,7 @@ public class AgentHitbox : MonoBehaviour
 				this.ChangeHitBox("Dead");
 			}
 		}
-		else if (this.agent.dancing)
+		else if (this.agent.dancing && this.agent.objectMult.gettingBitByAgent == null)
 		{
 			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.tripped))
 			{
@@ -1971,12 +2039,24 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalS"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibalS"));
 			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesZombieS"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadS"));
+			}
 			else
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesS"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadS"));
 			}
-			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
+			if (this.agent.agentName == "Zombie")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "S"));
+			}
+			else
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "S"));
+			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
 			this.arm2WB.SetSprite(this.arm2.spriteId);
 			this.leg1WB.SetSprite(this.leg1.spriteId);
@@ -1992,6 +2072,11 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibalE"));
 			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesZombieE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
+			}
 			else if (this.agent.knockedOut)
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesNarrowE"));
@@ -2001,7 +2086,14 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadE"));
 			}
-			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "E"));
+			if (this.agent.agentName == "Zombie")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "E"));
+			}
+			else
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "E"));
+			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
 			this.arm2WB.SetSprite(this.arm2.spriteId);
 			this.leg1WB.SetSprite(this.leg1.spriteId);
@@ -2018,12 +2110,24 @@ public class AgentHitbox : MonoBehaviour
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesCannibalSE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadCannibalSE"));
 			}
+			else if (this.agent.agentName == "Zombie")
+			{
+				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadSE"));
+				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadSE"));
+			}
 			else
 			{
 				this.eyesWB.SetSprite(this.eyes.GetSpriteIdByName("EyesDeadSE"));
 				this.headWB.SetSprite(this.head.GetSpriteIdByName("HeadSE"));
 			}
-			this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "SE"));
+			if (this.agent.agentName == "Zombie")
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentOriginalName + "SE"));
+			}
+			else
+			{
+				this.bodyWB.SetSprite(this.body.GetSpriteIdByName(this.agent.agentName + "SE"));
+			}
 			this.arm1WB.SetSprite(this.arm1.spriteId);
 			this.arm2WB.SetSprite(this.arm2.spriteId);
 			this.leg1WB.SetSprite(this.leg1.spriteId);
@@ -2256,6 +2360,10 @@ public class AgentHitbox : MonoBehaviour
 						else
 						{
 							agent.Damage(this.agent, fromClient);
+						}
+						if (this.agent.zombified && agent.isPlayer == 0)
+						{
+							agent.zombieWhenDead = true;
 						}
 						if (!fromClient)
 						{

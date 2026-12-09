@@ -263,6 +263,7 @@ public class Window : ObjectReal
 			this.meleeCanPass = true;
 			this.NetworkwindowMeleeCanPass = true;
 			this.NetworkhitWindowOnce = true;
+			base.NetworkcantMakeFollowersAttack = true;
 			base.RemoveObjectAgent();
 			base.StartCoroutine(base.JustDamaged());
 			if (this.prisonObject == 0 && this.gc.serverPlayer && this.windowHelper != null)

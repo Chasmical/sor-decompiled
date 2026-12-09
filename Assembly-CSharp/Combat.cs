@@ -746,6 +746,10 @@ public class Combat : NetworkBehaviour
 					{
 						flag = false;
 					}
+					if (this.moveAwayFromAgent != null && !this.agent.DontHitAlignedCheck(this.moveAwayFromAgent))
+					{
+						this.moveAwayFromAgent = null;
+					}
 					if (((flag && !this.agent.bouncy && !this.moveAwayFromAgent) || this.agent.justKnocked > 0f || (relationship2.relType != "Hateful" && !opponent.objectAgent)) && flag5 && this.gc.levelType != "Tutorial")
 					{
 						this.meleeStrength = 0;

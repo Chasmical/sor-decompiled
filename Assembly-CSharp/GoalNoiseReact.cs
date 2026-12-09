@@ -150,7 +150,7 @@ public class GoalNoiseReact : Goal
 				GoalCurious goalCurious = new GoalCurious();
 				goalCurious.curiousPosition = this.noisePosition;
 				this.brain.AddSubgoal(this, goalCurious);
-				this.agent.runBackToPosition = true;
+				this.agent.SetRunBackToPosition(true);
 				if (this.agent.isPlayer == 0)
 				{
 					this.agent.SayDialogue("NoiseReact");
@@ -166,7 +166,7 @@ public class GoalNoiseReact : Goal
 				GoalCurious goalCurious2 = new GoalCurious();
 				goalCurious2.curiousPosition = this.noisePosition;
 				this.brain.AddSubgoal(this, goalCurious2);
-				this.agent.runBackToPosition = true;
+				this.agent.SetRunBackToPosition(true);
 				if (this.agent.isPlayer == 0)
 				{
 					this.agent.SayDialogue("NoiseReact");
@@ -182,7 +182,7 @@ public class GoalNoiseReact : Goal
 				GoalCurious goalCurious3 = new GoalCurious();
 				goalCurious3.curiousPosition = this.noisePosition;
 				this.brain.AddSubgoal(this, goalCurious3);
-				this.agent.runBackToPosition = true;
+				this.agent.SetRunBackToPosition(true);
 				if (this.agent.isPlayer == 0)
 				{
 					this.agent.SayDialogue("NoiseReact");
@@ -197,7 +197,7 @@ public class GoalNoiseReact : Goal
 				GoalCurious goalCurious4 = new GoalCurious();
 				goalCurious4.curiousPosition = this.noisePosition;
 				this.brain.AddSubgoal(this, goalCurious4);
-				this.agent.runBackToPosition = true;
+				this.agent.SetRunBackToPosition(true);
 				if (this.agent.isPlayer == 0)
 				{
 					this.agent.SayDialogue("NoiseReact");
@@ -224,7 +224,7 @@ public class GoalNoiseReact : Goal
 					GoalCurious goalCurious5 = new GoalCurious();
 					goalCurious5.curiousPosition = this.noisePosition;
 					this.brain.AddSubgoal(this, goalCurious5);
-					this.agent.runBackToPosition = true;
+					this.agent.SetRunBackToPosition(true);
 					if (this.agent.isPlayer == 0)
 					{
 						this.agent.SayDialogue("NoiseReact");
@@ -344,7 +344,7 @@ public class GoalNoiseReact : Goal
 		{
 			this.brain.TerminateSubgoalType(this, "Pause");
 			this.brain.RemoveSubgoalType(this, "Pause");
-			this.agent.runBackToPosition = true;
+			this.agent.SetRunBackToPosition(true);
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
 			this.crimeInvestigation = 1;
 			this.agent.investigatingCrime = true;

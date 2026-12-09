@@ -510,6 +510,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Vampire", "Agent", false);
 		this.AddUnlock("Werewolf", "Agent", false);
 		this.AddUnlock("Wrestler", "Agent", false);
+		this.AddUnlock("Zombie", "Agent", false);
 		this.AddUnlock("Actor_Q", "BigQuest", true);
 		this.AddUnlock("Alien_Q", "BigQuest", true);
 		this.AddUnlock("Artist_Q", "BigQuest", true);
@@ -577,6 +578,9 @@ public class Unlocks : MonoBehaviour
 		unlock4 = this.AddUnlock(unlock3);
 		unlock3 = new Unlock("DontHitAligned", "Trait", false, num);
 		unlock4 = this.AddUnlock(unlock3);
+		unlock3 = new Unlock("DontHitOwnKind", "Trait", false, num2);
+		unlock4 = this.AddUnlock(unlock3);
+		unlock4.prerequisites.Add("DontHitAligned");
 		unlock3 = new Unlock("KnockbackLess", "Trait", false, num);
 		unlock4 = this.AddUnlock(unlock3);
 		unlock3 = new Unlock("IncreasedCritChance", "Trait", false, num);
@@ -654,6 +658,7 @@ public class Unlocks : MonoBehaviour
 		unlock4 = this.AddUnlock(unlock3);
 		unlock3 = new Unlock("MapFilled", "Trait", true);
 		unlock4 = this.AddUnlock(unlock3);
+		unlock4.notOnClient = true;
 		unlock3 = new Unlock("MoreSkillPoints", "Trait", false, num5);
 		unlock4 = this.AddUnlock(unlock3);
 		this.AddUnlock("DidSomethingCool", "Achievement", false);
@@ -1157,6 +1162,9 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "Wrestler":
 			text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock") + "\n" + this.gc.nameDB.GetName("UsingOnlyFists", "Unlock");
+			break;
+		case "Zombie":
+			text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n" + this.gc.nameDB.GetName("Vampire", "Agent");
 			break;
 		case "Floor2":
 		{

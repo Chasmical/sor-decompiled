@@ -867,7 +867,6 @@ public class FireSpewer : ObjectReal
 								if (this.MustStop(component3))
 								{
 									component3.tempDontMove = true;
-									component3.movement.PathStop();
 								}
 							}
 						}

@@ -394,6 +394,7 @@ public class QuestSheet : MonoBehaviour
 						{
 							this.quests.CompleteQuest(this.quest.player, this.questSlot[3].quest);
 						}
+						this.gc.audioHandler.Play(this.gc.playerAgent, "OpenMenu");
 						mainGUI.HideQuestSheet();
 					}
 				}

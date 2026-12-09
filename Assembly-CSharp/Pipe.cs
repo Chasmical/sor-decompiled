@@ -42,6 +42,7 @@ public class Pipe : ObjectReal
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.agentsCanMove = true;
 		this.originalPosition = this.tr.position;
+		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
 		{
 			base.RemoveMe();

@@ -86,7 +86,7 @@ public class GoalDoJob : Goal
 		base.Process();
 		this.brain.ProcessSubgoals(this);
 		this.brain.ReactivateIfFailed(this);
-		if (this.agent.pathing == 2)
+		if (this.agent.pathing == 2 && (this.curJob == "Attack" || this.curJob == "Ruckus" || this.curJob == "GoHere"))
 		{
 			this.brain.RemoveAllSubgoals(this);
 			this.agent.job = string.Empty;

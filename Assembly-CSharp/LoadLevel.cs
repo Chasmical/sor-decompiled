@@ -3349,6 +3349,11 @@ public class LoadLevel : MonoBehaviour
 					agent2.defaultGoal = "Guard";
 					agent2.startingAngle = 270;
 					break;
+				case "Zombie":
+					agent2 = this.gc.spawnerMain.SpawnAgent(new Vector3(55.68f, 42.86f, 0f), null, unlock.unlockName);
+					agent2.defaultGoal = "Guard";
+					agent2.startingAngle = 270;
+					break;
 				}
 			}
 			if (agent2 != null)

@@ -320,6 +320,9 @@ public class AudioHandler : MonoBehaviour
 			this.audioClipDic.Add("FireConstant", Resources.Load<AudioClip>("FireConstant"));
 			this.audioClipDic.Add("RobotWalk", Resources.Load<AudioClip>("RobotWalk"));
 			this.audioClipDic.Add("Countdown", Resources.Load<AudioClip>("Countdown"));
+			this.audioClipDic.Add("AgentReviveZombie", Resources.Load<AudioClip>("AgentReviveZombie"));
+			this.audioClipDic.Add("ZombieSpitPrepare", Resources.Load<AudioClip>("ZombieSpitPrepare"));
+			this.audioClipDic.Add("ZombieSpitFire", Resources.Load<AudioClip>("ZombieSpitFire"));
 		}
 		else
 		{
@@ -568,6 +571,9 @@ public class AudioHandler : MonoBehaviour
 			base.StartCoroutine(this.LoadFile("FireConstant"));
 			base.StartCoroutine(this.LoadFile("RobotWalk"));
 			base.StartCoroutine(this.LoadFile("Countdown"));
+			base.StartCoroutine(this.LoadFile("AgentReviveZombie"));
+			base.StartCoroutine(this.LoadFile("ZombieSpitPrepare"));
+			base.StartCoroutine(this.LoadFile("ZombieSpitFire"));
 		}
 		foreach (KeyValuePair<string, AudioClip> keyValuePair in this.audioClipDic)
 		{
@@ -1337,6 +1343,13 @@ public class AudioHandler : MonoBehaviour
 				flag4 = true;
 				flag6 = true;
 				break;
+			case "ZombieSpitFire":
+				if (!this.newCraig)
+				{
+					text = "TranquilizerFire";
+				}
+				flag = true;
+				break;
 			case "ChainsawSwing":
 				text = this.gc.Choose<string>("ChainsawSwing", "ChainsawSwing2", new string[0]);
 				num = global::UnityEngine.Random.Range(0.85f, 1.15f);
@@ -1510,6 +1523,13 @@ public class AudioHandler : MonoBehaviour
 				num2 = global::UnityEngine.Random.Range(0.8f, 1f);
 				break;
 			case "LungePrepare":
+				flag7 = true;
+				break;
+			case "ZombieSpitPrepare":
+				if (!this.newCraig)
+				{
+					text = "LungePrepare";
+				}
 				flag7 = true;
 				break;
 			case "LungeSwing":
@@ -1915,6 +1935,13 @@ public class AudioHandler : MonoBehaviour
 				flag7 = true;
 				break;
 			case "AgentRevive":
+				flag3 = true;
+				break;
+			case "AgentReviveZombie":
+				if (!this.newCraig)
+				{
+					text = "Recharge";
+				}
 				flag3 = true;
 				break;
 			case "AgentRuckus":

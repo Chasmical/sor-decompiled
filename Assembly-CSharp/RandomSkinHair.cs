@@ -23,8 +23,8 @@ public class RandomSkinHair
 		component.CreateRandomElement(randomList, "PaleSkin", 12);
 		component.CreateRandomElement(randomList, "MixedSkin", 12);
 		randomList = component.CreateRandomList("ZombieSkinColor", "SkinColors", string.Empty);
-		component.CreateRandomElement(randomList, "SuperPaleSkin", 12);
-		component.CreateRandomElement(randomList, "BlackSkin", 12);
+		component.CreateRandomElement(randomList, "ZombieSkin1", 12);
+		component.CreateRandomElement(randomList, "ZombieSkin2", 12);
 		randomList = component.CreateRandomList("BaldingStyles", "HairTypes", string.Empty);
 		component.CreateRandomElement(randomList, "Bald", 3);
 		component.CreateRandomElement(randomList, "Balding", 3);

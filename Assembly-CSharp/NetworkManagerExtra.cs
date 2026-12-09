@@ -951,7 +951,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.SetupNewNatHelper();
 			this.gc.mainTimeScale = this.gc.selectedTimeScale;
 			this.gc.multiplayerMode = true;
-			this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+			this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 		}
 		else
 		{
@@ -969,7 +969,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.savedHostPlayerName = hostPlayerName;
 		this.savedMatchPassword = matchPassword;
 		this.savedMatchSize = matchSize;
-		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 	}
 
 	public void JoinMatch(MatchInfoSnapshot match, string myPassword)
@@ -1000,7 +1000,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		ulong num2 = (ulong)long.Parse(SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "guid"));
 		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "publicIP");
 		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)matchSteam.m_SteamID, "internalIP");
-		this.StartClientAll(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
+		this.StartClientAll(lobbyData, lobbyData2, 0, num2, networkID, this.externalIPv6, this.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
 	}
 
 	public void ListMatches()
@@ -1010,19 +1010,26 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			if (SteamManager.Initialized)
 			{
-				if (this.gc.sessionDataBig.regionSetting == "Far")
+				if (SteamFriends.GetPersonaName() == "ALI213")
 				{
-					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
+					this.gc.menuGUI.gameBrowserMessage.text = this.gc.nameDB.GetName("PirateVersion", "Interface");
 				}
-				else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
+				else
 				{
-					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
+					if (this.gc.sessionDataBig.regionSetting == "Far")
+					{
+						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
+					}
+					else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
+					{
+						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
+					}
+					else if (this.gc.sessionDataBig.regionSetting == "Close")
+					{
+						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
+					}
+					SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
 				}
-				else if (this.gc.sessionDataBig.regionSetting == "Close")
-				{
-					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
-				}
-				SteamAPICall_t steamAPICall_t = SteamMatchmaking.RequestLobbyList();
 			}
 			else
 			{

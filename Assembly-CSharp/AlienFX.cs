@@ -42,7 +42,6 @@ public class AlienFX : MonoBehaviour
 
 	public bool CanDoEffect(Agent agent)
 	{
-		this.gc.sessionDataBig.alienFXEnabled = true;
 		if (agent == null)
 		{
 			return this.gc.sessionDataBig.alienFXEnabled && this.initializedAlienFX;

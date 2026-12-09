@@ -1617,7 +1617,15 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (SteamManager.Initialized)
 			{
-				GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				if (SteamFriends.GetPersonaName() == "ALI213")
+				{
+					this.notificationType = "PirateVersion";
+					this.OpenNotification();
+				}
+				else
+				{
+					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				}
 			}
 			else
 			{
@@ -1701,7 +1709,15 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (SteamManager.Initialized)
 			{
-				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				if (SteamFriends.GetPersonaName() == "ALI213")
+				{
+					this.notificationType = "PirateVersion";
+					this.OpenNotification();
+				}
+				else
+				{
+					this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = SteamFriends.GetPersonaName();
+				}
 			}
 			else
 			{
@@ -2971,6 +2987,10 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.curSelected = base.transform.Find("Quit").GetComponent<Selectable>();
 		}
+		else if (this.yesNoType == "QuitGameNoSave")
+		{
+			this.curSelected = base.transform.Find("Quit").GetComponent<Selectable>();
+		}
 		else if (this.yesNoType == "QuitToMainMenu")
 		{
 			this.curSelected = base.transform.Find("SettingsButton").GetComponent<Selectable>();
@@ -3095,7 +3115,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.gc.loadLevel.QuitToMainMenu("CancelFromCharacterSelectMultJoin");
 		}
-		else if (this.notificationType == "NotLoggedIntoSteam")
+		else if (this.notificationType == "NotLoggedIntoSteam" || this.notificationType == "PirateVersion")
 		{
 			if (this.multiplayerHost.activeSelf)
 			{
@@ -3150,6 +3170,7 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		this.curSelected = this.previousCurSelected;
+		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
 	}
 
 	public void OpenMultBetaNotification()
@@ -3966,7 +3987,14 @@ public class MenuGUI : MonoBehaviour
 		else
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "OpenMenu");
-			this.yesNoType = "QuitGame";
+			if (this.titleScreen)
+			{
+				this.yesNoType = "QuitGameNoSave";
+			}
+			else
+			{
+				this.yesNoType = "QuitGame";
+			}
 			this.OpenYesNoScreen();
 		}
 	}
@@ -4392,6 +4420,7 @@ public class MenuGUI : MonoBehaviour
 	public void PressedSubmitPasswordButton()
 	{
 		string text = GameObject.Find("PasswordEntryField").GetComponent<InputField>().text;
+		this.gc.sessionDataBig.quitToMainMenuReason = string.Empty;
 		if (text == this.myCurrentPassword)
 		{
 			this.PressedJoinMatch2(text);
@@ -8268,7 +8297,7 @@ public class MenuGUI : MonoBehaviour
 			this.endedGame = true;
 			this.gc.playerAgent.Suicide();
 		}
-		else if (this.yesNoType == "QuitGame")
+		else if (this.yesNoType == "QuitGame" || this.yesNoType == "QuitGameNoSave")
 		{
 			Application.Quit();
 		}

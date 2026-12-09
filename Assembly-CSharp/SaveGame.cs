@@ -348,12 +348,14 @@ public class SaveGame : MonoBehaviour
 					saveGameData.randomSeedNum = this.gc.sessionData.randomSeedNum;
 					saveGameData.filled = this.gc.sessionData.filled;
 					saveGameData.agentName = this.gc.sessionData.agentName;
+					saveGameData.agentOriginalName = this.gc.sessionData.agentOriginalName;
 					saveGameData.gender = this.gc.sessionData.gender;
 					saveGameData.firstName = this.gc.sessionData.firstName;
 					saveGameData.lastName = this.gc.sessionData.lastName;
 					saveGameData.health = this.gc.sessionData.health;
 					saveGameData.healthMax = this.gc.sessionData.healthMax;
 					saveGameData.ghost = this.gc.sessionData.ghost;
+					saveGameData.zombified = this.gc.sessionData.zombified;
 					saveGameData.shapeShifter = this.gc.sessionData.shapeShifter;
 					saveGameData.inhuman = this.gc.sessionData.inhuman;
 					saveGameData.enforcer = this.gc.sessionData.enforcer;
@@ -507,6 +509,7 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.randomSeedNum = saveGameData.randomSeedNum;
 			this.gc.sessionData.filled = saveGameData.filled;
 			this.gc.sessionData.agentName = saveGameData.agentName;
+			this.gc.sessionData.agentOriginalName = saveGameData.agentOriginalName;
 			this.gc.sessionData.gender = saveGameData.gender;
 			this.gc.sessionData.firstName = saveGameData.firstName;
 			this.gc.sessionData.lastName = saveGameData.lastName;
@@ -514,6 +517,7 @@ public class SaveGame : MonoBehaviour
 			this.gc.sessionData.healthMax = saveGameData.healthMax;
 			this.gc.sessionData.health = saveGameData.health;
 			this.gc.sessionData.ghost = saveGameData.ghost;
+			this.gc.sessionData.zombified = saveGameData.zombified;
 			this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;
 			this.gc.sessionData.inhuman = saveGameData.inhuman;
 			this.gc.sessionData.enforcer = saveGameData.enforcer;

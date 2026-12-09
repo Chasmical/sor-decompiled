@@ -269,6 +269,10 @@ public class StatsScreen : MonoBehaviour
 				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] = 0;
 			}
 		}
+		if (this.agent.agentName == "Vampire" && this.gc.sessionDataBig.curLevelEndless == 3)
+		{
+			this.gc.unlocks.DoUnlock("Zombie", "Agent");
+		}
 		foreach (Agent agent in this.gc.playerAgentList)
 		{
 			bool flag3 = true;

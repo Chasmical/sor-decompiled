@@ -56,6 +56,7 @@ public class FireballSpitter : ObjectReal
 		this.agentsCanMove = true;
 		this.originalPosition = this.tr.position;
 		this.objectCollider.enabled = false;
+		this.bulletsCanPass = true;
 		if (this.gc.levelTheme != 1)
 		{
 			base.RemoveMe();

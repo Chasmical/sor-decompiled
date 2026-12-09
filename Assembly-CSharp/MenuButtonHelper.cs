@@ -227,6 +227,10 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("ResetDefaults", "Interface");
 		}
+		else if (base.name == "ResumeGame" && this.gc.menuGUI.titleScreen)
+		{
+			this.myText.text = this.gc.nameDB.GetName("ResumeSavedGame", "Interface");
+		}
 		else if (base.name == "StartNewGame" && this.gc.levelType == "Tutorial")
 		{
 			this.myText.text = this.gc.nameDB.GetName("SkipTutorial", "Interface");

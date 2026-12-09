@@ -239,6 +239,7 @@ public class Explosion : PlayfieldObject
 				}
 			}
 		}
+		this.TileHit();
 	}
 
 	private IEnumerator SpillLiquidLate()
@@ -822,6 +823,37 @@ public class Explosion : PlayfieldObject
 								this.gc.stats.AddToStat(this.agent, "Destruction", 1);
 							}
 						}
+					}
+				}
+			}
+		}
+	}
+
+	public void TileHit()
+	{
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		int num = 0;
+		if (this.explosionType == "Normal")
+		{
+			num = 8;
+		}
+		else if (this.explosionType == "Big")
+		{
+			num = 12;
+		}
+		else if (this.explosionType == "Huge")
+		{
+			num = 32;
+		}
+		if (num > 0)
+		{
+			for (int i = tileData.posX - num; i < tileData.posX + num; i++)
+			{
+				for (int j = tileData.posY - num; j < tileData.posY + num; j++)
+				{
+					if (this.gc.tileInfo.IsOverlapping(new Vector2((float)i * 0.64f, (float)j * 0.64f), "Explosion"))
+					{
+						this.gc.tileInfo.FireSpreadOil(this.gc.tileInfo.GetTileData(new Vector3((float)i * 0.64f, (float)j * 0.64f, 0f)), this.agent);
 					}
 				}
 			}

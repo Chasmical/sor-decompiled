@@ -498,16 +498,7 @@ public class LaserEmitter : ObjectReal
 	{
 		if (this.securityType == "Explosive" && this.gc.serverPlayer)
 		{
-			bool flag = false;
-			if (this.savedDamagerObject != null && this.savedDamagerObject.playfieldObjectType == "Agent")
-			{
-				Agent agent = (Agent)this.savedDamagerObject;
-				if (agent.isPlayer > 0 && !agent.localPlayer)
-				{
-					flag = true;
-				}
-			}
-			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Normal", false, -1, false, flag);
+			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Normal", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
 		}
 	}
 

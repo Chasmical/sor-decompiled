@@ -60,7 +60,7 @@ public class NATHelperTester : MonoBehaviour
 		if (GUI.Button(new Rect(10f, 110f, 150f, 40f), "Forward port"))
 		{
 			Debug.Log("Forward port: " + this.directConnectPort);
-			this.natHelper.mapPort((int)this.directConnectPort, (int)this.directConnectPort, global::NATTraversal.Protocol.Both, "NAT Test", new Action<Mapping, bool>(this.onPortMappingDone));
+			this.natHelper.mapPort((int)this.directConnectPort, (int)this.directConnectPort, 0, global::NATTraversal.Protocol.Both, "NAT Test", new Action<Mapping, bool>(this.onPortMappingDone));
 		}
 		if ((this.natHelper.isForwardingPort || !this.natHelper.isDoneFindingNATDevice) && GUI.Button(new Rect(10f, 160f, 150f, 40f), "Stop port forwarding"))
 		{

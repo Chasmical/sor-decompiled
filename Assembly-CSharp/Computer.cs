@@ -96,7 +96,6 @@ public class Computer : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		this.buttons.Add("ReadEmail");
 		bool flag = false;
 		bool flag2 = false;
 		foreach (KeyValuePair<int, ObjectReal> keyValuePair in this.gc.objectRealDic)
@@ -212,6 +211,7 @@ public class Computer : ObjectReal
 				}
 			}
 		}
+		this.buttons.Add("ReadEmail");
 	}
 
 	public override void PressedButton(string buttonText)

@@ -49,7 +49,7 @@ public class GoalWander : Goal
 			{
 				this.agent.SetTraversable("Normal");
 			}
-			this.agent.runBackToPosition = false;
+			this.agent.SetRunBackToPosition(false);
 			this.agent.goBackToPosition = false;
 		}
 		if (this.agent.pathing == 2)

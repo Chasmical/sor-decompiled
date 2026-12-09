@@ -16,6 +16,7 @@ public class SwitchBasic : ObjectReal
 		this.usable = true;
 		this.customShadow = true;
 		this.animates = true;
+		this.pickUppable = false;
 	}
 
 	protected override void Start()

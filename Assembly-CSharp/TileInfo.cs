@@ -2109,6 +2109,11 @@ public class TileInfo : MonoBehaviour
 
 	public bool IsIndoors(Vector3 pos)
 	{
+		return this.IsIndoors(pos, true);
+	}
+
+	public bool IsIndoors(Vector3 pos, bool includeClearFloors)
+	{
 		if (this.gc.levelShape == 2)
 		{
 			return true;
@@ -2132,7 +2137,7 @@ public class TileInfo : MonoBehaviour
 		{
 			num2 = 159;
 		}
-		return this.tilemapFloors.GetTile(num, num2, 0) > 0 || this.tileArray[num, num2].floorMaterial == "ClearFloor";
+		return this.tilemapFloors.GetTile(num, num2, 0) > 0 || (this.tileArray[num, num2].floorMaterial == "ClearFloor" && includeClearFloors);
 	}
 
 	public GameObject IsOverlapping(Vector2 pos, string myTag)
@@ -2752,7 +2757,12 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindCuriousObjectLocation(PlayfieldObject myObject)
 	{
-		return myObject.tr.position;
+		Vector2 vector = myObject.tr.position;
+		if (myObject.observeLocation != Vector3.zero)
+		{
+			vector = myObject.observeLocation;
+		}
+		return vector;
 	}
 
 	public Vector2 FindSearchLocation(Agent searcher, Agent fugitive)

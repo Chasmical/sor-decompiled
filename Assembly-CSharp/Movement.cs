@@ -421,25 +421,83 @@ public class Movement : MonoBehaviour
 				}
 			}
 		}
+		for (int l = 0; l < this.gc.objectRealList.Count; l++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[l];
+			if (objectReal.destroyForQuest != null && this.agent != null && objectReal != null)
+			{
+				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
+				if (num8 < 13.44f)
+				{
+					GameObject go = objectReal.go;
+					Vector2 vector3 = objectReal.transform.position - this.tr.position;
+					float num9 = Vector2.Angle(vector3, vector);
+					float num10 = Mathf.Clamp(1f / num8 * 60f, 0f, 40f);
+					if (num9 < (num + num10) * 0.5f)
+					{
+						int num11 = Physics2D.RaycastNonAlloc(this.tr.position, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
+						float num12 = 1000000f;
+						for (int m = 0; m < num11; m++)
+						{
+							RaycastHit2D raycastHit2D3 = this.hitsAlloc[m];
+							this.myCollider = raycastHit2D3.collider;
+							if (this.myCollider.CompareTag(this.tagWall))
+							{
+								if (Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								{
+									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+								}
+							}
+							else if (this.myCollider.CompareTag(this.tagObjectReal))
+							{
+								ObjectReal component2 = raycastHit2D3.collider.GetComponent<ObjectReal>();
+								if ((component2.objectName == "Door" || component2.blocksView || (component2.damageThreshold >= 15 && !component2.bulletsCanPass)) && component2 != objectReal && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								{
+									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+								}
+							}
+							else if (this.myCollider.CompareTag(this.tagAgentSprite))
+							{
+								Agent agent3 = raycastHit2D3.collider.transform.GetComponent<ObjectSprite>().agent;
+								if (agent3.relationships.GetRel(this.agent) != "Hateful" && this.agent != agent3 && !agent3.dead && Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position) < num12)
+								{
+									num12 = Vector2.Distance(this.tr.position, raycastHit2D3.collider.transform.position);
+								}
+							}
+						}
+						for (int n = 0; n < num11; n++)
+						{
+							RaycastHit2D raycastHit2D4 = this.hitsAlloc[n];
+							if (raycastHit2D4.collider.gameObject == go && Vector2.Distance(this.tr.position, raycastHit2D4.collider.transform.position) < num12)
+							{
+								list.Add(objectReal);
+								objectReal.aimAtAngle = num9;
+								objectReal.aimAtDistance = num8;
+							}
+						}
+					}
+				}
+			}
+		}
 		if (list.Count > 0)
 		{
 			string text = "Neutral";
-			float num8 = 10000f;
-			float num9 = 10000f;
-			float num10 = 10000f;
+			float num13 = 10000f;
+			float num14 = 10000f;
+			float num15 = 10000f;
 			bool flag2 = false;
 			PlayfieldObject playfieldObject = null;
 			foreach (PlayfieldObject playfieldObject2 in list)
 			{
 				if (playfieldObject2.CompareTag("Agent"))
 				{
-					Agent agent3 = (Agent)playfieldObject2;
-					string text2 = agent3.relationships.GetRel(this.agent);
+					Agent agent4 = (Agent)playfieldObject2;
+					string text2 = agent4.relationships.GetRel(this.agent);
 					if (text2 == "Hateful")
 					{
 						text = "Hateful";
 					}
-					else if (agent3.killForQuest != null)
+					else if (agent4.killForQuest != null)
 					{
 						text = "Hateful";
 						text2 = "Hateful";
@@ -450,26 +508,26 @@ public class Movement : MonoBehaviour
 					}
 					if (text2 == "Hateful")
 					{
-						if (playfieldObject2.aimAtAngle < num9)
+						if (playfieldObject2.aimAtAngle < num14)
 						{
-							num9 = agent3.aimAtAngle;
-							playfieldObject = agent3;
+							num14 = agent4.aimAtAngle;
+							playfieldObject = agent4;
 							flag2 = false;
 						}
 					}
-					else if (text2 != "Hateful" && text != "Hateful" && !flag2 && playfieldObject2.aimAtAngle < num10)
+					else if (text2 != "Hateful" && text != "Hateful" && !flag2 && playfieldObject2.aimAtAngle < num15)
 					{
-						num10 = agent3.aimAtAngle;
-						playfieldObject = agent3;
+						num15 = agent4.aimAtAngle;
+						playfieldObject = agent4;
 						flag2 = false;
 					}
 				}
 				else if (playfieldObject2.CompareTag("ObjectReal"))
 				{
-					ObjectReal objectReal = (ObjectReal)playfieldObject2;
-					if ((text != "Hateful" || objectReal.destroyForQuest != null || objectReal.objectAgent != null || objectReal.aimAtObject) && playfieldObject2.aimAtAngle < num8)
+					ObjectReal objectReal2 = (ObjectReal)playfieldObject2;
+					if ((text != "Hateful" || objectReal2.destroyForQuest != null || objectReal2.objectAgent != null || objectReal2.aimAtObject) && playfieldObject2.aimAtAngle < num13)
 					{
-						num8 = playfieldObject2.aimAtAngle;
+						num13 = playfieldObject2.aimAtAngle;
 						playfieldObject = playfieldObject2;
 						flag2 = true;
 					}
@@ -609,6 +667,23 @@ public class Movement : MonoBehaviour
 		this.SetRecentlyKnockedBack(knockerObject);
 		this.playfieldObject.knockedByObject = knockerObject;
 		strength = this.FindKnockBackStrength(strength);
+		Quaternion rotation = this.tr.rotation;
+		this.RotateToObject(otherObject);
+		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.SetPhysics("Normal");
+		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
+		this.tr.rotation = rotation;
+		this.BouncyPhysics(strength);
+	}
+
+	public void KnockBackSameForEveryone(GameObject otherObject, float strength, PlayfieldObject knockerObject)
+	{
+		if (this.agent != null)
+		{
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
 		Quaternion rotation = this.tr.rotation;
 		this.RotateToObject(otherObject);
 		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
@@ -1134,7 +1209,7 @@ public class Movement : MonoBehaviour
 			else if (this.myCollider.CompareTag(this.tagDangerDetector))
 			{
 				Agent component2 = raycastHit2D.collider.transform.parent.GetComponent<Agent>();
-				if (this.agent.relationships.GetRel(component2) != "Hateful" && this.agent != component2 && !component2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2)
+				if (this.agent.relationships.GetRel(component2) != "Hateful" && this.agent != component2 && !component2.dead && Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position) < num2 && this.agent.DontHitAlignedCheck(component2))
 				{
 					num2 = Vector2.Distance(this.tr.position, raycastHit2D.collider.transform.position);
 				}

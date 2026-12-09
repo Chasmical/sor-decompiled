@@ -826,7 +826,6 @@ public class Item : PlayfieldObject
 					{
 						agent.Trip(this);
 						this.gc.audioHandler.Play(agent, "Slip");
-						this.otherDamageMode = true;
 						this.gc.spawnerMain.SpawnParticleEffect("ObjectDestroyed", this.tr.position, this.tr.eulerAngles.z);
 						this.DestroyMeFromClient();
 					}

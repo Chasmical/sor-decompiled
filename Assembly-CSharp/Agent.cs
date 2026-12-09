@@ -100,6 +100,8 @@ public class Agent : PlayfieldObject
 	[SyncVar]
 	public string agentName;
 
+	public string agentOriginalName;
+
 	[SyncVar]
 	public bool dead;
 
@@ -129,6 +131,8 @@ public class Agent : PlayfieldObject
 	public bool ghost;
 
 	public bool frozen;
+
+	public bool zombified;
 
 	[SyncVar]
 	public bool disappeared;
@@ -372,6 +376,8 @@ public class Agent : PlayfieldObject
 
 	public bool wasPossessing;
 
+	public bool wasPossessed;
+
 	public bool possessingAndDestroying;
 
 	public bool inhuman;
@@ -427,6 +433,14 @@ public class Agent : PlayfieldObject
 	public bool choseSecretHate;
 
 	public bool onIce;
+
+	public bool zombieWhenDead;
+
+	public bool hasDangerMajorMinor;
+
+	public Agent zombieSpiritAgent;
+
+	public string zombieReaction;
 
 	public float timeSinceSpawn;
 
@@ -496,6 +510,10 @@ public class Agent : PlayfieldObject
 
 	public int ownerID;
 
+	public int initialOwnerID;
+
+	public int initialStartingChunk;
+
 	public int patrolNum;
 
 	public Agent following;
@@ -505,6 +523,8 @@ public class Agent : PlayfieldObject
 	public Agent employer;
 
 	public Agent previousEmployer;
+
+	public Agent formerEmployer;
 
 	public float attackCooldown;
 
@@ -569,6 +589,8 @@ public class Agent : PlayfieldObject
 	public Agent killedByAgent;
 
 	public Agent killedByAgentIndirect;
+
+	public Agent zombifiedByAgent;
 
 	public bool killedOnClient;
 
@@ -824,6 +846,7 @@ public class Agent : PlayfieldObject
 		this.NetworkfellInHole = false;
 		this.ghost = false;
 		this.frozen = false;
+		this.zombified = false;
 		this.Networkdisappeared = false;
 		this.mostRecentGoal = string.Empty;
 		this.NetworkmostRecentGoalByte = 0;
@@ -985,11 +1008,14 @@ public class Agent : PlayfieldObject
 		this.investigatingCrime = false;
 		this.crimeInvestigationTime = 0f;
 		this.ownerID = 0;
+		this.initialOwnerID = 0;
+		this.initialStartingChunk = 0;
 		this.patrolNum = 0;
 		this.following = null;
 		this.previousFollowing = null;
 		this.employer = null;
 		this.previousEmployer = null;
+		this.formerEmployer = null;
 		this.attackCooldown = 0f;
 		this.weaponCooldown = 0f;
 		this.jobBig = string.Empty;
@@ -1022,6 +1048,7 @@ public class Agent : PlayfieldObject
 		this.lastHitByAgent = null;
 		this.killedByAgent = null;
 		this.killedByAgentIndirect = null;
+		this.zombifiedByAgent = null;
 		this.killsForEmployer = 0;
 		this.cantSleep = false;
 		this.battlingBeforeTrip = false;
@@ -1043,6 +1070,7 @@ public class Agent : PlayfieldObject
 		this.mostRecentLandPos2 = Vector3.zero;
 		this.isDummy = false;
 		this.previousActiveState = false;
+		this.zombieWhenDead = false;
 		this.previousPosition = Vector3.zero;
 		this.previousAngle = 0f;
 		this.previousPreviousAngle = 0f;
@@ -1684,6 +1712,9 @@ public class Agent : PlayfieldObject
 							list.Add(unlock2.unlockName);
 						}
 					}
+					list.Clear();
+					list.Add("Hobo");
+					list.Add("Zombie");
 					this.NetworkagentName = list[global::UnityEngine.Random.Range(0, list.Count)];
 					this.agentRealName = this.gc.nameDB.GetName(this.agentName, "Agent");
 					if (!this.gc.fourPlayerMode || !this.gc.sessionDataBig.threePlayer || this.isPlayer != 4)
@@ -2457,7 +2488,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Supplies");
 				this.AddDesire("Technology");
 				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
-				this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
+				this.hasDangerMajorMinor = true;
 				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f));
 				gameObject.transform.parent = this.tr;
 				this.inhuman = true;
@@ -2769,23 +2800,33 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Zombie")
 			{
-				this.SetStrength(3);
+				this.SetStrength(2);
 				this.SetEndurance(0);
 				this.SetAccuracy(0);
 				this.SetSpeed(0);
+				this.statusEffects.GiveSpecialAbility("ZombieSpit");
 				this.statusEffects.AddTrait("Zombify");
 				this.statusEffects.AddTrait("ZombieArmy");
 				this.statusEffects.AddTrait("EveryoneHatesZombie");
+				this.statusEffects.AddTrait("DontHitOwnKind");
 				this.statusEffects.AddTrait("CantSpeakEnglish");
 				this.statusEffects.AddTrait("CantUseGuns");
-				this.modMeleeSkill = 2;
+				if (this.agentOriginalName == string.Empty || this.agentOriginalName == null || this.agentOriginalName.Contains("Playerr"))
+				{
+					this.agentOriginalName = "Zombie";
+				}
+				this.canGoBetweenLevels = true;
+				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
 				this.modToughness = 3;
-				this.modVigilant = 1;
+				this.modVigilant = 0;
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Weapons");
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
+				this.inventory.AddItemPlayerStart("FoodProcessor", 0);
+				this.agentHitboxScript.eyesColor = Color.yellow;
+				this.hasDangerMajorMinor = true;
 			}
 			else
 			{
@@ -2796,6 +2837,14 @@ public class Agent : PlayfieldObject
 			}
 		}
 		this.health = this.healthMax;
+		if (this.gc.serverPlayer && this.hasDangerMajorMinor)
+		{
+			this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
+		}
+		if (this.agentName != "Zombie")
+		{
+			this.agentOriginalName = this.agentName;
+		}
 		if (this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy)
 		{
 			this.usesNewHead = true;
@@ -3982,7 +4031,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
+		return !flag || this.statusEffects.hasTrait("CanSpeakAllLanguages") || otherAgent.statusEffects.hasTrait("CanSpeakAllLanguages") || this.inventory.HasItem("Translator") || otherAgent.inventory.HasItem("Translator") || (this.agentName == "Gorilla" && otherAgent.agentName == "Gorilla") || (this.agentName == "Zombie" && otherAgent.agentName == "Zombie") || (this.agentName == "WerewolfB" && otherAgent.agentName == "WerewolfB") || (this.isPlayer != 0 && otherAgent.isPlayer != 0);
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)
@@ -3990,6 +4039,10 @@ public class Agent : PlayfieldObject
 		bool flag = false;
 		int num = this.FindNumFollowing(this);
 		if (this.statusEffects.hasTrait("MoreFollowers") && num < 3)
+		{
+			flag = true;
+		}
+		else if (this.statusEffects.hasTrait("ZombieArmy") && num < 5)
 		{
 			flag = true;
 		}
@@ -4010,7 +4063,7 @@ public class Agent : PlayfieldObject
 
 	public IEnumerator DisplayPlayerIndicator(float displayTime)
 	{
-		if (!this.finishedLevel && this.isPlayer > 0)
+		if (!this.finishedLevel && this.isPlayer > 0 && this.localPlayer)
 		{
 			this.playerIndicator.GetComponent<CanvasGroup>().alpha = 1f;
 			this.playerIndicator.lerpAmount = this.playerIndicator.standardLerp;
@@ -4603,7 +4656,7 @@ public class Agent : PlayfieldObject
 					text = "No";
 					sayDialogue = false;
 				}
-				else if (this.gc.tileInfo.IsIndoors(this.tr.position))
+				else if (this.gc.tileInfo.IsIndoors(this.tr.position, false))
 				{
 					if (sayDialogue)
 					{
@@ -5400,6 +5453,29 @@ public class Agent : PlayfieldObject
 		this.agentInteractions.FinishedOperating(this);
 	}
 
+	public void SetRunBackToPosition(bool runBack)
+	{
+		if (runBack)
+		{
+			this.runBackToPosition = true;
+		}
+		else if (this.gc.levelFeeling == "HarmAtIntervals")
+		{
+			if (!this.gc.tileInfo.IsIndoors(this.tr.position))
+			{
+				this.runBackToPosition = true;
+			}
+			else
+			{
+				this.runBackToPosition = false;
+			}
+		}
+		else
+		{
+			this.runBackToPosition = false;
+		}
+	}
+
 	public void SetTraversable(string type)
 	{
 		int num = 1;
@@ -5427,15 +5503,15 @@ public class Agent : PlayfieldObject
 		switch (type)
 		{
 		case "Normal":
-			if (this.ownerID == 0 && this.employer == null && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase"))
+			if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase"))
 			{
 				num13 = num | num2 | num3 | num11;
 			}
-			else if (this.ownerID == 0 && this.employer == null)
+			else if (this.ownerID == 0 && this.employer == null && !this.zombified)
 			{
 				num13 = num | num2 | num3;
 			}
-			else if (this.employer != null)
+			else if (this.employer != null || this.zombified)
 			{
 				num13 = num | num2 | num3 | num9 | num8 | num10 | num11;
 			}
@@ -5510,6 +5586,40 @@ public class Agent : PlayfieldObject
 		{
 			this.overHole = false;
 		}
+	}
+
+	public bool DontHitAlignedCheck(Agent otherAgent)
+	{
+		bool flag = true;
+		bool flag2 = this.statusEffects.hasTrait("DontHitAligned");
+		bool flag3 = otherAgent.statusEffects.hasTrait("DontHitAligned");
+		if (this.agentName == otherAgent.agentName && !otherAgent.dead && (this.statusEffects.hasTrait("DontHitOwnKind") || otherAgent.statusEffects.hasTrait("DontHitOwnKind")))
+		{
+			return false;
+		}
+		if (flag2 || flag3)
+		{
+			if (!otherAgent.dead)
+			{
+				if (this.zombified && otherAgent.zombified && (flag2 || flag3))
+				{
+					flag = false;
+				}
+				else if ((this.relationships.GetRel(otherAgent) == "Aligned" || this.relationships.GetRel(otherAgent) == "Loyal" || this.relationships.GetRel(otherAgent) == "Submissive") && (flag2 || flag3) && otherAgent.killForQuest == null && otherAgent.relationships.GetRel(this) != "Hateful")
+				{
+					flag = false;
+				}
+				else if ((otherAgent.relationships.GetRel(this) == "Aligned" || otherAgent.relationships.GetRel(this) == "Loyal" || otherAgent.relationships.GetRel(this) == "Submissive") && (flag2 || flag3) && otherAgent.killForQuest == null && this.relationships.GetRel(otherAgent) != "Hateful")
+				{
+					flag = false;
+				}
+			}
+		}
+		if (this.employer != null && flag && (this.relationships.GetRel(otherAgent) == "Aligned" || this.relationships.GetRel(otherAgent) == "Loyal" || this.relationships.GetRel(otherAgent) == "Submissive") && this.employer.statusEffects.hasTrait("DontHitAligned") && otherAgent.killForQuest == null && otherAgent.relationships.GetRel(this) != "Hateful")
+		{
+			flag = false;
+		}
+		return flag;
 	}
 
 	private void Update()

@@ -194,7 +194,9 @@ public class WallDestroyDetector : MonoBehaviour
 					{
 						this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
 						TileData tileData2 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
-						if (tileData2.wallMaterial != "Steel" && tileData2.wallMaterial != "Border")
+						this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
+						TileData tileData3 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+						if ((!(tileData2.wallMaterial == "Steel") && !(tileData2.wallMaterial == "Border")) || !(tileData3.wallMaterial != "Steel") || !(tileData3.wallMaterial != "Border"))
 						{
 							this.wallsStop = true;
 							this.agent.go.layer = 20;
@@ -314,8 +316,10 @@ public class WallDestroyDetector : MonoBehaviour
 				else if (this.agent.agentSpriteTransform.localScale.x != 3f && !flag)
 				{
 					this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
-					TileData tileData3 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
-					if (tileData3.wallMaterial != "Steel" && tileData3.wallMaterial != "Border")
+					TileData tileData4 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+					this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
+					TileData tileData5 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
+					if ((!(tileData4.wallMaterial == "Steel") && !(tileData4.wallMaterial == "Border")) || !(tileData5.wallMaterial != "Steel") || !(tileData5.wallMaterial != "Border"))
 					{
 						this.wallsStop = true;
 						this.agent.go.layer = 20;

@@ -354,7 +354,7 @@ public class Fire : PlayfieldObject
 	private IEnumerator RecentlyHit(Agent myAgent)
 	{
 		Fire.recentlyHitAgents.Add(myAgent);
-		yield return new WaitForSeconds(0.3f);
+		yield return new WaitForSeconds(0.5f);
 		Fire.recentlyHitAgents.Remove(myAgent);
 		yield break;
 	}
@@ -385,7 +385,7 @@ public class Fire : PlayfieldObject
 					base.StartCoroutine(this.RecentlyHit(component));
 				}
 				this.gc.audioHandler.Play(component, "Singe");
-				component.movement.KnockBack(base.gameObject, 115f, this);
+				component.movement.KnockBackSameForEveryone(base.gameObject, 75f, this);
 				Fire.AgentCollisions.Add(component);
 				if (this.objectReal != null && this.objectReal.objectName == "Door")
 				{

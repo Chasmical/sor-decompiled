@@ -274,6 +274,8 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("Money", 1500);
 				this.AddItem("ShrinkRay", 10);
 				this.AddItem("Sledgehammer", 1000);
+				this.AddItem("Shuriken", 1000);
+				this.AddItem("ItemTeleporter", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -877,6 +879,13 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.gc.challenges.Contains("NoGuns"))
 			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = originalItem;
+				invItem.SetupDetails(false);
+				if (invItem.CharacterExclusiveSpecificCharacter(this.agent))
+				{
+					return originalItem;
+				}
 				switch (originalItem)
 				{
 				case "MachineGun":
@@ -910,9 +919,6 @@ public class InvDatabase : MonoBehaviour
 				case "SniperRifle":
 					return "Knife";
 				}
-				InvItem invItem = new InvItem();
-				invItem.invItemName = originalItem;
-				invItem.SetupDetails(false);
 				if (invItem.Categories.Contains("GunAccessory"))
 				{
 					return string.Empty;
@@ -1911,7 +1917,7 @@ public class InvDatabase : MonoBehaviour
 			this.DestroyItem(myItem);
 		}
 		this.MoneyCheck();
-		if (otherAgent.employer == this.agent && this.gc.serverPlayer)
+		if ((otherAgent.employer == this.agent || otherAgent.previousEmployer == this.agent) && this.gc.serverPlayer)
 		{
 			bool flag = true;
 			if (myItem.isWeapon && myItem.invItemName != otherAgent.inventory.equippedWeapon.invItemName)
@@ -2482,7 +2488,7 @@ public class InvDatabase : MonoBehaviour
 			{
 				num2 = (float)num;
 			}
-			if (flag3)
+			if (flag3 || invItem.throwExtraDist)
 			{
 				num2 += 3f;
 			}
@@ -2724,7 +2730,7 @@ public class InvDatabase : MonoBehaviour
 		}
 		else
 		{
-			if (this.agent.agentName == "Gorilla")
+			if (this.agent.agentName == "Gorilla" || this.agent.agentName == "Zombie")
 			{
 				this.agent.SayDialogue("CantUseGuns");
 			}

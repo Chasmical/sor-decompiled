@@ -54,7 +54,7 @@ public class GoalFleeDanger : Goal
 		}
 		if (!flag)
 		{
-			this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, null, this.agent);
+			this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 2f, null, "Flee", this.agent);
 		}
 	}
 

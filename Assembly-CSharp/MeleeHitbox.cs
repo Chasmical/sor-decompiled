@@ -358,6 +358,10 @@ public class MeleeHitbox : MonoBehaviour
 			if (hitObject.CompareTag("AgentSprite"))
 			{
 				Agent agent = hitObject.GetComponent<ObjectSprite>().agent;
+				if (!agent.DontHitAlignedCheck(this.myMelee.agent))
+				{
+					return;
+				}
 				if (!this.HasLOSMelee(agent))
 				{
 					return;
@@ -425,6 +429,11 @@ public class MeleeHitbox : MonoBehaviour
 				this.gc.ScreenShake(0.25f, 160f, Vector2.zero, this.myMelee.agent);
 				this.gc.playerControl.Vibrate(this.myMelee.agent.isPlayer, 0.15f, 0.2f);
 				this.gc.playerControl.Vibrate(otherAgent.isPlayer, 0.15f, 0.2f);
+				if (this.myMelee.agent.localPlayer)
+				{
+					this.myMelee.agent.inventory.equippedSpecialAbility.invItemCount = 5;
+					this.myMelee.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
+				}
 			}
 		}
 		else if (meleeType == "StealingGlove")
@@ -672,7 +681,6 @@ public class MeleeHitbox : MonoBehaviour
 				if (this.myMelee.agent != agent2 && !agent2.ghost && this.HasLOSMelee(agent2))
 				{
 					this.objectList.Add(agent2.melee.meleeHitbox.gameObject);
-					bool flag2 = true;
 					if (this.myMelee.invItem.meleeNoHit && !agent2.dead)
 					{
 						Relationship relationship = agent2.relationships.RelDic[this.myMelee.agent.UID];
@@ -711,27 +719,16 @@ public class MeleeHitbox : MonoBehaviour
 							this.HitAftermath(hitObject, fromClient, agent2, "ChloroformHankieFail");
 						}
 					}
-					if (this.myMelee.invItem.meleeNoHit)
-					{
-						flag2 = false;
-					}
-					else if ((this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Loyal" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && this.myMelee.agent.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && agent2.relationships.GetRel(this.myMelee.agent) != "Hateful")
-					{
-						flag2 = false;
-					}
-					else if ((agent2.relationships.GetRel(this.myMelee.agent) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Loyal" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && agent2.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && this.myMelee.agent.relationships.GetRel(agent2) != "Hateful")
-					{
-						flag2 = false;
-					}
-					if (this.myMelee.agent.employer != null && (this.myMelee.agent.relationships.GetRel(agent2) == "Aligned" || this.myMelee.agent.relationships.GetRel(agent2) == "Loyal" || this.myMelee.agent.relationships.GetRel(agent2) == "Submissive") && this.myMelee.agent.employer.statusEffects.hasTrait("DontHitAligned") && agent2.killForQuest == null && agent2.relationships.GetRel(this.myMelee.agent) != "Hateful")
-					{
-						flag2 = false;
-					}
+					bool flag2 = !this.myMelee.invItem.meleeNoHit && this.myMelee.agent.DontHitAlignedCheck(agent2);
 					if (flag2)
 					{
 						agent2.melee.meleeHitbox.objectList.Add(base.gameObject);
 						agent2.melee.meleeHitbox.objectList.Add(this.myMelee.agent.spr.gameObject);
 						agent2.Damage(this.myMelee, fromClient);
+						if (this.myMelee.agent.zombified && agent2.isPlayer == 0)
+						{
+							agent2.zombieWhenDead = true;
+						}
 						if (agent2.justDied && this.myMelee.agent.isPlayer > 0 && !this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode && this.gc.sessionDataBig.slowMotionCinematic && this.gc.percentChance(25))
 						{
 							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
@@ -963,6 +960,10 @@ public class MeleeHitbox : MonoBehaviour
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
 								agent3.statusEffects.ChangeHealth(-1f);
+								if (this.myMelee.agent.zombified && agent3.isPlayer == 0)
+								{
+									agent3.zombieWhenDead = true;
+								}
 							}
 						}
 						else if (this.myMelee.agent.inventory.equippedWeapon.invItemName == "Fist" && agent3.inventory.equippedWeapon.invItemName != "Fist")
@@ -977,6 +978,10 @@ public class MeleeHitbox : MonoBehaviour
 							if (!this.gc.serverPlayer || this.myMelee.agent.localPlayer || this.myMelee.agent.isPlayer == 0)
 							{
 								this.myMelee.agent.statusEffects.ChangeHealth(-1f);
+								if (agent3.zombified && this.myMelee.agent.isPlayer == 0)
+								{
+									this.myMelee.agent.zombieWhenDead = true;
+								}
 							}
 						}
 					}
@@ -1050,7 +1055,11 @@ public class MeleeHitbox : MonoBehaviour
 					if (this.myMelee.agent.agentSpriteTransform.localScale.x > 1f)
 					{
 						num6 = 200;
-						this.hitWall = false;
+						TileData tileData = this.gc.tileInfo.GetTileData(hitObject.transform.position);
+						if (tileData.wallMaterial != "Steel")
+						{
+							this.hitWall = false;
+						}
 						if (this.hitWall2 == 0)
 						{
 							this.hitWall2 = 1;
@@ -1058,8 +1067,8 @@ public class MeleeHitbox : MonoBehaviour
 					}
 					if (num6 >= 30)
 					{
-						TileData tileData = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if ((tileData.wallMaterial == "Wood" && num6 >= 30) || (tileData.wallMaterial == "Normal" && num6 >= 50) || (num6 == 200 && tileData.wallMaterial != "Steel"))
+						TileData tileData2 = this.gc.tileInfo.GetTileData(hitObject.transform.position);
+						if ((tileData2.wallMaterial == "Wood" && num6 >= 30) || (tileData2.wallMaterial == "Normal" && num6 >= 50) || (num6 == 200 && tileData2.wallMaterial != "Steel"))
 						{
 							Door.freerAgent = this.myMelee.agent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, true, this.myMelee.agent);

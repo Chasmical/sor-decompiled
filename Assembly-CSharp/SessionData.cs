@@ -17,6 +17,8 @@ public class SessionData : MonoBehaviour
 
 	public string[] agentName;
 
+	public string[] agentOriginalName;
+
 	public string[] gender;
 
 	public string[] firstName;
@@ -28,6 +30,8 @@ public class SessionData : MonoBehaviour
 	public float[] healthMax;
 
 	public bool[] ghost;
+
+	public bool[] zombified;
 
 	public bool[] shapeShifter;
 
@@ -189,12 +193,14 @@ public class SessionData : MonoBehaviour
 			SessionData.sessionData = this;
 			this.filled = new bool[30];
 			this.agentName = new string[30];
+			this.agentOriginalName = new string[30];
 			this.gender = new string[30];
 			this.firstName = new string[30];
 			this.lastName = new string[30];
 			this.health = new float[30];
 			this.healthMax = new float[30];
 			this.ghost = new bool[30];
+			this.zombified = new bool[30];
 			this.shapeShifter = new bool[30];
 			this.inhuman = new bool[30];
 			this.enforcer = new bool[30];
@@ -420,10 +426,12 @@ public class SessionData : MonoBehaviour
 		{
 			this.agentName[playerNum] = agent.agentName;
 		}
+		this.agentOriginalName[playerNum] = agent.agentOriginalName;
 		this.gender[playerNum] = agent.gender;
 		this.firstName[playerNum] = agent.firstName;
 		this.lastName[playerNum] = agent.lastName;
 		this.ghost[playerNum] = agent.ghost;
+		this.zombified[playerNum] = agent.zombified;
 		this.shapeShifter[playerNum] = agent.shapeShifter;
 		this.inhuman[playerNum] = agent.inhuman;
 		this.enforcer[playerNum] = agent.enforcer;
@@ -588,6 +596,11 @@ public class SessionData : MonoBehaviour
 		{
 			myAgent.NetworkagentName = this.agentName[playerNum];
 			myAgent.agentRealName = gameController.nameDB.GetName(this.agentName[playerNum], "Agent");
+		}
+		myAgent.agentOriginalName = this.agentOriginalName[playerNum];
+		if (myAgent.agentName == "Zombie")
+		{
+			myAgent.agentHitboxScript.SetupBodyStrings();
 		}
 		myAgent.gender = this.gender[playerNum];
 		myAgent.firstName = this.firstName[playerNum];
@@ -1008,6 +1021,7 @@ public class SessionData : MonoBehaviour
 		myAgent.ghost = this.ghost[playerNum];
 		if (!gc.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 		{
+			myAgent.zombified = this.zombified[playerNum];
 			myAgent.shapeShifter = this.shapeShifter[playerNum];
 			myAgent.inhuman = this.inhuman[playerNum];
 			myAgent.enforcer = this.enforcer[playerNum];
@@ -1020,6 +1034,10 @@ public class SessionData : MonoBehaviour
 		myAgent.mutinous = this.mutinous[playerNum];
 		myAgent.hardToSeeFromDistance = this.hardToSeeFromDistance[playerNum];
 		myAgent.scary = this.scary[playerNum];
+		if (myAgent.zombified && gc.serverPlayer)
+		{
+			gc.spawnerMain.SpawnDanger(myAgent, "MajorMinor", "Huge");
+		}
 		if (myAgent.ghost)
 		{
 			base.StartCoroutine(this.RespawnAsGhostWhenPossible(myAgent));
@@ -1136,6 +1154,7 @@ public class SessionData : MonoBehaviour
 		this.deathMethodItem[i] = string.Empty;
 		this.deathMethodObject[i] = string.Empty;
 		this.deathKiller[i] = string.Empty;
+		this.agentOriginalName[i] = string.Empty;
 		this.previousAgentName[i] = string.Empty;
 		this.ClearNormalData(i);
 	}
@@ -1148,6 +1167,7 @@ public class SessionData : MonoBehaviour
 			{
 				this.filled[i] = false;
 				this.agentName[i] = string.Empty;
+				this.agentOriginalName[i] = string.Empty;
 				this.gender[i] = string.Empty;
 				this.firstName[i] = string.Empty;
 				this.lastName[i] = string.Empty;
@@ -1163,6 +1183,7 @@ public class SessionData : MonoBehaviour
 		this.health[i] = 0f;
 		this.healthMax[i] = 0f;
 		this.ghost[i] = false;
+		this.zombified[i] = false;
 		this.shapeShifter[i] = false;
 		this.inhuman[i] = false;
 		this.enforcer[i] = false;
@@ -1192,6 +1213,7 @@ public class SessionData : MonoBehaviour
 		this.deathMethodItem[i] = string.Empty;
 		this.deathMethodObject[i] = string.Empty;
 		this.deathKiller[i] = string.Empty;
+		this.agentOriginalName[i] = string.Empty;
 		this.previousAgentName[i] = string.Empty;
 		this.modMeleeSkill[i] = 0;
 		this.modGunSkill[i] = 0;

@@ -1116,14 +1116,18 @@ public class QuestSlot : MonoBehaviour
 							this.HideSlotAgent();
 						}
 					}
-					else if (!this.gc.serverPlayer)
-					{
-						this.questSheet.lastOpenedByPlayer.objectMult.CompleteQuest();
-						this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
-					}
 					else
 					{
-						this.quests.CompleteQuest(this.quest.player, this.quest);
+						if (!this.gc.serverPlayer)
+						{
+							this.questSheet.lastOpenedByPlayer.objectMult.CompleteQuest();
+							this.questSheet.lastOpenedByPlayer.mainGUI.HideQuestSheet();
+						}
+						else
+						{
+							this.quests.CompleteQuest(this.quest.player, this.quest);
+						}
+						this.gc.audioHandler.Play(this.gc.playerAgent, "OpenMenu");
 					}
 				}
 			}

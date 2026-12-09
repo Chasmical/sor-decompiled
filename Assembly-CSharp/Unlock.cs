@@ -50,6 +50,8 @@ public class Unlock : IComparable<Unlock>
 
 	public int cost2;
 
+	public bool notOnClient;
+
 	public Unlock(string myName, string myType, bool isUnlocked)
 	{
 		this.CreateUnlock(myName, myType, isUnlocked, 0, 0);

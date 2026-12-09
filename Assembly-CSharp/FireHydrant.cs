@@ -380,7 +380,7 @@ public class FireHydrant : ObjectReal
 			bool flag = true;
 			if (this.lastHitByAgent != null)
 			{
-				if (this.lastHitByAgent.localPlayer || (this.gc.serverPlayer && this.lastHitByAgent.isPlayer == 0))
+				if (this.lastHitByAgent.localPlayer || (this.gc.serverPlayer && this.lastHitByAgent.isPlayer == 0) || (base.FindMustSpawnExplosionOnClients(damagerObject) && damagerObject.playfieldObjectType == "Item"))
 				{
 					base.Networkdirection = this.FindSprayDir(damagerObject);
 				}
@@ -411,16 +411,7 @@ public class FireHydrant : ObjectReal
 		this.ChangePathing();
 		if (this.gc.serverPlayer)
 		{
-			bool flag = false;
-			if (damagerObject.playfieldObjectType == "Agent")
-			{
-				Agent agent = (Agent)damagerObject;
-				if (agent.isPlayer > 0 && !agent.localPlayer)
-				{
-					flag = true;
-				}
-			}
-			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Water", false, -1, false, flag);
+			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}
 		base.DestroyMe(damagerObject);
 	}

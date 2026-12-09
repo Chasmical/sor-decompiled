@@ -104,7 +104,7 @@ namespace Google2u
 			"Esc", "FilterButton", "Chat_HelpInvite", "MultMsg_ClearedAllChallenges", "MultMsg_LevelEndTimeout", "MultMsg_LevelEndTimeout2", "MultMsg_LevelEndTimeout3", "MultMsg_WaitingForCharacterSelections", "FloorUnlocked", "StartOnline",
 			"DeathMethod_Charge", "DeathMethod_ElectroTouch", "Reward", "RegionClose", "RegionFar", "RegionWorldwide", "MultMsg_WaitForFinishTimeout", "MultMsg_WaitForFinishTimeout2", "MultMsg_WaitForFinishTimeout3", "MultMsg_WaitingForTwitchVoteDisasters",
 			"MultMsg_WaitingForTwitchVoteTraits", "OfflineOnly", "MultMsg_ChoseDisaster", "DontFollowTarget", "PollutingWater", "PoisonWater", "LevelFeelingPlanetOfApes_Name", "TossCoin", "DeathMethod_Stomping", "AlienFXButton",
-			"AlienFXButton_Instr", "Enslaving", "Enslaved", "ChargeTime", "fsdf", "iuyi"
+			"AlienFXButton_Instr", "Enslaving", "Enslaved", "ChargeTime", "QuitGameNoSave", "ResumeSavedGame", "PirateVersion", "fsdf", "iuyi"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1141,6 +1141,9 @@ namespace Google2u
 			Enslaving,
 			Enslaved,
 			ChargeTime,
+			QuitGameNoSave,
+			ResumeSavedGame,
+			PirateVersion,
 			fsdf,
 			iuyi
 		}

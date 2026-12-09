@@ -63,6 +63,8 @@ public class Bullet : PlayfieldObject
 
 	public BulletHitbox bulletHitboxScript;
 
+	public BulletCollider bulletCollider;
+
 	private BoxCollider2D bulletHitbox;
 
 	private tk2dSprite bulletSprite;
@@ -91,6 +93,7 @@ public class Bullet : PlayfieldObject
 		base.transform.SetParent(this.gc.bulletsNest.transform);
 		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletHitboxScript = this.bulletSprite.GetComponent<BulletHitbox>();
+		this.bulletCollider = this.tr.Find("BulletCollider").GetComponent<BulletCollider>();
 		if (this.gc.scaledDown)
 		{
 			base.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
@@ -525,6 +528,11 @@ public class Bullet : PlayfieldObject
 			this.damage = 0;
 			this.speed = 17;
 			break;
+		case "ZombieSpit":
+			component.SetSprite(component.GetSpriteIdByName("ZombieSpitBullet"));
+			this.damage = 0;
+			this.speed = 10;
+			break;
 		}
 	}
 
@@ -640,6 +648,9 @@ public class Bullet : PlayfieldObject
 				}
 			}
 			break;
+		case "ZombieSpit":
+			this.movement.MoveForwardAtSpeed(this.speed);
+			break;
 		}
 	}
 
@@ -745,6 +756,11 @@ public class Bullet : PlayfieldObject
 							{
 								this.gc.audioHandler.Play(this, "FireHitShort");
 							}
+						}
+						else if (this.bulletType == "ZombieSpit")
+						{
+							gameObject = this.gc.spawnerMain.SpawnParticleEffect("BulletHitZombieSpit", this.tr.position, this.tr.eulerAngles.z);
+							this.gc.audioHandler.Play(this, "BulletHitWall");
 						}
 					}
 				}

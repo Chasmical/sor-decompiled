@@ -324,7 +324,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			if (this.slotType == "Player" || this.slotType == "Toolbar")
 			{
-				if (!invItem.CantDrop(this.agent))
+				if (!invItem.CantDrop(this.agent) || ((!(this.agent.controllerType == "Keyboard") || this.mainGUI.targetItem != null) && (!(this.agent.controllerType != "Keyboard") || this.invInterface.draggedInvItem != null)))
 				{
 					if (this.invInterface.draggedInvItem != null)
 					{
@@ -1324,9 +1324,20 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public bool MoveFromChestToInventory()
 	{
-		if (this.database.hasEmptySlotForItem(this.invInterface.chestDatabase.InvItemList[this.slotNumber]))
+		if (this.database.hasEmptySlotForItem(this.invInterface.chestDatabase.InvItemList[this.slotNumber]) && this.invInterface.chestDatabase.InvItemList[this.slotNumber].equipped)
 		{
-			this.invInterface.chestDatabase.InvItemList[this.slotNumber].equipped = false;
+			if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].isWeapon)
+			{
+				this.invInterface.chestDatabase.UnequipWeapon();
+			}
+			else if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].isArmor)
+			{
+				this.invInterface.chestDatabase.UnequipArmor();
+			}
+			else if (this.invInterface.chestDatabase.InvItemList[this.slotNumber].isArmorHead)
+			{
+				this.invInterface.chestDatabase.UnequipArmorHead();
+			}
 		}
 		if (!this.database.AddItemAtEmptySlot(this.invInterface.chestDatabase.InvItemList[this.slotNumber], true, false))
 		{

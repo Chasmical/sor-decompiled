@@ -34,16 +34,7 @@ public class SlimeBarrel : ObjectReal
 		this.savedDamagerObject = damagerObject;
 		if (this.gc.serverPlayer)
 		{
-			bool flag = false;
-			if (damagerObject != null && damagerObject.playfieldObjectType == "Agent")
-			{
-				Agent agent = (Agent)damagerObject;
-				if (agent.isPlayer > 0 && !agent.localPlayer)
-				{
-					flag = true;
-				}
-			}
-			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Slime", false, -1, false, flag);
+			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Slime", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}
 		base.DestroyMe(damagerObject);
 	}

@@ -61,7 +61,7 @@ public class GoalCuriousObject : Goal
 				{
 					this.agent.SetTraversable("Normal");
 				}
-				this.agent.runBackToPosition = false;
+				this.agent.SetRunBackToPosition(false);
 				this.agent.goBackToPosition = false;
 			}
 		}

@@ -339,6 +339,14 @@ public class ObjectInfo : MonoBehaviour
 			num = this.myTextRect2.rect.width;
 		}
 		this.myBackgroundRect.sizeDelta = new Vector2(num * 0.5f + 30f, this.myBackgroundRect.sizeDelta.y);
+		if (this.otherAgent != null && this.otherAgent.dead && !this.otherAgent.resurrect)
+		{
+			this.isActive = false;
+		}
+		if (this.objectReal != null && this.objectReal.destroyed)
+		{
+			this.isActive = false;
+		}
 	}
 
 	public void UpdateStuff()

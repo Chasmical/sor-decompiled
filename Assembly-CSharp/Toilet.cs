@@ -43,21 +43,12 @@ public class Toilet : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			bool flag = false;
-			if (damagerObject != null && damagerObject.playfieldObjectType == "Agent")
-			{
-				Agent agent = (Agent)damagerObject;
-				if (agent.isPlayer > 0 && !agent.localPlayer)
-				{
-					flag = true;
-				}
-			}
 			Vector3 position = this.tr.position;
 			if (this.direction == "S")
 			{
 				position = new Vector3(this.tr.position.x, this.tr.position.y - 0.08f, this.tr.position.z);
 			}
-			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, flag);
+			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 		}
 		base.DestroyMe(damagerObject);
 	}

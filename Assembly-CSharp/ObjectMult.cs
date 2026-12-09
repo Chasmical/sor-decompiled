@@ -597,6 +597,8 @@ public class ObjectMult : NetworkBehaviour
 
 	private static int kRpcRpcSetRel;
 
+	private static int kCmdCmdOwnCheckPosition;
+
 	private static int kCmdCmdOwnCheck;
 
 	private static int kCmdCmdOwnCheckWall;
@@ -1087,7 +1089,17 @@ public class ObjectMult : NetworkBehaviour
 		Debug.Log("AimPosition: " + aimPosition);
 		this.agent.melee.attackObject = null;
 		this.agent.melee.attackPosition = aimPosition;
-		this.agent.gun.Shoot(specialAbility, bulletNetID);
+		if (specialAbility)
+		{
+			if (this.agent.agentName == "Zombie")
+			{
+				this.agent.gun.spawnBullet("ZombieSpit", null, bulletNetID, true);
+			}
+		}
+		else
+		{
+			this.agent.gun.Shoot(specialAbility, bulletNetID);
+		}
 		this.agent.gun.holdAttackAimPoint = aimPosition;
 	}
 
@@ -1117,7 +1129,10 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.melee.attackPositionList.Add(aimPosition[i]);
 			this.agent.gun.bulletNetIDList.Add(bulletNetID[i]);
 		}
-		this.agent.gun.Shoot(specialAbility);
+		if (!specialAbility)
+		{
+			this.agent.gun.Shoot(specialAbility);
+		}
 		this.agent.gun.bulletNetIDList.Clear();
 		this.agent.melee.attackPositionList.Clear();
 	}
@@ -2594,6 +2609,9 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.statusEffects.Depossess(null, true);
 			this.SpecialAbility("DepossessDead", playfieldObject);
 			break;
+		case "ZombieSwitchStart":
+			this.agent.statusEffects.ZombieSwitchStart((Agent)playfieldObject);
+			break;
 		}
 	}
 
@@ -2721,6 +2739,12 @@ public class ObjectMult : NetworkBehaviour
 				if (this.agent.localPlayer)
 				{
 					this.agent.statusEffects.ActivateBloodlust(8);
+				}
+				break;
+			case "ZombieSwitch":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.ZombieSwitch((Agent)playfieldObject);
 				}
 				break;
 			}
@@ -4097,7 +4121,7 @@ public class ObjectMult : NetworkBehaviour
 
 	public void EquipItem(InvItem invItem)
 	{
-		if (this.gc.multiplayerMode && this.gc.loadCompleteEarly)
+		if (this.gc.multiplayerMode)
 		{
 			this.equipSfx = true;
 			if (!this.gc.loadComplete)
@@ -4159,7 +4183,6 @@ public class ObjectMult : NetworkBehaviour
 				}
 				else if (this.agent.localPlayer)
 				{
-					Debug.Log(string.Concat(new object[] { "CmdEquipItem ", invItem.invItemName, " - ", this.agent }));
 					this.CallCmdEquipItem(invItem.invItemName, this.equipSfx);
 				}
 			}
@@ -5178,6 +5201,10 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.Networktripped = false;
 			this.agent.jumped = false;
 			this.agent.statusEffects.FreeSlavesOnDeath();
+			if (this.gc.serverPlayer && this.agent.danger != null)
+			{
+				this.agent.danger.DestroyMe(false);
+			}
 		}
 		this.agent.killedOnClient = false;
 	}
@@ -5297,6 +5324,10 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.objectSprite.SetRenderer("Off");
 			this.agent.go.layer = 20;
 			this.agent.agentItemColliderTr.gameObject.SetActive(true);
+			if (this.gc.serverPlayer && this.agent.hasDangerMajorMinor)
+			{
+				this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
+			}
 		}
 		if (this.agent.localPlayer)
 		{
@@ -5394,12 +5425,23 @@ public class ObjectMult : NetworkBehaviour
 					this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
 				}
 			}
-			this.gc.audioHandler.Play(this.agent, "AgentRevive");
+			if (this.agent.zombified)
+			{
+				this.gc.audioHandler.Play(this.agent, "AgentReviveZombie");
+			}
+			else
+			{
+				this.gc.audioHandler.Play(this.agent, "AgentRevive");
+			}
 			this.agent.objectSprite.SetRenderer("Off");
 			this.gc.spawnerMain.SpawnStateIndicator(this.agent, "NoAnim");
 			if (this.agent.lightReal != null)
 			{
 				this.agent.lightReal.tr.localPosition = new Vector3(0f, 0f, 1f);
+			}
+			if (this.gc.serverPlayer && this.agent.hasDangerMajorMinor)
+			{
+				this.gc.spawnerMain.SpawnDanger(this.agent, "MajorMinor", "Huge");
 			}
 			this.agent.EnableColliderIfPossible();
 			this.agent.spr.GetComponent<BoxCollider2D>().enabled = true;
@@ -6613,6 +6655,18 @@ public class ObjectMult : NetworkBehaviour
 		yield break;
 	}
 
+	public void OwnCheckPosition(Vector2 myPosition, int strikes)
+	{
+		Debug.Log(string.Concat(new object[] { "CmdOwnCheckPosition: ", myPosition, " - ", strikes }));
+		this.CallCmdOwnCheckPosition(myPosition, strikes);
+	}
+
+	[Command]
+	public void CmdOwnCheckPosition(Vector2 myPosition, int strikes)
+	{
+		this.gc.OwnCheckPosition(this.agent, myPosition, strikes);
+	}
+
 	public void OwnCheck(GameObject affectedGameObject, string ownCheckType, int strikes, Fire fire)
 	{
 		int num = 0;
@@ -7815,6 +7869,7 @@ public class ObjectMult : NetworkBehaviour
 	{
 		if (!this.gc.serverPlayer && this.agent == this.gc.playerAgent)
 		{
+			Debug.Log(string.Concat(new object[] { "DO UNLOCK: ", this.agent, " - ", unlockName, " - ", unlockType }));
 			this.gc.unlocks.DoUnlock(unlockName, unlockType);
 		}
 	}
@@ -10985,6 +11040,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdSendChatMessage(reader.ReadString());
 	}
 
+	protected static void InvokeCmdCmdOwnCheckPosition(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdOwnCheckPosition called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdOwnCheckPosition(reader.ReadVector2(), (int)reader.ReadPackedUInt32());
+	}
+
 	protected static void InvokeCmdCmdOwnCheck(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -13700,6 +13765,28 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myMessage);
 		base.SendCommandInternal(networkWriter, 0, "CmdSendChatMessage");
+	}
+
+	public void CallCmdOwnCheckPosition(Vector2 myPosition, int strikes)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdOwnCheckPosition called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdOwnCheckPosition(myPosition, strikes);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdOwnCheckPosition);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myPosition);
+		networkWriter.WritePackedUInt32((uint)strikes);
+		base.SendCommandInternal(networkWriter, 0, "CmdOwnCheckPosition");
 	}
 
 	public void CallCmdOwnCheck(NetworkInstanceId affectedGameObjectID, int ownCheckNum, int strikes, int fireID)
@@ -18031,6 +18118,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatAnnouncement, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatAnnouncement));
 		ObjectMult.kCmdCmdSendChatMessage = 851477880;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSendChatMessage, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSendChatMessage));
+		ObjectMult.kCmdCmdOwnCheckPosition = -1982220806;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheckPosition, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheckPosition));
 		ObjectMult.kCmdCmdOwnCheck = -1440417359;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdOwnCheck, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdOwnCheck));
 		ObjectMult.kCmdCmdOwnCheckWall = -1226326245;

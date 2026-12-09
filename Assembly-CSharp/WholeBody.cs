@@ -21,7 +21,9 @@ public class WholeBody : MonoBehaviour
 			{
 				this.agent.deathMethod = "Charge";
 				this.agent.deathKiller = "Self";
+				this.damagerItem.otherDamageMode = true;
 				this.agent.Damage(this.agent);
+				this.damagerItem.otherDamageMode = false;
 			}
 			this.gc.audioHandler.Play(this.agent, "ChargeLand");
 		}
@@ -30,7 +32,9 @@ public class WholeBody : MonoBehaviour
 			if (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0))
 			{
 				this.agent.slippedOnBananaPeel = true;
+				this.damagerItem.otherDamageMode = true;
 				this.agent.Damage(this.damagerItem);
+				this.damagerItem.otherDamageMode = false;
 			}
 			if (this.gc.tutorial)
 			{

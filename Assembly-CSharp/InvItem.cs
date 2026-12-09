@@ -67,6 +67,8 @@ public class InvItem : IComparable<InvItem>
 
 	public int throwDamage;
 
+	public bool throwExtraDist;
+
 	public int touchDamage;
 
 	public int otherDamage;
@@ -939,6 +941,9 @@ public class InvItem : IComparable<InvItem>
 			break;
 		case "WerewolfLunge":
 			this.LoadItemSprite("WerewolfLunge");
+			break;
+		case "ZombieSpit":
+			this.LoadItemSprite("ZombieSpit");
 			break;
 		case "Blueprints":
 			this.LoadItemSprite("Blueprints");
@@ -2134,12 +2139,13 @@ public class InvItem : IComparable<InvItem>
 			this.LoadItemSprite("Taser");
 			this.itemType = "WeaponProjectile";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonViolent");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
 			this.itemValue = 70;
 			this.initCount = 1;
 			this.initCountAI = 1;
-			this.stackable = false;
+			this.stackable = true;
 			this.throwDamage = 0;
 			this.dontAutomaticallySelect = true;
 			this.dontSelectNPC = true;
@@ -2605,6 +2611,7 @@ public class InvItem : IComparable<InvItem>
 				this.throwDamage = 5;
 			}
 			this.throwDistance = 8;
+			this.throwExtraDist = true;
 			this.dontAutomaticallySelect = true;
 			this.specialDamage = true;
 			this.shadowOffset = 4;
@@ -2621,6 +2628,7 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = true;
 			this.throwDamage = 10;
 			this.throwDistance = 8;
+			this.throwExtraDist = true;
 			this.noSoundOnAgentHit = true;
 			this.dontAutomaticallySelect = true;
 			this.specialDamage = true;

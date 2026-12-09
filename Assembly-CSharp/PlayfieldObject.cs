@@ -188,6 +188,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public float observeDistance;
 
+	public Vector3 observeLocation;
+
 	public float timer = -1f;
 
 	public bool important;
@@ -213,6 +215,8 @@ public class PlayfieldObject : NetworkBehaviour
 	public bool rogueVisionInvisible;
 
 	public bool rogueVisionSeen;
+
+	public bool lowInteractionPriority;
 
 	public int hasStatusText;
 
@@ -1924,6 +1928,11 @@ public class PlayfieldObject : NetworkBehaviour
 		else if (base.CompareTag("Item"))
 		{
 			Item component4 = base.GetComponent<Item>();
+			component4.StopItemAudio();
+			if (component4.stateIndicator != null)
+			{
+				component4.stateIndicator.StateIndicatorOff();
+			}
 			this.gc.itemDic.Remove(component4.itemID);
 			this.gc.itemList.Remove(component4);
 		}
@@ -1951,6 +1960,10 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.agentDicWithBackups.Remove(agent.agentID);
 		this.gc.agentList.Remove(agent);
 		this.gc.agentListWithBackups.Remove(agent);
+		if (this.danger != null)
+		{
+			this.danger.DestroyMe(false);
+		}
 		if (agent.dead)
 		{
 			if (agent.questObjectMarker != null)
@@ -2391,6 +2404,7 @@ public class PlayfieldObject : NetworkBehaviour
 		if (!this.gc.serverPlayer)
 		{
 			myAgent.objectMult.CallCmdStartOperating();
+			myAgent.interactionHelper.clientInteracting = true;
 		}
 		myAgent.operatingBar.go.SetActive(true);
 		myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.ShowInterfaceAnim("OperatingBar"));
@@ -2439,6 +2453,10 @@ public class PlayfieldObject : NetworkBehaviour
 				stoppedOperating = true;
 			}
 			if (myObjectReal != null && myObjectReal.startedFlashing)
+			{
+				stoppedOperating = true;
+			}
+			if (this.playfieldObjectAgent != null && this.playfieldObjectAgent.dead)
 			{
 				stoppedOperating = true;
 			}
@@ -2509,7 +2527,9 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		else
 		{
+			this.firstTicks = 50;
 			this.StopInteraction();
+			myAgent.StopInteraction();
 			this.gc.spawnerMain.SpawnStatusText(myAgent, "Canceled", this.gc.nameDB.GetName("Canceled", "Interface"));
 			if (this.operatingBarType == "Arresting")
 			{

@@ -44,7 +44,14 @@ public class BarbedWire : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
+		if ((!this.gc.serverPlayer && this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "Wall")) || this.gc.tileInfo.IsOverlapping(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "Wall"))
+		{
+			base.SetObjectSprite("BarbedWireNS20");
+			this.objectCollider.offset = new Vector2(0f, 0f);
+			this.objectCollider.size = new Vector2(0.24f, 0.64f);
+			base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y + 0.24f, base.transform.position.z);
+		}
+		else if (this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f), "ObjectReal", "BarbedWire") || this.gc.tileInfo.IsOverlappingObject(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f), "ObjectReal", "BarbedWire"))
 		{
 			base.SetObjectSprite("BarbedWireNS20");
 			this.objectCollider.offset = new Vector2(0f, 0f);

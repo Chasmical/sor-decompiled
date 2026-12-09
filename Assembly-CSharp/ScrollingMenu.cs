@@ -181,6 +181,11 @@ public class ScrollingMenu : MonoBehaviour
 		yield break;
 	}
 
+	public bool CanHaveTrait(Unlock myUnlock)
+	{
+		return (!myUnlock.notOnClient || this.gc.serverPlayer) && (!(myUnlock.unlockName == "BloodyMess") || !this.agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!(myUnlock.unlockName == "MedicalProfessional") || !this.agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.agent.statusEffects.hasTrait("EveryoneHatesZombie")) && (!(myUnlock.unlockName == "MoreSkillPoints") || !this.agent.statusEffects.hasTrait("MoreSkillPoints2")) && (!(myUnlock.unlockName == "MeleeLastLonger") || !this.gc.challenges.Contains("NoMelee")) && (!(myUnlock.unlockName == "HardToShoot") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "BigBullets") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "ChanceToKnockWeapons") || !this.gc.challenges.Contains("NoMelee") || !this.gc.challenges.Contains("NoGuns")) && (!(myUnlock.unlockName == "GenericAgentsAligned") || !this.gc.challenges.Contains("EveryoneHatesYou"));
+	}
+
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
 	{
 		this.listUnlocks.Clear();
@@ -668,7 +673,7 @@ public class ScrollingMenu : MonoBehaviour
 							unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 							num5++;
 						}
-						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !unlock2.agents.Contains(this.agent.agentName)) && num5 < 500);
+						while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || !unlock2.agents.Contains(this.agent.agentName) || this.CanHaveTrait(unlock2)) && num5 < 500);
 					}
 				}
 				else
@@ -678,7 +683,7 @@ public class ScrollingMenu : MonoBehaviour
 						unlock2 = this.gc.sessionDataBig.traitUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.traitUnlocks.Count)];
 						num5++;
 					}
-					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.agents.Contains(this.agent.agentName)) && num5 < 500);
+					while ((this.smallTraitList.Contains(unlock2) || this.agent.statusEffects.hasTrait(unlock2.unlockName) || !unlock2.unlocked || unlock2.agents.Contains(this.agent.agentName) || this.CanHaveTrait(unlock2)) && num5 < 500);
 				}
 				if (num5 == 500)
 				{
@@ -768,10 +773,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_18E4:
+			IL_18FE:
 			num4++;
 			continue;
-			goto IL_18E4;
+			goto IL_18FE;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))

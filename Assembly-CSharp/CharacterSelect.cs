@@ -44,6 +44,8 @@ public class CharacterSelect : MonoBehaviour
 
 	public List<string> skinColors = new List<string>();
 
+	public List<string> skinColorsZombie = new List<string>();
+
 	public List<string> hairTypes = new List<string>();
 
 	public List<string> facialHairTypes = new List<string>();
@@ -158,6 +160,7 @@ public class CharacterSelect : MonoBehaviour
 		this.slotAgentTypes.Add("Werewolf");
 		this.slotAgentTypes.Add("Cannibal");
 		this.slotAgentTypes.Add("Slavemaster");
+		this.slotAgentTypes.Add("Zombie");
 		this.unlockedInFreeVersion.Add("Hobo");
 		this.unlockedInFreeVersion.Add("Soldier");
 		this.unlockedInFreeVersion.Add("Gangbanger");
@@ -675,6 +678,8 @@ public class CharacterSelect : MonoBehaviour
 		this.skinColors.Add("MixedSkin");
 		this.skinColors.Add("LightBlackSkin");
 		this.skinColors.Add("BlackSkin");
+		this.skinColorsZombie.Add("ZombieSkin1");
+		this.skinColorsZombie.Add("ZombieSkin2");
 		this.hairTypes.Add("Afro");
 		this.hairTypes.Add("Bald");
 		this.hairTypes.Add("Balding");
@@ -785,6 +790,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 			}
+			else if (mySlotAgentType == "Zombie")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.yellow;
+			}
 			else
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.white;
@@ -793,6 +802,11 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+			}
+			if (mySlotAgentType == "Zombie")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
 			}
 			else
 			{
@@ -926,6 +940,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 			}
+			else if (mySlotAgentType == "Zombie")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.yellow;
+			}
 			else
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.white;
@@ -934,6 +952,11 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+			}
+			else if (mySlotAgentType == "Zombie")
+			{
+				this.slotAgent[n].transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
+				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
 			}
 			else
 			{
@@ -1134,6 +1157,10 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 			}
+			else if (mySlotAgentType == "Zombie")
+			{
+				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.yellow;
+			}
 			else
 			{
 				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.white;
@@ -1142,6 +1169,11 @@ public class CharacterSelect : MonoBehaviour
 			{
 				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
 				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+			}
+			else if (mySlotAgentType == "Zombie")
+			{
+				gameObject2.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
+				gameObject2.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
 			}
 			else
 			{
@@ -1613,7 +1645,16 @@ public class CharacterSelect : MonoBehaviour
 			}
 			int num2 = 0;
 			string text2 = string.Empty;
-			foreach (string text3 in this.skinColors)
+			List<string> list;
+			if (this.slotAgentTypes[num] == "Zombie")
+			{
+				list = this.skinColorsZombie;
+			}
+			else
+			{
+				list = this.skinColors;
+			}
+			foreach (string text3 in list)
 			{
 				if (text3 == this.skinColor[curPlayer.isPlayer - 1, num])
 				{
@@ -1625,7 +1666,7 @@ public class CharacterSelect : MonoBehaviour
 			if (dir == "Down")
 			{
 				num2++;
-				if (num2 > this.skinColors.Count - 1)
+				if (num2 > list.Count - 1)
 				{
 					num2 = 0;
 				}
@@ -1635,10 +1676,10 @@ public class CharacterSelect : MonoBehaviour
 				num2--;
 				if (num2 < 0)
 				{
-					num2 = this.skinColors.Count - 1;
+					num2 = list.Count - 1;
 				}
 			}
-			string text4 = this.skinColors[num2];
+			string text4 = list[num2];
 			this.skinColor[curPlayer.isPlayer - 1, num] = text4;
 			Color32 color = Color.red;
 			switch (text4)
@@ -1673,6 +1714,18 @@ public class CharacterSelect : MonoBehaviour
 			case "WerewolfSkin":
 				color = AgentHitbox.skinWerewolf;
 				break;
+			case "ZombieSkin1":
+				color = AgentHitbox.skinZombie1;
+				break;
+			case "ZombieSkin2":
+				color = AgentHitbox.skinZombie2;
+				break;
+			case "ZombieSkin3":
+				color = AgentHitbox.skinZombie3;
+				break;
+			case "ZombieSkin4":
+				color = AgentHitbox.skinZombie4;
+				break;
 			}
 			this.skinColor32[curPlayer.isPlayer - 1, num] = color;
 			if (curPlayer.isPlayer > 0)
@@ -1699,6 +1752,10 @@ public class CharacterSelect : MonoBehaviour
 				{
 					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.red;
 				}
+				else if (this.slotAgentTypes[num] == "Zombie")
+				{
+					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.yellow;
+				}
 				else
 				{
 					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = Color.white;
@@ -1707,6 +1764,11 @@ public class CharacterSelect : MonoBehaviour
 				{
 					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("HeadCannibal");
 					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesCannibalS");
+				}
+				else if (this.slotAgentTypes[num] == "Zombie")
+				{
+					gameObject.transform.Find("Head").transform.Find("Head").GetComponent<Image>().sprite = Resources.Load<Sprite>("Head");
+					gameObject.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = Resources.Load<Sprite>("EyesZombieS");
 				}
 				else
 				{

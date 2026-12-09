@@ -159,12 +159,12 @@ public class Gun : MonoBehaviour
 		}
 	}
 
-	private Bullet spawnBullet(string bulletType, InvItem myWeapon)
+	private Bullet spawnBullet(string bulletType, InvItem myWeapon, bool specialAbility)
 	{
-		return this.spawnBullet(bulletType, myWeapon, -1);
+		return this.spawnBullet(bulletType, myWeapon, -1, specialAbility);
 	}
 
-	public Bullet spawnBullet(string bulletType, InvItem myWeapon, int bulletNetID)
+	public Bullet spawnBullet(string bulletType, InvItem myWeapon, int bulletNetID, bool specialAbility)
 	{
 		int num;
 		if (bulletType != null)
@@ -196,7 +196,7 @@ public class Gun : MonoBehaviour
 			}
 			bullet.gun = myWeapon;
 			int num3 = 0;
-			if (myWeapon.contents.Contains("AccuracyMod"))
+			if (myWeapon != null && myWeapon.contents.Contains("AccuracyMod"))
 			{
 				num3++;
 			}
@@ -230,7 +230,7 @@ public class Gun : MonoBehaviour
 				}
 				if (bulletType != "Shotgun")
 				{
-					this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, false, 0);
+					this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, 0);
 				}
 				else
 				{
@@ -298,7 +298,7 @@ public class Gun : MonoBehaviour
 					playfieldObject = this.agent.opponent;
 					if (bulletType != "Shotgun")
 					{
-						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, false, 0);
+						this.agent.objectMult.MultAttackProjectile(playfieldObject, bullet, specialAbility, 0);
 					}
 					else
 					{
@@ -325,7 +325,7 @@ public class Gun : MonoBehaviour
 					bullet.movement.RotateToAngleTransform(bullet.transform.eulerAngles.z + num2);
 					if (bulletType != "Shotgun")
 					{
-						this.agent.objectMult.MultAttackProjectile(this.agent.opponent, bullet, false, (int)num2);
+						this.agent.objectMult.MultAttackProjectile(this.agent.opponent, bullet, specialAbility, (int)num2);
 					}
 					else
 					{
@@ -366,7 +366,26 @@ public class Gun : MonoBehaviour
 		}
 		if (bulletType == "Shotgun" && flag3)
 		{
-			this.agent.objectMult.MultAttackProjectileMore(playfieldObject, list, false);
+			this.agent.objectMult.MultAttackProjectileMore(playfieldObject, list, specialAbility);
+		}
+		if (this.agent.agentSpriteTransform.localScale.x < 1f)
+		{
+			bullet.dirHelper.localPosition = new Vector3(0f, 0.16f, 0f);
+			GameObject gameObject = this.gc.tileInfo.IsOverlapping(bullet.dirHelper.position, "Wall");
+			if (gameObject != null)
+			{
+				if (list.Count > 0)
+				{
+					foreach (Bullet bullet2 in list)
+					{
+						bullet2.bulletCollider.CollideWithWall(gameObject.GetComponent<BoxCollider2D>());
+					}
+				}
+				else
+				{
+					bullet.bulletCollider.CollideWithWall(gameObject.GetComponent<BoxCollider2D>());
+				}
+			}
 		}
 		return bullet;
 	}
@@ -564,7 +583,7 @@ public class Gun : MonoBehaviour
 			switch (invItemName)
 			{
 			case "Pistol":
-				bullet = this.spawnBullet("Normal", invItem, bulletNetID);
+				bullet = this.spawnBullet("Normal", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.09f);
 				this.SubtractBullets(1, invItem);
@@ -588,7 +607,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "Shotgun":
-				bullet = this.spawnBullet("Shotgun", invItem, bulletNetID);
+				bullet = this.spawnBullet("Shotgun", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.39f);
 				this.SubtractBullets(1, invItem);
@@ -612,7 +631,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 				break;
 			case "MachineGun":
-				bullet = this.spawnBullet("Normal", invItem, bulletNetID);
+				bullet = this.spawnBullet("Normal", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.09f);
 				this.SubtractBullets(1, invItem);
@@ -637,7 +656,7 @@ public class Gun : MonoBehaviour
 				break;
 			case "Flamethrower":
 			{
-				Bullet bullet2 = this.spawnBullet("Fire", invItem, bulletNetID);
+				Bullet bullet2 = this.spawnBullet("Fire", invItem, bulletNetID, false);
 				bullet = bullet2;
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.05f);
@@ -686,7 +705,7 @@ public class Gun : MonoBehaviour
 				}
 				if (bullet3 == null)
 				{
-					bullet3 = this.spawnBullet("GhostBlaster", invItem, bulletNetID);
+					bullet3 = this.spawnBullet("GhostBlaster", invItem, bulletNetID, false);
 				}
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.05f);
@@ -713,7 +732,7 @@ public class Gun : MonoBehaviour
 				break;
 			}
 			case "RocketLauncher":
-				bullet = this.spawnBullet("Rocket", invItem, bulletNetID);
+				bullet = this.spawnBullet("Rocket", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.39f);
@@ -738,7 +757,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.25f, 0.2f);
 				break;
 			case "RocketLauncherInf":
-				bullet = this.spawnBullet("Rocket", invItem, bulletNetID);
+				bullet = this.spawnBullet("Rocket", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnLightTemp(this.tr.position, null, "GunFlash");
 				this.SetWeaponCooldown(2.2f);
 				this.SubtractBullets(1, invItem);
@@ -762,7 +781,7 @@ public class Gun : MonoBehaviour
 					}
 					return;
 				}
-				bullet = this.spawnBullet("Taser", invItem, bulletNetID);
+				bullet = this.spawnBullet("Taser", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.39f);
 				this.SubtractBullets(1, invItem);
@@ -779,7 +798,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "TranquilizerGun":
-				bullet = this.spawnBullet("Tranquilizer", invItem, bulletNetID);
+				bullet = this.spawnBullet("Tranquilizer", invItem, bulletNetID, false);
 				this.SetWeaponCooldown(0.39f);
 				this.SubtractBullets(1, invItem);
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer)
@@ -791,7 +810,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.1f, 0.075f);
 				break;
 			case "ShrinkRay":
-				bullet = this.spawnBullet("Shrink", invItem, bulletNetID);
+				bullet = this.spawnBullet("Shrink", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.39f);
 				this.SubtractBullets(1, invItem);
@@ -815,7 +834,7 @@ public class Gun : MonoBehaviour
 				this.gc.playerControl.Vibrate(this.agent.isPlayer, 0.15f, 0.2f);
 				break;
 			case "FreezeRay":
-				bullet = this.spawnBullet("FreezeRay", invItem, bulletNetID);
+				bullet = this.spawnBullet("FreezeRay", invItem, bulletNetID, false);
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.39f);
 				this.SubtractBullets(1, invItem);
@@ -840,7 +859,7 @@ public class Gun : MonoBehaviour
 				break;
 			case "WaterPistol":
 			{
-				Bullet bullet4 = this.spawnBullet("WaterPistol", invItem, bulletNetID);
+				Bullet bullet4 = this.spawnBullet("WaterPistol", invItem, bulletNetID, false);
 				bullet = bullet4;
 				bullet4.statusEffect = invItem.contents[0];
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
@@ -857,7 +876,7 @@ public class Gun : MonoBehaviour
 			}
 			case "LeafBlower":
 			{
-				Bullet bullet5 = this.spawnBullet("LeafBlower", invItem, bulletNetID);
+				Bullet bullet5 = this.spawnBullet("LeafBlower", invItem, bulletNetID, false);
 				bullet = bullet5;
 				this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
 				this.SetWeaponCooldown(0.05f);

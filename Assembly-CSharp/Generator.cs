@@ -59,6 +59,7 @@ public class Generator : ObjectReal
 			if (!this.startedFlashing)
 			{
 				this.buttons.Add("UseWrenchToDetonate");
+				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");
 			}
 		}
 		else
@@ -143,6 +144,7 @@ public class Generator : ObjectReal
 		base.DamagedObject(damagerObject, damageAmount);
 		if (damageAmount >= 15f && !this.startedFlashing)
 		{
+			this.savedDamagerObject = damagerObject;
 			base.StartCoroutine(this.AboutToExplode());
 		}
 		if (damageAmount >= (float)this.damageThreshold)
@@ -156,15 +158,7 @@ public class Generator : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			if (this.savedDamagerObject != null && this.savedDamagerObject.playfieldObjectType == "Agent")
-			{
-				Agent agent = (Agent)this.savedDamagerObject;
-				if (agent.isPlayer > 0 && !agent.localPlayer)
-				{
-					this.mustSpawnExplosionOnClients = true;
-				}
-			}
-			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, this.mustSpawnExplosionOnClients);
+			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
 		}
 	}
 

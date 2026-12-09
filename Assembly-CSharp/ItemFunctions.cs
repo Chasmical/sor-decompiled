@@ -238,6 +238,8 @@ public class ItemFunctions
 				}
 				if (flag)
 				{
+					this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
+					this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
 					this.gc.audioHandler.Play(agent, "UseCigaretteLighter");
 				}
 				else
@@ -385,6 +387,11 @@ public class ItemFunctions
 			}
 			else if (this.gc.tileInfo.SpillLiquid(agent.tr.position, "Oil", false))
 			{
+				if (this.gc.serverPlayer)
+				{
+					this.gc.spawnerMain.SpawnNoise(agent.tr.position, 0f, null, null, agent);
+					this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
+				}
 				if (agent.localPlayer)
 				{
 					item.database.SubtractFromItemCount(item, 1);
@@ -596,6 +603,12 @@ public class ItemFunctions
 						bool flag3 = false;
 						if (this.gc.agentList[n].inventory.equippedArmorHead != null && this.gc.agentList[n].slaveOwners.Count > 0 && this.gc.agentList[n].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
+							if (this.gc.agentList[n].statusEffects.hasStatusEffect("Resurrection"))
+							{
+								this.gc.agentList[n].inventory.UnequipArmorHead();
+								this.gc.agentList[n].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[n].relationships.SetRelHate(agent, 5);
+							}
 							this.gc.agentList[n].inventory.DestroyItem(invItem);
 							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer && this.gc.multiplayerMode)
 							{
@@ -610,6 +623,12 @@ public class ItemFunctions
 						}
 						if (!flag3)
 						{
+							if (this.gc.agentList[n].statusEffects.hasStatusEffect("Resurrection"))
+							{
+								this.gc.agentList[n].inventory.UnequipArmorHead();
+								this.gc.agentList[n].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[n].relationships.SetRelHate(agent, 5);
+							}
 							this.gc.agentList[n].inventory.DestroyItem(invItem);
 							if (this.gc.serverPlayer && this.gc.agentList[n].isPlayer != 0 && !this.gc.agentList[n].localPlayer && this.gc.multiplayerMode)
 							{

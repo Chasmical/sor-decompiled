@@ -113,6 +113,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleBulletHitFreezeRayPrefab;
 
+	public GameObject particleBulletHitZombieSpitPrefab;
+
 	public GameObject particleBulletTrailPrefab;
 
 	public GameObject particleBulletTrailTranquilizerPrefab;
@@ -122,6 +124,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject particleBulletTrailShrinkRayPrefab;
 
 	public GameObject particleBulletTrailFreezeRayPrefab;
+
+	public GameObject particleBulletTrailZombieSpitPrefab;
 
 	public GameObject particleBulletTrailGhostBlasterPrefab;
 
@@ -337,11 +341,13 @@ public class SpawnerMain : MonoBehaviour
 		this.particleBulletHitTaserPrefab.CreatePool(10);
 		this.particleBulletHitShrinkRayPrefab.CreatePool(10);
 		this.particleBulletHitFreezeRayPrefab.CreatePool(10);
+		this.particleBulletHitZombieSpitPrefab.CreatePool(10);
 		this.particleBulletTrailPrefab.CreatePool(10);
 		this.particleBulletTrailTranquilizerPrefab.CreatePool(10);
 		this.particleBulletTrailTaserPrefab.CreatePool(10);
 		this.particleBulletTrailShrinkRayPrefab.CreatePool(10);
 		this.particleBulletTrailFreezeRayPrefab.CreatePool(10);
+		this.particleBulletTrailZombieSpitPrefab.CreatePool(10);
 		this.particleBulletTrailGhostBlasterPrefab.CreatePool(5);
 		this.particleBulletTrailClearPrefab.CreatePool(10);
 		this.particleElectrocutionPrefab.CreatePool(5);
@@ -893,6 +899,10 @@ public class SpawnerMain : MonoBehaviour
 			else if (bulletType == "Fireball")
 			{
 				gameObject6 = this.SpawnParticleEffect("BulletTrailClear", bulletPos, bullet.tr.eulerAngles.z);
+			}
+			else if (bulletType == "ZombieSpit")
+			{
+				gameObject6 = this.SpawnParticleEffect("BulletTrailZombieSpit", bulletPos, bullet.tr.eulerAngles.z);
 			}
 			else
 			{
@@ -1848,6 +1858,10 @@ public class SpawnerMain : MonoBehaviour
 					flag = true;
 				}
 			}
+			if (playfieldObject.danger.dangerType == "MajorMinor")
+			{
+				flag = false;
+			}
 		}
 		if (playfieldObject.danger == null || flag)
 		{
@@ -1912,7 +1926,7 @@ public class SpawnerMain : MonoBehaviour
 			danger2.startingChunk = playfieldObject.startingChunk;
 			if (playfieldObject.danger != null)
 			{
-				if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent")
+				if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent" && playfieldObject.danger.dangerType != "MajorMinor")
 				{
 					playfieldObject.danger = danger2;
 				}
@@ -2089,7 +2103,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			return danger2;
 		}
-		if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent")
+		if (playfieldObject.danger.dangerSize != "Spooked" && playfieldObject.danger.dangerSize != "AnnoyedAgent" && playfieldObject.danger.dangerType != "MajorMinor")
 		{
 			if (dangerType == "Minor" || dangerType == "ReallyMinor")
 			{
@@ -2318,6 +2332,12 @@ public class SpawnerMain : MonoBehaviour
 			gameObject = this.particleBulletHitFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
+		case "BulletHitZombieSpit":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletHitZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
 		case "BulletTrail":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
@@ -2346,6 +2366,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			break;
+		}
+		case "BulletTrailZombieSpit":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleBulletTrailZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
 			break;
 		}
 		case "BulletTrailGhostBlaster":

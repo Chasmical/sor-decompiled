@@ -1540,15 +1540,12 @@ public class Door : ObjectReal
 					{
 						myAgent.SayDialogue("Rescue");
 					}
-					if (agent.CanHaveMoreFollowers(false))
-					{
-						myAgent.relationships.JoinParty(agent);
-						myAgent.job = "Follow";
-						myAgent.following = agent;
-						myAgent.employer = agent;
-						myAgent.SetTraversable(string.Empty);
-						myAgent.killsForEmployer = 0;
-					}
+					myAgent.relationships.JoinParty(agent);
+					myAgent.job = "Follow";
+					myAgent.following = agent;
+					myAgent.employer = agent;
+					myAgent.SetTraversable(string.Empty);
+					myAgent.killsForEmployer = 0;
 				}
 			}
 			string rel = myAgent.relationships.GetRel(Door.freerAgent);

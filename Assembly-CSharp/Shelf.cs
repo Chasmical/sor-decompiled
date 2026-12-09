@@ -94,6 +94,14 @@ public class Shelf : ObjectReal
 		{
 			base.SetObjectSprite("ShelfEW");
 		}
+		if (this.direction == "S")
+		{
+			this.observeLocation = new Vector3(this.tr.position.x, this.tr.position.y - 0.16f, this.tr.position.z);
+		}
+		else if (this.direction == "N")
+		{
+			this.observeLocation = new Vector3(this.tr.position.x, this.tr.position.y + 0.16f, this.tr.position.z);
+		}
 	}
 
 	private IEnumerator ReverseDirection()

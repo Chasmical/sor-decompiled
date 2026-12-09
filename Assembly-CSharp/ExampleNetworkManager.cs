@@ -12,7 +12,6 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 	public override void OnMatchList(bool success, string extendedInfo, List<MatchInfoSnapshot> matchList)
 	{
 		int count = matchList.Count;
-		MatchInfoSnapshot matchInfoSnapshot = null;
 		if (!success)
 		{
 			Debug.Log("Failed to retrieve match list");
@@ -23,25 +22,7 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 			Debug.Log("Match list is empty");
 			return;
 		}
-		if (this.natHelper.guid != 0UL)
-		{
-			foreach (MatchInfoSnapshot matchInfoSnapshot2 in matchList)
-			{
-				string[] array = matchInfoSnapshot2.name.Split(new char[] { '|' });
-				ulong num;
-				ulong.TryParse(array[array.Length - 1], out num);
-				if (num != this.natHelper.guid)
-				{
-					matchInfoSnapshot = matchInfoSnapshot2;
-					break;
-				}
-				Debug.Log("Not joining old match");
-			}
-		}
-		else
-		{
-			matchInfoSnapshot = matchList[0];
-		}
+		MatchInfoSnapshot matchInfoSnapshot = matchList[0];
 		if (matchInfoSnapshot == null)
 		{
 			Debug.Log("Match list is empty");
@@ -52,12 +33,6 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 		this.StartClientAll(matchInfoSnapshot, null, string.Empty, 0, 0, false);
 	}
 
-	public new void OnMatchCreate(bool success, string extendedInfo, MatchInfo myMatchInfo)
-	{
-		base.OnMatchCreate(success, extendedInfo, myMatchInfo);
-		Debug.Log("SUCCESS: " + success);
-	}
-
 	private void OnGUI()
 	{
 		if (GUI.Button(new Rect(10f, 10f, 150f, 100f), "Host"))
@@ -66,8 +41,7 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 			}
-			Debug.Log("STARTHOSTALL");
-			this.StartHostAll(this.matchName, 6U, true, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
+			this.StartHostAll("Hello World", (!base.customConfig) ? this.matchSize : ((uint)(base.maxConnections + 1)), true, string.Empty, 0, 0, 0, null);
 		}
 		if (GUI.Button(new Rect(10f, 110f, 150f, 100f), "Join"))
 		{

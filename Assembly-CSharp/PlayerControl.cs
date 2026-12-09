@@ -1559,7 +1559,7 @@ public class PlayerControl : MonoBehaviour
 			{
 				this.pressedR = true;
 			}
-			if (this.gc.audioHandler.newCraig)
+			if (this.gc.audioHandler.newCraig || this.gc.debugMode)
 			{
 				if (Input.GetKeyDown(KeyCode.F1))
 				{
