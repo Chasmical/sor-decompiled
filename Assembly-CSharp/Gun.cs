@@ -1522,7 +1522,7 @@ public class Gun : MonoBehaviour
 			{
 				if (this.gc.playerControl.keyCheck(buttonType.SpecialAbility, this.agent) && !this.agent.ghost)
 				{
-					if (this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount == 0)
+					if (this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount == 0 && this.agent.agentInvDatabase.equippedSpecialAbility.weaponCode == weaponType.WeaponProjectile)
 					{
 						this.gc.audioHandler.Play(this.agent, "CantDo");
 					}

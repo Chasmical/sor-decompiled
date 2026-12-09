@@ -1107,7 +1107,15 @@ public class Melee : PlayfieldObject
 		{
 		}
 		this.realArm1.enabled = true;
-		this.realArm2.enabled = true;
+		bool flag = false;
+		if (this.agent.inventory.equippedSpecialAbility != null && this.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+		{
+			flag = true;
+		}
+		if (!flag)
+		{
+			this.realArm2.enabled = true;
+		}
 		this.twoHandSwing = false;
 		this.visibleTime = 0f;
 		this.visibleMelee = null;
@@ -1414,7 +1422,7 @@ public class Melee : PlayfieldObject
 				{
 					this.agent.agentHitboxScript.heldItem2Renderer.enabled = false;
 				}
-				else
+				else if (this.agent.inventory.equippedSpecialAbility.specialMeleeTexture && !this.throwing)
 				{
 					this.agent.agentHitboxScript.heldItem2Renderer.enabled = true;
 				}

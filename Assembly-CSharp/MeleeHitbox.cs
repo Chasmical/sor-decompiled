@@ -91,7 +91,15 @@ public class MeleeHitbox : MonoBehaviour
 		if (this.myMelee.agent.inventory.equippedWeapon != null && this.myMelee.agent.inventory.equippedWeapon.itemType != "WeaponProjectile")
 		{
 			this.myMelee.agent.agentHitboxScript.arm1.GetComponent<Renderer>().enabled = true;
-			this.myMelee.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = true;
+			bool flag = false;
+			if (this.myMelee.agent.inventory.equippedSpecialAbility != null && this.myMelee.agent.inventory.equippedSpecialAbility.specialMeleeTexture)
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				this.myMelee.agent.agentHitboxScript.arm2.GetComponent<Renderer>().enabled = true;
+			}
 		}
 		if (this.myMelee.particles != null)
 		{
