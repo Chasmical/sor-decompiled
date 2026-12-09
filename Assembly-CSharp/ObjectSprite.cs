@@ -1115,9 +1115,9 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "Arm1":
-						if (!this.agent.gun.meshRenderer.enabled)
+						if (!this.agent.gun.meshRenderer.enabled || j > 11)
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
@@ -1125,13 +1125,13 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "Arm2":
 						if (this.agent.hasSpecialAbilityArm2)
 						{
 							tk2dSprite.color = Color.white;
 						}
-						else if (!this.agent.gun.meshRenderer.enabled)
+						else if (!this.agent.gun.meshRenderer.enabled || j > 11)
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
@@ -1139,17 +1139,17 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = new Color32(this.agentHitbox.skinColor.r, this.agentHitbox.skinColor.g, this.agentHitbox.skinColor.b, 0);
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "Hair":
 						tk2dSprite.color = this.agentHitbox.hairColor;
 						if (this.agent.zombified && (this.agent.agentOriginalName == "Gorilla" || (this.gc.challenges.Contains("GorillaTown") && this.agent.isPlayer == 0)))
 						{
 							tk2dSprite.color = this.agentHitbox.skinColor;
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "FacialHair":
 						tk2dSprite.color = this.agentHitbox.facialHairColor;
-						goto IL_053F;
+						goto IL_0551;
 					case "Body":
 						if (this.agent.shirtless)
 						{
@@ -1159,7 +1159,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.bodyColor;
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "Leg1":
 						if (this.agent.pantsless)
 						{
@@ -1169,7 +1169,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "Leg2":
 						if (this.agent.pantsless)
 						{
@@ -1179,7 +1179,7 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.legsColor;
 						}
-						goto IL_053F;
+						goto IL_0551;
 					case "Eyes":
 						if (this.agent.usesNewHead)
 						{
@@ -1189,11 +1189,11 @@ public class ObjectSprite : MonoBehaviour
 						{
 							tk2dSprite.color = this.agentHitbox.eyesColor;
 						}
-						goto IL_053F;
+						goto IL_0551;
 					}
 					tk2dSprite.color = this.playFieldObject.gc.normalColor;
 				}
-				IL_053F:
+				IL_0551:
 				agentSpriteRendererListH[j].enabled = false;
 				this.agentHitbox.agentSpriteRendererList[j].sharedMaterial = this.agentHitbox.offMaterials[j];
 				this.curShader[agentNum] = "Off";

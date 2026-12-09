@@ -1792,6 +1792,7 @@ public class Agent : PlayfieldObject
 			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agentSpriteTransform.localScale = Vector3.one;
 			this.extraLight = null;
+			this.melee.realArm2Sprite.SetSprite(this.melee.realArm2Sprite.GetSpriteIdByName("Arm"));
 			this.myCollider2D.enabled = true;
 			this.rb.simulated = true;
 			this.agentHitbox.enabled = true;
@@ -2073,7 +2074,7 @@ public class Agent : PlayfieldObject
 		bool flag = true;
 		if (this != this.gc.playerAgent)
 		{
-			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && !this.gc.networkManagerExtra.savedMatchPassword.ToLower().Contains(myX.ToLower()) && !myX.ToLower().Contains(this.gc.networkManagerExtra.savedMatchPassword.ToLower()) && !this.gc.consoleVersion)
+			if (this.gc.networkManagerExtra.savedMatchPassword != string.Empty && this.gc.networkManagerExtra.savedMatchPassword != null && this.gc.networkManagerExtra.savedMatchPassword.ToLower().Trim() != myX.ToLower().Trim() && !this.gc.consoleVersion)
 			{
 				base.connectionToClient.Disconnect();
 				flag = false;
@@ -2082,9 +2083,9 @@ public class Agent : PlayfieldObject
 					"Password Disconnect: ",
 					this,
 					" - ",
-					this.gc.networkManagerExtra.savedMatchPassword.ToLower(),
+					this.gc.networkManagerExtra.savedMatchPassword.ToLower().Trim(),
 					" - ",
-					myX.ToLower()
+					myX.ToLower().Trim()
 				}));
 			}
 			else if (this.gc.sessionDataBig.banList.Contains(this.playerUniqueID) || this.gc.sessionDataBig.banList.Contains(base.connectionToClient.address) || this.gc.sessionDataBig.banList2.Contains(this.steamID))

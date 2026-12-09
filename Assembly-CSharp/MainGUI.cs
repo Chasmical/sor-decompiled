@@ -1242,7 +1242,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					this.invInterface.Slots[i].toolbarNumText.gameObject.SetActive(true);
 				}
 			}
-			else if (this.agent.controllerType != "Keyboard" && i >= 20 && i < 25)
+			else if (this.agent.controllerType != "Keyboard" && i >= 20 && i < 24)
 			{
 				this.invInterface.Slots[i].tr.Find("ToolbarArrowImage").gameObject.SetActive(true);
 			}
