@@ -134,4 +134,6 @@ public class TileData
 	public Vector2 wallOffset;
 
 	public BoxCollider2D wallCollider;
+
+	public BoxCollider2D wallColliderUnreachable;
 }

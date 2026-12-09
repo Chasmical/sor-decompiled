@@ -126,19 +126,22 @@ public class Bush : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer)
+		if (!this.destroying)
 		{
-			for (int i = 0; i < this.gc.agentList.Count; i++)
+			if (this.gc.serverPlayer)
 			{
-				Agent agent = this.gc.agentList[i];
-				if (agent.oma.hidden && Vector2.Distance(this.curPosition, agent.curPosition) < 0.64f)
+				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
-					agent.statusEffects.BecomeNotHidden();
-					break;
+					Agent agent = this.gc.agentList[i];
+					if (agent.oma.hidden && Vector2.Distance(this.curPosition, agent.curPosition) < 0.64f)
+					{
+						agent.statusEffects.BecomeNotHidden();
+						break;
+					}
 				}
 			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	public override void ObjectUpdate()

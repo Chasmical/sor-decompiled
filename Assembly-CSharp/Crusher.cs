@@ -900,13 +900,16 @@ public class Crusher : ObjectReal
 
 	public override void DestroyMe()
 	{
-		this.StopCrushing();
-		base.DestroyMe();
-		this.SimulateRb(false, true);
-		if (this.continuousCrushCoroutine != null)
+		if (!this.destroying)
 		{
-			base.StopCoroutine(this.continuousCrushCoroutine);
-			this.continuousCrushCoroutine = null;
+			this.StopCrushing();
+			base.DestroyMe();
+			this.SimulateRb(false, true);
+			if (this.continuousCrushCoroutine != null)
+			{
+				base.StopCoroutine(this.continuousCrushCoroutine);
+				this.continuousCrushCoroutine = null;
+			}
 		}
 	}
 

@@ -268,8 +268,11 @@ public class PowerBox : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.ShutDown();
-		base.DestroyMe(damagerObject);
+		if (!this.destroying)
+		{
+			this.ShutDown();
+			base.DestroyMe(damagerObject);
+		}
 	}
 
 	public void AnimationSequence()

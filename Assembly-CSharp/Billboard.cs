@@ -65,7 +65,10 @@ public class Billboard : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
-		this.tr.Find("TreeWall").gameObject.SetActive(false);
+		if (!this.destroying)
+		{
+			base.DestroyMe(damagerObject);
+			this.tr.Find("TreeWall").gameObject.SetActive(false);
+		}
 	}
 }

@@ -57,6 +57,8 @@ public class Movement : MonoBehaviour
 
 	private string tagDangerDetector = "DangerDetector";
 
+	private string tagFire = "Fire";
+
 	private RaycastHit2D[] hitsAlloc;
 
 	private Collider2D myCollider;
@@ -1799,6 +1801,18 @@ public class Movement : MonoBehaviour
 					if (num5 < num2 && this.agent.DontHitAlignedCheck(component2))
 					{
 						num2 = num5;
+					}
+				}
+			}
+			else if (this.myCollider.CompareTag(this.tagFire))
+			{
+				Fire component3 = raycastHit2D.collider.GetComponent<Fire>();
+				if (component3.objectReal != null)
+				{
+					ObjectReal objectReal = component3.objectReal;
+					if (Vector2.Distance(vector, raycastHit2D.collider.transform.position) < num2 && objectReal.gameObject == gameObject)
+					{
+						gameObject = component3.gameObject;
 					}
 				}
 			}

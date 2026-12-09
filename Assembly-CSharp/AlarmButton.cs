@@ -669,16 +669,19 @@ public class AlarmButton : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer && !this.hackExploding && base.functional)
+		if (!this.destroying && this.gc.serverPlayer)
 		{
-			this.gc.audioHandler.Play(this, "AlarmButton");
-			this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
-			if (this.lastHitByAgent != null && this.lastHitByAgent.isPlayer != 0)
+			if (!this.hackExploding && base.functional)
 			{
-				this.DoLockdown(false);
+				this.gc.audioHandler.Play(this, "AlarmButton");
+				this.SpawnEnforcer(this.lastHitByAgent, this.lastHitByAgent);
+				if (this.lastHitByAgent != null && this.lastHitByAgent.isPlayer != 0)
+				{
+					this.DoLockdown(false);
+				}
 			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	public override bool playerHasUsableItem(InvItem myItem)

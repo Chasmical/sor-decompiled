@@ -91,7 +91,7 @@ public class Relationships : MonoBehaviour
 		{
 			for (int l = 0; l < this.RelList2.Count; l++)
 			{
-				this.RelList2[l].RevertRelationship();
+				this.RelList2[l].RevertRelationship(false);
 			}
 		}
 		this.hateList.Clear();
@@ -118,146 +118,149 @@ public class Relationships : MonoBehaviour
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			Relationship relationship = this.GetRelationship(agent);
-			if (relationship.relTypeCode != relationship.initialRelTypeCode)
+			if (this.agent.streamingChunkObjectID != agent.streamingChunkObjectID && (agent.streamingChunkLoaded || agent.isPlayer != 0 || agent.hasEmployer))
 			{
-				switch (relationship.relTypeCode)
+				Relationship relationship = this.GetRelationship(agent);
+				if (relationship.relTypeCode != relationship.initialRelTypeCode)
 				{
-				case relStatus.Neutral:
-					if (!worldData.relsList[elementPosition].neutralList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].neutralList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				case relStatus.Aligned:
-					if (!worldData.relsList[elementPosition].alignedList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].alignedList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				case relStatus.Loyal:
-					if (!worldData.relsList[elementPosition].loyalList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].loyalList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				case relStatus.Friendly:
-					if (!worldData.relsList[elementPosition].friendlyList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].friendlyList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				case relStatus.Annoyed:
-					if (!worldData.relsList[elementPosition].annoyedList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].annoyedList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				case relStatus.Hostile:
-					if (!worldData.relsList[elementPosition].hostileList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].hostileList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				case relStatus.Submissive:
-					if (!worldData.relsList[elementPosition].submissiveList.Contains(agent.streamingChunkObjectID))
-					{
-						worldData.relsList[elementPosition].submissiveList.Add(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
-						worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
-					}
-					break;
-				}
-			}
-			if (this.agent.startingChunk != agent.startingChunk && agent.isPlayer == 0)
-			{
-				Relationship relationship2 = agent.relationships.GetRelationship(this.agent);
-				if (relationship2.relTypeCode != relationship2.initialRelTypeCode)
-				{
-					switch (relationship2.relTypeCode)
+					switch (relationship.relTypeCode)
 					{
 					case relStatus.Neutral:
-						if (!agent.relationships.neutralStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].neutralList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.neutralStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
 					case relStatus.Aligned:
-						if (!agent.relationships.alignedStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].alignedList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.alignedStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
 					case relStatus.Loyal:
-						if (!agent.relationships.loyalStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].loyalList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.loyalStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
 					case relStatus.Friendly:
-						if (!agent.relationships.friendlyStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].friendlyList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.friendlyStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
 					case relStatus.Annoyed:
-						if (!agent.relationships.annoyedStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].annoyedList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.annoyedStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
 					case relStatus.Hostile:
-						if (!agent.relationships.hostileStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].hostileList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.hostileStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
 					case relStatus.Submissive:
-						if (!agent.relationships.submissiveStreamingList.Contains(agent.streamingChunkObjectID))
+						if (!worldData.relsList[elementPosition].submissiveList.Contains(agent.streamingChunkObjectID))
 						{
-							agent.relationships.submissiveStreamingList.Add(this.agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].submissiveList.Add(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].alignedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].loyalList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].friendlyList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].neutralList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].annoyedList.Remove(agent.streamingChunkObjectID);
+							worldData.relsList[elementPosition].hostileList.Remove(agent.streamingChunkObjectID);
 						}
 						break;
+					}
+				}
+				if (this.agent.startingChunk != agent.startingChunk && agent.isPlayer == 0)
+				{
+					Relationship relationship2 = agent.relationships.GetRelationship(this.agent);
+					if (relationship2.relTypeCode != relationship2.initialRelTypeCode)
+					{
+						switch (relationship2.relTypeCode)
+						{
+						case relStatus.Neutral:
+							if (!agent.relationships.neutralStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.neutralStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						case relStatus.Aligned:
+							if (!agent.relationships.alignedStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.alignedStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						case relStatus.Loyal:
+							if (!agent.relationships.loyalStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.loyalStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						case relStatus.Friendly:
+							if (!agent.relationships.friendlyStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.friendlyStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						case relStatus.Annoyed:
+							if (!agent.relationships.annoyedStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.annoyedStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						case relStatus.Hostile:
+							if (!agent.relationships.hostileStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.hostileStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						case relStatus.Submissive:
+							if (!agent.relationships.submissiveStreamingList.Contains(agent.streamingChunkObjectID))
+							{
+								agent.relationships.submissiveStreamingList.Add(this.agent.streamingChunkObjectID);
+							}
+							break;
+						}
 					}
 				}
 			}
@@ -553,7 +556,7 @@ public class Relationships : MonoBehaviour
 					if (flag2)
 					{
 						relationship2 = relationship;
-						relationship2.RevertRelationship();
+						relationship2.RevertRelationship(false);
 					}
 					else
 					{
@@ -673,7 +676,7 @@ public class Relationships : MonoBehaviour
 						if (flag2)
 						{
 							relationship3 = relationship2;
-							relationship3.RevertRelationship();
+							relationship3.RevertRelationship(false);
 						}
 						else
 						{
@@ -1833,7 +1836,17 @@ public class Relationships : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError(string.Concat(new object[] { "GetRelationship Error: ", this.agent, " - ", otherAgent }));
+			Debug.LogError(string.Concat(new object[]
+			{
+				"GetRelationship Error: ",
+				this.agent,
+				" - ",
+				otherAgent,
+				" - ",
+				this.agent.tr.position,
+				" - ",
+				otherAgent.tr.position
+			}));
 			for (int i = 0; i < this.RelList.Count; i++)
 			{
 				if (this.RelList[i].agent == otherAgent)
@@ -2341,6 +2354,7 @@ public class Relationships : MonoBehaviour
 				if (!this.agent.slaveOwners.Contains(otherAgent) && this.gc.serverPlayer)
 				{
 					this.agent.slaveOwners.Add(otherAgent);
+					otherAgent.slavesOwned.Add(this.agent);
 				}
 			}
 		}
@@ -2358,6 +2372,7 @@ public class Relationships : MonoBehaviour
 				if (!otherAgent.slaveOwners.Contains(this.agent) && this.gc.serverPlayer)
 				{
 					otherAgent.slaveOwners.Add(this.agent);
+					this.agent.slavesOwned.Add(otherAgent);
 				}
 			}
 		}
@@ -3141,8 +3156,9 @@ public class Relationships : MonoBehaviour
 						}
 					}
 				}
-				this.agent.slaveOwners.Clear();
+				this.agent.ClearSlaveOwners();
 				this.agent.slaveOwners.Add(otherAgent);
+				otherAgent.slavesOwned.Add(this.agent);
 				this.agent.canGoBetweenLevels = true;
 				this.agent.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
 				this.agent.SetGettingArrestedByAgent(null);
@@ -3307,6 +3323,11 @@ public class Relationships : MonoBehaviour
 					{
 						this.agent.relationships.SetRel(agent, "Friendly");
 						agent.relationships.SetRel(this.agent, "Friendly");
+					}
+					if (agent.relationships.GetRel(interactingAgent) == "Submissive")
+					{
+						this.agent.relationships.SetRel(agent, "Loyal");
+						agent.relationships.SetRel(this.agent, "Submissive");
 					}
 					if (this.agent.relationships.GetRel(interactingAgent) == "Aligned" || this.agent.relationships.GetRel(interactingAgent) == "Loyal")
 					{
@@ -3689,14 +3710,14 @@ public class Relationships : MonoBehaviour
 					relationship.distance = 30f;
 				}
 			}
-			if ((this.agent.ModProtectsProperty2Check(otherAgent) || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged && !otherAgent.enforcer) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f && otherAgent.hasLosMayor)) && !otherAgent.objectMultAgent._dead && !otherAgent.invisible && !otherAgent.ghost && !this.agent.angryAtMayor)
+			if ((this.agent.ModProtectsProperty2Check(otherAgent) || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged && !otherAgent.enforcer) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f && otherAgent.hasLosMayor)) && !otherAgent.objectMultAgent._dead && (!otherAgent.invisible || (otherAgent.oma._hidden && relationship.sawBecomeHidden)) && !otherAgent.ghost && !this.agent.angryAtMayor)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || (this.agent.answeringDoor && flag))
 				{
 					this.ProtectOwnedLight(otherAgent, relationship);
 				}
 			}
-			else if (this.agent.oma._modProtectsProperty == 0 && !otherAgent.objectMultAgent._dead && !otherAgent.invisible && !otherAgent.ghost && relationship.relTypeCode == relStatus.Annoyed && relationship.relStrikes > 1 && !this.agent.isMayor && !this.agent.guardingMayor && !this.agent.angryAtMayor)
+			else if (this.agent.oma._modProtectsProperty == 0 && !otherAgent.objectMultAgent._dead && (!otherAgent.invisible || (otherAgent.oma._hidden && relationship.sawBecomeHidden)) && !otherAgent.ghost && relationship.relTypeCode == relStatus.Annoyed && relationship.relStrikes > 1 && !this.agent.isMayor && !this.agent.guardingMayor && !this.agent.angryAtMayor)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || (this.agent.answeringDoor && flag))
 				{
@@ -3970,7 +3991,7 @@ public class Relationships : MonoBehaviour
 					Relationship relationship = agent.relationships.GetRelationship(this.agent);
 					if (moreSpecific)
 					{
-						if (relationship.relTypeCode != relStatus.Aligned && ((agent.movement.HasLOSAgent360(hurtAgent) && Vector2.Distance(agent.curPosition, hurtAgent.curPosition) <= agent.LOSRange / hurtAgent.hardToSeeFromDistance) || (agent.movement.HasLOSAgent360(this.agent) && Vector2.Distance(agent.curPosition, this.agent.curPosition) <= agent.LOSRange / this.agent.hardToSeeFromDistance)))
+						if (relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Submissive && ((agent.movement.HasLOSAgent360(hurtAgent) && Vector2.Distance(agent.curPosition, hurtAgent.curPosition) <= agent.LOSRange / hurtAgent.hardToSeeFromDistance) || (agent.movement.HasLOSAgent360(this.agent) && Vector2.Distance(agent.curPosition, this.agent.curPosition) <= agent.LOSRange / this.agent.hardToSeeFromDistance)))
 						{
 							if (this.agent.isPlayer != 0)
 							{
@@ -3983,7 +4004,7 @@ public class Relationships : MonoBehaviour
 							flag = true;
 						}
 					}
-					else if (relationship.relTypeCode != relStatus.Aligned && relationship.hasLOS)
+					else if (relationship.relTypeCode != relStatus.Aligned && relationship.relTypeCode != relStatus.Submissive && relationship.hasLOS)
 					{
 						if (this.agent.isPlayer != 0)
 						{
@@ -4223,7 +4244,7 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 		}
-		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged) || (relTypeCode == relStatus.Friendly && this.agent.copBot)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && (curTileData.wallMaterial != wallMaterialType.Glass || curTileData.destroyedWall) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || (this.agent.guardingMayor && this.agent.oma._modProtectsProperty == 0)) && !this.agent.hasEmployer && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && !otherAgent.mechEmpty && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f) && ((!this.agent.gangLeader && !this.agent.copBot) || Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) <= this.agent.LOSRange / otherAgent.hardToSeeFromDistance))
+		if ((relTypeCode == relStatus.Neutral || (relTypeCode == relStatus.Annoyed && !this.agent.hasMugged) || (relTypeCode == relStatus.Friendly && this.agent.copBot)) && ((this.agent.ownerID != 0 && (((curTileData.owner == this.agent.ownerID || (this.agent.ownerID == 99 && curTileData.owner != 0)) && (curTileData.wallMaterial != wallMaterialType.Glass || curTileData.destroyedWall) && curTileData.chunkID == this.agent.startingChunk) || this.gc.levelShape == 2)) || (this.agent.gangLeader && otherAgent.isPlayer != 0 && (curTileData.owner == 0 || otherAgent.gangMugging == this.agent.gang)) || this.agent.copBot || (this.agent.guardingMayor && this.agent.oma._modProtectsProperty == 0)) && !this.agent.hasEmployer && !otherAgent.objectAgent && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && !otherAgent.mechEmpty && !this.gc.tileInfo.DifferentLockdownZones(this.agent.curTileData, otherAgent.curTileData) && (this.agent.brain.Goals[0].goalCode == goalType.Follow || myRelationship.distance > 0f) && ((!this.agent.gangLeader && !this.agent.copBot) || Vector2.Distance(this.agent.curPosition, otherAgent.curPosition) <= this.agent.LOSRange / otherAgent.hardToSeeFromDistance))
 		{
 			bool flag2 = true;
 			bool flag3 = false;
@@ -5012,20 +5033,25 @@ public class Relationships : MonoBehaviour
 				{
 					flag20 = true;
 				}
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door.canComeIn && relCode3 != relStatus.Friendly && relCode3 != relStatus.Aligned && relCode3 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode3 != relStatus.Submissive && (!door.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (((this.agent.oma._modProtectsProperty == 1 || objectReal.extraVar == 2) && !otherAgent.ownersNotHostile && !flag20) || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				bool flag21 = false;
+				if (otherAgent.startingChunkRealDescription == "DeportationCenter" && otherAgent.isPlayer == 0)
+				{
+					flag21 = true;
+				}
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door.canComeIn && (relCode3 != relStatus.Friendly || flag21) && relCode3 != relStatus.Aligned && relCode3 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relCode3 != relStatus.Submissive && (!door.outsideDoor || otherAgent.startingChunk != this.agent.startingChunk || flag21) && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (!otherAgent.firefighter || otherAgent.isPlayer != 0) && (!otherAgent.fightsFires || this.agent.fireChunkTime <= 0f) && (((this.agent.oma._modProtectsProperty == 1 || objectReal.extraVar == 2) && !otherAgent.ownersNotHostile && !flag20) || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{
-						bool flag21 = false;
+						bool flag22 = false;
 						if (otherAgent.invisible || otherAgent.ghost)
 						{
-							flag21 = true;
+							flag22 = true;
 						}
 						else if (otherAgent.underBox && !this.GetRelationship(otherAgent).sawUnderBox)
 						{
-							flag21 = true;
+							flag22 = true;
 						}
-						if ((Vector2.Distance(this.agent.curPosition, affectedGameObject.transform.position) < 1.92f || this.agent.movement.HasLOSAgent(otherAgent)) && !flag21 && this.agent.following == null)
+						if ((Vector2.Distance(this.agent.curPosition, affectedGameObject.transform.position) < 1.92f || this.agent.movement.HasLOSAgent(otherAgent)) && !flag22 && this.agent.following == null)
 						{
 							TileData tileData3 = this.gc.tileInfo.GetTileData(otherAgent.tr.position);
 							if (tileData3 != null && this.gc.tileInfo.IsIndoors(otherAgent.tr.position) && num2 == tileData3.chunkID)
@@ -5040,16 +5066,16 @@ public class Relationships : MonoBehaviour
 					}
 					else
 					{
-						bool flag22 = false;
+						bool flag23 = false;
 						if (otherAgent.invisible || otherAgent.ghost)
 						{
-							flag22 = true;
+							flag23 = true;
 						}
 						else if (otherAgent.underBox && !this.GetRelationship(otherAgent).sawUnderBox)
 						{
-							flag22 = true;
+							flag23 = true;
 						}
-						if (this.agent.movement.HasLOSObject(otherAgent, "Normal") && !flag22 && this.agent.movement.InVisionBoundsAgent(otherAgent))
+						if (this.agent.movement.HasLOSObject(otherAgent, "Normal") && !flag23 && this.agent.movement.InVisionBoundsAgent(otherAgent))
 						{
 							this.SetRelHate(otherAgent, 5);
 						}

@@ -2086,6 +2086,10 @@ public class AgentHitbox : MonoBehaviour
 
 	public void SetupFeatures()
 	{
+		if (this.gc.streamingWorld && this.agent.isPlayer == 0)
+		{
+			global::UnityEngine.Random.InitState(this.agent.streamingChunkObjectID);
+		}
 		this.MustRefresh();
 		if (this.gc.challenges.Contains("NewCharacterEveryLevel") && this.agent.isPlayer != 0 && this.agent.localPlayer)
 		{

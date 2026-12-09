@@ -11,6 +11,12 @@ public class Fader : MonoBehaviour
 
 	public bool recentlyFadedOut;
 
+	public bool fadingInStreaming;
+
+	public bool fadingOutStreaming;
+
+	public bool fadedOutStreaming;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -267,6 +273,61 @@ public class Fader : MonoBehaviour
 		yield return new WaitForSeconds(2f);
 		this.gc.mainGUI.curtains.GetComponent<Animator>().enabled = false;
 		this.gc.mainGUI.curtains.GetComponent<Canvas>().enabled = false;
+		yield break;
+	}
+
+	public void FadeInStreaming()
+	{
+		this.fadingInStreaming = true;
+		this.fadedOutStreaming = false;
+		this.gc.mainGUI.invInterface.noCursorText = false;
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
+		base.GetComponent<Animator>().speed = 3.5f;
+		base.GetComponent<Animator>().Play("FadeInStreaming", -1, 0f);
+	}
+
+	public void FadedInStreaming()
+	{
+		this.fadingInStreaming = false;
+		this.gc.mainGUI.invInterface.noCursorText = false;
+		this.gc.mainGUI.fader.GetComponent<Animator>().enabled = false;
+		this.gc.mainGUI.fader.GetComponent<Canvas>().enabled = false;
+		this.gc.mainGUI.fader.GetComponent<CanvasGroup>().blocksRaycasts = false;
+		base.GetComponent<Animator>().Play("FadedIn", 0, 0f);
+	}
+
+	public void FadeOutStreaming()
+	{
+		this.fadingOutStreaming = true;
+		this.gc.mainGUI.invInterface.HideCursorText();
+		this.gc.mainGUI.invInterface.noCursorText = true;
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
+		base.GetComponent<Animator>().speed = 3.5f;
+		base.GetComponent<Animator>().Play("FadeOutStreaming", 0, 0f);
+	}
+
+	public void FadedOutStreaming()
+	{
+		this.fadingOutStreaming = false;
+		this.fadedOutStreaming = true;
+		this.gc.mainGUI.invInterface.HideCursorText();
+		this.gc.mainGUI.invInterface.noCursorText = true;
+		base.GetComponent<Animator>().enabled = true;
+		base.GetComponent<Canvas>().enabled = true;
+		base.GetComponent<Animator>().Play("FadedOut", 0, 0f);
+		base.StartCoroutine(this.FadedOutStreaming2());
+	}
+
+	private IEnumerator FadedOutStreaming2()
+	{
+		yield return null;
+		if (this.fadedOutStreaming && !base.GetComponent<Animator>().enabled)
+		{
+			base.GetComponent<Animator>().enabled = true;
+			base.GetComponent<Canvas>().enabled = true;
+		}
 		yield break;
 	}
 }

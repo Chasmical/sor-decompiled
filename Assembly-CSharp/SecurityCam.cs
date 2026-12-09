@@ -243,6 +243,7 @@ public class SecurityCam : ObjectReal
 			{
 				yield return null;
 			}
+			this.streamingChunkLoaded = true;
 		}
 		else
 		{
@@ -1171,44 +1172,47 @@ public class SecurityCam : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		bool flag = false;
-		if (base.functional)
+		if (!this.destroying)
 		{
-			flag = true;
-		}
-		this.MakeNonFunctional(null);
-		for (int i = 0; i < this.turrets.Count; i++)
-		{
-			this.turrets[i].opponent = null;
-			this.turrets[i].camerasViewing.Remove(this.UID);
-			this.turrets[i].camerasViewingReal.Remove(this);
-		}
-		this.RemoveParticles(true, false);
-		if (flag)
-		{
-			if (!this.gc.cinematic)
+			bool flag = false;
+			if (base.functional)
 			{
-				this.gc.audioHandler.Play(this, "SecurityCamSpot");
+				flag = true;
 			}
-			if (this.gc.serverPlayer)
+			this.MakeNonFunctional(null);
+			for (int i = 0; i < this.turrets.Count; i++)
 			{
-				if (this.lastHitByAgent != null)
+				this.turrets[i].opponent = null;
+				this.turrets[i].camerasViewing.Remove(this.UID);
+				this.turrets[i].camerasViewingReal.Remove(this);
+			}
+			this.RemoveParticles(true, false);
+			if (flag)
+			{
+				if (!this.gc.cinematic)
 				{
-					this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+					this.gc.audioHandler.Play(this, "SecurityCamSpot");
 				}
-				else
+				if (this.gc.serverPlayer)
 				{
-					this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+					if (this.lastHitByAgent != null)
+					{
+						this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+					}
+					else
+					{
+						this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+					}
 				}
 			}
+			this.agentsInView.Clear();
+			base.DestroyMe(damagerObject);
 		}
-		this.agentsInView.Clear();
-		base.DestroyMe(damagerObject);
 	}
 
 	public override void ObjectUpdate()
 	{
-		if (base.functional && !base.destroyed)
+		if (base.functional && !base.destroyed && (!this.gc.streamingWorld || this.streamingChunkLoaded))
 		{
 			if (this.activeObject)
 			{

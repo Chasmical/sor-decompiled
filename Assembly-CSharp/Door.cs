@@ -389,7 +389,7 @@ public class Door : ObjectReal
 		this.open = worldData.boolList[elementPosition];
 		this.locked = worldData.boolList2[elementPosition];
 		this.hasDetonator = worldData.boolList3[elementPosition];
-		Debug.LogError(string.Concat(new object[]
+		Debug.Log(string.Concat(new object[]
 		{
 			"LOAD: ",
 			this,
@@ -3217,58 +3217,61 @@ public class Door : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.destroyingDoor = true;
-		bool flag = false;
-		if (this.prisonDoor > 0)
+		if (!this.destroying)
 		{
-			flag = true;
-		}
-		if (this.locked && base.prisonObject > 0)
-		{
-			if (!this.prisonWallDown)
+			this.destroyingDoor = true;
+			bool flag = false;
+			if (this.prisonDoor > 0)
 			{
-				Door.freerAgent = this.lastHitByAgent;
+				flag = true;
 			}
-			this.FreeFromPrison("Door");
-		}
-		if (this.hasDetonator)
-		{
-			this.DoorDetonatorExplode();
-		}
-		this.Unlock();
-		this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, true, true);
-		this.gc.tileInfo.GetTileData(this.tr.position).wallSide = wallSideType.None;
-		if (this.wasLocked && !this.locked && (flag || base.startingChunkRealDescription == "Hotel"))
-		{
-			base.DestroyKeyItem("Key");
-		}
-		if (this.doorHelper != null)
-		{
-			this.gc.playfieldObjectDic.Remove(this.doorHelper.UID);
-			this.gc.objectRealList.Remove(this.doorHelper);
-			this.gc.objectRealListActive.Remove(this.doorHelper);
-			this.gc.objectRealListAnimator.Remove(this.doorHelper);
-			this.gc.objectRealListUpdate.Remove(this.doorHelper);
-			this.doorHelper.gameObject.SetActive(false);
-		}
-		if (this.doorHelper2 != null)
-		{
-			this.gc.playfieldObjectDic.Remove(this.doorHelper2.UID);
-			this.gc.objectRealList.Remove(this.doorHelper2);
-			this.gc.objectRealListActive.Remove(this.doorHelper2);
-			this.gc.objectRealListAnimator.Remove(this.doorHelper2);
-			this.gc.objectRealListUpdate.Remove(this.doorHelper2);
-			this.gc.objectRealListLateUpdate.Remove(this.doorHelper2);
-			this.doorHelper2.gameObject.SetActive(false);
-		}
-		if (this.lightObstacle != null)
-		{
-			this.lightObstacle.gameObject.SetActive(false);
-		}
-		base.DestroyMe(damagerObject);
-		if (this.gc.levelType == "Tutorial")
-		{
-			this.gc.tutorial.DestroyedDoor();
+			if (this.locked && base.prisonObject > 0)
+			{
+				if (!this.prisonWallDown)
+				{
+					Door.freerAgent = this.lastHitByAgent;
+				}
+				this.FreeFromPrison("Door");
+			}
+			if (this.hasDetonator)
+			{
+				this.DoorDetonatorExplode();
+			}
+			this.Unlock();
+			this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, true, true);
+			this.gc.tileInfo.GetTileData(this.tr.position).wallSide = wallSideType.None;
+			if (this.wasLocked && !this.locked && (flag || base.startingChunkRealDescription == "Hotel"))
+			{
+				base.DestroyKeyItem("Key");
+			}
+			if (this.doorHelper != null)
+			{
+				this.gc.playfieldObjectDic.Remove(this.doorHelper.UID);
+				this.gc.objectRealList.Remove(this.doorHelper);
+				this.gc.objectRealListActive.Remove(this.doorHelper);
+				this.gc.objectRealListAnimator.Remove(this.doorHelper);
+				this.gc.objectRealListUpdate.Remove(this.doorHelper);
+				this.doorHelper.gameObject.SetActive(false);
+			}
+			if (this.doorHelper2 != null)
+			{
+				this.gc.playfieldObjectDic.Remove(this.doorHelper2.UID);
+				this.gc.objectRealList.Remove(this.doorHelper2);
+				this.gc.objectRealListActive.Remove(this.doorHelper2);
+				this.gc.objectRealListAnimator.Remove(this.doorHelper2);
+				this.gc.objectRealListUpdate.Remove(this.doorHelper2);
+				this.gc.objectRealListLateUpdate.Remove(this.doorHelper2);
+				this.doorHelper2.gameObject.SetActive(false);
+			}
+			if (this.lightObstacle != null)
+			{
+				this.lightObstacle.gameObject.SetActive(false);
+			}
+			base.DestroyMe(damagerObject);
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.gc.tutorial.DestroyedDoor();
+			}
 		}
 	}
 

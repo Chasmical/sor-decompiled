@@ -292,6 +292,9 @@ public class KillerPlant : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
+		if (!this.destroying)
+		{
+			base.DestroyMe(damagerObject);
+		}
 	}
 }

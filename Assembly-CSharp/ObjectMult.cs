@@ -194,6 +194,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private bool equipSfx;
 
+	public Vector3 tempTeleportOldPos;
+
 	private bool destroyingWallsEndOfFrame;
 
 	private bool destroyingWallsBurntDown;
@@ -682,6 +684,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcExitBox;
 
+	private static int kRpcRpcTeleport;
+
 	private static int kCmdCmdTeleport;
 
 	private static int kCmdCmdTeleportEffects;
@@ -892,6 +896,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcRecreateQuestMarker;
 
+	private static int kRpcRpcUpdateQuestObjectStreamingSwap;
+
 	private static int kRpcRpcUnlock;
 
 	private static int kRpcRpcUnlockEarly;
@@ -1063,6 +1069,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kRpcRpcStreamingLoadedChunk;
 
 	private static int kRpcRpcStreamingDestroyedChunk;
+
+	private static int kRpcRpcModifyStreamingObjectRealBool;
 
 	private static int kRpcRpcCantPressGameplayButtons;
 
@@ -5004,6 +5012,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		while (mySlaveOwner == null);
 		myAgent.slaveOwners.Add(mySlaveOwner);
+		mySlaveOwner.slavesOwned.Add(myAgent);
 		yield break;
 	}
 
@@ -5033,13 +5042,14 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			if (agent != null)
 			{
-				agent.slaveOwners.Clear();
+				agent.ClearSlaveOwners();
 				for (int i = 0; i < slaveOwnerArray.Length; i++)
 				{
 					gameObject = ClientScene.FindLocalObject(slaveOwnerArray[i]);
 					if (gameObject != null)
 					{
 						agent.slaveOwners.Add(gameObject.GetComponent<Agent>());
+						gameObject.GetComponent<Agent>().slavesOwned.Add(agent);
 					}
 				}
 			}
@@ -8067,20 +8077,51 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
-	public void Teleport(Vector3 pos, bool bringOthers)
+	public void Teleport(Vector3 pos, Vector3 oldPos, bool bringOthers, bool enteringBuilding)
 	{
-		if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.agent.localPlayer)
+		if (this.gc.multiplayerMode)
 		{
-			Debug.Log("CmdTeleport");
-			this.CallCmdTeleport(pos, bringOthers);
+			if (this.gc.serverPlayer)
+			{
+				if (this.gc.streamingWorld)
+				{
+					this.CallRpcTeleport(pos, oldPos, bringOthers, enteringBuilding);
+					return;
+				}
+			}
+			else if (this.agent.localPlayer)
+			{
+				Debug.Log("CmdTeleport");
+				this.CallCmdTeleport(pos, oldPos, bringOthers, enteringBuilding);
+			}
+		}
+	}
+
+	[ClientRpc]
+	public void RpcTeleport(Vector3 pos, Vector3 oldPos, bool bringOthers, bool enteringBuilding)
+	{
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			Debug.LogError("RpcTeleport " + enteringBuilding.ToString());
+			this.agent.enteringBuilding = enteringBuilding;
+			if (enteringBuilding && !this.gc.streamingGen.filledMapChunksTest)
+			{
+				this.gc.streamingGen.CreateTestTeleportMap();
+				this.gc.streamingWorldController.RemoveChunksAroundPosition(oldPos);
+				this.gc.streamingWorldController.SetupChunksAroundPosition(null, pos, false);
+			}
+			this.agent.enteringBuilding = false;
 		}
 	}
 
 	[Command]
-	public void CmdTeleport(Vector3 pos, bool bringOthers)
+	public void CmdTeleport(Vector3 pos, Vector3 oldPos, bool bringOthers, bool enteringBuilding)
 	{
-		Debug.Log("CmdTeleport");
+		Debug.Log("CmdTeleport " + enteringBuilding.ToString());
+		this.agent.enteringBuilding = enteringBuilding;
+		this.tempTeleportOldPos = oldPos;
 		this.agent.Teleport(pos, bringOthers, false);
+		this.agent.enteringBuilding = false;
 	}
 
 	public void TeleportEffects(Vector3 pos)
@@ -11651,6 +11692,18 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void SendChatMessage(string myMessage)
 	{
+		if (this.gc.usingGDK)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"SendChatMessage: ",
+				myMessage,
+				" - ",
+				this.agent,
+				" - ",
+				this.gc.serverPlayer.ToString()
+			}));
+		}
 		if (myMessage.ToCharArray()[0] == '/')
 		{
 			this.ShowChatCommand(myMessage);
@@ -11673,13 +11726,42 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdSendChatMessage(string myMessage)
 	{
-		this.ShowChatMessage(myMessage);
+		if (this.gc.usingGDK)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"CmdSendChatMessage: ",
+				myMessage,
+				" - ",
+				this.agent,
+				this.gc.serverPlayer.ToString()
+			}));
+		}
+		if (this.gc.usingGDK)
+		{
+			base.StartCoroutine(this.GdkShowChatMessage(myMessage, false));
+		}
+		else
+		{
+			this.ShowChatMessage(myMessage);
+		}
 		this.CallRpcSendChatMessage(myMessage);
 	}
 
 	[ClientRpc]
 	public void RpcSendChatMessage(string myMessage)
 	{
+		if (this.gc.usingGDK)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"RpcSendChatMessage: ",
+				myMessage,
+				" - ",
+				this.agent,
+				this.gc.serverPlayer.ToString()
+			}));
+		}
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
 			if (this.gc.usingGDK)
@@ -11691,24 +11773,138 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 	}
 
+	public void SendChatMessageEmote(string myMessage)
+	{
+		if (this.gc.usingGDK)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"SendChatMessageEmote: ",
+				myMessage,
+				" - ",
+				this.agent,
+				" - ",
+				this.gc.serverPlayer.ToString()
+			}));
+		}
+		this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer)
+			{
+				this.gc.playerAgent.objectMult.CallRpcSendChatMessageEmote(myMessage);
+				return;
+			}
+			this.gc.playerAgent.objectMult.CallCmdSendChatMessageEmote(myMessage);
+		}
+	}
+
+	[Command]
+	public void CmdSendChatMessageEmote(string myMessage)
+	{
+		if (this.gc.usingGDK)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"CmdSendChatMessageEmote: ",
+				myMessage,
+				" - ",
+				this.agent,
+				" - ",
+				this.gc.serverPlayer.ToString()
+			}));
+		}
+		if (this.gc.usingGDK)
+		{
+			base.StartCoroutine(this.GdkShowChatMessage(myMessage, true));
+		}
+		else
+		{
+			this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
+		}
+		this.CallRpcSendChatMessageEmote(myMessage);
+	}
+
+	[ClientRpc]
+	public void RpcSendChatMessageEmote(string myMessage)
+	{
+		if (this.gc.usingGDK)
+		{
+			Debug.Log(string.Concat(new object[]
+			{
+				"RpcSendChatMessageEmote: ",
+				myMessage,
+				" - ",
+				this.agent,
+				" - ",
+				this.gc.serverPlayer.ToString()
+			}));
+		}
+		if (!this.gc.serverPlayer && !this.agent.localPlayer)
+		{
+			if (this.gc.usingGDK)
+			{
+				base.StartCoroutine(this.GdkShowChatMessage(myMessage, true));
+				return;
+			}
+			this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
+		}
+	}
+
 	private IEnumerator GdkShowChatMessage(string myMessage, bool emote)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"GdkShowChatMessage: ",
+			myMessage,
+			" - ",
+			this.agent,
+			" - ",
+			this.gc.serverPlayer.ToString(),
+			" - ",
+			this.gc.gdkFunctions.gettingCommunicationsPrivilege.ToString()
+		}));
 		while (this.gc.gdkFunctions.gettingMuteList != 0)
 		{
 			yield return null;
 		}
-		while (this.gc.gdkFunctions.gettingCommunicationsPrivilege)
+		if (this.agent.gdkPlayer)
 		{
-			yield return null;
-		}
-		this.gc.gdkFunctions.CheckCommunicationsPrivilege(this.agent.steamID);
-		while (this.gc.gdkFunctions.gettingCommunicationsPrivilege)
-		{
-			yield return null;
-		}
-		if (!this.gc.gdkFunctions.hasCommunicationsPrivilege)
-		{
-			yield break;
+			while (this.gc.gdkFunctions.gettingCommunicationsPrivilege)
+			{
+				yield return null;
+			}
+			this.gc.gdkFunctions.CheckCommunicationsPrivilege(this.agent.steamID);
+			Debug.Log(string.Concat(new object[]
+			{
+				"GdkShowChatMessage2: ",
+				myMessage,
+				" - ",
+				this.agent,
+				" - ",
+				this.gc.serverPlayer.ToString(),
+				" - ",
+				this.gc.gdkFunctions.gettingCommunicationsPrivilege.ToString()
+			}));
+			while (this.gc.gdkFunctions.gettingCommunicationsPrivilege)
+			{
+				yield return null;
+			}
+			if (!this.gc.gdkFunctions.hasCommunicationsPrivilege)
+			{
+				yield break;
+			}
+			Debug.Log(string.Concat(new object[]
+			{
+				"hasCommunicationsPrivilege: ",
+				myMessage,
+				" - ",
+				this.agent,
+				" - ",
+				this.gc.serverPlayer.ToString(),
+				" - ",
+				this.gc.gdkFunctions.gettingCommunicationsPrivilege.ToString()
+			}));
 		}
 		if (this.gc.networkManagerB.muteList.Contains(this.agent.steamID))
 		{
@@ -11735,41 +11931,6 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 		}
 		yield break;
-	}
-
-	public void SendChatMessageEmote(string myMessage)
-	{
-		this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
-		if (this.gc.multiplayerMode)
-		{
-			if (this.gc.serverPlayer)
-			{
-				this.gc.playerAgent.objectMult.CallRpcSendChatMessageEmote(myMessage);
-				return;
-			}
-			this.gc.playerAgent.objectMult.CallCmdSendChatMessageEmote(myMessage);
-		}
-	}
-
-	[Command]
-	public void CmdSendChatMessageEmote(string myMessage)
-	{
-		this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
-		this.CallRpcSendChatMessageEmote(myMessage);
-	}
-
-	[ClientRpc]
-	public void RpcSendChatMessageEmote(string myMessage)
-	{
-		if (!this.gc.serverPlayer && !this.agent.localPlayer)
-		{
-			if (this.gc.usingGDK)
-			{
-				base.StartCoroutine(this.GdkShowChatMessage(myMessage, true));
-				return;
-			}
-			this.ShowChatMessage(this.gc.nameDB.GetName(myMessage, "Interface"));
-		}
 	}
 
 	public void KickPlayer(string myMessage, bool isBanned)
@@ -13754,6 +13915,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				this.retrievedQuestEnder[newQuest.questNum] = true;
 				myGo.GetComponent<Agent>().questEnderQuest = newQuest;
+				myGo.GetComponent<Agent>().hasQuestEnderQuest = true;
 			}
 		}
 		else
@@ -13765,6 +13927,7 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			this.retrievedQuestGiver[newQuest.questNum] = true;
 			myGo.GetComponent<Agent>().questGiverQuest = newQuest;
+			myGo.GetComponent<Agent>().hasQuestGiverQuest = true;
 		}
 		if (this.retrievedQuestGiver[newQuest.questNum] && this.retrievedQuestEnder[newQuest.questNum] && this.retrievedQuestTarget1[newQuest.questNum] && this.retrievedQuestTarget2[newQuest.questNum] && this.retrievedQuestTarget3[newQuest.questNum])
 		{
@@ -14205,6 +14368,51 @@ public class ObjectMult : ObjectMultPlayfield
 				component.MinimapDisplay();
 			}
 		}
+	}
+
+	[ClientRpc]
+	public void RpcUpdateQuestObjectStreamingSwap(NetworkInstanceId questTargetObjectID, NetworkInstanceId objectID)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			Debug.LogError(string.Concat(new object[] { "SWAP1 ", objectID, " - ", questTargetObjectID }));
+			if (objectID != NetworkInstanceId.Invalid && questTargetObjectID != NetworkInstanceId.Invalid)
+			{
+				GameObject gameObject = ClientScene.FindLocalObject(questTargetObjectID);
+				if (gameObject != null)
+				{
+					PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+					base.StartCoroutine(this.UpdateQuestObjectStreamingSwap2(objectID, component));
+				}
+			}
+		}
+	}
+
+	private IEnumerator UpdateQuestObjectStreamingSwap2(NetworkInstanceId objectID, PlayfieldObject questTargetObject)
+	{
+		GameObject gameObject = null;
+		while (gameObject == null)
+		{
+			yield return null;
+			gameObject = ClientScene.FindLocalObject(objectID);
+		}
+		if (gameObject != null)
+		{
+			PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
+			Debug.LogError(string.Concat(new object[]
+			{
+				"SWAP2 ", questTargetObject, " - ", component, " - ", questTargetObject.objectNetID, " - ", component.objectNetID, " - ", questTargetObject.UID,
+				" - ", component.UID
+			}));
+			for (int i = 0; i < this.gc.quests.mainQuestList.Count; i++)
+			{
+				Quest quest = this.gc.quests.mainQuestList[i];
+				this.gc.streamingWorldController.QuestObjectStreamingSwap(quest, questTargetObject, component);
+			}
+			questTargetObject.questObjectMarker = null;
+			this.gc.poolsScene.RemoveObjectLateGeneral(questTargetObject);
+		}
+		yield break;
 	}
 
 	[ClientRpc]
@@ -16150,39 +16358,21 @@ public class ObjectMult : ObjectMultPlayfield
 						for (int j = 0; j < worldDataWall.xList.Count; j++)
 						{
 							array[j] = worldDataWall.xList[j];
-						}
-						for (int k = 0; k < worldDataWall.yList.Count; k++)
-						{
-							array2[k] = worldDataWall.yList[k];
-						}
-						for (int l = 0; l < worldDataWall.destroyedList.Count; l++)
-						{
-							array3[l] = worldDataWall.destroyedList[l];
-						}
-						for (int m = 0; m < worldDataWall.wallTypeList.Count; m++)
-						{
-							array4[m] = worldDataWall.wallTypeList[m];
+							array2[j] = worldDataWall.yList[j];
+							array3[j] = worldDataWall.destroyedList[j];
+							array4[j] = worldDataWall.wallTypeList[j];
 						}
 						WorldDataObject worldDataObject = this.gc.saveLoadStreaming.allWorldDataObject[text];
 						float[] array5 = new float[worldDataObject.xList.Count];
 						float[] array6 = new float[worldDataObject.yList.Count];
 						bool[] array7 = new bool[worldDataObject.destroyedList.Count];
 						int[] array8 = new int[worldDataObject.damageTotalList.Count];
-						for (int n = 0; n < worldDataObject.xList.Count; n++)
+						for (int k = 0; k < worldDataObject.xList.Count; k++)
 						{
-							array5[n] = worldDataObject.xList[n];
-						}
-						for (int num = 0; num < worldDataObject.yList.Count; num++)
-						{
-							array6[num] = worldDataObject.yList[num];
-						}
-						for (int num2 = 0; num2 < worldDataObject.destroyedList.Count; num2++)
-						{
-							array7[num2] = worldDataObject.destroyedList[num2];
-						}
-						for (int num3 = 0; num3 < worldDataObject.damageTotalList.Count; num3++)
-						{
-							array8[num3] = worldDataObject.damageTotalList[num3];
+							array5[k] = worldDataObject.xList[k];
+							array6[k] = worldDataObject.yList[k];
+							array7[k] = worldDataObject.destroyedList[k];
+							array8[k] = worldDataObject.damageTotalList[k];
 						}
 						this.CallRpcStreamingLoadChunkWorldDataWallObject(chunkPosX, chunkPosY, chunkID, array, array2, array3, array4, array5, array6, array7, array8);
 					}
@@ -16193,21 +16383,12 @@ public class ObjectMult : ObjectMultPlayfield
 						int[] array10 = new int[worldDataWall2.yList.Count];
 						bool[] array11 = new bool[worldDataWall2.destroyedList.Count];
 						wallMaterialType[] array12 = new wallMaterialType[worldDataWall2.wallTypeList.Count];
-						for (int num4 = 0; num4 < worldDataWall2.xList.Count; num4++)
+						for (int l = 0; l < worldDataWall2.xList.Count; l++)
 						{
-							array9[num4] = worldDataWall2.xList[num4];
-						}
-						for (int num5 = 0; num5 < worldDataWall2.yList.Count; num5++)
-						{
-							array10[num5] = worldDataWall2.yList[num5];
-						}
-						for (int num6 = 0; num6 < worldDataWall2.destroyedList.Count; num6++)
-						{
-							array11[num6] = worldDataWall2.destroyedList[num6];
-						}
-						for (int num7 = 0; num7 < worldDataWall2.wallTypeList.Count; num7++)
-						{
-							array12[num7] = worldDataWall2.wallTypeList[num7];
+							array9[l] = worldDataWall2.xList[l];
+							array10[l] = worldDataWall2.yList[l];
+							array11[l] = worldDataWall2.destroyedList[l];
+							array12[l] = worldDataWall2.wallTypeList[l];
 						}
 						this.CallRpcStreamingLoadChunkWorldDataWall(chunkPosX, chunkPosY, chunkID, array9, array10, array11, array12);
 					}
@@ -16218,21 +16399,12 @@ public class ObjectMult : ObjectMultPlayfield
 						float[] array14 = new float[worldDataObject2.yList.Count];
 						bool[] array15 = new bool[worldDataObject2.destroyedList.Count];
 						int[] array16 = new int[worldDataObject2.damageTotalList.Count];
-						for (int num8 = 0; num8 < worldDataObject2.xList.Count; num8++)
+						for (int m = 0; m < worldDataObject2.xList.Count; m++)
 						{
-							array13[num8] = worldDataObject2.xList[num8];
-						}
-						for (int num9 = 0; num9 < worldDataObject2.yList.Count; num9++)
-						{
-							array14[num9] = worldDataObject2.yList[num9];
-						}
-						for (int num10 = 0; num10 < worldDataObject2.destroyedList.Count; num10++)
-						{
-							array15[num10] = worldDataObject2.destroyedList[num10];
-						}
-						for (int num11 = 0; num11 < worldDataObject2.damageTotalList.Count; num11++)
-						{
-							array16[num11] = worldDataObject2.damageTotalList[num11];
+							array13[m] = worldDataObject2.xList[m];
+							array14[m] = worldDataObject2.yList[m];
+							array15[m] = worldDataObject2.destroyedList[m];
+							array16[m] = worldDataObject2.damageTotalList[m];
 						}
 						this.CallRpcStreamingLoadChunkWorldDataObject(chunkPosX, chunkPosY, chunkID, array13, array14, array15, array16);
 					}
@@ -16247,32 +16419,23 @@ public class ObjectMult : ObjectMultPlayfield
 						int[] array18 = new int[worldDataFloor.yList.Count];
 						bool[] array19 = new bool[worldDataFloor.destroyedList.Count];
 						floorMaterialType[] array20 = new floorMaterialType[worldDataFloor.floorTypeList.Count];
-						for (int num12 = 0; num12 < worldDataFloor.xList.Count; num12++)
+						for (int n = 0; n < worldDataFloor.xList.Count; n++)
 						{
-							array17[num12] = worldDataFloor.xList[num12];
-						}
-						for (int num13 = 0; num13 < worldDataFloor.yList.Count; num13++)
-						{
-							array18[num13] = worldDataFloor.yList[num13];
-						}
-						for (int num14 = 0; num14 < worldDataFloor.destroyedList.Count; num14++)
-						{
-							array19[num14] = worldDataFloor.destroyedList[num14];
-						}
-						for (int num15 = 0; num15 < worldDataFloor.floorTypeList.Count; num15++)
-						{
-							array20[num15] = worldDataFloor.floorTypeList[num15];
+							array17[n] = worldDataFloor.xList[n];
+							array18[n] = worldDataFloor.yList[n];
+							array19[n] = worldDataFloor.destroyedList[n];
+							array20[n] = worldDataFloor.floorTypeList[n];
 						}
 						this.CallRpcStreamingLoadChunkWorldDataFloor(chunkPosX, chunkPosY, chunkID, array17, array18, array19, array20);
 					}
 					this.gc.saveLoadStreaming.allWorldDataAgent.ContainsKey(text);
 					this.gc.saveLoadStreaming.allWorldDataLight.ContainsKey(text);
 					this.gc.saveLoadStreaming.allWorldDataItem.ContainsKey(text);
-					for (int num16 = 0; num16 < this.gc.playerAgentList.Count; num16++)
+					for (int num = 0; num < this.gc.playerAgentList.Count; num++)
 					{
-						if (!this.gc.playerAgentList[num16].streamingLoadChunkWorldDataList.Contains(vector))
+						if (!this.gc.playerAgentList[num].streamingLoadChunkWorldDataList.Contains(vector))
 						{
-							this.gc.playerAgentList[num16].streamingLoadChunkWorldDataList.Add(vector);
+							this.gc.playerAgentList[num].streamingLoadChunkWorldDataList.Add(vector);
 						}
 					}
 					return;
@@ -16364,18 +16527,9 @@ public class ObjectMult : ObjectMultPlayfield
 		for (int i = 0; i < xArray.Length; i++)
 		{
 			list.Add(xArray[i]);
-		}
-		for (int j = 0; j < yArray.Length; j++)
-		{
-			list2.Add(yArray[j]);
-		}
-		for (int k = 0; k < destroyedArray.Length; k++)
-		{
-			list3.Add(destroyedArray[k]);
-		}
-		for (int l = 0; l < wallTypeArray.Length; l++)
-		{
-			list4.Add(wallTypeArray[l]);
+			list2.Add(yArray[i]);
+			list3.Add(destroyedArray[i]);
+			list4.Add(wallTypeArray[i]);
 		}
 		worldDataWall.xList = list;
 		worldDataWall.yList = list2;
@@ -16412,18 +16566,9 @@ public class ObjectMult : ObjectMultPlayfield
 		for (int i = 0; i < xArray.Length; i++)
 		{
 			list.Add(xArray[i]);
-		}
-		for (int j = 0; j < yArray.Length; j++)
-		{
-			list2.Add(yArray[j]);
-		}
-		for (int k = 0; k < destroyedArray.Length; k++)
-		{
-			list3.Add(destroyedArray[k]);
-		}
-		for (int l = 0; l < floorTypeArray.Length; l++)
-		{
-			list4.Add(floorTypeArray[l]);
+			list2.Add(yArray[i]);
+			list3.Add(destroyedArray[i]);
+			list4.Add(floorTypeArray[i]);
 		}
 		worldDataFloor.xList = list;
 		worldDataFloor.yList = list2;
@@ -16460,18 +16605,9 @@ public class ObjectMult : ObjectMultPlayfield
 		for (int i = 0; i < xArray.Length; i++)
 		{
 			list.Add(xArray[i]);
-		}
-		for (int j = 0; j < yArray.Length; j++)
-		{
-			list2.Add(yArray[j]);
-		}
-		for (int k = 0; k < destroyedArray.Length; k++)
-		{
-			list3.Add(destroyedArray[k]);
-		}
-		for (int l = 0; l < damageTotalArray.Length; l++)
-		{
-			list4.Add(damageTotalArray[l]);
+			list2.Add(yArray[i]);
+			list3.Add(destroyedArray[i]);
+			list4.Add(damageTotalArray[i]);
 		}
 		worldDataObject.xList = list;
 		worldDataObject.yList = list2;
@@ -16509,14 +16645,8 @@ public class ObjectMult : ObjectMultPlayfield
 			for (int i = 0; i < xArray.Length; i++)
 			{
 				list.Add((float)xArray[i]);
-			}
-			for (int j = 0; j < yArray.Length; j++)
-			{
-				list2.Add((float)yArray[j]);
-			}
-			for (int k = 0; k < deadArray.Length; k++)
-			{
-				list3.Add(deadArray[k]);
+				list2.Add((float)yArray[i]);
+				list3.Add(deadArray[i]);
 			}
 			worldDataAgent.xList = list;
 			worldDataAgent.yList = list2;
@@ -16555,14 +16685,8 @@ public class ObjectMult : ObjectMultPlayfield
 			for (int i = 0; i < xArray.Length; i++)
 			{
 				list.Add(xArray[i]);
-			}
-			for (int j = 0; j < yArray.Length; j++)
-			{
-				list2.Add(yArray[j]);
-			}
-			for (int k = 0; k < itemNameArray.Length; k++)
-			{
-				list3.Add(itemNameArray[k]);
+				list2.Add(yArray[i]);
+				list3.Add(itemNameArray[i]);
 			}
 			worldDataItem.xList = list;
 			worldDataItem.yList = list2;
@@ -16601,14 +16725,8 @@ public class ObjectMult : ObjectMultPlayfield
 			for (int i = 0; i < xArray.Length; i++)
 			{
 				list.Add(xArray[i]);
-			}
-			for (int j = 0; j < yArray.Length; j++)
-			{
-				list2.Add(yArray[j]);
-			}
-			for (int k = 0; k < destroyedArray.Length; k++)
-			{
-				list3.Add(destroyedArray[k]);
+				list2.Add(yArray[i]);
+				list3.Add(destroyedArray[i]);
 			}
 			worldDataLight.xList = list;
 			worldDataLight.yList = list2;
@@ -16661,6 +16779,42 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.gc.streamingWorldController.clientLoadedChunkIDs.Remove(chunkID);
 			this.gc.streamingWorldController.clientLoadedChunkPositions.Remove(chunkWorldPos);
+		}
+	}
+
+	public void ModifyStreamingObjectRealBool(ObjectReal myObject, int valueCode)
+	{
+		if (this.gc.serverPlayer)
+		{
+			bool flag = false;
+			if (valueCode == 0)
+			{
+				flag = myObject.functional;
+			}
+			this.CallRpcModifyStreamingObjectRealBool(myObject.streamingChunkObjectID, valueCode, flag);
+		}
+	}
+
+	[ClientRpc]
+	public void RpcModifyStreamingObjectRealBool(int streamingChunkObjectID, int valueCode, bool newVal)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			bool flag = false;
+			ObjectReal objectReal = null;
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				if (this.gc.objectRealList[i].streamingChunkObjectID == streamingChunkObjectID)
+				{
+					flag = true;
+					objectReal = this.gc.objectRealList[i];
+					break;
+				}
+			}
+			if (flag && valueCode == 0)
+			{
+				objectReal.functional = newVal;
+			}
 		}
 	}
 
@@ -19853,7 +20007,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdTeleport called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdTeleport(reader.ReadVector3(), reader.ReadBoolean());
+		((ObjectMult)obj).CmdTeleport(reader.ReadVector3(), reader.ReadVector3(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdTeleportEffects(NetworkBehaviour obj, NetworkReader reader)
@@ -23603,7 +23757,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdExitBox");
 	}
 
-	public void CallCmdTeleport(Vector3 pos, bool bringOthers)
+	public void CallCmdTeleport(Vector3 pos, Vector3 oldPos, bool bringOthers, bool enteringBuilding)
 	{
 		if (!NetworkClient.active)
 		{
@@ -23612,7 +23766,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdTeleport(pos, bringOthers);
+			this.CmdTeleport(pos, oldPos, bringOthers, enteringBuilding);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -23621,7 +23775,9 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdTeleport);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(pos);
+		networkWriter.Write(oldPos);
 		networkWriter.Write(bringOthers);
+		networkWriter.Write(enteringBuilding);
 		base.SendCommandInternal(networkWriter, 0, "CmdTeleport");
 	}
 
@@ -26214,6 +26370,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcExitBox();
 	}
 
+	protected static void InvokeRpcRpcTeleport(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcTeleport called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcTeleport(reader.ReadVector3(), reader.ReadVector3(), reader.ReadBoolean(), reader.ReadBoolean());
+	}
+
 	protected static void InvokeRpcRpcTeleportEffects(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -26682,6 +26848,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcRecreateQuestMarker(reader.ReadNetworkId());
+	}
+
+	protected static void InvokeRpcRpcUpdateQuestObjectStreamingSwap(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcUpdateQuestObjectStreamingSwap called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcUpdateQuestObjectStreamingSwap(reader.ReadNetworkId(), reader.ReadNetworkId());
 	}
 
 	protected static void InvokeRpcRpcUnlock(NetworkBehaviour obj, NetworkReader reader)
@@ -27222,6 +27398,16 @@ public class ObjectMult : ObjectMultPlayfield
 			return;
 		}
 		((ObjectMult)obj).RpcStreamingDestroyedChunk((int)reader.ReadPackedUInt32(), reader.ReadVector2());
+	}
+
+	protected static void InvokeRpcRpcModifyStreamingObjectRealBool(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcModifyStreamingObjectRealBool called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcModifyStreamingObjectRealBool((int)reader.ReadPackedUInt32(), (int)reader.ReadPackedUInt32(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcCantPressGameplayButtons(NetworkBehaviour obj, NetworkReader reader)
@@ -28908,6 +29094,25 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcExitBox");
 	}
 
+	public void CallRpcTeleport(Vector3 pos, Vector3 oldPos, bool bringOthers, bool enteringBuilding)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcTeleport called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcTeleport);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		networkWriter.Write(oldPos);
+		networkWriter.Write(bringOthers);
+		networkWriter.Write(enteringBuilding);
+		this.SendRPCInternal(networkWriter, 0, "RpcTeleport");
+	}
+
 	public void CallRpcTeleportEffects(Vector3 pos)
 	{
 		if (!NetworkServer.active)
@@ -29675,6 +29880,23 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(objectID);
 		this.SendRPCInternal(networkWriter, 0, "RpcRecreateQuestMarker");
+	}
+
+	public void CallRpcUpdateQuestObjectStreamingSwap(NetworkInstanceId questTargetObjectID, NetworkInstanceId objectID)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcUpdateQuestObjectStreamingSwap called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcUpdateQuestObjectStreamingSwap);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(questTargetObjectID);
+		networkWriter.Write(objectID);
+		this.SendRPCInternal(networkWriter, 0, "RpcUpdateQuestObjectStreamingSwap");
 	}
 
 	public void CallRpcUnlock(string unlockName, string unlockType)
@@ -30596,6 +30818,24 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)chunkID);
 		networkWriter.Write(chunkWorldPos);
 		this.SendRPCInternal(networkWriter, 0, "RpcStreamingDestroyedChunk");
+	}
+
+	public void CallRpcModifyStreamingObjectRealBool(int streamingChunkObjectID, int valueCode, bool newVal)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcModifyStreamingObjectRealBool called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcModifyStreamingObjectRealBool);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)streamingChunkObjectID);
+		networkWriter.WritePackedUInt32((uint)valueCode);
+		networkWriter.Write(newVal);
+		this.SendRPCInternal(networkWriter, 0, "RpcModifyStreamingObjectRealBool");
 	}
 
 	public void CallRpcCantPressGameplayButtons(bool cantPress, string myType)
@@ -31755,6 +31995,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcEnterBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcEnterBox));
 		ObjectMult.kRpcRpcExitBox = -169242424;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcExitBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcExitBox));
+		ObjectMult.kRpcRpcTeleport = -188492400;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTeleport, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTeleport));
 		ObjectMult.kRpcRpcTeleportEffects = 2026166610;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTeleportEffects, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTeleportEffects));
 		ObjectMult.kRpcRpcTeleportReturnEffects = -519863806;
@@ -31849,6 +32091,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCreateBigQuestMarker, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCreateBigQuestMarker));
 		ObjectMult.kRpcRpcRecreateQuestMarker = 1214519240;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcRecreateQuestMarker, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcRecreateQuestMarker));
+		ObjectMult.kRpcRpcUpdateQuestObjectStreamingSwap = -104710558;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUpdateQuestObjectStreamingSwap, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUpdateQuestObjectStreamingSwap));
 		ObjectMult.kRpcRpcUnlock = 1413288681;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcUnlock, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcUnlock));
 		ObjectMult.kRpcRpcUnlockEarly = 313622010;
@@ -31957,6 +32201,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingLoadedChunk, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingLoadedChunk));
 		ObjectMult.kRpcRpcStreamingDestroyedChunk = -541720623;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcStreamingDestroyedChunk, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcStreamingDestroyedChunk));
+		ObjectMult.kRpcRpcModifyStreamingObjectRealBool = 138191786;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcModifyStreamingObjectRealBool, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcModifyStreamingObjectRealBool));
 		ObjectMult.kRpcRpcCantPressGameplayButtons = 707117281;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcCantPressGameplayButtons, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcCantPressGameplayButtons));
 		ObjectMult.kRpcRpcClearPlayerData = 757371475;

@@ -885,15 +885,18 @@ public class LaserEmitter : ObjectReal
 
 	public override void DestroyMe()
 	{
-		if (this.originalLaserEmitter != null)
+		if (!this.destroying)
 		{
-			this.originalLaserEmitter.TripLaser(this.lastHitByAgent, false, true);
+			if (this.originalLaserEmitter != null)
+			{
+				this.originalLaserEmitter.TripLaser(this.lastHitByAgent, false, true);
+			}
+			else
+			{
+				this.TripLaser(this.lastHitByAgent, false, true);
+			}
+			base.DestroyMe();
 		}
-		else
-		{
-			this.TripLaser(this.lastHitByAgent, false, true);
-		}
-		base.DestroyMe();
 	}
 
 	public override void DestroyMe3()

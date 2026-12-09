@@ -113,11 +113,14 @@ public class Bed : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer && this.sleeperAgent != null)
+		if (!this.destroying)
 		{
-			this.sleeperAgent.SetDefaultGoal("Guard");
+			if (this.gc.serverPlayer && this.sleeperAgent != null)
+			{
+				this.sleeperAgent.SetDefaultGoal("Guard");
+			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	public override void ObjectUpdate()

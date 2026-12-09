@@ -916,6 +916,7 @@ public class Explosion : PlayfieldObject
 							{
 								this.gc.audioHandler.Play(objectReal, "Hack");
 								door.Disarm();
+								door.OpenDoor(this.agent);
 							}
 						}
 						if (objectReal.electronic && objectReal.functional)
@@ -936,6 +937,7 @@ public class Explosion : PlayfieldObject
 							{
 								this.gc.audioHandler.Play(objectReal, "Hack");
 								door2.Disarm();
+								door2.OpenDoor(this.agent);
 								flag4 = true;
 							}
 						}

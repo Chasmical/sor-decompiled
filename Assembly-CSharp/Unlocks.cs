@@ -1601,7 +1601,6 @@ public class Unlocks : MonoBehaviour
 		int num30 = 3;
 		int num31 = 4;
 		int num32 = 5;
-		int num33 = 10;
 		Unlock unlock21 = new Unlock("Bite", "Ability", false, 0, 0, num15);
 		Unlock unlock22 = this.AddUnlock(unlock21);
 		unlock22.prerequisites.Add("Vampire");
@@ -1619,6 +1618,10 @@ public class Unlocks : MonoBehaviour
 		unlock21 = new Unlock("Charge", "Ability", false, 0, 0, num13);
 		unlock22 = this.AddUnlock(unlock21);
 		unlock22.prerequisites.Add("Athlete");
+		if (this.gc.dcContent)
+		{
+			unlock22.cancellations.Add("RollerSkates");
+		}
 		unlock21 = new Unlock("WaterCannon", "Ability", false, 0, 0, num13);
 		unlock22 = this.AddUnlock(unlock21);
 		unlock22.prerequisites.Add("Firefighter");
@@ -2324,6 +2327,7 @@ public class Unlocks : MonoBehaviour
 			unlock24.prerequisites.Add("Courier");
 			unlock24.cancellations.Add("BigCollider");
 			unlock24.cancellations.Add("FastWhenHealthLow");
+			unlock24.cancellations.Add("Charge");
 			unlock24.categories.Add("Movement");
 			unlock24.cantLose = true;
 			unlock24.cantSwap = true;
@@ -3288,7 +3292,7 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock(unlock25);
 		unlock25 = new Unlock("Shuriken", "Item", true, 0, num7, num29);
 		this.AddUnlock(unlock25);
-		unlock25 = new Unlock("Money", "Item", true, num5, num10, num33);
+		unlock25 = new Unlock("Money", "Item", true, num5, num10, num32);
 		this.AddUnlock(unlock25).onlyInCharacterCreation = true;
 		unlock25 = new Unlock("BaconCheeseburger", "Item", true, 0, num6, num28);
 		Unlock unlock32 = this.AddUnlock(unlock25);
@@ -3458,14 +3462,14 @@ public class Unlocks : MonoBehaviour
 		foreach (Unlock unlock65 in this.gc.sessionDataBig.unlocks)
 		{
 			string unlockType = unlock65.unlockType;
-			uint num34 = <PrivateImplementationDetails>.ComputeStringHash(unlockType);
-			if (num34 <= 1587810493U)
+			uint num33 = <PrivateImplementationDetails>.ComputeStringHash(unlockType);
+			if (num33 <= 1587810493U)
 			{
-				if (num34 <= 336748875U)
+				if (num33 <= 336748875U)
 				{
-					if (num34 != 18927096U)
+					if (num33 != 18927096U)
 					{
-						if (num34 == 336748875U)
+						if (num33 == 336748875U)
 						{
 							if (unlockType == "Trait")
 							{
@@ -3493,11 +3497,11 @@ public class Unlocks : MonoBehaviour
 						Unlock.achievementCount++;
 					}
 				}
-				else if (num34 != 526680070U)
+				else if (num33 != 526680070U)
 				{
-					if (num34 != 1429762865U)
+					if (num33 != 1429762865U)
 					{
-						if (num34 == 1587810493U)
+						if (num33 == 1587810493U)
 						{
 							if (unlockType == "Floor")
 							{
@@ -3542,13 +3546,13 @@ public class Unlocks : MonoBehaviour
 					}
 				}
 			}
-			else if (num34 <= 2813166302U)
+			else if (num33 <= 2813166302U)
 			{
-				if (num34 != 2097585289U)
+				if (num33 != 2097585289U)
 				{
-					if (num34 != 2161010707U)
+					if (num33 != 2161010707U)
 					{
-						if (num34 == 2813166302U)
+						if (num33 == 2813166302U)
 						{
 							if (unlockType == "Challenge")
 							{
@@ -3569,11 +3573,11 @@ public class Unlocks : MonoBehaviour
 					Unlock.extraCount++;
 				}
 			}
-			else if (num34 != 3766013955U)
+			else if (num33 != 3766013955U)
 			{
-				if (num34 != 4121228870U)
+				if (num33 != 4121228870U)
 				{
-					if (num34 == 4287879473U)
+					if (num33 == 4287879473U)
 					{
 						if (unlockType == "Ability")
 						{

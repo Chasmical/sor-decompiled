@@ -1287,7 +1287,7 @@ public class ItemFunctions
 										break;
 									}
 								}
-								agent.slaveOwners.Clear();
+								agent.ClearSlaveOwners();
 								this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
 							}
 							else
@@ -1519,7 +1519,11 @@ public class ItemFunctions
 						{
 							if (invItemName == "FriendPhone")
 							{
-								if (agent.CanHaveMoreFollowers(true))
+								if (this.gc.streamingWorld)
+								{
+									this.gc.streamingWorldController.EnterBuilding(agent);
+								}
+								else if (agent.CanHaveMoreFollowers(true))
 								{
 									item.database.SubtractFromItemCount(item, 1);
 									for (int num45 = 0; num45 < 2; num45++)
@@ -1930,6 +1934,8 @@ public class ItemFunctions
 										{
 											agent16.memoryErasing = true;
 											agent17.memoryErasing = true;
+											agent16.relationships.GetRelationship(agent17).RevertRelationship(true);
+											agent17.relationships.GetRelationship(agent16).RevertRelationship(true);
 											try
 											{
 												agent17.relationships.SetupRelationshipOriginal(agent16);
@@ -2097,7 +2103,7 @@ public class ItemFunctions
 							}
 							flag8 = true;
 						}
-						this.gc.agentList[num55].slaveOwners.Clear();
+						this.gc.agentList[num55].ClearSlaveOwners();
 						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num55]);
 					}
 				}
@@ -2343,7 +2349,7 @@ public class ItemFunctions
 			{
 				agent.mainGUI.HideInventory();
 			}
-			agent.slaveOwners.Clear();
+			agent.ClearSlaveOwners();
 			this.gc.playerAgent.objectMult.ChangeSlaveOwners(agent);
 		}
 		if (agent != null)

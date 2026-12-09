@@ -389,22 +389,25 @@ public class FireballSpitter : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-		if (this.dangerHelper.danger != null)
+		if (!this.destroying)
 		{
-			for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
+			this.gc.audioHandler.Fade(this, "FireSpewerFire");
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			if (this.dangerHelper.danger != null)
 			{
-				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+				for (int i = 0; i < this.dangerHelper.danger.colliderList.Count; i++)
 				{
-					Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
-					agent.SetTempDontMove(false);
-					agent.SetTempRun(false, 0f);
+					if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
+					{
+						Agent agent = this.dangerHelper.danger.colliderList[i].GetComponent<ObjectSprite>().agent;
+						agent.SetTempDontMove(false);
+						agent.SetTempRun(false, 0f);
+					}
 				}
 			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	private void UpdateDanger()

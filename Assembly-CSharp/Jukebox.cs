@@ -318,7 +318,10 @@ public class Jukebox : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.MakeNonFunctional(damagerObject);
-		base.DestroyMe(damagerObject);
+		if (!this.destroying)
+		{
+			this.MakeNonFunctional(damagerObject);
+			base.DestroyMe(damagerObject);
+		}
 	}
 }

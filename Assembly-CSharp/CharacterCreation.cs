@@ -3524,7 +3524,7 @@ public class CharacterCreation : MonoBehaviour
 			this.detailsImageItems.gameObject.SetActive(false);
 			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
-				this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBarLoad.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 			this.detailsTextLoad.text = "";
 			if (myButton.saveCharacterData != null)
@@ -3861,7 +3861,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
-				this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 2f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBarItems.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 2f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 		}
 		else if (myButton.scrollingButtonUnlock.unlockType == "Trait")
@@ -3921,7 +3921,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
-				this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 2f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBarTraits.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 2f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 		}
 		else if (myButton.scrollingButtonUnlock.unlockType == "Ability")
@@ -3982,7 +3982,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
-				this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBarAbilities.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 		}
 		else if (myButton.menuType == "BigQuest")
@@ -4040,7 +4040,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			if (this.agent.controllerType == "Gamepad" && !this.refreshing)
 			{
-				this.scrollBarBigQuests.value = 1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBarBigQuests.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 		}
 		this.curSelectedButtonNum = myButton.scrollingButtonNum;
@@ -4906,7 +4906,7 @@ public class CharacterCreation : MonoBehaviour
 						{
 							if (this.selectedSpace == "Load")
 							{
-								this.scrollBarLoad.value -= this.yOffset / ((this.numButtonsLoad + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarLoad.value = Mathf.Clamp01(this.scrollBarLoad.value - this.yOffset / ((this.numButtonsLoad + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarLoad.value < 0f)
 								{
 									this.scrollBarLoad.value = 0f;
@@ -4914,7 +4914,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "Traits")
 							{
-								this.scrollBarTraits.value -= this.yOffset / ((this.numButtonsTraits + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarTraits.value = Mathf.Clamp01(this.scrollBarTraits.value - this.yOffset / ((this.numButtonsTraits + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarTraits.value < 0f)
 								{
 									this.scrollBarTraits.value = 0f;
@@ -4922,7 +4922,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "Items")
 							{
-								this.scrollBarItems.value -= this.yOffset / ((this.numButtonsItems + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarItems.value = Mathf.Clamp01(this.scrollBarItems.value - this.yOffset / ((this.numButtonsItems + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarItems.value < 0f)
 								{
 									this.scrollBarItems.value = 0f;
@@ -4930,7 +4930,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "Abilities")
 							{
-								this.scrollBarAbilities.value -= this.yOffset / ((this.numButtonsAbilities + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarAbilities.value = Mathf.Clamp01(this.scrollBarAbilities.value - this.yOffset / ((this.numButtonsAbilities + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarAbilities.value < 0f)
 								{
 									this.scrollBarAbilities.value = 0f;
@@ -4938,7 +4938,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "BigQuest")
 							{
-								this.scrollBarBigQuests.value -= this.yOffset / ((this.numButtonsBigQuests + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarBigQuests.value = Mathf.Clamp01(this.scrollBarBigQuests.value - this.yOffset / ((this.numButtonsBigQuests + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarBigQuests.value < 0f)
 								{
 									this.scrollBarBigQuests.value = 0f;
@@ -4949,7 +4949,7 @@ public class CharacterCreation : MonoBehaviour
 						{
 							if (this.selectedSpace == "Load")
 							{
-								this.scrollBarLoad.value += this.yOffset / ((this.numButtonsLoad + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarLoad.value = Mathf.Clamp01(this.scrollBarLoad.value + this.yOffset / ((this.numButtonsLoad + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarLoad.value > 1f)
 								{
 									this.scrollBarLoad.value = 1f;
@@ -4957,7 +4957,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "Traits")
 							{
-								this.scrollBarTraits.value += this.yOffset / ((this.numButtonsTraits + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarTraits.value = Mathf.Clamp01(this.scrollBarTraits.value + this.yOffset / ((this.numButtonsTraits + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarTraits.value > 1f)
 								{
 									this.scrollBarTraits.value = 1f;
@@ -4965,7 +4965,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "Items")
 							{
-								this.scrollBarItems.value += this.yOffset / ((this.numButtonsItems + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarItems.value = Mathf.Clamp01(this.scrollBarItems.value + this.yOffset / ((this.numButtonsItems + 2f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarItems.value > 1f)
 								{
 									this.scrollBarItems.value = 1f;
@@ -4973,7 +4973,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "Abilities")
 							{
-								this.scrollBarAbilities.value += this.yOffset / ((this.numButtonsAbilities + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarAbilities.value = Mathf.Clamp01(this.scrollBarAbilities.value + this.yOffset / ((this.numButtonsAbilities + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarAbilities.value > 1f)
 								{
 									this.scrollBarAbilities.value = 1f;
@@ -4981,7 +4981,7 @@ public class CharacterCreation : MonoBehaviour
 							}
 							else if (this.selectedSpace == "BigQuest")
 							{
-								this.scrollBarBigQuests.value += this.yOffset / ((this.numButtonsBigQuests + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f;
+								this.scrollBarBigQuests.value = Mathf.Clamp01(this.scrollBarBigQuests.value + this.yOffset / ((this.numButtonsBigQuests + 1f - this.numButtonsOnScreen) * this.yOffset) * 2f);
 								if (this.scrollBarBigQuests.value > 1f)
 								{
 									this.scrollBarBigQuests.value = 1f;
@@ -5015,7 +5015,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarLoad.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5027,7 +5027,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarTraits.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5041,7 +5041,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarItems.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5055,7 +5055,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarAbilities.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5069,7 +5069,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarBigQuests.value = 1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarBigQuests.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerBigQuests.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5088,7 +5088,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarLoad.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5100,7 +5100,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarTraits.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5114,7 +5114,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarItems.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5128,7 +5128,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarAbilities.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5142,7 +5142,7 @@ public class CharacterCreation : MonoBehaviour
 								if (this.usingEfficientScroller)
 								{
 									this.refreshing = true;
-									this.scrollBarBigQuests.value = 1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+									this.scrollBarBigQuests.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 									yield return null;
 									this.agent.mainGUI.curSelected = this.scrollerControllerBigQuests.myScroller.GetCellViewAtDataIndex(newButtonNum).GetComponent<Selectable>();
 									this.refreshing = false;
@@ -5218,7 +5218,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarLoad.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5230,7 +5230,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarTraits.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5244,7 +5244,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarItems.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5258,7 +5258,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarAbilities.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5272,7 +5272,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarBigQuests.value = 1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarBigQuests.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerBigQuests.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5291,7 +5291,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarLoad.value = 1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarLoad.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsLoad - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerLoad.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5303,7 +5303,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarTraits.value = 1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarTraits.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsTraits - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerTraits.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5317,7 +5317,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarItems.value = 1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarItems.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsItems - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerItems.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5331,7 +5331,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarAbilities.value = 1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarAbilities.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsAbilities - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerAbilities.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;
@@ -5345,7 +5345,7 @@ public class CharacterCreation : MonoBehaviour
 										if (this.usingEfficientScroller)
 										{
 											this.refreshing = true;
-											this.scrollBarBigQuests.value = 1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBarBigQuests.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtonsBigQuests - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 											yield return null;
 											this.agent.mainGUI.curSelected = this.scrollerControllerBigQuests.myScroller.GetCellViewAtDataIndex(newButtonNum2).GetComponent<Selectable>();
 											this.refreshing = false;

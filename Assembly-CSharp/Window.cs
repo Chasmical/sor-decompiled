@@ -247,6 +247,10 @@ public class Window : ObjectReal
 			this.spr.SetSprite(this.spr.GetSpriteIdByName("WindowNS"));
 			base.startingObjectSprite = "WindowNS";
 		}
+		if (this.broken && this.gc.serverPlayer)
+		{
+			this.SetBrokenSprites();
+		}
 		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterialOffset = 0;
 		this.gc.tileInfo.GetTileData(this.tr.position).wallMaterialOffsetTop = 0;
 		this.wallMaterial = this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial;
@@ -508,6 +512,10 @@ public class Window : ObjectReal
 			this.gc.tileInfo.DestroyWallTileAtPosition(this.tr.position.x, this.tr.position.y, false, null);
 		}
 		this.gc.tileInfo.settingDoorFirstTime = false;
+		if (this.gc.streamingWorld)
+		{
+			this.gc.tileInfo.GetTileData(this.tr.position).wallMaterial = wallMaterialType.None;
+		}
 		yield break;
 	}
 
@@ -549,47 +557,16 @@ public class Window : ObjectReal
 			this.meleeCanPass = true;
 			this.windowMeleeCanPass = true;
 			this.hitWindowOnce = true;
-			base.cantMakeFollowersAttack = true;
 			base.RemoveObjectAgent();
 			base.StartCoroutine(base.JustDamaged());
 			if (base.prisonObject == 0 && this.gc.serverPlayer && this.windowHelper != null && !this.tempNoNoise)
 			{
 				this.gc.spawnerMain.SpawnNoise(this.windowHelper.tr.position, 2f, this.windowHelper, "WindowHelper");
 			}
-			Vector2 zero = Vector2.zero;
-			string text = this.windowHelperDir;
-			if (!(text == "N"))
-			{
-				if (!(text == "S"))
-				{
-					if (!(text == "E"))
-					{
-						if (text == "W")
-						{
-							base.SetObjectSprite("WindowBrokenNS");
-							zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
-						}
-					}
-					else
-					{
-						base.SetObjectSprite("WindowBrokenNS");
-						zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
-					}
-				}
-				else
-				{
-					base.SetObjectSprite("WindowBroken");
-					zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
-				}
-			}
-			else
-			{
-				base.SetObjectSprite("WindowBroken");
-				zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
-			}
+			Vector2 vector = this.SetBrokenSprites();
 			if (this.gc.serverPlayer && !this.tempNoNoise)
 			{
-				this.gc.spawnerMain.SpawnNoise(zero, 1f, null, null);
+				this.gc.spawnerMain.SpawnNoise(vector, 1f, null, null);
 			}
 			if (!this.dontPlayMultAudio)
 			{
@@ -601,6 +578,44 @@ public class Window : ObjectReal
 			this.destroying = true;
 			base.StartCoroutine(this.lowerHitVol());
 		}
+	}
+
+	public Vector2 SetBrokenSprites()
+	{
+		Vector2 zero = Vector2.zero;
+		base.cantMakeFollowersAttack = true;
+		this.meleeCanPass = true;
+		string text = this.windowHelperDir;
+		if (!(text == "N"))
+		{
+			if (!(text == "S"))
+			{
+				if (!(text == "E"))
+				{
+					if (text == "W")
+					{
+						base.SetObjectSprite("WindowBrokenNS");
+						zero = new Vector2(this.tr.position.x + 0.64f, this.tr.position.y);
+					}
+				}
+				else
+				{
+					base.SetObjectSprite("WindowBrokenNS");
+					zero = new Vector2(this.tr.position.x - 0.64f, this.tr.position.y);
+				}
+			}
+			else
+			{
+				base.SetObjectSprite("WindowBroken");
+				zero = new Vector2(this.tr.position.x, this.tr.position.y + 0.64f);
+			}
+		}
+		else
+		{
+			base.SetObjectSprite("WindowBroken");
+			zero = new Vector2(this.tr.position.x, this.tr.position.y - 0.64f);
+		}
+		return zero;
 	}
 
 	public IEnumerator TempNoNoise()
@@ -653,21 +668,24 @@ public class Window : ObjectReal
 
 	public override void DestroyMe()
 	{
-		base.DestroyMe();
-		this.gc.windowList.Remove(this);
-		if (!this.gc.serverPlayer)
+		if (!this.destroying)
 		{
-			this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, true);
-		}
-		if (base.direction == "E" || base.direction == "W")
-		{
-			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-			this.gc.tileInfo.GetTileData(this.tr.position).destroyedWindow = true;
-			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).destroyedWindow = true;
-			this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).destroyedWindow = true;
-			if (this.gc.serverPlayer && this.gc.multiplayerMode)
+			base.DestroyMe();
+			this.gc.windowList.Remove(this);
+			if (!this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
+				this.gc.tileInfo.SetupWindowAtPosition(this.tr.position.x, this.tr.position.y, true);
+			}
+			if (base.direction == "E" || base.direction == "W")
+			{
+				TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+				this.gc.tileInfo.GetTileData(this.tr.position).destroyedWindow = true;
+				this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y + 0.64f)).destroyedWindow = true;
+				this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).destroyedWindow = true;
+				if (this.gc.serverPlayer && this.gc.multiplayerMode)
+				{
+					this.gc.playerAgent.objectMult.CallRpcDestroyWindow(tileData.posX, tileData.posY);
+				}
 			}
 		}
 	}

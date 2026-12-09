@@ -46,13 +46,15 @@ public class GDKFunctions : MonoBehaviour
 
 	public int gettingMuteList;
 
-	public bool gettingMultiplayerPrivilege;
+	public int gettingMultiplayerPrivilege;
 
 	public bool gettingCommunicationsPrivilege;
 
 	public bool checkingForDLC;
 
 	public bool hasMultiplayerPrivilege;
+
+	public bool hasMultiplayerPrivilegeMajorNelson;
 
 	public bool hasCommunicationsPrivilege;
 
@@ -382,14 +384,21 @@ public class GDKFunctions : MonoBehaviour
 		this.xboxSdk.DeleteIndividualSaveData(deleteFileName, deleteFileContainer);
 	}
 
-	public void CheckMultiplayerPrivilege()
+	public void CheckMultiplayerPrivilege(ulong steamID)
 	{
-		this.xboxSdk.CheckMultiplayerPrivilege();
+		if (this.gettingMultiplayerPrivilege == 0)
+		{
+			this.gettingMultiplayerPrivilege = 1;
+			this.xboxSdk.CheckMultiplayerPrivilege(steamID);
+		}
 	}
 
 	public void CheckCommunicationsPrivilege(ulong steamID)
 	{
-		this.xboxSdk.CheckCommunicationsPrivilege(steamID);
+		if (!this.gettingCommunicationsPrivilege)
+		{
+			this.xboxSdk.CheckCommunicationsPrivilege(steamID);
+		}
 	}
 
 	public ulong GetUserID()

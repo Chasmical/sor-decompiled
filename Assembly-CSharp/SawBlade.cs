@@ -784,7 +784,10 @@ public class SawBlade : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
-		this.SimulateRb(false, true);
+		if (!this.destroying)
+		{
+			base.DestroyMe(damagerObject);
+			this.SimulateRb(false, true);
+		}
 	}
 }

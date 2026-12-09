@@ -61,6 +61,8 @@ public class InteractionHelper : MonoBehaviour
 
 	private bool doRefresh;
 
+	private List<GameObject> triggerListRemovals = new List<GameObject>();
+
 	private Vector2 previousFixedPos;
 
 	private void Awake()
@@ -214,6 +216,22 @@ public class InteractionHelper : MonoBehaviour
 									if (objectReal.interactable && !this.agent.mindControlling)
 									{
 										flag = true;
+										try
+										{
+											if (objectReal.objectName == "Counter" || objectReal.objectName == "Bars")
+											{
+												flag = this.canInteractCounter(objectReal);
+												flag3 = flag;
+												if (!flag)
+												{
+													num = 1000f;
+												}
+											}
+										}
+										catch
+										{
+											Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-x ", gameObject, " - ", objectReal }));
+										}
 									}
 								}
 							}
@@ -233,7 +251,7 @@ public class InteractionHelper : MonoBehaviour
 								{
 									agent = gameObject.GetComponent<ObjectSprite>().agent;
 								}
-								if ((agent.isPlayer != 0 || agent.employer == this.agent) && !agent.ghost)
+								if ((agent.isPlayer != 0 || agent.employer == this.agent) && !agent.ghost && (!agent.oma.bodyGuarded || !this.agent.statusEffects.hasTrait("Bodyguard")) && agent.jobCode != jobType.GoHere)
 								{
 									agent.lowInteractionPriority = true;
 								}
@@ -258,7 +276,7 @@ public class InteractionHelper : MonoBehaviour
 						}
 						if (num >= this.highestDistanceObject && !flag3 && !flag2)
 						{
-							goto IL_05EA;
+							goto IL_0689;
 						}
 						bool flag4 = true;
 						try
@@ -339,12 +357,12 @@ public class InteractionHelper : MonoBehaviour
 									flag2 = false;
 								}
 							}
-							goto IL_05EA;
+							goto IL_0689;
 						}
 						catch
 						{
 							Debug.LogError("InteractionHelper Error 4");
-							goto IL_05EA;
+							goto IL_0689;
 						}
 					}
 					if (gameObject.CompareTag("ItemImage"))
@@ -400,7 +418,7 @@ public class InteractionHelper : MonoBehaviour
 						}
 					}
 				}
-				IL_05EA:;
+				IL_0689:;
 			}
 			for (int j = 0; j < this.TriggerList.Count; j++)
 			{
@@ -440,12 +458,12 @@ public class InteractionHelper : MonoBehaviour
 									this.highlightedObject = gameObject2;
 								}
 							}
-							goto IL_0C6A;
+							goto IL_0D09;
 						}
 						catch
 						{
 							Debug.LogError("InteractionHelper Error 6");
-							goto IL_0C6A;
+							goto IL_0D09;
 						}
 					}
 					bool flag7 = true;
@@ -564,12 +582,12 @@ public class InteractionHelper : MonoBehaviour
 								}
 								this.highlightedObject = playfieldObject.go;
 							}
-							goto IL_0C6A;
+							goto IL_0D09;
 						}
 						catch
 						{
 							Debug.LogError(string.Concat(new object[] { "InteractionHelper Error 8-4 ", gameObject2, " - ", playfieldObject }));
-							goto IL_0C6A;
+							goto IL_0D09;
 						}
 					}
 					try
@@ -605,7 +623,7 @@ public class InteractionHelper : MonoBehaviour
 						Debug.LogError("InteractionHelper Error 9");
 					}
 				}
-				IL_0C6A:;
+				IL_0D09:;
 			}
 		}
 	}
@@ -975,6 +993,18 @@ public class InteractionHelper : MonoBehaviour
 			{
 				this.TriggerList.Remove(this.TriggerList[i]);
 			}
+			else if (Vector2.Distance(this.agent.tr.position, this.TriggerList[i].transform.position) > 2f)
+			{
+				this.triggerListRemovals.Add(this.TriggerList[i]);
+			}
+		}
+		for (int j = 0; j < this.triggerListRemovals.Count; j++)
+		{
+			this.TriggerList.Remove(this.triggerListRemovals[j]);
+		}
+		if (this.triggerListRemovals.Count > 0)
+		{
+			this.triggerListRemovals.Clear();
 		}
 		bool flag2 = false;
 		if (!this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal && !this.agent.mainGUI.openedCharacterCreation && !this.agent.mainGUI.openedQuestSheet && (!(this.agent.controllerType != "Keyboard") || this.agent.mainGUI.invInterface.transparentInventory || !this.agent.mainGUI.openedInventory) && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.invInterface.justPressedInteract && !this.agent.mainGUI.invInterface.justClosedMainMenu && this.agent.mainGUI.invInterface.thrownItem == null && !this.agent.mainGUI.showingTarget && !this.justThrewItem && !this.gc.menuGUI.onMenu && this.interactionObject == null && !this.agent.wasInteractingFar && this.agent.mainGUI.interfaceAnimsPlaying == 0 && !this.agent.melee.attackAnimPlaying && (this.TriggerList.Count > 0 || this.agent.mindControlling) && !this.agent.dead && this.gc.playerControl.keyCheck(buttonType.Interact, this.agent))
@@ -983,16 +1013,16 @@ public class InteractionHelper : MonoBehaviour
 			bool flag3 = false;
 			if (this.agent.mindControlling)
 			{
-				for (int j = 0; j < this.gc.agentList.Count; j++)
+				for (int k = 0; k < this.gc.agentList.Count; k++)
 				{
-					Agent agent = this.gc.agentList[j];
+					Agent agent = this.gc.agentList[k];
 					if (agent.oma.mindControlled && agent.mindControlAgent == this.agent && !agent.melee.attackAnimPlaying)
 					{
-						for (int k = 0; k < this.gc.objectRealList.Count; k++)
+						for (int l = 0; l < this.gc.objectRealList.Count; l++)
 						{
-							if (this.gc.objectRealList[k].isDoor && agent.prisoner == 0)
+							if (this.gc.objectRealList[l].isDoor && agent.prisoner == 0)
 							{
-								Door component = this.gc.objectRealList[k].GetComponent<Door>();
+								Door component = this.gc.objectRealList[l].GetComponent<Door>();
 								if (Vector2.Distance(component.tr.position, agent.tr.position) < 0.48f || (!component.open && component.objectCollider.IsTouching(agent.agentCollider)))
 								{
 									flag3 = component.MindControlInteract(this.agent, agent);

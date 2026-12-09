@@ -9,11 +9,11 @@ public class ObjectReal : PlayfieldObject
 {
 	public int objectRealID;
 
-	public int streamingChunkObjectID;
-
 	public int chestID;
 
 	public bool streamingModified;
+
+	public bool streamingChunkLoaded;
 
 	public string prefabName;
 
@@ -93,6 +93,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool OnFloor;
 
+	public bool OnFloorCanCommandWalk;
+
 	public bool noInterest;
 
 	public bool noWreckage;
@@ -158,6 +160,8 @@ public class ObjectReal : PlayfieldObject
 	public bool customShadowLate;
 
 	public bool tookTreasure;
+
+	public bool modifiedChestStreaming;
 
 	public bool spawnedShadow;
 
@@ -557,9 +561,9 @@ public class ObjectReal : PlayfieldObject
 	{
 		base.RevertAllVars();
 		this.objectRealID = 0;
-		this.streamingChunkObjectID = 0;
 		this.chestID = 0;
 		this.streamingModified = false;
+		this.streamingChunkLoaded = false;
 		if (this.direction != "")
 		{
 			this.direction = "";
@@ -666,6 +670,7 @@ public class ObjectReal : PlayfieldObject
 		this.plantable = false;
 		this.destroyableForQuest = false;
 		this.OnFloor = false;
+		this.OnFloorCanCommandWalk = false;
 		this.noInterest = false;
 		this.noWreckage = false;
 		this.noShadow = false;
@@ -699,6 +704,7 @@ public class ObjectReal : PlayfieldObject
 		this.customShadow = false;
 		this.customShadowLate = false;
 		this.tookTreasure = false;
+		this.modifiedChestStreaming = false;
 		this.spawnedShadow = false;
 		this.activeObjectRogueVision = false;
 		this.aimAtObject = false;
@@ -964,7 +970,7 @@ public class ObjectReal : PlayfieldObject
 		this.objectRealRealName2 = null;
 		this.destroyForQuest = null;
 		this.useForQuest = null;
-		if (!this.removeClientVersion)
+		if (!this.removeClientVersion && (!this.gc.streamingWorld || this.gc.serverPlayer || !this.destroyed))
 		{
 			this.gc.spawnerMain.SetLighting(this);
 		}
@@ -1045,6 +1051,18 @@ public class ObjectReal : PlayfieldObject
 			if ((this.gc.loadCompleteEarly || (this.gc.levelType == "HomeBase" && !this.gc.streamingWorldController.settingUpPools)) && this.graphUpdateScene != null && this.graphUpdateScene.enabled)
 			{
 				this.graphUpdateScene.Apply();
+			}
+			if (this.gc.streamingWorld && this.destroyed)
+			{
+				bool flag = true;
+				if (this.gc.streamingWorldController.curWorldChunk != null && this.gc.streamingWorldController.curWorldChunk.spawnedOnce)
+				{
+					flag = false;
+				}
+				if (flag)
+				{
+					this.gc.spawnerMain.SpawnWreckagePileObject(this.tr.position, base.objectName, false);
+				}
 			}
 		}
 		else if (this.gc.streamingWorld && this.destroyed)
@@ -2629,6 +2647,13 @@ public class ObjectReal : PlayfieldObject
 			global::UnityEngine.Object.Destroy(base.gameObject);
 			return;
 		}
+		if (this.gc.streamingWorld)
+		{
+			ObjectRealPool objectRealPool = this.gc.poolsScene.objectRealPoolDic[this.prefabName];
+			this.gc.poolsScene.ResetObjectReal(this, objectRealPool);
+			this.gc.poolsScene.ResetObjectRealStreamingExtras(this, objectRealPool);
+			return;
+		}
 		if (!this.gc.multiplayerMode)
 		{
 			base.gameObject.SetActive(false);
@@ -2815,6 +2840,12 @@ public class ObjectReal : PlayfieldObject
 			this.RemoveMe();
 		}
 		yield break;
+	}
+
+	public override bool StreamingDontDisappear(bool secondPass)
+	{
+		base.StreamingDontDisappear(secondPass);
+		return this.isQuestObject;
 	}
 
 	public IEnumerator SpawnObjectAgentAtStart()
@@ -3330,7 +3361,7 @@ public class ObjectReal : PlayfieldObject
 
 	public virtual void CheckSaveWorldData()
 	{
-		if (this.streamingModified || this.damageTotal != 0f || this.destroyed || this.playerAdded || this.notInOriginalLocation || !base.functional)
+		if (this.streamingModified || this.damageTotal != 0f || this.destroying || this.playerAdded || this.notInOriginalLocation || !base.functional || this.isQuestObject || this.modifiedChestStreaming)
 		{
 			this.gc.saveLoadStreaming.UpdateTileObject(this);
 		}
@@ -3344,6 +3375,15 @@ public class ObjectReal : PlayfieldObject
 		worldData.functionalList[elementPosition] = base.functional;
 		worldData.playerAddedList[elementPosition] = this.playerAdded;
 		worldData.damageTotalList[elementPosition] = (int)this.damageTotal;
+		if (this.objectInvDatabase != null)
+		{
+			for (int i = 0; i < 3; i++)
+			{
+				string invItemName = this.objectInvDatabase.InvItemList[i].invItemName;
+				int invItemCount = this.objectInvDatabase.InvItemList[i].invItemCount;
+				worldData.invItemList[i][elementPosition] = invItemName;
+			}
+		}
 	}
 
 	public virtual void LoadWorldData(WorldDataObject worldData, int elementPosition)
@@ -3354,10 +3394,61 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.destroyed = true;
 			this.destroying = true;
+			bool flag = true;
+			if (this.gc.streamingWorldController.curWorldChunk != null && this.gc.streamingWorldController.curWorldChunk.spawnedOnce)
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.gc.spawnerMain.SpawnWreckagePileObject(this.tr.position, base.objectName, false);
+			}
 		}
 		base.functional = worldData.functionalList[elementPosition];
 		this.playerAdded = worldData.playerAddedList[elementPosition];
 		this.damageTotal = (float)worldData.damageTotalList[elementPosition];
+		this.objectInvDatabase = base.GetComponent<InvDatabase>();
+		if (this.objectInvDatabase != null)
+		{
+			List<string> list = new List<string>();
+			List<int> list2 = new List<int>();
+			for (int i = 0; i < 3; i++)
+			{
+				list.Add(worldData.invItemList[i][elementPosition]);
+				list2.Add(worldData.invItemCountList[i][elementPosition]);
+			}
+			base.StartCoroutine(this.LoadWorldData2(list, list2));
+		}
+	}
+
+	private IEnumerator LoadWorldData2(List<string> itemNameList, List<int> itemCountList)
+	{
+		while (!this.objectInvDatabase.createdInventory)
+		{
+			yield return null;
+		}
+		this.objectInvDatabase.ClearInventory(true);
+		bool flag = false;
+		for (int i = 0; i < 3; i++)
+		{
+			string text = itemNameList[i];
+			int num = itemCountList[i];
+			if (text != "" && text != null)
+			{
+				this.objectInvDatabase.AddItem(text, num);
+				flag = true;
+			}
+		}
+		this.objectInvDatabase.filledChestStreaming = true;
+		if (!flag)
+		{
+			while (this.lightReal == null)
+			{
+				yield return null;
+			}
+			base.MakeChestNonInteractable();
+		}
+		yield break;
 	}
 
 	public void SetLightBrightness()

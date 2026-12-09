@@ -57,7 +57,7 @@ public class GoalWalkToExit : Goal
 			{
 				this.agent.SetFollowing(null);
 				this.agent.SetEmployer(null);
-				this.agent.slaveOwners.Clear();
+				this.agent.ClearSlaveOwners();
 				this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
 				this.agent.inventory.ClearInventory(true);
 				return;

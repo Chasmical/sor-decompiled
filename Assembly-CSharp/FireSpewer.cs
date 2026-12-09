@@ -800,23 +800,26 @@ public class FireSpewer : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		if (this.dangerHelper.danger != null)
+		if (!this.destroying)
 		{
-			List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
-			for (int i = 0; i < colliderList.Count; i++)
+			this.gc.audioHandler.Fade(this, "FireSpewerFire");
+			if (this.dangerHelper.danger != null)
 			{
-				GameObject gameObject = colliderList[i];
-				if (gameObject != null && gameObject.CompareTag("AgentSprite"))
+				List<GameObject> colliderList = this.dangerHelper.danger.colliderList;
+				for (int i = 0; i < colliderList.Count; i++)
 				{
-					Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
-					agent.SetTempDontMove(false);
-					agent.SetTempRun(false, 0f);
+					GameObject gameObject = colliderList[i];
+					if (gameObject != null && gameObject.CompareTag("AgentSprite"))
+					{
+						Agent agent = gameObject.GetComponent<ObjectSprite>().agent;
+						agent.SetTempDontMove(false);
+						agent.SetTempRun(false, 0f);
+					}
 				}
 			}
+			base.DestroyMe(damagerObject);
+			this.SimulateRb(false, true);
 		}
-		base.DestroyMe(damagerObject);
-		this.SimulateRb(false, true);
 	}
 
 	private void UpdateDanger()

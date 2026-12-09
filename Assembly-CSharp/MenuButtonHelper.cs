@@ -55,6 +55,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 
 	public string myLobbyID;
 
+	public ulong myHostID;
+
 	public string myMatchIpAddress;
 
 	public string myMatchPort;
@@ -257,7 +259,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IEventSyste
 		}
 		if (!this.gc.sessionDataBig.usingSteam || this.gc.usingUNetMatchmaking)
 		{
-			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent, this.myLobbyID);
+			this.gc.menuGUI.PressedJoinMatchUnet(this.myMatch, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text, this.myCustomContent, this.myLobbyID, this.myHostID);
 			return;
 		}
 		if (this.gc.usingGalaxy)

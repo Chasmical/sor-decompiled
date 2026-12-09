@@ -103,6 +103,8 @@ public class InvDatabase : MonoBehaviour
 
 	public bool justEquippedSlaveHelmet;
 
+	public bool filledChestStreaming;
+
 	private Coroutine rechargeItemInverseCoroutine;
 
 	public bool cycledWeapon;
@@ -154,6 +156,7 @@ public class InvDatabase : MonoBehaviour
 		this.dontPlayPickupSound2 = false;
 		this.updatingWeaponList = false;
 		this.justEquippedSlaveHelmet = false;
+		this.filledChestStreaming = false;
 	}
 
 	private void Awake()
@@ -669,6 +672,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void FillAgent()
 	{
+		if (this.filledChestStreaming)
+		{
+			return;
+		}
 		if (this.gc.levelType == "HomeBase")
 		{
 			return;
@@ -897,6 +904,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void FillChest(bool afterQuestAssigned)
 	{
+		if (this.filledChestStreaming)
+		{
+			return;
+		}
 		ObjectReal component = base.GetComponent<ObjectReal>();
 		if (this.gc.streamingWorld)
 		{
@@ -2073,12 +2084,12 @@ public class InvDatabase : MonoBehaviour
 			{
 				this.defaultArmorHead = invItem;
 			}
-			else if (!this.gc.loadComplete || base.GetComponent<Agent>().name == "DummyAgent" || (this.gc.fourPlayerMode && this.agent.justSpawnedFourPlayer))
+			else if (!this.gc.loadComplete || (this.gc.streamingWorld && !this.agent.streamingChunkLoaded) || base.GetComponent<Agent>().name == "DummyAgent" || (this.gc.fourPlayerMode && this.agent.justSpawnedFourPlayer))
 			{
 				invItem = this.AddItem(itemName, 1);
 				invItem.invItemCount = invItem.initCount;
 			}
-			if (!this.gc.loadComplete)
+			if (!this.gc.loadComplete || (this.gc.streamingWorld && !this.agent.streamingChunkLoaded))
 			{
 				this.EquipArmorHead(invItem);
 			}
@@ -2095,7 +2106,21 @@ public class InvDatabase : MonoBehaviour
 
 	private IEnumerator NotAddingHeadPiece()
 	{
-		if (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
+		{
+			if (!this.agent.streamingChunkLoaded)
+			{
+				while (!this.agent.streamingChunkLoaded)
+				{
+					yield return null;
+				}
+			}
+			else
+			{
+				yield return new WaitForSeconds(5f);
+			}
+		}
+		else if (!this.gc.loadComplete)
 		{
 			while (!this.gc.loadComplete)
 			{
@@ -2152,12 +2177,12 @@ public class InvDatabase : MonoBehaviour
 		invItem.SetupDetails(false);
 		if (this.gc.percentChance(invItem.chanceToWear) || this.agent.isPlayer != 0)
 		{
-			if (!this.gc.loadComplete || base.GetComponent<Agent>().name == "DummyAgent" || (this.gc.fourPlayerMode && this.agent.justSpawnedFourPlayer))
+			if (!this.gc.loadComplete || (this.gc.streamingWorld && !this.agent.streamingChunkLoaded) || base.GetComponent<Agent>().name == "DummyAgent" || (this.gc.fourPlayerMode && this.agent.justSpawnedFourPlayer))
 			{
 				invItem = this.AddItem(itemName, 1);
 				invItem.invItemCount = invItem.initCount;
 			}
-			if (!this.gc.loadComplete)
+			if (!this.gc.loadComplete || (this.gc.streamingWorld && !this.agent.streamingChunkLoaded))
 			{
 				this.EquipArmor(invItem);
 			}
@@ -2168,7 +2193,21 @@ public class InvDatabase : MonoBehaviour
 
 	private IEnumerator NotAddingArmor()
 	{
-		if (!this.gc.loadComplete)
+		if (this.gc.streamingWorld)
+		{
+			if (!this.agent.streamingChunkLoaded)
+			{
+				while (!this.agent.streamingChunkLoaded)
+				{
+					yield return null;
+				}
+			}
+			else
+			{
+				yield return new WaitForSeconds(5f);
+			}
+		}
+		else if (!this.gc.loadComplete)
 		{
 			while (!this.gc.loadComplete)
 			{
@@ -3121,6 +3160,13 @@ public class InvDatabase : MonoBehaviour
 		while (!this.gc.loadCompleteEarly)
 		{
 			yield return null;
+		}
+		if (this.gc.streamingWorld)
+		{
+			while (!this.agent.streamingChunkLoaded)
+			{
+				yield return null;
+			}
 		}
 		myItem.tr.position = this.agent.tr.position;
 		yield break;
@@ -4137,6 +4183,18 @@ public class InvDatabase : MonoBehaviour
 			}
 		}
 		this.MoneyCheck();
+		if (this.gc.streamingWorld)
+		{
+			if (this.objectReal != null)
+			{
+				this.objectReal.modifiedChestStreaming = true;
+				return;
+			}
+			if (this.agent != null)
+			{
+				this.agent.modifiedChestStreaming = true;
+			}
+		}
 	}
 
 	public void DestroyItem(InvItem item)
@@ -4269,6 +4327,18 @@ public class InvDatabase : MonoBehaviour
 			this.agent.objectMult.DestroyInvItem(item);
 		}
 		this.failsafeItemList.Remove(item);
+		if (this.gc.streamingWorld)
+		{
+			if (this.objectReal != null)
+			{
+				this.objectReal.modifiedChestStreaming = true;
+				return;
+			}
+			if (this.agent != null)
+			{
+				this.agent.modifiedChestStreaming = true;
+			}
+		}
 	}
 
 	public void DestroyAllItems()
@@ -4279,6 +4349,18 @@ public class InvDatabase : MonoBehaviour
 			this.UpdateWeaponList();
 		}
 		this.failsafeItemList.Clear();
+		if (this.gc.streamingWorld)
+		{
+			if (this.objectReal != null)
+			{
+				this.objectReal.modifiedChestStreaming = true;
+				return;
+			}
+			if (this.agent != null)
+			{
+				this.agent.modifiedChestStreaming = true;
+			}
+		}
 	}
 
 	public void ReplaceItem(InvItem item, int slotNum)
@@ -5125,7 +5207,7 @@ public class InvDatabase : MonoBehaviour
 
 	public IEnumerator ChooseAfterPickup(InvItem newItem)
 	{
-		if (this.agent != null && (this.gc.sessionDataBig.autoEquipWeapons || this.agent.isPlayer == 0))
+		if (this.agent != null && (this.gc.sessionDataBig.autoEquipWeapons || this.agent.isPlayer == 0 || newItem.isArmor || newItem.isArmorHead))
 		{
 			if (newItem.goesInToolbar && ((this.agent.isPlayer > 0 && this.agent.localPlayer) || this.agent.name == "DummyAgent"))
 			{

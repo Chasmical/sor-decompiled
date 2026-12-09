@@ -396,13 +396,29 @@ public class SteamGog : MonoBehaviour
 		{
 			if (this.gc.usingGDK)
 			{
-				return this.gc.gdkFunctions.GetUserID();
+				try
+				{
+					return this.gc.gdkFunctions.GetUserID();
+				}
+				catch
+				{
+					Debug.LogError("Failed to GetID 2");
+					goto IL_00A8;
+				}
 			}
 			if (this.gc.sessionDataBig.usingSteam)
 			{
-				return SteamUser.GetSteamID().m_SteamID;
+				try
+				{
+					return SteamUser.GetSteamID().m_SteamID;
+				}
+				catch
+				{
+					Debug.LogError("Failed to GetID 3");
+				}
 			}
 		}
+		IL_00A8:
 		return 0UL;
 	}
 

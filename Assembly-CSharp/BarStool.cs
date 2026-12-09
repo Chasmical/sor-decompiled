@@ -70,18 +70,21 @@ public class BarStool : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer && this.sitterAgent != null)
+		if (!this.destroying)
 		{
-			if (this.sitterAgent.sitAndListenToJoke)
+			if (this.gc.serverPlayer && this.sitterAgent != null)
 			{
-				this.sitterAgent.sitAndListenToJoke = false;
+				if (this.sitterAgent.sitAndListenToJoke)
+				{
+					this.sitterAgent.sitAndListenToJoke = false;
+				}
+				else
+				{
+					this.sitterAgent.SetDefaultGoal("Guard");
+				}
 			}
-			else
-			{
-				this.sitterAgent.SetDefaultGoal("Guard");
-			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	public override void ObjectUpdate()

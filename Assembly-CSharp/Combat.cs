@@ -524,29 +524,14 @@ public class Combat : MonoBehaviour
 						this.usingSpecialAbilityWeapon = true;
 					}
 				}
-				else if (opponent.hasObjectAgentFire)
-				{
-					InvItem invItem3 = this.agent.inventory.FindItem("FireExtinguisher");
-					if (invItem3 != null)
-					{
-						this.agent.inventory.EquipWeapon(invItem3);
-						invItem = this.agent.inventory.equippedWeapon;
-						this.usingSpecialAbilityWeapon = false;
-					}
-					else if (this.agent.firefighter)
-					{
-						invItem = this.agent.inventory.equippedSpecialAbility;
-						this.usingSpecialAbilityWeapon = true;
-					}
-				}
 				else if (opponent.assignedObjectReal != null)
 				{
 					if (opponent.assignedObjectReal.ora.onFire)
 					{
-						InvItem invItem4 = this.agent.inventory.FindItem("FireExtinguisher");
-						if (invItem4 != null)
+						InvItem invItem3 = this.agent.inventory.FindItem("FireExtinguisher");
+						if (invItem3 != null)
 						{
-							this.agent.inventory.EquipWeapon(invItem4);
+							this.agent.inventory.EquipWeapon(invItem3);
 							invItem = this.agent.inventory.equippedWeapon;
 							this.usingSpecialAbilityWeapon = false;
 							flag2 = true;
@@ -863,6 +848,17 @@ public class Combat : MonoBehaviour
 				{
 					this.forwardBackChoice = 1;
 				}
+				if (opponent.objectAgent)
+				{
+					if (num < this.distOffset)
+					{
+						this.forwardBackChoice = 0;
+					}
+					else
+					{
+						this.forwardBackChoice = 1;
+					}
+				}
 				if (this.forwardBackChoice == 0)
 				{
 					this.advanceRetreat = 0;
@@ -942,9 +938,12 @@ public class Combat : MonoBehaviour
 					{
 						if (this.meleeJustHitCloseCooldown <= 0f)
 						{
-							if (opponent.objectAgent && this.agent.assignedAgent != null && this.agent.assignedAgent.assignedObjectReal != null && this.agent.assignedAgent.assignedObjectReal.dangerousAttackable)
+							if (opponent.objectAgent && this.agent.assignedAgent != null && this.agent.assignedAgent.assignedObjectReal != null)
 							{
-								this.agent.SetTraversable("AttackingDangerousObject");
+								if (this.agent.assignedAgent.assignedObjectReal.dangerousAttackable)
+								{
+									this.agent.SetTraversable("AttackingDangerousObject");
+								}
 								if (this.agent.modMeleeSkill == 0)
 								{
 									flag = this.gc.percentChance(40);
@@ -1179,6 +1178,10 @@ public class Combat : MonoBehaviour
 					{
 						this.forwardBackChoice = this.gc.Choose<int>(2, 2, new int[] { 2, 1 });
 					}
+					if (opponent.objectAgent)
+					{
+						this.forwardBackChoice = 0;
+					}
 				}
 				else if (num < this.distOffset * (float)num12)
 				{
@@ -1193,6 +1196,10 @@ public class Combat : MonoBehaviour
 					else
 					{
 						this.forwardBackChoice = 2;
+					}
+					if (opponent.objectAgent)
+					{
+						this.forwardBackChoice = 0;
 					}
 				}
 				if (this.forwardBackChoice == 0)

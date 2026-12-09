@@ -43,16 +43,18 @@ public class MultFailSafes : MonoBehaviour
 					{
 						try
 						{
-							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, this.gc.steamGog.GetID());
+							myAgent.steamID = this.gc.steamGog.GetID();
+							myAgent.gdkPlayer = this.gc.usingGDK;
+							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, myAgent.steamID, this.gc.usingGDK);
 							continue;
 						}
 						catch
 						{
-							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
+							myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL, this.gc.usingGDK);
 							continue;
 						}
 					}
-					myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL);
+					myAgent.objectMultAgent.CallCmdTellServerMyIdentity(myAgent.playerUniqueID, myAgent.playerUniqueNum, this.gc.xID, 0UL, false);
 				}
 			}
 		}

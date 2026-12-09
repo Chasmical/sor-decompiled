@@ -452,11 +452,11 @@ public class InvItem : IComparable<InvItem>
 									{
 										if (num != 23461952U)
 										{
-											goto IL_8BA0;
+											goto IL_8BB6;
 										}
 										if (!(text == "Fud"))
 										{
-											goto IL_8BA0;
+											goto IL_8BB6;
 										}
 										this.LoadItemSprite("Fud");
 										this.itemType = "Food";
@@ -467,13 +467,13 @@ public class InvItem : IComparable<InvItem>
 										this.throwDamage = 0;
 										this.healthChange = 5;
 										this.shadowOffset = -1;
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									else
 									{
 										if (!(text == "MeleeDurabilityDoubler"))
 										{
-											goto IL_8BA0;
+											goto IL_8BB6;
 										}
 										this.LoadItemSprite("MeleeDurabilityDoubler");
 										this.itemType = "Combine";
@@ -487,14 +487,14 @@ public class InvItem : IComparable<InvItem>
 										this.stackable = true;
 										this.throwDamage = 0;
 										this.shadowOffset = 0;
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 								}
 								else
 								{
 									if (!(text == "SkeletonKey"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("SkeletonKey");
 									this.itemType = "Tool";
@@ -507,7 +507,7 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.shadowOffset = 1;
 									this.notInLoadoutMachine = true;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else if (num <= 39253367U)
@@ -516,11 +516,11 @@ public class InvItem : IComparable<InvItem>
 								{
 									if (num != 39253367U)
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									if (!(text == "Blindenizer"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("Blindenizer");
 									this.itemType = "Tool";
@@ -535,13 +535,13 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.shadowOffset = 0;
 									this.goesInToolbar = true;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								else
 								{
 									if (!(text == "DrinkMixer"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("DrinkMixer");
 									this.itemType = "Combine";
@@ -555,18 +555,20 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.shadowOffset = 0;
 									this.notInLoadoutMachine = true;
-									goto IL_8BA0;
+									this.cantDropSpecificCharacter = "Bartender";
+									this.characterExclusiveSpecificCharacter = "Bartender";
+									goto IL_8BB6;
 								}
 							}
 							else if (num != 60431836U)
 							{
 								if (num != 65411720U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "BraceletStrength"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("BraceletStrength");
 								this.itemType = "Wearable";
@@ -583,15 +585,15 @@ public class InvItem : IComparable<InvItem>
 								if (!this.contents.Contains("StrengthSmall"))
 								{
 									this.contents.Add("StrengthSmall");
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "SafeCrackingTool"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("SafeCrackingTool");
 								this.itemType = "Tool";
@@ -605,7 +607,7 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 3;
 								this.notInLoadoutMachine = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num <= 93289241U)
@@ -616,11 +618,11 @@ public class InvItem : IComparable<InvItem>
 								{
 									if (num != 93289241U)
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									if (!(text == "Necronomicon"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("Necronomicon");
 									this.itemType = "Tool";
@@ -633,13 +635,13 @@ public class InvItem : IComparable<InvItem>
 									this.stackable = true;
 									this.shadowOffset = 0;
 									this.goesInToolbar = true;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								else
 								{
 									if (!(text == "Sunglasses"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("Sunglasses");
 									this.itemType = "Wearable";
@@ -647,14 +649,14 @@ public class InvItem : IComparable<InvItem>
 									this.permanentHeadPiece = true;
 									this.behindHair = true;
 									this.cantShowHair = false;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else
 							{
 								if (!(text == "AmmoProcessor"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("AmmoProcessor");
 								this.itemType = "Combine";
@@ -670,7 +672,7 @@ public class InvItem : IComparable<InvItem>
 								this.stackable = true;
 								this.initCount = 20;
 								this.rewardCount = 20;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num <= 119705372U)
@@ -679,11 +681,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 119705372U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "ExplosiveStimulator"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("ExplosiveStimulator");
 								this.itemType = "Tool";
@@ -697,13 +699,13 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 0;
 								this.goesInToolbar = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "BearTrap"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("BearTrap");
 								this.itemType = "WeaponThrown";
@@ -724,29 +726,29 @@ public class InvItem : IComparable<InvItem>
 								this.dontAutomaticallySelect = true;
 								this.thiefCantSteal = true;
 								this.shadowOffset = 2;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num != 141218842U)
 						{
 							if (num != 143905976U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Wreckage"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Wreckage1");
 							this.itemType = "NonItem";
 							this.throwDamage = 0;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "BFG"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("BFG");
 							this.itemType = "WeaponProjectile";
@@ -764,7 +766,7 @@ public class InvItem : IComparable<InvItem>
 							this.thiefCantSteal = true;
 							this.shadowOffset = 2;
 							this.gunKnockback = 30;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 230871147U)
@@ -777,11 +779,11 @@ public class InvItem : IComparable<InvItem>
 								{
 									if (num != 160423167U)
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									if (!(text == "FirstAidKit"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("FirstAidKit");
 									this.itemType = "Consumable";
@@ -793,13 +795,13 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.healthChange = 40;
 									this.shadowOffset = 0;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								else
 								{
 									if (!(text == "Beer"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("Beer");
 									this.itemType = "Food";
@@ -812,14 +814,14 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.healthChange = 10;
 									this.shadowOffset = 2;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else
 							{
 								if (!(text == "BulletproofVest"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("BulletproofVest");
 								this.itemType = "Wearable";
@@ -836,9 +838,9 @@ public class InvItem : IComparable<InvItem>
 								if (!this.contents.Contains("ResistBullets"))
 								{
 									this.contents.Add("ResistBullets");
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num <= 222467740U)
@@ -847,11 +849,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 222467740U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "MonkeyBarrel"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("MonkeyBarrel");
 								this.itemType = "Tool";
@@ -864,13 +866,13 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = -1;
 								this.goesInToolbar = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "ChloroformHankie"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("ChloroformHankie");
 								this.itemType = "WeaponMelee";
@@ -889,18 +891,18 @@ public class InvItem : IComparable<InvItem>
 								this.lowCountThreshold = 100;
 								this.initCount = 0;
 								this.stackable = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num != 225907190U)
 						{
 							if (num != 230871147U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "FoodProcessor"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("FoodProcessor");
 							this.itemType = "Combine";
@@ -914,13 +916,13 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.initCount = 20;
 							this.rewardCount = 20;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Syringe"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.itemType = "Consumable";
 							this.Categories.Add("Drugs");
@@ -955,7 +957,7 @@ public class InvItem : IComparable<InvItem>
 											this.LoadItemSprite("Syringe" + syringeReference.myColor);
 										}
 									}
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							using (List<SyringeReference>.Enumerator enumerator = this.gc.syringeReferences.GetEnumerator())
@@ -968,7 +970,7 @@ public class InvItem : IComparable<InvItem>
 										this.LoadItemSprite("Syringe" + syringeReference2.myColor);
 									}
 								}
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							goto IL_3256;
 						}
@@ -981,11 +983,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 264454281U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Sledgehammer"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Sledgehammer");
 								this.itemType = "WeaponMelee";
@@ -1001,13 +1003,13 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 0;
 								this.hitSoundType = "Normal";
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "KillProfiter"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("KillProfiter");
 								this.itemType = "Tool";
@@ -1022,18 +1024,18 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 0;
 								this.notInLoadoutMachine = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num != 289441015U)
 						{
 							if (num != 316350917U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Haterator"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Haterator");
 							this.itemType = "Tool";
@@ -1049,13 +1051,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "BombTrigger"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("BombTrigger");
 							this.itemType = "Tool";
@@ -1073,7 +1075,7 @@ public class InvItem : IComparable<InvItem>
 							this.cantStoreInATMMachine = true;
 							this.notInLoadoutMachine = true;
 							this.cantBeCloned = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 363923116U)
@@ -1082,11 +1084,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 363923116U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "ArmorDurabilityDoubler"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("ArmorDurabilityDoubler");
 							this.itemType = "Combine";
@@ -1099,13 +1101,13 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Note"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Note");
 							this.itemType = "Readable";
@@ -1114,18 +1116,18 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = false;
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 375072429U)
 					{
 						if (num != 383921422U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "FreezeRay"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("FreezeRay");
 						this.itemType = "WeaponProjectile";
@@ -1145,13 +1147,13 @@ public class InvItem : IComparable<InvItem>
 						this.gunKnockback = 15;
 						this.thiefCantSteal = true;
 						this.doesNoDamage = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "WaterCannon"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("WaterCannon");
 						this.itemType = "WeaponProjectile";
@@ -1176,7 +1178,7 @@ public class InvItem : IComparable<InvItem>
 						this.gunKnockback = 5;
 						this.doesNoDamage = true;
 						this.specialMeleeTexture = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 587132852U)
@@ -1191,20 +1193,20 @@ public class InvItem : IComparable<InvItem>
 								{
 									if (num != 411749147U)
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									if (!(text == "TwitchMystery"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("TwitchMystery");
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								else
 								{
 									if (!(text == "BananaPeel"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("BananaPeel");
 									this.itemType = "WeaponThrown";
@@ -1224,19 +1226,19 @@ public class InvItem : IComparable<InvItem>
 									this.noSoundOnAgentHit = true;
 									this.dontAutomaticallySelect = true;
 									this.shadowOffset = 1;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else
 							{
 								if (!(text == "HardDrive"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("HardDrive");
 								this.questItem = true;
 								this.shadowOffset = 1;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num <= 436851568U)
@@ -1245,11 +1247,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 436851568U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "SoldierHelmet"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("SoldierHelmet");
 								this.itemType = "Wearable";
@@ -1268,15 +1270,15 @@ public class InvItem : IComparable<InvItem>
 								if (!this.contents.Contains("ResistDamageSmall"))
 								{
 									this.contents.Add("ResistDamageSmall");
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "Nugget"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Nugget");
 								this.itemType = "Nugget";
@@ -1289,18 +1291,18 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.cantBeCloned = true;
 								this.shadowOffset = 4;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num != 459617651U)
 						{
 							if (num != 470250717U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "GrenadeEMP"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("GrenadeEMP");
 							this.itemType = "WeaponThrown";
@@ -1319,16 +1321,16 @@ public class InvItem : IComparable<InvItem>
 							this.throwDistance = 6;
 							this.dontAutomaticallySelect = true;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "TutorialAbility"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("TutorialAbility");
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 498879471U)
@@ -1339,20 +1341,20 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 498879471U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Bite"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Bite");
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "ElectroPill"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("ElectroPill");
 								this.itemType = "Consumable";
@@ -1367,14 +1369,14 @@ public class InvItem : IComparable<InvItem>
 								this.shadowOffset = 4;
 								this.statusEffect = "ElectroTouch";
 								this.goesInToolbar = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "AmmoCapacityMod"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("AmmoCapacityMod");
 							this.itemType = "Combine";
@@ -1386,7 +1388,7 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.shadowOffset = -1;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 557795617U)
@@ -1395,11 +1397,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 557795617U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "RocketLauncher"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("RocketLauncher");
 							this.itemType = "WeaponProjectile";
@@ -1424,30 +1426,30 @@ public class InvItem : IComparable<InvItem>
 							this.thiefCantSteal = true;
 							this.shadowOffset = 3;
 							this.gunKnockback = 60;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "MindControl"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("MindControl");
 							this.lowCountThreshold = 100;
 							this.initCount = 0;
 							this.stackable = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 574889604U)
 					{
 						if (num != 587132852U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "MoodRing"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("MoodRing");
 						this.itemType = "Wearable";
@@ -1460,13 +1462,13 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 4;
 						this.initCount = 1;
 						this.noCountText = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "MayorHat"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("MayorHat");
 						this.itemType = "Wearable";
@@ -1482,7 +1484,7 @@ public class InvItem : IComparable<InvItem>
 						this.questItem = true;
 						this.questItemCanBuy = true;
 						this.noCountText = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 776091476U)
@@ -1495,23 +1497,23 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 687721318U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Joke"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Joke");
 								this.lowCountThreshold = 100;
 								this.initCount = 0;
 								this.stackable = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "WarpZoner"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("WarpZoner");
 								this.itemType = "Tool";
@@ -1526,14 +1528,14 @@ public class InvItem : IComparable<InvItem>
 								this.cantBeCloned = true;
 								this.shadowOffset = 2;
 								this.goesInToolbar = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "Shotgun"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Shotgun");
 							this.itemType = "WeaponProjectile";
@@ -1548,7 +1550,7 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 3;
 							this.gunKnockback = 60;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 731742070U)
@@ -1557,11 +1559,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 731742070U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Pistol"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Pistol");
 							this.itemType = "WeaponProjectile";
@@ -1575,29 +1577,29 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "IncriminatingPhoto"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("IncriminatingPhoto");
 							this.questItem = true;
 							this.shadowOffset = 1;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 735694647U)
 					{
 						if (num != 776091476U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "TimeBomb"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("TimeBomb");
 						this.itemType = "Tool";
@@ -1611,13 +1613,13 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 2;
 						this.incendiaryDamage = true;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Fist"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Fist");
 						this.itemType = "WeaponMelee";
@@ -1631,7 +1633,7 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.hitSoundType = "Normal";
 						this.noCountText = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 826438737U)
@@ -1642,11 +1644,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 792042037U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Whiskey"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Whiskey");
 							this.itemType = "Food";
@@ -1660,13 +1662,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.healthChange = 15;
 							this.shadowOffset = 3;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "CodPiece"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("CodPiece");
 							this.itemType = "Wearable";
@@ -1683,20 +1685,20 @@ public class InvItem : IComparable<InvItem>
 							if (!this.contents.Contains("ResistDamageSmall"))
 							{
 								this.contents.Add("ResistDamageSmall");
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 825575139U)
 					{
 						if (num != 826438737U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "StickyMine"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "WeaponThrown";
@@ -1712,13 +1714,13 @@ public class InvItem : IComparable<InvItem>
 						this.dontAutomaticallySelect = true;
 						this.throwDamage = 0;
 						this.throwDistance = 4;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "HearingBlocker"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("HearingBlocker");
 						this.itemType = "Tool";
@@ -1733,7 +1735,7 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 835154271U)
@@ -1742,11 +1744,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 835154271U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "QuickEscapeTeleporter"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("QuickEscapeTeleporter");
 						this.itemType = "Tool";
@@ -1761,13 +1763,13 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = true;
 						this.throwDamage = 0;
 						this.shadowOffset = 2;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "AugmentationCanister"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("AugmentationCanister");
 						this.itemType = "Tool";
@@ -1779,29 +1781,29 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = true;
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 849300266U)
 				{
 					if (num != 895910569U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "CourierPackageBroken"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("CourierPackageBroken");
 					this.questItem = true;
 					this.shadowOffset = 0;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "GasMask"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("GasMask");
 					this.itemType = "Wearable";
@@ -1826,7 +1828,7 @@ public class InvItem : IComparable<InvItem>
 						this.contents.Add("ResistDamageSmall");
 					}
 					this.armorDepletionType = "Everything";
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 1440042383U)
@@ -1843,11 +1845,11 @@ public class InvItem : IComparable<InvItem>
 								{
 									if (num != 913360285U)
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									if (!(text == "Grenade"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("Grenade");
 									this.itemType = "WeaponThrown";
@@ -1864,13 +1866,13 @@ public class InvItem : IComparable<InvItem>
 									this.throwDistance = 6;
 									this.dontAutomaticallySelect = true;
 									this.shadowOffset = 2;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								else
 								{
 									if (!(text == "PropertyDeed"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("PropertyDeed");
 									this.itemType = "Tool";
@@ -1882,17 +1884,17 @@ public class InvItem : IComparable<InvItem>
 									this.cantBeCloned = true;
 									this.shadowOffset = 0;
 									this.destroyAtLevelEnd = true;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else
 							{
 								if (!(text == "Enslave"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Enslave");
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num <= 950799972U)
@@ -1901,11 +1903,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 950799972U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Taser"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Taser");
 								this.itemType = "WeaponProjectile";
@@ -1929,13 +1931,13 @@ public class InvItem : IComparable<InvItem>
 								this.characterExclusiveSpecificCharacter = "Slavemaster";
 								this.notInLoadoutMachine = true;
 								this.doesNoDamage = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "RocketLauncherInf"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("RocketLauncher");
 								this.itemType = "WeaponProjectile";
@@ -1952,18 +1954,18 @@ public class InvItem : IComparable<InvItem>
 								this.thiefCantSteal = true;
 								this.shadowOffset = 3;
 								this.doSpill = false;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num != 967257098U)
 						{
 							if (num != 971298057U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "HardHat"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("HardHat");
 							this.itemType = "Wearable";
@@ -1983,15 +1985,15 @@ public class InvItem : IComparable<InvItem>
 							if (!this.contents.Contains("ResistDamageSmall"))
 							{
 								this.contents.Add("ResistDamageSmall");
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Saw"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("NoImage");
 							this.itemType = "Tool";
@@ -2000,7 +2002,7 @@ public class InvItem : IComparable<InvItem>
 							this.itemValue = 40;
 							this.stackable = false;
 							this.throwDamage = 0;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 1019508931U)
@@ -2011,11 +2013,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 1019508931U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Cocktail"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Cocktail");
 								this.itemType = "Consumable";
@@ -2031,25 +2033,25 @@ public class InvItem : IComparable<InvItem>
 								this.goesInToolbar = true;
 								if (notNew)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								try
 								{
 									this.contents.Add(this.rnd.RandomSelect("CocktailContents", "StatusEffects"));
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								catch
 								{
 									string text3 = this.gc.Choose<string>("RegenerateHealth", "Fast", new string[] { "Strength", "Invincible", "Invisible", "Giant", "Resurrection", "AlwaysCrit", "Accurate" });
 									this.contents.Add(text3);
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else
 							{
 								if (!(text == "Crowbar"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Crowbar");
 								this.itemType = "WeaponMelee";
@@ -2068,14 +2070,14 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 2;
 								this.hitSoundType = "Normal";
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "Duster"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Duster");
 							this.itemType = "WeaponMelee";
@@ -2090,7 +2092,7 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.hitSoundType = "Normal";
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 1041406606U)
@@ -2099,11 +2101,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 1041406606U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "KillProfiterAmmo"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("KillProfiterAmmo");
 							this.itemType = "Tool";
@@ -2118,13 +2120,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.notInLoadoutMachine = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "MagicLamp"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("MagicLamp");
 							this.itemType = "Tool";
@@ -2136,18 +2138,18 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 1;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 1066316929U)
 					{
 						if (num != 1073878550U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "OilContainer"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("OilContainer");
 						this.itemType = "WeaponProjectile";
@@ -2166,13 +2168,13 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 1;
 						this.cantDropSpecificCharacter = "MechFilled";
 						this.characterExclusiveSpecificCharacter = "MechFilled";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Condom"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "Wearable";
@@ -2183,7 +2185,7 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = false;
 						this.throwDamage = 0;
 						this.armorDepletionType = "Everything";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 1157051642U)
@@ -2196,22 +2198,22 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 1127129708U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "CourierPackage"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("CourierPackage");
 								this.questItem = true;
 								this.shadowOffset = 0;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "GrenadeWarp"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("GrenadeWarp");
 								this.itemType = "WeaponThrown";
@@ -2230,14 +2232,14 @@ public class InvItem : IComparable<InvItem>
 								this.throwDistance = 6;
 								this.dontAutomaticallySelect = true;
 								this.shadowOffset = 2;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "MiniFridge"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("MiniFridge");
 							this.itemType = "Tool";
@@ -2250,7 +2252,7 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = false;
 							this.throwDamage = 0;
 							this.notInLoadoutMachine = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 1150718760U)
@@ -2259,11 +2261,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 1150718760U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Newspaper"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Note");
 							this.itemType = "Readable";
@@ -2272,13 +2274,13 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = false;
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Knife"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Knife");
 							this.itemType = "WeaponMelee";
@@ -2294,18 +2296,18 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
 							this.hitSoundType = "Cut";
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 1151856721U)
 					{
 						if (num != 1157051642U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "Silencer"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Silencer");
 						this.itemType = "Combine";
@@ -2318,13 +2320,13 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = true;
 						this.throwDamage = 0;
 						this.shadowOffset = 4;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Map"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Note");
 						this.itemType = "Readable";
@@ -2333,7 +2335,7 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = false;
 						this.throwDamage = 0;
 						this.shadowOffset = 2;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 1357986150U)
@@ -2344,11 +2346,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 1183256710U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "LaserGun"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("LaserGun");
 							this.itemType = "WeaponProjectile";
@@ -2371,13 +2373,13 @@ public class InvItem : IComparable<InvItem>
 							this.dontAutomaticallySelect = true;
 							this.dontSelectNPC = true;
 							this.specialMeleeTexture = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Steroids"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Steroids");
 							this.itemType = "Consumable";
@@ -2392,18 +2394,18 @@ public class InvItem : IComparable<InvItem>
 							this.statusEffect = "Strength";
 							this.shadowOffset = 4;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 1249126044U)
 					{
 						if (num != 1357986150U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "KillProfiterHealth"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("KillProfiterHealth");
 						this.itemType = "Tool";
@@ -2417,13 +2419,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.notInLoadoutMachine = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "RagePoison"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("RagePoison");
 						this.itemType = "Consumable";
@@ -2438,7 +2440,7 @@ public class InvItem : IComparable<InvItem>
 						this.specialDamage = true;
 						this.statusEffect = "Enraged";
 						this.shadowOffset = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 1379998224U)
@@ -2447,11 +2449,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 1379998224U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "Flask"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Flask");
 						this.itemType = "Consumable";
@@ -2462,13 +2464,13 @@ public class InvItem : IComparable<InvItem>
 						this.specialDamage = true;
 						this.throwDamage = 0;
 						this.shadowOffset = 2;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "BooUrn"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("BooUrn");
 						this.itemType = "Tool";
@@ -2481,18 +2483,18 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = true;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 1382629684U)
 				{
 					if (num != 1440042383U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "Translator"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Translator");
 					this.itemType = "Tool";
@@ -2505,13 +2507,13 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.shadowOffset = 1;
 					this.notInLoadoutMachine = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Jackhammer"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Jackhammer");
 					this.itemType = "WeaponMelee";
@@ -2526,7 +2528,7 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.meleeDamage = 10;
 					this.throwDamage = 0;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 1854382392U)
@@ -2541,11 +2543,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 1505613683U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Lockpick"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Lockpick");
 								this.itemType = "Tool";
@@ -2560,13 +2562,13 @@ public class InvItem : IComparable<InvItem>
 								this.stackable = true;
 								this.throwDamage = 0;
 								this.shadowOffset = 1;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "FreeItemVoucher"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("FreeItemVoucher");
 								this.itemType = "Tool";
@@ -2580,14 +2582,14 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 2;
 								this.notInLoadoutMachine = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "HamSandwich"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("HamSandwich");
 							this.itemType = "Food";
@@ -2598,7 +2600,7 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.healthChange = 10;
 							this.shadowOffset = 3;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 1538296615U)
@@ -2607,11 +2609,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 1538296615U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "ResurrectionShampoo"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("ResurrectionShampoo");
 							this.itemType = "Consumable";
@@ -2627,13 +2629,13 @@ public class InvItem : IComparable<InvItem>
 							this.statusEffect = "Resurrection";
 							this.shadowOffset = 0;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "DoorDetonator"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("DoorDetonator");
 							this.itemType = "Tool";
@@ -2647,18 +2649,18 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 1555684646U)
 					{
 						if (num != 1573811405U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "BodyVanisher"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("BodyVanisher");
 						this.itemType = "Tool";
@@ -2672,18 +2674,18 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "MacguffinMuffin"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("MacguffinMuffin");
 						this.questItem = true;
 						this.shadowOffset = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 1681508420U)
@@ -2694,20 +2696,20 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 1624700090U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Stomp"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Stomp");
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "LaserBlazer"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("LaserBlazer");
 							this.itemType = "Wearable";
@@ -2722,20 +2724,20 @@ public class InvItem : IComparable<InvItem>
 							if (!this.contents.Contains("IgnoreLasers"))
 							{
 								this.contents.Add("IgnoreLasers");
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 1669810232U)
 					{
 						if (num != 1681508420U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "Fedora"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Fedora");
 						this.itemType = "Wearable";
@@ -2743,13 +2745,13 @@ public class InvItem : IComparable<InvItem>
 						this.permanentHeadPiece = true;
 						this.behindHair = false;
 						this.cantShowHair = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "AccuracyMod"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("AccuracyMod");
 						this.itemType = "Combine";
@@ -2761,7 +2763,7 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = true;
 						this.throwDamage = 0;
 						this.shadowOffset = -1;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 1834400925U)
@@ -2770,11 +2772,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 1834400925U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "BloodTransfusionKit"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("BloodTransfusionKit");
 						this.itemType = "Tool";
@@ -2789,27 +2791,27 @@ public class InvItem : IComparable<InvItem>
 						this.notInLoadoutMachine = true;
 						this.cantDrop = true;
 						this.characterExclusive = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Lunge"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Lunge");
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 1853870174U)
 				{
 					if (num != 1854382392U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "BaconCheeseburger"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("BaconCheeseburger");
 					this.itemType = "Food";
@@ -2820,13 +2822,13 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.healthChange = 20;
 					this.shadowOffset = 1;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Giantizer"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Giantizer");
 					this.itemType = "Consumable";
@@ -2840,7 +2842,7 @@ public class InvItem : IComparable<InvItem>
 					this.statusEffect = "Giant";
 					this.shadowOffset = 2;
 					this.goesInToolbar = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 2015328655U)
@@ -2853,22 +2855,22 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 1884395074U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Giblet"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Giblet1");
 							this.itemType = "NonItem";
 							this.throwDamage = 0;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Shrinker"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Shrinker");
 							this.itemType = "Consumable";
@@ -2881,14 +2883,14 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.statusEffect = "Shrunk";
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else
 					{
 						if (!(text == "Blowtorch"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "WeaponMelee";
@@ -2903,7 +2905,7 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = true;
 						this.meleeDamage = 10;
 						this.throwDamage = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 1933255657U)
@@ -2912,20 +2914,20 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 1933255657U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "Handcuffs"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Handcuffs");
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "ShrinkRay"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("ShrinkRay");
 						this.itemType = "WeaponProjectile";
@@ -2945,18 +2947,18 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 2;
 						this.gunKnockback = 15;
 						this.doesNoDamage = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 1982138149U)
 				{
 					if (num != 2015328655U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "PowerDrill"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("PowerDrill");
 					this.itemType = "WeaponMelee";
@@ -2972,13 +2974,13 @@ public class InvItem : IComparable<InvItem>
 					this.meleeDamage = 15;
 					this.throwDamage = 0;
 					this.shadowOffset = 4;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Fireworks"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Fireworks");
 					this.itemType = "Tool";
@@ -2991,7 +2993,7 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
 					this.goesInToolbar = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 2061591163U)
@@ -3002,20 +3004,20 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 2056724609U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "ZombieSpit"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("ZombieSpit");
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "PoliceBaton"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("PoliceBaton");
 						this.itemType = "WeaponMelee";
@@ -3031,27 +3033,27 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 1;
 						this.hitSoundType = "Normal";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 2060602153U)
 				{
 					if (num != 2061591163U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "Cannibalize"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Cannibalize");
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "TossItem"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.itemType = "WeaponThrown";
 					this.weaponCode = weaponType.WeaponThrown;
@@ -3065,7 +3067,7 @@ public class InvItem : IComparable<InvItem>
 					this.shadowOffset = 0;
 					this.specialDamage = true;
 					this.noCountText = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 2100596263U)
@@ -3074,11 +3076,11 @@ public class InvItem : IComparable<InvItem>
 				{
 					if (num != 2100596263U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "IdentifyWand"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("IdentifyWand");
 					this.itemType = "Combine";
@@ -3090,13 +3092,13 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Cigarettes"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Cigarettes");
 					this.itemType = "Consumable";
@@ -3109,18 +3111,18 @@ public class InvItem : IComparable<InvItem>
 					this.statusEffect = "Nicotine";
 					this.throwDamage = 0;
 					this.shadowOffset = 2;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num != 2112484714U)
 			{
 				if (num != 2124422114U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "Cop2Hat"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("Cop2Hat");
 				this.itemType = "Wearable";
@@ -3128,13 +3130,13 @@ public class InvItem : IComparable<InvItem>
 				this.permanentHeadPiece = true;
 				this.behindHair = false;
 				this.cantShowHair = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "LeafBlower"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("LeafBlower");
 				this.itemType = "WeaponProjectile";
@@ -3155,7 +3157,7 @@ public class InvItem : IComparable<InvItem>
 				this.shadowOffset = 3;
 				this.gunKnockback = 10;
 				this.doesNoDamage = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else if (num <= 3228626509U)
@@ -3174,11 +3176,11 @@ public class InvItem : IComparable<InvItem>
 								{
 									if (num != 2166574870U)
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									if (!(text == "WalkieTalkie"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("WalkieTalkie");
 									this.itemType = "Tool";
@@ -3194,13 +3196,13 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.shadowOffset = 0;
 									this.goesInToolbar = true;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								else
 								{
 									if (!(text == "Hypnotizer2"))
 									{
-										goto IL_8BA0;
+										goto IL_8BB6;
 									}
 									this.LoadItemSprite("Hypnotizer2");
 									this.itemType = "Tool";
@@ -3215,14 +3217,14 @@ public class InvItem : IComparable<InvItem>
 									this.throwDamage = 0;
 									this.shadowOffset = 0;
 									this.goesInToolbar = true;
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 							}
 							else
 							{
 								if (!(text == "BloodBag"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("BloodBag");
 								this.itemType = "Consumable";
@@ -3234,7 +3236,7 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.healthChange = 20;
 								this.shadowOffset = 1;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num <= 2216646413U)
@@ -3243,11 +3245,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 2216646413U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "SlaveHelmetRemover"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("SlaveHelmetRemover");
 								this.itemType = "Tool";
@@ -3263,13 +3265,13 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 1;
 								this.notInLoadoutMachine = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "RemoteControl"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("RemoteControl");
 								this.itemType = "Tool";
@@ -3280,18 +3282,18 @@ public class InvItem : IComparable<InvItem>
 								this.stackable = false;
 								this.throwDamage = 0;
 								this.shadowOffset = 1;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else if (num != 2244479931U)
 						{
 							if (num != 2277523453U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "BodySwapper"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("BodySwapper");
 							this.itemType = "Tool";
@@ -3307,13 +3309,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Cocaine"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Cocaine");
 							this.itemType = "Consumable";
@@ -3327,7 +3329,7 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.statusEffect = "Fast";
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 2310789897U)
@@ -3338,22 +3340,22 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 2310789897U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "Blueprints"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Blueprints");
 								this.questItem = true;
 								this.shadowOffset = 1;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "Headphones"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Headphones");
 								this.itemType = "Wearable";
@@ -3361,14 +3363,14 @@ public class InvItem : IComparable<InvItem>
 								this.permanentHeadPiece = true;
 								this.behindHair = false;
 								this.cantShowHair = false;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "Laptop"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Laptop");
 							this.itemType = "Tool";
@@ -3382,7 +3384,7 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 2330986522U)
@@ -3391,11 +3393,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 2330986522U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "CardboardBox"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("CardboardBox");
 							this.itemType = "Tool";
@@ -3410,13 +3412,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Boombox"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Boombox");
 							this.itemType = "Tool";
@@ -3432,30 +3434,30 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 2349274910U)
 					{
 						if (num != 2391385820U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "ProtectiveShell"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("ProtectiveShell");
 						this.initCount = 50;
 						this.lowCountThreshold = 15;
 						this.stackable = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "CigaretteLighter"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("CigaretteLighter");
 						this.itemType = "Tool";
@@ -3468,7 +3470,7 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 3;
 						this.goesInToolbar = true;
 						this.notInLoadoutMachine = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 2602159992U)
@@ -3481,11 +3483,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 2472490016U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "KnockerMelee"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("NoImage");
 								this.itemType = "WeaponMelee";
@@ -3497,13 +3499,13 @@ public class InvItem : IComparable<InvItem>
 								this.stackable = true;
 								this.meleeDamage = 0;
 								this.throwDamage = 0;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "MachineGun"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("MachineGun");
 								this.itemType = "WeaponProjectile";
@@ -3519,19 +3521,19 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 2;
 								this.gunKnockback = 15;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "Will"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Will");
 							this.questItem = true;
 							this.shadowOffset = 0;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 2586784559U)
@@ -3540,11 +3542,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 2586784559U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "SafeCombination"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Note");
 							this.itemType = "Tool";
@@ -3560,13 +3562,13 @@ public class InvItem : IComparable<InvItem>
 							this.cantBeCloned = true;
 							this.shadowOffset = 2;
 							this.destroyAtLevelEnd = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "SniperRifle"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("SniperRifle");
 							this.itemType = "WeaponProjectile";
@@ -3582,18 +3584,18 @@ public class InvItem : IComparable<InvItem>
 							this.dontAutomaticallySelect = true;
 							this.thiefCantSteal = true;
 							this.shadowOffset = 3;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 2587637399U)
 					{
 						if (num != 2602159992U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "FiveLeafClover"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("FiveLeafClover");
 						this.itemType = "Tool";
@@ -3606,13 +3608,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.notInLoadoutMachine = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Chainsaw"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Chainsaw");
 						this.itemType = "WeaponMelee";
@@ -3629,7 +3631,7 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 4;
 						this.hitSoundType = "Cut";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 2703190414U)
@@ -3640,11 +3642,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 2665595067U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Axe"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Axe");
 							this.itemType = "WeaponMelee";
@@ -3660,13 +3662,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.hitSoundType = "Cut";
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "LandMine"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("LandMine");
 							this.itemType = "WeaponThrown";
@@ -3686,30 +3688,30 @@ public class InvItem : IComparable<InvItem>
 							this.shadowOffset = 3;
 							this.reactOnTouch = true;
 							this.specialDamage = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 2696602498U)
 					{
 						if (num != 2703190414U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "PowerSap"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("PowerSap");
 						this.lowCountThreshold = 100;
 						this.initCount = 0;
 						this.stackable = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "VoodooDoll"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("VoodooDoll");
 						this.itemType = "Tool";
@@ -3720,7 +3722,7 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 1;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 2734490073U)
@@ -3729,11 +3731,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 2734490073U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "HologramItem"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("HologramItem");
 						this.itemType = "Tool";
@@ -3748,13 +3750,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "HatRed"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("HatRed");
 						this.itemType = "Wearable";
@@ -3762,18 +3764,18 @@ public class InvItem : IComparable<InvItem>
 						this.permanentHeadPiece = true;
 						this.behindHair = false;
 						this.cantShowHair = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 2776971666U)
 				{
 					if (num != 2790560561U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "SafeBuster"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("SafeBuster");
 					this.itemType = "Tool";
@@ -3788,13 +3790,13 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "CopHat"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("CopHat");
 					this.itemType = "Wearable";
@@ -3802,7 +3804,7 @@ public class InvItem : IComparable<InvItem>
 					this.permanentHeadPiece = true;
 					this.behindHair = false;
 					this.cantShowHair = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3034593030U)
@@ -3817,11 +3819,11 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 2826409085U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "CubeOfLampey"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("CubeOfLampey");
 								this.itemType = "Tool";
@@ -3838,13 +3840,13 @@ public class InvItem : IComparable<InvItem>
 								this.stackable = true;
 								this.initCount = 10;
 								this.rewardCount = 10;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "Matches"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Matches");
 								this.itemType = "Tool";
@@ -3854,14 +3856,14 @@ public class InvItem : IComparable<InvItem>
 								this.initCount = 10;
 								this.stackable = true;
 								this.throwDamage = 0;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "PlasmaSword"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("PlasmaSword");
 							this.itemType = "WeaponMelee";
@@ -3877,7 +3879,7 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.hitSoundType = "Cut";
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 2828311116U)
@@ -3886,11 +3888,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 2828311116U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "ThiefHat"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("ThiefHat");
 							this.itemType = "Wearable";
@@ -3898,13 +3900,13 @@ public class InvItem : IComparable<InvItem>
 							this.permanentHeadPiece = true;
 							this.behindHair = false;
 							this.cantShowHair = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "BombMaker"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("BombMaker");
 							this.itemType = "Combine";
@@ -3924,18 +3926,18 @@ public class InvItem : IComparable<InvItem>
 							this.characterExclusiveSpecificCharacter = "Demolitionist";
 							this.cantStoreInATMMachine = true;
 							this.cantBeCloned = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 2859225292U)
 					{
 						if (num != 2897010148U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "MindReaderDevice"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "Tool";
@@ -3945,13 +3947,13 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = false;
 						this.throwDamage = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "BearTrapPark"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("BearTrapPark");
 						this.itemType = "WeaponThrown";
@@ -3973,7 +3975,7 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 2;
 						this.dontFlash = true;
 						this.noShadow = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 2976751635U)
@@ -3984,22 +3986,22 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 2949065301U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Tooth"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Tooth");
 							this.questItem = true;
 							this.shadowOffset = 1;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "HotFud"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("HotFud");
 							this.itemType = "Food";
@@ -4010,18 +4012,18 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.healthChange = 15;
 							this.shadowOffset = -1;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 2968063842U)
 					{
 						if (num != 2976751635U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "VisionDetector"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "Tool";
@@ -4030,20 +4032,20 @@ public class InvItem : IComparable<InvItem>
 						this.itemValue = 5;
 						this.stackable = false;
 						this.throwDamage = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "FactoryObject"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite(this.gc.Choose<string>("Giblet1", "Giblet2", new string[] { "Giblet3", "Giblet4", "Giblet5" }));
 						this.itemType = "NonItem";
 						this.noShadow = true;
 						this.canCatchFire = true;
 						this.throwDamage = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 3008056303U)
@@ -4052,11 +4054,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3008056303U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "Money"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Money");
 						this.itemType = "Money";
@@ -4069,13 +4071,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.cantBeCloned = true;
 						this.shadowOffset = 4;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "KeyCard"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("KeyCard");
 						this.itemType = "Tool";
@@ -4088,18 +4090,18 @@ public class InvItem : IComparable<InvItem>
 						this.cantBeCloned = true;
 						this.shadowOffset = 3;
 						this.destroyAtLevelEnd = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3033830214U)
 				{
 					if (num != 3034593030U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "Shuriken"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Shuriken");
 					this.itemType = "WeaponThrown";
@@ -4118,13 +4120,13 @@ public class InvItem : IComparable<InvItem>
 					this.dontAutomaticallySelect = true;
 					this.specialDamage = true;
 					this.shadowOffset = 2;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "ResearchGun"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("ResearchGun");
 					this.itemType = "WeaponProjectile";
@@ -4148,7 +4150,7 @@ public class InvItem : IComparable<InvItem>
 					this.notInLoadoutMachine = true;
 					this.noCountText = true;
 					this.doesNoDamage = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3125253844U)
@@ -4161,11 +4163,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 3062481857U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "Rag"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Rag");
 							this.itemType = "Junk";
@@ -4175,13 +4177,13 @@ public class InvItem : IComparable<InvItem>
 							this.stackable = true;
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "MayorBadge"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("MayorBadge");
 							this.itemType = "Wearable";
@@ -4192,14 +4194,14 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.noCountText = true;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else
 					{
 						if (!(text == "GuidedMissileLauncher"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "WeaponProjectile";
@@ -4215,7 +4217,7 @@ public class InvItem : IComparable<InvItem>
 						this.dontAutomaticallySelect = true;
 						this.thiefCantSteal = true;
 						this.throwDamage = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 3077019482U)
@@ -4224,11 +4226,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3077019482U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "HackingTool"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("HackingTool");
 						this.itemType = "Tool";
@@ -4244,13 +4246,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Shovel"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Shovel");
 						this.itemType = "WeaponMelee";
@@ -4267,18 +4269,18 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.hitSoundType = "Normal";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3121637132U)
 				{
 					if (num != 3125253844U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "Rock"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Rock");
 					this.itemType = "WeaponThrown";
@@ -4304,13 +4306,13 @@ public class InvItem : IComparable<InvItem>
 					this.dontAutomaticallySelect = true;
 					this.specialDamage = true;
 					this.shadowOffset = 4;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "RubberBulletsMod"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("RubberBulletsMod");
 					this.itemType = "Combine";
@@ -4322,7 +4324,7 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.throwDamage = 0;
 					this.shadowOffset = 2;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3175587640U)
@@ -4333,11 +4335,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3159617975U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "FriendPhone"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("FriendPhone");
 						this.itemType = "Tool";
@@ -4352,13 +4354,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "WallBypasser"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("WallBypasser");
 						this.itemType = "Tool";
@@ -4373,18 +4375,18 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3161177015U)
 				{
 					if (num != 3175587640U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "FlamingSword"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Sword");
 					this.itemType = "WeaponMelee";
@@ -4400,13 +4402,13 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
 					this.hitSoundType = "Cut";
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "PortableSellOMatic"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("PortableSellOMatic");
 					this.itemType = "Combine";
@@ -4421,7 +4423,7 @@ public class InvItem : IComparable<InvItem>
 					this.shadowOffset = 0;
 					this.notInLoadoutMachine = true;
 					this.cantDropSpecificCharacter = "Shopkeeper";
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3200209426U)
@@ -4430,20 +4432,20 @@ public class InvItem : IComparable<InvItem>
 				{
 					if (num != 3200209426U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "Toss"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Toss");
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "WaterPistol"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("WaterPistol");
 					this.weaponCode = weaponType.WeaponProjectile;
@@ -4466,18 +4468,18 @@ public class InvItem : IComparable<InvItem>
 					this.noRefills = true;
 					this.notInLoadoutMachine = true;
 					this.doesNoDamage = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num != 3208608406U)
 			{
 				if (num != 3228626509U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "Rope"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("NoImage");
 				this.itemType = "Tool";
@@ -4486,13 +4488,13 @@ public class InvItem : IComparable<InvItem>
 				this.itemValue = 5;
 				this.stackable = false;
 				this.throwDamage = 0;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "BodyguardTether"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("BodyguardTether");
 				this.itemType = "Tool";
@@ -4508,7 +4510,7 @@ public class InvItem : IComparable<InvItem>
 				this.cantDrop = true;
 				this.characterExclusive = true;
 				this.equipped = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else if (num <= 3694390630U)
@@ -4525,23 +4527,23 @@ public class InvItem : IComparable<InvItem>
 							{
 								if (num != 3293489385U)
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								if (!(text == "InvisibleLimitedItem"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("InvisibleLimitedItem");
 								this.lowCountThreshold = 100;
 								this.initCount = 0;
 								this.stackable = true;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							else
 							{
 								if (!(text == "Revolver"))
 								{
-									goto IL_8BA0;
+									goto IL_8BB6;
 								}
 								this.LoadItemSprite("Revolver");
 								this.itemType = "WeaponProjectile";
@@ -4556,14 +4558,14 @@ public class InvItem : IComparable<InvItem>
 								this.throwDamage = 0;
 								this.shadowOffset = 2;
 								this.gunKnockback = 30;
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 						}
 						else
 						{
 							if (!(text == "MechTransformItem"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("MechTransformItem");
 							this.itemType = "Tool";
@@ -4578,7 +4580,7 @@ public class InvItem : IComparable<InvItem>
 							this.goesInToolbar = true;
 							this.cantDrop = true;
 							this.characterExclusive = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num <= 3329130761U)
@@ -4587,11 +4589,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 3329130761U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "StealingGlove"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("StealingGlove");
 							this.itemType = "WeaponMelee";
@@ -4608,13 +4610,13 @@ public class InvItem : IComparable<InvItem>
 							this.specialMeleeTexture = true;
 							this.hitSoundType = "Normal";
 							this.meleeNoHit = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Antidote"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Antidote");
 							this.itemType = "Consumable";
@@ -4629,18 +4631,18 @@ public class InvItem : IComparable<InvItem>
 							this.statusEffect = "BlockDebuffs";
 							this.shadowOffset = 1;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else if (num != 3331684164U)
 					{
 						if (num != 3336821872U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "Banana"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Banana");
 						this.itemType = "Food";
@@ -4651,13 +4653,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.healthChange = 10;
 						this.shadowOffset = 1;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "CritterUpper"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("CritterUpper");
 						this.itemType = "Consumable";
@@ -4672,7 +4674,7 @@ public class InvItem : IComparable<InvItem>
 						this.shadowOffset = 2;
 						this.statusEffect = "AlwaysCrit";
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 3380562620U)
@@ -4683,11 +4685,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 3380562620U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "GrenadeKnocker"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("GrenadeKnocker");
 							this.itemType = "WeaponThrown";
@@ -4705,25 +4707,25 @@ public class InvItem : IComparable<InvItem>
 							this.throwDistance = 6;
 							this.dontAutomaticallySelect = true;
 							this.shadowOffset = 2;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "SignedBaseball"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("SignedBaseball");
 							this.questItem = true;
 							this.shadowOffset = 1;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else
 					{
 						if (!(text == "Flamethrower"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Flamethrower");
 						this.itemType = "WeaponProjectile";
@@ -4743,7 +4745,7 @@ public class InvItem : IComparable<InvItem>
 						this.dontAutomaticallySelect = true;
 						this.shadowOffset = 2;
 						this.gunKnockback = 5;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 3402792544U)
@@ -4752,11 +4754,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3402792544U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "GrapplingHook"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("GrapplingHook");
 						this.itemType = "WeaponProjectile";
@@ -4768,13 +4770,13 @@ public class InvItem : IComparable<InvItem>
 						this.stackable = false;
 						this.throwDamage = 0;
 						this.shadowOffset = 2;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "AmmoStealer"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("AmmoStealer");
 						this.itemType = "Tool";
@@ -4790,30 +4792,30 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.goesInToolbar = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3421664472U)
 				{
 					if (num != 3428428504U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "MechTransform"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("MechTransform");
 					this.lowCountThreshold = 100;
 					this.initCount = 0;
 					this.stackable = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "ForceField"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("ForceField");
 					this.itemType = "Tool";
@@ -4825,7 +4827,7 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.shadowOffset = 0;
 					this.goesInToolbar = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3523006162U)
@@ -4838,11 +4840,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 3458444609U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "CyanidePill"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("CyanidePill");
 							this.itemType = "Consumable";
@@ -4857,13 +4859,13 @@ public class InvItem : IComparable<InvItem>
 							this.statusEffect = "Cyanide";
 							this.shadowOffset = 4;
 							this.goesInToolbar = false;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Key"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Key");
 							this.itemType = "Tool";
@@ -4876,14 +4878,14 @@ public class InvItem : IComparable<InvItem>
 							this.cantBeCloned = true;
 							this.shadowOffset = 1;
 							this.destroyAtLevelEnd = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else
 					{
 						if (!(text == "Sword"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Sword");
 						this.itemType = "WeaponMelee";
@@ -4899,7 +4901,7 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.hitSoundType = "Cut";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 3477275435U)
@@ -4908,11 +4910,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3477275435U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "RemoteBomb"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("RemoteBomb");
 						this.itemType = "Tool";
@@ -4928,30 +4930,30 @@ public class InvItem : IComparable<InvItem>
 						this.goesInToolbar = true;
 						this.cantStoreInATMMachine = true;
 						this.reactOnTouch = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "Possess"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("Possess");
 						this.lowCountThreshold = 100;
 						this.initCount = 0;
 						this.stackable = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3479447095U)
 				{
 					if (num != 3523006162U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "HatBlue"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("HatBlue");
 					this.itemType = "Wearable";
@@ -4959,13 +4961,13 @@ public class InvItem : IComparable<InvItem>
 					this.permanentHeadPiece = true;
 					this.behindHair = false;
 					this.cantShowHair = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Depossessor"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Depossessor");
 					this.itemType = "Tool";
@@ -4980,7 +4982,7 @@ public class InvItem : IComparable<InvItem>
 					this.goesInToolbar = true;
 					this.cantDrop = true;
 					this.characterExclusive = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3602518627U)
@@ -4991,11 +4993,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3590182600U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "FireproofSuit"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("FireproofSuit");
 						this.itemType = "Wearable";
@@ -5015,15 +5017,15 @@ public class InvItem : IComparable<InvItem>
 						if (!this.contents.Contains("ResistDamageSmall"))
 						{
 							this.contents.Add("ResistDamageSmall");
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "DartPoison"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("WaterPistol");
 						this.itemType = "WeaponThrown";
@@ -5035,29 +5037,29 @@ public class InvItem : IComparable<InvItem>
 						this.initCount = 1;
 						this.stackable = true;
 						this.throwDamage = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3596542910U)
 				{
 					if (num != 3602518627U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "Briefcase"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Briefcase");
 					this.questItem = true;
 					this.shadowOffset = 1;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "WindowCutter"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("WindowCutter");
 					this.itemType = "Tool";
@@ -5072,7 +5074,7 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3656869589U)
@@ -5081,11 +5083,11 @@ public class InvItem : IComparable<InvItem>
 				{
 					if (num != 3656869589U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "KillerThrower"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("KillerThrower");
 					this.itemType = "Consumable";
@@ -5099,13 +5101,13 @@ public class InvItem : IComparable<InvItem>
 					this.statusEffect = "KillerThrower";
 					this.shadowOffset = 3;
 					this.goesInToolbar = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Hypnotizer"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Hypnotizer");
 					this.itemType = "Tool";
@@ -5120,29 +5122,29 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
 					this.goesInToolbar = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num != 3674808079U)
 			{
 				if (num != 3694390630U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "MayorEvidence"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("MayorEvidence");
 				this.questItem = true;
 				this.shadowOffset = 0;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "MolotovCocktail"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("MolotovCocktail");
 				this.itemType = "WeaponThrown";
@@ -5159,7 +5161,7 @@ public class InvItem : IComparable<InvItem>
 				this.thiefCantSteal = true;
 				this.throwDamage = 0;
 				this.throwDistance = 6;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else if (num <= 4015435100U)
@@ -5174,11 +5176,11 @@ public class InvItem : IComparable<InvItem>
 						{
 							if (num != 3734750536U)
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							if (!(text == "FourLeafClover"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("FourLeafClover");
 							this.itemType = "Tool";
@@ -5191,13 +5193,13 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 0;
 							this.notInLoadoutMachine = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						else
 						{
 							if (!(text == "Teleporter"))
 							{
-								goto IL_8BA0;
+								goto IL_8BB6;
 							}
 							this.LoadItemSprite("Teleporter");
 							this.itemType = "Tool";
@@ -5211,14 +5213,14 @@ public class InvItem : IComparable<InvItem>
 							this.throwDamage = 0;
 							this.shadowOffset = 2;
 							this.goesInToolbar = true;
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 					}
 					else
 					{
 						if (!(text == "HiringVoucher"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("HiringVoucher");
 						this.itemType = "Tool";
@@ -5232,7 +5234,7 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 2;
 						this.notInLoadoutMachine = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num <= 3824579394U)
@@ -5241,11 +5243,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3824579394U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "ItemTeleporter"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("ItemTeleporter");
 						this.itemType = "Tool";
@@ -5258,13 +5260,13 @@ public class InvItem : IComparable<InvItem>
 						this.goesInToolbar = true;
 						this.shadowOffset = 0;
 						this.cantDrop = true;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "BaseballBat"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("BaseballBat");
 						this.itemType = "WeaponMelee";
@@ -5280,31 +5282,31 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.shadowOffset = 0;
 						this.hitSoundType = "Normal";
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3851879866U)
 				{
 					if (num != 3857915237U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "BigBomb"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("BigBomb");
 					this.questItem = true;
 					this.shadowOffset = 2;
 					this.stackable = true;
 					this.canHaveStartingOwner = false;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "ParalyzerTrap"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("ParalyzerTrap");
 					this.itemType = "WeaponThrown";
@@ -5325,7 +5327,7 @@ public class InvItem : IComparable<InvItem>
 					this.statusEffect = "Paralyzed";
 					this.dontAutomaticallySelect = true;
 					this.shadowOffset = 1;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3939699458U)
@@ -5336,11 +5338,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 3871876529U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "HackerGlasses"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("HackerGlasses");
 						this.itemType = "Wearable";
@@ -5348,27 +5350,27 @@ public class InvItem : IComparable<InvItem>
 						this.permanentHeadPiece = true;
 						this.behindHair = true;
 						this.cantShowHair = false;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "WerewolfLunge"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("WerewolfLunge");
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else if (num != 3899362068U)
 				{
 					if (num != 3939699458U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "RateOfFireMod"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("RateOfFireMod");
 					this.itemType = "Combine";
@@ -5380,13 +5382,13 @@ public class InvItem : IComparable<InvItem>
 					this.stackable = true;
 					this.throwDamage = 0;
 					this.shadowOffset = 1;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Wrench"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Wrench");
 					this.itemType = "WeaponMelee";
@@ -5404,7 +5406,7 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.shadowOffset = 1;
 					this.hitSoundType = "Normal";
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 3958428252U)
@@ -5413,22 +5415,22 @@ public class InvItem : IComparable<InvItem>
 				{
 					if (num != 3958428252U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "CircuitBoard"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("CircuitBoard");
 					this.questItem = true;
 					this.shadowOffset = 0;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "FireExtinguisher"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("FireExtinguisher");
 					this.itemType = "WeaponProjectile";
@@ -5452,18 +5454,18 @@ public class InvItem : IComparable<InvItem>
 					this.shadowOffset = 2;
 					this.gunKnockback = 5;
 					this.doesNoDamage = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num != 3985696913U)
 			{
 				if (num != 4015435100U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "DeliveryApp"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("DeliveryApp");
 				this.itemType = "Tool";
@@ -5478,16 +5480,16 @@ public class InvItem : IComparable<InvItem>
 				this.goesInToolbar = true;
 				this.cantDrop = true;
 				this.characterExclusive = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "Charge"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("Charge");
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else if (num <= 4106657569U)
@@ -5500,11 +5502,11 @@ public class InvItem : IComparable<InvItem>
 					{
 						if (num != 4056824405U)
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						if (!(text == "SlaveHelmet"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("SlaveHelmet");
 						this.itemType = "Wearable";
@@ -5520,13 +5522,13 @@ public class InvItem : IComparable<InvItem>
 						this.throwDamage = 0;
 						this.dontAutomaticallySelect = true;
 						this.shadowOffset = 8;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					else
 					{
 						if (!(text == "ZombieReanimator"))
 						{
-							goto IL_8BA0;
+							goto IL_8BB6;
 						}
 						this.LoadItemSprite("NoImage");
 						this.itemType = "Tool";
@@ -5535,14 +5537,14 @@ public class InvItem : IComparable<InvItem>
 						this.itemValue = 5;
 						this.stackable = false;
 						this.throwDamage = 0;
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 				}
 				else
 				{
 					if (!(text == "DoctorHeadLamp"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("DoctorHeadLamp");
 					this.itemType = "Wearable";
@@ -5550,7 +5552,7 @@ public class InvItem : IComparable<InvItem>
 					this.permanentHeadPiece = true;
 					this.behindHair = false;
 					this.cantShowHair = false;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num <= 4072388139U)
@@ -5559,11 +5561,11 @@ public class InvItem : IComparable<InvItem>
 				{
 					if (num != 4072388139U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "TranquilizerGun"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("TranquilizerGun");
 					this.itemType = "WeaponProjectile";
@@ -5583,13 +5585,13 @@ public class InvItem : IComparable<InvItem>
 					this.thiefCantSteal = true;
 					this.shadowOffset = 2;
 					this.doesNoDamage = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "SixLeafClover"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("SixLeafClover");
 					this.itemType = "Tool";
@@ -5602,18 +5604,18 @@ public class InvItem : IComparable<InvItem>
 					this.throwDamage = 0;
 					this.shadowOffset = 0;
 					this.notInLoadoutMachine = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num != 4093727948U)
 			{
 				if (num != 4106657569U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "TripMine"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("NoImage");
 				this.itemType = "WeaponThrown";
@@ -5629,13 +5631,13 @@ public class InvItem : IComparable<InvItem>
 				this.dontAutomaticallySelect = true;
 				this.shadowOffset = 5;
 				this.throwDistance = 4;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "FireHelmet"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("FireHelmet");
 				this.itemType = "Wearable";
@@ -5643,7 +5645,7 @@ public class InvItem : IComparable<InvItem>
 				this.permanentHeadPiece = true;
 				this.behindHair = false;
 				this.cantShowHair = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else if (num <= 4211117059U)
@@ -5654,11 +5656,11 @@ public class InvItem : IComparable<InvItem>
 				{
 					if (num != 4171928941U)
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					if (!(text == "GhostBlaster"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("GhostBlaster");
 					this.itemType = "WeaponProjectile";
@@ -5677,29 +5679,29 @@ public class InvItem : IComparable<InvItem>
 					this.dontAutomaticallySelect = true;
 					this.shadowOffset = 2;
 					this.doesNoDamage = true;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				else
 				{
 					if (!(text == "Evidence"))
 					{
-						goto IL_8BA0;
+						goto IL_8BB6;
 					}
 					this.LoadItemSprite("Evidence");
 					this.questItem = true;
 					this.shadowOffset = 2;
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 			}
 			else if (num != 4201059059U)
 			{
 				if (num != 4211117059U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "SlaveHelmetRemote"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("RemoteControl");
 				this.itemType = "Tool";
@@ -5716,13 +5718,13 @@ public class InvItem : IComparable<InvItem>
 				this.cantDropSpecificCharacter = "Slavemaster";
 				this.characterExclusiveSpecificCharacter = "Slavemaster";
 				this.notInLoadoutMachine = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "BalletShoes"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				goto IL_3256;
 			}
@@ -5733,11 +5735,11 @@ public class InvItem : IComparable<InvItem>
 			{
 				if (num != 4247431801U)
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				if (!(text == "GrenadeDizzy"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("GrenadeDizzy");
 				this.itemType = "WeaponThrown";
@@ -5755,37 +5757,37 @@ public class InvItem : IComparable<InvItem>
 				this.throwDistance = 6;
 				this.dontAutomaticallySelect = true;
 				this.shadowOffset = 2;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			else
 			{
 				if (!(text == "WerewolfTransform"))
 				{
-					goto IL_8BA0;
+					goto IL_8BB6;
 				}
 				this.LoadItemSprite("WerewolfTransform");
 				this.lowCountThreshold = 100;
 				this.initCount = 0;
 				this.stackable = true;
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else if (num != 4261922234U)
 		{
 			if (num != 4274689386U)
 			{
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			if (!(text == "Cologne"))
 			{
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 		}
 		else
 		{
 			if (!(text == "MemoryEraser"))
 			{
-				goto IL_8BA0;
+				goto IL_8BB6;
 			}
 			this.LoadItemSprite("MemoryEraser");
 			this.itemType = "Tool";
@@ -5800,7 +5802,7 @@ public class InvItem : IComparable<InvItem>
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
 			this.goesInToolbar = true;
-			goto IL_8BA0;
+			goto IL_8BB6;
 		}
 		this.LoadItemSprite("Cologne");
 		this.itemType = "Consumable";
@@ -5814,7 +5816,7 @@ public class InvItem : IComparable<InvItem>
 		this.throwDamage = 0;
 		this.statusEffect = "NiceSmelling";
 		this.goesInToolbar = true;
-		goto IL_8BA0;
+		goto IL_8BB6;
 		IL_3256:
 		this.LoadItemSprite("NoImage");
 		this.itemType = "Wearable";
@@ -5829,7 +5831,7 @@ public class InvItem : IComparable<InvItem>
 		{
 			this.contents.Add("SpeedPlus1");
 		}
-		IL_8BA0:
+		IL_8BB6:
 		if (this.weaponCode == weaponType.WeaponProjectile)
 		{
 			if (this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") && !this.Categories.Contains("NonStandardWeapons") && !this.Categories.Contains("NonStandardWeapons2"))

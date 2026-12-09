@@ -92,14 +92,22 @@ public class Relationship
 
 	public float lastHomeCheckDistance;
 
-	public void RevertRelationship()
+	public void RevertRelationship(bool revertLight)
 	{
-		this.agent = null;
-		this.thisAgent = null;
-		this.relType = "";
-		this.initialRelType = "";
-		this.relBeforeRage = "";
-		this.relBeforeRageOtherAgent = "";
+		if (!revertLight)
+		{
+			this.agent = null;
+			this.thisAgent = null;
+			this.relType = "";
+			this.initialRelType = "";
+		}
+		else
+		{
+			this.relType = "Neutral";
+			this.initialRelType = "Neutral";
+		}
+		this.relBeforeRage = "Neutral";
+		this.relBeforeRageOtherAgent = "Neutral";
 		this.relTypeCode = relStatus.Neutral;
 		this.initialRelTypeCode = relStatus.Neutral;
 		this.relBeforeRageCode = relStatus.Neutral;

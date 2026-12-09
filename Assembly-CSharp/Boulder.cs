@@ -58,7 +58,10 @@ public class Boulder : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
-		this.tr.Find("BoulderWall").gameObject.SetActive(false);
+		if (!this.destroying)
+		{
+			base.DestroyMe(damagerObject);
+			this.tr.Find("BoulderWall").gameObject.SetActive(false);
+		}
 	}
 }

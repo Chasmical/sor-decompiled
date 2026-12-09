@@ -24,6 +24,8 @@ public class SoundHelper : MonoBehaviour
 
 	public float fadeOut = -1f;
 
+	public float fadeOutStreaming = -1f;
+
 	public bool fadeIn;
 
 	public float delayBeforeOthersCanPlay;
@@ -121,6 +123,7 @@ public class SoundHelper : MonoBehaviour
 		this.realClipName = "";
 		this.playfieldObject = null;
 		this.fadeOut = -1f;
+		this.fadeOutStreaming = -1f;
 		this.delayBeforeOthersCanPlay = 0f;
 		this.clipLength = -1f;
 		this.clipTicks = 0;
@@ -214,6 +217,32 @@ public class SoundHelper : MonoBehaviour
 				}
 			}
 		}
+		if (this.gc.streamingWorld)
+		{
+			if (this.gc.mainGUI.faderReal.fadingOutStreaming)
+			{
+				if (this.fadeOutStreaming == -1f)
+				{
+					this.fadeOutStreaming = 0f;
+				}
+			}
+			else if (this.gc.mainGUI.faderReal.fadedOutStreaming)
+			{
+				this.audioSource.volume = 0f;
+				this.fadeIn = false;
+				if (this.fadeOut != -1f)
+				{
+					this.gc.audioHandler.Stop(this.playfieldObject, this.clipName);
+				}
+				this.fadeOut = -1f;
+				this.fadeOutStreaming = -1f;
+			}
+			else if (this.audioSource.volume == 0f && this.originalVol != 0f)
+			{
+				this.fadeIn = true;
+				this.audioSource.volume = this.originalVol;
+			}
+		}
 		if (this.fadeOut >= 0f)
 		{
 			float num11 = 1f;
@@ -232,7 +261,7 @@ public class SoundHelper : MonoBehaviour
 				this.gc.audioHandler.Stop(this.playfieldObject, this.clipName);
 			}
 		}
-		else if (this.fadeIn)
+		else if (this.fadeOutStreaming >= 0f)
 		{
 			float num12 = 1f;
 			if (this.gc.debugMode)
@@ -243,7 +272,21 @@ public class SoundHelper : MonoBehaviour
 			{
 				num12 *= this.gc.SFXVolume / 100f;
 			}
-			this.audioSource.volume += num12 * Time.deltaTime * 60f * 0.1f;
+			this.audioSource.volume -= num12 * Time.deltaTime * 60f * 0.1f;
+			this.fadeOutStreaming += Time.deltaTime * 60f;
+		}
+		else if (this.fadeIn)
+		{
+			float num13 = 1f;
+			if (this.gc.debugMode)
+			{
+				num13 *= 0.8f;
+			}
+			else
+			{
+				num13 *= this.gc.SFXVolume / 100f;
+			}
+			this.audioSource.volume += num13 * Time.deltaTime * 60f * 0.1f;
 			if (this.audioSource.volume >= this.originalVol)
 			{
 				this.fadeIn = false;

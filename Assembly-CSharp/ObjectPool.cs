@@ -755,7 +755,7 @@ public sealed class ObjectPool : MonoBehaviour
 			{
 				if (ObjectPool.gc.multiplayerMode && !ObjectPool.gc.levelTransitioning)
 				{
-					ObjectPool.gc.poolsScene.RemovePlayfieldObject(obj);
+					ObjectPool.gc.poolsScene.RemovePlayfieldObject(obj, true);
 					return;
 				}
 				ObjectPool.instance.pooledObjects[prefab].Add(obj);

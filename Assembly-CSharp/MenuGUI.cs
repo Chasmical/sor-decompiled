@@ -702,7 +702,6 @@ public class MenuGUI : MonoBehaviour
 			this.followButtons.transform.Find("Discord").transform.localPosition = new Vector2(0.1087799f, -46f);
 			this.followButtons.transform.Find("Troubleshooting").transform.localPosition = new Vector2(0.1087799f, -66f);
 			this.followButtons.transform.Find("DLCBannerButton").transform.localPosition = new Vector2(0.1087799f, 54f);
-			this.followButtons.transform.Find("DLCBannerButton").gameObject.SetActive(false);
 		}
 		this.resumeGame = base.transform.Find("ResumeGame").gameObject;
 		this.mainInstructionText = base.transform.Find("InstructionText").transform;
@@ -1511,7 +1510,12 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.titleScreen)
 		{
-			if ((this.offlineSaveValid == 1 || this.gc.freeVersion) && !this.gc.demoMode)
+			if (this.gc.streamingWorld)
+			{
+				this.canResumeSavedGame = true;
+				this.canResumeSavedMultGame = true;
+			}
+			else if ((this.offlineSaveValid == 1 || this.gc.freeVersion) && !this.gc.demoMode)
 			{
 				this.resumeGame.GetComponent<Button>().interactable = false;
 				Color color = this.resumeGame.transform.Find("Text").GetComponent<Text>().color;
@@ -2008,7 +2012,7 @@ public class MenuGUI : MonoBehaviour
 						text2 = this.matchHelpers[j].myMatchPassword;
 						text3 = this.matchHelpers[j].myMatchVersionNum;
 						text4 = this.matchHelpers[j].myCustomContent;
-						this.PressedJoinMatchUnet(this.matchHelpers[j].myMatch, text2, text3, text4, this.matchHelpers[j].myLobbyID);
+						this.PressedJoinMatchUnet(this.matchHelpers[j].myMatch, text2, text3, text4, this.matchHelpers[j].myLobbyID, 0UL);
 						break;
 					}
 				}
@@ -3777,51 +3781,53 @@ public class MenuGUI : MonoBehaviour
 		string text2 = "";
 		string text3 = "";
 		string text4 = "";
-		string text5 = myMatch.currentSize.ToString();
-		string text6 = myMatch.maxSize.ToString();
-		string text7 = "";
+		string text5 = "";
+		string text6 = myMatch.currentSize.ToString();
+		string text7 = myMatch.maxSize.ToString();
 		string text8 = "";
 		string text9 = "";
 		string text10 = "";
+		string text11 = "";
 		try
 		{
 			string[] array = myMatch.name.Split(new char[] { '^' });
 			text = array[0];
 			text2 = array[1];
-			text3 = array[2];
-			text9 = array[3];
+			text4 = array[2];
+			text10 = array[3];
 			if (myMatch.isPrivate)
 			{
-				text4 = array[4];
+				text5 = array[4];
 			}
-			text7 = array[5];
-			if (text7 == "0")
+			text3 = array[5];
+			text8 = array[6];
+			if (text8 == "0")
 			{
-				text7 = this.gc.nameDB.GetName("Home", "Interface");
+				text8 = this.gc.nameDB.GetName("Home", "Interface");
 			}
-			else if (text7 == "")
+			else if (text8 == "")
 			{
-				text7 = "-";
+				text8 = "-";
 			}
-			text8 = "-";
-			if (array[6] != "")
+			text9 = "-";
+			if (array[7] != "")
 			{
-				text8 = this.gc.unlocks.GetChallengeName(array[5]);
-				if (array[7] != "")
+				text9 = this.gc.unlocks.GetChallengeName(array[6]);
+				if (array[8] != "")
 				{
-					text8 = text8 + ", " + this.gc.unlocks.GetChallengeName(array[6]);
-					if (array[8] != "")
+					text9 = text9 + ", " + this.gc.unlocks.GetChallengeName(array[7]);
+					if (array[9] != "")
 					{
-						text8 += "...";
+						text9 += "...";
 					}
 				}
 			}
-			text10 += array[9];
+			text11 += array[10];
 		}
 		catch
 		{
 		}
-		this.ListIndividualMatch(gameObject, i, "", text, text2, text4, text5, text6, text7, text8, text9, text10, text3);
+		this.ListIndividualMatch(gameObject, i, "", text, text2, text3, text5, text6, text7, text8, text9, text10, text11, text4);
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -3874,7 +3880,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			text3 = this.gc.steamGog.GetLobbyData(myMatch, "version");
 		}
-		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, text3, lobbyData7);
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, "", lobbyData4, lobbyData5, lobbyData6, text, text2, text3, lobbyData7);
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -3914,7 +3920,7 @@ public class MenuGUI : MonoBehaviour
 			}
 		}
 		string lobbyData7 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "version");
-		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7, "");
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, "", lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7, "");
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -3925,12 +3931,12 @@ public class MenuGUI : MonoBehaviour
 		}
 	}
 
-	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum, string myCustomContent)
+	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myHostID, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum, string myCustomContent)
 	{
 		this.ListIndividualMatch(gameListingInstance, i, myPort, myGameName, myHostName, myPassword, myCurrentSize, myMaxSize, myLevelName, myMutators, myVersionNum, myCustomContent, "");
 	}
 
-	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum, string myCustomContent, string myLobbyID)
+	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myHostID, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum, string myCustomContent, string myLobbyID)
 	{
 		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
 		gameListingInstance.transform.SetParent(this.gameBrowserContent.transform);
@@ -3977,6 +3983,14 @@ public class MenuGUI : MonoBehaviour
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPort = myPort;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myCustomContent = myCustomContent;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myLobbyID = myLobbyID;
+		if (myHostID != "" && myHostID != null)
+		{
+			gameListingInstance.GetComponent<MenuButtonHelper>().myHostID = ulong.Parse(myHostID);
+		}
+		else
+		{
+			gameListingInstance.GetComponent<MenuButtonHelper>().myHostID = 0UL;
+		}
 		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion || this.gc.usingUWP || this.gc.usingGDK || this.gc.usingUNetMatchmaking)
 		{
 			if (false)
@@ -6664,6 +6678,39 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedStartHostMatch()
 	{
+		if (this.gc.usingGDK)
+		{
+			base.StartCoroutine(this.PressedStartHostMatchPrivilegeCheck());
+			return;
+		}
+		this.PressedStartHostMatch1();
+	}
+
+	private IEnumerator PressedStartHostMatchPrivilegeCheck()
+	{
+		this.gc.gdkFunctions.hasMultiplayerPrivilege = true;
+		yield return null;
+		Debug.LogError("PressedStartHostMatchPrivilegeCheck");
+		this.gc.gdkFunctions.CheckMultiplayerPrivilege(0UL);
+		while (this.gc.gdkFunctions.gettingMultiplayerPrivilege != 0)
+		{
+			yield return null;
+		}
+		if (!this.gc.gdkFunctions.hasMultiplayerPrivilege || !this.gc.gdkFunctions.hasMultiplayerPrivilegeMajorNelson)
+		{
+			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
+			this.notificationType = "JoinXboxLiveMultiplayerBlocked";
+			this.OpenNotification();
+		}
+		else
+		{
+			this.PressedStartHostMatch1();
+		}
+		yield break;
+	}
+
+	public void PressedStartHostMatch1()
+	{
 		if (this.levelSettingHost == "ResumeSavedGame")
 		{
 			this.resumingMultGame = true;
@@ -6741,7 +6788,17 @@ public class MenuGUI : MonoBehaviour
 				yield return null;
 			}
 		}
-		if (this.resumingMultGame)
+		if (this.gc.streamingWorld)
+		{
+			if (this.resumingMultGame)
+			{
+				this.gc.saveLoadStreaming.LoadTiles();
+				Debug.LogError("LOAD STREAMING WORLD");
+			}
+			this.gc.sessionDataBig.nextLevelType = "Normal";
+			this.gc.loadLevel.IncreaseLevel();
+		}
+		else if (this.resumingMultGame)
 		{
 			this.gc.sessionDataBig.restoringGame = true;
 			this.gc.saveGame.Load(false, true);
@@ -6751,14 +6808,14 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!this.gc.usingGDK)
 				{
-					goto IL_0142;
+					goto IL_019B;
 				}
 			}
 			while (!this.gc.saveGame.loadedGame)
 			{
 				yield return null;
 			}
-			IL_0142:
+			IL_019B:
 			this.gc.saveGame.loadedGame = false;
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.gc.sessionDataBig.nextLevelType = "Normal";
@@ -6802,6 +6859,8 @@ public class MenuGUI : MonoBehaviour
 				this.gc.version,
 				"^",
 				myHostPassword,
+				"^",
+				this.gc.steamGog.GetID(),
 				"^",
 				this.gc.floorNameNum,
 				"^"
@@ -6974,7 +7033,17 @@ public class MenuGUI : MonoBehaviour
 		{
 			this.blackScreenCanvasGroup.alpha = 1f;
 		}
-		if (this.resumingMultGame)
+		if (this.gc.streamingWorld)
+		{
+			if (this.resumingMultGame)
+			{
+				this.gc.saveLoadStreaming.LoadTiles();
+				Debug.LogError("LOAD STREAMING WORLD");
+			}
+			this.gc.sessionDataBig.nextLevelType = "Normal";
+			this.gc.loadLevel.IncreaseLevel();
+		}
+		else if (this.resumingMultGame)
 		{
 			this.gc.sessionDataBig.restoringGame = true;
 			this.gc.saveGame.Load(false, true);
@@ -6984,14 +7053,14 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (!this.gc.usingGDK)
 				{
-					goto IL_01FA;
+					goto IL_0253;
 				}
 			}
 			while (!this.gc.saveGame.loadedGame)
 			{
 				yield return null;
 			}
-			IL_01FA:
+			IL_0253:
 			this.gc.saveGame.loadedGame = false;
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.gc.sessionDataBig.nextLevelType = "Normal";
@@ -7060,6 +7129,7 @@ public class MenuGUI : MonoBehaviour
 		this.titleScreen = false;
 		this.gc.multiplayerMode = true;
 		this.gc.sessionDataBig.multiplayerMode = true;
+		this.gc.pathStreaming.SetAstarGraphs(false);
 		this.gc.proTip.gameObject.SetActive(true);
 		if ((this.levelSettingHost == "HomeBase" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "HomeBase" && this.gc.sessionDataBig.multGameType == "LAN"))
 		{
@@ -7259,24 +7329,27 @@ public class MenuGUI : MonoBehaviour
 		this.OpenNotification();
 	}
 
-	public void PressedJoinMatchUnet(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID)
+	public void PressedJoinMatchUnet(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID, ulong myHostID)
 	{
 		if (this.gc.usingGDK)
 		{
-			base.StartCoroutine(this.PressedJoinMatchUnet2(myMatch, myMatchPassword, myMatchVersion, myCustomContent, myLobbyID));
+			base.StartCoroutine(this.PressedJoinMatchUnet2(myMatch, myMatchPassword, myMatchVersion, myCustomContent, myLobbyID, myHostID));
 			return;
 		}
 		this.PressedJoinMatchUnet3(myMatch, myMatchPassword, myMatchVersion, myCustomContent, myLobbyID);
 	}
 
-	private IEnumerator PressedJoinMatchUnet2(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID)
+	private IEnumerator PressedJoinMatchUnet2(MatchInfoSnapshot myMatch, string myMatchPassword, string myMatchVersion, string myCustomContent, string myLobbyID, ulong myHostID)
 	{
-		this.gc.gdkFunctions.CheckMultiplayerPrivilege();
-		while (this.gc.gdkFunctions.gettingMultiplayerPrivilege)
+		this.gc.gdkFunctions.hasMultiplayerPrivilege = true;
+		yield return null;
+		Debug.LogError("CHECK HOST ID: " + myHostID);
+		this.gc.gdkFunctions.CheckMultiplayerPrivilege(myHostID);
+		while (this.gc.gdkFunctions.gettingMultiplayerPrivilege != 0)
 		{
 			yield return null;
 		}
-		if (!this.gc.gdkFunctions.hasMultiplayerPrivilege)
+		if (!this.gc.gdkFunctions.hasMultiplayerPrivilege || !this.gc.gdkFunctions.hasMultiplayerPrivilegeMajorNelson)
 		{
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "CantDo");
 			this.notificationType = "JoinXboxLiveMultiplayerBlocked";
@@ -7656,6 +7729,7 @@ public class MenuGUI : MonoBehaviour
 		this.titleScreen = false;
 		this.gc.multiplayerMode = true;
 		this.gc.sessionDataBig.multiplayerMode = true;
+		this.gc.pathStreaming.SetAstarGraphs(true);
 		this.gc.proTip.gameObject.SetActive(true);
 		this.gc.proTip.myText.text = this.gc.nameDB.GetName("WaitingForHost", "Interface");
 		this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
@@ -13207,7 +13281,25 @@ public class MenuGUI : MonoBehaviour
 				blackScreenCanvasGroup.alpha = 1f;
 			}
 			yield return null;
-			if (numPlayers == -1)
+			this.gc.pathStreaming.SetAstarGraphs(false);
+			if (this.gc.streamingWorld)
+			{
+				if (numPlayers == -1)
+				{
+					this.gc.saveLoadStreaming.LoadTiles();
+					Debug.LogError("LOAD STREAMING WORLD");
+				}
+				this.gc.sessionDataBig.nextLevelType = "Normal";
+				this.gc.loadLevel.IncreaseLevel();
+				this.gc.sessionDataBig.newCharacter = "Soldier";
+				this.gc.sessionDataBig.newCharacter2 = "Hobo";
+				this.gc.sessionDataBig.newCharacter3 = "Thief";
+				this.gc.sessionDataBig.newCharacter4 = "Doctor";
+				this.gc.proTip.myText.text = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
+				this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
+				this.gc.proTip.SetActualText();
+			}
+			else if (numPlayers == -1)
 			{
 				this.gc.sessionDataBig.restoringGame = true;
 				this.gc.saveGame.Load(false, false);
@@ -13215,14 +13307,14 @@ public class MenuGUI : MonoBehaviour
 				{
 					if (!this.gc.usingGDK)
 					{
-						goto IL_0A4D;
+						goto IL_0B73;
 					}
 				}
 				while (!this.gc.saveGame.loadedGame)
 				{
 					yield return null;
 				}
-				IL_0A4D:
+				IL_0B73:
 				this.gc.saveGame.loadedGame = false;
 				if (this.gc.sessionDataBig.useCustomLevelChunks)
 				{
@@ -13969,6 +14061,11 @@ public class MenuGUI : MonoBehaviour
 
 	public void PressedDLCBannerButton()
 	{
+		if (this.gc.usingGDK)
+		{
+			Application.OpenURL("https://www.microsoft.com/store/productid/9p8sgx1v7nng");
+			return;
+		}
 		Application.OpenURL("https://store.steampowered.com/app/1285810/Streets_of_Rogue_Character_Pack/");
 	}
 
@@ -14278,7 +14375,7 @@ public class MenuGUI : MonoBehaviour
 					float num2 = 60f;
 					float num3 = 5f;
 					float num4 = (float)(i + 1);
-					this.curScrollBar.value = 1f - num2 / ((num - num3) * num2) * (num4 - (num3 / 2f - 1f));
+					this.curScrollBar.value = Mathf.Clamp01(1f - num2 / ((num - num3) * num2) * (num4 - (num3 / 2f - 1f)));
 					text = "GameListing";
 					break;
 				}
@@ -14307,7 +14404,7 @@ public class MenuGUI : MonoBehaviour
 					float num6 = 60f;
 					float num7 = 5f;
 					float num8 = (float)(j + 1);
-					this.curScrollBar.value = 1f - num6 / ((num5 - num7) * num6) * (num8 - (num7 / 2f - 1f));
+					this.curScrollBar.value = Mathf.Clamp01(1f - num6 / ((num5 - num7) * num6) * (num8 - (num7 / 2f - 1f)));
 					text = "CampaignListing";
 					break;
 				}
@@ -14343,7 +14440,7 @@ public class MenuGUI : MonoBehaviour
 					float num10 = 60f;
 					float num11 = 5f;
 					float num12 = (float)(k + 1);
-					this.curScrollBar.value = 1f - num10 / ((num9 - num11) * num10) * (num12 - (num11 / 2f - 1f));
+					this.curScrollBar.value = Mathf.Clamp01(1f - num10 / ((num9 - num11) * num10) * (num12 - (num11 / 2f - 1f)));
 					text = "ChunkPackListing";
 					break;
 				}
@@ -15359,7 +15456,7 @@ public class MenuGUI : MonoBehaviour
 							}
 							else if (name == "DoneButtonCreditsMenu")
 							{
-								this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
+								this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value - 40f / ((this.curNumChoices - 8f) * 40f));
 							}
 						}
 						else if (name == "CharacterDescription")
@@ -16253,7 +16350,7 @@ public class MenuGUI : MonoBehaviour
 				float num15 = 60f;
 				float num16 = 5f;
 				float num17 = 0f;
-				this.curScrollBar.value = 1f - num15 / ((num14 - num16) * num15) * (num17 - (num16 / 2f - 1f));
+				this.curScrollBar.value = Mathf.Clamp01(1f - num15 / ((num14 - num16) * num15) * (num17 - (num16 / 2f - 1f)));
 			}
 			if (text == "CampaignBrowserTop")
 			{
@@ -16269,7 +16366,7 @@ public class MenuGUI : MonoBehaviour
 				float num19 = 60f;
 				float num20 = 5f;
 				float num21 = 0f;
-				this.curScrollBar.value = 1f - num19 / ((num18 - num20) * num19) * (num21 - (num20 / 2f - 1f));
+				this.curScrollBar.value = Mathf.Clamp01(1f - num19 / ((num18 - num20) * num19) * (num21 - (num20 / 2f - 1f)));
 			}
 			if (text == "ChunkPackBrowserTop")
 			{
@@ -16292,7 +16389,7 @@ public class MenuGUI : MonoBehaviour
 				float num23 = 60f;
 				float num24 = 5f;
 				float num25 = 0f;
-				this.curScrollBar.value = 1f - num23 / ((num22 - num24) * num23) * (num25 - (num24 / 2f - 1f));
+				this.curScrollBar.value = Mathf.Clamp01(1f - num23 / ((num22 - num24) * num23) * (num25 - (num24 / 2f - 1f)));
 			}
 			if (text != "GameBrowserTop" && text != "CampaignBrowserTop" && text != "GameListing" && text != "CampaignListing" && text != "ChunkPackBrowserTop" && text != "ChunkPackListing")
 			{
@@ -16413,7 +16510,7 @@ public class MenuGUI : MonoBehaviour
 				}
 				if (!this.gc.demoMode && text2 != "MultiplayerJoin" && text2 != "CampaignListings" && text2 != "ChunkPackListings" && this.curSelected.transform.position.y < this.scrollHelperS.position.y && this.curScrollBar != null)
 				{
-					this.curScrollBar.value -= 40f / ((this.curNumChoices - 8f) * 40f);
+					this.curScrollBar.value = Mathf.Clamp01(this.curScrollBar.value - 40f / ((this.curNumChoices - 8f) * 40f));
 				}
 			}
 		}
@@ -16447,7 +16544,7 @@ public class MenuGUI : MonoBehaviour
 					float num2 = 60f;
 					float num3 = 5f;
 					float num4 = (float)(i + 1);
-					this.curScrollBar.value = 1f - num2 / ((num - num3) * num2) * (num4 - (num3 / 2f + 1f));
+					this.curScrollBar.value = Mathf.Clamp01(1f - num2 / ((num - num3) * num2) * (num4 - (num3 / 2f + 1f)));
 					break;
 				}
 				else
@@ -16476,7 +16573,7 @@ public class MenuGUI : MonoBehaviour
 					float num6 = 60f;
 					float num7 = 5f;
 					float num8 = (float)(j + 1);
-					this.curScrollBar.value = 1f - num6 / ((num5 - num7) * num6) * (num8 - (num7 / 2f + 1f));
+					this.curScrollBar.value = Mathf.Clamp01(1f - num6 / ((num5 - num7) * num6) * (num8 - (num7 / 2f + 1f)));
 					break;
 				}
 				else
@@ -16505,7 +16602,7 @@ public class MenuGUI : MonoBehaviour
 					float num10 = 60f;
 					float num11 = 5f;
 					float num12 = (float)(k + 1);
-					this.curScrollBar.value = 1f - num10 / ((num9 - num11) * num10) * (num12 - (num11 / 2f + 1f));
+					this.curScrollBar.value = Mathf.Clamp01(1f - num10 / ((num9 - num11) * num10) * (num12 - (num11 / 2f + 1f)));
 					break;
 				}
 				else
@@ -18438,7 +18535,7 @@ public class MenuGUI : MonoBehaviour
 				float num15 = 60f;
 				float num16 = 5f;
 				float num17 = (float)(this.matchHelpers.Count - 1);
-				this.curScrollBar.value = 1f - num15 / ((num14 - num16) * num15) * (num17 - (num16 / 2f - 1f));
+				this.curScrollBar.value = Mathf.Clamp01(1f - num15 / ((num14 - num16) * num15) * (num17 - (num16 / 2f - 1f)));
 			}
 			if (text == "CampaignBrowserBottom")
 			{
@@ -18454,7 +18551,7 @@ public class MenuGUI : MonoBehaviour
 				float num19 = 60f;
 				float num20 = 5f;
 				float num21 = (float)(this.campaignHelpers.Count - 1);
-				this.curScrollBar.value = 1f - num19 / ((num18 - num20) * num19) * (num21 - (num20 / 2f - 1f));
+				this.curScrollBar.value = Mathf.Clamp01(1f - num19 / ((num18 - num20) * num19) * (num21 - (num20 / 2f - 1f)));
 			}
 			if (text == "ChunkPackBrowserBottom")
 			{
@@ -18470,7 +18567,7 @@ public class MenuGUI : MonoBehaviour
 				float num23 = 60f;
 				float num24 = 5f;
 				float num25 = (float)(this.chunkPackHelpers.Count - 1);
-				this.curScrollBar.value = 1f - num23 / ((num22 - num24) * num23) * (num25 - (num24 / 2f - 1f));
+				this.curScrollBar.value = Mathf.Clamp01(1f - num23 / ((num22 - num24) * num23) * (num25 - (num24 / 2f - 1f)));
 			}
 			if (text != "GameBrowserBottom" && text != "CampaignBrowserBottom" && text != "GameListing" && text != "CampaignListing" && text != "ChunkPackBrowserBottom" && text != "ChunkPackListing")
 			{

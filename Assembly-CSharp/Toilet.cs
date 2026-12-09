@@ -213,16 +213,19 @@ public class Toilet : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.gc.serverPlayer && !this.spawnedExplosion)
+		if (!this.destroying)
 		{
-			this.spawnedExplosion = true;
-			Vector3 position = this.tr.position;
-			if (base.direction == "S")
+			if (this.gc.serverPlayer && !this.spawnedExplosion)
 			{
-				position = new Vector3(this.tr.position.x, this.tr.position.y - 0.08f, this.tr.position.z);
+				this.spawnedExplosion = true;
+				Vector3 position = this.tr.position;
+				if (base.direction == "S")
+				{
+					position = new Vector3(this.tr.position.x, this.tr.position.y - 0.08f, this.tr.position.z);
+				}
+				this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
 			}
-			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 }

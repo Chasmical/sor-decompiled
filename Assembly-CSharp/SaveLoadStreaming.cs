@@ -17,6 +17,8 @@ public class SaveLoadStreaming : MonoBehaviour
 
 	public Dictionary<string, WorldDataAgent> allWorldDataAgent = new Dictionary<string, WorldDataAgent>();
 
+	public Dictionary<string, WorldDataAgent> allWorldDataAgentSave = new Dictionary<string, WorldDataAgent>();
+
 	public Dictionary<string, WorldDataItem> allWorldDataItem = new Dictionary<string, WorldDataItem>();
 
 	public Dictionary<string, WorldDataLight> allWorldDataLight = new Dictionary<string, WorldDataLight>();
@@ -32,19 +34,10 @@ public class SaveLoadStreaming : MonoBehaviour
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)((wallTileRealPosX + 0.01f) / 10.24f);
-			int num2 = (int)((wallTileRealPosY + 0.01f) / 10.24f);
-			if (wallTileRealPosX < 0f)
-			{
-				num--;
-			}
-			if (wallTileRealPosY < 0f)
-			{
-				num2--;
-			}
-			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
-			string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
+			Vector2 chunkWorldDataPos = this.GetChunkWorldDataPos(new Vector2(wallTileRealPosX, wallTileRealPosY));
+			int num = (int)chunkWorldDataPos.x;
+			int num2 = (int)chunkWorldDataPos.y;
+			string text = num.ToString() + "," + num2.ToString();
 			WorldDataWall worldDataWall = new WorldDataWall();
 			if (this.allWorldDataWall.ContainsKey(text))
 			{
@@ -88,19 +81,10 @@ public class SaveLoadStreaming : MonoBehaviour
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)((floorTileRealPosX + 0.01f) / 10.24f);
-			int num2 = (int)((floorTileRealPosY + 0.01f) / 10.24f);
-			if (floorTileRealPosX < 0f)
-			{
-				num--;
-			}
-			if (floorTileRealPosY < 0f)
-			{
-				num2--;
-			}
-			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
-			string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
+			Vector2 chunkWorldDataPos = this.GetChunkWorldDataPos(new Vector2(floorTileRealPosX, floorTileRealPosY));
+			int num = (int)chunkWorldDataPos.x;
+			int num2 = (int)chunkWorldDataPos.y;
+			string text = num.ToString() + "," + num2.ToString();
 			WorldDataFloor worldDataFloor = new WorldDataFloor();
 			if (this.allWorldDataFloor.ContainsKey(text))
 			{
@@ -145,21 +129,12 @@ public class SaveLoadStreaming : MonoBehaviour
 		if (this.gc.streamingWorld)
 		{
 			myObject.streamingModified = true;
-			int num = (int)((myObject.originalPosReal.x + 0.01f) / 10.24f);
-			int num2 = (int)((myObject.originalPosReal.y + 0.01f) / 10.24f);
-			if (myObject.originalPosReal.x < 0f)
-			{
-				num--;
-			}
-			if (myObject.originalPosReal.y < 0f)
-			{
-				num2--;
-			}
-			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
+			Vector2 chunkWorldDataPos = this.GetChunkWorldDataPos(myObject.originalPosReal);
+			int num = (int)chunkWorldDataPos.x;
+			int num2 = (int)chunkWorldDataPos.y;
 			float num3 = myObject.originalSpawnerPos.x;
 			float num4 = myObject.originalSpawnerPos.y;
-			Debug.LogError(string.Concat(new object[]
+			Debug.Log(string.Concat(new object[]
 			{
 				"SAVE OBJECT: ",
 				myObject,
@@ -170,15 +145,15 @@ public class SaveLoadStreaming : MonoBehaviour
 				",",
 				myObject.originalSpawnerPos.y,
 				" - ",
-				worldChunkPos,
+				num,
 				",",
-				worldChunkPos2,
+				num2,
 				" - ",
 				myObject.destroying.ToString(),
 				" - ",
 				myObject.damageTotal
 			}));
-			string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
+			string text = num.ToString() + "," + num2.ToString();
 			WorldDataObject worldDataObject = new WorldDataObject();
 			if (this.allWorldDataObject.ContainsKey(text))
 			{
@@ -193,9 +168,9 @@ public class SaveLoadStreaming : MonoBehaviour
 			{
 				for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 				{
-					Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+					Vector2 worldChunkPos = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
 					Vector2 vector = this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
-					if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					if (worldChunkPos == new Vector2((float)num, (float)num2))
 					{
 						Vector2 vector2 = new Vector2(myObject.originalPosReal.x - vector.x, myObject.originalPosReal.y - vector.y);
 						num3 = vector2.x;
@@ -223,6 +198,20 @@ public class SaveLoadStreaming : MonoBehaviour
 				worldDataObject.functionalList.Add(myObject.functional);
 				worldDataObject.playerAddedList.Add(myObject.playerAdded);
 				worldDataObject.damageTotalList.Add((int)myObject.damageTotal);
+				worldDataObject.streamingChunkObjectIDList.Add(0);
+				for (int k = 0; k < 3; k++)
+				{
+					if (worldDataObject.invItemList[k] == null)
+					{
+						worldDataObject.invItemList[k] = new List<string>();
+					}
+					if (worldDataObject.invItemCountList[k] == null)
+					{
+						worldDataObject.invItemCountList[k] = new List<int>();
+					}
+					worldDataObject.invItemList[k].Add("");
+					worldDataObject.invItemCountList[k].Add(0);
+				}
 				worldDataObject.intList.Add(0);
 				worldDataObject.intList2.Add(0);
 				worldDataObject.boolList.Add(false);
@@ -248,6 +237,12 @@ public class SaveLoadStreaming : MonoBehaviour
 		worldData.functionalList.RemoveAt(elementNum);
 		worldData.playerAddedList.RemoveAt(elementNum);
 		worldData.damageTotalList.RemoveAt(elementNum);
+		worldData.streamingChunkObjectIDList.RemoveAt(elementNum);
+		for (int i = 0; i < 3; i++)
+		{
+			worldData.invItemList[i].RemoveAt(elementNum);
+			worldData.invItemCountList[i].RemoveAt(elementNum);
+		}
 		worldData.intList.RemoveAt(elementNum);
 		worldData.intList2.RemoveAt(elementNum);
 		worldData.boolList.RemoveAt(elementNum);
@@ -263,21 +258,35 @@ public class SaveLoadStreaming : MonoBehaviour
 		if (this.gc.streamingWorld)
 		{
 			myAgent.streamingModified = true;
-			int num = (int)((myAgent.originalPosReal.x + 0.01f) / 10.24f);
-			int num2 = (int)((myAgent.originalPosReal.y + 0.01f) / 10.24f);
-			if (myAgent.originalPosReal.x < 0f)
+			if (!myAgent.fakeStreaming)
 			{
-				num--;
+				if (this.gc.loadLevel.quittingToMainMenu && myAgent.startingChunkWander != 0 && !myAgent.dead && !myAgent.hasEmployer && (myAgent.startingChunkWander == 0 || !myAgent.spawnedInChunk))
+				{
+					myAgent.originalPosReal = myAgent.startingPosition;
+				}
+				else if (myAgent.dead || (myAgent.startingChunkWander != 0 && myAgent.spawnedInChunk))
+				{
+					myAgent.originalPosReal = myAgent.tr.position;
+					this.UpdateTileAgent(new Agent
+					{
+						fakeStreaming = true,
+						originalPosReal = myAgent.startingPosition,
+						originalSpawnerPos = myAgent.originalSpawnerPos,
+						startingChunkWander = myAgent.startingChunkWander,
+						streamingChunkObjectID = myAgent.streamingChunkObjectID
+					});
+					if (myAgent.startingChunkWander == 0)
+					{
+						myAgent.startingChunkWander = myAgent.startingChunk;
+					}
+				}
 			}
-			if (myAgent.originalPosReal.y < 0f)
-			{
-				num2--;
-			}
-			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
+			Vector2 chunkWorldDataPos = this.GetChunkWorldDataPos(myAgent.originalPosReal);
+			int num = (int)chunkWorldDataPos.x;
+			int num2 = (int)chunkWorldDataPos.y;
 			float num3 = myAgent.originalSpawnerPos.x;
 			float num4 = myAgent.originalSpawnerPos.y;
-			Debug.LogError(string.Concat(new object[]
+			Debug.Log(string.Concat(new object[]
 			{
 				"SAVE AGENT: ",
 				myAgent,
@@ -288,11 +297,11 @@ public class SaveLoadStreaming : MonoBehaviour
 				",",
 				myAgent.originalSpawnerPos.y,
 				" - ",
-				worldChunkPos,
+				num,
 				",",
-				worldChunkPos2
+				num2
 			}));
-			string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
+			string text = num.ToString() + "," + num2.ToString();
 			WorldDataAgent worldDataAgent = new WorldDataAgent();
 			if (this.allWorldDataAgent.ContainsKey(text))
 			{
@@ -308,9 +317,9 @@ public class SaveLoadStreaming : MonoBehaviour
 				bool flag = false;
 				for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 				{
-					Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+					Vector2 worldChunkPos = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
 					Vector2 vector = this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
-					if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					if (worldChunkPos == new Vector2((float)num, (float)num2))
 					{
 						Vector2 vector2 = new Vector2(myAgent.originalPosReal.x - vector.x, myAgent.originalPosReal.y - vector.y);
 						num3 = vector2.x;
@@ -323,9 +332,9 @@ public class SaveLoadStreaming : MonoBehaviour
 				{
 					for (int j = 0; j < this.gc.streamingWorldController.removedTilemaps.Count; j++)
 					{
-						Vector2 worldChunkPos4 = this.gc.streamingWorldController.removedTilemaps[j].worldChunkPos;
+						Vector2 worldChunkPos2 = this.gc.streamingWorldController.removedTilemaps[j].worldChunkPos;
 						Vector2 vector3 = this.gc.streamingWorldController.removedTilemaps[j].chunk.transform.position;
-						if (worldChunkPos4 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+						if (worldChunkPos2 == new Vector2((float)num, (float)num2))
 						{
 							Vector2 vector4 = new Vector2(myAgent.originalPosReal.x - vector3.x, myAgent.originalPosReal.y - vector3.y);
 							num3 = vector4.x;
@@ -371,19 +380,58 @@ public class SaveLoadStreaming : MonoBehaviour
 			{
 				worldDataAgent.xList.Add(num3);
 				worldDataAgent.yList.Add(num4);
+				worldDataAgent.saveToFile.Add(false);
 				worldDataAgent.agentNameList.Add("");
 				worldDataAgent.deadList.Add(false);
 				worldDataAgent.disappearedList.Add(false);
 				worldDataAgent.healthList.Add(0);
 				worldDataAgent.wandererList.Add(false);
 				worldDataAgent.angleList.Add(0);
+				worldDataAgent.streamingChunkObjectIDList.Add(0);
+				for (int n = 0; n < 5; n++)
+				{
+					if (worldDataAgent.invItemList[n] == null)
+					{
+						worldDataAgent.invItemList[n] = new List<string>();
+					}
+					if (worldDataAgent.invItemCountList[n] == null)
+					{
+						worldDataAgent.invItemCountList[n] = new List<int>();
+					}
+					worldDataAgent.invItemList[n].Add("");
+					worldDataAgent.invItemCountList[n].Add(0);
+				}
 				worldDataAgent.relsList.Add(new AgentRels());
-				worldDataAgent.originalPosList.Add(Vector2.zero);
-				worldDataAgent.newPosList.Add(Vector2.zero);
-				myAgent.SaveWorldData(worldDataAgent, worldDataAgent.xList.Count - 1);
-				return;
+				worldDataAgent.originalPosListX.Add(0f);
+				worldDataAgent.originalPosListY.Add(0f);
+				worldDataAgent.newPosListX.Add(0f);
+				worldDataAgent.newPosListY.Add(0f);
+				if (myAgent.fakeStreaming)
+				{
+					worldDataAgent.saveToFile[worldDataAgent.xList.Count - 1] = true;
+					worldDataAgent.wandererList[worldDataAgent.xList.Count - 1] = true;
+					worldDataAgent.streamingChunkObjectIDList[worldDataAgent.xList.Count - 1] = myAgent.streamingChunkObjectID;
+				}
+				else
+				{
+					myAgent.SaveWorldData(worldDataAgent, worldDataAgent.xList.Count - 1);
+				}
 			}
-			myAgent.SaveWorldData(worldDataAgent, num6);
+			else if (myAgent.fakeStreaming)
+			{
+				worldDataAgent.saveToFile[worldDataAgent.xList.Count - 1] = true;
+				worldDataAgent.wandererList[worldDataAgent.xList.Count - 1] = true;
+				worldDataAgent.streamingChunkObjectIDList[worldDataAgent.xList.Count - 1] = myAgent.streamingChunkObjectID;
+			}
+			else
+			{
+				myAgent.SaveWorldData(worldDataAgent, num6);
+			}
+			if (worldDataAgent.saveToFile[worldDataAgent.xList.Count - 1])
+			{
+				Debug.LogError(string.Concat(new object[] { "SAVE AGENT TO FILE: ", myAgent, " - ", num, ",", num2, " - ", num3, ",", num4 }));
+				this.allWorldDataAgentSave[text] = worldDataAgent;
+			}
 		}
 	}
 
@@ -391,41 +439,41 @@ public class SaveLoadStreaming : MonoBehaviour
 	{
 		worldData.xList.RemoveAt(elementNum);
 		worldData.yList.RemoveAt(elementNum);
+		worldData.saveToFile.RemoveAt(elementNum);
 		worldData.agentNameList.RemoveAt(elementNum);
 		worldData.deadList.RemoveAt(elementNum);
 		worldData.disappearedList.RemoveAt(elementNum);
 		worldData.healthList.RemoveAt(elementNum);
 		worldData.wandererList.RemoveAt(elementNum);
 		worldData.angleList.RemoveAt(elementNum);
+		worldData.streamingChunkObjectIDList.RemoveAt(elementNum);
+		for (int i = 0; i < 5; i++)
+		{
+			worldData.invItemList[i].RemoveAt(elementNum);
+			worldData.invItemCountList[i].RemoveAt(elementNum);
+		}
 		worldData.relsList.RemoveAt(elementNum);
-		worldData.originalPosList.RemoveAt(elementNum);
-		worldData.newPosList.RemoveAt(elementNum);
+		worldData.originalPosListX.RemoveAt(elementNum);
+		worldData.originalPosListY.RemoveAt(elementNum);
+		worldData.newPosListX.RemoveAt(elementNum);
+		worldData.newPosListY.RemoveAt(elementNum);
 	}
 
 	public void UpdateTileItem(Item myItem, bool destroying)
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)((myItem.streamingSavePos.x + 0.01f) / 10.24f);
-			int num2 = (int)((myItem.streamingSavePos.y + 0.01f) / 10.24f);
-			if (myItem.streamingSavePos.x < 0f)
-			{
-				num--;
-			}
-			if (myItem.streamingSavePos.y < 0f)
-			{
-				num2--;
-			}
-			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
+			Vector2 chunkWorldDataPos = this.GetChunkWorldDataPos(myItem.streamingSavePos);
+			int num = (int)chunkWorldDataPos.x;
+			int num2 = (int)chunkWorldDataPos.y;
 			Chunk chunk = null;
 			Vector2 zero = Vector2.zero;
 			bool flag = false;
 			for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 			{
-				Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+				Vector2 worldChunkPos = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
 				Vector2 vector = this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
-				if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+				if (worldChunkPos == new Vector2((float)num, (float)num2))
 				{
 					chunk = this.gc.streamingWorldController.tilemaps[i].chunk;
 					zero = new Vector2(myItem.streamingSavePos.x - vector.x, myItem.streamingSavePos.y - vector.y);
@@ -437,9 +485,9 @@ public class SaveLoadStreaming : MonoBehaviour
 			{
 				for (int j = 0; j < this.gc.streamingWorldController.removedTilemaps.Count; j++)
 				{
-					Vector2 worldChunkPos4 = this.gc.streamingWorldController.removedTilemaps[j].worldChunkPos;
+					Vector2 worldChunkPos2 = this.gc.streamingWorldController.removedTilemaps[j].worldChunkPos;
 					Vector2 vector2 = this.gc.streamingWorldController.removedTilemaps[j].chunk.transform.position;
-					if (worldChunkPos4 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					if (worldChunkPos2 == new Vector2((float)num, (float)num2))
 					{
 						chunk = this.gc.streamingWorldController.removedTilemaps[j].chunk;
 						zero = new Vector2(myItem.streamingSavePos.x - vector2.x, myItem.streamingSavePos.y - vector2.y);
@@ -449,16 +497,16 @@ public class SaveLoadStreaming : MonoBehaviour
 			}
 			if (chunk != null)
 			{
-				Debug.LogError(string.Concat(new object[]
+				Debug.Log(string.Concat(new object[]
 				{
 					"SAVE ITEM: ",
 					myItem.streamingSavePos.x,
 					",",
 					myItem.streamingSavePos.y,
 					" - ",
-					worldChunkPos,
+					num,
 					",",
-					worldChunkPos2,
+					num2,
 					" - ",
 					zero.x,
 					",",
@@ -466,7 +514,7 @@ public class SaveLoadStreaming : MonoBehaviour
 				}));
 				float x = zero.x;
 				float y = zero.y;
-				string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
+				string text = num.ToString() + "," + num2.ToString();
 				WorldDataItem worldDataItem = new WorldDataItem();
 				if (this.allWorldDataItem.ContainsKey(text))
 				{
@@ -493,6 +541,7 @@ public class SaveLoadStreaming : MonoBehaviour
 						worldDataItem.yList.RemoveAt(num3);
 						worldDataItem.itemNameList.RemoveAt(num3);
 						worldDataItem.itemCountList.RemoveAt(num3);
+						worldDataItem.streamingChunkObjectIDList.RemoveAt(num3);
 						return;
 					}
 				}
@@ -504,40 +553,34 @@ public class SaveLoadStreaming : MonoBehaviour
 						worldDataItem.yList.Add(y);
 						worldDataItem.itemNameList.Add(myItem.itemName);
 						worldDataItem.itemCountList.Add(myItem.itemCount);
+						worldDataItem.streamingChunkObjectIDList.Add(myItem.streamingChunkObjectID);
 						return;
 					}
 					worldDataItem.itemNameList[num3] = myItem.itemName;
 					worldDataItem.itemCountList[num3] = myItem.itemCount;
+					worldDataItem.streamingChunkObjectIDList[num3] = myItem.streamingChunkObjectID;
 				}
 			}
 		}
 	}
 
-	public void RemoveObject(WorldDataItem worldData, int elementNum)
+	public void RemoveItem(WorldDataItem worldData, int elementNum)
 	{
 		worldData.xList.RemoveAt(elementNum);
 		worldData.yList.RemoveAt(elementNum);
 		worldData.itemNameList.RemoveAt(elementNum);
 		worldData.itemCountList.RemoveAt(elementNum);
+		worldData.streamingChunkObjectIDList.RemoveAt(elementNum);
 	}
 
 	public void UpdateTileLight(float lightTileRealPosX, float lightTileRealPosY, int tileDataPosX, int tileDataPosY, bool destroy)
 	{
 		if (this.gc.streamingWorld)
 		{
-			int num = (int)((lightTileRealPosX + 0.01f) / 10.24f);
-			int num2 = (int)((lightTileRealPosY + 0.01f) / 10.24f);
-			if (lightTileRealPosX < 0f)
-			{
-				num--;
-			}
-			if (lightTileRealPosY < 0f)
-			{
-				num2--;
-			}
-			int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-			int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
-			string text = worldChunkPos.ToString() + "," + worldChunkPos2.ToString();
+			Vector2 chunkWorldDataPos = this.GetChunkWorldDataPos(new Vector2(lightTileRealPosX, lightTileRealPosY));
+			int num = (int)chunkWorldDataPos.x;
+			int num2 = (int)chunkWorldDataPos.y;
+			string text = num.ToString() + "," + num2.ToString();
 			WorldDataLight worldDataLight = new WorldDataLight();
 			if (this.allWorldDataLight.ContainsKey(text))
 			{
@@ -565,6 +608,24 @@ public class SaveLoadStreaming : MonoBehaviour
 			}
 			worldDataLight.destroyedList[num3] = destroy;
 		}
+	}
+
+	public Vector2 GetChunkWorldDataPos(Vector2 myPos)
+	{
+		float num = 0f;
+		int num2 = (int)((myPos.x - num + 0.01f) / 10.24f);
+		int num3 = (int)((myPos.y - num + 0.01f) / 10.24f);
+		if (myPos.x - num < 0f)
+		{
+			num2--;
+		}
+		if (myPos.y - num < 0f)
+		{
+			num3--;
+		}
+		float worldChunkPos = (float)this.gc.streamingWorldController.GetWorldChunkPos(num2);
+		int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num3);
+		return new Vector2(worldChunkPos, (float)worldChunkPos2);
 	}
 
 	public WorldDataWall GetChunkWorldDataWall(int chunkPosX, int chunkPosY)
@@ -699,15 +760,36 @@ public class SaveLoadStreaming : MonoBehaviour
 		return -99;
 	}
 
+	public void UpdateCurrentAgentsObjects()
+	{
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (!agent.objectAgent && agent.isPlayer == 0)
+			{
+				agent.CheckSaveWorldData();
+			}
+		}
+		for (int j = 0; j < this.gc.objectRealListWithDestroyed.Count; j++)
+		{
+			this.gc.objectRealListWithDestroyed[j].CheckSaveWorldData();
+		}
+	}
+
 	public void SaveTiles()
 	{
 		SaveTileData saveTileData = new SaveTileData();
 		saveTileData.saveWorldDataWall = this.allWorldDataWall;
 		saveTileData.saveWorldDataFloor = this.allWorldDataFloor;
 		saveTileData.saveWorldDataObject = this.allWorldDataObject;
-		saveTileData.saveWorldDataAgent = this.allWorldDataAgent;
+		saveTileData.saveWorldDataAgent = this.allWorldDataAgentSave;
 		saveTileData.saveWorldDataItem = this.allWorldDataItem;
 		saveTileData.saveWorldDataLight = this.allWorldDataLight;
+		saveTileData.streamingChunkObjectIDScattered = this.gc.streamingWorldController.streamingChunkObjectIDScattered;
+		for (int i = 0; i < this.gc.quests.mainQuestList.Count; i++)
+		{
+			saveTileData.questLights.Add(this.gc.quests.ConvertToQuestLight(this.gc.quests.mainQuestList[i]));
+		}
 		string persistentDataPath = Application.persistentDataPath;
 		BinaryFormatter binaryFormatter = new BinaryFormatter();
 		FileStream fileStream = File.Create(persistentDataPath + "/WorldData.dat");
@@ -726,8 +808,14 @@ public class SaveLoadStreaming : MonoBehaviour
 		this.allWorldDataFloor = saveTileData.saveWorldDataFloor;
 		this.allWorldDataObject = saveTileData.saveWorldDataObject;
 		this.allWorldDataAgent = saveTileData.saveWorldDataAgent;
+		this.allWorldDataAgentSave = saveTileData.saveWorldDataAgent;
 		this.allWorldDataItem = saveTileData.saveWorldDataItem;
 		this.allWorldDataLight = saveTileData.saveWorldDataLight;
+		this.gc.streamingWorldController.streamingChunkObjectIDScattered = saveTileData.streamingChunkObjectIDScattered;
+		for (int i = 0; i < saveTileData.questLights.Count; i++)
+		{
+			this.gc.quests.mainQuestListLight.Add(saveTileData.questLights[i]);
+		}
 		fileStream.Close();
 		Debug.Log("LOAD: " + persistentDataPath + "/WorldData.dat");
 	}

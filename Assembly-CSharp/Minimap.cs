@@ -61,6 +61,18 @@ public class Minimap : MonoBehaviour
 
 	public Vector3 originalPosition;
 
+	public Transform tr;
+
+	public Vector2 streamingPos;
+
+	private Vector2 previousStreamingPos;
+
+	private Vector2 previousStreamingPosBig;
+
+	private int previousPlayerWorldPosX;
+
+	private int previousPlayerWorldPosY;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -82,8 +94,14 @@ public class Minimap : MonoBehaviour
 		this.windowColor = new Color(0.375f, 0.375f, 0.375f, 1f);
 		this.blackColor = Color.black;
 		this.grayColor = Color.gray;
-		this.originalPosition = base.transform.localPosition;
+		this.tr = base.transform;
+		this.originalPosition = this.tr.localPosition;
+		if (this.gc.streamingWorld)
+		{
+			this.tr.localPosition = new Vector2(this.tr.localPosition.x - 120f, this.tr.localPosition.y - 120f);
+		}
 		this.SetupPlayerMarkers();
+		this.streamingPos = new Vector2((float)this.gc.streamingWorldController.GetWorldChunkPos(4), (float)this.gc.streamingWorldController.GetWorldChunkPos(4));
 	}
 
 	public void SetupPlayerMarkers()
@@ -448,35 +466,119 @@ public class Minimap : MonoBehaviour
 	{
 		if (this.gc.streamingWorld)
 		{
-			return;
-		}
-		for (int i = 0; i < 160; i++)
-		{
-			for (int j = 0; j < 160; j++)
+			for (int i = 0; i < 160; i++)
 			{
-				if (this.tileInfo.tilemapWalls.GetTile(i, j, 0) != -1)
+				for (int j = 0; j < 160; j++)
 				{
-					this.texture.SetPixel(i, j, this.blackColor);
+					this.texture.SetPixel(i, j, this.grayColor);
 				}
-				else
+			}
+			int num = (int)this.gc.streamingWorldController.playerCurWorldPos.x;
+			int num2 = (int)this.gc.streamingWorldController.playerCurWorldPos.y;
+			float num3 = (float)Mathf.Abs(num - this.previousPlayerWorldPosX);
+			float num4 = (float)Mathf.Abs(num2 - this.previousPlayerWorldPosY);
+			float num5 = 1.5f;
+			float num6 = 5f;
+			float num7 = 16f * num5;
+			float num8 = 16f * num6;
+			if (num > this.previousPlayerWorldPosX)
+			{
+				this.tr.localPosition = new Vector2(this.tr.localPosition.x + num7 * num3, this.tr.localPosition.y);
+				this.gc.minimapBig.tr.localPosition = new Vector2(this.gc.minimapBig.tr.localPosition.x + num8 * num3, this.gc.minimapBig.tr.localPosition.y);
+				this.streamingPos = new Vector2(this.streamingPos.x - num3, this.streamingPos.y);
+			}
+			else if (num < this.previousPlayerWorldPosX)
+			{
+				this.tr.localPosition = new Vector2(this.tr.localPosition.x - num7 * num3, this.tr.localPosition.y);
+				this.gc.minimapBig.tr.localPosition = new Vector2(this.gc.minimapBig.tr.localPosition.x - num8 * num3, this.gc.minimapBig.tr.localPosition.y);
+				this.streamingPos = new Vector2(this.streamingPos.x + num3, this.streamingPos.y);
+			}
+			if (num2 > this.previousPlayerWorldPosY)
+			{
+				this.tr.localPosition = new Vector2(this.tr.localPosition.x, this.tr.localPosition.y + num7 * num4);
+				this.gc.minimapBig.tr.localPosition = new Vector2(this.gc.minimapBig.tr.localPosition.x, this.gc.minimapBig.tr.localPosition.y + num8 * num4);
+				this.streamingPos = new Vector2(this.streamingPos.x, this.streamingPos.y - num4);
+			}
+			else if (num2 < this.previousPlayerWorldPosY)
+			{
+				this.tr.localPosition = new Vector2(this.tr.localPosition.x, this.tr.localPosition.y - num7 * num4);
+				this.gc.minimapBig.tr.localPosition = new Vector2(this.gc.minimapBig.tr.localPosition.x, this.gc.minimapBig.tr.localPosition.y - num8 * num4);
+				this.streamingPos = new Vector2(this.streamingPos.x, this.streamingPos.y + num4);
+			}
+			this.previousPlayerWorldPosX = num;
+			this.previousPlayerWorldPosY = num2;
+			for (int k = 0; k < this.gc.streamingWorldController.tilemaps.Count; k++)
+			{
+				StreamingTilemaps streamingTilemaps = this.gc.streamingWorldController.tilemaps[k];
+				tk2dTileMap tilemapWalls = streamingTilemaps.tilemapWalls;
+				TileData[,] tileArray = streamingTilemaps.streamingTileArray.tileArray;
+				int num9 = (int)streamingTilemaps.worldChunkPos.x;
+				int num10 = (int)streamingTilemaps.worldChunkPos.y;
+				for (int l = 0; l < 16; l++)
 				{
-					TileData tileData = this.tileInfo.tileArray[i, j];
-					wallMaterialType wallMaterial = tileData.wallMaterial;
-					if (wallMaterial == wallMaterialType.Bars || wallMaterial == wallMaterialType.BarbedWire || wallMaterial == wallMaterialType.LockdownWall)
+					for (int m = 0; m < 16; m++)
 					{
-						this.texture.SetPixel(i, j, this.waterColor);
+						int num11 = l + (4 + num9 - num) * 16;
+						int num12 = m + (4 + num10 - num2) * 16;
+						if (tilemapWalls.GetTile(l, m, 0) != -1)
+						{
+							this.texture.SetPixel(num11, num12, this.blackColor);
+						}
+						else
+						{
+							TileData tileData = tileArray[l, m];
+							wallMaterialType wallMaterial = tileData.wallMaterial;
+							if (wallMaterial == wallMaterialType.Bars || wallMaterial == wallMaterialType.BarbedWire || wallMaterial == wallMaterialType.LockdownWall)
+							{
+								this.texture.SetPixel(num11, num12, this.waterColor);
+							}
+							else if (wallMaterial == wallMaterialType.Window)
+							{
+								this.texture.SetPixel(num11, num12, this.windowColor);
+							}
+							else if (tileData.water || tileData.ice || tileData.spillOoze)
+							{
+								this.texture.SetPixel(num11, num12, this.waterColor);
+							}
+							else
+							{
+								this.texture.SetPixel(num11, num12, this.grayColor);
+							}
+						}
 					}
-					else if (wallMaterial == wallMaterialType.Window)
+				}
+			}
+		}
+		else
+		{
+			for (int n = 0; n < 160; n++)
+			{
+				for (int num13 = 0; num13 < 160; num13++)
+				{
+					if (this.tileInfo.tilemapWalls.GetTile(n, num13, 0) != -1)
 					{
-						this.texture.SetPixel(i, j, this.windowColor);
-					}
-					else if (tileData.water || tileData.ice || tileData.spillOoze)
-					{
-						this.texture.SetPixel(i, j, this.waterColor);
+						this.texture.SetPixel(n, num13, this.blackColor);
 					}
 					else
 					{
-						this.texture.SetPixel(i, j, this.grayColor);
+						TileData tileData2 = this.tileInfo.tileArray[n, num13];
+						wallMaterialType wallMaterial2 = tileData2.wallMaterial;
+						if (wallMaterial2 == wallMaterialType.Bars || wallMaterial2 == wallMaterialType.BarbedWire || wallMaterial2 == wallMaterialType.LockdownWall)
+						{
+							this.texture.SetPixel(n, num13, this.waterColor);
+						}
+						else if (wallMaterial2 == wallMaterialType.Window)
+						{
+							this.texture.SetPixel(n, num13, this.windowColor);
+						}
+						else if (tileData2.water || tileData2.ice || tileData2.spillOoze)
+						{
+							this.texture.SetPixel(n, num13, this.waterColor);
+						}
+						else
+						{
+							this.texture.SetPixel(n, num13, this.grayColor);
+						}
 					}
 				}
 			}
@@ -485,9 +587,9 @@ public class Minimap : MonoBehaviour
 		Sprite sprite = Sprite.Create(this.texture, new Rect(0f, 0f, 160f, 160f), new Vector2(0f, 0f), 0.1f);
 		this.image.sprite = sprite;
 		this.minimapBig.image.sprite = sprite;
-		for (int k = 0; k < 10; k++)
+		for (int num14 = 0; num14 < 10; num14++)
 		{
-			for (int l = 0; l < 10; l++)
+			for (int num15 = 0; num15 < 10; num15++)
 			{
 				if (this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
 				{
@@ -508,20 +610,20 @@ public class Minimap : MonoBehaviour
 				}
 				else
 				{
-					if (this.loadLevel.mapChunkArray[k, l].special == "LevelStart")
+					if (this.loadLevel.mapChunkArray[num14, num15].special == "LevelStart")
 					{
-						this.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 24 + 12), (float)(240 - l * 24 - 12));
-						this.minimapBig.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 80 + 40), (float)(800 - l * 80 - 40));
+						this.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(num14 * 24 + 12), (float)(240 - num15 * 24 - 12));
+						this.minimapBig.startingChunk.rectTransform.anchoredPosition = new Vector2((float)(num14 * 80 + 40), (float)(800 - num15 * 80 - 40));
 						if (!this.startingChunk.gameObject.activeSelf)
 						{
 							this.startingChunk.gameObject.SetActive(true);
 							this.minimapBig.startingChunk.gameObject.SetActive(true);
 						}
 					}
-					if (this.loadLevel.mapChunkArray[k, l].special == "LevelEnd")
+					if (this.loadLevel.mapChunkArray[num14, num15].special == "LevelEnd")
 					{
-						this.endingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 24 + 12), (float)(240 - l * 24 - 12));
-						this.minimapBig.endingChunk.rectTransform.anchoredPosition = new Vector2((float)(k * 80 + 40), (float)(800 - l * 80 - 40));
+						this.endingChunk.rectTransform.anchoredPosition = new Vector2((float)(num14 * 24 + 12), (float)(240 - num15 * 24 - 12));
+						this.minimapBig.endingChunk.rectTransform.anchoredPosition = new Vector2((float)(num14 * 80 + 40), (float)(800 - num15 * 80 - 40));
 						if (!this.endingChunk.gameObject.activeSelf)
 						{
 							this.endingChunk.gameObject.SetActive(true);
@@ -587,26 +689,42 @@ public class Minimap : MonoBehaviour
 
 	public void UpdateMiniMapTileLight(int x, int y)
 	{
-		this.texture.SetPixel(x, y, this.grayColor);
+		if (!this.gc.streamingWorld)
+		{
+			this.texture.SetPixel(x, y, this.grayColor);
+		}
 	}
 
 	public void UpdateMiniMapTileOozeLight(int x, int y)
 	{
-		this.texture.SetPixel(x, y, this.waterColor);
+		if (!this.gc.streamingWorld)
+		{
+			this.texture.SetPixel(x, y, this.waterColor);
+		}
 	}
 
 	public void UpdateMiniMapTile(int x, int y)
 	{
-		this.texture.SetPixel(x, y, this.grayColor);
-		this.ApplyMinimapTexture();
+		if (!this.gc.streamingWorld)
+		{
+			this.texture.SetPixel(x, y, this.grayColor);
+			this.ApplyMinimapTexture();
+			return;
+		}
+		this.UpdateMiniMap();
 	}
 
 	public void ApplyMinimapTexture()
 	{
-		this.texture.Apply();
-		Sprite sprite = Sprite.Create(this.texture, new Rect(0f, 0f, 160f, 160f), new Vector2(0f, 0f), 0.1f);
-		this.image.sprite = sprite;
-		this.minimapBig.image.sprite = sprite;
+		if (!this.gc.streamingWorld)
+		{
+			this.texture.Apply();
+			Sprite sprite = Sprite.Create(this.texture, new Rect(0f, 0f, 160f, 160f), new Vector2(0f, 0f), 0.1f);
+			this.image.sprite = sprite;
+			this.minimapBig.image.sprite = sprite;
+			return;
+		}
+		this.UpdateMiniMap();
 	}
 
 	public void Update()
@@ -616,9 +734,17 @@ public class Minimap : MonoBehaviour
 			return;
 		}
 		float num = 1.5f;
+		float num2 = 5f;
+		if (this.gc.streamingWorld && !this.isMinimapBig)
+		{
+			this.tr.localPosition = new Vector2(this.tr.localPosition.x - (this.gc.playerAgent.tr.position.x / 0.64f * num - this.previousStreamingPos.x), this.tr.localPosition.y - (this.gc.playerAgent.tr.position.y / 0.64f * num - this.previousStreamingPos.y));
+			this.previousStreamingPos = this.gc.playerAgent.tr.position / 0.64f * num;
+			this.gc.minimapBig.tr.localPosition = new Vector2(this.gc.minimapBig.tr.localPosition.x - (this.gc.playerAgent.tr.position.x / 0.64f * 5f - this.previousStreamingPosBig.x), this.gc.minimapBig.tr.localPosition.y - (this.gc.playerAgent.tr.position.y / 0.64f * num2 - this.previousStreamingPosBig.y));
+			this.previousStreamingPosBig = this.gc.playerAgent.tr.position / 0.64f * num2;
+		}
 		if (this.isMinimapBig)
 		{
-			num = 5f;
+			num = num2;
 		}
 		if (!this.gc.multiplayerMode && this.gc.playerAgent != null)
 		{

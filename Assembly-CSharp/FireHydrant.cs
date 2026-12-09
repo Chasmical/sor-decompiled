@@ -621,16 +621,19 @@ public class FireHydrant : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.gc.audioHandler.Fade(this, "WaterFire");
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-		this.ChangePathing();
-		if (this.gc.serverPlayer && !this.spawnedExplosion)
+		if (!this.destroying)
 		{
-			this.spawnedExplosion = true;
-			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
+			this.gc.audioHandler.Fade(this, "WaterFire");
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			this.ChangePathing();
+			if (this.gc.serverPlayer && !this.spawnedExplosion)
+			{
+				this.spawnedExplosion = true;
+				this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Water", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
+			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	private void UpdateDanger()

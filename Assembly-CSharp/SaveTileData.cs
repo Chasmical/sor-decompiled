@@ -15,4 +15,8 @@ public class SaveTileData
 	public Dictionary<string, WorldDataItem> saveWorldDataItem;
 
 	public Dictionary<string, WorldDataLight> saveWorldDataLight;
+
+	public int streamingChunkObjectIDScattered;
+
+	public List<QuestLight> questLights = new List<QuestLight>();
 }

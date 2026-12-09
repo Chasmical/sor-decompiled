@@ -1085,23 +1085,26 @@ public class Computer : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
-		if (this.gc.serverPlayer)
+		if (!this.destroying)
 		{
-			if (this.lastHitByAgent != null)
+			base.DestroyMe(damagerObject);
+			if (this.gc.serverPlayer)
 			{
-				this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+				if (this.lastHitByAgent != null)
+				{
+					this.gc.spawnerMain.SpawnNoise(this.lastHitByAgent.tr.position, 4f, this, "Alarm", this.lastHitByAgent);
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+				}
 			}
-			else
+			if (!this.gc.cinematic && this.gc.levelType != "Tutorial" && base.functional)
 			{
-				this.gc.spawnerMain.SpawnNoise(this.tr.position, 4f, this, "Alarm");
+				this.gc.audioHandler.Play(this, "SecurityCamSpot");
 			}
+			this.MakeNonFunctional(damagerObject);
 		}
-		if (!this.gc.cinematic && this.gc.levelType != "Tutorial" && base.functional)
-		{
-			this.gc.audioHandler.Play(this, "SecurityCamSpot");
-		}
-		this.MakeNonFunctional(damagerObject);
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)

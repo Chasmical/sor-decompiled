@@ -377,6 +377,10 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			return false;
 		}
+		if (myUnlock.unlockName == "TeleportAnytime" && this.agent.statusEffects.hasTrait("CantTeleport"))
+		{
+			return false;
+		}
 		if (myUnlock.unlockName == "FastWhenHealthLow" && (this.agent.statusEffects.hasTrait("RollerSkates") || this.agent.statusEffects.hasTrait("RollerSkates2") || this.agent.statusEffects.hasTrait("BigCollider")))
 		{
 			return false;
@@ -1708,7 +1712,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.agent.mainGUI.curSelectedChild = this.curSelectedChildFreeItems;
 			if (this.agent.controllerType == "Gamepad")
 			{
-				this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)this.curSelectedChildFreeItems - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)this.curSelectedChildFreeItems - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 			else
 			{
@@ -1729,20 +1733,20 @@ public class ScrollingMenu : MonoBehaviour
 			this.agent.mainGUI.curSelectedChild = this.curSelectedChildFreeItems;
 			if (this.agent.controllerType == "Gamepad")
 			{
-				this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)this.curSelectedChildFreeItems - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)this.curSelectedChildFreeItems - (this.numButtonsOnScreen / 2f - 1f)));
 				try
 				{
 					this.agent.mainGUI.curSelected = this.scrollerController.myScroller.GetCellViewAtDataIndex(this.curSelectedChildFreeItems).GetComponent<Selectable>();
-					goto IL_02CE;
+					goto IL_02D8;
 				}
 				catch
 				{
 					Debug.LogError("FreeItems Selection Error");
-					goto IL_02CE;
+					goto IL_02D8;
 				}
 			}
 			this.scrollBar.value = this.scrollBarFreeItems;
-			IL_02CE:
+			IL_02D8:
 			this.curSelectedButtonNum = this.curSelectedChildFreeItems;
 			this.setInitialSelectedChildFreeItems = true;
 		}
@@ -4765,7 +4769,7 @@ public class ScrollingMenu : MonoBehaviour
 		{
 			if (!this.refreshing)
 			{
-				this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+				this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)myButton.scrollingButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 			}
 			if ((this.menuType == "TraitUnlocks" || this.menuType == "Items") && !this.isPersonal)
 			{
@@ -5057,7 +5061,7 @@ public class ScrollingMenu : MonoBehaviour
 							if (this.usingEfficientScroller)
 							{
 								this.refreshing = true;
-								this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+								this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 								yield return null;
 								try
 								{
@@ -5077,7 +5081,7 @@ public class ScrollingMenu : MonoBehaviour
 							if (this.usingEfficientScroller)
 							{
 								this.refreshing = true;
-								this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f));
+								this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum - (this.numButtonsOnScreen / 2f - 1f)));
 								yield return null;
 								try
 								{
@@ -5122,7 +5126,7 @@ public class ScrollingMenu : MonoBehaviour
 										this.refreshing = true;
 										if (this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum2) == null)
 										{
-											this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 										}
 										yield return null;
 										try
@@ -5145,7 +5149,7 @@ public class ScrollingMenu : MonoBehaviour
 										this.refreshing = true;
 										if (this.scrollerController.myScroller.GetCellViewAtDataIndex(newButtonNum2) == null)
 										{
-											this.scrollBar.value = 1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f));
+											this.scrollBar.value = Mathf.Clamp01(1f - this.yOffset / ((this.numButtons - this.numButtonsOnScreen + 1f) * this.yOffset) * ((float)newButtonNum2 - (this.numButtonsOnScreen / 2f - 1f)));
 										}
 										yield return null;
 										try

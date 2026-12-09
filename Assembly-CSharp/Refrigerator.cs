@@ -337,8 +337,11 @@ public class Refrigerator : ObjectReal
 
 	public override void DestroyMe()
 	{
-		base.DestroyMe();
-		this.SimulateRb(false, true);
+		if (!this.destroying)
+		{
+			base.DestroyMe();
+			this.SimulateRb(false, true);
+		}
 	}
 
 	public override void SimulateRb(bool isSimulated, bool changeStatus)

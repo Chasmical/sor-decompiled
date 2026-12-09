@@ -144,6 +144,10 @@ public class BasicWall : MonoBehaviour
 								num17--;
 								num18--;
 								array[num17, num18].wallMaterialOriginal = wallMaterialType.Normal;
+								if (!this.gc.streamingWorldController.curWorldChunk.spawnedOnce)
+								{
+									this.gc.spawnerMain.SpawnWreckagePileWall(new Vector3(num11 - 0.64f, num12 - 0.64f, 0f), wallName, false);
+								}
 							}
 						}
 					}
@@ -175,11 +179,11 @@ public class BasicWall : MonoBehaviour
 								{
 									if (num21 != 212692823U)
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									if (!(wallName == "Border"))
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -233,7 +237,7 @@ public class BasicWall : MonoBehaviour
 								{
 									if (!(wallName == "Wood"))
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -274,15 +278,15 @@ public class BasicWall : MonoBehaviour
 								{
 									if (num21 != 2166136261U)
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									if (wallName == null)
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									if (wallName.Length != 0)
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									this.tilemapWalls.SetTile(num17, num18, 0, 0);
 								}
@@ -290,7 +294,7 @@ public class BasicWall : MonoBehaviour
 								{
 									if (!(wallName == "Normal"))
 									{
-										goto IL_0A14;
+										goto IL_0A60;
 									}
 									switch (this.gc.levelTheme)
 									{
@@ -329,7 +333,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Cave"))
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 252);
 								tileData2.wallMaterialOffset = 252;
@@ -343,11 +347,11 @@ public class BasicWall : MonoBehaviour
 							{
 								if (num21 != 2545987019U)
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								if (!(wallName == "Glass"))
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 268);
 								tileData2.wallMaterialOffset = 268;
@@ -359,7 +363,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Hedge"))
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								this.tilemapWalls.SetTile(num17, num18, 0, 260);
 								tileData2.wallMaterialOffset = 260;
@@ -373,11 +377,11 @@ public class BasicWall : MonoBehaviour
 							{
 								if (num21 != 3890724716U)
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								if (!(wallName == "BarbedWire"))
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								if (this.gc.serverPlayer || this.gc.streamingWorld)
 								{
@@ -391,7 +395,7 @@ public class BasicWall : MonoBehaviour
 							{
 								if (!(wallName == "Steel"))
 								{
-									goto IL_0A14;
+									goto IL_0A60;
 								}
 								switch (this.gc.levelTheme)
 								{
@@ -430,7 +434,7 @@ public class BasicWall : MonoBehaviour
 						{
 							if (!(wallName == "Bars"))
 							{
-								goto IL_0A14;
+								goto IL_0A60;
 							}
 							if (this.gc.serverPlayer || this.gc.streamingWorld)
 							{
@@ -440,14 +444,14 @@ public class BasicWall : MonoBehaviour
 								tileData2.barsOwner = spawner.ownedByID;
 							}
 						}
-						IL_0A25:
+						IL_0A71:
 						tileData2.wallMaterialOriginal = tileData2.wallMaterial;
-						goto IL_0A33;
-						IL_0A14:
+						goto IL_0A7F;
+						IL_0A60:
 						this.tilemapWalls.SetTile(num17, num18, 0, 0);
-						goto IL_0A25;
+						goto IL_0A71;
 					}
-					IL_0A33:
+					IL_0A7F:
 					num6++;
 				}
 				num5++;

@@ -1248,6 +1248,11 @@ public class CameraScript : MonoBehaviour
 			}
 		}
 		this.gc.playerControl.mouseButtonDown(0);
+		bool flag = false;
+		if (this.gc.streamingWorld && this.gc.coopMode && this.gc.playerAgent.justTeleported && this.gc.playerAgent2.justTeleported)
+		{
+			flag = true;
+		}
 		if (this.gc.cinematic && !this.gc.splitScreen)
 		{
 			this.RevertTarget(this.playerAgent);
@@ -1351,12 +1356,12 @@ public class CameraScript : MonoBehaviour
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.mainGUI.invInterface.chestDatabase.gameObject);
 		}
-		else if (this.playerAgent.disappeared && !this.playerAgent.finishedLevel && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)))
+		else if (this.playerAgent.disappeared && !this.playerAgent.finishedLevel && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !flag)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 		}
-		else if ((this.playerAgent.mainGUI.openedCharacterSheet || this.playerAgent.mainGUI.openedInventory || this.playerAgent.mainGUI.openedBigImage || this.gc.mainGUI.openedCharacterSelect || this.playerAgent.mainGUI.openedCharacterCreation || this.playerAgent.mainGUI.openedScrollingMenu || this.playerAgent.mainGUI.openedScrollingMenuPersonal || this.playerAgent.mainGUI.openedSetSeed || this.playerAgent.dead || this.playerAgent.FellInHole() || this.gc.levelEditing) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvasEnabled)
+		else if ((this.playerAgent.mainGUI.openedCharacterSheet || this.playerAgent.mainGUI.openedInventory || this.playerAgent.mainGUI.openedBigImage || this.gc.mainGUI.openedCharacterSelect || this.playerAgent.mainGUI.openedCharacterCreation || this.playerAgent.mainGUI.openedScrollingMenu || this.playerAgent.mainGUI.openedScrollingMenuPersonal || this.playerAgent.mainGUI.openedSetSeed || this.playerAgent.dead || this.playerAgent.FellInHole() || this.gc.levelEditing) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvasEnabled && !flag)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
@@ -1528,7 +1533,14 @@ public class CameraScript : MonoBehaviour
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
-							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							if (this.gc.streamingWorld)
+							{
+								this.gc.mainGUI.faderP1.GetComponent<Fader>().FadeSplit();
+							}
+							else
+							{
+								this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							}
 							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(0.6f));
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
 							this.gc.minimap.SetMinimapPosition();
@@ -1610,7 +1622,14 @@ public class CameraScript : MonoBehaviour
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
-							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							if (this.gc.streamingWorld)
+							{
+								this.gc.mainGUI.faderP1.GetComponent<Fader>().FadeSplit();
+							}
+							else
+							{
+								this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							}
 							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(0.6f));
 							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(0.6f));
 							this.gc.playerAgent3.StartCoroutine(this.gc.playerAgent3.DisplayPlayerIndicator(0.6f));
@@ -1641,20 +1660,20 @@ public class CameraScript : MonoBehaviour
 						for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 						{
 							Agent agent4 = this.gc.playerAgentList[l];
-							bool flag = false;
+							bool flag2 = false;
 							Vector3 vector = Vector3.zero;
 							try
 							{
 								vector = agent4.agentCamera.originalCamera.WorldToScreenPoint(agent4.tr.position);
 								if (vector.x < 0f || vector.y < 0f || vector.x > (float)Screen.width || vector.y > (float)Screen.height)
 								{
-									flag = true;
+									flag2 = true;
 								}
 							}
 							catch
 							{
 							}
-							if (flag && !agent4.dead)
+							if (flag2 && !agent4.dead)
 							{
 								float num20 = 10000f;
 								Agent agent5 = null;
@@ -1706,7 +1725,25 @@ public class CameraScript : MonoBehaviour
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
-							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							bool flag3 = true;
+							if (this.gc.streamingWorld && this.gc.playerAgent.teleporting && this.gc.playerAgent2.teleporting && this.gc.mainGUI.faderP1CoopReal.fadedOutStreaming && this.gc.mainGUI.faderP2CoopReal.fadedOutStreaming)
+							{
+								this.gc.mainGUI.faderP1CoopReal.FadedInStreaming();
+								this.gc.mainGUI.faderP2CoopReal.FadedInStreaming();
+								this.gc.mainGUI.faderP1Real.FadedOutStreaming();
+								flag3 = false;
+							}
+							if (flag3)
+							{
+								if (this.gc.streamingWorld)
+								{
+									this.gc.mainGUI.faderP1.GetComponent<Fader>().FadeSplit();
+								}
+								else
+								{
+									this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+								}
+							}
 							if (this.gc.cinematic)
 							{
 								this.gc.cameraScript.containerTr.position = new Vector3(this.gc.cameraScript.playerAgent.tr.position.x, this.gc.cameraScript.playerAgent.tr.position.y, this.cameraZPos);
@@ -1771,7 +1808,14 @@ public class CameraScript : MonoBehaviour
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
-							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							if (this.gc.streamingWorld)
+							{
+								this.gc.mainGUI.faderP1.GetComponent<Fader>().FadeSplit();
+							}
+							else
+							{
+								this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+							}
 							if (this.gc.cinematic)
 							{
 								this.gc.cameraScript.containerTr.position = new Vector3(this.gc.cameraScript.playerAgent.tr.position.x, this.gc.cameraScript.playerAgent.tr.position.y, this.cameraZPos);
@@ -1812,11 +1856,11 @@ public class CameraScript : MonoBehaviour
 						}
 						float num23 = 0f;
 						float num24 = 0f;
-						bool flag2 = false;
-						bool flag3 = false;
 						bool flag4 = false;
 						bool flag5 = false;
 						bool flag6 = false;
+						bool flag7 = false;
+						bool flag8 = false;
 						if ((this.gc.playerAgent.mainGUI.openedInventory && this.gc.playerAgent.controllerType == "Gamepad") || this.gc.playerAgent.mainGUI.openedBigImage)
 						{
 							if (this.gc.coopMode)
@@ -1825,14 +1869,14 @@ public class CameraScript : MonoBehaviour
 							}
 							if (this.gc.fourPlayerMode)
 							{
-								flag2 = true;
 								flag4 = true;
+								flag6 = true;
 							}
-							if (!flag6)
+							if (!flag8)
 							{
 								num22 -= 0.1f;
 							}
-							flag6 = true;
+							flag8 = true;
 						}
 						else if (this.gc.playerAgent.mainGUI.openedCharacterSheet)
 						{
@@ -1842,24 +1886,24 @@ public class CameraScript : MonoBehaviour
 							}
 							if (this.gc.fourPlayerMode)
 							{
-								flag2 = true;
 								flag4 = true;
+								flag6 = true;
 							}
-							if (!flag6)
+							if (!flag8)
 							{
 								num22 -= 0.1f;
 							}
-							flag6 = true;
+							flag8 = true;
 						}
 						else if (this.gc.playerAgent.mainGUI.openedScrollingMenuPersonal && (this.gc.coopMode || this.gc.fourPlayerMode))
 						{
-							flag2 = true;
 							flag4 = true;
-							if (!flag6)
+							flag6 = true;
+							if (!flag8)
 							{
 								num22 -= 0.1f;
 							}
-							flag6 = true;
+							flag8 = true;
 						}
 						if (this.gc.playerAgent2.mainGUI.openedInventory || this.gc.playerAgent2.mainGUI.openedBigImage)
 						{
@@ -1869,14 +1913,14 @@ public class CameraScript : MonoBehaviour
 							}
 							if (this.gc.fourPlayerMode)
 							{
-								flag3 = true;
-								flag4 = true;
+								flag5 = true;
+								flag6 = true;
 							}
-							if (!flag6)
+							if (!flag8)
 							{
 								num22 -= 0.1f;
 							}
-							flag6 = true;
+							flag8 = true;
 						}
 						else if (this.gc.playerAgent2.mainGUI.openedCharacterSheet)
 						{
@@ -1886,80 +1930,80 @@ public class CameraScript : MonoBehaviour
 							}
 							if (this.gc.fourPlayerMode)
 							{
-								flag3 = true;
-								flag4 = true;
+								flag5 = true;
+								flag6 = true;
 							}
-							if (!flag6)
+							if (!flag8)
 							{
 								num22 -= 0.1f;
 							}
-							flag6 = true;
+							flag8 = true;
 						}
 						else if (this.gc.playerAgent2.mainGUI.openedScrollingMenuPersonal && (this.gc.coopMode || this.gc.fourPlayerMode))
 						{
-							flag3 = true;
-							flag4 = true;
-							if (!flag6)
+							flag5 = true;
+							flag6 = true;
+							if (!flag8)
 							{
 								num22 -= 0.1f;
 							}
-							flag6 = true;
+							flag8 = true;
 						}
 						if (this.gc.fourPlayerMode)
 						{
 							if (this.gc.playerAgent3.mainGUI.openedInventory || this.gc.playerAgent3.mainGUI.openedBigImage)
 							{
-								flag2 = true;
-								flag5 = true;
-								if (!flag6)
+								flag4 = true;
+								flag7 = true;
+								if (!flag8)
 								{
 									num22 -= 0.1f;
 								}
-								flag6 = true;
+								flag8 = true;
 							}
 							else if (this.gc.playerAgent3.mainGUI.openedCharacterSheet)
 							{
-								flag2 = true;
-								flag5 = true;
-								if (!flag6)
+								flag4 = true;
+								flag7 = true;
+								if (!flag8)
 								{
 									num22 -= 0.1f;
 								}
-								flag6 = true;
+								flag8 = true;
 							}
 							else if (this.gc.playerAgent3.mainGUI.openedScrollingMenuPersonal && this.gc.fourPlayerMode)
 							{
-								flag2 = true;
-								flag5 = true;
-								if (!flag6)
+								flag4 = true;
+								flag7 = true;
+								if (!flag8)
 								{
 									num22 -= 0.1f;
 								}
-								flag6 = true;
+								flag8 = true;
 							}
 							if (this.gc.playerAgent4.mainGUI.openedInventory || this.gc.playerAgent4.mainGUI.openedBigImage)
 							{
-								flag3 = true;
 								flag5 = true;
-								if (!flag6)
+								flag7 = true;
+								if (!flag8)
 								{
 									num22 -= 0.1f;
 								}
 							}
 							else if (this.gc.playerAgent4.mainGUI.openedCharacterSheet)
 							{
-								flag3 = true;
 								flag5 = true;
-								if (!flag6)
+								flag7 = true;
+								if (!flag8)
 								{
 									num22 -= 0.1f;
 								}
 							}
 							else if (this.gc.playerAgent4.mainGUI.openedScrollingMenuPersonal && this.gc.fourPlayerMode)
 							{
-								flag3 = true;
 								flag5 = true;
-								if (!flag6)
+								flag7 = true;
+								if (!flag8)
 								{
 									num22 -= 0.1f;
 								}
@@ -1967,19 +2011,19 @@ public class CameraScript : MonoBehaviour
 						}
 						if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
-							if (flag2)
+							if (flag4)
 							{
 								num23 -= 2f;
 							}
-							if (flag3)
+							if (flag5)
 							{
 								num23 += 2f;
 							}
-							if (flag4)
+							if (flag6)
 							{
 								num24 += 1.12f;
 							}
-							if (flag5)
+							if (flag7)
 							{
 								num24 -= 1.12f;
 							}
@@ -2033,7 +2077,14 @@ public class CameraScript : MonoBehaviour
 						this.gc.splitScreen = false;
 						this.ChangeLayers(true);
 						this.gc.cameraScript.actualCamera.ZoomFactor = 0.49999997f;
-						this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+						if (this.gc.streamingWorld)
+						{
+							this.gc.mainGUI.faderP1.GetComponent<Fader>().FadeSplit();
+						}
+						else
+						{
+							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
+						}
 						if (this.gc.lightingType == "Full" || this.gc.lightingType == "Med")
 						{
 							this.cameraScript.GetComponent<LightingSystem>().enabled = false;
@@ -2202,6 +2253,12 @@ public class CameraScript : MonoBehaviour
 			this.fastLerpTime -= Time.deltaTime;
 		}
 		if ((this.containerTr.position.x < -30f || this.containerTr.position.x > 130f || this.containerTr.position.y < -30f || this.containerTr.position.y > 130f) && !this.gc.streamingWorld)
+		{
+			this.containerTr.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
+			this.cameraHelper.transform.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
+			this.bumpHelper.transform.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
+		}
+		if (this.gc.streamingWorld && !this.gc.coopMode && !this.gc.fourPlayerMode && this.gc.playerAgent.justTeleported)
 		{
 			this.containerTr.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);
 			this.cameraHelper.transform.position = new Vector3(this.playerAgent.tr.position.x, this.playerAgent.tr.position.y, this.cameraZPos);

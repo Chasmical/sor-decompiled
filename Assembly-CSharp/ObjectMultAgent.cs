@@ -351,17 +351,19 @@ public class ObjectMultAgent : ObjectMult
 		{
 			try
 			{
-				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, this.gc.steamGog.GetID());
-				goto IL_0130;
+				this.agent.steamID = this.gc.steamGog.GetID();
+				this.agent.gdkPlayer = this.gc.usingGDK;
+				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, this.agent.steamID, this.gc.usingGDK);
+				goto IL_0176;
 			}
 			catch
 			{
-				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL);
-				goto IL_0130;
+				this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL, this.gc.usingGDK);
+				goto IL_0176;
 			}
 		}
-		this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL);
-		IL_0130:
+		this.CallCmdTellServerMyIdentity(this.agent.playerUniqueID, this.agent.playerUniqueNum, this.gc.xID, 0UL, false);
+		IL_0176:
 		if (!this.gc.serverPlayer)
 		{
 			this.gc.multFailSafes.StartCoroutine(this.gc.multFailSafes.RetryVerifyCheck(this.agent));
@@ -388,13 +390,14 @@ public class ObjectMultAgent : ObjectMult
 	}
 
 	[Command]
-	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
+	public void CmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other, bool usingGDK)
 	{
 		Debug.Log(string.Concat(new object[] { "CmdTellServerMyIdentity ", this.agent, " - ", myName, " - ", myNum, " - ", other }));
 		this.agent.playerUniqueID = myName;
 		this.agent.playerUniqueIDLocal = myName;
 		this.agent.playerUniqueNum = myNum;
 		this.agent.steamID = other;
+		this.agent.gdkPlayer = usingGDK;
 		bool flag = true;
 		if (this.agent != this.gc.playerAgent)
 		{
@@ -455,18 +458,19 @@ public class ObjectMultAgent : ObjectMult
 		{
 			if (this.gc.playerAgentList[j].steamID != 0UL)
 			{
-				this.gc.playerAgentList[j].objectMultAgent.CallRpcSetSteamID(this.gc.playerAgentList[j].steamID);
+				this.gc.playerAgentList[j].objectMultAgent.CallRpcSetSteamID(this.gc.playerAgentList[j].steamID, usingGDK);
 			}
 		}
 	}
 
 	[ClientRpc]
-	public void RpcSetSteamID(ulong other)
+	public void RpcSetSteamID(ulong other, bool usingGDK)
 	{
 		if (!this.gc.serverPlayer && !this.agent.localPlayer)
 		{
 			Debug.Log(string.Concat(new object[] { "Set Multiplayer ID: ", this, " - ", other }));
 			this.agent.steamID = other;
+			this.agent.gdkPlayer = usingGDK;
 		}
 	}
 
@@ -4286,10 +4290,10 @@ public class ObjectMultAgent : ObjectMult
 			Debug.LogError("Command CmdTellServerMyIdentity called on client.");
 			return;
 		}
-		((ObjectMultAgent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadPackedUInt64());
+		((ObjectMultAgent)obj).CmdTellServerMyIdentity(reader.ReadString(), (int)reader.ReadPackedUInt32(), reader.ReadString(), reader.ReadPackedUInt64(), reader.ReadBoolean());
 	}
 
-	public void CallCmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other)
+	public void CallCmdTellServerMyIdentity(string myName, int myNum, string myX, ulong other, bool usingGDK)
 	{
 		if (!NetworkClient.active)
 		{
@@ -4298,7 +4302,7 @@ public class ObjectMultAgent : ObjectMult
 		}
 		if (base.isServer)
 		{
-			this.CmdTellServerMyIdentity(myName, myNum, myX, other);
+			this.CmdTellServerMyIdentity(myName, myNum, myX, other, usingGDK);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -4310,6 +4314,7 @@ public class ObjectMultAgent : ObjectMult
 		networkWriter.WritePackedUInt32((uint)myNum);
 		networkWriter.Write(myX);
 		networkWriter.WritePackedUInt64(other);
+		networkWriter.Write(usingGDK);
 		base.SendCommandInternal(networkWriter, 0, "CmdTellServerMyIdentity");
 	}
 
@@ -4320,7 +4325,7 @@ public class ObjectMultAgent : ObjectMult
 			Debug.LogError("RPC RpcSetSteamID called on server.");
 			return;
 		}
-		((ObjectMultAgent)obj).RpcSetSteamID(reader.ReadPackedUInt64());
+		((ObjectMultAgent)obj).RpcSetSteamID(reader.ReadPackedUInt64(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcTargetVerify(NetworkBehaviour obj, NetworkReader reader)
@@ -4353,7 +4358,7 @@ public class ObjectMultAgent : ObjectMult
 		((ObjectMultAgent)obj).TargetCompletedRebuildChangedObjectsOverTime(ClientScene.readyConnection);
 	}
 
-	public void CallRpcSetSteamID(ulong other)
+	public void CallRpcSetSteamID(ulong other, bool usingGDK)
 	{
 		if (!NetworkServer.active)
 		{
@@ -4366,6 +4371,7 @@ public class ObjectMultAgent : ObjectMult
 		networkWriter.WritePackedUInt32((uint)ObjectMultAgent.kRpcRpcSetSteamID);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.WritePackedUInt64(other);
+		networkWriter.Write(usingGDK);
 		this.SendRPCInternal(networkWriter, 0, "RpcSetSteamID");
 	}
 

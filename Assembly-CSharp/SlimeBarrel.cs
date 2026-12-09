@@ -128,14 +128,17 @@ public class SlimeBarrel : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.savedDamagerObject = damagerObject;
-		if (this.gc.serverPlayer && !this.spawnedExplosion)
+		if (!this.destroying)
 		{
-			this.spawnedExplosion = true;
-			this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Slime", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
-			this.gc.StartCoroutine(this.SpawnSlimePuddle());
+			this.savedDamagerObject = damagerObject;
+			if (this.gc.serverPlayer && !this.spawnedExplosion)
+			{
+				this.spawnedExplosion = true;
+				this.gc.spawnerMain.SpawnExplosion(damagerObject, this.tr.position, "Slime", false, -1, false, base.FindMustSpawnExplosionOnClients(damagerObject));
+				this.gc.StartCoroutine(this.SpawnSlimePuddle());
+			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 
 	private IEnumerator SpawnSlimePuddle()

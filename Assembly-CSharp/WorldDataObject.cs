@@ -39,4 +39,10 @@ public class WorldDataObject
 	public List<bool> playerAddedList = new List<bool>();
 
 	public List<int> damageTotalList = new List<int>();
+
+	public List<int> streamingChunkObjectIDList = new List<int>();
+
+	public List<string>[] invItemList = new List<string>[3];
+
+	public List<int>[] invItemCountList = new List<int>[3];
 }

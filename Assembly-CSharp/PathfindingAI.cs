@@ -143,6 +143,23 @@ public class PathfindingAI : MonoBehaviour
 		}
 	}
 
+	public GraphMask GetNavGraphStreaming()
+	{
+		float num = 99999f;
+		int num2 = 0;
+		for (int i = 0; i < this.gc.pathStreaming.gridGraphList.Count; i++)
+		{
+			GridGraph gridGraph = this.gc.pathStreaming.gridGraphList[i];
+			float num3 = Vector2.Distance(this.agent.tr.position, gridGraph.center);
+			if (num3 < num)
+			{
+				num = num3;
+				num2 = i;
+			}
+		}
+		return this.gc.pathStreaming.graphMaskList[num2];
+	}
+
 	public void FindPathDist(Vector3 myPos, Agent otherAgent, string specialFindDist, int myEffectTime, bool myBrokenPackage)
 	{
 		this.findingCourierPath = true;
@@ -152,6 +169,17 @@ public class PathfindingAI : MonoBehaviour
 		this.brokenPackage = myBrokenPackage;
 		this.agent.SetTraversable("AttackFlee");
 		this.curMyPos = myPos;
+		if (!this.gc.streamingWorld)
+		{
+			this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
+			return;
+		}
+		if ((this.gc.multiplayerMode && this.gc.serverPlayer) || this.gc.coopMode || this.gc.fourPlayerMode)
+		{
+			GraphMask navGraphStreaming = this.GetNavGraphStreaming();
+			this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist), navGraphStreaming);
+			return;
+		}
 		this.seeker.StartPath(this.tr.position, myPos, new OnPathDelegate(this.OnPathCompleteFindDist));
 	}
 
@@ -205,7 +233,22 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.agent.SetSimpleSmoothModifier();
 					this.targetPosition = this.agent.finalDestPosition;
-					this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+					if (this.gc.streamingWorld)
+					{
+						if ((this.gc.multiplayerMode && this.gc.serverPlayer) || this.gc.coopMode || this.gc.fourPlayerMode)
+						{
+							GraphMask navGraphStreaming = this.GetNavGraphStreaming();
+							this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete), navGraphStreaming);
+						}
+						else
+						{
+							this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+						}
+					}
+					else
+					{
+						this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+					}
 				}
 				this.agent.newTargetPosition = false;
 			}
@@ -215,6 +258,18 @@ public class PathfindingAI : MonoBehaviour
 				{
 					this.agent.SetSimpleSmoothModifier();
 					this.targetPosition = this.agent.finalDestObject.curPosition;
+					if (this.gc.streamingWorld)
+					{
+						if ((this.gc.multiplayerMode && this.gc.serverPlayer) || this.gc.coopMode || this.gc.fourPlayerMode)
+						{
+							GraphMask navGraphStreaming2 = this.GetNavGraphStreaming();
+							this.seeker.StartPath(this.myPosition, this.targetPosition, new OnPathDelegate(this.OnPathComplete), navGraphStreaming2);
+						}
+						else
+						{
+							this.seeker.StartPath(this.myPosition, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+						}
+					}
 					this.seeker.StartPath(this.myPosition, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
 				}
 				this.agent.newTargetPosition = false;

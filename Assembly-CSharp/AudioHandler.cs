@@ -5226,6 +5226,10 @@ public class AudioHandler : MonoBehaviour
 				}
 			}
 		}
+		if (this.gc.streamingWorld)
+		{
+			pos = new Vector3(pos.x, pos.y, pos.z + (pos.y - 1.28f) * 100f / 100000f);
+		}
 		SoundHelper soundHelper = this.soundHelperPrefab.Spawn(pos);
 		soundHelper.DoEnable();
 		soundHelper.audioSource.clip = clip;

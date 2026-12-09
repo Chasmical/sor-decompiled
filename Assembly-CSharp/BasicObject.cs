@@ -53,6 +53,7 @@ public class BasicObject : MonoBehaviour
 		WorldDataObject worldDataObject = null;
 		if (this.gc.streamingWorld)
 		{
+			myPos = new Vector2(myPos.x - 0.64f, myPos.y - 0.64f);
 			int num2 = (int)((myPos.x + 0.32f) / 0.64f);
 			int num3 = (int)((myPos.y + 0.32f) / 0.64f);
 			this.gc.tileInfo.GetTileArray(num2, num3);
@@ -89,7 +90,6 @@ public class BasicObject : MonoBehaviour
 				num = this.gc.saveLoadStreaming.GetObjectElementInWorldDataObject(worldDataObject, (float)tileData.posX, (float)tileData.posY);
 			}
 			this.tilemapWalls = this.gc.streamingWorldController.curStreamingTilemaps.tilemapWalls;
-			myPos = new Vector2(myPos.x - 0.64f, myPos.y - 0.64f);
 			this.sortingLayerNameFloors = false;
 		}
 		else
@@ -486,6 +486,7 @@ public class BasicObject : MonoBehaviour
 			if (this.gc.streamingWorld)
 			{
 				component.streamingChunkObjectID = this.gc.streamingWorldController.streamingChunkObjectID;
+				this.gc.streamingWorldController.objectsInChunkList.Add(component);
 			}
 			if (this.gc.streamingWorldController.spawningStreamingObjectReal)
 			{
@@ -779,7 +780,7 @@ public class BasicObject : MonoBehaviour
 						text5 = "W";
 					}
 				}
-				if (spawner.direction != "" && !spawner.skipRotations && !component.fourDirection && text5 == "W")
+				if (spawner.direction != "" && !spawner.skipRotations && !component.fourDirection && !component.attachedToWall && text5 == "W")
 				{
 					if (this.gc.streamingWorld)
 					{

@@ -2894,11 +2894,15 @@ public class PoolsScene : MonoBehaviour
 			{
 				try
 				{
-					if (value.objectRealList[i].startingChunk == chunkID)
+					ObjectReal objectReal = value.objectRealList[i];
+					if (objectReal.startingChunk == chunkID)
 					{
-						value.objectRealList[i].CheckSaveWorldData();
-						this.ResetObjectReal(value.objectRealList[i], value);
-						list.Add(value.objectRealList[i]);
+						objectReal.CheckSaveWorldData();
+						if (!objectReal.StreamingDontDisappear(false))
+						{
+							this.ResetObjectReal(objectReal, value);
+							list.Add(objectReal);
+						}
 					}
 				}
 				catch
@@ -2924,6 +2928,11 @@ public class PoolsScene : MonoBehaviour
 	{
 		myPool.objectRealList.Remove(myObjectReal);
 		myPool.objectRealList.Insert(myPool.objectRealList.Count, myObjectReal);
+		this.ResetObjectRealRemoveFromLists(myObjectReal);
+	}
+
+	public void ResetObjectRealRemoveFromLists(ObjectReal myObjectReal)
+	{
 		this.gc.playfieldObjectDic.Remove(myObjectReal.UID);
 		this.gc.objectRealList.Remove(myObjectReal);
 		this.gc.objectRealListActive.Remove(myObjectReal);
@@ -2985,9 +2994,72 @@ public class PoolsScene : MonoBehaviour
 		catch
 		{
 		}
-		if (this.gc.streamingWorld && myObjectReal.stateIndicator != null)
+		if (this.gc.streamingWorld)
 		{
-			myObjectReal.stateIndicator.StateIndicatorOff();
+			if (myObjectReal.stateIndicator != null)
+			{
+				myObjectReal.stateIndicator.StateIndicatorOff();
+			}
+			if (myObjectReal.animator != null)
+			{
+				myObjectReal.animator.enabled = false;
+			}
+			if (myObjectReal.attachedParticleEffect != null)
+			{
+				try
+				{
+					myObjectReal.attachedParticleEffect.gameObject.Recycle();
+				}
+				catch
+				{
+				}
+			}
+			if (myObjectReal.questObjectMarker != null)
+			{
+				try
+				{
+					myObjectReal.questObjectMarker.StartCoroutine(myObjectReal.questObjectMarker.DestroyLate());
+				}
+				catch
+				{
+				}
+			}
+			if (myObjectReal.nonQuestObjectMarker != null)
+			{
+				if (this.gc.streamingWorld)
+				{
+					myObjectReal.nonQuestObjectMarker.DestroyStreaming(false);
+				}
+				else
+				{
+					global::UnityEngine.Object.Destroy(myObjectReal.nonQuestObjectMarker);
+				}
+			}
+			if (myObjectReal.talkText != null)
+			{
+				myObjectReal.talkText.DestroyMe();
+			}
+			try
+			{
+				myObjectReal.RemoveObjectAgent();
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "Error Removing ObjectAgent: ", myObjectReal, " - ", myObjectReal.objectAgent }));
+			}
+			if (myObjectReal.fire != null && !myObjectReal.fire.destroying)
+			{
+				myObjectReal.fire.timeLeft = 0f;
+				myObjectReal.fire.DestroyMe();
+			}
+			if (myObjectReal.questObjectMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(myObjectReal.questObjectMarker);
+			}
+			if (myObjectReal.nonQuestObjectMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(myObjectReal.nonQuestObjectMarker);
+			}
 		}
 		bool simpleObject = myObjectReal.simpleObject;
 		if (myObjectReal.objectInvDatabase != null)
@@ -3061,6 +3133,25 @@ public class PoolsScene : MonoBehaviour
 				this.gc.streamingWorldController.shadowMaterialList.Remove(myObjectReal.objectShadowCustomMaterial);
 				this.gc.streamingWorldController.shadowMaterialList.Insert(this.gc.streamingWorldController.shadowMaterialList.Count, myObjectReal.objectShadowCustomMaterial);
 				myObjectReal.objectShadowCustomMaterial = null;
+			}
+			if (myObjectReal.pathingHelper != null)
+			{
+				myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+				myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
+			else if (this.tr.Find("PathingHelper") != null)
+			{
+				myObjectReal.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+				myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+				myObjectReal.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
+			if (myObjectReal.ambientAudio != "" && myObjectReal.ambientAudio != null)
+			{
+				this.gc.audioHandler.StopSoundsOnDeath(myObjectReal);
+			}
+			if (myObjectReal.dangerHelper != null && myObjectReal.dangerHelper.danger != null)
+			{
+				myObjectReal.dangerHelper.danger.DestroyLate();
 			}
 		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && !simpleObject)
@@ -3337,7 +3428,53 @@ public class PoolsScene : MonoBehaviour
 		yield break;
 	}
 
-	public void RemoveAgent(Agent myAgent)
+	public void RemoveObjectLateGeneral(PlayfieldObject myObject)
+	{
+		Debug.LogError("REMOOOOOOOOOOOOVE");
+		if (myObject.isAgent)
+		{
+			this.ResetAgentRemoveFromLists(myObject.GetComponent<Agent>());
+			if (this.gc.serverPlayer)
+			{
+				this.RemoveAgent(myObject.GetComponent<Agent>(), false);
+				return;
+			}
+			myObject.gameObject.SetActive(false);
+			return;
+		}
+		else
+		{
+			if (!myObject.isObjectReal)
+			{
+				if (myObject.isItem)
+				{
+					Item component = myObject.GetComponent<Item>();
+					this.gc.playfieldObjectDic.Remove(component.UID);
+					this.gc.itemDic.Remove(component.itemID);
+					this.gc.itemList.Remove(component);
+					this.gc.moneyList.Remove(component);
+					this.gc.weaponList.Remove(component);
+					if (this.gc.serverPlayer)
+					{
+						this.RemovePlayfieldObject(myObject.gameObject, false);
+						return;
+					}
+					myObject.gameObject.SetActive(false);
+				}
+				return;
+			}
+			this.ResetObjectRealRemoveFromLists(myObject.GetComponent<ObjectReal>());
+			if (this.gc.serverPlayer)
+			{
+				this.RemovePlayfieldObject(myObject.gameObject, false);
+				return;
+			}
+			myObject.gameObject.SetActive(false);
+			return;
+		}
+	}
+
+	public void RemoveAgent(Agent myAgent, bool callClientToRemove)
 	{
 		if (!myAgent.dirtyObject)
 		{
@@ -3366,8 +3503,15 @@ public class PoolsScene : MonoBehaviour
 			if (!myAgent.waitingToRemove)
 			{
 				myAgent.waitingToRemove = true;
-				myAgent.statusEffects.Disappear(false, true);
-				myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
+				if (callClientToRemove)
+				{
+					myAgent.statusEffects.Disappear(false, true);
+					myAgent.objectMult.CallRpcDisappearWarZoneSpecial();
+				}
+				else
+				{
+					myAgent.go.SetActive(false);
+				}
 				base.StartCoroutine(this.WaitToRemoveAgent(myAgent));
 				return;
 			}
@@ -3474,53 +3618,57 @@ public class PoolsScene : MonoBehaviour
 			try
 			{
 				Agent agent = this.agentList[i];
-				bool flag = false;
-				bool flag2 = false;
-				bool flag3 = false;
-				if (agent.startingChunkWander != 0)
+				if (!agent.objectAgent)
 				{
-					flag2 = true;
-					if (this.gc.tileInfo.GetTileData(agent.curPosition).chunkID == chunkID)
+					bool flag = false;
+					bool flag2 = false;
+					bool flag3 = false;
+					if (agent.startingChunkWander != 0 || agent.defaultGoalCode == goalType.WanderFar)
 					{
-						flag = true;
-						agent.startingChunkWander = chunkID;
-						agent.originalPosReal = agent.curPosition;
-						TileData tileData = this.gc.tileInfo.GetTileData32(agent.curPosition);
-						agent.originalSpawnerPos = new Vector2((float)tileData.posX, (float)tileData.posY);
-					}
-				}
-				if (!flag2 && agent.curTileData != null)
-				{
-					int num2 = (int)((agent.curPosition.x + 0.01f) / 10.24f);
-					int num3 = (int)((agent.curPosition.y + 0.01f) / 10.24f);
-					if (agent.originalPosReal.x < 0f)
-					{
-						num2--;
-					}
-					if (agent.originalPosReal.y < 0f)
-					{
-						num3--;
-					}
-					int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num2);
-					int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num3);
-					for (int j = 0; j < this.gc.streamingWorldController.tilemaps.Count; j++)
-					{
-						Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[j].worldChunkPos;
-						this.gc.streamingWorldController.tilemaps[j].chunk.transform.position;
-						if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2) && agent.startingChunk == chunkID && this.gc.streamingWorldController.tilemaps[j].chunkID != chunkID)
+						flag2 = true;
+						if (this.gc.tileInfo.GetTileData(agent.curPosition).chunkID == chunkID)
 						{
-							flag3 = true;
-							Debug.LogError("Don't disappear: " + agent);
-							break;
+							if (agent.employer != null && (agent.jobCode != jobType.GoHere || agent.jobBigCode != jobType.GoHere))
+							{
+								agent.tr.position = this.gc.tileInfo.FindLocationNearLocation(agent.employer.tr.position, agent.employer, 0.32f, 0.96f, true, false);
+								agent.SpawnParticleEffect("Spawn", agent.tr.position);
+								this.gc.audioHandler.Play(agent, "SpawnOnClients");
+								flag3 = true;
+							}
+							else
+							{
+								flag = true;
+								agent.startingChunkWander = chunkID;
+								agent.originalPosReal = agent.curPosition;
+								TileData tileData = this.gc.tileInfo.GetTileData32(agent.curPosition);
+								agent.originalSpawnerPos = new Vector2((float)tileData.posX, (float)tileData.posY);
+							}
 						}
 					}
-				}
-				if (((agent.startingChunk == chunkID && !flag2) || flag) && !flag3)
-				{
-					agent.CheckSaveWorldData();
-					agent.brainUpdate.TurnOnCollision();
-					this.ResetAgent(agent);
-					list.Add(agent);
+					if (!flag2 && agent.curTileData != null)
+					{
+						Vector2 chunkWorldDataPos = this.gc.saveLoadStreaming.GetChunkWorldDataPos(agent.curPosition);
+						int num2 = (int)chunkWorldDataPos.x;
+						int num3 = (int)chunkWorldDataPos.y;
+						for (int j = 0; j < this.gc.streamingWorldController.tilemaps.Count; j++)
+						{
+							Vector2 worldChunkPos = this.gc.streamingWorldController.tilemaps[j].worldChunkPos;
+							this.gc.streamingWorldController.tilemaps[j].chunk.transform.position;
+							if (worldChunkPos == new Vector2((float)num2, (float)num3) && agent.startingChunk == chunkID && this.gc.streamingWorldController.tilemaps[j].chunkID != chunkID)
+							{
+								flag3 = true;
+								Debug.LogError("Don't disappear: " + agent);
+								break;
+							}
+						}
+					}
+					if (((agent.startingChunk == chunkID && !flag2) || flag) && !flag3 && !agent.StreamingDontDisappear(false))
+					{
+						agent.CheckSaveWorldData();
+						agent.brainUpdate.TurnOnCollision();
+						this.ResetAgent(agent);
+						list.Add(agent);
+					}
 				}
 			}
 			catch
@@ -3614,9 +3762,101 @@ public class PoolsScene : MonoBehaviour
 			{
 				myAgent.gameObject.SetActive(false);
 			}
-			if (this.gc.streamingWorld && myAgent.stateIndicator != null)
+			if (this.gc.streamingWorld)
 			{
-				myAgent.stateIndicator.StateIndicatorOff();
+				if (myAgent.fire != null && !myAgent.fire.destroying)
+				{
+					myAgent.fire.agentDestroyed = true;
+					myAgent.fire.timeLeft = 0f;
+					myAgent.fire.DestroyMe();
+				}
+				try
+				{
+					if (myAgent.danger != null)
+					{
+						myAgent.danger.DestroyLate();
+					}
+				}
+				catch
+				{
+					Debug.LogError("Destroy Danger Error: " + myAgent);
+				}
+				if (myAgent.questObjectMarker != null)
+				{
+					try
+					{
+						myAgent.questObjectMarker.StartCoroutine(myAgent.questObjectMarker.DestroyLate());
+					}
+					catch
+					{
+					}
+				}
+				if (myAgent.nonQuestObjectMarker != null)
+				{
+					if (this.gc.streamingWorld)
+					{
+						myAgent.nonQuestObjectMarker.DestroyStreaming(false);
+					}
+					else
+					{
+						global::UnityEngine.Object.Destroy(myAgent.nonQuestObjectMarker);
+					}
+				}
+				if (myAgent.talkText != null)
+				{
+					myAgent.talkText.DestroyMe();
+				}
+				if (myAgent.stateIndicator != null)
+				{
+					myAgent.stateIndicator.StateIndicatorOff();
+				}
+				if (myAgent.agentHealthBar != null)
+				{
+					myAgent.agentHealthBar.DestroyMe();
+				}
+				for (int i = 0; i < this.gc.statusTextList.Count; i++)
+				{
+					if (this.gc.statusTextList[i].playfieldObject == myAgent)
+					{
+						this.gc.statusTextList[i].DestroyMe();
+					}
+				}
+				for (int j = 0; j < this.gc.objectInfoList.Count; j++)
+				{
+					if (this.gc.objectInfoList[j].playfieldObject == myAgent)
+					{
+						this.gc.objectInfoList[j].DestroyMe();
+					}
+				}
+				for (int k = 0; k < this.gc.agentList.Count; k++)
+				{
+					Agent agent = this.gc.agentList[k];
+					if (agent.hasOpponent && agent.opponent.agentID == myAgent.agentID)
+					{
+						agent.SetOpponent(null);
+					}
+				}
+				if (myAgent.extraLight != null)
+				{
+					global::UnityEngine.Object.Destroy(myAgent.extraLight);
+				}
+				if (myAgent.hasProtector)
+				{
+					myAgent.protectingAgent.hasProtector = false;
+				}
+				if (myAgent.statusEffects.destroySoonCoroutine != null)
+				{
+					myAgent.statusEffects.StopCoroutine(myAgent.statusEffects.destroySoonCoroutine);
+					myAgent.statusEffects.destroySoonCoroutine = null;
+				}
+				if (myAgent.questObjectMarker != null)
+				{
+					global::UnityEngine.Object.Destroy(myAgent.questObjectMarker);
+				}
+				if (myAgent.nonQuestObjectMarker != null)
+				{
+					global::UnityEngine.Object.Destroy(myAgent.nonQuestObjectMarker);
+				}
 			}
 			myAgent.RevertAllVars();
 			myAgent.gun.enabled = true;
@@ -3686,13 +3926,13 @@ public class PoolsScene : MonoBehaviour
 			}
 			if (!this.gc.levelTransitioning)
 			{
-				for (int i = 0; i < this.gc.loadLevel.levelChunks.Count; i++)
+				for (int l = 0; l < this.gc.loadLevel.levelChunks.Count; l++)
 				{
-					for (int j = 0; j < this.gc.loadLevel.levelChunks[i].importantObjects.Count; j++)
+					for (int m = 0; m < this.gc.loadLevel.levelChunks[l].importantObjects.Count; m++)
 					{
-						if (myAgent == this.gc.loadLevel.levelChunks[i].importantObjects[j])
+						if (myAgent == this.gc.loadLevel.levelChunks[l].importantObjects[m])
 						{
-							this.gc.loadLevel.levelChunks[i].importantObjects.Remove(myAgent);
+							this.gc.loadLevel.levelChunks[l].importantObjects.Remove(myAgent);
 							break;
 						}
 					}
@@ -3750,7 +3990,7 @@ public class PoolsScene : MonoBehaviour
 		}
 	}
 
-	public void RemovePlayfieldObject(GameObject obj)
+	public void RemovePlayfieldObject(GameObject obj, bool callClientToRemove)
 	{
 		if (obj.CompareTag("Item"))
 		{
@@ -3758,7 +3998,16 @@ public class PoolsScene : MonoBehaviour
 			component.spriteName = "Clear";
 			component.itemImageReal.SetSprite("Clear");
 			obj.SetActive(false);
-			if (this.gc.serverPlayer)
+			if (this.gc.serverPlayer && callClientToRemove)
+			{
+				obj.GetComponent<ObjectMultPlayfield>().CallRpcDisappearWarZoneSpecial();
+			}
+		}
+		else if (obj.CompareTag("ObjectReal"))
+		{
+			obj.GetComponent<ObjectReal>();
+			obj.SetActive(false);
+			if (this.gc.serverPlayer && callClientToRemove)
 			{
 				obj.GetComponent<ObjectMultPlayfield>().CallRpcDisappearWarZoneSpecial();
 			}
@@ -3780,7 +4029,14 @@ public class PoolsScene : MonoBehaviour
 		}
 		try
 		{
-			ObjectPool.RecycleLate(obj);
+			if (obj.CompareTag("ObjectReal"))
+			{
+				obj.GetComponent<ObjectReal>().RemoveMe();
+			}
+			else
+			{
+				ObjectPool.RecycleLate(obj);
+			}
 			yield break;
 		}
 		catch

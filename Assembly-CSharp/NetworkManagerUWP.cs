@@ -649,7 +649,7 @@ public class NetworkManagerUWP : NetworkManager
 					}
 				}
 			}
-			if (this.gc.levelType != "HomeBase" && !this.gc.debugMode)
+			if (this.gc.levelType != "HomeBase" && !this.gc.debugMode && !this.gc.streamingWorld)
 			{
 				bool startingPointFound2 = false;
 				while (!startingPointFound2)

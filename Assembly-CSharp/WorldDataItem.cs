@@ -11,4 +11,6 @@ public class WorldDataItem
 	public List<string> itemNameList = new List<string>();
 
 	public List<int> itemCountList = new List<int>();
+
+	public List<int> streamingChunkObjectIDList = new List<int>();
 }

@@ -248,6 +248,8 @@ public class InvInterface : MonoBehaviour
 
 	public Agent cursorTextAgent;
 
+	public bool noCursorText;
+
 	private Vector3 mousePosition;
 
 	public float moveSpeed = 0.1f;
@@ -1106,7 +1108,7 @@ public class InvInterface : MonoBehaviour
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
-		if (this.gc.levelEnded)
+		if (this.gc.levelEnded || this.noCursorText)
 		{
 			return;
 		}

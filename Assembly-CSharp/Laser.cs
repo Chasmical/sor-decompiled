@@ -271,15 +271,18 @@ public class Laser : ObjectReal
 
 	public override void DestroyMe()
 	{
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		if (!this.destroying)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "EventTriggerFloor" && objectReal.startingChunk == base.startingChunk)
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				((EventTriggerFloor)objectReal).functional = false;
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "EventTriggerFloor" && objectReal.startingChunk == base.startingChunk)
+				{
+					((EventTriggerFloor)objectReal).functional = false;
+				}
 			}
+			base.DestroyMe();
 		}
-		base.DestroyMe();
 	}
 
 	public void TripLaser(Collider2D other)

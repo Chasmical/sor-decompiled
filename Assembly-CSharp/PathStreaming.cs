@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
 
@@ -13,29 +14,59 @@ public class PathStreaming : MonoBehaviour
 
 	private GridNodeBase[] buffer;
 
+	public List<GridGraph> gridGraphList = new List<GridGraph>();
+
+	public List<GraphMask> graphMaskList = new List<GraphMask>();
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
-		if (this.gc.streamingWorld && AstarPath.active.graphs.Length > 1)
+		if (this.gc.debugMode)
 		{
-			this.updatingGraph = new bool[4];
-			if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+			this.SetAstarGraphs(false);
+		}
+	}
+
+	public void SetAstarGraphs(bool isClient)
+	{
+		if (this.gc.streamingWorld)
+		{
+			if (this.gc.streamingWorld && AstarPath.active.graphs.Length > 1)
 			{
-				AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[1]);
-			}
-			if (!this.gc.fourPlayerMode && !this.gc.multiplayerMode)
-			{
-				AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[2]);
-			}
-			if ((!this.gc.fourPlayerMode || this.gc.sessionDataBig.threePlayer) && !this.gc.multiplayerMode)
-			{
-				AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[3]);
+				this.updatingGraph = new bool[4];
+				this.graphMaskList.Add(GraphMask.FromGraph(AstarPath.active.graphs[0]));
+				this.gridGraphList.Add((GridGraph)AstarPath.active.graphs[0]);
+				if (!this.gc.sessionDataBig.coopMode && !this.gc.sessionDataBig.fourPlayerMode && (!this.gc.multiplayerMode || isClient))
+				{
+					AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[1]);
+				}
+				else
+				{
+					this.graphMaskList.Add(GraphMask.FromGraph(AstarPath.active.graphs[1]));
+					this.gridGraphList.Add((GridGraph)AstarPath.active.graphs[1]);
+				}
+				if (!this.gc.sessionDataBig.fourPlayerMode && (!this.gc.multiplayerMode || isClient))
+				{
+					AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[2]);
+				}
+				else
+				{
+					this.graphMaskList.Add(GraphMask.FromGraph(AstarPath.active.graphs[2]));
+					this.gridGraphList.Add((GridGraph)AstarPath.active.graphs[2]);
+				}
+				if ((!this.gc.sessionDataBig.fourPlayerMode || this.gc.sessionDataBig.threePlayer) && (!this.gc.multiplayerMode || isClient))
+				{
+					AstarPath.active.data.RemoveGraph(AstarPath.active.graphs[3]);
+					return;
+				}
+				this.graphMaskList.Add(GraphMask.FromGraph(AstarPath.active.graphs[3]));
+				this.gridGraphList.Add((GridGraph)AstarPath.active.graphs[3]);
 				return;
 			}
-		}
-		else
-		{
-			this.updatingGraph = new bool[1];
+			else
+			{
+				this.updatingGraph = new bool[1];
+			}
 		}
 	}
 
@@ -281,6 +312,16 @@ public class PathStreaming : MonoBehaviour
 					yield return null;
 				}
 				num7 = i;
+			}
+		}
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		for (int num19 = 0; num19 < this.gc.activeBrainAgentList.Count; num19++)
+		{
+			Agent agent = activeBrainAgentList[num19];
+			if (agent.pathing == 1)
+			{
+				agent.pathfindingAI.rePath = true;
+				agent.pathfindingAI.UpdateTargetPosition();
 			}
 		}
 		yield break;

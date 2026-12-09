@@ -630,6 +630,7 @@
     <Compile Include="ProTip.cs" />
     <Compile Include="PS4Functions.cs" />
     <Compile Include="Quest.cs" />
+    <Compile Include="QuestLight.cs" />
     <Compile Include="QuestMarker.cs" />
     <Compile Include="QuestMarkerSmall.cs" />
     <Compile Include="QuestMarkerText.cs" />

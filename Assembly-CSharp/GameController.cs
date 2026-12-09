@@ -1096,14 +1096,7 @@ public class GameController : MonoBehaviour
 		}
 		if (this.streamingWorld)
 		{
-			if (this.coopMode || this.fourPlayerMode || this.multiplayerMode)
-			{
-				global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab).name = "A*";
-			}
-			else
-			{
-				global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathPrefab).name = "A*";
-			}
+			global::UnityEngine.Object.Instantiate<AstarPath>(this.astarPathStreamingPrefab).name = "A*";
 		}
 		else
 		{
@@ -1280,8 +1273,13 @@ public class GameController : MonoBehaviour
 		this.mouseCursorSet = this.scriptObject.GetComponent<MouseCursorSet>();
 		this.mouseCursorSet.SetupCursors();
 		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
+		this.mainGUI.faderReal = this.mainGUI.transform.Find("Fader").GetComponent<Fader>();
 		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
 		this.ambientTr = GameObject.Find("Ambient").transform;
+		if (this.streamingWorld)
+		{
+			this.ambientTr.localScale = new Vector3(1000000f, 1000000f, 1f);
+		}
 		this.timer = this.mainGUI.transform.Find("Timer").GetComponent<Timer>();
 		this.questNotification = GameObject.Find("QuestNotification").GetComponent<QuestNotification>();
 		this.stats = this.scriptObject.GetComponent<Stats>();
@@ -1759,6 +1757,14 @@ public class GameController : MonoBehaviour
 				{
 					yield return null;
 				}
+				if (this.dcContent)
+				{
+					CharacterSelect component = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>();
+					if (component.awoken && !component.slotAgentTypes.Contains("Bouncer"))
+					{
+						component.AddDLCCharactersSeparate();
+					}
+				}
 			}
 			else if (this.steamGog.DlcInstalled("CharacterPack"))
 			{
@@ -1797,7 +1803,7 @@ public class GameController : MonoBehaviour
 			{
 				if (!this.usingGDK)
 				{
-					goto IL_029E;
+					goto IL_02DC;
 				}
 			}
 			while (!this.sessionDataBig.loadedUnlockData && this.doLoadUnlockData)
@@ -1805,7 +1811,7 @@ public class GameController : MonoBehaviour
 				yield return null;
 			}
 		}
-		IL_029E:
+		IL_02DC:
 		this.Awake3();
 		yield break;
 	}
@@ -2153,10 +2159,7 @@ public class GameController : MonoBehaviour
 			Transform transform = this.menuGUI.transform.Find("FollowButtons").transform.Find("DLCBannerButton").transform;
 			Text component = transform.Find("Text").GetComponent<Text>();
 			Image component2 = transform.Find("DLCGamepadButton").GetComponent<Image>();
-			if (!this.usingUWP && !this.usingUWPFake && !this.usingGDK)
-			{
-				transform.gameObject.SetActive(true);
-			}
+			transform.gameObject.SetActive(true);
 			if (this.consoleVersion)
 			{
 				transform.transform.localPosition = new Vector2(transform.transform.localPosition.x, -72f);

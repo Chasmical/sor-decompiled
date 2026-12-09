@@ -141,9 +141,9 @@ namespace Microsoft.Xbox
 			this.GetMuteListImpl();
 		}
 
-		public void CheckMultiplayerPrivilege()
+		public void CheckMultiplayerPrivilege(ulong steamID)
 		{
-			this.CheckMultiplayerPrivilegeImpl();
+			this.CheckMultiplayerPrivilegeImpl(steamID);
 		}
 
 		public void CheckCommunicationsPrivilege(ulong steamID)
@@ -371,23 +371,47 @@ namespace Microsoft.Xbox
 			SDK.XBL.XblPrivacyGetAvoidListAsync(this._xblContextHandle, new XblPrivacyGetAvoidListCompleted(this.GetBlockListCompleted));
 		}
 
-		public void CheckMultiplayerPrivilegeImpl()
+		public void CheckMultiplayerPrivilegeImpl(ulong steamID)
 		{
-			GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege = true;
-			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.PlayMultiplayer, this.GetUserIDImpl(), new XblPrivacyCheckPermissionCompleted(this.CheckPlayMultiplayerCompleted));
+			Debug.LogError("CheckMultiplayerPrivilegeImpl STEAMID: " + steamID);
+			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.PlayMultiplayer, steamID, new XblPrivacyCheckPermissionCompleted(this.CheckPlayMultiplayerCompleted));
+			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.PlayMultiplayer, 2584878536129841UL, new XblPrivacyCheckPermissionCompleted(this.CheckPlayMultiplayerCompletedMajorNelson));
 		}
 
 		public void CheckCommunicatePrivilegeImpl(ulong steamID)
 		{
-			Debug.LogError("STEAMID: " + steamID);
+			Debug.LogError("CheckCommunicatePrivilegeImpl STEAMID: " + steamID);
 			GameController.gameController.gdkFunctions.gettingCommunicationsPrivilege = true;
 			SDK.XBL.XblPrivacyCheckPermissionAsync(this._xblContextHandle, XblPermission.CommunicateUsingText, steamID, new XblPrivacyCheckPermissionCompleted(this.CheckCommunicateTextCompleted));
 		}
 
 		public void CheckForDLCImpl()
 		{
+			Debug.Log("CheckForDLCImpl");
 			SDK.XStoreCreateContext(out this.storeContext);
-			SDK.XStoreQueryEntitledProductsAsync(this.storeContext, XStoreProductKind.Durable, 1U, new XStoreQueryComplete(this.QueryEntitledProductsComplete));
+			SDK.XStoreQueryEntitledProductsAsync(this.storeContext, XStoreProductKind.Consumable | XStoreProductKind.Durable | XStoreProductKind.Game | XStoreProductKind.Pass | XStoreProductKind.UnmanagedConsumable, 1U, new XStoreQueryComplete(this.QueryEntitledProductsComplete));
+		}
+
+		private void QueryEntitledProductForCurrentGameComplete(int hresult, XStoreQueryResult result)
+		{
+			Debug.Log(string.Concat(new object[] { "QueryEntitledProductForCurrentGameComplete ", hresult, " - ", result }));
+			if (result != null)
+			{
+				Debug.Log("Length: " + result.PageItems.Length);
+				if (result.PageItems.Length != 0)
+				{
+					Debug.LogError(string.Concat(new string[]
+					{
+						result.PageItems[0].IsInUserCollection.ToString(),
+						" - ",
+						result.PageItems[0].Title,
+						" - ",
+						result.PageItems[0].Description
+					}));
+					GameController.gameController.dcContent = true;
+					GameController.gameController.sessionDataBig.dcContent = true;
+				}
+			}
 		}
 
 		public void GetMuteListCompleted(int hresult, ulong[] xuids)
@@ -439,12 +463,55 @@ namespace Microsoft.Xbox
 				" - ",
 				result.TargetUserType
 			}));
+			if (GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege == 1)
+			{
+				GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege = 2;
+			}
+			else if (GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege == 2)
+			{
+				GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege = 0;
+			}
+			GameController.gameController.gdkFunctions.hasMultiplayerPrivilege = true;
 			for (int i = 0; i < result.Reasons.Length; i++)
 			{
 				Debug.LogError("Reason: " + result.Reasons[i].Reason);
+				if (result.Reasons[i].Reason.ToString() != "Unknown")
+				{
+					GameController.gameController.gdkFunctions.hasMultiplayerPrivilege = false;
+				}
 			}
-			GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege = false;
-			GameController.gameController.gdkFunctions.hasMultiplayerPrivilege = result.IsAllowed;
+		}
+
+		public void CheckPlayMultiplayerCompletedMajorNelson(int hresult, XblPermissionCheckResult result)
+		{
+			Debug.LogError(string.Concat(new object[]
+			{
+				"CheckPlayMultiplayerCompleted: ",
+				hresult,
+				" - ",
+				result.IsAllowed.ToString(),
+				" - ",
+				result.TargetXuid,
+				" - ",
+				result.TargetUserType
+			}));
+			if (GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege == 1)
+			{
+				GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege = 2;
+			}
+			else if (GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege == 2)
+			{
+				GameController.gameController.gdkFunctions.gettingMultiplayerPrivilege = 0;
+			}
+			GameController.gameController.gdkFunctions.hasMultiplayerPrivilegeMajorNelson = true;
+			for (int i = 0; i < result.Reasons.Length; i++)
+			{
+				Debug.LogError("Reason: " + result.Reasons[i].Reason);
+				if (result.Reasons[i].Reason.ToString() != "Unknown")
+				{
+					GameController.gameController.gdkFunctions.hasMultiplayerPrivilegeMajorNelson = false;
+				}
+			}
 		}
 
 		public void CheckCommunicateTextCompleted(int hresult, XblPermissionCheckResult result)
@@ -464,35 +531,43 @@ namespace Microsoft.Xbox
 			for (int i = 0; i < result.Reasons.Length; i++)
 			{
 				Debug.LogError("Reason: " + result.Reasons[i].Reason);
-				if (result.Reasons[i].Reason.ToString() != "Unknown")
-				{
-					GameController.gameController.gdkFunctions.hasCommunicationsPrivilege = false;
-				}
+				GameController.gameController.gdkFunctions.hasCommunicationsPrivilege = false;
 			}
 			GameController.gameController.gdkFunctions.gettingCommunicationsPrivilege = false;
 		}
 
 		private void QueryEntitledProductsComplete(int hresult, XStoreQueryResult result)
 		{
-			bool flag = false;
-			if (result != null && result.PageItems.Length != 0)
+			Debug.Log(string.Concat(new object[] { "QueryEntitledProductsComplete ", hresult, " - ", result }));
+			if (result != null)
 			{
-				GameController.gameController.dcContent = true;
-				GameController.gameController.sessionDataBig.dcContent = true;
-				flag = true;
-			}
-			if (!flag)
-			{
-				SDK.XStoreQueryAddOnLicensesAsync(this.storeContext, new XStoreQueryAddOnLicensesCompleted(this.QueryAddOnLicensesComplete));
-				return;
+				Debug.Log("Length: " + result.PageItems.Length);
+				if (result.PageItems.Length != 0)
+				{
+					Debug.Log("Found DLC: " + result.PageItems[0].Title);
+					GameController.gameController.dcContent = true;
+					GameController.gameController.sessionDataBig.dcContent = true;
+				}
 			}
 			GameController.gameController.gdkFunctions.checkingForDLC = false;
 		}
 
 		private void QueryAddOnLicensesComplete(int hresult, XStoreAddonLicense[] licenses)
 		{
+			Debug.Log(string.Concat(new object[] { "QueryAddOnLicensesComplete ", hresult, " - ", licenses.Length }));
 			if (licenses.Length != 0)
 			{
+				Debug.Log(string.Concat(new object[]
+				{
+					"Found DLC: ",
+					licenses[0],
+					" - ",
+					licenses[0].ToString(),
+					" - ",
+					licenses[0].IsActive.ToString(),
+					" - ",
+					licenses[0].SkuStoreId
+				}));
 				GameController.gameController.dcContent = true;
 				GameController.gameController.sessionDataBig.dcContent = true;
 			}

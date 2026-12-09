@@ -18,6 +18,10 @@ public class StreamingWorld : MonoBehaviour
 
 	public GameObject tilemapsStreamingPrefabLarge;
 
+	public bool setupInitialChunks;
+
+	public bool quickLoadChunks;
+
 	public bool didSpawn;
 
 	public bool spawningStreamingObjectReal;
@@ -28,11 +32,15 @@ public class StreamingWorld : MonoBehaviour
 
 	public int chunkIDTotal;
 
+	public int curLoadingChunkID;
+
 	public List<int> playerMostRecentChunkX;
 
 	public List<int> playerMostRecentChunkY;
 
 	public List<Vector2> loadChunkQueue;
+
+	public List<Vector2> loadChunksAroundPositionQueue;
 
 	public List<Vector2> destroyChunkQueue;
 
@@ -162,6 +170,8 @@ public class StreamingWorld : MonoBehaviour
 
 	public List<Agent> agentsInChunkList = new List<Agent>();
 
+	public List<ObjectReal> objectsInChunkList = new List<ObjectReal>();
+
 	public List<Vector2> barsList;
 
 	public List<Vector2> barbedWireList;
@@ -206,6 +216,8 @@ public class StreamingWorld : MonoBehaviour
 
 	public int streamingChunkObjectID;
 
+	public int streamingChunkObjectIDScattered;
+
 	public int streamingNoChunkObjectID;
 
 	public bool usePools;
@@ -216,11 +228,13 @@ public class StreamingWorld : MonoBehaviour
 
 	public bool spawningScatteredObjects;
 
+	public bool expandChunkArea;
+
+	public bool settingUpChunksAroundPosition;
+
+	public WorldChunk curWorldChunk;
+
 	private List<string> worldKeyList = new List<string>();
-
-	private bool setupInitialChunks;
-
-	private bool quickLoadChunks;
 
 	public bool completedFirstChunkChanges;
 
@@ -241,14 +255,19 @@ public class StreamingWorld : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gr = GameResources.gameResources;
 		this.useWorldGen = true;
+		this.expandChunkArea = false;
 		this.RevertAllVars();
 		if (this.gc.streamingWorld && this.useWorldGen)
 		{
 			this.gc.loadLevel.randomSeedNum = this.gc.seedString.GetHashCode();
+			if (this.gc.seedString == "abc")
+			{
+				this.gc.loadLevel.randomSeedNum = 96354;
+			}
 			this.gc.loadLevel.randomSeedLetter = this.gc.seedString;
 			global::UnityEngine.Random.InitState(this.gc.loadLevel.randomSeedNum);
-			this.gc.streamingGen.CreateInitialMap();
-			this.gc.streamingGen.FillMapChunks();
+			this.gc.streamingGen.CreateInitialMap("Main");
+			this.gc.streamingGen.FillMapChunks("Main");
 		}
 		if (this.gc.streamingWorld)
 		{
@@ -268,8 +287,10 @@ public class StreamingWorld : MonoBehaviour
 	{
 		this.didSpawn = false;
 		this.spawningStreamingObjectReal = false;
-		this.chunkIDTotal = 0;
+		this.chunkIDTotal = 1;
+		this.curLoadingChunkID = -999999;
 		this.loadChunkQueue = new List<Vector2>();
+		this.loadChunksAroundPositionQueue = new List<Vector2>();
 		this.destroyChunkQueue = new List<Vector2>();
 		this.destroyChunkQueueTempPos = new List<Vector2>();
 		this.loadingChunk = new Vector2(-99999f, -99999f);
@@ -296,6 +317,7 @@ public class StreamingWorld : MonoBehaviour
 		this.tileArrays = new List<StreamingTileArray>();
 		this.tileArrayPool = new List<StreamingTileArray>();
 		this.worldChunkPositions = new List<Vector2>();
+		this.curWorldChunk = null;
 		this.chunkSizeX = 0;
 		this.chunkSizeY = 0;
 		this.chunkSizeXextended = 0;
@@ -337,14 +359,15 @@ public class StreamingWorld : MonoBehaviour
 		this.completedFirstChunkChanges = false;
 		this.settingUpPools = false;
 		this.spawningScatteredObjects = false;
-		this.streamingNoChunkObjectID = 100000010;
+		this.settingUpChunksAroundPosition = false;
+		this.streamingNoChunkObjectID = 100000000;
 		this.worldChunks = new WorldChunk[160, 160];
 		int num = 0;
 		if (this.useWorldGen)
 		{
-			for (int k = 0; k < 32; k++)
+			for (int k = 0; k < 160; k++)
 			{
-				for (int l = 0; l < 32; l++)
+				for (int l = 0; l < 160; l++)
 				{
 					this.worldChunks[k, l] = new WorldChunk();
 					this.worldChunks[k, l].chunkName = "BorderWall";
@@ -651,6 +674,22 @@ public class StreamingWorld : MonoBehaviour
 		return 4 + myPos;
 	}
 
+	public Vector2 GetWorldActualPos(Vector2 myPos)
+	{
+		return myPos;
+	}
+
+	public float SetWorldActualPos(float myPos)
+	{
+		return myPos;
+	}
+
+	public int GetStreamingChunkObjectIDScattered()
+	{
+		this.streamingChunkObjectIDScattered--;
+		return this.streamingChunkObjectIDScattered;
+	}
+
 	public bool StreamingLoaded(int chunkID, Chunk chunkReal)
 	{
 		if (!this.gc.loadCompleteReally)
@@ -730,12 +769,36 @@ public class StreamingWorld : MonoBehaviour
 			this.chunkIDTotal++;
 			if (this.chunkIDTotal > 255)
 			{
-				this.chunkIDTotal = 0;
+				this.chunkIDTotal = 1;
 			}
 			bool flag2 = true;
 			for (int i = 0; i < this.chunksLoaded.Count; i++)
 			{
 				if (this.chunksLoaded[i].chunkID == this.chunkIDTotal)
+				{
+					flag2 = false;
+					break;
+				}
+			}
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				if ((this.gc.agentList[j].startingChunk == this.chunkIDTotal || this.gc.agentList[j].startingChunkWander == this.chunkIDTotal) && this.gc.agentList[j].go.activeSelf)
+				{
+					flag2 = false;
+					break;
+				}
+			}
+			for (int k = 0; k < this.tileArrays.Count; k++)
+			{
+				if (this.tileArrays[k].chunkID == this.chunkIDTotal)
+				{
+					flag2 = false;
+					break;
+				}
+			}
+			for (int l = 0; l < this.tilemaps.Count; l++)
+			{
+				if (this.tilemaps[l].chunkID == this.chunkIDTotal)
 				{
 					flag2 = false;
 					break;
@@ -767,7 +830,10 @@ public class StreamingWorld : MonoBehaviour
 			this.gc.cameraScript.cameraZPos = -10f + myAgent.tr.position.y * 100f / 100000f;
 			return;
 		}
-		myAgent.agentCamera.cameraZPos = -10f + myAgent.tr.position.y * 100f / 100000f;
+		if (myAgent.localPlayer)
+		{
+			myAgent.agentCamera.cameraZPos = -10f + myAgent.tr.position.y * 100f / 100000f;
+		}
 	}
 
 	public void SetupWallAsObject(string objectType, int i, int j, Chunk chunk, Vector2 spawnPosition, StreamingTileArray myStreamingTileArray)
@@ -807,7 +873,86 @@ public class StreamingWorld : MonoBehaviour
 			component.originalPosReal = component.tr.position;
 			component.graphUpdateScene.Apply();
 			component.prefabName = objectPrefabName;
+			this.objectsInChunkList.Add(component);
 		}
+	}
+
+	public void QuestObjectStreamingSwap(Quest myQuest, PlayfieldObject questTargetObject, PlayfieldObject myObject)
+	{
+		if (myQuest.questGiver == questTargetObject)
+		{
+			myQuest.questGiver = myObject.GetComponent<Agent>();
+		}
+		if (myQuest.questEnder == questTargetObject)
+		{
+			myQuest.questEnder = myObject.GetComponent<Agent>();
+		}
+		if (myQuest.questTarget1 == questTargetObject)
+		{
+			myQuest.questTarget1 = myObject;
+		}
+		else if (myQuest.questTarget2 == questTargetObject)
+		{
+			myQuest.questTarget2 = myObject;
+		}
+		else if (myQuest.questTarget3 == questTargetObject)
+		{
+			myQuest.questTarget3 = myObject;
+		}
+		if (questTargetObject.questObjectMarker != null)
+		{
+			questTargetObject.questObjectMarker.myObject = myObject;
+			myObject.questObjectMarker = questTargetObject.questObjectMarker;
+			myObject.questObjectMarker.tr.SetParent(myObject.tr);
+			if (questTargetObject.questObjectMarker.questMarkerText != null)
+			{
+				questTargetObject.questObjectMarker.questMarkerText.playfieldObject = myObject;
+			}
+		}
+		myObject.cameFromFakeStreaming = true;
+		if (myObject.isAgent)
+		{
+			Agent component = myObject.GetComponent<Agent>();
+			Agent component2 = questTargetObject.GetComponent<Agent>();
+			component.hasQuestGiverQuest = component2.hasQuestGiverQuest;
+			component.hasQuestEnderQuest = component2.hasQuestEnderQuest;
+			component.questGiverQuest = component2.questGiverQuest;
+			component.questEnderQuest = component2.questEnderQuest;
+			component.killForQuest = component2.killForQuest;
+			component.rescueForQuest = component2.rescueForQuest;
+			component.isQuestObject = component2.isQuestObject;
+			component.dead = component2.dead;
+			component.zombified = component2.zombified;
+		}
+		else if (myObject.isObjectReal)
+		{
+			ObjectReal component3 = myObject.GetComponent<ObjectReal>();
+			ObjectReal component4 = questTargetObject.GetComponent<ObjectReal>();
+			component3.useForQuest = component4.useForQuest;
+			component3.destroyForQuest = component4.destroyForQuest;
+			component3.questChest = component4.questChest;
+			component3.isQuestObject = component4.isQuestObject;
+			component3.destroyed = component4.destroyed;
+			component3.destroying = component4.destroying;
+		}
+		else if (myObject.isItem)
+		{
+			PlayfieldObject component5 = myObject.GetComponent<Item>();
+			Item component6 = questTargetObject.GetComponent<Item>();
+			component5.isQuestObject = component6.isQuestObject;
+		}
+		myQuest.createdLists = false;
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.QuestObjectStreamingSwap2(questTargetObject, myObject));
+		}
+	}
+
+	private IEnumerator QuestObjectStreamingSwap2(PlayfieldObject questTargetObject, PlayfieldObject myObject)
+	{
+		yield return null;
+		this.gc.playerAgent.objectMult.CallRpcUpdateQuestObjectStreamingSwap(questTargetObject.objectNetID, myObject.objectNetID);
+		yield break;
 	}
 
 	private IEnumerator SpawnChunk(int xPos, int yPos)
@@ -820,78 +965,93 @@ public class StreamingWorld : MonoBehaviour
 		}
 		this.loadingChunk = new Vector2((float)xPos, (float)yPos);
 		this.spawnersBasic.Clear();
-		WorldChunk myWorldChunk = null;
 		ChunkData chunkDataBasic = null;
 		int worldChunkPosX = this.GetWorldChunkPos(xPos);
 		int worldChunkPosY = this.GetWorldChunkPos(yPos);
 		int chunkID = this.GetChunkID(worldChunkPosX, worldChunkPosY);
-		myWorldChunk = this.worldChunks[worldChunkPosX, worldChunkPosY];
+		this.curWorldChunk = this.worldChunks[worldChunkPosX, worldChunkPosY];
 		Debug.Log(string.Concat(new object[]
 		{
-			"WorldChunk: ", myWorldChunk.chunkName, " - ", worldChunkPosX, ",", worldChunkPosY, " - ", myWorldChunk.chunkShape, " - ", myWorldChunk.chunkRotate,
-			" - ", myWorldChunk.chunkDirX, " - ", myWorldChunk.chunkDirY, " - ", myWorldChunk.chunkCorner
+			"WorldChunk: ",
+			chunkID,
+			" - ",
+			this.curWorldChunk.chunkName,
+			" - ",
+			worldChunkPosX,
+			",",
+			worldChunkPosY,
+			" - ",
+			this.curWorldChunk.chunkShape,
+			" - ",
+			this.curWorldChunk.chunkRotate,
+			" - ",
+			this.curWorldChunk.chunkDirX,
+			" - ",
+			this.curWorldChunk.chunkDirY,
+			" - ",
+			this.curWorldChunk.chunkCorner
 		}));
 		this.worldChunkPositions.Add(new Vector2((float)worldChunkPosX, (float)worldChunkPosY));
-		if (myWorldChunk.chunkShape == 5)
+		if (this.curWorldChunk.chunkShape == 5)
 		{
-			if (myWorldChunk.chunkRotate == 0)
+			if (this.curWorldChunk.chunkRotate == 0)
 			{
-				if (myWorldChunk.chunkCorner == 0)
+				if (this.curWorldChunk.chunkCorner == 0)
 				{
 					this.worldChunkPositions.Add(new Vector2((float)worldChunkPosX, (float)(worldChunkPosY + 1)));
 				}
-				else if (myWorldChunk.chunkCorner == 1)
+				else if (this.curWorldChunk.chunkCorner == 1)
 				{
-					myWorldChunk = this.worldChunks[worldChunkPosX, worldChunkPosY - 1];
+					this.curWorldChunk = this.worldChunks[worldChunkPosX, worldChunkPosY - 1];
 					yPos--;
 					this.worldChunkPositions.Add(new Vector2((float)worldChunkPosX, (float)(worldChunkPosY - 1)));
 					worldChunkPosY--;
 				}
 			}
-			else if (myWorldChunk.chunkRotate == 1)
+			else if (this.curWorldChunk.chunkRotate == 1)
 			{
-				if (myWorldChunk.chunkCorner == 0)
+				if (this.curWorldChunk.chunkCorner == 0)
 				{
 					this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX + 1), (float)worldChunkPosY));
 				}
-				else if (myWorldChunk.chunkCorner == 1)
+				else if (this.curWorldChunk.chunkCorner == 1)
 				{
-					myWorldChunk = this.worldChunks[worldChunkPosX - 1, worldChunkPosY];
+					this.curWorldChunk = this.worldChunks[worldChunkPosX - 1, worldChunkPosY];
 					xPos--;
 					this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX - 1), (float)worldChunkPosY));
 					worldChunkPosX--;
 				}
 			}
 		}
-		else if (myWorldChunk.chunkShape == 6)
+		else if (this.curWorldChunk.chunkShape == 6)
 		{
-			if (myWorldChunk.chunkCorner == 0)
+			if (this.curWorldChunk.chunkCorner == 0)
 			{
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX + 1), (float)worldChunkPosY));
 				this.worldChunkPositions.Add(new Vector2((float)worldChunkPosX, (float)(worldChunkPosY + 1)));
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX + 1), (float)(worldChunkPosY + 1)));
 			}
-			else if (myWorldChunk.chunkCorner == 1)
+			else if (this.curWorldChunk.chunkCorner == 1)
 			{
-				myWorldChunk = this.worldChunks[worldChunkPosX - 1, worldChunkPosY];
+				this.curWorldChunk = this.worldChunks[worldChunkPosX - 1, worldChunkPosY];
 				xPos--;
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX - 1), (float)worldChunkPosY));
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX - 1), (float)(worldChunkPosY + 1)));
 				this.worldChunkPositions.Add(new Vector2((float)worldChunkPosX, (float)(worldChunkPosY + 1)));
 				worldChunkPosX--;
 			}
-			else if (myWorldChunk.chunkCorner == 2)
+			else if (this.curWorldChunk.chunkCorner == 2)
 			{
-				myWorldChunk = this.worldChunks[worldChunkPosX, worldChunkPosY - 1];
+				this.curWorldChunk = this.worldChunks[worldChunkPosX, worldChunkPosY - 1];
 				yPos--;
 				this.worldChunkPositions.Add(new Vector2((float)worldChunkPosX, (float)(worldChunkPosY - 1)));
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX + 1), (float)(worldChunkPosY - 1)));
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX + 1), (float)worldChunkPosY));
 				worldChunkPosY--;
 			}
-			else if (myWorldChunk.chunkCorner == 3)
+			else if (this.curWorldChunk.chunkCorner == 3)
 			{
-				myWorldChunk = this.worldChunks[worldChunkPosX - 1, worldChunkPosY - 1];
+				this.curWorldChunk = this.worldChunks[worldChunkPosX - 1, worldChunkPosY - 1];
 				xPos--;
 				yPos--;
 				this.worldChunkPositions.Add(new Vector2((float)(worldChunkPosX - 1), (float)(worldChunkPosY - 1)));
@@ -920,7 +1080,8 @@ public class StreamingWorld : MonoBehaviour
 			}
 		}
 		int randomSeedNum = int.Parse(worldChunkPosX + worldChunkPosY);
-		string chunkName = myWorldChunk.chunkName;
+		string chunkName = this.curWorldChunk.chunkName;
+		this.curLoadingChunkID = chunkID;
 		for (int l = 0; l < this.gc.chunkLoadBasic.chunkListBasic.Count; l++)
 		{
 			if (this.gc.chunkLoadBasic.chunkListBasic[l].chunkName == chunkName)
@@ -932,8 +1093,8 @@ public class StreamingWorld : MonoBehaviour
 		if (chunkDataBasic == null)
 		{
 			chunkDataBasic = new ChunkData();
-			chunkDataBasic.chunkName = myWorldChunk.chunkName;
-			chunkDataBasic.description = myWorldChunk.chunkName;
+			chunkDataBasic.chunkName = this.curWorldChunk.chunkName;
+			chunkDataBasic.description = this.curWorldChunk.chunkName;
 			SpawnerBasic spawnerBasic = new SpawnerBasic();
 			chunkDataBasic.spawnerList.Add(spawnerBasic);
 			spawnerBasic.spawnerName = "Border";
@@ -1015,28 +1176,42 @@ public class StreamingWorld : MonoBehaviour
 			spawnerBasic9.myPosY = -480f;
 			spawnerBasic9.myScaleX = 1f;
 			spawnerBasic9.myScaleY = 1f;
-			if (this.worldChunks[worldChunkPosX - 1, worldChunkPosY - 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX - 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY - 1].chunkName != "BorderWall")
+			try
 			{
-				chunkDataBasic.spawnerList.Remove(spawnerBasic9);
+				if (this.worldChunks[worldChunkPosX - 1, worldChunkPosY - 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX - 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY - 1].chunkName != "BorderWall")
+				{
+					chunkDataBasic.spawnerList.Remove(spawnerBasic9);
+				}
+				if (this.worldChunks[worldChunkPosX + 1, worldChunkPosY + 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX + 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY + 1].chunkName != "BorderWall")
+				{
+					chunkDataBasic.spawnerList.Remove(spawnerBasic6);
+				}
+				if (this.worldChunks[worldChunkPosX + 1, worldChunkPosY - 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX + 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY - 1].chunkName != "BorderWall")
+				{
+					chunkDataBasic.spawnerList.Remove(spawnerBasic8);
+				}
+				if (this.worldChunks[worldChunkPosX - 1, worldChunkPosY + 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX - 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY + 1].chunkName != "BorderWall")
+				{
+					chunkDataBasic.spawnerList.Remove(spawnerBasic9);
+				}
 			}
-			if (this.worldChunks[worldChunkPosX + 1, worldChunkPosY + 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX + 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY + 1].chunkName != "BorderWall")
+			catch
 			{
-				chunkDataBasic.spawnerList.Remove(spawnerBasic6);
-			}
-			if (this.worldChunks[worldChunkPosX + 1, worldChunkPosY - 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX + 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY - 1].chunkName != "BorderWall")
-			{
-				chunkDataBasic.spawnerList.Remove(spawnerBasic8);
-			}
-			if (this.worldChunks[worldChunkPosX - 1, worldChunkPosY + 1].chunkName == "BorderWall" && this.worldChunks[worldChunkPosX - 1, worldChunkPosY].chunkName != "BorderWall" && this.worldChunks[worldChunkPosX, worldChunkPosY + 1].chunkName != "BorderWall")
-			{
-				chunkDataBasic.spawnerList.Remove(spawnerBasic9);
+				Debug.LogError("Break SpawnChunk: " + this.loadingChunk);
+				this.loadingChunk = new Vector2(-99999f, -99999f);
+				this.curLoadingChunkID = -999999;
+				if (this.loadChunkQueue.Count > 0)
+				{
+					this.loadChunkQueue.RemoveAt(0);
+				}
+				yield break;
 			}
 		}
 		int chunkShape = chunkDataBasic.shape;
-		int chunkRotate = myWorldChunk.chunkRotate;
-		int chunkDirX = myWorldChunk.chunkDirX;
-		int chunkDirY = myWorldChunk.chunkDirY;
-		int difficultyLevel = myWorldChunk.difficultyLevel;
+		int chunkRotate = this.curWorldChunk.chunkRotate;
+		int chunkDirX = this.curWorldChunk.chunkDirX;
+		int chunkDirY = this.curWorldChunk.chunkDirY;
+		int difficultyLevel = this.curWorldChunk.difficultyLevel;
 		this.SetChunkSizes(chunkShape, chunkRotate);
 		GameObject gameObject;
 		if (chunkShape == 5)
@@ -1577,6 +1752,38 @@ public class StreamingWorld : MonoBehaviour
 			myPlayfieldChunkReal.chunkLeash1.SetActive(true);
 			this.leashIterator++;
 		}
+		myPlayfieldChunkReal.chunkEdgeN = myPlayfieldChunkReal.chunkPos.y;
+		myPlayfieldChunkReal.chunkEdgeS = myPlayfieldChunkReal.chunkPos.y;
+		myPlayfieldChunkReal.chunkEdgeE = myPlayfieldChunkReal.chunkPos.x;
+		myPlayfieldChunkReal.chunkEdgeW = myPlayfieldChunkReal.chunkPos.x;
+		if (myPlayfieldChunkReal.shape < 5)
+		{
+			myPlayfieldChunkReal.chunkEdgeN += 5.12f;
+			myPlayfieldChunkReal.chunkEdgeS -= 5.12f;
+			myPlayfieldChunkReal.chunkEdgeE += 5.12f;
+			myPlayfieldChunkReal.chunkEdgeW -= 5.12f;
+		}
+		else if (myPlayfieldChunkReal.shape == 5 && myPlayfieldChunkReal.chunkRotate == 0)
+		{
+			myPlayfieldChunkReal.chunkEdgeN += 10.24f;
+			myPlayfieldChunkReal.chunkEdgeS -= 10.24f;
+			myPlayfieldChunkReal.chunkEdgeE += 5.12f;
+			myPlayfieldChunkReal.chunkEdgeW -= 5.12f;
+		}
+		else if (myPlayfieldChunkReal.shape == 5 && myPlayfieldChunkReal.chunkRotate == 1)
+		{
+			myPlayfieldChunkReal.chunkEdgeN += 10.24f;
+			myPlayfieldChunkReal.chunkEdgeS -= 10.24f;
+			myPlayfieldChunkReal.chunkEdgeE += 5.12f;
+			myPlayfieldChunkReal.chunkEdgeW -= 5.12f;
+		}
+		else if (myPlayfieldChunkReal.shape == 6)
+		{
+			myPlayfieldChunkReal.chunkEdgeN += 10.24f;
+			myPlayfieldChunkReal.chunkEdgeS -= 10.24f;
+			myPlayfieldChunkReal.chunkEdgeE += 10.24f;
+			myPlayfieldChunkReal.chunkEdgeW -= 10.24f;
+		}
 		myPlayfieldChunkReal.chunkID = chunkID;
 		myPlayfieldChunkReal.shape = chunkShape;
 		if (chunkDirX == 0)
@@ -2004,7 +2211,21 @@ public class StreamingWorld : MonoBehaviour
 		{
 			SpawnerBasic spawnerBasic14 = wallList[i];
 			global::UnityEngine.Random.InitState(randomSeedNum + i);
-			this.gc.basicSpawn.DetermineSpawnType(spawnerBasic14, myPlayfieldChunkReal);
+			try
+			{
+				this.gc.basicSpawn.DetermineSpawnType(spawnerBasic14, myPlayfieldChunkReal);
+			}
+			catch
+			{
+				Debug.LogError("Break SpawnChunk 2: " + this.loadingChunk);
+				this.loadingChunk = new Vector2(-99999f, -99999f);
+				this.curLoadingChunkID = -999999;
+				if (this.loadChunkQueue.Count > 0)
+				{
+					this.loadChunkQueue.RemoveAt(0);
+				}
+				yield break;
+			}
 			this.spawnersBasic.Remove(spawnerBasic14);
 			if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 			{
@@ -2086,6 +2307,36 @@ public class StreamingWorld : MonoBehaviour
 		{
 			this.streamingChunkObjectID = int.Parse(num29.ToString() + num30.ToString()) * 1000;
 		}
+		List<WorldDataAgent> worldDataAgentsList = new List<WorldDataAgent>();
+		List<Vector2> noSpawnPositions = new List<Vector2>();
+		List<int> existingIDList = new List<int>();
+		for (int num31 = 0; num31 < numChunks; num31++)
+		{
+			if (chunkShape == 5 || chunkShape == 6)
+			{
+				streamingTileArray = extraStreamingTileArraysCollection[num31];
+			}
+			worldDataAgentsList.Add(this.gc.saveLoadStreaming.GetChunkWorldDataAgent((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y));
+			if (worldDataAgentsList[num31] != null)
+			{
+				WorldDataAgent worldDataAgent = worldDataAgentsList[num31];
+				for (int num32 = 0; num32 < worldDataAgent.xList.Count; num32++)
+				{
+					if (worldDataAgent.wandererList[num32])
+					{
+						Vector2 vector4 = new Vector2(myPlayfieldChunkReal.transform.position.x + worldDataAgent.xList[num32], myPlayfieldChunkReal.transform.position.y + worldDataAgent.yList[num32]);
+						if (worldDataAgent.agentNameList[num32] == "")
+						{
+							noSpawnPositions.Add(vector4);
+							existingIDList.Add(worldDataAgent.streamingChunkObjectIDList[num32]);
+						}
+					}
+				}
+			}
+		}
+		Agent questTargetAgent = null;
+		ObjectReal questTargetObject = null;
+		Item questTargetItem = null;
 		for (int i = 0; i < otherSpawnerList.Count; i = num + 1)
 		{
 			SpawnerBasic spawnerBasic18 = otherSpawnerList[i];
@@ -2093,20 +2344,185 @@ public class StreamingWorld : MonoBehaviour
 			this.spawningStreamingObjectReal = true;
 			this.streamingChunkObjectID++;
 			bool flag8 = true;
+			bool flag9 = false;
+			bool flag10 = false;
+			bool flag11 = false;
 			if (spawnerBasic18.spawnerType == "Agent")
 			{
-				for (int num31 = 0; num31 < this.gc.agentList.Count; num31++)
+				int num33 = 0;
+				while (num33 < this.gc.agentList.Count)
 				{
-					if (this.gc.agentList[num31].streamingChunkObjectID == this.streamingChunkObjectID)
+					Agent agent = this.gc.agentList[num33];
+					if (agent.streamingChunkObjectID == this.streamingChunkObjectID)
+					{
+						if (agent.fakeStreaming)
+						{
+							questTargetAgent = agent;
+							flag9 = true;
+							Debug.LogError("DESTROY OLD AGENT");
+							break;
+						}
+						flag8 = false;
+						agent.fakeNotActiveStreaming = false;
+						agent.startingChunk = spawnerBasic18.startingChunk;
+						agent.curChunk = spawnerBasic18.startingChunk;
+						agent.startingChunkReal = myPlayfieldChunkReal;
+						agent.startingSector = myPlayfieldChunkReal.sector;
+						agent.interests.Clear();
+						agent.interest = null;
+						agent.patrolPointInterests.Clear();
+						agent.patrolNum = 0;
+						agent.curPatrolPoint = 0;
+						agent.patrolPointInterest = null;
+						agent.relationships.SetupInterests();
+						break;
+					}
+					else
+					{
+						num33++;
+					}
+				}
+				for (int num34 = 0; num34 < existingIDList.Count; num34++)
+				{
+					if (existingIDList[num34] == this.streamingChunkObjectID)
 					{
 						flag8 = false;
 						break;
 					}
 				}
 			}
+			else if (spawnerBasic18.spawnerType == "Object")
+			{
+				int num35 = 0;
+				while (num35 < this.gc.objectRealListWithDestroyed.Count)
+				{
+					ObjectReal objectReal = this.gc.objectRealListWithDestroyed[num35];
+					if (objectReal.streamingChunkObjectID == this.streamingChunkObjectID)
+					{
+						if (objectReal.fakeStreaming)
+						{
+							questTargetObject = objectReal;
+							flag10 = true;
+							Debug.LogError("DESTROY OLD OBJECT");
+							break;
+						}
+						flag8 = false;
+						objectReal.startingChunk = spawnerBasic18.startingChunk;
+						objectReal.startingChunkReal = myPlayfieldChunkReal;
+						objectReal.startingSector = myPlayfieldChunkReal.sector;
+						break;
+					}
+					else
+					{
+						num35++;
+					}
+				}
+			}
+			else if (spawnerBasic18.spawnerType == "Item")
+			{
+				int num36 = 0;
+				while (num36 < this.gc.itemList.Count)
+				{
+					Item item = this.gc.itemList[num36];
+					if (item.streamingChunkObjectID == this.streamingChunkObjectID)
+					{
+						if (item.fakeStreaming)
+						{
+							questTargetItem = item;
+							flag11 = true;
+							Debug.LogError("DESTROY OLD ITEM");
+							break;
+						}
+						flag8 = false;
+						item.startingChunk = spawnerBasic18.startingChunk;
+						item.startingChunkReal = myPlayfieldChunkReal;
+						item.startingSector = myPlayfieldChunkReal.sector;
+						break;
+					}
+					else
+					{
+						num36++;
+					}
+				}
+			}
 			if (flag8)
 			{
 				this.gc.basicSpawn.DetermineSpawnType(spawnerBasic18, myPlayfieldChunkReal);
+				if (flag9 && questTargetAgent != null)
+				{
+					for (int num37 = 0; num37 < this.gc.agentList.Count; num37++)
+					{
+						Agent agent2 = this.gc.agentList[num37];
+						if (agent2.streamingChunkObjectID == this.streamingChunkObjectID && !agent2.fakeStreaming)
+						{
+							for (int num38 = 0; num38 < this.gc.quests.mainQuestList.Count; num38++)
+							{
+								Quest quest = this.gc.quests.mainQuestList[num38];
+								this.QuestObjectStreamingSwap(quest, questTargetAgent, agent2);
+							}
+						}
+					}
+					questTargetAgent.questObjectMarker = null;
+					if (this.gc.multiplayerMode)
+					{
+						this.gc.poolsScene.RemoveObjectLateGeneral(questTargetAgent);
+					}
+					else
+					{
+						questTargetAgent.DestroyMe();
+					}
+				}
+				if (flag10 && questTargetObject != null)
+				{
+					for (int num39 = 0; num39 < this.gc.objectRealListWithDestroyed.Count; num39++)
+					{
+						ObjectReal objectReal2 = this.gc.objectRealListWithDestroyed[num39];
+						if (objectReal2.streamingChunkObjectID == this.streamingChunkObjectID && !objectReal2.fakeStreaming)
+						{
+							for (int num40 = 0; num40 < this.gc.quests.mainQuestList.Count; num40++)
+							{
+								Quest quest2 = this.gc.quests.mainQuestList[num40];
+								this.QuestObjectStreamingSwap(quest2, questTargetObject, objectReal2);
+							}
+						}
+					}
+					questTargetObject.questObjectMarker = null;
+					if (this.gc.multiplayerMode)
+					{
+						this.gc.poolsScene.RemoveObjectLateGeneral(questTargetObject);
+					}
+					else
+					{
+						questTargetObject.RemoveMe();
+					}
+				}
+				if (flag11 && questTargetItem != null)
+				{
+					for (int num41 = 0; num41 < this.gc.itemList.Count; num41++)
+					{
+						Item item2 = this.gc.itemList[num41];
+						if (item2.streamingChunkObjectID == this.streamingChunkObjectID && !item2.fakeStreaming)
+						{
+							for (int num42 = 0; num42 < this.gc.quests.mainQuestList.Count; num42++)
+							{
+								Quest quest3 = this.gc.quests.mainQuestList[num42];
+								this.QuestObjectStreamingSwap(quest3, questTargetItem, item2);
+							}
+						}
+					}
+					questTargetItem.questObjectMarker = null;
+					if (this.gc.multiplayerMode)
+					{
+						this.gc.poolsScene.RemoveObjectLateGeneral(questTargetItem);
+					}
+					else
+					{
+						questTargetItem.DestroyMe();
+					}
+				}
+				questTargetAgent = null;
+				questTargetObject = null;
+				questTargetItem = null;
 			}
 			this.spawningStreamingObjectReal = false;
 			this.spawnersBasic.Remove(spawnerBasic18);
@@ -2132,40 +2548,56 @@ public class StreamingWorld : MonoBehaviour
 		}
 		this.gc.poolsScene.streamingChunkObjectRealList.Clear();
 		this.settingUpTiles = true;
-		for (int num32 = 0; num32 < numChunks; num32++)
+		for (int num43 = 0; num43 < numChunks; num43++)
 		{
 			if (chunkShape == 5 || chunkShape == 6)
 			{
-				streamingTileArray = extraStreamingTileArraysCollection[num32];
-				this.curStreamingTilemaps = extraStreamingTilemapsCollection[num32];
+				streamingTileArray = extraStreamingTileArraysCollection[num43];
+				this.curStreamingTilemaps = extraStreamingTilemapsCollection[num43];
 				this.gc.tileInfo.tileArray = streamingTileArray.tileArray;
 			}
 			WorldDataItem chunkWorldDataItem = this.gc.saveLoadStreaming.GetChunkWorldDataItem((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y);
 			if (chunkWorldDataItem != null)
 			{
-				for (int num33 = 0; num33 < chunkWorldDataItem.xList.Count; num33++)
+				for (int num44 = 0; num44 < chunkWorldDataItem.xList.Count; num44++)
 				{
-					InvItem invItem = new InvItem();
-					invItem.invItemName = chunkWorldDataItem.itemNameList[num33];
-					invItem.invItemCount = chunkWorldDataItem.itemCountList[num33];
-					invItem.SetupDetails(false);
-					Vector2 vector4 = new Vector2(myPlayfieldChunkReal.transform.position.x + chunkWorldDataItem.xList[num33], myPlayfieldChunkReal.transform.position.y + chunkWorldDataItem.yList[num33]);
-					this.gc.spawnerMain.SpawnItem(vector4, invItem, false, null, false);
+					bool flag12 = false;
+					for (int num45 = 0; num45 < this.gc.itemList.Count; num45++)
+					{
+						Item item3 = this.gc.itemList[num45];
+						if (item3.streamingChunkObjectID == chunkWorldDataItem.streamingChunkObjectIDList[num44])
+						{
+							flag12 = true;
+							item3.startingChunk = myPlayfieldChunkReal.chunkID;
+							item3.startingChunkReal = myPlayfieldChunkReal;
+							item3.startingSector = myPlayfieldChunkReal.sector;
+							break;
+						}
+					}
+					if (!flag12)
+					{
+						InvItem invItem = new InvItem();
+						invItem.invItemName = chunkWorldDataItem.itemNameList[num44];
+						invItem.invItemCount = chunkWorldDataItem.itemCountList[num44];
+						invItem.SetupDetails(false);
+						Vector2 vector5 = new Vector2(myPlayfieldChunkReal.transform.position.x + chunkWorldDataItem.xList[num44], myPlayfieldChunkReal.transform.position.y + chunkWorldDataItem.yList[num44]);
+						this.gc.spawnerMain.SpawnItem(vector5, invItem, false, null, false).streamingChunkObjectID = chunkWorldDataItem.streamingChunkObjectIDList[num44];
+					}
 				}
 			}
 			WorldDataWall chunkWorldDataWall = this.gc.saveLoadStreaming.GetChunkWorldDataWall((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y);
 			if (chunkWorldDataWall != null)
 			{
-				for (int num34 = 0; num34 < chunkWorldDataWall.xList.Count; num34++)
+				for (int num46 = 0; num46 < chunkWorldDataWall.xList.Count; num46++)
 				{
-					if (!chunkWorldDataWall.destroyedList[num34] && chunkWorldDataWall.wallTypeList[num34] != wallMaterialType.None)
+					if (!chunkWorldDataWall.destroyedList[num46] && chunkWorldDataWall.wallTypeList[num46] != wallMaterialType.None)
 					{
-						TileData tileData = streamingTileArray.tileArray[chunkWorldDataWall.xList[num34], chunkWorldDataWall.yList[num34]];
-						tileData.wallMaterial = chunkWorldDataWall.wallTypeList[num34];
+						TileData tileData = streamingTileArray.tileArray[chunkWorldDataWall.xList[num46], chunkWorldDataWall.yList[num46]];
+						tileData.wallMaterial = chunkWorldDataWall.wallTypeList[num46];
 						wallMaterialType wallMaterial = tileData.wallMaterial;
 						if (wallMaterial == wallMaterialType.Normal)
 						{
-							this.curStreamingTilemaps.tilemapWalls.SetTile(chunkWorldDataWall.xList[num34], chunkWorldDataWall.yList[num34], 0, 0);
+							this.curStreamingTilemaps.tilemapWalls.SetTile(chunkWorldDataWall.xList[num46], chunkWorldDataWall.yList[num46], 0, 0);
 							tileData.wallMaterialOffset = 0;
 							tileData.wallMaterialOffsetTop = 0;
 						}
@@ -2175,16 +2607,16 @@ public class StreamingWorld : MonoBehaviour
 			WorldDataFloor chunkWorldDataFloor = this.gc.saveLoadStreaming.GetChunkWorldDataFloor((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y);
 			if (chunkWorldDataFloor != null)
 			{
-				for (int num35 = 0; num35 < chunkWorldDataFloor.xList.Count; num35++)
+				for (int num47 = 0; num47 < chunkWorldDataFloor.xList.Count; num47++)
 				{
-					if (!chunkWorldDataFloor.destroyedList[num35] && chunkWorldDataFloor.floorTypeList[num35] != floorMaterialType.None)
+					if (!chunkWorldDataFloor.destroyedList[num47] && chunkWorldDataFloor.floorTypeList[num47] != floorMaterialType.None)
 					{
-						TileData tileData2 = streamingTileArray.tileArray[chunkWorldDataFloor.xList[num35], chunkWorldDataFloor.yList[num35]];
-						tileData2.floorMaterial = chunkWorldDataFloor.floorTypeList[num35];
+						TileData tileData2 = streamingTileArray.tileArray[chunkWorldDataFloor.xList[num47], chunkWorldDataFloor.yList[num47]];
+						tileData2.floorMaterial = chunkWorldDataFloor.floorTypeList[num47];
 						floorMaterialType floorMaterial = tileData2.floorMaterial;
 						if (floorMaterial == floorMaterialType.Normal)
 						{
-							this.curStreamingTilemaps.tilemapFloors.SetTile(chunkWorldDataFloor.xList[num35], chunkWorldDataFloor.yList[num35], 0, 1);
+							this.curStreamingTilemaps.tilemapFloors.SetTile(chunkWorldDataFloor.xList[num47], chunkWorldDataFloor.yList[num47], 0, 1);
 							tileData2.floorMaterialOffset = 110;
 						}
 					}
@@ -2195,17 +2627,18 @@ public class StreamingWorld : MonoBehaviour
 				WorldDataObject chunkWorldDataObject = this.gc.saveLoadStreaming.GetChunkWorldDataObject((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y);
 				if (chunkWorldDataObject != null)
 				{
-					for (int num36 = 0; num36 < chunkWorldDataObject.xList.Count; num36++)
+					for (int num48 = 0; num48 < chunkWorldDataObject.xList.Count; num48++)
 					{
-						if (chunkWorldDataObject.playerAddedList[num36] && !chunkWorldDataObject.destroyedList[num36])
+						if (chunkWorldDataObject.playerAddedList[num48] && !chunkWorldDataObject.destroyedList[num48])
 						{
-							Vector2 vector5 = new Vector2(myPlayfieldChunkReal.transform.position.x + chunkWorldDataObject.xList[num36], myPlayfieldChunkReal.transform.position.y + chunkWorldDataObject.yList[num36]);
-							this.gc.tileInfo.GetTileData(vector5);
-							string text2 = chunkWorldDataObject.objectNameList[num36];
+							Vector2 vector6 = new Vector2(myPlayfieldChunkReal.transform.position.x + chunkWorldDataObject.xList[num48], myPlayfieldChunkReal.transform.position.y + chunkWorldDataObject.yList[num48]);
+							this.gc.tileInfo.GetTileData(vector6);
+							string text2 = chunkWorldDataObject.objectNameList[num48];
 							GameObject gameObject4 = this.gr.objectPrefabDic[text2];
-							ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(vector5, text2, chunkWorldDataObject, num36);
-							objectReal.streamingModified = true;
-							Debug.LogError("SPAWN: " + objectReal);
+							ObjectReal objectReal3 = this.gc.spawnerMain.spawnObjectReal(vector6, text2, chunkWorldDataObject, num48);
+							objectReal3.streamingModified = true;
+							this.objectsInChunkList.Add(objectReal3);
+							Debug.LogError("SPAWN: " + objectReal3);
 						}
 					}
 				}
@@ -2214,13 +2647,13 @@ public class StreamingWorld : MonoBehaviour
 			this.gc.tileInfo.lastStreamingTileArray = streamingTileArray;
 			this.gc.tileInfo.SetupWallTiles(true, streamingTileArray);
 			this.gc.tileInfo.SetupFloorTiles(true, streamingTileArray);
-			for (int num37 = 0; num37 < this.curBarsList.Count; num37++)
+			for (int num49 = 0; num49 < this.curBarsList.Count; num49++)
 			{
-				this.specificBarsList[num32].Add(this.curBarsList[num37]);
+				this.specificBarsList[num43].Add(this.curBarsList[num49]);
 			}
-			for (int num38 = 0; num38 < this.curBarbedWireList.Count; num38++)
+			for (int num50 = 0; num50 < this.curBarbedWireList.Count; num50++)
 			{
-				this.specificBarbedWireList[num32].Add(this.curBarbedWireList[num38]);
+				this.specificBarbedWireList[num43].Add(this.curBarbedWireList[num50]);
 			}
 			this.curBarsList.Clear();
 			this.curBarbedWireList.Clear();
@@ -2230,22 +2663,22 @@ public class StreamingWorld : MonoBehaviour
 				this.gc.tileInfo.tileArray = streamingTileArray.tileArrayW.tileArray;
 				this.gc.tileInfo.lastStreamingTileArray = this.curStreamingTilemaps.streamingTileArray;
 				this.SetChunkSizesStandard();
-				for (int num39 = 0; num39 < this.chunkSizeYextended; num39++)
+				for (int num51 = 0; num51 < this.chunkSizeYextended; num51++)
 				{
-					this.curStreamingTilemaps.tilemapShadows.SetTile(this.chunkSizeXextended - 1, num39, 0, -1);
+					this.curStreamingTilemaps.tilemapShadows.SetTile(this.chunkSizeXextended - 1, num51, 0, -1);
 				}
-				for (int num40 = 0; num40 < this.chunkSizeY; num40++)
+				for (int num52 = 0; num52 < this.chunkSizeY; num52++)
 				{
-					if (this.curStreamingTilemaps.streamingTileArray.tileArray[this.chunkSizeX - 1, num40].wallMaterial != wallMaterialType.None)
+					if (this.curStreamingTilemaps.streamingTileArray.tileArray[this.chunkSizeX - 1, num52].wallMaterial != wallMaterialType.None)
 					{
-						this.gc.tileInfo.SetupWallTile(this.chunkSizeX - 1, num40, true);
+						this.gc.tileInfo.SetupWallTile(this.chunkSizeX - 1, num52, true);
 					}
 				}
-				for (int num41 = 0; num41 < this.chunkSizeYextended; num41++)
+				for (int num53 = 0; num53 < this.chunkSizeYextended; num53++)
 				{
-					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(1, num41, 0) != -1)
+					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(1, num53, 0) != -1)
 					{
-						this.curStreamingTilemaps.tilemapShadows.SetTile(this.chunkSizeXextended - 1, num41, 0, -1);
+						this.curStreamingTilemaps.tilemapShadows.SetTile(this.chunkSizeXextended - 1, num53, 0, -1);
 					}
 				}
 			}
@@ -2256,18 +2689,18 @@ public class StreamingWorld : MonoBehaviour
 				this.gc.tileInfo.tileArray = streamingTileArray.tileArrayE.tileArray;
 				this.gc.tileInfo.lastStreamingTileArray = this.curStreamingTilemaps.streamingTileArray;
 				this.SetChunkSizesStandard();
-				for (int num42 = 0; num42 < this.chunkSizeY; num42++)
+				for (int num54 = 0; num54 < this.chunkSizeY; num54++)
 				{
-					if (this.curStreamingTilemaps.streamingTileArray.tileArray[0, num42].wallMaterial != wallMaterialType.None)
+					if (this.curStreamingTilemaps.streamingTileArray.tileArray[0, num54].wallMaterial != wallMaterialType.None)
 					{
-						this.gc.tileInfo.SetupWallTile(0, num42, true);
+						this.gc.tileInfo.SetupWallTile(0, num54, true);
 					}
 				}
-				for (int num43 = 0; num43 < this.chunkSizeYextended; num43++)
+				for (int num55 = 0; num55 < this.chunkSizeYextended; num55++)
 				{
-					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(this.chunkSizeXextended - 1, num43, 0) != -1)
+					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(this.chunkSizeXextended - 1, num55, 0) != -1)
 					{
-						this.curStreamingTilemaps.tilemapShadows.SetTile(1, num43, 0, -1);
+						this.curStreamingTilemaps.tilemapShadows.SetTile(1, num55, 0, -1);
 					}
 				}
 			}
@@ -2278,22 +2711,22 @@ public class StreamingWorld : MonoBehaviour
 				this.gc.tileInfo.tileArray = streamingTileArray.tileArrayS.tileArray;
 				this.gc.tileInfo.lastStreamingTileArray = this.curStreamingTilemaps.streamingTileArray;
 				this.SetChunkSizesStandard();
-				for (int num44 = 0; num44 < this.chunkSizeXextended; num44++)
+				for (int num56 = 0; num56 < this.chunkSizeXextended; num56++)
 				{
-					this.curStreamingTilemaps.tilemapShadows.SetTile(num44, this.chunkSizeYextended - 1, 0, -1);
+					this.curStreamingTilemaps.tilemapShadows.SetTile(num56, this.chunkSizeYextended - 1, 0, -1);
 				}
-				for (int num45 = 0; num45 < this.chunkSizeX; num45++)
+				for (int num57 = 0; num57 < this.chunkSizeX; num57++)
 				{
-					if (this.curStreamingTilemaps.streamingTileArray.tileArray[num45, this.chunkSizeY - 1].wallMaterial != wallMaterialType.None)
+					if (this.curStreamingTilemaps.streamingTileArray.tileArray[num57, this.chunkSizeY - 1].wallMaterial != wallMaterialType.None)
 					{
-						this.gc.tileInfo.SetupWallTile(num45, this.chunkSizeY - 1, true);
+						this.gc.tileInfo.SetupWallTile(num57, this.chunkSizeY - 1, true);
 					}
 				}
-				for (int num46 = 0; num46 < this.chunkSizeXextended; num46++)
+				for (int num58 = 0; num58 < this.chunkSizeXextended; num58++)
 				{
-					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(num46, 1, 0) != -1)
+					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(num58, 1, 0) != -1)
 					{
-						this.curStreamingTilemaps.tilemapShadows.SetTile(num46, this.chunkSizeYextended - 1, 0, -1);
+						this.curStreamingTilemaps.tilemapShadows.SetTile(num58, this.chunkSizeYextended - 1, 0, -1);
 					}
 				}
 			}
@@ -2304,22 +2737,22 @@ public class StreamingWorld : MonoBehaviour
 				this.gc.tileInfo.tileArray = streamingTileArray.tileArrayN.tileArray;
 				this.gc.tileInfo.lastStreamingTileArray = this.curStreamingTilemaps.streamingTileArray;
 				this.SetChunkSizesStandard();
-				for (int num47 = 0; num47 < this.chunkSizeX; num47++)
+				for (int num59 = 0; num59 < this.chunkSizeX; num59++)
 				{
-					if (this.curStreamingTilemaps.streamingTileArray.tileArray[num47, 0].wallMaterial != wallMaterialType.None)
+					if (this.curStreamingTilemaps.streamingTileArray.tileArray[num59, 0].wallMaterial != wallMaterialType.None)
 					{
-						if (this.curStreamingTilemaps.streamingTileArray.tileArray[num47, 0].wallCollider != null)
+						if (this.curStreamingTilemaps.streamingTileArray.tileArray[num59, 0].wallCollider != null)
 						{
-							this.curStreamingTilemaps.streamingTileArray.tileArray[num47, 0].wallCollider.transform.Find("LightObstacle").transform.localPosition = new Vector2(0f, 0.56f);
+							this.curStreamingTilemaps.streamingTileArray.tileArray[num59, 0].wallCollider.transform.Find("LightObstacle").transform.localPosition = new Vector2(0f, 0.56f);
 						}
-						this.gc.tileInfo.SetupWallTile(num47, 0, true);
+						this.gc.tileInfo.SetupWallTile(num59, 0, true);
 					}
 				}
-				for (int num48 = 0; num48 < this.chunkSizeXextended; num48++)
+				for (int num60 = 0; num60 < this.chunkSizeXextended; num60++)
 				{
-					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(num48, this.chunkSizeYextended - 1, 0) != -1)
+					if (streamingTileArray.streamingTileMaps.tilemapShadows.GetTile(num60, this.chunkSizeYextended - 1, 0) != -1)
 					{
-						this.curStreamingTilemaps.tilemapShadows.SetTile(num48, 1, 0, -1);
+						this.curStreamingTilemaps.tilemapShadows.SetTile(num60, 1, 0, -1);
 					}
 				}
 			}
@@ -2417,11 +2850,11 @@ public class StreamingWorld : MonoBehaviour
 			for (int j = 0; j < this.specificBarsList[i].Count; j = num + 1)
 			{
 				global::UnityEngine.Random.InitState(randomSeedNum + j);
-				int num49 = (int)this.specificBarsList[i][j].x;
-				int num50 = (int)this.specificBarsList[i][j].y;
-				Vector2 vector6 = this.curStreamingTilemaps.tilemapWalls.GetTilePosition(num49, num50);
-				Vector2 vector7 = new Vector2(vector6.x + 0.32f, vector6.y + 0.32f);
-				this.SetupWallAsObject("Bars", num49, num50, myPlayfieldChunkReal, vector7, streamingTileArray);
+				int num61 = (int)this.specificBarsList[i][j].x;
+				int num62 = (int)this.specificBarsList[i][j].y;
+				Vector2 vector7 = this.curStreamingTilemaps.tilemapWalls.GetTilePosition(num61, num62);
+				Vector2 vector8 = new Vector2(vector7.x + 0.32f, vector7.y + 0.32f);
+				this.SetupWallAsObject("Bars", num61, num62, myPlayfieldChunkReal, vector8, streamingTileArray);
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
 					yield return null;
@@ -2433,11 +2866,11 @@ public class StreamingWorld : MonoBehaviour
 			for (int j = 0; j < this.specificBarbedWireList[i].Count; j = num + 1)
 			{
 				global::UnityEngine.Random.InitState(randomSeedNum + j);
-				int num51 = (int)this.specificBarbedWireList[i][j].x;
-				int num52 = (int)this.specificBarbedWireList[i][j].y;
-				Vector2 vector8 = this.curStreamingTilemaps.tilemapWalls.GetTilePosition(num51, num52);
-				Vector2 vector9 = new Vector2(vector8.x + 0.32f, vector8.y + 0.32f);
-				this.SetupWallAsObject("BarbedWire", num51, num52, myPlayfieldChunkReal, vector9, streamingTileArray);
+				int num63 = (int)this.specificBarbedWireList[i][j].x;
+				int num64 = (int)this.specificBarbedWireList[i][j].y;
+				Vector2 vector9 = this.curStreamingTilemaps.tilemapWalls.GetTilePosition(num63, num64);
+				Vector2 vector10 = new Vector2(vector9.x + 0.32f, vector9.y + 0.32f);
+				this.SetupWallAsObject("BarbedWire", num63, num64, myPlayfieldChunkReal, vector10, streamingTileArray);
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
 					yield return null;
@@ -2509,12 +2942,12 @@ public class StreamingWorld : MonoBehaviour
 		}
 		this.gc.poolsScene.streamingChunkWallList.Clear();
 		global::UnityEngine.Random.InitState(randomSeedNum);
-		for (int num53 = 0; num53 < lightList.Count; num53++)
+		for (int num65 = 0; num65 < lightList.Count; num65++)
 		{
-			SpawnerBasic spawnerBasic19 = lightList[num53];
-			int num54 = global::UnityEngine.Random.Range(num53, lightList.Count);
-			lightList[num53] = lightList[num54];
-			lightList[num54] = spawnerBasic19;
+			SpawnerBasic spawnerBasic19 = lightList[num65];
+			int num66 = global::UnityEngine.Random.Range(num65, lightList.Count);
+			lightList[num65] = lightList[num66];
+			lightList[num66] = spawnerBasic19;
 		}
 		for (int i = 0; i < lightList.Count; i = num + 1)
 		{
@@ -2538,57 +2971,61 @@ public class StreamingWorld : MonoBehaviour
 		this.spawningScatteredObjects = true;
 		global::UnityEngine.Random.InitState(randomSeedNum);
 		List<ObjectReal> scatteredObjects = new List<ObjectReal>();
+		int sizeMod = 1;
+		if (chunkShape == 5)
+		{
+			sizeMod = 2;
+		}
+		else if (chunkShape == 6)
+		{
+			sizeMod = 4;
+		}
 		if (this.gc.serverPlayer && true)
 		{
-			int i = global::UnityEngine.Random.Range(2, 4);
+			int i = global::UnityEngine.Random.Range(2 * sizeMod, 4 * sizeMod);
 			List<int> spawnedInChunks = new List<int>();
 			for (int j = 0; j < i; j = num + 1)
 			{
-				Vector2 vector10 = Vector2.zero;
-				int num55 = 0;
-				do
+				Vector2 vector11 = Vector2.zero;
+				vector11 = this.gc.tileInfo.FindRandLocationWithinChunk(myNewPos, chunkShape, chunkRotate, 2f);
+				if (vector11 != Vector2.zero)
 				{
-					vector10 = this.gc.tileInfo.FindRandLocationWithinChunk(myNewPos, chunkShape, chunkRotate, 2f);
-					if (vector10 != Vector2.zero)
+					TileData tileData5 = this.gc.tileInfo.GetTileData(vector11);
+					int num67 = 0;
+					for (int num68 = 0; num68 < spawnedInChunks.Count; num68++)
 					{
-						TileData tileData5 = this.gc.tileInfo.GetTileData(vector10);
-						int num56 = 0;
-						for (int num57 = 0; num57 < spawnedInChunks.Count; num57++)
+						if (spawnedInChunks[num68] == tileData5.chunkID)
 						{
-							if (spawnedInChunks[num57] == tileData5.chunkID)
-							{
-								num56++;
-							}
-						}
-						if (num56 >= 3)
-						{
-							vector10 = Vector2.zero;
+							num67++;
 						}
 					}
-					if (vector10 != Vector2.zero)
+					if (num67 >= 3)
 					{
-						if (this.gc.tileInfo.WaterNearby(vector10))
-						{
-							vector10 = Vector2.zero;
-						}
-						if (this.gc.tileInfo.IceNearby(vector10))
-						{
-							vector10 = Vector2.zero;
-						}
-						if (this.gc.tileInfo.BridgeNearby(vector10))
-						{
-							vector10 = Vector2.zero;
-						}
+						vector11 = Vector2.zero;
 					}
-					num55++;
 				}
-				while (vector10 == Vector2.zero && num55 < 100);
-				if (vector10 != Vector2.zero)
+				if (vector11 != Vector2.zero)
 				{
-					ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector10, null, "Lamp");
-					TileData tileData6 = this.gc.tileInfo.GetTileData(vector10);
+					if (this.gc.tileInfo.WaterNearby(vector11))
+					{
+						vector11 = Vector2.zero;
+					}
+					if (this.gc.tileInfo.IceNearby(vector11))
+					{
+						vector11 = Vector2.zero;
+					}
+					if (this.gc.tileInfo.BridgeNearby(vector11))
+					{
+						vector11 = Vector2.zero;
+					}
+				}
+				if (vector11 != Vector2.zero)
+				{
+					ObjectReal objectReal4 = this.gc.spawnerMain.spawnObjectReal(vector11, null, "FlamingBarrel");
+					TileData tileData6 = this.gc.tileInfo.GetTileData(vector11);
 					spawnedInChunks.Add(tileData6.chunkID);
-					scatteredObjects.Add(objectReal2);
+					scatteredObjects.Add(objectReal4);
+					this.objectsInChunkList.Add(objectReal4);
 				}
 				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
 				{
@@ -2600,121 +3037,124 @@ public class StreamingWorld : MonoBehaviour
 			}
 			spawnedInChunks = null;
 		}
-		bool flag9 = false;
+		bool flag13 = true;
 		int randomCount = 0;
-		if (flag9)
+		if (flag13)
 		{
-			int i = global::UnityEngine.Random.Range(1, 3);
+			int i = global::UnityEngine.Random.Range(sizeMod, 3 * sizeMod);
 			List<int> spawnedInChunks = new List<int>();
 			for (int j = 0; j < i; j = num + 1)
 			{
-				Vector2 vector11 = Vector2.zero;
-				int num58 = 0;
-				do
+				Vector2 vector12 = Vector2.zero;
+				vector12 = this.gc.tileInfo.FindRandLocationNearWallWithinChunk(myNewPos, chunkShape, chunkRotate, 0.64f);
+				if (vector12 != Vector2.zero)
 				{
-					vector11 = this.gc.tileInfo.FindRandLocationNearWall(0.64f);
-					if (vector11 != Vector2.zero)
+					TileData tileData7 = this.gc.tileInfo.GetTileData(vector12);
+					if (this.gc.tileInfo.GetTileData(new Vector2(vector12.x, vector12.y + 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector12.x + 0.64f, vector12.y)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector12.x, vector12.y - 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector12.x - 0.64f, vector12.y)).owner == 0)
 					{
-						TileData tileData7 = this.gc.tileInfo.GetTileData(vector11);
-						if (this.gc.tileInfo.GetTileData(new Vector2(vector11.x, vector11.y + 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector11.x + 0.64f, vector11.y)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector11.x, vector11.y - 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector11.x - 0.64f, vector11.y)).owner == 0)
-						{
-							vector11 = Vector2.zero;
-						}
-						if (!this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x, vector11.y + 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x, vector11.y - 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x + 0.64f, vector11.y), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector11.x - 0.64f, vector11.y), "Wall"))
-						{
-							vector11 = Vector2.zero;
-						}
-						if (this.gc.tileInfo.IsOverlapping(vector11, "ObjectRealSprite", 0.64f))
-						{
-							vector11 = Vector2.zero;
-						}
-						if (spawnedInChunks.Contains(tileData7.chunkID))
-						{
-							vector11 = Vector2.zero;
-						}
-						if (this.gc.tileInfo.DestroyIfBetweenWalls(vector11))
-						{
-							vector11 = Vector2.zero;
-						}
+						vector12 = Vector2.zero;
 					}
-					num58++;
+					if (!this.gc.tileInfo.IsOverlapping(new Vector2(vector12.x, vector12.y + 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector12.x, vector12.y - 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector12.x + 0.64f, vector12.y), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector12.x - 0.64f, vector12.y), "Wall"))
+					{
+						vector12 = Vector2.zero;
+					}
+					if (this.gc.tileInfo.IsOverlapping(vector12, "ObjectRealSprite", 0.64f))
+					{
+						vector12 = Vector2.zero;
+					}
+					if (spawnedInChunks.Contains(tileData7.chunkID))
+					{
+						vector12 = Vector2.zero;
+					}
+					if (this.gc.tileInfo.DestroyIfBetweenWalls(vector12))
+					{
+						vector12 = Vector2.zero;
+					}
 				}
-				while ((vector11 == Vector2.zero || Vector2.Distance(vector11, this.gc.playerAgent.tr.position) < 5f) && num58 < 100);
-				if (vector11 != Vector2.zero)
+				if (vector12 != Vector2.zero)
 				{
-					this.gc.spawnerMain.spawnObjectReal(vector11, null, "TrashCan").ShiftTowardWalls();
-					TileData tileData8 = this.gc.tileInfo.GetTileData(vector11);
+					vector12 = this.ShiftTowardWalls("TrashCan", vector12);
+					ObjectReal objectReal5 = this.gc.spawnerMain.spawnObjectReal(vector12, null, "TrashCan");
+					TileData tileData8 = this.gc.tileInfo.GetTileData(vector12);
 					spawnedInChunks.Add(tileData8.chunkID);
-					bool flag10 = true;
+					scatteredObjects.Add(objectReal5);
+					this.objectsInChunkList.Add(objectReal5);
+					bool flag14 = false;
 					global::UnityEngine.Random.InitState(randomSeedNum + j + ++randomCount);
-					if (j < i - 1 && this.gc.percentChance(25) && flag10)
+					if (j < i - 1 && this.gc.percentChance(25) && flag14)
 					{
 						string text3 = "";
 						Vector2 zero = Vector2.zero;
 						Vector2 zero2 = Vector2.zero;
-						if (this.gc.tileInfo.GetTileData(new Vector2(vector11.x, vector11.y + 0.64f)).wallMaterial != wallMaterialType.None)
+						if (this.gc.tileInfo.GetTileData(new Vector2(vector12.x, vector12.y + 0.64f)).wallMaterial != wallMaterialType.None)
 						{
-							zero = new Vector2(vector11.x + 1.28f, vector11.y);
-							zero2 = new Vector2(vector11.x - 1.28f, vector11.y);
+							zero = new Vector2(vector12.x + 1.28f, vector12.y);
+							zero2 = new Vector2(vector12.x - 1.28f, vector12.y);
 							text3 = "N";
 						}
-						else if (this.gc.tileInfo.GetTileData(new Vector2(vector11.x, vector11.y - 0.64f)).wallMaterial != wallMaterialType.None)
+						else if (this.gc.tileInfo.GetTileData(new Vector2(vector12.x, vector12.y - 0.64f)).wallMaterial != wallMaterialType.None)
 						{
-							zero = new Vector2(vector11.x + 1.28f, vector11.y);
-							zero2 = new Vector2(vector11.x - 1.28f, vector11.y);
+							zero = new Vector2(vector12.x + 1.28f, vector12.y);
+							zero2 = new Vector2(vector12.x - 1.28f, vector12.y);
 							text3 = "S";
 						}
-						else if (this.gc.tileInfo.GetTileData(new Vector2(vector11.x + 0.64f, vector11.y)).wallMaterial != wallMaterialType.None)
+						else if (this.gc.tileInfo.GetTileData(new Vector2(vector12.x + 0.64f, vector12.y)).wallMaterial != wallMaterialType.None)
 						{
-							zero = new Vector2(vector11.x, vector11.y + 1.28f);
-							zero2 = new Vector2(vector11.x, vector11.y - 1.28f);
+							zero = new Vector2(vector12.x, vector12.y + 1.28f);
+							zero2 = new Vector2(vector12.x, vector12.y - 1.28f);
 							text3 = "E";
 						}
-						else if (this.gc.tileInfo.GetTileData(new Vector2(vector11.x - 0.64f, vector11.y)).wallMaterial != wallMaterialType.None)
+						else if (this.gc.tileInfo.GetTileData(new Vector2(vector12.x - 0.64f, vector12.y)).wallMaterial != wallMaterialType.None)
 						{
-							zero = new Vector2(vector11.x, vector11.y + 1.28f);
-							zero2 = new Vector2(vector11.x, vector11.y - 1.28f);
+							zero = new Vector2(vector12.x, vector12.y + 1.28f);
+							zero2 = new Vector2(vector12.x, vector12.y - 1.28f);
 							text3 = "W";
 						}
 						this.gc.tileInfo.GetTileData(zero);
-						bool flag11 = true;
+						bool flag15 = true;
 						if ((this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y + 0.64f)).wallMaterial == wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y)).wallMaterial == wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y)).wallMaterial != wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y - 0.64f)).wallMaterial == wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x, zero.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x - 0.64f, zero.y)).wallMaterial == wallMaterialType.None && text3 == "W") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y)).wallMaterial != wallMaterialType.None && text3 == "W") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "W") || (this.gc.tileInfo.GetTileData(new Vector2(zero.x + 0.64f, zero.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "W"))
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						if (this.gc.tileInfo.IsOverlapping(zero, "Anything"))
 						{
-							flag11 = false;
+							flag15 = false;
 						}
 						if (this.gc.tileInfo.IsOverlapping(zero, "ObjectRealSprite", 0.64f))
 						{
-							flag11 = false;
+							flag15 = false;
 						}
-						if (flag11 && zero != Vector2.zero)
+						if (flag15 && zero != Vector2.zero)
 						{
-							this.gc.spawnerMain.spawnObjectReal(zero, null, "TrashCan").ShiftTowardWalls();
+							ObjectReal objectReal6 = this.gc.spawnerMain.spawnObjectReal(zero, null, "TrashCan");
+							scatteredObjects.Add(objectReal5);
+							this.objectsInChunkList.Add(objectReal6);
+							objectReal6.ShiftTowardWalls();
 							num = j;
 							j = num + 1;
 						}
 						else
 						{
 							this.gc.tileInfo.GetTileData(zero2);
-							flag11 = true;
+							flag15 = true;
 							if ((this.gc.tileInfo.GetTileData(new Vector2(zero2.x, zero2.y + 0.64f)).wallMaterial == wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x, zero2.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x + 0.64f, zero2.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x - 0.64f, zero2.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "N") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x + 0.64f, zero2.y)).wallMaterial == wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x - 0.64f, zero2.y)).wallMaterial != wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x - 0.64f, zero2.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x - 0.64f, zero2.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "E") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x, zero2.y - 0.64f)).wallMaterial == wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x, zero2.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x + 0.64f, zero2.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x - 0.64f, zero2.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "S") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x - 0.64f, zero2.y)).wallMaterial == wallMaterialType.None && text3 == "W") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x + 0.64f, zero2.y)).wallMaterial != wallMaterialType.None && text3 == "W") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x + 0.64f, zero2.y + 0.64f)).wallMaterial != wallMaterialType.None && text3 == "W") || (this.gc.tileInfo.GetTileData(new Vector2(zero2.x + 0.64f, zero2.y - 0.64f)).wallMaterial != wallMaterialType.None && text3 == "W"))
 							{
-								flag11 = false;
+								flag15 = false;
 							}
 							if (this.gc.tileInfo.IsOverlapping(zero2, "Anything"))
 							{
-								flag11 = false;
+								flag15 = false;
 							}
 							if (this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite", 0.64f))
 							{
-								flag11 = false;
+								flag15 = false;
 							}
-							if (flag11 && zero2 != Vector2.zero)
+							if (flag15 && zero2 != Vector2.zero)
 							{
-								this.gc.spawnerMain.spawnObjectReal(zero2, null, "TrashCan").ShiftTowardWalls();
+								ObjectReal objectReal7 = this.gc.spawnerMain.spawnObjectReal(zero2, null, "TrashCan");
+								scatteredObjects.Add(objectReal5);
+								this.objectsInChunkList.Add(objectReal7);
+								objectReal7.ShiftTowardWalls();
 								num = j;
 								j = num + 1;
 							}
@@ -2743,108 +3183,193 @@ public class StreamingWorld : MonoBehaviour
 			}
 			num = i;
 		}
-		if (!myWorldChunk.spawnedWanderers && true)
+		global::UnityEngine.Random.InitState(randomSeedNum);
+		int num77;
+		if (this.gc.serverPlayer)
 		{
-			int i = global::UnityEngine.Random.Range(1, 2);
-			for (int j = 0; j < i; j = num + 1)
+			List<int> spawnedInChunks = new List<int>();
+			List<int> removeWanderers2 = new List<int>();
+			List<int> removeWanderers3 = new List<int>();
+			List<int> removeWanderers4 = new List<int>();
+			for (int num69 = 0; num69 < numChunks; num69++)
 			{
-				Vector2 vector12 = Vector2.zero;
-				int num59 = 0;
-				do
+				if (chunkShape == 5 || chunkShape == 6)
 				{
-					vector12 = this.gc.tileInfo.FindRandLocationWithinChunk(myNewPos, chunkShape, chunkRotate, 0.32f);
-					num59++;
+					streamingTileArray = extraStreamingTileArraysCollection[num69];
 				}
-				while (vector12 == Vector2.zero && num59 < 300);
-				if (vector12 != Vector2.zero)
+				if (worldDataAgentsList[num69] != null)
 				{
-					Agent agent = this.gc.spawnerMain.SpawnAgent(vector12, null, "Hobo");
-					agent.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
-					agent.startingChunkWander = chunkID;
-					agent.startingChunkWanderReal = myPlayfieldChunkReal;
-					agent.SetDefaultGoal("Idle");
-					this.agentsInChunkList.Add(agent);
-					Debug.LogError(string.Concat(new object[]
+					WorldDataAgent worldDataAgent2 = worldDataAgentsList[num69];
+					for (int num70 = 0; num70 < worldDataAgent2.xList.Count; num70++)
 					{
-						"SPAWNWANDERER: ",
-						agent,
-						" - ",
-						myPlayfieldChunkReal.transform.position
-					}));
+						if (worldDataAgent2.wandererList[num70])
+						{
+							Vector2 vector13 = new Vector2(myPlayfieldChunkReal.transform.position.x + worldDataAgent2.xList[num70], myPlayfieldChunkReal.transform.position.y + worldDataAgent2.yList[num70]);
+							if (worldDataAgent2.agentNameList[num70] != "")
+							{
+								this.gc.tileInfo.GetTileData(vector13);
+								string text4 = worldDataAgent2.agentNameList[num70];
+								Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector13, text4, worldDataAgent2, num70);
+								agent3.SetDefaultGoal("Idle");
+								agent3.streamingModified = true;
+								agent3.startingChunkWander = chunkID;
+								agent3.startingChunkWanderReal = myPlayfieldChunkReal;
+								this.agentsInChunkList.Add(agent3);
+								if (num69 == 0)
+								{
+									spawnedInChunks.Add(num70);
+								}
+								else if (num69 == 1)
+								{
+									removeWanderers2.Add(num70);
+								}
+								else if (num69 == 2)
+								{
+									removeWanderers3.Add(num70);
+								}
+								else if (num69 == 3)
+								{
+									removeWanderers4.Add(num70);
+								}
+								Debug.Log(string.Concat(new object[]
+								{
+									"SPAWN: ",
+									agent3,
+									" - ",
+									vector13,
+									" - ",
+									myPlayfieldChunkReal.transform.position,
+									" - ",
+									worldDataAgent2.xList[num70],
+									",",
+									worldDataAgent2.yList[num70],
+									" - ",
+									agent3.streamingChunkObjectID
+								}));
+							}
+						}
+					}
 				}
-				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
-				{
-					yield return null;
-					chunkStartTime = Time.realtimeSinceStartup;
-				}
-				global::UnityEngine.Random.InitState(randomSeedNum + j);
-				num = j;
 			}
-		}
-		List<int> list3 = new List<int>();
-		WorldDataAgent chunkWorldDataAgent = this.gc.saveLoadStreaming.GetChunkWorldDataAgent((int)streamingTileArray.worldChunkPos.x, (int)streamingTileArray.worldChunkPos.y);
-		if (chunkWorldDataAgent != null)
-		{
-			for (int num60 = 0; num60 < chunkWorldDataAgent.xList.Count; num60++)
+			if (!this.curWorldChunk.spawnedOnce && true)
 			{
-				if (chunkWorldDataAgent.wandererList[num60])
+				int i = global::UnityEngine.Random.Range(sizeMod, 2 * sizeMod);
+				for (int j = 0; j < i; j = num + 1)
 				{
-					Vector2 vector13 = new Vector2(myPlayfieldChunkReal.transform.position.x + chunkWorldDataAgent.xList[num60], myPlayfieldChunkReal.transform.position.y + chunkWorldDataAgent.yList[num60]);
-					this.gc.tileInfo.GetTileData(vector13);
-					string text4 = chunkWorldDataAgent.agentNameList[num60];
-					Agent agent2 = this.gc.spawnerMain.SpawnAgent(vector13, text4, chunkWorldDataAgent, num60);
-					agent2.SetDefaultGoal("Idle");
-					agent2.streamingModified = true;
-					agent2.startingChunkWander = chunkID;
-					agent2.startingChunkWanderReal = myPlayfieldChunkReal;
-					this.agentsInChunkList.Add(agent2);
-					list3.Add(num60);
-					Debug.LogError(string.Concat(new object[]
+					Vector2 vector14 = Vector2.zero;
+					int num71 = 0;
+					do
 					{
-						"SPAWN: ",
-						agent2,
-						" - ",
-						vector13,
-						" - ",
-						myPlayfieldChunkReal.transform.position,
-						" - ",
-						chunkWorldDataAgent.xList[num60],
-						",",
-						chunkWorldDataAgent.yList[num60]
-					}));
+						vector14 = this.gc.tileInfo.FindRandLocationWithinChunk(myNewPos, chunkShape, chunkRotate, 0.64f);
+						num71++;
+					}
+					while (vector14 == Vector2.zero && num71 < 3);
+					if (vector14 != Vector2.zero)
+					{
+						this.streamingChunkObjectID++;
+						bool flag16 = false;
+						for (int num72 = 0; num72 < this.gc.agentList.Count; num72++)
+						{
+							if (this.gc.agentList[num72].streamingChunkObjectID == this.streamingChunkObjectID)
+							{
+								flag16 = true;
+								break;
+							}
+						}
+						if (!flag16)
+						{
+							for (int num73 = 0; num73 < noSpawnPositions.Count; num73++)
+							{
+								if (vector14 == noSpawnPositions[num73])
+								{
+									flag16 = true;
+									break;
+								}
+							}
+						}
+						if (!flag16)
+						{
+							Agent agent4 = this.gc.spawnerMain.SpawnAgent(vector14, null, "Hobo", 0, this.streamingChunkObjectID);
+							agent4.movement.RotateToAngleTransform((float)global::UnityEngine.Random.Range(0, 360));
+							agent4.startingChunkWander = chunkID;
+							agent4.startingChunkWanderReal = myPlayfieldChunkReal;
+							agent4.SetDefaultGoal("Idle");
+							this.agentsInChunkList.Add(agent4);
+							Debug.Log(string.Concat(new object[]
+							{
+								"SPAWNWANDERER: ",
+								agent4,
+								" - ",
+								myPlayfieldChunkReal.transform.position
+							}));
+						}
+					}
+					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+					{
+						yield return null;
+						chunkStartTime = Time.realtimeSinceStartup;
+					}
+					global::UnityEngine.Random.InitState(randomSeedNum + j);
+					num = j;
 				}
 			}
-		}
-		int num63;
-		for (int num61 = 0; num61 < list3.Count; num61++)
-		{
-			this.gc.saveLoadStreaming.RemoveAgent(chunkWorldDataAgent, list3[num61]);
-			for (int num62 = 0; num62 < list3.Count; num62++)
+			for (int num74 = 0; num74 < numChunks; num74++)
 			{
-				List<int> list4 = list3;
-				num = num62;
-				num63 = list4[num];
-				list4[num] = num63 - 1;
+				if (chunkShape == 5 || chunkShape == 6)
+				{
+					streamingTileArray = extraStreamingTileArraysCollection[num74];
+				}
+				List<int> list3 = new List<int>();
+				if (num74 == 0)
+				{
+					list3 = spawnedInChunks;
+				}
+				else if (num74 == 1)
+				{
+					list3 = removeWanderers2;
+				}
+				else if (num74 == 2)
+				{
+					list3 = removeWanderers3;
+				}
+				else if (num74 == 3)
+				{
+					list3 = removeWanderers4;
+				}
+				for (int num75 = 0; num75 < list3.Count; num75++)
+				{
+					this.gc.saveLoadStreaming.RemoveAgent(worldDataAgentsList[num74], list3[num75]);
+					for (int num76 = 0; num76 < list3.Count; num76++)
+					{
+						List<int> list4 = list3;
+						num = num76;
+						num77 = list4[num];
+						list4[num] = num77 - 1;
+					}
+				}
 			}
+			spawnedInChunks = null;
+			removeWanderers2 = null;
+			removeWanderers3 = null;
+			removeWanderers4 = null;
 		}
-		myWorldChunk.spawnedWanderers = true;
 		this.spawningScatteredObjects = false;
 		yield return null;
 		List<ObjectReal> objectRealList = this.gc.objectRealList;
-		for (int i = 0; i < objectRealList.Count; i = num63 + 1)
+		for (int i = 0; i < objectRealList.Count; i = num77 + 1)
 		{
-			ObjectReal objectReal3 = objectRealList[i];
-			if (objectReal3.startingChunk == chunkID)
+			ObjectReal objectReal8 = objectRealList[i];
+			if (objectReal8.startingChunk == chunkID)
 			{
-				if (objectReal3.objectInvDatabase != null)
+				if (objectReal8.objectInvDatabase != null)
 				{
-					objectReal3.objectInvDatabase.FillChest();
+					objectReal8.objectInvDatabase.FillChest();
 				}
 				try
 				{
-					if (objectReal3.lightReal != null)
+					if (objectReal8.lightReal != null)
 					{
-						objectReal3.SetLightBrightness();
+						objectReal8.SetLightBrightness();
 					}
 				}
 				catch
@@ -2858,69 +3383,69 @@ public class StreamingWorld : MonoBehaviour
 				}
 				global::UnityEngine.Random.InitState(randomSeedNum + i);
 			}
-			num63 = i;
+			num77 = i;
 		}
 		if (this.gc.serverPlayer)
 		{
-			for (int num64 = 0; num64 < this.gc.objectRealList.Count; num64++)
+			for (int num78 = 0; num78 < this.gc.objectRealList.Count; num78++)
 			{
-				ObjectReal objectReal4 = this.gc.objectRealList[num64];
-				if (objectReal4.startingChunk == chunkID && objectReal4.objectName == "Door" && objectReal4.prisonObject > 0)
+				ObjectReal objectReal9 = this.gc.objectRealList[num78];
+				if (objectReal9.startingChunk == chunkID && objectReal9.objectName == "Door" && objectReal9.prisonObject > 0)
 				{
-					Door door = (Door)objectReal4;
+					Door door = (Door)objectReal9;
 					if (!door.locked)
 					{
 						door.FreeFromPrison("Door");
 					}
 				}
 			}
-			for (int num65 = 0; num65 < this.gc.objectRealList.Count; num65++)
+			for (int num79 = 0; num79 < this.gc.objectRealList.Count; num79++)
 			{
-				ObjectReal objectReal5 = this.gc.objectRealList[num65];
-				if (objectReal5.startingChunk == chunkID)
+				ObjectReal objectReal10 = this.gc.objectRealList[num79];
+				if (objectReal10.startingChunk == chunkID)
 				{
-					if (objectReal5.important)
+					if (objectReal10.important)
 					{
-						bool flag12 = false;
-						for (int num66 = 0; num66 < this.gc.agentList.Count; num66++)
+						bool flag17 = false;
+						for (int num80 = 0; num80 < this.gc.agentList.Count; num80++)
 						{
-							Agent agent3 = this.gc.agentList[num66];
-							if (agent3.ownerID == objectReal5.owner && agent3.startingChunk == objectReal5.startingChunk)
+							Agent agent5 = this.gc.agentList[num80];
+							if (agent5.ownerID == objectReal10.owner && agent5.startingChunk == objectReal10.startingChunk)
 							{
-								flag12 = true;
+								flag17 = true;
 							}
 						}
-						if (!flag12)
+						if (!flag17)
 						{
-							objectReal5.important = false;
+							objectReal10.important = false;
 						}
 					}
-					if (objectReal5.important)
+					if (objectReal10.important)
 					{
-						this.gc.importantObjectList.Add(objectReal5);
-						objectReal5.startingChunkReal.importantObjects.Add(objectReal5);
+						this.gc.importantObjectList.Add(objectReal10);
+						objectReal10.startingChunkReal.importantObjects.Add(objectReal10);
 					}
 				}
 			}
-			for (int num67 = 0; num67 < this.gc.agentList.Count; num67++)
+			for (int num81 = 0; num81 < this.gc.agentList.Count; num81++)
 			{
-				Agent agent4 = this.gc.agentList[num67];
-				if (agent4.startingChunk == chunkID && agent4.isPlayer == 0 && !agent4.objectAgent && agent4.important)
+				Agent agent6 = this.gc.agentList[num81];
+				if (agent6.startingChunk == chunkID && agent6.isPlayer == 0 && !agent6.objectAgent && agent6.important)
 				{
-					this.gc.importantObjectList.Add(agent4);
-					agent4.startingChunkReal.importantObjects.Add(agent4);
+					this.gc.importantObjectList.Add(agent6);
+					agent6.startingChunkReal.importantObjects.Add(agent6);
 				}
 			}
-			for (int num68 = 0; num68 < this.gc.objectRealList.Count; num68++)
+			for (int num82 = 0; num82 < this.gc.objectRealList.Count; num82++)
 			{
-				ObjectReal objectReal6 = this.gc.objectRealList[num68];
-				if (objectReal6.startingChunk == chunkID)
+				ObjectReal objectReal11 = this.gc.objectRealList[num82];
+				if (objectReal11.startingChunk == chunkID)
 				{
 					try
 					{
-						if (objectReal6.chestType == "Treasure")
+						if (objectReal11.chestType == "Treasure")
 						{
-							objectReal6.FillChestAfterQuestAssigned();
+							objectReal11.FillChestAfterQuestAssigned();
 						}
 					}
 					catch
@@ -2931,55 +3456,55 @@ public class StreamingWorld : MonoBehaviour
 			}
 			List<Agent> removeList = new List<Agent>();
 			List<Agent> agentList = this.gc.agentList;
-			for (int i = 0; i < agentList.Count; i = num63 + 1)
+			for (int i = 0; i < agentList.Count; i = num77 + 1)
 			{
 				try
 				{
-					Agent agent5 = this.gc.agentList[i];
-					if (agent5.startingChunk == chunkID && agent5.isPlayer == 0 && !agent5.objectAgent && agent5.prisoner > 0 && agent5.ownerID == 0 && agent5.startingChunkReal != null)
+					Agent agent7 = this.gc.agentList[i];
+					if (agent7.startingChunk == chunkID && agent7.isPlayer == 0 && !agent7.objectAgent && agent7.prisoner > 0 && agent7.ownerID == 0 && agent7.startingChunkReal != null)
 					{
-						if (agent5.rescueForQuest != null || agent5.killForQuest != null)
+						if (agent7.rescueForQuest != null || agent7.killForQuest != null)
 						{
-							for (int num69 = 0; num69 < this.gc.agentList.Count; num69++)
+							for (int num83 = 0; num83 < this.gc.agentList.Count; num83++)
 							{
-								Agent agent6 = this.gc.agentList[num69];
-								if (agent6.startingChunk == agent5.startingChunk && agent6.prisoner == agent5.prisoner && agent6.ownerID > 0 && agent5 != agent6 && !removeList.Contains(agent6))
+								Agent agent8 = this.gc.agentList[num83];
+								if (agent8.startingChunk == agent7.startingChunk && agent8.prisoner == agent7.prisoner && agent8.ownerID > 0 && agent7 != agent8 && !removeList.Contains(agent8))
 								{
-									removeList.Add(agent6);
+									removeList.Add(agent8);
 								}
 							}
 						}
-						else if (agent5.startingChunkRealDescription != "Prison" && agent5.startingChunkRealDescription != "Lab" && agent5.startingChunkRealDescription != "PoliceStation" && agent5.startingChunkRealDescription != "Farm" && agent5.startingChunkRealDescription != "Zoo" && agent5.startingChunkRealDescription != "DeportationCenter" && !agent5.startingChunkReal.userCreated)
+						else if (agent7.startingChunkRealDescription != "Prison" && agent7.startingChunkRealDescription != "Lab" && agent7.startingChunkRealDescription != "PoliceStation" && agent7.startingChunkRealDescription != "Farm" && agent7.startingChunkRealDescription != "Zoo" && agent7.startingChunkRealDescription != "DeportationCenter" && !agent7.startingChunkReal.userCreated)
 						{
-							bool flag13 = true;
-							for (int num70 = 0; num70 < 5; num70++)
+							bool flag18 = true;
+							for (int num84 = 0; num84 < 5; num84++)
 							{
-								if (this.gc.sessionData.bigQuest[num70] == "Gorilla" && agent5.agentName == "Gorilla")
+								if (this.gc.sessionData.bigQuest[num84] == "Gorilla" && agent7.agentName == "Gorilla")
 								{
-									flag13 = false;
-									for (int num71 = 0; num71 < this.gc.agentList.Count; num71++)
+									flag18 = false;
+									for (int num85 = 0; num85 < this.gc.agentList.Count; num85++)
 									{
-										Agent agent7 = this.gc.agentList[num71];
-										if (agent7.startingChunk == agent5.startingChunk && agent7.prisoner == agent5.prisoner && agent7.ownerID > 0 && agent5 != agent7)
+										Agent agent9 = this.gc.agentList[num85];
+										if (agent9.startingChunk == agent7.startingChunk && agent9.prisoner == agent7.prisoner && agent9.ownerID > 0 && agent7 != agent9)
 										{
-											if (agent5.QuestInvolvementFull())
+											if (agent7.QuestInvolvementFull())
 											{
-												if (!agent7.QuestInvolvementFull() && !removeList.Contains(agent7))
+												if (!agent9.QuestInvolvementFull() && !removeList.Contains(agent9))
 												{
-													removeList.Add(agent7);
+													removeList.Add(agent9);
 												}
 											}
-											else if (!removeList.Contains(agent5))
+											else if (!removeList.Contains(agent7))
 											{
-												removeList.Add(agent5);
+												removeList.Add(agent7);
 											}
 										}
 									}
 								}
 							}
-							if (flag13 && !removeList.Contains(agent5))
+							if (flag18 && !removeList.Contains(agent7))
 							{
-								removeList.Add(agent5);
+								removeList.Add(agent7);
 							}
 						}
 					}
@@ -2994,18 +3519,18 @@ public class StreamingWorld : MonoBehaviour
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
 				global::UnityEngine.Random.InitState(randomSeedNum + i);
-				num63 = i;
+				num77 = i;
 			}
 			try
 			{
 				do
 				{
-					int num72 = 0;
-					if (num72 < removeList.Count)
+					int num86 = 0;
+					if (num86 < removeList.Count)
 					{
-						Agent agent8 = removeList[num72];
-						removeList.Remove(agent8);
-						agent8.DestroyMe();
+						Agent agent10 = removeList[num86];
+						removeList.Remove(agent10);
+						agent10.DestroyMe();
 					}
 				}
 				while (removeList.Count > 0);
@@ -3014,26 +3539,26 @@ public class StreamingWorld : MonoBehaviour
 			{
 				Debug.LogError("Failed to destroy all prison agents");
 			}
-			for (int i = 0; i < this.gc.agentList.Count; i = num63 + 1)
+			for (int i = 0; i < this.gc.agentList.Count; i = num77 + 1)
 			{
-				Agent agent9 = this.gc.agentList[i];
-				if (agent9.startingChunk == chunkID && agent9.isPlayer == 0 && !agent9.objectAgent)
+				Agent agent11 = this.gc.agentList[i];
+				if (agent11.startingChunk == chunkID && agent11.isPlayer == 0 && !agent11.objectAgent)
 				{
-					agent9.StartCoroutine(agent9.JustSpawned());
-					agent9.relationships.SetupInterests();
-					if (agent9.tr.Find("InteractionHelper"))
+					agent11.StartCoroutine(agent11.JustSpawned());
+					agent11.relationships.SetupInterests();
+					if (agent11.tr.Find("InteractionHelper"))
 					{
-						agent9.transform.Find("InteractionHelper").gameObject.SetActive(false);
+						agent11.transform.Find("InteractionHelper").gameObject.SetActive(false);
 					}
-					agent9.relationships.SetupRelationshipList();
-					agent9.relationships.SetupRelationshipList2();
-					for (int num73 = 0; num73 < this.gc.agentList.Count; num73++)
+					agent11.relationships.SetupRelationshipList();
+					agent11.relationships.SetupRelationshipList2();
+					for (int num87 = 0; num87 < this.gc.agentList.Count; num87++)
 					{
-						Agent agent10 = this.gc.agentList[num73];
-						if (agent9 != agent10)
+						Agent agent12 = this.gc.agentList[num87];
+						if (agent11 != agent12)
 						{
-							agent9.relationships.SetupRelationshipOriginal(agent10);
-							agent10.relationships.SetupRelationshipOriginal(agent9);
+							agent11.relationships.SetupRelationshipOriginal(agent12);
+							agent12.relationships.SetupRelationshipOriginal(agent11);
 						}
 					}
 					if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
@@ -3043,33 +3568,33 @@ public class StreamingWorld : MonoBehaviour
 					}
 					global::UnityEngine.Random.InitState(randomSeedNum + i);
 				}
-				num63 = i;
+				num77 = i;
 			}
-			for (int num74 = 0; num74 < this.gc.agentList.Count; num74++)
+			for (int num88 = 0; num88 < this.gc.agentList.Count; num88++)
 			{
-				Agent agent11 = this.gc.agentList[num74];
-				if (agent11.startingChunk == chunkID && agent11.isPlayer == 0 && !agent11.objectAgent && agent11.prisoner > 0)
+				Agent agent13 = this.gc.agentList[num88];
+				if (agent13.startingChunk == chunkID && agent13.isPlayer == 0 && !agent13.objectAgent && agent13.prisoner > 0)
 				{
-					for (int num75 = 0; num75 < this.gc.agentList.Count; num75++)
+					for (int num89 = 0; num89 < this.gc.agentList.Count; num89++)
 					{
-						Agent agent12 = this.gc.agentList[num75];
-						if (agent12 != agent11 && agent12.ownerID > 0 && agent12.startingChunk == agent11.startingChunk && agent12.relationships.GetRel(agent11) != "Aligned")
+						Agent agent14 = this.gc.agentList[num89];
+						if (agent14 != agent13 && agent14.ownerID > 0 && agent14.startingChunk == agent13.startingChunk && agent14.relationships.GetRel(agent13) != "Aligned")
 						{
-							agent12.relationships.SetRel(agent11, "Hateful");
-							agent12.relationships.SetRelHate(agent11, 5);
+							agent14.relationships.SetRelInitial(agent13, "Hateful");
+							agent14.relationships.SetRelHate(agent13, 5);
 						}
 					}
 				}
-				global::UnityEngine.Random.InitState(randomSeedNum + num74);
+				global::UnityEngine.Random.InitState(randomSeedNum + num88);
 			}
-			for (int i = 0; i < this.gc.agentList.Count; i = num63 + 1)
+			for (int i = 0; i < this.gc.agentList.Count; i = num77 + 1)
 			{
 				try
 				{
-					Agent agent13 = this.gc.agentList[i];
-					if (agent13.startingChunk == chunkID && !agent13.brainUpdate.startedBrain)
+					Agent agent15 = this.gc.agentList[i];
+					if (agent15.startingChunk == chunkID && !agent15.brainUpdate.startedBrain)
 					{
-						base.StartCoroutine(agent13.brainUpdate.StartBrain(this.gc.loadLevel.totalAISpeedOffset));
+						base.StartCoroutine(agent15.brainUpdate.StartBrain(this.gc.loadLevel.totalAISpeedOffset));
 					}
 				}
 				catch
@@ -3082,25 +3607,25 @@ public class StreamingWorld : MonoBehaviour
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
 				global::UnityEngine.Random.InitState(randomSeedNum + i);
-				num63 = i;
+				num77 = i;
 			}
-			for (int i = 0; i < this.gc.agentList.Count; i = num63 + 1)
+			for (int i = 0; i < this.gc.agentList.Count; i = num77 + 1)
 			{
 				try
 				{
-					Agent agent14 = this.gc.agentList[i];
-					if (agent14.startingChunk == chunkID && agent14.isPlayer == 0 && !agent14.objectAgent)
+					Agent agent16 = this.gc.agentList[i];
+					if (((agent16.startingChunk == chunkID && agent16.startingChunk != 0) || (agent16.startingChunkWander == chunkID && agent16.startingChunkWander != 0)) && agent16.isPlayer == 0 && !agent16.objectAgent)
 					{
-						if (agent14.prisoner == 0)
+						if (agent16.prisoner == 0)
 						{
-							agent14.inventory.FillAgent();
+							agent16.inventory.FillAgent();
 						}
-						if (!agent14.bountyHunter || this.gc.challenges.Contains("RocketLaunchers"))
+						if (!agent16.bountyHunter || this.gc.challenges.Contains("RocketLaunchers"))
 						{
-							agent14.inventory.ChooseWeapon();
+							agent16.inventory.ChooseWeapon();
 						}
-						agent14.inventory.ChooseArmor();
-						agent14.inventory.ChooseArmorHead();
+						agent16.inventory.ChooseArmor();
+						agent16.inventory.ChooseArmorHead();
 					}
 				}
 				catch
@@ -3113,36 +3638,36 @@ public class StreamingWorld : MonoBehaviour
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
 				global::UnityEngine.Random.InitState(randomSeedNum + i);
-				num63 = i;
+				num77 = i;
 			}
-			for (int i = 0; i < this.gc.agentList.Count; i = num63 + 1)
+			for (int i = 0; i < this.gc.agentList.Count; i = num77 + 1)
 			{
 				try
 				{
-					Agent agent15 = this.gc.agentList[i];
-					if (agent15.startingChunk == chunkID && agent15.isPlayer == 0 && !agent15.objectAgent)
+					Agent agent17 = this.gc.agentList[i];
+					if (agent17.startingChunk == chunkID && agent17.isPlayer == 0 && !agent17.objectAgent)
 					{
-						if (agent15.rescueForQuest != null)
+						if (agent17.rescueForQuest != null)
 						{
-							agent15.oma.mustBeInnocent = true;
+							agent17.oma.mustBeInnocent = true;
 						}
-						else if (agent15.killForQuest != null)
+						else if (agent17.killForQuest != null)
 						{
-							agent15.oma.mustBeGuilty = true;
-							if (agent15.agentName == "Slave")
+							agent17.oma.mustBeGuilty = true;
+							if (agent17.agentName == "Slave")
 							{
-								for (int num76 = 0; num76 < this.gc.agentList.Count; num76++)
+								for (int num90 = 0; num90 < this.gc.agentList.Count; num90++)
 								{
-									if (this.gc.agentList[num76].startingChunk == agent15.startingChunk && agent15.startingChunk != 0)
+									if (this.gc.agentList[num90].startingChunk == agent17.startingChunk && agent17.startingChunk != 0)
 									{
-										this.gc.agentList[num76].oma.mustBeGuilty = true;
+										this.gc.agentList[num90].oma.mustBeGuilty = true;
 									}
 								}
 							}
 						}
-						else if (agent15.startingChunkReal != null && agent15.isPlayer == 0 && agent15.startingChunkReal.finalQuest != null && agent15.rescueForQuest == null && agent15.startingChunkReal.finalQuest.questType != "" && ((agent15.agentName != "Slave" && agent15.startingChunkReal.finalQuest.ownerID == agent15.ownerID && agent15.startingChunkReal.finalQuest.ownerID != 0) || agent15.ownerID > 0 || (agent15.startingChunkReal.finalQuest.chosenChunkID == agent15.startingChunk && agent15.ownerID == 99)))
+						else if (agent17.startingChunkReal != null && agent17.isPlayer == 0 && agent17.startingChunkReal.finalQuest != null && agent17.rescueForQuest == null && agent17.startingChunkReal.finalQuest.questType != "" && ((agent17.agentName != "Slave" && agent17.startingChunkReal.finalQuest.ownerID == agent17.ownerID && agent17.startingChunkReal.finalQuest.ownerID != 0) || agent17.ownerID > 0 || (agent17.startingChunkReal.finalQuest.chosenChunkID == agent17.startingChunk && agent17.ownerID == 99)))
 						{
-							agent15.oma.mustBeGuilty = true;
+							agent17.oma.mustBeGuilty = true;
 						}
 					}
 				}
@@ -3156,36 +3681,44 @@ public class StreamingWorld : MonoBehaviour
 					chunkStartTime = Time.realtimeSinceStartup;
 				}
 				global::UnityEngine.Random.InitState(randomSeedNum + i);
-				num63 = i;
+				num77 = i;
 			}
 			removeList = null;
 			agentList = null;
 		}
 		yield return null;
 		this.buildList = new List<StreamingTilemaps>();
+		this.curWorldChunk.spawnedOnce = true;
+		this.curWorldChunk = null;
 		myPlayfieldChunkReal.streamingLoaded = true;
 		yield return null;
-		for (int num77 = 0; num77 < numChunks; num77++)
+		for (int num91 = 0; num91 < numChunks; num91++)
 		{
 			if (chunkShape == 5 || chunkShape == 6)
 			{
-				myStreamingTilemaps = extraStreamingTilemapsCollection[num77];
+				myStreamingTilemaps = extraStreamingTilemapsCollection[num91];
 			}
 			this.RebuildTilemaps(myStreamingTilemaps);
 		}
 		myPlayfieldChunkReal.streamingLoaded2 = true;
-		for (int num78 = 0; num78 < this.agentsInChunkList.Count; num78++)
+		for (int num92 = 0; num92 < this.agentsInChunkList.Count; num92++)
 		{
-			this.agentsInChunkList[num78].streamingChunkLoaded = true;
+			this.agentsInChunkList[num92].streamingChunkLoaded = true;
 		}
 		this.agentsInChunkList.Clear();
-		bool flag14 = false;
+		for (int num93 = 0; num93 < this.objectsInChunkList.Count; num93++)
+		{
+			this.objectsInChunkList[num93].streamingChunkLoaded = true;
+		}
+		this.objectsInChunkList.Clear();
+		bool flag19 = false;
 		Vector2 loadingChunkTemp = new Vector2(this.loadingChunk.x, this.loadingChunk.y);
 		if (this.removeAfterLoad == this.loadingChunk)
 		{
-			flag14 = true;
+			flag19 = true;
 		}
 		this.loadingChunk = new Vector2(-99999f, -99999f);
+		this.curLoadingChunkID = -999999;
 		if (this.loadChunkQueue.Count > 0)
 		{
 			this.loadChunkQueue.RemoveAt(0);
@@ -3194,42 +3727,89 @@ public class StreamingWorld : MonoBehaviour
 		{
 			this.gc.playerAgent.objectMult.CallRpcStreamingLoadedChunk(myPlayfieldChunkReal.chunkID, myPlayfieldChunkReal.worldChunkPos);
 		}
-		if (flag14)
+		if (flag19)
 		{
 			yield return null;
 			Debug.LogError(string.Concat(new object[] { "REMOVE JUST-LOADED CHUNK: ", loadingChunkTemp.x, ",", loadingChunkTemp.y }));
-			base.StartCoroutine(this.DestroyChunk(myPlayfieldChunkReal, (int)loadingChunkTemp.x, (int)loadingChunkTemp.y));
+			this.RemoveChunk((int)loadingChunkTemp.x, (int)loadingChunkTemp.y);
 		}
 		this.gc.minimap.UpdateMiniMap();
 		yield break;
 	}
 
-	public IEnumerator SpawnScatteredObjects(int randomSeedNum, StreamingTilemaps myStreamingTilemaps, Vector2 myNewPos, int chunkShape, int chunkRotate)
+	public Vector2 ShiftTowardWalls(string objectName, Vector2 myObjectLocation)
 	{
-		bool dontSpawnScatteredObjects = false;
-		while ((!myStreamingTilemaps.hasTilemapsN || !myStreamingTilemaps.hasTilemapsS || !myStreamingTilemaps.hasTilemapsE || !myStreamingTilemaps.hasTilemapsW || !myStreamingTilemaps.hasTilemapsNE || !myStreamingTilemaps.hasTilemapsSE || !myStreamingTilemaps.hasTilemapsNW || !myStreamingTilemaps.hasTilemapsSW) && !dontSpawnScatteredObjects)
+		ObjectVar objectVar = this.gc.objectVars.objectVarDic[objectName];
+		if (objectVar.shiftAmountN == 0f)
 		{
-			yield return null;
-			if (!this.chunksLoaded.Contains(myStreamingTilemaps.chunk))
+			objectVar.shiftAmountN = 0.24f;
+		}
+		if (objectVar.shiftAmountS == 0f)
+		{
+			objectVar.shiftAmountS = -0.16f;
+		}
+		if (objectVar.shiftAmountEW == 0f)
+		{
+			objectVar.shiftAmountEW = 0.12f;
+		}
+		try
+		{
+			if (this.gc.tileInfo.GetTileData(new Vector2(myObjectLocation.x, myObjectLocation.y + 0.64f)).wallMaterial != wallMaterialType.None)
 			{
-				dontSpawnScatteredObjects = true;
-			}
-			if (this.destroyingChunkReal == myStreamingTilemaps.chunk)
-			{
-				dontSpawnScatteredObjects = true;
+				myObjectLocation = new Vector3(myObjectLocation.x, myObjectLocation.y + objectVar.shiftAmountN);
 			}
 		}
-		if (dontSpawnScatteredObjects)
+		catch
 		{
-			yield break;
 		}
-		float realtimeSinceStartup = Time.realtimeSinceStartup;
-		bool flag = this.quickLoadChunks;
-		yield break;
+		try
+		{
+			if (this.gc.tileInfo.GetTileData(new Vector2(myObjectLocation.x, myObjectLocation.y - 0.64f)).wallMaterial != wallMaterialType.None)
+			{
+				myObjectLocation = new Vector3(myObjectLocation.x, myObjectLocation.y - objectVar.shiftAmountS);
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			if (this.gc.tileInfo.GetTileData(new Vector2(myObjectLocation.x - 0.64f, myObjectLocation.y)).wallMaterial != wallMaterialType.None)
+			{
+				myObjectLocation = new Vector3(myObjectLocation.x - objectVar.shiftAmountEW, myObjectLocation.y);
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			if (this.gc.tileInfo.GetTileData(new Vector2(myObjectLocation.x + 0.64f, myObjectLocation.y)).wallMaterial != wallMaterialType.None)
+			{
+				myObjectLocation = new Vector3(myObjectLocation.x + objectVar.shiftAmountEW, myObjectLocation.y);
+			}
+		}
+		catch
+		{
+		}
+		return myObjectLocation;
 	}
 
 	public IEnumerator DestroyChunk(Chunk myChunk, int origX, int origY)
 	{
+		Debug.Log(string.Concat(new object[]
+		{
+			"DC: ",
+			myChunk.chunkX,
+			", ",
+			myChunk.chunkY,
+			" - ",
+			myChunk.chunkID,
+			" - ",
+			myChunk.shape,
+			" - ",
+			Time.timeSinceLevelLoad
+		}));
 		this.destroyingChunk = new Vector2((float)origX, (float)origY);
 		this.destroyingChunkReal = myChunk;
 		myChunk.transform.position;
@@ -3289,24 +3869,27 @@ public class StreamingWorld : MonoBehaviour
 			{
 				Item item2 = list[k];
 				item2.streamingOutOfView = true;
-				try
+				if (!item2.invItem.questItem && !item2.invItem.destroyAtLevelEnd)
 				{
-					this.gc.playfieldObjectDic.Remove(item2.UID);
+					try
+					{
+						this.gc.playfieldObjectDic.Remove(item2.UID);
+					}
+					catch
+					{
+					}
+					try
+					{
+						item2.DestroyMe();
+					}
+					catch
+					{
+					}
+					this.gc.itemList.Remove(item2);
+					this.gc.moneyList.Remove(item2);
+					this.gc.weaponList.Remove(item2);
+					this.gc.itemDic.Remove(item2.itemID);
 				}
-				catch
-				{
-				}
-				try
-				{
-					item2.DestroyMe();
-				}
-				catch
-				{
-				}
-				this.gc.itemList.Remove(item2);
-				this.gc.moneyList.Remove(item2);
-				this.gc.weaponList.Remove(item2);
-				this.gc.itemDic.Remove(item2.itemID);
 			}
 		}
 		List<LightReal> list2 = new List<LightReal>();
@@ -3320,23 +3903,32 @@ public class StreamingWorld : MonoBehaviour
 					list2.Add(this.gc.lightRealsList[l]);
 					if (this.gc.lightRealsList[l].gameObject.activeSelf)
 					{
-						if (!this.gc.lightRealsList[l].isLightReal2)
+						bool flag = true;
+						PlayfieldObject component = this.gc.lightRealsList[l].tr.parent.GetComponent<PlayfieldObject>();
+						if (component != null && component.StreamingDontDisappear(false))
 						{
-							this.lightRealIterator--;
-							this.gc.lightRealsList[l].RevertAllVars();
-							this.gc.lightRealsList[l].tr.parent.GetComponent<PlayfieldObject>().lightReal = null;
-							this.gc.lightRealsList[l].tr.SetParent(this.gc.lightsNest.transform);
-							this.lightRealList.Remove(this.gc.lightRealsList[l].gameObject);
-							this.lightRealList.Insert(this.lightRealList.Count, this.gc.lightRealsList[l].gameObject);
+							flag = false;
 						}
-						else
+						if (flag)
 						{
-							this.lightReal2Iterator--;
-							this.gc.lightRealsList[l].RevertAllVars();
-							this.lightReal2List.Remove(this.gc.lightRealsList[l].gameObject);
-							this.lightReal2List.Insert(this.lightReal2List.Count, this.gc.lightRealsList[l].gameObject);
+							if (!this.gc.lightRealsList[l].isLightReal2)
+							{
+								this.lightRealIterator--;
+								this.gc.lightRealsList[l].RevertAllVars();
+								this.gc.lightRealsList[l].tr.parent.GetComponent<PlayfieldObject>().lightReal = null;
+								this.gc.lightRealsList[l].tr.SetParent(this.gc.lightsNest.transform);
+								this.lightRealList.Remove(this.gc.lightRealsList[l].gameObject);
+								this.lightRealList.Insert(this.lightRealList.Count, this.gc.lightRealsList[l].gameObject);
+							}
+							else
+							{
+								this.lightReal2Iterator--;
+								this.gc.lightRealsList[l].RevertAllVars();
+								this.lightReal2List.Remove(this.gc.lightRealsList[l].gameObject);
+								this.lightReal2List.Insert(this.lightReal2List.Count, this.gc.lightRealsList[l].gameObject);
+							}
+							this.gc.lightRealsList[l].gameObject.SetActive(false);
 						}
-						this.gc.lightRealsList[l].gameObject.SetActive(false);
 					}
 				}
 			}
@@ -3551,51 +4143,51 @@ public class StreamingWorld : MonoBehaviour
 		}
 		int worldChunkPos = this.GetWorldChunkPos(myChunk.chunkX);
 		int worldChunkPos2 = this.GetWorldChunkPos(myChunk.chunkY);
-		WorldChunk worldChunk = this.worldChunks[worldChunkPos, worldChunkPos2];
+		this.curWorldChunk = this.worldChunks[worldChunkPos, worldChunkPos2];
 		this.worldChunkPositions.Remove(streamingTilemaps.worldChunkPos);
 		if (streamingTilemaps.chunkShape == 5)
 		{
 			if (streamingTilemaps.chunkRotate == 0)
 			{
-				if (worldChunk.chunkCorner == 0)
+				if (this.curWorldChunk.chunkCorner == 0)
 				{
 					this.worldChunkPositions.Remove(new Vector2((float)worldChunkPos, (float)(worldChunkPos2 + 1)));
 				}
-				else if (worldChunk.chunkCorner == 1)
+				else if (this.curWorldChunk.chunkCorner == 1)
 				{
 					this.worldChunkPositions.Remove(new Vector2((float)worldChunkPos, (float)(worldChunkPos2 - 1)));
 				}
 			}
-			else if (worldChunk.chunkCorner == 0)
+			else if (this.curWorldChunk.chunkCorner == 0)
 			{
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos + 1), (float)worldChunkPos2));
 			}
-			else if (worldChunk.chunkCorner == 1)
+			else if (this.curWorldChunk.chunkCorner == 1)
 			{
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos - 1), (float)worldChunkPos2));
 			}
 		}
 		else if (streamingTilemaps.chunkShape == 6)
 		{
-			if (worldChunk.chunkCorner == 0)
+			if (this.curWorldChunk.chunkCorner == 0)
 			{
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos + 1), (float)worldChunkPos2));
 				this.worldChunkPositions.Remove(new Vector2((float)worldChunkPos, (float)(worldChunkPos2 + 1)));
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos + 1), (float)(worldChunkPos2 + 1)));
 			}
-			else if (worldChunk.chunkCorner == 1)
+			else if (this.curWorldChunk.chunkCorner == 1)
 			{
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos - 1), (float)worldChunkPos2));
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos - 1), (float)(worldChunkPos2 + 1)));
 				this.worldChunkPositions.Remove(new Vector2((float)worldChunkPos, (float)(worldChunkPos2 + 1)));
 			}
-			else if (worldChunk.chunkCorner == 2)
+			else if (this.curWorldChunk.chunkCorner == 2)
 			{
 				this.worldChunkPositions.Remove(new Vector2((float)worldChunkPos, (float)(worldChunkPos2 - 1)));
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos + 1), (float)(worldChunkPos2 - 1)));
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos + 1), (float)worldChunkPos2));
 			}
-			else if (worldChunk.chunkCorner == 3)
+			else if (this.curWorldChunk.chunkCorner == 3)
 			{
 				this.worldChunkPositions.Remove(new Vector2((float)(worldChunkPos - 1), (float)(worldChunkPos2 - 1)));
 				this.worldChunkPositions.Remove(new Vector2((float)worldChunkPos, (float)(worldChunkPos2 - 1)));
@@ -4438,61 +5030,205 @@ public class StreamingWorld : MonoBehaviour
 	public void UpdateGraphs(int posX, int posY, Agent myAgent)
 	{
 		Vector3 vector = new Vector2(this.gc.loadLevel.chunkSize * (float)posX + this.gc.loadLevel.halfChunkSize, this.gc.loadLevel.chunkSize * (float)posY + this.gc.loadLevel.halfChunkSize);
-		this.gc.pathStreaming.UpdateGraph(myAgent.isPlayer - 1, vector);
+		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		{
+			this.gc.pathStreaming.UpdateGraph(myAgent.playerColor - 1, vector);
+			return;
+		}
+		if (myAgent.localPlayer)
+		{
+			this.gc.pathStreaming.UpdateGraph(myAgent.isPlayer - 1, vector);
+		}
 	}
 
-	public void SetupInitialChunks()
+	public void SetupChunksAroundPosition(Agent myAgent, Vector2 newPos, bool doQuickLoad)
 	{
+		Debug.Log("SetupChunksAroundPosition: " + Time.realtimeSinceStartup);
 		this.setupInitialChunks = true;
-		this.quickLoadChunks = true;
-		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		this.settingUpChunksAroundPosition = true;
+		if (doQuickLoad)
 		{
-			Agent agent = this.gc.playerAgentList[i];
-			int num = (int)((agent.tr.position.x + 0.01f) / 10.24f);
-			int num2 = (int)((agent.tr.position.y + 0.01f) / 10.24f);
-			if (agent.tr.position.x < 0f)
+			this.quickLoadChunks = true;
+		}
+		int num = (int)((newPos.x + 0.01f) / 10.24f);
+		int num2 = (int)((newPos.y + 0.01f) / 10.24f);
+		if (newPos.x < 0f)
+		{
+			num--;
+		}
+		if (newPos.y < 0f)
+		{
+			num2--;
+		}
+		if (myAgent != null)
+		{
+			this.ChangeCameraZPos(myAgent);
+			this.UpdateGraphs(num, num2, myAgent);
+		}
+		this.playerCurWorldPos = new Vector2((float)this.GetWorldChunkPos(num), (float)this.GetWorldChunkPos(num2));
+		if (this.smallTest)
+		{
+			this.LoadChunk(num, num2);
+		}
+		else
+		{
+			this.LoadChunk(num, num2);
+			this.LoadChunk(num, num2 + 1);
+			this.LoadChunk(num, num2 - 1);
+			this.LoadChunk(num, num2 + 2);
+			this.LoadChunk(num, num2 - 2);
+			if (this.expandChunkArea)
 			{
-				num--;
+				this.LoadChunk(num, num2 + 3);
+				this.LoadChunk(num, num2 - 3);
 			}
-			if (agent.tr.position.y < 0f)
+			this.LoadChunk(num + 1, num2);
+			this.LoadChunk(num + 1, num2 + 1);
+			this.LoadChunk(num + 1, num2 - 1);
+			this.LoadChunk(num + 1, num2 + 2);
+			this.LoadChunk(num + 1, num2 - 2);
+			if (this.expandChunkArea)
 			{
-				num2--;
+				this.LoadChunk(num + 1, num2 + 3);
+				this.LoadChunk(num + 1, num2 - 3);
 			}
-			this.ChangeCameraZPos(agent);
-			this.UpdateGraphs(num, num2, agent);
-			this.playerCurWorldPos = new Vector2((float)this.GetWorldChunkPos(num), (float)this.GetWorldChunkPos(num2));
-			if (this.smallTest)
+			this.LoadChunk(num - 1, num2);
+			this.LoadChunk(num - 1, num2 + 1);
+			this.LoadChunk(num - 1, num2 - 1);
+			this.LoadChunk(num - 1, num2 + 2);
+			this.LoadChunk(num - 1, num2 - 2);
+			if (this.expandChunkArea)
 			{
-				this.LoadChunk(num, num2);
+				this.LoadChunk(num - 1, num2 + 3);
+				this.LoadChunk(num - 1, num2 - 3);
 			}
-			else
+			this.LoadChunk(num + 2, num2);
+			this.LoadChunk(num + 2, num2 + 1);
+			this.LoadChunk(num + 2, num2 - 1);
+			this.LoadChunk(num + 2, num2 + 2);
+			this.LoadChunk(num + 2, num2 - 2);
+			if (this.expandChunkArea)
 			{
-				this.LoadChunk(num, num2);
-				this.LoadChunk(num, num2 + 1);
-				this.LoadChunk(num, num2 - 1);
-				this.LoadChunk(num, num2 + 2);
-				this.LoadChunk(num, num2 - 2);
-				this.LoadChunk(num + 1, num2);
-				this.LoadChunk(num + 1, num2 + 1);
-				this.LoadChunk(num + 1, num2 - 1);
-				this.LoadChunk(num + 1, num2 + 2);
-				this.LoadChunk(num + 1, num2 - 2);
-				this.LoadChunk(num - 1, num2);
-				this.LoadChunk(num - 1, num2 + 1);
-				this.LoadChunk(num - 1, num2 - 1);
-				this.LoadChunk(num - 1, num2 + 2);
-				this.LoadChunk(num - 1, num2 - 2);
-				this.LoadChunk(num + 2, num2);
-				this.LoadChunk(num + 2, num2 + 1);
-				this.LoadChunk(num + 2, num2 - 1);
-				this.LoadChunk(num + 2, num2 + 2);
-				this.LoadChunk(num + 2, num2 - 2);
-				this.LoadChunk(num - 2, num2);
-				this.LoadChunk(num - 2, num2 + 1);
-				this.LoadChunk(num - 2, num2 - 1);
-				this.LoadChunk(num - 2, num2 + 2);
-				this.LoadChunk(num - 2, num2 - 2);
+				this.LoadChunk(num + 2, num2 + 3);
+				this.LoadChunk(num + 2, num2 - 3);
 			}
+			this.LoadChunk(num - 2, num2);
+			this.LoadChunk(num - 2, num2 + 1);
+			this.LoadChunk(num - 2, num2 - 1);
+			this.LoadChunk(num - 2, num2 + 2);
+			this.LoadChunk(num - 2, num2 - 2);
+			if (this.expandChunkArea)
+			{
+				this.LoadChunk(num - 2, num2 + 3);
+				this.LoadChunk(num - 2, num2 - 3);
+			}
+			if (this.expandChunkArea)
+			{
+				this.LoadChunk(num + 3, num2);
+				this.LoadChunk(num + 3, num2 + 1);
+				this.LoadChunk(num + 3, num2 - 1);
+				this.LoadChunk(num + 3, num2 + 2);
+				this.LoadChunk(num + 3, num2 - 2);
+				this.LoadChunk(num + 3, num2 + 3);
+				this.LoadChunk(num + 3, num2 - 3);
+				this.LoadChunk(num - 3, num2);
+				this.LoadChunk(num - 3, num2 + 1);
+				this.LoadChunk(num - 3, num2 - 1);
+				this.LoadChunk(num - 3, num2 + 2);
+				this.LoadChunk(num - 3, num2 - 2);
+				this.LoadChunk(num - 3, num2 + 3);
+				this.LoadChunk(num - 3, num2 - 3);
+			}
+		}
+		this.settingUpChunksAroundPosition = false;
+	}
+
+	public void RemoveChunksAroundPosition(Vector2 pos)
+	{
+		int num = (int)((pos.x + 0.01f) / 10.24f);
+		int num2 = (int)((pos.y + 0.01f) / 10.24f);
+		if (pos.x < 0f)
+		{
+			num--;
+		}
+		if (pos.y < 0f)
+		{
+			num2--;
+		}
+		if (this.smallTest)
+		{
+			this.RemoveChunk(num + 1, num2);
+			this.RemoveChunk(num + 2, num2);
+			this.RemoveChunk(num - 1, num2);
+			this.RemoveChunk(num - 2, num2);
+			return;
+		}
+		this.RemoveChunk(num, num2);
+		this.RemoveChunk(num, num2 + 1);
+		this.RemoveChunk(num, num2 - 1);
+		this.RemoveChunk(num, num2 + 2);
+		this.RemoveChunk(num, num2 - 2);
+		if (this.expandChunkArea)
+		{
+			this.RemoveChunk(num, num2 + 3);
+			this.RemoveChunk(num, num2 - 3);
+		}
+		this.RemoveChunk(num + 1, num2);
+		this.RemoveChunk(num + 1, num2 + 1);
+		this.RemoveChunk(num + 1, num2 - 1);
+		this.RemoveChunk(num + 1, num2 + 2);
+		this.RemoveChunk(num + 1, num2 - 2);
+		if (this.expandChunkArea)
+		{
+			this.RemoveChunk(num + 1, num2 + 3);
+			this.RemoveChunk(num + 1, num2 - 3);
+		}
+		this.RemoveChunk(num - 1, num2);
+		this.RemoveChunk(num - 1, num2 + 1);
+		this.RemoveChunk(num - 1, num2 - 1);
+		this.RemoveChunk(num - 1, num2 + 2);
+		this.RemoveChunk(num - 1, num2 - 2);
+		if (this.expandChunkArea)
+		{
+			this.RemoveChunk(num - 1, num2 + 3);
+			this.RemoveChunk(num - 1, num2 - 3);
+		}
+		this.RemoveChunk(num + 2, num2);
+		this.RemoveChunk(num + 2, num2 + 1);
+		this.RemoveChunk(num + 2, num2 - 1);
+		this.RemoveChunk(num + 2, num2 + 2);
+		this.RemoveChunk(num + 2, num2 - 2);
+		if (this.expandChunkArea)
+		{
+			this.RemoveChunk(num + 2, num2 + 3);
+			this.RemoveChunk(num + 2, num2 - 3);
+		}
+		this.RemoveChunk(num - 2, num2);
+		this.RemoveChunk(num - 2, num2 + 1);
+		this.RemoveChunk(num - 2, num2 - 1);
+		this.RemoveChunk(num - 2, num2 + 2);
+		this.RemoveChunk(num - 2, num2 - 2);
+		if (this.expandChunkArea)
+		{
+			this.RemoveChunk(num - 2, num2 + 3);
+			this.RemoveChunk(num - 2, num2 - 3);
+		}
+		if (this.expandChunkArea)
+		{
+			this.RemoveChunk(num + 3, num2);
+			this.RemoveChunk(num + 3, num2 + 1);
+			this.RemoveChunk(num + 3, num2 - 1);
+			this.RemoveChunk(num + 3, num2 + 2);
+			this.RemoveChunk(num + 3, num2 - 2);
+			this.RemoveChunk(num + 3, num2 + 3);
+			this.RemoveChunk(num + 3, num2 - 3);
+			this.RemoveChunk(num - 3, num2);
+			this.RemoveChunk(num - 3, num2 + 1);
+			this.RemoveChunk(num - 3, num2 - 1);
+			this.RemoveChunk(num - 3, num2 + 2);
+			this.RemoveChunk(num - 3, num2 - 2);
+			this.RemoveChunk(num - 3, num2 + 3);
+			this.RemoveChunk(num - 3, num2 - 3);
 		}
 	}
 
@@ -4516,9 +5252,14 @@ public class StreamingWorld : MonoBehaviour
 				this.playerPrevPosX[i] = num;
 				this.playerPrevPosY[i] = num2;
 			}
+			int num3 = 4;
+			if (this.expandChunkArea)
+			{
+				num3 = 5;
+			}
 			if (num > this.playerPrevPosX[i] && num != this.playerMostRecentChunkX[i])
 			{
-				Debug.LogError(string.Concat(new object[]
+				Debug.Log(string.Concat(new object[]
 				{
 					"CHANGE X: ",
 					this.playerPrevPosX[i],
@@ -4552,22 +5293,42 @@ public class StreamingWorld : MonoBehaviour
 					this.LoadChunk(num + 1, num2 - 1);
 					this.LoadChunk(num + 1, num2 + 2);
 					this.LoadChunk(num + 1, num2 - 2);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 1, num2 + 3);
+						this.LoadChunk(num + 1, num2 - 3);
+					}
 					this.LoadChunk(num + 2, num2);
 					this.LoadChunk(num + 2, num2 + 1);
 					this.LoadChunk(num + 2, num2 - 1);
 					this.LoadChunk(num + 2, num2 + 2);
 					this.LoadChunk(num + 2, num2 - 2);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 2, num2 + 3);
+						this.LoadChunk(num + 2, num2 - 3);
+					}
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 3, num2);
+						this.LoadChunk(num + 3, num2 + 1);
+						this.LoadChunk(num + 3, num2 - 1);
+						this.LoadChunk(num + 3, num2 + 2);
+						this.LoadChunk(num + 3, num2 - 2);
+						this.LoadChunk(num + 3, num2 + 3);
+						this.LoadChunk(num + 3, num2 - 3);
+					}
 					List<Vector2> list = new List<Vector2>();
 					for (int j = 0; j < this.chunksLoaded.Count; j++)
 					{
-						if (this.chunksLoaded[j].chunkX <= num - 4)
+						if (this.chunksLoaded[j].chunkX <= num - num3)
 						{
 							list.Add(new Vector2((float)this.chunksLoaded[j].chunkX, (float)this.chunksLoaded[j].chunkY));
 						}
 					}
 					for (int k = 0; k < this.loadChunkQueue.Count; k++)
 					{
-						if (this.loadChunkQueue[k].x <= (float)(num - 4))
+						if (this.loadChunkQueue[k].x <= (float)(num - num3))
 						{
 							list.Add(this.loadChunkQueue[k]);
 						}
@@ -4580,7 +5341,7 @@ public class StreamingWorld : MonoBehaviour
 			}
 			else if (num < this.playerPrevPosX[i] && num != this.playerMostRecentChunkX[i])
 			{
-				Debug.LogError(string.Concat(new object[]
+				Debug.Log(string.Concat(new object[]
 				{
 					"CHANGE X2: ",
 					this.playerPrevPosX[i],
@@ -4614,29 +5375,49 @@ public class StreamingWorld : MonoBehaviour
 					this.LoadChunk(num - 1, num2 - 1);
 					this.LoadChunk(num - 1, num2 + 2);
 					this.LoadChunk(num - 1, num2 - 2);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num - 1, num2 + 3);
+						this.LoadChunk(num - 1, num2 - 3);
+					}
 					this.LoadChunk(num - 2, num2);
 					this.LoadChunk(num - 2, num2 + 1);
 					this.LoadChunk(num - 2, num2 - 1);
 					this.LoadChunk(num - 2, num2 + 2);
 					this.LoadChunk(num - 2, num2 - 2);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num - 2, num2 + 3);
+						this.LoadChunk(num - 2, num2 - 3);
+					}
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num - 3, num2);
+						this.LoadChunk(num - 3, num2 + 1);
+						this.LoadChunk(num - 3, num2 - 1);
+						this.LoadChunk(num - 3, num2 + 2);
+						this.LoadChunk(num - 3, num2 - 2);
+						this.LoadChunk(num - 3, num2 + 3);
+						this.LoadChunk(num - 3, num2 - 3);
+					}
 					List<Vector2> list2 = new List<Vector2>();
 					for (int m = 0; m < this.chunksLoaded.Count; m++)
 					{
-						if (this.chunksLoaded[m].chunkX >= num + 4)
+						if (this.chunksLoaded[m].chunkX >= num + num3)
 						{
 							list2.Add(new Vector2((float)this.chunksLoaded[m].chunkX, (float)this.chunksLoaded[m].chunkY));
 						}
 					}
 					for (int n = 0; n < this.loadChunkQueue.Count; n++)
 					{
-						if (this.loadChunkQueue[n].x >= (float)(num + 4))
+						if (this.loadChunkQueue[n].x >= (float)(num + num3))
 						{
 							list2.Add(this.loadChunkQueue[n]);
 						}
 					}
-					for (int num3 = 0; num3 < list2.Count; num3++)
+					for (int num4 = 0; num4 < list2.Count; num4++)
 					{
-						this.RemoveChunk((int)list2[num3].x, (int)list2[num3].y);
+						this.RemoveChunk((int)list2[num4].x, (int)list2[num4].y);
 					}
 				}
 			}
@@ -4677,29 +5458,49 @@ public class StreamingWorld : MonoBehaviour
 					this.LoadChunk(num - 1, num2 + 1);
 					this.LoadChunk(num + 2, num2 + 1);
 					this.LoadChunk(num - 2, num2 + 1);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 3, num2 + 1);
+						this.LoadChunk(num - 3, num2 + 1);
+					}
 					this.LoadChunk(num, num2 + 2);
 					this.LoadChunk(num + 1, num2 + 2);
 					this.LoadChunk(num - 1, num2 + 2);
 					this.LoadChunk(num + 2, num2 + 2);
 					this.LoadChunk(num - 2, num2 + 2);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 3, num2 + 2);
+						this.LoadChunk(num - 3, num2 + 2);
+					}
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num, num2 + 3);
+						this.LoadChunk(num + 1, num2 + 3);
+						this.LoadChunk(num - 1, num2 + 3);
+						this.LoadChunk(num + 2, num2 + 3);
+						this.LoadChunk(num - 2, num2 + 3);
+						this.LoadChunk(num + 3, num2 + 3);
+						this.LoadChunk(num - 3, num2 + 3);
+					}
 					List<Vector2> list3 = new List<Vector2>();
-					for (int num4 = 0; num4 < this.chunksLoaded.Count; num4++)
+					for (int num5 = 0; num5 < this.chunksLoaded.Count; num5++)
 					{
-						if (this.chunksLoaded[num4].chunkY <= num2 - 4)
+						if (this.chunksLoaded[num5].chunkY <= num2 - num3)
 						{
-							list3.Add(new Vector2((float)this.chunksLoaded[num4].chunkX, (float)this.chunksLoaded[num4].chunkY));
+							list3.Add(new Vector2((float)this.chunksLoaded[num5].chunkX, (float)this.chunksLoaded[num5].chunkY));
 						}
 					}
-					for (int num5 = 0; num5 < this.loadChunkQueue.Count; num5++)
+					for (int num6 = 0; num6 < this.loadChunkQueue.Count; num6++)
 					{
-						if (this.loadChunkQueue[num5].y <= (float)(num2 - 4))
+						if (this.loadChunkQueue[num6].y <= (float)(num2 - num3))
 						{
-							list3.Add(this.loadChunkQueue[num5]);
+							list3.Add(this.loadChunkQueue[num6]);
 						}
 					}
-					for (int num6 = 0; num6 < list3.Count; num6++)
+					for (int num7 = 0; num7 < list3.Count; num7++)
 					{
-						this.RemoveChunk((int)list3[num6].x, (int)list3[num6].y);
+						this.RemoveChunk((int)list3[num7].x, (int)list3[num7].y);
 					}
 				}
 			}
@@ -4740,29 +5541,49 @@ public class StreamingWorld : MonoBehaviour
 					this.LoadChunk(num - 1, num2 - 1);
 					this.LoadChunk(num + 2, num2 - 1);
 					this.LoadChunk(num - 2, num2 - 1);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 3, num2 - 1);
+						this.LoadChunk(num - 3, num2 - 1);
+					}
 					this.LoadChunk(num, num2 - 2);
 					this.LoadChunk(num + 1, num2 - 2);
 					this.LoadChunk(num - 1, num2 - 2);
 					this.LoadChunk(num + 2, num2 - 2);
 					this.LoadChunk(num - 2, num2 - 2);
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num + 3, num2 - 2);
+						this.LoadChunk(num - 3, num2 - 2);
+					}
+					if (this.expandChunkArea)
+					{
+						this.LoadChunk(num, num2 - 3);
+						this.LoadChunk(num + 1, num2 - 3);
+						this.LoadChunk(num - 1, num2 - 3);
+						this.LoadChunk(num + 2, num2 - 3);
+						this.LoadChunk(num - 2, num2 - 3);
+						this.LoadChunk(num + 3, num2 - 3);
+						this.LoadChunk(num - 3, num2 - 3);
+					}
 					List<Vector2> list4 = new List<Vector2>();
-					for (int num7 = 0; num7 < this.chunksLoaded.Count; num7++)
+					for (int num8 = 0; num8 < this.chunksLoaded.Count; num8++)
 					{
-						if (this.chunksLoaded[num7].chunkY >= num2 + 4)
+						if (this.chunksLoaded[num8].chunkY >= num2 + num3)
 						{
-							list4.Add(new Vector2((float)this.chunksLoaded[num7].chunkX, (float)this.chunksLoaded[num7].chunkY));
+							list4.Add(new Vector2((float)this.chunksLoaded[num8].chunkX, (float)this.chunksLoaded[num8].chunkY));
 						}
 					}
-					for (int num8 = 0; num8 < this.loadChunkQueue.Count; num8++)
+					for (int num9 = 0; num9 < this.loadChunkQueue.Count; num9++)
 					{
-						if (this.loadChunkQueue[num8].y >= (float)(num2 + 4))
+						if (this.loadChunkQueue[num9].y >= (float)(num2 + num3))
 						{
-							list4.Add(this.loadChunkQueue[num8]);
+							list4.Add(this.loadChunkQueue[num9]);
 						}
 					}
-					for (int num9 = 0; num9 < list4.Count; num9++)
+					for (int num10 = 0; num10 < list4.Count; num10++)
 					{
-						this.RemoveChunk((int)list4[num9].x, (int)list4[num9].y);
+						this.RemoveChunk((int)list4[num10].x, (int)list4[num10].y);
 					}
 				}
 			}
@@ -4775,10 +5596,18 @@ public class StreamingWorld : MonoBehaviour
 
 	public void LoadChunk(int posX, int posY)
 	{
+		WorldChunk worldChunk = null;
 		int worldChunkPos = this.GetWorldChunkPos(posX);
 		int worldChunkPos2 = this.GetWorldChunkPos(posY);
 		int chunkID = this.GetChunkID(worldChunkPos, worldChunkPos2);
-		WorldChunk worldChunk = this.worldChunks[worldChunkPos, worldChunkPos2];
+		try
+		{
+			worldChunk = this.worldChunks[worldChunkPos, worldChunkPos2];
+		}
+		catch
+		{
+			return;
+		}
 		this.SetupChunkWorld(worldChunkPos, worldChunkPos2, chunkID);
 		if (worldChunk.chunkShape == 5)
 		{
@@ -4836,6 +5665,10 @@ public class StreamingWorld : MonoBehaviour
 		if (!this.loadChunkQueue.Contains(vector))
 		{
 			this.loadChunkQueue.Add(vector);
+			if (this.settingUpChunksAroundPosition)
+			{
+				this.loadChunksAroundPositionQueue.Add(vector);
+			}
 			if (this.destroyChunkQueue.Contains(vector) && this.destroyingChunk != vector)
 			{
 				this.destroyChunkQueue.Remove(vector);
@@ -4872,6 +5705,11 @@ public class StreamingWorld : MonoBehaviour
 			{
 				num2--;
 			}
+			int num3 = 4;
+			if (this.expandChunkArea)
+			{
+				num3 = 5;
+			}
 			for (int k = 0; k < list.Count; k++)
 			{
 				if (list[k] == vector)
@@ -4885,7 +5723,7 @@ public class StreamingWorld : MonoBehaviour
 						{
 							if (worldChunk.chunkCorner == 0)
 							{
-								if (num >= posX + 4 || num2 > posY + 4 || num <= posX - 4 || num2 <= posY - 4)
+								if (num >= posX + num3 || num2 > posY + num3 || num <= posX - num3 || num2 <= posY - num3)
 								{
 									flag = true;
 								}
@@ -4893,7 +5731,7 @@ public class StreamingWorld : MonoBehaviour
 							else
 							{
 								this.tempRemoveY--;
-								if (num >= posX + 4 || num2 >= posY + 4 || num <= posX - 4 || num2 < posY - 4)
+								if (num >= posX + num3 || num2 >= posY + num3 || num <= posX - num3 || num2 < posY - num3)
 								{
 									flag = true;
 								}
@@ -4901,7 +5739,7 @@ public class StreamingWorld : MonoBehaviour
 						}
 						else if (worldChunk.chunkCorner == 0)
 						{
-							if (num > posX + 4 || num2 >= posY + 4 || num <= posX - 4 || num2 <= posY - 4)
+							if (num > posX + num3 || num2 >= posY + num3 || num <= posX - num3 || num2 <= posY - num3)
 							{
 								flag = true;
 							}
@@ -4909,7 +5747,7 @@ public class StreamingWorld : MonoBehaviour
 						else
 						{
 							this.tempRemoveX--;
-							if (num >= posX + 4 || num2 >= posY + 4 || num < posX - 4 || num2 <= posY - 4)
+							if (num >= posX + num3 || num2 >= posY + num3 || num < posX - num3 || num2 <= posY - num3)
 							{
 								flag = true;
 							}
@@ -4919,7 +5757,7 @@ public class StreamingWorld : MonoBehaviour
 					{
 						if (worldChunk.chunkCorner == 0)
 						{
-							if (num > posX + 4 || num2 > posY + 4 || num <= posX - 4 || num2 <= posY - 4)
+							if (num > posX + num3 || num2 > posY + num3 || num <= posX - num3 || num2 <= posY - num3)
 							{
 								flag = true;
 							}
@@ -4927,7 +5765,7 @@ public class StreamingWorld : MonoBehaviour
 						else if (worldChunk.chunkCorner == 1)
 						{
 							this.tempRemoveX--;
-							if (num >= posX + 4 || num2 > posY + 4 || num < posX - 4 || num2 <= posY - 4)
+							if (num >= posX + num3 || num2 > posY + num3 || num < posX - num3 || num2 <= posY - num3)
 							{
 								flag = true;
 							}
@@ -4935,7 +5773,7 @@ public class StreamingWorld : MonoBehaviour
 						else if (worldChunk.chunkCorner == 2)
 						{
 							this.tempRemoveY--;
-							if (num > posX + 4 || num2 >= posY + 4 || num <= posX - 4 || num2 < posY - 4)
+							if (num > posX + num3 || num2 >= posY + num3 || num <= posX - num3 || num2 < posY - num3)
 							{
 								flag = true;
 							}
@@ -4944,13 +5782,13 @@ public class StreamingWorld : MonoBehaviour
 						{
 							this.tempRemoveX--;
 							this.tempRemoveY--;
-							if (num >= posX + 4 || num2 >= posY + 4 || num < posX - 4 || num2 < posY - 4)
+							if (num >= posX + num3 || num2 >= posY + num3 || num < posX - num3 || num2 < posY - num3)
 							{
 								flag = true;
 							}
 						}
 					}
-					else if (num >= posX + 4 || num2 >= posY + 4 || num <= posX - 4 || num2 <= posY - 4)
+					else if (num >= posX + num3 || num2 >= posY + num3 || num <= posX - num3 || num2 <= posY - num3)
 					{
 						flag = true;
 					}
@@ -4977,22 +5815,30 @@ public class StreamingWorld : MonoBehaviour
 			else
 			{
 				this.loadChunkQueue.Remove(vector);
+				this.loadChunksAroundPositionQueue.Remove(vector);
 			}
 			flag = true;
 		}
 		if (!flag && this.CanRemoveChunk(posX, posY, this.worldChunkPositions, false))
 		{
-			this.destroyChunkQueue.Add(new Vector2((float)posX, (float)posY));
-			this.destroyChunkQueueTempPos.Add(new Vector2((float)this.tempRemoveX, (float)this.tempRemoveY));
-			if (this.loadChunkQueue.Contains(new Vector2((float)posX, (float)posY)) && this.loadingChunk != new Vector2((float)posX, (float)posY))
+			Vector2 vector2 = new Vector2((float)posX, (float)posY);
+			if (!this.destroyChunkQueue.Contains(vector2))
 			{
-				this.loadChunkQueue.Remove(new Vector2((float)posX, (float)posY));
+				this.destroyChunkQueue.Add(vector2);
+				this.destroyChunkQueueTempPos.Add(new Vector2((float)this.tempRemoveX, (float)this.tempRemoveY));
+				if (this.loadChunkQueue.Contains(new Vector2((float)posX, (float)posY)) && this.loadingChunk != new Vector2((float)posX, (float)posY))
+				{
+					this.loadChunkQueue.Remove(new Vector2((float)posX, (float)posY));
+					this.loadChunksAroundPositionQueue.Remove(new Vector2((float)posX, (float)posY));
+				}
 			}
 		}
 	}
 
-	public void EnterBuilding()
+	public void EnterBuilding(Agent myPlayer)
 	{
+		myPlayer.enteringBuilding = true;
+		myPlayer.Teleport(new Vector3(myPlayer.tr.position.x + 960f, myPlayer.tr.position.y + 960f, 0f), true, false);
 	}
 
 	private void Update()
@@ -5001,7 +5847,7 @@ public class StreamingWorld : MonoBehaviour
 		{
 			if (!this.setupInitialChunks)
 			{
-				this.SetupInitialChunks();
+				this.SetupChunksAroundPosition(this.gc.playerAgent, this.gc.playerAgent.tr.position, true);
 			}
 			if (this.quickLoadChunks && this.loadChunkQueue.Count == 0)
 			{
@@ -5047,6 +5893,7 @@ public class StreamingWorld : MonoBehaviour
 						}
 					}
 					this.loadChunkQueue.Remove(vector2);
+					this.loadChunksAroundPositionQueue.Remove(vector2);
 					this.loadChunkQueue.Insert(0, vector2);
 					int num3 = (int)this.loadChunkQueue[0].x;
 					int num4 = (int)this.loadChunkQueue[0].y;
@@ -5073,13 +5920,52 @@ public class StreamingWorld : MonoBehaviour
 				}
 				if (this.destroyChunkQueue[0] != this.destroyingChunk && flag3)
 				{
-					for (int l = 0; l < this.chunksLoaded.Count; l++)
+					bool flag4 = false;
+					int l = 0;
+					while (l < this.chunksLoaded.Count)
 					{
 						if ((float)this.chunksLoaded[l].chunkX == this.destroyChunkQueueTempPos[0].x && (float)this.chunksLoaded[l].chunkY == this.destroyChunkQueueTempPos[0].y)
 						{
-							base.StartCoroutine(this.DestroyChunk(this.chunksLoaded[l], (int)this.destroyChunkQueue[0].x, (int)this.destroyChunkQueue[0].y));
-							return;
+							flag4 = true;
+							if (this.chunksLoaded[l].chunkID != this.curLoadingChunkID)
+							{
+								base.StartCoroutine(this.DestroyChunk(this.chunksLoaded[l], (int)this.destroyChunkQueue[0].x, (int)this.destroyChunkQueue[0].y));
+								break;
+							}
+							Debug.LogError(string.Concat(new object[]
+							{
+								"OMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG  - ",
+								this.chunksLoaded[l].chunkX,
+								", ",
+								this.chunksLoaded[l].chunkY,
+								" - ",
+								this.chunksLoaded[l].chunkID,
+								" - ",
+								this.chunksLoaded[l].shape
+							}));
+							break;
 						}
+						else
+						{
+							l++;
+						}
+					}
+					if (!flag4)
+					{
+						if (!this.gc.playerAgent.teleporting)
+						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"REMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOVE  - ",
+								this.destroyChunkQueue[0].x,
+								", ",
+								this.destroyChunkQueue[0].y,
+								" - ",
+								this.destroyChunkQueue.Count
+							}));
+						}
+						this.destroyChunkQueue.RemoveAt(0);
+						this.destroyChunkQueueTempPos.RemoveAt(0);
 					}
 				}
 			}

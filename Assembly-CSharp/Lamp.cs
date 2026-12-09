@@ -97,38 +97,41 @@ public class Lamp : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
+		if (!this.destroying)
 		{
-			this.canSpill = true;
-			if ((!this.objectInvDatabase.isEmpty() || !this.gc.serverPlayer) && this.lastHitByAgent.localPlayer)
+			if (this.lastHitByAgent != null && this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 			{
-				InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
-				if (invItem != null)
+				this.canSpill = true;
+				if ((!this.objectInvDatabase.isEmpty() || !this.gc.serverPlayer) && this.lastHitByAgent.localPlayer)
 				{
-					this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
-					if (!this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
+					InvItem invItem = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
+					if (invItem != null)
 					{
-						this.gc.spawnerMain.SpawnStatusText(this.lastHitByAgent, "UseItem", "CubeOfLampey", "Item");
-						if (!this.gc.serverPlayer && this.lastHitByAgent.isPlayer > 0)
+						this.lastHitByAgent.inventory.SubtractFromItemCount(invItem, 1);
+						if (!this.lastHitByAgent.inventory.HasItem("CubeOfLampey"))
 						{
-							this.lastHitByAgent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", "CubeOfLampey", "Item", this.lastHitByAgent.objectNetID, "", "");
+							this.gc.spawnerMain.SpawnStatusText(this.lastHitByAgent, "UseItem", "CubeOfLampey", "Item");
+							if (!this.gc.serverPlayer && this.lastHitByAgent.isPlayer > 0)
+							{
+								this.lastHitByAgent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", "CubeOfLampey", "Item", this.lastHitByAgent.objectNetID, "", "");
+							}
 						}
 					}
 				}
 			}
-		}
-		if (this.objectBeingThrown && this.tossedBy != null && this.tossedBy.inventory.HasItem("CubeOfLampey"))
-		{
-			this.canSpill = true;
-			if (!this.objectInvDatabase.isEmpty())
+			if (this.objectBeingThrown && this.tossedBy != null && this.tossedBy.inventory.HasItem("CubeOfLampey"))
 			{
-				InvItem invItem2 = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
-				if (invItem2 != null)
+				this.canSpill = true;
+				if (!this.objectInvDatabase.isEmpty())
 				{
-					this.lastHitByAgent.inventory.SubtractFromItemCount(invItem2, 1);
+					InvItem invItem2 = this.lastHitByAgent.inventory.FindItem("CubeOfLampey");
+					if (invItem2 != null)
+					{
+						this.lastHitByAgent.inventory.SubtractFromItemCount(invItem2, 1);
+					}
 				}
 			}
+			base.DestroyMe(damagerObject);
 		}
-		base.DestroyMe(damagerObject);
 	}
 }

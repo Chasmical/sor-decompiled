@@ -741,14 +741,17 @@ public class Tube : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.gc.audioHandler.Fade(this, "FireSpewerFire");
-		if (!this.gc.streamingWorld)
+		if (!this.destroying)
 		{
-			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			this.gc.audioHandler.Fade(this, "FireSpewerFire");
+			if (!this.gc.streamingWorld)
+			{
+				this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+				this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
+			base.CancelInvoke();
+			base.DestroyMe(damagerObject);
 		}
-		base.CancelInvoke();
-		base.DestroyMe(damagerObject);
 	}
 
 	private void UpdateDanger()

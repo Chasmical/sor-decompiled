@@ -98,8 +98,11 @@ public class Speaker : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
-		this.CheckMusicOff();
+		if (!this.destroying && !this.destroying)
+		{
+			base.DestroyMe(damagerObject);
+			this.CheckMusicOff();
+		}
 	}
 
 	public void CheckMusicOff()

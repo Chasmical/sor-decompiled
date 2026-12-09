@@ -628,12 +628,26 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IEventSy
 					}
 					else if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.questMarker.myObject == null && !this.controlledByServer)
 					{
-						this.myImage.rectTransform.anchoredPosition = new Vector2(this.questMarker.objectPos.x / 0.64f * num, this.questMarker.objectPos.y / 0.64f * num);
+						if (this.gc.streamingWorld)
+						{
+							this.myImage.rectTransform.anchoredPosition = new Vector2(this.questMarker.objectPos.x / 0.64f * num + this.gc.minimap.streamingPos.x * (16f * num), this.questMarker.objectPos.y / 0.64f * num + this.gc.minimap.streamingPos.y * (16f * num));
+						}
+						else
+						{
+							this.myImage.rectTransform.anchoredPosition = new Vector2(this.questMarker.objectPos.x / 0.64f * num, this.questMarker.objectPos.y / 0.64f * num);
+						}
 					}
 					else
 					{
 						Vector2 vector = this.questMarker.transform.position;
-						this.myImage.rectTransform.anchoredPosition = new Vector2(vector.x / 0.64f * num, vector.y / 0.64f * num);
+						if (this.gc.streamingWorld)
+						{
+							this.myImage.rectTransform.anchoredPosition = new Vector2(vector.x / 0.64f * num + this.gc.minimap.streamingPos.x * (16f * num), vector.y / 0.64f * num + this.gc.minimap.streamingPos.y * (16f * num));
+						}
+						else
+						{
+							this.myImage.rectTransform.anchoredPosition = new Vector2(vector.x / 0.64f * num, vector.y / 0.64f * num);
+						}
 					}
 				}
 				bool flag = false;

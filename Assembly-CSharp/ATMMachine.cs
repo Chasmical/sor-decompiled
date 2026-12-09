@@ -1150,14 +1150,17 @@ public class ATMMachine : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		base.DestroyMe(damagerObject);
-		if (this.gc.serverPlayer)
+		if (!this.destroying)
 		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			base.DestroyMe(damagerObject);
+			if (this.gc.serverPlayer)
 			{
-				if (this.gc.playerAgentList[i].statusEffects.hasStatusEffect("DeliverPackage"))
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("DeliverPackage");
+					if (this.gc.playerAgentList[i].statusEffects.hasStatusEffect("DeliverPackage"))
+					{
+						this.gc.playerAgentList[i].statusEffects.RemoveStatusEffect("DeliverPackage");
+					}
 				}
 			}
 		}

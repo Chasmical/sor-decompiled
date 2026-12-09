@@ -133,8 +133,6 @@ public class Agent : PlayfieldObject
 
 	public int agentID;
 
-	public int streamingChunkObjectID;
-
 	public bool streamingModified;
 
 	public string agentRealName;
@@ -342,6 +340,8 @@ public class Agent : PlayfieldObject
 	public bool addedEndLevelTrait;
 
 	public bool teleporting;
+
+	public bool justTeleported;
 
 	public bool aboveTheLaw;
 
@@ -701,6 +701,20 @@ public class Agent : PlayfieldObject
 
 	public bool fullHealthAfterResurrect;
 
+	public bool enteringBuilding;
+
+	public bool fakeNotActiveStreaming;
+
+	public bool hasQuestGiverQuest;
+
+	public bool hasQuestEnderQuest;
+
+	public bool gdkPlayer;
+
+	public bool walkingToPlayerFirstTime;
+
+	public bool modifiedChestStreaming;
+
 	public int doorStuck;
 
 	public int deliveriesMade;
@@ -970,6 +984,8 @@ public class Agent : PlayfieldObject
 	public List<Agent> slaveOwners = new List<Agent>();
 
 	public List<Agent> formerSlaveOwners = new List<Agent>();
+
+	public List<Agent> slavesOwned = new List<Agent>();
 
 	public List<Agent> gangMembers = new List<Agent>();
 
@@ -1896,7 +1912,6 @@ public class Agent : PlayfieldObject
 		{
 			this.clientPing = 0;
 		}
-		this.streamingChunkObjectID = 0;
 		this.streamingModified = false;
 		this.agentRealName = "";
 		this.agentActive = false;
@@ -1995,6 +2010,7 @@ public class Agent : PlayfieldObject
 		this.lowerItemChance = false;
 		this.addedEndLevelTrait = false;
 		this.teleporting = false;
+		this.justTeleported = false;
 		this.aboveTheLaw = false;
 		this.copsDontCare = false;
 		this.upperCrusty = false;
@@ -2147,6 +2163,13 @@ public class Agent : PlayfieldObject
 		this.reenabledRendererLeg1 = false;
 		this.reenabledRendererLeg2 = false;
 		this.fullHealthAfterResurrect = false;
+		this.enteringBuilding = false;
+		this.fakeNotActiveStreaming = false;
+		this.hasQuestGiverQuest = false;
+		this.hasQuestEnderQuest = false;
+		this.gdkPlayer = false;
+		this.walkingToPlayerFirstTime = false;
+		this.modifiedChestStreaming = false;
 		this.doorStuck = 0;
 		this.deliveriesMade = 0;
 		this.laserAmmo = -1;
@@ -2301,6 +2324,7 @@ public class Agent : PlayfieldObject
 		this.losCheckAtIntervalsList.Clear();
 		this.slaveOwners.Clear();
 		this.formerSlaveOwners.Clear();
+		this.slavesOwned.Clear();
 		this.gangMembers.Clear();
 		this.playersReceivedPoints.Clear();
 		this.hectoredAgents.Clear();
@@ -2462,11 +2486,6 @@ public class Agent : PlayfieldObject
 		this.strengthStatDefault = 0;
 		this.speedStatDefault = 0;
 		this.accuracyStatDefault = 0;
-		this.curQuest = null;
-		this.questGiverQuest = null;
-		this.questEnderQuest = null;
-		this.killForQuest = null;
-		this.rescueForQuest = null;
 		this.myDialogueList.Clear();
 		this.myDialogueType.Clear();
 		this.annoyedGetOut = "";
@@ -2541,7 +2560,7 @@ public class Agent : PlayfieldObject
 
 	public void CheckSaveWorldData()
 	{
-		if (this.streamingModified || this.dead || this.health != this.healthMax || this.startingChunkWander != 0)
+		if (this.streamingModified || this.dead || this.health != this.healthMax || this.startingChunkWander != 0 || this.isQuestObject || this.modifiedChestStreaming)
 		{
 			this.gc.saveLoadStreaming.UpdateTileAgent(this);
 			return;
@@ -2549,7 +2568,7 @@ public class Agent : PlayfieldObject
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (this.streamingChunkObjectID != agent.streamingChunkObjectID)
+			if (this.streamingChunkObjectID != agent.streamingChunkObjectID && (agent.streamingChunkLoaded || agent.isPlayer != 0 || agent.hasEmployer))
 			{
 				Relationship relationship = this.relationships.GetRelationship(agent);
 				if (relationship.relTypeCode != relationship.initialRelTypeCode)
@@ -2563,7 +2582,27 @@ public class Agent : PlayfieldObject
 
 	public void SaveWorldData(WorldDataAgent worldData, int elementPosition)
 	{
-		Debug.LogError("SAVE AGENT: " + this);
+		worldData.saveToFile[elementPosition] = false;
+		if (this.dead || this.health != this.healthMax || this.isQuestObject)
+		{
+			worldData.saveToFile[elementPosition] = true;
+		}
+		else
+		{
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (this.streamingChunkObjectID != agent.streamingChunkObjectID && (agent.streamingChunkLoaded || agent.isPlayer != 0 || agent.hasEmployer))
+				{
+					Relationship relationship = this.relationships.GetRelationship(agent);
+					if (relationship.relTypeCode != relationship.initialRelTypeCode)
+					{
+						worldData.saveToFile[elementPosition] = true;
+						break;
+					}
+				}
+			}
+		}
 		worldData.agentNameList[elementPosition] = this.agentName;
 		worldData.deadList[elementPosition] = this.dead;
 		worldData.disappearedList[elementPosition] = this.disappeared;
@@ -2571,23 +2610,33 @@ public class Agent : PlayfieldObject
 		if (this.startingChunkWander != 0)
 		{
 			worldData.wandererList[elementPosition] = true;
-			worldData.originalPosList[elementPosition] = base.startingPosition;
+			worldData.originalPosListX[elementPosition] = this.gc.streamingWorldController.SetWorldActualPos(base.startingPosition.x);
+			worldData.originalPosListY[elementPosition] = this.gc.streamingWorldController.SetWorldActualPos(base.startingPosition.y);
+			worldData.streamingChunkObjectIDList[elementPosition] = this.streamingChunkObjectID;
 		}
 		if (this.dead)
 		{
-			worldData.newPosList[elementPosition] = new Vector2(this.tr.position.x, this.tr.position.y) - base.startingPosition;
+			worldData.newPosListX[elementPosition] = this.gc.streamingWorldController.SetWorldActualPos(this.tr.position.x - base.startingPosition.x);
+			worldData.newPosListY[elementPosition] = this.gc.streamingWorldController.SetWorldActualPos(this.tr.position.y - base.startingPosition.y);
 			worldData.angleList[elementPosition] = (int)this.tr.eulerAngles.z;
 		}
 		else
 		{
-			worldData.newPosList[elementPosition] = Vector2.zero;
+			worldData.newPosListX[elementPosition] = 0f;
+			worldData.newPosListY[elementPosition] = 0f;
+		}
+		for (int j = 0; j < 5; j++)
+		{
+			string invItemName = this.inventory.InvItemList[j].invItemName;
+			int invItemCount = this.inventory.InvItemList[j].invItemCount;
+			worldData.invItemList[j][elementPosition] = invItemName;
 		}
 		this.relationships.SaveWorldDataRels(worldData, elementPosition);
 	}
 
 	public void LoadWorldData(WorldDataAgent worldData, int elementPosition)
 	{
-		Debug.LogError(string.Concat(new object[]
+		Debug.Log(string.Concat(new object[]
 		{
 			"LOAD AGENT: ",
 			this,
@@ -2600,20 +2649,58 @@ public class Agent : PlayfieldObject
 		if (worldData.wandererList[elementPosition])
 		{
 			this.agentName = worldData.agentNameList[elementPosition];
-			base.startingPosition = worldData.originalPosList[elementPosition];
+			base.startingPosition = this.gc.streamingWorldController.GetWorldActualPos(new Vector2(worldData.originalPosListX[elementPosition], worldData.originalPosListY[elementPosition]));
+			this.streamingChunkObjectID = worldData.streamingChunkObjectIDList[elementPosition];
 		}
 		this.dead = worldData.deadList[elementPosition];
 		if (worldData.disappearedList[elementPosition])
 		{
 			this.statusEffects.Disappear();
+			bool flag = true;
+			if (this.gc.streamingWorldController.curWorldChunk != null && this.gc.streamingWorldController.curWorldChunk.spawnedOnce)
+			{
+				flag = false;
+			}
+			if (flag)
+			{
+				this.gc.spawnerMain.SpawnWreckagePileGibs(this.tr.position, false);
+			}
 		}
 		this.health = (float)worldData.healthList[elementPosition];
 		if (this.dead)
 		{
-			this.tr.position = worldData.newPosList[elementPosition] + base.startingPosition;
+			this.tr.position = this.gc.streamingWorldController.GetWorldActualPos(new Vector2(worldData.newPosListX[elementPosition] + base.startingPosition.x, worldData.newPosListY[elementPosition] + base.startingPosition.y));
 			this.tr.eulerAngles = new Vector3(0f, 0f, (float)worldData.angleList[elementPosition]);
 		}
 		this.relationships.LoadWorldDataRels(worldData, elementPosition);
+		List<string> list = new List<string>();
+		List<int> list2 = new List<int>();
+		for (int i = 0; i < 5; i++)
+		{
+			list.Add(worldData.invItemList[i][elementPosition]);
+			list2.Add(worldData.invItemCountList[i][elementPosition]);
+		}
+		base.StartCoroutine(this.LoadWorldData2(list, list2));
+	}
+
+	private IEnumerator LoadWorldData2(List<string> itemNameList, List<int> itemCountList)
+	{
+		while (!this.inventory.createdInventory)
+		{
+			yield return null;
+		}
+		this.inventory.ClearInventory(true);
+		for (int i = 0; i < 5; i++)
+		{
+			string text = itemNameList[i];
+			int num = itemCountList[i];
+			if (text != "" && text != null)
+			{
+				this.inventory.AddItem(text, num);
+			}
+		}
+		this.inventory.filledChestStreaming = true;
+		yield break;
 	}
 
 	protected override void Awake()
@@ -3020,6 +3107,18 @@ public class Agent : PlayfieldObject
 				{
 					Debug.LogError("Agent Initialization Error 4");
 				}
+				if (this.gc.streamingWorld)
+				{
+					bool flag = true;
+					if (this.gc.streamingWorldController.curWorldChunk != null && this.gc.streamingWorldController.curWorldChunk.spawnedOnce)
+					{
+						flag = false;
+					}
+					if (flag)
+					{
+						this.gc.spawnerMain.SpawnWreckagePileGibs(this.tr.position, false);
+					}
+				}
 			}
 		}
 		if (this.gc.multiplayerMode && this.isPlayer == 0)
@@ -3149,14 +3248,19 @@ public class Agent : PlayfieldObject
 		{
 			base.StartCoroutine(this.SetBigQuestStatus());
 		}
-		this.interest = null;
-		this.patrolPointInterest = null;
-		this.danger = null;
-		this.curQuest = null;
-		this.questGiverQuest = null;
-		this.questEnderQuest = null;
-		this.killForQuest = null;
-		this.rescueForQuest = null;
+		if (!this.fakeStreaming && !this.cameFromFakeStreaming)
+		{
+			this.interest = null;
+			this.patrolPointInterest = null;
+			this.danger = null;
+			this.curQuest = null;
+			this.questGiverQuest = null;
+			this.questEnderQuest = null;
+			this.killForQuest = null;
+			this.rescueForQuest = null;
+			this.hasQuestGiverQuest = false;
+			this.hasQuestEnderQuest = false;
+		}
 		if (this.agentName == "ObjectAgent" || this.agentName == "Hologram")
 		{
 			if (!this.objectAgent)
@@ -5573,6 +5677,10 @@ public class Agent : PlayfieldObject
 				this.SetSpeed(0);
 			}
 		}
+		if (this.gc.streamingWorld)
+		{
+			this.inventory.AddItemPlayerStart("FriendPhone", 0);
+		}
 		if (this.gc.oneTimeVersion)
 		{
 			this.inventory.AddItemPlayerStart("Money", 500);
@@ -6212,6 +6320,11 @@ public class Agent : PlayfieldObject
 			if (myGoal == "WanderFar")
 			{
 				this.modLeashes = 0;
+				if (this.gc.streamingWorld && this.startingChunkWander == 0)
+				{
+					this.startingChunkWander = base.startingChunk;
+					this.startingChunkWanderReal = this.startingChunkReal;
+				}
 			}
 		}
 	}
@@ -9333,9 +9446,18 @@ public class Agent : PlayfieldObject
 				}
 				if (this.gc.multiplayerMode)
 				{
-					if ((this.isPlayer <= 0 && this.gc.serverPlayer) || this.localPlayer)
+					if ((this.isPlayer > 0 || !this.gc.serverPlayer) && !this.localPlayer)
 					{
-						this.objectMult.Teleport(pos, bringOthers);
+						if (this.gc.streamingWorld && this.enteringBuilding && !this.gc.streamingGen.filledMapChunksTest)
+						{
+							this.gc.streamingGen.CreateTestTeleportMap();
+							this.gc.streamingWorldController.RemoveChunksAroundPosition(this.objectMult.tempTeleportOldPos);
+							this.gc.streamingWorldController.SetupChunksAroundPosition(null, pos, false);
+						}
+					}
+					else
+					{
+						this.objectMult.Teleport(pos, this.tr.position, bringOthers, this.enteringBuilding);
 						base.StartCoroutine(this.Teleport2(pos));
 					}
 				}
@@ -9543,7 +9665,174 @@ public class Agent : PlayfieldObject
 			yield return new WaitForSeconds(0.5f);
 		}
 		this.melee.meleeHitbox.SetDisabled();
-		this.tr.position = pos;
+		if (this.gc.streamingWorld)
+		{
+			if (this.isPlayer == 0)
+			{
+				this.tr.position = pos;
+				if (this.employer != null)
+				{
+					Fader myFader = this.gc.mainGUI.faderReal;
+					if (this.gc.streamingWorld)
+					{
+						myFader = this.gc.mainGUI.faderP1Real;
+					}
+					while (!myFader.fadingInStreaming)
+					{
+						yield return null;
+					}
+					while (myFader.fadingInStreaming)
+					{
+						yield return null;
+					}
+					if (this.employer != null)
+					{
+						this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.employer.tr.position, this.employer, 0.32f, 0.96f, true, false);
+					}
+					myFader = null;
+				}
+			}
+			else if (!this.gc.coopMode && !this.gc.fourPlayerMode)
+			{
+				Fader myFader = this.gc.mainGUI.faderP1Real;
+				myFader.FadeOutStreaming();
+				while (myFader.fadingOutStreaming)
+				{
+					yield return null;
+				}
+				this.justTeleported = true;
+				if (this.enteringBuilding)
+				{
+					this.gc.streamingGen.CreateTestTeleportMap();
+					while (this.gc.streamingGen.fillingMapChunks)
+					{
+						yield return null;
+					}
+					this.enteringBuilding = false;
+				}
+				Vector2 vector = this.tr.position;
+				this.tr.position = pos;
+				this.gc.streamingWorldController.RemoveChunksAroundPosition(vector);
+				this.gc.streamingWorldController.SetupChunksAroundPosition(this, this.tr.position, true);
+				while (this.gc.streamingWorldController.quickLoadChunks)
+				{
+					yield return null;
+				}
+				yield return new WaitForSeconds(0.2f);
+				myFader.FadeInStreaming();
+				while (myFader.fadingInStreaming)
+				{
+					yield return null;
+				}
+				myFader = null;
+			}
+			else if (this.gc.coopMode || this.gc.fourPlayerMode)
+			{
+				Fader myFader = null;
+				if (this.gc.coopMode)
+				{
+					if (this.isPlayer == 1)
+					{
+						myFader = this.gc.mainGUI.faderP1CoopReal;
+					}
+					else
+					{
+						myFader = this.gc.mainGUI.faderP2CoopReal;
+					}
+				}
+				else if (this.isPlayer == 1)
+				{
+					myFader = this.gc.mainGUI.faderP1FourPlayerReal;
+				}
+				else if (this.isPlayer == 2)
+				{
+					myFader = this.gc.mainGUI.faderP2FourPlayerReal;
+				}
+				else if (this.isPlayer == 3)
+				{
+					myFader = this.gc.mainGUI.faderP3FourPlayerReal;
+				}
+				else if (this.isPlayer == 4)
+				{
+					myFader = this.gc.mainGUI.faderP4FourPlayerReal;
+				}
+				if (this.gc.splitScreen)
+				{
+					myFader.FadeOutStreaming();
+					while (myFader.fadingOutStreaming)
+					{
+						yield return null;
+					}
+				}
+				this.justTeleported = true;
+				if (this.enteringBuilding && !this.gc.streamingGen.filledMapChunksTest)
+				{
+					this.gc.streamingGen.CreateTestTeleportMap();
+					while (this.gc.streamingGen.fillingMapChunks)
+					{
+						yield return null;
+					}
+					this.enteringBuilding = false;
+				}
+				Vector2 vector2 = this.tr.position;
+				this.tr.position = pos;
+				this.gc.streamingWorldController.RemoveChunksAroundPosition(vector2);
+				this.gc.streamingWorldController.SetupChunksAroundPosition(this, this.tr.position, false);
+				yield return null;
+				if (this.gc.splitScreen)
+				{
+					myFader.FadedOutStreaming();
+					this.agentCamera.cameraHelperMovement.SetPositionToObject(base.gameObject);
+					this.agentCamera.containerTr.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agentCamera.cameraZPos);
+					this.agentCamera.cameraHelper.transform.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agentCamera.cameraZPos);
+					this.agentCamera.bumpHelper.transform.position = new Vector3(this.tr.position.x, this.tr.position.y, this.agentCamera.cameraZPos);
+				}
+				else
+				{
+					myFader.FadedInStreaming();
+				}
+				while (this.gc.streamingWorldController.loadChunksAroundPositionQueue.Count > 0)
+				{
+					if ((!this.gc.splitScreen || (this.gc.coopMode && this.gc.mainGUI.faderP1CoopReal.fadedOutStreaming && this.gc.mainGUI.faderP2CoopReal.fadedOutStreaming) || (this.gc.fourPlayerMode && this.gc.mainGUI.faderP1FourPlayerReal.fadedOutStreaming && this.gc.mainGUI.faderP2FourPlayerReal.fadedOutStreaming && this.gc.mainGUI.faderP3FourPlayerReal.fadedOutStreaming && this.gc.mainGUI.faderP4FourPlayerReal.fadedOutStreaming)) && !this.gc.streamingWorldController.quickLoadChunks)
+					{
+						this.gc.streamingWorldController.quickLoadChunks = true;
+					}
+					yield return null;
+				}
+				yield return new WaitForSeconds(0.2f);
+				Debug.LogError(string.Concat(new object[]
+				{
+					"GO ",
+					this.isPlayer,
+					" - ",
+					this.tr.position
+				}));
+				if (this.gc.splitScreen)
+				{
+					if (myFader.fadedOutStreaming)
+					{
+						myFader.FadeInStreaming();
+						while (myFader.fadingInStreaming)
+						{
+							yield return null;
+						}
+					}
+				}
+				else if (this.gc.mainGUI.faderP1Real.fadedOutStreaming)
+				{
+					this.gc.mainGUI.faderP1Real.FadeInStreaming();
+					while (this.gc.mainGUI.faderP1Real.fadingInStreaming)
+					{
+						yield return null;
+					}
+				}
+				myFader = null;
+			}
+		}
+		else
+		{
+			this.tr.position = pos;
+		}
 		if (this.gc.loadComplete && (this.gc.coopMode || this.gc.fourPlayerMode))
 		{
 			base.StartCoroutine(this.DisplayPlayerIndicator(3f));
@@ -9565,6 +9854,32 @@ public class Agent : PlayfieldObject
 		{
 			yield return new WaitForSeconds(0.7f);
 		}
+		this.justTeleported = false;
+		if (this.gc.streamingWorld && this.gc.coopMode)
+		{
+			if (!this.gc.mainGUI.faderP1Real.fadingOutStreaming && !this.gc.mainGUI.faderP1Real.fadedOutStreaming)
+			{
+				if (!this.gc.mainGUI.faderP1Real.fadingInStreaming)
+				{
+					goto IL_0C03;
+				}
+			}
+			while (this.gc.mainGUI.faderP1Real.fadingOutStreaming || this.gc.mainGUI.faderP1Real.fadedOutStreaming || this.gc.mainGUI.faderP1Real.fadingInStreaming)
+			{
+				yield return null;
+			}
+			yield return null;
+			yield return null;
+			if (Time.timeScale != 0f)
+			{
+				yield return new WaitForSeconds(0.7f * Time.timeScale);
+			}
+			else
+			{
+				yield return new WaitForSeconds(0.7f);
+			}
+		}
+		IL_0C03:
 		if (!this.finishedLevel)
 		{
 			this.TeleportReturnEffects(pos);
@@ -10894,6 +11209,18 @@ public class Agent : PlayfieldObject
 		return text;
 	}
 
+	public void ClearSlaveOwners()
+	{
+		for (int i = 0; i < this.slaveOwners.Count; i++)
+		{
+			if (this.slaveOwners[i] != null)
+			{
+				this.slaveOwners[i].slavesOwned.Remove(this);
+			}
+		}
+		this.slaveOwners.Clear();
+	}
+
 	public void CauseLockdown()
 	{
 		float num = 99999f;
@@ -10962,6 +11289,40 @@ public class Agent : PlayfieldObject
 	public bool QuestInvolvementFull()
 	{
 		return this.questGiverQuest != null || this.questEnderQuest != null || this.rescueForQuest != null || this.killForQuest != null;
+	}
+
+	public override bool StreamingDontDisappear(bool secondPass)
+	{
+		base.StreamingDontDisappear(secondPass);
+		if (this.isQuestObject || this.hasQuestGiverQuest || this.hasQuestEnderQuest || this.hasEmployer)
+		{
+			return true;
+		}
+		if (!secondPass)
+		{
+			for (int i = 0; i < this.gangMembers.Count; i++)
+			{
+				if (this.gangMembers[i].StreamingDontDisappear(true))
+				{
+					return true;
+				}
+			}
+			for (int j = 0; j < this.slaveOwners.Count; j++)
+			{
+				if (this.slaveOwners[j].StreamingDontDisappear(true))
+				{
+					return true;
+				}
+			}
+			for (int k = 0; k < this.slavesOwned.Count; k++)
+			{
+				if (this.slavesOwned[k].StreamingDontDisappear(true))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	public void Trip(Item causerObject)
@@ -11921,6 +12282,10 @@ public class Agent : PlayfieldObject
 						num13 = num | num2 | num3;
 					}
 				}
+				else if (this.walkingToPlayerFirstTime)
+				{
+					num13 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10 | num11;
+				}
 				else if (this.ownerID == 0 && this.employer == null && !this.zombified && (this.prisoner != 0 || this.spawnedInChunk || this.gc.levelType == "HomeBase" || this.curTileData.owner != 0))
 				{
 					if (this.firefighter || this.retreatedDesperate)
@@ -12085,6 +12450,15 @@ public class Agent : PlayfieldObject
 			return this.fellInHoleLocal;
 		}
 		return this.fellInHole;
+	}
+
+	public IEnumerator SetWalkingToPlayerFirstTime()
+	{
+		this.walkingToPlayerFirstTime = true;
+		yield return new WaitForSeconds(8f);
+		this.SetTraversable(this.curTraversable);
+		this.walkingToPlayerFirstTime = false;
+		yield break;
 	}
 
 	public IEnumerator AgentFell(Hole myHole, TrapDoor trapDoor)
@@ -12899,6 +13273,7 @@ public class Agent : PlayfieldObject
 									this.gc.audioHandler.Play(agent4, "AgentJoin");
 									this.bodyguardedFanTimeWindow = 0f;
 									this.bodyguardedFanTimeWindow2 = 0f;
+									agent4.StartCoroutine(agent4.SetWalkingToPlayerFirstTime());
 									break;
 								}
 							}
@@ -14239,7 +14614,7 @@ public class Agent : PlayfieldObject
 			{
 				this.overDanger = false;
 			}
-			if (this.curTileData.ice && !this.onIce && !this.ghost)
+			if (this.curTileData.ice && !this.onIce && !this.ghost && !this.teleporting)
 			{
 				this.onIce = true;
 				this.movement.SetPhysics("Ice");
@@ -14263,17 +14638,17 @@ public class Agent : PlayfieldObject
 						}
 						if (flag9)
 						{
-							goto IL_12D4;
+							goto IL_12DC;
 						}
 						this.overWall = true;
 						if (this.ghost || (this.curTileData.wallMaterial == wallMaterialType.LockdownWall && !this.curTileData.lockdownWallJustWentUp))
 						{
-							goto IL_12D4;
+							goto IL_12DC;
 						}
 						this.timeInWall++;
 						if (Time.timeScale == 0f)
 						{
-							goto IL_12D4;
+							goto IL_12DC;
 						}
 						int num = 5;
 						if (this.curTileData.wallMaterial == wallMaterialType.Border)
@@ -14282,7 +14657,7 @@ public class Agent : PlayfieldObject
 						}
 						if ((float)this.timeInWall < (float)num * (1f / Time.timeScale) || !(this.mostRecentLandPosLight2 != Vector3.zero))
 						{
-							goto IL_12D4;
+							goto IL_12DC;
 						}
 						try
 						{
@@ -14299,11 +14674,11 @@ public class Agent : PlayfieldObject
 								this.tr.position = this.mostRecentLandPosLight2;
 								this.curPosLateUpdate = this.mostRecentLandPosLight2;
 							}
-							goto IL_12D4;
+							goto IL_12DC;
 						}
 						catch
 						{
-							goto IL_12D4;
+							goto IL_12DC;
 						}
 					}
 					this.timeInWall = 0;
@@ -14313,7 +14688,7 @@ public class Agent : PlayfieldObject
 					this.timeInWall = 0;
 				}
 			}
-			IL_12D4:
+			IL_12DC:
 			if ((this.copBot || this.killerRobot || this.electronic) && (this.localPlayer || (this.gc.serverPlayer && this.isPlayer == 0)) && !this.dead)
 			{
 				if (flag2)
@@ -14398,12 +14773,12 @@ public class Agent : PlayfieldObject
 				{
 					if (this.agentSpriteTransform.localScale.x > 1f)
 					{
-						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBoxTr.position.z);
+						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentSpriteContainer.position.z - 0.02f);
 						this.agentMouseBoxTr.localScale = this.agentSpriteTransform.localScale;
 					}
 					else
 					{
-						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3, this.agentMouseBoxTr.position.z);
+						this.agentMouseBoxTr.position = new Vector3(this.curPosLateUpdate.x + num2, this.curPosLateUpdate.y + 0.08f + num3, this.agentSpriteContainer.position.z - 0.02f);
 						this.agentMouseBoxTr.localScale = Vector3.one;
 					}
 				}
@@ -14483,10 +14858,6 @@ public class Agent : PlayfieldObject
 		{
 			this.SetImageAngle();
 		}
-		if (this.gc.streamingWorld && this.isPlayer == 1)
-		{
-			this.gc.ambientTr.position = this.curPosition;
-		}
 		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.isPlayer == 0)
 		{
 			if (this.opponent != this.previousOpponent)
@@ -14529,40 +14900,42 @@ public class Agent : PlayfieldObject
 	public void StreamingWanderUpdate()
 	{
 		this.streamingWanderTimer++;
-		if (this.streamingWanderTimer == 6)
+		if (this.streamingWanderTimer == 6 && !this.teleporting)
 		{
 			this.streamingWanderTimer = 0;
 			bool flag = false;
 			if (this.curTileData != null)
 			{
-				int num = (int)((this.curPosition.x + 0.01f) / 10.24f);
-				int num2 = (int)((this.curPosition.y + 0.01f) / 10.24f);
-				if (this.originalPosReal.x < 0f)
-				{
-					num--;
-				}
-				if (this.originalPosReal.y < 0f)
-				{
-					num2--;
-				}
-				int worldChunkPos = this.gc.streamingWorldController.GetWorldChunkPos(num);
-				int worldChunkPos2 = this.gc.streamingWorldController.GetWorldChunkPos(num2);
+				Vector2 chunkWorldDataPos = this.gc.saveLoadStreaming.GetChunkWorldDataPos(this.curPosition);
+				int num = (int)chunkWorldDataPos.x;
+				int num2 = (int)chunkWorldDataPos.y;
 				for (int i = 0; i < this.gc.streamingWorldController.tilemaps.Count; i++)
 				{
-					Vector2 worldChunkPos3 = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
+					Vector2 worldChunkPos = this.gc.streamingWorldController.tilemaps[i].worldChunkPos;
 					this.gc.streamingWorldController.tilemaps[i].chunk.transform.position;
-					if (worldChunkPos3 == new Vector2((float)worldChunkPos, (float)worldChunkPos2))
+					if (worldChunkPos == new Vector2((float)num, (float)num2))
 					{
 						flag = true;
 						break;
 					}
 				}
 			}
-			if (!flag && this.streamingChunkLoaded)
+			if (!flag && this.streamingChunkLoaded && !this.fakeNotActiveStreaming)
 			{
-				if (this.startingChunkWander != 0)
+				if (this.startingChunkWander != 0 || this.defaultGoalCode == goalType.WanderFar)
 				{
-					if (this.startingChunkWanderReal == this.gc.streamingWorldController.destroyingChunkReal)
+					if (this.employer != null && (this.jobCode != jobType.GoHere || this.jobBigCode != jobType.GoHere))
+					{
+						this.tr.position = this.gc.tileInfo.FindLocationNearLocation(this.employer.tr.position, this.employer, 0.32f, 0.96f, true, false);
+						this.SpawnParticleEffect("Spawn", this.tr.position);
+						this.gc.audioHandler.Play(this, "SpawnOnClients");
+						return;
+					}
+					if (this.startingChunkWander == 0)
+					{
+						this.startingChunkWander = 1;
+					}
+					if (this.startingChunkWanderReal == this.gc.streamingWorldController.destroyingChunkReal && this.startingChunkWanderReal != null)
 					{
 						return;
 					}
@@ -14574,10 +14947,29 @@ public class Agent : PlayfieldObject
 				{
 					return;
 				}
+				if (this.StreamingDontDisappear(false))
+				{
+					this.fakeNotActiveStreaming = true;
+					if (!this.dead)
+					{
+						this.rb.velocity = Vector2.zero;
+						this.movement.StopChargingForward();
+						this.pathing = 0;
+						this.movement.PathStop();
+						if (this.startingChunkWander == 0)
+						{
+							this.tr.position = base.startingPosition;
+						}
+					}
+					this.CheckSaveWorldData();
+					return;
+				}
 				Debug.LogError(string.Concat(new object[]
 				{
 					"Agent went out of bounds: ",
 					this,
+					" - ",
+					this.tr.position,
 					" - ",
 					this.startingChunkWander,
 					" - ",

@@ -38,6 +38,36 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 
 	public GameObject fader2;
 
+	public Fader faderReal;
+
+	public GameObject faderP1;
+
+	public GameObject faderP1Coop;
+
+	public GameObject faderP2Coop;
+
+	public GameObject faderP1FourPlayer;
+
+	public GameObject faderP2FourPlayer;
+
+	public GameObject faderP3FourPlayer;
+
+	public GameObject faderP4FourPlayer;
+
+	public Fader faderP1Real;
+
+	public Fader faderP1CoopReal;
+
+	public Fader faderP2CoopReal;
+
+	public Fader faderP1FourPlayerReal;
+
+	public Fader faderP2FourPlayerReal;
+
+	public Fader faderP3FourPlayerReal;
+
+	public Fader faderP4FourPlayerReal;
+
 	public GameObject curtains;
 
 	public GameObject characterSelect;
@@ -479,9 +509,66 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 		{
 			this.fader = base.transform.Find("Fader").gameObject;
 			this.fader.GetComponent<CanvasGroup>().alpha = 1f;
+			this.faderReal = this.fader.GetComponent<Fader>();
 			this.fader2 = base.transform.Find("Fader2").gameObject;
 			this.fader2.GetComponent<CanvasGroup>().alpha = 0f;
 			this.fader2.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+			if (this.gc.streamingWorld)
+			{
+				this.faderP1 = GameObject.Find("Dividers").transform.Find("FaderP1").gameObject;
+				this.faderP1.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP1Real = this.faderP1.GetComponent<Fader>();
+				this.faderP1.SetActive(true);
+				this.faderP1Real.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+				this.faderP1Coop = GameObject.Find("Dividers").transform.Find("FaderP1Coop").gameObject;
+				this.faderP1Coop.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP1CoopReal = this.faderP1Coop.GetComponent<Fader>();
+				if (this.gc.coopMode)
+				{
+					this.faderP1Coop.SetActive(true);
+				}
+				this.faderP1CoopReal.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+				this.faderP2Coop = GameObject.Find("Dividers").transform.Find("FaderP2Coop").gameObject;
+				this.faderP2Coop.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP2CoopReal = this.faderP2Coop.GetComponent<Fader>();
+				if (this.gc.coopMode)
+				{
+					this.faderP2Coop.SetActive(true);
+				}
+				this.faderP2CoopReal.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+				this.faderP1FourPlayer = GameObject.Find("Dividers").transform.Find("FaderP1FourPlayer").gameObject;
+				this.faderP1FourPlayer.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP1FourPlayerReal = this.faderP1FourPlayer.GetComponent<Fader>();
+				if (this.gc.fourPlayerMode)
+				{
+					this.faderP1FourPlayer.SetActive(true);
+				}
+				this.faderP1FourPlayerReal.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+				this.faderP2FourPlayer = GameObject.Find("Dividers").transform.Find("FaderP2FourPlayer").gameObject;
+				this.faderP2FourPlayer.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP2FourPlayerReal = this.faderP2FourPlayer.GetComponent<Fader>();
+				if (this.gc.fourPlayerMode)
+				{
+					this.faderP2FourPlayer.SetActive(true);
+				}
+				this.faderP2FourPlayerReal.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+				this.faderP3FourPlayer = GameObject.Find("Dividers").transform.Find("FaderP3FourPlayer").gameObject;
+				this.faderP3FourPlayer.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP3FourPlayerReal = this.faderP3FourPlayer.GetComponent<Fader>();
+				if (this.gc.fourPlayerMode)
+				{
+					this.faderP3FourPlayer.SetActive(true);
+				}
+				this.faderP3FourPlayerReal.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+				this.faderP4FourPlayer = GameObject.Find("Dividers").transform.Find("FaderP4FourPlayer").gameObject;
+				this.faderP4FourPlayer.GetComponent<CanvasGroup>().alpha = 0f;
+				this.faderP4FourPlayerReal = this.faderP4FourPlayer.GetComponent<Fader>();
+				if (this.gc.fourPlayerMode)
+				{
+					this.faderP4FourPlayer.SetActive(true);
+				}
+				this.faderP4FourPlayerReal.GetComponent<Animator>().Play("FadedIn", -1, 0f);
+			}
 			this.curtains = base.transform.Find("Curtains").gameObject;
 			this.curtains.GetComponent<CanvasGroup>().alpha = 1f;
 			if (this.gc.demoMode)

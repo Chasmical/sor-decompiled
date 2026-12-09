@@ -1401,7 +1401,7 @@ public class ObjectSprite : MonoBehaviour
 				{
 					num2 = 0.8f;
 				}
-				if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0)
+				if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0 && !this.agent.hasEmployer)
 				{
 					num2 = 0f;
 				}
@@ -1464,7 +1464,7 @@ public class ObjectSprite : MonoBehaviour
 			{
 				num3 = 0.3f;
 			}
-			if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0)
+			if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0 && !this.agent.hasEmployer)
 			{
 				num3 = 0f;
 			}

@@ -315,10 +315,13 @@ public class LockdownWall : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallMaterial = wallMaterialType.None;
-		this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
-		this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
-		base.DestroyMe(damagerObject);
+		if (!this.destroying)
+		{
+			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			tileData.wallMaterial = wallMaterialType.None;
+			this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
+			this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
+			base.DestroyMe(damagerObject);
+		}
 	}
 }

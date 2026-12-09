@@ -708,6 +708,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleExplosionPowerSapPrefab.CreatePool(5);
 		this.particleExplosionStompPrefab.CreatePool(5);
 		this.particleExplosionMindControlPrefab.CreatePool(10);
+		this.particleFireBarrelPrefab.CreatePool(15);
 		this.particleFirePrefab.CreatePool(30);
 		this.particleFireExtinguisherPrefab.CreatePool(20);
 		this.particleFlamethrowerPrefab.CreatePool(30);
@@ -776,50 +777,60 @@ public class SpawnerMain : MonoBehaviour
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor)
 	{
-		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, "", null, playerColor, null, false, null, -1);
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, "", null, playerColor, null, false, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, int playerColor, bool superSpecial)
 	{
-		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, "", null, playerColor, null, superSpecial, null, -1);
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, "", null, playerColor, null, superSpecial, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, "", null, 0, null, false, null, -1);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, "", null, 0, null, false, null, -1, 0);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, int streamingChunkObjectID)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, "", null, 0, null, false, null, -1, streamingChunkObjectID);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, string spawnType, Agent cameFromAgent)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0, null, false, null, -1);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, spawnType, cameFromAgent, 0, null, false, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, ObjectReal assignedObjectReal)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, "", null, 0, null, false, null, -1);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, assignedObjectReal, false, "", null, 0, null, false, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, Fire assignedFire)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, "", null, 0, assignedFire, false, null, -1);
+		return this.SpawnAgent(agentPos, agentSource, agentType, 0, null, false, "", null, 0, assignedFire, false, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, "", null, 0, null, false, null, -1);
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, null, false, "", null, 0, null, false, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire, bool superSpecial)
 	{
-		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, assignedObjectReal, multPlayer, spawnType, cameFromAgent, playerColor, assignedFire, superSpecial, null, -1);
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, assignedObjectReal, multPlayer, spawnType, cameFromAgent, playerColor, assignedFire, superSpecial, null, -1, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, string agentType, WorldDataAgent worldDataAgents, int worldDataElementPosition)
 	{
-		return this.SpawnAgent(agentPos, null, agentType, 0, null, true, "", null, 0, null, false, worldDataAgents, worldDataElementPosition);
+		return this.SpawnAgent(agentPos, null, agentType, 0, null, false, "", null, 0, null, false, worldDataAgents, worldDataElementPosition, 0);
 	}
 
 	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire, bool superSpecial, WorldDataAgent worldDataAgents, int worldDataElementPosition)
+	{
+		return this.SpawnAgent(agentPos, agentSource, agentType, fromPreviousLevel, assignedObjectReal, multPlayer, spawnType, cameFromAgent, playerColor, assignedFire, superSpecial, worldDataAgents, worldDataElementPosition, 0);
+	}
+
+	public Agent SpawnAgent(Vector3 agentPos, PlayfieldObject agentSource, string agentType, int fromPreviousLevel, ObjectReal assignedObjectReal, bool multPlayer, string spawnType, Agent cameFromAgent, int playerColor, Fire assignedFire, bool superSpecial, WorldDataAgent worldDataAgents, int worldDataElementPosition, int streamingChunkObjectID)
 	{
 		if (!this.gc.serverPlayer && this.gc.levelType != "HomeBase" && !this.gc.loadLevel.spawningAgentPool)
 		{
@@ -892,35 +903,56 @@ public class SpawnerMain : MonoBehaviour
 		component2.questEnderQuest = null;
 		component2.killForQuest = null;
 		component2.rescueForQuest = null;
+		component2.hasQuestGiverQuest = false;
+		component2.hasQuestEnderQuest = false;
 		if (this.gc.streamingWorld && !flag)
 		{
 			if (worldDataAgents != null)
 			{
 				component2.LoadWorldData(worldDataAgents, worldDataElementPosition);
-			}
-			else
-			{
-				int num = -99;
-				WorldDataAgent worldDataAgent = null;
-				int num2 = (int)((agentPos.x + 0.32f) / 0.64f);
-				int num3 = (int)((agentPos.y + 0.32f) / 0.64f);
-				this.gc.tileInfo.GetTileArray(num2, num3);
-				StreamingTileArray curStreamingTileArray = this.gc.tileInfo.curStreamingTileArray;
+				int num = (int)((agentPos.x + 0.32f) / 0.64f);
+				int num2 = (int)((agentPos.y + 0.32f) / 0.64f);
+				this.gc.tileInfo.GetTileArray(num, num2);
 				TileData tileData = this.gc.tileInfo.GetTileData32(agentPos);
 				Vector2 vector2 = new Vector2((float)tileData.posX, (float)tileData.posY);
 				component2.originalSpawnerPos = vector2;
+			}
+			else
+			{
+				int num3 = -99;
+				WorldDataAgent worldDataAgent = null;
+				int num4 = (int)((agentPos.x + 0.32f) / 0.64f);
+				int num5 = (int)((agentPos.y + 0.32f) / 0.64f);
+				this.gc.tileInfo.GetTileArray(num4, num5);
+				StreamingTileArray curStreamingTileArray = this.gc.tileInfo.curStreamingTileArray;
+				TileData tileData2 = this.gc.tileInfo.GetTileData32(agentPos);
+				Vector2 vector3 = new Vector2((float)tileData2.posX, (float)tileData2.posY);
+				component2.originalSpawnerPos = vector3;
 				Vector2 zero = Vector2.zero;
 				bool flag2 = false;
 				Chunk chunk = null;
-				for (int i = 0; i < this.gc.streamingWorldController.chunksLoaded.Count; i++)
+				int i = 0;
+				while (i < this.gc.streamingWorldController.chunksLoaded.Count)
 				{
 					Chunk chunk2 = this.gc.streamingWorldController.chunksLoaded[i];
-					if (chunk2.chunkID == tileData.chunkID)
+					if (chunk2.chunkID == tileData2.chunkID)
 					{
 						flag2 = true;
 						Vector2 worldChunkPos = chunk2.worldChunkPos;
 						chunk = chunk2;
+						component2.startingChunkWander = chunk2.chunkID;
+						component2.startingChunkWanderReal = chunk2;
+						if (streamingChunkObjectID != 0)
+						{
+							component2.streamingChunkObjectID = streamingChunkObjectID;
+							break;
+						}
+						component2.streamingChunkObjectID = this.gc.streamingWorldController.GetStreamingChunkObjectIDScattered();
 						break;
+					}
+					else
+					{
+						i++;
 					}
 				}
 				if (curStreamingTileArray != null)
@@ -928,12 +960,12 @@ public class SpawnerMain : MonoBehaviour
 					worldDataAgent = this.gc.saveLoadStreaming.GetChunkWorldDataAgent((int)curStreamingTileArray.worldChunkPos.x, (int)curStreamingTileArray.worldChunkPos.y);
 					if (worldDataAgent != null && flag2)
 					{
-						num = this.gc.saveLoadStreaming.GetObjectElementInWorldDataAgent(worldDataAgent, agentPos.x - chunk.transform.position.x, agentPos.y - chunk.transform.position.y);
+						num3 = this.gc.saveLoadStreaming.GetObjectElementInWorldDataAgent(worldDataAgent, agentPos.x - chunk.transform.position.x, agentPos.y - chunk.transform.position.y);
 					}
 				}
-				if (num != -99)
+				if (num3 != -99)
 				{
-					component2.LoadWorldData(worldDataAgent, num);
+					component2.LoadWorldData(worldDataAgent, num3);
 				}
 				this.gc.tileInfo.curStreamingTileArray = null;
 			}
@@ -974,20 +1006,20 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (!multPlayer)
 		{
-			float num4 = this.gc.loadLevel.totalAISpeedOffset;
+			float num6 = this.gc.loadLevel.totalAISpeedOffset;
 			if (agentSource != null && agentSource.objectName == "Gravestone")
 			{
-				num4 = 0f;
+				num6 = 0f;
 			}
 			if (spawnType == "PoliceBox" || spawnType == "InstallMalware" || spawnType == "MayorTrigger")
 			{
-				num4 = 0f;
+				num6 = 0f;
 			}
 			if (!component2.brainUpdate.startedBrain)
 			{
 				if (this.gc.loadComplete)
 				{
-					base.StartCoroutine(component2.GetComponent<BrainUpdate>().StartBrain(num4));
+					base.StartCoroutine(component2.GetComponent<BrainUpdate>().StartBrain(num6));
 				}
 				else
 				{
@@ -1876,6 +1908,10 @@ public class SpawnerMain : MonoBehaviour
 		component.originalSpawnerPos = zero;
 		component.originalPosReal = objectPos;
 		component.prefabName = text;
+		if (this.gc.streamingWorld)
+		{
+			component.streamingChunkObjectID = this.gc.streamingWorldController.GetStreamingChunkObjectIDScattered();
+		}
 		if (worldDataObjects != null)
 		{
 			component.LoadWorldData(worldDataObjects, worldDataElementPosition);
@@ -3703,6 +3739,10 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
+		if (this.gc.streamingWorld)
+		{
+			item2.streamingChunkObjectID = this.gc.streamingWorldController.GetStreamingChunkObjectIDScattered();
+		}
 		this.SpawnItemSprite(item, component, item2);
 		item2.spriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
@@ -3814,6 +3854,10 @@ public class SpawnerMain : MonoBehaviour
 		if (this.gc.scaledDown)
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
+		}
+		if (this.gc.streamingWorld)
+		{
+			item2.streamingChunkObjectID = this.gc.streamingWorldController.GetStreamingChunkObjectIDScattered();
 		}
 		this.SpawnItemSprite(item, component, item2);
 		item2.spriteName = item2.invItem.spriteName;
@@ -3950,6 +3994,10 @@ public class SpawnerMain : MonoBehaviour
 	public Item SpawnWreckage(Vector3 itemPos, InvItem item, PlayfieldObject sourceObject, PlayfieldObject spillAwayObject, bool burntWall)
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, global::UnityEngine.Random.Range(-0.78f, -1.82f));
+		if (this.gc.streamingWorld)
+		{
+			vector = new Vector3(itemPos.x, itemPos.y, vector.z + (itemPos.y - 1.28f) * 100f / 100000f);
+		}
 		Item item2 = this.wreckagePrefab.Spawn(vector);
 		item2.DoEnable();
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
@@ -4002,6 +4050,125 @@ public class SpawnerMain : MonoBehaviour
 		return item2;
 	}
 
+	public void SpawnWreckagePileWall(Vector3 wreckagePos, string wallType, bool burnt)
+	{
+		string text = "";
+		if (wallType == "Normal")
+		{
+			text = "WallBrick";
+		}
+		else if (wallType == "Wood")
+		{
+			text = "WallWood";
+		}
+		else if (wallType == "Steel")
+		{
+			text = "WallSteel";
+		}
+		else if (wallType == "Border")
+		{
+			text = "WallBorder";
+		}
+		else if (wallType == "Cave")
+		{
+			text = "WallCave";
+		}
+		else if (wallType == "Glass")
+		{
+			text = "WallGlass";
+		}
+		else if (wallType == "Hedge")
+		{
+			text = "WallHedge";
+		}
+		else if (wallType == "Bars")
+		{
+			text = "";
+		}
+		else if (wallType == "BarbedWire")
+		{
+			text = "";
+		}
+		string text2 = "";
+		if (wallType == "WallCave" || wallType == "WallGlass" || wallType == "WallHedge")
+		{
+			text2 = "";
+		}
+		else if (this.gc.levelTheme == 0)
+		{
+			text2 = "";
+		}
+		else if (this.gc.levelTheme == 1)
+		{
+			text2 = "Industrial";
+		}
+		else if (this.gc.levelTheme == 2)
+		{
+			text2 = "Outdoor";
+		}
+		else if (this.gc.levelTheme == 3)
+		{
+			text2 = "Downtown";
+		}
+		else if (this.gc.levelTheme == 4)
+		{
+			text2 = "Uptown";
+		}
+		else if (this.gc.levelTheme == 5)
+		{
+			text2 = "Mayor";
+		}
+		int num = 3;
+		for (int i = 0; i < num; i++)
+		{
+			string text3 = string.Concat(new object[]
+			{
+				text,
+				text2,
+				"Wreckage",
+				i + 1
+			});
+			wreckagePos = new Vector3(wreckagePos.x + global::UnityEngine.Random.Range(-0.32f, 0.32f), wreckagePos.y + global::UnityEngine.Random.Range(-0.32f, 0.32f), 0f);
+			this.SpawnWreckage2(wreckagePos, text3, burnt);
+		}
+	}
+
+	public void SpawnWreckagePileObject(Vector3 wreckagePos, string objectType, bool burnt)
+	{
+		int num = 5;
+		for (int i = 0; i < num; i++)
+		{
+			string text = objectType + "Wreckage" + (i + 1);
+			wreckagePos = new Vector3(wreckagePos.x + global::UnityEngine.Random.Range(-0.32f, 0.32f), wreckagePos.y + global::UnityEngine.Random.Range(-0.32f, 0.32f), 0f);
+			this.SpawnWreckage2(wreckagePos, text, burnt);
+		}
+	}
+
+	public void SpawnWreckagePileGibs(Vector3 wreckagePos, bool ice)
+	{
+		int num = 5;
+		for (int i = 0; i < num; i++)
+		{
+			string text = "Giblet" + (i + 1);
+			wreckagePos = new Vector3(wreckagePos.x + global::UnityEngine.Random.Range(-0.32f, 0.32f), wreckagePos.y + global::UnityEngine.Random.Range(-0.32f, 0.32f), 0f);
+			this.SpawnWreckage2(wreckagePos, text, false);
+			this.SpawnFloorDecal(wreckagePos, "BloodExplosion");
+		}
+	}
+
+	public void SpawnWreckage2(Vector3 wreckagePos, string wreckageType, bool burnt)
+	{
+		GameObject gameObject = this.wreckage2Prefab.Spawn(wreckagePos, this.tr.rotation);
+		tk2dSprite component = gameObject.GetComponent<tk2dSprite>();
+		component.SetSprite(component.GetSpriteIdByName(wreckageType));
+		gameObject.transform.parent = this.gc.wreckageNest.transform;
+		this.gc.wreckageList2.Add(gameObject);
+		if (burnt)
+		{
+			component.color = this.gc.burntColor;
+		}
+	}
+
 	public Item SpawnItemWeapon(Vector3 itemPos, InvItem item, ObjectReal objectItem, Agent owner)
 	{
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, 0f);
@@ -4038,6 +4205,10 @@ public class SpawnerMain : MonoBehaviour
 		{
 			item2.transform.localScale = new Vector3(0.66f, 0.66f, 1f);
 		}
+		if (this.gc.streamingWorld)
+		{
+			item2.streamingChunkObjectID = this.gc.streamingWorldController.GetStreamingChunkObjectIDScattered();
+		}
 		if (invItem.invItemName == "TossItem")
 		{
 			invItem.spriteName = objectItem.objectName;
@@ -4069,6 +4240,10 @@ public class SpawnerMain : MonoBehaviour
 	public void SpawnFloorDecal(Vector3 decalPos, string decalType)
 	{
 		Vector3 vector = new Vector3(decalPos.x, decalPos.y, 0f);
+		if (this.gc.streamingWorld)
+		{
+			vector = new Vector3(decalPos.x, decalPos.y, vector.z + (decalPos.y - 1.28f) * 100f / 100000f);
+		}
 		GameObject gameObject = this.floorDecalPrefab.Spawn(vector);
 		tk2dSprite component = gameObject.GetComponent<tk2dSprite>();
 		this.gc.floorDecalsList.Add(gameObject);
@@ -7457,6 +7632,13 @@ public class SpawnerMain : MonoBehaviour
 		yield return null;
 		if (objectReal != null && objectReal.lightReal == null && objectReal.gameObject.activeSelf)
 		{
+			if (this.gc.streamingWorld && !this.gc.serverPlayer)
+			{
+				while (!this.gc.streamingWorldController.StreamingLoaded(objectReal.startingChunk, objectReal.startingChunkReal))
+				{
+					yield return null;
+				}
+			}
 			if (this.gc.tileInfo.IsIndoors(objectReal.tr.position))
 			{
 				LightReal lightReal = this.SpawnLightReal(objectReal.transform.position, objectReal, 1);

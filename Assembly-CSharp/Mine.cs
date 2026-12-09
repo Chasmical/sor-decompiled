@@ -96,9 +96,12 @@ public class Mine : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		this.savedDamagerObject = damagerObject;
-		this.gc.audioHandler.Stop(this, "ArmedMine");
-		base.DestroyMe(damagerObject);
+		if (!this.destroying)
+		{
+			this.savedDamagerObject = damagerObject;
+			this.gc.audioHandler.Stop(this, "ArmedMine");
+			base.DestroyMe(damagerObject);
+		}
 	}
 
 	public override void DestroyMe3()

@@ -57,6 +57,10 @@ public class StreamingGen : MonoBehaviour
 
 	private bool placedConfiscationCenter;
 
+	public bool fillingMapChunks;
+
+	public bool filledMapChunksTest;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -65,18 +69,39 @@ public class StreamingGen : MonoBehaviour
 		this.halfTileSize = 0.32f;
 		this.chunkSize = 10.24f;
 		this.halfChunkSize = 5.12f;
-		this.worldChunks = new WorldChunk[10, 10];
-		for (int i = 0; i < 10; i++)
+	}
+
+	public void CreateRegion()
+	{
+		int[,] array = new int[100, 100];
+		for (int i = 0; i < 50; i++)
 		{
-			for (int j = 0; j < 10; j++)
+			int num = global::UnityEngine.Random.Range(1, 99);
+			int num2 = global::UnityEngine.Random.Range(1, 99);
+			if (array[num, num2] == 1 || array[num + 1, num2] == 1 || array[num - 1, num2] == 1 || array[num, num2 + 1] == 1 || array[num, num2 - 1] == 1 || array[num + 1, num2 + 1] == 1 || array[num - 1, num2 - 1] == 1 || array[num + 1, num2 - 1] == 1 || array[num - 1, num2 + 1] == 1)
 			{
-				this.worldChunks[i, j] = new WorldChunk();
+				i--;
+			}
+			else
+			{
+				array[num, num2] = 1;
 			}
 		}
 	}
 
-	public void CreateInitialMap()
+	public void CreateTestTeleportMap()
 	{
+		this.filledMapChunksTest = true;
+		this.CreateInitialMap("Building");
+		this.FillMapChunks("Building");
+	}
+
+	public void CreateInitialMap(string mapType)
+	{
+		if (mapType == "Building")
+		{
+			global::UnityEngine.Random.InitState(1234);
+		}
 		this.allChunksFilled = false;
 		this.levelSize = 0;
 		this.levelNorth = 5;
@@ -284,22 +309,31 @@ public class StreamingGen : MonoBehaviour
 		return flag;
 	}
 
-	public void FillMapChunks()
+	public void FillMapChunks(string fillType)
 	{
-		for (int i = 0; i < this.levelSizeAxis; i++)
+		this.fillingMapChunks = true;
+		this.worldChunks = new WorldChunk[10, 10];
+		for (int i = 0; i < 10; i++)
 		{
-			for (int j = 0; j < this.levelSizeAxis; j++)
+			for (int j = 0; j < 10; j++)
 			{
-				if (this.mapChunkArray[i, j].chunkID == 0)
+				this.worldChunks[i, j] = new WorldChunk();
+			}
+		}
+		for (int k = 0; k < this.levelSizeAxis; k++)
+		{
+			for (int l = 0; l < this.levelSizeAxis; l++)
+			{
+				if (this.mapChunkArray[k, l].chunkID == 0)
 				{
-					this.mapChunkArray[i, j].filled = true;
+					this.mapChunkArray[k, l].filled = true;
 				}
 			}
 		}
-		base.StartCoroutine(this.FillMapChunks2());
+		base.StartCoroutine(this.FillMapChunks2(fillType));
 	}
 
-	private IEnumerator FillMapChunks2()
+	private IEnumerator FillMapChunks2(string fillType)
 	{
 		while (this.gc.loadLevel.GetChunkListStreaming() == null)
 		{
@@ -1485,10 +1519,18 @@ public class StreamingGen : MonoBehaviour
 			{
 				if (array[num14, num15].chunkName != "" && array[num14, num15].chunkName != null)
 				{
-					this.gc.streamingWorldController.worldChunks[num14 + 3, num15 + 3] = array[num14, num15];
+					if (fillType == "Main")
+					{
+						this.gc.streamingWorldController.worldChunks[num14 + 3, num15 + 3] = array[num14, num15];
+					}
+					else if (fillType == "Building")
+					{
+						this.gc.streamingWorldController.worldChunks[num14 + 99, num15 + 99] = array[num14, num15];
+					}
 				}
 			}
 		}
+		this.fillingMapChunks = false;
 		yield break;
 	}
 

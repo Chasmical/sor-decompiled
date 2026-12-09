@@ -306,6 +306,7 @@ public class TileInfo : MonoBehaviour
 		myTileData.wallSize = Vector2.zero;
 		myTileData.wallOffset = Vector2.zero;
 		myTileData.wallCollider = null;
+		myTileData.wallColliderUnreachable = null;
 	}
 
 	public void SetupWallTiles(bool singleChunk, StreamingTileArray tempLastStreamingTileArray)
@@ -3277,6 +3278,7 @@ public class TileInfo : MonoBehaviour
 						}
 					}
 					this.gc.poolsScene.ResetWall(tileData6.wallCollider.gameObject, tileData6);
+					tileData6.wallColliderUnreachable = tileData6.wallCollider;
 					tileData6.wallCollider = null;
 				}
 			}
@@ -3308,6 +3310,11 @@ public class TileInfo : MonoBehaviour
 						{
 							try
 							{
+								if (this.gc.streamingWorld && tileData7.wallColliderUnreachable != null)
+								{
+									tileData7.wallColliderUnreachable.gameObject.SetActive(true);
+									tileData7.wallColliderUnreachable = null;
+								}
 								if (tileData7.wallSize != tileData7.wallCollider.size)
 								{
 									this.gc.poolsScene.ChangeWallSize(tileData7.wallCollider, wallSize3, wallOffset3);
@@ -5868,11 +5875,86 @@ public class TileInfo : MonoBehaviour
 		{
 			flag = false;
 		}
-		else if (this.IsOverlapping(myPos, "PossibleToWalk") && !tileData.notRealObject)
+		else if (!tileData.notRealObject)
 		{
-			flag = false;
+			GameObject gameObject = this.IsOverlapping(myPos, "PossibleToWalk");
+			if (gameObject != null)
+			{
+				ObjectSprite component = gameObject.GetComponent<ObjectSprite>();
+				if (component != null)
+				{
+					if (component.objectReal != null)
+					{
+						if (!component.objectReal.OnFloorCanCommandWalk)
+						{
+							flag = false;
+						}
+					}
+					else
+					{
+						flag = false;
+					}
+				}
+				else
+				{
+					flag = false;
+				}
+			}
 		}
 		return flag;
+	}
+
+	public Vector2 StreamingBoundariesTest(float xSearchLeft, float xSearchRight, float xSearchDown, float xSearchUp)
+	{
+		Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(xSearchLeft, xSearchRight) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(xSearchDown, xSearchUp) / 0.64f)) * 0.64f);
+		for (int i = 0; i < this.gc.streamingWorldController.chunksLoaded.Count; i++)
+		{
+			Chunk chunk = this.gc.streamingWorldController.chunksLoaded[i];
+			if (chunk.streamingLoaded2)
+			{
+				Vector2 vector2 = new Vector2(chunk.transform.position.x - 0.64f, chunk.transform.position.y - 0.64f);
+				float num;
+				float num2;
+				float num3;
+				float num4;
+				if (chunk.shape == 5)
+				{
+					if (chunk.chunkRotate == 0)
+					{
+						num = vector2.x - this.gc.loadLevel.halfChunkSize;
+						num2 = vector2.x + this.gc.loadLevel.halfChunkSize;
+						num3 = vector2.y - this.gc.loadLevel.chunkSize;
+						num4 = vector2.y + this.gc.loadLevel.chunkSize;
+					}
+					else
+					{
+						num = vector2.x - this.gc.loadLevel.chunkSize;
+						num2 = vector2.x + this.gc.loadLevel.chunkSize;
+						num3 = vector2.y - this.gc.loadLevel.halfChunkSize;
+						num4 = vector2.y + this.gc.loadLevel.halfChunkSize;
+					}
+				}
+				else if (chunk.shape == 6)
+				{
+					num = vector2.x - this.gc.loadLevel.chunkSize;
+					num2 = vector2.x + this.gc.loadLevel.chunkSize;
+					num3 = vector2.y - this.gc.loadLevel.chunkSize;
+					num4 = vector2.y + this.gc.loadLevel.chunkSize;
+				}
+				else
+				{
+					num = vector2.x - this.gc.loadLevel.halfChunkSize;
+					num2 = vector2.x + this.gc.loadLevel.halfChunkSize;
+					num3 = vector2.y - this.gc.loadLevel.halfChunkSize;
+					num4 = vector2.y + this.gc.loadLevel.halfChunkSize;
+				}
+				if (vector.x > num && vector.x < num2 && vector.y > num3 && vector.y < num4)
+				{
+					return vector;
+				}
+			}
+		}
+		return Vector2.zero;
 	}
 
 	public Vector2 GetFleeLocation(Agent fleeingAgent, Vector3 dangerPosition, bool fleeAnywhere)
@@ -5882,8 +5964,53 @@ public class TileInfo : MonoBehaviour
 		float num2 = 0f;
 		if (fleeAnywhere)
 		{
-			num = (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
-			num2 = (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+			if (this.gc.streamingWorld)
+			{
+				float num3 = 60f;
+				float num4 = fleeingAgent.startingPosition.x - num3;
+				float num5 = fleeingAgent.startingPosition.x + num3;
+				float num6 = fleeingAgent.startingPosition.y - num3;
+				float num7 = fleeingAgent.startingPosition.y + num3;
+				Vector2 vector = this.StreamingBoundariesTest(num4, num5, num6, num7);
+				num = vector.x;
+				num2 = vector.y;
+			}
+			else
+			{
+				num = (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+				num2 = (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f;
+			}
+		}
+		else if (this.gc.streamingWorld)
+		{
+			float num8 = 60f;
+			float num9 = 0f;
+			float num10 = 0f;
+			float num11 = 0f;
+			float num12 = 0f;
+			if (dangerPosition.x >= fleeingAgent.curPosition.x)
+			{
+				num9 = fleeingAgent.curPosition.x - num8;
+				num10 = fleeingAgent.curPosition.x;
+			}
+			if (dangerPosition.x < fleeingAgent.curPosition.x)
+			{
+				num9 = fleeingAgent.curPosition.x;
+				num10 = fleeingAgent.curPosition.x + num8;
+			}
+			if (dangerPosition.y >= fleeingAgent.curPosition.y)
+			{
+				num11 = fleeingAgent.curPosition.y - num8;
+				num12 = fleeingAgent.curPosition.y;
+			}
+			if (dangerPosition.y < fleeingAgent.curPosition.y)
+			{
+				num11 = fleeingAgent.curPosition.y;
+				num12 = fleeingAgent.curPosition.y + num8;
+			}
+			Vector2 vector2 = this.StreamingBoundariesTest(num9, num10, num11, num12);
+			num = vector2.x;
+			num2 = vector2.y;
 		}
 		else
 		{
@@ -5934,152 +6061,106 @@ public class TileInfo : MonoBehaviour
 		}
 		for (int i = 0; i < 50; i++)
 		{
-			float num6 = 1.28f;
-			float num7 = this.gc.loadLevel.levelSizePixels - 1.28f;
-			float num8 = 1.28f;
-			float num9 = this.gc.loadLevel.levelSizePixels - 1.28f;
-			if (this.gc.levelType == "HomeBase")
-			{
-				num6 = 42f;
-				num7 = 69f;
-				num8 = 39.5f;
-				num9 = 67f;
-			}
-			Vector2 zero = Vector2.zero;
+			Vector2 vector = Vector2.zero;
 			bool flag = false;
 			if (this.gc.streamingWorld)
 			{
-				bool flag2 = false;
-				zero = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
-				for (int j = 0; j < this.gc.streamingWorldController.chunksLoaded.Count; j++)
-				{
-					Chunk chunk = this.gc.streamingWorldController.chunksLoaded[j];
-					if (chunk.streamingLoaded2)
-					{
-						Vector2 vector = new Vector2(chunk.transform.position.x - 0.64f, chunk.transform.position.y - 0.64f);
-						float num10;
-						float num11;
-						float num12;
-						float num13;
-						if (chunk.shape == 5)
-						{
-							if (chunk.chunkRotate == 0)
-							{
-								num10 = vector.x - this.gc.loadLevel.halfChunkSize;
-								num11 = vector.x + this.gc.loadLevel.halfChunkSize;
-								num12 = vector.y - this.gc.loadLevel.chunkSize;
-								num13 = vector.y + this.gc.loadLevel.chunkSize;
-							}
-							else
-							{
-								num10 = vector.x - this.gc.loadLevel.chunkSize;
-								num11 = vector.x + this.gc.loadLevel.chunkSize;
-								num12 = vector.y - this.gc.loadLevel.halfChunkSize;
-								num13 = vector.y + this.gc.loadLevel.halfChunkSize;
-							}
-						}
-						else if (chunk.shape == 6)
-						{
-							num10 = vector.x - this.gc.loadLevel.chunkSize;
-							num11 = vector.x + this.gc.loadLevel.chunkSize;
-							num12 = vector.y - this.gc.loadLevel.chunkSize;
-							num13 = vector.y + this.gc.loadLevel.chunkSize;
-						}
-						else
-						{
-							num10 = vector.x - this.gc.loadLevel.halfChunkSize;
-							num11 = vector.x + this.gc.loadLevel.halfChunkSize;
-							num12 = vector.y - this.gc.loadLevel.halfChunkSize;
-							num13 = vector.y + this.gc.loadLevel.halfChunkSize;
-						}
-						if (zero.x > num10 && zero.x < num11 && zero.y > num12 && zero.y < num13)
-						{
-							flag2 = true;
-							break;
-						}
-					}
-				}
-				if (!flag2)
+				vector = this.StreamingBoundariesTest(num, num2, num3, num4);
+				if (vector != Vector2.zero)
 				{
 					flag = true;
 				}
 			}
 			else
 			{
-				zero = new Vector2((float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num8, num9) / 0.64f)) * 0.64f);
+				float num6 = 1.28f;
+				float num7 = this.gc.loadLevel.levelSizePixels - 1.28f;
+				float num8 = 1.28f;
+				float num9 = this.gc.loadLevel.levelSizePixels - 1.28f;
+				if (this.gc.levelType == "HomeBase")
+				{
+					num6 = 42f;
+					num7 = 69f;
+					num8 = 39.5f;
+					num9 = 67f;
+				}
+				vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num8, num9) / 0.64f)) * 0.64f);
 			}
-			TileData tileData = this.GetTileData(zero);
-			if (tileData.hole)
+			TileData tileData = this.GetTileData(vector);
+			if (!flag)
 			{
-				flag = true;
-			}
-			else if (tileData.water)
-			{
-				flag = true;
-			}
-			else if (tileData.spillOil)
-			{
-				flag = true;
-			}
-			else if (tileData.conveyorBelt)
-			{
-				flag = true;
-			}
-			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
-			{
-				flag = true;
-			}
-			else if (tileData.solidObject)
-			{
-				flag = true;
-			}
-			else if (tileData.owner == 88 && searcher.ownerID == 0)
-			{
-				flag = true;
-			}
-			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
-			{
-				flag = true;
-			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
-			{
-				flag = true;
-			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
-			{
-				flag = true;
-			}
-			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
-			{
-				flag = true;
-			}
-			else if (this.DifferentLockdownZones(tileData, searcher.curTileData) && !canDoDifferentLockdownZones)
-			{
-				flag = true;
-			}
-			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
-			{
-				flag = true;
-			}
-			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
-			{
-				flag = true;
-			}
-			else if (this.WallExist(tileData))
-			{
-				flag = true;
-			}
-			else if (this.IsOverlapping(zero, "Anything", 0.32f))
-			{
-				flag = true;
-			}
-			else if (this.IsOverlapping(zero, "Danger2"))
-			{
-				flag = true;
+				if (tileData.hole)
+				{
+					flag = true;
+				}
+				else if (tileData.water)
+				{
+					flag = true;
+				}
+				else if (tileData.spillOil)
+				{
+					flag = true;
+				}
+				else if (tileData.conveyorBelt)
+				{
+					flag = true;
+				}
+				else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
+				{
+					flag = true;
+				}
+				else if (tileData.solidObject)
+				{
+					flag = true;
+				}
+				else if (tileData.owner == 88 && searcher.ownerID == 0)
+				{
+					flag = true;
+				}
+				else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+				{
+					flag = true;
+				}
+				else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+				{
+					flag = true;
+				}
+				else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+				{
+					flag = true;
+				}
+				else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
+				{
+					flag = true;
+				}
+				else if (this.DifferentLockdownZones(tileData, searcher.curTileData) && !canDoDifferentLockdownZones)
+				{
+					flag = true;
+				}
+				else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+				{
+					flag = true;
+				}
+				else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+				{
+					flag = true;
+				}
+				else if (this.WallExist(tileData))
+				{
+					flag = true;
+				}
+				else if (this.IsOverlapping(vector, "Anything", 0.32f))
+				{
+					flag = true;
+				}
+				else if (this.IsOverlapping(vector, "Danger2"))
+				{
+					flag = true;
+				}
 			}
 			if (!flag)
 			{
-				return zero;
+				return vector;
 			}
 		}
 		return searcher.tr.position;
@@ -6162,32 +6243,32 @@ public class TileInfo : MonoBehaviour
 	{
 		chunkPos = new Vector2(chunkPos.x - 0.64f, chunkPos.y - 0.64f);
 		float num = awayFromObjectsRadius / 2f;
-		for (int i = 0; i < 50; i++)
+		float num2 = this.gc.loadLevel.halfChunkSize - num;
+		float num3 = this.gc.loadLevel.halfChunkSize - num;
+		if (chunkShape == 5)
 		{
-			float num2 = this.gc.loadLevel.halfChunkSize - num;
-			float num3 = this.gc.loadLevel.halfChunkSize - num;
-			if (chunkShape == 5)
+			if (chunkRotate == 0)
 			{
-				if (chunkRotate == 0)
-				{
-					num2 = this.gc.loadLevel.halfChunkSize - num;
-					num3 = this.gc.loadLevel.chunkSize - num;
-				}
-				else if (chunkRotate == 1)
-				{
-					num2 = this.gc.loadLevel.chunkSize - num;
-					num3 = this.gc.loadLevel.halfChunkSize - num;
-				}
-			}
-			else if (chunkShape == 6)
-			{
-				num2 = this.gc.loadLevel.chunkSize - num;
+				num2 = this.gc.loadLevel.halfChunkSize - num;
 				num3 = this.gc.loadLevel.chunkSize - num;
 			}
-			float num4 = chunkPos.x - num2;
-			float num5 = chunkPos.x + num2;
-			float num6 = chunkPos.y - num3;
-			float num7 = chunkPos.y + num3;
+			else if (chunkRotate == 1)
+			{
+				num2 = this.gc.loadLevel.chunkSize - num;
+				num3 = this.gc.loadLevel.halfChunkSize - num;
+			}
+		}
+		else if (chunkShape == 6)
+		{
+			num2 = this.gc.loadLevel.chunkSize - num;
+			num3 = this.gc.loadLevel.chunkSize - num;
+		}
+		float num4 = chunkPos.x - num2;
+		float num5 = chunkPos.x + num2;
+		float num6 = chunkPos.y - num3;
+		float num7 = chunkPos.y + num3;
+		for (int i = 0; i < 50; i++)
+		{
 			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
@@ -6252,6 +6333,91 @@ public class TileInfo : MonoBehaviour
 			float num3 = 1.28f;
 			float num4 = this.gc.loadLevel.levelSizePixels - 1.28f;
 			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num, num2) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num3, num4) / 0.64f)) * 0.64f);
+			bool flag = false;
+			TileData tileData = this.GetTileData(vector);
+			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius)))
+			{
+				flag = true;
+			}
+			if (tileData.owner > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.prison > 0)
+			{
+				flag = true;
+			}
+			else if (tileData.hole)
+			{
+				flag = true;
+			}
+			else if (tileData.water)
+			{
+				flag = true;
+			}
+			else if (tileData.ice)
+			{
+				flag = true;
+			}
+			else if (tileData.conveyorBelt)
+			{
+				flag = true;
+			}
+			else if (tileData.dangerousToWalk)
+			{
+				flag = true;
+			}
+			else if (tileData.solidObject)
+			{
+				flag = true;
+			}
+			else if (this.IsOverlapping(vector, "Anything"))
+			{
+				flag = true;
+			}
+			else if (this.WallExist(tileData))
+			{
+				flag = true;
+			}
+			if (!flag && !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius).name.Contains("Border"))
+			{
+				return vector;
+			}
+		}
+		return Vector2.zero;
+	}
+
+	public Vector2 FindRandLocationNearWallWithinChunk(Vector2 chunkPos, int chunkShape, int chunkRotate, float awayFromObjectsRadius)
+	{
+		chunkPos = new Vector2(chunkPos.x - 0.64f, chunkPos.y - 0.64f);
+		float num = awayFromObjectsRadius / 2f;
+		float num2 = this.gc.loadLevel.halfChunkSize - num;
+		float num3 = this.gc.loadLevel.halfChunkSize - num;
+		if (chunkShape == 5)
+		{
+			if (chunkRotate == 0)
+			{
+				num2 = this.gc.loadLevel.halfChunkSize - num;
+				num3 = this.gc.loadLevel.chunkSize - num;
+			}
+			else if (chunkRotate == 1)
+			{
+				num2 = this.gc.loadLevel.chunkSize - num;
+				num3 = this.gc.loadLevel.halfChunkSize - num;
+			}
+		}
+		else if (chunkShape == 6)
+		{
+			num2 = this.gc.loadLevel.chunkSize - num;
+			num3 = this.gc.loadLevel.chunkSize - num;
+		}
+		float num4 = chunkPos.x - num2;
+		float num5 = chunkPos.x + num2;
+		float num6 = chunkPos.y - num3;
+		float num7 = chunkPos.y + num3;
+		for (int i = 0; i < 50; i++)
+		{
+			Vector2 vector = new Vector2((float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num6, num7) / 0.64f)) * 0.64f);
 			bool flag = false;
 			TileData tileData = this.GetTileData(vector);
 			if (awayFromObjectsRadius > 0f && (this.IsOverlapping(vector, "ObjectReal", awayFromObjectsRadius) || this.IsOverlapping(vector, "ObjectRealSprite", awayFromObjectsRadius) || this.IsOverlapping(vector, "ItemImage", awayFromObjectsRadius) || this.IsOverlapping(vector, "Hole", awayFromObjectsRadius) || this.IsOverlapping(vector, "Water", awayFromObjectsRadius) || this.IsOverlapping(vector, "ConveyorBelt", awayFromObjectsRadius) || !this.IsOverlapping(vector, "Wall", awayFromObjectsRadius)))
@@ -6595,9 +6761,9 @@ public class TileInfo : MonoBehaviour
 			{
 				num = 4;
 			}
-			float num2 = Mathf.Clamp(vector.x - 5.4f + (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num2 = Mathf.Clamp(vector.x - 5.4f - (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num3 = Mathf.Clamp(vector.x + 5.4f + (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
-			float num4 = Mathf.Clamp(vector.y - 5.4f + (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
+			float num4 = Mathf.Clamp(vector.y - 5.4f - (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			float num5 = Mathf.Clamp(vector.y + 5.4f + (float)num, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
 			Vector2 vector2 = new Vector2((float)((int)(global::UnityEngine.Random.Range(num2, num3) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(num4, num5) / 0.64f)) * 0.64f);
 			bool flag5 = false;
@@ -6810,9 +6976,22 @@ public class TileInfo : MonoBehaviour
 				num = 30f;
 			}
 		}
+		float num2 = 0f;
+		float num3 = 0f;
+		float num4 = 0f;
+		float num5 = 0f;
+		if (this.gc.streamingWorld)
+		{
+			float num6 = 60f;
+			num2 = searcher.startingPosition.x - num6;
+			num3 = searcher.startingPosition.x + num6;
+			num4 = searcher.startingPosition.y - num6;
+			num5 = searcher.startingPosition.y + num6;
+		}
 		for (int i = 0; i < 50; i++)
 		{
 			Vector2 vector3 = Vector2.zero;
+			bool flag2 = false;
 			if (flag)
 			{
 				if (!runFar)
@@ -6826,80 +7005,105 @@ public class TileInfo : MonoBehaviour
 						vector3 = this.GetFleeLocation(searcher, vector2, true);
 					}
 				}
+				else if (this.gc.streamingWorld)
+				{
+					vector3 = this.StreamingBoundariesTest(num2, num3, num4, num5);
+					if (vector3 != Vector2.zero)
+					{
+						flag2 = true;
+					}
+				}
 				else
 				{
 					vector3 = new Vector2((float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
+				}
+			}
+			else if (this.gc.streamingWorld)
+			{
+				if (this.gc.streamingWorld)
+				{
+					vector3 = this.StreamingBoundariesTest(num2, num3, num4, num5);
+					if (vector3 != Vector2.zero)
+					{
+						flag2 = true;
+					}
 				}
 			}
 			else
 			{
 				vector3 = new Vector2((float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f, (float)((int)(global::UnityEngine.Random.Range(0.64f, this.gc.loadLevel.levelSizePixels - 0.64f) / 0.64f)) * 0.64f);
 			}
-			bool flag2 = false;
+			if (this.gc.streamingWorld && vector3 == Vector2.zero)
+			{
+				flag2 = true;
+			}
 			TileData tileData = this.GetTileData(vector3);
-			if (tileData.hole)
+			if (!flag2)
 			{
-				flag2 = true;
-			}
-			else if (tileData.water)
-			{
-				flag2 = true;
-			}
-			else if (tileData.conveyorBelt)
-			{
-				flag2 = true;
-			}
-			else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
-			{
-				flag2 = true;
-			}
-			else if (tileData.solidObject)
-			{
-				flag2 = true;
-			}
-			else if (tileData.owner == 88 && searcher.ownerID == 0)
-			{
-				flag2 = true;
-			}
-			else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
-			{
-				flag2 = true;
-			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
-			{
-				flag2 = true;
-			}
-			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
-			{
-				flag2 = true;
-			}
-			else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
-			{
-				flag2 = true;
-			}
-			else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
-			{
-				flag2 = true;
-			}
-			else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
-			{
-				flag2 = true;
-			}
-			else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
-			{
-				flag2 = true;
-			}
-			else if (this.WallExist(tileData))
-			{
-				flag2 = true;
-			}
-			else if (this.IsOverlapping(vector3, "Anything"))
-			{
-				flag2 = true;
-			}
-			else if (runFar && Vector2.Distance(searcher.curPosition, vector3) < 30f)
-			{
-				flag2 = true;
+				if (tileData.hole)
+				{
+					flag2 = true;
+				}
+				else if (tileData.water)
+				{
+					flag2 = true;
+				}
+				else if (tileData.conveyorBelt)
+				{
+					flag2 = true;
+				}
+				else if (tileData.dangerousToWalk && (!tileData.spillOoze || !searcher.preventStatusEffects))
+				{
+					flag2 = true;
+				}
+				else if (tileData.solidObject)
+				{
+					flag2 = true;
+				}
+				else if (tileData.owner == 88 && searcher.ownerID == 0)
+				{
+					flag2 = true;
+				}
+				else if (tileData.owner == 88 && searcher.ownerID != 0 && tileData.chunkID != searcher.startingChunk)
+				{
+					flag2 = true;
+				}
+				else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID)
+				{
+					flag2 = true;
+				}
+				else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner == searcher.ownerID && tileData.chunkID != searcher.startingChunk)
+				{
+					flag2 = true;
+				}
+				else if (tileData.owner != 0 && tileData.owner != 88 && searcher.haunted)
+				{
+					flag2 = true;
+				}
+				else if (this.DifferentLockdownZones(tileData, searcher.curTileData))
+				{
+					flag2 = true;
+				}
+				else if (tileData.prison > 0 && tileData.prison != searcher.prisoner)
+				{
+					flag2 = true;
+				}
+				else if (tileData.prison > 0 && tileData.prison == searcher.prisoner && tileData.chunkID != searcher.startingChunk)
+				{
+					flag2 = true;
+				}
+				else if (this.WallExist(tileData))
+				{
+					flag2 = true;
+				}
+				else if (this.IsOverlapping(vector3, "Anything"))
+				{
+					flag2 = true;
+				}
+				else if (runFar && Vector2.Distance(searcher.curPosition, vector3) < 30f)
+				{
+					flag2 = true;
+				}
 			}
 			if (!flag2)
 			{

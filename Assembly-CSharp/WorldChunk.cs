@@ -16,5 +16,5 @@ public class WorldChunk
 
 	public int difficultyLevel;
 
-	public bool spawnedWanderers;
+	public bool spawnedOnce;
 }

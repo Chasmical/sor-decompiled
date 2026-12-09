@@ -204,25 +204,28 @@ public class BarbedWire : ObjectReal
 
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
-		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		tileData.wallMaterial = wallMaterialType.None;
-		this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
-		this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
-		base.DestroyMe(damagerObject);
-		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		if (!this.destroying)
 		{
-			ObjectReal objectReal = this.gc.objectRealList[i];
-			if (objectReal.objectName == "Door")
+			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+			tileData.wallMaterial = wallMaterialType.None;
+			this.gc.minimap.UpdateMiniMapTile(tileData.posX, tileData.posY);
+			this.gc.tileInfo.DestroyDoorsWindowsNearWalls(this.tr.position.x, this.tr.position.y, this.lastHitByAgent);
+			base.DestroyMe(damagerObject);
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
-				Door door = (Door)objectReal;
-				if (door.locked && door.prisonDoor == base.prisonObject && door.startingChunk == base.startingChunk)
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.objectName == "Door")
 				{
-					if (door.prisonObject > 0 && !door.prisonWallDown)
+					Door door = (Door)objectReal;
+					if (door.locked && door.prisonDoor == base.prisonObject && door.startingChunk == base.startingChunk)
 					{
-						Door.freerAgent = this.lastHitByAgent;
-						door.FreeFromPrison("Wall");
+						if (door.prisonObject > 0 && !door.prisonWallDown)
+						{
+							Door.freerAgent = this.lastHitByAgent;
+							door.FreeFromPrison("Wall");
+						}
+						door.prisonWallDown = true;
 					}
-					door.prisonWallDown = true;
 				}
 			}
 		}

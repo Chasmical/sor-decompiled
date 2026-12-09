@@ -84,7 +84,6 @@ public class Counter : ObjectReal
 			worldData.stringList[elementPosition] = "Counter";
 		}
 		worldData.stringList2[elementPosition] = this.spr.CurrentSprite.name;
-		Debug.LogError("SAVE: " + worldData.stringList[elementPosition] + " - " + worldData.stringList2[elementPosition]);
 	}
 
 	public override void LoadWorldData(WorldDataObject worldData, int elementPosition)

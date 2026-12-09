@@ -228,6 +228,8 @@ public class CharacterSelect : MonoBehaviour
 
 	private Color characterSelectStatsPanelEdges2OP;
 
+	public bool awoken;
+
 	private bool removingCustomCharacter;
 
 	public float pauseCountdown;
@@ -295,6 +297,18 @@ public class CharacterSelect : MonoBehaviour
 		this.canvas = base.GetComponent<Canvas>();
 		this.characterLoaded = new bool[16];
 		this.attemptedCharacterLoad = new bool[16];
+		this.awoken = true;
+	}
+
+	public void AddDLCCharactersSeparate()
+	{
+		Debug.Log("Add DLC Characters");
+		this.slotAgentTypes.Add("Bouncer");
+		this.slotAgentTypes.Add("Courier");
+		this.slotAgentTypes.Add("Alien");
+		this.slotAgentTypes.Add("Guard");
+		this.slotAgentTypes.Add("Demolitionist");
+		this.slotAgentTypes.Add("MechPilot");
 	}
 
 	private void Start()

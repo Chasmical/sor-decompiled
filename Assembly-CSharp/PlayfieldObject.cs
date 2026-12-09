@@ -22,6 +22,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public string scenarioChoice;
 
+	public int streamingChunkObjectID;
+
 	public NetworkInstanceId objectNetID;
 
 	public string objectName2;
@@ -113,6 +115,10 @@ public class PlayfieldObject : MonoBehaviour
 	public bool particleEffectAttached;
 
 	public bool dontDestroyOnLevelEnd;
+
+	public bool fakeStreaming;
+
+	public bool cameFromFakeStreaming;
 
 	public GameController gc;
 
@@ -1237,6 +1243,7 @@ public class PlayfieldObject : MonoBehaviour
 		this.hasStartingChunkReal = false;
 		this.chunkFunctionType = "";
 		this.scenarioChoice = "";
+		this.streamingChunkObjectID = 0;
 		if (this.objectMultPlayfield == null)
 		{
 			this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();
@@ -1305,6 +1312,8 @@ public class PlayfieldObject : MonoBehaviour
 		this.particleEffectGetsDeattached = false;
 		this.particleEffectAttached = false;
 		this.dontDestroyOnLevelEnd = false;
+		this.fakeStreaming = false;
+		this.cameFromFakeStreaming = false;
 		this.danger = null;
 		this.audioSource = null;
 		this.soundHelper = null;
@@ -3426,7 +3435,7 @@ public class PlayfieldObject : MonoBehaviour
 			}
 			if (this.gc.agentPools)
 			{
-				this.gc.poolsScene.RemoveAgent(agent3);
+				this.gc.poolsScene.RemoveAgent(agent3, true);
 				return;
 			}
 			global::UnityEngine.Object.Destroy(this.go);
@@ -5426,6 +5435,14 @@ public class PlayfieldObject : MonoBehaviour
 				myAgent.objectMult.CallCmdStartOperating();
 				myAgent.interactionHelper.clientInteracting = true;
 			}
+			if (myAgent.localPlayer && (myAgent.statusEffects.hasTrait("RollerSkates") || myAgent.statusEffects.hasTrait("RollerSkates2")) && !this.isItem)
+			{
+				myAgent.rb.velocity = Vector2.zero;
+			}
+			if (this.playfieldObjectAgent != null && this.gc.serverPlayer && (this.playfieldObjectAgent.movement.curPhysicsType == "Ice" || this.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates") || this.playfieldObjectAgent.statusEffects.hasTrait("RollerSkates2")))
+			{
+				this.playfieldObjectAgent.rb.velocity = Vector2.zero;
+			}
 			myAgent.operatingBar.go.GetComponent<Canvas>().enabled = true;
 			myAgent.mainGUI.openedOperatingBar = true;
 			myAgent.mainGUI.StartCoroutine(myAgent.mainGUI.ShowInterfaceAnim("OperatingBar"));
@@ -5710,6 +5727,11 @@ public class PlayfieldObject : MonoBehaviour
 		yield break;
 	}
 
+	public virtual bool StreamingDontDisappear(bool secondPass)
+	{
+		return false;
+	}
+
 	public void EnslaveAnnoy(Agent myAgent, Agent enslavingAgent, bool legallyEnslaving)
 	{
 		if (!this.gc.serverPlayer && myAgent.localPlayer)
@@ -5771,6 +5793,13 @@ public class PlayfieldObject : MonoBehaviour
 			yield return null;
 		}
 		yield return new WaitForSeconds(0.1f);
+		if (this.gc.streamingWorld)
+		{
+			while (this.gc.mainGUI.faderReal.fadedOutStreaming)
+			{
+				yield return null;
+			}
+		}
 		if (this.gc.ending.endingState == 0)
 		{
 			this.gc.audioHandler.Play(this, this.ambientAudio);

@@ -895,6 +895,12 @@ public class LoadLevel : MonoBehaviour
 			global::UnityEngine.Random.InitState(this.randomSeedNum);
 			Debug.Log("HEEERE4");
 		}
+		if (this.gc.streamingWorld && this.gc.seedString == "abc")
+		{
+			this.randomSeedNum = 96355;
+			this.randomSeedLetter = this.gc.seedString;
+			global::UnityEngine.Random.InitState(this.randomSeedNum);
+		}
 		Debug.Log(string.Concat(new object[] { "RANDOM SEED: ", this.randomSeedLetter, " - ", this.randomSeedNum }));
 		Debug.Log(string.Concat(new object[]
 		{
@@ -2053,139 +2059,142 @@ public class LoadLevel : MonoBehaviour
 		this.spawnersBasic.Clear();
 		this.startingChunkReals.Clear();
 		Debug.Log("RANDOM NUMBER 5: " + global::UnityEngine.Random.Range(0, 1000));
-		for (int num50 = 0; num50 < this.levelSizeAxis; num50++)
+		if (!this.gc.streamingWorld)
 		{
-			for (int num51 = 0; num51 < this.levelSizeAxis; num51++)
+			for (int num50 = 0; num50 < this.levelSizeAxis; num50++)
 			{
-				int num52 = num50 * 16;
-				int num53 = num50 * 16 + 16;
-				int num54 = 160 - num51 * 16;
-				int num55 = 160 - num51 * 16 - 16;
-				for (int num56 = num52; num56 < num53; num56++)
+				for (int num51 = 0; num51 < this.levelSizeAxis; num51++)
 				{
-					for (int num57 = num54; num57 > num55; num57--)
+					int num52 = num50 * 16;
+					int num53 = num50 * 16 + 16;
+					int num54 = 160 - num51 * 16;
+					int num55 = 160 - num51 * 16 - 16;
+					for (int num56 = num52; num56 < num53; num56++)
 					{
-						if (num56 == 0 || num57 == 160 || num56 == (this.levelSizeAxis - 1) * 16 + 16 - 1 || num57 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1)
+						for (int num57 = num54; num57 > num55; num57--)
 						{
-							this.tilemapWalls.ClearTile(num56, num57 - 1, 0);
-							TileData tileData = this.tileInfo.tileArray[num56, num57 - 1];
-							tileData.wallMaterialOffset = 0;
-							tileData.wallMaterialOffsetTop = 0;
-							tileData.wallMaterial = wallMaterialType.None;
-							this.tilemapFloors.SetTile(num56, num57 - 1, 0, 206);
-							this.tilemapFloors2.SetTile(num56, num57 - 1, 0, 206);
-							tileData.hole = true;
-							if (num57 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1 && num56 != 0 && num56 != (this.levelSizeAxis - 1) * 16 + 16 - 1)
+							if (num56 == 0 || num57 == 160 || num56 == (this.levelSizeAxis - 1) * 16 + 16 - 1 || num57 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1)
 							{
-								this.tilemapFloors.SetTile(num56, num57 - 1, 0, this.gc.Choose<int>(194, 208, new int[] { 209, 210, 211 }));
+								this.tilemapWalls.ClearTile(num56, num57 - 1, 0);
+								TileData tileData = this.tileInfo.tileArray[num56, num57 - 1];
+								tileData.wallMaterialOffset = 0;
+								tileData.wallMaterialOffsetTop = 0;
+								tileData.wallMaterial = wallMaterialType.None;
+								this.tilemapFloors.SetTile(num56, num57 - 1, 0, 206);
+								this.tilemapFloors2.SetTile(num56, num57 - 1, 0, 206);
+								tileData.hole = true;
+								if (num57 == 160 - (this.levelSizeAxis - 1) * 16 - 16 + 1 && num56 != 0 && num56 != (this.levelSizeAxis - 1) * 16 + 16 - 1)
+								{
+									this.tilemapFloors.SetTile(num56, num57 - 1, 0, this.gc.Choose<int>(194, 208, new int[] { 209, 210, 211 }));
+								}
+								else
+								{
+									this.tilemapFloors.SetTile(num56, num57 - 1, 0, 193);
+								}
+								tileData.floorMaterialOffset = 192;
+								tileData.floorMaterial = floorMaterialType.Hole;
 							}
-							else
-							{
-								this.tilemapFloors.SetTile(num56, num57 - 1, 0, 193);
-							}
-							tileData.floorMaterialOffset = 192;
-							tileData.floorMaterial = floorMaterialType.Hole;
 						}
 					}
 				}
 			}
-		}
-		if (this.gc.levelShape == 0)
-		{
-			for (int num58 = 0; num58 < this.levelSizeAxis; num58++)
+			if (this.gc.levelShape == 0)
 			{
-				for (int num59 = 0; num59 < this.levelSizeAxis; num59++)
+				for (int num58 = 0; num58 < this.levelSizeAxis; num58++)
 				{
-					int num60 = num58 * 16;
-					int num61 = num58 * 16 + 16;
-					int num62 = 160 - num59 * 16;
-					int num63 = 160 - num59 * 16 - 16;
-					for (int num64 = num60; num64 < num61; num64++)
+					for (int num59 = 0; num59 < this.levelSizeAxis; num59++)
 					{
-						for (int num65 = num62; num65 > num63; num65--)
+						int num60 = num58 * 16;
+						int num61 = num58 * 16 + 16;
+						int num62 = 160 - num59 * 16;
+						int num63 = 160 - num59 * 16 - 16;
+						for (int num64 = num60; num64 < num61; num64++)
 						{
-							if (num64 % 16 == 15 && num65 % 16 == 0)
+							for (int num65 = num62; num65 > num63; num65--)
 							{
-								if (this.tileInfo.tileArray[num64, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64, num65].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64, num65].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65].wallMaterial == wallMaterialType.None)
+								if (num64 % 16 == 15 && num65 % 16 == 0)
 								{
-									int num66 = 0;
+									if (this.tileInfo.tileArray[num64, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64, num65].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64, num65].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65].wallMaterial == wallMaterialType.None)
+									{
+										int num66 = 0;
+										if (this.gc.levelTheme == 0)
+										{
+											num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
+										}
+										else if (this.gc.levelTheme == 1)
+										{
+											num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+										}
+										else if (this.gc.levelTheme == 2)
+										{
+											num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
+										}
+										else if (this.gc.levelTheme == 3)
+										{
+											num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
+										}
+										else if (this.gc.levelTheme == 4)
+										{
+											num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+										}
+										else if (this.gc.levelTheme == 5)
+										{
+											num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
+										}
+										TileData tileData2 = this.tileInfo.tileArray[num64, num65 - 1];
+										this.tilemapWalls.ClearTile(num64, num65 - 1, 0);
+										tileData2.wallMaterialOffset = 0;
+										tileData2.wallMaterialOffsetTop = 0;
+										tileData2.wallMaterial = wallMaterialType.None;
+										this.tilemapFloors2.SetTile(num64, num65 - 1, 0, num66);
+										TileData tileData3 = this.tileInfo.tileArray[num64 + 1, num65];
+										this.tilemapWalls.ClearTile(num64 + 1, num65, 0);
+										tileData3.wallMaterialOffset = 0;
+										tileData3.wallMaterialOffsetTop = 0;
+										tileData3.wallMaterial = wallMaterialType.None;
+										this.tilemapFloors2.SetTile(num64 + 1, num65, 0, num66);
+									}
+								}
+								else if (num64 % 16 == 0 && num65 % 16 == 0 && this.tileInfo.tileArray[num64, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 2].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64, num65].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65].wallMaterial == wallMaterialType.None)
+								{
+									int num67 = 0;
 									if (this.gc.levelTheme == 0)
 									{
-										num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
+										num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 1)
 									{
-										num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+										num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 2)
 									{
-										num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
+										num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 3)
 									{
-										num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
+										num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 4)
 									{
-										num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+										num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 									}
 									else if (this.gc.levelTheme == 5)
 									{
-										num66 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
+										num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
 									}
-									TileData tileData2 = this.tileInfo.tileArray[num64, num65 - 1];
+									TileData tileData4 = this.tileInfo.tileArray[num64, num65 - 1];
 									this.tilemapWalls.ClearTile(num64, num65 - 1, 0);
-									tileData2.wallMaterialOffset = 0;
-									tileData2.wallMaterialOffsetTop = 0;
-									tileData2.wallMaterial = wallMaterialType.None;
-									this.tilemapFloors2.SetTile(num64, num65 - 1, 0, num66);
-									TileData tileData3 = this.tileInfo.tileArray[num64 + 1, num65];
-									this.tilemapWalls.ClearTile(num64 + 1, num65, 0);
-									tileData3.wallMaterialOffset = 0;
-									tileData3.wallMaterialOffsetTop = 0;
-									tileData3.wallMaterial = wallMaterialType.None;
-									this.tilemapFloors2.SetTile(num64 + 1, num65, 0, num66);
+									tileData4.wallMaterialOffset = 0;
+									tileData4.wallMaterialOffsetTop = 0;
+									tileData4.wallMaterial = wallMaterialType.None;
+									this.tilemapFloors2.SetTile(num64, num65 - 1, 0, num67);
+									TileData tileData5 = this.tileInfo.tileArray[num64 - 1, num65];
+									this.tilemapWalls.ClearTile(num64 - 1, num65, 0);
+									tileData5.wallMaterialOffset = 0;
+									tileData5.wallMaterialOffsetTop = 0;
+									tileData5.wallMaterial = wallMaterialType.None;
+									this.tilemapFloors2.SetTile(num64 - 1, num65, 0, num67);
 								}
-							}
-							else if (num64 % 16 == 0 && num65 % 16 == 0 && this.tileInfo.tileArray[num64, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65 - 1].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64, num65 - 2].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65].wallMaterial != wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 2].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64 - 1, num65 - 1].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64, num65].wallMaterial == wallMaterialType.None && this.tileInfo.tileArray[num64 + 1, num65].wallMaterial == wallMaterialType.None)
-							{
-								int num67 = 0;
-								if (this.gc.levelTheme == 0)
-								{
-									num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
-								}
-								else if (this.gc.levelTheme == 1)
-								{
-									num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
-								}
-								else if (this.gc.levelTheme == 2)
-								{
-									num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
-								}
-								else if (this.gc.levelTheme == 3)
-								{
-									num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
-								}
-								else if (this.gc.levelTheme == 4)
-								{
-									num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
-								}
-								else if (this.gc.levelTheme == 5)
-								{
-									num67 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
-								}
-								TileData tileData4 = this.tileInfo.tileArray[num64, num65 - 1];
-								this.tilemapWalls.ClearTile(num64, num65 - 1, 0);
-								tileData4.wallMaterialOffset = 0;
-								tileData4.wallMaterialOffsetTop = 0;
-								tileData4.wallMaterial = wallMaterialType.None;
-								this.tilemapFloors2.SetTile(num64, num65 - 1, 0, num67);
-								TileData tileData5 = this.tileInfo.tileArray[num64 - 1, num65];
-								this.tilemapWalls.ClearTile(num64 - 1, num65, 0);
-								tileData5.wallMaterialOffset = 0;
-								tileData5.wallMaterialOffsetTop = 0;
-								tileData5.wallMaterial = wallMaterialType.None;
-								this.tilemapFloors2.SetTile(num64 - 1, num65, 0, num67);
 							}
 						}
 					}
@@ -6165,6 +6174,7 @@ public class LoadLevel : MonoBehaviour
 											agent15.relationships.SetRelInitial(agent14, "Submissive");
 											agent14.relationships.SetRelInitial(agent15, "Aligned");
 											agent15.slaveOwners.Add(agent14);
+											agent14.slavesOwned.Add(agent15);
 											Agent.gangCount++;
 											agent14.gang = Agent.gangCount;
 											agent15.gang = Agent.gangCount;
@@ -6928,7 +6938,7 @@ public class LoadLevel : MonoBehaviour
 			global::UnityEngine.Random.InitState(this.randomSeedNum);
 			try
 			{
-				if (this.hasQuests)
+				if (this.hasQuests && !this.gc.streamingWorld)
 				{
 					this.quests.setupQuests();
 				}
@@ -13591,6 +13601,11 @@ public class LoadLevel : MonoBehaviour
 			{
 				Debug.LogError("Error storing data during QuitToMainMenu: " + this.gc.playerAgent);
 			}
+		}
+		if (this.gc.streamingWorld && this.gc.serverPlayer)
+		{
+			this.gc.saveLoadStreaming.UpdateCurrentAgentsObjects();
+			this.gc.saveLoadStreaming.SaveTiles();
 		}
 		this.restartingGame = true;
 		if (this.gc.wasLevelEditing)
