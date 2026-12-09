@@ -8730,6 +8730,15 @@ public class StatusEffects : MonoBehaviour
 			num = this.agent.health - 1f;
 		}
 		this.agent.statusEffects.ChangeHealth(-num);
+		base.StartCoroutine(this.Stomp2());
+	}
+
+	private IEnumerator Stomp2()
+	{
+		this.agent.stomping2 = true;
+		yield return new WaitForSeconds(0.5f);
+		this.agent.stomping2 = false;
+		yield break;
 	}
 
 	public void CantPossess()

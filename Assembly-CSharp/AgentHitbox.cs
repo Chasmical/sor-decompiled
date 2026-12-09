@@ -3675,15 +3675,6 @@ public class AgentHitbox : MonoBehaviour
 			this.agent.statusEffects.Stomp();
 		}
 		this.agent.stomping = false;
-		base.StartCoroutine(this.Stomp());
-	}
-
-	private IEnumerator Stomp()
-	{
-		this.agent.stomping2 = true;
-		yield return new WaitForSeconds(0.5f);
-		this.agent.stomping2 = false;
-		yield break;
 	}
 
 	public void LandedInWater()
