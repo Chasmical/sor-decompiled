@@ -1963,7 +1963,7 @@ public class ObjectReal : PlayfieldObject
 		}
 		if (this.gc.objectPools)
 		{
-			if (this.gc.poolsScene.CanPoolObject(this.objectName))
+			if (this.gc.poolsScene.CanPoolObject(this.objectName) && !this.gc.multiplayerMode)
 			{
 				base.gameObject.SetActive(false);
 			}

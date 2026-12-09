@@ -688,6 +688,8 @@ public class SpawnerMain : MonoBehaviour
 				yield return null;
 			}
 		}
+		rel.SetupRelationshipList();
+		rel.SetupRelationshipList2();
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent2 = this.gc.agentList[i];
@@ -715,6 +717,8 @@ public class SpawnerMain : MonoBehaviour
 		if (transformationType == "Transforming" || transformationType == string.Empty)
 		{
 			Relationships component = myAgent.GetComponent<Relationships>();
+			component.SetupRelationshipList();
+			component.SetupRelationshipList2();
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
@@ -3883,6 +3887,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (gameObject != null)
 		{
+			this.gc.particleEffectsList.Add(gameObject.GetComponent<ParticleEffect>());
 			if (myParent == null)
 			{
 				gameObject.transform.parent = this.particleEffectTransform;
@@ -4390,7 +4395,7 @@ public class SpawnerMain : MonoBehaviour
 		if (myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if (this.gc.levelType == "Normal")
+			if (this.gc.levelType == "Normal" && agent.agentHealthBar != null)
 			{
 				if (this.gc.splitScreen)
 				{

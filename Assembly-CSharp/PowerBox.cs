@@ -180,6 +180,7 @@ public class PowerBox : ObjectReal
 			base.Networkfunctional = false;
 			base.DestroyLightReal();
 			this.gc.audioHandler.Play(this, "SecurityShutdown");
+			this.gc.audioHandler.StopSoundsOnDeath(this);
 			this.MakeNonFunctional(null);
 			float num = 10.24f;
 			this.AddAffectedChunk(new Vector2(this.tr.position.x, this.tr.position.y));
@@ -204,7 +205,7 @@ public class PowerBox : ObjectReal
 						{
 							if (!objectReal.powerBoxShutDown)
 							{
-								goto IL_02B0;
+								goto IL_02C1;
 							}
 						}
 						try
@@ -215,7 +216,7 @@ public class PowerBox : ObjectReal
 						{
 						}
 					}
-					IL_02B0:
+					IL_02C1:
 					if (objectReal.objectName == "GasVent" && objectReal.startingChunk == this.chunksAffected[i])
 					{
 						GasVent gasVent = (GasVent)objectReal;

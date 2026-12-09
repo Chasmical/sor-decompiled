@@ -637,7 +637,7 @@ public class BrainUpdate : MonoBehaviour
 										for (int num4 = 0; num4 < deadAgentList.Count; num4++)
 										{
 											Agent agent6 = deadAgentList[num4];
-											if (agent6.dead && !agent6.resurrect && !agent6.ghost && !agent6.disappeared && !agent6.inhuman && !agent6.cantCannibalize && !agent6.hasGettingBitByAgent && this.agent.prisoner == agent6.prisoner && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent6.curTileData.chunkID) && this.agent.curPosX - 5f < agent6.curPosX && this.agent.curPosX + 5f > agent6.curPosX && this.agent.curPosY - 5f < agent6.curPosY && this.agent.curPosY + 5f > agent6.curPosY && this.agent.movement.HasLOSAgent(agent6) && agent6.fire == null)
+											if (agent6.dead && !agent6.resurrect && !agent6.ghost && !agent6.disappeared && !agent6.inhuman && !agent6.cantCannibalize && !agent6.hasGettingBitByAgent && this.agent.prisoner == agent6.prisoner && (this.agent.prisoner <= 0 || this.agent.curTileData.chunkID == agent6.curTileData.chunkID) && (!(agent6.agentName == "Cannibal") || !agent6.knockedOut) && !agent6.arrested && this.agent.curPosX - 5f < agent6.curPosX && this.agent.curPosX + 5f > agent6.curPosX && this.agent.curPosY - 5f < agent6.curPosY && this.agent.curPosY + 5f > agent6.curPosY && this.agent.movement.HasLOSAgent(agent6) && agent6.fire == null)
 											{
 												this.agent.SetPreviousDefaultGoal(this.agent.defaultGoal);
 												this.agent.SetDefaultGoal("Cannibalize");

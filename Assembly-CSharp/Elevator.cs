@@ -7,6 +7,8 @@ public class Elevator : ObjectReal
 	[SyncVar]
 	public int elevatorLocation;
 
+	private bool showingSecondButtonSet;
+
 	public void SetVars()
 	{
 		this.colliderSize = "Wide";
@@ -22,6 +24,7 @@ public class Elevator : ObjectReal
 	{
 		base.RevertAllVars();
 		this.NetworkelevatorLocation = 0;
+		this.showingSecondButtonSet = false;
 	}
 
 	protected override void Awake()
@@ -128,6 +131,7 @@ public class Elevator : ObjectReal
 		{
 			if (this.gc.exitPoint.DetermineIfCanExit())
 			{
+				this.showingSecondButtonSet = false;
 				base.ShowObjectButtons();
 			}
 			else
@@ -162,6 +166,17 @@ public class Elevator : ObjectReal
 			{
 				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=lime>" + this.gc.nameDB.GetName("LevelClear", "Interface") + "</color>";
 			}
+			else if (this.BigQuestRunning(myAgent))
+			{
+				if (this.showingSecondButtonSet)
+				{
+					this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=red>" + this.gc.nameDB.GetName("BigQuestIncomplete2", "Interface") + "</color>";
+				}
+				else
+				{
+					this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=red>" + this.gc.nameDB.GetName("BigQuestIncomplete", "Interface") + "</color>";
+				}
+			}
 			else
 			{
 				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = "<color=orange>" + this.gc.nameDB.GetName("BigQuestIncomplete", "Interface") + "</color>";
@@ -194,13 +209,27 @@ public class Elevator : ObjectReal
 			if (buttonText == "ElevatorGoUp")
 			{
 				Agent interactingAgent = this.interactingAgent;
-				base.StopInteraction();
-				this.gc.exitPoint.TryToExit(interactingAgent);
-				interactingAgent.mainGUI.invInterface.justPressedInteract = false;
+				if (this.BigQuestRunning(interactingAgent) && !this.showingSecondButtonSet)
+				{
+					this.showingSecondButtonSet = true;
+					base.RefreshButtons();
+					this.SetObjectNameDisplay(interactingAgent);
+				}
+				else
+				{
+					base.StopInteraction();
+					this.gc.exitPoint.TryToExit(interactingAgent);
+					interactingAgent.mainGUI.invInterface.justPressedInteract = false;
+				}
 				return;
 			}
 		}
 		base.StopInteraction();
+	}
+
+	public bool BigQuestRunning(Agent myAgent)
+	{
+		return !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestFailed") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestWaitForNextGame") && !(this.gc.sessionData.bigQuestStatusGame[myAgent.isPlayer - 1] == "QuestStartFromBeginning") && myAgent.objectMultExtraVars.bigQuestObjectCountTotal != 999 && this.gc.sessionDataBig.curLevelEndless > 1 && !(myAgent.bigQuest == "Cop") && !(myAgent.bigQuest == "Doctor") && !(myAgent.bigQuest == "Businessman") && !(myAgent.bigQuest == "Hobo") && !(myAgent.bigQuest == string.Empty) && myAgent.bigQuest != null;
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

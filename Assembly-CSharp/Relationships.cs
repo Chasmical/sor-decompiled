@@ -1915,15 +1915,20 @@ public class Relationships : MonoBehaviour
 			{
 				Agent agent = playerAgentList2[j];
 				string rel2 = otherAgent.relationships.GetRel(agent);
-				if ((rel2 == string.Empty || rel2 == "Neutral") && (this.GetRel(agent) == "Aligned" || this.GetRel(agent) == "Hateful"))
+				if (rel2 == string.Empty || rel2 == "Neutral")
 				{
-					if (this.GetRel(agent) == "Aligned")
+					Relationship relationship = this.GetRelationship(agent);
+					relStatus relTypeCode = relationship.relTypeCode;
+					if (relTypeCode == relStatus.Aligned || relTypeCode == relStatus.Hostile)
 					{
-						otherAgent.relationships.SetRelInitial(agent, "Aligned");
-					}
-					if (this.GetRel(agent) == "Hateful")
-					{
-						otherAgent.relationships.SetRelInitial(agent, "Annoyed");
+						if (relTypeCode == relStatus.Aligned && !relationship.randomPeopleAligned)
+						{
+							otherAgent.relationships.SetRelInitial(agent, "Aligned");
+						}
+						if (relTypeCode == relStatus.Hostile)
+						{
+							otherAgent.relationships.SetRelInitial(agent, "Annoyed");
+						}
 					}
 				}
 			}
@@ -1978,15 +1983,16 @@ public class Relationships : MonoBehaviour
 		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned)
 		{
 			otherAgent.choseRandomAligned = true;
-			int num = 10;
+			int num = 7;
 			if (this.agent.statusEffects.hasTrait("RandomPeopleAligned2"))
 			{
-				num = 20;
+				num = 14;
 			}
 			if (this.gc.percentChance(num) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
+				otherAgent.relationships.GetRelationship(this.agent).randomPeopleAligned = true;
 			}
 		}
 		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
@@ -2896,6 +2902,10 @@ public class Relationships : MonoBehaviour
 									return;
 								}
 							}
+							if (otherAgent.isPlayer != 0 && agent.isPlayer != 0)
+							{
+								return;
+							}
 							Relationship relationship2 = this.RelList2[agent.agentID];
 							relStatus relTypeCode2 = relationship2.relTypeCode;
 							if (relTypeCode2 != relStatus.Hostile && this.agent != agent && otherAgent != agent && (this.agent.slaveOwners.Count <= 0 || this.agent.rescueForQuest == null))
@@ -3108,23 +3118,28 @@ public class Relationships : MonoBehaviour
 	{
 		float num = 0f;
 		float num2 = 1f;
-		int teamSize = this.GetTeamSize(false);
-		int teamSize2 = otherAgent.relationships.GetTeamSize(false);
-		num2 += (float)teamSize * 1.5f;
-		num += (float)teamSize2 * 1.5f;
+		int num3 = this.GetTeamSize(false);
+		int num4 = otherAgent.relationships.GetTeamSize(false);
+		if (!this.gc.serverPlayer)
+		{
+			num3 = this.agent.clientTeamSize;
+			num4 = this.agent.clientOtherTeamSize;
+		}
+		num2 += (float)num3 * 1.5f;
+		num += (float)num4 * 1.5f;
 		if (this.agent.inventory.equippedWeapon != null && !this.agent.inventory.equippedWeapon.Categories.Contains("NotRealWeapon"))
 		{
-			float num3 = (float)this.agent.inventory.equippedWeapon.itemValue / 100f;
-			num2 += Mathf.Clamp(num3, 0f, 1.5f);
+			float num5 = (float)this.agent.inventory.equippedWeapon.itemValue / 100f;
+			num2 += Mathf.Clamp(num5, 0f, 1.5f);
 		}
 		if (otherAgent.inventory.equippedWeapon != null && !otherAgent.inventory.equippedWeapon.Categories.Contains("NotRealWeapon"))
 		{
-			float num4 = (float)otherAgent.inventory.equippedWeapon.itemValue / 100f;
-			num += Mathf.Clamp(num4, 0f, 1.5f);
+			float num6 = (float)otherAgent.inventory.equippedWeapon.itemValue / 100f;
+			num += Mathf.Clamp(num6, 0f, 1.5f);
 		}
-		float num5 = num + num2;
-		int num6 = (int)(num / num5 * 100f);
-		return otherAgent.DetermineLuck(num6, "FindThreat", doingCalculation);
+		float num7 = num + num2;
+		int num8 = (int)(num / num7 * 100f);
+		return otherAgent.DetermineLuck(num8, "FindThreat", doingCalculation);
 	}
 
 	public int FindAskPercentage(Agent otherAgent, bool doingCalculation)

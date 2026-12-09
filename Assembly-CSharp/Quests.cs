@@ -7082,16 +7082,75 @@ public class Quests : MonoBehaviour
 							num81++;
 						}
 						while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num81 < 100);
-						if (vector2 != Vector2.zero)
+						if (vector2 == Vector2.zero)
 						{
-							Crate component = this.gc.spawnerMain.spawnObjectReal(vector2, null, "Crate").GetComponent<Crate>();
-							component.NetworksupplyCrate = "Scientist";
-							component.scientistForBigQuest = agent;
-							component.AddSuppliesLate();
+							num81 = 0;
+							do
+							{
+								vector2 = this.gc.tileInfo.FindRandLocationNearWall(0.64f);
+								if (vector2 != Vector2.zero)
+								{
+									TileData tileData2 = this.gc.tileInfo.GetTileData(vector2);
+									if (this.gc.tileInfo.GetTileData(new Vector2(vector2.x, vector2.y + 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector2.x + 0.64f, vector2.y)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector2.x, vector2.y - 0.64f)).owner == 0 && this.gc.tileInfo.GetTileData(new Vector2(vector2.x - 0.64f, vector2.y)).owner == 0)
+									{
+										vector2 = Vector2.zero;
+									}
+									if (!this.gc.tileInfo.IsOverlapping(new Vector2(vector2.x, vector2.y + 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector2.x, vector2.y - 0.64f), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector2.x + 0.64f, vector2.y), "Wall") && !this.gc.tileInfo.IsOverlapping(new Vector2(vector2.x - 0.64f, vector2.y), "Wall"))
+									{
+										vector2 = Vector2.zero;
+									}
+									if (this.gc.tileInfo.IsOverlapping(vector2, "ObjectRealSprite", 0.64f))
+									{
+										vector2 = Vector2.zero;
+									}
+									if (this.gc.tileInfo.DestroyIfBetweenWalls(vector2))
+									{
+										vector2 = Vector2.zero;
+									}
+								}
+								num81++;
+							}
+							while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 2f) && num81 < 100);
+							if (vector2 != Vector2.zero)
+							{
+								Crate component = this.gc.spawnerMain.spawnObjectReal(vector2, null, "Crate").GetComponent<Crate>();
+								if (this.gc.tileInfo.GetTileData(new Vector2(vector2.x, vector2.y + 0.64f)).owner != 0)
+								{
+									component.Networkdirection = "S";
+								}
+								else if (this.gc.tileInfo.GetTileData(new Vector2(vector2.x, vector2.y - 0.64f)).owner != 0)
+								{
+									component.Networkdirection = "N";
+								}
+								else if (this.gc.tileInfo.GetTileData(new Vector2(vector2.x + 0.64f, vector2.y)).owner != 0)
+								{
+									component.Networkdirection = "W";
+								}
+								else if (this.gc.tileInfo.GetTileData(new Vector2(vector2.x - 0.64f, vector2.y)).owner != 0)
+								{
+									component.Networkdirection = "E";
+								}
+								component.ShiftTowardWalls(component.direction);
+								component.NetworksupplyCrate = "Scientist";
+								component.scientistForBigQuest = agent;
+								component.AddSuppliesLate();
+								if (this.gc.loadCompleteReally)
+								{
+									this.gc.spawnerMain.SpawnParticleEffect("Spawn", component.tr.position, 0f);
+									this.gc.audioHandler.Play(component, "Spawn");
+								}
+							}
+						}
+						else
+						{
+							Crate component2 = this.gc.spawnerMain.spawnObjectReal(vector2, null, "Crate").GetComponent<Crate>();
+							component2.NetworksupplyCrate = "Scientist";
+							component2.scientistForBigQuest = agent;
+							component2.AddSuppliesLate();
 							if (this.gc.loadCompleteReally)
 							{
-								this.gc.spawnerMain.SpawnParticleEffect("Spawn", component.tr.position, 0f);
-								this.gc.audioHandler.Play(component, "Spawn");
+								this.gc.spawnerMain.SpawnParticleEffect("Spawn", component2.tr.position, 0f);
+								this.gc.audioHandler.Play(component2, "Spawn");
 							}
 						}
 					}

@@ -78,6 +78,8 @@ public class Relationship
 
 	public int toldJoke;
 
+	public bool randomPeopleAligned;
+
 	public bool HasLOS(string LOStype)
 	{
 		if (LOStype == "360")

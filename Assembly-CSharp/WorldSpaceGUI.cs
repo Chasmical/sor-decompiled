@@ -1196,7 +1196,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			}
 		}
 		myObject.DetermineButtons();
-		if (myObject.buttonsBeforePush > 2)
+		if (myObject.buttonsBeforePush > 2 || myObject.objectName == "Elevator")
 		{
 			myObject.ShowObjectButtons();
 			this.mainGUI.curSelected = this.objectButtons.transform.GetChild(0).transform.GetChild(myButtonNum).GetComponent<Selectable>();

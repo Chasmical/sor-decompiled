@@ -193,6 +193,7 @@ public class StatsScreen : MonoBehaviour
 			this.deathKiller.text = string.Empty;
 			this.electionScoreFloor.text = string.Empty;
 			this.electionScoreMain.text = string.Empty;
+			this.myScrollbar.gameObject.SetActive(false);
 			this.top = this.tr.Find("StatTop").GetComponent<Text>();
 			this.canvas = base.GetComponent<Canvas>();
 			this.killed = this.tr.Find("StatKilled").GetComponent<Text>();
@@ -624,16 +625,36 @@ public class StatsScreen : MonoBehaviour
 		int num6 = 0;
 		int num7 = 0;
 		int num8 = 0;
+		Agent agent = this.agent;
+		if (this.agent.possessing)
+		{
+			if (this.agent.isPlayer == 1)
+			{
+				agent = this.gc.backupAgent1;
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				agent = this.gc.backupAgent2;
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				agent = this.gc.backupAgent3;
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				agent = this.gc.backupAgent4;
+			}
+		}
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
-			Agent agent = this.gc.agentList[i];
-			if (agent.isPlayer == 0 && !agent.inhuman && agent.prisoner == 0 && agent.agentName != "ShapeShifter" && agent.agentName != "Alien" && !agent.ghost && !agent.warZoneAgent)
+			Agent agent2 = this.gc.agentList[i];
+			if (agent2.isPlayer == 0 && !agent2.inhuman && agent2.prisoner == 0 && agent2.agentName != "ShapeShifter" && agent2.agentName != "Alien" && !agent2.ghost && !agent2.warZoneAgent)
 			{
-				Relationship relationship = agent.relationships.GetRelationship(this.agent);
+				Relationship relationship = agent2.relationships.GetRelationship(agent);
 				relStatus relTypeCode = relationship.relTypeCode;
 				relStatus initialRelTypeCode = relationship.initialRelTypeCode;
 				int num9 = 0;
-				if (!agent.dead || agent.reachedExit)
+				if (!agent2.dead || agent2.reachedExit)
 				{
 					if (relTypeCode == relStatus.Friendly && initialRelTypeCode != relStatus.Friendly)
 					{
@@ -663,9 +684,9 @@ public class StatsScreen : MonoBehaviour
 						num9 = -1;
 						num3--;
 					}
-					if (num9 == 0 && agent.agentName == this.agent.agentName)
+					if (num9 == 0 && agent2.agentName == this.agent.agentName && !this.agent.possessing)
 					{
-						if (agent.agentName == "Zombie")
+						if (agent2.agentName == "Zombie")
 						{
 							num9 = 1;
 							num4++;
@@ -685,28 +706,28 @@ public class StatsScreen : MonoBehaviour
 					{
 						if (this.gc.multiplayerMode)
 						{
-							num9 += agent.changeElectionPoints;
+							num9 += agent2.changeElectionPoints;
 						}
 						else if (this.agent.isPlayer == 1)
 						{
-							num9 += agent.changeElectionPoints;
+							num9 += agent2.changeElectionPoints;
 						}
 						else if (this.agent.isPlayer == 2)
 						{
-							num9 += agent.changeElectionPoints2;
+							num9 += agent2.changeElectionPoints2;
 						}
 						else if (this.agent.isPlayer == 3)
 						{
-							num9 += agent.changeElectionPoints3;
+							num9 += agent2.changeElectionPoints3;
 						}
 						else if (this.agent.isPlayer == 4)
 						{
-							num9 += agent.changeElectionPoints4;
+							num9 += agent2.changeElectionPoints4;
 						}
 						num6 += num9;
 					}
 				}
-				else if (agent.dead && (initialRelTypeCode == relStatus.Annoyed || (initialRelTypeCode == relStatus.Hostile && !agent.zombified)))
+				else if (agent2.dead && (initialRelTypeCode == relStatus.Annoyed || (initialRelTypeCode == relStatus.Hostile && !agent2.zombified)))
 				{
 					num9 = 1;
 					num3++;
@@ -718,6 +739,10 @@ public class StatsScreen : MonoBehaviour
 		int num11 = -this.gc.stats.innocentsKilled[agentNum];
 		if (this.agent.missionElectionBonus)
 		{
+		}
+		if (this.agent.possessing)
+		{
+			num--;
 		}
 		this.currentLevelElectionScore = num;
 		if (endOfLevel)

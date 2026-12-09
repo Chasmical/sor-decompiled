@@ -891,6 +891,7 @@ public class Computer : ObjectReal
 			base.Networkfunctional = false;
 			base.DestroyLightReal();
 			this.gc.audioHandler.Play(this, "SecurityShutdown");
+			this.gc.audioHandler.StopSoundsOnDeath(this);
 			if (this.gc.levelType != "Tutorial")
 			{
 				base.SwitchLinkOperate("Doors", "Off", this.lastHitByAgent);

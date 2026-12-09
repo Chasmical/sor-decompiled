@@ -645,6 +645,10 @@ public class Agent : PlayfieldObject
 
 	public float distanceFromMayor = 99f;
 
+	public int clientTeamSize;
+
+	public int clientOtherTeamSize;
+
 	public bool hasLosMayor;
 
 	public bool setInitialCategories;
@@ -1460,6 +1464,8 @@ public class Agent : PlayfieldObject
 		this.researchedFully = false;
 		this.availableBackupAgent = true;
 		this.distanceFromMayor = 99f;
+		this.clientTeamSize = 0;
+		this.clientOtherTeamSize = 0;
 		this.hasLosMayor = false;
 		this.setInitialCategories = false;
 		this.category1 = string.Empty;
@@ -2755,7 +2761,7 @@ public class Agent : PlayfieldObject
 		{
 			this.objectMultExtraVars.NetworksuperSpecialAbility = true;
 		}
-		if (this.objectMultExtraVars.superSpecialAbility)
+		if (this.objectMultExtraVars.superSpecialAbility && !this.possessing)
 		{
 			if (this.agentName == "Cop")
 			{
@@ -2866,7 +2872,7 @@ public class Agent : PlayfieldObject
 					{
 						this.objectMultExtraVars.NetworksuperSpecialAbility = true;
 					}
-					if (this.objectMultExtraVars.superSpecialAbility)
+					if (this.objectMultExtraVars.superSpecialAbility && !this.possessing)
 					{
 						if (this.agentName == "Cop")
 						{

@@ -130,15 +130,15 @@ namespace Google2u
 			"KilledWerewolf", "CannibalEat", "ChallengeToFight", "ChangeUser", "Chat_Welcome_PS4", "Chat_Welcome_SwitchXbox", "UserNotFound", "NoUserSelected", "ControllerDisconnected", "SkipEnding",
 			"SkipEndingPrompt", "MultMsg_WonGame", "MayorQuestMarker", "PodiumQuestMarker", "MakeSpeech", "GiveSpeech", "GiveMeMayorBadge", "BribeMayorBadge", "BribeMayorBadgeMoney", "ThreatenMayorBadge",
 			"ThreatenMayor", "CantTeleportMayor", "BigQuestFailedEnd", "BigQuestCompletedEnd", "Researched", "Research", "PutMoneyTowardHome", "InfectedWith", "Withdrawals", "Sell",
-			"ElevatorGoUp", "LevelClear", "BigQuestIncomplete", "ScrollFaster", "LockpickDoor", "HackSomething", "FirstSaveNotification", "GrillFud", "LightBarbecue", "Grilling",
-			"TossCoin2", "SatelliteBroadcastHappy", "StoreItem", "RetrieveStoredItem", "GiveBlood", "BuyKeyHotel", "InvestMoney", "InvestMoney2", "InvestMoney3", "WithdrawInvestment",
-			"FlushYourself", "PurgeStatusEffects", "RescueMarker4", "FailTimeUp", "OfferOfficeDrone", "SpitOutMoney", "CantEndGame", "SwitchCountdownStart", "CantTeleportBigQuestSlave", "RunForOffice",
-			"GetElectionResults", "MayorGiveHat", "AskMayorHat", "HackElection", "Floor6Name", "PlayMayorEvidence", "SuperSpecialAbility", "SuperSpecialAbilityAllcaps", "ConsoleDevelopment", "CEO",
-			"COO", "CTO", "CreativeDirector", "PublicRelationsDirector", "DirectorOfMarketing", "Producer", "AssistantProducer", "QualityAssurance", "SpecialThanks", "StatsElectionFloor",
-			"StatsElectionMain", "ElectionBribe", "ElectabilityBonus", "PressInteractConsoleTextInstr", "WonElectionPoints", "UpgradeTrait", "UpgradeTraitInstr", "RemoveTrait", "RemoveTraitInstr", "ChangeTraitRandom",
-			"ChangeTraitRandomInstr", "WrongPassword", "SplitStack", "SplitStack2", "SplitStack3", "HelloEmote", "Emote", "FollowMeEmote", "LetsGoEmote", "TakeItEmote",
-			"WaitHereEmote", "HelpEmote", "NeedHealingEmote", "NeedWeaponEmote", "ThankYouEmote", "YesEmote", "NoEmote", "WaitingForHostGenerateFloor", "EnslaveBringEntrance", "ReRollLoadouts",
-			"yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
+			"ElevatorGoUp", "LevelClear", "BigQuestIncomplete", "BigQuestIncomplete2", "ScrollFaster", "LockpickDoor", "HackSomething", "FirstSaveNotification", "GrillFud", "LightBarbecue",
+			"Grilling", "TossCoin2", "SatelliteBroadcastHappy", "StoreItem", "RetrieveStoredItem", "GiveBlood", "BuyKeyHotel", "InvestMoney", "InvestMoney2", "InvestMoney3",
+			"WithdrawInvestment", "FlushYourself", "PurgeStatusEffects", "RescueMarker4", "FailTimeUp", "OfferOfficeDrone", "SpitOutMoney", "CantEndGame", "SwitchCountdownStart", "CantTeleportBigQuestSlave",
+			"RunForOffice", "GetElectionResults", "MayorGiveHat", "AskMayorHat", "HackElection", "Floor6Name", "PlayMayorEvidence", "SuperSpecialAbility", "SuperSpecialAbilityAllcaps", "ConsoleDevelopment",
+			"CEO", "COO", "CTO", "CreativeDirector", "PublicRelationsDirector", "DirectorOfMarketing", "Producer", "AssistantProducer", "QualityAssurance", "SpecialThanks",
+			"StatsElectionFloor", "StatsElectionMain", "ElectionBribe", "ElectabilityBonus", "PressInteractConsoleTextInstr", "WonElectionPoints", "UpgradeTrait", "UpgradeTraitInstr", "RemoveTrait", "RemoveTraitInstr",
+			"ChangeTraitRandom", "ChangeTraitRandomInstr", "WrongPassword", "SplitStack", "SplitStack2", "SplitStack3", "HelloEmote", "Emote", "FollowMeEmote", "LetsGoEmote",
+			"TakeItEmote", "WaitHereEmote", "HelpEmote", "NeedHealingEmote", "NeedWeaponEmote", "ThankYouEmote", "YesEmote", "NoEmote", "WaitingForHostGenerateFloor", "EnslaveBringEntrance",
+			"ReRollLoadouts", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1434,6 +1434,7 @@ namespace Google2u
 			ElevatorGoUp,
 			LevelClear,
 			BigQuestIncomplete,
+			BigQuestIncomplete2,
 			ScrollFaster,
 			LockpickDoor,
 			HackSomething,

@@ -183,6 +183,8 @@ public class LoadLevel : MonoBehaviour
 
 	public bool startedSetupMore;
 
+	public bool startedSetupMore3;
+
 	public bool startedSetupMore4;
 
 	public bool setupInitialWalls;
@@ -2571,6 +2573,7 @@ public class LoadLevel : MonoBehaviour
 			" - ",
 			this.gc.sessionData.gotData
 		}));
+		this.startedSetupMore3 = true;
 		this.gc.proTip.IncreaseLoadAmount();
 		bool canGo = false;
 		do

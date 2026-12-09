@@ -117,6 +117,7 @@ public class MovieScreen : ObjectReal
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
+			this.gc.audioHandler.StopSoundsOnDeath(this);
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];

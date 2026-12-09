@@ -1015,24 +1015,24 @@ public class Door : ObjectReal
 				this.graphUpdateScene.setTag = 4;
 				this.graphUpdateScene.Apply();
 			}
-			if (this.extraVar != 9 && this.extraVar != 10)
+			if (this.extraVar == 9 || this.extraVar == 10 || this.doorType == "Hard")
 			{
 				if (this.direction == "N" || this.direction == "S")
 				{
-					base.SetObjectSprite("DoorLocked");
+					base.SetObjectSprite("DoorHardLocked");
 				}
 				else if (this.direction == "E" || this.direction == "W")
 				{
-					base.SetObjectSprite("DoorLockedNS");
+					base.SetObjectSprite("DoorHardLockedNS");
 				}
 			}
 			else if (this.direction == "N" || this.direction == "S")
 			{
-				base.SetObjectSprite("DoorHardLocked");
+				base.SetObjectSprite("DoorLocked");
 			}
 			else if (this.direction == "E" || this.direction == "W")
 			{
-				base.SetObjectSprite("DoorHardLockedNS");
+				base.SetObjectSprite("DoorLockedNS");
 			}
 			base.ChangeObjectRealName(this.gc.nameDB.GetName(this.objectName, "Object"), this.gc.nameDB.GetName("DoorLocked", "Object"));
 		}

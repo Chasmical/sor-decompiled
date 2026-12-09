@@ -66,6 +66,7 @@ public class Lamp : ObjectReal
 		if (this.functional)
 		{
 			base.Networkfunctional = false;
+			this.gc.audioHandler.StopSoundsOnDeath(this);
 			try
 			{
 				this.tr.Find("LightTemp(Clone)").gameObject.Recycle();

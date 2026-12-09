@@ -2044,7 +2044,7 @@ public class ScrollingMenu : MonoBehaviour
 			for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
 			{
 				Unlock unlock = this.gc.sessionDataBig.unlocks[j];
-				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.cost3 < 0 && !unlock.cantLose)
+				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.cost3 < 0 && unlock.cost3 > -5 && !unlock.cantLose)
 				{
 					this.customTraitList.Add(unlock);
 				}
@@ -2061,7 +2061,7 @@ public class ScrollingMenu : MonoBehaviour
 			for (int j = 0; j < this.gc.sessionDataBig.unlocks.Count; j++)
 			{
 				Unlock unlock = this.gc.sessionDataBig.unlocks[j];
-				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && !unlock.cantSwap)
+				if (unlock.unlockName == trait.traitName && unlock.unlockType == "Trait" && unlock.cost3 >= -5 && unlock.cost3 <= 10 && !unlock.cantSwap)
 				{
 					this.customTraitList.Add(unlock);
 				}

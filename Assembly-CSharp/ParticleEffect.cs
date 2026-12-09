@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class ParticleEffect : MonoBehaviour
 {
+	public GameController gc;
+
 	public GameObject go;
 
 	public Transform tr;
@@ -21,6 +23,7 @@ public class ParticleEffect : MonoBehaviour
 
 	private void Awake()
 	{
+		this.gc = GameController.gameController;
 		this.go = base.gameObject;
 		this.tr = base.transform;
 		this.ps = base.GetComponent<ParticleSystem>();
@@ -34,6 +37,12 @@ public class ParticleEffect : MonoBehaviour
 
 	private void OnDisable()
 	{
+		this.gc.particleEffectsList.Remove(this);
+	}
+
+	private void OnDestroy()
+	{
+		this.gc.particleEffectsList.Remove(this);
 	}
 
 	private void Start()
@@ -57,11 +66,13 @@ public class ParticleEffect : MonoBehaviour
 				}
 				catch
 				{
+					this.gc.particleEffectsList.Remove(this);
 					this.go.Recycle();
 				}
 			}
 			else
 			{
+				this.gc.particleEffectsList.Remove(this);
 				this.go.Recycle();
 			}
 		}

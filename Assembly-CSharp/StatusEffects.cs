@@ -1915,7 +1915,7 @@ public class StatusEffects : MonoBehaviour
 				foreach (InvItem invItem3 in this.agent.inventory.InvItemList)
 				{
 					bool flag3 = true;
-					if (invItem3.invItemName == "Money" && !this.agent.hasEmployer && !this.agent.hasFormerEmployer && !this.agent.hasPreviousEmployer && !this.agent.stoleStuff)
+					if (invItem3.invItemName == "Money" && !this.agent.hasEmployer && !this.agent.hasFormerEmployer && !this.agent.hasPreviousEmployer && !this.agent.stoleStuff && !this.agent.shapeShifter)
 					{
 						string text = this.gc.rnd.RandomSelect("MoneySpillChance", "Items");
 						if (text == "No")
@@ -7086,9 +7086,6 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.ExitBox(false);
 		this.RemoveInvisibleLimited();
-		this.RemoveTrait("Diminutive");
-		this.RemoveTrait("Naked");
-		this.RemoveTrait("NoFollowers");
 		this.agent.shirtless = false;
 		this.agent.pantsless = false;
 		if (this.agent.localPlayer)
@@ -7186,6 +7183,9 @@ public class StatusEffects : MonoBehaviour
 			this.gc.backupAgent4.healthMax = this.agent.healthMax;
 			this.gc.backupAgent4.relationships.CopySpecialInvDatabase(chosenAgent);
 		}
+		this.RemoveTrait("Diminutive");
+		this.RemoveTrait("Naked");
+		this.RemoveTrait("NoFollowers");
 		bool flag2 = false;
 		if (this.agent.invisible)
 		{
@@ -8791,7 +8791,7 @@ public class StatusEffects : MonoBehaviour
 							}
 							if (!(specialAbility == "Toss"))
 							{
-								goto IL_0DCB;
+								goto IL_0DD7;
 							}
 							try
 							{
@@ -8903,7 +8903,7 @@ public class StatusEffects : MonoBehaviour
 							if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
 							{
 								Agent component4 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<Agent>();
-								if (component4.dead && !this.agent.ghost && !component4.disappeared && component4.isPlayer == 0 && this.agent.movement.HasLOSObject(component4, "360", false, true) && !component4.inhuman && !component4.preventsMindControl && !component4.cantCannibalize && component4.fire == null && !component4.resurrect && component4.go.activeSelf)
+								if (component4.dead && !this.agent.ghost && !component4.disappeared && component4.isPlayer == 0 && this.agent.movement.HasLOSObject(component4, "360", false, true) && !component4.inhuman && !component4.preventsMindControl && !component4.cantCannibalize && component4.fire == null && !component4.resurrect && !component4.arrested && component4.go.activeSelf)
 								{
 									string rel4 = component4.relationships.GetRel(this.agent);
 									float num7 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
@@ -8969,7 +8969,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			return null;
 		}
-		IL_0DCB:
+		IL_0DD7:
 		return null;
 	}
 

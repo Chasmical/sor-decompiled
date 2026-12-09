@@ -3369,7 +3369,7 @@ public class PlayfieldObject : NetworkBehaviour
 			{
 				num *= 0.75f;
 			}
-			if (this.interactingAgent.agentName == "Soldier" && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
+			if ((this.interactingAgent.agentName == "Soldier" || this.interactingAgent.agentName == "Doctor") && this.interactingAgent.objectMultExtraVars.superSpecialAbility)
 			{
 				num = 0f;
 			}

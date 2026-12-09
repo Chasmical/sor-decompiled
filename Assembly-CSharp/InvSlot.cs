@@ -2413,7 +2413,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						{
 							num7 = 1;
 						}
-						if (this.agent.objectMultExtraVars.superSpecialAbility && this.agent.agentName == "Soldier")
+						if (this.agent.objectMultExtraVars.superSpecialAbility && (this.agent.agentName == "Soldier" || this.agent.agentName == "Doctor"))
 						{
 							num7 = 0;
 						}

@@ -1004,7 +1004,7 @@ public class Ending : MonoBehaviour
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
-			if (agent != this.winnerAgent && !agent.dead && !agent.objectAgent && !agent.hologram && (agent.brain.active || (agent.isPlayer != 0 && agent.localPlayer)) && !this.crowdAgents.Contains(agent) && (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) < myDist || (agent.isPlayer != 0 && agent.localPlayer)))
+			if (agent != this.winnerAgent && !agent.dead && !agent.objectAgent && !agent.hologram && agent.prisoner == 0 && (agent.brain.active || (agent.isPlayer != 0 && agent.localPlayer)) && !this.crowdAgents.Contains(agent) && (Vector2.Distance(agent.tr.position, this.winnerAgent.tr.position) < myDist || (agent.isPlayer != 0 && agent.localPlayer)))
 			{
 				this.crowdAgents.Add(agent);
 			}
