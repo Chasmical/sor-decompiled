@@ -1291,6 +1291,7 @@ public class AudioHandler : MonoBehaviour
 				num4 = 16;
 				num2 = 0.8f;
 				flag7 = true;
+				flag8 = true;
 				break;
 			case "ClickButton":
 				flag8 = true;

@@ -1446,10 +1446,6 @@ public class Agent : PlayfieldObject
 
 	public void StartReal()
 	{
-		if (!this.gc.serverPlayer)
-		{
-			Debug.Log(string.Concat(new object[] { "STARTREAL: ", this, " - ", this.agentID, " - ", this.agentName }));
-		}
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		this.currentlySettingUpStats = true;
@@ -1610,7 +1606,7 @@ public class Agent : PlayfieldObject
 			{
 				if (!(base.name == string.Empty))
 				{
-					goto IL_054F;
+					goto IL_04FC;
 				}
 			}
 			try
@@ -1623,7 +1619,7 @@ public class Agent : PlayfieldObject
 				Debug.LogError("Agent Initialization Error 7");
 			}
 		}
-		IL_054F:
+		IL_04FC:
 		if (!this.gc.sessionDataBig.loadedDialogue && this.agentID != 0)
 		{
 			try
@@ -1731,10 +1727,6 @@ public class Agent : PlayfieldObject
 			this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = false;
 			this.bulletsCanPass = true;
 			this.meleeCanPass = true;
-		}
-		if (!this.gc.serverPlayer)
-		{
-			Debug.Log(string.Concat(new object[] { "SETUPAGENTSTATS: ", this, " - ", this.agentID, " - ", this.agentName }));
 		}
 		if (!this.setupStats)
 		{
@@ -3696,6 +3688,26 @@ public class Agent : PlayfieldObject
 		yield break;
 	}
 
+	public IEnumerator SpawnDangerMajorMinorLateMoreChecks()
+	{
+		if (!this.gc.loadComplete || !this.didStartReal)
+		{
+			while (!this.gc.loadComplete || !this.didStartReal)
+			{
+				yield return null;
+			}
+		}
+		else
+		{
+			yield return null;
+		}
+		if (this.hasDangerMajorMinor && this.danger == null)
+		{
+			this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
+		}
+		yield break;
+	}
+
 	public void SetDefaultGoal(string myGoal)
 	{
 		this.defaultGoal = myGoal;
@@ -4815,11 +4827,21 @@ public class Agent : PlayfieldObject
 			return true;
 		}
 		bool flag = false;
-		if (nonEnglishSpeakingCheck && this.statusEffects.hasTrait("CantSpeakEnglish"))
+		bool flag2 = false;
+		bool flag3 = false;
+		if (this.statusEffects.hasTrait("CantSpeakEnglish") || this.agentName == "Gorilla" || this.agentName == "WerewolfB" || this.agentName == "Zombie")
+		{
+			flag2 = true;
+		}
+		else if (otherAgent.statusEffects.hasTrait("CantSpeakEnglish") || otherAgent.agentName == "Gorilla" || otherAgent.agentName == "WerewolfB" || otherAgent.agentName == "Zombie")
+		{
+			flag3 = true;
+		}
+		if (nonEnglishSpeakingCheck && flag2)
 		{
 			flag = true;
 		}
-		else if (!nonEnglishSpeakingCheck && (this.statusEffects.hasTrait("CantSpeakEnglish") || otherAgent.statusEffects.hasTrait("CantSpeakEnglish")))
+		else if (!nonEnglishSpeakingCheck && (flag2 || flag3))
 		{
 			flag = true;
 		}
@@ -4827,6 +4849,11 @@ public class Agent : PlayfieldObject
 	}
 
 	public bool CanHaveMoreFollowers(bool sayCantJoin)
+	{
+		return this.CanHaveMoreFollowers(sayCantJoin, false);
+	}
+
+	public bool CanHaveMoreFollowers(bool sayCantJoin, bool atLeastOne)
 	{
 		bool flag = false;
 		int num = this.FindNumFollowing(this);
@@ -4838,7 +4865,7 @@ public class Agent : PlayfieldObject
 		{
 			flag = true;
 		}
-		else if (this.statusEffects.hasTrait("NoFollowers"))
+		else if (this.statusEffects.hasTrait("NoFollowers") && !atLeastOne)
 		{
 			flag = false;
 		}
@@ -6218,7 +6245,7 @@ public class Agent : PlayfieldObject
 	{
 		if (this.gc.multiplayerMode)
 		{
-			if (this.gc.serverPlayer)
+			if (this.gc.serverPlayer && (!this.gc.playerAgent.dead || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
 			{
 				this.gc.playerAgent.objectMult.SendChatAnnouncement("Suicided", string.Empty, string.Empty);
 				for (int i = 0; i < this.gc.playerAgentList.Count; i++)

@@ -2034,9 +2034,12 @@ public class ObjectMult : NetworkBehaviour
 			{
 				PlayfieldObject component = gameObject.GetComponent<PlayfieldObject>();
 				Debug.Log(string.Concat(new object[] { "RPCSUCCESS + ", component, " - ", this.agent }));
-				this.agent.interactionHelper.clientInteracting = true;
-				component.Interact(this.agent);
-				this.agent.interactionHelper.AfterInteract(component);
+				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
+				{
+					this.agent.interactionHelper.clientInteracting = true;
+					component.Interact(this.agent);
+					this.agent.interactionHelper.AfterInteract(component);
+				}
 			}
 			else
 			{
@@ -2067,9 +2070,12 @@ public class ObjectMult : NetworkBehaviour
 			{
 				PlayfieldObject component2 = gameObject.GetComponent<PlayfieldObject>();
 				Debug.Log(string.Concat(new object[] { "RPCSUCCESS + ", component2, " - ", this.agent }));
-				this.agent.interactionHelper.clientInteracting = true;
-				component2.Interact(this.agent);
-				this.agent.interactionHelper.AfterInteract(component2);
+				if (this.agent.interactionHelper.TriggerList.Contains(component2.objectSprite.gameObject))
+				{
+					this.agent.interactionHelper.clientInteracting = true;
+					component2.Interact(this.agent);
+					this.agent.interactionHelper.AfterInteract(component2);
+				}
 			}
 			else
 			{
@@ -2199,10 +2205,13 @@ public class ObjectMult : NetworkBehaviour
 					invDatabase = component.specialInvDatabase;
 				}
 				Debug.Log(component + " - " + component.specialInvDatabase);
-				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
-				this.agent.interactionHelper.clientInteracting = true;
-				component.Interact(this.agent);
-				this.agent.interactionHelper.AfterInteract(component);
+				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
+				{
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
+					this.agent.interactionHelper.clientInteracting = true;
+					component.Interact(this.agent);
+					this.agent.interactionHelper.AfterInteract(component);
+				}
 			}
 		}
 		else
@@ -2236,10 +2245,13 @@ public class ObjectMult : NetworkBehaviour
 				{
 					invDatabase = component.agentInvDatabase;
 				}
-				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
-				this.agent.interactionHelper.clientInteracting = true;
-				component.Interact(this.agent);
-				this.agent.interactionHelper.AfterInteract(component);
+				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
+				{
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, invItemCountArray);
+					this.agent.interactionHelper.clientInteracting = true;
+					component.Interact(this.agent);
+					this.agent.interactionHelper.AfterInteract(component);
+				}
 			}
 		}
 		else
@@ -2290,10 +2302,13 @@ public class ObjectMult : NetworkBehaviour
 				{
 					invDatabase = component.specialInvDatabase;
 				}
-				this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null);
-				this.agent.interactionHelper.clientInteracting = true;
-				component.Interact(this.agent);
-				this.agent.interactionHelper.AfterInteract(component);
+				if (this.agent.interactionHelper.TriggerList.Contains(component.objectSprite.gameObject))
+				{
+					this.LoadItems(invDatabase, itemArray, stealableArray, questItemArray, null);
+					this.agent.interactionHelper.clientInteracting = true;
+					component.Interact(this.agent);
+					this.agent.interactionHelper.AfterInteract(component);
+				}
 			}
 		}
 		else
@@ -5420,6 +5435,14 @@ public class ObjectMult : NetworkBehaviour
 			}
 		}
 		this.agent.killedOnClient = false;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+			}
+		}
 	}
 
 	public void RespawnAsGhost()
@@ -5701,6 +5724,14 @@ public class ObjectMult : NetworkBehaviour
 			}
 			this.agent.NetworkknockedOut = false;
 			this.gc.tileInfo.DirtyWalls();
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent.localPlayer)
+				{
+					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+				}
+			}
 		}
 	}
 

@@ -1737,6 +1737,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
+		this.HideLocalCoopStuff();
 		base.StartCoroutine(this.ShowCharacterSelect2());
 		this.gc.nonClickableGUI.gameObject.SetActive(false);
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -1967,6 +1968,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.audioHandler.Play(this.agent, "ShowInterface");
 		this.HideEverything();
+		this.HideLocalCoopStuff();
 		this.scrollingMenu.GetComponent<Canvas>().enabled = true;
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
@@ -2104,6 +2106,15 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		if (this.gc.levelType == "HomeBase" && this.agent == this.gc.playerAgent)
 		{
 			this.gc.nuggetDisplay.GetComponent<Canvas>().sortingOrder = 0;
+		}
+	}
+
+	public void HideLocalCoopStuff()
+	{
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			this.gc.playerAgentList[i].mainGUI.HideScrollingMenuPersonal();
+			this.gc.playerAgentList[i].worldSpaceGUI.HideEverything();
 		}
 	}
 

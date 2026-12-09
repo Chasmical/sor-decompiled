@@ -676,7 +676,7 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.gc.audioHandler.Play(this.agent, "RobotDeath");
 				}
-				else
+				else if (!this.agent.fellInHole)
 				{
 					this.gc.audioHandler.Play(this.agent, "AgentDie");
 				}
@@ -1216,7 +1216,7 @@ public class StatusEffects : MonoBehaviour
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 		{
 			Agent agent = this.gc.playerAgentList[i];
-			if (agent.localPlayer)
+			if (agent.localPlayer && agent.interactionHelper.go.activeSelf)
 			{
 				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 			}
@@ -1251,6 +1251,14 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.Networkdead = false;
 		base.StartCoroutine(this.UpdateAnim());
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer)
+			{
+				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+			}
+		}
 	}
 
 	public void BecomeHidden(ObjectReal hiddenInObject)
@@ -2527,6 +2535,14 @@ public class StatusEffects : MonoBehaviour
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
 		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent2 = this.gc.playerAgentList[i];
+			if (agent2.localPlayer)
+			{
+				agent2.interactionHelper.StartCoroutine(agent2.interactionHelper.RefreshMe());
+			}
+		}
 	}
 
 	public void ActivateKillProfiter()
@@ -7545,7 +7561,7 @@ public class StatusEffects : MonoBehaviour
 					{
 						if (agent3.gettingArrestedByAgent == null && agent3.objectMult.gettingBitByAgent == null)
 						{
-							if (this.agent.CanHaveMoreFollowers(true))
+							if (this.agent.CanHaveMoreFollowers(true, true))
 							{
 								this.ExitBox(false);
 								this.StartEnslave(agent3);

@@ -23,6 +23,8 @@ public class EventTriggerFloor : ObjectReal
 
 	public bool canExit;
 
+	public bool wallsBroken;
+
 	protected override void Awake()
 	{
 		base.Awake();
@@ -42,6 +44,7 @@ public class EventTriggerFloor : ObjectReal
 			this.NetworktriggerState = "Initial";
 		}
 		this.powerBoxShutDown = true;
+		this.importantToClient = true;
 	}
 
 	protected override void Start()
@@ -50,6 +53,10 @@ public class EventTriggerFloor : ObjectReal
 		if (this.startingChunkRealDescription == "Arena")
 		{
 			this.triggerType = "ArenaEnter";
+			if (!this.gc.serverPlayer)
+			{
+				base.StartCoroutine(this.SetArenaWallsInitialState());
+			}
 		}
 	}
 
@@ -131,6 +138,7 @@ public class EventTriggerFloor : ObjectReal
 		this.canExit = false;
 		Door door = this.FindArenaDoor();
 		door.CloseDoor(myAgent);
+		this.SetArenaWallsHard();
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[i];
@@ -145,6 +153,7 @@ public class EventTriggerFloor : ObjectReal
 		}
 		if (this.gc.serverPlayer)
 		{
+			myAgent.objectMult.ObjectAction(this.objectNetID, "SetArenaWallsHard");
 			List<Agent> list = new List<Agent>();
 			List<Agent> list2 = new List<Agent>();
 			for (int j = 0; j < this.gc.agentList.Count; j++)
@@ -249,6 +258,8 @@ public class EventTriggerFloor : ObjectReal
 		while (!allDead && !playerTeamDead);
 		yield return new WaitForSeconds(0.3f);
 		myDoor.OpenDoor(myAgent);
+		this.SetArenaWallsNormal();
+		myAgent.objectMult.ObjectAction(this.objectNetID, "SetArenaWallsNormal");
 		for (int m = 0; m < this.gc.agentList.Count; m++)
 		{
 			Agent agent4 = this.gc.agentList[m];
@@ -272,11 +283,11 @@ public class EventTriggerFloor : ObjectReal
 			playerTeamList[num3].arenaFighting = false;
 			playerTeamList[num3].wallDestroyDetector.DisableIfPossible();
 		}
-		if (allDead)
+		if (allDead && !this.wallsBroken)
 		{
 			this.NetworktriggerState = "NeedToPayOut";
 		}
-		else if (playerTeamList.Count > 1)
+		else if (playerTeamList.Count > 1 || this.wallsBroken)
 		{
 			this.NetworktriggerState = "Cheated";
 		}
@@ -304,12 +315,64 @@ public class EventTriggerFloor : ObjectReal
 		yield break;
 	}
 
+	private IEnumerator SetArenaWallsInitialState()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		if (this.triggerState == "FightStarted")
+		{
+			this.SetArenaWallsHard();
+		}
+		yield break;
+	}
+
+	public void SetArenaWallsHard()
+	{
+		for (int i = 0; i < this.gc.wallsList.Count; i++)
+		{
+			if (this.gc.wallsList[i].layer == 21 && this.gc.tileInfo.GetTileData(this.gc.wallsList[i].transform.position).arenaFloor)
+			{
+				this.gc.wallsList[i].layer = 9;
+			}
+		}
+	}
+
+	public void SetArenaWallsNormal()
+	{
+		for (int i = 0; i < this.gc.wallsList.Count; i++)
+		{
+			if (this.gc.wallsList[i].layer == 9 && this.gc.tileInfo.GetTileData(this.gc.wallsList[i].transform.position).arenaFloor && this.gc.wallsList[i].name.Contains("Glass"))
+			{
+				this.gc.wallsList[i].layer = 21;
+			}
+		}
+	}
+
 	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
 	{
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "ArenaEnter")
+			if (!(myAction == "ArenaEnter"))
+			{
+				if (!(myAction == "SetArenaWallsHard"))
+				{
+					if (myAction == "SetArenaWallsNormal")
+					{
+						if (!this.gc.serverPlayer)
+						{
+							this.SetArenaWallsNormal();
+						}
+					}
+				}
+				else if (!this.gc.serverPlayer)
+				{
+					this.SetArenaWallsHard();
+				}
+			}
+			else
 			{
 				this.ArenaEnter(causerAgent);
 			}

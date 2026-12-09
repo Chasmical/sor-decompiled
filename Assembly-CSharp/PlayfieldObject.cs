@@ -338,6 +338,7 @@ public class PlayfieldObject : NetworkBehaviour
 				this.networkTransformMod.enabled = false;
 			}
 		}
+		this.importantToClient = true;
 		if (this.mainGUI == null)
 		{
 			this.mainGUI = this.gc.mainGUI;

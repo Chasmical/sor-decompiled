@@ -298,6 +298,17 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Invincible", 3);
 		component.CreateRandomElement(randomList, "Invisible", 3);
 		component.CreateRandomElement(randomList, "Confused", 3);
+		randomList = component.CreateRandomList("CocktailContents", "StatusEffects", "StatusEffect");
+		component.CreateRandomElement(randomList, "RegenerateHealth", 3);
+		component.CreateRandomElement(randomList, "Fast", 3);
+		component.CreateRandomElement(randomList, "Strength", 3);
+		component.CreateRandomElement(randomList, "Invincible", 3);
+		component.CreateRandomElement(randomList, "Invisible", 3);
+		component.CreateRandomElement(randomList, "Giant", 3);
+		component.CreateRandomElement(randomList, "Resurrection", 3);
+		component.CreateRandomElement(randomList, "AlwaysCrit", 3);
+		component.CreateRandomElement(randomList, "Accurate", 3);
+		component.CreateRandomElement(randomList, "IncreaseAllStats", 3);
 		randomList = component.CreateRandomList("QuestRetrieveItem", "Items", "Item");
 		component.CreateRandomElement(randomList, "Blueprints", 1);
 		component.CreateRandomElement(randomList, "Briefcase", 1);

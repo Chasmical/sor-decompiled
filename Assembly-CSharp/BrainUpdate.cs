@@ -314,12 +314,16 @@ public class BrainUpdate : MonoBehaviour
 				else if (!this.gc.serverPlayer && !this.gc.clientControlling)
 				{
 					this.agent.SetBrainActive(true);
-					if (Vector2.Distance(this.gc.playerAgent.curPosition, this.agent.curPosition) <= 18f)
+					if (Vector2.Distance(this.gc.playerAgent.curPosition, this.agent.curPosition) > 16f)
 					{
-						if (!this.collidersEnabled)
+						if (this.agent.agentName != "Robot" && !this.agent.outOfControl && !this.chunkStatic && this.collidersEnabled && this.agent.rb.velocity.magnitude <= 17f && !this.agent.frozen)
 						{
-							this.TurnOnCollision();
+							this.TurnOffCollision();
 						}
+					}
+					else if (!this.collidersEnabled)
+					{
+						this.TurnOnCollision();
 					}
 				}
 				else if (this.agent.objectAgent || this.agent.hologram)
@@ -687,14 +691,21 @@ public class BrainUpdate : MonoBehaviour
 			}
 			else if (this.gc.multiplayerMode)
 			{
-				List<Agent> playerAgentList2 = this.gc.playerAgentList;
-				for (int j = 0; j < playerAgentList2.Count; j++)
+				if (this.gc.serverPlayer)
 				{
-					Agent agent2 = this.gc.playerAgentList[j];
-					if (agent2.agentID != this.agent.agentID)
+					List<Agent> playerAgentList2 = this.gc.playerAgentList;
+					for (int j = 0; j < playerAgentList2.Count; j++)
 					{
-						this.DoObjectChecks(agent2);
+						Agent agent2 = this.gc.playerAgentList[j];
+						if (agent2.agentID != this.agent.agentID)
+						{
+							this.DoObjectChecks(agent2);
+						}
 					}
+				}
+				else
+				{
+					this.DoObjectChecks(this.gc.playerAgent);
 				}
 			}
 			for (int k = 0; k < this.gc.firesList.Count; k++)
@@ -758,7 +769,7 @@ public class BrainUpdate : MonoBehaviour
 							}
 							objectReal.activeObject = true;
 						}
-						else if (this.gc.serverPlayer)
+						else
 						{
 							if (objectReal.activeObject || !objectReal.setInitialActiveness)
 							{

@@ -1117,21 +1117,8 @@ public class ObjectSprite : MonoBehaviour
 			}
 			if (!this.didSetRendererOffInitial)
 			{
-				if (this.gc.multiplayerMode && !this.gc.serverPlayer && this.gc.loadCompleteReally)
+				if (!this.gc.multiplayerMode || this.gc.serverPlayer || this.gc.loadCompleteReally)
 				{
-					Debug.Log(string.Concat(new object[]
-					{
-						"Purple Color: ",
-						this.agent.agentID,
-						" - ",
-						this.agentHitbox.head.color,
-						" - ",
-						AgentHitbox.initialColor,
-						" - ",
-						this.agentHitbox.skinColor,
-						" - ",
-						this.agent.objectMult.skinColor
-					}));
 				}
 				if (this.agentHitbox.head.color != AgentHitbox.initialColor)
 				{

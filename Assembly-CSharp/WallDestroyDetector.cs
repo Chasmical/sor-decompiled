@@ -141,7 +141,7 @@ public class WallDestroyDetector : MonoBehaviour
 				{
 					Vector3 position = other.transform.position;
 					TileData tileData = this.gc.tileInfo.GetTileData(position);
-					if ((((tileData.wallMaterial == wallMaterialType.Normal && magnitude > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && magnitude > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel && tileData.wallMaterial != wallMaterialType.Glass) || (this.agent.chargingForward && tileData.wallMaterial != wallMaterialType.Steel && tileData.wallMaterial != wallMaterialType.Glass && tileData.wallMaterial != wallMaterialType.Border))
+					if ((((tileData.wallMaterial == wallMaterialType.Normal && magnitude > (float)(22 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Wood && magnitude > (float)(17 - this.breakSpeedModifier)) || (tileData.wallMaterial == wallMaterialType.Glass && magnitude > (float)(17 - this.breakSpeedModifier))) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX + 1, tileData.posY - 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY + 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY + 1)) && (!this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY) || !this.gc.tileInfo.WallExist(tileData.posX, tileData.posY - 1) || !this.gc.tileInfo.WallExist(tileData.posX - 1, tileData.posY - 1)) && (this.agent.isPlayer <= 0 || this.agent.justHitByAgent.isPlayer <= 0)) || (this.agent.agentSpriteTransform.localScale.x == 3f && tileData.wallMaterial != wallMaterialType.Steel) || (this.agent.chargingForward && tileData.wallMaterial != wallMaterialType.Steel && tileData.wallMaterial != wallMaterialType.Border))
 					{
 						if (isRaycast || this.agent.agentSpriteTransform.localScale.x == 3f || this.agent.chargingForward || isSmallerDetector)
 						{
@@ -190,13 +190,13 @@ public class WallDestroyDetector : MonoBehaviour
 							}
 						}
 					}
-					else if (this.agent.agentSpriteTransform.localScale.x != 3f || tileData.wallMaterial == wallMaterialType.Steel || tileData.wallMaterial == wallMaterialType.Glass)
+					else if (this.agent.agentSpriteTransform.localScale.x != 3f || tileData.wallMaterial == wallMaterialType.Steel)
 					{
 						this.agent.agentHelperTr.localPosition = new Vector3(-0.72f, 0f, 0f);
 						TileData tileData2 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 						this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
 						TileData tileData3 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
-						if ((tileData2.wallMaterial != wallMaterialType.Steel && tileData2.wallMaterial != wallMaterialType.Glass && tileData2.wallMaterial != wallMaterialType.Border) || tileData3.wallMaterial == wallMaterialType.Steel || tileData3.wallMaterial == wallMaterialType.Glass || tileData3.wallMaterial == wallMaterialType.Border)
+						if ((tileData2.wallMaterial != wallMaterialType.Steel && tileData2.wallMaterial != wallMaterialType.Border) || tileData3.wallMaterial == wallMaterialType.Steel || tileData3.wallMaterial == wallMaterialType.Border)
 						{
 							this.wallsStop = true;
 							this.agent.go.layer = 20;
@@ -319,22 +319,19 @@ public class WallDestroyDetector : MonoBehaviour
 					TileData tileData4 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
 					this.agent.agentHelperTr.localPosition = new Vector3(0.48f, 0f, 0f);
 					TileData tileData5 = this.gc.tileInfo.GetTileData(this.agent.agentHelperTr.position);
-					if ((tileData4.wallMaterial != wallMaterialType.Steel && tileData4.wallMaterial != wallMaterialType.Glass && tileData4.wallMaterial != wallMaterialType.Border) || tileData5.wallMaterial == wallMaterialType.Steel || tileData5.wallMaterial == wallMaterialType.Glass || tileData5.wallMaterial == wallMaterialType.Border)
+					this.wallsStop = true;
+					this.agent.go.layer = 20;
+					this.DisableIfPossible();
+					base.StartCoroutine(this.RevertWallDestroyDetector());
+					if (this.agent.chargingForward)
 					{
-						this.wallsStop = true;
-						this.agent.go.layer = 20;
-						this.DisableIfPossible();
-						base.StartCoroutine(this.RevertWallDestroyDetector());
-						if (this.agent.chargingForward)
-						{
-							this.agent.movement.StopChargingForward();
-							this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
-							this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
-							this.agent.Trip(null);
-							this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
-							this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
-							this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
-						}
+						this.agent.movement.StopChargingForward();
+						this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+						this.agent.movement.KnockBackCharge(this.agent.agentHelperTr.gameObject, magnitude2 * 30f, null);
+						this.agent.Trip(null);
+						this.gc.audioHandler.Play(this.agent, "ChargeIntoSolidWall");
+						this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, null, null, this.agent);
+						this.gc.ScreenShake(0.25f, 120f, Vector2.zero, this.agent);
 					}
 				}
 			}

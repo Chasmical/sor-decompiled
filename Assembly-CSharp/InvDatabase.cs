@@ -27,6 +27,8 @@ public class InvDatabase : MonoBehaviour
 
 	public List<InvItem> sortedItemList = new List<InvItem>();
 
+	public List<InvItem> sortedUseItemList = new List<InvItem>();
+
 	public List<InvItem> newUsableItemList = new List<InvItem>();
 
 	public List<InvItem> weaponList = new List<InvItem>();
@@ -333,17 +335,21 @@ public class InvDatabase : MonoBehaviour
 				{
 					this.sortedItemList.Add(new InvItem());
 				}
+				for (int l = 0; l < this.playerInvSlots + this.toolbarSlots; l++)
+				{
+					this.sortedUseItemList.Add(new InvItem());
+				}
 			}
 			else if (base.CompareTag("ObjectReal"))
 			{
-				for (int l = 0; l < this.chestInvSlots; l++)
+				for (int m = 0; m < this.chestInvSlots; m++)
 				{
 					this.InvItemList.Add(new InvItem());
 				}
 			}
 			else if (base.CompareTag("SpecialInvDatabase"))
 			{
-				for (int m = 0; m < this.npcInvSlots; m++)
+				for (int n = 0; n < this.npcInvSlots; n++)
 				{
 					this.InvItemList.Add(new InvItem());
 				}
@@ -4217,7 +4223,6 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			invItem.autoSortToolbarSlot = invItem.autoSortToolbarSlot;
 		}
 		bool flag3 = false;
 		if ((!invItem.stackable && !invItem.stackableContents) || !flag)

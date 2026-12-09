@@ -20,7 +20,7 @@ public class Consts
 
 	public const float inactiveDistanceSendIntervals = 16f;
 
-	public const float inactiveDistanceClients = 18f;
+	public const float inactiveDistanceClients = 16f;
 
 	public const float inactiveDistanceObjects = 18f;
 

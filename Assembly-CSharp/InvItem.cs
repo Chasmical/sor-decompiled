@@ -465,7 +465,7 @@ public class InvItem : IComparable<InvItem>
 			{
 				try
 				{
-					this.contents.Add(this.rnd.RandomSelect("SyringeContents", "StatusEffects"));
+					this.contents.Add(this.rnd.RandomSelect("CocktailContents", "StatusEffects"));
 				}
 				catch
 				{

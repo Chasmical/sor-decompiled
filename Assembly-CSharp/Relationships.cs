@@ -1715,7 +1715,7 @@ public class Relationships : MonoBehaviour
 
 	public void SetupZombieReaction(string zombieReaction, Agent otherAgent)
 	{
-		if (otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && !otherAgent.inhuman && !otherAgent.zombified && otherAgent.agentName != "Zombie")
+		if (otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && !otherAgent.inhuman && !otherAgent.zombified && otherAgent.agentName != "Zombie" && this.agent.statusEffects.hasTrait("EveryoneHatesZombie"))
 		{
 			if (zombieReaction == "Hateful")
 			{

@@ -1158,6 +1158,14 @@ public class Door : ObjectReal
 					}
 				}
 			}
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			{
+				Agent agent = this.gc.playerAgentList[k];
+				if (agent.localPlayer)
+				{
+					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+				}
+			}
 		}
 		else
 		{
@@ -1175,7 +1183,7 @@ public class Door : ObjectReal
 
 	public void OpenDoorClient(Agent myAgent)
 	{
-		if (!this.destroyed && !this.open)
+		if (!this.destroyed)
 		{
 			base.GetComponent<BoxCollider2D>().enabled = false;
 			this.objectHitbox.GetComponent<MeshRenderer>().enabled = false;
@@ -1201,25 +1209,37 @@ public class Door : ObjectReal
 			catch
 			{
 			}
-			if (myAgent != null)
+			if (!this.open)
 			{
-				if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+				if (myAgent != null)
 				{
-					this.gc.audioHandler.Play(this, "DoorOpen");
+					if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+					{
+						this.gc.audioHandler.Play(this, "DoorOpen");
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this, "DoorOpenAI");
+					}
 				}
 				else
 				{
-					this.gc.audioHandler.Play(this, "DoorOpenAI");
+					this.gc.audioHandler.Play(this, "DoorOpen");
 				}
+				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, true);
 			}
-			else
-			{
-				this.gc.audioHandler.Play(this, "DoorOpen");
-			}
-			this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, true);
 			if (this.gc.serverPlayer && !this.gc.clientControlling)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "OpenDoorClient");
+			}
+			base.StopInteraction();
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent.localPlayer)
+				{
+					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+				}
 			}
 		}
 	}
@@ -1353,6 +1373,14 @@ public class Door : ObjectReal
 						this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "CloseDoorClient");
 					}
 				}
+				for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+				{
+					Agent agent2 = this.gc.playerAgentList[j];
+					if (agent2.localPlayer)
+					{
+						agent2.interactionHelper.StartCoroutine(agent2.interactionHelper.RefreshMe());
+					}
+				}
 			}
 		}
 		else
@@ -1371,7 +1399,7 @@ public class Door : ObjectReal
 
 	public void CloseDoorClient(Agent myAgent)
 	{
-		if (!this.destroyed && this.open)
+		if (!this.destroyed)
 		{
 			base.GetComponent<BoxCollider2D>().enabled = true;
 			this.objectHitbox.GetComponent<MeshRenderer>().enabled = true;
@@ -1397,18 +1425,30 @@ public class Door : ObjectReal
 			catch
 			{
 			}
-			if (myAgent != null)
+			if (this.open)
 			{
-				if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+				if (myAgent != null)
 				{
-					this.gc.audioHandler.Play(this, "DoorClose");
+					if (myAgent.isPlayer > 0 && myAgent.localPlayer)
+					{
+						this.gc.audioHandler.Play(this, "DoorClose");
+					}
+					else
+					{
+						this.gc.audioHandler.Play(this, "DoorCloseAI");
+					}
 				}
-				else
+				this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, false);
+			}
+			base.StopInteraction();
+			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			{
+				Agent agent = this.gc.playerAgentList[i];
+				if (agent.localPlayer)
 				{
-					this.gc.audioHandler.Play(this, "DoorCloseAI");
+					agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
 				}
 			}
-			this.gc.tileInfo.ToggleDoorAtPosition(this.tr.position.x, this.tr.position.y, false, false);
 		}
 	}
 

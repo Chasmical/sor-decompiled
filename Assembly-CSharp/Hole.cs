@@ -420,7 +420,10 @@ public class Hole : PlayfieldObject
 				myAgent.deathKiller = "Self";
 			}
 			myAgent.justHitByAgent2 = myAgent.lastHitByAgent;
-			myAgent.statusEffects.ChangeHealth(-200f);
+			if (myAgent.health > 0f)
+			{
+				myAgent.statusEffects.ChangeHealth(-200f);
+			}
 			myAgent.fakeDead = false;
 			for (int i = 0; i < myAgent.inventory.InvItemList.Count; i++)
 			{

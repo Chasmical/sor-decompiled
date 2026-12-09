@@ -440,8 +440,18 @@ public class Movement : MonoBehaviour
 		}
 		if (this.agent.controllerType == "Keyboard")
 		{
-			vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
-			vector.Normalize();
+			if (!this.gc.sessionDataBig.trackpadMode)
+			{
+				vector = this.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition) - this.tr.position;
+				vector.Normalize();
+			}
+			else
+			{
+				this.agent.agentHelperTr.localPosition = new Vector3(0.32f, 0f, 0f);
+				vector = this.agent.agentHelperTr.position - this.tr.position;
+				vector.Normalize();
+				this.agent.agentHelperTr.localPosition = Vector3.zero;
+			}
 		}
 		else if (this.agent.target.AttackTowardTarget())
 		{

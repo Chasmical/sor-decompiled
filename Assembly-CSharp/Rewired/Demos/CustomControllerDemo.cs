@@ -4,7 +4,6 @@ using UnityEngine;
 namespace Rewired.Demos
 {
 	[AddComponentMenu("")]
-	[RequireComponent(typeof(TouchControllerExample))]
 	public class CustomControllerDemo : MonoBehaviour
 	{
 		public int playerId;
@@ -21,7 +20,9 @@ namespace Rewired.Demos
 
 		private bool[] buttonValues;
 
-		private TouchControllerExample touchController;
+		private TouchJoystickExample[] joysticks;
+
+		private TouchButtonExample[] buttons;
 
 		private CustomController controller;
 
@@ -40,9 +41,10 @@ namespace Rewired.Demos
 		private void Initialize()
 		{
 			ReInput.InputSourceUpdateEvent += this.OnInputSourceUpdate;
-			this.touchController = base.GetComponent<TouchControllerExample>();
-			this.axisCount = this.touchController.joysticks.Length * 2;
-			this.buttonCount = this.touchController.buttons.Length;
+			this.joysticks = base.GetComponentsInChildren<TouchJoystickExample>();
+			this.buttons = base.GetComponentsInChildren<TouchButtonExample>();
+			this.axisCount = this.joysticks.Length * 2;
+			this.buttonCount = this.buttons.Length;
 			this.axisValues = new float[this.axisCount];
 			this.buttonValues = new bool[this.buttonCount];
 			Player player = ReInput.players.GetPlayer(this.playerId);
@@ -92,11 +94,11 @@ namespace Rewired.Demos
 			{
 				if (i % 2 != 0)
 				{
-					this.axisValues[i] = this.touchController.joysticks[i / 2].position.y;
+					this.axisValues[i] = this.joysticks[i / 2].position.y;
 				}
 				else
 				{
-					this.axisValues[i] = this.touchController.joysticks[i / 2].position.x;
+					this.axisValues[i] = this.joysticks[i / 2].position.x;
 				}
 			}
 		}
@@ -105,7 +107,7 @@ namespace Rewired.Demos
 		{
 			for (int i = 0; i < this.buttonValues.Length; i++)
 			{
-				this.buttonValues[i] = this.touchController.buttons[i].isPressed;
+				this.buttonValues[i] = this.buttons[i].isPressed;
 			}
 		}
 

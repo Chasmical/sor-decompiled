@@ -1413,10 +1413,7 @@ public class TileInfo : MonoBehaviour
 					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.identity);
 					gameObject2.transform.SetParent(this.gc.wallsNest.transform);
 				}
-				if (!this.gc.serverPlayer)
-				{
-					this.gc.wallsList.Add(gameObject2);
-				}
+				this.gc.wallsList.Add(gameObject2);
 				gameObject2.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject.name });
 				tileData.wallSide = wallSideType.Front;
 				if (tileData.wallMaterial == wallMaterialType.Border || tileData.wallMaterial == wallMaterialType.Steel)
@@ -1545,10 +1542,7 @@ public class TileInfo : MonoBehaviour
 						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector3, Quaternion.identity);
 						gameObject4.transform.SetParent(this.gc.wallsNest.transform);
 					}
-					if (!this.gc.serverPlayer)
-					{
-						this.gc.wallsList.Add(gameObject4);
-					}
+					this.gc.wallsList.Add(gameObject4);
 					gameObject4.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject3.name });
 					tileData.wallSide = wallSideType.Top;
 					if (tileData.wallMaterial == wallMaterialType.Border || tileData.wallMaterial == wallMaterialType.Steel)
@@ -1744,6 +1738,19 @@ public class TileInfo : MonoBehaviour
 			}
 		}
 		TileData tileData = this.tileArray[num2, num3];
+		if (tileData.arenaFloor && this.gc.loadComplete)
+		{
+			for (int i = 0; i < this.gc.objectRealList.Count; i++)
+			{
+				ObjectReal objectReal = this.gc.objectRealList[i];
+				if (objectReal.startingChunk == tileData.chunkID && objectReal.objectName == "EventTriggerFloor")
+				{
+					EventTriggerFloor eventTriggerFloor = (EventTriggerFloor)objectReal;
+					eventTriggerFloor.MakeNonFunctional(null);
+					eventTriggerFloor.wallsBroken = true;
+				}
+			}
+		}
 		if (tileData.destroyedWall)
 		{
 			return;
@@ -1763,9 +1770,9 @@ public class TileInfo : MonoBehaviour
 		}
 		if (this.gc.serverPlayer)
 		{
-			for (int i = 0; i < this.gc.firesList.Count; i++)
+			for (int j = 0; j < this.gc.firesList.Count; j++)
 			{
-				Fire fire = this.gc.firesList[i];
+				Fire fire = this.gc.firesList[j];
 				if (fire.burningObject == gameObject && !fire.destroying)
 				{
 					fire.timeLeft = 0f;

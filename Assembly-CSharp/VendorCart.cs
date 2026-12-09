@@ -23,11 +23,8 @@ public class VendorCart : ObjectReal
 		this.shiftAmountEW = 0.2f;
 		this.shiftAmountN = 0.36f;
 		base.NetworkdamageThreshold = 30;
-		this.pickUppable = true;
+		this.pickUppable = false;
 		this.customShadow = true;
-		this.electronic = true;
-		this.animates = true;
-		this.hasUpdate = true;
 		this.noStrikesIfDestroyed = true;
 		base.Networkinteractable = false;
 	}

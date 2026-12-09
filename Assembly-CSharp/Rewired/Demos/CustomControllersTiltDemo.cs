@@ -4,7 +4,6 @@ using UnityEngine;
 namespace Rewired.Demos
 {
 	[AddComponentMenu("")]
-	[RequireComponent(typeof(TouchControllerExample))]
 	public class CustomControllersTiltDemo : MonoBehaviour
 	{
 		public Transform target;

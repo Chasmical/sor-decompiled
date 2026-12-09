@@ -3913,12 +3913,12 @@ public class AgentInteractions
 				Agent agent2 = agent.gc.agentList[i];
 				if (agent2.isPlayer > 0 || agent2.employer != null)
 				{
-					agent.relationships.SetRel(agent2, "Friendly");
 					agent.relationships.SetStrikes(agent2, 0);
 					agent.relationships.SetRelHate(agent2, 0);
-					agent2.relationships.SetRel(agent, "Friendly");
+					agent.relationships.SetRel(agent2, "Friendly");
 					agent2.relationships.SetStrikes(agent, 0);
 					agent2.relationships.SetRelHate(agent, 0);
+					agent2.relationships.SetRel(agent, "Friendly");
 				}
 			}
 		}

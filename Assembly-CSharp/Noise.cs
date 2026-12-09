@@ -131,7 +131,7 @@ public class Noise : PlayfieldObject
 		}
 		this.timeTotal = 0f;
 		this.timeLeft = 1.1f;
-		this.initialPause = 0.11f;
+		this.initialPause = 0.18f;
 		this.volume = 1f;
 		this.type = string.Empty;
 		this.type2 = string.Empty;

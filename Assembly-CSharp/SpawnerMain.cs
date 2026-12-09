@@ -631,10 +631,18 @@ public class SpawnerMain : MonoBehaviour
 					Agent agent = this.gc.agentList[j];
 					if (myAgent != agent)
 					{
-						component.SetupRelationshipOriginal(agent);
-						agent.relationships.SetupRelationshipOriginal(myAgent);
+						if (myAgent.playerColor != 0 && !myAgent.localPlayer)
+						{
+							base.StartCoroutine(this.SetRelsLate(component, myAgent, agent));
+						}
+						else
+						{
+							component.SetupRelationshipOriginal(agent);
+							agent.relationships.SetupRelationshipOriginal(myAgent);
+						}
 					}
 				}
+				base.StartCoroutine(myAgent.SpawnDangerMajorMinorLateMoreChecks());
 			}
 			this.gc.tileInfo.DirtyWalls();
 		}

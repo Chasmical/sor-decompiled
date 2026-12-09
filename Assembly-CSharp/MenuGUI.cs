@@ -2378,9 +2378,9 @@ public class MenuGUI : MonoBehaviour
 		gameListingInstance.transform.SetParent(this.gameBrowserContent.transform);
 		RectTransform component2 = gameListingInstance.GetComponent<RectTransform>();
 		component2.localScale = Vector3.one;
+		component2.localPosition = new Vector2(-20f, (float)(i * -60 + this.matchListingYOffset));
 		component2.anchorMax = new Vector2(0.5f, 1f);
 		component2.anchorMin = new Vector2(0.5f, 1f);
-		component2.localPosition = new Vector2(-20f, (float)(i * -60 + this.matchListingYOffset));
 		gameListingInstance.name = "GameListing" + i;
 		this.matchesGo.Add(gameListingInstance);
 		this.matchHelpers.Add(gameListingInstance.GetComponent<MenuButtonHelper>());
@@ -5531,40 +5531,40 @@ public class MenuGUI : MonoBehaviour
 		if (this.multFilter != "None")
 		{
 			this.matchHelpers.Sort();
-			if (this.multFilter == "NumPlayers" || this.multFilter == "LevelName" || this.multFilter == "Mutators")
+		}
+		if (this.multFilter == "NumPlayers" || this.multFilter == "LevelName" || this.multFilter == "Mutators")
+		{
+			if (this.multFilter != this.prevMultFilter)
 			{
-				if (this.multFilter != this.prevMultFilter)
-				{
-					this.matchHelpers.Reverse();
-				}
-				else if (!this.justFilteredReverse)
-				{
-					this.justFilteredReverse = true;
-				}
-				else
-				{
-					this.justFilteredReverse = false;
-					this.matchHelpers.Reverse();
-				}
+				this.matchHelpers.Reverse();
 			}
-			else if (!(this.multFilter != this.prevMultFilter))
+			else if (!this.justFilteredReverse)
 			{
-				if (!this.justFilteredReverse)
-				{
-					this.matchHelpers.Reverse();
-					this.justFilteredReverse = true;
-				}
-				else
-				{
-					this.justFilteredReverse = false;
-				}
+				this.justFilteredReverse = true;
 			}
-			int num = 0;
-			foreach (MenuButtonHelper menuButtonHelper in this.matchHelpers)
+			else
 			{
-				menuButtonHelper.transform.localPosition = new Vector2(-20f, (float)(num * -60 + this.matchListingYOffset));
-				num++;
+				this.justFilteredReverse = false;
+				this.matchHelpers.Reverse();
 			}
+		}
+		else if (!(this.multFilter != this.prevMultFilter))
+		{
+			if (!this.justFilteredReverse)
+			{
+				this.matchHelpers.Reverse();
+				this.justFilteredReverse = true;
+			}
+			else
+			{
+				this.justFilteredReverse = false;
+			}
+		}
+		int num = 0;
+		foreach (MenuButtonHelper menuButtonHelper in this.matchHelpers)
+		{
+			menuButtonHelper.transform.localPosition = new Vector2(-20f, (float)(num * -60 + this.matchListingYOffset));
+			num++;
 		}
 		base.StartCoroutine(this.SetGameListingScrolling(false));
 	}
