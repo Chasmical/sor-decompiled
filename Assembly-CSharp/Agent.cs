@@ -11908,7 +11908,10 @@ public class Agent : PlayfieldObject
 						this.assignedObject = objectReal2.playfieldObjectReal;
 						this.bodyguardedFilledNeed = true;
 						this.bodyguardedNeed = string.Empty;
-						this.bodyguardedDisobey = 2;
+						if (this.bodyguardedDisobey == 1)
+						{
+							this.bodyguardedDisobey = 2;
+						}
 					}
 					else if (this.bodyguardedDisobey == 1)
 					{
@@ -11971,7 +11974,10 @@ public class Agent : PlayfieldObject
 						this.assignedAgent = agent8.playfieldObjectAgent;
 						this.bodyguardedFilledNeed = true;
 						this.bodyguardedNeed = string.Empty;
-						this.bodyguardedDisobey = 2;
+						if (this.bodyguardedDisobey == 1)
+						{
+							this.bodyguardedDisobey = 2;
+						}
 						if (agent8.oma.modProtectsProperty > 0)
 						{
 							this.agentInteractions.BecomeFriendlyWithAlliesAllInChunk(agent8, this);

@@ -11,6 +11,8 @@ public class GoalDetails : MonoBehaviour
 
 	public float goalTimer2;
 
+	public bool gotDesire;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -228,6 +230,7 @@ public class GoalDetails : MonoBehaviour
 	{
 		if (this.goalTimer2 <= 0f)
 		{
+			this.gotDesire = false;
 			PlayfieldObject playfieldObject;
 			if (this.agent.job == "GetSupplies" || this.agent.job == "GetDrugs" || this.agent.job == "GetDrink")
 			{
@@ -272,32 +275,35 @@ public class GoalDetails : MonoBehaviour
 							{
 								if (job == "GetDrink")
 								{
-									if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
+									if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
 									{
 										this.agent.SayDialogue("BodyguardedCompleteGetDrink");
 										this.gc.audioHandler.Play(this.agent, "UseDrink");
 										this.goalTimer = 2f;
 										this.goalTimer2 = 9999f;
 										this.agent.ResetBodyguarded();
+										this.gotDesire = true;
 									}
 								}
 							}
-							else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
+							else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
 							{
 								this.agent.SayDialogue("BodyguardedCompleteGetDrugs");
 								this.gc.audioHandler.Play(this.agent, "UseSyringe");
 								this.goalTimer = 2f;
 								this.goalTimer2 = 9999f;
 								this.agent.ResetBodyguarded();
+								this.gotDesire = true;
 							}
 						}
-						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f)
+						else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 1.28f || Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.28f || (this.agent.assignedAgent.walking && Vector2.Distance(this.agent.curPosition, this.agent.assignedAgent.tr.position) <= 1.92f))
 						{
 							this.agent.SayDialogue("BodyguardedCompleteGetSupplies");
 							this.gc.audioHandler.Play(this.agent, "SelectItem");
 							this.goalTimer = 2f;
 							this.goalTimer2 = 9999f;
 							this.agent.ResetBodyguarded();
+							this.gotDesire = true;
 						}
 					}
 					else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
@@ -307,6 +313,7 @@ public class GoalDetails : MonoBehaviour
 						this.goalTimer = 2f;
 						this.goalTimer2 = 9999f;
 						this.agent.ResetBodyguarded();
+						this.gotDesire = true;
 					}
 				}
 				else if (Vector2.Distance(this.agent.curPosition, playfieldObject.tr.position) <= 0.92f)
@@ -316,6 +323,7 @@ public class GoalDetails : MonoBehaviour
 					this.goalTimer = 2f;
 					this.goalTimer2 = 9999f;
 					this.agent.ResetBodyguarded();
+					this.gotDesire = true;
 				}
 			}
 		}
@@ -328,7 +336,7 @@ public class GoalDetails : MonoBehaviour
 				this.agent.SayDialogue("BodyguardedCompleteUseATM");
 				this.gc.audioHandler.Play(this.agent, "BuyItem");
 			}
-			if (this.agent.bodyguardedDisobey != 2)
+			if (this.agent.bodyguardedDisobey != 2 && this.gotDesire)
 			{
 				string job2 = this.agent.job;
 				if (job2 != null)
@@ -366,6 +374,7 @@ public class GoalDetails : MonoBehaviour
 			this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));
 			this.goalTimer = 9999f;
 			this.goalTimer2 = 5f;
+			this.gotDesire = false;
 		}
 	}
 

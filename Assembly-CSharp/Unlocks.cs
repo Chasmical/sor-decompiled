@@ -1047,7 +1047,7 @@ public class Unlocks : MonoBehaviour
 		}
 		catch
 		{
-			Debug.LogError("Failed to copy to Corrupted folder");
+			Debug.LogError(string.Concat(new string[] { "Failed to copy to Corrupted folder: ", myFileName, " - ", myFileNameOnly, " - ", saveSlot }));
 		}
 	}
 
