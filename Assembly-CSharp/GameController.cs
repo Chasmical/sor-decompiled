@@ -2730,6 +2730,30 @@ public class GameController : MonoBehaviour
 			}
 			return 1;
 		}
+		else if (this.challenges.Contains("QuickGame"))
+		{
+			if (this.sessionDataBig.curLevelEndless <= 2)
+			{
+				return 1;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 3 && this.sessionDataBig.curLevelEndless <= 4)
+			{
+				return 2;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 5 && this.sessionDataBig.curLevelEndless <= 6)
+			{
+				return 3;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 7 && this.sessionDataBig.curLevelEndless <= 8)
+			{
+				return 4;
+			}
+			if (this.sessionDataBig.curLevelEndless >= 9)
+			{
+				return 5;
+			}
+			return 1;
+		}
 		else
 		{
 			if (this.sessionDataBig.curLevelEndless <= 3)
@@ -2769,47 +2793,128 @@ public class GameController : MonoBehaviour
 		}
 		else
 		{
+			bool flag = this.challenges.Contains("QuickGame");
 			switch (this.sessionDataBig.curLevel)
 			{
 			case 1:
-				this.floorNameNum = "1-1";
-				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
+				if (flag)
+				{
+					this.floorNameNum = "1-1";
+					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
+				}
+				else
+				{
+					this.floorNameNum = "1-1";
+					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 1";
+				}
 				break;
 			case 2:
-				this.floorNameNum = "1-2";
-				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
+				if (flag)
+				{
+					this.floorNameNum = "1-2";
+					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
+				}
+				else
+				{
+					this.floorNameNum = "1-2";
+					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 2";
+				}
 				break;
 			case 3:
-				this.floorNameNum = "1-3";
-				this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 3";
+				if (flag)
+				{
+					this.floorNameNum = "2-1";
+					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
+				}
+				else
+				{
+					this.floorNameNum = "1-3";
+					this.floorName = this.nameDB.GetName("Floor1Name", "Interface") + " 3";
+				}
 				break;
 			case 4:
-				this.floorNameNum = "2-1";
-				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
+				if (flag)
+				{
+					this.floorNameNum = "2-2";
+					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
+				}
+				else
+				{
+					this.floorNameNum = "2-1";
+					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 1";
+				}
 				break;
 			case 5:
-				this.floorNameNum = "2-2";
-				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
+				if (flag)
+				{
+					this.floorNameNum = "3-1";
+					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+				}
+				else
+				{
+					this.floorNameNum = "2-2";
+					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 2";
+				}
 				break;
 			case 6:
-				this.floorNameNum = "2-3";
-				this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 3";
+				if (flag)
+				{
+					this.floorNameNum = "3-2";
+					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
+				}
+				else
+				{
+					this.floorNameNum = "2-3";
+					this.floorName = this.nameDB.GetName("Floor2Name", "Interface") + " 3";
+				}
 				break;
 			case 7:
-				this.floorNameNum = "3-1";
-				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+				if (flag)
+				{
+					this.floorNameNum = "4-1";
+					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+				}
+				else
+				{
+					this.floorNameNum = "3-1";
+					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 1";
+				}
 				break;
 			case 8:
-				this.floorNameNum = "3-2";
-				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
+				if (flag)
+				{
+					this.floorNameNum = "4-2";
+					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 2";
+				}
+				else
+				{
+					this.floorNameNum = "3-2";
+					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 2";
+				}
 				break;
 			case 9:
-				this.floorNameNum = "3-3";
-				this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 3";
+				if (flag)
+				{
+					this.floorNameNum = "5-1";
+					this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
+				}
+				else
+				{
+					this.floorNameNum = "3-3";
+					this.floorName = this.nameDB.GetName("Floor3Name", "Interface") + " 3";
+				}
 				break;
 			case 10:
-				this.floorNameNum = "4-1";
-				this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+				if (flag)
+				{
+					this.floorNameNum = "5-2";
+					this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 2";
+				}
+				else
+				{
+					this.floorNameNum = "4-1";
+					this.floorName = this.nameDB.GetName("Floor4Name", "Interface") + " 1";
+				}
 				break;
 			case 11:
 				this.floorNameNum = "4-2";
@@ -2832,7 +2937,11 @@ public class GameController : MonoBehaviour
 				this.floorName = this.nameDB.GetName("Floor5Name", "Interface") + " 1";
 				break;
 			}
-			if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless") || this.sessionDataBig.challenges.Contains("Sandbox"))
+			if (this.challenges.Contains("NoSlums") || this.challenges.Contains("NoIndustrial") || this.challenges.Contains("NoPark") || this.challenges.Contains("NoDowntown") || this.challenges.Contains("NoUptown") || this.challenges.Contains("RandomLevelThemes"))
+			{
+				this.floorName = this.nameDB.GetName("Floor", "Interface") + " " + this.floorNameNum;
+			}
+			else if (this.debugMode || this.sessionDataBig.challenges.Contains("Endless") || this.sessionDataBig.challenges.Contains("Sandbox"))
 			{
 				string text = this.floorName;
 				this.floorName = string.Concat(new object[]

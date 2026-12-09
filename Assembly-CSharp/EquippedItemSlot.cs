@@ -142,6 +142,7 @@ public class EquippedItemSlot : MonoBehaviour
 			}
 			if (this.item == null)
 			{
+				this.itemImage.enabled = false;
 				return;
 			}
 			this.itemImage.enabled = true;

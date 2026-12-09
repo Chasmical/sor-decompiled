@@ -45,6 +45,7 @@ public class Train : ObjectReal
 		this.ambientAudio = "Train";
 		this.specialCaseAmbient = true;
 		this.hasUpdate = true;
+		this.mustDestroyNotRecycle = true;
 		if (this.gc.lightingType != "None")
 		{
 			base.StartCoroutine(this.SetLightingLater());
@@ -68,12 +69,16 @@ public class Train : ObjectReal
 		this.SetVars();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.originalBoxColliderSize = this.objectCollider.size;
+		this.originalBoxColliderOffset = this.objectCollider.offset;
+		this.originalBoxColliderActive = this.objectCollider.enabled;
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.objectCollider.enabled = true;
 	}
 
 	private IEnumerator SetLightingLater()
@@ -106,10 +111,40 @@ public class Train : ObjectReal
 		{
 			this.SetupDanger();
 		}
-		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
+		this.objectCollider.offset = new Vector2(0f, 0.05f);
 		this.objectCollider.size = new Vector2(5.12f, 0.42f);
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
 		base.StartCoroutine(this.WaitToChangeSprite());
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.RecalibratePositionAfterLoad());
+		}
+	}
+
+	private IEnumerator RecalibratePositionAfterLoad()
+	{
+		while (!this.gc.loadCompleteReally)
+		{
+			yield return null;
+		}
+		this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "RecalibratePosition");
+		yield break;
+	}
+
+	public void RecalibratePosition()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "RecalibratePositionBack", this.tr.position.x);
+		}
+	}
+
+	public void RecalibratePositionBack(float newPos)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.tr.position = new Vector3(newPos, this.tr.position.y, this.tr.position.z);
+		}
 	}
 
 	private IEnumerator WaitToChangeSprite()

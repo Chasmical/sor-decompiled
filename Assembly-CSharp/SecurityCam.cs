@@ -144,6 +144,7 @@ public class SecurityCam : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -558,6 +559,7 @@ public class SecurityCam : ObjectReal
 		for (int i = 0; i < this.turrets.Count; i++)
 		{
 			this.turrets[i].opponent = null;
+			this.turrets[i].camerasViewing.Remove(this.UID);
 		}
 	}
 
@@ -927,6 +929,7 @@ public class SecurityCam : ObjectReal
 		for (int i = 0; i < this.turrets.Count; i++)
 		{
 			this.turrets[i].opponent = null;
+			this.turrets[i].camerasViewing.Remove(this.UID);
 		}
 		this.RemoveParticles(true, false);
 		this.gc.audioHandler.Play(this, "SecurityCamSpot");
@@ -1033,12 +1036,14 @@ public class SecurityCam : ObjectReal
 					{
 						if (this.agentsInView.Count > 0)
 						{
-							this.turrets[j].FindOpponent();
+							if (!this.turrets[j].camerasViewing.Contains(this.UID))
+							{
+								this.turrets[j].camerasViewing.Add(this.UID);
+							}
 						}
 						else
 						{
-							this.turrets[j].agentsInView.Clear();
-							this.turrets[j].opponent = null;
+							this.turrets[j].camerasViewing.Remove(this.UID);
 						}
 					}
 					if (this.agentsInView.Count > 0 && this.countdownToNoise <= 0f)

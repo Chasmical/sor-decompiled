@@ -85,6 +85,10 @@ public class Crusher : ObjectReal
 		this.agentsCanMove = true;
 		this.timeToNextstate = this.state0Time;
 		this.needsObjectCollideStay = true;
+		this.objectCollider.enabled = false;
+		this.movingObjectItemCollider.enabled = false;
+		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
+		this.go.isStatic = true;
 		this.state = 0;
 		this.state0Time = 3.5f;
 		this.state1Time = 2f;
@@ -154,6 +158,8 @@ public class Crusher : ObjectReal
 			this.objectHitbox.size = new Vector2(0.64f, 0.64f);
 			this.objectHitbox.offset = new Vector2(0f, 0f);
 			this.dangerHelper.tr.localScale = new Vector3(1f, (float)(this.stepCount - 2), 1f);
+			this.crusherCoil.transform.localEulerAngles = Vector3.zero;
+			base.ChangeSprite("Crusher");
 		}
 		else
 		{

@@ -73,11 +73,6 @@ public class Tube : ObjectReal
 		this.southLimit = 0f;
 		this.objectCollider.enabled = false;
 		this.bulletsCanPass = true;
-		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
-		{
-			base.NetworkobjectName = "Tube";
-			base.RemoveMe();
-		}
 		this.hasUpdate = true;
 		this.powerBoxShutDown = true;
 	}
@@ -117,6 +112,12 @@ public class Tube : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
+		{
+			base.NetworkobjectName = "Tube";
+			base.RemoveMe();
+			return;
+		}
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = this.direction;

@@ -10,7 +10,6 @@ public class FlamingBarrel : ObjectReal
 	{
 		base.NetworkdamageThreshold = 5;
 		base.Networkinteractable = false;
-		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
 		base.NetworknoLight = true;
 		base.NetworkfireProof = true;
 		this.pickUppable = true;
@@ -44,6 +43,7 @@ public class FlamingBarrel : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
@@ -54,6 +54,7 @@ public class FlamingBarrel : ObjectReal
 
 	public override void StartFireInObject()
 	{
+		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
 		if (this.attachedParticleEffect == null)
 		{
 			base.StartFireInObject();

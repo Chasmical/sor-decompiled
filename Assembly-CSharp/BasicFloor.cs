@@ -52,7 +52,7 @@ public class BasicFloor : MonoBehaviour
 		List<TileData> list = new List<TileData>();
 		List<GameObject> list2 = new List<GameObject>();
 		List<Vector2> list3 = new List<Vector2>();
-		if (floorName == "Water" && (this.gc.sessionDataBig.curLevel == 8 || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2)))
+		if (floorName == "Water" && ((!this.gc.loadLevel.quickGame && this.gc.sessionDataBig.curLevel == 8) || (this.gc.loadLevel.quickGame && this.gc.sessionDataBig.curLevel == 6) || (this.gc.debugMode && this.gc.levelTheme == 2 && this.gc.sessionDataBig.curLevelEndless == 2)))
 		{
 			floorName = "Ice";
 		}
@@ -346,7 +346,7 @@ public class BasicFloor : MonoBehaviour
 					floorMaterialType = floorMaterialType.ClearFloor;
 					break;
 				}
-				IL_0C10:
+				IL_0C50:
 				if (floorName == "ClearFloor" || floorName == "ArenaFloor")
 				{
 					if (spawner.ownedByID != 55)
@@ -386,7 +386,7 @@ public class BasicFloor : MonoBehaviour
 				}
 				num8 += 0.64f;
 				continue;
-				goto IL_0C10;
+				goto IL_0C50;
 			}
 		}
 		spawner.spawned = true;
@@ -397,7 +397,7 @@ public class BasicFloor : MonoBehaviour
 		this.gc.floorPenaltiesList.Add(gameObject);
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
 		{
-			this.gc.spawnerMain.SpawnHole(null, myPos, myScale, base.transform.rotation, true, false);
+			this.gc.spawnerMain.StartCoroutine(this.gc.spawnerMain.SpawnHoleLate(null, base.transform.position, base.transform.localScale, base.transform.rotation, true, false));
 		}
 		else if (floorName == "Water" || floorName == "Canal" || floorName == "Pool")
 		{
@@ -423,26 +423,26 @@ public class BasicFloor : MonoBehaviour
 						if (direction == "N")
 						{
 							text = "N";
-							goto IL_110B;
+							goto IL_1164;
 						}
 						if (direction == "S")
 						{
 							text = "S";
-							goto IL_110B;
+							goto IL_1164;
 						}
 						if (direction == "E")
 						{
 							text = "E";
-							goto IL_110B;
+							goto IL_1164;
 						}
 						if (direction == "W")
 						{
 							text = "W";
-							goto IL_110B;
+							goto IL_1164;
 						}
 					}
 					text = "S";
-					IL_110B:
+					IL_1164:
 					if (startingChunkReal2.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 					{
 						if (!(text == "N"))

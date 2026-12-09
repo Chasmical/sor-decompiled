@@ -32,6 +32,8 @@ public class Chatlog : NetworkBehaviour
 
 	public bool chatting;
 
+	public int numLines;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -68,6 +70,13 @@ public class Chatlog : NetworkBehaviour
 	public void AddChatlogText(string newText, bool scrollToBottom)
 	{
 		this.chatlogText.text = this.chatlogText.text + "\n" + newText;
+		this.numLines++;
+		if (this.numLines > 50)
+		{
+			string text = this.chatlogText.text.Substring(this.chatlogText.text.IndexOf("\n") + 1);
+			this.chatlogText.text = text;
+			this.numLines--;
+		}
 		this.scrollView.SetActive(true);
 		this.scrollBar.gameObject.SetActive(true);
 		if (scrollToBottom)

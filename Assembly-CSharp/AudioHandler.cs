@@ -41,15 +41,19 @@ public class AudioHandler : MonoBehaviour
 
 	public AudioMixerGroup explosions;
 
+	public float fadeOutMusic;
+
+	public float fadeInMusic;
+
 	public bool readInFiles;
 
 	public bool demoAllMusic;
 
 	public bool newCraig;
 
-	private float fadeOutMusic;
+	public Coroutine musicFadeCoroutine;
 
-	private float fadeInMusic;
+	public Coroutine musicFadeInCoroutine;
 
 	private bool playMust;
 
@@ -937,7 +941,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		if (this.gc.musicOn)
 		{
-			base.StartCoroutine(this.MusicFade2());
+			this.musicFadeCoroutine = base.StartCoroutine(this.MusicFade2());
 		}
 	}
 
@@ -963,6 +967,7 @@ public class AudioHandler : MonoBehaviour
 			yield return null;
 		}
 		while (this.fadeOutMusic < 20f);
+		this.musicFadeCoroutine = null;
 		yield break;
 	}
 
@@ -970,7 +975,7 @@ public class AudioHandler : MonoBehaviour
 	{
 		if (this.gc.musicOn)
 		{
-			base.StartCoroutine(this.MusicFadeIn2());
+			this.musicFadeInCoroutine = base.StartCoroutine(this.MusicFadeIn2());
 		}
 	}
 
@@ -998,6 +1003,7 @@ public class AudioHandler : MonoBehaviour
 		}
 		while (this.gc.musicPlayer.volume < myVol);
 		this.gc.musicPlayer.volume = myVol;
+		this.musicFadeInCoroutine = null;
 		yield break;
 	}
 
@@ -1014,6 +1020,8 @@ public class AudioHandler : MonoBehaviour
 		}
 		num = Mathf.Pow(num, 2f);
 		this.gc.musicPlayer.volume = num;
+		this.fadeOutMusic = 0f;
+		this.fadeInMusic = 0f;
 	}
 
 	public bool IsPlaying(PlayfieldObject playfieldObject, string clipName)

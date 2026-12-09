@@ -476,6 +476,35 @@ public class AgentHitbox : MonoBehaviour
 		this.heldItem2TR = this.heldItem2.transform;
 	}
 
+	public void RevertAllVars()
+	{
+		base.gameObject.SetActive(true);
+		this.agent.agentMouseBox.gameObject.SetActive(true);
+		this.shadowGO.SetActive(true);
+		this.eyes.gameObject.SetActive(true);
+		this.head.gameObject.SetActive(true);
+		this.headPiece.gameObject.SetActive(true);
+		this.hairType = string.Empty;
+		this.facialHairType = string.Empty;
+		this.headPieceType = string.Empty;
+		this.canHaveFacialHair = false;
+		this.cantShowHairUnderHeadPiece = false;
+		this.notHairStyle2 = false;
+		this.hasSetup = false;
+		this.didSetup = false;
+		this.hasSetup = false;
+		this.prevDir = "None";
+		this.walkSpeedHash = 0;
+		this.dirHash = 0;
+		this.wholeBodyMode = 0;
+		this.didSetup = false;
+		this.mustRefresh = false;
+		this.hitBoxType = "Normal";
+		this.skinColorChoice = string.Empty;
+		this.objectList = new List<GameObject>();
+		this.dontHitItems = true;
+	}
+
 	private void Start()
 	{
 		this.Start2();

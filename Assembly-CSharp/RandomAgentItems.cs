@@ -267,14 +267,12 @@ public class RandomAgentItems
 		randomList = component.CreateRandomList("Musician1", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Food", 3);
 		component.CreateRandomElement(randomList, "Drugs", 3);
-		component.CreateRandomElement(randomList, "Sex", 3);
 		component.CreateRandomElement(randomList, "Everyday", 3);
 		randomList = component.CreateRandomList("Musician2", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
 		component.CreateRandomElement(randomList, "Drugs", 10 - component.emptyStandard2);
 		randomList = component.CreateRandomList("Musician3", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
-		component.CreateRandomElement(randomList, "Sex", 10 - component.emptyStandard3);
 		randomList = component.CreateRandomList("OfficeDrone1", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Empty", 3);
 		component.CreateRandomElement(randomList, "Alcohol", 3);

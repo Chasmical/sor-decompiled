@@ -39,6 +39,7 @@ public class MineCart : ObjectReal
 		this.agentsCanMove = true;
 		this.collidersDontDisappear = true;
 		this.importantToClient = true;
+		this.mustDestroyNotRecycle = true;
 		this.movingObject = true;
 		this.usingObjectColliderChild = true;
 		MineCart.recentlyHitAgents = new List<Agent>();
@@ -64,12 +65,16 @@ public class MineCart : ObjectReal
 		this.SetVars();
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.originalBoxColliderSize = this.objectCollider.size;
+		this.originalBoxColliderOffset = this.objectCollider.offset;
+		this.originalBoxColliderActive = this.objectCollider.enabled;
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.objectCollider.enabled = true;
 	}
 
 	protected override void Start()
@@ -84,9 +89,59 @@ public class MineCart : ObjectReal
 		{
 			this.SetupDanger();
 		}
-		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
-		this.objectCollider.size = new Vector2(this.objectCollider.size.x, 0.42f);
+		this.objectCollider.offset = new Vector2(0f, 0.05f);
+		this.objectCollider.size = new Vector2(0.4f, 0.42f);
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
+		if (!this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.RecalibratePositionAfterLoad());
+		}
+	}
+
+	private IEnumerator RecalibratePositionAfterLoad()
+	{
+		while (!this.gc.loadCompleteReally)
+		{
+			yield return null;
+		}
+		this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "RecalibratePosition");
+		yield break;
+	}
+
+	public void RecalibratePosition()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "RecalibratePositionBack", this.tr.position.x);
+		}
+	}
+
+	public void RecalibratePositionBack(float newPos)
+	{
+		if (!this.gc.serverPlayer)
+		{
+			this.tr.position = new Vector3(newPos, this.tr.position.y, this.tr.position.z);
+		}
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (!(myAction == "RecalibratePosition"))
+			{
+				if (myAction == "RecalibratePositionBack")
+				{
+					this.RecalibratePositionBack(extraFloat);
+				}
+			}
+			else
+			{
+				this.RecalibratePosition();
+			}
+		}
+		this.noMoreObjectActions = false;
 	}
 
 	public void SetupDanger()

@@ -45,6 +45,7 @@ public class GasVent : ObjectReal
 		base.RevertAllVars();
 		this.NetworkreleasedGas = false;
 		this.NetworkstoppedGas = false;
+		this.NetworkconstantSpew = false;
 		this.contents = new List<string>();
 		this.NetworkinitialContents = string.Empty;
 		this.syringe = null;

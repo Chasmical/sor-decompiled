@@ -13,11 +13,6 @@ public class SlimeBarrel : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.aimAtObject = true;
-		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
-		{
-			base.NetworkobjectName = "SlimeBarrel";
-			base.RemoveMe();
-		}
 	}
 
 	public override void RevertAllVars()
@@ -36,6 +31,16 @@ public class SlimeBarrel : ObjectReal
 	{
 		base.RecycleAwake();
 		this.SetVars();
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2 && !this.gc.challenges.Contains("MixedUpLevels") && this.gc.serverPlayer)
+		{
+			base.NetworkobjectName = "SlimeBarrel";
+			base.RemoveMe();
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

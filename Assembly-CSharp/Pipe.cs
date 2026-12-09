@@ -43,11 +43,6 @@ public class Pipe : ObjectReal
 		this.attachedToWall = true;
 		this.agentsCanMove = true;
 		this.bulletsCanPass = true;
-		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
-		{
-			base.NetworkobjectName = "Pipe";
-			base.RemoveMe();
-		}
 		this.hasUpdate = true;
 	}
 
@@ -83,6 +78,12 @@ public class Pipe : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.levelTheme != 1 && this.gc.levelTheme != 2)
+		{
+			base.NetworkobjectName = "Pipe";
+			base.RemoveMe();
+			return;
+		}
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = this.direction;

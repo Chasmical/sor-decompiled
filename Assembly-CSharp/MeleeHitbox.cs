@@ -39,6 +39,15 @@ public class MeleeHitbox : MonoBehaviour
 
 	public LayerMask myLayerMask;
 
+	public void RevertAllVars()
+	{
+		this.objectList = new List<GameObject>();
+		this.hitWall = false;
+		this.hitWall2 = 0;
+		this.canHitMore = false;
+		this.justHitWindow = false;
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;

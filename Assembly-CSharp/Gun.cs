@@ -101,6 +101,26 @@ public class Gun : MonoBehaviour
 
 	public bool shootAnimPlaying;
 
+	public void RevertAllVars()
+	{
+		this.visibleTime = 0f;
+		this.visibleGun = null;
+		this.justSwitchedWeapon = false;
+		this.holdingAttack = false;
+		this.timeSinceLastExtendedFire = 0f;
+		this.fleeingAndCanFire = 0f;
+		this.bulletNetIDList = new List<int>();
+		this.stopHoldAttack = false;
+		this.holdAttackAimPoint = Vector3.zero;
+		this.clientNPCAngle = 0;
+		this.dontAttackOneFrame = false;
+		this.firstShotCompleted = false;
+		this.pressedFire = false;
+		this.heldFire = false;
+		this.shootAnimPlaying = false;
+		this.HideGun();
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -455,7 +475,7 @@ public class Gun : MonoBehaviour
 		{
 			this.agent.inventory.RechargeItem(myWeapon, true);
 		}
-		else
+		else if (!this.gc.challenges.Contains("InfiniteAmmo") && (!this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") || myWeapon.Categories.Contains("NonStandardWeapons") || myWeapon.Categories.Contains("NonStandardWeapons2")))
 		{
 			this.gc.mainGUI.invInterface.DirtySlots();
 			myWeapon.invItemCount -= numBullets;

@@ -32,6 +32,7 @@ public class TrapDoor : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.hole = null;
 		this.opened = false;
 		this.openTime = 0f;
 	}

@@ -956,7 +956,14 @@ public class InvDatabase : MonoBehaviour
 			int num2;
 			if (invItem2.itemType == "WeaponMelee" && base.CompareTag("Agent"))
 			{
-				num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+				if (this.gc.challenges.Contains("InfiniteMeleeDurability"))
+				{
+					num2 = 100;
+				}
+				else
+				{
+					num2 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+				}
 			}
 			else
 			{
@@ -1012,13 +1019,31 @@ public class InvDatabase : MonoBehaviour
 				int num3;
 				if (invItem.itemType == "WeaponMelee" && base.CompareTag("Agent"))
 				{
-					num3 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+					if (this.gc.challenges.Contains("InfiniteMeleeDurability"))
+					{
+						num3 = 100;
+					}
+					else
+					{
+						num3 = int.Parse(this.rnd.RandomSelect("AgentMeleeDurability", "Others"));
+					}
 				}
 				else if (invItem.itemType == "WeaponProjectile" && base.CompareTag("Agent"))
 				{
 					float num4 = (float)int.Parse(this.rnd.RandomSelect("AgentProjectileBullets", "Others"));
 					float num5 = num4 / 10f;
-					num3 = (int)((float)invItem.initCountAI * num5);
+					if (this.gc.challenges.Contains("InfiniteAmmo"))
+					{
+						num3 = invItem.initCount;
+					}
+					else if (this.gc.challenges.Contains("InfiniteAmmoNormalWeapons") && !invItem.Categories.Contains("NonStandardWeapons") && !invItem.Categories.Contains("NonStandardWeapons2"))
+					{
+						num3 = invItem.initCount;
+					}
+					else
+					{
+						num3 = (int)((float)invItem.initCountAI * num5);
+					}
 				}
 				else
 				{
@@ -1745,7 +1770,10 @@ public class InvDatabase : MonoBehaviour
 
 	public bool AddItemAtEmptySlot(InvItem item, bool showAnim, bool puttingBack, int fromClientOrServer, int itemNetID)
 	{
-		this.gc.mainGUI.invInterface.DirtySlots();
+		if (this.gc.mainGUI != null && this.gc.mainGUI.invInterface != null)
+		{
+			this.gc.mainGUI.invInterface.DirtySlots();
+		}
 		bool flag = false;
 		bool flag2 = false;
 		if ((item.stackable || item.stackableContents) && (!this.isSpecialInventory || !item.nonStackableInShop))
@@ -2506,6 +2534,10 @@ public class InvDatabase : MonoBehaviour
 
 	public void DepleteMelee(int amount)
 	{
+		if (this.gc.challenges.Contains("InfiniteMeleeDurability"))
+		{
+			return;
+		}
 		InvItem invItem = this.equippedWeapon;
 		if (invItem.invItemName != "Fist" && invItem.invItemName != "ChloroformHankie" && invItem.invItemName != "StealingGlove" && invItem.invItemName != "Handcuffs" && !this.agent.melee.depletedDuringThisAttack && invItem.itemType == "WeaponMelee" && invItem.invItemCount != 0)
 		{
@@ -4271,7 +4303,7 @@ public class InvDatabase : MonoBehaviour
 
 	public InvItem AddItem(string itemName, int itemCount, List<string> contents, List<int> chunks, List<int> sectors, int slotNumber, bool notNew, bool puttingBack, int fromClientOrServer, int itemNetID, bool equipped, string itemType, bool isWeapon, int tiedToItemCode, bool identifiedContents, int specificChunk, int specificSector, int autoSortToolbarSlot, bool itemAlreadyExists)
 	{
-		if (this.gc.mainGUI != null)
+		if (this.gc.mainGUI != null && this.gc.mainGUI.invInterface != null)
 		{
 			this.gc.mainGUI.invInterface.DirtySlots();
 		}

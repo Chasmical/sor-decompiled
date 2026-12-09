@@ -73,11 +73,11 @@ public class LevelFeelings : MonoBehaviour
 				text = "Zombies";
 				this.gc.sessionDataBig.specialLevelFeeling++;
 			}
-			if ((this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 3) && !this.gc.challenges.Contains("LevelFeelingsEveryLevel") && text == "FindBombs")
+			if (this.gc.levelTheme == 0 && !this.gc.challenges.Contains("LevelFeelingsEveryLevel") && text == "FindBombs")
 			{
 				flag = false;
 			}
-			if ((this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 9) && text == "HarmAtIntervals")
+			if (this.gc.levelTheme != 2 && text == "HarmAtIntervals")
 			{
 				flag = false;
 			}
@@ -121,9 +121,20 @@ public class LevelFeelings : MonoBehaviour
 		}
 		if (this.gc.challenges.Contains("Endless") || this.gc.challenges.Contains("Sandbox"))
 		{
+			if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
+			{
+				return (this.gc.sessionDataBig.curLevel + 1) % 4 == 0;
+			}
 			return (this.gc.sessionDataBig.curLevel + 1) % 3 == 0;
 		}
-		return this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 11 || this.gc.sessionDataBig.curLevel == 14;
+		else
+		{
+			if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
+			{
+				return this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 8;
+			}
+			return this.gc.sessionDataBig.curLevel == 2 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 11 || this.gc.sessionDataBig.curLevel == 14;
+		}
 	}
 
 	public void StartLevelFeelings()
@@ -132,7 +143,22 @@ public class LevelFeelings : MonoBehaviour
 		{
 			return;
 		}
-		if ((this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && this.gc.sessionDataBig.curLevel % 3 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
+		if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
+		{
+			if ((this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 8 || ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && this.gc.sessionDataBig.curLevelEndless % 4 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
+			{
+				if (this.gc.sessionData.nextLevelFeeling != string.Empty && this.gc.sessionData.nextLevelFeeling != null)
+				{
+					this.gc.levelFeeling = this.gc.sessionData.nextLevelFeeling;
+					this.gc.sessionData.nextLevelFeeling = string.Empty;
+				}
+				else
+				{
+					this.gc.levelFeeling = this.GetLevelFeeling();
+				}
+			}
+		}
+		else if ((this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 6 || this.gc.sessionDataBig.curLevel == 9 || this.gc.sessionDataBig.curLevel == 12 || ((this.gc.sessionDataBig.challenges.Contains("Endless") || this.gc.sessionDataBig.challenges.Contains("Sandbox")) && this.gc.sessionDataBig.curLevel % 3 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
 		{
 			if (this.gc.sessionData.nextLevelFeeling != string.Empty && this.gc.sessionData.nextLevelFeeling != null)
 			{

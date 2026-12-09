@@ -38,6 +38,7 @@ public class KillerPlant : ObjectReal
 		this.dangerousAttackable = true;
 		this.specialDamageSound = "BulletHitAgent";
 		this.needsObjectCollideStay = true;
+		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		base.InvokeRepeating("PlantUpdate", 0.01f, 0.1f);
 		base.StartCoroutine(this.WaitForLoadCompleteEarly());
 	}
@@ -50,6 +51,7 @@ public class KillerPlant : ObjectReal
 		this.snappingAtAgent = null;
 		base.CancelInvoke();
 		base.StopAllCoroutines();
+		this.plantHeadSprite.SetSprite("KillerPlantHead");
 	}
 
 	protected override void Awake()
@@ -58,11 +60,13 @@ public class KillerPlant : ObjectReal
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.plantHeadContainer = this.tr.Find("ExtraSpriteContainer").transform;
 		this.objectCollider = this.plantHeadContainer.Find("ExtraSprite").GetComponent<BoxCollider2D>();
+		this.originalBoxColliderSize = this.objectCollider.size;
+		this.originalBoxColliderOffset = this.objectCollider.offset;
+		this.originalBoxColliderActive = this.objectCollider.enabled;
 		this.plantHeadSprite = this.objectCollider.GetComponent<tk2dSprite>();
 		this.plantHeadAnimator = this.plantHeadContainer.GetComponent<Animator>();
 		this.movement = this.tr.Find("VisionHelper").GetComponent<Movement>();
 		this.extraSprites.Add(this.objectSprite);
-		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		this.gc.extraObjectSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
 		this.SetVars();
 	}

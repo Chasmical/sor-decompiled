@@ -112,7 +112,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				objectReal.stateIndicator.StateIndicatorOff();
 			}
-			if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools) && objectReal && !objectReal.dontRecycleOrDestroy)
+			if ((!this.gc.poolsScene.CanPoolObject(objectReal.objectName) || !this.gc.objectPools || objectReal.mustDestroyNotRecycle) && objectReal && (!objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle))
 			{
 				global::UnityEngine.Object.Destroy(this.gc.objectRealListWithDestroyed[k].gameObject);
 			}
@@ -515,11 +515,17 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.spawnFromPreviousLevel = false;
 		this.gc.loadLevel.recentlyStartedLevel = false;
 		this.gc.loadLevel.readyForSetupMore2 = false;
+		this.gc.loadLevel.startedSetupMore = false;
 		this.gc.loadLevel.placedDeportationCenter = false;
 		this.gc.loadLevel.placedConfiscationCenter = false;
 		this.gc.loadLevel.oneOfEachList.Clear();
 		this.gc.loadLevel.settingNewLightingRenderer = false;
 		this.gc.loadLevel.squareMap = false;
+		this.gc.loadLevel.hasLakes = false;
+		this.gc.loadLevel.hasLockdownWalls = false;
+		this.gc.loadLevel.hasFlameGrates = false;
+		this.gc.loadLevel.hasTracks = false;
+		this.gc.loadLevel.quickGame = false;
 		this.gc.loadLevel.continueGame = false;
 		this.gc.loadLevel.switchingLevel = false;
 		this.gc.loadLevel.switchLevelMessage = string.Empty;
@@ -566,6 +572,26 @@ public class LevelTransition : MonoBehaviour
 		this.gc.tileInfo.windowPositionsNS.Clear();
 		this.gc.tileInfo.simpleObjects.Clear();
 		this.gc.tileInfo.simpleObjectPositions.Clear();
+		this.gc.tileInfo.doorLightObstacles.Clear();
+		this.gc.tileInfo.conveyorBeltList.Clear();
+		this.gc.tileInfo.minimapUpdates.Clear();
+		this.gc.tileInfo.lightsOffList.Clear();
+		this.gc.tileInfo.lockdownZones.Clear();
+		this.gc.tileInfo.conveyorBeltPosition = 0;
+		this.gc.tileInfo.justSetWallTop = false;
+		this.gc.tileInfo.endOfFrameBuild = false;
+		this.gc.tileInfo.justSettingUpWindow = false;
+		this.gc.tileInfo.cantRegen = false;
+		this.gc.tileInfo.lakeN = 0f;
+		this.gc.tileInfo.lakeS = 0f;
+		this.gc.tileInfo.lakeE = 0f;
+		this.gc.tileInfo.lakeW = 0f;
+		this.gc.tileInfo.lakeNTile = 0;
+		this.gc.tileInfo.lakeSTile = 0;
+		this.gc.tileInfo.lakeETile = 0;
+		this.gc.tileInfo.lakeWTile = 0;
+		this.gc.tileInfo.origX = 0;
+		this.gc.tileInfo.origY = 0;
 		this.gc.clock.clockText.text = string.Empty;
 		this.gc.clock.timeLeft = 0f;
 		this.gc.clock.prevMinutes = string.Empty;
@@ -573,8 +599,22 @@ public class LevelTransition : MonoBehaviour
 		this.gc.clock.flashing = false;
 		this.gc.clock.reachedZero = false;
 		this.gc.clock.countingDown = false;
+		this.gc.clock.startFindServerAgent = false;
+		this.gc.clock.clockFlashing = false;
 		this.gc.clock.gameObject.SetActive(true);
 		this.gc.clock.StopAllCoroutines();
+		if (this.gc.audioHandler.musicFadeCoroutine != null)
+		{
+			this.gc.audioHandler.StopCoroutine(this.gc.audioHandler.musicFadeCoroutine);
+			this.gc.musicPlayer.Stop();
+		}
+		if (this.gc.audioHandler.musicFadeInCoroutine != null)
+		{
+			this.gc.audioHandler.StopCoroutine(this.gc.audioHandler.musicFadeInCoroutine);
+			this.gc.musicPlayer.Stop();
+		}
+		this.gc.audioHandler.fadeOutMusic = 0f;
+		this.gc.audioHandler.fadeInMusic = 0f;
 		for (int num12 = 0; num12 < this.gc.quests.questCoroutineList.Count; num12++)
 		{
 			try
@@ -628,11 +668,13 @@ public class LevelTransition : MonoBehaviour
 			this.gc.mainGUI.questNotification.deathAnimationComplete = false;
 			this.gc.mainGUI.questNotification.deathSequenceBegan = false;
 			this.gc.mainGUI.questNotification.gameIsOver = false;
+			this.gc.mainGUI.questNotification.continues = 0;
 			this.gc.mainGUI.questNotification.showedLevelStart = false;
 			this.gc.mainGUI.questNotification.showingLevelFeeling = false;
 			this.gc.mainGUI.questNotification.canStopAnim = false;
 			this.gc.mainGUI.questNotification.showingWinMessage = false;
 			this.gc.mainGUI.questNotification.AnimationCompleted();
+			this.gc.mainGUI.questNotification.StopAllCoroutines();
 			this.gc.mainGUI.statsScreenScript.RevertValues();
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{

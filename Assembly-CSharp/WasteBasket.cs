@@ -36,6 +36,7 @@ public class WasteBasket : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

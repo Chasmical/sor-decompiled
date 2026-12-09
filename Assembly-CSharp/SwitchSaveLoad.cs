@@ -91,6 +91,14 @@ public class SwitchSaveLoad : MonoBehaviour
 		return saveGameData;
 	}
 
+	public void DepleteContinue(SaveGameData data)
+	{
+		BinaryFormatter binaryFormatter = new BinaryFormatter();
+		FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+		binaryFormatter.Serialize(fileStream, data);
+		fileStream.Close();
+	}
+
 	public void InvalidateSaveGame(SaveGameData data)
 	{
 		BinaryFormatter binaryFormatter = new BinaryFormatter();

@@ -2285,6 +2285,10 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.gc.loadLevel.RestartGame(1);
 							}
+							else if (this.gc.mainGUI.questNotification.continues > 0)
+							{
+								this.gc.loadLevel.ContinueGame();
+							}
 							else
 							{
 								if (this.mainGUI[j].openedCharacterSelect)
@@ -2309,6 +2313,10 @@ public class PlayerControl : MonoBehaviour
 									this.gc.worldSpaceGUI.HideEverything();
 									this.gc.mainGUI.ShowMainMenu();
 								}
+								else if (this.gc.mainGUI.questNotification.continues > 0)
+								{
+									this.gc.loadLevel.ContinueGame();
+								}
 								else
 								{
 									this.gc.mainGUI.ShowCharacterSelect();
@@ -2320,6 +2328,10 @@ public class PlayerControl : MonoBehaviour
 							if (this.gc.demoMode)
 							{
 								this.gc.loadLevel.RestartGame(201);
+							}
+							else if (this.gc.mainGUI.questNotification.continues > 0)
+							{
+								this.gc.loadLevel.ContinueGame();
 							}
 							else
 							{

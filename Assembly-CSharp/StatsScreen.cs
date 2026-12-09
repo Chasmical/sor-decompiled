@@ -243,25 +243,46 @@ public class StatsScreen : MonoBehaviour
 			this.agent.skillPoints.AddPoints("TimeBonus");
 		}
 		this.gc.unlocks.DoUnlock("CompleteAnyLevel", "Extra");
-		if (this.gc.sessionDataBig.curLevelEndless == 3)
+		bool flag3 = this.gc.challenges.Contains("QuickGame");
+		if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes") && !this.gc.challenges.Contains("QuickGame"))
 		{
-			this.gc.unlocks.DoUnlock("CompleteLevel1", "Extra");
-		}
-		if (this.gc.sessionDataBig.curLevelEndless == 6)
-		{
-			this.gc.unlocks.DoUnlock("CompleteLevel2", "Extra");
-		}
-		if (this.gc.sessionDataBig.curLevelEndless == 9)
-		{
-			this.gc.unlocks.DoUnlock("CompleteLevel3", "Extra");
-		}
-		if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level4Ready)
-		{
-			this.gc.unlocks.DoUnlock("CompleteLevel4", "Extra");
-		}
-		if (this.gc.sessionDataBig.curLevelEndless == 15 && this.gc.level5Ready)
-		{
-			this.gc.unlocks.DoUnlock("CompleteLevel5", "Extra");
+			if (this.gc.sessionDataBig.curLevelEndless == 3)
+			{
+				this.gc.unlocks.DoUnlock("CompleteLevel1", "Extra");
+				this.gc.unlocks.DoUnlock("NoSlums", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 6)
+			{
+				this.gc.unlocks.DoUnlock("CompleteLevel2", "Extra");
+				this.gc.unlocks.DoUnlock("NoIndustrial", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 9)
+			{
+				this.gc.unlocks.DoUnlock("CompleteLevel3", "Extra");
+				this.gc.unlocks.DoUnlock("NoPark", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level4Ready)
+			{
+				this.gc.unlocks.DoUnlock("CompleteLevel4", "Extra");
+				this.gc.unlocks.DoUnlock("NoDowntown", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 11 && this.gc.level4Ready)
+			{
+				this.gc.unlocks.DoUnlock("MixedUpLevels", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.level5Ready)
+			{
+				this.gc.unlocks.DoUnlock("QuickGame", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 14 && this.gc.level5Ready)
+			{
+				this.gc.unlocks.DoUnlock("RandomLevelThemes", "Challenge");
+			}
+			else if (this.gc.sessionDataBig.curLevelEndless == 15 && this.gc.level5Ready)
+			{
+				this.gc.unlocks.DoUnlock("CompleteLevel5", "Extra");
+				this.gc.unlocks.DoUnlock("NoUptown", "Challenge");
+			}
 		}
 		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 		if (flag && this.gc.stats.hostiled[agentNum] == 0)
@@ -279,24 +300,27 @@ public class StatsScreen : MonoBehaviour
 		if (this.agent.agentName != "Custom")
 		{
 			this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
-			if (this.gc.sessionDataBig.curLevelEndless == 3)
+			if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes"))
 			{
-				this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
-			}
-			if (this.gc.sessionDataBig.curLevelEndless == 6)
-			{
-				this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
-			}
-			if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready)
-			{
-				this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", this.agent.agentName);
-			}
-			if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready)
-			{
-				this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
+				if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag3)
+				{
+					this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
+				}
+				else if (this.gc.sessionDataBig.curLevelEndless == 6 && !flag3)
+				{
+					this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
+				}
+				else if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready && !flag3)
+				{
+					this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", this.agent.agentName);
+				}
+				else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready && !flag3)
+				{
+					this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
+				}
 			}
 		}
-		if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 14)) && this.gc.challenges.Contains("TimeLimit"))
+		if (((!this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 12) || (this.gc.level5Ready && this.gc.sessionDataBig.curLevelEndless == 14 && !flag3)) && this.gc.challenges.Contains("TimeLimit"))
 		{
 			this.gc.unlocks.DoUnlock("TimeLimit2", "Challenge");
 		}
@@ -306,7 +330,7 @@ public class StatsScreen : MonoBehaviour
 		}
 		if (flag2)
 		{
-			if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3)
+			if (this.gc.sessionDataBig.curLevelEndless >= 1 && this.gc.sessionDataBig.curLevelEndless <= 3 && !flag3)
 			{
 				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer]++;
 				if (this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] == 3)
@@ -314,18 +338,18 @@ public class StatsScreen : MonoBehaviour
 					this.gc.unlocks.DoUnlock("Wrestler", "Agent");
 				}
 			}
-			if (this.gc.sessionDataBig.curLevelEndless == 3)
+			if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag3)
 			{
 				this.gc.sessionData.usedOnlyFists[this.agent.isPlayer] = 0;
 			}
 		}
-		if (this.agent.agentName == "Vampire" && this.gc.sessionDataBig.curLevelEndless == 3)
+		if (this.agent.agentName == "Vampire" && this.gc.sessionDataBig.curLevelEndless == 3 && !flag3)
 		{
 			this.gc.unlocks.DoUnlock("Zombie", "Agent");
 		}
 		foreach (Agent agent in this.gc.playerAgentList)
 		{
-			bool flag3 = true;
+			bool flag4 = true;
 			if (agent.localPlayer)
 			{
 				for (int i = 0; i < this.gc.agentList.Count; i++)
@@ -333,12 +357,12 @@ public class StatsScreen : MonoBehaviour
 					Agent agent2 = this.gc.agentList[i];
 					if (agent2.isPlayer == 0 && !agent2.dead && this.agent.employer == null && !this.agent.objectAgent && agent2.relationships.GetRel(agent) != "Hateful")
 					{
-						flag3 = false;
+						flag4 = false;
 						break;
 					}
 				}
 			}
-			if (flag3)
+			if (flag4)
 			{
 				this.gc.unlocks.DoUnlock("EveryoneHatesYou", "Challenge");
 				break;

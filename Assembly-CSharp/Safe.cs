@@ -31,7 +31,7 @@ public class Safe : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
-		this.Networklocked = false;
+		this.Networklocked = true;
 		this.distributedKey = null;
 	}
 

@@ -27,9 +27,9 @@ public class Clock : MonoBehaviour
 
 	private Transform tr;
 
-	private bool startFindServerAgent;
+	public bool startFindServerAgent;
 
-	private bool clockFlashing;
+	public bool clockFlashing;
 
 	private void Start()
 	{

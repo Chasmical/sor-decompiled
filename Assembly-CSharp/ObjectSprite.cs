@@ -143,6 +143,8 @@ public class ObjectSprite : MonoBehaviour
 
 	public string originalSprite;
 
+	public bool didSetMaterials;
+
 	public bool agentColorDirtyInitial;
 
 	private string cursorObjectRealRealName = string.Empty;
@@ -193,7 +195,6 @@ public class ObjectSprite : MonoBehaviour
 		this.useWithItemBrightness = new float[4];
 		this.useWithItem2 = new bool[4];
 		this.targetOver = new bool[4];
-		this.meshRenderer = null;
 		this.playerText = string.Empty;
 		this.player1Text = string.Empty;
 		this.player2Text = string.Empty;
@@ -342,6 +343,15 @@ public class ObjectSprite : MonoBehaviour
 		catch
 		{
 		}
+		if (this.tr.parent.gameObject.activeSelf)
+		{
+			base.StartCoroutine(this.SetThingsDelay());
+			base.StartCoroutine(this.SetMaterials());
+		}
+	}
+
+	public void StartLater()
+	{
 		base.StartCoroutine(this.SetThingsDelay());
 		base.StartCoroutine(this.SetMaterials());
 	}
@@ -392,7 +402,10 @@ public class ObjectSprite : MonoBehaviour
 				this.gc.spawnerMain.objectOff.shader = this.playFieldObject.defaultShader;
 				this.gc.spawnerMain.objectLightUp = global::UnityEngine.Object.Instantiate<Material>(this.gc.spawnerMain.objectOff);
 				this.gc.spawnerMain.objectLightUp.shader = this.gc.lightUpShader;
-				this.gc.spawnerMain.setObjectRealMaterials = true;
+				if (this.gc.spawnerMain.objectOff != null)
+				{
+					this.gc.spawnerMain.setObjectRealMaterials = true;
+				}
 			}
 			if (this.objectReal.notRealObject)
 			{
@@ -403,6 +416,7 @@ public class ObjectSprite : MonoBehaviour
 		this.itemLightUp = this.gc.spawnerMain.itemLightUp;
 		this.objectOff = this.gc.spawnerMain.objectOff;
 		this.objectLightUp = this.gc.spawnerMain.objectLightUp;
+		this.didSetMaterials = true;
 		yield break;
 	}
 
@@ -529,7 +543,7 @@ public class ObjectSprite : MonoBehaviour
 							this.cursorObjectRealRealName = this.objectReal.objectRealRealName2;
 						}
 					}
-					else if (base.CompareTag("ItemImage") && this.item.invItem.itemType != "NonItem")
+					else if (base.CompareTag("ItemImage") && this.item.invItem.itemType != "NonItem" && !this.item.rogueVisionInvisible)
 					{
 						this.SetHighlight("Normal", myAgent);
 						invInterface.ShowCursorText(this.item.invItem.invItemRealName + invInterface.AddSyringeText(this.item.invItem, true), string.Empty, this.item);

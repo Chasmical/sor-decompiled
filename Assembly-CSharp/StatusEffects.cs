@@ -1479,6 +1479,10 @@ public class StatusEffects : MonoBehaviour
 				if (!flag)
 				{
 					this.agent.inventory.UnequipArmorHead(false);
+					if (this.gc.challenges.Contains("ExplodingBodies"))
+					{
+						base.StartCoroutine(this.ExplodeBody());
+					}
 				}
 			}
 			this.agent.inventory.UnequipWeapon(false);
@@ -2087,6 +2091,16 @@ public class StatusEffects : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator ExplodeBody()
+	{
+		yield return new WaitForSeconds(1f);
+		if (!this.agent.fellInHole && !this.agent.disappeared)
+		{
+			this.gc.spawnerMain.SpawnExplosion(null, this.agent.tr.position, "Normal", false, -1, false, true);
+		}
+		yield break;
+	}
+
 	private void SlaveHelmetBlow()
 	{
 		if (this.slaveHelmetGonnaBlow)
@@ -2572,6 +2586,10 @@ public class StatusEffects : MonoBehaviour
 			this.agent.SetFollowing(this.agent.employer);
 		}
 		this.agent.agentHitboxScript.wholeBodyMode = 1;
+		if (this.agent.UID == 47)
+		{
+			Debug.LogError("2");
+		}
 		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
 		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
@@ -3400,7 +3418,7 @@ public class StatusEffects : MonoBehaviour
 						else
 						{
 							int num = 20;
-							if (this.gc.challenges.Contains("LowHealth"))
+							if (this.gc.challenges.Contains("LowHealth") || this.agent.isPlayer == 0)
 							{
 								num = 15;
 							}
@@ -8149,9 +8167,6 @@ public class StatusEffects : MonoBehaviour
 				this.agent.SetBitingAgent(null);
 			}
 		}
-		if (this.agent.isPlayer > 0)
-		{
-			this.timeSinceLastDamaged += Time.deltaTime;
-		}
+		this.timeSinceLastDamaged += Time.deltaTime;
 	}
 }

@@ -527,5 +527,10 @@ public class BasicAgent : MonoBehaviour
 			}
 		}
 		spawner.spawned = true;
+		if (component.recyclingAgent)
+		{
+			component.recyclingAgent = false;
+			component.RecycleStart();
+		}
 	}
 }

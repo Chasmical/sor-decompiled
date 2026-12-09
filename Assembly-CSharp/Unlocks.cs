@@ -102,6 +102,7 @@ public class Unlocks : MonoBehaviour
 					if ((unlock.unlockType == "Agent" || unlock.unlockType == "Challenge" || unlock.unlockType == "Floor") && this.gc.loadComplete)
 					{
 						this.gc.mainGUI.questNotification.addTimeForNotifications++;
+						Debug.Log("QUEST NOTIFICATION UNLOCK " + unlockName + " - " + unlockType);
 						base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock(unlock.unlockType, unlock.unlockName));
 					}
 					if (unlock.unlockType == "Agent")
@@ -592,11 +593,14 @@ public class Unlocks : MonoBehaviour
 		Unlock unlock = new Unlock("NoGuns", "Challenge", true);
 		Unlock unlock2 = this.AddUnlock(unlock);
 		unlock2.cancellations.Add("RocketLaunchers");
+		unlock2.cancellations.Add("InfiniteAmmo");
+		unlock2.cancellations.Add("InfiniteAmmoNormalWeapons");
 		unlock = new Unlock("NoMelee", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
-		unlock2.cancellations.Add("RocketLaunchers");
+		unlock2.cancellations.Add("InfiniteMeleeDurability");
 		unlock = new Unlock("LowHealth", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("FullHealth");
 		unlock2.cancellations.Add("RealisticMode");
 		unlock = new Unlock("EveryoneHatesYou", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
@@ -629,6 +633,44 @@ public class Unlocks : MonoBehaviour
 		unlock = new Unlock("ZombieMutator", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("RogueVision", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("ExplodingBodies", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoCops", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("FullHealth", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("LowHealth");
+		unlock2.cancellations.Add("RealisticMode");
+		unlock = new Unlock("InfiniteMeleeDurability", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("InfiniteAmmo", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("NoGuns");
+		unlock2.cancellations.Add("InfiniteAmmoNormalWeapons");
+		unlock = new Unlock("InfiniteAmmoNormalWeapons", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock2.cancellations.Add("NoGuns");
+		unlock2.cancellations.Add("InfiniteAmmo");
+		unlock = new Unlock("RandomMutators", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("RandomLevelThemes", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("MixedUpLevels", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("QuickGame", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("ContinuesMode", "Challenge", true);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoSlums", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoIndustrial", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoPark", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoDowntown", "Challenge", false);
+		unlock2 = this.AddUnlock(unlock);
+		unlock = new Unlock("NoUptown", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("Endless", "Challenge", false);
 		unlock2 = this.AddUnlock(unlock);
@@ -1562,6 +1604,30 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "TimeLimitQuestsGiveMoreTime":
 			text = this.gc.nameDB.GetName("CompleteAnyFloorWith", "Unlock") + ":\n" + this.gc.nameDB.GetName("TimeLimit", "Unlock");
+			break;
+		case "RandomLevelThemes":
+			text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-2";
+			break;
+		case "MixedUpLevels":
+			text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 4-2";
+			break;
+		case "QuickGame":
+			text = this.gc.nameDB.GetName("CompleteLevel", "Unlock") + " " + this.gc.nameDB.GetName("Floor", "Interface") + " 5-1";
+			break;
+		case "NoSlums":
+			text = this.gc.nameDB.GetName("CompleteFloor1", "Unlock");
+			break;
+		case "NoIndustrial":
+			text = this.gc.nameDB.GetName("CompleteFloor2", "Unlock");
+			break;
+		case "NoPark":
+			text = this.gc.nameDB.GetName("CompleteFloor3", "Unlock");
+			break;
+		case "NoDowntown":
+			text = this.gc.nameDB.GetName("CompleteFloor4", "Unlock");
+			break;
+		case "NoUptown":
+			text = this.gc.nameDB.GetName("CompleteFloor5", "Unlock");
 			break;
 		case "Assassin":
 			text = string.Concat(new string[]

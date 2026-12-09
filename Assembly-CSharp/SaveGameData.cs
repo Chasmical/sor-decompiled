@@ -182,6 +182,8 @@ public class SaveGameData
 
 	public bool didCanalHoles;
 
+	public int levelTheme;
+
 	public List<string> loadoutsForMachine1;
 
 	public List<string> loadoutsForMachine2;
@@ -197,4 +199,6 @@ public class SaveGameData
 	public List<string> characterStartingItems3;
 
 	public List<string> characterStartingItems4;
+
+	public int continues;
 }

@@ -21,7 +21,11 @@ namespace Google2u
 			"Unlock", "InSingleGame", "FreeFromCage", "Destroy", "Purchase", "Kill", "Drink", "Poison", "CurrentProgress", "KillYourself",
 			"KillWith", "KillWithYourselfIncluded", "MakeEveryoneHateYou", "AlcoholicBeverages", "WithoutKilling", "WithoutAlerting", "CompleteAnyFloorWith", "CompleteFloor1With", "CompleteFloor2With", "CompleteFloor3With",
 			"CompleteFloor4With", "CompleteFloor5With", "CompleteFloor1", "CompleteFloor2", "CompleteFloor3", "CompleteFloor4", "CompleteFloor5", "ClearAll", "D_ClearAll", "LevelFeelingsEveryLevel",
-			"D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "UnlockInHomeBase", "NonCustomCharacters", "ZombieMutator", "D_ZombieMutator", "fdfds"
+			"D_LevelFeelingsEveryLevel", "RealisticMode", "D_RealisticMode", "UnlockInHomeBase", "NonCustomCharacters", "ZombieMutator", "D_ZombieMutator", "NoSlums", "NoIndustrial", "NoPark",
+			"NoDowntown", "NoUptown", "D_NoSlums", "D_NoIndustrial", "D_NoPark", "D_NoDowntown", "D_NoUptown", "RandomLevelThemes", "D_RandomLevelThemes", "ExplodingBodies",
+			"D_ExplodingBodies", "NoCops", "D_NoCops", "FullHealth", "D_FullHealth", "InfiniteMeleeDurability", "D_InfiniteMeleeDurability", "InfiniteAmmo", "D_InfiniteAmmo", "InfiniteAmmoNormalWeapons",
+			"D_InfiniteAmmoNormalWeapons", "RandomMutators", "D_RandomMutators", "ContinuesMode", "D_ContinuesMode", "MixedUpLevels", "D_MixedUpLevels", "QuickGame", "D_QuickGame", "fdfds",
+			"NoCops_Chinese", "D_NoCops_Chinese"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -231,7 +235,41 @@ namespace Google2u
 			NonCustomCharacters,
 			ZombieMutator,
 			D_ZombieMutator,
-			fdfds
+			NoSlums,
+			NoIndustrial,
+			NoPark,
+			NoDowntown,
+			NoUptown,
+			D_NoSlums,
+			D_NoIndustrial,
+			D_NoPark,
+			D_NoDowntown,
+			D_NoUptown,
+			RandomLevelThemes,
+			D_RandomLevelThemes,
+			ExplodingBodies,
+			D_ExplodingBodies,
+			NoCops,
+			D_NoCops,
+			FullHealth,
+			D_FullHealth,
+			InfiniteMeleeDurability,
+			D_InfiniteMeleeDurability,
+			InfiniteAmmo,
+			D_InfiniteAmmo,
+			InfiniteAmmoNormalWeapons,
+			D_InfiniteAmmoNormalWeapons,
+			RandomMutators,
+			D_RandomMutators,
+			ContinuesMode,
+			D_ContinuesMode,
+			MixedUpLevels,
+			D_MixedUpLevels,
+			QuickGame,
+			D_QuickGame,
+			fdfds,
+			NoCops_Chinese,
+			D_NoCops_Chinese
 		}
 	}
 }

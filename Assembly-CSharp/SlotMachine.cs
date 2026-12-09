@@ -41,6 +41,7 @@ public class SlotMachine : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()

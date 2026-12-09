@@ -11,7 +11,14 @@ public class Sign : ObjectReal
 	{
 		base.NetworkdamageThreshold = 15;
 		this.dontSpawn = true;
-		if (this.gc.sessionDataBig.curLevelEndless == 1 || this.gc.sessionDataBig.curLevelEndless == 2 || this.gc.sessionDataBig.curLevelEndless == 7)
+		if (this.gc.challenges.Contains("QuickGame"))
+		{
+			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2))
+			{
+				this.dontSpawn = false;
+			}
+		}
+		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2))
 		{
 			this.dontSpawn = false;
 		}
@@ -61,6 +68,7 @@ public class Sign : ObjectReal
 	{
 		base.Interact(agent);
 		string text = string.Empty;
+		bool flag = this.gc.challenges.Contains("QuickGame");
 		if (this.signLocation == 0)
 		{
 			if (this.gc.sessionDataBig.curLevelEndless == 1)
@@ -95,7 +103,7 @@ public class Sign : ObjectReal
 					this.gc.nameDB.GetName("Sign_CopRules9", "Dialogue")
 				});
 			}
-			else if (this.gc.sessionDataBig.curLevelEndless == 7)
+			else if ((!flag && this.gc.sessionDataBig.curLevelEndless == 7) || (flag && this.gc.sessionDataBig.curLevelEndless == 5))
 			{
 				text = string.Concat(new string[]
 				{

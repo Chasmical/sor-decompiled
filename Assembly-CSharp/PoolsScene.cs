@@ -670,7 +670,7 @@ public class PoolsScene : MonoBehaviour
 
 	public bool CanPoolObject(string objectRealName)
 	{
-		return objectRealName == "Bars" || objectRealName == "BarbedWire" || objectRealName == "TrashCan" || objectRealName == "Counter" || objectRealName == "LockdownWall" || objectRealName == "Shelf" || objectRealName == "Chair" || objectRealName == "Table" || objectRealName == "TableBig" || objectRealName == "Plant" || objectRealName == "Tree" || objectRealName == "Bush" || objectRealName == "Gravestone" || objectRealName == "Stove" || objectRealName == "Television" || objectRealName == "Bed" || objectRealName == "BarStool" || objectRealName == "Bathtub" || objectRealName == "Lamp" || objectRealName == "Toilet" || objectRealName == "PoolTable" || objectRealName == "SlotMachine" || objectRealName == "ArcadeGame" || objectRealName == "Refrigerator" || objectRealName == "Door" || objectRealName == "Window" || objectRealName == "AmmoDispenser" || objectRealName == "PawnShopMachine" || objectRealName == "CloneMachine" || objectRealName == "CapsuleMachine" || objectRealName == "LoadoutMachine" || objectRealName == "WasteBasket" || objectRealName == "FlamingBarrel" || objectRealName == "Altar" || objectRealName == "ATMMachine" || objectRealName == "AugmentationBooth" || objectRealName == "Barbecue" || objectRealName == "Bench" || objectRealName == "Billboard" || objectRealName == "Boulder" || objectRealName == "BoulderSmall" || objectRealName == "Fireplace" || objectRealName == "VendorCart" || objectRealName == "SlimeBarrel" || objectRealName == "Mine" || objectRealName == "Generator" || objectRealName == "Generator2" || objectRealName == "BridgeObject" || objectRealName == "Campfire" || objectRealName == "ChestBasic" || objectRealName == "Safe" || objectRealName == "Computer" || objectRealName == "CornStalk" || objectRealName == "Crate" || objectRealName == "DartTrap" || objectRealName == "Elevator" || objectRealName == "EventTriggerFloor" || objectRealName == "ExitPoint" || objectRealName == "ExplodingBarrel" || objectRealName == "Fountain" || objectRealName == "FlameGrate" || objectRealName == "MovieScreen" || objectRealName == "PoliceBox" || objectRealName == "PowerBox" || objectRealName == "SatelliteDish" || objectRealName == "SecurityBot" || objectRealName == "Sign" || objectRealName == "SlimePuddle" || objectRealName == "Speaker" || objectRealName == "StartingPoint" || objectRealName == "SwitchFloor" || objectRealName == "Turntables" || objectRealName == "Turret";
+		return objectRealName == "Bars" || objectRealName == "BarbedWire" || objectRealName == "TrashCan" || objectRealName == "Counter" || objectRealName == "LockdownWall" || objectRealName == "Shelf" || objectRealName == "Chair" || objectRealName == "Table" || objectRealName == "TableBig" || objectRealName == "Plant" || objectRealName == "Tree" || objectRealName == "Bush" || objectRealName == "Gravestone" || objectRealName == "Stove" || objectRealName == "Television" || objectRealName == "Bed" || objectRealName == "BarStool" || objectRealName == "Bathtub" || objectRealName == "Lamp" || objectRealName == "Toilet" || objectRealName == "PoolTable" || objectRealName == "SlotMachine" || objectRealName == "ArcadeGame" || objectRealName == "AirConditioner" || objectRealName == "GasVent" || objectRealName == "Refrigerator" || objectRealName == "Door" || objectRealName == "Window" || objectRealName == "AmmoDispenser" || objectRealName == "PawnShopMachine" || objectRealName == "CloneMachine" || objectRealName == "CapsuleMachine" || objectRealName == "LoadoutMachine" || objectRealName == "WasteBasket" || objectRealName == "FlamingBarrel" || objectRealName == "Altar" || objectRealName == "ATMMachine" || objectRealName == "AugmentationBooth" || objectRealName == "Barbecue" || objectRealName == "Bench" || objectRealName == "Billboard" || objectRealName == "Boulder" || objectRealName == "BoulderSmall" || objectRealName == "Fireplace" || objectRealName == "VendorCart" || objectRealName == "SlimeBarrel" || objectRealName == "Mine" || objectRealName == "Generator" || objectRealName == "Generator2" || objectRealName == "BridgeObject" || objectRealName == "Campfire" || objectRealName == "ChestBasic" || objectRealName == "Safe" || objectRealName == "Computer" || objectRealName == "CornStalk" || objectRealName == "Crate" || objectRealName == "DartTrap" || objectRealName == "Elevator" || objectRealName == "EventTriggerFloor" || objectRealName == "ExitPoint" || objectRealName == "ExplodingBarrel" || objectRealName == "Fountain" || objectRealName == "FlameGrate" || objectRealName == "Manhole" || objectRealName == "MovieScreen" || objectRealName == "PoliceBox" || objectRealName == "PowerBox" || objectRealName == "SatelliteDish" || objectRealName == "SecurityBot" || objectRealName == "Sign" || objectRealName == "SlimePuddle" || objectRealName == "Speaker" || objectRealName == "StartingPoint" || objectRealName == "SwitchBasic" || objectRealName == "SwitchFloor" || objectRealName == "Turntables" || objectRealName == "Turret" || objectRealName == "FireSpewer" || objectRealName == "FireHydrant" || objectRealName == "FireballSpitter" || objectRealName == "Tube" || objectRealName == "Pipe" || objectRealName == "Jukebox" || objectRealName == "Turntables" || objectRealName == "Crusher" || objectRealName == "WaterPump" || objectRealName == "LaserEmitter" || objectRealName == "Laser" || objectRealName == "MineCart" || objectRealName == "Train" || objectRealName == "SawBlade" || objectRealName == "Manhole" || objectRealName == "Well" || objectRealName == "TrapDoor" || objectRealName == "KillerPlant";
 	}
 
 	public GameObject SpawnObjectReal(string objectRealName, GameObject objectRealPrefab, Vector3 spawnPosition)
@@ -688,13 +688,14 @@ public class PoolsScene : MonoBehaviour
 				this.objectRealPoolDic.Add(objectRealName, objectRealPool);
 			}
 			bool flag = false;
+			ObjectReal objectReal = null;
 			GameObject gameObject;
 			if (objectRealPool.objectIterator >= objectRealPool.objectCount)
 			{
 				gameObject = global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
 				objectRealPool.objectGoList.Add(gameObject);
-				ObjectReal component = gameObject.GetComponent<ObjectReal>();
-				objectRealPool.objectRealList.Add(component);
+				objectReal = gameObject.GetComponent<ObjectReal>();
+				objectRealPool.objectRealList.Add(objectReal);
 				objectRealPool.objectCount++;
 				flag = true;
 			}
@@ -703,20 +704,21 @@ public class PoolsScene : MonoBehaviour
 			gameObject.SetActive(true);
 			if (!flag)
 			{
-				base.StartCoroutine(this.SetObjectRealActive(objectRealPool.objectRealList[objectRealPool.objectIterator]));
+				objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
+				objectReal.RecycleAwake();
+				objectReal.RecycleStart();
 			}
 			objectRealPool.objectIterator++;
+			if (objectReal.dontRecycleOrDestroy || objectReal.mustDestroyNotRecycle)
+			{
+				objectRealPool.objectGoList.Remove(gameObject);
+				objectRealPool.objectRealList.Remove(objectReal);
+				objectRealPool.objectCount--;
+				objectRealPool.objectIterator--;
+			}
 			return gameObject;
 		}
 		return global::UnityEngine.Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
-	}
-
-	private IEnumerator SetObjectRealActive(ObjectReal myObject)
-	{
-		myObject.RecycleAwake();
-		yield return null;
-		myObject.RecycleStart();
-		yield break;
 	}
 
 	public void ResetPoolObjectReal()
@@ -761,8 +763,8 @@ public class PoolsScene : MonoBehaviour
 		{
 			Agent agent = this.agentList[this.agentIterator];
 			agent.NetworkagentName = agentName;
+			agent.recyclingAgent = true;
 			agent.RecycleAwake();
-			agent.RecycleStart();
 		}
 		this.agentIterator++;
 		return gameObject;
@@ -782,11 +784,6 @@ public class PoolsScene : MonoBehaviour
 		{
 			this.agentListGo[i].SetActive(false);
 			Agent agent = this.agentList[i];
-			agent.inventory.RevertAllVars();
-			agent.objectSprite.RevertAllVars();
-			agent.combat.RevertAllVars();
-			agent.relationships.RevertAllVars();
-			agent.brainUpdate.RevertAllVars();
 			agent.RevertAllVars();
 			agent.gun.enabled = true;
 			agent.melee.enabled = true;

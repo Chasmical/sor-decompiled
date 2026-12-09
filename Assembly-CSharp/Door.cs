@@ -153,6 +153,7 @@ public class Door : ObjectReal
 			this.doorHelper2.name = "DoorHelper2";
 		}
 		this.interactingImmediate = false;
+		this.graphUpdateScene.setTag = 2;
 		base.StopAllCoroutines();
 	}
 

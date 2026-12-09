@@ -144,24 +144,6 @@ public class PathfindingAI : MonoBehaviour
 					{
 						this.targetPosition = this.agent.finalDestPosition;
 						this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
-						if (this.agent.UID == 155)
-						{
-							Debug.LogError(string.Concat(new object[]
-							{
-								"U1: ",
-								this.agent,
-								" - ",
-								this.hasPath,
-								" - ",
-								this.agent.pathing,
-								" - ",
-								this.pathNull,
-								" - ",
-								this.agent.newTargetPosition,
-								" - ",
-								this.rePath
-							}));
-						}
 					}
 					this.agent.newTargetPosition = false;
 				}

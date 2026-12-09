@@ -186,6 +186,8 @@ public class Agent : PlayfieldObject
 
 	public SaveCharacterData customCharacterData;
 
+	public bool recyclingAgent;
+
 	public int agentID;
 
 	public string agentRealName;
@@ -1253,7 +1255,7 @@ public class Agent : PlayfieldObject
 		this.critted = false;
 		this.hitByRocket = Vector3.zero;
 		this.setInitialJustHitByAgent = false;
-		this.justHitByAgent = null;
+		this.justHitByAgent = this.gc.dummyAgent;
 		this.justHitByAgent2 = null;
 		this.lastHitByAgent = null;
 		this.killedByAgent = null;
@@ -1369,6 +1371,24 @@ public class Agent : PlayfieldObject
 		this.statusEffects.RevertAllVars();
 		this.pathfindingAI.RevertAllVars();
 		this.agentSecurityBeams.RevertAllVars();
+		this.inventory.RevertAllVars();
+		this.objectSprite.RevertAllVars();
+		this.combat.RevertAllVars();
+		this.relationships.RevertAllVars();
+		this.brainUpdate.RevertAllVars();
+		this.agentHitboxScript.RevertAllVars();
+		this.objectMult.RevertAllVars();
+		this.objectMultExtra.RevertAllVars();
+		this.objectMultExtraVars.RevertAllVars();
+		this.melee.RevertAllVars();
+		this.melee.meleeHitbox.RevertAllVars();
+		this.gun.RevertAllVars();
+		this.wallDestroyDetector.RevertAllVars();
+		base.GetComponent<Rigidbody2D>().isKinematic = false;
+		this.spr.GetComponent<BoxCollider2D>().enabled = true;
+		this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
+		this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = true;
+		this.agentSpriteTransform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()
@@ -1520,7 +1540,6 @@ public class Agent : PlayfieldObject
 		{
 			base.name = "Playerr";
 		}
-		Debug.Log(string.Concat(new object[] { "Set Identity: ", this, " - ", base.name, " - ", base.isLocalPlayer }));
 	}
 
 	private string MakeUniqueIdentity()
@@ -1998,17 +2017,19 @@ public class Agent : PlayfieldObject
 
 	public void RecycleStart()
 	{
-		this.transforming = true;
-		this.agentHitboxScript.hasSetup = false;
-		this.gc.spawnerMain.TransformAgent(this, this.agentName);
-		this.agentHitboxScript.SetupBodyStrings();
-		this.transforming = false;
-		this.gc.spawnerMain.SetLighting(this);
+		base.StartCoroutine(this.RecycleStart2());
+	}
+
+	private IEnumerator RecycleStart2()
+	{
+		yield return null;
+		this.Start();
 		this.objectSprite.RecycleStart();
 		this.brain.RecycleStart();
 		this.brainUpdate.RecycleStart();
 		this.pathfindingAI.RecycleStart();
 		this.combat.RecycleStart();
+		yield break;
 	}
 
 	private IEnumerator EnterWaterWhenLoaded()
@@ -2247,6 +2268,14 @@ public class Agent : PlayfieldObject
 			{
 				this.inventory.AddItemPlayerStart("RocketLauncher", 0);
 			}
+		}
+		if (this.gc.challenges.Contains("FullHealth"))
+		{
+			this.normalEndurance = true;
+		}
+		else
+		{
+			this.normalEndurance = false;
 		}
 		if (!flag)
 		{
@@ -4033,7 +4062,7 @@ public class Agent : PlayfieldObject
 		{
 			this.healthMax = (float)(80 + this.enduranceStatMod * 20);
 		}
-		if ((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus) || this.possessing)
+		if ((this.isPlayer == 0 && !this.normalEndurance && !this.halfEndurance && !this.halfEndurancePlus) || (this.possessing && !this.normalEndurance))
 		{
 			this.healthMax = Mathf.Round(this.healthMax / 3f);
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
@@ -4041,7 +4070,7 @@ public class Agent : PlayfieldObject
 				this.healthMax = Mathf.Round(this.healthMax / 3f);
 			}
 		}
-		else if (this.halfEndurance)
+		else if (this.halfEndurance && !this.normalEndurance)
 		{
 			this.healthMax = Mathf.Round(this.healthMax / 2f);
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
@@ -4049,7 +4078,7 @@ public class Agent : PlayfieldObject
 				this.healthMax = Mathf.Round(this.healthMax / 2f);
 			}
 		}
-		else if (this.halfEndurancePlus)
+		else if (this.halfEndurancePlus && !this.normalEndurance)
 		{
 			this.healthMax = Mathf.Round(this.healthMax / 1.5f);
 			if (this.gc.challenges.Contains("EveryoneHatesYou") && !this.gc.challenges.Contains("LowHealth"))
@@ -6110,7 +6139,7 @@ public class Agent : PlayfieldObject
 				for (int l = 0; l < this.gc.quests.mainQuestList.Count; l++)
 				{
 					Quest quest2 = this.gc.quests.mainQuestList[l];
-					if (quest2.questGiver == null)
+					if (quest2.questGiver == null && quest2.questStatus != "Done" && quest2.questStatus != "Failed")
 					{
 						flag2 = true;
 					}
@@ -6120,7 +6149,7 @@ public class Agent : PlayfieldObject
 					for (int m = 0; m < this.gc.quests.mainQuestList.Count; m++)
 					{
 						Quest quest3 = this.gc.quests.mainQuestList[this.teleportQuestNum];
-						if (quest3.discovered && quest3.questStatus != "Done")
+						if (quest3.discovered && quest3.questStatus != "Done" && quest3.questStatus != "Failed")
 						{
 							quest = quest3;
 							this.teleportQuestNum++;

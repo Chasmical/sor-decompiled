@@ -33,6 +33,7 @@ public class Barbecue : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void StartFireInObject()

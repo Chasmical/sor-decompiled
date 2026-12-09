@@ -46,12 +46,16 @@ public class SlimePuddle : ObjectReal
 		this.SetVars();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.originalBoxColliderSize = this.objectCollider.size;
+		this.originalBoxColliderOffset = this.objectCollider.offset;
+		this.originalBoxColliderActive = this.objectCollider.enabled;
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
 		this.SetVars();
+		this.objectCollider.enabled = true;
 	}
 
 	protected override void Start()
@@ -60,6 +64,8 @@ public class SlimePuddle : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 		}
+		this.objectCollider.offset = new Vector2(0f, 0f);
+		this.objectCollider.size = new Vector2(0.8f, 0.8f);
 	}
 
 	private IEnumerator WaitForLoadCompleteEarly()

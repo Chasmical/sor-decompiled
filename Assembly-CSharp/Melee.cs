@@ -127,6 +127,41 @@ public class Melee : PlayfieldObject
 
 	public bool refreshWeapon;
 
+	public new void RevertAllVars()
+	{
+		this.canDamage = false;
+		this.attackObject = null;
+		this.attackPosition = Vector3.zero;
+		this.attackPositionList = new List<Vector2>();
+		this.meleeState = 0;
+		this.visibleTime = 0f;
+		this.visibleMelee = null;
+		this.canAttackAgain = true;
+		this.didAttackAgain = false;
+		this.didAttackAgainSpecial = false;
+		this.canMove = true;
+		this.throwing = false;
+		this.depletedDuringThisAttack = false;
+		this.successfullyBackstabbed = false;
+		this.successfullySleepKilled = false;
+		this.mustDoBackstab = false;
+		this.twoHandSwing = false;
+		this.heldItemScale = new Vector3(0.7f, 0.7f, 1f);
+		this.diminutiveScale = new Vector3(1.5f, 1.5f, 1f);
+		this.meleeScale = new Vector3(1.3f, 1.3f, 1f);
+		this.fakeHitAgent = false;
+		this.recentFakeHitObjects = new List<GameObject>();
+		this.recentFakeHitObjectTimers = new List<float>();
+		this.arm1Sprite.color = this.agent.agentHitboxScript.skinColor;
+		this.arm2Sprite.color = this.agent.agentHitboxScript.skinColor;
+		this.specialLunge = false;
+		this.attackAnimPlaying = false;
+		this.refreshWeapon = false;
+		this.HideMelee();
+		this.agent.agentHitboxScript.heldItem.GetComponent<Renderer>().enabled = false;
+		this.agent.agentHitboxScript.heldItem2.GetComponent<Renderer>().enabled = false;
+	}
+
 	protected override void Awake()
 	{
 		base.Awake();

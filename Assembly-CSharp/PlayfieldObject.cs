@@ -72,6 +72,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public ObjectMultExtra objectMultExtra;
 
+	public ObjectMultExtraVars objectMultExtraVars;
+
 	public ObjectMultUnreliable objectMultUnreliable;
 
 	public ObjectMultReliableFragmented objectMultReliableFragmented;
@@ -306,6 +308,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public bool dontRecycleOrDestroy;
 
+	public bool mustDestroyNotRecycle;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -449,6 +453,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gr = this.gc.gameResources;
 		this.objectMult = base.GetComponent<ObjectMult>();
 		this.objectMultExtra = base.GetComponent<ObjectMultExtra>();
+		this.objectMultExtraVars = base.GetComponent<ObjectMultExtraVars>();
 		this.objectMultUnreliable = base.GetComponent<ObjectMultUnreliable>();
 		this.objectMultReliableFragmented = base.GetComponent<ObjectMultReliableFragmented>();
 		this.objectMultPlayfield = base.GetComponent<ObjectMultPlayfield>();

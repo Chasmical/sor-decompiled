@@ -2128,6 +2128,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
+			this.Categories.Add("NonStandardWeapons2");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 29f;
@@ -2306,6 +2307,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
+			this.Categories.Add("NonStandardWeapons2");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
 			this.itemValue = 100;
@@ -2322,6 +2324,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
+			this.Categories.Add("NonStandardWeapons2");
 			this.isWeapon = false;
 			this.hierarchy = 37f;
 			this.itemValue = 30;

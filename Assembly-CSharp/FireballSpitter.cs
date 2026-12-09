@@ -53,11 +53,6 @@ public class FireballSpitter : ObjectReal
 		this.agentsCanMove = true;
 		this.objectCollider.enabled = false;
 		this.bulletsCanPass = true;
-		if (this.gc.levelTheme != 1)
-		{
-			base.NetworkobjectName = "FireballSpitter";
-			base.RemoveMe();
-		}
 		this.hasUpdate = true;
 	}
 
@@ -91,6 +86,12 @@ public class FireballSpitter : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.levelTheme != 1)
+		{
+			base.NetworkobjectName = "FireballSpitter";
+			base.RemoveMe();
+			return;
+		}
 		this.originalPosition = this.tr.position;
 		float num = 0f;
 		string direction = this.direction;

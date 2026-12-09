@@ -1661,6 +1661,7 @@ public class ScrollingMenu : MonoBehaviour
 				}
 				this.agent.mainGUI.HideScrollingMenu();
 				this.gc.mainGUI.ShowCharacterSelect();
+				bool flag = this.gc.challenges.Contains("QuickGame");
 				string scrollingButtonType = myButton.scrollingButtonType;
 				if (scrollingButtonType != null)
 				{
@@ -1674,18 +1675,37 @@ public class ScrollingMenu : MonoBehaviour
 								{
 									if (scrollingButtonType == "Floor5")
 									{
-										this.gc.sessionDataBig.elevatorLevel = 13;
+										if (flag)
+										{
+											this.gc.sessionDataBig.elevatorLevel = 9;
+										}
+										else
+										{
+											this.gc.sessionDataBig.elevatorLevel = 13;
+										}
 									}
+								}
+								else if (flag)
+								{
+									this.gc.sessionDataBig.elevatorLevel = 7;
 								}
 								else
 								{
 									this.gc.sessionDataBig.elevatorLevel = 10;
 								}
 							}
+							else if (flag)
+							{
+								this.gc.sessionDataBig.elevatorLevel = 5;
+							}
 							else
 							{
 								this.gc.sessionDataBig.elevatorLevel = 7;
 							}
+						}
+						else if (flag)
+						{
+							this.gc.sessionDataBig.elevatorLevel = 3;
 						}
 						else
 						{
@@ -1832,14 +1852,14 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			else if (scrollingButtonUnlock.unlocked)
 			{
-				bool flag = true;
+				bool flag2 = true;
 				if (!scrollingButtonUnlock.notActive && this.activeRewardCount <= this.minRewards)
 				{
 					this.gc.audioHandler.Play(this.agent, "CantDo");
 					this.ActiveCountFlash();
-					flag = false;
+					flag2 = false;
 				}
-				if (flag)
+				if (flag2)
 				{
 					if (scrollingButtonUnlock.notActive)
 					{
@@ -2012,14 +2032,14 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			else if (scrollingButtonUnlock3.unlocked)
 			{
-				bool flag2 = true;
+				bool flag3 = true;
 				if (!scrollingButtonUnlock3.notActive && this.activeTraitCount <= this.minTraits)
 				{
 					this.gc.audioHandler.Play(this.agent, "CantDo");
 					this.ActiveCountFlash();
-					flag2 = false;
+					flag3 = false;
 				}
-				if (flag2)
+				if (flag3)
 				{
 					if (scrollingButtonUnlock3.notActive)
 					{

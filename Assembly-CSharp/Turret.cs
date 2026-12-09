@@ -29,6 +29,8 @@ public class Turret : ObjectReal
 
 	public List<Agent> agentsInView = new List<Agent>();
 
+	public List<int> camerasViewing = new List<int>();
+
 	private Movement movement;
 
 	private static int kRpcRpcFireGun = 1691583012;
@@ -70,6 +72,7 @@ public class Turret : ObjectReal
 		this.NetworkinitialTurretRotation = 0f;
 		this.agentsWhoObjectHates = new List<Agent>();
 		this.agentsInView = new List<Agent>();
+		this.camerasViewing = new List<int>();
 		base.StopAllCoroutines();
 	}
 
@@ -535,27 +538,39 @@ public class Turret : ObjectReal
 
 	public override void ObjectUpdate()
 	{
-		if (!this.destroyed && this.activeObject && this.gc.serverPlayer && this.opponent != null)
+		if (!this.destroyed && this.activeObject && this.gc.serverPlayer)
 		{
-			this.timeSinceLastBullet -= Time.deltaTime;
-			Vector3 vector = this.opponent.tr.position - this.tr.position;
-			vector.Normalize();
-			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-			Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
-			this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
-			if (this.timeSinceLastBullet <= 0f)
+			if (this.camerasViewing.Count > 0)
 			{
-				this.timeSinceLastBullet = 0.3f;
-				this.FireGun(-1, NetworkInstanceId.Invalid);
-				if (!this.agentsWhoObjectHates.Contains(this.opponent))
+				this.FindOpponent();
+			}
+			else
+			{
+				this.agentsInView.Clear();
+				this.opponent = null;
+			}
+			if (this.opponent != null)
+			{
+				this.timeSinceLastBullet -= Time.deltaTime;
+				Vector3 vector = this.opponent.tr.position - this.tr.position;
+				vector.Normalize();
+				float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+				this.tr.rotation = Quaternion.Slerp(this.tr.rotation, quaternion, Time.deltaTime * 15f);
+				if (this.timeSinceLastBullet <= 0f)
 				{
-					this.agentsWhoObjectHates.Add(this.opponent);
-					for (int i = 0; i < this.gc.agentList.Count; i++)
+					this.timeSinceLastBullet = 0.3f;
+					this.FireGun(-1, NetworkInstanceId.Invalid);
+					if (!this.agentsWhoObjectHates.Contains(this.opponent))
 					{
-						string rel = this.gc.agentList[i].relationships.GetRel(this.opponent);
-						if (rel == "Aligned" || rel == "Loyal" || rel == "Submissive")
+						this.agentsWhoObjectHates.Add(this.opponent);
+						for (int i = 0; i < this.gc.agentList.Count; i++)
 						{
-							this.gc.agentList[i].relationships.AddRelHate(this.objectAgent, 5);
+							string rel = this.gc.agentList[i].relationships.GetRel(this.opponent);
+							if (rel == "Aligned" || rel == "Loyal" || rel == "Submissive")
+							{
+								this.gc.agentList[i].relationships.AddRelHate(this.objectAgent, 5);
+							}
 						}
 					}
 				}

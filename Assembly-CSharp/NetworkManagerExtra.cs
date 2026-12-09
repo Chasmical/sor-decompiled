@@ -566,6 +566,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				}
 			}
 			ObjectMultExtra myObjectMultExtra = myAgent.GetComponent<ObjectMultExtra>();
+			ObjectMultExtraVars myObjectMultExtraVars = myAgent.GetComponent<ObjectMultExtraVars>();
 			myObjectMultExtra.NetworkrandomSeedLetter = this.gc.loadLevel.randomSeedLetter;
 			myObjectMultExtra.NetworkrandomSeedNum = this.gc.loadLevel.randomSeedNum;
 			myObjectMultExtra.NetworkclientDifficulty = this.gc.loadLevel.clientDifficulty;
@@ -573,11 +574,16 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			Debug.Log("CURLEVEL TO CLIENT_5: " + this.gc.sessionDataBig.curLevel);
 			myObjectMultExtra.NetworkcurLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 			myObjectMultExtra.NetworklevelFeeling = this.gc.levelFeeling;
-			myObjectMultExtra.NetworkcanalHoles = this.gc.canalHoles;
+			myObjectMultExtra.NetworkhasTracks = this.gc.loadLevel.hasTracks;
 			myObjectMultExtra.NetworklevelType = this.gc.levelType;
 			myObjectMultExtra.NetworkserverVersion = this.gc.version;
 			myObjectMultExtra.Networkpvp = this.gc.sessionDataBig.pvp;
 			myObjectMultExtra.NetworknotReadyToEnterLevel = true;
+			myObjectMultExtraVars.NetworklevelTheme = this.gc.levelTheme;
+			if (this.gc.challenges.Contains("QuickGame"))
+			{
+				myObjectMultExtra.NetworkquickGame = true;
+			}
 			if (this.FindNumPlayers() > 4)
 			{
 				myObjectMultExtra.NetworkserverInitiallyFull = true;

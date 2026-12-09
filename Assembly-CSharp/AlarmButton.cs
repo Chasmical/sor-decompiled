@@ -21,9 +21,8 @@ public class AlarmButton : ObjectReal
 
 	public static float lockdownTimerCooldown;
 
-	protected override void Awake()
+	public void SetVars()
 	{
-		base.Awake();
 		this.shiftTowardWalls = true;
 		base.NetworkdamageThreshold = 30;
 		this.usable = true;
@@ -36,6 +35,27 @@ public class AlarmButton : ObjectReal
 		AlarmButton.lockdownTimerBig = 40f;
 		AlarmButton.lockdownTimerCooldown = 0f;
 		base.StartCoroutine(this.RemoveIfNoPoliceBox());
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		this.NetworkswitchOn = false;
+		this.NetworknumSpawns = 0;
+		this.noLockdown = false;
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	private IEnumerator RemoveIfNoPoliceBox()
@@ -242,7 +262,7 @@ public class AlarmButton : ObjectReal
 	{
 		ObjectReal objectReal = null;
 		float num = 99999f;
-		if (this.gc.levelTheme == 3)
+		if (this.gc.levelTheme != 4)
 		{
 			for (int i = 0; i < this.gc.objectRealList.Count; i++)
 			{
@@ -391,7 +411,6 @@ public class AlarmButton : ObjectReal
 			yield return new WaitForSeconds(0.1f);
 			AlarmButton.lockdownTimer -= 0.1f;
 			AlarmButton.lockdownTimerBig -= 0.1f;
-			Debug.LogError(AlarmButton.lockdownTimerBig);
 			keepGoing = false;
 			if (mustKeepGoing)
 			{

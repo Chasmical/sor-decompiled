@@ -23,11 +23,6 @@ public class Manhole : ObjectReal
 		base.NetworkfireProof = true;
 		base.NetworkdamageAccumulates = false;
 		this.noShadow = true;
-		if (this.gc.levelTheme != 3)
-		{
-			base.NetworkobjectName = "Manhole";
-			base.RemoveMe();
-		}
 	}
 
 	public override void RevertAllVars()
@@ -35,6 +30,7 @@ public class Manhole : ObjectReal
 		base.RevertAllVars();
 		this.Networkopened = false;
 		this.hole = null;
+		this.objectSprite.meshRenderer.enabled = true;
 		base.StopAllCoroutines();
 	}
 
@@ -54,6 +50,12 @@ public class Manhole : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.levelTheme != 3 && !this.gc.challenges.Contains("MixedUpLevels") && this.gc.serverPlayer)
+		{
+			base.NetworkobjectName = "Manhole";
+			base.RemoveMe();
+			return;
+		}
 		if (this.opened)
 		{
 			this.objectSprite.meshRenderer.enabled = false;

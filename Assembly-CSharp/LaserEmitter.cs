@@ -392,7 +392,15 @@ public class LaserEmitter : ObjectReal
 					zero2 = new Vector2(this.tr.position.x, this.tr.position.y - (float)(this.stepCount - 1) * 0.64f - 0.08f);
 				}
 				Vector3 vector = new Vector3(zero2.x, zero2.y, -0.7f);
-				GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject2, vector, Quaternion.Euler(0f, 0f, 0f));
+				GameObject gameObject3;
+				if (this.gc.objectPools)
+				{
+					gameObject3 = this.gc.poolsScene.SpawnObjectReal("LaserEmitter", gameObject2, vector);
+				}
+				else
+				{
+					gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject2, vector, Quaternion.Euler(0f, 0f, 0f));
+				}
 				ObjectReal component = gameObject3.GetComponent<ObjectReal>();
 				gameObject3.name = "LaserEmitter (" + component.UID + ")";
 				component.NetworkobjectName = "LaserEmitter";
@@ -481,7 +489,15 @@ public class LaserEmitter : ObjectReal
 		{
 			this.NetworkemittingLaser = true;
 			GameObject gameObject = this.gr.objectPrefabDic["Laser"];
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, this.laserPosition, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject2;
+			if (this.gc.objectPools)
+			{
+				gameObject2 = this.gc.poolsScene.SpawnObjectReal("Laser", gameObject, this.laserPosition);
+			}
+			else
+			{
+				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, this.laserPosition, Quaternion.Euler(0f, 0f, 0f));
+			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = "Laser (" + component.UID + ")";
 			component.NetworkobjectName = "Laser";

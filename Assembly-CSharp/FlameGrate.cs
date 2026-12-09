@@ -62,15 +62,18 @@ public class FlameGrate : ObjectReal
 		{
 			yield return null;
 		}
-		this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
-		this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		if (this.gc.serverPlayer)
+		{
+			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 3;
+			this.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+		}
 		yield break;
 	}
 
 	protected override void Start()
 	{
 		base.Start();
-		if (this.gc.levelTheme != 1)
+		if (this.gc.levelTheme != 1 && (!this.gc.challenges.Contains("MixedUpLevels") || !this.gc.loadLevel.hasFlameGrates) && this.gc.serverPlayer)
 		{
 			base.RemoveMe();
 			return;

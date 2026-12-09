@@ -38,6 +38,8 @@ public class TileInfo : MonoBehaviour
 
 	private bool dynamicWallTops = true;
 
+	public Sprite LightObstacleNormal;
+
 	public Sprite LightObstacleNearDoor;
 
 	public bool wallsDirtied;
@@ -72,25 +74,25 @@ public class TileInfo : MonoBehaviour
 
 	public List<Vector2> simpleObjectPositions = new List<Vector2>();
 
-	public bool noLightColliders;
-
-	private List<TileData> conveyorBeltList = new List<TileData>();
-
-	private int conveyorBeltPosition;
-
-	private bool justSetWallTop;
+	public List<TileData> conveyorBeltList = new List<TileData>();
 
 	public List<string> doorLightObstacles;
 
-	private int origX;
+	public int conveyorBeltPosition;
 
-	private int origY;
+	public bool noLightColliders;
 
-	private bool endOfFrameBuild;
+	public bool justSetWallTop;
 
-	private List<Vector2> minimapUpdates = new List<Vector2>();
+	public int origX;
 
-	private bool justSettingUpWindow;
+	public int origY;
+
+	public bool endOfFrameBuild;
+
+	public List<Vector2> minimapUpdates = new List<Vector2>();
+
+	public bool justSettingUpWindow;
 
 	public bool cantRegen;
 
@@ -2212,7 +2214,7 @@ public class TileInfo : MonoBehaviour
 	{
 		int num = (int)((myAgent.tr.position.x + 0.32f) / 0.64f);
 		int num2 = (int)((myAgent.tr.position.y + 0.32f) / 0.64f);
-		if (this.gc.levelTheme == 0 || this.gc.levelTheme == 1)
+		if ((this.gc.levelTheme == 0 || this.gc.levelTheme == 1) && !this.gc.loadLevel.hasLakes)
 		{
 			myAgent.nearWater = false;
 		}
@@ -3680,7 +3682,7 @@ public class TileInfo : MonoBehaviour
 	public bool CreateLakeTile(Vector2 pos, string lakeType)
 	{
 		TileData tileData = this.GetTileData(pos);
-		if (tileData.hole || tileData.conveyorBelt || (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall))
+		if (tileData.hole || tileData.conveyorBelt || tileData.tracks || tileData.lockdownWall || (tileData.wallMaterial != wallMaterialType.None && !tileData.destroyedWall))
 		{
 			return false;
 		}
@@ -4301,7 +4303,7 @@ public class TileInfo : MonoBehaviour
 					this.tileArray[m, num7].dangerousToWalk = true;
 					this.tileArray[m, num7 + 1].dangerousToWalk = true;
 					this.tileArray[m, num7 - 1].dangerousToWalk = true;
-					if (tileData2.wallMaterial != wallMaterialType.Border && tileData3.wallMaterial != wallMaterialType.Border && tileData4.wallMaterial != wallMaterialType.Border && tileData2.wallMaterial == wallMaterialType.None && tileData3.wallMaterial == wallMaterialType.None && tileData4.wallMaterial == wallMaterialType.None && tileData2.floorMaterial == floorMaterialType.None && tileData2.floorMaterial3 == floorMaterialType.None && tileData2.floorMaterial4 == floorMaterialType.None)
+					if (tileData2.wallMaterial != wallMaterialType.Border && tileData3.wallMaterial != wallMaterialType.Border && tileData4.wallMaterial != wallMaterialType.Border && (tileData2.wallMaterial == wallMaterialType.None || tileData2.wallMaterial == wallMaterialType.Bars || tileData2.wallMaterial == wallMaterialType.BarbedWire) && (tileData3.wallMaterial == wallMaterialType.None || tileData3.wallMaterial == wallMaterialType.Bars || tileData3.wallMaterial == wallMaterialType.BarbedWire) && (tileData4.wallMaterial == wallMaterialType.None || tileData4.wallMaterial == wallMaterialType.Bars || tileData4.wallMaterial == wallMaterialType.BarbedWire) && tileData2.floorMaterial == floorMaterialType.None && tileData2.floorMaterial3 == floorMaterialType.None && tileData2.floorMaterial4 == floorMaterialType.None && !tileData2.tracks)
 					{
 						int num11 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 						this.tilemapWalls.ClearTile(m, num7, 0);
@@ -4386,7 +4388,7 @@ public class TileInfo : MonoBehaviour
 					this.tileArray[num12, num17].dangerousToWalk = true;
 					this.tileArray[num12 + 1, num17].dangerousToWalk = true;
 					this.tileArray[num12 - 1, num17].dangerousToWalk = true;
-					if (tileData6.wallMaterial != wallMaterialType.Border && tileData7.wallMaterial != wallMaterialType.Border && tileData8.wallMaterial != wallMaterialType.Border && tileData6.wallMaterial == wallMaterialType.None && tileData7.wallMaterial == wallMaterialType.None && tileData8.wallMaterial == wallMaterialType.None && tileData6.floorMaterial == floorMaterialType.None && tileData6.floorMaterial3 == floorMaterialType.None && tileData6.floorMaterial4 == floorMaterialType.None)
+					if (tileData6.wallMaterial != wallMaterialType.Border && tileData7.wallMaterial != wallMaterialType.Border && tileData8.wallMaterial != wallMaterialType.Border && (tileData6.wallMaterial == wallMaterialType.None || tileData6.wallMaterial == wallMaterialType.Bars || tileData6.wallMaterial == wallMaterialType.BarbedWire) && (tileData7.wallMaterial == wallMaterialType.None || tileData7.wallMaterial == wallMaterialType.Bars || tileData7.wallMaterial == wallMaterialType.BarbedWire) && (tileData8.wallMaterial == wallMaterialType.None || tileData8.wallMaterial == wallMaterialType.Bars || tileData8.wallMaterial == wallMaterialType.BarbedWire) && tileData6.floorMaterial == floorMaterialType.None && tileData6.floorMaterial3 == floorMaterialType.None && tileData6.floorMaterial4 == floorMaterialType.None && !tileData6.tracks)
 					{
 						int num18 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 						this.tilemapWalls.ClearTile(num12, num17, 0);
@@ -4461,14 +4463,37 @@ public class TileInfo : MonoBehaviour
 		{
 			startingPos = new Vector2(114.56f, (float)verticalNum * 0.64f);
 		}
+		bool addMineCart = false;
+		bool addTrain = false;
 		if (this.gc.levelTheme == 1)
+		{
+			addMineCart = true;
+		}
+		else if (this.gc.levelTheme == 3)
+		{
+			addTrain = true;
+		}
+		if (this.gc.challenges.Contains("MixedUpLevels"))
+		{
+			addMineCart = false;
+			addTrain = false;
+			if (this.gc.percentChance(50))
+			{
+				addMineCart = true;
+			}
+			else
+			{
+				addTrain = true;
+			}
+		}
+		if (addMineCart)
 		{
 			ObjectReal objectReal = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "MineCart");
 			MineCart mineCart = (MineCart)objectReal;
 			mineCart.Networkdirection = myDir;
 			this.gc.spawnerMain.SpawnDanger(objectReal, "Tracks", "TrackSize");
 		}
-		else if (this.gc.levelTheme == 3)
+		else if (addTrain)
 		{
 			ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(startingPos, null, "Train");
 			Train train = (Train)objectReal2;

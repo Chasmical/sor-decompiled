@@ -106,6 +106,10 @@ public class FeedbackForm : MonoBehaviour
 					" - ",
 					Application.platform,
 					"\n\n",
+					this.gc.seedString,
+					" - Level ",
+					this.gc.sessionDataBig.curLevelEndless,
+					"\n\n",
 					this.feedbackText.text
 				})),
 				"&subject=",

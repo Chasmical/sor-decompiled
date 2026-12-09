@@ -38,6 +38,19 @@ public class WallDestroyDetector : MonoBehaviour
 
 	public LayerMask myLayerMask;
 
+	public void RevertAllVars()
+	{
+		this.wallsStop = false;
+		this.numWallsBroken = 0;
+		this.breakSpeedModifier = 0;
+		this.previousPosition = Vector3.zero;
+		this.previousPreviousPosition = Vector3.zero;
+		this.previousMagnitude = -1f;
+		this.previousPreviousMagnitude = -1f;
+		this.curFrameCount = 0;
+		this.destroyedObjects.Clear();
+	}
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;

@@ -195,6 +195,10 @@ public class SessionData : MonoBehaviour
 
 	public bool didCanalHoles;
 
+	public int levelTheme = -1;
+
+	public int continues;
+
 	private void Awake()
 	{
 		if (SessionData.sessionData != this && SessionData.sessionData != null)
@@ -299,6 +303,7 @@ public class SessionData : MonoBehaviour
 			this.randomListTable = new Dictionary<string, RandomList>();
 			this.randomListTableStatic = new Dictionary<string, RandomList>();
 			this.availableAgentsNewCharacterEveryLevel = new List<string>();
+			this.continues = 3;
 		}
 	}
 
@@ -1212,6 +1217,7 @@ public class SessionData : MonoBehaviour
 		this.syringeColorsAvailable.Clear();
 		this.questItemsGiven.Clear();
 		this.availableAgentsNewCharacterEveryLevel.Clear();
+		this.continues = 3;
 	}
 
 	public void ClearDataIndividual(int i)

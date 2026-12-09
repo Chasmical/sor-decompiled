@@ -73,11 +73,6 @@ public class SawBlade : ObjectReal
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
 		this.animates = true;
-		if (this.gc.levelTheme != 1)
-		{
-			base.NetworkobjectName = "SawBlade";
-			base.RemoveMe();
-		}
 		if (this.gc.serverPlayer)
 		{
 			this.NetworkeastLimit = 99999f;
@@ -119,17 +114,27 @@ public class SawBlade : ObjectReal
 		this.dangerHelper = this.tr.Find("DangerHelper").GetComponent<PlayfieldObject>();
 		this.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
 		this.objectCollider = this.tr.Find("ObjectColliderChild").GetComponent<BoxCollider2D>();
+		this.originalBoxColliderSize = this.objectCollider.size;
+		this.originalBoxColliderOffset = this.objectCollider.offset;
+		this.originalBoxColliderActive = this.objectCollider.enabled;
 		this.sawBladeTrack = this.tr.Find("SawBladeTrack").transform;
 	}
 
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	protected override void Start()
 	{
 		base.Start();
+		if (this.gc.levelTheme != 1)
+		{
+			base.NetworkobjectName = "SawBlade";
+			base.RemoveMe();
+			return;
+		}
 		if (this.gc.serverPlayer)
 		{
 			this.NetworkoriginalPosition = this.tr.position;

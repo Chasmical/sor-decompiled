@@ -574,6 +574,11 @@ public class SpawnerMain : MonoBehaviour
 		{
 			this.gc.playerAgent.networkVisibilityPlayer.RefreshAll();
 		}
+		if (component.recyclingAgent)
+		{
+			component.recyclingAgent = false;
+			component.RecycleStart();
+		}
 		return component;
 	}
 
@@ -2112,6 +2117,16 @@ public class SpawnerMain : MonoBehaviour
 		noise.curPosition = noisePos;
 		noise.SetupNoise();
 		return noise;
+	}
+
+	public IEnumerator SpawnHoleLate(PlayfieldObject playfieldObject, Vector3 holePos, Vector3 holeScale, Quaternion holeRot, bool spawnDanger, bool networkHole)
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		this.SpawnHole(playfieldObject, holePos, holeScale, holeRot, spawnDanger, networkHole);
+		yield break;
 	}
 
 	public Hole SpawnHole(PlayfieldObject playfieldObject, Vector3 holePos, Vector3 holeScale, Quaternion holeRot, bool spawnDanger, bool networkHole)

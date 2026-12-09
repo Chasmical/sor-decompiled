@@ -817,6 +817,16 @@ public class Quests : MonoBehaviour
 				}
 			}
 		}
+		if (myChunk.description == "MilitaryOutpost")
+		{
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (this.gc.playerAgentList[j].agentName == "Soldier")
+				{
+					return false;
+				}
+			}
+		}
 		return true;
 	}
 

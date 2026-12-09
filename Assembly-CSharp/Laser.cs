@@ -154,6 +154,7 @@ public class Laser : ObjectReal
 		}
 		else
 		{
+			this.objectHitbox.transform.eulerAngles = new Vector3(this.objectHitbox.transform.eulerAngles.x, this.objectHitbox.transform.eulerAngles.y, 0f);
 			this.objectCollider.size = new Vector2(1f, 0.16f);
 			this.objectCollider.offset = new Vector2(0f, 0f);
 			this.objectHitbox.size = new Vector2(1f, 0.16f);

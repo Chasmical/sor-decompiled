@@ -287,7 +287,15 @@ public class SwitchFloor : ObjectReal
 				vector = zero2;
 			}
 			GameObject gameObject = this.gr.objectPrefabDic[trapType];
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject2;
+			if (this.gc.objectPools)
+			{
+				gameObject2 = this.gc.poolsScene.SpawnObjectReal(trapType, gameObject, vector);
+			}
+			else
+			{
+				gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.Euler(0f, 0f, 0f));
+			}
 			ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 			gameObject2.name = string.Concat(new object[] { trapType, " (", component.UID, ")" });
 			component.NetworkobjectName = trapType;

@@ -580,9 +580,9 @@ public class BrainUpdate : MonoBehaviour
 									{
 										this.agent.relationships.AddRelHate(agent7, 5);
 									}
-									this.agent.movement.RotateToObjectTr(agent7);
-									if (this.gc.levelTheme == 3)
+									if (manhole != null)
 									{
+										this.agent.movement.RotateToObjectTr(agent7);
 										this.agent.jumpDirection = agent7.tr.position - this.tr.position;
 										this.agent.jumpSpeed = 8f;
 										this.agent.pathing = 1;
@@ -1174,7 +1174,10 @@ public class BrainUpdate : MonoBehaviour
 						{
 							item.rogueVisionInvisible = false;
 							item.itemImageReal.GetComponent<MeshRenderer>().enabled = true;
-							item.shadowTr.GetComponent<MeshRenderer>().enabled = true;
+							if (!item.invItem.noShadow)
+							{
+								item.shadowTr.GetComponent<MeshRenderer>().enabled = true;
+							}
 							if (item.lightTemp != null)
 							{
 								item.lightTemp.GetComponent<MeshRenderer>().enabled = true;
@@ -1303,6 +1306,10 @@ public class BrainUpdate : MonoBehaviour
 						else if (!flag5 && !objectReal.rogueVisionInvisible && !objectReal.rogueVisionSeen)
 						{
 							objectReal.rogueVisionInvisible = true;
+							if (!objectReal.objectSprite.didSetMaterials)
+							{
+								objectReal.objectSprite.StartLater();
+							}
 							objectReal.objectSprite.go.SetActive(false);
 							if (objectReal.lightSprite != null)
 							{

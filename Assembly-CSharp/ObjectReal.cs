@@ -8,8 +8,6 @@ using UnityEngine.Networking;
 
 public class ObjectReal : PlayfieldObject
 {
-	public bool canBePooled;
-
 	public int objectRealID;
 
 	public int chestID;
@@ -444,10 +442,8 @@ public class ObjectReal : PlayfieldObject
 		this.tk2dAnimator = null;
 		this.objectAgent = null;
 		this.hasObjectAgent = false;
-		this.dangerHelper = null;
 		this.activeObject = false;
 		this.myParticleSystem = null;
-		this.lightSprite = null;
 		this.itemObjectStatusEffect = string.Empty;
 		this.agentHiding = null;
 		this.curTileData = null;
@@ -542,11 +538,21 @@ public class ObjectReal : PlayfieldObject
 
 	public void RecycleStart()
 	{
+		if (this.go.activeSelf)
+		{
+			base.StartCoroutine(this.RecycleStart2());
+		}
+	}
+
+	private IEnumerator RecycleStart2()
+	{
+		yield return null;
 		this.Start();
 		if (this.objectSprite != null)
 		{
 			this.objectSprite.RecycleStart();
 		}
+		yield break;
 	}
 
 	protected virtual void Start()

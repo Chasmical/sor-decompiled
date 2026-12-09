@@ -35,6 +35,7 @@ public class ArcadeGame : ObjectReal
 	public override void RecycleAwake()
 	{
 		base.RecycleAwake();
+		this.SetVars();
 	}
 
 	public override void InteractFar(Agent agent)

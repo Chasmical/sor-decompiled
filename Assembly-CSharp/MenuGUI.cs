@@ -1779,6 +1779,76 @@ public class MenuGUI : MonoBehaviour
 		this.curSelected = base.transform.Find("StartNewGame").GetComponent<Selectable>();
 	}
 
+	public void FindRandomMutators()
+	{
+		List<Unlock> list = new List<Unlock>();
+		list.Add(this.gc.unlocks.GetUnlock("NoGuns", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("NoMelee", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("RocketLaunchers", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("InfiniteAmmo", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("InfiniteAmmoNormalWeapons", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("InfiniteMeleeDurability", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("FullHealth", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("EveryoneHatesYou", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("SpeedUp", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("ZombieMutator", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("RogueVision", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("ExplodingBodies", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("NoCops", "Challenge"));
+		list.Add(this.gc.unlocks.GetUnlock("MixedUpLevels", "Challenge"));
+		if (this.gc.levelFeeling != "FindBombs" && this.gc.levelFeeling != "HarmAtIntervals" && this.gc.sessionData.nextLevelFeeling != "FindBombs" && this.gc.sessionData.nextLevelFeeling != "HarmAtIntervals")
+		{
+			list.Add(this.gc.unlocks.GetUnlock("TimeLimit", "Challenge"));
+			list.Add(this.gc.unlocks.GetUnlock("TimeLimitQuestsGiveMoreTime", "Challenge"));
+		}
+		int num = this.gc.Choose<int>(1, 1, new int[] { 1, 2, 2 });
+		string text = string.Empty;
+		string text2 = string.Empty;
+		string empty = string.Empty;
+		Unlock unlock = list[global::UnityEngine.Random.Range(0, list.Count)];
+		text = unlock.unlockName;
+		if (num > 1)
+		{
+			Unlock unlock2;
+			do
+			{
+				unlock2 = list[global::UnityEngine.Random.Range(0, list.Count)];
+				text2 = unlock2.unlockName;
+			}
+			while (text2 == text || unlock2.cancellations.Contains(text));
+		}
+		if (this.gc.serverPlayer)
+		{
+			bool flag;
+			do
+			{
+				flag = false;
+				for (int i = 0; i < this.gc.challenges.Count; i++)
+				{
+					string text3 = this.gc.challenges[i];
+					if (!(text3 == "RandomMutators") && !(text3 == "NoSlums") && !(text3 == "NoIndustrial") && !(text3 == "NoPark") && !(text3 == "NoDowntown") && !(text3 == "NoUptown") && !(text3 == "Endless") && !(text3 == "Sandbox") && !(text3 == "RandomLevelThemes") && !(text3 == "NewCharacterEveryLevel") && !(text3 == "LevelFeelingsEveryLevel") && !(text3 == "NoLevelFeelings") && !(text3 == "ContinuesMode") && !(text3 == "QuickGame"))
+					{
+						this.gc.challenges.Remove(text3);
+						flag = true;
+						break;
+					}
+				}
+			}
+			while (flag);
+			this.gc.challenges.Add(text);
+			if (text2 != string.Empty && text2 != null)
+			{
+				this.gc.challenges.Add(text2);
+			}
+			if (empty != string.Empty && empty != null)
+			{
+				this.gc.challenges.Add(empty);
+			}
+			this.gc.sessionDataBig.challenges = this.gc.challenges;
+			this.gc.SetDailyRunText();
+		}
+	}
+
 	public void OpenDailyRunScreen()
 	{
 		this.dailyRunScreen.SetActive(true);
@@ -1798,13 +1868,13 @@ public class MenuGUI : MonoBehaviour
 		this.dailyRunMutator3 = string.Empty;
 		Unlock unlock = null;
 		Unlock unlock2 = null;
-		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 3)];
+		Unlock unlock3 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 10)];
 		this.dailyRunMutator = unlock3.unlockName;
 		if (this.dailyRunMutatorCount > 1)
 		{
 			do
 			{
-				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 3)];
+				unlock = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 10)];
 				this.dailyRunMutator2 = unlock.unlockName;
 			}
 			while (this.dailyRunMutator2 == this.dailyRunMutator || unlock.cancellations.Contains(this.dailyRunMutator));
@@ -1813,7 +1883,7 @@ public class MenuGUI : MonoBehaviour
 		{
 			do
 			{
-				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 3)];
+				unlock2 = challengeUnlocks[global::UnityEngine.Random.Range(0, challengeUnlocks.Count - 10)];
 				this.dailyRunMutator3 = unlock2.unlockName;
 			}
 			while (this.dailyRunMutator3 == this.dailyRunMutator || unlock2.cancellations.Contains(this.dailyRunMutator) || this.dailyRunMutator3 == this.dailyRunMutator2 || unlock2.cancellations.Contains(this.dailyRunMutator2));

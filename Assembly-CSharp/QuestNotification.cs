@@ -57,6 +57,8 @@ public class QuestNotification : MonoBehaviour
 
 	public bool gameIsOver;
 
+	public int continues;
+
 	public bool showedLevelStart;
 
 	public bool showingLevelFeeling;
@@ -613,6 +615,7 @@ public class QuestNotification : MonoBehaviour
 		{
 			if (this.messageOnScreen)
 			{
+				Debug.Log("QUEST NOTIFICATION UNLOCK 2");
 				while (this.messageOnScreen)
 				{
 					yield return null;
@@ -646,12 +649,14 @@ public class QuestNotification : MonoBehaviour
 			}
 			else
 			{
+				Debug.Log("QUEST NOTIFICATION UNLOCK 3");
 				this.messageOnScreen = true;
 				if (Time.timeScale != 0f || this.gc.freezeFrame != -1f || this.gc.justEndedFreezeFrame)
 				{
 					yield return new WaitForSeconds(0.2f);
 				}
 			}
+			Debug.Log("QUEST NOTIFICATION UNLOCK 4");
 			this.gc.mainGUI.HideExtraInfoAndMinimap();
 			this.textHolder.localPosition = new Vector3(this.textHolder.localPosition.x, -67f, this.textHolder.localPosition.z);
 			this.messageOnScreen = true;
@@ -706,7 +711,26 @@ public class QuestNotification : MonoBehaviour
 			this.gc.SetDailyRunText();
 			this.gc.audioHandler.MusicStop();
 			this.gc.alienFX.Death();
-			this.gc.saveGame.Invalidate();
+			this.continues = 0;
+			if (this.gc.challenges.Contains("ContinuesMode") && !this.gc.multiplayerMode)
+			{
+				if (this.gc.playerAgent.suicided)
+				{
+					this.gc.sessionData.continues = 3;
+				}
+				else
+				{
+					this.continues = this.gc.saveGame.DepleteContinue();
+					if (this.continues <= 0)
+					{
+						this.gc.sessionData.continues = 3;
+					}
+				}
+			}
+			else
+			{
+				this.gc.saveGame.Invalidate();
+			}
 			if (this.gc.menuGUI.demoOver)
 			{
 				yield return new WaitForSeconds(0.3f * (float)this.addTimeForNotifications);
@@ -852,6 +876,18 @@ public class QuestNotification : MonoBehaviour
 						")"
 					});
 				}
+				else if (this.continues > 0)
+				{
+					this.extraText.text = string.Concat(new object[]
+					{
+						"E - ",
+						this.gc.nameDB.GetName("Continue", "Interface"),
+						" x",
+						this.continues,
+						"\nQ - ",
+						this.gc.nameDB.GetName("HomeBase", "Interface")
+					});
+				}
 				else if (this.gc.serverPlayer)
 				{
 					this.extraText.text = "E - " + this.gc.nameDB.GetName("QuickRestart", "Interface") + "\nQ - " + this.gc.nameDB.GetName("HomeBase", "Interface");
@@ -872,6 +908,10 @@ public class QuestNotification : MonoBehaviour
 				else if (this.gc.demoMode)
 				{
 					this.extraTextGamepad1.text = string.Empty;
+				}
+				else if (this.continues > 0)
+				{
+					this.extraTextGamepad1.text = this.gc.nameDB.GetName("Continue", "Interface") + " x" + this.continues;
 				}
 				else
 				{

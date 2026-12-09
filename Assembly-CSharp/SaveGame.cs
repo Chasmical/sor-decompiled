@@ -384,6 +384,44 @@ public class SaveGame : MonoBehaviour
 		return false;
 	}
 
+	public int DepleteContinue()
+	{
+		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		{
+			SaveGameData saveGameData;
+			if (this.gc.switchVersion)
+			{
+				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Open(Application.persistentDataPath + "/CloudData/SavedGame.dat", FileMode.Open);
+				saveGameData = (SaveGameData)binaryFormatter.Deserialize(fileStream);
+				fileStream.Close();
+			}
+			saveGameData.continues--;
+			if (saveGameData.continues == 0)
+			{
+				this.Invalidate();
+			}
+			else if (this.gc.switchVersion)
+			{
+				this.gc.switchSaveLoad.DepleteContinue(saveGameData);
+			}
+			else
+			{
+				BinaryFormatter binaryFormatter2 = new BinaryFormatter();
+				FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
+				binaryFormatter2.Serialize(fileStream2, saveGameData);
+				fileStream2.Close();
+			}
+			return saveGameData.continues;
+		}
+		this.Invalidate();
+		return 0;
+	}
+
 	public void Save()
 	{
 		if (this.gc.debugMode || this.gc.freeVersion || this.gc.demoMode)
@@ -557,6 +595,8 @@ public class SaveGame : MonoBehaviour
 					saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
+					saveGameData.levelTheme = this.gc.levelTheme;
+					saveGameData.continues = this.gc.sessionData.continues;
 					if (this.gc.switchVersion)
 					{
 						this.gc.switchSaveLoad.SaveGame(saveGameData);
@@ -788,6 +828,8 @@ public class SaveGame : MonoBehaviour
 				Debug.Log("CURLEVEL_20: " + this.gc.sessionDataBig.curLevel);
 				this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
 				this.gc.sessionData.didCanalHoles = saveGameData.didCanalHoles;
+				this.gc.sessionData.levelTheme = saveGameData.levelTheme;
+				this.gc.sessionData.continues = saveGameData.continues;
 			}
 			catch
 			{
