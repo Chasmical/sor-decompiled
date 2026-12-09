@@ -1392,7 +1392,11 @@ public class LoadLevel : MonoBehaviour
 		if (!this.hasSetLevelTheme)
 		{
 			this.hasSetLevelTheme = true;
-			if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
+			if (this.gc.sessionDataBig.curLevel >= 0 && this.gc.sessionDataBig.curLevel <= 3)
+			{
+				this.gc.levelTheme = 0;
+			}
+			else if (this.gc.sessionDataBig.curLevel >= 4 && this.gc.sessionDataBig.curLevel <= 6)
 			{
 				this.gc.levelTheme = 1;
 			}

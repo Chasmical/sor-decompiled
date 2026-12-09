@@ -556,6 +556,7 @@ public class PoolsScene : MonoBehaviour
 			component.offset = vector3;
 			this.wallNormalLightObstacleFrontList[i].sprite = this.LightObstacle;
 			this.wallNormalLightObstacleFrontList[i].transform.localPosition = vector4;
+			this.wallNormalFrontList[i].layer = 8;
 		}
 		for (int j = 0; j < this.wallNormalIterator; j++)
 		{
@@ -565,6 +566,7 @@ public class PoolsScene : MonoBehaviour
 			component2.offset = zero;
 			this.wallNormalLightObstacleList[j].sprite = this.LightObstacle;
 			this.wallNormalLightObstacleList[j].transform.localPosition = vector4;
+			this.wallNormalList[j].layer = 8;
 		}
 		for (int k = 0; k < this.wallBorderFrontIterator; k++)
 		{
@@ -574,6 +576,7 @@ public class PoolsScene : MonoBehaviour
 			component3.offset = vector3;
 			this.wallBorderLightObstacleFrontList[k].sprite = this.LightObstacle;
 			this.wallBorderLightObstacleFrontList[k].transform.localPosition = vector4;
+			this.wallBorderFrontList[k].layer = 8;
 		}
 		for (int l = 0; l < this.wallBorderIterator; l++)
 		{
@@ -583,6 +586,7 @@ public class PoolsScene : MonoBehaviour
 			component4.offset = zero;
 			this.wallBorderLightObstacleList[l].sprite = this.LightObstacle;
 			this.wallBorderLightObstacleList[l].transform.localPosition = vector4;
+			this.wallBorderList[l].layer = 8;
 		}
 		for (int m = 0; m < this.wallWoodFrontIterator; m++)
 		{
@@ -592,6 +596,7 @@ public class PoolsScene : MonoBehaviour
 			component5.offset = vector3;
 			this.wallWoodLightObstacleFrontList[m].sprite = this.LightObstacle;
 			this.wallWoodLightObstacleFrontList[m].transform.localPosition = vector4;
+			this.wallWoodFrontList[m].layer = 8;
 		}
 		for (int n = 0; n < this.wallWoodIterator; n++)
 		{
@@ -601,6 +606,7 @@ public class PoolsScene : MonoBehaviour
 			component6.offset = zero;
 			this.wallWoodLightObstacleList[n].sprite = this.LightObstacle;
 			this.wallWoodLightObstacleList[n].transform.localPosition = vector4;
+			this.wallWoodList[n].layer = 8;
 		}
 		for (int num = 0; num < this.wallSteelFrontIterator; num++)
 		{
@@ -610,6 +616,7 @@ public class PoolsScene : MonoBehaviour
 			component7.offset = vector3;
 			this.wallSteelLightObstacleFrontList[num].sprite = this.LightObstacle;
 			this.wallSteelLightObstacleFrontList[num].transform.localPosition = vector4;
+			this.wallSteelFrontList[num].layer = 8;
 		}
 		for (int num2 = 0; num2 < this.wallSteelIterator; num2++)
 		{
@@ -619,6 +626,7 @@ public class PoolsScene : MonoBehaviour
 			component8.offset = zero;
 			this.wallSteelLightObstacleList[num2].sprite = this.LightObstacle;
 			this.wallSteelLightObstacleList[num2].transform.localPosition = vector4;
+			this.wallSteelList[num2].layer = 8;
 		}
 		for (int num3 = 0; num3 < this.wallGlassFrontIterator; num3++)
 		{
@@ -628,6 +636,7 @@ public class PoolsScene : MonoBehaviour
 			component9.offset = vector3;
 			this.wallGlassLightObstacleFrontList[num3].sprite = this.LightObstacle;
 			this.wallGlassLightObstacleFrontList[num3].transform.localPosition = vector4;
+			this.wallGlassFrontList[num3].layer = 21;
 		}
 		for (int num4 = 0; num4 < this.wallGlassIterator; num4++)
 		{
@@ -637,6 +646,7 @@ public class PoolsScene : MonoBehaviour
 			component10.offset = zero;
 			this.wallGlassLightObstacleList[num4].sprite = this.LightObstacle;
 			this.wallGlassLightObstacleList[num4].transform.localPosition = vector4;
+			this.wallGlassList[num4].layer = 21;
 		}
 		this.wallNormalFrontIterator = 0;
 		this.wallNormalIterator = 0;

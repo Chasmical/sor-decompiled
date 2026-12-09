@@ -10,7 +10,7 @@ public class SkillBar : MonoBehaviour
 
 	public GameResources gr;
 
-	private Agent agent;
+	public Agent agent;
 
 	public GameObject face;
 

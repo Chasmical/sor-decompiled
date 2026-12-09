@@ -9,7 +9,7 @@ public class HealthBar : MonoBehaviour
 
 	public GameResources gr;
 
-	private Agent agent;
+	public Agent agent;
 
 	public GameObject face;
 
@@ -120,7 +120,6 @@ public class HealthBar : MonoBehaviour
 
 	public void RealAwakeB()
 	{
-		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		this.agent.healthBar = this;
 	}
 

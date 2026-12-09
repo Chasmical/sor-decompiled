@@ -46,7 +46,6 @@ public class MoneySlot : MonoBehaviour
 	{
 		try
 		{
-			this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 			this.database = this.agent.GetComponent<InvDatabase>();
 			this.invInterface = this.agent.mainGUI.invInterface;
 		}

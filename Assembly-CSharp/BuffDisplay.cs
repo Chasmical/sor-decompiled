@@ -63,15 +63,18 @@ public class BuffDisplay : MonoBehaviour
 
 	public void RealStartB()
 	{
-		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
 		if (this.specialAbilitySlot != null)
 		{
+			this.specialAbilitySlot.agent = this.agent;
 			this.specialAbilitySlot.RealStartB();
 		}
+		this.weaponSlot.agent = this.agent;
 		this.weaponSlot.RealStartB();
-		this.moneySlot.RealStart();
+		this.moneySlot.agent = this.agent;
+		this.moneySlot.RealStartB();
 		for (int i = 0; i < this.myArmors.Count; i++)
 		{
+			this.myArmors[i].agent = this.agent;
 			this.myArmors[i].RealStartB();
 		}
 	}
@@ -96,8 +99,10 @@ public class BuffDisplay : MonoBehaviour
 	public void RemoveSpecialAbility()
 	{
 		this.slotsFilled--;
+		this.hasSpecialAbility = false;
 		this.myBuffs.Remove(this.mySpecialAbilitySlot);
 		global::UnityEngine.Object.Destroy(this.mySpecialAbilitySlot);
+		this.specialAbilitySlot = null;
 	}
 
 	public void AddArmor(string armorType)

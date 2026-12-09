@@ -9,17 +9,17 @@ public class EquippedItemSlot : MonoBehaviour
 
 	public InvItem item;
 
-	private Agent agent;
+	public Agent agent;
 
 	public InvDatabase database;
 
 	public InvInterface invInterface;
 
-	private Image itemImage;
+	public Image itemImage;
 
-	private Text countText;
+	public Text countText;
 
-	private Image extraSlotImage;
+	public Image extraSlotImage;
 
 	private int previousCount;
 
@@ -61,7 +61,10 @@ public class EquippedItemSlot : MonoBehaviour
 	{
 		this.realStarted = true;
 		this.slotType = base.name;
-		this.agent = base.transform.parent.transform.parent.GetComponentInParent<NonClickableGUI>().agent;
+		if (this.agent == null)
+		{
+			this.agent = base.transform.parent.transform.parent.GetComponentInParent<NonClickableGUI>().agent;
+		}
 		this.database = this.agent.GetComponent<InvDatabase>();
 		this.invInterface = this.agent.mainGUI.invInterface;
 		if (this.agent.controllerType != "Keyboard" && this.gc.demoMode)

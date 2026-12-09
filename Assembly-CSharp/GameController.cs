@@ -1753,28 +1753,41 @@ public class GameController : MonoBehaviour
 			this.nonClickableGUI.RealStartB();
 			if (this.coopMode || this.fourPlayerMode)
 			{
+				this.playerAgent2.healthBar.agent = this.playerAgent2;
 				this.playerAgent2.healthBar.RealAwakeB();
+				this.playerAgent2.skillBar.agent = this.playerAgent2;
 				this.playerAgent2.skillBar.RealAwakeB();
 				if (this.fourPlayerMode)
 				{
+					this.playerAgent3.healthBar.agent = this.playerAgent3;
 					this.playerAgent3.healthBar.RealAwakeB();
+					this.playerAgent3.skillBar.agent = this.playerAgent3;
 					this.playerAgent3.skillBar.RealAwakeB();
+					this.playerAgent4.healthBar.agent = this.playerAgent4;
 					this.playerAgent4.healthBar.RealAwakeB();
+					this.playerAgent4.skillBar.agent = this.playerAgent4;
 					this.playerAgent4.skillBar.RealAwakeB();
 				}
 			}
+			this.playerAgent.healthBar.agent = this.playerAgent;
 			this.playerAgent.healthBar.RealAwakeB();
+			this.playerAgent.skillBar.agent = this.playerAgent;
 			this.playerAgent.skillBar.RealAwakeB();
 			if (this.coopMode)
 			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().agent = this.playerAgent2;
 				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
 			}
 			if (this.fourPlayerMode)
 			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().agent = this.playerAgent2;
 				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().agent = this.playerAgent3;
 				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
+				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().agent = this.playerAgent4;
 				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
 			}
+			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().agent = this.playerAgent;
 			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().transform.Find("MoneySlot").GetComponent<MoneySlot>().RealStartB();
 			if (this.coopMode)
 			{
@@ -1830,14 +1843,19 @@ public class GameController : MonoBehaviour
 			this.playerAgent.statusEffects.myTraitDisplay.RealStartB();
 			if (this.coopMode)
 			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().agent = this.playerAgent2;
 				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStartB();
 			}
 			if (this.fourPlayerMode)
 			{
+				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().agent = this.playerAgent2;
 				this.nonClickableGUI2.GetComponentInChildren<BuffDisplay>().RealStartB();
+				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().agent = this.playerAgent3;
 				this.nonClickableGUI3.GetComponentInChildren<BuffDisplay>().RealStartB();
+				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().agent = this.playerAgent4;
 				this.nonClickableGUI4.GetComponentInChildren<BuffDisplay>().RealStartB();
 			}
+			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().agent = this.playerAgent;
 			this.nonClickableGUI.GetComponentInChildren<BuffDisplay>().RealStartB();
 			if (this.coopMode)
 			{
