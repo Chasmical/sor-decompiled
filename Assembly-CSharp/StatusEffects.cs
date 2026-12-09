@@ -4101,6 +4101,12 @@ public class StatusEffects : MonoBehaviour
 
 	public void RemoveAllStatusEffects()
 	{
+		this.RemoveAllStatusEffects(true);
+	}
+
+	public void RemoveAllStatusEffects(bool showText)
+	{
+		this.removingAllStatusEffects = true;
 		if (this.StatusEffectList != null)
 		{
 			bool flag;
@@ -4125,7 +4131,7 @@ public class StatusEffects : MonoBehaviour
 						}
 						if (flag2)
 						{
-							this.RemoveStatusEffect(statusEffect.statusEffectName);
+							this.RemoveStatusEffect(statusEffect.statusEffectName, showText);
 							flag = true;
 						}
 						break;
@@ -4134,6 +4140,7 @@ public class StatusEffects : MonoBehaviour
 			}
 			while (flag);
 		}
+		this.removingAllStatusEffects = false;
 	}
 
 	public void RemoveAllStatusEffectsNotBetweenLevels()
@@ -7809,7 +7816,7 @@ public class StatusEffects : MonoBehaviour
 		this.agent.transforming = false;
 		if (!this.agent.finishedLevel && !this.agent.dead && (this.agent.localPlayer || (this.gc.serverPlayer && this.agent.isPlayer == 0)))
 		{
-			if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("WerewolfNoDizzy"))
+			if (!this.agent.objectMultExtraVars.superSpecialAbility && !this.hasTrait("WerewolfNoDizzy") && !this.gc.ending.enabled)
 			{
 				this.AddStatusEffect("DizzyB");
 			}
@@ -7821,7 +7828,7 @@ public class StatusEffects : MonoBehaviour
 			{
 				this.agent.inventory.equippedSpecialAbility.invItemCount = 20;
 			}
-			if (this.agent.localPlayer && this.agent.inventory.buffDisplay != null)
+			if (this.agent.localPlayer && this.agent.inventory.buffDisplay != null && this.agent.localPlayer && this.agent.inventory.buffDisplay.specialAbilitySlot != null)
 			{
 				this.agent.inventory.buffDisplay.specialAbilitySlot.MakeNotUsable();
 			}

@@ -127,7 +127,7 @@ public class Ending : MonoBehaviour
 		{
 			if (this.gc.playerAgentList[i].localPlayer)
 			{
-				this.gc.playerAgentList[i].statusEffects.RemoveAllStatusEffects();
+				this.gc.playerAgentList[i].statusEffects.RemoveAllStatusEffects(false);
 				this.gc.playerAgentList[i].statusEffects.ExitBox(false);
 			}
 		}

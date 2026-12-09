@@ -1929,7 +1929,6 @@ public class InvItem : IComparable<InvItem>
 			this.stackable = false;
 			this.throwDamage = 0;
 			this.shadowOffset = 0;
-			this.goesInToolbar = true;
 			break;
 		case "Teleporter":
 			this.LoadItemSprite("Teleporter");
