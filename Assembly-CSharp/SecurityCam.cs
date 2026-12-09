@@ -105,6 +105,7 @@ public class SecurityCam : ObjectReal
 		this.rotatingCamera = true;
 		this.electronic = true;
 		this.aimAtObject = true;
+		this.attractAutoAim = true;
 		this.hasUpdate = true;
 	}
 

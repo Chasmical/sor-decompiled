@@ -4147,83 +4147,7 @@ public class Agent : PlayfieldObject
 		}
 		if (this.defaultGoal == string.Empty || this.defaultGoalCode == goalType.ListenToJokeNPC)
 		{
-			for (int num4 = 0; num4 < this.gc.objectRealList.Count; num4++)
-			{
-				ObjectReal objectReal = this.gc.objectRealList[num4];
-				if (objectReal.objectName == "Bed" && this.gc.levelType != "HomeBase")
-				{
-					Bed bed = (Bed)objectReal;
-					if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
-					{
-						string text5 = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
-						text5 = "Sleep";
-						if (text5 == "Sleep")
-						{
-							this.SetDefaultGoal("Sleep");
-							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
-							this.tr.position = this.startingPosition;
-							bed.SetSleeperAgent(this);
-							this.chosenBed = bed;
-						}
-						break;
-					}
-				}
-				if ((objectReal.objectName == "Chair" || objectReal.objectName == "Chair2") && this.gc.levelType != "HomeBase")
-				{
-					Chair chair = (Chair)objectReal;
-					if (chair.sitterAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
-					{
-						string text6 = this.gc.Choose<string>("NotSit", "Sit", new string[0]);
-						text6 = "Sit";
-						if (text6 == "Sit")
-						{
-							if (this.defaultGoalCode == goalType.ListenToJokeNPC)
-							{
-								this.sitAndListenToJoke = true;
-							}
-							else
-							{
-								this.SetDefaultGoal("Sit");
-							}
-							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
-							this.tr.position = this.startingPosition;
-							string direction = objectReal.direction;
-							if (direction != null)
-							{
-								if (!(direction == "N"))
-								{
-									if (!(direction == "S"))
-									{
-										if (!(direction == "E"))
-										{
-											if (direction == "W")
-											{
-												this.startingAngle = 180;
-											}
-										}
-										else
-										{
-											this.startingAngle = 0;
-										}
-									}
-									else
-									{
-										this.startingAngle = 270;
-									}
-								}
-								else
-								{
-									this.startingAngle = 90;
-								}
-							}
-							chair.SetSitterAgent(this);
-							this.chosenChair = chair;
-							this.startingDir = chair.direction;
-						}
-						break;
-					}
-				}
-			}
+			base.StartCoroutine(this.SetBedAndChair());
 		}
 		if (base.name.Contains("BackupAgent"))
 		{
@@ -4274,6 +4198,98 @@ public class Agent : PlayfieldObject
 		if (this.bigQuest == "Comedian" || this.bigQuest == "Werewolf" || this.bigQuest == "Athlete" || this.bigQuest == "Thief" || this.bigQuest == "Businessman" || this.bigQuest == "Shopkeeper")
 		{
 		}
+	}
+
+	private IEnumerator SetBedAndChair()
+	{
+		while (!this.gc.loadCompleteEarly)
+		{
+			yield return null;
+		}
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[i];
+			if (objectReal.objectName == "Bed" && this.gc.levelType != "HomeBase")
+			{
+				Bed bed = (Bed)objectReal;
+				if (bed.sleeperAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
+				{
+					if ((this.ownerID == bed.owner || this.ownerID == 0) && this.startingChunk != 0)
+					{
+						string text = this.gc.Choose<string>("NotSleep", "Sleep", new string[0]);
+						text = "Sleep";
+						if (text == "Sleep")
+						{
+							this.SetDefaultGoal("Sleep");
+							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
+							this.tr.position = this.startingPosition;
+							bed.SetSleeperAgent(this);
+							this.chosenBed = bed;
+						}
+						break;
+					}
+				}
+			}
+			if ((objectReal.objectName == "Chair" || objectReal.objectName == "Chair2") && this.gc.levelType != "HomeBase")
+			{
+				Chair chair = (Chair)objectReal;
+				if (chair.sitterAgent == null && Vector2.Distance(this.tr.position, objectReal.tr.position) < 1.28f && this.movement.HasLOSObject360(objectReal))
+				{
+					if ((this.ownerID == chair.owner || this.ownerID == 0) && this.startingChunk != 0)
+					{
+						string text2 = this.gc.Choose<string>("NotSit", "Sit", new string[0]);
+						text2 = "Sit";
+						if (text2 == "Sit")
+						{
+							if (this.defaultGoalCode == goalType.ListenToJokeNPC)
+							{
+								this.sitAndListenToJoke = true;
+							}
+							else
+							{
+								this.SetDefaultGoal("Sit");
+							}
+							base.NetworkstartingPosition = new Vector3(objectReal.tr.position.x, objectReal.tr.position.y, 0f);
+							this.tr.position = this.startingPosition;
+							string direction = objectReal.direction;
+							if (direction != null)
+							{
+								if (!(direction == "N"))
+								{
+									if (!(direction == "S"))
+									{
+										if (!(direction == "E"))
+										{
+											if (direction == "W")
+											{
+												this.startingAngle = 180;
+											}
+										}
+										else
+										{
+											this.startingAngle = 0;
+										}
+									}
+									else
+									{
+										this.startingAngle = 270;
+									}
+								}
+								else
+								{
+									this.startingAngle = 90;
+								}
+							}
+							chair.SetSitterAgent(this);
+							this.chosenChair = chair;
+							this.startingDir = chair.direction;
+						}
+						break;
+					}
+				}
+			}
+		}
+		yield break;
 	}
 
 	private IEnumerator SpawnDangerMajorMinorLate()

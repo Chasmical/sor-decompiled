@@ -1870,6 +1870,7 @@ public class AgentHitbox : MonoBehaviour
 							this.headPiece.SetSprite("Clear");
 							this.headpieceClear = true;
 						}
+						this.hairClear = false;
 					}
 					else
 					{
@@ -2067,7 +2068,6 @@ public class AgentHitbox : MonoBehaviour
 				}
 				else if (this.agent.arrested)
 				{
-					Debug.LogError("ARRESTED " + this.agent);
 					this.wholeBodyAnim.speed = 1f;
 					if (this.agent.knockedOut)
 					{
@@ -2732,19 +2732,12 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (this.agent.inventory.equippedWeapon.itemType == "WeaponProjectile")
 			{
-				if (this.agent.playerDir == "SW" || this.agent.playerDir == "W")
-				{
-					this.heldItemWB.transform.localPosition = new Vector3(-this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
-				}
-				else
-				{
-					this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
-				}
+				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 0.0006f);
 				this.heldItemWB.transform.localEulerAngles = new Vector3(0f, 0f, 295f);
 			}
 			else
 			{
-				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 1E-05f);
+				this.heldItemWB.transform.localPosition = new Vector3(this.heldItem.transform.localPosition.x, this.heldItem.transform.localPosition.y, this.arm1WB.transform.localPosition.z + 0.0006f);
 				this.heldItemWB.transform.localEulerAngles = Vector3.zero;
 			}
 			this.heldItemWB.transform.localScale = new Vector3(1f, 1f, 1f);

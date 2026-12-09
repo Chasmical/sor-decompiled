@@ -57,6 +57,7 @@ public class Turret : ObjectReal
 		}
 		this.electronic = true;
 		this.aimAtObject = true;
+		this.attractAutoAim = true;
 		this.hasUpdate = true;
 	}
 

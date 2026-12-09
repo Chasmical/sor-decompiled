@@ -93,6 +93,8 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public byte fadedItemAlpha;
 
+	public byte br;
+
 	public Color32 whiteVisible;
 
 	public Color32 whiteTransparent;
@@ -172,6 +174,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		this.standardAlpha = 192;
 		this.brightAlpha = 224;
 		this.fadedItemAlpha = 40;
+		this.br = 160;
 		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
 		this.myImage = base.GetComponent<Image>();
 		this.mySelectable = base.GetComponent<Selectable>();
@@ -857,7 +860,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		}
 		if (this.agent.outOfControl)
 		{
-			this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+			this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 			this.myImage.sprite = this.invBoxNormal;
 			this.itemText.color = this.whiteTransparent;
@@ -868,7 +871,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.slotType == "Toolbar" && this.mainGUI.openedInventory)
 				{
-					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					this.myImage.sprite = this.invBoxNormal;
 					if (this.itemText.color != Color.red)
@@ -878,7 +881,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				else if (this.invInterface.draggedInvItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest" && this.agent.controllerType != "Keyboard")
 				{
-					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					this.myImage.sprite = this.invBoxCanUse;
 					if (this.itemText.color != Color.red)
@@ -893,9 +896,9 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.toolbarArrowImageGo.SetActive(false);
 					}
 				}
-				else
+				else if (this.slotType != "NPCChest")
 				{
-					this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 					this.myImage.sprite = this.invBoxNormal;
 					this.itemText.color = this.whiteTransparent;
@@ -909,15 +912,15 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 				}
 			}
-			else if (this.curItemList[this.slotNumber].invItemName == null)
+			else if (this.curItemList[this.realTotalSlotNumber].invItemName == null && this.slotType != "NPCChest")
 			{
 				this.toolbarNumTextGo.SetActive(false);
-				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				this.myImage.sprite = this.invBoxNormal;
 			}
 			else if (this.slotType == "Player" && this.agent.controllerType != "Keyboard")
 			{
-				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				this.toolbarNumTextGo.SetActive(false);
 				if (this.invInterface.draggedInvItem.invItemName == "PortableSellOMatic")
 				{
@@ -926,20 +929,17 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			else if (this.slotType == "NPCChest")
 			{
-				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 			}
 			else
 			{
 				if (this.overSlot)
 				{
-					Graphic graphic = this.myImage;
-					Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
-					this.myImage.color = color;
-					graphic.color = color;
+					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 				}
 				else
 				{
-					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				}
 				this.myImage.sprite = this.invBoxNormal;
 				if (this.itemText.color != Color.red)
@@ -958,7 +958,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.mainGUI.targetItem.CombineItems(this.curItemList[this.slotNumber], this.slotNumber, string.Empty, this.agent) && this.slotType != "NPCChest")
 				{
-					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					this.myImage.sprite = this.invBoxCanUse;
 					if (this.itemText.color != Color.red)
@@ -974,7 +974,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				else if (!(this.slotType == "Toolbar") || this.mainGUI.openedInventory)
 				{
-					this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 					this.myImage.sprite = this.invBoxNormal;
 					this.itemText.color = this.whiteTransparent;
@@ -987,25 +987,22 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			else if (this.curItemList[this.slotNumber].invItemName == null && this.mainGUI.targetItem.itemType == "Combine")
 			{
 				this.toolbarNumTextGo.SetActive(false);
-				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				this.myImage.sprite = this.invBoxNormal;
 			}
 			else if (this.slotType == "NPCChest")
 			{
-				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 			}
 			else
 			{
 				if (this.overSlot)
 				{
-					Graphic graphic2 = this.myImage;
-					Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
-					this.myImage.color = color;
-					graphic2.color = color;
+					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 				}
 				else
 				{
-					this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 				}
 				this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 				this.myImage.sprite = this.invBoxNormal;
@@ -1029,7 +1026,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			{
 				if (this.objectReal.UseItemOnObject(this.item, this.slotNumber, string.Empty, this.invInterface.useOnType))
 				{
-					this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 					this.myImage.sprite = this.invBoxCanUse;
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 					if (this.itemText.color != Color.red)
@@ -1039,7 +1036,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				else
 				{
-					this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+					this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 					this.myImage.sprite = this.invBoxNormal;
 					this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 					this.itemText.color = this.whiteTransparent;
@@ -1052,7 +1049,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					if (this.agent.interactionHelper.interactionAgent.UseItemOnObject(this.item, this.slotNumber, string.Empty, this.invInterface.useOnType))
 					{
-						this.myImage.color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+						this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 						this.myImage.sprite = this.invBoxCanUse;
 						this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 						if (this.itemText.color != Color.red)
@@ -1062,7 +1059,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else
 					{
-						this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+						this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 						this.myImage.sprite = this.invBoxNormal;
 						this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 						this.itemText.color = this.whiteTransparent;
@@ -1078,19 +1075,16 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.overSlot)
 			{
-				Graphic graphic3 = this.myImage;
-				Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
-				this.myImage.color = color;
-				graphic3.color = color;
+				this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 			}
 			else
 			{
-				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 			}
 			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			if (this.item != null && ((this.item.questItem && !this.item.questItemCanBuy) || this.item.invItemName == "Money" || this.item.itemValue == 0))
 			{
-				this.myImage.color = new Color32(byte.MaxValue, 0, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, 0, this.br, this.standardAlpha);
 				this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.fadedItemAlpha);
 			}
 			this.myImage.sprite = this.invBoxNormal;
@@ -1102,7 +1096,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		else if (this.slotType == "QuestItem")
 		{
 			this.myImage.color = new Color32(192, 192, 192, 128);
-			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
+			this.itemImage.color = new Color32(this.br, this.br, this.br, byte.MaxValue);
 			if (this.mainGUI.curSelected == this.mySelectable && this.agent.controllerType != "Keyboard")
 			{
 				this.invInterface.OnSelectionBox(this.slotType, this.tr.position);
@@ -1173,14 +1167,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.overSlot)
 			{
-				Graphic graphic4 = this.myImage;
-				Color color = new Color32(0, byte.MaxValue, byte.MaxValue, this.standardAlpha);
-				this.myImage.color = color;
-				graphic4.color = color;
+				this.myImage.color = new Color32(0, this.br, this.br, this.standardAlpha);
 			}
 			else
 			{
-				this.myImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, this.standardAlpha);
+				this.myImage.color = new Color32(this.br, this.br, this.br, this.standardAlpha);
 			}
 			this.itemImage.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 			this.myImage.sprite = this.invBoxNormal;
@@ -2010,12 +2001,12 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public void UpdateInvSlot()
 	{
+		if (this.curItemList.Count == 0)
+		{
+			this.SetupCurItemList();
+		}
 		if (this.slotType == "Player" || this.slotType == "Toolbar")
 		{
-			if (this.curItemList.Count == 0)
-			{
-				this.SetupCurItemList();
-			}
 			if (InvSlot.autoSort && !this.database.invItemListCreated && this.database.InvItemList != null)
 			{
 				this.SortItems();

@@ -129,7 +129,8 @@ namespace Google2u
 			"Robbed", "Defeat", "Entertained", "Enslave", "Destroyed", "KillWerewolf", "KilledWerewolf", "CannibalEat", "ChallengeToFight", "ChangeUser",
 			"Chat_Welcome_Console", "UserNotFound", "NoUserSelected", "ControllerDisconnected", "SkipEnding", "SkipEndingPrompt", "MultMsg_WonGame", "MayorQuestMarker", "PodiumQuestMarker", "MakeSpeech",
 			"GiveSpeech", "GiveMeMayorBadge", "BribeMayorBadge", "BribeMayorBadgeMoney", "ThreatenMayorBadge", "ThreatenMayor", "CantTeleportMayor", "BigQuestFailedEnd", "Researched", "Research",
-			"PutMoneyTowardHome", "InfectedWith", "Withdrawals", "Sell", "yyuyuyuyu", "bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
+			"PutMoneyTowardHome", "InfectedWith", "Withdrawals", "Sell", "ElevatorGoUp", "LevelClear", "BigQuestIncomplete", "yyuyuyuyu", "bvbnbb", "aartrrsdrf",
+			"hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1416,6 +1417,9 @@ namespace Google2u
 			InfectedWith,
 			Withdrawals,
 			Sell,
+			ElevatorGoUp,
+			LevelClear,
+			BigQuestIncomplete,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf,

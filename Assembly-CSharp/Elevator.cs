@@ -131,8 +131,7 @@ public class Elevator : ObjectReal
 		}
 		else if (this.elevatorLocation == 1)
 		{
-			this.gc.exitPoint.TryToExit(this.interactingAgent);
-			base.StopInteraction();
+			base.ShowObjectButtons();
 		}
 		else
 		{
@@ -148,9 +147,29 @@ public class Elevator : ObjectReal
 		}
 	}
 
+	public override void SetObjectNameDisplay(Agent myAgent)
+	{
+		if (this.interactingAgent != null)
+		{
+			if (!this.gc.quests.CanHaveBigQuest(this.interactingAgent.agentName))
+			{
+				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("LevelClear", "Interface");
+			}
+			else if (this.gc.quests.CheckIfBigQuestFinishedElevator(this.interactingAgent))
+			{
+				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("LevelClear", "Interface");
+			}
+			else
+			{
+				this.interactingAgent.worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("BigQuestIncomplete", "Interface");
+			}
+		}
+	}
+
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
+		this.buttons.Add("ElevatorGoUp");
 	}
 
 	public override void PressedButton(string buttonText)
@@ -171,8 +190,10 @@ public class Elevator : ObjectReal
 			}
 			if (buttonText == "ElevatorGoUp")
 			{
+				Agent interactingAgent = this.interactingAgent;
 				this.gc.exitPoint.TryToExit(this.interactingAgent);
 				base.StopInteraction();
+				interactingAgent.mainGUI.invInterface.justPressedInteract = false;
 				return;
 			}
 		}

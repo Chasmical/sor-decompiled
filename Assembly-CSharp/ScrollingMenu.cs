@@ -393,12 +393,12 @@ public class ScrollingMenu : MonoBehaviour
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)(Unlock.challengeCount + 1);
 			this.SortUnlocks(this.gc.sessionDataBig.challengeUnlocks, "Challenge");
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "Floors":
 			this.titleText.text = this.gc.nameDB.GetName("Floors", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.floorCount;
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "Items":
 			this.titleText.text = this.gc.nameDB.GetName("ItemUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -415,13 +415,13 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.numButtons = (float)Unlock.itemCount;
 			this.SortUnlocks(this.gc.sessionDataBig.itemUnlocks, "Item");
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "FreeItems":
 			this.titleText.text = this.gc.nameDB.GetName("ItemTeleporter", "Item");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.itemCountFree;
 			this.SortUnlocks(this.gc.sessionDataBig.freeItemUnlocks, "Item");
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "CharacterSelect":
 		{
 			this.titleText.text = this.gc.nameDB.GetName("CharacterSelectScrolling", "Interface");
@@ -432,7 +432,7 @@ public class ScrollingMenu : MonoBehaviour
 			RectTransform component = this.detailsText.GetComponent<RectTransform>();
 			component.anchoredPosition = new Vector2(0f, this.MinDetailsScroll);
 			this.controlInstructions.SetActive(true);
-			goto IL_0DB7;
+			goto IL_0DC3;
 		}
 		case "Loadouts":
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -491,7 +491,7 @@ public class ScrollingMenu : MonoBehaviour
 					do
 					{
 						unlock = this.gc.sessionDataBig.itemUnlocks[global::UnityEngine.Random.Range(0, this.gc.sessionDataBig.itemUnlocks.Count)];
-						if (!unlock.unlocked || this.loadoutList.Contains(unlock))
+						if (!unlock.unlocked || this.loadoutList.Contains(unlock) || unlock.notActive)
 						{
 							unlock = null;
 						}
@@ -505,7 +505,7 @@ public class ScrollingMenu : MonoBehaviour
 			this.SortUnlocks(this.loadoutList, "Loadout");
 			this.gc.mainGUI.scrollingMenuScript.loadingLoadouts = false;
 			this.numButtons = 5f;
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "TraitUnlocks":
 			this.titleText.text = this.gc.nameDB.GetName("TraitUnlocks", "Interface");
 			if ((!this.gc.coopMode && !this.gc.fourPlayerMode) || this.agent.isPlayer != 1)
@@ -522,7 +522,7 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.numButtons = (float)Unlock.traitCount;
 			this.SortUnlocks(this.gc.sessionDataBig.traitUnlocks, "Trait");
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "Traits":
 			if (this.gc.coopMode)
 			{
@@ -566,7 +566,7 @@ public class ScrollingMenu : MonoBehaviour
 			{
 				this.numButtons = 3f;
 			}
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "Rewards":
 			if (this.gc.coopMode)
 			{
@@ -595,20 +595,20 @@ public class ScrollingMenu : MonoBehaviour
 			}
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = 4f;
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "Achievements":
 			this.titleText.text = this.gc.nameDB.GetName("Achievements", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = (float)Unlock.achievementCount;
-			goto IL_0DB7;
+			goto IL_0DC3;
 		case "LevelFeelings":
 			this.titleText.text = this.gc.nameDB.GetName("LevelFeelings", "Interface");
 			this.nuggetSlot.gameObject.SetActive(false);
 			this.numButtons = 3f;
-			goto IL_0DB7;
+			goto IL_0DC3;
 		}
 		this.numButtons = 24f;
-		IL_0DB7:
+		IL_0DC3:
 		if (this.numButtons <= this.numButtonsOnScreen)
 		{
 			this.scrollBar.gameObject.SetActive(false);
@@ -865,10 +865,10 @@ public class ScrollingMenu : MonoBehaviour
 				break;
 			}
 			}
-			IL_1A5A:
+			IL_1A66:
 			num4++;
 			continue;
-			goto IL_1A5A;
+			goto IL_1A66;
 		}
 		bool flag3 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))

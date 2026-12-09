@@ -531,7 +531,7 @@ public class Movement : MonoBehaviour
 		for (int l = 0; l < this.gc.objectRealList.Count; l++)
 		{
 			ObjectReal objectReal = this.gc.objectRealList[l];
-			if (objectReal.destroyForQuest != null && this.isAgent && objectReal != null)
+			if ((objectReal.destroyForQuest != null || objectReal.attractAutoAim) && this.isAgent && objectReal != null)
 			{
 				float num8 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
 				if (num8 < 13.44f)

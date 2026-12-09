@@ -1271,7 +1271,7 @@ public class AgentInteractions
 		{
 			this.AddButton("YoureFree");
 		}
-		if (interactingAgent.bigQuest == "Wrestler" && agent.agentName == interactingAgent.objectMultExtraVars.bigQuestTarget1 && interactingAgent.objectMultExtraVars.bigQuestObjectCount == 0 && agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee)
+		if (interactingAgent.bigQuest == "Wrestler" && agent.agentName == interactingAgent.objectMultExtraVars.bigQuestTarget1 && interactingAgent.objectMultExtraVars.bigQuestObjectCount == 0)
 		{
 			this.AddButton("ChallengeToFight");
 		}
@@ -1324,7 +1324,6 @@ public class AgentInteractions
 			agent.gc.sessionDataBig.fourPlayerMode = false;
 			agent.gc.sessionDataBig.threePlayer = false;
 			agent.gc.loadLevel.reallyMustDoSceneChange = true;
-			Debug.LogError("HERE");
 			agent.gc.loadLevel.RestartGame(0);
 			return;
 		case "StartCoop":
@@ -4602,6 +4601,7 @@ public class AgentInteractions
 			agent.SayDialogue("FightChallenge");
 			agent.SetFollowing(interactingAgent);
 			agent.StartCoroutine(agent.agentInteractions.ChallengeToFight2(agent, interactingAgent));
+			agent.inventory.ChooseWeapon();
 		}
 		else
 		{

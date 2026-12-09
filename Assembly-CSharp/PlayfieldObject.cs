@@ -1571,7 +1571,7 @@ public class PlayfieldObject : NetworkBehaviour
 			this.lightReal.gameObject.SetActive(false);
 			this.gc.spawnerMain.SetLighting(this);
 		}
-		if (this.nonQuestObjectMarker != null)
+		if (this.nonQuestObjectMarker != null && !this.isBigQuestObject)
 		{
 			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
 		}
@@ -1870,10 +1870,23 @@ public class PlayfieldObject : NetworkBehaviour
 			this.removingObjectRealLate = true;
 			this.gc.objectRealListAnimatedSprite.Add(myObjectReal);
 			int extraTime = 0;
-			while ((this.objectSprite.flashTime > 0f && this.onCamera && extraTime < 10) || !myObjectReal.destroyed)
+			if (this.objectName == "Generator" || this.objectName == "Generator2")
+			{
+				Debug.Log(this.objectName + " RemoveObjectLate 1");
+			}
+			this.objectSprite.flashingRepeatedly = false;
+			if (myObjectReal.animator != null)
+			{
+				myObjectReal.animator.enabled = false;
+			}
+			while (this.objectSprite.flashTime > 0f && this.onCamera && extraTime < 10)
 			{
 				extraTime++;
 				yield return null;
+			}
+			if (this.objectName == "Generator" || this.objectName == "Generator2")
+			{
+				Debug.Log(this.objectName + " RemoveObjectLate2 - " + myObjectReal.destroyed);
 			}
 			this.objectSprite.flashTime = 0f;
 			this.objectSprite.mustRefreshColor = true;
@@ -1899,6 +1912,11 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			yield return new WaitForSeconds(1f);
 			this.removingObjectRealLate = false;
+			if (this.objectName == "Generator" || this.objectName == "Generator2")
+			{
+				Debug.Log(this.objectName + " RemoveObjectLate3 - " + myObjectReal.destroyed);
+			}
+			myObjectReal.Networkdestroyed = true;
 		}
 		yield break;
 	}
@@ -2582,6 +2600,10 @@ public class PlayfieldObject : NetworkBehaviour
 	public void DestroyObjectExtras()
 	{
 		ObjectReal component = base.GetComponent<ObjectReal>();
+		if (this.objectName == "Generator" || this.objectName == "Generator2")
+		{
+			Debug.Log(this.objectName + " DestroyObjectExtras1 - " + component.destroyed);
+		}
 		try
 		{
 			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite)
@@ -2656,12 +2678,19 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			component.talkText.DestroyMe();
 		}
-		this.gc.spawnerMain.SetLighting(this);
-		component.objectSprite.SetHighlight("Off");
-		this.objectSprite.flashingRepeatedly = false;
-		component.curTileData.solidObject = false;
-		this.gc.tileInfo.DirtyWalls();
-		this.objectSprite.dangerous = false;
+		try
+		{
+			this.gc.spawnerMain.SetLighting(this);
+			component.objectSprite.SetHighlight("Off");
+			this.objectSprite.flashingRepeatedly = false;
+			component.curTileData.solidObject = false;
+			this.gc.tileInfo.DirtyWalls();
+			this.objectSprite.dangerous = false;
+		}
+		catch
+		{
+			Debug.LogError("Error Destroying Object 1");
+		}
 		try
 		{
 			this.objectSprite.useWithItem[0] = false;
@@ -2688,79 +2717,100 @@ public class PlayfieldObject : NetworkBehaviour
 		catch
 		{
 		}
-		this.objectSprite.RefreshRenderer();
-		base.StartCoroutine(this.RemoveObjectRealLate());
-		if (this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
+		try
 		{
-			this.gc.objectRealListWithDestroyed.Remove(component);
+			this.objectSprite.RefreshRenderer();
+			base.StartCoroutine(this.RemoveObjectRealLate());
+			if (this.spr.CurrentSprite.name == "Clear" && !component.questChest && !component.destroyableForQuest && !component.importantToClient)
+			{
+				this.gc.objectRealListWithDestroyed.Remove(component);
+			}
+			if (component.objectCollider != null)
+			{
+				component.objectCollider.enabled = false;
+			}
+			if (component.tr.Find("MovingObjectItemCollider") != null)
+			{
+				component.tr.Find("MovingObjectItemCollider").gameObject.SetActive(false);
+			}
+			if (this.objectSprite.hasObjectMouseBox)
+			{
+				this.objectSprite.objectMouseBox.gameObject.SetActive(false);
+			}
+			component.objectHitbox.enabled = false;
+			if (component.dangerHelper != null && component.dangerHelper.danger != null)
+			{
+				component.dangerHelper.danger.DestroyLate();
+			}
+			if ((this.destroyedByFire != null || this.burnt) && !component.fireProof)
+			{
+				this.spr.color = this.gc.burntColor;
+				this.burnt = true;
+			}
 		}
-		if (component.objectCollider != null)
+		catch
 		{
-			component.objectCollider.enabled = false;
+			Debug.LogError("Error Destroying Object 2");
 		}
-		if (component.tr.Find("MovingObjectItemCollider") != null)
+		try
 		{
-			component.tr.Find("MovingObjectItemCollider").gameObject.SetActive(false);
+			if (this.stateIndicator != null)
+			{
+				this.stateIndicator.StateIndicatorOff();
+			}
+			component.RemoveObjectAgent();
+			if (this.questObjectMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(this.questObjectMarker);
+			}
+			if (this.nonQuestObjectMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+			}
+			if (this.homeBaseMarker != null)
+			{
+				global::UnityEngine.Object.Destroy(this.homeBaseMarker);
+			}
+			this.gc.audioHandler.StopSoundsOnDeath(this);
+			if (component.animator != null)
+			{
+				component.animator.enabled = false;
+			}
 		}
-		if (this.objectSprite.hasObjectMouseBox)
+		catch
 		{
-			this.objectSprite.objectMouseBox.gameObject.SetActive(false);
+			Debug.LogError("Error Destroying Object 3");
 		}
-		component.objectHitbox.enabled = false;
-		if (component.dangerHelper != null && component.dangerHelper.danger != null)
+		try
 		{
-			component.dangerHelper.danger.DestroyLate();
+			if (this.fire != null && !this.fire.destroying)
+			{
+				this.fire.timeLeft = 0f;
+				this.fire.DestroyMe();
+			}
+			if (component.objectShadow != null)
+			{
+				global::UnityEngine.Object.Destroy(component.objectShadow.gameObject);
+			}
+			if (component.objectShadowCustom != null)
+			{
+				global::UnityEngine.Object.Destroy(component.objectShadowCustom.gameObject);
+			}
+			if (component.pathingHelper != null)
+			{
+				component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+				component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
+			else if (this.tr.Find("PathingHelper") != null)
+			{
+				component.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
+				component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
+				component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			}
 		}
-		if ((this.destroyedByFire != null || this.burnt) && !component.fireProof)
+		catch
 		{
-			this.spr.color = this.gc.burntColor;
-			this.burnt = true;
-		}
-		if (this.stateIndicator != null)
-		{
-			this.stateIndicator.StateIndicatorOff();
-		}
-		component.RemoveObjectAgent();
-		if (this.questObjectMarker != null)
-		{
-			global::UnityEngine.Object.Destroy(this.questObjectMarker);
-		}
-		if (this.nonQuestObjectMarker != null)
-		{
-			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
-		}
-		if (this.homeBaseMarker != null)
-		{
-			global::UnityEngine.Object.Destroy(this.homeBaseMarker);
-		}
-		this.gc.audioHandler.StopSoundsOnDeath(this);
-		if (component.animator != null)
-		{
-			component.animator.enabled = false;
-		}
-		if (this.fire != null && !this.fire.destroying)
-		{
-			this.fire.timeLeft = 0f;
-			this.fire.DestroyMe();
-		}
-		if (component.objectShadow != null)
-		{
-			global::UnityEngine.Object.Destroy(component.objectShadow.gameObject);
-		}
-		if (component.objectShadowCustom != null)
-		{
-			global::UnityEngine.Object.Destroy(component.objectShadowCustom.gameObject);
-		}
-		if (component.pathingHelper != null)
-		{
-			component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-			component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
-		}
-		else if (this.tr.Find("PathingHelper") != null)
-		{
-			component.pathingHelper = this.tr.Find("PathingHelper").GetComponent<PlayfieldObject>();
-			component.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;
-			component.pathingHelper.GetComponent<GraphUpdateScene>().Apply();
+			Debug.LogError("Error Destroying Object 4");
 		}
 		try
 		{
@@ -2801,6 +2851,10 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		catch
 		{
+		}
+		if (this.objectName == "Generator" || this.objectName == "Generator2")
+		{
+			Debug.Log(this.objectName + " DestroyObjectExtras2 - " + component.destroyed);
 		}
 		component.Networkdestroyed = true;
 		this.go.isStatic = true;

@@ -5118,6 +5118,10 @@ public class Quests : MonoBehaviour
 		{
 			return true;
 		}
+		if (myPlayer.objectMultExtraVars.bigQuestObjectCountTotal == 0 && (myPlayer.bigQuest == "Gangbanger" || myPlayer.bigQuest == "GangbangerB" || myPlayer.bigQuest == "Hacker" || myPlayer.bigQuest == "Gorilla" || myPlayer.bigQuest == "Thief" || myPlayer.bigQuest == "Athlete" || myPlayer.bigQuest == "Soldier" || myPlayer.bigQuest == "Vampire" || myPlayer.bigQuest == "Cannibal" || myPlayer.bigQuest == "Assassin"))
+		{
+			return true;
+		}
 		if (this.CanHaveBigQuest(myPlayer.agentName))
 		{
 			if (this.BigQuestBasedOnTotal(myPlayer))

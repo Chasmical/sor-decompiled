@@ -1230,7 +1230,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void ShowQuestSheet(Agent questGiver)
 	{
-		Debug.Log("Show QuestSheet");
 		if (this.gc.mainGUI.questNotification.showingSoon && !this.gc.multiplayerMode)
 		{
 			return;
@@ -1453,7 +1452,6 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 
 	public void HideQuestSheet()
 	{
-		Debug.Log("Hide QuestSheet");
 		if (this.questSheetScript.openedByPlayer != this.agent && this.gc.loadComplete)
 		{
 			return;
@@ -1505,7 +1503,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.gc.playerAgent.mainGUI.invInterface.HideTooltip();
 		}
 		this.openedQuestSheet = false;
-		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && (this.gc.splitScreen || this.gc.splitScreenMode != "Split")) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
+		if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && this.gc.splitScreen) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
 		{
 			this.openedMinimap = true;
 			this.gc.minimap.go.SetActive(true);

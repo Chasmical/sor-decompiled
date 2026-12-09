@@ -4039,6 +4039,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			noGuns = true;
 		}
+		if (this.agent.challengedToFight > 0)
+		{
+			noGuns = true;
+		}
 		if (this.agent.statusEffects.hasTrait("CantUseWeapons"))
 		{
 			flag2 = true;

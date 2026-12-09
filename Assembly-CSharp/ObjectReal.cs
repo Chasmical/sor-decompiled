@@ -214,6 +214,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool aimAtObject;
 
+	public bool attractAutoAim;
+
 	public bool objectSpriteNotActive;
 
 	public bool usingObjectColliderChild;
@@ -418,6 +420,7 @@ public class ObjectReal : PlayfieldObject
 		this.spawnedShadow = false;
 		this.activeObjectRogueVision = false;
 		this.aimAtObject = false;
+		this.attractAutoAim = false;
 		this.objectSpriteNotActive = false;
 		this.usingObjectColliderChild = false;
 		this.alwaysVisibleRogueVision = false;
@@ -2372,6 +2375,11 @@ public class ObjectReal : PlayfieldObject
 				this.objectMultObject.CallRpcSayDialogueObject(myMessage, false);
 			}
 		}
+	}
+
+	public virtual void SetObjectNameDisplay(Agent myAgent)
+	{
+		myAgent.worldSpaceGUI.objectNameDisplayText.text = this.objectRealRealName;
 	}
 
 	public virtual void SimulateRb(bool isSimulated, bool changeStatus)

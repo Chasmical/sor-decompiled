@@ -2199,7 +2199,7 @@ public class BrainUpdate : MonoBehaviour
 				goalType = goalType.FleeDanger;
 			}
 		}
-		if (this.agent.gang != 0)
+		if (this.agent.gang != 0 && this.agent.doingMugging == -1 && !this.agent.hasEmployer)
 		{
 			float num15 = 9999f;
 			Agent agent4 = null;
@@ -2207,7 +2207,7 @@ public class BrainUpdate : MonoBehaviour
 			for (int n = 0; n < gangMembers.Count; n++)
 			{
 				Agent agent5 = gangMembers[n];
-				if (agent5.gang == this.agent.gang && !agent5.dead && agent5 != this.agent)
+				if (agent5.gang == this.agent.gang && !agent5.dead && agent5.agentID != this.agent.agentID && !agent5.hasEmployer)
 				{
 					float num16 = Vector2.Distance(this.agent.curPosition, agent5.curPosition);
 					if (num16 < num15)

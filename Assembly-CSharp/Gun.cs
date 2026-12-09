@@ -1332,7 +1332,7 @@ public class Gun : MonoBehaviour
 				this.holdingAttack = false;
 				this.mainGUI.invInterface.justThrewItem = false;
 			}
-			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.holdingAttack && this.gc.playerControl.keyCheckHeld("Attack", this.agent))
+			else if (this.agent.inventory.equippedWeapon != null && this.agent.inventory.equippedWeapon.rapidFire && this.holdingAttack && !this.mainGUI.showingTarget && this.gc.playerControl.keyCheckHeld("Attack", this.agent))
 			{
 				this.heldFire = true;
 				flag = true;

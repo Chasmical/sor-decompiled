@@ -15,6 +15,7 @@ public class ExplodingBarrel : ObjectReal
 		this.customShadow = true;
 		this.dontDestroyImmediateOnClient = true;
 		this.aimAtObject = true;
+		this.attractAutoAim = true;
 		this.breakForAthleteQuest = true;
 	}
 

@@ -198,6 +198,7 @@ public class Generator : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
+			Debug.Log("Spawn Generator Explosion");
 			this.gc.spawnerMain.SpawnExplosion(this.savedDamagerObject, this.tr.position, "Big", false, -1, false, base.FindMustSpawnExplosionOnClients(this.savedDamagerObject));
 		}
 	}

@@ -1770,46 +1770,40 @@ public class ObjectSprite : MonoBehaviour
 		}
 		if (flag)
 		{
-			if (this.curShader[agentNum] == "Off")
+			string text = this.curShader[agentNum];
+			switch (text)
 			{
+			case "Off":
 				this.SetRenderer("Off", agentNum);
-			}
-			else if (this.curShader[agentNum] == "Normal")
-			{
+				break;
+			case "Normal":
 				this.SetRenderer("Normal", agentNum);
 				this.curHighlight[agentNum] = "Normal";
-			}
-			else if (this.curShader[agentNum] == "Flash")
-			{
+				break;
+			case "Flash":
 				this.SetRenderer("Flash", agentNum);
-			}
-			else if (this.curShader[agentNum] == "FlashRepeatedly")
-			{
+				break;
+			case "FlashRepeatedly":
 				this.SetRenderer("FlashRepeatedly", agentNum);
-			}
-			else if (this.curShader[agentNum] == "Dangerous")
-			{
+				break;
+			case "Dangerous":
 				this.SetRenderer("Dangerous", agentNum);
-			}
-			else if (this.curShader[agentNum] == "UseWithItem2")
-			{
+				break;
+			case "UseWithItem2":
 				this.SetRenderer("UseWithItem2", agentNum);
-			}
-			else if (this.curShader[agentNum] == "UseWithItemB")
-			{
+				break;
+			case "UseWithItemB":
 				this.SetRenderer("UseWithItemB", agentNum);
-			}
-			else if (this.curShader[agentNum] == "UseWithItem")
-			{
+				break;
+			case "UseWithItem":
 				this.SetRenderer("UseWithItem", agentNum);
-			}
-			else if (this.curShader[agentNum] == "Burnt")
-			{
+				break;
+			case "Burnt":
 				this.SetRenderer("Burnt", agentNum);
-			}
-			else if (this.curShader[agentNum] == "Frozen")
-			{
+				break;
+			case "Frozen":
 				this.SetRenderer("Frozen", agentNum);
+				break;
 			}
 		}
 	}

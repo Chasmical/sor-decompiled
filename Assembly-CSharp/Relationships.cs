@@ -352,10 +352,38 @@ public class Relationships : MonoBehaviour
 						relationship2.SetInitialRelType("Neutral");
 						relationship2.relHate = 0f;
 					}
-					relationship.agent.relationships.RelList.Add(relationship2);
-					relationship.agent.relationships.AddToRelList2(this.agent, relationship2);
-					relationship.agent.relationships.RelDic.Add(this.agent.UID, relationship2);
-					relationship.agent.objectMult.SetRel(this.agent, relationship2.relType);
+					try
+					{
+						relationship.agent.relationships.RelList.Add(relationship2);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[] { "Error adding relationship: ", this.agent, " - ", relationship.agent }));
+					}
+					try
+					{
+						relationship.agent.relationships.AddToRelList2(this.agent, relationship2);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[] { "Error adding relationship 2: ", this.agent, " - ", relationship.agent }));
+					}
+					try
+					{
+						relationship.agent.relationships.RelDic.Add(this.agent.UID, relationship2);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[] { "Error adding relationship 3: ", this.agent, " - ", relationship.agent }));
+					}
+					try
+					{
+						relationship.agent.objectMult.SetRel(this.agent, relationship2.relType);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[] { "Error adding relationship 4: ", this.agent, " - ", relationship.agent }));
+					}
 				}
 			}
 		}

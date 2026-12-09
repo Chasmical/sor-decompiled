@@ -2373,31 +2373,70 @@ public class InvInterface : MonoBehaviour
 		this.mainGUI.targetObject = null;
 		this.cursorHighlight = false;
 		this.cursorHighlightTargetAnywhere = false;
-		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
-			PlayfieldObject value = keyValuePair.Value;
-			try
+			Agent agent = this.gc.agentList[i];
+			if (!agent.objectAgent)
 			{
-				if (value.objectSprite.bigHighlight[this.mainGUI.agent.isPlayer - 1] != "BigHighlightOff")
+				try
 				{
-					value.objectSprite.mustRefreshColor = true;
-					value.objectSprite.SetHighlight("BigHighlightOff", this.mainGUI.agent);
-					value.objectSprite.mustRefreshColor = false;
+					if (agent.objectSprite.bigHighlight[this.mainGUI.agent.isPlayer - 1] != "BigHighlightOff")
+					{
+						agent.objectSprite.mustRefreshColor = true;
+						agent.objectSprite.SetHighlight("BigHighlightOff", this.mainGUI.agent);
+						agent.objectSprite.mustRefreshColor = false;
+					}
+					agent.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
 				}
-				value.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+				catch
+				{
+					Debug.LogError("Error Untargeting Agent: " + agent);
+					try
+					{
+						agent.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+					}
+					catch
+					{
+					}
+				}
 			}
-			catch
+		}
+		for (int j = 0; j < this.gc.objectRealList.Count; j++)
+		{
+			ObjectReal objectReal = this.gc.objectRealList[j];
+			if (objectReal.objectSprite != null)
 			{
+				try
+				{
+					if (objectReal.objectSprite.bigHighlight[this.mainGUI.agent.isPlayer - 1] != "BigHighlightOff")
+					{
+						objectReal.objectSprite.mustRefreshColor = true;
+						objectReal.objectSprite.SetHighlight("BigHighlightOff", this.mainGUI.agent);
+						objectReal.objectSprite.mustRefreshColor = false;
+					}
+					objectReal.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+				}
+				catch
+				{
+					Debug.LogError("Error Untargeting ObjectReal: " + objectReal);
+					try
+					{
+						objectReal.objectSprite.useWithItem2[this.mainGUI.agent.isPlayer - 1] = false;
+					}
+					catch
+					{
+					}
+				}
 			}
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 			{
-				Agent agent = this.gc.playerAgentList[i];
-				if (agent != this.mainGUI.agent && agent.mainGUI.showingTarget)
+				Agent agent2 = this.gc.playerAgentList[k];
+				if (agent2 != this.mainGUI.agent && agent2.mainGUI.showingTarget)
 				{
-					agent.mainGUI.invInterface.ShowTarget2();
+					agent2.mainGUI.invInterface.ShowTarget2();
 				}
 			}
 		}

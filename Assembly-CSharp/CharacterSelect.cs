@@ -2109,21 +2109,26 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
 				string name = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_BQ", "Unlock");
-				if (name.Contains("E_"))
+				if (this.gc.freeVersion)
 				{
 					Text text20 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text20.text = text20.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+					text20.text = text20.text + "\n(" + this.gc.nameDB.GetName("SteamOnlyShort", "Interface") + ")";
+				}
+				else if (name.Contains("E_"))
+				{
+					Text text21 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text21.text = text21.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
 				}
 				else
 				{
-					Text text21 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text21.text = text21.text + "\n<color=cyan>" + name + "</color>";
 					Text text22 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-					text22.text = text22.text + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_BQ", "Unlock");
+					text22.text = text22.text + "\n<color=cyan>" + name + "</color>";
+					Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text23.text = text23.text + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_BQ", "Unlock");
 					if (this.gc.unlocks.IsUnlocked(this.dummyAgent.agentName, "BigQuest"))
 					{
-						Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-						text23.text = text23.text + "\n\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+						Text text24 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text24.text = text24.text + "\n\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
 					}
 				}
 			}
@@ -2902,11 +2907,13 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.gc.sessionDataBig.customData1 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[0].slotNumber - 40];
 				this.gc.sessionDataBig.newCharacter = "Custom";
+				Debug.Log("Player 1 Chose Character: Custom");
 			}
 			else
 			{
 				this.gc.sessionDataBig.customData1 = null;
 				this.gc.sessionDataBig.newCharacter = this.curSelected[0];
+				Debug.Log("Player 1 Chose Character: " + this.gc.sessionDataBig.newCharacter);
 			}
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
@@ -2914,11 +2921,13 @@ public class CharacterSelect : MonoBehaviour
 				{
 					this.gc.sessionDataBig.customData2 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[1].slotNumber - 40];
 					this.gc.sessionDataBig.newCharacter2 = "Custom";
+					Debug.Log("Player 2 Chose Character: Custom");
 				}
 				else
 				{
 					this.gc.sessionDataBig.customData2 = null;
 					this.gc.sessionDataBig.newCharacter2 = this.curSelected[1];
+					Debug.Log("Player 2 Chose Character: " + this.gc.sessionDataBig.newCharacter2);
 				}
 				if (this.gc.fourPlayerMode)
 				{
@@ -2926,11 +2935,13 @@ public class CharacterSelect : MonoBehaviour
 					{
 						this.gc.sessionDataBig.customData3 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[2].slotNumber - 40];
 						this.gc.sessionDataBig.newCharacter3 = "Custom";
+						Debug.Log("Player 3 Chose Character: Custom");
 					}
 					else
 					{
 						this.gc.sessionDataBig.customData3 = null;
 						this.gc.sessionDataBig.newCharacter3 = this.curSelected[2];
+						Debug.Log("Player 3 Chose Character: " + this.gc.sessionDataBig.newCharacter3);
 					}
 					if (!this.gc.sessionDataBig.threePlayer)
 					{
@@ -2938,11 +2949,13 @@ public class CharacterSelect : MonoBehaviour
 						{
 							this.gc.sessionDataBig.customData4 = this.gc.sessionDataBig.customCharacterSlotsDetails[this.selectedInvSlot[3].slotNumber - 40];
 							this.gc.sessionDataBig.newCharacter4 = "Custom";
+							Debug.Log("Player 4 Chose Character: Custom");
 						}
 						else
 						{
 							this.gc.sessionDataBig.customData4 = null;
 							this.gc.sessionDataBig.newCharacter4 = this.curSelected[3];
+							Debug.Log("Player 4 Chose Character: " + this.gc.sessionDataBig.newCharacter4);
 						}
 					}
 				}
