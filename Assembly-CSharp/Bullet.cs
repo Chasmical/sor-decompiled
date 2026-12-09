@@ -433,7 +433,7 @@ public class Bullet : PlayfieldObject
 						flag = false;
 					}
 				}
-				if ((!agent.bulletsCanPass || agent.ghost) && agent != this.agent && Vector2.Distance(this.agent.tr.position, go.transform.position) < num2)
+				if ((!agent.bulletsCanPass || agent.ghost) && agent != this.agent && agent.DontHitAlignedCheck(this.agent) && Vector2.Distance(this.agent.tr.position, go.transform.position) < num2)
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = go.transform.position;
@@ -1351,7 +1351,7 @@ public class Bullet : PlayfieldObject
 				agent.statusEffects.BecomeNotHidden();
 			}
 			bool flag = false;
-			if (agent.ghost || agent.agentName == "Werewolf" || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater)
+			if (agent.ghost || agent.statusEffects.hasSpecialAbility("WerewolfTransform") || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified || agent.underWater)
 			{
 				agent.Damage(this);
 				if (!this.agent.ghost)

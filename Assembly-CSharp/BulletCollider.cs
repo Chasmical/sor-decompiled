@@ -31,6 +31,10 @@ public class BulletCollider : MonoBehaviour
 
 	public void CollideWithWall(Collider2D other)
 	{
+		if (this.myBullet == null)
+		{
+			this.myBullet = base.transform.parent.GetComponent<Bullet>();
+		}
 		if (!this.myBullet.fakeDestroyed && ((other.CompareTag("Wall") && this.myBullet.bulletType != bulletStatus.GhostBlaster) || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == bulletStatus.LeafBlower)))
 		{
 			bool flag = true;

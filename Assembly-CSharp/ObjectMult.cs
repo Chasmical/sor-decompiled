@@ -163,6 +163,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public bool previousHidden;
 
+	public bool previousNetworkTransformOff;
+
 	public bool retrievedLoadLevelStuff;
 
 	public bool gotReadyForObjects;
@@ -1056,6 +1058,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.oma.previousPantsless = false;
 		this.oma.offeredDrink = false;
 		this.oma.defaultSwimming = false;
+		this.oma.networkTransformOff = false;
 		this.previousEmployerID = NetworkInstanceId.Invalid;
 		this.previousFollowingID = NetworkInstanceId.Invalid;
 		this.previousOpponentID = NetworkInstanceId.Invalid;
@@ -1085,6 +1088,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.previousFellInHole = false;
 		this.previousHealth = 0f;
 		this.previousHidden = false;
+		this.previousNetworkTransformOff = false;
 		this.provideRotationCount = 0;
 		this.endOfFrameWeapon = null;
 		this.endOfFrameArmor = null;
@@ -5875,7 +5879,7 @@ public class ObjectMult : ObjectMultPlayfield
 					agent2 = gameObject2.GetComponent<Agent>();
 				}
 			}
-			this.agent.statusEffects.AddStatusEffectSpecial(statusEffectName, null, agent2);
+			this.agent.statusEffects.AddStatusEffectSpecial(statusEffectName, null, agent2, false);
 		}
 	}
 
@@ -6201,11 +6205,16 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void SetupDeath(bool knockedOut, bool arrested, bool resurrect)
 	{
+		this.SetupDeath(knockedOut, arrested, resurrect, false);
+	}
+
+	public void SetupDeath(bool knockedOut, bool arrested, bool resurrect, bool noSFX)
+	{
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
 			{
-				this.CallRpcSetupDeath(knockedOut, arrested, resurrect);
+				this.CallRpcSetupDeath(knockedOut, arrested, resurrect, noSFX);
 			}
 			else if (!this.gc.serverPlayer && this.agent.localPlayer)
 			{
@@ -6217,11 +6226,11 @@ public class ObjectMult : ObjectMultPlayfield
 	[Command]
 	public void CmdSetupDeath(bool knockedOut, bool arrested, bool resurrect)
 	{
-		this.CallRpcSetupDeath(knockedOut, arrested, resurrect);
+		this.CallRpcSetupDeath(knockedOut, arrested, resurrect, false);
 	}
 
 	[ClientRpc]
-	public void RpcSetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	public void RpcSetupDeath(bool knockedOut, bool arrested, bool resurrect, bool noSFX)
 	{
 		if (!this.agent.localPlayer && (!this.gc.serverPlayer || this.agent.isPlayer != 0) && !this.agent.killedOnClient)
 		{
@@ -6238,7 +6247,10 @@ public class ObjectMult : ObjectMultPlayfield
 			}
 			else
 			{
-				this.gc.audioHandler.Play(this.agent, "AgentDie");
+				if (!noSFX)
+				{
+					this.gc.audioHandler.Play(this.agent, "AgentDie");
+				}
 				if (this.agent.isPlayer != 0)
 				{
 					this.gc.audioHandler.Play(this.agent, "PlayerDeath");
@@ -7953,9 +7965,13 @@ public class ObjectMult : ObjectMultPlayfield
 		case "Welcome":
 			if (this.gc.consoleVersion)
 			{
-				if (this.gc.switchVersion || this.gc.xboxVersion)
+				if (this.gc.switchVersion)
 				{
-					text = this.gc.nameDB.GetName("Chat_Welcome_SwitchXbox", "Interface");
+					text = this.gc.nameDB.GetName("Chat_Welcome_Switch", "Interface");
+				}
+				else if (this.gc.xboxVersion)
+				{
+					text = this.gc.nameDB.GetName("Chat_Welcome_Xbox", "Interface");
 				}
 				else if (this.gc.ps4Version)
 				{
@@ -11555,9 +11571,31 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.gc.mainGUI.HideCharacterSelect();
 			}
-			this.agent.SuicideMult();
-			this.AllDead(true);
+			if (this.agent.teleporting)
+			{
+				base.StartCoroutine(this.ClientSuicide2());
+			}
+			else
+			{
+				this.ClientSuicide3();
+			}
 		}
+	}
+
+	private IEnumerator ClientSuicide2()
+	{
+		while (this.agent.teleporting)
+		{
+			yield return null;
+		}
+		this.ClientSuicide3();
+		yield break;
+	}
+
+	private void ClientSuicide3()
+	{
+		this.agent.SuicideMult();
+		this.AllDead(true);
 	}
 
 	[Command]
@@ -12457,7 +12495,7 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (this.gc.multiplayerMode)
 		{
-			if (this.agent != null)
+			if (this.isAgent)
 			{
 				if (this.agent.isDummy)
 				{
@@ -12691,18 +12729,26 @@ public class ObjectMult : ObjectMultPlayfield
 						}
 					}
 				}
-				else if (this.gc.playerAgent != null && this.gc.loadComplete)
+				else
 				{
-					if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor)
+					if (this.gc.playerAgent != null && this.gc.loadComplete)
 					{
-						this.agent.SetOpponent(this.gc.playerAgent);
-						this.agent.combat.ClientMelee();
-						this.agent.agentCollider.enabled = true;
+						if (this.agent.oma.combatMeleeOpponentNum == this.gc.playerAgent.playerColor)
+						{
+							this.agent.SetOpponent(this.gc.playerAgent);
+							this.agent.combat.ClientMelee();
+							this.agent.agentCollider.enabled = true;
+						}
+						else if (this.agent.opponent == this.gc.playerAgent)
+						{
+							this.agent.SetOpponent(null);
+							this.agent.agentCollider.enabled = false;
+						}
 					}
-					else if (this.agent.opponent == this.gc.playerAgent)
+					if (this.oma.networkTransformOff != this.oma.previousNetworkTransformOff && this.gc.loadComplete && this.agent.isPlayer == 0)
 					{
-						this.agent.SetOpponent(null);
-						this.agent.agentCollider.enabled = false;
+						this.oma.previousNetworkTransformOff = this.oma.networkTransformOff;
+						this.agent.networkTransform.enabled = !this.oma.networkTransformOff;
 					}
 				}
 				if (this.gc.serverPlayer || !this.agent.localPlayer)
@@ -12758,70 +12804,73 @@ public class ObjectMult : ObjectMultPlayfield
 							this.ChangePlayerHealthBar();
 						}
 					}
-					if (!this.gc.serverPlayer && this.oma.hidden != this.previousHidden)
+					if (this.agent.onCamera || this.gc.serverPlayer)
 					{
-						this.previousHidden = this.oma.hidden;
-						if (this.oma.hidden)
+						if (!this.gc.serverPlayer && this.oma.hidden != this.previousHidden)
 						{
-							this.agent.SetInvisible(true);
-							if (this.agent.lightReal != null && this.agent.isPlayer == 0)
+							this.previousHidden = this.oma.hidden;
+							if (this.oma.hidden)
 							{
-								this.agent.lightReal.gameObject.SetActive(false);
+								this.agent.SetInvisible(true);
+								if (this.agent.lightReal != null && this.agent.isPlayer == 0)
+								{
+									this.agent.lightReal.gameObject.SetActive(false);
+								}
+							}
+							else
+							{
+								this.agent.statusEffects.BecomeNotHidden();
 							}
 						}
-						else
+						if (this.oma.frozen != this.oma.previousFrozen)
 						{
-							this.agent.statusEffects.BecomeNotHidden();
+							this.oma.previousFrozen = this.oma.frozen;
+							this.agent.frozen = this.oma.frozen;
+							if (this.oma.frozen)
+							{
+								this.agent.objectSprite.frozen = true;
+							}
+							else
+							{
+								this.agent.objectSprite.frozen = false;
+								this.agent.objectSprite.SetRenderer("Off");
+							}
+							this.agent.objectSprite.agentColorDirty = true;
 						}
-					}
-					if (this.oma.frozen != this.oma.previousFrozen)
-					{
-						this.oma.previousFrozen = this.oma.frozen;
-						this.agent.frozen = this.oma.frozen;
-						if (this.oma.frozen)
+						if (this.oma.burnt != this.oma.previousBurnt)
 						{
-							this.agent.objectSprite.frozen = true;
+							this.oma.previousBurnt = this.oma.burnt;
+							this.agent.objectSprite.burnt = this.oma.burnt;
+							this.agent.objectSprite.agentColorDirty = true;
 						}
-						else
+						if (this.oma.shrunk != this.oma.previousShrunk)
 						{
-							this.agent.objectSprite.frozen = false;
-							this.agent.objectSprite.SetRenderer("Off");
+							this.oma.previousShrunk = this.oma.shrunk;
+							this.agent.shrunk = this.oma.shrunk;
 						}
-						this.agent.objectSprite.agentColorDirty = true;
-					}
-					if (this.oma.burnt != this.oma.previousBurnt)
-					{
-						this.oma.previousBurnt = this.oma.burnt;
-						this.agent.objectSprite.burnt = this.oma.burnt;
-						this.agent.objectSprite.agentColorDirty = true;
-					}
-					if (this.oma.shrunk != this.oma.previousShrunk)
-					{
-						this.oma.previousShrunk = this.oma.shrunk;
-						this.agent.shrunk = this.oma.shrunk;
-					}
-					if (this.oma.diminutive != this.oma.previousDiminutive)
-					{
-						this.oma.previousDiminutive = this.oma.diminutive;
-						this.agent.diminutive = this.oma.diminutive;
-						if (this.agent.diminutive)
+						if (this.oma.diminutive != this.oma.previousDiminutive)
 						{
-							this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
+							this.oma.previousDiminutive = this.oma.diminutive;
+							this.agent.diminutive = this.oma.diminutive;
+							if (this.agent.diminutive)
+							{
+								this.agent.agentSpriteTransform.localScale = new Vector3(0.666666f, 0.666666f, this.agent.agentSpriteTransform.localScale.z);
+							}
+							else
+							{
+								this.agent.agentSpriteTransform.localScale = Vector3.one;
+							}
 						}
-						else
+						if (this.oma.shirtless != this.oma.previousShirtless)
 						{
-							this.agent.agentSpriteTransform.localScale = Vector3.one;
+							this.oma.previousShirtless = this.oma.shirtless;
+							this.agent.shirtless = this.oma.shirtless;
 						}
-					}
-					if (this.oma.shirtless != this.oma.previousShirtless)
-					{
-						this.oma.previousShirtless = this.oma.shirtless;
-						this.agent.shirtless = this.oma.shirtless;
-					}
-					if (this.oma.pantsless != this.oma.previousPantsless)
-					{
-						this.oma.previousPantsless = this.oma.pantsless;
-						this.agent.pantsless = this.oma.pantsless;
+						if (this.oma.pantsless != this.oma.previousPantsless)
+						{
+							this.oma.previousPantsless = this.oma.pantsless;
+							this.agent.pantsless = this.oma.pantsless;
+						}
 					}
 					if (this.gc.serverPlayer)
 					{
@@ -12855,7 +12904,7 @@ public class ObjectMult : ObjectMultPlayfield
 					}
 				}
 			}
-			if (!this.gc.serverPlayer && this.agent != null && this.gc.loadCompleteEarly)
+			if (!this.gc.serverPlayer && this.isAgent && this.gc.loadCompleteEarly)
 			{
 				if (!this.agent.localPlayer && (!this.gc.clientControlling || this.agent.playerColor != 0))
 				{
@@ -12980,19 +13029,22 @@ public class ObjectMult : ObjectMultPlayfield
 						this.oma.previousOwnerID = this.oma.ownerID;
 						this.agent.ownerID = this.oma.ownerID;
 					}
-					if (this.previousKnockedOut != this.agent.KnockedOut())
+					if (this.agent.onCamera)
 					{
-						this.previousKnockedOut = this.agent.knockedOut;
-						this.agent.agentHitboxScript.wholeBodyMode = 0;
-						this.agent.agentHitboxScript.SetWBSprites();
+						if (this.previousKnockedOut != this.agent.KnockedOut())
+						{
+							this.previousKnockedOut = this.agent.knockedOut;
+							this.agent.agentHitboxScript.wholeBodyMode = 0;
+							this.agent.agentHitboxScript.SetWBSprites();
+						}
+						if (this.previousArrested != this.agent.arrested)
+						{
+							this.previousArrested = this.agent.arrested;
+							this.agent.agentHitboxScript.wholeBodyMode = 0;
+							this.agent.agentHitboxScript.SetWBSprites();
+						}
 					}
-					if (this.previousArrested != this.agent.arrested)
-					{
-						this.previousArrested = this.agent.arrested;
-						this.agent.agentHitboxScript.wholeBodyMode = 0;
-						this.agent.agentHitboxScript.SetWBSprites();
-					}
-					if (!this.agent.name.Contains("Backup") && !this.agent.isDummy)
+					if (!this.agent.isBackup && !this.agent.isDummy && this.agent.onCamera)
 					{
 						if (this.agent.agentHitboxScript.skinColorName != this.oma.convertIntToColor(this.oma.skinColor))
 						{
@@ -13116,37 +13168,37 @@ public class ObjectMult : ObjectMultPlayfield
 								this.agent.agentHitboxScript.MustRefresh();
 								this.agent.agentHitboxScript.UpdateAnim();
 							}
-							if (this.agent.customCharacterData.characterName != this.oma.realName)
+						}
+						if (this.agent.customCharacterData.characterName != this.oma.realName)
+						{
+							this.agent.customCharacterData.characterName = this.oma.realName;
+							this.agent.agentRealName = this.oma.realName;
+							if (this.agent.isPlayer == 0 && !this.agent.isDummy)
 							{
-								this.agent.customCharacterData.characterName = this.oma.realName;
-								this.agent.agentRealName = this.oma.realName;
-								if (this.agent.isPlayer == 0 && !this.agent.isDummy)
+								for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 								{
-									for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+									if (this.gc.playerAgentList[i].customCharacterData.characterName == this.agent.customCharacterData.characterName)
 									{
-										if (this.gc.playerAgentList[i].customCharacterData.characterName == this.agent.customCharacterData.characterName)
-										{
-											this.SetCustomAgentData(this.gc.playerAgentList[i]);
-											break;
-										}
+										this.SetCustomAgentData(this.gc.playerAgentList[i]);
+										break;
 									}
 								}
-								else if (this.agent.isPlayer != 0 && !this.agent.isDummy)
+							}
+							else if (this.agent.isPlayer != 0 && !this.agent.isDummy)
+							{
+								if (this.agent.inventory.equippedSpecialAbility != null)
 								{
-									if (this.agent.inventory.equippedSpecialAbility != null)
+									this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
+								}
+								this.agent.customCharacterData.strength = this.agent.strengthStatMod;
+								this.agent.customCharacterData.endurance = this.agent.enduranceStatMod;
+								this.agent.customCharacterData.accuracy = this.agent.accuracyStatMod;
+								this.agent.customCharacterData.speed = this.agent.speedStatMod;
+								foreach (Trait trait in this.agent.statusEffects.TraitList)
+								{
+									if (!this.agent.customCharacterData.traits.Contains(trait.traitName))
 									{
-										this.agent.customCharacterData.specialAbility = this.agent.inventory.equippedSpecialAbility.invItemName;
-									}
-									this.agent.customCharacterData.strength = this.agent.strengthStatMod;
-									this.agent.customCharacterData.endurance = this.agent.enduranceStatMod;
-									this.agent.customCharacterData.accuracy = this.agent.accuracyStatMod;
-									this.agent.customCharacterData.speed = this.agent.speedStatMod;
-									foreach (Trait trait in this.agent.statusEffects.TraitList)
-									{
-										if (!this.agent.customCharacterData.traits.Contains(trait.traitName))
-										{
-											this.agent.customCharacterData.traits.Add(trait.traitName);
-										}
+										this.agent.customCharacterData.traits.Add(trait.traitName);
 									}
 								}
 							}
@@ -19755,7 +19807,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcSetupDeath called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcSetupDeath(reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean());
+		((ObjectMult)obj).RpcSetupDeath(reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcRespawnAsGhost(NetworkBehaviour obj, NetworkReader reader)
@@ -21979,7 +22031,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcDisappearWarZoneSpecial");
 	}
 
-	public void CallRpcSetupDeath(bool knockedOut, bool arrested, bool resurrect)
+	public void CallRpcSetupDeath(bool knockedOut, bool arrested, bool resurrect, bool noSFX)
 	{
 		if (!NetworkServer.active)
 		{
@@ -21994,6 +22046,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockedOut);
 		networkWriter.Write(arrested);
 		networkWriter.Write(resurrect);
+		networkWriter.Write(noSFX);
 		this.SendRPCInternal(networkWriter, 0, "RpcSetupDeath");
 	}
 

@@ -42,6 +42,12 @@ public class ObjectMultPlayfield : NetworkBehaviour
 
 	public bool usingNetworkTransformMod;
 
+	public bool isAgent;
+
+	public bool isObjectReal;
+
+	public bool isItem;
+
 	public float justGotKnockedBackTimer;
 
 	public bool lerpingPosition;
@@ -124,6 +130,18 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		this.objectReal = this.playfieldObject.playfieldObjectReal;
 		this.agent = this.playfieldObject.playfieldObjectAgent;
 		this.item = this.playfieldObject.playfieldObjectItem;
+		if (this.agent != null)
+		{
+			this.isAgent = true;
+		}
+		else if (this.objectReal != null)
+		{
+			this.isObjectReal = true;
+		}
+		else if (this.item != null)
+		{
+			this.isItem = true;
+		}
 		this.objectMult = this.playfieldObject.objectMult;
 		this.objectMultObject = this.playfieldObject.objectMultObject;
 		this.objectMultItem = this.playfieldObject.objectMultItem;
@@ -183,6 +201,10 @@ public class ObjectMultPlayfield : NetworkBehaviour
 					else if (this.usingNetworkTransformMod)
 					{
 						base.GetComponent<NetworkTransformMod>().enabled = true;
+					}
+					if (this.playfieldObject.isAgent)
+					{
+						this.playfieldObject.playfieldObjectAgent.oma.networkTransformOff = false;
 					}
 				}
 				else

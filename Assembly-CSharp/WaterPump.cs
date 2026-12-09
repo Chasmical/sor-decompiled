@@ -45,10 +45,70 @@ public class WaterPump : ObjectReal
 	{
 		base.Start();
 		base.StartCoroutine(base.RemoveIfNextToObject());
+		if (this.gc.levelTheme == 2 && this.gc.serverPlayer)
+		{
+			base.StartCoroutine(this.RemoveIfNearPoisonLake());
+		}
 		if (this.gc.levelTheme == 4 || this.gc.levelTheme == 5)
 		{
 			base.StartCoroutine(this.FindPools());
 		}
+	}
+
+	private IEnumerator RemoveIfNearPoisonLake()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		bool removing = false;
+		TileData myTileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		if (this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY + 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY + 1].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY - 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX + 1, myTileData.posY - 1].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY + 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY + 1].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY - 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX, myTileData.posY - 1].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY + 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY + 1].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		if (this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY - 1].waterReal != null && !removing && this.gc.tileInfo.tileArray[myTileData.posX - 1, myTileData.posY - 1].waterReal.effectContents.Count > 0)
+		{
+			base.RemoveMe();
+			removing = true;
+		}
+		yield break;
 	}
 
 	private IEnumerator FindPools()

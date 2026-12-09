@@ -3113,7 +3113,10 @@ public class Quests : MonoBehaviour
 				myQuest.questGiver.questGiverQuest = null;
 				myQuest.questEnder.questEnderQuest = null;
 			}
-			this.gc.playerAgent.mainGUI.HideQuestSheet();
+			if (!this.gc.multiplayerMode)
+			{
+				this.gc.playerAgent.mainGUI.HideQuestSheet();
+			}
 		}
 	}
 
@@ -3329,7 +3332,7 @@ public class Quests : MonoBehaviour
 				this.gc.playerAgent.objectMult.CallRpcFloorComplete();
 			}
 		}
-		if (myQuest.wasAccepted)
+		if (!this.gc.multiplayerMode && myQuest.wasAccepted)
 		{
 			this.gc.playerAgent.mainGUI.HideQuestSheet();
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
@@ -4361,6 +4364,7 @@ public class Quests : MonoBehaviour
 						quest.playerTally[agent4.isPlayer - 1]++;
 					}
 					quest.tookRetrieveTarget = true;
+					agent.relationships.StartCoroutine(agent.relationships.RescueFollowFailSafe(agent4));
 					agent.relationships.JoinParty(agent4);
 					agent.job = "Follow";
 					agent.jobCode = jobType.Follow;
@@ -4885,7 +4889,7 @@ public class Quests : MonoBehaviour
 				break;
 			}
 			}
-			IL_35EE:
+			IL_3609:
 			if (!quest.hasQuestGiver)
 			{
 				continue;
@@ -4918,7 +4922,7 @@ public class Quests : MonoBehaviour
 				continue;
 			}
 			continue;
-			goto IL_35EE;
+			goto IL_3609;
 		}
 	}
 
@@ -5204,7 +5208,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -5232,7 +5236,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -5263,7 +5267,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -5273,6 +5277,10 @@ public class Quests : MonoBehaviour
 							if (!this.bigQuestObjectList.Contains(myObject))
 							{
 								this.bigQuestObjectList.Add(myObject);
+							}
+							if (!agent.localPlayer)
+							{
+								myObject.noBigQuestMarker = true;
 							}
 							myObject.isBigQuestObject = true;
 							myObject.bigQuestType = agent.bigQuest;
@@ -5290,7 +5298,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Athlete":
 					if (agent.oma.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -5384,7 +5392,7 @@ public class Quests : MonoBehaviour
 						Debug.Log("Jock Object: " + myObject);
 						return true;
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && !myObject.hasOptionalQuest)
 					{
@@ -5412,7 +5420,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5477,7 +5485,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5539,7 +5547,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -5559,7 +5567,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				case "Firefighter":
 				{
 					List<Agent> list5 = new List<Agent>();
@@ -5614,10 +5622,10 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_114A;
+					goto IL_115C;
 				}
 
-					goto IL_114A;
+					goto IL_115C;
 				}
 				if (agent.oma.bigQuestTarget1 == string.Empty)
 				{
@@ -5625,7 +5633,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_114A:;
+			IL_115C:;
 		}
 		return false;
 	}

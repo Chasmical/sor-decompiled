@@ -289,7 +289,7 @@ public class ItemFunctions
 			if (item.database.HasItem("CigaretteLighter") || item.database.HasItem("Blowtorch"))
 			{
 				item.database.SubtractFromItemCount(item, 1);
-				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent);
+				agent.statusEffects.AddStatusEffectSpecial(item.statusEffect, agent, agent, false);
 				this.gc.audioHandler.Play(agent, "UseCigarettes");
 				agent.SayDialogue("CigaretteSmoked");
 				this.UseItemAnim(item, agent);

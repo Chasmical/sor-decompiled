@@ -122,14 +122,7 @@ public class LogoMenu : MonoBehaviour
 			yield return new WaitForSeconds(0.5f);
 			this.gc.musicPlayer.clip = this.gc.audioHandler.musicTrackRealList[23];
 			this.gc.audioHandler.MusicPlay();
-			if (this.gc.consoleVersion)
-			{
-				base.StartCoroutine(this.RevealPressInteract());
-			}
-			else
-			{
-				this.FinishAnimation();
-			}
+			this.FinishAnimation();
 			yield return new WaitForSeconds(1f);
 		}
 		yield break;

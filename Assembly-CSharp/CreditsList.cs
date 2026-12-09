@@ -149,7 +149,7 @@ public class CreditsList : MonoBehaviour
 		text += "\nMichael Kuzmin";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("Producer", "Interface") + "</color>";
 		text += "\nKarrie Wnuk";
-		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("AssistantProducer", "Interface") + "</color>";
+		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("AssociateProducer", "Interface") + "</color>";
 		text += "\nChris Lavina";
 		text = text + "\n\n<color=yellow>" + this.gc.nameDB.GetName("QualityAssurance", "Interface") + "</color>";
 		text += "\nDiederik Vastenhout";
@@ -248,7 +248,7 @@ public class CreditsList : MonoBehaviour
 					this.creditsCanvasGroup.alpha = 1f;
 				}
 			}
-			if (this.gc.playerControl.rewiredPlayer[0].GetButton("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButton("InteractJ") || this.gc.playerControl.rewiredPlayer[0].GetButton("ExtraInfo"))
+			if ((this.gc.playerControl.rewiredPlayer[0].GetButton("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButton("InteractJ") || this.gc.playerControl.rewiredPlayer[0].GetButton("ExtraInfo")) && !this.gc.menuGUI.onMenu && !this.gc.chatLog.chatting)
 			{
 				this.textSpeed = 360f;
 			}

@@ -925,6 +925,7 @@ public class LoadLevel : MonoBehaviour
 					gameObject2.transform.localScale = new Vector3(gameObject2.transform.localScale.x, -0.01f, 1f);
 					chunk.chunkDirY = text4;
 				}
+				base.StartCoroutine(this.FillFloors());
 			}
 		}
 		this.SetLevelTheme();
@@ -8458,6 +8459,71 @@ public class LoadLevel : MonoBehaviour
 		yield break;
 	}
 
+	private IEnumerator FillFloors()
+	{
+		float maxChunkTime = 0.02f;
+		float chunkStartTime = Time.realtimeSinceStartup;
+		int triesCount = 0;
+		for (int i2 = 0; i2 < this.levelSizeAxis; i2++)
+		{
+			for (int j2 = 0; j2 < this.levelSizeAxis; j2++)
+			{
+				triesCount++;
+				int kMin = i2 * 16;
+				int kMax = i2 * 16 + 16;
+				int lMin = 160 - j2 * 16;
+				int lMax = 160 - j2 * 16 - 16;
+				for (int k = kMin; k < kMax; k++)
+				{
+					for (int l = lMin; l > lMax; l--)
+					{
+						this.tileInfo.tileArray[k, l - 1].chunkID = this.mapChunkArray[i2, j2].chunkID;
+						int num = 0;
+						if (this.gc.levelShape == 0 && this.gc.levelType != "HomeBase")
+						{
+							if (this.gc.levelTheme == 0)
+							{
+								num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMain", "RandomFloorsWalls"));
+							}
+							else if (this.gc.levelTheme == 1)
+							{
+								num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesIndustrial", "RandomFloorsWalls"));
+							}
+							else if (this.gc.levelTheme == 2)
+							{
+								num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesOutdoor", "RandomFloorsWalls"));
+							}
+							else if (this.gc.levelTheme == 3)
+							{
+								num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesDowntown", "RandomFloorsWalls"));
+							}
+							else if (this.gc.levelTheme == 4)
+							{
+								num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
+							}
+							else if (this.gc.levelTheme == 5)
+							{
+								num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesMayor", "RandomFloorsWalls"));
+							}
+						}
+						else
+						{
+							num = int.Parse(this.gc.rnd.RandomSelect("FloorTilesBuilding", "RandomFloorsWalls"));
+						}
+						this.tilemapFloors2.SetTile(k, l - 1, 0, num);
+					}
+				}
+				if (Time.realtimeSinceStartup - chunkStartTime > maxChunkTime)
+				{
+					yield return null;
+					chunkStartTime = Time.realtimeSinceStartup;
+				}
+				global::UnityEngine.Random.InitState(this.randomSeedNum + triesCount);
+			}
+		}
+		yield break;
+	}
+
 	private IEnumerator FillMapChunks2()
 	{
 		int longChunks = 0;
@@ -10981,7 +11047,14 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.playerAgent.possessing)
 				{
-					this.gc.playerAgent.agentName = "ShapeShifter";
+					if (this.gc.playerAgent.statusEffects.customShapeShifter)
+					{
+						this.gc.playerAgent.agentName = "Custom";
+					}
+					else
+					{
+						this.gc.playerAgent.agentName = "ShapeShifter";
+					}
 				}
 				this.gc.sessionDataBig.newCharacter = this.gc.playerAgent.agentName;
 			}
@@ -10992,7 +11065,14 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.playerAgent.possessing)
 				{
-					this.gc.playerAgent.agentName = "ShapeShifter";
+					if (this.gc.playerAgent.statusEffects.customShapeShifter)
+					{
+						this.gc.playerAgent.agentName = "Custom";
+					}
+					else
+					{
+						this.gc.playerAgent.agentName = "ShapeShifter";
+					}
 				}
 				this.gc.sessionDataBig.newCharacter = this.gc.playerAgent.agentName;
 			}
@@ -11000,7 +11080,14 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.playerAgent2.possessing)
 				{
-					this.gc.playerAgent2.agentName = "ShapeShifter";
+					if (this.gc.playerAgent2.statusEffects.customShapeShifter)
+					{
+						this.gc.playerAgent2.agentName = "Custom";
+					}
+					else
+					{
+						this.gc.playerAgent2.agentName = "ShapeShifter";
+					}
 				}
 				this.gc.sessionDataBig.newCharacter2 = this.gc.playerAgent2.agentName;
 			}
@@ -11011,7 +11098,14 @@ public class LoadLevel : MonoBehaviour
 			{
 				if (this.gc.playerAgent.possessing)
 				{
-					this.gc.playerAgent.agentName = "ShapeShifter";
+					if (this.gc.playerAgent.statusEffects.customShapeShifter)
+					{
+						this.gc.playerAgent.agentName = "Custom";
+					}
+					else
+					{
+						this.gc.playerAgent.agentName = "ShapeShifter";
+					}
 				}
 				this.gc.sessionDataBig.newCharacter = this.gc.playerAgent.agentName;
 			}
@@ -11021,7 +11115,14 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.playerAgent2.possessing)
 					{
-						this.gc.playerAgent2.agentName = "ShapeShifter";
+						if (this.gc.playerAgent2.statusEffects.customShapeShifter)
+						{
+							this.gc.playerAgent2.agentName = "Custom";
+						}
+						else
+						{
+							this.gc.playerAgent2.agentName = "ShapeShifter";
+						}
 					}
 					this.gc.sessionDataBig.newCharacter2 = this.gc.playerAgent2.agentName;
 				}
@@ -11029,7 +11130,14 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.playerAgent3.possessing)
 					{
-						this.gc.playerAgent3.agentName = "ShapeShifter";
+						if (this.gc.playerAgent3.statusEffects.customShapeShifter)
+						{
+							this.gc.playerAgent3.agentName = "Custom";
+						}
+						else
+						{
+							this.gc.playerAgent3.agentName = "ShapeShifter";
+						}
 					}
 					this.gc.sessionDataBig.newCharacter3 = this.gc.playerAgent3.agentName;
 				}
@@ -11037,7 +11145,14 @@ public class LoadLevel : MonoBehaviour
 				{
 					if (this.gc.playerAgent4.possessing)
 					{
-						this.gc.playerAgent4.agentName = "ShapeShifter";
+						if (this.gc.playerAgent4.statusEffects.customShapeShifter)
+						{
+							this.gc.playerAgent4.agentName = "Custom";
+						}
+						else
+						{
+							this.gc.playerAgent4.agentName = "ShapeShifter";
+						}
 					}
 					this.gc.sessionDataBig.newCharacter4 = this.gc.playerAgent4.agentName;
 				}

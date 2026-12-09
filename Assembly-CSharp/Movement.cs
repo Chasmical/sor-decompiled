@@ -1428,6 +1428,38 @@ public class Movement : MonoBehaviour
 		return false;
 	}
 
+	public bool HasLOSItemInteract(Item myItem)
+	{
+		Vector2 vector = this.tr.position;
+		Vector2 vector2 = myItem.tr.position;
+		Vector2 vector3 = vector2 - vector;
+		float num = Vector2.Angle(vector3, this.tr.right);
+		int num2 = Physics2D.RaycastNonAlloc(vector, vector3.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjectsAndDoors);
+		float num3 = 1000000f;
+		for (int i = 0; i < num2; i++)
+		{
+			RaycastHit2D raycastHit2D = this.hitsAlloc[i];
+			this.myCollider = raycastHit2D.collider;
+			if (this.myCollider.CompareTag(this.tagWall) && Vector2.Distance(vector, this.myCollider.transform.position) < num3)
+			{
+				num3 = Vector2.Distance(vector, this.myCollider.transform.position);
+			}
+			if (this.myCollider.CompareTag(this.tagObjectReal))
+			{
+				ObjectReal component = raycastHit2D.collider.GetComponent<ObjectReal>();
+				if (component.objectName == "Door" || component.objectName == "Laser" || component.objectName == "LaserEmitter" || component.objectWall || component.blocksView)
+				{
+					float num4 = Vector2.Distance(vector, this.myCollider.transform.position);
+					if (num4 < num3)
+					{
+						num3 = num4;
+					}
+				}
+			}
+		}
+		return Vector2.Distance(vector, vector2) < num3;
+	}
+
 	public bool HasLOSObject360(PlayfieldObject myPlayfieldObject)
 	{
 		return !Physics2D.Linecast(this.tr.position, myPlayfieldObject.tr.position, this.myLayerMaskEfficient);

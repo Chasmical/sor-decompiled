@@ -2687,7 +2687,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponMelee;
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
-			this.hierarchy = 24f;
+			this.hierarchy = 4f;
 			this.itemValue = 30;
 			this.initCount = 100;
 			this.stackable = true;
@@ -3282,7 +3282,7 @@ public class InvItem : IComparable<InvItem>
 	{
 		foreach (string text in this.contents)
 		{
-			affectedAgent.statusEffects.AddStatusEffectSpecial(text, damagerAgent, damagerAgent);
+			affectedAgent.statusEffects.AddStatusEffectSpecial(text, damagerAgent, damagerAgent, false);
 		}
 	}
 

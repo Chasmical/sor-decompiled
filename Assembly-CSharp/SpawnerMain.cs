@@ -841,6 +841,7 @@ public class SpawnerMain : MonoBehaviour
 		if (agentType == "Hologram")
 		{
 			component2.hologramTime = 30f;
+			component2.EnableHitboxes(false);
 		}
 		if (agentType != "ObjectAgent")
 		{
@@ -4299,7 +4300,7 @@ public class SpawnerMain : MonoBehaviour
 			if (playfieldObject.objectName == "LightObject")
 			{
 				LightObject lightObject = (LightObject)playfieldObject;
-				this.SetLightRealDetails(component, lightObject.gameObject, lightObject.startingChunk, lightObject.startingChunkReal, lightObject.lightSize, lightObject.lightColor);
+				this.SetLightRealDetails(component, lightObject.gameObject, lightObject.startingChunk, lightObject.startingChunkReal, lightObject.lightSize, lightObject.lightSizeMedX, lightObject.lightSizeMedY, lightObject.lightColor);
 			}
 			if (playfieldObject.lightAlpha != 0)
 			{
@@ -4348,7 +4349,7 @@ public class SpawnerMain : MonoBehaviour
 		return null;
 	}
 
-	public void SetLightRealDetails(LightReal lightReal, GameObject lightRealInstance, int startingChunk, Chunk myChunk, int lightSize, string lightRealName)
+	public void SetLightRealDetails(LightReal lightReal, GameObject lightRealInstance, int startingChunk, Chunk myChunk, int lightSize, int lightSizeMedX, int lightSizeMedY, string lightRealName)
 	{
 		lightRealInstance.name = string.Concat(new object[] { lightRealName, " (", lightReal.lightRealID, ")" });
 		lightReal.startingChunk = startingChunk;
@@ -4365,6 +4366,8 @@ public class SpawnerMain : MonoBehaviour
 				lightSize = 2;
 			}
 			lightReal.lightSize = lightSize;
+			lightReal.lightSizeMedX = lightSizeMedX;
+			lightReal.lightSizeMedY = lightSizeMedY;
 			switch (lightRealName)
 			{
 			case "DefaultLight":
@@ -5536,7 +5539,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (myIndicator == "DizzyStarsHigh")
+			if (myPlayfieldObject.stateIndicator.curAnim != string.Empty && myPlayfieldObject.stateIndicator.curAnim != "NoAnim" && myIndicator == "DizzyStarsHigh")
 			{
 				flag = false;
 			}
@@ -5548,7 +5551,7 @@ public class SpawnerMain : MonoBehaviour
 		if (flag && myPlayfieldObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myPlayfieldObject;
-			if ((agent.invisible && !agent.KnockedOut() && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep" && myIndicator != "StartBattle"))
+			if ((agent.invisible && agent.isPlayer == 0 && !agent.KnockedOut() && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep") || (agent.rogueVisionInvisible && myIndicator != "NoAnim" && myIndicator != string.Empty && myIndicator != "Sleep" && myIndicator != "StartBattle"))
 			{
 				flag = false;
 			}

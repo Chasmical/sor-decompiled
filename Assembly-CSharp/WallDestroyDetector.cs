@@ -170,7 +170,7 @@ public class WallDestroyDetector : MonoBehaviour
 								this.gc.audioHandler.Play(this.agent, "WallDestroyGlass");
 							}
 							gameObject.layer = 1;
-							if (this.gc.serverPlayer || this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && this.agent.isPlayer != 0 && this.agent.localPlayer))
+							if ((this.gc.serverPlayer || this.agent.objectMultPlayfield.clientHasControl || (!this.gc.serverPlayer && this.agent.isPlayer != 0 && this.agent.localPlayer)) && !this.agent.statusEffects.hasTrait("HitObjectsNoNoise"))
 							{
 								this.gc.spawnerMain.SpawnNoise(position, 1f, null, null, this.agent);
 							}
@@ -317,7 +317,7 @@ public class WallDestroyDetector : MonoBehaviour
 								this.gc.ScreenShake(0.25f, 160f, this.agent.tr.position, this.agent);
 							}
 						}
-						if (this.gc.serverPlayer && !objectReal.noDamageNoise)
+						if (this.gc.serverPlayer && !objectReal.noDamageNoise && !this.agent.statusEffects.hasTrait("HitObjectsNoNoise"))
 						{
 							this.gc.spawnerMain.SpawnNoise(objectReal.FindDamageNoisePos(objectReal.tr.position), (float)objectReal.noiseHitVol, null, null, this.agent);
 						}

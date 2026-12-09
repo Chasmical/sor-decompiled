@@ -408,6 +408,94 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("ButtonImagesG4Button", "Interface") + " (" + this.gc.nameDB.GetName("Soon", "Interface") + ")";
 		}
+		else if (base.name == "CameraSpeedG1Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("CameraSpeedB1Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "CameraSpeedG2Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("CameraSpeedB2Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "CameraSpeedG3Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("CameraSpeedB3Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "CameraSpeedG4Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("CameraSpeedB4Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "VibrationG1Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("VibrationB1Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "VibrationG2Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("VibrationB2Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "VibrationG3Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("VibrationB3Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
+		else if (base.name == "VibrationG4Button")
+		{
+			if (this.gc.ps4Version || this.gc.switchVersion)
+			{
+				this.myText.text = this.gc.nameDB.GetName("VibrationB4Button", "Interface");
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName(base.name, "Interface");
+			}
+		}
 		else if (base.name == "EnglishButton")
 		{
 			this.myText.text = "English";

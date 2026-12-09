@@ -1181,7 +1181,7 @@ public class WorldSpaceGUI : MonoBehaviour
 			bool flag = true;
 			for (int i = 0; i < this.gc.soundHelperList.Count; i++)
 			{
-				if ((this.gc.soundHelperList[i].clipName == "DoorKnock" || this.gc.soundHelperList[i].clipName == "AgentOK" || this.gc.soundHelperList[i].clipName == "AgentJoin" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "ShowInterface" || this.gc.soundHelperList[i].clipName == "RapOnWindow" || this.gc.soundHelperList[i].clipName == "SelectItem" || this.gc.soundHelperList[i].clipName == "Operating" || this.gc.soundHelperList[i].clipName == "AgentRevive" || this.gc.soundHelperList[i].clipName == "SecurityShutdown" || this.gc.soundHelperList[i].clipName == "Heal" || this.gc.soundHelperList[i].clipName == "BeginCombine" || this.gc.soundHelperList[i].clipName == "HighVolume" || this.gc.soundHelperList[i].clipName == "SellItem" || this.gc.soundHelperList[i].clipName == "TakeMoney" || this.gc.soundHelperList[i].clipName == "ToiletPurge" || this.gc.soundHelperList[i].clipName == "InstallMalware" || this.gc.soundHelperList[i].clipName == "SatelliteBroadcast" || this.gc.soundHelperList[i].clipName == "SatelliteAdjust" || this.gc.soundHelperList[i].clipName == "ToiletTeleportIn" || this.gc.soundHelperList[i].clipName == "SpinRecordSuccess" || this.gc.soundHelperList[i].clipName == "SpinRecordFail" || this.gc.soundHelperList[i].clipName == "ATMDeposit" || this.gc.soundHelperList[i].clipName == "ThrowMoneyInWell" || this.gc.soundHelperList[i].clipName == "ChatMessage" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "RefillWaterCannon" || this.gc.soundHelperList[i].clipName == "DoorOpen" || this.gc.soundHelperList[i].clipName == "MeleeHitAgentCutSmallClients") && this.gc.soundHelperList[i].clipTicks == 0)
+				if ((this.gc.soundHelperList[i].clipName == "DoorKnock" || this.gc.soundHelperList[i].clipName == "AgentOK" || this.gc.soundHelperList[i].clipName == "AgentJoin" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "ShowInterface" || this.gc.soundHelperList[i].clipName == "RapOnWindow" || this.gc.soundHelperList[i].clipName == "SelectItem" || this.gc.soundHelperList[i].clipName == "Operating" || this.gc.soundHelperList[i].clipName == "AgentRevive" || this.gc.soundHelperList[i].clipName == "SecurityShutdown" || this.gc.soundHelperList[i].clipName == "Heal" || this.gc.soundHelperList[i].clipName == "BeginCombine" || this.gc.soundHelperList[i].clipName == "HighVolume" || this.gc.soundHelperList[i].clipName == "SellItem" || this.gc.soundHelperList[i].clipName == "TakeMoney" || this.gc.soundHelperList[i].clipName == "ToiletPurge" || this.gc.soundHelperList[i].clipName == "InstallMalware" || this.gc.soundHelperList[i].clipName == "SatelliteBroadcast" || this.gc.soundHelperList[i].clipName == "SatelliteAdjust" || this.gc.soundHelperList[i].clipName == "ToiletTeleportIn" || this.gc.soundHelperList[i].clipName == "SpinRecordSuccess" || this.gc.soundHelperList[i].clipName == "SpinRecordFail" || this.gc.soundHelperList[i].clipName == "ATMDeposit" || this.gc.soundHelperList[i].clipName == "ThrowMoneyInWell" || this.gc.soundHelperList[i].clipName == "ChatMessage" || this.gc.soundHelperList[i].clipName == "BuyItem" || this.gc.soundHelperList[i].clipName == "RefillWaterCannon" || this.gc.soundHelperList[i].clipName == "DoorOpen" || this.gc.soundHelperList[i].clipName == "MeleeHitAgentCutSmallClients" || this.gc.soundHelperList[i].clipName == "ChatCommand") && this.gc.soundHelperList[i].clipTicks == 0)
 				{
 					flag = false;
 				}
@@ -1610,9 +1610,17 @@ public class WorldSpaceGUI : MonoBehaviour
 	{
 		if (!this.openedObjectButtons && !this.openedUseOn)
 		{
-			if (this.interactionObject != null)
+			if (this.interactionObject != null && !this.openedChest && !this.openedNPCChest && !this.mainGUI.openedScrollingMenu && !this.mainGUI.openedScrollingMenuPersonal)
 			{
 				this.interactionObject = null;
+				this.agent.interactionHelper.interactionObject = null;
+				this.agent.interactionHelper.interactionAgent = null;
+				this.agent.interactionHelper.interactionObjectReal = null;
+				this.agent.interactionHelper.interactionItem = null;
+				this.agent.interactionHelper.clientInteracting = false;
+				this.agent.interactionHelper.boxCollider2D.size = new Vector2(0.98f, 0.98f);
+				this.agent.interactionHelper.interactingFar = false;
+				this.agent.interactionHelper.interactingCounter = false;
 			}
 		}
 		if (this.timeOnObjectButtons > 0f && Time.timeScale != 0f)

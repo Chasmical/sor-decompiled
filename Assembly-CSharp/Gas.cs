@@ -217,7 +217,7 @@ public class Gas : PlayfieldObject
 				}
 				if (!flag && myAgent.movement.HasLOSPosition360(this.tr.position))
 				{
-					myAgent.statusEffects.AddStatusEffectSpecial(text, null, this.agent);
+					myAgent.statusEffects.AddStatusEffectSpecial(text, null, this.agent, false);
 					if (this.syringe != null)
 					{
 						this.agent.statusEffects.IdentifySyringe(this.syringe.contents[0]);

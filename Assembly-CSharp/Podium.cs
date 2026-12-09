@@ -82,7 +82,7 @@ public class Podium : ObjectReal
 		{
 			if (buttonText == "MakeSpeech")
 			{
-				this.MakeSpeech();
+				this.MakeSpeech(this.interactingAgent);
 				return;
 			}
 		}
@@ -96,59 +96,59 @@ public class Podium : ObjectReal
 		{
 			if (myAction == "MakeSpeech")
 			{
-				this.MakeSpeech();
+				this.MakeSpeech(causerAgent);
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public void MakeSpeech()
+	public void MakeSpeech(Agent speechAgent)
 	{
-		if (this.interactingAgent.localPlayer)
+		if (speechAgent.localPlayer)
 		{
 			bool flag = true;
-			if (this.interactingAgent.inventory.equippedArmorHead != null && this.interactingAgent.inventory.equippedArmorHead.invItemName == "MayorHat")
+			if (speechAgent.inventory.equippedArmorHead != null && speechAgent.inventory.equippedArmorHead.invItemName == "MayorHat")
 			{
 				flag = false;
 			}
 			if (flag)
 			{
-				InvItem invItem = this.interactingAgent.inventory.FindItem("MayorHat");
+				InvItem invItem = speechAgent.inventory.FindItem("MayorHat");
 				if (invItem != null)
 				{
-					this.interactingAgent.inventory.EquipArmorHead(invItem);
+					speechAgent.inventory.EquipArmorHead(invItem);
 				}
 			}
-			if (this.interactingAgent.inventory.equippedWeapon.invItemName != "Fist")
+			if (speechAgent.inventory.equippedWeapon.invItemName != "Fist")
 			{
-				this.interactingAgent.inventory.UnequipWeapon();
+				speechAgent.inventory.UnequipWeapon();
 			}
 		}
-		if (this.interactingAgent.localPlayer && this.gc.multiplayerMode)
+		if (speechAgent.localPlayer && this.gc.multiplayerMode)
 		{
-			this.interactingAgent.objectMult.SendChatAnnouncement("WonGame", this.interactingAgent.playerUniqueID, string.Empty);
+			speechAgent.objectMult.SendChatAnnouncement("WonGame", speechAgent.playerUniqueID, string.Empty);
 		}
 		if (this.gc.serverPlayer)
 		{
-			Agent interactingAgent = this.interactingAgent;
 			this.gc.ending.enabled = true;
-			if (this.interactingAgent.possessing)
+			if (speechAgent.possessing)
 			{
 				if (this.gc.serverPlayer)
 				{
-					this.interactingAgent.statusEffects.DepossessStart(this.interactingAgent.inventory.FindItem("Depossessor"), false);
-					this.interactingAgent.objectMult.SpecialAbility("Depossess", null);
+					speechAgent.statusEffects.DepossessStart(speechAgent.inventory.FindItem("Depossessor"), false);
+					speechAgent.objectMult.SpecialAbility("Depossess", null);
 				}
 				else
 				{
-					this.interactingAgent.objectMult.SpecialAbility("DepossessStart", null);
+					speechAgent.objectMult.SpecialAbility("DepossessStart", null);
 				}
 			}
-			this.gc.ending.StartCinematics(interactingAgent);
+			this.gc.ending.StartCinematics(speechAgent);
 		}
 		else
 		{
-			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "MakeSpeech");
+			speechAgent.objectMult.ObjectAction(this.objectNetID, "MakeSpeech");
+			this.gc.ending.StartCinematicsClient(speechAgent);
 		}
 	}
 }

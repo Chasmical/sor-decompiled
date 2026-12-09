@@ -1354,6 +1354,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.rnd.setupRandomness = false;
 		this.gc.rnd.randomListTable = new Dictionary<string, RandomList>();
 		this.gc.rnd.randomListTableStatic = new Dictionary<string, RandomList>();
+		this.gc.rnd.dontAddToStatic = false;
 		if (this.gc.menuGUI.titleScreen)
 		{
 			this.gc.cameraScript.ChangeLayersBack();

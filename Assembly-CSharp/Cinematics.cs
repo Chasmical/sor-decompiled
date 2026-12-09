@@ -206,12 +206,30 @@ public class Cinematics : MonoBehaviour
 					{
 						this.questSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("QuestsJ").elementIdentifierName, false);
 					}
-					if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
+					if (this.gc.ps4Version)
+					{
+						this.characterSheetText = this.gc.nameDB.GetName("PS4_TouchpadB_Button", "Interface");
+					}
+					else if (controllerMap.GetFirstButtonMapWithAction("StatsJ") != null)
 					{
 						this.characterSheetText = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("StatsJ").elementIdentifierName, false);
 					}
-					this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
-					this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
+					if (this.gc.switchVersion)
+					{
+						this.attackText = this.gc.nameDB.GetName("NS_ZR", "Interface");
+					}
+					else
+					{
+						this.attackText = this.gc.menuGUI.FixText("Joy1 Axis 10+");
+					}
+					if (this.gc.switchVersion)
+					{
+						this.specialAbilityText = this.gc.nameDB.GetName("NS_ZL", "Interface");
+					}
+					else
+					{
+						this.specialAbilityText = this.gc.menuGUI.FixText("Joy1 Axis 9+");
+					}
 					if (controllerMap.GetFirstButtonMapWithAction("SelectNextJ") != null)
 					{
 						this.cycleWeapon1Text = this.gc.controlMapper.GetIdentifierName(controllerMap.GetFirstButtonMapWithAction("SelectNextJ").elementIdentifierName, false);

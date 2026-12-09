@@ -67,6 +67,8 @@ public class StatusEffectDisplay : MonoBehaviour
 
 	public void RealStartB()
 	{
+		this.agent = base.transform.GetComponentInParent<NonClickableGUI>().agent;
+		this.statusEffects = this.agent.GetComponent<StatusEffects>();
 		this.agent = this.statusEffects.agent;
 	}
 
@@ -275,12 +277,15 @@ public class StatusEffectDisplay : MonoBehaviour
 		}
 		for (int i = 0; i < this.textPieces.Count; i++)
 		{
-			if (this.textPieces[i].statusEffect == myStatusEffect && myStatusEffect != null)
+			if (myStatusEffect != null)
 			{
-				this.textPieces[i].isDone = true;
-				break;
+				if ((this.textPieces[i].statusEffect == myStatusEffect || (!this.gc.loadComplete && this.textPieces[i].statusEffect.statusEffectName == myStatusEffect.statusEffectName)) && !this.textPieces[i].isDone)
+				{
+					this.textPieces[i].isDone = true;
+					break;
+				}
 			}
-			if (this.textPieces[i].trait == myTrait && myTrait != null)
+			else if (myTrait != null && (this.textPieces[i].trait == myTrait || (!this.gc.loadComplete && this.textPieces[i].trait.traitName == myTrait.traitName)) && !this.textPieces[i].isDone)
 			{
 				this.textPieces[i].isDone = true;
 				break;

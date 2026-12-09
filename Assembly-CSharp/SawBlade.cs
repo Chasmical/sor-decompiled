@@ -741,7 +741,7 @@ public class SawBlade : ObjectReal
 					}
 				}
 			}
-			this.sawBladeTrack.position = this.sawBladeTrackOriginalPos;
+			this.sawBladeTrack.position = new Vector3(this.sawBladeTrackOriginalPos.x, this.sawBladeTrackOriginalPos.y, -2f + this.sawBladeTrackOriginalPos.y * 100f / 100000f);
 		}
 		if (this.gc.serverPlayer && !base.destroyed && !this.destroying)
 		{

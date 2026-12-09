@@ -1077,9 +1077,18 @@ public class InvDatabase : MonoBehaviour
 				for (int i = 0; i < this.gc.agentList.Count; i++)
 				{
 					Agent agent = this.gc.agentList[i];
-					if (agent.agentName == "Cannibal" && agent.ownerID != 0 && agent.startingChunk == this.objectReal.startingChunk)
+					if (agent.ownerID != 0 && agent.startingChunk == this.objectReal.startingChunk)
 					{
-						text = "RefrigeratorCannibal" + itemNum;
+						if (agent.agentName == "Cannibal")
+						{
+							text = "RefrigeratorCannibal" + itemNum;
+							break;
+						}
+						if (agent.agentName == "Vampire")
+						{
+							text = "RefrigeratorVampire" + itemNum;
+							break;
+						}
 					}
 				}
 			}

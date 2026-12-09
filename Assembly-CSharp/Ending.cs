@@ -90,8 +90,43 @@ public class Ending : MonoBehaviour
 		}
 	}
 
+	public void StartCinematicsClient(Agent myWinnerAgent)
+	{
+		Debug.Log(string.Concat(new object[] { "StartCinematicsClient ", myWinnerAgent, " - ", myWinnerAgent.agentName }));
+		this.gc.playerAgent.stopTime = true;
+		for (int i = 0; i < this.gc.objectRealList.Count; i++)
+		{
+			if (this.gc.objectRealList[i].interactingAgent != null)
+			{
+				Agent interactingAgent = this.gc.objectRealList[i].interactingAgent;
+				if (interactingAgent.localPlayer)
+				{
+					this.gc.objectRealList[i].StopInteraction();
+					interactingAgent.mainGUI.invInterface.justPressedInteract = false;
+				}
+			}
+		}
+		this.gc.cinematics.cinematicPlayer = this.gc.playerAgent;
+		this.gc.cinematics.canSkip = false;
+		this.gc.cinematics.StartCinematic();
+		this.gc.cinematics.currentCinematic = "Ending";
+		this.gc.cinematics.HideInterface();
+		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+		{
+			if (this.gc.playerAgentList[j].localPlayer)
+			{
+				this.gc.playerAgentList[j].inventory.buffDisplay.RemoveSpecialAbility();
+				this.gc.playerAgentList[j].inventory.buffDisplay.RemoveArmor("Armor");
+				this.gc.playerAgentList[j].inventory.buffDisplay.RemoveArmor("ArmorHead");
+			}
+		}
+		this.gc.cinematics.cameraFocus = myWinnerAgent.transform;
+		Debug.Log(string.Concat(new object[] { "StartCinematicsClient2 ", myWinnerAgent, " - ", myWinnerAgent.agentName }));
+	}
+
 	public void StartCinematics(Agent myWinnerAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "StartCinematics ", myWinnerAgent, " - ", myWinnerAgent.agentName }));
 		this.gc.playerAgent.stopTime = true;
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
@@ -116,6 +151,7 @@ public class Ending : MonoBehaviour
 
 	public IEnumerator EndingCinematicStart(Agent myWinnerAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "EndingCinematicStart ", myWinnerAgent, " - ", myWinnerAgent.agentName }));
 		if (!this.gc.loadComplete)
 		{
 			while (!this.gc.loadComplete)
@@ -157,13 +193,16 @@ public class Ending : MonoBehaviour
 				break;
 			}
 		}
-		if (this.gc.multiplayerMode && this.gc.serverPlayer)
+		if (this.gc.serverPlayer)
 		{
-			for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+			if (this.gc.multiplayerMode)
 			{
-				if (this.gc.playerAgentList[k] != this.winnerAgent)
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 				{
-					this.gc.playerAgentList[k].objectMultAgent.netAgent = this.winnerAgent;
+					if (this.gc.playerAgentList[k] != this.winnerAgent)
+					{
+						this.gc.playerAgentList[k].objectMultAgent.netAgent = this.winnerAgent;
+					}
 				}
 			}
 			for (int l = 0; l < this.gc.objectRealList.Count; l++)
@@ -257,11 +296,13 @@ public class Ending : MonoBehaviour
 				this.gc.playerAgentList[num2].inventory.buffDisplay.RemoveArmor("ArmorHead");
 			}
 		}
+		Debug.Log(string.Concat(new object[] { "EndingCinematicStart 2 ", myWinnerAgent, " - ", myWinnerAgent.agentName }));
 		yield break;
 	}
 
 	public IEnumerator EndingCinematic(Agent myWinnerAgent)
 	{
+		Debug.Log(string.Concat(new object[] { "EndingCinematic ", myWinnerAgent, " - ", myWinnerAgent.agentName }));
 		this.gc.cinematics.cameraFocus = myWinnerAgent.transform;
 		if (!this.gc.loadComplete)
 		{
@@ -402,6 +443,17 @@ public class Ending : MonoBehaviour
 		float dialogTime = 4.5f;
 		float dialogTime2 = 5.5f;
 		yield return new WaitForSeconds(2f);
+		Debug.Log(string.Concat(new object[]
+		{
+			"EndingCinematic 2 ",
+			myWinnerAgent,
+			" - ",
+			myWinnerAgent.agentName,
+			" - ",
+			this.crowdAgents.Count,
+			" - ",
+			timeWaiting
+		}));
 		if (this.crowdAgents.Count > 0 && timeWaiting < timeLimitWaiting)
 		{
 			bool changedName = false;

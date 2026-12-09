@@ -9238,7 +9238,14 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.instructionText)
 		{
-			this.instructionText.text = this.gc.nameDB.GetName(type + "_Instr", "Interface");
+			if (type == "MinimapButton" && this.gc.consoleVersion)
+			{
+				this.instructionText.text = this.gc.nameDB.GetName("MinimapButtonConsole_Instr", "Interface");
+			}
+			else
+			{
+				this.instructionText.text = this.gc.nameDB.GetName(type + "_Instr", "Interface");
+			}
 			if (this.instructionText.text.Contains("E_"))
 			{
 				this.instructionText.text = string.Empty;
@@ -9255,7 +9262,14 @@ public class MenuGUI : MonoBehaviour
 			{
 				if (this.gc.playerAgent.controllerType != "Keyboard")
 				{
-					this.instructionText.text = this.gc.nameDB.GetName(this.curSelected.name + "_Instr", "Interface");
+					if (this.curSelected.name == "MinimapButton" && this.gc.consoleVersion)
+					{
+						this.instructionText.text = this.gc.nameDB.GetName("MinimapButtonConsole_Instr", "Interface");
+					}
+					else
+					{
+						this.instructionText.text = this.gc.nameDB.GetName(this.curSelected.name + "_Instr", "Interface");
+					}
 				}
 				if (this.instructionText.text.Contains("E_"))
 				{
@@ -14122,7 +14136,17 @@ public class MenuGUI : MonoBehaviour
 			this.PressedChangeLanguage("koreana");
 			break;
 		case "Randomize":
-			this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+			if (this.gc.playerAgent.controllerType == "Gamepad")
+			{
+				if (!this.gc.playerControl.rewiredPlayer[0].GetButtonDown("MenuJJ"))
+				{
+					this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+				}
+			}
+			else
+			{
+				this.gc.mainGUI.characterCreationScript.RandomizeAppearance();
+			}
 			break;
 		case "CharacterName":
 			this.virtualKeyboardType = "CharacterName";

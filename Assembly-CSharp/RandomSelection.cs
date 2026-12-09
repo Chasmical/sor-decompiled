@@ -26,6 +26,8 @@ public class RandomSelection : MonoBehaviour
 
 	public bool loadedRandomness;
 
+	public bool dontAddToStatic;
+
 	private void Awake()
 	{
 		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
@@ -62,6 +64,7 @@ public class RandomSelection : MonoBehaviour
 			{
 				this.randomListTable = this.gc.sessionData.randomListTable;
 				this.randomListTableStatic = this.gc.sessionData.randomListTableStatic;
+				this.dontAddToStatic = true;
 			}
 			RandomItems randomItems = new RandomItems();
 			RandomObjectItems randomObjectItems = new RandomObjectItems();
@@ -164,8 +167,11 @@ public class RandomSelection : MonoBehaviour
 		{
 			rList.elementList.Insert(global::UnityEngine.Random.Range(0, rList.elementList.Count + 1), randomElement);
 		}
-		RandomList randomList = this.gc.rnd.randomListTableStatic[rList.rName];
-		randomList.elementList.Add(randomElement);
+		if (!this.dontAddToStatic)
+		{
+			RandomList randomList = this.gc.rnd.randomListTableStatic[rList.rName];
+			randomList.elementList.Add(randomElement);
+		}
 		return randomElement;
 	}
 

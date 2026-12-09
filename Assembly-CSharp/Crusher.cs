@@ -73,6 +73,8 @@ public class Crusher : ObjectReal
 
 	public GameObject coilCollider10;
 
+	private Coroutine continuousCrushCoroutine;
+
 	public Vector3 originalPosition
 	{
 		get
@@ -144,7 +146,7 @@ public class Crusher : ObjectReal
 		this.objectCollider.enabled = false;
 		this.movingObjectItemCollider.enabled = false;
 		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
-		this.coilColliders.gameObject.SetActive(false);
+		this.coilColliders.SetActive(false);
 		this.go.isStatic = true;
 		this.state = 0;
 		this.state0Time = 3.5f;
@@ -174,6 +176,7 @@ public class Crusher : ObjectReal
 		base.StopAllCoroutines();
 		this.dangerHelper.RevertAllVars();
 		this.pathingHelper.RevertAllVars();
+		this.continuousCrushCoroutine = null;
 	}
 
 	protected override void Awake()
@@ -267,7 +270,7 @@ public class Crusher : ObjectReal
 		this.objectCollider.enabled = false;
 		this.movingObjectItemCollider.enabled = false;
 		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
-		this.coilColliders.gameObject.SetActive(false);
+		this.coilColliders.SetActive(false);
 		this.objectSpriteNotActive = true;
 		this.objectMeshRenderer.enabled = false;
 		this.objectHitbox.enabled = false;
@@ -284,7 +287,7 @@ public class Crusher : ObjectReal
 			{
 				this.continuousState = 1;
 			}
-			base.StartCoroutine(this.ContinuousCrush());
+			this.continuousCrushCoroutine = base.StartCoroutine(this.ContinuousCrush());
 		}
 		if (this.gc.serverPlayer && this.continuous)
 		{
@@ -712,11 +715,11 @@ public class Crusher : ObjectReal
 
 	public void Crush(Agent myAgent)
 	{
-		if (!this.crushing && !base.destroyed)
+		if (!this.crushing && !base.destroyed && !this.destroying)
 		{
 			this.objectCollider.enabled = true;
 			this.movingObjectItemCollider.enabled = true;
-			this.coilColliders.gameObject.SetActive(true);
+			this.coilColliders.SetActive(true);
 			this.objectSpriteNotActive = false;
 			this.objectMeshRenderer.enabled = true;
 			try
@@ -764,7 +767,7 @@ public class Crusher : ObjectReal
 		this.objectCollider.enabled = false;
 		this.movingObjectItemCollider.enabled = false;
 		this.crusherCoil.GetComponent<BoxCollider2D>().enabled = false;
-		this.coilColliders.gameObject.SetActive(false);
+		this.coilColliders.SetActive(false);
 		base.hackable = true;
 		this.movingObject = false;
 		this.go.isStatic = true;
@@ -826,6 +829,16 @@ public class Crusher : ObjectReal
 		this.StopCrushing();
 		base.DestroyMe();
 		this.SimulateRb(false, true);
+		if (this.continuousCrushCoroutine != null)
+		{
+			base.StopCoroutine(this.continuousCrushCoroutine);
+			this.continuousCrushCoroutine = null;
+		}
+	}
+
+	public override void DestroyMe3()
+	{
+		this.StopCrushing();
 	}
 
 	public bool MustStop(Agent myAgent)
@@ -1167,7 +1180,7 @@ public class Crusher : ObjectReal
 								{
 									if (vector.x <= this.finalPosition.x)
 									{
-										this.tr.position = this.finalPosition;
+										this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
 										vector = this.tr.position;
 										this.state = 2;
 										this.damageOnTouch = false;
@@ -1178,7 +1191,7 @@ public class Crusher : ObjectReal
 							}
 							else if (vector.x >= this.finalPosition.x)
 							{
-								this.tr.position = this.finalPosition;
+								this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
 								vector = this.tr.position;
 								this.state = 2;
 								this.damageOnTouch = false;
@@ -1188,7 +1201,7 @@ public class Crusher : ObjectReal
 						}
 						else if (vector.y <= this.finalPosition.y)
 						{
-							this.tr.position = this.finalPosition;
+							this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
 							vector = this.tr.position;
 							this.state = 2;
 							this.damageOnTouch = false;
@@ -1198,7 +1211,7 @@ public class Crusher : ObjectReal
 					}
 					else if (vector.y >= this.finalPosition.y)
 					{
-						this.tr.position = this.finalPosition;
+						this.tr.position = new Vector3(this.finalPosition.x, this.finalPosition.y, -2f + this.finalPosition.y * 100f / 100000f);
 						vector = this.tr.position;
 						this.state = 2;
 						this.damageOnTouch = false;

@@ -9,6 +9,10 @@ public class LightObject : ObjectReal
 
 	public int lightSize;
 
+	public int lightSizeMedX;
+
+	public int lightSizeMedY;
+
 	public void SetVars()
 	{
 		this.notRealObject = true;
@@ -38,6 +42,8 @@ public class LightObject : ObjectReal
 		this.SetVars();
 		this.lightColor = string.Empty;
 		this.lightSize = 0;
+		this.lightSizeMedX = 0;
+		this.lightSizeMedY = 0;
 	}
 
 	protected override void Start()

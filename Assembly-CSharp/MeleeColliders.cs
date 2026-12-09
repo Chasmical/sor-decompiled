@@ -151,7 +151,7 @@ public class MeleeColliders : MonoBehaviour
 						if (animClass == "Swing")
 						{
 							this.tr.position = this.arm1Tr.position;
-							if (this.myScale >= 1.05f && this.myScale < 1.15f)
+							if (this.myScale < 1.15f)
 							{
 								this.swingCollider1.SetActive(true);
 								this.swingCollider2.SetActive(false);
@@ -196,7 +196,7 @@ public class MeleeColliders : MonoBehaviour
 					else
 					{
 						this.tr.position = this.meleeHitboxTr.position;
-						if (this.myScale >= 1.05f && this.myScale < 1.15f)
+						if (this.myScale < 1.15f)
 						{
 							this.stabCollider1.SetActive(true);
 							this.stabCollider2.SetActive(false);
@@ -245,7 +245,7 @@ public class MeleeColliders : MonoBehaviour
 					{
 						this.fistTr.localEulerAngles = new Vector3(0f, 0f, 315f);
 					}
-					if (this.myScale >= 1.1f && this.myScale < 1.3f)
+					if (this.myScale < 1.3f)
 					{
 						this.fistCollider1.SetActive(true);
 						this.fistCollider2.SetActive(false);
@@ -384,7 +384,7 @@ public class MeleeColliders : MonoBehaviour
 				{
 					this.fistTr.localEulerAngles = Vector3.zero;
 				}
-				if (this.myScale >= 1.1f && this.myScale < 1.3f)
+				if (this.myScale < 1.3f)
 				{
 					this.fistCollider1.SetActive(true);
 					this.fistCollider2.SetActive(false);

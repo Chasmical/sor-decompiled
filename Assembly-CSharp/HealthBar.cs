@@ -227,14 +227,47 @@ public class HealthBar : MonoBehaviour
 		if (this.agent.usesNewHead)
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = AgentHitbox.skinClear;
+			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
+			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
 		}
 		else if (this.agent.agentName == "ShapeShifter")
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.red;
+			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
+			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+		}
+		else if (this.agent.agentName == "Zombie")
+		{
+			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.yellow;
+			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesZombieS"];
+			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
+		}
+		else if (this.agent.agentName == "Cannibal")
+		{
+			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.white;
+			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesCannibalS"];
+			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["HeadCannibal"];
+		}
+		else if (this.agent.agentName == "Custom")
+		{
+			this.face.transform.Find("Eyes").GetComponent<Image>().color = this.agent.agentHitboxScript.eyesColor;
+			if (this.agent.customCharacterData != null)
+			{
+				try
+				{
+					this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[this.agent.customCharacterData.eyesType + "S"];
+				}
+				catch
+				{
+				}
+			}
+			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
 		}
 		else
 		{
 			this.face.transform.Find("Eyes").GetComponent<Image>().color = Color.white;
+			this.face.transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic["EyesS"];
+			this.face.transform.Find("Head").GetComponent<Image>().sprite = this.gr.headDic["Head"];
 		}
 	}
 

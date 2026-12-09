@@ -78,6 +78,8 @@ public class Melee : PlayfieldObject
 
 	public Movement meleeContainerMovement;
 
+	public MeleeContainer meleeContainer;
+
 	public MeleeColliders meleeColliders;
 
 	public float visibleTime;
@@ -207,6 +209,7 @@ public class Melee : PlayfieldObject
 		this.meleeContainerTr = base.transform.parent.transform.parent.transform;
 		this.meleeContainer2Tr = base.transform.parent.transform;
 		this.meleeContainerMovement = base.transform.parent.transform.parent.GetComponent<Movement>();
+		this.meleeContainer = this.meleeContainerTr.GetComponent<MeleeContainer>();
 		this.meleeHelperTr = base.transform.parent.transform.parent.transform.GetChild(0).transform;
 		this.meleeColliders = this.meleeContainer2Tr.GetChild(1).GetComponent<MeleeColliders>();
 		this.meleeColliders.go = this.meleeColliders.gameObject;

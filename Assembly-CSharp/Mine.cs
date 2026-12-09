@@ -125,6 +125,15 @@ public class Mine : ObjectReal
 		}
 	}
 
+	public override void ObjectCollideStay(PlayfieldObject collidingObject, bool isTrigger)
+	{
+		base.ObjectCollideStay(collidingObject, isTrigger);
+		if (collidingObject.isAgent && collidingObject.playfieldObjectAgent.justLandedFrame)
+		{
+			this.ObjectCollide(collidingObject, isTrigger);
+		}
+	}
+
 	public override void ObjectCollide(PlayfieldObject collidingObject, bool isTrigger)
 	{
 		base.ObjectCollide(collidingObject, isTrigger);

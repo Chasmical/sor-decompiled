@@ -32,7 +32,7 @@ public class Refrigerator : ObjectReal
 		this.shiftTowardWalls = true;
 		this.faceAwayFromWalls = true;
 		this.fourDirection = true;
-		this.chestMoneyTier = 1;
+		this.chestMoneyTier = 2;
 		this.chestReal = true;
 		base.noLight = true;
 		this.shiftAmountN = 0.36f;

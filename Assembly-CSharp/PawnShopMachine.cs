@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class PawnShopMachine : ObjectReal
 {
+	public float moneyEarnedClient;
+
 	public int moneyLimit;
 
 	public int hacked
@@ -51,6 +53,7 @@ public class PawnShopMachine : ObjectReal
 		base.RevertAllVars();
 		this.hacked = 0;
 		this.moneyEarned = 0f;
+		this.moneyEarnedClient = 0f;
 		base.GetComponent<Animator>().enabled = false;
 		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
 		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
@@ -87,6 +90,7 @@ public class PawnShopMachine : ObjectReal
 			}
 			else
 			{
+				this.moneyEarnedClient = this.moneyEarned;
 				base.ShowUseOn("SellItem");
 			}
 		}
@@ -154,9 +158,9 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (!(myAction == "IncreasePawnShopMachinePrices"))
 			{
-				if (myAction == "IncreaseItemsBought")
+				if (myAction == "SetMoneyEarned")
 				{
-					this.moneyEarned += extraFloat;
+					this.moneyEarned = extraFloat;
 				}
 			}
 			else
@@ -198,7 +202,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (combineType == "Combine")
 			{
-				if (this.moneyEarned >= (float)this.moneyLimit)
+				if ((this.gc.serverPlayer && this.moneyEarned >= (float)this.moneyLimit) || (!this.gc.serverPlayer && this.moneyEarnedClient >= (float)this.moneyLimit))
 				{
 					this.interactingAgent.SayDialogue("PawnShopMachineOut");
 					this.gc.audioHandler.Play(this, "CantDo");
@@ -233,9 +237,10 @@ public class PawnShopMachine : ObjectReal
 						this.interactingAgent.SayDialogue("PawnShopMachineItem");
 						base.PlayAnim("MachineOperate", this.interactingAgent);
 						this.moneyEarned += (float)num;
+						this.moneyEarnedClient += (float)num;
 						if (!this.gc.serverPlayer)
 						{
-							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseMoneyEarned", (float)num);
+							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SetMoneyEarned", this.moneyEarnedClient);
 						}
 					}
 				}

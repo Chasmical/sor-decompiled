@@ -53,7 +53,7 @@ public class BulletHitbox : MonoBehaviour
 			}
 			else if (other.CompareTag("AgentSprite") && other != this.myBullet.cameFromCollider)
 			{
-				if (!this.gc.serverPlayer)
+				if (!this.gc.serverPlayer && this.gc.consoleVersion)
 				{
 					Debug.Log(string.Concat(new object[]
 					{
@@ -314,7 +314,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 					if (this.gc.serverPlayer || agent.localPlayer)
 					{
-						agent.statusEffects.AddStatusEffectSpecial("Electrocuted", this.myBullet.agent, this.myBullet.agent);
+						agent.statusEffects.AddStatusEffectSpecial("Electrocuted", this.myBullet.agent, this.myBullet.agent, true);
 					}
 					if (this.gc.serverPlayer)
 					{
@@ -465,7 +465,7 @@ public class BulletHitbox : MonoBehaviour
 				{
 					if (this.gc.serverPlayer || agent.localPlayer)
 					{
-						agent.statusEffects.AddStatusEffectSpecial(this.myBullet.statusEffect, this.myBullet.agent, this.myBullet.agent);
+						agent.statusEffects.AddStatusEffectSpecial(this.myBullet.statusEffect, this.myBullet.agent, this.myBullet.agent, true);
 						this.myBullet.agent.statusEffects.IdentifySyringe(this.myBullet.statusEffect);
 					}
 					if (this.gc.serverPlayer)
@@ -528,7 +528,7 @@ public class BulletHitbox : MonoBehaviour
 					{
 						agent.relationships.AddRelHate(this.myBullet.agent, 5);
 					}
-					agent.statusEffects.AddStatusEffectSpecial(agent.statusEffects.ChooseRandomBadStatusEffect(), this.myBullet.agent, this.myBullet.agent);
+					agent.statusEffects.AddStatusEffectSpecial(agent.statusEffects.ChooseRandomBadStatusEffect(), this.myBullet.agent, this.myBullet.agent, true);
 					Noise noise10 = this.gc.spawnerMain.SpawnNoise(agent.FindDamageNoisePos(base.transform.position), 0f, null, "BulletHitAgent", this.myBullet.agent, true);
 					noise10.transform.eulerAngles = this.myBullet.tr.eulerAngles;
 					noise10.transform.Translate(Vector3.up * -0.32f, Space.Self);
@@ -729,7 +729,7 @@ public class BulletHitbox : MonoBehaviour
 				this.myBullet.doingFakeHit = true;
 			}
 		}
-		if (!this.gc.serverPlayer && hitObject.CompareTag("AgentSprite"))
+		if (!this.gc.serverPlayer && hitObject.CompareTag("AgentSprite") && this.gc.consoleVersion)
 		{
 			Debug.Log(string.Concat(new object[]
 			{
@@ -1087,13 +1087,13 @@ public class BulletHitbox : MonoBehaviour
 				else if (hitObject.CompareTag("AgentSprite"))
 				{
 					Agent agent3 = hitObject.GetComponent<ObjectSprite>().agent;
-					if (!this.gc.serverPlayer)
+					if (!this.gc.serverPlayer && this.gc.consoleVersion)
 					{
 						Debug.Log("3: HasLOSBullet: " + hitObject.GetComponent<ObjectSprite>().agent);
 					}
 					if (this.HasLOSBullet(agent3))
 					{
-						if (!this.gc.serverPlayer)
+						if (!this.gc.serverPlayer && this.gc.consoleVersion)
 						{
 							Debug.Log(string.Concat(new object[]
 							{
@@ -1160,7 +1160,7 @@ public class BulletHitbox : MonoBehaviour
 										this.myBullet.mustExplode = true;
 									}
 								}
-								if (!this.gc.serverPlayer)
+								if (!this.gc.serverPlayer && this.gc.consoleVersion)
 								{
 									Debug.Log(string.Concat(new object[]
 									{
@@ -1340,7 +1340,7 @@ public class BulletHitbox : MonoBehaviour
 										}
 									}
 								}
-								if (!this.gc.serverPlayer)
+								if (!this.gc.serverPlayer && this.gc.consoleVersion)
 								{
 									Debug.Log(string.Concat(new object[]
 									{
@@ -1545,8 +1545,13 @@ public class BulletHitbox : MonoBehaviour
 				}
 			}
 			myFire.puttingOutFire = true;
+			bool flag = false;
+			if (!myFire.destroyingOnClient)
+			{
+				flag = true;
+			}
 			myFire.DestroyMe();
-			if (!this.gc.serverPlayer && bulletLocalPlayer)
+			if (!this.gc.serverPlayer && bulletLocalPlayer && flag)
 			{
 				this.myBullet.agent.objectMult.CallCmdBulletHitFire(myFire.objectNetID, this.myBullet.bulletNetID);
 			}

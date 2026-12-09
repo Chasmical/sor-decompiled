@@ -826,6 +826,16 @@ public class Fire : PlayfieldObject
 			}
 			if (this.timeLeft > 0f)
 			{
+				if (this.burningObjectAgent && this.hasObjectAgent)
+				{
+					try
+					{
+						this.objectAgent.tr.position = this.tr.position;
+					}
+					catch
+					{
+					}
+				}
 				this.timeLeft -= Time.deltaTime;
 				this.timeToOilSpread -= Time.deltaTime;
 				if (this.timeLeft <= 5f && !this.fireHasSpread && this.canSpread)

@@ -901,9 +901,21 @@ public class Door : ObjectReal
 		{
 			Agent interactingAgent = this.interactingAgent;
 			bool flag = false;
+			bool flag2 = false;
+			if (base.direction == "E" || base.direction == "W")
+			{
+				if (Mathf.Abs(this.doorHelper.tr.position.x - agent.tr.position.x) < 0.5f)
+				{
+					flag2 = true;
+				}
+			}
+			else if (Mathf.Abs(this.doorHelper.tr.position.y - agent.tr.position.y) < 0.5f)
+			{
+				flag2 = true;
+			}
 			if (this.locked && this.placedDetonatorInitial == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 			{
-				if (agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+				if ((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) || flag2) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					if (!this.open)
 					{
@@ -929,7 +941,7 @@ public class Door : ObjectReal
 			}
 			else if (this.doorType == "DoorNoEntry")
 			{
-				if ((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
+				if (((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) || flag2) && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
 				{
 					if (!this.open)
 					{
@@ -998,11 +1010,8 @@ public class Door : ObjectReal
 			{
 				this.buttons.Add("AttemptDisarmDoorDetonator");
 				this.buttonsExtra.Add(" (" + this.FindDisarmPercentage(false) + "%)");
-				if ((this.interactingAgent.oma.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
-				{
-					this.buttons.Add("HackExplode");
-					this.buttonsExtra.Add(string.Empty);
-				}
+				this.buttons.Add("HackExplode");
+				this.buttonsExtra.Add(string.Empty);
 			}
 		}
 		else if (this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
@@ -1739,16 +1748,9 @@ public class Door : ObjectReal
 				this.bulletsCanPass = false;
 				this.meleeCanPass = false;
 				this.doorCooldown = 0.25f;
-				if (myAgent != null)
+				if (myAgent != null && myAgent.isPlayer > 0 && this.gc.serverPlayer && !this.outsideDoor)
 				{
-					if (myAgent.isPlayer > 0 && this.gc.serverPlayer)
-					{
-						this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.2f, null, null, myAgent);
-					}
-					if (!remote && !this.boughtKeyInChunk)
-					{
-						this.gc.OwnCheck(myAgent, this.go, "Door", 0);
-					}
+					this.gc.spawnerMain.SpawnNoise(this.tr.position, 0.2f, null, null, myAgent);
 				}
 				if (this.locked)
 				{

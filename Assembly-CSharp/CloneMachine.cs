@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class CloneMachine : ObjectReal
 {
+	public int itemsClonedClient;
+
 	public int itemLimit;
 
 	public int itemsCloned
@@ -61,6 +63,7 @@ public class CloneMachine : ObjectReal
 	{
 		base.RevertAllVars();
 		this.itemsCloned = 0;
+		this.itemsClonedClient = 0;
 		this.peopleCloned = 0;
 		this.hacked = false;
 		base.GetComponent<Animator>().enabled = false;
@@ -160,6 +163,7 @@ public class CloneMachine : ObjectReal
 				}
 				else
 				{
+					this.itemsClonedClient = this.itemsCloned;
 					base.ShowUseOn("CloneItem");
 				}
 				return;
@@ -340,7 +344,7 @@ public class CloneMachine : ObjectReal
 		{
 			if (combineType == "Combine")
 			{
-				if (this.itemsCloned >= this.itemLimit)
+				if ((this.gc.serverPlayer && this.itemsCloned >= this.itemLimit) || (!this.gc.serverPlayer && this.itemsClonedClient >= this.itemLimit))
 				{
 					this.interactingAgent.SayDialogue("CloneMachineOut");
 					this.gc.audioHandler.Play(this, "CantDo");
@@ -368,6 +372,7 @@ public class CloneMachine : ObjectReal
 					this.interactingAgent.SayDialogue("CloneMachineItem");
 					base.PlayAnim("MachineOperate", this.interactingAgent);
 					this.itemsCloned++;
+					this.itemsClonedClient++;
 					if (!this.gc.serverPlayer)
 					{
 						this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseItemsCloned");

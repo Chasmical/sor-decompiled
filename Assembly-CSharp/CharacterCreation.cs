@@ -2528,12 +2528,18 @@ public class CharacterCreation : MonoBehaviour
 		else
 		{
 			this.instructionText1.text = string.Empty;
+			Vector2 sizeDelta = this.instructionText1.rectTransform.sizeDelta;
+			Vector2 sizeDelta2 = this.instructionText2.rectTransform.sizeDelta;
+			Vector2 sizeDelta3 = this.instructionText3.rectTransform.sizeDelta;
 			Vector3 localPosition = this.instructionText1.rectTransform.localPosition;
 			Vector3 localPosition2 = this.instructionText2.rectTransform.localPosition;
 			Vector3 localPosition3 = this.instructionText3.rectTransform.localPosition;
-			this.instructionText1.rectTransform.localPosition = new Vector3(366f, localPosition.y, localPosition.z);
-			this.instructionText2.rectTransform.localPosition = new Vector3(366f, localPosition2.y, localPosition2.z);
-			this.instructionText3.rectTransform.localPosition = new Vector3(366f, localPosition3.y, localPosition3.z);
+			this.instructionText1.rectTransform.sizeDelta = new Vector3(390f, sizeDelta.y);
+			this.instructionText2.rectTransform.sizeDelta = new Vector3(390f, sizeDelta2.y);
+			this.instructionText3.rectTransform.sizeDelta = new Vector3(390f, sizeDelta3.y);
+			this.instructionText1.rectTransform.localPosition = new Vector3(310f, localPosition.y, localPosition.z);
+			this.instructionText2.rectTransform.localPosition = new Vector3(310f, localPosition2.y, localPosition2.z);
+			this.instructionText3.rectTransform.localPosition = new Vector3(310f, localPosition3.y, localPosition3.z);
 			this.instructionTextImage1.gameObject.SetActive(false);
 			this.instructionTextImage2.gameObject.SetActive(false);
 			if (this.selectedSpace == "Traits" || this.selectedSpace == "Items" || this.selectedSpace == "Abilities")

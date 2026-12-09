@@ -617,6 +617,7 @@ public class SecurityCam : ObjectReal
 		{
 			this.turrets[i].opponent = null;
 			this.turrets[i].camerasViewing.Remove(this.UID);
+			this.turrets[i].camerasViewingReal.Remove(this);
 		}
 	}
 
@@ -1044,6 +1045,7 @@ public class SecurityCam : ObjectReal
 		{
 			this.turrets[i].opponent = null;
 			this.turrets[i].camerasViewing.Remove(this.UID);
+			this.turrets[i].camerasViewingReal.Remove(this);
 		}
 		this.RemoveParticles(true, false);
 		if (flag)
@@ -1155,11 +1157,13 @@ public class SecurityCam : ObjectReal
 							if (!this.turrets[j].camerasViewing.Contains(this.UID))
 							{
 								this.turrets[j].camerasViewing.Add(this.UID);
+								this.turrets[j].camerasViewingReal.Add(this);
 							}
 						}
-						else
+						else if (this.turrets[j].camerasViewing.Count > 0)
 						{
 							this.turrets[j].camerasViewing.Remove(this.UID);
+							this.turrets[j].camerasViewingReal.Remove(this);
 						}
 					}
 					if (this.agentsInView.Count > 0 && this.countdownToNoise <= 0f)

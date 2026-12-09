@@ -1163,4 +1163,272 @@ public class SaveLoad : MonoBehaviour
 		}
 		return text;
 	}
+
+	public string GetPS4SaveName(string nameType, string myLanguage)
+	{
+		switch (myLanguage)
+		{
+		case "english":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "Game Unlocks";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Game Settings";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Tech Settings";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Saved Game";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Host Saved Game";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "Client Saved Game";
+				}
+			}
+			goto IL_05F2;
+		case "spanish":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "Juego desbloqueado";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Configuraciones de juego";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Configuraciones tecnológicas";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Juego guardado";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Juego guardado por el anfitrión";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "Juego guardado por el cliente";
+				}
+			}
+			goto IL_05F2;
+		case "brazilian":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "Jogo Desbloqueia";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Configurações do jogo";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Configurações tecnológicas";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Jogo salvo";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Jogo salvo pelo gospedeira";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "Jogo salvo pelo cliente";
+				}
+			}
+			goto IL_05F2;
+		case "french":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "Déverrouillage du jeu";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Paramètres de jeu";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Paramètres techniques";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Jeu sauvegardé";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Hôte Sauvegardé Jeu";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "Jeu enregistré par le client";
+				}
+			}
+			goto IL_05F2;
+		case "german":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "Spiel schaltet sich frei";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Spieleinstellungen";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Tech-Einstellungen";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Spiel gespeichert";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Host Gespeichertes Spiel";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "Client gespeichertes Spiel";
+				}
+			}
+			goto IL_05F2;
+		case "russian":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "Игра разблокирует";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "Настройки игры";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "Технические настройкиs";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "Сохраненная игра";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "Хост Сохраненная игра";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "Клиент Сохраненная Игра";
+				}
+			}
+			goto IL_05F2;
+		case "schinese":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "游戏解锁";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "游戏设置";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "技术设置";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "保存了游戏";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "主持人保存的游戏";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "客户保存游戏";
+				}
+			}
+			goto IL_05F2;
+		case "koreana":
+			if (nameType != null)
+			{
+				if (nameType == "GameUnlocks")
+				{
+					return "게임 잠금 해제";
+				}
+				if (nameType == "GameSettings")
+				{
+					return "게임 설정";
+				}
+				if (nameType == "TechSettings")
+				{
+					return "기술 설정";
+				}
+				if (nameType == "SavedGame")
+				{
+					return "저장된 게임";
+				}
+				if (nameType == "SavedGameHost")
+				{
+					return "저장된 게임 호스트";
+				}
+				if (nameType == "SavedGameClient")
+				{
+					return "클라이언트 저장된 게임";
+				}
+			}
+			goto IL_05F2;
+		}
+		if (nameType != null)
+		{
+			if (nameType == "GameUnlocks")
+			{
+				return "Game Unlocks";
+			}
+			if (nameType == "GameSettings")
+			{
+				return "Game Settings";
+			}
+			if (nameType == "TechSettings")
+			{
+				return "Tech Settings";
+			}
+			if (nameType == "SavedGame")
+			{
+				return "Saved Game";
+			}
+			if (nameType == "SavedGameHost")
+			{
+				return "Host Saved Game";
+			}
+			if (nameType == "SavedGameClient")
+			{
+				return "Client Saved Game";
+			}
+		}
+		IL_05F2:
+		return string.Empty;
+	}
 }

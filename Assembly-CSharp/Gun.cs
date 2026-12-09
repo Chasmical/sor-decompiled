@@ -556,6 +556,7 @@ public class Gun : MonoBehaviour
 
 	public void SetWeaponCooldown(float cooldownTime, InvItem myWeapon)
 	{
+		float num = cooldownTime;
 		if (!myWeapon.rapidFire)
 		{
 			if (this.agent.accuracyStatMod <= 0)
@@ -575,7 +576,14 @@ public class Gun : MonoBehaviour
 				cooldownTime -= 0.1f;
 			}
 		}
-		cooldownTime = Mathf.Clamp(cooldownTime, 0.05f, 100f);
+		if (num == 0.05f)
+		{
+			cooldownTime = Mathf.Clamp(cooldownTime, 0.05f, 100f);
+		}
+		else
+		{
+			cooldownTime = Mathf.Clamp(cooldownTime, 0.09f, 100f);
+		}
 		this.agent.weaponCooldown = cooldownTime;
 	}
 

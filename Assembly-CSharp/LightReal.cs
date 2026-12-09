@@ -41,6 +41,10 @@ public class LightReal : MonoBehaviour
 
 	public int lightSize;
 
+	public int lightSizeMedX;
+
+	public int lightSizeMedY;
+
 	public Color originalColor;
 
 	public Vector2 curPosition;
@@ -83,36 +87,43 @@ public class LightReal : MonoBehaviour
 		}
 		if (this.gc.lightingType == "Med")
 		{
-			if (this.gc.tileInfo.IsIndoors(this.tr.position))
+			if (this.lightSizeMedX == 0 && this.lightSizeMedY == 0)
 			{
-				string text = string.Empty;
-				if (this.startingChunkReal != null)
+				if (this.gc.tileInfo.IsIndoors(this.tr.position))
 				{
-					text = this.startingChunkReal.description;
-				}
-				if (text == "Greenhouse")
-				{
-					if (this.lightSize == 2)
+					string text = string.Empty;
+					if (this.startingChunkReal != null)
 					{
-						this.tr.localScale = new Vector3(9f, 9f, 1f);
+						text = this.startingChunkReal.description;
+					}
+					if (text == "Greenhouse")
+					{
+						if (this.lightSize == 2)
+						{
+							this.tr.localScale = new Vector3(9f, 9f, 1f);
+						}
+						else if (this.lightSize == 1)
+						{
+							this.tr.localScale = new Vector3(6f, 6f, 1f);
+						}
+					}
+					else if (this.lightSize == 2)
+					{
+						this.tr.localScale = new Vector3(7f, 7f, 1f);
 					}
 					else if (this.lightSize == 1)
 					{
-						this.tr.localScale = new Vector3(6f, 6f, 1f);
+						this.tr.localScale = new Vector3(4f, 4f, 1f);
 					}
 				}
-				else if (this.lightSize == 2)
+				else if (this.lightSize != -1)
 				{
-					this.tr.localScale = new Vector3(7f, 7f, 1f);
-				}
-				else if (this.lightSize == 1)
-				{
-					this.tr.localScale = new Vector3(4f, 4f, 1f);
+					this.tr.localScale = new Vector3((float)(this.lightSize * 6), (float)(this.lightSize * 6), 1f);
 				}
 			}
-			else if (this.lightSize != -1)
+			else
 			{
-				this.tr.localScale = new Vector3((float)(this.lightSize * 6), (float)(this.lightSize * 6), 1f);
+				this.tr.localScale = new Vector3((float)this.lightSizeMedX, (float)this.lightSizeMedY, 1f);
 			}
 		}
 		else if (this.lightSize != -1)

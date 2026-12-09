@@ -1564,16 +1564,30 @@ public class SessionData : MonoBehaviour
 				trait4.justAddedForNewCharacterEveryLevel = false;
 			}
 		}
-		foreach (Trait trait5 in this.traitList[playerNum])
+		try
 		{
-			if (trait5.requiresUpdates)
+			foreach (Trait trait5 in this.traitList[playerNum])
 			{
-				myAgent.statusEffects.StartCoroutine(myAgent.statusEffects.UpdateTrait(trait5));
+				if (trait5.requiresUpdates)
+				{
+					myAgent.statusEffects.StartCoroutine(myAgent.statusEffects.UpdateTrait(trait5));
+				}
 			}
 		}
-		foreach (StatusEffect statusEffect2 in this.statusEffectList[playerNum])
+		catch
 		{
-			myAgent.StartCoroutine(myAgent.statusEffects.UpdateStatusEffect(statusEffect2, true));
+			Debug.LogError("Error: Couldn't finish UpdateTraits in SessionData");
+		}
+		try
+		{
+			foreach (StatusEffect statusEffect2 in this.statusEffectList[playerNum])
+			{
+				myAgent.StartCoroutine(myAgent.statusEffects.UpdateStatusEffect(statusEffect2, true));
+			}
+		}
+		catch
+		{
+			Debug.LogError("Error: Couldn't finish UpdateStatusEffects in SessionData");
 		}
 		base.StartCoroutine(this.RetrieveStatusEffects4(playerNum, npcAgent));
 		this.statusEffectList[playerNum] = null;
@@ -1770,11 +1784,19 @@ public class SessionData : MonoBehaviour
 				{
 					myAgent.statusEffects.RemoveStatusEffect("InDebt");
 					myAgent.statusEffects.AddStatusEffect("InDebt2");
+					if (myAgent.localPlayer)
+					{
+						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+					}
 				}
 				else if (myAgent.statusEffects.hasStatusEffect("InDebt2"))
 				{
 					myAgent.statusEffects.RemoveStatusEffect("InDebt2");
 					myAgent.statusEffects.AddStatusEffect("InDebt3");
+					if (myAgent.localPlayer)
+					{
+						myAgent.statusEffects.myTraitDisplay.RefreshStatusEffectText();
+					}
 				}
 			}
 		}

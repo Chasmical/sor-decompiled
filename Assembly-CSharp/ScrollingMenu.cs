@@ -454,6 +454,18 @@ public class ScrollingMenu : MonoBehaviour
 		return true;
 	}
 
+	public bool HasNoCancellations(Unlock myUnlock)
+	{
+		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		{
+			if (myUnlock.cancellations.Contains(this.agent.statusEffects.TraitList[i].traitName))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
 	public void SortUnlocks(List<Unlock> myUnlockList, string unlockType)
 	{
 		this.listUnlocks.Clear();
@@ -3576,7 +3588,7 @@ public class ScrollingMenu : MonoBehaviour
 						for (int l = 0; l < this.gc.sessionDataBig.traitUnlocksCharacterCreation.Count; l++)
 						{
 							Unlock unlock4 = this.gc.sessionDataBig.traitUnlocksCharacterCreation[l];
-							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && unlock4.recommendations.Count == 0 && !unlock4.cantSwap)
+							if (unlock4.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock4) && this.HasNoCancellations(unlock4) && unlock4.recommendations.Count == 0 && !unlock4.cantSwap)
 							{
 								list.Add(unlock4);
 							}
@@ -3587,7 +3599,7 @@ public class ScrollingMenu : MonoBehaviour
 						for (int m = 0; m < this.gc.sessionDataBig.traitUnlocks.Count; m++)
 						{
 							Unlock unlock5 = this.gc.sessionDataBig.traitUnlocks[m];
-							if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5) && !unlock5.cantSwap)
+							if (unlock5.cost3 == myButton.scrollingButtonUnlock.cost3 && this.TraitOK(unlock5) && this.HasNoCancellations(unlock5) && !unlock5.cantSwap)
 							{
 								list.Add(unlock5);
 							}

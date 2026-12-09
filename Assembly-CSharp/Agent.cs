@@ -925,6 +925,8 @@ public class Agent : PlayfieldObject
 
 	public bool isDummy;
 
+	public bool isBackup;
+
 	public bool previousActiveState;
 
 	public Vector2 curRightAngle;
@@ -948,6 +950,8 @@ public class Agent : PlayfieldObject
 	public float jumpSpeed;
 
 	public bool justLanded;
+
+	public bool justLandedFrame;
 
 	public float curAngle;
 
@@ -1944,6 +1948,7 @@ public class Agent : PlayfieldObject
 		this.jumpEuler = Vector3.zero;
 		this.jumpSpeed = 0f;
 		this.justLanded = false;
+		this.justLandedFrame = false;
 		this.curAngle = 0f;
 		this.previousAngle = 0f;
 		this.previousPreviousAngle = 0f;
@@ -2232,7 +2237,7 @@ public class Agent : PlayfieldObject
 			this.initializingForPool = false;
 			return;
 		}
-		if (!this.objectAgent)
+		if (!this.objectAgent && !this.dead)
 		{
 			this.wholeBody.gameObject.SetActive(false);
 		}
@@ -3210,6 +3215,11 @@ public class Agent : PlayfieldObject
 				foreach (string text in this.customCharacterData.traits)
 				{
 					this.statusEffects.AddTrait(text);
+				}
+				if (this.statusEffects.hasSpecialAbility("Possess") && (!this.shapeShifter || this.isDummy))
+				{
+					this.inventory.AddItemPlayerStart("Depossessor", 0);
+					this.shapeShifter = true;
 				}
 				foreach (string text2 in this.customCharacterData.items)
 				{
@@ -8863,26 +8873,33 @@ public class Agent : PlayfieldObject
 		}));
 		if (this.gc.multiplayerMode)
 		{
-			if (this.gc.serverPlayer && (!this.gc.playerAgent.dead || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
+			if (this.gc.serverPlayer)
 			{
-				this.gc.playerAgent.objectMult.SendChatAnnouncement("Suicided", string.Empty, string.Empty);
-				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				if (((!this.gc.playerAgent.dead && !this.gc.playerAgent.teleporting) || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
 				{
-					if (this.gc.playerAgentList[i] != this.gc.playerAgent)
+					this.gc.playerAgent.objectMult.SendChatAnnouncement("Suicided", string.Empty, string.Empty);
+					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
-						this.gc.playerAgentList[i].objectMult.CallRpcSuicide(this.gc.menuGUI.demoOver);
-						this.gc.playerAgentList[i].finishedLevel = false;
-						this.gc.playerAgentList[i].finishedLevelImmediate = false;
-						this.gc.playerAgentList[i].fakeDead = false;
-						this.gc.playerAgentList[i].suicided = true;
+						if (this.gc.playerAgentList[i] != this.gc.playerAgent)
+						{
+							this.gc.playerAgentList[i].objectMult.CallRpcSuicide(this.gc.menuGUI.demoOver);
+							this.gc.playerAgentList[i].finishedLevel = false;
+							this.gc.playerAgentList[i].finishedLevelImmediate = false;
+							this.gc.playerAgentList[i].fakeDead = false;
+							this.gc.playerAgentList[i].suicided = true;
+						}
 					}
+					this.SuicideMult();
 				}
-				this.SuicideMult();
+				else if (!this.gc.playerAgent.suiciding && this.gc.playerAgent.teleporting)
+				{
+					this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.SuicideWhenPossible());
+				}
 			}
 		}
 		else
 		{
-			if ((!this.gc.playerAgent.dead || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
+			if (((!this.gc.playerAgent.dead && !this.gc.playerAgent.teleporting) || this.gc.playerAgent.finishedLevelImmediate) && !this.gc.playerAgent.suicided)
 			{
 				this.gc.playerAgent.finishedLevel = false;
 				this.gc.playerAgent.finishedLevelImmediate = false;
@@ -8917,7 +8934,7 @@ public class Agent : PlayfieldObject
 				{
 					Agent agent = this.gc.playerAgentList[j];
 					Debug.Log(string.Concat(new object[] { "Suicide Coop: ", agent, " - ", agent.dead, " - ", agent.finishedLevelImmediate, " - ", agent.suicided, " - ", agent.isPlayer }));
-					if ((!agent.dead || agent.finishedLevelImmediate) && !agent.suicided)
+					if (((!agent.dead && !agent.teleporting) || agent.finishedLevelImmediate) && !agent.suicided)
 					{
 						agent.finishedLevel = false;
 						agent.finishedLevelImmediate = false;
@@ -11007,7 +11024,7 @@ public class Agent : PlayfieldObject
 					}
 					if (!flag5)
 					{
-						this.statusEffects.AddStatusEffectSpecial(text, null, this);
+						this.statusEffects.AddStatusEffectSpecial(text, null, this, false);
 						if (this.curTileData.waterReal != null)
 						{
 							for (int i = 0; i < this.curTileData.waterReal.syringeContents.Count; i++)
@@ -11045,7 +11062,7 @@ public class Agent : PlayfieldObject
 						}
 						else
 						{
-							this.statusEffects.AddStatusEffectSpecial(text2, null, this);
+							this.statusEffects.AddStatusEffectSpecial(text2, null, this, false);
 						}
 					}
 				}

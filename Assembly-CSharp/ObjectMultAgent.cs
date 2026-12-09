@@ -166,6 +166,8 @@ public class ObjectMultAgent : ObjectMult
 
 	public bool _defaultSwimming;
 
+	public bool _networkTransformOff;
+
 	public int _sittingDir;
 
 	public int _healthMax;
@@ -2464,6 +2466,20 @@ public class ObjectMultAgent : ObjectMult
 		{
 			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4290772991U) | (Convert.ToUInt32(value) << 22));
 			this._defaultSwimming = value;
+		}
+	}
+
+	public bool networkTransformOff
+	{
+		get
+		{
+			this._networkTransformOff = ((this.boolsPack2 >> 23) & 1U) != 0U;
+			return ((this.boolsPack2 >> 23) & 1U) != 0U;
+		}
+		set
+		{
+			base.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4286578687U) | (Convert.ToUInt32(value) << 23));
+			this._networkTransformOff = value;
 		}
 	}
 

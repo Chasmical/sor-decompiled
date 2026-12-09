@@ -364,7 +364,7 @@ public class BrainUpdate : MonoBehaviour
 			else if (!this.gc.serverPlayer && !this.gc.clientControlling && !this.agent.clientOutOfControl)
 			{
 				this.agent.SetBrainActive(true);
-				if (Vector2.Distance(this.gc.playerAgent.curPosition, this.agent.curPosition) > 16f)
+				if (Vector2.Distance(this.gc.cameraScript.playerAgent.curPosition, this.agent.curPosition) > 16f)
 				{
 					if (!this.agent.killerRobot && !this.agent.outOfControl && !this.chunkStatic && this.collidersEnabled && this.agent.rb.velocity.magnitude <= 17f && !this.agent.frozen)
 					{
@@ -1644,6 +1644,10 @@ public class BrainUpdate : MonoBehaviour
 	{
 		if (this.gc.levelType != "HomeBase" && this.gc.levelType != "Tutorial")
 		{
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.isPlayer == 0)
+			{
+				this.agent.oma.networkTransformOff = true;
+			}
 			this.collidersEnabled = false;
 			this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 			this.agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
@@ -1690,6 +1694,10 @@ public class BrainUpdate : MonoBehaviour
 
 	public void TurnOnCollision()
 	{
+		if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.isPlayer == 0)
+		{
+			this.agent.oma.networkTransformOff = false;
+		}
 		this.collidersEnabled = true;
 		this.agent.rb.collisionDetectionMode = CollisionDetectionMode2D.None;
 		this.agent.wallDestroyDetector.rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -1955,7 +1963,7 @@ public class BrainUpdate : MonoBehaviour
 						{
 							num4 = 999999f;
 						}
-						if (this.agent.wontFlee)
+						if (this.agent.wontFlee && !this.agent.shrunk)
 						{
 							num4 = 0f;
 						}
@@ -3431,7 +3439,7 @@ public class BrainUpdate : MonoBehaviour
 		else if (this.agent.countdownToInvisible > 0)
 		{
 			this.agent.countdownToInvisible--;
-			if (this.agent.countdownToInvisible == 0 && !this.agent.objectMultAgent._dead && goalType != goalType.Battle)
+			if (this.agent.countdownToInvisible == 0 && !this.agent.objectMultAgent._dead && !this.agent.zombified && goalType != goalType.Battle)
 			{
 				this.agent.statusEffects.AddStatusEffect("InvisiblePermanent", false);
 			}
@@ -3539,7 +3547,7 @@ public class BrainUpdate : MonoBehaviour
 				this.agent.cantSleep = true;
 				this.agent.SetRunBackToPosition(true);
 				this.agent.hasFled = true;
-				if (this.agent.defaultGoalCode != goalType.WanderFar && this.agent.ownerID != 0)
+				if (this.agent.defaultGoalCode != goalType.WanderFar && this.agent.ownerID != 0 && !this.agent.shrunk)
 				{
 					this.agent.SetDefaultGoal("WanderFar");
 				}
@@ -4717,7 +4725,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 			}
 		}
-		if (danger.dangerTypeCode == dangerStatus.MajorMinor && ((this.agent.hasEmployer && (this.agent.employer == danger.agent || flag2 || flag3)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null || this.agent.copBot))
+		if (danger.dangerTypeCode == dangerStatus.MajorMinor && ((this.agent.hasEmployer && (this.agent.employer == danger.agent || flag2 || flag3)) || this.agent.questGiverQuest != null || this.agent.questEnderQuest != null || this.agent.rescueForQuest != null || this.agent.copBot || this.agent.agentName == "WerewolfB"))
 		{
 			this.curDesirability = 0f;
 			this.mustBeZero = true;

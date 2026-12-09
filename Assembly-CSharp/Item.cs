@@ -1113,7 +1113,7 @@ public class Item : PlayfieldObject
 								this.gc.tutorial.RockedResistanceLeader(component2);
 							}
 						}
-						else
+						else if (!this.thrower.invisible)
 						{
 							component2.relationships.AddStrikes(this.thrower, 1);
 						}

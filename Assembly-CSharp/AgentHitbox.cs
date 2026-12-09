@@ -3276,7 +3276,7 @@ public class AgentHitbox : MonoBehaviour
 						return;
 					}
 				}
-				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost && !agent.ghost)
+				if (agent.shrunk && !this.agent.shrunk && (this.agent.walking || this.agent.chargingForward) && (!agent.dead || agent.justDied) && !this.agent.ghost && !agent.ghost && !this.agent.dead)
 				{
 					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
 					{
@@ -3496,6 +3496,7 @@ public class AgentHitbox : MonoBehaviour
 		base.StartCoroutine(this.SetAgentSpritePosLate());
 		this.gc.audioHandler.Play(this.agent, "Land");
 		this.agent.justLanded = true;
+		base.StartCoroutine(this.JustLandedFrame());
 		this.agent.SetOverHole(false);
 	}
 
@@ -3517,6 +3518,15 @@ public class AgentHitbox : MonoBehaviour
 			this.LandedOnLand();
 		}
 		this.agent.justLanded = true;
+		base.StartCoroutine(this.JustLandedFrame());
+	}
+
+	private IEnumerator JustLandedFrame()
+	{
+		this.agent.justLandedFrame = true;
+		yield return null;
+		this.agent.justLandedFrame = false;
+		yield break;
 	}
 
 	public void EnterWater()

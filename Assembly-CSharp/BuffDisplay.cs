@@ -95,6 +95,8 @@ public class BuffDisplay : MonoBehaviour
 			this.hasSpecialAbility = true;
 			gameObject.transform.SetParent(base.transform);
 			gameObject.transform.localScale = new Vector3(0.9f, 0.9f, 1f);
+			this.specialAbilitySlot.itemImage.enabled = false;
+			this.specialAbilitySlot.countText.text = string.Empty;
 			this.slotsFilled++;
 			this.myBuffs.Add(gameObject);
 		}

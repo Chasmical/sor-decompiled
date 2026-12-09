@@ -1038,6 +1038,7 @@ public class Relationships : MonoBehaviour
 	{
 		try
 		{
+			this.agent.customCharacterData = otherAgent.customCharacterData;
 			this.agent.ownerID = otherAgent.ownerID;
 			this.agent.prisonEscape = otherAgent.prisonEscape;
 			this.agent.startingChunk = otherAgent.startingChunk;
@@ -2716,6 +2717,38 @@ public class Relationships : MonoBehaviour
 		yield break;
 	}
 
+	public IEnumerator RescueFollowFailSafe(Agent rescuer)
+	{
+		yield return new WaitForSeconds(0.1f);
+		if (!this.agent.dead)
+		{
+			this.agent.job = "Follow";
+			this.agent.jobCode = jobType.Follow;
+			this.agent.SetEmployer(rescuer);
+			this.agent.SetTraversable(string.Empty);
+			this.agent.SetFollowing(rescuer);
+		}
+		yield return new WaitForSeconds(0.1f);
+		if (!this.agent.dead)
+		{
+			this.agent.job = "Follow";
+			this.agent.jobCode = jobType.Follow;
+			this.agent.SetEmployer(rescuer);
+			this.agent.SetTraversable(string.Empty);
+			this.agent.SetFollowing(rescuer);
+		}
+		yield return new WaitForSeconds(0.1f);
+		if (!this.agent.dead)
+		{
+			this.agent.job = "Follow";
+			this.agent.jobCode = jobType.Follow;
+			this.agent.SetEmployer(rescuer);
+			this.agent.SetTraversable(string.Empty);
+			this.agent.SetFollowing(rescuer);
+		}
+		yield break;
+	}
+
 	public void GetRelationship2(Agent otherAgent, Relationship[] arrayToFill)
 	{
 		for (int i = 0; i < this.RelList.Count; i++)
@@ -2743,7 +2776,14 @@ public class Relationships : MonoBehaviour
 				return;
 			}
 			relationship.lastSawTimer++;
-			if (relationship.lastSawTimer >= 3)
+			if (otherAgent.isPlayer == 0 && (this.agent.isBattling || this.agent.inCombat || this.agent.inFleeCombat) && this.agent.hasOpponent && this.agent.opponentID != otherAgent.agentID)
+			{
+				if (relationship.lastSawTimer >= 6)
+				{
+					relationship.lastSawTimer = 0;
+				}
+			}
+			else if (relationship.lastSawTimer >= 3)
 			{
 				relationship.lastSawTimer = 0;
 			}
@@ -2756,7 +2796,7 @@ public class Relationships : MonoBehaviour
 			}
 			if ((!otherAgent.invisible || relationship.sawBecomeHidden) && !otherAgent.ghost && !flag2 && this.agent.movement.InVisionBoundsAgent(otherAgent))
 			{
-				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99 || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.oma._modProtectsProperty != 0 && (((otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || (this.agent.enforcer && this.gc.policeLockdown))) || ((relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Loyal) && ((otherAgent.objectMultAgent._dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f) || otherAgent.hasJustHitByAgent)) || this.agent.losCheckAtIntervalsTime == 9 || otherAgent.oma._frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && (!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.objectMultAgent._dead || this.agent.followingNum == otherAgent.agentID) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || this.agent.isBattling || this.agent.inCombat || this.agent.inFleeCombat) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || (!this.agent.isBattling && !this.agent.inCombat && !this.agent.inFleeCombat) || !this.agent.hasOpponent || this.agent.opponentID == otherAgent.agentID))
+				if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || this.agent.followingNum == otherAgent.agentID || (this.agent.agentActive && (otherAgent.mostRecentGoalCode == goalType.Battle || otherAgent.mostRecentGoalCode == goalType.Flee || otherAgent.hasEmployer) && this.agent.mostRecentGoalCode != goalType.Battle && (otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99 || otherAgent.curChunk == this.agent.startingChunk)) || (this.agent.oma._modProtectsProperty != 0 && (((otherAgent.curOwnerTile == this.agent.ownerID || this.agent.ownerID == 99) && otherAgent.curChunk == this.agent.startingChunk) || (this.agent.enforcer && this.gc.policeLockdown))) || ((relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Loyal) && ((otherAgent.objectMultAgent._dead && !otherAgent.bodyVanished && otherAgent.deadTime < 8f) || otherAgent.hasJustHitByAgent)) || this.agent.losCheckAtIntervalsTime == 9 || otherAgent.oma._frozen || this.agent.haterated || otherAgent.hasGettingArrestedByAgent || otherAgent.hasGettingBitByAgent || otherAgent.isPlayer != 0) && ((!this.agent.notMovedSinceLastAIUpdate || !otherAgent.notMovedSinceLastAIUpdate || this.gc.tileInfo.wallsDirtied || !this.agent.previousActiveState || this.agent.haterated || this.agent.objectMultAgent._dead || this.agent.followingNum == otherAgent.agentID) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || this.agent.isBattling || this.agent.inCombat || this.agent.inFleeCombat) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || (!this.agent.isBattling && !this.agent.inCombat && !this.agent.inFleeCombat) || !this.agent.hasOpponent || this.agent.opponentID == otherAgent.agentID)) && (relationship.lastSawTimer == 0 || otherAgent.isPlayer != 0 || this.agent.mostRecentGoalCode != goalType.NoiseReact || otherAgent.mostRecentGoalCode != goalType.Battle || relationship.relTypeCode != relStatus.Neutral || this.agent.investigatingCrime))
 				{
 					relationship.distance = Vector2.Distance(this.agent.curPosition, otherAgent.curPosition);
 					if (relationship.distance < this.agent.LOSRange / otherAgent.hardToSeeFromDistance)

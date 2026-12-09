@@ -40,6 +40,12 @@ public class RandomObjectItems
 		randomList = component.CreateRandomList("RefrigeratorCannibal3", "Items", "Object");
 		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
 		component.CreateRandomElement(randomList, "Alcohol", 10 - component.emptyStandard3);
+		randomList = component.CreateRandomList("RefrigeratorVampire1", "Items", "Object");
+		component.CreateRandomElement(randomList, "Empty", 3);
+		randomList = component.CreateRandomList("RefrigeratorVampire2", "Items", "Object");
+		component.CreateRandomElement(randomList, "Empty", component.emptyStandard2);
+		randomList = component.CreateRandomList("RefrigeratorVampire3", "Items", "Object");
+		component.CreateRandomElement(randomList, "Empty", component.emptyStandard3);
 		randomList = component.CreateRandomList("Safe1", "Items", "Object");
 		component.CreateRandomElement(randomList, "ItemTier3", 3);
 		randomList = component.CreateRandomList("Safe2", "Items", "Object");

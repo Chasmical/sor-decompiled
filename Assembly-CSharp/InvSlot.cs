@@ -184,6 +184,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			this.toolbarArrowImage = base.transform.Find("ToolbarArrowImage").GetComponent<Image>();
 			this.toolbarArrowImageGo = this.toolbarArrowImage.gameObject;
+			if (this.gc.switchVersion)
+			{
+				this.toolbarArrowImage.sprite = this.gr.gui[53];
+				this.toolbarArrowImage.color = Color.white;
+			}
 		}
 		this.itemImage = base.gameObject.transform.Find("InvItemIcon").GetComponent<Image>();
 		this.itemText = base.gameObject.transform.Find("InvItemCount").GetComponent<Text>();

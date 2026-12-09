@@ -22,6 +22,8 @@ public class Turret : ObjectReal
 
 	public List<int> camerasViewing = new List<int>();
 
+	public List<SecurityCam> camerasViewingReal = new List<SecurityCam>();
+
 	private Movement movement;
 
 	public bool superTurret;
@@ -87,6 +89,7 @@ public class Turret : ObjectReal
 		this.agentsWhoObjectHates = new List<Agent>();
 		this.agentsInView = new List<Agent>();
 		this.camerasViewing = new List<int>();
+		this.camerasViewingReal = new List<SecurityCam>();
 		this.superTurret = false;
 		base.StopAllCoroutines();
 	}
@@ -522,7 +525,19 @@ public class Turret : ObjectReal
 					float num = Vector2.Distance(agent.curPosition, this.curPosition);
 					if (num < 9f && this.HasLOSObject360(agent, num))
 					{
-						this.agentsInView.Add(agent);
+						bool flag2 = false;
+						for (int j = 0; j < this.camerasViewingReal.Count; j++)
+						{
+							if (this.camerasViewingReal[j].agentsInView.Contains(agent))
+							{
+								flag2 = true;
+								break;
+							}
+						}
+						if (flag2)
+						{
+							this.agentsInView.Add(agent);
+						}
 					}
 				}
 			}
@@ -530,12 +545,12 @@ public class Turret : ObjectReal
 		this.opponent = null;
 		Agent agent2 = null;
 		float num2 = 100000f;
-		for (int j = 0; j < this.agentsInView.Count; j++)
+		for (int k = 0; k < this.agentsInView.Count; k++)
 		{
-			float num3 = Vector2.Distance(this.tr.position, this.agentsInView[j].tr.position);
+			float num3 = Vector2.Distance(this.tr.position, this.agentsInView[k].tr.position);
 			if (num3 < num2)
 			{
-				agent2 = this.agentsInView[j];
+				agent2 = this.agentsInView[k];
 				num2 = num3;
 			}
 		}
