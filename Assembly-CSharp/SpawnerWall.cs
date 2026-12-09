@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,6 +25,16 @@ public class SpawnerWall : Spawner
 	{
 		base.Awake();
 		this.spawnerType = "Wall";
+	}
+
+	private IEnumerator WaitToDestroy()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
+		yield break;
 	}
 
 	public override void spawn(string wallName)
@@ -116,7 +127,7 @@ public class SpawnerWall : Spawner
 					{
 						Debug.LogError(this + " (Wall) out of bounds in " + base.transform.parent.GetComponent<Chunk>());
 						this.spawned = true;
-						global::UnityEngine.Object.Destroy(base.gameObject);
+						base.StartCoroutine(this.WaitToDestroy());
 						return;
 					}
 					int num11 = 0;
@@ -124,11 +135,11 @@ public class SpawnerWall : Spawner
 					TileData tileData = this.tileInfo.tileArray[num9, num10];
 					if (wallName == null)
 					{
-						goto IL_0881;
+						goto IL_0883;
 					}
-					if (SpawnerWall.<>f__switch$map84 == null)
+					if (SpawnerWall.<>f__switch$map85 == null)
 					{
-						SpawnerWall.<>f__switch$map84 = new Dictionary<string, int>(10)
+						SpawnerWall.<>f__switch$map85 = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -146,9 +157,9 @@ public class SpawnerWall : Spawner
 						};
 					}
 					int num13;
-					if (!SpawnerWall.<>f__switch$map84.TryGetValue(wallName, out num13))
+					if (!SpawnerWall.<>f__switch$map85.TryGetValue(wallName, out num13))
 					{
-						goto IL_0881;
+						goto IL_0883;
 					}
 					switch (num13)
 					{
@@ -325,17 +336,17 @@ public class SpawnerWall : Spawner
 						}
 						break;
 					case 10:
-						goto IL_0881;
+						goto IL_0883;
 					default:
-						goto IL_0881;
+						goto IL_0883;
 					}
-					IL_0897:
+					IL_0899:
 					num2++;
 					num8 += 0.64f;
 					continue;
-					IL_0881:
+					IL_0883:
 					this.tilemapWalls.SetTile(num9, num10, 0, 0);
-					goto IL_0897;
+					goto IL_0899;
 				}
 				num++;
 				num2 = 0;
@@ -409,7 +420,7 @@ public class SpawnerWall : Spawner
 				}
 			}
 		}
-		global::UnityEngine.Object.Destroy(base.gameObject);
+		base.StartCoroutine(this.WaitToDestroy());
 	}
 
 	public Hole CreateHole()

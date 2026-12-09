@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LevelTransition : MonoBehaviour
 {
@@ -498,6 +499,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.questTriesMain = 0;
 		this.gc.quests.numQuests = 0;
 		this.gc.quests.floorComplete = false;
+		this.gc.quests.secretWerewolfAssigned = false;
 		this.gc.quests.questTriesTotal = 4;
 		this.gc.quests.totalQuests = 4;
 		this.gc.quests.oneQuest = string.Empty;
@@ -556,6 +558,11 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.levelEast = 5;
 		this.gc.loadLevel.levelWest = 5;
 		this.gc.loadLevel.totalAISpeedOffset = 0f;
+		this.gc.loadLevel.curAIOffsetGroup = 0;
+		for (int num11 = 0; num11 < 6; num11++)
+		{
+			this.gc.loadLevel.AIOffsetGroups[num11].Clear();
+		}
 		this.gc.loadLevel.spawnFromPreviousLevel = false;
 		this.gc.loadLevel.recentlyStartedLevel = false;
 		this.gc.loadLevel.readyForSetupMore2 = false;
@@ -575,32 +582,33 @@ public class LevelTransition : MonoBehaviour
 		this.gc.loadLevel.switchLevelMessage = string.Empty;
 		this.gc.loadLevel.restartingGame = false;
 		this.gc.loadLevel.didComeFromElevator = false;
+		this.gc.loadLevel.allChunksFilled = false;
 		this.gc.tileInfo.tileArray = new TileData[this.gc.loadLevel.levelSizeAxis * 16, this.gc.loadLevel.levelSizeAxis * 16];
-		for (int num11 = 0; num11 < this.gc.loadLevel.levelSizeAxis * 16; num11++)
+		for (int num12 = 0; num12 < this.gc.loadLevel.levelSizeAxis * 16; num12++)
 		{
-			for (int num12 = 0; num12 < this.gc.loadLevel.levelSizeAxis * 16; num12++)
+			for (int num13 = 0; num13 < this.gc.loadLevel.levelSizeAxis * 16; num13++)
 			{
-				this.gc.tileInfo.tileArray[num11, num12] = new TileData();
-				this.gc.tileInfo.tilemapWalls.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 1, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 2, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 3, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 4, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 5, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 6, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 7, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 8, -1);
-				this.gc.tileInfo.tilemapWallTops.SetTile(num11, num12, 9, -1);
-				this.gc.tileInfo.tilemapFloors.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapFloors2.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapFloors3.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapFloors4.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapLiquid.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapShadows.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapOutsideE.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapOutsideW.SetTile(num11, num12, 0, -1);
-				this.gc.tileInfo.tilemapOverlays.SetTile(num11, num12, 0, -1);
+				this.gc.tileInfo.tileArray[num12, num13] = new TileData();
+				this.gc.tileInfo.tilemapWalls.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 1, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 2, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 3, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 4, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 5, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 6, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 7, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 8, -1);
+				this.gc.tileInfo.tilemapWallTops.SetTile(num12, num13, 9, -1);
+				this.gc.tileInfo.tilemapFloors.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapFloors2.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapFloors3.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapFloors4.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapLiquid.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapShadows.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapOutsideE.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapOutsideW.SetTile(num12, num13, 0, -1);
+				this.gc.tileInfo.tilemapOverlays.SetTile(num12, num13, 0, -1);
 			}
 		}
 		this.gc.tileInfo.wallsDirtied = false;
@@ -664,11 +672,11 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.audioHandler.fadeOutMusic = 0f;
 		this.gc.audioHandler.fadeInMusic = 0f;
-		for (int num13 = 0; num13 < this.gc.quests.questCoroutineList.Count; num13++)
+		for (int num14 = 0; num14 < this.gc.quests.questCoroutineList.Count; num14++)
 		{
 			try
 			{
-				base.StopCoroutine(this.gc.quests.questCoroutineList[num13]);
+				base.StopCoroutine(this.gc.quests.questCoroutineList[num14]);
 			}
 			catch
 			{
@@ -723,7 +731,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_2065;
+					goto IL_20C6;
 				}
 			}
 			try
@@ -747,7 +755,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_2065:
+			IL_20C6:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -820,6 +828,9 @@ public class LevelTransition : MonoBehaviour
 			this.gc.mainGUI.questNotification.showingSoon = false;
 			this.gc.mainGUI.questNotification.AnimationCompleted();
 			this.gc.mainGUI.questNotification.StopAllCoroutines();
+			this.gc.mainGUI.fader2.GetComponent<Animator>().enabled = false;
+			this.gc.mainGUI.fader2.GetComponent<CanvasGroup>().alpha = 0f;
+			this.gc.mainGUI.fader2.GetComponent<Image>().color = new Color32(0, 0, 0, byte.MaxValue);
 			this.gc.mainGUI.statsScreenScript.RevertValues();
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{

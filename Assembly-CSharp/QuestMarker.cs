@@ -515,7 +515,6 @@ public class QuestMarker : NetworkBehaviour
 						this.mySprite.color = this.vis;
 						this.questMarkerText.myText.color = this.orange;
 					}
-					this.smallImage.sprite = this.nonQuestObjectSprite;
 					this.smallImage2.sprite = this.nonQuestObjectSprite;
 					if (this.hasQuestInvolvement == 0)
 					{
@@ -530,22 +529,18 @@ public class QuestMarker : NetworkBehaviour
 					}
 					if (this.hasQuestInvolvement == 2)
 					{
-						this.smallImage.color = this.invis;
 						this.smallImage2.color = this.invis;
 					}
 					else if (this.playerSeen)
 					{
-						this.smallImage.color = this.vis;
 						this.smallImage2.color = this.vis;
 					}
 					else
 					{
-						this.smallImage2.color = this.transparent;
-						this.smallImage2.color = this.transparent;
+						this.smallImage2.color = this.invis;
 					}
 					this.colorVis = true;
 					this.colorInvis = false;
-					this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
 					this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<ObjectReal>().objectRealRealName;
 				}
 				else if (this.playerSeen && this.nonQuestObject && !this.myObject.isBigQuestObject)
@@ -567,7 +562,6 @@ public class QuestMarker : NetworkBehaviour
 							this.mySprite.color = this.vis;
 							this.questMarkerText.myText.color = this.orange;
 						}
-						this.smallImage.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
 						if (this.hasQuestInvolvement == 0)
 						{
@@ -582,22 +576,18 @@ public class QuestMarker : NetworkBehaviour
 						}
 						if (this.hasQuestInvolvement == 2)
 						{
-							this.smallImage.color = this.invis;
 							this.smallImage2.color = this.invis;
 						}
 						else if (this.playerSeen)
 						{
-							this.smallImage.color = this.vis;
 							this.smallImage2.color = this.vis;
 						}
 						else
 						{
-							this.smallImage.color = this.transparent;
-							this.smallImage2.color = this.transparent;
+							this.smallImage2.color = this.invis;
 						}
 						this.colorVis = true;
 						this.colorInvis = false;
-						this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 						this.questMarkerSmall2.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
 					}
 					else if (this.myObject.objectName == "Robot")

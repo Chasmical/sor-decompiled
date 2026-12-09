@@ -77,7 +77,7 @@ public class ObjectInfo : MonoBehaviour
 
 	public GameObject backgroundGo4;
 
-	public string previousRel;
+	public relStatus previousRel;
 
 	public bool previousInnocence;
 
@@ -129,7 +129,7 @@ public class ObjectInfo : MonoBehaviour
 		this.textCanvasGroup2.alpha = 0f;
 		this.otherAgent = null;
 		this.objectReal = null;
-		this.previousRel = null;
+		this.previousRel = relStatus.Neutral;
 		this.previousInnocence = false;
 		this.rectTransform.localScale = new Vector3(0.0072f, 0.0072f, 0.0072f);
 		this.curPosY = -0.14f;
@@ -211,10 +211,22 @@ public class ObjectInfo : MonoBehaviour
 				this.myText.color = Color.white;
 				this.myText2.color = Color.white;
 				this.myBackgroundRect = this.backgroundRect2;
-				this.backgroundGo.SetActive(false);
-				this.backgroundGo2.SetActive(true);
-				this.backgroundGo3.SetActive(false);
-				this.backgroundGo4.SetActive(false);
+				if (this.backgroundGo.activeSelf)
+				{
+					this.backgroundGo.SetActive(false);
+				}
+				if (!this.backgroundGo2.activeSelf)
+				{
+					this.backgroundGo2.SetActive(true);
+				}
+				if (this.backgroundGo3.activeSelf)
+				{
+					this.backgroundGo3.SetActive(false);
+				}
+				if (this.backgroundGo4.activeSelf)
+				{
+					this.backgroundGo4.SetActive(false);
+				}
 				if (!this.gc.multiplayerMode)
 				{
 					if (!this.gc.coopMode && !this.gc.fourPlayerMode)
@@ -255,160 +267,189 @@ public class ObjectInfo : MonoBehaviour
 				{
 					this.myText.color = Color.white;
 				}
-				string relType = this.otherAgent.relationships.RelDic[this.myAgent.UID].relType;
+				relStatus relCode = this.otherAgent.relationships.GetRelCode(this.myAgent);
 				bool flag = false;
 				if (this.myAgent.enforcer)
 				{
 					flag = this.otherAgent.statusEffects.IsInnocent(this.myAgent);
 				}
-				this.backgroundGo.SetActive(false);
-				this.backgroundGo2.SetActive(false);
-				this.backgroundGo3.SetActive(false);
-				this.backgroundGo4.SetActive(false);
 				this.myText2.text = string.Empty;
 				this.myText3.text = string.Empty;
 				this.myText4.text = string.Empty;
-				if (this.previousRel != relType || flag != this.previousInnocence)
+				bool flag2;
+				bool flag3;
+				bool flag4;
+				bool flag5;
+				if (relCode == relStatus.Hostile)
 				{
-					if (relType.Contains("Hateful"))
+					this.myText2.color = Color.red;
+					this.myText2.text = "(" + InvInterface.hatefulName + ")";
+					this.myBackgroundRect = this.backgroundRect2;
+					flag2 = false;
+					flag3 = true;
+					flag4 = false;
+					flag5 = false;
+				}
+				else if (relCode == relStatus.Annoyed)
+				{
+					this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+					this.myText2.text = "(" + InvInterface.annoyedName + ")";
+					this.myBackgroundRect = this.backgroundRect2;
+					flag2 = false;
+					flag3 = true;
+					flag4 = false;
+					flag5 = false;
+				}
+				else if (relCode == relStatus.Friendly)
+				{
+					this.myText2.color = Color.cyan;
+					this.myText2.text = "(" + InvInterface.friendlyName + ")";
+					this.myBackgroundRect = this.backgroundRect2;
+					flag2 = false;
+					flag3 = true;
+					flag4 = false;
+					flag5 = false;
+				}
+				else if (relCode == relStatus.Loyal)
+				{
+					this.myText2.color = Color.cyan;
+					this.myText2.text = "(" + InvInterface.loyalName + ")";
+					this.myBackgroundRect = this.backgroundRect2;
+					flag2 = false;
+					flag3 = true;
+					flag4 = false;
+					flag5 = false;
+				}
+				else if (relCode == relStatus.Aligned)
+				{
+					this.myText2.color = Color.green;
+					this.myText2.text = "(" + InvInterface.alignedName + ")";
+					this.myBackgroundRect = this.backgroundRect2;
+					flag2 = false;
+					flag3 = true;
+					flag4 = false;
+					flag5 = false;
+				}
+				else if (relCode == relStatus.Submissive)
+				{
+					this.myText2.color = Color.green;
+					this.myText2.text = "(" + InvInterface.submissiveName + ")";
+					this.myBackgroundRect = this.backgroundRect2;
+					flag2 = false;
+					flag3 = true;
+					flag4 = false;
+					flag5 = false;
+				}
+				else
+				{
+					this.myText2.text = string.Empty;
+					this.myBackgroundRect = this.backgroundRect;
+					flag2 = true;
+					flag3 = false;
+					flag4 = false;
+					flag5 = false;
+				}
+				if (this.otherAgent.statusEffects.StatusEffectList.Count > 0)
+				{
+					if (flag3)
 					{
-						this.myText2.color = Color.red;
-						this.myText2.text = "(" + InvInterface.hatefulName + ")";
-						this.myBackgroundRect = this.backgroundRect2;
-						this.backgroundGo.SetActive(false);
-						this.backgroundGo2.SetActive(true);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
-					}
-					else if (relType.Contains("Annoyed"))
-					{
-						this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-						this.myText2.text = "(" + InvInterface.annoyedName + ")";
-						this.myBackgroundRect = this.backgroundRect2;
-						this.backgroundGo.SetActive(false);
-						this.backgroundGo2.SetActive(true);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
-					}
-					else if (relType.Contains("Friendly"))
-					{
-						this.myText2.color = Color.cyan;
-						this.myText2.text = "(" + InvInterface.friendlyName + ")";
-						this.myBackgroundRect = this.backgroundRect2;
-						this.backgroundGo.SetActive(false);
-						this.backgroundGo2.SetActive(true);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
-					}
-					else if (relType.Contains("Loyal"))
-					{
-						this.myText2.color = Color.cyan;
-						this.myText2.text = "(" + InvInterface.loyalName + ")";
-						this.myBackgroundRect = this.backgroundRect2;
-						this.backgroundGo.SetActive(false);
-						this.backgroundGo2.SetActive(true);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
-					}
-					else if (relType.Contains("Aligned"))
-					{
-						this.myText2.color = Color.green;
-						this.myText2.text = "(" + InvInterface.alignedName + ")";
-						this.myBackgroundRect = this.backgroundRect2;
-						this.backgroundGo.SetActive(false);
-						this.backgroundGo2.SetActive(true);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
-					}
-					else if (relType.Contains("Submissive"))
-					{
-						this.myText2.color = Color.green;
-						this.myText2.text = "(" + InvInterface.submissiveName + ")";
-						this.myBackgroundRect = this.backgroundRect2;
-						this.backgroundGo.SetActive(false);
-						this.backgroundGo2.SetActive(true);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
+						this.myText3.color = Color.magenta;
+						if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
+						{
+							this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
+						}
+						else
+						{
+							this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
+						}
+						this.myBackgroundRect = this.backgroundRect3;
+						flag2 = false;
+						flag3 = false;
+						flag4 = true;
+						flag5 = false;
 					}
 					else
 					{
-						this.myText2.text = string.Empty;
-						this.myBackgroundRect = this.backgroundRect;
-						this.backgroundGo.SetActive(true);
-						this.backgroundGo2.SetActive(false);
-						this.backgroundGo3.SetActive(false);
-						this.backgroundGo4.SetActive(false);
-					}
-					if (this.otherAgent.statusEffects.StatusEffectList.Count > 0)
-					{
-						if (this.backgroundGo2.activeSelf)
+						this.myText2.color = Color.magenta;
+						if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
 						{
-							this.myText3.color = Color.magenta;
-							if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
-							{
-								this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
-							}
-							else
-							{
-								this.myText3.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
-							}
-							this.myBackgroundRect = this.backgroundRect3;
-							this.backgroundGo.SetActive(false);
-							this.backgroundGo2.SetActive(false);
-							this.backgroundGo3.SetActive(true);
-							this.backgroundGo4.SetActive(false);
+							this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
 						}
 						else
 						{
-							this.myText2.color = Color.magenta;
-							if (this.otherAgent.statusEffects.StatusEffectList.Count > 1)
-							{
-								this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + "...)";
-							}
-							else
-							{
-								this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
-							}
-							this.myBackgroundRect = this.backgroundRect2;
-							this.backgroundGo.SetActive(false);
-							this.backgroundGo2.SetActive(true);
-							this.backgroundGo3.SetActive(false);
-							this.backgroundGo4.SetActive(false);
+							this.myText2.text = "(" + this.gc.nameDB.GetName(this.otherAgent.statusEffects.StatusEffectList[0].statusEffectName, "StatusEffect") + ")";
 						}
+						this.myBackgroundRect = this.backgroundRect2;
+						flag2 = false;
+						flag3 = true;
+						flag4 = false;
+						flag5 = false;
 					}
-					if (this.myAgent.enforcer && !flag)
+				}
+				if (this.myAgent.enforcer && !flag)
+				{
+					if (flag4)
 					{
-						if (this.backgroundGo3.activeSelf)
-						{
-							this.myText4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-							this.myText4.text = "(" + InvInterface.guiltyName + ")";
-							this.myBackgroundRect = this.backgroundRect4;
-							this.backgroundGo.SetActive(false);
-							this.backgroundGo2.SetActive(false);
-							this.backgroundGo3.SetActive(false);
-							this.backgroundGo4.SetActive(true);
-						}
-						else if (this.backgroundGo2.activeSelf)
-						{
-							this.myText3.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-							this.myText3.text = "(" + InvInterface.guiltyName + ")";
-							this.myBackgroundRect = this.backgroundRect3;
-							this.backgroundGo.SetActive(false);
-							this.backgroundGo2.SetActive(false);
-							this.backgroundGo3.SetActive(true);
-							this.backgroundGo4.SetActive(false);
-						}
-						else
-						{
-							this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
-							this.myText2.text = "(" + InvInterface.guiltyName + ")";
-							this.myBackgroundRect = this.backgroundRect2;
-							this.backgroundGo.SetActive(false);
-							this.backgroundGo2.SetActive(true);
-							this.backgroundGo3.SetActive(false);
-							this.backgroundGo4.SetActive(false);
-						}
+						this.myText4.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+						this.myText4.text = "(" + InvInterface.guiltyName + ")";
+						this.myBackgroundRect = this.backgroundRect4;
+						flag2 = false;
+						flag3 = false;
+						flag4 = false;
+						flag5 = true;
 					}
+					else if (flag3)
+					{
+						this.myText3.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+						this.myText3.text = "(" + InvInterface.guiltyName + ")";
+						this.myBackgroundRect = this.backgroundRect3;
+						flag2 = false;
+						flag3 = false;
+						flag4 = true;
+						flag5 = false;
+					}
+					else
+					{
+						this.myText2.color = new Color32(byte.MaxValue, 155, 0, byte.MaxValue);
+						this.myText2.text = "(" + InvInterface.guiltyName + ")";
+						this.myBackgroundRect = this.backgroundRect2;
+						flag2 = false;
+						flag3 = true;
+						flag4 = false;
+						flag5 = false;
+					}
+				}
+				if (this.backgroundGo.activeSelf && !flag2)
+				{
+					this.backgroundGo.SetActive(false);
+				}
+				else if (!this.backgroundGo.activeSelf && flag2)
+				{
+					this.backgroundGo.SetActive(true);
+				}
+				if (this.backgroundGo2.activeSelf && !flag3)
+				{
+					this.backgroundGo2.SetActive(false);
+				}
+				else if (!this.backgroundGo2.activeSelf && flag3)
+				{
+					this.backgroundGo2.SetActive(true);
+				}
+				if (this.backgroundGo3.activeSelf && !flag4)
+				{
+					this.backgroundGo3.SetActive(false);
+				}
+				else if (!this.backgroundGo3.activeSelf && flag4)
+				{
+					this.backgroundGo3.SetActive(true);
+				}
+				if (this.backgroundGo4.activeSelf && !flag5)
+				{
+					this.backgroundGo4.SetActive(false);
+				}
+				else if (!this.backgroundGo4.activeSelf && flag5)
+				{
+					this.backgroundGo4.SetActive(true);
 				}
 			}
 		}

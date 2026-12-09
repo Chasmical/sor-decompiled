@@ -366,6 +366,10 @@ public class SaveGame : MonoBehaviour
 					if (this.gc.usingMyDocuments)
 					{
 						text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+						if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+						{
+							Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+						}
 					}
 					if (!Directory.Exists(text2 + "/CloudData/"))
 					{
@@ -408,6 +412,10 @@ public class SaveGame : MonoBehaviour
 				if (this.gc.usingMyDocuments)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+					{
+						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+					}
 				}
 				if (!Directory.Exists(text + "/CloudData/"))
 				{
@@ -666,6 +674,10 @@ public class SaveGame : MonoBehaviour
 				if (this.gc.usingMyDocuments)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+					{
+						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+					}
 				}
 				if (!Directory.Exists(text + "/CloudData/"))
 				{
@@ -1371,17 +1383,17 @@ public class SaveGame : MonoBehaviour
 					{
 						this.gc.sessionData.defaultArmorHead[playerColor] = this.GetItem(saveGameData.defaultArmorHead[loadedPlayerColor]);
 					}
-					this.gc.sessionData.skillPoints[playerColor] = saveGameData.skillPoints[loadedPlayerColor];
-					this.gc.sessionData.skillLevel[playerColor] = saveGameData.skillLevel[loadedPlayerColor];
-					this.gc.sessionData.drankAlcoholicBeverages[playerColor] = saveGameData.drankAlcoholicBeverages[loadedPlayerColor];
-					this.gc.sessionData.usedOnlyFists[playerColor] = saveGameData.usedOnlyFists[loadedPlayerColor];
-					this.gc.sessionData.bigQuest[playerColor] = saveGameData.bigQuest[loadedPlayerColor];
-					this.gc.sessionData.bigQuestStatusGame[playerColor] = saveGameData.bigQuestStatusGame[loadedPlayerColor];
-					this.gc.sessionData.bigQuestStatusTheme[playerColor] = saveGameData.bigQuestStatusTheme[loadedPlayerColor];
-					this.gc.sessionData.bigQuestCountGame[playerColor] = saveGameData.bigQuestCountGame[loadedPlayerColor];
-					this.gc.sessionData.bigQuestCountTheme[playerColor] = saveGameData.bigQuestCountTheme[loadedPlayerColor];
+					this.gc.sessionData.skillPoints = saveGameData.skillPoints;
+					this.gc.sessionData.skillLevel = saveGameData.skillLevel;
+					this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
+					this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
 					this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
 					this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
+					this.gc.sessionData.bigQuest = saveGameData.bigQuest;
+					this.gc.sessionData.bigQuestStatusGame = saveGameData.bigQuestStatusGame;
+					this.gc.sessionData.bigQuestStatusTheme = saveGameData.bigQuestStatusTheme;
+					this.gc.sessionData.bigQuestCountGame = saveGameData.bigQuestCountGame;
+					this.gc.sessionData.bigQuestCountTheme = saveGameData.bigQuestCountTheme;
 					this.gc.sessionData.skinColor[playerColor] = default(Color32);
 					this.gc.sessionData.hairColor[playerColor] = default(Color32);
 					this.gc.sessionData.facialHairColor[playerColor] = default(Color32);
@@ -1426,6 +1438,13 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.syringeReferences = saveGameData.syringeReferences;
 					this.gc.sessionData.syringeColorsAvailable = saveGameData.syringeColorsAvailable;
 					this.gc.sessionData.questItemsGiven = saveGameData.questItemsGiven;
+					try
+					{
+						this.gc.playerAgent.quitOnLevel = saveGameData.curLevel;
+					}
+					catch
+					{
+					}
 					try
 					{
 						this.gc.sessionDataBig.loadoutsForMachine1 = saveGameData.loadoutsForMachine1;

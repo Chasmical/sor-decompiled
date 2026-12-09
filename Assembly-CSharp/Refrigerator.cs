@@ -42,6 +42,7 @@ public class Refrigerator : ObjectReal
 		this.itemObjectStatusEffect = "Frozen";
 		Refrigerator.recentlyHitAgents = new List<Agent>();
 		this.hasUpdate = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

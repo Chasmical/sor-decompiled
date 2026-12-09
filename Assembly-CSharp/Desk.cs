@@ -12,6 +12,7 @@ public class Desk : ObjectReal
 		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
 		this.fourDirection = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

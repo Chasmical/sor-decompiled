@@ -92,8 +92,17 @@ public class FireballSpitter : ObjectReal
 			base.RemoveMe();
 			return;
 		}
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		this.originalPosition = this.tr.position;
-		float num = 0f;
+		float myDir = 0f;
 		string direction = this.direction;
 		if (direction != null)
 		{
@@ -105,53 +114,53 @@ public class FireballSpitter : ObjectReal
 					{
 						if (direction == "W")
 						{
-							num = 90f;
+							myDir = 90f;
 							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 						}
 					}
 					else
 					{
-						num = 270f;
+						myDir = 270f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
+					myDir = 180f;
 					this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y - 0.16f, this.objectSprite.tr.position.z);
 				}
 			}
 			else
 			{
-				num = 0f;
+				myDir = 0f;
 				this.objectSprite.tr.position = new Vector3(this.objectSprite.tr.position.x, this.objectSprite.tr.position.y, this.objectSprite.tr.position.z - 0.16f);
 			}
 		}
-		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		if (!this.movingObject)
 		{
 			bool flag = false;
-			int num2 = 0;
-			while (!flag && num2 < 100)
+			int num = 0;
+			while (!flag && num < 100)
 			{
-				num2++;
+				num++;
 				Vector2 zero = Vector2.zero;
 				if (this.direction == "E")
 				{
-					zero = new Vector2(this.originalPosition.x + (float)num2 * 0.64f, this.originalPosition.y);
+					zero = new Vector2(this.originalPosition.x + (float)num * 0.64f, this.originalPosition.y);
 				}
 				else if (this.direction == "W")
 				{
-					zero = new Vector2(this.originalPosition.x - (float)num2 * 0.64f, this.originalPosition.y);
+					zero = new Vector2(this.originalPosition.x - (float)num * 0.64f, this.originalPosition.y);
 				}
 				else if (this.direction == "N")
 				{
-					zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num2 * 0.64f + 0.08f);
+					zero = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)num * 0.64f + 0.08f);
 				}
 				else if (this.direction == "S")
 				{
-					zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
+					zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num * 0.64f);
 				}
 				this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 				if (this.myBlocker != null)
@@ -159,7 +168,7 @@ public class FireballSpitter : ObjectReal
 					flag = true;
 				}
 			}
-			if (num2 > 6)
+			if (num > 6)
 			{
 			}
 			if (this.gc.serverPlayer)
@@ -167,6 +176,7 @@ public class FireballSpitter : ObjectReal
 			}
 		}
 		base.StartCoroutine(base.SpawnObjectAgentAtStart());
+		yield break;
 	}
 
 	public void SetupDanger()

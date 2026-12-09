@@ -86,12 +86,10 @@ public class PathfindingAI : MonoBehaviour
 
 	public void Start()
 	{
-		base.StartCoroutine(this.UpdateTargetPosition());
 	}
 
 	public void RecycleStart()
 	{
-		base.StartCoroutine(this.UpdateTargetPosition());
 	}
 
 	public void DoMustChangeDirection()
@@ -132,41 +130,36 @@ public class PathfindingAI : MonoBehaviour
 		}
 	}
 
-	public IEnumerator UpdateTargetPosition()
+	public void UpdateTargetPosition()
 	{
-		for (;;)
+		if (this.agent.brain.active)
 		{
-			if (this.agent.brain.active)
+			if (this.agent.hasFinalDestPosition)
 			{
-				if (this.agent.hasFinalDestPosition)
+				if (this.agent.newTargetPosition || this.rePath)
 				{
-					if (this.agent.newTargetPosition || this.rePath)
-					{
-						this.targetPosition = this.agent.finalDestPosition;
-						this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
-					}
-					this.agent.newTargetPosition = false;
+					this.targetPosition = this.agent.finalDestPosition;
+					this.seeker.StartPath(this.tr.position, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
 				}
-				else if (this.agent.hasFinalDestObject)
-				{
-					if (this.agent.newTargetPosition || this.rePath)
-					{
-						this.targetPosition = this.agent.finalDestObject.curPosition;
-						this.seeker.StartPath(this.myPosition, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
-					}
-					this.agent.newTargetPosition = false;
-				}
-				else
-				{
-					this.path = null;
-					this.pathNull = true;
-					this.targetPosition = Vector2.zero;
-				}
-				this.rePath = false;
+				this.agent.newTargetPosition = false;
 			}
-			yield return new WaitForSeconds(0.1f);
+			else if (this.agent.hasFinalDestObject)
+			{
+				if (this.agent.newTargetPosition || this.rePath)
+				{
+					this.targetPosition = this.agent.finalDestObject.curPosition;
+					this.seeker.StartPath(this.myPosition, this.targetPosition, new OnPathDelegate(this.OnPathComplete));
+				}
+				this.agent.newTargetPosition = false;
+			}
+			else
+			{
+				this.path = null;
+				this.pathNull = true;
+				this.targetPosition = Vector2.zero;
+			}
+			this.rePath = false;
 		}
-		yield break;
 	}
 
 	public void UpdatePathfindingAI()

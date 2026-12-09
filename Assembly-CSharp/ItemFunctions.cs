@@ -537,11 +537,37 @@ public class ItemFunctions
 		case "QuickEscapeTeleporter":
 		{
 			Vector3 vector = Vector3.zero;
+			int num5 = 0;
 			do
 			{
 				vector = this.gc.tileInfo.FindRandLocation(agent);
+				num5++;
 			}
-			while (Vector2.Distance(vector, agent.tr.position) < 20f);
+			while (Vector2.Distance(vector, agent.tr.position) < 20f && num5 < 10);
+			if (vector == Vector3.zero)
+			{
+				num5 = 0;
+				do
+				{
+					vector = this.gc.tileInfo.FindRandLocation(agent);
+					num5++;
+				}
+				while (Vector2.Distance(vector, agent.tr.position) < 10f && num5 < 10);
+				if (vector == Vector3.zero)
+				{
+					num5 = 0;
+					do
+					{
+						vector = this.gc.tileInfo.FindRandLocation(agent);
+						num5++;
+					}
+					while (num5 < 10);
+				}
+			}
+			if (vector == Vector3.zero)
+			{
+				vector = agent.tr.position;
+			}
 			agent.Teleport(vector);
 			agent.agentCamera.fastLerpTime = 1f;
 			item.database.SubtractFromItemCount(item, 1);
@@ -604,54 +630,54 @@ public class ItemFunctions
 			}
 			if (!flag2)
 			{
-				for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+				for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 				{
-					InvItem invItem = this.gc.agentList[num5].inventory.FindItem("SlaveHelmet");
-					if (invItem != null && this.gc.agentList[num5].slaveOwners.Contains(agent))
+					InvItem invItem = this.gc.agentList[num6].inventory.FindItem("SlaveHelmet");
+					if (invItem != null && this.gc.agentList[num6].slaveOwners.Contains(agent))
 					{
 						bool flag3 = false;
-						if (this.gc.agentList[num5].inventory.equippedArmorHead != null && this.gc.agentList[num5].slaveOwners.Count > 0 && this.gc.agentList[num5].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
+						if (this.gc.agentList[num6].inventory.equippedArmorHead != null && this.gc.agentList[num6].slaveOwners.Count > 0 && this.gc.agentList[num6].inventory.equippedArmorHead.invItemName == "SlaveHelmet")
 						{
-							if (this.gc.agentList[num5].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num6].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num5].inventory.UnequipArmorHead();
-								this.gc.agentList[num5].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num5].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num6].inventory.UnequipArmorHead();
+								this.gc.agentList[num6].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num6].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[num5].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[num5].isPlayer != 0 && !this.gc.agentList[num5].localPlayer && this.gc.multiplayerMode)
+							this.gc.agentList[num6].inventory.DestroyItem(invItem);
+							if (this.gc.serverPlayer && this.gc.agentList[num6].isPlayer != 0 && !this.gc.agentList[num6].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num5].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num6].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num5].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num6].statusEffects.ChangeHealth(-200f);
 							}
 							flag3 = true;
 							flag2 = true;
 						}
 						if (!flag3)
 						{
-							if (this.gc.agentList[num5].statusEffects.hasStatusEffect("Resurrection"))
+							if (this.gc.agentList[num6].statusEffects.hasStatusEffect("Resurrection"))
 							{
-								this.gc.agentList[num5].inventory.UnequipArmorHead();
-								this.gc.agentList[num5].relationships.SetRel(agent, "Hateful");
-								this.gc.agentList[num5].relationships.SetRelHate(agent, 5);
+								this.gc.agentList[num6].inventory.UnequipArmorHead();
+								this.gc.agentList[num6].relationships.SetRel(agent, "Hateful");
+								this.gc.agentList[num6].relationships.SetRelHate(agent, 5);
 							}
-							this.gc.agentList[num5].inventory.DestroyItem(invItem);
-							if (this.gc.serverPlayer && this.gc.agentList[num5].isPlayer != 0 && !this.gc.agentList[num5].localPlayer && this.gc.multiplayerMode)
+							this.gc.agentList[num6].inventory.DestroyItem(invItem);
+							if (this.gc.serverPlayer && this.gc.agentList[num6].isPlayer != 0 && !this.gc.agentList[num6].localPlayer && this.gc.multiplayerMode)
 							{
-								this.gc.agentList[num5].objectMult.CallRpcChangeHealthFromServer(-200);
+								this.gc.agentList[num6].objectMult.CallRpcChangeHealthFromServer(-200);
 							}
 							else
 							{
-								this.gc.agentList[num5].statusEffects.ChangeHealth(-200f);
+								this.gc.agentList[num6].statusEffects.ChangeHealth(-200f);
 							}
-							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num5].tr.position, "Normal", true, -1, false, true);
+							this.gc.spawnerMain.SpawnExplosion(agent, this.gc.agentList[num6].tr.position, "Normal", true, -1, false, true);
 							flag2 = true;
 						}
-						this.gc.agentList[num5].slaveOwners.Clear();
-						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num5]);
+						this.gc.agentList[num6].slaveOwners.Clear();
+						this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.gc.agentList[num6]);
 					}
 				}
 			}
@@ -835,11 +861,11 @@ public class ItemFunctions
 		}
 		if (agent.copBotAccosting != -1)
 		{
-			for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
+			for (int num7 = 0; num7 < this.gc.agentList.Count; num7++)
 			{
-				if (this.gc.agentList[num6].agentID == agent.copBotAccosting)
+				if (this.gc.agentList[num7].agentID == agent.copBotAccosting)
 				{
-					this.gc.agentList[num6].agentSecurityBeams.DroppedItem(item, agent);
+					this.gc.agentList[num7].agentSecurityBeams.DroppedItem(item, agent);
 				}
 			}
 		}
@@ -1554,6 +1580,17 @@ public class ItemFunctions
 					else if (agent.agentInvDatabase.equippedArmorHead == otherItem)
 					{
 						agent.agentInvDatabase.UnequipArmorHead();
+					}
+					if (otherItem.invItemName == agent.objectMultExtraVars.bigQuestTarget1)
+					{
+						if (this.gc.serverPlayer)
+						{
+							this.gc.quests.AddBigQuestPoints(agent, otherItem, "SellItem");
+						}
+						else
+						{
+							this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("SellItem");
+						}
 					}
 					if (otherItem.isArmor || otherItem.isArmorHead || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
 					{

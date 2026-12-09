@@ -11,6 +11,7 @@ public class Gravestone : ObjectReal
 		base.NetworkfireProof = true;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

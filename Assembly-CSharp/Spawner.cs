@@ -368,7 +368,17 @@ public class Spawner : MonoBehaviour
 		{
 			this.type = "Clerk";
 		}
-		if (this.type == "SlumsAgent")
+		if (this.type == "Kidnapped")
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				if (this.gc.sessionData.agentName[i] == "Gorilla")
+				{
+					this.type = "Gorilla";
+				}
+			}
+		}
+		else if (this.type == "SlumsAgent")
 		{
 			Chunk chunk = base.transform.parent.GetComponent<Chunk>();
 			if (chunk == null)

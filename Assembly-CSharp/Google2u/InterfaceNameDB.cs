@@ -125,8 +125,9 @@ namespace Google2u
 			"GetCuredByDoctorAddiction", "CureAddiction", "OutOfOptions", "InstallMalware", "InstalledMalware", "NoComputersLeft", "Slain", "CopPoints", "NoWayToFund", "BigQuestRequirementsChanged",
 			"BigQuestBonusFloor", "BigQuestBonusSlums", "BigQuestBonusIndustrial", "BigQuestBonusPark", "BigQuestBonusDowntown", "BigQuestBonusUptown", "BigQuestBonusGame", "BigQuestCompleted", "P1", "P2",
 			"P3", "P4", "Remove", "SkipTutorialPrompt", "SaveSlot", "SaveSlotWarning", "SaveSlotCantChange", "ChangeSaveSlotButton", "ChangeSaveSlotButton_Instr", "Kick",
-			"Ban", "WhichPlayerKick", "NoPlayersToKick", "Banned", "MultMsg_BannedPlayer", "Chat_HelpBan", "WhichPlayerBan", "NoPlayersToBan", "yyuyuyuyu", "bvbnbb",
-			"aartrrsdrf", "hghyuy"
+			"Ban", "WhichPlayerKick", "NoPlayersToKick", "Banned", "MultMsg_BannedPlayer", "Chat_HelpBan", "WhichPlayerBan", "NoPlayersToBan", "DrinksServed", "Freed",
+			"Robbed", "Defeat", "Entertained", "Enslave", "Destroyed", "KillWerewolf", "KilledWerewolf", "CannibalEat", "ChallengeToFight", "yyuyuyuyu",
+			"bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1377,10 +1378,22 @@ namespace Google2u
 			Chat_HelpBan,
 			WhichPlayerBan,
 			NoPlayersToBan,
+			DrinksServed,
+			Freed,
+			Robbed,
+			Defeat,
+			Entertained,
+			Enslave,
+			Destroyed,
+			KillWerewolf,
+			KilledWerewolf,
+			CannibalEat,
+			ChallengeToFight,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf,
-			hghyuy
+			hghyuy,
+			CannibalEat_Chinese
 		}
 	}
 }

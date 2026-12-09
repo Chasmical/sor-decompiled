@@ -320,6 +320,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public string bigQuestType;
 
+	public bool noBigQuestMarker;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -459,6 +461,7 @@ public class PlayfieldObject : NetworkBehaviour
 		this.hasWallFire = false;
 		this.objectAgentFire = null;
 		this.isBigQuestObject = false;
+		this.noBigQuestMarker = false;
 		this.bigQuestType = string.Empty;
 	}
 
@@ -2366,6 +2369,13 @@ public class PlayfieldObject : NetworkBehaviour
 					this.gc.activeBrainAgentListIDs.Remove(component3.agentID);
 					this.gc.agentFixedUpdateList.Remove(component3);
 					this.gc.lastSawAgentList.Remove(component3);
+					try
+					{
+						this.gc.loadLevel.AIOffsetGroups[component3.myAIOffsetGroup].Remove(component3);
+					}
+					catch
+					{
+					}
 					this.gc.audioHandler.StopObjectSounds(this);
 					QuestMarker componentInChildren2 = this.tr.GetComponentInChildren<QuestMarker>();
 					if (componentInChildren2 != null)
@@ -2424,6 +2434,13 @@ public class PlayfieldObject : NetworkBehaviour
 		this.gc.activeBrainAgentListIDs.Remove(agent.agentID);
 		this.gc.agentFixedUpdateList.Remove(agent);
 		this.gc.lastSawAgentList.Remove(agent);
+		try
+		{
+			this.gc.loadLevel.AIOffsetGroups[agent.myAIOffsetGroup].Remove(agent);
+		}
+		catch
+		{
+		}
 		if (this.danger != null)
 		{
 			this.danger.DestroyLate();
@@ -2925,6 +2942,10 @@ public class PlayfieldObject : NetworkBehaviour
 			num = 50f;
 			flag2 = true;
 			break;
+		case "PutMoneyTowardHome":
+			num = 50f;
+			flag2 = false;
+			break;
 		}
 		if (flag2)
 		{
@@ -3358,19 +3379,26 @@ public class PlayfieldObject : NetworkBehaviour
 		base.StartCoroutine(this.SpawnBigQuestMapMarker());
 	}
 
-	private IEnumerator SpawnBigQuestMapMarker()
+	public IEnumerator SpawnBigQuestMapMarker()
 	{
 		while (!this.gc.loadComplete)
 		{
 			yield return null;
 		}
-		if (this.gc.quests.CheckIfBigQuestObject(this))
+		if (!this.gc.serverPlayer)
+		{
+			while (this.gc.playerAgent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
+			{
+				yield return null;
+			}
+		}
+		if (this.gc.quests.CheckIfBigQuestObject(this) && !this.noBigQuestMarker)
 		{
 			if (this.nonQuestObjectMarker != null)
 			{
 				global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
 			}
-			this.MinimapDisplay();
+			this.MinimapDisplay(true);
 		}
 		yield break;
 	}
@@ -3393,7 +3421,12 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void MinimapDisplay()
 	{
-		if (this.gc.multiplayerMode && !this.gc.serverPlayer)
+		this.MinimapDisplay(false);
+	}
+
+	public void MinimapDisplay(bool isBigQuest)
+	{
+		if (this.gc.multiplayerMode && !this.gc.serverPlayer && !isBigQuest)
 		{
 			for (int i = 0; i < this.gc.questMarkerList.Count; i++)
 			{

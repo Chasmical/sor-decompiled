@@ -16,6 +16,7 @@ public class Lamp : ObjectReal
 		this.customShadow = true;
 		this.electronic = true;
 		this.specialDestroySoundAddition = "LampDestroy";
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

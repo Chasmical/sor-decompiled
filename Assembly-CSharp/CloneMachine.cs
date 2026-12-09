@@ -256,18 +256,15 @@ public class CloneMachine : ObjectReal
 			list.Add("WerewolfB");
 			list.Add("Cannibal");
 			list.Add("Zombie");
-			if (this.gc.level4Ready)
+			list.Add("UpperCruster");
+			list.Add("Mafia");
+			list.Add("Cop2");
+			list.Add("Musician");
+			list.Add("Clerk");
+			list.Add("Alien");
+			list.Add("Firefighter");
+			if (this.gc.level6Ready)
 			{
-				list.Add("UpperCruster");
-				list.Add("Mafia");
-				list.Add("Cop2");
-				list.Add("Musician");
-				list.Add("Clerk");
-			}
-			else if (this.gc.level5Ready)
-			{
-				list.Add("Alien");
-				list.Add("Firefighter");
 			}
 			text = list[global::UnityEngine.Random.Range(0, list.Count)];
 		}

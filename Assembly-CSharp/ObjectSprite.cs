@@ -149,6 +149,12 @@ public class ObjectSprite : MonoBehaviour
 
 	public ObjectMouseBox objectMouseBox;
 
+	public bool isAgent;
+
+	public bool isObject;
+
+	public bool isItem;
+
 	public bool agentColorDirtyInitial;
 
 	private string cursorObjectRealRealName = string.Empty;
@@ -319,16 +325,19 @@ public class ObjectSprite : MonoBehaviour
 			{
 				this.objectReal = this.tr.parent.transform.parent.GetComponent<ObjectReal>();
 			}
+			this.isObject = true;
 		}
 		else if (base.CompareTag("AgentSprite"))
 		{
 			this.agent = this.tr.parent.transform.parent.GetComponent<Agent>();
 			this.agentHitbox = base.GetComponent<AgentHitbox>();
+			this.isAgent = true;
 		}
 		else if (base.CompareTag("ItemImage"))
 		{
 			this.item = this.tr.parent.GetComponent<Item>();
 			this.itemHitbox = base.GetComponent<CircleCollider2D>();
+			this.isItem = true;
 		}
 		this.playerText = this.gc.nameDB.GetName("PlayerMarker", "Interface");
 		this.player1Text = this.gc.nameDB.GetName("PlayerMarker1", "Interface");
@@ -391,7 +400,7 @@ public class ObjectSprite : MonoBehaviour
 				yield return null;
 			}
 		}
-		if (base.CompareTag("ItemImage"))
+		if (this.isItem)
 		{
 			if (!this.gc.spawnerMain.setItemMaterials)
 			{
@@ -402,7 +411,7 @@ public class ObjectSprite : MonoBehaviour
 				this.gc.spawnerMain.setItemMaterials = true;
 			}
 		}
-		else if (base.CompareTag("ObjectRealSprite"))
+		else if (this.isObject)
 		{
 			if (!this.gc.spawnerMain.setObjectRealMaterials)
 			{
@@ -537,7 +546,7 @@ public class ObjectSprite : MonoBehaviour
 				this.CursorHighlight(mainGUI, true);
 				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI)
 				{
-					if (base.CompareTag("ObjectRealSprite"))
+					if (this.isObject)
 					{
 						this.SetHighlight("Normal", myAgent);
 						if (this.objectReal.objectRealRealName2 == null)
@@ -551,18 +560,18 @@ public class ObjectSprite : MonoBehaviour
 							this.cursorObjectRealRealName = this.objectReal.objectRealRealName2;
 						}
 					}
-					else if (base.CompareTag("ItemImage") && this.item.invItem.itemType != "NonItem" && !this.item.rogueVisionInvisible)
+					else if (this.isItem && this.item.invItem.itemType != "NonItem" && !this.item.rogueVisionInvisible)
 					{
 						this.SetHighlight("Normal", myAgent);
 						invInterface.ShowCursorText(this.item.invItem.invItemRealName + invInterface.AddSyringeText(this.item.invItem, true), string.Empty, this.item);
 					}
 				}
-				else if (base.CompareTag("ObjectRealSprite") && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
+				else if (this.isObject && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
 				{
 					this.SetHighlight("Off", myAgent);
 					invInterface.HideCursorText();
 				}
-				else if (base.CompareTag("ItemImage") && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
+				else if (this.isItem && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
 				{
 					this.SetHighlight("Off", myAgent);
 					invInterface.HideCursorText();
@@ -607,7 +616,7 @@ public class ObjectSprite : MonoBehaviour
 				}
 			}
 			this.CursorHighlight(mainGUI, false);
-			if (base.CompareTag("ObjectRealSprite") && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
+			if (this.isObject && invInterface.cursorTextString.text.Contains(this.cursorObjectRealRealName))
 			{
 				this.SetHighlight("Off", myAgent);
 				invInterface.HideCursorText();
@@ -616,7 +625,7 @@ public class ObjectSprite : MonoBehaviour
 					this.curShader[myAgent.isPlayer - 1] = "Off";
 				}
 			}
-			else if (base.CompareTag("ItemImage") && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
+			else if (this.isItem && invInterface.cursorTextString.text.Contains(this.item.invItem.invItemRealName))
 			{
 				this.SetHighlight("Off", myAgent);
 				invInterface.HideCursorText();
@@ -855,7 +864,7 @@ public class ObjectSprite : MonoBehaviour
 		}
 		if (!this.playFieldObject.noHighlighting)
 		{
-			if (base.CompareTag("ItemImage") && !this.item.canHitOwner)
+			if (this.isItem && !this.item.canHitOwner)
 			{
 				newhighlight = "Off";
 			}
@@ -977,7 +986,7 @@ public class ObjectSprite : MonoBehaviour
 	public void SetObjectHighlight(int agentNum)
 	{
 		this.sprH.SetSprite(this.spr.spriteId);
-		if (base.CompareTag("ItemImage"))
+		if (this.isItem)
 		{
 			this.objectRendererH.sharedMaterial = this.itemLightUp;
 		}
@@ -1253,7 +1262,7 @@ public class ObjectSprite : MonoBehaviour
 	{
 		if (renderType == "Flash")
 		{
-			if (base.CompareTag("AgentSprite"))
+			if (this.isAgent)
 			{
 				List<tk2dSprite> agentSpriteList = this.agentHitbox.agentSpriteList;
 				List<tk2dSprite> agentSpriteListH = this.agentHitbox.agentSpriteListH;
@@ -1334,14 +1343,14 @@ public class ObjectSprite : MonoBehaviour
 			switch (renderType)
 			{
 			case "Off":
-				if (base.CompareTag("AgentSprite"))
+				if (this.isAgent)
 				{
 					this.SetAgentOff(agentNum);
 				}
-				else if (base.CompareTag("ItemImage"))
+				else if (this.isItem)
 				{
 					this.curShader[agentNum] = "Off";
-					if (this.sprGoH != null && (this.mySpriteColor != spriteColor.None || this.mustRefreshColor))
+					if (this.mySpriteColor != spriteColor.None || this.mustRefreshColor)
 					{
 						this.sprH.color = this.clearColor;
 						this.mySpriteColor = spriteColor.None;
@@ -1350,7 +1359,7 @@ public class ObjectSprite : MonoBehaviour
 				else
 				{
 					this.curShader[agentNum] = "Off";
-					if (this.sprGoH != null && (this.mySpriteColor != spriteColor.None || this.mustRefreshColor))
+					if (this.mySpriteColor != spriteColor.None || this.mustRefreshColor)
 					{
 						this.sprH.color = this.clearColor;
 						this.mySpriteColor = spriteColor.None;
@@ -1386,7 +1395,7 @@ public class ObjectSprite : MonoBehaviour
 					this.player3Highlight = false;
 					this.player4Highlight = true;
 				}
-				if (base.CompareTag("AgentSprite"))
+				if (this.isAgent)
 				{
 					bool flag4 = false;
 					List<tk2dSprite> agentSpriteList2 = this.agentHitbox.agentSpriteList;
@@ -1424,7 +1433,7 @@ public class ObjectSprite : MonoBehaviour
 				}
 				break;
 			case "Burnt":
-				if (base.CompareTag("AgentSprite"))
+				if (this.isAgent)
 				{
 					if (this.agentColorDirty)
 					{
@@ -1463,7 +1472,7 @@ public class ObjectSprite : MonoBehaviour
 				}
 				break;
 			case "Frozen":
-				if (base.CompareTag("AgentSprite"))
+				if (this.isAgent)
 				{
 					if (this.agentColorDirty)
 					{
@@ -1486,7 +1495,7 @@ public class ObjectSprite : MonoBehaviour
 			case "FlashRepeatedly":
 				if (!this.flashedOrDangerousThisFrame)
 				{
-					if (base.CompareTag("AgentSprite"))
+					if (this.isAgent)
 					{
 						bool flag6 = false;
 						List<tk2dSprite> agentSpriteList5 = this.agentHitbox.agentSpriteList;
@@ -1547,7 +1556,7 @@ public class ObjectSprite : MonoBehaviour
 			case "Dangerous":
 				if (!this.flashedOrDangerousThisFrame)
 				{
-					if (base.CompareTag("AgentSprite"))
+					if (this.isAgent)
 					{
 						bool flag8 = false;
 						List<tk2dSprite> agentSpriteList6 = this.agentHitbox.agentSpriteList;
@@ -1610,7 +1619,7 @@ public class ObjectSprite : MonoBehaviour
 				this.flashedOrDangerousThisFrame = true;
 				break;
 			case "UseWithItem":
-				if (base.CompareTag("ObjectRealSprite"))
+				if (this.isObject)
 				{
 					this.curShader[agentNum] = "UseWithItem";
 					if (this.useWithItemBrightness[agentNum] <= 0f && !this.useWithItemBrightening[agentNum])
@@ -1638,7 +1647,7 @@ public class ObjectSprite : MonoBehaviour
 				}
 				break;
 			case "UseWithItemB":
-				if (base.CompareTag("ObjectRealSprite") || base.CompareTag("ItemImage"))
+				if (this.isObject || this.isItem)
 				{
 					this.curShader[agentNum] = "UseWithItemB";
 					if (this.useWithItemBrightness[agentNum] <= 0f && !this.useWithItemBrightening[agentNum])
@@ -1688,7 +1697,7 @@ public class ObjectSprite : MonoBehaviour
 					{
 						this.useWithItemBrightness[agentNum] = 0f;
 					}
-					if (base.CompareTag("AgentSprite"))
+					if (this.isAgent)
 					{
 						if ((this.agent.brain.active || this.agent.dead) && !this.agent.rogueVisionInvisible)
 						{
@@ -1712,7 +1721,7 @@ public class ObjectSprite : MonoBehaviour
 							this.spriteRendererDirty = false;
 						}
 					}
-					else if (base.CompareTag("ObjectRealSprite"))
+					else if (this.isObject)
 					{
 						this.SetObjectHighlight(agentNum);
 						this.sprH.color = new Color32(this.highlightColor.r, this.highlightColor.g, this.highlightColor.b, (byte)(this.useWithItemBrightness[agentNum] * 500f));
@@ -1741,7 +1750,7 @@ public class ObjectSprite : MonoBehaviour
 	public void RefreshRenderer(int agentNum)
 	{
 		bool flag = true;
-		if (base.CompareTag("ObjectRealSprite") && !this.gc.loadComplete)
+		if (this.isObject && !this.gc.loadComplete)
 		{
 			flag = false;
 		}
@@ -1807,7 +1816,7 @@ public class ObjectSprite : MonoBehaviour
 		{
 			this.flashType = type;
 			this.SetRenderer("Flash");
-			if (base.CompareTag("AgentSprite"))
+			if (this.isAgent)
 			{
 				this.flashTime = 0.075f;
 			}

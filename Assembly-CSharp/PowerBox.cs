@@ -29,6 +29,7 @@ public class PowerBox : ObjectReal
 		this.pickUppable = false;
 		this.noStrikesIfHit = true;
 		this.noStrikesIfDestroyed = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

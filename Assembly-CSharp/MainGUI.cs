@@ -2291,9 +2291,12 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	{
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = true;
 		this.gc.mainGUI.noInterfaceControl = true;
-		while (!this.characterCreationScript.loadedCharacter)
+		if (this.gc.consoleVersion)
 		{
-			yield return null;
+			while (!this.characterCreationScript.loadedCharacter)
+			{
+				yield return null;
+			}
 		}
 		this.gc.menuGUI.blackScreenCanvasGroup.blocksRaycasts = false;
 		this.gc.mainGUI.noInterfaceControl = false;

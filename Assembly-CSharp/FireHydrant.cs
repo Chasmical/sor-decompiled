@@ -42,6 +42,7 @@ public class FireHydrant : ObjectReal
 		this.aimAtObject = true;
 		this.damageImmediateOnClient = true;
 		this.hasUpdate = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

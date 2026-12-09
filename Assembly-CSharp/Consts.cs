@@ -102,6 +102,8 @@ public class Consts
 
 	public const int lotsOfHate = 25;
 
+	public const int ridiculousHate = 500;
+
 	public const int strengthMaxDefault = 20;
 
 	public const int speedMaxDefault = 1750;

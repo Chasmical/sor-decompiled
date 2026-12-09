@@ -2544,7 +2544,6 @@ public class InvDatabase : MonoBehaviour
 				{
 					if (list[i].invItemName == "Money")
 					{
-						Debug.LogError("REMOVE: " + list[i].invItemName);
 						list.Remove(list[i]);
 						break;
 					}

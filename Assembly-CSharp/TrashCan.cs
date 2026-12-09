@@ -20,6 +20,7 @@ public class TrashCan : ObjectReal
 			base.Networkinteractable = false;
 		}
 		this.itemObjectStatusEffect = "Poisoned";
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

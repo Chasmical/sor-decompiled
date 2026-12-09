@@ -176,6 +176,15 @@ public class Door : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.WaitToStart());
+	}
+
+	private IEnumerator WaitToStart()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		if (!this.gc.serverPlayer && !this.gc.clientControlling)
 		{
 			base.StartCoroutine(this.WaitForDetails());
@@ -184,6 +193,7 @@ public class Door : ObjectReal
 		{
 			this.Start2();
 		}
+		yield break;
 	}
 
 	private IEnumerator WaitForDetails()
@@ -529,6 +539,12 @@ public class Door : ObjectReal
 			{
 				this.objectShadowCustom.gameObject.SetActive(false);
 			}
+		}
+		this.lightObstacle.SetActive(false);
+		yield return null;
+		if (!this.open && this.hasLightObstacle)
+		{
+			this.lightObstacle.SetActive(true);
 		}
 		yield break;
 	}

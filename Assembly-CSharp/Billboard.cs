@@ -17,6 +17,7 @@ public class Billboard : ObjectReal
 		this.lightAlpha = 64;
 		this.blocksView = true;
 		this.alwaysVisibleRogueVision = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

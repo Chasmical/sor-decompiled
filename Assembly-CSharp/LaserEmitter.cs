@@ -57,6 +57,7 @@ public class LaserEmitter : ObjectReal
 		base.NetworkdamageThreshold = 5;
 		base.StartCoroutine(base.FindTraps());
 		this.customShadow = true;
+		this.customShadowLate = true;
 		base.NetworkcantMakeFollowersAttack = true;
 		this.electronic = true;
 		base.NetworkfireProof = true;
@@ -93,6 +94,15 @@ public class LaserEmitter : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.SetupLaserEmitterLate());
+	}
+
+	private IEnumerator SetupLaserEmitterLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		if (this.gc.serverPlayer)
 		{
 			if (!this.isOtherEmitter)
@@ -149,6 +159,7 @@ public class LaserEmitter : ObjectReal
 				base.StartCoroutine(this.SetupPosDelay());
 			}
 		}
+		yield break;
 	}
 
 	public override void Interact(Agent agent)

@@ -27,6 +27,8 @@ public class LightTemp : MonoBehaviour
 
 	public LightSprite fancyLight;
 
+	public GameObject fancyLightGo;
+
 	public Renderer fancyLightRenderer;
 
 	public bool wallsBlock;
@@ -82,6 +84,7 @@ public class LightTemp : MonoBehaviour
 		try
 		{
 			this.fancyLight = this.tr.GetComponentInChildren<LightSprite>();
+			this.fancyLightGo = this.fancyLight.gameObject;
 			this.fancyLightRenderer = this.fancyLight.GetComponent<Renderer>();
 			this.fancyLightRenderer.enabled = false;
 		}
@@ -187,11 +190,16 @@ public class LightTemp : MonoBehaviour
 			break;
 		case "BulletGhostBlaster":
 			this.animator.Play("GhostBlasterLight");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "Explosion":
 			if (this.fancyLight != null)
 			{
 				this.wallsBlock = true;
+				this.fancyLight.animatedLight = true;
 			}
 			this.animator.Play("Explosion");
 			break;
@@ -199,29 +207,58 @@ public class LightTemp : MonoBehaviour
 			if (this.fancyLight != null)
 			{
 				this.wallsBlock = true;
+				this.fancyLight.animatedLight = true;
 			}
 			this.animator.Play("GunFlash");
 			break;
 		case "Fire":
 			this.animator.Play("FireStart");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "BulletTranquilizer":
 			this.animator.Play("ShotgunBullet");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "BulletDart":
 			this.animator.Play("ShotgunBullet");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "BulletShrink":
 			this.animator.Play("Bullet");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "BulletFreezeRay":
 			this.animator.Play("Bullet");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "BulletTaser":
 			this.animator.Play("ShotgunBullet");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		case "BulletWaterPistol":
 			this.animator.Play("ShotgunBullet");
+			if (this.fancyLight != null)
+			{
+				this.fancyLight.animatedLight = true;
+			}
 			break;
 		}
 		this.tr.localScale = Vector3.one;
@@ -246,6 +283,7 @@ public class LightTemp : MonoBehaviour
 
 	private IEnumerator LateLight()
 	{
+		this.fancyLight.mustForceUpdate = true;
 		this.fancyLight.Material = this.light60PointsDupe;
 		while (!this.gc.loadComplete)
 		{
@@ -253,6 +291,7 @@ public class LightTemp : MonoBehaviour
 		}
 		yield return new WaitForEndOfFrame();
 		this.fancyLight.Material = this.light60Points;
+		this.fancyLight.mustForceUpdate = true;
 		yield break;
 	}
 

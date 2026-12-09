@@ -204,6 +204,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool customShadow;
 
+	public bool customShadowLate;
+
 	public bool tookTreasure;
 
 	public bool spawnedShadow;
@@ -235,6 +237,8 @@ public class ObjectReal : PlayfieldObject
 	public bool onShadowLayer;
 
 	public bool onPrisonEdge;
+
+	public bool breakForAthleteQuest;
 
 	public int fireDamage;
 
@@ -405,6 +409,7 @@ public class ObjectReal : PlayfieldObject
 		this.notInOriginalLocation = false;
 		this.tossedBy = null;
 		this.customShadow = false;
+		this.customShadowLate = false;
 		this.tookTreasure = false;
 		this.spawnedShadow = false;
 		this.activeObjectRogueVision = false;
@@ -1758,7 +1763,7 @@ public class ObjectReal : PlayfieldObject
 	public IEnumerator SpawnShadow()
 	{
 		yield return null;
-		if (!this.gc.serverPlayer)
+		if (!this.gc.serverPlayer || this.customShadowLate)
 		{
 			while (!this.gc.loadComplete)
 			{
@@ -2068,7 +2073,7 @@ public class ObjectReal : PlayfieldObject
 
 	public bool QuestInvolvementFull()
 	{
-		return this.useForQuest != null || this.destroyForQuest != null || true;
+		return this.useForQuest != null || this.destroyForQuest != null || this.questChest;
 	}
 
 	public IEnumerator HackOwnCheck()

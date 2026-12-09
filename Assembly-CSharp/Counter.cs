@@ -17,6 +17,7 @@ public class Counter : ObjectReal
 		this.noInterest = true;
 		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
+		this.customShadowLate = true;
 	}
 
 	public override void RevertAllVars()
@@ -40,6 +41,15 @@ public class Counter : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		if (this.gc.serverPlayer)
 		{
 			this.SetCounterSprite();
@@ -56,6 +66,7 @@ public class Counter : ObjectReal
 				base.StartCoroutine(this.WaitForCounterAgentSpawn());
 			}
 		}
+		yield break;
 	}
 
 	private IEnumerator FindCounterAgent()

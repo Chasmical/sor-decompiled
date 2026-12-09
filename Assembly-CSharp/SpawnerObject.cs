@@ -13,6 +13,7 @@ public class SpawnerObject : Spawner
 		if (!this.gc.serverPlayer && !this.gc.clientControlling)
 		{
 			this.spawned = true;
+			this.gc.loadLevel.spawners.Remove(base.gameObject);
 			global::UnityEngine.Object.Destroy(base.gameObject);
 		}
 	}

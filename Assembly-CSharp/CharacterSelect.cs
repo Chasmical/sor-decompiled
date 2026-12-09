@@ -329,7 +329,22 @@ public class CharacterSelect : MonoBehaviour
 		{
 			if (l < this.slotAgentTypes.Count)
 			{
-				this.SetupSlotAgent(l, this.slotAgentTypes[l], this.agent);
+				try
+				{
+					this.SetupSlotAgent(l, this.slotAgentTypes[l], this.agent);
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						"SetupSlotAgent Fail: ",
+						l,
+						" - ",
+						this.slotAgentTypes[l],
+						" - ",
+						this.agent
+					}));
+				}
 				if (this.gc.freeVersion && this.unlockedInFreeVersion.Contains(this.slotAgentTypes[l]))
 				{
 					this.unlocked[l] = true;
@@ -351,7 +366,22 @@ public class CharacterSelect : MonoBehaviour
 					bool flag2 = (this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != string.Empty && this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].characterName != null) || this.characterLoaded[l - 40];
 					if (flag2)
 					{
-						this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
+						try
+						{
+							this.SetupSlotAgent(l, this.gc.sessionDataBig.customCharacterSlots[l - 40], this.agent);
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[]
+							{
+								"SetupSlotAgent Fail: ",
+								l,
+								" - ",
+								this.slotAgentTypes[l],
+								" - ",
+								this.agent
+							}));
+						}
 						flag = this.gc.sessionDataBig.customCharacterSlotsDetails[l - 40].exceededPoints;
 						if (!this.gc.freeVersion)
 						{
@@ -497,22 +527,74 @@ public class CharacterSelect : MonoBehaviour
 			}
 		}
 		this.slotAgent[48] = this.player1Tr.Find("CharacterSelectBigSlot").transform.Find("SlotAgent").gameObject;
-		this.SetupSlotAgent(48, text, this.gc.playerAgent);
+		try
+		{
+			this.SetupSlotAgent(48, text, this.gc.playerAgent);
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[]
+			{
+				"Failed SetupSlotAgent for ",
+				text,
+				", ",
+				this.gc.playerAgent
+			}));
+		}
 		this.gc.playerAgent.mainGUI.curSelected = this.selectedInvSlot[0].GetComponent<Selectable>();
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
 			this.slotAgent[49] = this.player2Tr.Find("CharacterSelectBigSlot").transform.Find("SlotAgent").gameObject;
-			this.SetupSlotAgent(48, text2, this.gc.playerAgent2);
+			try
+			{
+				this.SetupSlotAgent(48, text2, this.gc.playerAgent2);
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[]
+				{
+					"Failed SetupSlotAgent for ",
+					text2,
+					", ",
+					this.gc.playerAgent2
+				}));
+			}
 			this.gc.playerAgent2.mainGUI.curSelected = this.selectedInvSlot[1].GetComponent<Selectable>();
 			if (this.gc.fourPlayerMode)
 			{
 				this.slotAgent[50] = this.player3Tr.Find("CharacterSelectBigSlot").transform.Find("SlotAgent").gameObject;
-				this.SetupSlotAgent(48, text3, this.gc.playerAgent3);
+				try
+				{
+					this.SetupSlotAgent(48, text3, this.gc.playerAgent3);
+				}
+				catch
+				{
+					Debug.LogError(string.Concat(new object[]
+					{
+						"Failed SetupSlotAgent for ",
+						text3,
+						", ",
+						this.gc.playerAgent3
+					}));
+				}
 				this.gc.playerAgent3.mainGUI.curSelected = this.selectedInvSlot[2].GetComponent<Selectable>();
 				if (!this.gc.sessionDataBig.threePlayer)
 				{
 					this.slotAgent[51] = this.player4Tr.Find("CharacterSelectBigSlot").transform.Find("SlotAgent").gameObject;
-					this.SetupSlotAgent(48, text4, this.gc.playerAgent4);
+					try
+					{
+						this.SetupSlotAgent(48, text4, this.gc.playerAgent4);
+					}
+					catch
+					{
+						Debug.LogError(string.Concat(new object[]
+						{
+							"Failed SetupSlotAgent for ",
+							text4,
+							", ",
+							this.gc.playerAgent4
+						}));
+					}
 					this.gc.playerAgent4.mainGUI.curSelected = this.selectedInvSlot[3].GetComponent<Selectable>();
 				}
 			}

@@ -1229,6 +1229,10 @@ public class AgentInteractions
 		{
 			this.AddButton("YoureFree");
 		}
+		if (interactingAgent.bigQuest == "Wrestler" && agent.agentName == interactingAgent.objectMultExtraVars.bigQuestTarget1 && agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponMelee)
+		{
+			this.AddButton("ChallengeToFight");
+		}
 	}
 
 	public void AddButton(string buttonName)
@@ -1958,12 +1962,27 @@ public class AgentInteractions
 				agent.StopInteraction();
 			}
 			return;
+		case "PutMoneyTowardHome":
+			if (!agent.moneySuccess(buttonPrice))
+			{
+				agent.StopInteraction();
+			}
+			else
+			{
+				this.PutMoneyTowardHome(agent, interactingAgent);
+				agent.StopInteraction();
+			}
+			return;
 		case "PromoteMeToSupercop":
 			this.PromoteMeToSupercop(agent, interactingAgent);
 			agent.StopInteraction();
 			return;
 		case "CureAddiction":
 			this.CureAddiction(agent, interactingAgent);
+			agent.StopInteraction();
+			return;
+		case "ChallengeToFight":
+			this.ChallengeToFight(agent, interactingAgent);
 			agent.StopInteraction();
 			return;
 		}
@@ -3587,6 +3606,7 @@ public class AgentInteractions
 			agent.statusEffects.StartCoroutine(agent.statusEffects.AddStatusEffectDelayed(drinkContents, interactingAgent));
 			agent.gc.audioHandler.Play(agent, "UseDrink");
 			agent.SayDialogue("DrankDrink");
+			agent.gc.quests.AddBigQuestPoints(interactingAgent, "ServeDrink");
 		}
 		else
 		{
@@ -3604,6 +3624,19 @@ public class AgentInteractions
 		else
 		{
 			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "FundResearch");
+		}
+	}
+
+	public void PutMoneyTowardHome(Agent agent, Agent interactingAgent)
+	{
+		if (interactingAgent.gc.serverPlayer)
+		{
+			agent.gc.quests.AddBigQuestPoints(interactingAgent, "PutMoneyTowardHome");
+			agent.SayDialogue("PutMoneyTowardHome");
+		}
+		else
+		{
+			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "PutMoneyTowardHome");
 		}
 	}
 
@@ -4293,6 +4326,46 @@ public class AgentInteractions
 		{
 			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "AdministerTreatment");
 		}
+	}
+
+	public void ChallengeToFight(Agent agent, Agent interactingAgent)
+	{
+		if (agent.gc.serverPlayer)
+		{
+			agent.challengedToFight = 1;
+			agent.SayDialogue("FightChallenge");
+			agent.SetFollowing(interactingAgent);
+			agent.StartCoroutine(agent.agentInteractions.ChallengeToFight2(agent, interactingAgent));
+		}
+		else
+		{
+			interactingAgent.objectMult.ObjectAction(agent.objectNetID, "ChallengeToFight");
+		}
+	}
+
+	private IEnumerator ChallengeToFight2(Agent agent, Agent interactingAgent)
+	{
+		float waitTime = (float)global::UnityEngine.Random.Range(3, 5);
+		yield return new WaitForSeconds(waitTime);
+		if (agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Flee && agent.movement.HasLOSAgent360(interactingAgent))
+		{
+			agent.challengedToFight = 2;
+			agent.challengedToFightAgentID = interactingAgent.UID;
+			agent.challengedToFightAgent = interactingAgent;
+			agent.wontFlee = true;
+			agent.modLeashes = 0;
+			agent.normalEndurance = true;
+			agent.SetEndurance(agent.enduranceStatMod);
+			agent.statusEffects.ChangeHealth(agent.healthMax);
+			agent.relationships.SetRel(interactingAgent, "Hateful");
+			agent.relationships.AddRelHate(interactingAgent, 500);
+			agent.SayDialogue("FightChallenge2", true);
+		}
+		else
+		{
+			agent.challengedToFight = 0;
+		}
+		yield break;
 	}
 
 	public void LaptopHack(Agent agent, Agent interactingAgent)

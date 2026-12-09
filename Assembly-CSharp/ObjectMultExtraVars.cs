@@ -26,6 +26,9 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public int continues;
 
+	[SyncVar]
+	public string originalName;
+
 	public void RevertAllVars()
 	{
 		this.NetworkgameCode = string.Empty;
@@ -35,6 +38,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		this.NetworkbigQuestTarget1 = string.Empty;
 		this.NetworkbigQuestTarget2 = string.Empty;
 		this.Networkcontinues = 0;
+		this.NetworkoriginalName = string.Empty;
 	}
 
 	private void UNetVersion()
@@ -132,6 +136,19 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public string NetworkoriginalName
+	{
+		get
+		{
+			return this.originalName;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.originalName, 128U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -148,6 +165,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.Write(this.bigQuestTarget1);
 			writer.Write(this.bigQuestTarget2);
 			writer.WritePackedUInt32((uint)this.continues);
+			writer.Write(this.originalName);
 			return true;
 		}
 		bool flag = false;
@@ -214,6 +232,15 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.WritePackedUInt32((uint)this.continues);
 		}
+		if ((base.syncVarDirtyBits & 128U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.originalName);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -232,6 +259,7 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.bigQuestTarget1 = reader.ReadString();
 			this.bigQuestTarget2 = reader.ReadString();
 			this.continues = (int)reader.ReadPackedUInt32();
+			this.originalName = reader.ReadString();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -262,6 +290,10 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 64) != 0)
 		{
 			this.continues = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 128) != 0)
+		{
+			this.originalName = reader.ReadString();
 		}
 	}
 }

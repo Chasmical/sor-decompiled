@@ -11,6 +11,7 @@ public class PoolTable : ObjectReal
 		base.NetworkdamageThreshold = 30;
 		this.pickUppable = true;
 		this.customShadow = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

@@ -275,6 +275,10 @@ public class Unlocks : MonoBehaviour
 				if (this.gc.usingMyDocuments)
 				{
 					text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+					if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+					{
+						Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+					}
 				}
 				if (!Directory.Exists(text + "/CloudData/"))
 				{
@@ -1983,6 +1987,7 @@ public class Unlocks : MonoBehaviour
 
 	public string GetChallengeName(string unlockName)
 	{
+		this.gc = GameController.gameController;
 		if (unlockName.Contains("NoD_"))
 		{
 			string text = Regex.Replace(unlockName, "NoD_", string.Empty);

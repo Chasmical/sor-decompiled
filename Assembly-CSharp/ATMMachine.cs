@@ -117,6 +117,12 @@ public class ATMMachine : ObjectReal
 				base.StopInteraction();
 				return;
 			}
+			if (buttonText == "PutMoneyTowardHome")
+			{
+				this.PutMoneyTowardHome();
+				base.StopInteraction();
+				return;
+			}
 		}
 		base.StopInteraction();
 	}
@@ -128,7 +134,14 @@ public class ATMMachine : ObjectReal
 		{
 			if (!(myAction == "PayBackDebt2"))
 			{
-				if (myAction == "FundResearch2")
+				if (!(myAction == "FundResearch2"))
+				{
+					if (myAction == "PutMoneyTowardHome2")
+					{
+						this.PutMoneyTowardHome2();
+					}
+				}
+				else
 				{
 					this.FundResearch2();
 				}
@@ -211,6 +224,36 @@ public class ATMMachine : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("FundedResearchSelf");
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "FundResearch2");
+		}
+	}
+
+	public void PutMoneyTowardHome()
+	{
+		if (!base.moneySuccess(base.determineMoneyCost("PutMoneyTowardHome")))
+		{
+			base.StopInteraction();
+		}
+		else
+		{
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+			this.PutMoneyTowardHome2();
+		}
+	}
+
+	public void PutMoneyTowardHome2()
+	{
+		if (this.interactingAgent.gc.serverPlayer)
+		{
+			this.gc.quests.AddBigQuestPoints(this.interactingAgent, "PutMoneyTowardHome");
+			if (this.interactingAgent.localPlayer)
+			{
+				this.interactingAgent.SayDialogue("PutMoneyTowardHomeSelf");
+			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("PutMoneyTowardHomeSelf");
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PutMoneyTowardHome2");
 		}
 	}
 

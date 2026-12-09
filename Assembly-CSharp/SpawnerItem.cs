@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -12,8 +13,18 @@ public class SpawnerItem : Spawner
 		if (!this.gc.serverPlayer)
 		{
 			this.spawned = true;
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			base.StartCoroutine(this.WaitToDestroy());
 		}
+	}
+
+	private IEnumerator WaitToDestroy()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
+		yield break;
 	}
 
 	public override void spawn(string itemName)

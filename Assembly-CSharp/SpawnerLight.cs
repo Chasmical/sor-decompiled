@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using Light2D;
 using UnityEngine;
 
@@ -69,8 +70,18 @@ public class SpawnerLight : Spawner
 		if (!this.gc.serverPlayer)
 		{
 			this.spawned = true;
-			global::UnityEngine.Object.Destroy(base.gameObject);
+			base.StartCoroutine(this.WaitToDestroy());
 		}
+	}
+
+	private IEnumerator WaitToDestroy()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		global::UnityEngine.Object.Destroy(base.gameObject);
+		yield break;
 	}
 
 	public override void spawn(string lightRealName)

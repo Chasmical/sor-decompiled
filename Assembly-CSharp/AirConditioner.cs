@@ -11,6 +11,7 @@ public class AirConditioner : ObjectReal
 		this.pickUppable = true;
 		base.NetworkdamageThreshold = 30;
 		this.customShadow = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

@@ -157,6 +157,15 @@ public class SecurityCam : ObjectReal
 			base.RemoveMe();
 			return;
 		}
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		this.objectHitbox.offset = new Vector2(0.16f, 0f);
 		this.objectHitbox.size = new Vector2(0.8f, 0.8f);
 		this.SetupBeams();
@@ -278,6 +287,7 @@ public class SecurityCam : ObjectReal
 			this.rogueVisionOn = true;
 		}
 		base.SetTileOwner();
+		yield break;
 	}
 
 	public override void Interact(Agent agent)

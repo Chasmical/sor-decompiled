@@ -139,6 +139,15 @@ public class Crusher : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		if (!this.gc.serverPlayer)
 		{
 			base.StartCoroutine(this.FindBlockerAfterStart());
@@ -208,6 +217,7 @@ public class Crusher : ObjectReal
 			this.SetupDanger();
 		}
 		base.StartCoroutine(this.GetShadowRenderer());
+		yield break;
 	}
 
 	private IEnumerator GetShadowRenderer()

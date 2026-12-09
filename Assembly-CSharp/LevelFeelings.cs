@@ -469,6 +469,10 @@ public class LevelFeelings : MonoBehaviour
 					ObjectReal objectReal2 = this.gc.spawnerMain.spawnObjectReal(vector5, null, "Mine");
 				}
 			}
+			else if (this.gc.levelFeeling == "WarZone")
+			{
+				this.RemoveOutdoorAgents("WarZone");
+			}
 		}
 	}
 
@@ -677,7 +681,7 @@ public class LevelFeelings : MonoBehaviour
 		for (;;)
 		{
 			this.gc.tileInfo.ExpandOoze();
-			float secondsToExpansion = global::UnityEngine.Random.Range(0.5f, 1f);
+			float secondsToExpansion = global::UnityEngine.Random.Range(0.35f, 0.75f);
 			secondsToExpansion -= (float)this.gc.tileInfo.oozeEdges.Count * 0.02f;
 			secondsToExpansion = Mathf.Clamp(secondsToExpansion, 0.1f, 10f);
 			yield return new WaitForSeconds(secondsToExpansion);
@@ -752,7 +756,7 @@ public class LevelFeelings : MonoBehaviour
 					itemList++;
 				}
 			}
-			if (((deadList >= 20 || itemList > 20) && butlerBots == 0) || ((deadList >= 30 || itemList >= 30) && butlerBots == 1) || ((deadList >= 40 || itemList >= 40) && butlerBots == 2) || ((deadList >= 50 || itemList >= 50) && butlerBots == 3))
+			if (((deadList >= 10 || itemList > 10) && butlerBots == 0) || ((deadList >= 20 || itemList >= 20) && butlerBots == 1) || ((deadList >= 30 || itemList >= 30) && butlerBots == 2) || ((deadList >= 40 || itemList >= 40) && butlerBots == 3))
 			{
 				this.gc.spawnerMain.SpawnButlerBot();
 				butlerBots++;

@@ -158,6 +158,17 @@ public class PawnShopMachine : ObjectReal
 				}
 				else
 				{
+					if (item.invItemName == this.interactingAgent.objectMultExtraVars.bigQuestTarget1)
+					{
+						if (this.gc.serverPlayer)
+						{
+							this.gc.quests.AddBigQuestPoints(this.interactingAgent, item, "SellItem");
+						}
+						else
+						{
+							this.gc.playerAgent.objectMult.CallCmdAddBigQuestPoints("SellItem");
+						}
+					}
 					if (item.isArmor || item.isArmorHead || (item.isWeapon && item.itemType != "WeaponThrown"))
 					{
 						this.interactingAgent.inventory.DestroyItem(item);

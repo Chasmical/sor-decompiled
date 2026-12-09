@@ -2084,7 +2084,7 @@ public class MenuGUI : MonoBehaviour
 		}
 		while (myTime < 5f && (this.gc.sessionDataBig.externalIP == string.Empty || this.gc.sessionDataBig.externalIP == null || this.gc.sessionDataBig.externalIP == "UNASSIGNED_SYSTEM_ADDRESS"));
 		Network.Disconnect();
-		Debug.LogError("External IP: " + Network.player.externalIP);
+		Debug.Log("External IP: " + Network.player.externalIP);
 		this.findingExternalIP = false;
 		yield break;
 	}
@@ -4856,9 +4856,12 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveGame.Load(false, true);
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
 			this.gc.sessionDataBig.generatingFloorText = string.Empty;
-			while (!this.gc.saveGame.loadedGame)
+			if (this.gc.consoleVersion)
 			{
-				yield return null;
+				while (!this.gc.saveGame.loadedGame)
+				{
+					yield return null;
+				}
 			}
 			this.gc.saveGame.loadedGame = false;
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
@@ -4978,9 +4981,12 @@ public class MenuGUI : MonoBehaviour
 			this.gc.saveGame.Load(false, true);
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = true;
 			this.gc.sessionDataBig.generatingFloorText = string.Empty;
-			while (!this.gc.saveGame.loadedGame)
+			if (this.gc.consoleVersion)
 			{
-				yield return null;
+				while (!this.gc.saveGame.loadedGame)
+				{
+					yield return null;
+				}
 			}
 			this.gc.saveGame.loadedGame = false;
 			this.blackScreen.GetComponent<CanvasGroup>().blocksRaycasts = false;
@@ -9282,9 +9288,12 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator RestoreGame2()
 	{
-		while (!this.gc.saveGame.loadedGame)
+		if (this.gc.consoleVersion)
 		{
-			yield return null;
+			while (!this.gc.saveGame.loadedGame)
+			{
+				yield return null;
+			}
 		}
 		this.gc.saveGame.loadedGame = false;
 		this.gc.sessionDataBig.nextLevelType = "Normal";

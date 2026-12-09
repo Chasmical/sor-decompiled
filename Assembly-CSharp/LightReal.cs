@@ -29,6 +29,8 @@ public class LightReal : MonoBehaviour
 
 	public LightSprite fancyLight;
 
+	public GameObject fancyLightGo;
+
 	public Sprite pointLightSpecial;
 
 	public int startingChunk;
@@ -59,6 +61,7 @@ public class LightReal : MonoBehaviour
 		try
 		{
 			this.fancyLight = this.tr.GetComponentInChildren<LightSprite>();
+			this.fancyLightGo = this.fancyLight.gameObject;
 		}
 		catch
 		{

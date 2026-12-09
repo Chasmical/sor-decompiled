@@ -27,7 +27,11 @@ namespace Google2u
 			"ContinuesMode", "D_ContinuesMode", "MixedUpLevels", "D_MixedUpLevels", "QuickGame", "D_QuickGame", "CompleteBigQuest", "Gangbanger_BQ", "D_Gangbanger_BQ", "D2_Gangbanger_BQ",
 			"Zombie_BQ", "D_Zombie_BQ", "D2_Zombie_BQ", "Cop_BQ", "D_Cop_BQ", "D2_Cop_BQ", "Doctor_BQ", "D_Doctor_BQ", "D2_Doctor_BQ", "Businessman_BQ",
 			"D_Businessman_BQ", "D2_Businessman_BQ", "ShapeShifter_BQ", "D_ShapeShifter_BQ", "D2_ShapeShifter_BQ", "Hacker_BQ", "D_Hacker_BQ", "D2_Hacker_BQ", "Werewolf_BQ", "D_Werewolf_BQ",
-			"D2_Werewolf_BQ", "NoDisasterDescription", "NoCops_Chinese", "D_NoCops_Chinese"
+			"D2_Werewolf_BQ", "NoDisasterDescription", "Bartender_BQ", "D_Bartender_BQ", "D2_Bartender_BQ", "Gorilla_BQ", "D_Gorilla_BQ", "D2_Gorilla_BQ", "Thief_BQ", "D_Thief_BQ",
+			"D2_Thief_BQ", "Wrestler_BQ", "D_Wrestler_BQ", "D2_Wrestler_BQ", "Athlete_BQ", "D_Athlete_BQ", "D2_Athlete_BQ", "Comedian_BQ", "D_Comedian_BQ", "D2_Comedian_BQ",
+			"Slavemaster_BQ", "D_Slavemaster_BQ", "D2_Slavemaster_BQ", "Soldier_BQ", "D_Soldier_BQ", "D2_Soldier_BQ", "Vampire_BQ_LATER", "D_Vampire_BQ_LATER", "D2_Vampire_BQ_LATER", "Cannibal_BQ",
+			"D_Cannibal_BQ", "D2_Cannibal_BQ", "Shopkeeper_BQ_LATER", "D_Shopkeeper_BQ_LATER", "D2_Shopkeeper_BQ_LATER", "Hobo_BQ_LATER", "D_Hobo_BQ_LATER", "D2_Hobo_BQ_LATER", "GangbangerB_BQ_LATER", "D_GangbangerB_BQ_LATER",
+			"D2_GangbangerB_BQ_LATER", "NoCops_Chinese", "D_NoCops_Chinese", "D_Cannibal_BQ_Chinese", "D2_Cannibal_BQ_Chinese"
 		};
 
 		public List<UnlockNameDBRow> Rows = new List<UnlockNameDBRow>();
@@ -292,8 +296,49 @@ namespace Google2u
 			D_Werewolf_BQ,
 			D2_Werewolf_BQ,
 			NoDisasterDescription,
+			Bartender_BQ,
+			D_Bartender_BQ,
+			D2_Bartender_BQ,
+			Gorilla_BQ,
+			D_Gorilla_BQ,
+			D2_Gorilla_BQ,
+			Thief_BQ,
+			D_Thief_BQ,
+			D2_Thief_BQ,
+			Wrestler_BQ,
+			D_Wrestler_BQ,
+			D2_Wrestler_BQ,
+			Athlete_BQ,
+			D_Athlete_BQ,
+			D2_Athlete_BQ,
+			Comedian_BQ,
+			D_Comedian_BQ,
+			D2_Comedian_BQ,
+			Slavemaster_BQ,
+			D_Slavemaster_BQ,
+			D2_Slavemaster_BQ,
+			Soldier_BQ,
+			D_Soldier_BQ,
+			D2_Soldier_BQ,
+			Vampire_BQ_LATER,
+			D_Vampire_BQ_LATER,
+			D2_Vampire_BQ_LATER,
+			Cannibal_BQ,
+			D_Cannibal_BQ,
+			D2_Cannibal_BQ,
+			Shopkeeper_BQ_LATER,
+			D_Shopkeeper_BQ_LATER,
+			D2_Shopkeeper_BQ_LATER,
+			Hobo_BQ_LATER,
+			D_Hobo_BQ_LATER,
+			D2_Hobo_BQ_LATER,
+			GangbangerB_BQ_LATER,
+			D_GangbangerB_BQ_LATER,
+			D2_GangbangerB_BQ_LATER,
 			NoCops_Chinese,
-			D_NoCops_Chinese
+			D_NoCops_Chinese,
+			D_Cannibal_BQ_Chinese,
+			D2_Cannibal_BQ_Chinese
 		}
 	}
 }

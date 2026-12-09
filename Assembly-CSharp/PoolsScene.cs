@@ -791,6 +791,13 @@ public class PoolsScene : MonoBehaviour
 			this.gc.activeBrainAgentList.Remove(initialAgentList[j]);
 			this.gc.activeBrainAgentListIDs.Remove(initialAgentList[j].agentID);
 			this.gc.agentFixedUpdateList.Remove(initialAgentList[j]);
+			try
+			{
+				this.gc.loadLevel.AIOffsetGroups[initialAgentList[j].myAIOffsetGroup].Remove(initialAgentList[j]);
+			}
+			catch
+			{
+			}
 		}
 		yield return null;
 		yield break;

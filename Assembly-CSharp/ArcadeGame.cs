@@ -18,6 +18,7 @@ public class ArcadeGame : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

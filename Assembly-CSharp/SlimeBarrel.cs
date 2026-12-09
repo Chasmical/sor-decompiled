@@ -13,6 +13,7 @@ public class SlimeBarrel : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.aimAtObject = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

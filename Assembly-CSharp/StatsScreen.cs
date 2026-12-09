@@ -275,11 +275,7 @@ public class StatsScreen : MonoBehaviour
 				}
 				else
 				{
-					if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] != "QuestWaitForNextGame")
-					{
-						this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestFailed";
-					}
-					if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] != "QuestStartFromBeginning")
+					if (this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] != "QuestStartFromBeginning")
 					{
 						this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestFailed";
 					}

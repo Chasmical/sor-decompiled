@@ -84,8 +84,17 @@ public class Pipe : ObjectReal
 			base.RemoveMe();
 			return;
 		}
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		this.originalPosition = this.tr.position;
-		float num = 0f;
+		float myDir = 0f;
 		string direction = this.direction;
 		if (direction != null)
 		{
@@ -97,27 +106,27 @@ public class Pipe : ObjectReal
 					{
 						if (direction == "W")
 						{
-							num = 90f;
+							myDir = 90f;
 							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 						}
 					}
 					else
 					{
-						num = 270f;
+						myDir = 270f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
+					myDir = 180f;
 				}
 			}
 			else
 			{
-				num = 0f;
+				myDir = 0f;
 			}
 		}
-		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		while (!this.foundWall && this.stepCount < 100)
 		{
@@ -149,6 +158,7 @@ public class Pipe : ObjectReal
 		{
 			this.stepCount = 6;
 		}
+		yield break;
 	}
 
 	public void SetupDanger()

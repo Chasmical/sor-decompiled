@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Pathfinding;
 using UnityEngine;
@@ -167,6 +168,8 @@ public class Item : PlayfieldObject
 	public ItemHitboxStay itemHitboxStay;
 
 	public int timeInWall;
+
+	private int oldLightAlpha;
 
 	private bool cantExitWater;
 
@@ -1551,22 +1554,22 @@ public class Item : PlayfieldObject
 		if (this.onCamera)
 		{
 			Color32 color = this.lightTemp.fancyLight.Color;
-			this.lightTemp.fancyLight.Color = new Color32(color.r, color.g, color.b, 96);
-			color = this.lightTemp.fancyLight.Color;
-			for (int i = 0; i < this.gc.itemList.Count; i++)
+			color = new Color32(color.r, color.g, color.b, 96);
+			int num = (int)color.a;
+			List<Item> itemList = this.gc.itemList;
+			for (int i = 0; i < itemList.Count; i++)
 			{
-				Item item = this.gc.itemList[i];
+				Item item = itemList[i];
 				if (item.itemID != this.itemID && item.onCamera && this.curPosition.x - 3.2f < item.curPosition.x && this.curPosition.x + 3.2f > item.curPosition.x && this.curPosition.y - 3.2f < item.curPosition.y && this.curPosition.y + 3.2f > item.curPosition.y && Vector2.Distance(this.curPosition, item.curPosition) < 1.28f)
 				{
-					color = this.lightTemp.fancyLight.Color;
-					this.lightTemp.fancyLight.Color = new Color32(color.r, color.g, color.b, (byte)Mathf.Clamp((float)color.a / 1.2f, 20f, 100f));
+					num = (int)Mathf.Clamp((float)color.a / 1.2f, 20f, 100f);
 					color = this.lightTemp.fancyLight.Color;
 				}
 			}
-			int num = (int)color.a;
-			for (int j = 0; j < this.gc.agentList.Count; j++)
+			List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+			for (int j = 0; j < activeBrainAgentList.Count; j++)
 			{
-				Agent agent = this.gc.agentList[j];
+				Agent agent = activeBrainAgentList[j];
 				if (agent.dead && agent.onCamera && this.curPosition.x - 3.2f < agent.curPosX && this.curPosition.x + 3.2f > agent.curPosX && this.curPosition.y - 3.2f < agent.curPosY && this.curPosition.y + 3.2f > agent.curPosY)
 				{
 					float num2 = Vector2.Distance(this.curPosition, agent.curPosLateUpdate);
@@ -1583,25 +1586,20 @@ public class Item : PlayfieldObject
 						num = (int)num4;
 						if (this.hasLightTemp)
 						{
-							this.lightTemp.fancyLight.Color = new Color32(color.r, color.g, color.b, (byte)num);
 							color = this.lightTemp.fancyLight.Color;
 						}
 					}
 				}
 			}
-			num = (int)color.a;
-			for (int k = 0; k < this.gc.lightRealsAmbientList.Count; k++)
+			List<LightReal> lightRealsAmbientList = this.gc.lightRealsAmbientList;
+			for (int k = 0; k < lightRealsAmbientList.Count; k++)
 			{
-				LightReal lightReal = this.gc.lightRealsAmbientList[k];
+				LightReal lightReal = lightRealsAmbientList[k];
 				if (this.curPosition.x - 12f < lightReal.curPosX && this.curPosition.x + 12f > lightReal.curPosX && this.curPosition.y - 12f < lightReal.curPosY && this.curPosition.y + 12f > lightReal.curPosY)
 				{
 					float num5 = Vector2.Distance(this.curPosition, lightReal.curPosition);
 					if (num5 < 12f)
 					{
-						if (this.hasLightTemp)
-						{
-							color = this.lightTemp.fancyLight.Color;
-						}
 						float num6;
 						if (lightReal.tr.localScale.x == 6f)
 						{
@@ -1613,12 +1611,14 @@ public class Item : PlayfieldObject
 						}
 						num6 = Mathf.Clamp((float)num - Mathf.Abs(num6 - 96f), 0f, 96f);
 						num = (int)num6;
-						if (this.hasLightTemp)
-						{
-							this.lightTemp.fancyLight.Color = new Color32(color.r, color.g, color.b, (byte)num);
-						}
 					}
 				}
+			}
+			if (this.oldLightAlpha != num)
+			{
+				this.lightTemp.fancyLight.alphaChanged = true;
+				this.oldLightAlpha = num;
+				this.lightTemp.fancyLight.Color = new Color32(color.r, color.g, color.b, (byte)num);
 			}
 		}
 	}

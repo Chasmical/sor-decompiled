@@ -86,23 +86,15 @@ public class GameController : MonoBehaviour
 
 	public string levelFeeling;
 
-	public bool level4Ready;
-
-	public bool level5Ready;
+	public bool level6Ready;
 
 	public bool basicSpawns;
-
-	public bool noSceneChanges;
-
-	public bool loadPoolsScene;
 
 	public bool objectPools;
 
 	public bool agentPools;
 
 	public int __________________;
-
-	public bool player2Joy;
 
 	public float musicVolume;
 
@@ -113,6 +105,16 @@ public class GameController : MonoBehaviour
 	public bool SFXOn;
 
 	public string originalLevelFeeling;
+
+	public bool noSceneChanges;
+
+	public bool loadPoolsScene;
+
+	public bool level4Ready;
+
+	public bool level5Ready;
+
+	public bool player2Joy;
 
 	public bool scaledDown;
 
@@ -181,6 +183,8 @@ public class GameController : MonoBehaviour
 	public Agent ghostPlayer;
 
 	public Agent finishedLevelPlayer;
+
+	public Agent backupAgent0;
 
 	public Agent backupAgent1;
 
@@ -393,6 +397,14 @@ public class GameController : MonoBehaviour
 	public List<ButtonHelper> buttonHelpersList = new List<ButtonHelper>();
 
 	public List<MenuButtonHelper> menuButtonHelpersList = new List<MenuButtonHelper>();
+
+	public List<GameObject> lightObstacles = new List<GameObject>();
+
+	public List<Vector2> lightObstaclePositions = new List<Vector2>();
+
+	public List<GameObject> lightSprites = new List<GameObject>();
+
+	public List<Vector2> lightSpritePositions = new List<Vector2>();
 
 	public List<string> syringesIdentified = new List<string>();
 
@@ -1009,7 +1021,14 @@ public class GameController : MonoBehaviour
 				string folderPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 				if (!Directory.Exists(folderPath + "/Streets of Rogue/"))
 				{
-					Directory.CreateDirectory(folderPath + "/Streets of Rogue/");
+					try
+					{
+						Directory.CreateDirectory(folderPath + "/Streets of Rogue/");
+					}
+					catch
+					{
+						Debug.LogError("Couldn't Create Streets of Rogue directory");
+					}
 				}
 				if (!Directory.Exists(folderPath + "/Streets of Rogue/CloudData/"))
 				{
@@ -1023,7 +1042,14 @@ public class GameController : MonoBehaviour
 						{
 						}
 					}
-					Directory.CreateDirectory(folderPath + "/Streets of Rogue/CloudData/");
+					try
+					{
+						Directory.CreateDirectory(folderPath + "/Streets of Rogue/CloudData/");
+					}
+					catch
+					{
+						Debug.LogError("Couldn't Create CloudData directory");
+					}
 					if (Directory.Exists(persistentDataPath + "/CloudData/"))
 					{
 						if (File.Exists(persistentDataPath + "/CloudData/GameSettings.dat"))
@@ -1094,11 +1120,25 @@ public class GameController : MonoBehaviour
 				}
 				if (!Directory.Exists(folderPath + "/Streets of Rogue/BackupData/"))
 				{
-					Directory.CreateDirectory(folderPath + "/Streets of Rogue/BackupData/");
+					try
+					{
+						Directory.CreateDirectory(folderPath + "/Streets of Rogue/BackupData/");
+					}
+					catch
+					{
+						Debug.LogError("Couldn't Create BackupData directory");
+					}
 				}
 				if (!Directory.Exists(folderPath + "/Streets of Rogue/Characters/"))
 				{
-					Directory.CreateDirectory(folderPath + "/Streets of Rogue/Characters/");
+					try
+					{
+						Directory.CreateDirectory(folderPath + "/Streets of Rogue/Characters/");
+					}
+					catch
+					{
+						Debug.LogError("Couldn't Create Characters directory");
+					}
 				}
 			}
 			this.saveLoad.SetBuildsToBeCleared();
@@ -1116,7 +1156,7 @@ public class GameController : MonoBehaviour
 
 	private IEnumerator Awake2()
 	{
-		if (!this.sessionDataBig.loaded && !this.debugMode)
+		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion)
 		{
 			while (!this.saveLoad.loadedSettings || !this.saveLoad.loadedTechSettings)
 			{
@@ -1497,7 +1537,7 @@ public class GameController : MonoBehaviour
 			{
 				this.menuGUI.SetResolution(640, 480, false);
 			}
-			if (this.doLoadUnlockData && !this.debugMode)
+			if (this.doLoadUnlockData && !this.debugMode && this.consoleVersion)
 			{
 				while (!this.unlocks.loadedUnlockData)
 				{
@@ -2763,17 +2803,20 @@ public class GameController : MonoBehaviour
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		Agent component = gameObject.GetComponent<Agent>();
 		component.name = "DummyAgent";
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent1 = gameObject2.GetComponent<Agent>();
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent0 = gameObject2.GetComponent<Agent>();
+		this.backupAgent0.name = "BackupAgent0";
+		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent1 = gameObject3.GetComponent<Agent>();
 		this.backupAgent1.name = "BackupAgent1";
-		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent2 = gameObject3.GetComponent<Agent>();
+		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent2 = gameObject4.GetComponent<Agent>();
 		this.backupAgent2.name = "BackupAgent2";
-		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent3 = gameObject4.GetComponent<Agent>();
+		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent3 = gameObject5.GetComponent<Agent>();
 		this.backupAgent3.name = "BackupAgent3";
-		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
-		this.backupAgent4 = gameObject5.GetComponent<Agent>();
+		GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		this.backupAgent4 = gameObject6.GetComponent<Agent>();
 		this.backupAgent4.name = "BackupAgent4";
 		this.dummyAgent = component;
 		component.isDummy = true;
@@ -2782,6 +2825,9 @@ public class GameController : MonoBehaviour
 		this.agentDicWithBackups.Remove(component.agentID);
 		this.agentListWithBackups.Remove(component);
 		this.playfieldObjectDic.Remove(component.UID);
+		this.agentDic.Remove(this.backupAgent0.agentID);
+		this.agentList.Remove(this.backupAgent0);
+		this.playfieldObjectDic.Remove(this.backupAgent0.UID);
 		this.agentDic.Remove(this.backupAgent1.agentID);
 		this.agentList.Remove(this.backupAgent1);
 		this.playfieldObjectDic.Remove(this.backupAgent1.UID);
@@ -2796,6 +2842,7 @@ public class GameController : MonoBehaviour
 		this.playfieldObjectDic.Remove(this.backupAgent4.UID);
 		List<Agent> list = new List<Agent>();
 		list.Add(component);
+		list.Add(this.backupAgent0);
 		list.Add(this.backupAgent1);
 		list.Add(this.backupAgent2);
 		list.Add(this.backupAgent3);
@@ -3243,6 +3290,10 @@ public class GameController : MonoBehaviour
 			return;
 		}
 		if (victim.zombified || victim.noEnforcerAlert)
+		{
+			return;
+		}
+		if ((criminal.UID == victim.challengedToFightAgentID && victim.challengedToFight == 2) || (victim.UID == criminal.challengedToFightAgentID && criminal.challengedToFight == 2))
 		{
 			return;
 		}

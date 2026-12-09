@@ -8,6 +8,8 @@ namespace Light2D
 	{
 		public Renderer GameSpriteRenderer;
 
+		public bool gotGameSpriteRenderer;
+
 		public Color AdditiveColor;
 
 		private Color _oldSecondaryColor;
@@ -24,9 +26,12 @@ namespace Light2D
 			if (this.GameSpriteRenderer == null && base.transform.parent != null)
 			{
 				this.GameSpriteRenderer = base.transform.parent.gameObject.GetComponent<Renderer>();
+				this.gotGameSpriteRenderer = true;
 			}
 			base.gameObject.layer = LightingSystem.Instance.LightObstaclesLayer;
 			this.UpdateMeshData(true);
+			GameController.gameController.lightObstacles.Add(base.gameObject);
+			GameController.gameController.lightObstaclePositions.Add(base.transform.position);
 		}
 
 		private void UpdateSecondaryColor()
@@ -40,34 +45,32 @@ namespace Light2D
 
 		protected override void UpdateMeshData(bool forceUpdate = false)
 		{
-			if (this._meshRenderer == null || this._meshFilter == null || base.IsPartOfStaticBatch)
+			if (forceUpdate)
 			{
-				return;
-			}
-			if (this.GameSpriteRenderer != null && (this.GameSpriteRenderer != this._oldGameSpriteRenderer || forceUpdate || (this._oldUnitySprite != null && this._oldUnitySprite.sprite != null && this._oldUnitySprite.sprite != this.Sprite) || (this._oldCustomSprite != null && this._oldCustomSprite.Sprite != null && this._oldCustomSprite.Sprite != this.Sprite)))
-			{
-				this._oldGameSpriteRenderer = this.GameSpriteRenderer;
-				this._oldCustomSprite = this.GameSpriteRenderer.GetComponent<CustomSprite>();
-				if (this._oldCustomSprite != null)
+				if (this.gotGameSpriteRenderer)
 				{
-					this.Sprite = this._oldCustomSprite.Sprite;
-				}
-				else
-				{
-					this._oldUnitySprite = this.GameSpriteRenderer.GetComponent<SpriteRenderer>();
-					if (this._oldUnitySprite != null)
+					this._oldGameSpriteRenderer = this.GameSpriteRenderer;
+					this._oldCustomSprite = this.GameSpriteRenderer.GetComponent<CustomSprite>();
+					if (this._oldCustomSprite != null)
 					{
-						this.Sprite = this._oldUnitySprite.sprite;
+						this.Sprite = this._oldCustomSprite.Sprite;
+					}
+					else
+					{
+						this._oldUnitySprite = this.GameSpriteRenderer.GetComponent<SpriteRenderer>();
+						if (this._oldUnitySprite != null)
+						{
+							this.Sprite = this._oldUnitySprite.sprite;
+						}
 					}
 				}
-			}
-			if (this._oldSecondaryColor != this.AdditiveColor || forceUpdate)
-			{
 				this.UpdateSecondaryColor();
 				this._oldSecondaryColor = this.AdditiveColor;
-				this._isMeshDirty = true;
+				this.UpdateSprite();
+				this._oldSprite = this.Sprite;
+				this._oldMaterial = this.Material;
+				this.UpdateMesh();
 			}
-			base.UpdateMeshData(forceUpdate);
 		}
 	}
 }

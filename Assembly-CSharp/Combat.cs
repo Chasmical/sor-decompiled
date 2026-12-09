@@ -141,7 +141,6 @@ public class Combat : NetworkBehaviour
 	{
 		this.go = base.gameObject;
 		this.tr = base.transform;
-		base.StartCoroutine(this.CombatCheck());
 		if (this.gc.scaledDown)
 		{
 			this.distOffset = 0.42624f;
@@ -356,24 +355,19 @@ public class Combat : NetworkBehaviour
 		yield break;
 	}
 
-	public IEnumerator CombatCheck()
+	public void CombatCheck()
 	{
-		for (;;)
+		if (!this.agent.dead && this.agent.hasOpponent)
 		{
-			if (!this.agent.dead && this.agent.hasOpponent)
+			if (this.agent.inCombat && this.agent.opponent)
 			{
-				if (this.agent.inCombat && this.agent.opponent)
-				{
-					this.CombatEngage();
-				}
-				else if (this.agent.inFleeCombat && !this.agent.opponent.killerRobot)
-				{
-					this.FleeCombatEngage();
-				}
+				this.CombatEngage();
 			}
-			yield return new WaitForSeconds(0.1f);
+			else if (this.agent.inFleeCombat && !this.agent.opponent.killerRobot)
+			{
+				this.FleeCombatEngage();
+			}
 		}
-		yield break;
 	}
 
 	public void CombatEngage()

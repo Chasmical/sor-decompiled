@@ -50,6 +50,8 @@ public class TalkText : MonoBehaviour
 
 	public ContentSizeFitter contentSizeFitter;
 
+	public bool justSpawnedNewText;
+
 	private void OnEnable()
 	{
 		this.gc = GameController.gameController;
@@ -122,35 +124,45 @@ public class TalkText : MonoBehaviour
 		{
 			this.isActive = false;
 		}
-		this.contentSizeFitter.enabled = true;
-		LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
-		float num = this.myTextRect.rect.width;
-		float num2 = 55f;
-		if (num > 1400f)
+		if (this.justSpawnedNewText)
 		{
-			num = 1400f;
-			this.contentSizeFitter.enabled = false;
-			this.myTextRect.sizeDelta = new Vector2(1400f, 1080f);
+			if (!this.contentSizeFitter.enabled)
+			{
+				this.contentSizeFitter.enabled = true;
+			}
 			LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
-			this.backgroundTr.localPosition = new Vector2(0f, 27f);
-			num2 = 99f;
-			if (!this.setTalkTextTime)
+			this.justSpawnedNewText = false;
+			float num = this.myTextRect.rect.width;
+			float num2 = 55f;
+			if (num > 1400f)
 			{
-				this.textTimer = 5f;
-				this.setTalkTextTime = true;
+				num = 1400f;
+				if (this.contentSizeFitter.enabled)
+				{
+					this.contentSizeFitter.enabled = false;
+				}
+				this.myTextRect.sizeDelta = new Vector2(1400f, 1080f);
+				LayoutRebuilder.ForceRebuildLayoutImmediate(this.myTextRect);
+				this.backgroundTr.localPosition = new Vector2(0f, 27f);
+				num2 = 99f;
+				if (!this.setTalkTextTime)
+				{
+					this.textTimer = 5f;
+					this.setTalkTextTime = true;
+				}
 			}
-		}
-		else
-		{
-			this.backgroundTr.localPosition = new Vector2(0f, 5f);
-			if (!this.setTalkTextTime)
+			else
 			{
-				this.textTimer = 3f;
-				this.setTalkTextTime = true;
+				this.backgroundTr.localPosition = new Vector2(0f, 5f);
+				if (!this.setTalkTextTime)
+				{
+					this.textTimer = 3f;
+					this.setTalkTextTime = true;
+				}
 			}
+			this.panelEdgesRect.sizeDelta = new Vector2(num * 0.5f + 50f, num2);
+			this.backgroundRect.sizeDelta = new Vector2(num * 0.5f + 50f, num2);
 		}
-		this.panelEdgesRect.sizeDelta = new Vector2(num * 0.5f + 50f, num2);
-		this.backgroundRect.sizeDelta = new Vector2(num * 0.5f + 50f, num2);
 	}
 
 	public void UpdateStuff()

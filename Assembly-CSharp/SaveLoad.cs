@@ -154,6 +154,10 @@ public class SaveLoad : MonoBehaviour
 			if (this.gc.usingMyDocuments)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+				{
+					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+				}
 			}
 			if (!Directory.Exists(text + "/CloudData/"))
 			{
@@ -701,6 +705,10 @@ public class SaveLoad : MonoBehaviour
 			if (this.gc.usingMyDocuments)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
+				if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+				{
+					Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+				}
 			}
 			if (!Directory.Exists(text + "/CloudData/"))
 			{

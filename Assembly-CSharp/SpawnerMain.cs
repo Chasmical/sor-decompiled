@@ -3798,6 +3798,7 @@ public class SpawnerMain : MonoBehaviour
 			if (myText != string.Empty)
 			{
 				myPlayfieldObject.talkText.myText.text = myText;
+				myPlayfieldObject.talkText.justSpawnedNewText = true;
 				myPlayfieldObject.talkText.textTimer = 3f;
 				myPlayfieldObject.talkText.isActive = true;
 				myPlayfieldObject.talkText.importantText = important;
@@ -3814,6 +3815,7 @@ public class SpawnerMain : MonoBehaviour
 				TalkText talkText = this.talkTextPrefab.Spawn(vector);
 				talkText.tr.SetParent(this.gc.worldSpaceGUI.talkTextNest.transform);
 				talkText.myText.text = myText;
+				talkText.justSpawnedNewText = true;
 				talkText.playfieldObject = myPlayfieldObject;
 				talkText.importantText = important;
 				myPlayfieldObject.talkText = talkText;
@@ -3826,27 +3828,29 @@ public class SpawnerMain : MonoBehaviour
 
 	public void SpawnAllObjectInfo(Agent myAgent)
 	{
-		for (int i = 0; i < this.gc.agentList.Count; i++)
+		List<Agent> activeBrainAgentList = this.gc.activeBrainAgentList;
+		for (int i = 0; i < activeBrainAgentList.Count; i++)
 		{
-			if (!this.gc.agentList[i].dead && (this.gc.agentList[i].isPlayer == 0 || (this.gc.multiplayerMode && this.gc.agentList[i].isPlayer != 1)) && this.gc.agentList[i].objectInfo[myAgent.isPlayer - 1] == null && !this.gc.agentList[i].objectAgent && ((!this.gc.agentList[i].invisible && !this.gc.agentList[i].rogueVisionInvisible) || this.gc.agentList[i].isPlayer != 0) && this.gc.agentList[i].tr != null && myAgent.tr != null)
+			Agent agent = activeBrainAgentList[i];
+			if (!agent.dead && (agent.isPlayer == 0 || (this.gc.multiplayerMode && agent.isPlayer != 1)) && agent.objectInfo[myAgent.isPlayer - 1] == null && !agent.objectAgent && ((!agent.invisible && !agent.rogueVisionInvisible) || agent.isPlayer != 0))
 			{
 				if (this.gc.coopMode && !this.gc.splitScreen)
 				{
-					if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 30f)
+					if (agent.onCamera)
 					{
-						this.gc.spawnerMain.SpawnObjectInfo(this.gc.agentList[i], myAgent);
+						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
 					}
 				}
 				else if (this.gc.fourPlayerMode && !this.gc.splitScreen)
 				{
-					if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 30f)
+					if (agent.onCamera)
 					{
-						this.gc.spawnerMain.SpawnObjectInfo(this.gc.agentList[i], myAgent);
+						this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
 					}
 				}
-				else if (Vector2.Distance(this.gc.agentList[i].tr.position, myAgent.tr.position) < 13.44f)
+				else if (agent.onCamera)
 				{
-					this.gc.spawnerMain.SpawnObjectInfo(this.gc.agentList[i], myAgent);
+					this.gc.spawnerMain.SpawnObjectInfo(agent, myAgent);
 				}
 			}
 		}
@@ -4102,7 +4106,7 @@ public class SpawnerMain : MonoBehaviour
 				if (item.invItem.itemType != "NonItem")
 				{
 					myObject.spr.GetComponent<Renderer>().sharedMaterial = this.itemsMaterial;
-					this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
+					LightTemp lightTemp = this.SpawnLightTemp(myObject.transform.position, myObject, "Item");
 					myObject.defaultShader = this.gc.normalShader;
 				}
 				else

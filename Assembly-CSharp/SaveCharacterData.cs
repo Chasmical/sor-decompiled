@@ -16,7 +16,7 @@ public class SaveCharacterData
 
 	public string hairColorName;
 
-	public string facialHair;
+	public string facialHair = "None";
 
 	public string skinColorName;
 

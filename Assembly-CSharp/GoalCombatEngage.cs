@@ -27,11 +27,11 @@ public class GoalCombatEngage : Goal
 		this.agent.SetOpponent((Agent)this.battlingAgent);
 		if (!this.agent.curTileData.arenaFloor)
 		{
-			if (!this.agent.hasDanger)
+			if (!this.agent.hasDanger && !this.agent.warZoneAgent)
 			{
 				this.gc.spawnerMain.SpawnDanger(this.agent, "ReallyMinor", "Large");
 			}
-			if (!this.battlingAgent.hasDanger)
+			if (!this.battlingAgent.hasDanger && !this.agent.warZoneAgent)
 			{
 				this.gc.spawnerMain.SpawnDanger(this.battlingAgent, "ReallyMinor", "Large");
 			}

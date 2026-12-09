@@ -177,7 +177,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public string hairType;
 
-	public string facialHairType;
+	public string facialHairType = "None";
 
 	public string headPieceType;
 
@@ -491,7 +491,7 @@ public class AgentHitbox : MonoBehaviour
 		this.head.gameObject.SetActive(true);
 		this.headPiece.gameObject.SetActive(true);
 		this.hairType = string.Empty;
-		this.facialHairType = string.Empty;
+		this.facialHairType = "None";
 		this.headPieceType = string.Empty;
 		this.canHaveFacialHair = false;
 		this.cantShowHairUnderHeadPiece = false;
@@ -3155,7 +3155,7 @@ public class AgentHitbox : MonoBehaviour
 			if (this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
 			{
 				Agent agent = other.GetComponent<ObjectSprite>().agent;
-				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && agent.objectMultExtra.sittingDir == 0 && this.agent.objectMultExtra.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
+				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && agent.objectMultExtra.sittingDir == 0 && this.agent.objectMultExtra.sittingDir == 0 && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && this.agent.brain.active && agent.brain.active && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && (agent.brain.Goals[0].goalCode != goalType.DoJob || this.agent.brain.Goals[0].goalCode == goalType.DoJob) && (agent.brain.Goals[0].goalCode == goalType.DoJob || this.agent.brain.Goals[0].goalCode != goalType.DoJob) && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 				{
 					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
 					{

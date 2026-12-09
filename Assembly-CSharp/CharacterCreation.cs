@@ -633,20 +633,17 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("WerewolfB");
 		this.bodyTypes.Add("Worker");
 		this.bodyTypes.Add("Wrestler");
-		if (this.gc.level4Ready)
+		this.bodyTypes.Add("UpperCruster");
+		this.bodyTypes.Add("Mafia");
+		this.bodyTypes.Add("Cop2");
+		this.bodyTypes.Add("Musician");
+		this.bodyTypes.Add("Clerk");
+		this.bodyTypes.Add("ButlerBot");
+		this.bodyTypes.Add("CopBot");
+		this.bodyTypes.Add("Alien");
+		this.bodyTypes.Add("Firefighter");
+		if (this.gc.level6Ready)
 		{
-			this.bodyTypes.Add("UpperCruster");
-			this.bodyTypes.Add("Mafia");
-			this.bodyTypes.Add("Cop2");
-			this.bodyTypes.Add("Musician");
-			this.bodyTypes.Add("Clerk");
-		}
-		if (this.gc.level5Ready)
-		{
-			this.bodyTypes.Add("ButlerBot");
-			this.bodyTypes.Add("CopBot");
-			this.bodyTypes.Add("Alien");
-			this.bodyTypes.Add("Firefighter");
 		}
 		this.bodyTypes.Add("G_Assassin");
 		this.bodyTypes.Add("G_Athlete");
@@ -677,18 +674,15 @@ public class CharacterCreation : MonoBehaviour
 		this.bodyTypes.Add("G_WerewolfB");
 		this.bodyTypes.Add("G_Worker");
 		this.bodyTypes.Add("G_Wrestler");
-		if (this.gc.level4Ready)
+		this.bodyTypes.Add("G_UpperCruster");
+		this.bodyTypes.Add("G_Mafia");
+		this.bodyTypes.Add("G_Cop2");
+		this.bodyTypes.Add("G_Musician");
+		this.bodyTypes.Add("G_Clerk");
+		this.bodyTypes.Add("G_CopBot");
+		this.bodyTypes.Add("G_Firefighter");
+		if (this.gc.level6Ready)
 		{
-			this.bodyTypes.Add("G_UpperCruster");
-			this.bodyTypes.Add("G_Mafia");
-			this.bodyTypes.Add("G_Cop2");
-			this.bodyTypes.Add("G_Musician");
-			this.bodyTypes.Add("G_Clerk");
-		}
-		if (this.gc.level5Ready)
-		{
-			this.bodyTypes.Add("G_CopBot");
-			this.bodyTypes.Add("G_Firefighter");
 		}
 		this.bodyColors.Add("White");
 		this.bodyColors.Add("Black");
@@ -1601,7 +1595,6 @@ public class CharacterCreation : MonoBehaviour
 		this.titleText.color = Color.white;
 		this.numButtonsItems = (float)Unlock.itemCountCharacterCreation;
 		this.listUnlocksItems.Clear();
-		Debug.LogError("NUMBUTTONSITEMS: " + this.numButtonsItems);
 		this.SortUnlocks(this.gc.sessionDataBig.itemUnlocksCharacterCreation, "Item");
 		this.numButtonsTraits = (float)Unlock.traitCountCharacterCreation;
 		this.listUnlocksTraits.Clear();
@@ -4265,6 +4258,10 @@ public class CharacterCreation : MonoBehaviour
 		this.selectedSpace = "Load";
 		string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 		text += "/Streets of Rogue";
+		if (!Directory.Exists(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/"))
+		{
+			Directory.CreateDirectory(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue/");
+		}
 		if (!Directory.Exists(text + "/Characters/"))
 		{
 			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
@@ -4573,9 +4570,12 @@ public class CharacterCreation : MonoBehaviour
 	{
 		this.gc.mainGUI.noInterfaceControlExternal = true;
 		this.cantPressButtons = true;
-		while (!this.loadedCharacter)
+		if (this.gc.consoleVersion)
 		{
-			yield return null;
+			while (!this.loadedCharacter)
+			{
+				yield return null;
+			}
 		}
 		this.gc.mainGUI.noInterfaceControlExternal = false;
 		this.cantPressButtons = false;
@@ -4682,7 +4682,7 @@ public class CharacterCreation : MonoBehaviour
 			string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 			if (!Directory.Exists(text + "/Streets of Rogue/"))
 			{
-				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Characters/");
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Streets of Rogue/");
 			}
 			text += "/Streets of Rogue";
 			if (!Directory.Exists(text + "/Characters/"))

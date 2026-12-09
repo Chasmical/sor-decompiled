@@ -33,19 +33,21 @@ namespace Light2D
 
 		protected Mesh _mesh;
 
-		private Color _oldColor;
+		protected Color _oldColor;
 
-		private Sprite _oldSprite;
+		protected Sprite _oldSprite;
 
-		private Material _oldMaterial;
+		protected Material _oldMaterial;
 
-		private CustomSprite.MaterialKey _oldMaterialKey;
+		protected CustomSprite.MaterialKey _oldMaterialKey;
 
 		public static Dictionary<CustomSprite.MaterialKey, CustomSprite.MaterialValue> MaterialMap = new Dictionary<CustomSprite.MaterialKey, CustomSprite.MaterialValue>();
 
 		private const string GeneratedMaterialName = "Generated Material (DONT change it)";
 
 		private const string GeneratedMeshName = "Generated Mesh (DONT change it)";
+
+		protected Transform tr;
 
 		public bool IsPartOfStaticBatch
 		{
@@ -80,6 +82,7 @@ namespace Light2D
 			this._meshFilter.sharedMesh = (this._mesh = new Mesh());
 			this._mesh.MarkDynamic();
 			this._mesh.name = "Generated Mesh (DONT change it)";
+			this.tr = base.transform;
 			this.UpdateMeshData(true);
 		}
 
@@ -229,10 +232,6 @@ namespace Light2D
 
 		protected virtual void UpdateMeshData(bool forceUpdate = false)
 		{
-			if (this._meshRenderer == null || this._meshFilter == null || this.IsPartOfStaticBatch)
-			{
-				return;
-			}
 			this._meshRenderer.sortingOrder = this.SortingOrder;
 			if (this.Color != this._oldColor || forceUpdate)
 			{
@@ -240,7 +239,7 @@ namespace Light2D
 				this._isMeshDirty = true;
 				this._oldColor = this.Color;
 			}
-			if (this.Sprite != this._oldSprite || this.Material != this._oldMaterial || forceUpdate)
+			if (this.Sprite != this._oldSprite || forceUpdate)
 			{
 				this.UpdateSprite();
 				this._isMeshDirty = true;

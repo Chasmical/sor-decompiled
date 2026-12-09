@@ -17,6 +17,7 @@ public class Chair : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.hasUpdate = true;
+		this.breakForAthleteQuest = true;
 	}
 
 	public override void RevertAllVars()

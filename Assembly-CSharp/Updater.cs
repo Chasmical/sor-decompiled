@@ -6,6 +6,10 @@ public class Updater : MonoBehaviour
 {
 	private GameController gc;
 
+	private int timeToStartUpdating;
+
+	private bool strrt;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -55,6 +59,28 @@ public class Updater : MonoBehaviour
 		this.UpdateInterface();
 	}
 
+	public void UpdateLightObstacles()
+	{
+		float x = this.gc.cameraScript.tr.position.x;
+		float y = this.gc.cameraScript.tr.position.y;
+		for (int i = 0; i < this.gc.lightObstacles.Count; i++)
+		{
+			GameObject gameObject = this.gc.lightObstacles[i];
+			Vector2 vector = this.gc.lightObstaclePositions[i];
+			if (vector.x > x - 15f && vector.x < x + 15f && vector.y > y - 12f && vector.y < y + 12f)
+			{
+				if (!gameObject.activeSelf)
+				{
+					this.gc.lightObstacles[i].SetActive(true);
+				}
+			}
+			else if (gameObject.activeSelf)
+			{
+				this.gc.lightObstacles[i].SetActive(false);
+			}
+		}
+	}
+
 	public void UpdateAgents()
 	{
 		List<Agent> agentList = this.gc.agentList;
@@ -79,6 +105,10 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = true;
 						agent.agentHitboxScript.armsAnim.enabled = true;
 						agent.agentHitboxScript.legsAnim.enabled = true;
+						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision"))
+						{
+							agent.lightReal.fancyLightGo.SetActive(true);
+						}
 					}
 					else if (!agent.onCamera && agent.wasOnCamera)
 					{
@@ -86,6 +116,10 @@ public class Updater : MonoBehaviour
 						agent.agentHitboxScript.headAnim.enabled = false;
 						agent.agentHitboxScript.armsAnim.enabled = false;
 						agent.agentHitboxScript.legsAnim.enabled = false;
+						if (agent.lightReal != null && !this.gc.challenges.Contains("RogueVision"))
+						{
+							agent.lightReal.fancyLightGo.SetActive(false);
+						}
 					}
 					try
 					{
@@ -99,7 +133,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_01A1;
+							goto IL_0219;
 						}
 					}
 					try
@@ -121,7 +155,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_01A1:
+					IL_0219:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();
@@ -226,14 +260,7 @@ public class Updater : MonoBehaviour
 		List<ObjectReal> objectRealListUpdate = this.gc.objectRealListUpdate;
 		for (int i = 0; i < objectRealListUpdate.Count; i++)
 		{
-			try
-			{
-				objectRealListUpdate[i].ObjectUpdate();
-			}
-			catch
-			{
-				Debug.LogError("Error in Update ObjectReals (1): " + objectRealListUpdate[i]);
-			}
+			objectRealListUpdate[i].ObjectUpdate();
 		}
 		if (this.gc.multiplayerMode)
 		{
@@ -347,7 +374,14 @@ public class Updater : MonoBehaviour
 		List<Fire> firesList = this.gc.firesList;
 		for (int l = 0; l < firesList.Count; l++)
 		{
-			firesList[l].UpdateFire();
+			try
+			{
+				firesList[l].UpdateFire();
+			}
+			catch
+			{
+				Debug.LogError("Error in Update Fires: " + firesList[l]);
+			}
 		}
 		List<Gas> gasesList = this.gc.gasesList;
 		for (int m = 0; m < gasesList.Count; m++)

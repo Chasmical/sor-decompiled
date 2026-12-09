@@ -132,6 +132,15 @@ public class FireSpewer : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
 		this.originalPosition = this.tr.position;
 		if (this.extraVar == 1)
 		{
@@ -141,7 +150,7 @@ public class FireSpewer : ObjectReal
 		{
 			this.clientCanStartMoving = true;
 		}
-		float num = 0f;
+		float myDir = 0f;
 		string direction = this.direction;
 		if (direction != null)
 		{
@@ -153,27 +162,27 @@ public class FireSpewer : ObjectReal
 					{
 						if (direction == "W")
 						{
-							num = 90f;
+							myDir = 90f;
 							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 						}
 					}
 					else
 					{
-						num = 270f;
+						myDir = 270f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
+					myDir = 180f;
 				}
 			}
 			else
 			{
-				num = 0f;
+				myDir = 0f;
 			}
 		}
-		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 		while (!this.foundWall && this.stepCount < 100)
 		{
@@ -232,7 +241,7 @@ public class FireSpewer : ObjectReal
 					{
 						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "ObjectRealSprite");
 					}
-					float num2 = -0.64f;
+					float num = -0.64f;
 					if (this.myBlockerMoving1 == null)
 					{
 						if (this.direction == "N")
@@ -254,13 +263,13 @@ public class FireSpewer : ObjectReal
 								zero2 = new Vector2(this.originalPosition.x + (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y + 0.64f);
 							}
 							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
-							num2 = 0f;
+							num = 0f;
 						}
 					}
 					if (this.myBlockerMoving1 != null)
 					{
 						this.foundWall = true;
-						this.NetworkeastLimit = this.myBlockerMoving1.transform.position.x + num2;
+						this.NetworkeastLimit = this.myBlockerMoving1.transform.position.x + num;
 					}
 				}
 				this.foundWall = false;
@@ -275,7 +284,7 @@ public class FireSpewer : ObjectReal
 					{
 						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "ObjectRealSprite");
 					}
-					float num3 = 0.64f;
+					float num2 = 0.64f;
 					if (this.myBlockerMoving2 == null)
 					{
 						if (this.direction == "N")
@@ -297,13 +306,13 @@ public class FireSpewer : ObjectReal
 								zero3 = new Vector2(this.originalPosition.x - (float)(this.stepCount - 1) * 0.64f, this.originalPosition.y + 0.64f);
 							}
 							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
-							num3 = 0f;
+							num2 = 0f;
 						}
 					}
 					if (this.myBlockerMoving2 != null)
 					{
 						this.foundWall = true;
-						this.NetworkwestLimit = this.myBlockerMoving2.transform.position.x + num3;
+						this.NetworkwestLimit = this.myBlockerMoving2.transform.position.x + num2;
 					}
 				}
 			}
@@ -319,7 +328,7 @@ public class FireSpewer : ObjectReal
 					{
 						this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "ObjectRealSprite");
 					}
-					float num4 = -0.64f;
+					float num3 = -0.64f;
 					if (this.myBlockerMoving1 == null)
 					{
 						if (this.direction == "E")
@@ -341,13 +350,13 @@ public class FireSpewer : ObjectReal
 								zero4 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y + (float)(this.stepCount - 1) * 0.64f);
 							}
 							this.myBlockerMoving1 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
-							num4 = 0f;
+							num3 = 0f;
 						}
 					}
 					if (this.myBlockerMoving1 != null)
 					{
 						this.foundWall = true;
-						this.NetworknorthLimit = this.myBlockerMoving1.transform.position.y + num4;
+						this.NetworknorthLimit = this.myBlockerMoving1.transform.position.y + num3;
 					}
 				}
 				this.foundWall = false;
@@ -362,7 +371,7 @@ public class FireSpewer : ObjectReal
 					{
 						this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "ObjectRealSprite");
 					}
-					float num5 = 0.64f;
+					float num4 = 0.64f;
 					if (this.myBlockerMoving2 == null)
 					{
 						if (this.direction == "E")
@@ -384,13 +393,13 @@ public class FireSpewer : ObjectReal
 								zero5 = new Vector2(this.originalPosition.x + 0.64f, this.originalPosition.y - (float)(this.stepCount - 1) * 0.64f);
 							}
 							this.myBlockerMoving2 = this.gc.tileInfo.IsOverlapping(zero5, "Wall");
-							num5 = 0f;
+							num4 = 0f;
 						}
 					}
 					if (this.myBlockerMoving2 != null)
 					{
 						this.foundWall = true;
-						this.NetworksouthLimit = this.myBlockerMoving2.transform.position.y + num5;
+						this.NetworksouthLimit = this.myBlockerMoving2.transform.position.y + num4;
 					}
 				}
 			}
@@ -400,6 +409,7 @@ public class FireSpewer : ObjectReal
 		{
 			this.SetupDanger();
 		}
+		yield break;
 	}
 
 	public void SetupDanger()

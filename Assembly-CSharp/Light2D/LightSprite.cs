@@ -16,6 +16,23 @@ namespace Light2D
 
 		private LightSprite.LightShape _oldLightShape;
 
+		public bool mustForceUpdate;
+
+		public bool animatedLight;
+
+		public bool animatedSimple;
+
+		public bool alphaChanged;
+
+		public bool rogueLight;
+
+		protected override void OnEnable()
+		{
+			base.OnEnable();
+			GameController.gameController.lightSprites.Add(base.gameObject);
+			GameController.gameController.lightSpritePositions.Add(base.transform.position);
+		}
+
 		private void UpdatePosition()
 		{
 			if (this.Sprite == null || !Application.isPlaying)
@@ -45,20 +62,38 @@ namespace Light2D
 
 		protected override void UpdateMeshData(bool forceUpdate = false)
 		{
-			if (base.IsPartOfStaticBatch)
+			if (forceUpdate || this.mustForceUpdate || this.rogueLight)
 			{
-				return;
-			}
-			Matrix4x4 localToWorldMatrix = base.transform.localToWorldMatrix;
-			if (!localToWorldMatrix.FastEquals(this._modelMatrix) || this._oldLightOrigin != this.LightOrigin || this._oldLightShape != this.Shape || forceUpdate)
-			{
+				Matrix4x4 localToWorldMatrix = this.tr.localToWorldMatrix;
 				this._modelMatrix = localToWorldMatrix;
 				this._oldLightOrigin = this.LightOrigin;
 				this._oldLightShape = this.Shape;
 				this.UpdatePosition();
 				this._isMeshDirty = true;
+				this.mustForceUpdate = false;
 			}
-			base.UpdateMeshData(forceUpdate);
+			if (this.animatedLight || forceUpdate || this.alphaChanged)
+			{
+				this.UpdateColor();
+				if (!this.animatedSimple)
+				{
+					this._isMeshDirty = true;
+				}
+				this._oldColor = this.Color;
+				this.alphaChanged = false;
+			}
+			if (this.Sprite != this._oldSprite || forceUpdate)
+			{
+				this.UpdateSprite();
+				this._isMeshDirty = true;
+				this._oldSprite = this.Sprite;
+				this._oldMaterial = this.Material;
+			}
+			if (this._isMeshDirty)
+			{
+				this.UpdateMesh();
+				this._isMeshDirty = false;
+			}
 		}
 
 		private void OnDrawGizmosSelected()

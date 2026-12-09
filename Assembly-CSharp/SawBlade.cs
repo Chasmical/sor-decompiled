@@ -52,6 +52,8 @@ public class SawBlade : ObjectReal
 
 	private int stepCount;
 
+	private bool startedLate;
+
 	private float animationCountdown;
 
 	private int animationFrame;
@@ -69,6 +71,7 @@ public class SawBlade : ObjectReal
 		base.NetworkdamageThreshold = 30;
 		this.noInterest = true;
 		this.agentsCanMove = true;
+		this.startedLate = false;
 		this.movingObject = true;
 		this.movementDirection = "S";
 		this.usingObjectColliderChild = true;
@@ -135,11 +138,21 @@ public class SawBlade : ObjectReal
 			base.RemoveMe();
 			return;
 		}
+		base.StartCoroutine(this.StartLate());
+	}
+
+	private IEnumerator StartLate()
+	{
+		while (!this.gc.loadLevel.startedSetupMore)
+		{
+			yield return null;
+		}
+		this.startedLate = true;
 		if (this.gc.serverPlayer)
 		{
 			this.NetworkoriginalPosition = this.tr.position;
 		}
-		float num = 0f;
+		float myDir = 0f;
 		string direction = this.direction;
 		if (direction != null)
 		{
@@ -151,51 +164,51 @@ public class SawBlade : ObjectReal
 					{
 						if (direction == "W")
 						{
-							num = 90f;
+							myDir = 90f;
 							this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 						}
 					}
 					else
 					{
-						num = 270f;
+						myDir = 270f;
 						this.dangerHelper.tr.rotation = Quaternion.Euler(0f, 0f, 90f);
 					}
 				}
 				else
 				{
-					num = 180f;
+					myDir = 180f;
 				}
 			}
 			else
 			{
-				num = 0f;
+				myDir = 0f;
 			}
 		}
 		this.movementDirection = this.direction;
-		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
+		this.tr.rotation = Quaternion.Euler(0f, 0f, myDir);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		Vector2 vector = Vector2.zero;
+		Vector2 pos = Vector2.zero;
 		while (!this.foundWall && this.stepCount < 100)
 		{
 			this.stepCount++;
-			vector = Vector2.zero;
+			pos = Vector2.zero;
 			if (this.direction == "E")
 			{
-				vector = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
+				pos = new Vector2(this.originalPosition.x + (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "W")
 			{
-				vector = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
+				pos = new Vector2(this.originalPosition.x - (float)this.stepCount * 0.64f, this.originalPosition.y);
 			}
 			else if (this.direction == "N")
 			{
-				vector = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
+				pos = new Vector2(this.originalPosition.x, this.originalPosition.y + (float)this.stepCount * 0.64f + 0.08f);
 			}
 			else if (this.direction == "S")
 			{
-				vector = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
+				pos = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)this.stepCount * 0.64f);
 			}
-			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(vector);
+			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(pos);
 			if (this.myBlocker != null)
 			{
 				this.foundWall = true;
@@ -207,25 +220,25 @@ public class SawBlade : ObjectReal
 		}
 		if (this.direction == "E")
 		{
-			this.NetworkeastLimit = vector.x;
+			this.NetworkeastLimit = pos.x;
 			this.NetworkwestLimit = this.originalPosition.x;
 			this.NetworkeastLimit = this.eastLimit - 0.64f;
 		}
 		else if (this.direction == "W")
 		{
-			this.NetworkwestLimit = vector.x;
+			this.NetworkwestLimit = pos.x;
 			this.NetworkeastLimit = this.originalPosition.x;
 			this.NetworkwestLimit = this.westLimit + 0.64f;
 		}
 		else if (this.direction == "N")
 		{
-			this.NetworknorthLimit = vector.y;
+			this.NetworknorthLimit = pos.y;
 			this.NetworksouthLimit = this.originalPosition.y;
 			this.NetworknorthLimit = this.northLimit - 0.64f;
 		}
 		else if (this.direction == "S")
 		{
-			this.NetworksouthLimit = vector.y;
+			this.NetworksouthLimit = pos.y;
 			this.NetworknorthLimit = this.originalPosition.y;
 			this.NetworksouthLimit = this.southLimit + 0.64f;
 		}
@@ -235,34 +248,37 @@ public class SawBlade : ObjectReal
 		{
 			Debug.LogError("Couldn't find Blocker for SawBlade");
 			base.RemoveMe();
-			return;
 		}
-		if (this.direction == "N")
+		else
 		{
-			this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.64f, this.sawBladeTrack.transform.position.z);
+			if (this.direction == "N")
+			{
+				this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.64f, this.sawBladeTrack.transform.position.z);
+			}
+			if (this.direction == "S")
+			{
+				this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.64f, this.sawBladeTrack.transform.position.z);
+			}
+			else if (this.direction == "E")
+			{
+				this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
+			}
+			else if (this.direction == "W")
+			{
+				this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.NetworksawBladeTrackOriginalPos = this.sawBladeTrack.position;
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.SetupDanger();
+			}
+			base.StartCoroutine(base.WaitToStartAmbientAudio());
+			base.StartCoroutine(this.SetAnimationFrames());
 		}
-		if (this.direction == "S")
-		{
-			this.sawBladeTrack.position = new Vector3(this.tr.position.x, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + 0.64f, this.sawBladeTrack.transform.position.z);
-		}
-		else if (this.direction == "E")
-		{
-			this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f - 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
-		}
-		else if (this.direction == "W")
-		{
-			this.sawBladeTrack.position = new Vector3((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + 0.32f, this.tr.position.y - 0.08f, this.sawBladeTrack.transform.position.z);
-		}
-		if (this.gc.serverPlayer)
-		{
-			this.NetworksawBladeTrackOriginalPos = this.sawBladeTrack.position;
-		}
-		if (this.gc.serverPlayer)
-		{
-			this.SetupDanger();
-		}
-		base.StartCoroutine(base.WaitToStartAmbientAudio());
-		base.StartCoroutine(this.SetAnimationFrames());
+		yield break;
 	}
 
 	private IEnumerator SetAnimationFrames()
@@ -625,7 +641,7 @@ public class SawBlade : ObjectReal
 		{
 			return;
 		}
-		if (this.destroyed || this.destroying)
+		if (this.destroyed || this.destroying || !this.startedLate)
 		{
 			return;
 		}
