@@ -2066,6 +2066,11 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public bool QuestInvolvementFull()
+	{
+		return this.useForQuest != null || this.destroyForQuest != null || true;
+	}
+
 	public IEnumerator HackOwnCheck()
 	{
 		if (this.interactingAgent != null)

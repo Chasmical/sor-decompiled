@@ -69,6 +69,8 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public bool isBigQuest;
 
+	public string bigQuest;
+
 	public Color orange;
 
 	private void Awake()
@@ -384,23 +386,26 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		}
 		if (!(this.questSheet.otherAgent != null) || !(this.questSlot != this.questSheet.questSlot[3]))
 		{
-			if (this.isBigQuest)
+			if (!this.isBigQuest || !(this.questSheet.lastOpenedByPlayer.bigQuest != this.bigQuest))
 			{
-				this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
-				this.myLine = new VectorLine("Test", list, this.questSlotBig.lineTexture, 5f);
-				this.myLine.SetCanvas(this.questSheet.canvas);
-				this.myLine.material = this.questSlotBig.lineMaterial;
-				this.questSlotBig.questLines.Add(this.myLine);
+				if (this.isBigQuest)
+				{
+					this.questColorIndicatorTr = this.questSlotBig.questColorIndicatorTr;
+					this.myLine = new VectorLine("Test", list, this.questSlotBig.lineTexture, 5f);
+					this.myLine.SetCanvas(this.questSheet.canvas);
+					this.myLine.material = this.questSlotBig.lineMaterial;
+					this.questSlotBig.questLines.Add(this.myLine);
+				}
+				else
+				{
+					this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
+					this.myLine = new VectorLine("Test", list, this.questSlot.lineTexture, 5f);
+					this.myLine.SetCanvas(this.questSheet.canvas);
+					this.myLine.material = this.questSlot.lineMaterial;
+					this.questSlot.questLines.Add(this.myLine);
+				}
+				this.lineExists = true;
 			}
-			else
-			{
-				this.questColorIndicatorTr = this.questSlot.questColorIndicatorTr;
-				this.myLine = new VectorLine("Test", list, this.questSlot.lineTexture, 5f);
-				this.myLine.SetCanvas(this.questSheet.canvas);
-				this.myLine.material = this.questSlot.lineMaterial;
-				this.questSlot.questLines.Add(this.myLine);
-			}
-			this.lineExists = true;
 		}
 	}
 
@@ -539,7 +544,7 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 						}
 					}
 				}
-				if (this.minimapBig && ((this.questMarker.target && this.quest != null) || this.isBigQuest) && this.gc.loadComplete && this.gc.mainGUI.interfaceAnimsPlaying == 0 && !flag && !flag2 && !flag3)
+				if (this.minimapBig && this.questMarker.target && this.quest != null && this.gc.loadComplete && this.gc.mainGUI.interfaceAnimsPlaying == 0 && !flag && !flag2 && !flag3)
 				{
 					if (!this.lineExists)
 					{

@@ -1,16 +1,11 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using DataPlatform;
 using Google2u;
 using Steamworks;
-using Storage;
-using StreamingInstall;
-using TextSystems;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
-using Users;
 
 public class GameController : MonoBehaviour
 {
@@ -139,6 +134,10 @@ public class GameController : MonoBehaviour
 	public AudioHandler audioHandlerPrefab;
 
 	public ChunkLoad chunkLoadPrefab;
+
+	public XboxFunctions xboxFunctionsPrefab;
+
+	public PS4Functions ps4FunctionsPrefab;
 
 	public Font munroFont;
 
@@ -704,6 +703,8 @@ public class GameController : MonoBehaviour
 
 	protected Callback<LobbyDataUpdate_t> Callback_lobbyInfo;
 
+	public bool waitingForSaveLoad;
+
 	public bool awakenedObjects;
 
 	private bool doLoadUnlockData;
@@ -986,6 +987,7 @@ public class GameController : MonoBehaviour
 		{
 			this.debugControls = true;
 		}
+		this.nameDB.RealAwake();
 		if (!this.sessionDataBig.loaded && !this.debugMode)
 		{
 			this.saveLoad.SetBuildsToBeCleared();
@@ -998,6 +1000,41 @@ public class GameController : MonoBehaviour
 		{
 			this.doLoadUnlockDataDebug = true;
 		}
+		base.StartCoroutine(this.Awake2());
+	}
+
+	private IEnumerator Awake2()
+	{
+		if ((this.xboxVersion || this.switchVersion || this.ps4Version) && !this.debugMode)
+		{
+			bool doneWaiting = true;
+			if (this.waitingForSaveLoad)
+			{
+				doneWaiting = false;
+			}
+			while (!doneWaiting)
+			{
+				yield return null;
+				if (!this.waitingForSaveLoad)
+				{
+					doneWaiting = true;
+				}
+				if (doneWaiting)
+				{
+					yield return null;
+					if (this.waitingForSaveLoad)
+					{
+						doneWaiting = false;
+					}
+				}
+			}
+		}
+		this.Awake3();
+		yield break;
+	}
+
+	private void Awake3()
+	{
 		this.sessionDataBig.RealAwake();
 		this.sessionData.RealAwake();
 		if (this.chineseVersion)
@@ -1034,7 +1071,6 @@ public class GameController : MonoBehaviour
 			this.sessionDataBig.loadedDialogue = false;
 			this.sessionDataBig.dialogueTypes.Clear();
 		}
-		this.nameDB.RealAwake();
 		if (this.sessionDataBig.nextLevelType != string.Empty)
 		{
 			this.levelType = this.sessionDataBig.nextLevelType;
@@ -1114,10 +1150,10 @@ public class GameController : MonoBehaviour
 		Debug.Log("GC Network Manager Setup");
 		if (NetworkManagerExtra.networkManagerExtra == null)
 		{
-			GameObject gameObject3 = GameObject.Find("NetworkManager");
-			if (gameObject3 != null)
+			GameObject gameObject = GameObject.Find("NetworkManager");
+			if (gameObject != null)
 			{
-				this.networkManagerExtra = gameObject3.GetComponent<NetworkManagerExtra>();
+				this.networkManagerExtra = gameObject.GetComponent<NetworkManagerExtra>();
 			}
 		}
 		else
@@ -1145,13 +1181,13 @@ public class GameController : MonoBehaviour
 			if (!this.sessionDataBig.didInitialInvite)
 			{
 				this.sessionDataBig.didInitialInvite = true;
-				for (int j = 0; j < commandLineArgs.Length; j++)
+				for (int i = 0; i < commandLineArgs.Length; i++)
 				{
-					if (commandLineArgs[j].Contains("connect_lobby"))
+					if (commandLineArgs[i].Contains("connect_lobby"))
 					{
 						try
 						{
-							this.JoinLobbyAtStart(commandLineArgs[j + 1]);
+							this.JoinLobbyAtStart(commandLineArgs[i + 1]);
 						}
 						catch
 						{
@@ -1160,9 +1196,9 @@ public class GameController : MonoBehaviour
 					}
 				}
 			}
-			for (int k = 0; k < commandLineArgs.Length; k++)
+			for (int j = 0; j < commandLineArgs.Length; j++)
 			{
-				if (commandLineArgs[k].Contains("+fullscreen"))
+				if (commandLineArgs[j].Contains("+fullscreen"))
 				{
 					Debug.Log("+fullscreen");
 					flag = true;
@@ -1172,7 +1208,7 @@ public class GameController : MonoBehaviour
 					this.saveLoad.SaveTechSettings();
 					break;
 				}
-				if (commandLineArgs[k].Contains("+windowed"))
+				if (commandLineArgs[j].Contains("+windowed"))
 				{
 					Debug.Log("+windowed");
 					flag = true;
@@ -1182,19 +1218,19 @@ public class GameController : MonoBehaviour
 					this.saveLoad.SaveTechSettings();
 					break;
 				}
-				if (commandLineArgs[k].Contains("screen-fullscreen"))
+				if (commandLineArgs[j].Contains("screen-fullscreen"))
 				{
 					try
 					{
-						Debug.Log("screen-fullscreen " + commandLineArgs[k + 1]);
-						if (commandLineArgs[k + 1] == "1")
+						Debug.Log("screen-fullscreen " + commandLineArgs[j + 1]);
+						if (commandLineArgs[j + 1] == "1")
 						{
 							flag = true;
-							for (int l = 0; l < Screen.resolutions.Length; l++)
+							for (int k = 0; k < Screen.resolutions.Length; k++)
 							{
-								if (Screen.currentResolution.width == Screen.resolutions[k].width && Screen.currentResolution.height == Screen.resolutions[k].height)
+								if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
 								{
-									this.sessionDataBig.resNum = k;
+									this.sessionDataBig.resNum = j;
 								}
 							}
 							this.sessionDataBig.fullScreen = true;
@@ -1203,14 +1239,14 @@ public class GameController : MonoBehaviour
 							this.saveLoad.SaveTechSettings();
 							break;
 						}
-						if (commandLineArgs[k + 1] == "0")
+						if (commandLineArgs[j + 1] == "0")
 						{
 							flag = true;
-							for (int m = 0; m < Screen.resolutions.Length; m++)
+							for (int l = 0; l < Screen.resolutions.Length; l++)
 							{
-								if (Screen.currentResolution.width == Screen.resolutions[k].width && Screen.currentResolution.height == Screen.resolutions[k].height)
+								if (Screen.currentResolution.width == Screen.resolutions[j].width && Screen.currentResolution.height == Screen.resolutions[j].height)
 								{
-									this.sessionDataBig.resNum = k;
+									this.sessionDataBig.resNum = j;
 								}
 							}
 							this.sessionDataBig.fullScreen = false;
@@ -1243,6 +1279,7 @@ public class GameController : MonoBehaviour
 		{
 			this.serverPlayer = true;
 			base.StartCoroutine(this.WaitForRealStart());
+			this.RealStart();
 		}
 	}
 
@@ -1353,6 +1390,30 @@ public class GameController : MonoBehaviour
 			if (this.multiplayerMode && this.debugMode)
 			{
 				this.menuGUI.SetResolution(640, 480, false);
+			}
+			if ((this.xboxVersion || this.switchVersion || this.ps4Version) && !this.debugMode)
+			{
+				bool doneWaiting = true;
+				if (this.waitingForSaveLoad)
+				{
+					doneWaiting = false;
+				}
+				while (!doneWaiting)
+				{
+					yield return null;
+					if (!this.waitingForSaveLoad)
+					{
+						doneWaiting = true;
+					}
+					if (doneWaiting)
+					{
+						yield return null;
+						if (this.waitingForSaveLoad)
+						{
+							doneWaiting = false;
+						}
+					}
+				}
 			}
 			yield return new WaitForSeconds(0.1f);
 			Debug.Log("WaitForRealStart 2");
@@ -2555,7 +2616,7 @@ public class GameController : MonoBehaviour
 		}
 	}
 
-	private void Start()
+	private void RealStart()
 	{
 		this.sessionData = SessionData.sessionData;
 		this.sessionDataBig = SessionDataBig.sessionDataBig;
@@ -3255,26 +3316,20 @@ public class GameController : MonoBehaviour
 		yield break;
 	}
 
-	public static void InitializeXbox()
+	public void SetCursorVisible(bool isVisible)
 	{
-		Debug.Log("2");
-		if (Application.platform == RuntimePlatform.XboxOne)
+		if (!this.consoleVersion)
 		{
-			DataPlatformPlugin.InitializePlugin(0);
-			StorageManager.Create();
-			StreamingInstallManager.Create(0);
-			TextSystemsManager.Create(0);
-			UsersManager.Create(0);
+			Cursor.visible = isVisible;
 		}
+	}
+
+	public void InitializeXbox()
+	{
 	}
 
 	public static void InitializePS4()
 	{
-		Debug.Log("2 - PS4");
-		if (Application.platform == RuntimePlatform.PS4)
-		{
-			Debug.Log("3 - PS4");
-		}
 	}
 
 	private void LateUpdate()

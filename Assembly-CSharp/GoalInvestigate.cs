@@ -93,18 +93,32 @@ public class GoalInvestigate : Goal
 				this.brain.RemoveSubgoalType(this, "PathTo");
 			}
 			this.agent.investigation = 3;
-			GoalPathTo goalPathTo2 = new GoalPathTo();
-			goalPathTo2.pathToPosition = this.agent.startingPosition;
-			this.brain.AddSubgoal(this, goalPathTo2);
+			if (this.agent.copBot)
+			{
+				this.agent.SetDefaultGoal("WanderFar");
+			}
+			else
+			{
+				GoalPathTo goalPathTo2 = new GoalPathTo();
+				goalPathTo2.pathToPosition = this.agent.startingPosition;
+				this.brain.AddSubgoal(this, goalPathTo2);
+			}
 		}
 		if (this.agent.investigationTarget != null && (this.agent.investigation == 1 || this.agent.investigation == 2) && this.agent.investigationTarget.dead && this.agent.relationships.RelList2[this.agent.investigationTarget.agentID].HasLOS(string.Empty) && this.agent.movement.InVisionBoundsAgent(this.agent.investigationTarget))
 		{
 			this.brain.TerminateSubgoalType(this, "PathTo");
 			this.brain.RemoveSubgoalType(this, "PathTo");
 			this.agent.investigation = 3;
-			GoalPathTo goalPathTo3 = new GoalPathTo();
-			goalPathTo3.pathToPosition = this.agent.startingPosition;
-			this.brain.AddSubgoal(this, goalPathTo3);
+			if (this.agent.copBot)
+			{
+				this.agent.SetDefaultGoal("WanderFar");
+			}
+			else
+			{
+				GoalPathTo goalPathTo3 = new GoalPathTo();
+				goalPathTo3.pathToPosition = this.agent.startingPosition;
+				this.brain.AddSubgoal(this, goalPathTo3);
+			}
 		}
 		TileData tileData = this.gc.tileInfo.GetTileData(this.searchPosition);
 		if (this.agent.investigation == 3 && Vector2.Distance(this.agent.tr.position, this.agent.startingPosition) <= 0.64f)

@@ -129,9 +129,15 @@ public class SessionData : MonoBehaviour
 
 	public int[] usedOnlyFists;
 
+	public string[] bigQuest;
+
 	public string[] bigQuestStatusGame;
 
 	public string[] bigQuestStatusTheme;
+
+	public int[] bigQuestCountGame;
+
+	public int[] bigQuestCountTheme;
 
 	public int gangbangersKilled;
 
@@ -279,8 +285,11 @@ public class SessionData : MonoBehaviour
 			this.skillPoints = new int[30];
 			this.drankAlcoholicBeverages = new int[30];
 			this.usedOnlyFists = new int[30];
+			this.bigQuest = new string[30];
 			this.bigQuestStatusGame = new string[30];
 			this.bigQuestStatusTheme = new string[30];
+			this.bigQuestCountGame = new int[30];
+			this.bigQuestCountTheme = new int[30];
 			for (int j = 0; j < 30; j++)
 			{
 			}
@@ -509,6 +518,7 @@ public class SessionData : MonoBehaviour
 		this.deathMethodObject[playerNum] = agent.deathMethodObject;
 		this.deathKiller[playerNum] = agent.deathKiller;
 		this.previousAgentName[playerNum] = agent.agentName;
+		this.bigQuest[playerNum] = agent.bigQuest;
 		this.modMeleeSkill[playerNum] = agent.modMeleeSkill;
 		this.modGunSkill[playerNum] = agent.modGunSkill;
 		this.modToughness[playerNum] = agent.modToughness;
@@ -678,6 +688,7 @@ public class SessionData : MonoBehaviour
 			myAgent.deathMethodItem = this.deathMethodItem[playerNum];
 			myAgent.deathMethodObject = this.deathMethodObject[playerNum];
 			myAgent.deathKiller = this.deathKiller[playerNum];
+			myAgent.bigQuest = this.bigQuest[playerNum];
 			myAgent.modMeleeSkill = this.modMeleeSkill[playerNum];
 			myAgent.modGunSkill = this.modGunSkill[playerNum];
 			myAgent.modToughness = this.modToughness[playerNum];
@@ -1454,6 +1465,11 @@ public class SessionData : MonoBehaviour
 		this.deathKiller[i] = string.Empty;
 		this.agentOriginalName[i] = string.Empty;
 		this.previousAgentName[i] = string.Empty;
+		this.bigQuest[i] = string.Empty;
+		this.bigQuestStatusGame[i] = string.Empty;
+		this.bigQuestStatusTheme[i] = string.Empty;
+		this.bigQuestCountGame[i] = 0;
+		this.bigQuestCountTheme[i] = 0;
 		this.modMeleeSkill[i] = 0;
 		this.modGunSkill[i] = 0;
 		this.modToughness[i] = 0;

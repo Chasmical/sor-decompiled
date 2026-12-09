@@ -221,17 +221,20 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.switchSaveLoad.SaveSettings(settingsSaveData);
 			}
-			else if (!this.gc.ps4Version)
+			else if (!this.gc.xboxVersion)
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
-				if (!File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+				if (!this.gc.ps4Version)
 				{
-					File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
+					if (!File.Exists(Application.persistentDataPath + "/CloudData/GameSettings.dat"))
+					{
+						File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
+					}
+					binaryFormatter.Serialize(fileStream, settingsSaveData);
+					fileStream.Close();
+					File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameSettings.dat", Application.persistentDataPath + "/CloudData/BackupGameSettings.dat");
 				}
-				binaryFormatter.Serialize(fileStream, settingsSaveData);
-				fileStream.Close();
-				File.Replace(Application.persistentDataPath + "/CloudData/Temp.dat", Application.persistentDataPath + "/CloudData/GameSettings.dat", Application.persistentDataPath + "/CloudData/BackupGameSettings.dat");
 			}
 		}
 		catch
@@ -275,7 +278,7 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.switchSaveLoad.SaveTechSettings(techSettingsSaveData);
 			}
-			else
+			else if (!this.gc.xboxVersion)
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(Application.persistentDataPath + "/Temp.dat");
@@ -302,7 +305,28 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/CloudData/BackupGameSettings.dat";
 		}
-		if (File.Exists(Application.persistentDataPath + text))
+		if (!this.gc.xboxVersion)
+		{
+			if (File.Exists(Application.persistentDataPath + text))
+			{
+				this.LoadSettings2(secondTry, true, null);
+			}
+			else
+			{
+				this.LoadSettings2(secondTry, false, null);
+			}
+		}
+	}
+
+	public void LoadSettings2(bool secondTry, bool foundFile, object mySaveObject)
+	{
+		this.gc = GameController.gameController;
+		string text = "/CloudData/GameSettings.dat";
+		if (secondTry)
+		{
+			text = "/CloudData/BackupGameSettings.dat";
+		}
+		if (foundFile)
 		{
 			try
 			{
@@ -310,6 +334,10 @@ public class SaveLoad : MonoBehaviour
 				if (this.gc.switchVersion)
 				{
 					settingsSaveData = this.gc.switchSaveLoad.LoadSettings();
+				}
+				else if (this.gc.xboxVersion)
+				{
+					settingsSaveData = (SettingsSaveData)mySaveObject;
 				}
 				else
 				{
@@ -412,7 +440,28 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupTechSettings.dat";
 		}
-		if (File.Exists(Application.persistentDataPath + text))
+		if (!this.gc.xboxVersion)
+		{
+			if (File.Exists(Application.persistentDataPath + text))
+			{
+				this.LoadTechSettings2(secondTry, true, null);
+			}
+			else
+			{
+				this.LoadTechSettings2(secondTry, false, null);
+			}
+		}
+	}
+
+	public void LoadTechSettings2(bool secondTry, bool foundFile, object mySaveObject)
+	{
+		this.gc = GameController.gameController;
+		string text = "/TechSettings.dat";
+		if (secondTry)
+		{
+			text = "/BackupTechSettings.dat";
+		}
+		if (foundFile)
 		{
 			try
 			{
@@ -420,6 +469,10 @@ public class SaveLoad : MonoBehaviour
 				if (this.gc.switchVersion)
 				{
 					techSettingsSaveData = this.gc.switchSaveLoad.LoadTechSettings();
+				}
+				else if (this.gc.xboxVersion)
+				{
+					techSettingsSaveData = (TechSettingsSaveData)mySaveObject;
 				}
 				else
 				{
@@ -582,6 +635,7 @@ public class SaveLoad : MonoBehaviour
 
 	public void CreateSettingsFile()
 	{
+		Debug.Log("CREATE SETTINGS FILE");
 		this.gc = GameController.gameController;
 		Debug.Log("CreateSettings -5");
 		if (!Directory.Exists(Application.persistentDataPath + "/CloudData/"))
@@ -667,7 +721,7 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.switchSaveLoad.CreateSettingsFile(settingsSaveData);
 			}
-			else
+			else if (!this.gc.xboxVersion)
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/GameSettings.dat");
@@ -711,7 +765,7 @@ public class SaveLoad : MonoBehaviour
 			{
 				this.gc.switchSaveLoad.CreateTechSettingsFile(techSettingsSaveData);
 			}
-			else
+			else if (!this.gc.xboxVersion)
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(Application.persistentDataPath + "/TechSettings.dat");

@@ -2722,7 +2722,7 @@ public class PlayerControl : MonoBehaviour
 						{
 							this.gc.mainGUI.ReleasedExtraInfo();
 						}
-						if (this.pressedTeleportToObjective && !this.player[j].teleporting && this.gc.staticChunk == string.Empty && !this.gc.arcadeMode)
+						if (this.pressedTeleportToObjective && !this.player[j].teleporting && !this.player[j].justEndedTeleport && this.gc.staticChunk == string.Empty && !this.gc.arcadeMode)
 						{
 							this.player[j].TeleportToObjective();
 						}

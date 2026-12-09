@@ -1254,6 +1254,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.questSheetScript.questSlotBig.GetQuestInfo();
 		this.questSheetScript.SetupInstructionText();
 		this.questSheetScript.UpdateQuest();
+		if (this.gc.multiplayerMode)
+		{
+			this.questSheetScript.StartCoroutine(this.questSheetScript.UpdateQuestRealTime());
+		}
 		this.curSelected = this.questSheetScript.SelectActionButton();
 		this.invInterface.HideTarget();
 		if (this.agent.controllerType == "Keyboard")
@@ -1274,7 +1278,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			if (this.gc.playerAgent.controllerType == "Keyboard" && (this.gc.coopMode || this.gc.fourPlayerMode))
 			{
-				Cursor.visible = false;
+				this.gc.SetCursorVisible(false);
 			}
 			this.invInterface.interfaceTarget.gameObject.SetActive(true);
 			base.StartCoroutine(this.invInterface.interfaceTarget.UpdateCoroutine());
@@ -1453,7 +1457,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.openedQuestSheet && this.gc.playerAgent.controllerType == "Keyboard")
 		{
-			Cursor.visible = true;
+			this.gc.SetCursorVisible(true);
 		}
 		if (this.gc.levelType == "Tutorial" && this.openedQuestSheet)
 		{
@@ -2237,7 +2241,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		this.characterCreationScript.scrollViewAbilities.enabled = true;
 		base.StartCoroutine(this.characterCreationScript.ScrollingMenuCoroutine());
 		this.HideExtraInfoAndMinimap();
-		Cursor.visible = true;
+		this.gc.SetCursorVisible(true);
 	}
 
 	public void HideCharacterCreation()
@@ -2323,7 +2327,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		}
 		if (this.gc.playerAgent != null && this.gc.loadComplete && this.gc.playerAgent.controllerType != "Keyboard")
 		{
-			Cursor.visible = false;
+			this.gc.SetCursorVisible(false);
 		}
 	}
 

@@ -275,7 +275,7 @@ public class Unlocks : MonoBehaviour
 				{
 					this.gc.switchSaveLoad.SaveUnlocks(unlockSaveData);
 				}
-				else
+				else if (!this.gc.xboxVersion)
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
@@ -358,7 +358,28 @@ public class Unlocks : MonoBehaviour
 		{
 			text = "/CloudData/BackupGameUnlocks.dat";
 		}
-		if (File.Exists(Application.persistentDataPath + text))
+		if (!this.gc.xboxVersion)
+		{
+			if (File.Exists(Application.persistentDataPath + text))
+			{
+				this.LoadUnlockData2(secondTry, true, null);
+			}
+			else
+			{
+				this.LoadUnlockData2(secondTry, false, null);
+			}
+		}
+	}
+
+	public void LoadUnlockData2(bool secondTry, bool foundFile, object mySaveObject)
+	{
+		this.gc = GameController.gameController;
+		string text = "/CloudData/GameUnlocks.dat";
+		if (secondTry)
+		{
+			text = "/CloudData/BackupGameUnlocks.dat";
+		}
+		if (foundFile)
 		{
 			try
 			{
@@ -366,6 +387,10 @@ public class Unlocks : MonoBehaviour
 				if (this.gc.switchVersion)
 				{
 					unlockSaveData = this.gc.switchSaveLoad.LoadUnlocks();
+				}
+				else if (this.gc.xboxVersion)
+				{
+					unlockSaveData = (UnlockSaveData)mySaveObject;
 				}
 				else
 				{
@@ -449,7 +474,7 @@ public class Unlocks : MonoBehaviour
 				{
 					this.gc.switchSaveLoad.DoInitialUnlocks(unlockSaveData2);
 				}
-				else
+				else if (!this.gc.xboxVersion)
 				{
 					BinaryFormatter binaryFormatter2 = new BinaryFormatter();
 					FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
@@ -472,7 +497,7 @@ public class Unlocks : MonoBehaviour
 		{
 			this.gc.switchSaveLoad.DeleteUnlockData();
 		}
-		else
+		else if (!this.gc.xboxVersion)
 		{
 			File.Delete(Application.persistentDataPath + "/CloudData/GameUnlocks.dat");
 			File.Delete(Application.persistentDataPath + "/CloudData/SavedGame.dat");

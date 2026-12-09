@@ -15,6 +15,8 @@ public class Computer : ObjectReal
 
 	private bool justTurnedOnSecuritySystem;
 
+	private bool justInstalledMalware;
+
 	public bool openedTutorialDoor;
 
 	[SyncVar]
@@ -25,6 +27,8 @@ public class Computer : ObjectReal
 	public int animateSpriteID;
 
 	public int animateSpriteID2;
+
+	public bool installedMalware;
 
 	private float animationCountdown;
 
@@ -59,11 +63,13 @@ public class Computer : ObjectReal
 		this.justUnlockedSafe = false;
 		this.justTurnedOffSecuritySystem = false;
 		this.justTurnedOnSecuritySystem = false;
+		this.justInstalledMalware = false;
 		this.openedTutorialDoor = false;
 		this.NetworkcanPoison = false;
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
+		this.installedMalware = false;
 		base.StopAllCoroutines();
 	}
 
@@ -295,6 +301,10 @@ public class Computer : ObjectReal
 				}
 			}
 		}
+		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.objectMultExtraVars.bigQuestObjectCount == 0 && !this.justInstalledMalware)
+		{
+			this.buttons.Add("InstallMalware");
+		}
 		this.buttons.Add("ReadEmail");
 	}
 
@@ -373,6 +383,10 @@ public class Computer : ObjectReal
 			base.RefreshButtons();
 			return;
 		case "UseOn":
+			return;
+		case "InstallMalware":
+			this.InstallMalware(this.interactingAgent);
+			base.RefreshButtons();
 			return;
 		}
 		base.StopInteraction();
@@ -643,6 +657,47 @@ public class Computer : ObjectReal
 		}
 	}
 
+	public void InstallMalware(Agent causerAgent)
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.gc.OwnCheck(causerAgent, this.go, "Normal", 0);
+			this.gc.quests.AddBigQuestPoints(this.interactingAgent, "InstallMalware");
+			bool flag = false;
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				if (this.gc.agentList[i].copBot)
+				{
+					flag = true;
+				}
+			}
+			if (flag)
+			{
+				for (int j = 0; j < this.gc.agentList.Count; j++)
+				{
+					if (this.gc.agentList[j].copBot)
+					{
+						this.gc.agentList[j].agentSecurityBeams.NetworksecurityType = "Laptop";
+						this.gc.agentList[j].agentSecurityBeams.RemoveThenSpawnParticles(string.Empty);
+					}
+				}
+				this.gc.spawnerMain.SpawnEnforcer(causerAgent, null, this.gc.elevatorDown, "InstallMalware", this.tr.position);
+			}
+			else
+			{
+				this.gc.spawnerMain.SpawnEnforcer(causerAgent, null, this.gc.elevatorDown, "InstallMalware", this.tr.position);
+				this.gc.spawnerMain.SpawnEnforcer(causerAgent, null, this.gc.elevatorUp, "InstallMalware", this.tr.position);
+			}
+			this.installedMalware = true;
+		}
+		else
+		{
+			causerAgent.objectMult.ObjectAction(this.objectNetID, "InstallMalware");
+			this.justInstalledMalware = true;
+			base.StartCoroutine(this.JustDidAction());
+		}
+	}
+
 	private IEnumerator JustDidAction()
 	{
 		yield return new WaitForSeconds(0.1f);
@@ -650,6 +705,7 @@ public class Computer : ObjectReal
 		this.justUnlockedSafe = false;
 		this.justTurnedOffSecuritySystem = false;
 		this.justTurnedOnSecuritySystem = false;
+		this.justInstalledMalware = false;
 		yield break;
 	}
 
@@ -660,7 +716,7 @@ public class Computer : ObjectReal
 		{
 			if (Computer.<>f__switch$map53 == null)
 			{
-				Computer.<>f__switch$map53 = new Dictionary<string, int>(11)
+				Computer.<>f__switch$map53 = new Dictionary<string, int>(12)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -672,7 +728,8 @@ public class Computer : ObjectReal
 					{ "SatelliteBroadcast", 7 },
 					{ "TurnOffSecuritySystem", 8 },
 					{ "TurnOnSecuritySystem", 9 },
-					{ "UnlockSafe", 10 }
+					{ "UnlockSafe", 10 },
+					{ "InstallMalware", 11 }
 				};
 			}
 			int num;
@@ -712,6 +769,9 @@ public class Computer : ObjectReal
 					break;
 				case 10:
 					this.UnlockSafe(causerAgent);
+					break;
+				case 11:
+					this.InstallMalware(causerAgent);
 					break;
 				}
 			}

@@ -80,12 +80,20 @@ public class ATMMachine : ObjectReal
 		base.DetermineButtons();
 		if (!this.interactingAgent.interactionHelper.interactingFar)
 		{
+			bool flag = false;
 			if (this.interactingAgent.statusEffects.hasStatusEffect("InDebt") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt2") || this.interactingAgent.statusEffects.hasStatusEffect("InDebt3"))
 			{
 				this.buttons.Add("PayBackDebt");
 				this.buttonPrices.Add(this.interactingAgent.CalculateDebt());
+				flag = true;
 			}
-			else
+			if (this.interactingAgent.bigQuest == "Businessman" && this.interactingAgent.objectMultExtraVars.bigQuestObjectCount == 0)
+			{
+				this.buttons.Add("FundResearch");
+				this.buttonPrices.Add(base.determineMoneyCost("FundResearch"));
+				flag = true;
+			}
+			if (!flag)
 			{
 				this.interactingAgent.SayDialogue("NoReasonToUse");
 			}
@@ -103,6 +111,12 @@ public class ATMMachine : ObjectReal
 				base.StopInteraction();
 				return;
 			}
+			if (buttonText == "FundResearch")
+			{
+				this.FundResearch();
+				base.StopInteraction();
+				return;
+			}
 		}
 		base.StopInteraction();
 	}
@@ -112,7 +126,14 @@ public class ATMMachine : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "PayBackDebt2")
+			if (!(myAction == "PayBackDebt2"))
+			{
+				if (myAction == "FundResearch2")
+				{
+					this.FundResearch2();
+				}
+			}
+			else
 			{
 				this.PayBackDebt2();
 			}
@@ -160,6 +181,36 @@ public class ATMMachine : ObjectReal
 		{
 			this.interactingAgent.SayDialogue("PaidDebtSelf");
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PayBackDebt2");
+		}
+	}
+
+	public void FundResearch()
+	{
+		if (!base.moneySuccess(base.determineMoneyCost("FundResearch")))
+		{
+			base.StopInteraction();
+		}
+		else
+		{
+			base.PlayAnim("MachineOperate", this.interactingAgent);
+			this.FundResearch2();
+		}
+	}
+
+	public void FundResearch2()
+	{
+		if (this.interactingAgent.gc.serverPlayer)
+		{
+			this.gc.quests.AddBigQuestPoints(this.interactingAgent, "FundResearch");
+			if (this.interactingAgent.localPlayer)
+			{
+				this.interactingAgent.SayDialogue("FundedResearchSelf");
+			}
+		}
+		else
+		{
+			this.interactingAgent.SayDialogue("FundedResearchSelf");
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "FundResearch2");
 		}
 	}
 

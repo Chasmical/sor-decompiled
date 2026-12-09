@@ -4331,21 +4331,24 @@ public class CharacterCreation : MonoBehaviour
 			{
 				saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(component2.scrollingButtonType);
 			}
-			else if (File.Exists(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" })))
+			else if (!this.gc.xboxVersion)
 			{
-				try
+				if (File.Exists(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" })))
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Open(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" }), FileMode.Open);
-					saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
-					fileStream.Close();
+					try
+					{
+						BinaryFormatter binaryFormatter = new BinaryFormatter();
+						FileStream fileStream = File.Open(string.Concat(new string[] { text, "/Characters/", component2.scrollingButtonType, "/", component2.scrollingButtonType, ".dat" }), FileMode.Open);
+						saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+						fileStream.Close();
+					}
+					catch
+					{
+						Debug.LogError("Couldn't load character data!");
+					}
 				}
-				catch
-				{
-					Debug.LogError("Couldn't load character data!");
-				}
+				component2.saveCharacterData = saveCharacterData;
 			}
-			component2.saveCharacterData = saveCharacterData;
 			num2++;
 		}
 		if (this.buttonsLoad.Count > 0 && this.agent.controllerType == "Gamepad")
@@ -4353,6 +4356,19 @@ public class CharacterCreation : MonoBehaviour
 			this.agent.mainGUI.curSelected = this.buttonsLoad[0].GetComponent<Selectable>();
 		}
 		base.StartCoroutine(this.CantPressButtons());
+	}
+
+	public void OpenLoad2(int buttonNum, object mySaveObject)
+	{
+		SaveCharacterData saveCharacterData = (SaveCharacterData)mySaveObject;
+		for (int i = 0; i < this.buttonsLoad.Count; i++)
+		{
+			if (this.buttonsLoad[i].scrollingButtonNum == i)
+			{
+				this.buttonsLoad[i].saveCharacterData = saveCharacterData;
+				break;
+			}
+		}
 	}
 
 	public void CloseLoad()
@@ -4702,7 +4718,7 @@ public class CharacterCreation : MonoBehaviour
 				{
 					this.gc.switchSaveLoad.SaveCharacter(saveCharacterData, this.nameChosen);
 				}
-				else
+				else if (!this.gc.xboxVersion)
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream;
@@ -4738,7 +4754,37 @@ public class CharacterCreation : MonoBehaviour
 	{
 		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
 		this.gc = GameController.gameController;
-		string text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+		string text2 = string.Empty;
+		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		{
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+		}
+		text2 += "/Streets of Rogue";
+		string text3 = string.Concat(new string[] { "/Characters/", text, "/", text, ".dat" });
+		if (secondTry)
+		{
+			text3 = string.Concat(new string[] { "/Characters/Backup", text, "/Backup", text, ".dat" });
+		}
+		if (this.gc.xboxVersion)
+		{
+			return false;
+		}
+		if (File.Exists(text2 + text3))
+		{
+			return this.LoadCharacterLight2(slotNum, secondTry, true, null);
+		}
+		return this.LoadCharacterLight2(slotNum, secondTry, false, null);
+	}
+
+	public bool LoadCharacterLight2(int slotNum, bool secondTry, bool foundFile, object mySaveObject)
+	{
+		string text = this.gc.sessionDataBig.customCharacterSlots[slotNum];
+		this.gc = GameController.gameController;
+		string text2 = string.Empty;
+		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		{
+			text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+		}
 		text2 += "/Streets of Rogue";
 		string text3 = string.Concat(new string[] { "/Characters/", text, "/", text, ".dat" });
 		if (secondTry)
@@ -4746,18 +4792,25 @@ public class CharacterCreation : MonoBehaviour
 			text3 = string.Concat(new string[] { "/Characters/Backup", text, "/Backup", text, ".dat" });
 		}
 		SaveCharacterData saveCharacterData = null;
-		if (this.gc.switchVersion)
-		{
-			saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(text);
-		}
-		else if (File.Exists(text2 + text3))
+		if (foundFile)
 		{
 			try
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(text2 + text3, FileMode.Open);
-				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
-				fileStream.Close();
+				if (this.gc.switchVersion)
+				{
+					saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(text);
+				}
+				else if (this.gc.xboxVersion)
+				{
+					saveCharacterData = (SaveCharacterData)mySaveObject;
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(text2 + text3, FileMode.Open);
+					saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
 			}
 			catch
 			{
@@ -4783,7 +4836,38 @@ public class CharacterCreation : MonoBehaviour
 	public void LoadCharacter(string characterName, bool secondTry)
 	{
 		this.gc = GameController.gameController;
-		string text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+		string text = string.Empty;
+		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+		}
+		text += "/Streets of Rogue";
+		string text2 = string.Concat(new string[] { "/Characters/", characterName, "/", characterName, ".dat" });
+		if (secondTry)
+		{
+			text2 = string.Concat(new string[] { "/Characters/Backup", characterName, "/Backup", characterName, ".dat" });
+		}
+		if (!this.gc.xboxVersion)
+		{
+			if (File.Exists(text + text2))
+			{
+				this.LoadCharacter2(characterName, secondTry, true, null);
+			}
+			else
+			{
+				this.LoadCharacter2(characterName, secondTry, false, null);
+			}
+		}
+	}
+
+	public void LoadCharacter2(string characterName, bool secondTry, bool foundFile, object mySaveObject)
+	{
+		this.gc = GameController.gameController;
+		string text = string.Empty;
+		if (!this.gc.xboxVersion && !this.gc.ps4Version && !this.gc.switchVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+		}
 		text += "/Streets of Rogue";
 		string text2 = string.Concat(new string[] { "/Characters/", characterName, "/", characterName, ".dat" });
 		if (secondTry)
@@ -4791,18 +4875,25 @@ public class CharacterCreation : MonoBehaviour
 			text2 = string.Concat(new string[] { "/Characters/Backup", characterName, "/Backup", characterName, ".dat" });
 		}
 		SaveCharacterData saveCharacterData = null;
-		if (this.gc.switchVersion)
-		{
-			saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(characterName);
-		}
-		else if (File.Exists(text + text2))
+		if (foundFile)
 		{
 			try
 			{
-				BinaryFormatter binaryFormatter = new BinaryFormatter();
-				FileStream fileStream = File.Open(text + text2, FileMode.Open);
-				saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
-				fileStream.Close();
+				if (this.gc.switchVersion)
+				{
+					saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(characterName);
+				}
+				else if (this.gc.xboxVersion)
+				{
+					saveCharacterData = (SaveCharacterData)mySaveObject;
+				}
+				else
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(text + text2, FileMode.Open);
+					saveCharacterData = (SaveCharacterData)binaryFormatter.Deserialize(fileStream);
+					fileStream.Close();
+				}
 			}
 			catch
 			{

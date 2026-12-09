@@ -312,6 +312,27 @@ public class SkillPoints : MonoBehaviour
 		case "KilledRobot":
 			myPoints = 1000;
 			break;
+		case "BigQuestBonusFloor":
+			myPoints = 300;
+			break;
+		case "BigQuestBonusSlums":
+			myPoints = 500;
+			break;
+		case "BigQuestBonusIndustrial":
+			myPoints = 500;
+			break;
+		case "BigQuestBonusPark":
+			myPoints = 500;
+			break;
+		case "BigQuestBonusDowntown":
+			myPoints = 500;
+			break;
+		case "BigQuestBonusUptown":
+			myPoints = 500;
+			break;
+		case "BigQuestBonusGame":
+			myPoints = 1000;
+			break;
 		}
 		if (myPoints > 0)
 		{

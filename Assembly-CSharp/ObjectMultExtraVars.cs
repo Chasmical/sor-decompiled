@@ -14,11 +14,19 @@ public class ObjectMultExtraVars : NetworkBehaviour
 	[SyncVar]
 	public int bigQuestObjectCountTotal;
 
+	[SyncVar]
+	public string bigQuestTarget1;
+
+	[SyncVar]
+	public string bigQuestTarget2;
+
 	public void RevertAllVars()
 	{
 		this.NetworklevelTheme = -1;
 		this.NetworkbigQuestObjectCount = 0;
 		this.NetworkbigQuestObjectCountTotal = 0;
+		this.NetworkbigQuestTarget1 = string.Empty;
+		this.NetworkbigQuestTarget2 = string.Empty;
 	}
 
 	private void UNetVersion()
@@ -64,6 +72,32 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		}
 	}
 
+	public string NetworkbigQuestTarget1
+	{
+		get
+		{
+			return this.bigQuestTarget1;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.bigQuestTarget1, 8U);
+		}
+	}
+
+	public string NetworkbigQuestTarget2
+	{
+		get
+		{
+			return this.bigQuestTarget2;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<string>(value, ref this.bigQuestTarget2, 16U);
+		}
+	}
+
 	public override int GetNetworkChannel()
 	{
 		return 4;
@@ -76,6 +110,8 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			writer.WritePackedUInt32((uint)this.levelTheme);
 			writer.WritePackedUInt32((uint)this.bigQuestObjectCount);
 			writer.WritePackedUInt32((uint)this.bigQuestObjectCountTotal);
+			writer.Write(this.bigQuestTarget1);
+			writer.Write(this.bigQuestTarget2);
 			return true;
 		}
 		bool flag = false;
@@ -106,6 +142,24 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			}
 			writer.WritePackedUInt32((uint)this.bigQuestObjectCountTotal);
 		}
+		if ((base.syncVarDirtyBits & 8U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.bigQuestTarget1);
+		}
+		if ((base.syncVarDirtyBits & 16U) != 0U)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(this.bigQuestTarget2);
+		}
 		if (!flag)
 		{
 			writer.WritePackedUInt32(base.syncVarDirtyBits);
@@ -120,6 +174,8 @@ public class ObjectMultExtraVars : NetworkBehaviour
 			this.levelTheme = (int)reader.ReadPackedUInt32();
 			this.bigQuestObjectCount = (int)reader.ReadPackedUInt32();
 			this.bigQuestObjectCountTotal = (int)reader.ReadPackedUInt32();
+			this.bigQuestTarget1 = reader.ReadString();
+			this.bigQuestTarget2 = reader.ReadString();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
@@ -134,6 +190,14 @@ public class ObjectMultExtraVars : NetworkBehaviour
 		if ((num & 4) != 0)
 		{
 			this.bigQuestObjectCountTotal = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 8) != 0)
+		{
+			this.bigQuestTarget1 = reader.ReadString();
+		}
+		if ((num & 16) != 0)
+		{
+			this.bigQuestTarget2 = reader.ReadString();
 		}
 	}
 }

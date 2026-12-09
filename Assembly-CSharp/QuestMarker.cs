@@ -146,6 +146,8 @@ public class QuestMarker : NetworkBehaviour
 
 	public bool hasRogueVision;
 
+	public int hasQuestInvolvement;
+
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
@@ -515,7 +517,23 @@ public class QuestMarker : NetworkBehaviour
 					}
 					this.smallImage.sprite = this.nonQuestObjectSprite;
 					this.smallImage2.sprite = this.nonQuestObjectSprite;
-					if (this.playerSeen)
+					if (this.hasQuestInvolvement == 0)
+					{
+						if (this.myObject.playfieldObjectReal.QuestInvolvementFull())
+						{
+							this.hasQuestInvolvement = 2;
+						}
+						else
+						{
+							this.hasQuestInvolvement = 1;
+						}
+					}
+					if (this.hasQuestInvolvement == 2)
+					{
+						this.smallImage.color = this.invis;
+						this.smallImage2.color = this.invis;
+					}
+					else if (this.playerSeen)
 					{
 						this.smallImage.color = this.vis;
 						this.smallImage2.color = this.vis;
@@ -551,7 +569,23 @@ public class QuestMarker : NetworkBehaviour
 						}
 						this.smallImage.sprite = this.nonQuestAgentSprite;
 						this.smallImage2.sprite = this.nonQuestAgentSprite;
-						if (this.playerSeen)
+						if (this.hasQuestInvolvement == 0)
+						{
+							if (this.myObject.playfieldObjectAgent.QuestInvolvementFull())
+							{
+								this.hasQuestInvolvement = 2;
+							}
+							else
+							{
+								this.hasQuestInvolvement = 1;
+							}
+						}
+						if (this.hasQuestInvolvement == 2)
+						{
+							this.smallImage.color = this.invis;
+							this.smallImage2.color = this.invis;
+						}
+						else if (this.playerSeen)
 						{
 							this.smallImage.color = this.vis;
 							this.smallImage2.color = this.vis;

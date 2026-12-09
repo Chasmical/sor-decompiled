@@ -1234,7 +1234,7 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		Cursor.visible = true;
+		this.gc.SetCursorVisible(true);
 		if ((!this.firstStartup && (this.gc.sessionDataBig.finishedTutorial || this.gc.freeVersion)) || this.gc.demoMode || this.gc.sessionDataBig.startedGame || this.gc.debugMode)
 		{
 			if ((this.titleScreen || this.gc.demoMode) && !this.canResumeSavedGame)
@@ -1269,7 +1269,7 @@ public class MenuGUI : MonoBehaviour
 				this.gc.saveLoad.SaveTechSettings(true);
 				this.FirstStartStuff();
 			}
-			if (text != string.Empty)
+			else if (text != string.Empty)
 			{
 				this.OpenFirstControllerSelect();
 			}
@@ -1479,7 +1479,7 @@ public class MenuGUI : MonoBehaviour
 			base.transform.Find("GiveFeedback").GetComponent<MenuButtonHelper>().mouseEnteredSlot = false;
 			if (this.gc.playerAgent != null && ((this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode) || this.gc.hideCursor))
 			{
-				Cursor.visible = false;
+				this.gc.SetCursorVisible(false);
 			}
 			if ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.debugMode && this.gc.sessionDataBig.startedGame)
 			{
@@ -4632,7 +4632,7 @@ public class MenuGUI : MonoBehaviour
 			this.CloseMainMenu();
 			if (this.gc.playerAgent.controllerType == "Keyboard")
 			{
-				Cursor.visible = true;
+				this.gc.SetCursorVisible(true);
 			}
 			this.gc.loadLevel.RestartGame(0);
 		}

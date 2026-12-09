@@ -491,6 +491,8 @@ public class LevelTransition : MonoBehaviour
 		this.gc.quests.totalQuests = 4;
 		this.gc.quests.oneQuest = string.Empty;
 		this.gc.quests.bigQuestObjectList.Clear();
+		this.gc.quests.determinedIfCanHaveBigQuests = false;
+		this.gc.quests.canHaveBigQuestsAllPlayers = false;
 		try
 		{
 			for (int num7 = 0; num7 < this.gc.mainGUI.questSheetScript.questSlot.Length; num7++)
@@ -709,7 +711,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_1F87;
+					goto IL_1FA9;
 				}
 			}
 			try
@@ -733,7 +735,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_1F87:
+			IL_1FA9:
 			if (this.gc.fourPlayerMode)
 			{
 				try

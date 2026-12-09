@@ -2736,6 +2736,16 @@ public class ObjectMult : NetworkBehaviour
 		case "ZombieSwitchStart":
 			this.agent.statusEffects.ZombieSwitchStart((Agent)playfieldObject);
 			break;
+		case "SupercopTransform":
+			this.agent.statusEffects.SupercopTransform();
+			this.SpecialAbility("SupercopTransform", null);
+			break;
+		case "SupercopTransformStart":
+			if (!this.agent.transforming)
+			{
+				this.agent.statusEffects.SupercopTransformStart();
+			}
+			break;
 		}
 	}
 
@@ -2869,6 +2879,12 @@ public class ObjectMult : NetworkBehaviour
 				if (!this.gc.serverPlayer)
 				{
 					this.agent.statusEffects.ZombieSwitch((Agent)playfieldObject);
+				}
+				break;
+			case "SupercopTransform":
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.statusEffects.SupercopTransform();
 				}
 				break;
 			}
@@ -9325,6 +9341,7 @@ public class ObjectMult : NetworkBehaviour
 		bool everyoneDied = false;
 		do
 		{
+			yield return new WaitForSeconds(0.1f);
 			everyoneDied = true;
 			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 			{
@@ -9348,7 +9365,6 @@ public class ObjectMult : NetworkBehaviour
 			{
 				everyoneDied = false;
 			}
-			yield return new WaitForSeconds(0.1f);
 		}
 		while (!everyoneDied);
 		if (!this.gc.playerAgent.suicided)

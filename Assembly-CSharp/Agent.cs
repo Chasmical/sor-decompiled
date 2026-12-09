@@ -544,6 +544,14 @@ public class Agent : PlayfieldObject
 
 	public bool spawnedAnotherButlerBot;
 
+	public bool setUpBigQuestDetails;
+
+	public bool justEndedTeleport;
+
+	public bool alwaysActiveWanderFar;
+
+	public string bigQuest;
+
 	public int bigQuestObjectCountTemp;
 
 	public int bigQuestObjectCountTotalTemp;
@@ -1224,6 +1232,9 @@ public class Agent : PlayfieldObject
 		this.hasSecretKiller = false;
 		this.destroySlaveHelmetNoCauser = false;
 		this.spawnedAnotherButlerBot = false;
+		this.setUpBigQuestDetails = false;
+		this.justEndedTeleport = false;
+		this.alwaysActiveWanderFar = false;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -2230,6 +2241,25 @@ public class Agent : PlayfieldObject
 		{
 			yield return null;
 		}
+		bool quickGame = this.gc.challenges.Contains("QuickGame");
+		if (((!quickGame && !this.gc.serverPlayer && (this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] == string.Empty || this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] == null)) || (quickGame && !this.gc.serverPlayer && (this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] == string.Empty || this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] == null))) && this.gc.sessionDataBig.curLevel != 1 && this.gc.sessionDataBig.curLevel != 3 && this.gc.sessionDataBig.curLevel != 5 && this.gc.sessionDataBig.curLevel != 7 && this.gc.sessionDataBig.curLevel != 9)
+		{
+			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestWaitForNextArea";
+		}
+		else if ((!quickGame && this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] != "QuestCompleted" && (this.gc.sessionDataBig.curLevel == 1 || this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 7 || this.gc.sessionDataBig.curLevel == 10 || this.gc.sessionDataBig.curLevel == 13)) || (quickGame && this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] != "QuestCompleted" && (this.gc.sessionDataBig.curLevel == 1 || this.gc.sessionDataBig.curLevel == 3 || this.gc.sessionDataBig.curLevel == 5 || this.gc.sessionDataBig.curLevel == 7 || this.gc.sessionDataBig.curLevel == 9)))
+		{
+			this.gc.sessionData.bigQuestStatusTheme[this.isPlayer - 1] = "QuestInProgress";
+			this.gc.sessionData.bigQuestCountTheme[this.isPlayer - 1] = 0;
+		}
+		if (!this.gc.serverPlayer && (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == string.Empty || this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] == null) && this.gc.sessionDataBig.curLevel != 1)
+		{
+			this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] = "QuestWaitForNextGame";
+		}
+		else if (this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] != "QuestCompleted" && this.gc.sessionDataBig.curLevel == 1)
+		{
+			this.gc.sessionData.bigQuestStatusGame[this.isPlayer - 1] = "QuestInProgress";
+			this.gc.sessionData.bigQuestCountGame[this.isPlayer - 1] = 0;
+		}
 		yield break;
 	}
 
@@ -2747,25 +2777,31 @@ public class Agent : PlayfieldObject
 			}
 			else if (this.agentName == "Cop2")
 			{
-				this.SetStrength(2);
-				this.SetEndurance(3);
-				this.SetAccuracy(3);
-				this.SetSpeed(2);
-				if (this.isPlayer != 0 || this.isDummy)
+				if (!this.transforming)
 				{
-					this.statusEffects.GiveSpecialAbility("Handcuffs");
+					this.SetStrength(2);
+					this.SetEndurance(3);
+					this.SetAccuracy(3);
+					this.SetSpeed(2);
+					if (this.isPlayer != 0 || this.isDummy)
+					{
+						this.statusEffects.GiveSpecialAbility("Handcuffs");
+					}
+					this.enforcer = true;
+					this.statusEffects.AddTrait("TheLaw");
+					this.modMeleeSkill = 2;
+					this.modGunSkill = 2;
+					this.modToughness = 1;
+					this.modVigilant = 3;
 				}
-				this.enforcer = true;
-				this.statusEffects.AddTrait("TheLaw");
-				this.modMeleeSkill = 2;
-				this.modGunSkill = 2;
-				this.modToughness = 1;
-				this.modVigilant = 3;
 				this.AddJob("IgnoreCrimes", 5);
 				this.AddDesire("Weapons");
 				this.AddDesire("Supplies");
-				this.inventory.AddItemPlayerStart("PoliceBaton", 0);
-				this.inventory.AddItemPlayerStart("Pistol", 0);
+				if (!this.transforming)
+				{
+					this.inventory.AddItemPlayerStart("PoliceBaton", 0);
+					this.inventory.AddItemPlayerStart("Pistol", 0);
+				}
 				this.inventory.startingHeadPiece = "Cop2Hat";
 				if (this.gc.chineseVersion)
 				{
@@ -3707,6 +3743,10 @@ public class Agent : PlayfieldObject
 		if (this.agentName != "Zombie")
 		{
 			this.agentOriginalName = this.agentName;
+		}
+		if (this.agentName != "Custom" && !this.agentName.Contains("Playerr") && this.isPlayer != 0 && !this.possessing && !this.transforming)
+		{
+			this.bigQuest = this.agentName;
 		}
 		if (this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy)
 		{
@@ -5354,7 +5394,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(61)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(64)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5416,7 +5456,10 @@ public class Agent : PlayfieldObject
 					{ "MugID", 57 },
 					{ "SecurityBeamSpawnParticles", 58 },
 					{ "SecurityBeamRemoveParticles", 59 },
-					{ "SecurityBeamRemoveThenSpawnParticles", 60 }
+					{ "SecurityBeamRemoveThenSpawnParticles", 60 },
+					{ "FundResearch", 61 },
+					{ "PromoteMeToSupercop", 62 },
+					{ "CureAddiction", 63 }
 				};
 			}
 			int num;
@@ -5606,6 +5649,15 @@ public class Agent : PlayfieldObject
 					break;
 				case 60:
 					this.agentSecurityBeams.RemoveThenSpawnParticles(extraString);
+					break;
+				case 61:
+					this.agentInteractions.FundResearch(this, causerAgent);
+					break;
+				case 62:
+					this.agentInteractions.PromoteMeToSupercop(this, causerAgent);
+					break;
+				case 63:
+					this.agentInteractions.CureAddiction(this, causerAgent);
 					break;
 				}
 			}
@@ -5879,6 +5931,7 @@ public class Agent : PlayfieldObject
 
 	private IEnumerator TeleportEndFailSafe()
 	{
+		this.justEndedTeleport = true;
 		yield return null;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
@@ -5886,6 +5939,7 @@ public class Agent : PlayfieldObject
 		}
 		this.teleporting = false;
 		yield return null;
+		this.justEndedTeleport = false;
 		if (this.isPlayer > 0 && this.localPlayer)
 		{
 			Debug.Log(string.Concat(new object[]
@@ -6032,7 +6086,15 @@ public class Agent : PlayfieldObject
 		{
 			if (!this.ghost)
 			{
-				if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count != 0) && !flag)
+				if (this.bigQuest == "Hacker" && this.objectMultExtraVars.bigQuestObjectCount > 0)
+				{
+					if (sayDialogue)
+					{
+						this.SayDialogue("CantTeleportDangerousLevel");
+					}
+					text = "CantTeleportDangerousLevel";
+				}
+				else if (this.gc.levelFeeling != string.Empty && this.gc.levelFeeling != null && (!(this.gc.levelFeeling == "FindBombs") || this.gc.quests.mainQuestList.Count != 0) && !flag)
 				{
 					if (sayDialogue)
 					{

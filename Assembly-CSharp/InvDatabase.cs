@@ -1330,6 +1330,11 @@ public class InvDatabase : MonoBehaviour
 
 	public void AddStartingHeadPiece(string itemName)
 	{
+		this.AddStartingHeadPiece(itemName, false);
+	}
+
+	public void AddStartingHeadPiece(string itemName, bool mustAddHeadPiece)
+	{
 		if (itemName == string.Empty || itemName == null)
 		{
 			return;
@@ -1338,7 +1343,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.AddStartingHeadPiece2(itemName);
 		}
-		if (!this.addingStartingHeadPiece && !this.agent.possessing && !this.agent.transforming)
+		if ((!this.addingStartingHeadPiece && !this.agent.possessing && !this.agent.transforming) || mustAddHeadPiece)
 		{
 			this.addingStartingHeadPiece = true;
 			base.StartCoroutine(this.AddStartingHeadPieceWait(itemName));
@@ -3787,11 +3792,37 @@ public class InvDatabase : MonoBehaviour
 						}
 						if (num == 0)
 						{
-							this.EquipWeapon(this.weaponList[this.weaponList.Count - 1]);
+							try
+							{
+								this.EquipWeapon(this.weaponList[this.weaponList.Count - 1]);
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[]
+								{
+									"1 - weaponIndex: ",
+									num,
+									" weaponList.Count: ",
+									this.weaponList.Count
+								}));
+							}
 						}
 						else
 						{
-							this.EquipWeapon(this.weaponList[num - 1]);
+							try
+							{
+								this.EquipWeapon(this.weaponList[num - 1]);
+							}
+							catch
+							{
+								Debug.LogError(string.Concat(new object[]
+								{
+									"2 - weaponIndex: ",
+									num,
+									" weaponList.Count: ",
+									this.weaponList.Count
+								}));
+							}
 						}
 						this.UpdateWeaponSelectImages();
 					}
@@ -3815,12 +3846,11 @@ public class InvDatabase : MonoBehaviour
 							{
 								Debug.LogError(string.Concat(new object[]
 								{
-									"weaponIndex: ",
+									"3 - weaponIndex: ",
 									num,
 									" weaponList.Count: ",
 									this.weaponList.Count
 								}));
-								Debug.LogError("Current weapon: " + this.weaponList[num]);
 							}
 						}
 						this.UpdateWeaponSelectImages();

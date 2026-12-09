@@ -298,6 +298,18 @@ public class QuestSheet : MonoBehaviour
 		yield break;
 	}
 
+	public IEnumerator UpdateQuestRealTime()
+	{
+		yield return new WaitForSeconds(0.1f);
+		while (this.gc.mainGUI.openedQuestSheet)
+		{
+			this.UpdateQuest();
+			this.questSlotBig.GetQuestInfo();
+			yield return new WaitForSeconds(0.3f);
+		}
+		yield break;
+	}
+
 	public void UpdateQuest()
 	{
 		for (int i = 0; i < this.numQuestSlots; i++)

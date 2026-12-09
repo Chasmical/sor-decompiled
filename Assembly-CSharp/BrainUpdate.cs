@@ -3497,7 +3497,7 @@ public class BrainUpdate : MonoBehaviour
 				}
 				GoalWanderFar goalWanderFar = new GoalWanderFar();
 				this.SwitchGoal(goalWanderFar);
-				if (this.agent.killForQuest == null && this.agent.rescueForQuest == null && (!(this.agent.agentName == "Assassin") || this.agent.gang <= 0))
+				if (this.agent.killForQuest == null && this.agent.rescueForQuest == null && (!(this.agent.agentName == "Assassin") || this.agent.gang <= 0) && !this.agent.alwaysActiveWanderFar)
 				{
 					this.agent.agentActive = false;
 				}

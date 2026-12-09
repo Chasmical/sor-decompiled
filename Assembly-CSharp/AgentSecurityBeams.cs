@@ -256,6 +256,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam3", this.tr.position, this.tr.eulerAngles.z);
 					}
+					else if (this.securityType == "Laptop")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam6", this.tr.position, this.tr.eulerAngles.z);
+					}
 				}
 				else
 				{
@@ -410,11 +414,11 @@ public class AgentSecurityBeams : NetworkBehaviour
 		{
 			this.agent.doingMugging = -1;
 		}
-		if (this.agent.mostRecentGoalCode == goalType.Wander || this.agent.mostRecentGoalCode == goalType.WanderFar || this.agent.isPlayer != 0)
+		if (this.agent.mostRecentGoalCode == goalType.Wander || this.agent.mostRecentGoalCode == goalType.WanderFar || this.agent.mostRecentGoalCode == goalType.Investigate || this.agent.isPlayer != 0)
 		{
 			this.particlesOn = true;
 		}
-		else if (!this.beamsEnabled || (this.agent.mostRecentGoalCode != goalType.Wander && this.agent.mostRecentGoalCode != goalType.WanderFar && this.agent.mostRecentGoalCode != goalType.Follow && this.agent.mostRecentGoalCode != goalType.NoiseReact))
+		else if (!this.beamsEnabled || (this.agent.mostRecentGoalCode != goalType.Wander && this.agent.mostRecentGoalCode != goalType.WanderFar && this.agent.mostRecentGoalCode != goalType.Investigate && this.agent.mostRecentGoalCode != goalType.Follow && this.agent.mostRecentGoalCode != goalType.NoiseReact))
 		{
 			if (!this.particlesChanging && this.particlesOn)
 			{
@@ -435,7 +439,25 @@ public class AgentSecurityBeams : NetworkBehaviour
 				this.agent.doingMugging = -1;
 			}
 		}
-		if (!this.agent.dead && this.agent.brain.active && this.particlesOn)
+		bool flag = false;
+		if (this.agent.mostRecentGoalCode == goalType.WanderFar || this.agent.mostRecentGoalCode == goalType.Investigate)
+		{
+			flag = true;
+			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			{
+				if (j == 0 || this.gc.splitScreen)
+				{
+					Agent agent = this.gc.playerAgentList[j];
+					Vector3 position = agent.agentCamera.tr.position;
+					if (agent.localPlayer && position.x > this.agent.curPosX - 20f && position.x < this.agent.curPosX + 20f && position.y > this.agent.curPosY - 16f && position.y < this.agent.curPosY + 16f)
+					{
+						flag = false;
+						break;
+					}
+				}
+			}
+		}
+		if (!this.agent.dead && this.agent.brain.active && this.particlesOn && !flag)
 		{
 			if (this.rogueVisionOn && !this.agent.rogueVisionSeen)
 			{
@@ -490,7 +512,14 @@ public class AgentSecurityBeams : NetworkBehaviour
 							flag = true;
 						}
 					}
-					else if (this.securityType == "Weapons" && myAgent.inventory.HasNonStandardWeapons())
+					else if (this.securityType == "Weapons")
+					{
+						if (myAgent.inventory.HasNonStandardWeapons())
+						{
+							flag = true;
+						}
+					}
+					else if (this.securityType == "Laptop" && myAgent.statusEffects.hasSpecialAbility("Laptop"))
 					{
 						flag = true;
 					}
@@ -511,9 +540,20 @@ public class AgentSecurityBeams : NetworkBehaviour
 		if (flag)
 		{
 			float num = Vector2.Distance(myAgent.tr.position, this.tr.position);
-			if (num < 7f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner && (this.securityType == "Normal" || this.securityType == "ID" || this.securityType == "Weapons") && this.countdownToNoise <= 0f)
+			if (num < 7f && this.HasLOSObjectNormal(myAgent) && !myAgent.statusEffects.hasTrait("InvisibleToCameras") && this.agent.curTileData.owner == myAgent.curTileData.owner)
 			{
-				return true;
+				if (this.securityType == "Normal" || this.securityType == "ID" || this.securityType == "Weapons")
+				{
+					if (this.countdownToNoise <= 0f)
+					{
+						return true;
+					}
+				}
+				else if (this.securityType == "Laptop" && this.agent.relationships.GetRelCode(myAgent) != relStatus.Hostile)
+				{
+					this.agent.SayDialogue("LaptopDetected", true);
+					this.agent.relationships.SetRelHate(myAgent, 5);
+				}
 			}
 		}
 		return false;

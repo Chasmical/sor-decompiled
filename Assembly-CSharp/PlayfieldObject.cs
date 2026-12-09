@@ -2917,6 +2917,10 @@ public class PlayfieldObject : NetworkBehaviour
 			num = 40f;
 			flag2 = true;
 			break;
+		case "FundResearch":
+			num = 50f;
+			flag2 = true;
+			break;
 		}
 		if (flag2)
 		{
@@ -3055,7 +3059,6 @@ public class PlayfieldObject : NetworkBehaviour
 				if (myAgent.interactionHelper.interactingFar)
 				{
 					float num = Vector2.Distance(myAgent.curPosition, this.curPosition);
-					Debug.LogError(num);
 					if (num > 15f)
 					{
 						stoppedOperating = true;

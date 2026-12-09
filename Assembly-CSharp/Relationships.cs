@@ -77,101 +77,89 @@ public class Relationships : MonoBehaviour
 	public void SetupInterests()
 	{
 		bool flag = this.gc.percentChance(50);
-		foreach (KeyValuePair<int, PlayfieldObject> keyValuePair in this.gc.playfieldObjectDic)
+		foreach (ObjectReal objectReal in this.gc.objectRealList)
 		{
-			if (keyValuePair.Value != null)
+			bool flag2 = false;
+			if (this.gc.levelType == "HomeBase")
 			{
-				if (keyValuePair.Value.CompareTag("ObjectReal"))
+				if (objectReal.extraVar == this.agent.extraVar && objectReal.extraVar != 0)
 				{
-					ObjectReal objectReal = (ObjectReal)keyValuePair.Value;
-					bool flag2 = false;
-					if (this.gc.levelType == "HomeBase")
+					flag2 = true;
+				}
+			}
+			else
+			{
+				if (!objectReal.noInterest && this.agent.prisoner == objectReal.prisonObject && (!objectReal.objectWall || this.agent.prisoner != 0))
+				{
+					TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
+					TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal.tr.position);
+					if (objectReal.owner > 0 && objectReal.owner != this.agent.ownerID)
 					{
-						if (objectReal.extraVar == this.agent.extraVar && objectReal.extraVar != 0)
+						if (tileData2.owner != 0 || tileData.owner <= 0 || this.agent.ownerID != 0)
 						{
-							flag2 = true;
+							if (tileData.owner == objectReal.owner && objectReal.startingChunk == this.agent.startingChunk)
+							{
+								flag2 = true;
+							}
 						}
 					}
-					else
+					else if (objectReal.owner <= 0 || objectReal.owner != this.agent.ownerID || this.agent.startingChunk == objectReal.startingChunk)
 					{
-						if (!objectReal.noInterest && this.agent.prisoner == objectReal.prisonObject && (!objectReal.objectWall || this.agent.prisoner != 0))
+						if (objectReal.owner != 0 || this.agent.ownerID <= 0)
 						{
-							TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
-							TileData tileData2 = this.gc.tileInfo.GetTileData(objectReal.tr.position);
-							if (objectReal.owner > 0 && objectReal.owner != this.agent.ownerID)
+							if (objectReal.owner != 0 || tileData.owner <= 0)
 							{
 								if (tileData2.owner != 0 || tileData.owner <= 0 || this.agent.ownerID != 0)
 								{
-									if (tileData.owner == objectReal.owner && objectReal.startingChunk == this.agent.startingChunk)
+									if (objectReal.startingChunk == this.agent.startingChunk)
 									{
 										flag2 = true;
 									}
 								}
 							}
-							else if (objectReal.owner <= 0 || objectReal.owner != this.agent.ownerID || this.agent.startingChunk == objectReal.startingChunk)
-							{
-								if (objectReal.owner != 0 || this.agent.ownerID <= 0)
-								{
-									if (objectReal.owner != 0 || tileData.owner <= 0)
-									{
-										if (tileData2.owner != 0 || tileData.owner <= 0 || this.agent.ownerID != 0)
-										{
-											if (objectReal.startingChunk == this.agent.startingChunk)
-											{
-												flag2 = true;
-											}
-										}
-									}
-								}
-							}
 						}
-						if (flag2 && !this.gc.tileInfo.IsIndoors(objectReal.tr.position) && (this.agent.objectMult.modProtectsProperty != 0 || this.gc.levelFeeling == "Lockdown" || this.gc.levelFeeling == "Riot" || this.gc.levelFeeling == "HarmAtIntervals" || this.gc.levelFeeling == "Ooze"))
-						{
-							flag2 = false;
-						}
-						if (flag2 && this.agent.startingChunkReal != null && !flag && this.agent.startingChunkReal.chunkSize != "Normal" && Vector2.Distance(objectReal.tr.position, this.agent.tr.position) > 10.24f)
-						{
-							flag2 = false;
-						}
-					}
-					if (flag2)
-					{
-						Interest interest = new Interest();
-						interest.interestValue = 50f;
-						interest.interestValueMax = 50f;
-						interest.playfieldObject = objectReal;
-						this.agent.interests.Add(interest);
 					}
 				}
-				else if (keyValuePair.Value.CompareTag("PatrolPoint") && this.agent.patrolNum > 0)
+				if (flag2 && !this.gc.tileInfo.IsIndoors(objectReal.tr.position) && (this.agent.objectMult.modProtectsProperty != 0 || this.gc.levelFeeling == "Lockdown" || this.gc.levelFeeling == "Riot" || this.gc.levelFeeling == "HarmAtIntervals" || this.gc.levelFeeling == "Ooze"))
 				{
-					PatrolPoint patrolPoint = (PatrolPoint)keyValuePair.Value;
-					if (this.agent.patrolNum == patrolPoint.patrolNum && this.agent.startingChunk == patrolPoint.startingChunk && this.agent.curPatrolPoint == -1)
+					flag2 = false;
+				}
+				if (flag2 && this.agent.startingChunkReal != null && !flag && this.agent.startingChunkReal.chunkSize != "Normal" && Vector2.Distance(objectReal.tr.position, this.agent.tr.position) > 10.24f)
+				{
+					flag2 = false;
+				}
+			}
+			if (flag2)
+			{
+				Interest interest = new Interest();
+				interest.interestValue = 50f;
+				interest.interestValueMax = 50f;
+				interest.playfieldObject = objectReal;
+				this.agent.interests.Add(interest);
+			}
+		}
+		foreach (PatrolPoint patrolPoint in this.gc.patrolPointList)
+		{
+			if (this.agent.patrolNum == patrolPoint.patrolNum && this.agent.startingChunk == patrolPoint.startingChunk && this.agent.curPatrolPoint == -1)
+			{
+				float num = 999999f;
+				PatrolPoint patrolPoint2 = null;
+				foreach (PatrolPoint patrolPoint3 in this.gc.patrolPointList)
+				{
+					if (this.agent.patrolNum == patrolPoint3.patrolNum && this.agent.startingChunk == patrolPoint3.startingChunk)
 					{
-						float num = 999999f;
-						PatrolPoint patrolPoint2 = null;
-						foreach (KeyValuePair<int, PlayfieldObject> keyValuePair2 in this.gc.playfieldObjectDic)
+						PatrolPointInterest patrolPointInterest = new PatrolPointInterest();
+						patrolPointInterest.patrolPoint = patrolPoint3;
+						this.agent.patrolPointInterests.Add(patrolPointInterest);
+						this.agent.totalPatrolPoints++;
+						if (Vector2.Distance(this.agent.tr.position, patrolPoint3.tr.position) < num)
 						{
-							if (keyValuePair2.Value != null && keyValuePair2.Value.CompareTag("PatrolPoint"))
-							{
-								PatrolPoint patrolPoint3 = (PatrolPoint)keyValuePair2.Value;
-								if (this.agent.patrolNum == patrolPoint3.patrolNum && this.agent.startingChunk == patrolPoint3.startingChunk)
-								{
-									PatrolPointInterest patrolPointInterest = new PatrolPointInterest();
-									patrolPointInterest.patrolPoint = patrolPoint3;
-									this.agent.patrolPointInterests.Add(patrolPointInterest);
-									this.agent.totalPatrolPoints++;
-									if (Vector2.Distance(this.agent.tr.position, patrolPoint3.tr.position) < num)
-									{
-										num = Vector2.Distance(this.agent.tr.position, patrolPoint3.tr.position);
-										patrolPoint2 = patrolPoint3;
-									}
-								}
-							}
+							num = Vector2.Distance(this.agent.tr.position, patrolPoint3.tr.position);
+							patrolPoint2 = patrolPoint3;
 						}
-						this.agent.curPatrolPoint = patrolPoint2.pointNum;
 					}
 				}
+				this.agent.curPatrolPoint = patrolPoint2.pointNum;
 			}
 		}
 		if (this.agent.interests.Count == 0 && this.agent.defaultGoal == "CuriousObject" && this.agent.ownerID > 0)
@@ -3460,7 +3448,7 @@ public class Relationships : MonoBehaviour
 								this.agent.job = "Follow";
 								this.agent.jobCode = jobType.Follow;
 								this.agent.SetFollowing(otherAgent);
-								base.StartCoroutine(this.StopFollowing());
+								base.StartCoroutine(this.StopFollowing("Door"));
 								if (this.agent.brain.Goals[0].goalCode != goalType.Battle && this.agent.brain.Goals[0].goalCode != goalType.Flee)
 								{
 									this.gc.spawnerMain.SpawnStateIndicator(this.agent, "Search");
@@ -3529,7 +3517,7 @@ public class Relationships : MonoBehaviour
 								this.agent.job = "Follow";
 								this.agent.jobCode = jobType.Follow;
 								this.agent.SetFollowing(otherAgent);
-								base.StartCoroutine(this.StopFollowing());
+								base.StartCoroutine(this.StopFollowing("Door"));
 							}
 						}
 					}
@@ -3550,15 +3538,37 @@ public class Relationships : MonoBehaviour
 		}
 	}
 
-	private IEnumerator StopFollowing()
+	public IEnumerator StopFollowing(string followType)
 	{
 		this.agent.doorFollow = true;
 		int myTime = 0;
+		bool gettingHacked = false;
+		if (followType == "Hack")
+		{
+			gettingHacked = true;
+		}
 		do
 		{
 			if (this.agent.following == null)
 			{
 				this.agent.doorFollow = false;
+			}
+			else if (followType == "Hack")
+			{
+				if (this.agent.following.isOperating || this.agent.interactingAgent != null)
+				{
+					gettingHacked = true;
+					if (this.agent.movement.HasLOSAgent(this.agent.following))
+					{
+						this.agent.relationships.AddRelHate(this.agent.following, 5);
+						gettingHacked = false;
+					}
+				}
+				else
+				{
+					gettingHacked = false;
+				}
+				yield return null;
 			}
 			else if (this.agent.following.invisible)
 			{
@@ -3570,7 +3580,7 @@ public class Relationships : MonoBehaviour
 			}
 			myTime++;
 		}
-		while (this.agent.doorFollow && myTime < 8);
+		while (this.agent.doorFollow && ((followType == "Door" && myTime < 8) || (followType == "Hack" && gettingHacked)));
 		this.agent.SetFollowing(null);
 		this.agent.doorFollow = false;
 		if (this.agent.job == "Follow")

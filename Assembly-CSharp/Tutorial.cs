@@ -146,7 +146,7 @@ public class Tutorial : MonoBehaviour
 	public IEnumerator TutorialCinematic1()
 	{
 		this.gc.versionText2.gameObject.SetActive(false);
-		Cursor.visible = false;
+		this.gc.SetCursorVisible(false);
 		this.gc.hideCursor = true;
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
@@ -272,7 +272,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Hit");
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
-			Cursor.visible = true;
+			this.gc.SetCursorVisible(true);
 		}
 		this.gc.hideCursor = false;
 		this.gc.mainGUI.ShowDialogueBox();
@@ -335,7 +335,7 @@ public class Tutorial : MonoBehaviour
 			yield return null;
 		}
 		this.gc.mainGUI.HideDialogueBox();
-		Cursor.visible = false;
+		this.gc.SetCursorVisible(false);
 		this.gc.hideCursor = true;
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "Intro_Whoosh");
 		yield return new WaitForSeconds(1.1f);
@@ -406,7 +406,7 @@ public class Tutorial : MonoBehaviour
 		this.gc.playerAgent.movement.RotateToObject(this.tutorialAgent.gameObject);
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
-			Cursor.visible = true;
+			this.gc.SetCursorVisible(true);
 		}
 		this.gc.hideCursor = false;
 		this.gc.mainGUI.ShowDialogueBox();

@@ -4669,7 +4669,7 @@ public class LoadLevel : MonoBehaviour
 		}
 		if (this.gc.playerAgent.controllerType != "Keyboard" && !this.gc.debugMode)
 		{
-			Cursor.visible = false;
+			this.gc.SetCursorVisible(false);
 		}
 		Resources.UnloadUnusedAssets();
 		GC.Collect();

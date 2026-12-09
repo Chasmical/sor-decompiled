@@ -300,7 +300,7 @@ public class StatusEffects : MonoBehaviour
 									relationship.hitNumberOfTimes++;
 								}
 							}
-							if ((relationship.damageDone >= 10 && (relationship.hitNumberOfTimes > 4 || relationship.hitNumberOfTimesInCombat > 12) && this.agent.isPlayer == 0 && (this.agent.isPlayer != 0 || this.agent.justHitByAgent2.isPlayer != 0)) || (this.agent.isPlayer == 0 && this.agent.killForQuest != null) || this.agent.objectMultExtra.didAsk)
+							if ((relationship.damageDone >= 10 && (relationship.hitNumberOfTimes > 4 || relationship.hitNumberOfTimesInCombat > 12) && this.agent.isPlayer == 0 && (this.agent.isPlayer != 0 || this.agent.justHitByAgent2.isPlayer != 0)) || (this.agent.killForQuest != null && this.agent.isPlayer == 0 && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer)) || (this.agent.objectMultExtra.didAsk && (this.agent.justHitByAgent2.isPlayer != 0 || this.agent.justHitByAgent2.hasEmployer)))
 							{
 								this.agent.relationships.SetRel(this.agent.justHitByAgent2, "Hateful");
 								this.agent.relationships.SetRelHate(this.agent.justHitByAgent2, 5);
@@ -885,19 +885,27 @@ public class StatusEffects : MonoBehaviour
 									if (flag14)
 									{
 										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPointsInnocent");
+										this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "ArrestInnocent");
+										this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
 									}
 									else
 									{
 										this.agent.killedByAgent.skillPoints.AddPoints("ArrestedPoints");
+										this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "ArrestGuilty");
+										this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
 									}
 								}
 								else if (flag14)
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KnockOutPointsInnocent");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "KillInnocent");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
 								}
 								else
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KnockOutPoints");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "KillGuilty");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
 								}
 							}
 							else
@@ -908,14 +916,26 @@ public class StatusEffects : MonoBehaviour
 								if ((this.agent.killedByAgent.statusEffects.hasTrait("HatesCrepes") && this.agent.agentName == "Gangbanger") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesBlahds") && this.agent.agentName == "GangbangerB") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesGorilla") && this.agent.agentName == "Gorilla") || (this.agent.killedByAgent.statusEffects.hasTrait("HatesScientist") && this.agent.agentName == "Scientist"))
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KillPointsRival");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "KillGuilty");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "Dead");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "BloodlustKill");
 								}
 								else if (flag14)
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KillPointsInnocent");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "KillInnocent");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "Dead");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "BloodlustKill");
 								}
 								else
 								{
 									this.agent.killedByAgent.skillPoints.AddPoints("KillPoints");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "KillGuilty");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, "Dead");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "Neutralize");
+									this.gc.quests.AddBigQuestPoints(this.agent.killedByAgent, this.agent, "BloodlustKill");
 								}
 							}
 						}
@@ -1189,16 +1209,39 @@ public class StatusEffects : MonoBehaviour
 		{
 			return false;
 		}
-		if (this.agent.isPlayer == 0 && playerGettingPoints != null)
+		if (this.agent.isPlayer == 0)
 		{
-			Relationship relationship = this.agent.relationships.GetRelationship(playerGettingPoints);
-			if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship.initialRelTypeCode == relStatus.Hostile)
+			if (playerGettingPoints != null)
 			{
-				flag = false;
+				Relationship relationship = this.agent.relationships.GetRelationship(playerGettingPoints);
+				if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship.initialRelTypeCode == relStatus.Hostile)
+				{
+					flag = false;
+				}
+				else if (this.agent.objectMult.mustBeGuilty)
+				{
+					flag = false;
+				}
 			}
-			else if (this.agent.objectMult.mustBeGuilty)
+			else
 			{
-				flag = false;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					Agent agent = this.gc.playerAgentList[i];
+					Relationship relationship2 = this.agent.relationships.GetRelationship(agent);
+					if ((this.agent.objectMult.hasAttacked && this.agent.ownerID == 0) || relationship2.initialRelTypeCode == relStatus.Hostile)
+					{
+						flag = false;
+					}
+					else if (this.agent.objectMult.mustBeGuilty)
+					{
+						flag = false;
+					}
+					if (!flag)
+					{
+						break;
+					}
+				}
 			}
 		}
 		return flag;
@@ -3521,16 +3564,27 @@ public class StatusEffects : MonoBehaviour
 	public void RemoveStatusEffect(string statusEffectName)
 	{
 		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.RemoveStatusEffect(statusEffectName, true, networkInstanceId);
+		this.RemoveStatusEffect(statusEffectName, true, networkInstanceId, true);
 	}
 
 	public void RemoveStatusEffect(string statusEffectName, bool showText)
 	{
 		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
-		this.RemoveStatusEffect(statusEffectName, showText, networkInstanceId);
+		this.RemoveStatusEffect(statusEffectName, showText, networkInstanceId, true);
+	}
+
+	public void RemoveStatusEffect(string statusEffectName, bool showText, bool playSound)
+	{
+		NetworkInstanceId networkInstanceId = this.agent.objectMult.IsFromClient();
+		this.RemoveStatusEffect(statusEffectName, showText, networkInstanceId, playSound);
 	}
 
 	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient)
+	{
+		this.RemoveStatusEffect(statusEffectName, showText, cameFromClient, true);
+	}
+
+	public void RemoveStatusEffect(string statusEffectName, bool showText, NetworkInstanceId cameFromClient, bool playSound)
 	{
 		this.agent.objectMult.RemoveStatusEffect(statusEffectName, showText, cameFromClient);
 		if (this.StatusEffectList != null)
@@ -3549,7 +3603,7 @@ public class StatusEffects : MonoBehaviour
 					if ((!this.agent.dead || statusEffectName == "Resurrection") && statusEffectName != "WerewolfEffect" && showText)
 					{
 						this.CreateDebuffText(statusEffectName, cameFromClient);
-						if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+						if (this.agent.isPlayer > 0 && this.agent.localPlayer && playSound)
 						{
 							this.gc.audioHandler.Play(this.agent, "LoseStatusEffect");
 						}
@@ -3672,9 +3726,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map85 == null)
+			if (StatusEffects.<>f__switch$map8A == null)
 			{
-				StatusEffects.<>f__switch$map85 = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map8A = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3704,7 +3758,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map85.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map8A.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{
@@ -4500,15 +4554,19 @@ public class StatusEffects : MonoBehaviour
 			case "HardToSeeFromDistance":
 				this.agent.hardToSeeFromDistance = 1f;
 				break;
+			case "Addict":
+				this.RemoveStatusEffect("FeelingGood", false, false);
+				this.RemoveStatusEffect("Withdrawal", false, false);
+				break;
 			case "Withdrawal":
-				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)))
+				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && this.hasTrait("Addict") && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)))
 				{
 					this.AddStatusEffect("FeelingGood");
 				}
 				this.agent.FindSpeed();
 				break;
 			case "FeelingGood":
-				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
+				if (!this.removingAllStatusEffects && !this.agent.wasPossessing && this.hasTrait("Addict") && ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer)) && this.gc.levelType != "HomeBase")
 				{
 					this.AddStatusEffect("Withdrawal");
 				}
@@ -6962,6 +7020,140 @@ public class StatusEffects : MonoBehaviour
 		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
 		this.agent.agentHitboxScript.mustRefresh = true;
 		this.agent.agentHitboxScript.UpdateAnim();
+		this.gc.quests.AddBigQuestPoints(this.agent, "BloodlustRevert");
+		yield break;
+	}
+
+	public void SupercopTransformStart()
+	{
+		if (this.gc.serverPlayer)
+		{
+			this.SupercopTransform();
+		}
+		this.agent.objectMult.SpecialAbility("SupercopTransform", null);
+	}
+
+	public void SupercopTransform()
+	{
+		Debug.Log("SUPERCOP TRANSFORM");
+		if ((this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer)) || (!this.gc.serverPlayer && this.agent.localPlayer))
+		{
+		}
+		this.ExitBox(false);
+		float z = this.agent.tr.eulerAngles.z;
+		if (this.agent.localPlayer)
+		{
+			this.agent.mainGUI.characterSheetScript.ResetScrollBar();
+		}
+		this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.agent.tr.position, 0f);
+		this.gc.audioHandler.Play(this.agent, "Spawn");
+		this.agent.transforming = true;
+		if (!this.gc.multiplayerMode)
+		{
+			if (this.agent.isPlayer == 1)
+			{
+				this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
+			}
+		}
+		else
+		{
+			if (this.agent.playerColor == 1)
+			{
+				this.gc.backupAgent1.relationships.CopyImportantStats(this.agent);
+			}
+			else if (this.agent.playerColor == 2)
+			{
+				this.gc.backupAgent2.relationships.CopyImportantStats(this.agent);
+			}
+			else if (this.agent.playerColor == 3)
+			{
+				this.gc.backupAgent3.relationships.CopyImportantStats(this.agent);
+			}
+			else if (this.agent.playerColor == 4)
+			{
+				this.gc.backupAgent4.relationships.CopyImportantStats(this.agent);
+			}
+			if (this.gc.serverPlayer)
+			{
+				this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = "Cop2";
+			}
+		}
+		bool flag = false;
+		if (this.agent.invisible)
+		{
+			flag = true;
+		}
+		this.gc.spawnerMain.TransformAgent(this.agent, "Cop2", "Transforming");
+		if (!this.gc.multiplayerMode)
+		{
+			if (this.agent.isPlayer == 1)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+			}
+			else if (this.agent.isPlayer == 2)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+			}
+			else if (this.agent.isPlayer == 3)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+			}
+			else if (this.agent.isPlayer == 4)
+			{
+				this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+			}
+		}
+		else if (this.agent.playerColor == 1)
+		{
+			this.agent.relationships.CopyImportantStats(this.gc.backupAgent1);
+		}
+		else if (this.agent.playerColor == 2)
+		{
+			this.agent.relationships.CopyImportantStats(this.gc.backupAgent2);
+		}
+		else if (this.agent.playerColor == 3)
+		{
+			this.agent.relationships.CopyImportantStats(this.gc.backupAgent3);
+		}
+		else if (this.agent.playerColor == 4)
+		{
+			this.agent.relationships.CopyImportantStats(this.gc.backupAgent4);
+		}
+		this.agent.inventory.AddStartingHeadPiece(this.agent.inventory.startingHeadPiece, true);
+		if (flag)
+		{
+			this.agent.SetInvisible(true);
+		}
+		this.agent.cantShowHealthBar = 1f;
+		base.StartCoroutine(this.SupercopTransform2(z));
+		this.agent.objectSprite.agentColorDirty = true;
+		this.agent.agentHitboxScript.mustRefresh = true;
+		this.agent.agentHitboxScript.UpdateAnim();
+	}
+
+	private IEnumerator SupercopTransform2(float myAngle)
+	{
+		yield return null;
+		this.agent.transforming = false;
+		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
+		this.agent.playerDir = this.agent.movement.FindAngle8Dir(myAngle);
+		this.agent.agentHitboxScript.UpdateAnim();
+		yield return null;
+		this.agent.tr.eulerAngles = new Vector3(0f, 0f, myAngle);
+		this.agent.playerDir = this.agent.movement.FindAngle8Dir(myAngle);
+		this.agent.agentHitboxScript.UpdateAnim();
 		yield break;
 	}
 
@@ -7192,34 +7384,41 @@ public class StatusEffects : MonoBehaviour
 			}
 			else
 			{
-				bool flag = false;
-				if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
+				try
 				{
-					for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
+					bool flag = false;
+					if (this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
 					{
-						if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
+						for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
 						{
-							Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.transform.parent.GetComponent<Agent>();
-							if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && !component.inhuman && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (component.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(component, "360", false, true))
+							if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
 							{
-								component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-								if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
+								Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.transform.parent.GetComponent<Agent>();
+								if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && !component.inhuman && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (component.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(component, "360", false, true))
 								{
-									component.agentHelperTr.localPosition = Vector3.zero;
-									if (doAttack)
+									component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+									if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
 									{
-										this.specialAttackAimObject = component;
+										component.agentHelperTr.localPosition = Vector3.zero;
+										if (doAttack)
+										{
+											this.specialAttackAimObject = component;
+										}
+										return component;
 									}
-									return component;
+									component.agentHelperTr.localPosition = Vector3.zero;
 								}
-								component.agentHelperTr.localPosition = Vector3.zero;
 							}
 						}
 					}
+					if (!flag && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.showingInterface && doAttack)
+					{
+						this.gc.audioHandler.Play(this.agent, "CantDo");
+					}
 				}
-				if (!flag && !this.agent.mainGUI.invInterface.justClosedInterface && !this.agent.mainGUI.showingInterface && doAttack)
+				catch
 				{
-					this.gc.audioHandler.Play(this.agent, "CantDo");
+					Debug.LogError("ChloroformHankie error");
 				}
 			}
 		}
@@ -7235,177 +7434,227 @@ public class StatusEffects : MonoBehaviour
 		string specialAbility = this.agent.specialAbility;
 		if (specialAbility != null)
 		{
-			if (specialAbility == "Bite")
+			if (!(specialAbility == "Bite"))
 			{
-				for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
+				if (!(specialAbility == "Cannibalize"))
 				{
-					if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
+					if (!(specialAbility == "Enslave"))
 					{
-						Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && (!(component.mostRecentGoal == "Battle") || !(component.opponent == this.agent)) && !component.inhuman && !component.zombified && (component.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(component, "360", false, true))
+						if (!(specialAbility == "Handcuffs"))
 						{
-							component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-							if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
+							if (specialAbility == "Possess")
 							{
-								component.agentHelperTr.localPosition = Vector3.zero;
-								string rel = component.relationships.GetRel(this.agent);
-								float num3 = Vector2.Distance(this.agent.tr.position, component.tr.position);
-								if (component.go == this.agent.interactionHelper.highlightedObject && (rel == "Hateful" || rel == "Annoyed"))
+								for (int i = 0; i < this.agent.interactionHelper.TriggerList.Count; i++)
 								{
-									agent = component;
-									break;
+									if (this.agent.interactionHelper.TriggerList[i].CompareTag("AgentSprite"))
+									{
+										Agent component = this.agent.interactionHelper.TriggerList[i].transform.parent.transform.parent.GetComponent<Agent>();
+										if (!component.dead && !component.ghost && !this.agent.ghost && !component.hologram && !component.inhuman && (!component.movement.HasLOSObjectBehind(this.agent) || component.sleeping) && component.isPlayer == 0 && component.bitingAgent == null && component.agentName != "WerewolfB" && (!(component.mostRecentGoal == "Battle") || !(component.opponent == this.agent)) && (this.agent.movement.HasLOSObject360IncludingObjects(component) || component.sleeping || component.objectMultExtra.sittingDir != 0))
+										{
+											component.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+											if (!this.gc.tileInfo.IsOverlapping(component.agentHelperTr.position, "Wall") || component.sleeping)
+											{
+												component.agentHelperTr.localPosition = Vector3.zero;
+												string rel = component.relationships.GetRel(this.agent);
+												float num3 = Vector2.Distance(this.agent.tr.position, component.tr.position);
+												if (component.go == this.agent.interactionHelper.highlightedObject && (rel == "Hateful" || rel == "Annoyed"))
+												{
+													agent = component;
+													break;
+												}
+												if (num3 < num)
+												{
+													agent = component;
+													num = num3;
+												}
+											}
+											component.agentHelperTr.localPosition = Vector3.zero;
+										}
+									}
 								}
-								if (num3 < num)
+								return agent;
+							}
+							if (!(specialAbility == "Toss"))
+							{
+								goto IL_0CCF;
+							}
+							try
+							{
+								for (int j = 0; j < this.agent.interactionHelper.TriggerList.Count; j++)
 								{
-									agent = component;
-									num = num3;
+									if (this.agent.interactionHelper.TriggerList[j].CompareTag("ObjectRealSprite"))
+									{
+										ObjectReal objectReal2;
+										if (this.agent.interactionHelper.TriggerList[j].name.Contains("ExtraSprite"))
+										{
+											objectReal2 = this.agent.interactionHelper.TriggerList[j].transform.parent.transform.parent.GetComponent<ObjectReal>();
+										}
+										else
+										{
+											objectReal2 = this.agent.interactionHelper.TriggerList[j].transform.parent.GetComponent<ObjectReal>();
+										}
+										if (objectReal2.pickUppable && objectReal2.fire == null && !objectReal2.destroying && !objectReal2.tempNoInteractions && this.agent.agentSpriteTransform.localScale.x == 1f)
+										{
+											float num4 = Vector2.Distance(this.agent.tr.position, objectReal2.tr.position);
+											if (num4 < num2 && this.agent.movement.HasLOSObjectInteract(objectReal2.objectSprite.go))
+											{
+												objectReal = objectReal2;
+												num2 = num4;
+											}
+										}
+									}
 								}
+								return objectReal;
 							}
-							component.agentHelperTr.localPosition = Vector3.zero;
-						}
-					}
-				}
-				return agent;
-			}
-			if (specialAbility == "Cannibalize")
-			{
-				for (int j = 0; j < this.agent.interactionHelper.TriggerList.Count; j++)
-				{
-					if (this.agent.interactionHelper.TriggerList[j].CompareTag("AgentSprite"))
-					{
-						Agent component2 = this.agent.interactionHelper.TriggerList[j].transform.parent.transform.parent.GetComponent<Agent>();
-						if (component2.dead && !this.agent.ghost && !component2.disappeared && component2.isPlayer == 0 && this.agent.movement.HasLOSObject(component2, "360", false, true) && !component2.inhuman && component2.agentName != "Gorilla" && component2.fire == null)
-						{
-							string rel2 = component2.relationships.GetRel(this.agent);
-							float num4 = Vector2.Distance(this.agent.tr.position, component2.tr.position);
-							if (component2.go == this.agent.interactionHelper.highlightedObject)
+							catch
 							{
-								agent = component2;
-								break;
+								Debug.LogError("Toss error");
 							}
-							if (num4 < num)
-							{
-								agent = component2;
-								num = num4;
-							}
-						}
-					}
-				}
-				return agent;
-			}
-			if (specialAbility == "Enslave")
-			{
-				for (int k = 0; k < this.agent.interactionHelper.TriggerList.Count; k++)
-				{
-					if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
-					{
-						Agent component3 = this.agent.interactionHelper.TriggerList[k].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component3.dead && !component3.ghost && !this.agent.ghost && !component3.hologram && (!(component3.mostRecentGoal == "Battle") || !(component3.opponent == this.agent)) && component3.isPlayer == 0 && !component3.inhuman && component3.statusEffects.hasStatusEffect("Electrocuted") && this.agent.movement.HasLOSObject(component3, "360", false, true) && component3.slaveOwners.Count == 0)
-						{
-							string rel3 = component3.relationships.GetRel(this.agent);
-							float num5 = Vector2.Distance(this.agent.tr.position, component3.tr.position);
-							if (component3.go == this.agent.interactionHelper.highlightedObject && (rel3 == "Hateful" || rel3 == "Annoyed"))
-							{
-								agent = component3;
-								break;
-							}
-							if (num5 < num)
-							{
-								agent = component3;
-								num = num5;
-							}
-						}
-					}
-				}
-				return agent;
-			}
-			if (specialAbility == "Handcuffs")
-			{
-				for (int l = 0; l < this.agent.interactionHelper.TriggerList.Count; l++)
-				{
-					if (this.agent.interactionHelper.TriggerList[l].CompareTag("AgentSprite"))
-					{
-						Agent component4 = this.agent.interactionHelper.TriggerList[l].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component4.dead && !component4.ghost && !this.agent.ghost && !component4.hologram && (!(component4.mostRecentGoal == "Battle") || !(component4.opponent == this.agent)) && component4.isPlayer == 0 && !component4.enforcer && !component4.inhuman && this.agent.movement.HasLOSObject(component4, "360", false, true))
-						{
-							string rel4 = component4.relationships.GetRel(this.agent);
-							float num6 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
-							if (component4.go == this.agent.interactionHelper.highlightedObject && (rel4 == "Hateful" || rel4 == "Annoyed"))
-							{
-								agent = component4;
-								break;
-							}
-							if (num6 < num)
-							{
-								agent = component4;
-								num = num6;
-							}
-						}
-					}
-				}
-				return agent;
-			}
-			if (specialAbility == "Possess")
-			{
-				for (int m = 0; m < this.agent.interactionHelper.TriggerList.Count; m++)
-				{
-					if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
-					{
-						Agent component5 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<Agent>();
-						if (!component5.dead && !component5.ghost && !this.agent.ghost && !component5.hologram && !component5.inhuman && (!component5.movement.HasLOSObjectBehind(this.agent) || component5.sleeping) && component5.isPlayer == 0 && component5.bitingAgent == null && component5.agentName != "WerewolfB" && (!(component5.mostRecentGoal == "Battle") || !(component5.opponent == this.agent)) && (this.agent.movement.HasLOSObject360IncludingObjects(component5) || component5.sleeping || component5.objectMultExtra.sittingDir != 0))
-						{
-							component5.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
-							if (!this.gc.tileInfo.IsOverlapping(component5.agentHelperTr.position, "Wall") || component5.sleeping)
-							{
-								component5.agentHelperTr.localPosition = Vector3.zero;
-								string rel5 = component5.relationships.GetRel(this.agent);
-								float num7 = Vector2.Distance(this.agent.tr.position, component5.tr.position);
-								if (component5.go == this.agent.interactionHelper.highlightedObject && (rel5 == "Hateful" || rel5 == "Annoyed"))
-								{
-									agent = component5;
-									break;
-								}
-								if (num7 < num)
-								{
-									agent = component5;
-									num = num7;
-								}
-							}
-							component5.agentHelperTr.localPosition = Vector3.zero;
-						}
-					}
-				}
-				return agent;
-			}
-			if (specialAbility == "Toss")
-			{
-				for (int n = 0; n < this.agent.interactionHelper.TriggerList.Count; n++)
-				{
-					if (this.agent.interactionHelper.TriggerList[n].CompareTag("ObjectRealSprite"))
-					{
-						ObjectReal objectReal2;
-						if (this.agent.interactionHelper.TriggerList[n].name.Contains("ExtraSprite"))
-						{
-							objectReal2 = this.agent.interactionHelper.TriggerList[n].transform.parent.transform.parent.GetComponent<ObjectReal>();
 						}
 						else
 						{
-							objectReal2 = this.agent.interactionHelper.TriggerList[n].transform.parent.GetComponent<ObjectReal>();
-						}
-						if (objectReal2.pickUppable && objectReal2.fire == null && !objectReal2.destroying && !objectReal2.tempNoInteractions && this.agent.agentSpriteTransform.localScale.x == 1f)
-						{
-							float num8 = Vector2.Distance(this.agent.tr.position, objectReal2.tr.position);
-							if (num8 < num2 && this.agent.movement.HasLOSObjectInteract(objectReal2.objectSprite.go))
+							try
 							{
-								objectReal = objectReal2;
-								num2 = num8;
+								for (int k = 0; k < this.agent.interactionHelper.TriggerList.Count; k++)
+								{
+									if (this.agent.interactionHelper.TriggerList[k].CompareTag("AgentSprite"))
+									{
+										Agent component2 = this.agent.interactionHelper.TriggerList[k].transform.parent.transform.parent.GetComponent<Agent>();
+										if (!component2.dead && !component2.ghost && !this.agent.ghost && !component2.hologram && (!(component2.mostRecentGoal == "Battle") || !(component2.opponent == this.agent)) && component2.isPlayer == 0 && !component2.enforcer && !component2.inhuman && this.agent.movement.HasLOSObject(component2, "360", false, true))
+										{
+											string rel2 = component2.relationships.GetRel(this.agent);
+											float num5 = Vector2.Distance(this.agent.tr.position, component2.tr.position);
+											if (component2.go == this.agent.interactionHelper.highlightedObject && (rel2 == "Hateful" || rel2 == "Annoyed"))
+											{
+												agent = component2;
+												break;
+											}
+											if (num5 < num)
+											{
+												agent = component2;
+												num = num5;
+											}
+										}
+									}
+								}
+								return agent;
+							}
+							catch
+							{
+								Debug.LogError("Handcuffs error");
 							}
 						}
 					}
+					else
+					{
+						try
+						{
+							for (int l = 0; l < this.agent.interactionHelper.TriggerList.Count; l++)
+							{
+								if (this.agent.interactionHelper.TriggerList[l].CompareTag("AgentSprite"))
+								{
+									Agent component3 = this.agent.interactionHelper.TriggerList[l].transform.parent.transform.parent.GetComponent<Agent>();
+									if (!component3.dead && !component3.ghost && !this.agent.ghost && !component3.hologram && (!(component3.mostRecentGoal == "Battle") || !(component3.opponent == this.agent)) && component3.isPlayer == 0 && !component3.inhuman && component3.statusEffects.hasStatusEffect("Electrocuted") && this.agent.movement.HasLOSObject(component3, "360", false, true) && component3.slaveOwners.Count == 0)
+									{
+										string rel3 = component3.relationships.GetRel(this.agent);
+										float num6 = Vector2.Distance(this.agent.tr.position, component3.tr.position);
+										if (component3.go == this.agent.interactionHelper.highlightedObject && (rel3 == "Hateful" || rel3 == "Annoyed"))
+										{
+											agent = component3;
+											break;
+										}
+										if (num6 < num)
+										{
+											agent = component3;
+											num = num6;
+										}
+									}
+								}
+							}
+							return agent;
+						}
+						catch
+						{
+							Debug.LogError("Enslave error");
+						}
+					}
 				}
-				return objectReal;
+				else
+				{
+					try
+					{
+						for (int m = 0; m < this.agent.interactionHelper.TriggerList.Count; m++)
+						{
+							if (this.agent.interactionHelper.TriggerList[m].CompareTag("AgentSprite"))
+							{
+								Agent component4 = this.agent.interactionHelper.TriggerList[m].transform.parent.transform.parent.GetComponent<Agent>();
+								if (component4.dead && !this.agent.ghost && !component4.disappeared && component4.isPlayer == 0 && this.agent.movement.HasLOSObject(component4, "360", false, true) && !component4.inhuman && component4.agentName != "Gorilla" && component4.fire == null)
+								{
+									string rel4 = component4.relationships.GetRel(this.agent);
+									float num7 = Vector2.Distance(this.agent.tr.position, component4.tr.position);
+									if (component4.go == this.agent.interactionHelper.highlightedObject)
+									{
+										agent = component4;
+										break;
+									}
+									if (num7 < num)
+									{
+										agent = component4;
+										num = num7;
+									}
+								}
+							}
+						}
+						return agent;
+					}
+					catch
+					{
+						Debug.LogError("Cannibalize error");
+					}
+				}
 			}
+			else
+			{
+				try
+				{
+					for (int n = 0; n < this.agent.interactionHelper.TriggerList.Count; n++)
+					{
+						if (this.agent.interactionHelper.TriggerList[n].CompareTag("AgentSprite"))
+						{
+							Agent component5 = this.agent.interactionHelper.TriggerList[n].transform.parent.transform.parent.GetComponent<Agent>();
+							if (!component5.dead && !component5.ghost && !this.agent.ghost && !component5.hologram && (!component5.movement.HasLOSObjectBehind(this.agent) || component5.sleeping) && (!(component5.mostRecentGoal == "Battle") || !(component5.opponent == this.agent)) && !component5.inhuman && !component5.zombified && (component5.isPlayer == 0 || this.gc.pvp) && this.agent.movement.HasLOSObject(component5, "360", false, true))
+							{
+								component5.agentHelperTr.localPosition = new Vector3(-0.64f, 0f, 0f);
+								if (!this.gc.tileInfo.IsOverlapping(component5.agentHelperTr.position, "Wall") || component5.sleeping)
+								{
+									component5.agentHelperTr.localPosition = Vector3.zero;
+									string rel5 = component5.relationships.GetRel(this.agent);
+									float num8 = Vector2.Distance(this.agent.tr.position, component5.tr.position);
+									if (component5.go == this.agent.interactionHelper.highlightedObject && (rel5 == "Hateful" || rel5 == "Annoyed"))
+									{
+										agent = component5;
+										break;
+									}
+									if (num8 < num)
+									{
+										agent = component5;
+										num = num8;
+									}
+								}
+								component5.agentHelperTr.localPosition = Vector3.zero;
+							}
+						}
+					}
+					return agent;
+				}
+				catch
+				{
+					Debug.LogError("Bite error");
+				}
+			}
+			return null;
 		}
+		IL_0CCF:
 		return null;
 	}
 

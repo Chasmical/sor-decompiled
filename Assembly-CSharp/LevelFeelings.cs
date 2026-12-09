@@ -164,7 +164,7 @@ public class LevelFeelings : MonoBehaviour
 		int num2;
 		if (!alreadyNextLevel)
 		{
-			if (this.gc.challenges.Contains("Endless"))
+			if (this.gc.challenges.Contains("Endless") || this.gc.challenges.Contains("Sandbox"))
 			{
 				num = this.gc.sessionDataBig.curLevelEndless + 1;
 				num2 = this.gc.sessionDataBig.curLevelEndless;
@@ -175,7 +175,7 @@ public class LevelFeelings : MonoBehaviour
 				num2 = this.gc.sessionDataBig.curLevel;
 			}
 		}
-		else if (this.gc.challenges.Contains("Endless"))
+		else if (this.gc.challenges.Contains("Endless") || this.gc.challenges.Contains("Sandbox"))
 		{
 			num = this.gc.sessionDataBig.curLevelEndless;
 			num2 = this.gc.sessionDataBig.curLevelEndless - 1;

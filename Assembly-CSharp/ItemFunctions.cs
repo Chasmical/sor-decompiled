@@ -1017,6 +1017,19 @@ public class ItemFunctions
 					item.invInterface.HideTarget();
 					otherObject.InteractFar(agent);
 					otherObject.playfieldObjectAgent.agentInteractions.LaptopHack(otherObject.playfieldObjectAgent, agent);
+					if (otherObject.playfieldObjectAgent.copBot)
+					{
+						Agent playfieldObjectAgent = otherObject.playfieldObjectAgent;
+						playfieldObjectAgent.job = "Follow";
+						playfieldObjectAgent.jobCode = jobType.Follow;
+						playfieldObjectAgent.SetFollowing(agent);
+						playfieldObjectAgent.relationships.StartCoroutine(playfieldObjectAgent.relationships.StopFollowing("Hack"));
+						if (playfieldObjectAgent.brain.Goals[0].goalCode != goalType.Battle && playfieldObjectAgent.brain.Goals[0].goalCode != goalType.Flee)
+						{
+							this.gc.spawnerMain.SpawnStateIndicator(playfieldObjectAgent, "Search");
+						}
+						playfieldObjectAgent.SayDialogue("GettingHacked");
+					}
 				}
 				else
 				{
@@ -1038,6 +1051,19 @@ public class ItemFunctions
 					otherObject.InteractFar(agent);
 					otherObject.playfieldObjectAgent.agentInteractions.HackingToolHack(otherObject.playfieldObjectAgent, agent);
 					agent.interactingUsingItem = item;
+					if (otherObject.playfieldObjectAgent.copBot)
+					{
+						Agent playfieldObjectAgent2 = otherObject.playfieldObjectAgent;
+						playfieldObjectAgent2.job = "Follow";
+						playfieldObjectAgent2.jobCode = jobType.Follow;
+						playfieldObjectAgent2.SetFollowing(agent);
+						playfieldObjectAgent2.relationships.StartCoroutine(playfieldObjectAgent2.relationships.StopFollowing("Hack"));
+						if (playfieldObjectAgent2.brain.Goals[0].goalCode != goalType.Battle && playfieldObjectAgent2.brain.Goals[0].goalCode != goalType.Flee)
+						{
+							this.gc.spawnerMain.SpawnStateIndicator(playfieldObjectAgent2, "Search");
+						}
+						playfieldObjectAgent2.SayDialogue("GettingHacked");
+					}
 				}
 				else
 				{

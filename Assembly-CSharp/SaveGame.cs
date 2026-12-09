@@ -364,7 +364,7 @@ public class SaveGame : MonoBehaviour
 					{
 						this.gc.switchSaveLoad.InvalidateSaveGame(saveGameData);
 					}
-					else
+					else if (!this.gc.xboxVersion)
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
 						FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
@@ -382,12 +382,29 @@ public class SaveGame : MonoBehaviour
 
 	public bool IsValid()
 	{
+		if (this.gc.xboxVersion)
+		{
+			return false;
+		}
 		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		{
+			return this.IsValid2(true, null);
+		}
+		return this.IsValid2(false, null);
+	}
+
+	public bool IsValid2(bool foundFile, object mySaveObject)
+	{
+		if (foundFile)
 		{
 			SaveGameData saveGameData;
 			if (this.gc.switchVersion)
 			{
 				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+			}
+			else if (this.gc.xboxVersion)
+			{
+				saveGameData = (SaveGameData)mySaveObject;
 			}
 			else
 			{
@@ -414,12 +431,29 @@ public class SaveGame : MonoBehaviour
 
 	public int DepleteContinue()
 	{
+		if (this.gc.xboxVersion)
+		{
+			return 0;
+		}
 		if (File.Exists(Application.persistentDataPath + "/CloudData/SavedGame.dat"))
+		{
+			return this.DepleteContinue2(true, null);
+		}
+		return this.DepleteContinue2(false, null);
+	}
+
+	public int DepleteContinue2(bool foundFile, object mySaveObject)
+	{
+		if (foundFile)
 		{
 			SaveGameData saveGameData;
 			if (this.gc.switchVersion)
 			{
 				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+			}
+			else if (this.gc.xboxVersion)
+			{
+				saveGameData = (SaveGameData)mySaveObject;
 			}
 			else
 			{
@@ -437,7 +471,7 @@ public class SaveGame : MonoBehaviour
 			{
 				this.gc.switchSaveLoad.DepleteContinue(saveGameData);
 			}
-			else
+			else if (!this.gc.xboxVersion)
 			{
 				BinaryFormatter binaryFormatter2 = new BinaryFormatter();
 				FileStream fileStream2 = File.Create(Application.persistentDataPath + "/CloudData/SavedGame.dat");
@@ -575,8 +609,11 @@ public class SaveGame : MonoBehaviour
 					saveGameData.skillLevel = this.gc.sessionData.skillLevel;
 					saveGameData.drankAlcoholicBeverages = this.gc.sessionData.drankAlcoholicBeverages;
 					saveGameData.usedOnlyFists = this.gc.sessionData.usedOnlyFists;
+					saveGameData.bigQuest = this.gc.sessionData.bigQuest;
 					saveGameData.bigQuestStatusGame = this.gc.sessionData.bigQuestStatusGame;
 					saveGameData.bigQuestStatusTheme = this.gc.sessionData.bigQuestStatusTheme;
+					saveGameData.bigQuestCountGame = this.gc.sessionData.bigQuestCountGame;
+					saveGameData.bigQuestCountTheme = this.gc.sessionData.bigQuestCountTheme;
 					saveGameData.gangbangersKilled = this.gc.sessionData.gangbangersKilled;
 					saveGameData.gravestonesDestroyed = this.gc.sessionData.gravestonesDestroyed;
 					saveGameData.skinColor = new Color32Light[30];
@@ -632,7 +669,7 @@ public class SaveGame : MonoBehaviour
 					{
 						this.gc.switchSaveLoad.SaveGame(saveGameData);
 					}
-					else
+					else if (!this.gc.xboxVersion)
 					{
 						BinaryFormatter binaryFormatter = new BinaryFormatter();
 						FileStream fileStream = File.Create(Application.persistentDataPath + "/CloudData/Temp.dat");
@@ -661,7 +698,28 @@ public class SaveGame : MonoBehaviour
 		{
 			text = "/CloudData/BackupSavedGame.dat";
 		}
-		if (File.Exists(Application.persistentDataPath + text))
+		if (!this.gc.xboxVersion)
+		{
+			if (File.Exists(Application.persistentDataPath + text))
+			{
+				this.Load2(secondTry, true, null);
+			}
+			else
+			{
+				this.Load2(secondTry, false, null);
+			}
+		}
+	}
+
+	public void Load2(bool secondTry, bool foundFile, object mySaveObject)
+	{
+		this.gc = GameController.gameController;
+		string text = "/CloudData/SavedGame.dat";
+		if (secondTry)
+		{
+			text = "/CloudData/BackupSavedGame.dat";
+		}
+		if (foundFile)
 		{
 			try
 			{
@@ -669,6 +727,10 @@ public class SaveGame : MonoBehaviour
 				if (this.gc.switchVersion)
 				{
 					saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
+				}
+				else if (this.gc.xboxVersion)
+				{
+					saveGameData = (SaveGameData)mySaveObject;
 				}
 				else
 				{
@@ -786,8 +848,11 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.skillLevel = saveGameData.skillLevel;
 				this.gc.sessionData.drankAlcoholicBeverages = saveGameData.drankAlcoholicBeverages;
 				this.gc.sessionData.usedOnlyFists = saveGameData.usedOnlyFists;
+				this.gc.sessionData.bigQuest = saveGameData.bigQuest;
 				this.gc.sessionData.bigQuestStatusGame = saveGameData.bigQuestStatusGame;
 				this.gc.sessionData.bigQuestStatusTheme = saveGameData.bigQuestStatusTheme;
+				this.gc.sessionData.bigQuestCountGame = saveGameData.bigQuestCountGame;
+				this.gc.sessionData.bigQuestCountTheme = saveGameData.bigQuestCountTheme;
 				this.gc.sessionData.gangbangersKilled = saveGameData.gangbangersKilled;
 				this.gc.sessionData.gravestonesDestroyed = saveGameData.gravestonesDestroyed;
 				this.gc.sessionData.skinColor = new Color32[30];

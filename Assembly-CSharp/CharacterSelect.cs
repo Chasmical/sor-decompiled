@@ -337,6 +337,10 @@ public class CharacterSelect : MonoBehaviour
 					}
 				}
 			}
+			else if (this.gc.playerAgent.agentName == "Cop2")
+			{
+				text = "Cop";
+			}
 			else if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
 			{
 				text = "Werewolf";
@@ -1946,8 +1950,23 @@ public class CharacterSelect : MonoBehaviour
 			{
 				this.characterSelectQuestBigText[curPlayer.isPlayer - 1].text = "<color=yellow>- " + this.gc.nameDB.GetName("BigQuest", "Interface") + " -</color>";
 				string name = this.gc.nameDB.GetName(this.dummyAgent.agentName + "_BQ", "Unlock");
-				Text text20 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
-				text20.text = text20.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+				if (name.Contains("E_"))
+				{
+					Text text20 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text20.text = text20.text + "\n(" + this.gc.nameDB.GetName("ComingSoon", "Interface") + ")";
+				}
+				else
+				{
+					Text text21 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text21.text = text21.text + "\n<color=cyan>" + name + "</color>";
+					Text text22 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+					text22.text = text22.text + "\n" + this.gc.nameDB.GetName("D_" + this.dummyAgent.agentName + "_BQ", "Unlock");
+					if (this.gc.unlocks.IsUnlocked(this.dummyAgent.agentName, "BigQuest"))
+					{
+						Text text23 = this.characterSelectQuestBigText[curPlayer.isPlayer - 1];
+						text23.text = text23.text + "\n\n<color=lime>" + this.gc.nameDB.GetName("QuestCompleted", "Interface") + "</color>";
+					}
+				}
 			}
 			if (this.gc.freeVersion && !this.unlockedInFreeVersion.Contains(this.dummyAgent.agentName))
 			{

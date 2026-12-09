@@ -42,9 +42,6 @@
     <Reference Include="cInput">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\cInput.dll</HintPath>
     </Reference>
-    <Reference Include="DataPlatformImport">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\DataPlatformImport.dll</HintPath>
-    </Reference>
     <Reference Include="NATTraversalForUNET">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\NATTraversalForUNET.dll</HintPath>
     </Reference>
@@ -60,12 +57,6 @@
     <Reference Include="SonyPS4SavedGames">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\SonyPS4SavedGames.dll</HintPath>
     </Reference>
-    <Reference Include="StorageImport">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\StorageImport.dll</HintPath>
-    </Reference>
-    <Reference Include="StreamingInstallImport">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\StreamingInstallImport.dll</HintPath>
-    </Reference>
     <Reference Include="System">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.dll</HintPath>
     </Reference>
@@ -74,9 +65,6 @@
     </Reference>
     <Reference Include="System.Xml">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.Xml.dll</HintPath>
-    </Reference>
-    <Reference Include="TextSystemsImport">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\TextSystemsImport.dll</HintPath>
     </Reference>
     <Reference Include="TwitchChatter">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\TwitchChatter.dll</HintPath>
@@ -137,9 +125,6 @@
     </Reference>
     <Reference Include="UnityEngine.VideoModule">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.VideoModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UsersImport">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UsersImport.dll</HintPath>
     </Reference>
     <Reference Include="Vectrosity">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Vectrosity.dll</HintPath>
@@ -680,6 +665,8 @@
     <Compile Include="ProceduralGridMover.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ProTip.cs" />
+    <Compile Include="PS4Functions.cs" />
+    <Compile Include="PS4SaveLoad.cs" />
     <Compile Include="Quest.cs" />
     <Compile Include="QuestMarker.cs" />
     <Compile Include="QuestMarkerSmall.cs" />
@@ -803,6 +790,7 @@
     <Compile Include="SpecialAbilityIndicator.cs" />
     <Compile Include="spriteColor.cs" />
     <Compile Include="StartingPoint.cs" />
+    <Compile Include="StartScreen.cs" />
     <Compile Include="StateIndicator.cs" />
     <Compile Include="Stats.cs" />
     <Compile Include="StatsScreen.cs" />
@@ -1034,6 +1022,8 @@
     <Compile Include="Window.cs" />
     <Compile Include="WindowHelper.cs" />
     <Compile Include="WorldSpaceGUI.cs" />
+    <Compile Include="XboxFunctions.cs" />
+    <Compile Include="XboxSaveLoad.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

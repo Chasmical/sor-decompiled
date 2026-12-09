@@ -199,6 +199,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject particleSecurityCamBeam5Prefab;
 
+	public GameObject particleSecurityCamBeam6Prefab;
+
 	public GameObject particleSmokePrefab;
 
 	public GameObject particleSmokePuffsPrefab;
@@ -410,6 +412,7 @@ public class SpawnerMain : MonoBehaviour
 		this.particleSecurityCamBeam3Prefab.CreatePool(30);
 		this.particleSecurityCamBeam4Prefab.CreatePool(30);
 		this.particleSecurityCamBeam5Prefab.CreatePool(30);
+		this.particleSecurityCamBeam6Prefab.CreatePool(30);
 		this.particleObjectDestroyedSmokePrefab.CreatePool(20);
 		this.particleSmokePrefab.CreatePool(10);
 		this.particleSmokePuffsPrefab.CreatePool(5);
@@ -558,7 +561,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				num = 0f;
 			}
-			if (spawnType == "PoliceBox")
+			if (spawnType == "PoliceBox" || spawnType == "InstallMalware")
 			{
 				num = 0f;
 			}
@@ -797,6 +800,11 @@ public class SpawnerMain : MonoBehaviour
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 			break;
+		case "InstallMalware":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			break;
 		case "WarZoneHero":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
@@ -809,6 +817,120 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.canGoBetweenLevels = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			break;
+		}
+	}
+
+	public void SpawnEnforcer(Agent criminal, Agent causerAgent, ObjectReal spawnedFromObject, string spawnType, Vector3 alternatePos)
+	{
+		Vector3 vector = Vector3.zero;
+		Vector3 vector2 = new Vector3(spawnedFromObject.tr.position.x, spawnedFromObject.tr.position.y - 0.64f, spawnedFromObject.tr.position.z);
+		Vector3 vector3 = new Vector3(spawnedFromObject.tr.position.x, spawnedFromObject.tr.position.y + 0.64f, spawnedFromObject.tr.position.z);
+		Vector3 vector4 = new Vector3(spawnedFromObject.tr.position.x + 0.64f, spawnedFromObject.tr.position.y, spawnedFromObject.tr.position.z);
+		Vector3 vector5 = new Vector3(spawnedFromObject.tr.position.x - 0.64f, spawnedFromObject.tr.position.y, spawnedFromObject.tr.position.z);
+		TileData tileData = this.gc.tileInfo.GetTileData(vector2);
+		TileData tileData2 = this.gc.tileInfo.GetTileData(vector3);
+		TileData tileData3 = this.gc.tileInfo.GetTileData(vector4);
+		TileData tileData4 = this.gc.tileInfo.GetTileData(vector5);
+		if (tileData.wallMaterial == wallMaterialType.None)
+		{
+			vector = vector2;
+		}
+		else if (tileData2.wallMaterial == wallMaterialType.None)
+		{
+			vector = vector3;
+		}
+		else if (tileData3.wallMaterial == wallMaterialType.None)
+		{
+			vector = vector4;
+		}
+		else if (tileData4.wallMaterial == wallMaterialType.None)
+		{
+			vector = vector5;
+		}
+		string text = string.Empty;
+		List<Agent> list = new List<Agent>();
+		int num = 1;
+		if (spawnType == "PoliceBox")
+		{
+			text = "Cop2";
+		}
+		else if (spawnType == "InstallMalware")
+		{
+			text = "CopBot";
+			num = 4;
+		}
+		for (int i = 0; i < num; i++)
+		{
+			list.Add(this.gc.spawnerMain.SpawnAgent(vector, spawnedFromObject, text, spawnType, causerAgent));
+			if (spawnType == "InstallMalware")
+			{
+				list[i].agentSecurityBeams.NetworksecurityType = "Laptop";
+			}
+		}
+		bool flag = false;
+		if (spawnedFromObject.objectName == "PoliceBox")
+		{
+			PoliceBox policeBox = (PoliceBox)spawnedFromObject;
+			flag = policeBox.hackedParameters;
+		}
+		if (flag)
+		{
+			for (int j = 0; j < list.Count; j++)
+			{
+				list[j].statusEffects.ChangeHealth(-200f);
+			}
+		}
+		else if (criminal != null)
+		{
+			for (int k = 0; k < list.Count; k++)
+			{
+				list[k].investigationTarget = criminal;
+				if (k == 0)
+				{
+					list[k].investigatePosition = criminal.tr.position;
+					list[k].SetDefaultGoal("Investigate");
+					list[k].investigation = 1;
+				}
+				else if (k == 1 && alternatePos != Vector3.zero)
+				{
+					list[k].investigatePosition = alternatePos;
+					list[k].SetDefaultGoal("Investigate");
+					list[k].investigation = 1;
+				}
+				else
+				{
+					list[k].investigatePosition = criminal.tr.position;
+					list[k].SetDefaultGoal("WanderFar");
+				}
+				if (spawnType == "PoliceBox")
+				{
+					list[k].relationships.SetRelHate(criminal, 5);
+					criminal.relationships.SetRelHate(list[k], 5);
+				}
+				if (spawnType == "InstallMalware")
+				{
+					list[k].alwaysActiveWanderFar = true;
+					list[k].agentActive = true;
+				}
+				list[k].inventory.DontPlayPickupSounds(true);
+				list[k].inventory.AddRandWeapon();
+				list[k].inventory.DontPlayPickupSounds(false);
+			}
+		}
+		else if (causerAgent != null && causerAgent.isPlayer != 0)
+		{
+			for (int l = 0; l < list.Count; l++)
+			{
+				list[l].relationships.StartCoroutine(list[l].relationships.joinPartyDelay(causerAgent, "HireAsProtection"));
+				list[l].relationships.LeavePartyAfterSeconds(10f);
+				list[l].protectingAgent = causerAgent;
+				causerAgent.hasProtector = true;
+				list[l].SetDefaultGoal("Investigate");
+				list[l].investigation = 5;
+				list[l].inventory.DontPlayPickupSounds(true);
+				list[l].inventory.AddRandWeapon();
+				list[l].inventory.DontPlayPickupSounds(false);
+			}
 		}
 	}
 
@@ -3294,6 +3416,12 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleSecurityCamBeam5Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
+			break;
+		}
+		case "SecurityCamBeam6":
+		{
+			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
+			gameObject = this.particleSecurityCamBeam6Prefab.Spawn(vector, Quaternion.Euler(0f, 0f, 0f));
 			break;
 		}
 		case "SlimeExplosion":

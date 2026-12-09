@@ -314,15 +314,18 @@ public class ReadChunks : MonoBehaviour
 		data.functionType = myChunk.functionType;
 		if (!this.gc.switchVersion)
 		{
-			BinaryFormatter binaryFormatter = new BinaryFormatter();
-			FileStream fileStream = File.Create(Application.persistentDataPath + "/Chunks/Temp.dat");
-			if (!File.Exists(Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat"))
+			if (!this.gc.xboxVersion)
 			{
-				File.Create(Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat");
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(Application.persistentDataPath + "/Chunks/Temp.dat");
+				if (!File.Exists(Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat"))
+				{
+					File.Create(Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat");
+				}
+				binaryFormatter.Serialize(fileStream, data);
+				fileStream.Close();
+				File.Replace(Application.persistentDataPath + "/Chunks/Temp.dat", Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat", Application.persistentDataPath + "/Chunks/Backup" + myChunk.name + ".dat");
 			}
-			binaryFormatter.Serialize(fileStream, data);
-			fileStream.Close();
-			File.Replace(Application.persistentDataPath + "/Chunks/Temp.dat", Application.persistentDataPath + "/Chunks/" + myChunk.name + ".dat", Application.persistentDataPath + "/Chunks/Backup" + myChunk.name + ".dat");
 		}
 	}
 
