@@ -478,7 +478,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 				{
 					this.EnteredSlot();
 				}
-				if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvas.enabled && !this.gc.menuGUI.onMenu)
+				if (this.gc.playerControl.pressButtonDown(this.gc.playerControl.interactStr[this.agent.isPlayer - 1], this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled && !this.gc.menuGUI.onMenu)
 				{
 					if (this.worldSpaceGUI != null)
 					{
@@ -492,7 +492,7 @@ public class ButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 						this.PushButton();
 					}
 				}
-				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvas.enabled && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
+				if (this.gc.playerControl.pressButtonDown("UISubmit", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled && !this.gc.menuGUI.onMenu && this.agent.controllerType != "Keyboard")
 				{
 					if (this.scrollingMenu != null && this.button.interactable)
 					{

@@ -140,7 +140,7 @@ public class Bullet : PlayfieldObject
 		this.playfieldObjectType = "Bullet";
 		this.playfieldObjectBullet = this;
 		this.isBullet = true;
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		this.bulletSprite = base.transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.bulletSpriteTr = this.bulletSprite.transform;
 		this.meshRenderer = this.bulletSprite.GetComponent<MeshRenderer>();
@@ -209,7 +209,6 @@ public class Bullet : PlayfieldObject
 			this.gc.bulletList.Add(this);
 		}
 		this.bulletHitboxScript.objectList.Clear();
-		this.tr.SetParent(this.gc.bulletsNest.transform);
 		this.agent = null;
 		this.objectReal = null;
 		this.cameFromCollider = null;
@@ -888,7 +887,14 @@ public class Bullet : PlayfieldObject
 									}
 									else if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
 									{
-										this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+										if (objectReal.noMetallicSound)
+										{
+											this.gc.audioHandler.Play(objectReal, "BulletHitWall");
+										}
+										else
+										{
+											this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+										}
 									}
 									else if (!objectReal.noDamageSound)
 									{

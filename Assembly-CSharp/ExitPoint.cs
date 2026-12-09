@@ -124,97 +124,7 @@ public class ExitPoint : ObjectReal
 					{
 						this.EmployeesExit(myAgent);
 					}
-					if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
-					{
-						myAgent.finishedLevel = true;
-						myAgent.finishedLevelImmediate = true;
-						this.gc.finishedLevelPlayer = myAgent;
-						if (this.gc.levelType == "Tutorial")
-						{
-							base.StartCoroutine(this.ExitTutorialDelayed());
-						}
-						else
-						{
-							base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
-						}
-					}
-					else if (this.gc.coopMode)
-					{
-						if (myAgent.isPlayer == 1)
-						{
-							if ((this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel) && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent2.fellInHole)
-							{
-								myAgent.finishedLevel = true;
-								myAgent.finishedLevelImmediate = true;
-								this.gc.finishedLevelPlayer = myAgent;
-								if (this.gc.playerAgent2.ghost)
-								{
-									this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.gc.playerAgent2.tr.position, 0f);
-									this.gc.audioHandler.Play(this.gc.playerAgent2, "Spawn");
-									myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
-									this.gc.playerAgent2.GetComponent<CircleCollider2D>().enabled = false;
-									this.gc.playerAgent2.statusEffects.Disappear();
-									myAgent.objectMult.Disappear();
-									if (this.gc.serverPlayer && myAgent.danger != null)
-									{
-										myAgent.danger.DestroyLate();
-									}
-									this.gc.playerAgent2.stopTime = true;
-								}
-								base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
-								base.StartCoroutine(this.gc.playerAgent2.mainGUI.ShowStatsScreenDelayed());
-							}
-							else
-							{
-								base.StartCoroutine(this.SwitchCamera(myAgent));
-							}
-						}
-						else if (myAgent.isPlayer == 2)
-						{
-							if ((this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel) && !this.gc.playerAgent.teleporting && !this.gc.playerAgent.fellInHole)
-							{
-								myAgent.finishedLevel = true;
-								myAgent.finishedLevelImmediate = true;
-								this.gc.finishedLevelPlayer = myAgent;
-								if (this.gc.playerAgent.ghost)
-								{
-									this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.gc.playerAgent.tr.position, 0f);
-									this.gc.audioHandler.Play(this.gc.playerAgent, "Spawn");
-									myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
-									this.gc.playerAgent.GetComponent<CircleCollider2D>().enabled = false;
-									this.gc.playerAgent.statusEffects.Disappear();
-									myAgent.objectMult.Disappear();
-									if (this.gc.serverPlayer && myAgent.danger != null)
-									{
-										myAgent.danger.DestroyLate();
-									}
-									this.gc.playerAgent.stopTime = true;
-								}
-								base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
-								base.StartCoroutine(this.gc.playerAgent.mainGUI.ShowStatsScreenDelayed());
-							}
-							else
-							{
-								base.StartCoroutine(this.SwitchCamera(myAgent));
-							}
-						}
-					}
-					else if (this.gc.fourPlayerMode)
-					{
-						base.StartCoroutine(this.SwitchCameraFourPlayer(myAgent));
-						if (!this.waitingForEveryoneFourPlayer)
-						{
-							base.StartCoroutine(this.FourPlayerWaitForEveryoneToFinishLevel());
-						}
-					}
-					else if (this.gc.multiplayerMode)
-					{
-						myAgent.objectMult.FinishLevel();
-						if (!this.checkAllAgentsHaveLeft(myAgent))
-						{
-							base.StartCoroutine(this.SwitchCamera(myAgent));
-						}
-					}
+					this.FinishLevel(myAgent);
 				}
 			}
 			else
@@ -224,48 +134,146 @@ public class ExitPoint : ObjectReal
 		}
 	}
 
+	public void FinishLevel(Agent myAgent)
+	{
+		if (!this.gc.coopMode && !this.gc.fourPlayerMode && !this.gc.multiplayerMode)
+		{
+			myAgent.finishedLevel = true;
+			myAgent.finishedLevelImmediate = true;
+			this.gc.finishedLevelPlayer = myAgent;
+			if (this.gc.levelType == "Tutorial")
+			{
+				base.StartCoroutine(this.ExitTutorialDelayed());
+			}
+			else
+			{
+				base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
+			}
+		}
+		else if (this.gc.coopMode)
+		{
+			if (myAgent.isPlayer == 1)
+			{
+				if (((this.gc.playerAgent2.dead || this.gc.playerAgent2.ghost || this.gc.playerAgent2.finishedLevel) && !this.gc.playerAgent2.teleporting && !this.gc.playerAgent2.fellInHole) || this.gc.ending.endingState != 0)
+				{
+					myAgent.finishedLevel = true;
+					myAgent.finishedLevelImmediate = true;
+					this.gc.finishedLevelPlayer = myAgent;
+					if (this.gc.playerAgent2.ghost && this.gc.ending.endingState == 0)
+					{
+						this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.gc.playerAgent2.tr.position, 0f);
+						this.gc.audioHandler.Play(this.gc.playerAgent2, "Spawn");
+						myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
+						this.gc.playerAgent2.GetComponent<CircleCollider2D>().enabled = false;
+						this.gc.playerAgent2.statusEffects.Disappear();
+						myAgent.objectMult.Disappear();
+						if (this.gc.serverPlayer && myAgent.danger != null)
+						{
+							myAgent.danger.DestroyLate();
+						}
+						this.gc.playerAgent2.stopTime = true;
+					}
+					base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
+					base.StartCoroutine(this.gc.playerAgent2.mainGUI.ShowStatsScreenDelayed());
+				}
+				else
+				{
+					base.StartCoroutine(this.SwitchCamera(myAgent));
+				}
+			}
+			else if (myAgent.isPlayer == 2)
+			{
+				if (((this.gc.playerAgent.dead || this.gc.playerAgent.ghost || this.gc.playerAgent.finishedLevel) && !this.gc.playerAgent.teleporting && !this.gc.playerAgent.fellInHole) || this.gc.ending.endingState != 0)
+				{
+					myAgent.finishedLevel = true;
+					myAgent.finishedLevelImmediate = true;
+					this.gc.finishedLevelPlayer = myAgent;
+					if (this.gc.playerAgent.ghost && this.gc.ending.endingState == 0)
+					{
+						this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.gc.playerAgent.tr.position, 0f);
+						this.gc.audioHandler.Play(this.gc.playerAgent, "Spawn");
+						myAgent.tr.position = new Vector3(this.tr.position.x, this.tr.position.y, myAgent.tr.position.z);
+						this.gc.playerAgent.GetComponent<CircleCollider2D>().enabled = false;
+						this.gc.playerAgent.statusEffects.Disappear();
+						myAgent.objectMult.Disappear();
+						if (this.gc.serverPlayer && myAgent.danger != null)
+						{
+							myAgent.danger.DestroyLate();
+						}
+						this.gc.playerAgent.stopTime = true;
+					}
+					base.StartCoroutine(myAgent.mainGUI.ShowStatsScreenDelayed());
+					base.StartCoroutine(this.gc.playerAgent.mainGUI.ShowStatsScreenDelayed());
+				}
+				else
+				{
+					base.StartCoroutine(this.SwitchCamera(myAgent));
+				}
+			}
+		}
+		else if (this.gc.fourPlayerMode)
+		{
+			base.StartCoroutine(this.SwitchCameraFourPlayer(myAgent));
+			if (!this.waitingForEveryoneFourPlayer)
+			{
+				base.StartCoroutine(this.FourPlayerWaitForEveryoneToFinishLevel());
+			}
+		}
+		else if (this.gc.multiplayerMode)
+		{
+			myAgent.objectMult.FinishLevel();
+			if (!this.checkAllAgentsHaveLeft(myAgent))
+			{
+				base.StartCoroutine(this.SwitchCamera(myAgent));
+			}
+		}
+	}
+
 	private IEnumerator FourPlayerWaitForEveryoneToFinishLevel()
 	{
-		this.waitingForEveryoneFourPlayer = true;
-		bool everyoneFinished = false;
-		bool atLeastOneFinished = false;
-		bool canExit = false;
-		do
+		if (this.gc.ending.endingState == 0)
 		{
-			everyoneFinished = true;
-			atLeastOneFinished = false;
-			for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+			this.waitingForEveryoneFourPlayer = true;
+			bool everyoneFinished = false;
+			bool atLeastOneFinished = false;
+			bool canExit = false;
+			do
 			{
-				Agent agent = this.gc.playerAgentList[i];
-				if (agent.finishedLevel)
+				everyoneFinished = true;
+				atLeastOneFinished = false;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 				{
-					atLeastOneFinished = true;
-				}
-				if (this.gc.arcadeMode)
-				{
-					if ((!agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.fellInHole)
+					Agent agent = this.gc.playerAgentList[i];
+					if (agent.finishedLevel)
+					{
+						atLeastOneFinished = true;
+					}
+					if (this.gc.arcadeMode)
+					{
+						if ((!agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.fellInHole)
+						{
+							everyoneFinished = false;
+						}
+					}
+					else if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.fellInHole)
 					{
 						everyoneFinished = false;
 					}
 				}
-				else if (((!agent.dead || agent.resurrect) && !agent.ghost && !agent.finishedLevel && !agent.inactivePlayer) || agent.teleporting || agent.fellInHole)
+				yield return new WaitForSeconds(0.1f);
+				if (everyoneFinished && atLeastOneFinished)
 				{
-					everyoneFinished = false;
+					canExit = true;
 				}
 			}
-			yield return new WaitForSeconds(0.1f);
-			if (everyoneFinished && atLeastOneFinished)
-			{
-				canExit = true;
-			}
+			while (!canExit);
 		}
-		while (!canExit);
 		for (int j = 0; j < this.gc.playerAgentList.Count; j++)
 		{
 			Agent agent2 = this.gc.playerAgentList[j];
 			agent2.finishedLevel = true;
 			agent2.finishedLevelImmediate = true;
-			if (agent2.ghost || agent2.knockedOut)
+			if ((agent2.ghost || agent2.knockedOut) && this.gc.ending.endingState == 0)
 			{
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", agent2.tr.position, 0f);
 				this.gc.audioHandler.Play(agent2, "Spawn");

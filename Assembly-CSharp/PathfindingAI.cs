@@ -58,6 +58,8 @@ public class PathfindingAI : MonoBehaviour
 
 	private Vector2 dir;
 
+	private int offscreenTimer;
+
 	public void RevertAllVars()
 	{
 		this.myFinalDestPosition = Vector2.zero;

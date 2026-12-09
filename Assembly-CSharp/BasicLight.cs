@@ -56,9 +56,9 @@ public class BasicLight : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 		this.defaultColor = new Color32(161, 161, 161, 105);
 		this.labColor = new Color32(0, 213, byte.MaxValue, 105);
@@ -97,7 +97,7 @@ public class BasicLight : MonoBehaviour
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
 			LightReal component = gameObject.GetComponent<LightReal>();
 			gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
-			component.transform.parent = this.gc.lightsNest.transform;
+			component.transform.SetParent(this.gc.lightsNest.transform);
 			component.startingChunk = spawner.startingChunk;
 			this.gc.lightRealsAmbientList.Add(component);
 			component.curPosition = component.transform.position;

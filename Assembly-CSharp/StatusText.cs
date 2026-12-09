@@ -22,6 +22,8 @@ public class StatusText : MonoBehaviour
 
 	public bool fakeActive;
 
+	public bool hasSetParent;
+
 	private void OnEnable()
 	{
 		this.gc = GameController.gameController;

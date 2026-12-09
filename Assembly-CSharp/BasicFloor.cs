@@ -27,9 +27,9 @@ public class BasicFloor : MonoBehaviour
 	public void GetInfo()
 	{
 		this.gc = GameController.gameController;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 		this.tilemapFloors = this.tileInfo.tilemapFloors;
 		this.tilemapFloors2 = this.tileInfo.tilemapFloors2;
@@ -399,7 +399,7 @@ public class BasicFloor : MonoBehaviour
 		spawner.spawned = true;
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.floorPenaltyPrefab, myPos, Quaternion.Euler(base.transform.eulerAngles.x, base.transform.eulerAngles.y, base.transform.eulerAngles.z));
 		gameObject.transform.localScale = myScale;
-		gameObject.transform.parent = this.gc.floorPenaltiesNest.transform;
+		gameObject.transform.SetParent(this.gc.floorPenaltiesNest.transform);
 		this.gc.floorPenaltiesCount++;
 		this.gc.floorPenaltiesList.Add(gameObject);
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
@@ -566,7 +566,7 @@ public class BasicFloor : MonoBehaviour
 						{
 							component2.size = new Vector2(myScale.x * 0.64f, myScale.y * 0.64f);
 						}
-						gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
+						gameObject3.transform.SetParent(this.gc.floorPenaltiesNest.transform);
 					}
 				}
 			}

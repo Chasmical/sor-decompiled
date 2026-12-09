@@ -1309,7 +1309,7 @@ public class Gun : MonoBehaviour
 			}
 			if (this.thrownItemTarget != null)
 			{
-				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead)
+				if (this.agent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown && !this.agent.mainGUI.showingTarget && this.agent.controllerType == "Keyboard" && !this.agent.dead && !this.gc.cinematic)
 				{
 					if (!this.agent.mainGUI.showingInterface && (float)this.agent.inventory.equippedWeapon.throwDistance < Vector2.Distance(this.agent.tr.position, this.mainGUI.agent.agentCamera.actualCamera.ScreenCamera.ScreenToWorldPoint(Input.mousePosition)))
 					{

@@ -76,6 +76,10 @@ public class LevelFeelings : MonoBehaviour
 		{
 			return "PlanetOfApes";
 		}
+		if (this.gc.levelTheme == 5)
+		{
+			return string.Empty;
+		}
 		string text = string.Empty;
 		bool flag = false;
 		int num = 0;

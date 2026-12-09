@@ -1,0 +1,133 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class Podium : ObjectReal
+{
+	public Transform cameraFocus;
+
+	public void SetVars()
+	{
+		base.NetworkdamageThreshold = 30;
+		base.NetworkdamageAccumulates = false;
+		base.NetworkdamageThreshold = 100;
+		this.cantBeDestroyed = true;
+		base.NetworkfireProof = true;
+		this.customShadow = true;
+		this.importantToClient = true;
+		this.noMetallicSound = true;
+	}
+
+	public override void RevertAllVars()
+	{
+		base.RevertAllVars();
+		base.StopAllCoroutines();
+	}
+
+	protected override void Awake()
+	{
+		base.Awake();
+		this.SetVars();
+		this.cameraFocus = this.tr.Find("CameraFocus").transform;
+	}
+
+	public override void RecycleAwake()
+	{
+		base.RecycleAwake();
+		this.SetVars();
+	}
+
+	protected override void Start()
+	{
+		base.Start();
+		base.MinimapDisplay();
+	}
+
+	public override void Interact(Agent agent)
+	{
+		base.Interact(agent);
+		if (!base.isBroken())
+		{
+			base.ShowObjectButtons();
+		}
+	}
+
+	public override void FinishedOperating()
+	{
+		if (this.interactingAgent.interactionHelper.interactingFar)
+		{
+			base.ShowObjectButtons();
+		}
+	}
+
+	public override void DetermineButtons()
+	{
+		base.DetermineButtons();
+		this.buttons.Add("MakeSpeech");
+		if (!true)
+		{
+			this.interactingAgent.SayDialogue("CantMakeSpeech");
+		}
+	}
+
+	public override void PressedButton(string buttonText, int buttonPrice)
+	{
+		base.PressedButton(buttonText, buttonPrice);
+		if (buttonText != null)
+		{
+			if (buttonText == "MakeSpeech")
+			{
+				this.MakeSpeech();
+				return;
+			}
+		}
+		base.StopInteraction();
+	}
+
+	public override void ObjectAction(string myAction, string extraString, float extraFloat, Agent causerAgent, PlayfieldObject extraObject)
+	{
+		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
+		if (!this.noMoreObjectActions && myAction != null)
+		{
+			if (myAction == "MakeSpeech")
+			{
+				this.MakeSpeech();
+			}
+		}
+		this.noMoreObjectActions = false;
+	}
+
+	public void MakeSpeech()
+	{
+		if (this.interactingAgent.localPlayer && this.gc.multiplayerMode)
+		{
+			this.interactingAgent.objectMult.SendChatAnnouncement("WonGame", this.interactingAgent.playerUniqueID, string.Empty);
+		}
+		if (this.gc.serverPlayer)
+		{
+			Agent interactingAgent = this.interactingAgent;
+			this.gc.ending.enabled = true;
+			this.gc.ending.StartCinematics(interactingAgent);
+		}
+		else
+		{
+			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "MakeSpeech");
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		bool flag = base.OnSerialize(writer, forceAll);
+		bool flag2;
+		return flag2 || flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		base.OnDeserialize(reader, initialState);
+	}
+}

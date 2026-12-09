@@ -437,11 +437,11 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.challengedToFight == 2 && this.agent.justHitByAgent2 != null)
+			if (this.agent.challengedToFight > 0 && this.agent.justHitByAgent2 != null)
 			{
-				if (this.agent.justHitByAgent2.UID == this.agent.challengedToFightAgentID)
+				if (this.agent.justHitByAgent2.isPlayer != 0)
 				{
-					if (damagerObjectName == "Bullet" || damagerObjectName == "Explosion")
+					if (this.agent.challengedToFight == 1 || (this.agent.challengedToFight == 2 && (damagerObjectName == "Bullet" || damagerObjectName == "Explosion")))
 					{
 						this.agent.challengedToFight = 0;
 						this.agent.challengedToFightAgentID = 0;
@@ -1700,7 +1700,7 @@ public class StatusEffects : MonoBehaviour
 					}
 				}
 			}
-			else
+			else if (!this.agent.warZoneAgent)
 			{
 				foreach (InvItem invItem3 in this.agent.inventory.InvItemList)
 				{
@@ -3396,7 +3396,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			while ((myStatusEffect.curTime > 0 && this.hasStatusEffect(myStatusEffect.statusEffectName) && (!this.agent.disappeared || this.agent.objectMultExtra.notReadyToEnterLevel || this.agent.fellInHole || this.agent.teleporting)) || this.agent.fellInHole || this.agent.teleporting || this.agent.knockedOut)
 			{
-				if (!this.agent.fellInHole && !this.agent.teleporting && !this.agent.knockedOut && this.gc.loadComplete)
+				if (!this.agent.fellInHole && !this.agent.teleporting && !this.agent.knockedOut && this.gc.loadComplete && !this.gc.cinematic)
 				{
 					if (!myStatusEffect.infiniteTime)
 					{
@@ -3502,10 +3502,10 @@ public class StatusEffects : MonoBehaviour
 						}
 						break;
 					}
-					IL_06EC:
+					IL_0701:
 					if (this.agent.tranqTime != 11)
 					{
-						goto IL_0910;
+						goto IL_0925;
 					}
 					if (!this.agent.statusEffects.hasStatusEffect("Invincible"))
 					{
@@ -3530,14 +3530,14 @@ public class StatusEffects : MonoBehaviour
 							this.agent.relationships.SetRelHate(this.agent.tranqer, 5);
 							this.agent.Networkdead = true;
 						}
-						goto IL_0910;
+						goto IL_0925;
 					}
 					this.agent.tranqTime = 0;
 					this.RemoveStatusEffect("Tranquilized");
-					goto IL_0910;
-					goto IL_06EC;
+					goto IL_0925;
+					goto IL_0701;
 				}
-				IL_0910:
+				IL_0925:
 				if (this.agent.isPlayer > 0 && this.agent.localPlayer && !myStatusEffect.infiniteTime)
 				{
 					this.myStatusEffectDisplay.RefreshStatusEffectText();
@@ -3765,9 +3765,9 @@ public class StatusEffects : MonoBehaviour
 	{
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$map8C == null)
+			if (StatusEffects.<>f__switch$map8E == null)
 			{
-				StatusEffects.<>f__switch$map8C = new Dictionary<string, int>(25)
+				StatusEffects.<>f__switch$map8E = new Dictionary<string, int>(25)
 				{
 					{ "Accurate", 0 },
 					{ "Fast", 1 },
@@ -3797,7 +3797,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$map8C.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$map8E.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{

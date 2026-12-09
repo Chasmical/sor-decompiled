@@ -154,7 +154,7 @@ public class SpawnerObject : Spawner
 				component.NetworkstartingSector = chunk.sector;
 				component.chunkFunctionType = chunk.functionType;
 				component.NetworkstartingPosition = base.transform.position;
-				component.transform.parent = this.gc.objectRealsNest.transform;
+				component.transform.SetParent(this.gc.objectRealsNest.transform);
 				component.extraVar = this.extraVar;
 				component.important = this.important;
 				if (!component.movingObject)
@@ -521,7 +521,7 @@ public class SpawnerObject : Spawner
 					component4.Networkowner = this.ownedByID;
 					component4.NetworkstartingChunk = this.startingChunk;
 					component4.NetworkstartingPosition = base.transform.position;
-					component4.transform.parent = component.transform;
+					component4.transform.SetParent(component.transform);
 					DoorHelper2 component5 = component.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
 					component5.transform.position = zero2;
 					component5.name = "DoorHelper2 (" + component.UID + ")";
@@ -529,7 +529,7 @@ public class SpawnerObject : Spawner
 					component5.Networkowner = this.ownedByID;
 					component5.NetworkstartingChunk = this.startingChunk;
 					component5.NetworkstartingPosition = base.transform.position;
-					component5.transform.parent = component.transform;
+					component5.transform.SetParent(component.transform);
 					Door door = (Door)component;
 					door.doorHelper = component4;
 					component4.door = door;
@@ -616,7 +616,7 @@ public class SpawnerObject : Spawner
 					component6.Networkowner = this.ownedByID;
 					component6.NetworkstartingChunk = this.startingChunk;
 					component6.NetworkstartingPosition = base.transform.position;
-					component6.transform.parent = component.transform;
+					component6.transform.SetParent(component.transform);
 					Window window = (Window)component;
 					window.windowHelperDir = text2;
 					window.windowHelper = component6;

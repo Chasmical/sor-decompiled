@@ -5,7 +5,7 @@ public class RandomQuests
 {
 	public void fillQuests()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("DrugDealerQuests", "Quests", string.Empty);
 		component.CreateRandomElement(randomList, "Deliver", 3);
 		component.CreateRandomElement(randomList, "Destroy", 3);

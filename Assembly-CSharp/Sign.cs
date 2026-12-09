@@ -13,12 +13,12 @@ public class Sign : ObjectReal
 		this.dontSpawn = true;
 		if (this.gc.challenges.Contains("QuickGame"))
 		{
-			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.levelTheme == 4))
+			if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 5 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.levelTheme == 4) || (this.gc.sessionDataBig.curLevelEndless == 11 && this.gc.levelTheme == 5))
 			{
 				this.dontSpawn = false;
 			}
 		}
-		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.levelTheme == 4))
+		else if ((this.gc.sessionDataBig.curLevelEndless == 1 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 2 && this.gc.levelTheme == 0) || (this.gc.sessionDataBig.curLevelEndless == 7 && this.gc.levelTheme == 2) || (this.gc.sessionDataBig.curLevelEndless == 13 && this.gc.levelTheme == 4) || (this.gc.sessionDataBig.curLevelEndless == 16 && this.gc.levelTheme == 5))
 		{
 			this.dontSpawn = false;
 		}
@@ -125,6 +125,19 @@ public class Sign : ObjectReal
 					this.gc.nameDB.GetName("Sign_Uptown3", "Dialogue"),
 					"\n\n",
 					this.gc.nameDB.GetName("Sign_Uptown4", "Dialogue")
+				});
+			}
+			else if ((!flag && this.gc.sessionDataBig.curLevelEndless == 16) || (flag && this.gc.sessionDataBig.curLevelEndless == 11))
+			{
+				text = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("Sign_MayorFloor", "Dialogue")
 				});
 			}
 		}

@@ -209,9 +209,8 @@ public class ScrollingMenu : MonoBehaviour
 		this.canPressButtons = true;
 		for (int i = 0; i < 100; i++)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.content.transform);
 			this.buttonCache.Add(gameObject);
-			gameObject.transform.SetParent(this.content.transform);
 			gameObject.SetActive(false);
 		}
 		this.minTraits = 12;
@@ -1761,6 +1760,7 @@ public class ScrollingMenu : MonoBehaviour
 					this.gc.playerAgent.statusEffects.AddTrait(myButton.scrollingButtonType);
 					this.agent.addedEndLevelTrait = true;
 					this.gc.playerAgent.skillPoints.levelsGained--;
+					this.gc.sessionData.levelsGained[this.gc.playerAgent.isPlayer]--;
 					this.gc.audioHandler.Play(this.agent, "AddTrait");
 					this.gc.playerAgent.objectMult.SendChatAnnouncement("ChoseTrait", myButton.scrollingButtonType, string.Empty);
 					this.canPressButtons = false;
@@ -1805,6 +1805,7 @@ public class ScrollingMenu : MonoBehaviour
 							agent.statusEffects.AddTrait(myButton.scrollingButtonType);
 							agent.addedEndLevelTrait = true;
 							agent.skillPoints.levelsGained--;
+							this.gc.sessionData.levelsGained[agent.isPlayer]--;
 							this.gc.audioHandler.Play(this.agent, "AddTrait");
 							this.canPressButtons = false;
 							if (agent.skillPoints.levelsGained == 0)

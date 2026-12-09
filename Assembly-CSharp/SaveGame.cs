@@ -383,11 +383,11 @@ public class SaveGame : MonoBehaviour
 				}
 				SaveGameData saveGameData = new SaveGameData();
 				saveGameData.invalidate = true;
-				if (this.gc.switchVersion)
+				if (this.gc.consoleVersion)
 				{
-					this.gc.switchSaveLoad.InvalidateSaveGame(saveGameData);
+					this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text);
 				}
-				else if (!this.gc.xboxVersion)
+				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream = File.Create(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }));
@@ -430,11 +430,11 @@ public class SaveGame : MonoBehaviour
 			SaveGameData saveGameData = new SaveGameData();
 			saveGameData.invalidate = true;
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.CreateSavedGameClient(saveGameData);
+				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + "SavedGameClient");
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(text + "/CloudData/" + saveSlotText + "SavedGameClient.dat");
@@ -464,7 +464,11 @@ public class SaveGame : MonoBehaviour
 			}
 		}
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData(saveSlotText + text, "IsValid", false);
+		}
+		else
 		{
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -500,11 +504,7 @@ public class SaveGame : MonoBehaviour
 			}
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			SaveGameData saveGameData;
-			if (this.gc.switchVersion)
-			{
-				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
-			}
-			else if (this.gc.xboxVersion)
+			if (this.gc.consoleVersion)
 			{
 				saveGameData = (SaveGameData)mySaveObject;
 			}
@@ -576,7 +576,11 @@ public class SaveGame : MonoBehaviour
 			text = "SavedGameHost";
 		}
 		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData(saveSlotText + text, "DepleteContinue", false);
+		}
+		else
 		{
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -605,11 +609,7 @@ public class SaveGame : MonoBehaviour
 			}
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			SaveGameData saveGameData;
-			if (this.gc.switchVersion)
-			{
-				saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
-			}
-			else if (this.gc.xboxVersion)
+			if (this.gc.consoleVersion)
 			{
 				saveGameData = (SaveGameData)mySaveObject;
 			}
@@ -630,11 +630,11 @@ public class SaveGame : MonoBehaviour
 			{
 				this.Invalidate(this.gc.multiplayerMode);
 			}
-			else if (this.gc.switchVersion)
+			else if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.DepleteContinue(saveGameData);
+				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text);
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				string text3 = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments)
@@ -741,6 +741,13 @@ public class SaveGame : MonoBehaviour
 			saveGameData.critChance = this.gc.sessionData.critChance;
 			saveGameData.employerNum = this.gc.sessionData.employerNum;
 			saveGameData.debtAmount = this.gc.sessionData.debtAmount;
+			try
+			{
+				saveGameData.levelsGained = this.gc.sessionData.levelsGained;
+			}
+			catch
+			{
+			}
 			saveGameData.deathMethod = this.gc.sessionData.deathMethod;
 			saveGameData.deathMethodItem = this.gc.sessionData.deathMethodItem;
 			saveGameData.deathMethodObject = this.gc.sessionData.deathMethodObject;
@@ -888,11 +895,11 @@ public class SaveGame : MonoBehaviour
 				}
 			}
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.SaveGame(saveGameData);
+				this.gc.consoleFunctions.SaveData(saveGameData, saveSlotText + text2);
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
@@ -925,7 +932,11 @@ public class SaveGame : MonoBehaviour
 		{
 			text2 = string.Concat(new string[] { "/BackupData/", saveSlotText, "Backup", text, ".dat" });
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData(saveSlotText + text, "Load", secondTry);
+		}
+		else
 		{
 			string text3 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -962,11 +973,7 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				SaveGameData saveGameData = null;
-				if (this.gc.switchVersion)
-				{
-					saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
@@ -1033,6 +1040,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.critChance = saveGameData.critChance;
 				this.gc.sessionData.employerNum = saveGameData.employerNum;
 				this.gc.sessionData.debtAmount = saveGameData.debtAmount;
+				try
+				{
+					this.gc.sessionData.levelsGained = saveGameData.levelsGained;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.deathMethod = saveGameData.deathMethod;
 				this.gc.sessionData.deathMethodItem = saveGameData.deathMethodItem;
 				this.gc.sessionData.deathMethodObject = saveGameData.deathMethodObject;
@@ -1218,7 +1232,11 @@ public class SaveGame : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupSavedGameClient.dat";
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData(saveSlotText + "SavedGameClient", "LoadClient", secondTry);
+		}
+		else
 		{
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -1250,11 +1268,7 @@ public class SaveGame : MonoBehaviour
 			try
 			{
 				SaveGameData saveGameData = null;
-				if (this.gc.switchVersion)
-				{
-					saveGameData = this.gc.switchSaveLoad.LoadSavedGame();
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					saveGameData = (SaveGameData)mySaveObject;
 				}
@@ -1323,6 +1337,13 @@ public class SaveGame : MonoBehaviour
 					this.gc.sessionData.critChance[playerColor] = saveGameData.critChance[loadedPlayerColor];
 					this.gc.sessionData.employerNum[playerColor] = saveGameData.employerNum[loadedPlayerColor];
 					this.gc.sessionData.debtAmount[playerColor] = saveGameData.debtAmount[loadedPlayerColor];
+					try
+					{
+						this.gc.sessionData.levelsGained[playerColor] = saveGameData.levelsGained[loadedPlayerColor];
+					}
+					catch
+					{
+					}
 					this.gc.sessionData.deathMethod[playerColor] = saveGameData.deathMethod[loadedPlayerColor];
 					this.gc.sessionData.deathMethodItem[playerColor] = saveGameData.deathMethodItem[loadedPlayerColor];
 					this.gc.sessionData.deathMethodObject[playerColor] = saveGameData.deathMethodObject[loadedPlayerColor];

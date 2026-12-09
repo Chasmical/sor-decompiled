@@ -48,6 +48,8 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public CSteamID myMatchSteam;
 
+	public int myMatchConsoleID;
+
 	public string myMatchPassword;
 
 	public string myMatchIpAddress;
@@ -125,33 +127,64 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 	{
 		if (this.gc.menuGUI.multFilter == "PasswordProtected")
 		{
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "password").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "password"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "password").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "password"));
 		}
-		if (this.gc.menuGUI.multFilter == "NumPlayers")
+		else if (this.gc.menuGUI.multFilter == "NumPlayers")
 		{
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "curPlayers").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "curPlayers"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "curPlayers").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "curPlayers"));
 		}
-		if (this.gc.menuGUI.multFilter == "GameName")
+		else if (this.gc.menuGUI.multFilter == "GameName")
 		{
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "name").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "name"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "name").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "name"));
 		}
-		if (this.gc.menuGUI.multFilter == "HostName")
+		else if (this.gc.menuGUI.multFilter == "HostName")
 		{
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "hostName").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "hostName"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "hostName"));
 		}
-		if (this.gc.menuGUI.multFilter == "LevelName")
+		else if (this.gc.menuGUI.multFilter == "LevelName")
 		{
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "levelName").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "levelName"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "levelName").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "levelName"));
 		}
-		if (this.gc.menuGUI.multFilter == "Mutators")
+		else if (this.gc.menuGUI.multFilter == "Mutators")
 		{
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "mutator1").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "mutator1"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "mutator1").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "mutator1"));
 		}
-		if (this.gc.menuGUI.multFilter == "VersionNum")
+		else
 		{
+			if (!(this.gc.menuGUI.multFilter == "VersionNum"))
+			{
+				return 0;
+			}
+			if (this.gc.consoleVersion)
+			{
+				return this.gc.consoleFunctions.GetLobbyData(this.myMatchConsoleID, "version").CompareTo(this.gc.consoleFunctions.GetLobbyData(otherMenuButtonHelper.myMatchConsoleID, "version"));
+			}
 			return SteamMatchmaking.GetLobbyData(this.myMatchSteam, "version").CompareTo(SteamMatchmaking.GetLobbyData(otherMenuButtonHelper.myMatchSteam, "version"));
 		}
-		return 0;
 	}
 
 	public void FindMatchPing()
@@ -164,19 +197,11 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	private IEnumerator FindMatchPing2()
 	{
-		Debug.Log("Finding Ping: " + SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName") + " - " + this.myMatchIpAddress);
 		Ping myPing = new Ping(this.myMatchIpAddress);
 		while (!myPing.isDone)
 		{
 			yield return null;
 		}
-		Debug.Log(string.Concat(new object[]
-		{
-			"Match ping: ",
-			SteamMatchmaking.GetLobbyData(this.myMatchSteam, "hostName"),
-			" - ",
-			myPing.time
-		}));
 		yield break;
 	}
 
@@ -194,7 +219,11 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
 	public void PressedJoinMatch()
 	{
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.menuGUI.PressedJoinMatchConsole(this.myMatchConsoleID, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
+		}
+		else if (this.gc.sessionDataBig.usingSteam)
 		{
 			this.gc.menuGUI.PressedJoinMatchSteam(this.myMatchSteam, this.myMatchPassword, base.transform.Find("VersionNum").GetComponent<Text>().text);
 		}
@@ -266,9 +295,9 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		{
 			this.myText.text = this.gc.nameDB.GetName("SkipTutorial", "Interface");
 		}
-		else if (base.name == "StartNewGame" && this.gc.cinematic)
+		else if (base.name == "StartNewGame" && this.gc.cinematic && this.gc.cinematics.currentCinematic == "Ending")
 		{
-			this.myText.text = this.gc.nameDB.GetName("SkipCutscene", "Interface");
+			this.myText.text = this.gc.nameDB.GetName("SkipEnding", "Interface");
 		}
 		else if (base.name == "StartNewGame" && !this.gc.menuGUI.titleScreen)
 		{
@@ -281,6 +310,18 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 		else if (base.name == "ReadThisButton" && !this.gc.menuGUI.titleScreen)
 		{
 			this.myText.text = this.gc.nameDB.GetName("SettingsButton", "Interface");
+		}
+		else if (base.name == "GiveFeedback" && this.gc.menuGUI.titleScreen && this.gc.xboxVersion)
+		{
+			string userName = this.gc.consoleFunctions.GetUserName();
+			if (userName != string.Empty)
+			{
+				this.myText.text = userName;
+			}
+			else
+			{
+				this.myText.text = this.gc.nameDB.GetName("ChangeUser", "Interface");
+			}
 		}
 		else if (base.name == "HomeBaseButton" && this.gc.freeVersion)
 		{
@@ -440,7 +481,7 @@ public class MenuButtonHelper : MonoBehaviour, IPointerEnterHandler, IPointerExi
 					{
 						this.EnteredSlot();
 					}
-					if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvas.enabled)
+					if (this.gc.playerControl.pressButtonDown("Interact", this.agent) && !GameController.gameController.playerAgent.mainGUI.questSheetScript.canvasEnabled)
 					{
 						this.PushButton();
 					}

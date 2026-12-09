@@ -63,6 +63,10 @@ public class Elevator : ObjectReal
 		{
 			this.objectRealRealName = this.gc.nameDB.GetName("ElevatorLevelSkip", "Object");
 		}
+		if (this.gc.levelTheme == 5 && this.gc.serverPlayer)
+		{
+			this.gc.spawnerMain.spawnObjectReal(new Vector3(this.tr.position.x + 1f, this.tr.position.y, this.tr.position.z), null, "Podium");
+		}
 	}
 
 	public override void Interact(Agent agent)

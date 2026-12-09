@@ -119,6 +119,10 @@ public class BulletHitbox : MonoBehaviour
 
 	public void HitAftermath(Agent agent, int bulletPlayerNum, bool bulletLocalPlayer, bool fromClient)
 	{
+		if (this.gc.cinematic)
+		{
+			return;
+		}
 		bool flag = true;
 		if (agent != null && this.myBullet.agent != null && agent.isPlayer != 0 && this.myBullet.agent.isPlayer != 0 && !this.gc.pvp)
 		{

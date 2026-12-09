@@ -25,6 +25,7 @@ public class BombFalling : PlayfieldObject
 		this.bombImageTr.localPosition = new Vector3(0f, 30f, 0f);
 		this.lightSprite = base.transform.GetComponentInChildren<LightSprite>();
 		this.lightSprite.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
+		this.lightSprite.animatedLight = true;
 		this.brightness = 0f;
 		this.timePassed = 0f;
 		this.gc.bombsFallingList.Add(this);

@@ -100,7 +100,7 @@ public class MouseCursorSet : MonoBehaviour
 
 	public void LateUpdatMouseCursorSet()
 	{
-		if (!this.gc.gameEventsStarted || !this.realStarted)
+		if (!this.gc.gameEventsStarted || !this.realStarted || this.gc.consoleVersion)
 		{
 			return;
 		}

@@ -93,6 +93,12 @@ public class ObjectInfo : MonoBehaviour
 
 	public static string player4Text;
 
+	public int currentlyOnPlayer;
+
+	public bool fakeActive;
+
+	public bool hasSetParent;
+
 	private void OnEnable()
 	{
 		this.gc = GameController.gameController;
@@ -123,7 +129,8 @@ public class ObjectInfo : MonoBehaviour
 		this.backgroundGo4 = this.tr2.Find("Background4").gameObject;
 		this.backgroundRect4 = this.backgroundGo4.GetComponent<RectTransform>();
 		this.myBackgroundRect = null;
-		this.isActive = true;
+		this.isActive = false;
+		this.currentlyOnPlayer = 1;
 		this.canvasGroup.alpha = 0f;
 		this.textCanvasGroup.alpha = 0f;
 		this.textCanvasGroup2.alpha = 0f;
@@ -169,21 +176,7 @@ public class ObjectInfo : MonoBehaviour
 		while (this.isActive)
 		{
 			yield return new WaitForSeconds(0.1f);
-			if (this.gc.coopMode && !this.gc.splitScreen)
-			{
-				if (Vector2.Distance(this.playfieldObject.tr.position, this.myAgent.tr.position) >= 30f)
-				{
-					this.isActive = false;
-				}
-			}
-			else if (this.gc.fourPlayerMode && !this.gc.splitScreen)
-			{
-				if (Vector2.Distance(this.playfieldObject.tr.position, this.myAgent.tr.position) >= 30f)
-				{
-					this.isActive = false;
-				}
-			}
-			else if (Vector2.Distance(this.playfieldObject.tr.position, this.myAgent.tr.position) >= 13.44f)
+			if (!this.playfieldObject.onCamera)
 			{
 				this.isActive = false;
 			}
@@ -204,6 +197,11 @@ public class ObjectInfo : MonoBehaviour
 
 	private void LateUpdate()
 	{
+		if (!this.fakeActive)
+		{
+			return;
+		}
+		this.UpdateStuff();
 		if (this.otherAgent != null)
 		{
 			if (this.otherAgent.isPlayer != 0)
@@ -531,10 +529,5 @@ public class ObjectInfo : MonoBehaviour
 				this.curPosY = 0f;
 			}
 		}
-	}
-
-	private void Update()
-	{
-		this.UpdateStuff();
 	}
 }

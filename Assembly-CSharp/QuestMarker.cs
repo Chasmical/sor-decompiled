@@ -969,14 +969,16 @@ public class QuestMarker : NetworkBehaviour
 				if (parent != this.gc.questMarkerNest)
 				{
 					bool flag2 = false;
-					if (flag && this.myObject.playfieldObjectAgent != null)
+					if (flag && this.myObject.isAgent)
 					{
-						position = new Vector3(this.myObject.objectSprite.tr.position.x, this.myObject.objectSprite.tr.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+						Vector3 position2 = this.myObject.objectSprite.tr.position;
+						position = new Vector3(position2.x, position2.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
 						flag2 = true;
 					}
 					if (!flag2)
 					{
-						position = new Vector3(parent.transform.position.x, parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+						Vector3 position3 = parent.transform.position;
+						position = new Vector3(position3.x, position3.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
 					}
 					this.objectPos = this.myObject.curPosition;
 				}
@@ -1001,10 +1003,10 @@ public class QuestMarker : NetworkBehaviour
 			}
 			else if (this.nonQuestAgent)
 			{
-				Agent agent = (Agent)this.myObject;
-				if (agent.dead && !agent.teleporting && !agent.resurrect)
+				Agent playfieldObjectAgent = this.myObject.playfieldObjectAgent;
+				if (playfieldObjectAgent.dead && !playfieldObjectAgent.teleporting && !playfieldObjectAgent.resurrect)
 				{
-					if (this.gc.multiplayerMode && this.gc.serverPlayer && agent.nonQuestObjectMarker != null && !agent.nonQuestObjectMarker.controlledByServer)
+					if (this.gc.multiplayerMode && this.gc.serverPlayer && playfieldObjectAgent.nonQuestObjectMarker != null && !playfieldObjectAgent.nonQuestObjectMarker.controlledByServer)
 					{
 						this.gc.playerAgent.objectMult.CallRpcDestroyQuestMarker(this.myObjectID);
 					}
@@ -1015,37 +1017,37 @@ public class QuestMarker : NetworkBehaviour
 			{
 				if (this.myObject.playfieldObjectType == "Agent")
 				{
-					Agent agent2 = (Agent)this.myObject;
-					if (agent2.dead && !agent2.teleporting && !agent2.resurrect)
+					Agent playfieldObjectAgent2 = this.myObject.playfieldObjectAgent;
+					if (playfieldObjectAgent2.dead && !playfieldObjectAgent2.teleporting && !playfieldObjectAgent2.resurrect)
 					{
 						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
 						global::UnityEngine.Object.Destroy(base.gameObject);
 					}
 					else if (this.quest != null)
 					{
-						if (this.quest.questType == "PrisonBreak" && agent2.prisoner == 0 && !this.giver && !this.ender)
+						if (this.quest.questType == "PrisonBreak" && playfieldObjectAgent2.prisoner == 0 && !this.giver && !this.ender)
 						{
 							global::UnityEngine.Object.Destroy(base.gameObject);
 						}
-						else if (this.quest.questType == "Rescue" && agent2.prisoner == 0 && !this.rescuePart2 && !this.giver && !this.ender)
+						else if (this.quest.questType == "Rescue" && playfieldObjectAgent2.prisoner == 0 && !this.rescuePart2 && !this.giver && !this.ender)
 						{
 							this.rescuePart2 = true;
 							if (this.quest.questGiver == null)
 							{
-								agent2.questObjectMarker.questMarkerText.SetText("RescueMarker2");
+								playfieldObjectAgent2.questObjectMarker.questMarkerText.SetText("RescueMarker2");
 								this.gc.quests.CreateQuestMarker(this.gc.elevatorDown, this.quest, "QuestTarget");
 							}
-							else if (agent2.questObjectMarker.questMarkerText != null)
+							else if (playfieldObjectAgent2.questObjectMarker.questMarkerText != null)
 							{
-								agent2.questObjectMarker.questMarkerText.SetText("RescueMarker3");
+								playfieldObjectAgent2.questObjectMarker.questMarkerText.SetText("RescueMarker3");
 							}
 						}
 					}
 				}
 				else if (this.myObject.playfieldObjectType == "ObjectReal")
 				{
-					ObjectReal objectReal = (ObjectReal)this.myObject;
-					if (objectReal.destroyed || objectReal.usedObject)
+					ObjectReal playfieldObjectReal = this.myObject.playfieldObjectReal;
+					if (playfieldObjectReal.destroyed || playfieldObjectReal.usedObject)
 					{
 						this.gc.playerAgent.objectMult.CheckForQuestMarkerTransition(this.quest);
 						global::UnityEngine.Object.Destroy(base.gameObject);
@@ -1053,8 +1055,8 @@ public class QuestMarker : NetworkBehaviour
 				}
 				else if (this.myObject.playfieldObjectType == "Item")
 				{
-					Item item = (Item)this.myObject;
-					if (item == null)
+					Item playfieldObjectItem = this.myObject.playfieldObjectItem;
+					if (playfieldObjectItem == null)
 					{
 						global::UnityEngine.Object.Destroy(base.gameObject);
 					}

@@ -254,7 +254,7 @@ public class InvItem : IComparable<InvItem>
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
 		if (this.agent != null)
 		{
 			this.database = this.agent.GetComponent<InvDatabase>();
@@ -284,7 +284,7 @@ public class InvItem : IComparable<InvItem>
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
 		this.invItemRealName = this.gc.nameDB.GetName(this.invItemName, "Item");
 		this.invItemDescription = this.gc.nameDB.GetName(this.invItemName, "Description");
 		if (this.gc.serverPlayer && this.itemNetID == 0)
@@ -892,6 +892,22 @@ public class InvItem : IComparable<InvItem>
 			{
 				this.contents.Add("IgnoreLasers");
 			}
+			break;
+		case "MayorHat":
+			this.LoadItemSprite("MayorHat");
+			this.itemType = "Wearable";
+			this.Categories.Add("Weapons");
+			this.Categories.Add("Supplies");
+			this.isArmorHead = true;
+			this.behindHair = false;
+			this.cantShowHair = true;
+			this.hierarchy = 9f;
+			this.itemValue = 100;
+			this.initCount = 100;
+			this.stackable = false;
+			this.throwDamage = 0;
+			this.shadowOffset = 5;
+			this.questItem = true;
 			break;
 		case "MoodRing":
 			this.LoadItemSprite("MoodRing");

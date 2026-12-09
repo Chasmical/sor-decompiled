@@ -5,7 +5,7 @@ public class RandomObjects
 {
 	public void fillObjects()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("ChestGood", "Objects", "Objects");
 		component.CreateRandomElement(randomList, "ChestBasic", 15);
 		component.CreateRandomElement(randomList, "Safe", 5);

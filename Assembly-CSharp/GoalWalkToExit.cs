@@ -54,11 +54,14 @@ public class GoalWalkToExit : Goal
 				this.agent.danger.DestroyLate();
 			}
 			this.agent.fakeDead = true;
-			this.agent.SetFollowing(null);
-			this.agent.SetEmployer(null);
-			this.agent.slaveOwners.Clear();
-			this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
-			this.agent.inventory.ClearInventory(true);
+			if (this.myObject == this.gc.startingPoint)
+			{
+				this.agent.SetFollowing(null);
+				this.agent.SetEmployer(null);
+				this.agent.slaveOwners.Clear();
+				this.gc.playerAgent.objectMult.ChangeSlaveOwners(this.agent);
+				this.agent.inventory.ClearInventory(true);
+			}
 		}
 		else if (this.agent.pathing == 2)
 		{

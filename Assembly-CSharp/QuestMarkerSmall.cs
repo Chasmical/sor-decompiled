@@ -194,7 +194,17 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 		{
 			if (!this.minimapBig)
 			{
-				this.invInterface.ShowCursorText(this.markerName);
+				if (this.questMarker != null)
+				{
+					if (this.myImage.color != this.questMarker.invis)
+					{
+						this.invInterface.ShowCursorText(this.markerName);
+					}
+				}
+				else
+				{
+					this.invInterface.ShowCursorText(this.markerName);
+				}
 			}
 			else if (this.gc.mainGUI.questSheetScript.lastOpenedByPlayer != null && this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.controllerType == "Keyboard")
 			{
@@ -368,6 +378,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void SetupLine()
 	{
+		if (this.gc.xboxVersion)
+		{
+			return;
+		}
 		List<Vector2> list = new List<Vector2>();
 		if (this.quest != null)
 		{
@@ -411,6 +425,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void ModifyLine()
 	{
+		if (this.gc.xboxVersion)
+		{
+			return;
+		}
 		if (this.isBigQuest)
 		{
 			this.myLine.color = this.orange;
@@ -457,6 +475,10 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 
 	public void RemoveLine()
 	{
+		if (this.gc.xboxVersion)
+		{
+			return;
+		}
 		if (this.isBigQuest)
 		{
 			if (this.myLine != null && this.lineExists)
@@ -520,7 +542,8 @@ public class QuestMarkerSmall : NetworkBehaviour, IPointerEnterHandler, IPointer
 					}
 					else
 					{
-						this.myImage.rectTransform.anchoredPosition = new Vector2(this.questMarker.transform.position.x / 0.64f * num, this.questMarker.transform.position.y / 0.64f * num);
+						Vector2 vector = this.questMarker.transform.position;
+						this.myImage.rectTransform.anchoredPosition = new Vector2(vector.x / 0.64f * num, vector.y / 0.64f * num);
 					}
 				}
 				bool flag = false;

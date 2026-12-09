@@ -234,24 +234,21 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.earlyProTips = this.gc.sessionDataBig.earlyProTips;
 			settingsSaveData.finishedEarlyProTips = this.gc.sessionDataBig.finishedEarlyProTips;
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.SaveSettings(settingsSaveData);
+				this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
-				if (!this.gc.ps4Version)
+				BinaryFormatter binaryFormatter = new BinaryFormatter();
+				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
+				if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameSettings.dat"))
 				{
-					BinaryFormatter binaryFormatter = new BinaryFormatter();
-					FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
-					if (!File.Exists(text + "/CloudData/" + saveSlotText + "GameSettings.dat"))
-					{
-						File.Create(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
-					}
-					binaryFormatter.Serialize(fileStream, settingsSaveData);
-					fileStream.Close();
-					File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameSettings.dat", text + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
+					File.Create(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
 				}
+				binaryFormatter.Serialize(fileStream, settingsSaveData);
+				fileStream.Close();
+				File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameSettings.dat", text + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
 			}
 		}
 		catch
@@ -292,11 +289,11 @@ public class SaveLoad : MonoBehaviour
 			techSettingsSaveData.player2Gamepad = this.gc.sessionDataBig.player2Gamepad;
 			techSettingsSaveData.currentVersion = this.gc.version;
 			techSettingsSaveData.saveSlot = this.gc.sessionDataBig.saveSlot;
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.SaveTechSettings(techSettingsSaveData);
+				this.gc.consoleFunctions.SaveData(techSettingsSaveData, techSettingsSaveData + "TechSettings");
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				string text = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments)
@@ -329,7 +326,11 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupGameSettings.dat";
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData(saveSlotText + "GameSettings", "LoadSettings", secondTry);
+		}
+		else
 		{
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -362,11 +363,7 @@ public class SaveLoad : MonoBehaviour
 			try
 			{
 				SettingsSaveData settingsSaveData;
-				if (this.gc.switchVersion)
-				{
-					settingsSaveData = this.gc.switchSaveLoad.LoadSettings();
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					settingsSaveData = (SettingsSaveData)mySaveObject;
 				}
@@ -476,7 +473,11 @@ public class SaveLoad : MonoBehaviour
 		{
 			text = "/BackupData/BackupTechSettings.dat";
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData("TechSettings", "LoadTechSettings", secondTry);
+		}
+		else
 		{
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -508,11 +509,7 @@ public class SaveLoad : MonoBehaviour
 			try
 			{
 				TechSettingsSaveData techSettingsSaveData = null;
-				if (this.gc.switchVersion)
-				{
-					techSettingsSaveData = this.gc.switchSaveLoad.LoadTechSettings();
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					techSettingsSaveData = (TechSettingsSaveData)mySaveObject;
 				}
@@ -791,11 +788,11 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.joystickAssignments.Add(2);
 			settingsSaveData.joystickAssignments.Add(3);
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.CreateSettingsFile(settingsSaveData);
+				this.gc.consoleFunctions.SaveData(settingsSaveData, saveSlotText + "GameSettings");
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
@@ -836,11 +833,11 @@ public class SaveLoad : MonoBehaviour
 			}
 			techSettingsSaveData.currentVersion = this.gc.version;
 			techSettingsSaveData.saveSlot = 1;
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.CreateTechSettingsFile(techSettingsSaveData);
+				this.gc.consoleFunctions.SaveData(techSettingsSaveData, "TechSettings");
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				string text = Application.persistentDataPath;
 				if (this.gc.usingMyDocuments)
@@ -880,5 +877,115 @@ public class SaveLoad : MonoBehaviour
 		ReInput.players.GetPlayer(1).controllers.maps.LoadDefaultMaps(ControllerType.Keyboard);
 		ReInput.players.GetPlayer(1).controllers.maps.LoadDefaultMaps(ControllerType.Mouse);
 		yield break;
+	}
+
+	public void ConsoleDataLoadCompleted(object o, string loadedFileName, string purposeName, bool secondTry, int extraNum, string extraString)
+	{
+		switch (purposeName)
+		{
+		case "LoadTechSettings":
+			this.gc.saveLoad.LoadTechSettings2(secondTry, true, o);
+			break;
+		case "LoadSettings":
+			this.gc.saveLoad.LoadSettings2(secondTry, true, o);
+			break;
+		case "LoadUnlockData":
+			this.gc.unlocks.LoadUnlockData2(secondTry, true, o);
+			break;
+		case "IsValid":
+			if (loadedFileName == "SavedGame")
+			{
+				this.gc.saveGame.IsValid2(true, o, false, false);
+			}
+			else if (loadedFileName == "SavedGameHost")
+			{
+				this.gc.saveGame.IsValid2(true, o, true, false);
+			}
+			else if (loadedFileName == "SavedGameClient")
+			{
+				this.gc.saveGame.IsValid2(true, o, true, true);
+			}
+			break;
+		case "Load":
+			if (loadedFileName == "SavedGame")
+			{
+				this.gc.saveGame.Load2(secondTry, true, o, false);
+			}
+			else if (loadedFileName == "SavedGameHost")
+			{
+				this.gc.saveGame.Load2(secondTry, true, o, true);
+			}
+			break;
+		case "LoadClient":
+			this.gc.saveGame.LoadClient2(secondTry, true, o);
+			break;
+		case "DepleteContinue":
+			this.gc.saveGame.DepleteContinue2(true, o);
+			break;
+		case "LoadCharacterLight":
+			this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(extraNum, secondTry, true, o);
+			break;
+		case "LoadCharacter":
+			this.gc.mainGUI.characterCreationScript.LoadCharacter2(extraString, secondTry, true, o);
+			break;
+		case "OpenLoad":
+			this.gc.mainGUI.characterCreationScript.OpenLoad2(extraNum, o);
+			break;
+		}
+	}
+
+	public void ConsoleDataLoadFailed(string loadedFileName, string purposeName, bool secondTry, int extraNum, string extraString)
+	{
+		switch (purposeName)
+		{
+		case "LoadTechSettings":
+			this.gc.saveLoad.LoadTechSettings2(secondTry, false, null);
+			break;
+		case "LoadSettings":
+			this.gc.saveLoad.LoadSettings2(secondTry, false, null);
+			break;
+		case "LoadUnlockData":
+			this.gc.unlocks.LoadUnlockData2(secondTry, false, null);
+			break;
+		case "IsValid":
+			if (loadedFileName == "SavedGame")
+			{
+				this.gc.saveGame.IsValid2(false, null, false, false);
+			}
+			else if (loadedFileName == "SavedGameHost")
+			{
+				this.gc.saveGame.IsValid2(false, null, true, false);
+			}
+			else if (loadedFileName == "SavedGameClient")
+			{
+				this.gc.saveGame.IsValid2(false, null, true, true);
+			}
+			break;
+		case "Load":
+			if (loadedFileName == "SavedGame")
+			{
+				this.gc.saveGame.Load2(secondTry, false, null, false);
+			}
+			else if (loadedFileName == "SavedGameHost")
+			{
+				this.gc.saveGame.Load2(secondTry, false, null, true);
+			}
+			break;
+		case "LoadClient":
+			this.gc.saveGame.LoadClient2(secondTry, false, null);
+			break;
+		case "DepleteContinue":
+			this.gc.saveGame.DepleteContinue2(false, null);
+			break;
+		case "LoadCharacterLight":
+			this.gc.mainGUI.characterCreationScript.LoadCharacterLight2(0, secondTry, false, null);
+			break;
+		case "LoadCharacter":
+			this.gc.mainGUI.characterCreationScript.LoadCharacter2(string.Empty, secondTry, false, null);
+			break;
+		case "OpenLoad":
+			this.gc.mainGUI.characterCreationScript.OpenLoad2(0, null);
+			break;
+		}
 	}
 }

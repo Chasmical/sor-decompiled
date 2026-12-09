@@ -514,10 +514,6 @@ public class Item : PlayfieldObject
 		}
 		if (!base.CompareTag("Wreckage"))
 		{
-			if (this.tr.parent == null)
-			{
-				this.tr.SetParent(this.gc.itemsNest.transform);
-			}
 			if (!this.gc.serverPlayer)
 			{
 				this.invItem = new InvItem();
@@ -1365,7 +1361,7 @@ public class Item : PlayfieldObject
 
 	public void TouchMe(PlayfieldObject playfieldObject)
 	{
-		if (this.dangerous)
+		if (this.dangerous && !this.gc.cinematic)
 		{
 			string invItemName = this.invItem.invItemName;
 			if (invItemName != null)
@@ -1538,7 +1534,6 @@ public class Item : PlayfieldObject
 		}
 		if (this.fire != null && !this.fire.destroying)
 		{
-			this.fire.tr.SetParent(this.gc.firesNest.transform);
 			this.fire.timeLeft = 0f;
 			this.fire.DestroyMe();
 		}
@@ -1665,6 +1660,17 @@ public class Item : PlayfieldObject
 		this.SetupDestroyStuff(false);
 		this.animator.enabled = true;
 		this.animator.Play("ItemFall", 0, 0f);
+		if (this.itemObject != null && this.gc.serverPlayer && this.itemObject.objectInvDatabase != null)
+		{
+			for (int i = 0; i < this.itemObject.objectInvDatabase.InvItemList.Count; i++)
+			{
+				InvItem invItem = this.itemObject.objectInvDatabase.InvItemList[i];
+				if (invItem.invItemName == "Key" || invItem.invItemName == "KeyCard" || invItem.invItemName == "SafeCombination" || invItem.questItem)
+				{
+					this.gc.spawnerMain.SpillItem(this.tr.position, invItem);
+				}
+			}
+		}
 		if (this.cantPickUp)
 		{
 			this.gc.audioHandler.Play(this, "ItemFallInHoleSmall");
@@ -1900,7 +1906,7 @@ public class Item : PlayfieldObject
 				this.recentlyKnockedBack -= Time.deltaTime;
 			}
 		}
-		if (this.timer > 0f && !this.fellInHole)
+		if (this.timer > 0f && !this.fellInHole && !this.gc.cinematic)
 		{
 			this.timer -= Time.deltaTime;
 			if (this.timer <= 0f)

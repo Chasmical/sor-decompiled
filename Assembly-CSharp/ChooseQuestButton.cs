@@ -25,7 +25,7 @@ public class ChooseQuestButton : MonoBehaviour
 		this.myText = base.transform.GetChild(0).GetComponent<Text>();
 		this.gc = GameController.gameController;
 		this.go = base.gameObject;
-		this.quests = this.gc.GetComponent<Quests>();
+		this.quests = this.gc.scriptObject.GetComponent<Quests>();
 		this.myImage = base.GetComponent<Image>();
 		this.button = base.GetComponent<Button>();
 	}

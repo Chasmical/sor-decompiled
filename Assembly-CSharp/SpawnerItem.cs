@@ -30,10 +30,9 @@ public class SpawnerItem : Spawner
 	public override void spawn(string itemName)
 	{
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.8f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.itemPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.itemsNest.transform);
 		Item component = gameObject.GetComponent<Item>();
 		tk2dSprite component2 = gameObject.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
-		gameObject.transform.parent = this.gc.itemsNest.transform;
 		gameObject.name = string.Concat(new object[] { itemName, " (", component.UID, ")" });
 		InvItem invItem = new InvItem();
 		invItem.invItemName = itemName;

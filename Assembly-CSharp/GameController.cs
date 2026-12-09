@@ -140,6 +140,8 @@ public class GameController : MonoBehaviour
 
 	public ChunkLoad chunkLoadPrefab;
 
+	public ConsoleFunctions consoleFunctionsPrefab;
+
 	public XboxFunctions xboxFunctionsPrefab;
 
 	public PS4Functions ps4FunctionsPrefab;
@@ -155,6 +157,8 @@ public class GameController : MonoBehaviour
 	public Font russianFont;
 
 	public Font polishFont;
+
+	public GameObject scriptObject;
 
 	public RandomSelection rnd;
 
@@ -412,13 +416,7 @@ public class GameController : MonoBehaviour
 
 	public List<string> syringeColorsAvailable = new List<string>();
 
-	public SwitchStartup switchStartup;
-
-	public SwitchControls switchControls;
-
-	public SwitchMenus switchMenus;
-
-	public SwitchSaveLoad switchSaveLoad;
+	public ConsoleFunctions consoleFunctions;
 
 	public string floorName;
 
@@ -495,6 +493,8 @@ public class GameController : MonoBehaviour
 	public Cinematics cinematics;
 
 	public Tutorial tutorial;
+
+	public Ending ending;
 
 	public AlienFX alienFX;
 
@@ -783,36 +783,49 @@ public class GameController : MonoBehaviour
 		Debug.Log("------- LOADED SCENE -------");
 		Debug.Log(this.version);
 		GameController.gameController = this;
+		this.scriptObject = GameObject.Find("ScriptObject");
 		this.permanentStarter = PermanentStarter.permanentStarter;
 		if (GameObject.Find("GameResources") == null)
 		{
 			Debug.Log("Instantiate GameResources");
 			this.gameResources = global::UnityEngine.Object.Instantiate<GameResources>(this.gameResourcesPrefab);
 			this.gameResources.name = "GameResources";
+			this.gameResources.RealAwake();
+			this.gameResources.SetupDics();
 		}
 		else
 		{
 			this.gameResources = GameResources.gameResources;
+			this.gameResources.RealAwake();
+			this.gameResources.SetupDics();
 		}
 		if (GameObject.Find("ChunkLoad") == null)
 		{
 			Debug.Log("Instantiate ChunkLoad");
 			this.chunkLoad = global::UnityEngine.Object.Instantiate<ChunkLoad>(this.chunkLoadPrefab);
 			this.chunkLoad.name = "ChunkLoad";
+			this.chunkLoad.RealAwake();
 		}
 		else
 		{
 			this.chunkLoad = GameObject.Find("ChunkLoad").GetComponent<ChunkLoad>();
+			this.chunkLoad.RealAwake();
 		}
 		if (GameObject.Find("AudioHandler") == null)
 		{
 			Debug.Log("Instantiate AudioHandler");
 			this.audioHandler = global::UnityEngine.Object.Instantiate<AudioHandler>(this.audioHandlerPrefab);
 			this.audioHandler.name = "AudioHandler";
+			this.soundHelpersNest = GameObject.Find("SoundHelpers");
+			this.audioHandler.RealAwake();
+			this.audioHandler.SetupDics();
 		}
 		else
 		{
 			this.audioHandler = GameObject.Find("AudioHandler").GetComponent<AudioHandler>();
+			this.soundHelpersNest = GameObject.Find("SoundHelpers");
+			this.audioHandler.RealAwake();
+			this.audioHandler.SetupDics();
 		}
 		this.gameResources.gc = this;
 		this.readChunks = this.chunkLoad.GetComponent<ReadChunks>();
@@ -824,10 +837,12 @@ public class GameController : MonoBehaviour
 		this.basicItem = this.chunkLoad.GetComponent<BasicItem>();
 		this.basicLight = this.chunkLoad.GetComponent<BasicLight>();
 		this.basicPatrolPoint = this.chunkLoad.GetComponent<BasicPatrolPoint>();
-		this.updater = base.GetComponent<Updater>();
-		this.levelTransition = base.GetComponent<LevelTransition>();
+		this.updater = this.scriptObject.GetComponent<Updater>();
+		this.levelTransition = this.scriptObject.GetComponent<LevelTransition>();
 		this.sessionData = GameObject.Find("SessionData").GetComponent<SessionData>();
 		this.sessionDataBig = GameObject.Find("SessionDataBig").GetComponent<SessionDataBig>();
+		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
+		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
 		if (this.sessionDataBig.challenges.Count != 0)
 		{
 			string text = "Mutators: ";
@@ -853,58 +868,60 @@ public class GameController : MonoBehaviour
 			this.startInHomeBase = false;
 		}
 		this.SetCursorLocked(false);
-		if (this.switchVersion)
-		{
-			this.consoleVersion = true;
-			GameObject gameObject = GameObject.Find("SwitchFunctions");
-			this.switchStartup = gameObject.GetComponent<SwitchStartup>();
-			this.switchControls = gameObject.GetComponent<SwitchControls>();
-			this.switchMenus = gameObject.GetComponent<SwitchMenus>();
-			this.switchSaveLoad = gameObject.GetComponent<SwitchSaveLoad>();
-			if (!this.sessionDataBig.initializedSwitch)
-			{
-				this.switchStartup.InitializeSwitch();
-				this.sessionDataBig.initializedSwitch = true;
-			}
-			this.switchStartup.InitializeScene();
-		}
 		if (this.debugMode && this.consoleVersion)
 		{
 			this.player1Joy = true;
 		}
-		this.rnd = base.GetComponent<RandomSelection>();
-		this.loadLevel = base.GetComponent<LoadLevel>();
-		this.saveLoad = base.GetComponent<SaveLoad>();
-		this.saveGame = base.GetComponent<SaveGame>();
-		this.unlocks = base.GetComponent<Unlocks>();
-		this.nameDB = base.GetComponent<NameDB>();
-		this.spawnerMain = base.GetComponent<SpawnerMain>();
-		this.playerControl = base.GetComponent<PlayerControl>();
+		if (this.consoleVersion)
+		{
+			if (GameObject.Find("ConsoleFunctions") == null)
+			{
+				Debug.Log("Instantiate ConsoleFunctions");
+				this.consoleFunctions = global::UnityEngine.Object.Instantiate<ConsoleFunctions>(this.consoleFunctionsPrefab);
+				this.consoleFunctions.name = "ConsoleFunctions";
+			}
+			else
+			{
+				this.consoleFunctions = GameObject.Find("ConsoleFunctions").GetComponent<ConsoleFunctions>();
+			}
+			this.consoleFunctions.RealAwake();
+			this.versionText.gameObject.SetActive(false);
+			Cursor.visible = false;
+		}
+		this.rnd = this.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.scriptObject.GetComponent<LoadLevel>();
+		this.saveLoad = this.scriptObject.GetComponent<SaveLoad>();
+		this.saveGame = this.scriptObject.GetComponent<SaveGame>();
+		this.unlocks = this.scriptObject.GetComponent<Unlocks>();
+		this.nameDB = this.scriptObject.GetComponent<NameDB>();
+		this.spawnerMain = this.scriptObject.GetComponent<SpawnerMain>();
+		this.playerControl = this.scriptObject.GetComponent<PlayerControl>();
 		this.challenges = this.sessionDataBig.challenges;
 		this.originalChallenges = this.sessionDataBig.originalChallenges;
-		this.randomSelection = base.GetComponent<RandomSelection>();
+		this.randomSelection = this.scriptObject.GetComponent<RandomSelection>();
 		this.chunkLoad.gc = this;
 		this.audioHandler.gc = this;
-		this.tileInfo = base.GetComponent<TileInfo>();
-		this.quests = base.GetComponent<Quests>();
-		this.musicPlayer = base.GetComponent<AudioSource>();
-		this.mouseCursorSet = base.GetComponent<MouseCursorSet>();
+		this.tileInfo = this.scriptObject.GetComponent<TileInfo>();
+		this.quests = this.scriptObject.GetComponent<Quests>();
+		this.musicPlayer = this.scriptObject.GetComponent<AudioSource>();
+		this.mouseCursorSet = this.scriptObject.GetComponent<MouseCursorSet>();
 		this.mainGUI = GameObject.Find("MainGUI").GetComponent<MainGUI>();
 		this.fpsCounter = this.mainGUI.transform.Find("FPSCounter").GetComponent<FPSCounter>();
 		this.timer = this.mainGUI.transform.Find("Timer").GetComponent<Timer>();
-		this.stats = base.GetComponent<Stats>();
-		this.cinematics = base.GetComponent<Cinematics>();
-		this.tutorial = base.GetComponent<Tutorial>();
-		this.alienFX = base.GetComponent<AlienFX>();
+		this.stats = this.scriptObject.GetComponent<Stats>();
+		this.cinematics = this.scriptObject.GetComponent<Cinematics>();
+		this.tutorial = this.scriptObject.GetComponent<Tutorial>();
+		this.ending = this.scriptObject.GetComponent<Ending>();
+		this.alienFX = this.scriptObject.GetComponent<AlienFX>();
 		this.dialogueBox = GameObject.Find("DialogueBox").GetComponent<DialogueBox>();
-		this.analyticsFunctions = base.GetComponent<AnalyticsFunctions>();
+		this.analyticsFunctions = this.scriptObject.GetComponent<AnalyticsFunctions>();
 		this.movie = GameObject.Find("Movie").GetComponent<Movie>();
 		if (this.consoleVersion || !this.demoMode)
 		{
 			GameObject.Find("MovieCamera").gameObject.SetActive(false);
 		}
-		this.levelFeelingsScript = base.GetComponent<LevelFeelings>();
-		this.twitchFunctions = base.GetComponent<TwitchFunctions>();
+		this.levelFeelingsScript = this.scriptObject.GetComponent<LevelFeelings>();
+		this.twitchFunctions = this.scriptObject.GetComponent<TwitchFunctions>();
 		this.cameraContainer = GameObject.Find("CameraContainer");
 		this.cameraScript = this.cameraContainer.transform.GetChild(0).GetComponent<CameraScript>();
 		this.cameraContainerS1 = GameObject.Find("CameraContainerS1");
@@ -960,18 +977,16 @@ public class GameController : MonoBehaviour
 		this.minimap = GameObject.Find("Minimap").GetComponent<Minimap>();
 		this.minimapBig = GameObject.Find("MinimapBig").GetComponent<Minimap>();
 		this.clock = GameObject.Find("Clock").GetComponent<Clock>();
-		this.versionText = GameObject.Find("VersionText").GetComponent<Text>();
-		this.versionText2 = GameObject.Find("VersionText2").GetComponent<Text>();
 		this.dailyRunText = GameObject.Find("DailyRunText").GetComponent<Text>();
-		GameObject gameObject2 = GameObject.Find("Google2uDatabase").gameObject;
-		this.AgentNames = gameObject2.GetComponent<AgentNameDB>();
-		this.ItemNames = gameObject2.GetComponent<ItemNameDB>();
-		this.ObjectNames = gameObject2.GetComponent<ObjectNameDB>();
-		this.StatusEffectNames = gameObject2.GetComponent<StatusEffectNameDB>();
-		this.InterfaceNames = gameObject2.GetComponent<InterfaceNameDB>();
-		this.DialogueNames = gameObject2.GetComponent<DialogueNameDB>();
-		this.DescriptionNames = gameObject2.GetComponent<DescriptionNameDB>();
-		this.UnlockNames = gameObject2.GetComponent<UnlockNameDB>();
+		GameObject gameObject = GameObject.Find("Google2uDatabase").gameObject;
+		this.AgentNames = gameObject.GetComponent<AgentNameDB>();
+		this.ItemNames = gameObject.GetComponent<ItemNameDB>();
+		this.ObjectNames = gameObject.GetComponent<ObjectNameDB>();
+		this.StatusEffectNames = gameObject.GetComponent<StatusEffectNameDB>();
+		this.InterfaceNames = gameObject.GetComponent<InterfaceNameDB>();
+		this.DialogueNames = gameObject.GetComponent<DialogueNameDB>();
+		this.DescriptionNames = gameObject.GetComponent<DescriptionNameDB>();
+		this.UnlockNames = gameObject.GetComponent<UnlockNameDB>();
 		this.chatLog = this.mainGUI.transform.Find("Chatlog").GetComponent<Chatlog>();
 		this.agentsNest = GameObject.Find("Agents");
 		this.itemsNest = GameObject.Find("Items");
@@ -987,7 +1002,6 @@ public class GameController : MonoBehaviour
 		this.lightsNest = GameObject.Find("Lights");
 		this.particleEffectsNest = GameObject.Find("ParticleEffects");
 		this.spawnersNest = GameObject.Find("Spawners");
-		this.soundHelpersNest = GameObject.Find("SoundHelpers");
 		this.wallsNest = GameObject.Find("Walls");
 		this.holesNest = GameObject.Find("Holes");
 		this.dangersNest = GameObject.Find("Dangers");
@@ -1165,14 +1179,39 @@ public class GameController : MonoBehaviour
 		}
 		this.saveLoad.loadedSettings = false;
 		this.saveLoad.loadedTechSettings = false;
+		this.sessionDataBig.RealAwake();
+		this.sessionData.RealAwake();
+		if (this.doLoadUnlockData && !this.debugMode)
+		{
+			this.unlocks.LoadUnlockData(false);
+			if (this.SpecialDate("HalloweenWeek"))
+			{
+				this.unlocks.DoUnlock("Zombie", "Agent");
+			}
+			if (this.freeVersion || this.demoMode || this.unlockAtStart)
+			{
+				this.unlocks.UnlockEverything();
+			}
+		}
+		else if (this.debugMode && this.doLoadUnlockDataDebug)
+		{
+			this.unlocks.LoadInitialUnlocks();
+			this.unlocks.UnlockEverything();
+		}
+		if (!this.sessionDataBig.loaded && !this.debugMode && this.consoleVersion)
+		{
+			while (!this.unlocks.loadedUnlockData && this.doLoadUnlockData)
+			{
+				yield return null;
+			}
+		}
+		this.unlocks.loadedUnlockData = false;
 		this.Awake3();
 		yield break;
 	}
 
 	private void Awake3()
 	{
-		this.sessionDataBig.RealAwake();
-		this.sessionData.RealAwake();
 		if (this.chineseVersion)
 		{
 			this.sessionDataBig.gameLanguage = "schinese";
@@ -1181,10 +1220,10 @@ public class GameController : MonoBehaviour
 		{
 			if (this.consoleVersion)
 			{
-				this.sessionDataBig.gameLanguage = "english";
-				if (this.switchVersion)
+				this.sessionDataBig.gameLanguage = this.consoleFunctions.GetLanguage();
+				if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
 				{
-					this.switchStartup.SetInitialLanguage();
+					this.sessionDataBig.gameLanguage = "english";
 				}
 			}
 			else
@@ -1262,6 +1301,10 @@ public class GameController : MonoBehaviour
 			QualitySettings.vSyncCount = 0;
 			this.freezeFramesDisabled = true;
 		}
+		else if (this.consoleVersion)
+		{
+			QualitySettings.vSyncCount = 1;
+		}
 		if (this.multiplayerMode && this.debugMode)
 		{
 			Debug.Log("Instantiate NetworkManager (GameController)");
@@ -1337,26 +1380,6 @@ public class GameController : MonoBehaviour
 			}
 			for (int j = 0; j < commandLineArgs.Length; j++)
 			{
-				if (commandLineArgs[j].Contains("+fullscreen"))
-				{
-					Debug.Log("+fullscreen");
-					flag = true;
-					this.sessionDataBig.resNum = Screen.resolutions.Length - 1;
-					this.sessionDataBig.fullScreen = true;
-					this.menuGUI.SetResolution(Screen.resolutions[Screen.resolutions.Length - 1].width, Screen.resolutions[Screen.resolutions.Length - 1].height, true);
-					this.saveLoad.SaveTechSettings();
-					break;
-				}
-				if (commandLineArgs[j].Contains("+windowed"))
-				{
-					Debug.Log("+windowed");
-					flag = true;
-					this.sessionDataBig.resNum = 0;
-					this.sessionDataBig.fullScreen = false;
-					this.menuGUI.SetResolution(Screen.resolutions[0].width, Screen.resolutions[0].height, false);
-					this.saveLoad.SaveTechSettings();
-					break;
-				}
 				if (commandLineArgs[j].Contains("screen-fullscreen"))
 				{
 					try
@@ -1400,6 +1423,11 @@ public class GameController : MonoBehaviour
 					}
 				}
 			}
+		}
+		else if (this.consoleVersion && !this.sessionDataBig.didInitialInvite)
+		{
+			this.sessionDataBig.didInitialInvite = true;
+			this.consoleFunctions.CheckIfInvitedToMatch();
 		}
 		if (this.sessionDataBig.usingSteam)
 		{
@@ -1537,14 +1565,6 @@ public class GameController : MonoBehaviour
 			{
 				this.menuGUI.SetResolution(640, 480, false);
 			}
-			if (this.doLoadUnlockData && !this.debugMode && this.consoleVersion)
-			{
-				while (!this.unlocks.loadedUnlockData)
-				{
-					yield return null;
-				}
-				this.unlocks.loadedUnlockData = false;
-			}
 			yield return new WaitForSeconds(0.1f);
 			Debug.Log("WaitForRealStart 2");
 			this.permanentStarter = PermanentStarter.permanentStarter;
@@ -1637,7 +1657,7 @@ public class GameController : MonoBehaviour
 		}
 		if (this.coopMode || this.fourPlayerMode)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent2 = this.AddMultPlayerDetails(gameObject, 2);
 			this.playerAgent2 = agent2;
 			this.playerAgent2.localPlayer = true;
@@ -1653,12 +1673,12 @@ public class GameController : MonoBehaviour
 		}
 		if (this.fourPlayerMode)
 		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent3 = this.AddMultPlayerDetails(gameObject2, 3);
 			this.playerAgent3 = agent3;
 			this.playerAgent3.localPlayer = true;
 			this.playerAgent3.controllerTypeSpecific = "Xbox";
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
+			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, this.playerAgent.transform.position, Quaternion.Euler(0f, 0f, 270f));
 			Agent agent4 = this.AddMultPlayerDetails(gameObject3, 4);
 			this.playerAgent4 = agent4;
 			this.playerAgent4.localPlayer = true;
@@ -2777,45 +2797,28 @@ public class GameController : MonoBehaviour
 		this.sessionDataBig = SessionDataBig.sessionDataBig;
 		this.SetVersionText();
 		this.SetDailyRunText();
-		if (this.doLoadUnlockData && !this.debugMode)
-		{
-			this.unlocks.LoadUnlockData(false);
-			if (this.SpecialDate("HalloweenWeek"))
-			{
-				this.unlocks.DoUnlock("Zombie", "Agent");
-			}
-			if (this.freeVersion || this.demoMode || this.unlockAtStart)
-			{
-				this.unlocks.UnlockEverything();
-			}
-		}
-		else if (this.debugMode && this.doLoadUnlockDataDebug)
-		{
-			this.unlocks.LoadInitialUnlocks();
-			this.unlocks.UnlockEverything();
-		}
 		this.mainGUI.characterSelectScript = GameObject.Find("CharacterSelectMenu").GetComponent<CharacterSelect>();
 		this.mainGUI.characterSelectScript.LoadCharacters();
 	}
 
 	public void SpawnDummyAndBackupAgents()
 	{
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(500f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		Agent component = gameObject.GetComponent<Agent>();
 		component.name = "DummyAgent";
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent0 = gameObject2.GetComponent<Agent>();
 		this.backupAgent0.name = "BackupAgent0";
-		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(503f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent1 = gameObject3.GetComponent<Agent>();
 		this.backupAgent1.name = "BackupAgent1";
-		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(506f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent2 = gameObject4.GetComponent<Agent>();
 		this.backupAgent2.name = "BackupAgent2";
-		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject5 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(509f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent3 = gameObject5.GetComponent<Agent>();
 		this.backupAgent3.name = "BackupAgent3";
-		GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(base.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
+		GameObject gameObject6 = global::UnityEngine.Object.Instantiate<GameObject>(this.scriptObject.GetComponent<SpawnerMain>().agentPrefab, new Vector3(512f, 500f, 0f), Quaternion.Euler(0f, 0f, 90f));
 		this.backupAgent4 = gameObject6.GetComponent<Agent>();
 		this.backupAgent4.name = "BackupAgent4";
 		this.dummyAgent = component;

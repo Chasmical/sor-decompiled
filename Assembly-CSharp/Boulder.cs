@@ -17,6 +17,7 @@ public class Boulder : ObjectReal
 		this.blocksView = true;
 		base.NetworkcantMakeFollowersAttack = true;
 		this.alwaysVisibleRogueVision = true;
+		this.noMetallicSound = true;
 	}
 
 	public override void RevertAllVars()

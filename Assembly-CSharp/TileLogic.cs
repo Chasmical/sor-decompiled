@@ -10,7 +10,7 @@ public class TileLogic : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		this.ti = this.gc.GetComponent<TileInfo>();
+		this.ti = this.gc.scriptObject.GetComponent<TileInfo>();
 	}
 
 	private void Start()

@@ -1111,10 +1111,11 @@ public class CameraScript : MonoBehaviour
 		if (this.gc.playerControl.mouseButtonDown(0))
 		{
 		}
-		if (this.gc.cinematic)
+		if (this.gc.cinematic && !this.gc.splitScreen)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.transform.position = new Vector3(this.gc.cinematics.cameraFocus.position.x, this.gc.cinematics.cameraFocus.position.y, this.cameraHelperMovement.transform.position.z);
+			this.zoomLevel = 0.9f;
 		}
 		else if (this.gc.multiplayerMode && !this.playerAgent.localPlayer)
 		{
@@ -1124,12 +1125,12 @@ public class CameraScript : MonoBehaviour
 			}
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 		}
-		else if (this.gc.mainGUI.questSheetScript.canvas.enabled && this.gc.mainGUI.questSheetScript.otherAgent != null && this.gc.mainGUI.questSheetScript.openedByPlayer == this.playerAgent)
+		else if (this.gc.mainGUI.questSheetScript.canvasEnabled && this.gc.mainGUI.questSheetScript.otherAgent != null && this.gc.mainGUI.questSheetScript.openedByPlayer == this.playerAgent)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.gc.mainGUI.questSheetScript.otherAgent.gameObject);
 		}
-		else if (this.playerAgent.interactionHelper.interactionObject != null && this.playerAgent.interactionHelper.interactingFar && !this.playerAgent.interactionHelper.interactingCounter && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
+		else if (this.playerAgent.interactionHelper.interactionObject != null && this.playerAgent.interactionHelper.interactingFar && !this.playerAgent.interactionHelper.interactingCounter && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvasEnabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.interactionHelper.interactionObject);
@@ -1167,7 +1168,7 @@ public class CameraScript : MonoBehaviour
 			{
 			}
 		}
-		else if (this.playerAgent.interactionHelper.interactionObject != null && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
+		else if (this.playerAgent.interactionHelper.interactionObject != null && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvasEnabled && (this.gc.serverPlayer || this.playerAgent.interactionHelper.clientInteracting))
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.interactionHelper.interactionObject);
@@ -1204,7 +1205,7 @@ public class CameraScript : MonoBehaviour
 				this.cameraHelperMovement.transform.position = new Vector3(this.cameraHelperMovement.transform.position.x + num3, this.cameraHelperMovement.transform.position.y + num4, this.cameraHelperMovement.transform.position.z);
 			}
 		}
-		else if ((this.playerAgent.worldSpaceGUI.openedChest || this.playerAgent.worldSpaceGUI.openedNPCChest) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled)
+		else if ((this.playerAgent.worldSpaceGUI.openedChest || this.playerAgent.worldSpaceGUI.openedNPCChest) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvasEnabled)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.mainGUI.invInterface.chestDatabase.gameObject);
@@ -1214,7 +1215,7 @@ public class CameraScript : MonoBehaviour
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
 		}
-		else if ((this.playerAgent.mainGUI.openedCharacterSheet || this.playerAgent.mainGUI.openedInventory || this.playerAgent.mainGUI.openedBigImage || this.gc.mainGUI.openedCharacterSelect || this.playerAgent.mainGUI.openedCharacterCreation || this.playerAgent.mainGUI.openedScrollingMenu || this.playerAgent.mainGUI.openedScrollingMenuPersonal || this.playerAgent.dead) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvas.enabled)
+		else if ((this.playerAgent.mainGUI.openedCharacterSheet || this.playerAgent.mainGUI.openedInventory || this.playerAgent.mainGUI.openedBigImage || this.gc.mainGUI.openedCharacterSelect || this.playerAgent.mainGUI.openedCharacterCreation || this.playerAgent.mainGUI.openedScrollingMenu || this.playerAgent.mainGUI.openedScrollingMenuPersonal || this.playerAgent.dead) && (((!this.gc.coopMode || !(this.gc.ghostPlayer == null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() != null))) || this.gc.splitScreen || !(this.gc.finishedLevelPlayer == null)) && !this.gc.mainGUI.questSheetScript.canvasEnabled)
 		{
 			this.RevertTarget(this.playerAgent);
 			this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
@@ -1343,7 +1344,7 @@ public class CameraScript : MonoBehaviour
 						num14 = Mathf.Abs(num16 - num18);
 						num15 = Mathf.Abs(num17 - num19);
 					}
-					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && (((num14 > num10 || num15 > num12) && !this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreenMode == "Split" && !this.gc.splitScreen)) && !this.gc.loadLevel.restartingGame)
+					if (!this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && (((num14 > num10 || num15 > num12) && !this.gc.splitScreen && this.gc.splitScreenMode == "FullAndSplit") || (this.gc.splitScreenMode == "Split" && !this.gc.splitScreen)) && !this.gc.loadLevel.restartingGame && !this.gc.cinematic)
 					{
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.gameObject.SetActive(false);
@@ -1383,7 +1384,7 @@ public class CameraScript : MonoBehaviour
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
 					}
-					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen && !this.gc.loadLevel.restartingGame)
+					else if (this.gc.fourPlayerMode && this.gc.levelType != "HomeBase" && this.gc.splitScreenModeFourPlayer == "Split" && !this.gc.splitScreen && !this.gc.loadLevel.restartingGame && !this.gc.cinematic)
 					{
 						this.cameraScriptS1.GetComponent<LightingSystem>().enabled = false;
 						this.cameraScript.gameObject.SetActive(false);
@@ -1460,7 +1461,7 @@ public class CameraScript : MonoBehaviour
 					}
 					else if (this.gc.coopMode)
 					{
-						if ((num14 > num10 || num15 > num12) && (this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase"))
+						if ((num14 > num10 || num15 > num12) && (this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase") && !this.gc.cinematic)
 						{
 							this.gc.playerAgent2.TeleportToOtherPlayer();
 							if (this.gc.loadComplete && !this.gc.playerAgent.teleporting)
@@ -1473,7 +1474,7 @@ public class CameraScript : MonoBehaviour
 							}
 						}
 					}
-					else if (this.gc.fourPlayerMode && (this.gc.splitScreenModeFourPlayer == "Full" || this.gc.levelType == "HomeBase"))
+					else if (this.gc.fourPlayerMode && (this.gc.splitScreenModeFourPlayer == "Full" || this.gc.levelType == "HomeBase") && !this.gc.cinematic)
 					{
 						for (int l = 0; l < this.gc.playerAgentList.Count; l++)
 						{
@@ -1519,7 +1520,7 @@ public class CameraScript : MonoBehaviour
 							}
 						}
 					}
-					if (!this.gc.fourPlayerMode && num14 < num11 && num15 < num13 && this.gc.splitScreen && (this.gc.splitScreenMode == "FullAndSplit" || this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase") && !this.gc.loadLevel.restartingGame)
+					if (!this.gc.fourPlayerMode && ((num14 < num11 && num15 < num13) || this.gc.cinematic) && this.gc.splitScreen && (this.gc.splitScreenMode == "FullAndSplit" || this.gc.splitScreenMode == "Full" || this.gc.levelType == "HomeBase" || this.gc.cinematic) && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);
@@ -1535,31 +1536,41 @@ public class CameraScript : MonoBehaviour
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						if (this.gc.loadComplete)
 						{
-							if (!this.gc.multiplayerMode)
+							if (!this.gc.multiplayerMode && !this.gc.cinematic)
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
 							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
-							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
-							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
+							if (this.gc.cinematic)
+							{
+								this.gc.cameraScript.containerTr.position = this.gc.cameraScript.playerAgent.tr.position;
+							}
+							else
+							{
+								this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
+								this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
+							}
 							this.gc.minimap.SetMinimapPosition();
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
 						this.gc.playerAgent.playerIndicator.tr.position = new Vector3(this.cameraScript.containerTr.position.x - this.cameraScript.originalCamera.orthographicSize, this.cameraScript.containerTr.position.y - this.cameraScript.originalCamera.orthographicSize, this.gc.playerAgent.playerIndicator.tr.position.z);
 						this.gc.playerAgent2.playerIndicator.tr.position = this.gc.playerAgent.playerIndicator.tr.position;
 					}
-					else if (this.gc.fourPlayerMode && this.gc.splitScreen && (this.gc.splitScreenModeFourPlayer == "Full" || this.gc.levelType == "HomeBase") && !this.gc.loadLevel.restartingGame)
+					else if (this.gc.fourPlayerMode && this.gc.splitScreen && (this.gc.splitScreenModeFourPlayer == "Full" || this.gc.levelType == "HomeBase" || this.gc.cinematic) && !this.gc.loadLevel.restartingGame)
 					{
 						this.cameraScript.gameObject.SetActive(true);
 						this.cameraScriptS1.gameObject.SetActive(false);
 						this.cameraScriptS2.gameObject.SetActive(false);
 						this.cameraScriptS3.gameObject.SetActive(false);
 						this.cameraScriptS4.gameObject.SetActive(false);
-						this.gc.playerAgent2.TeleportToOtherPlayer(this.gc.playerAgent);
-						this.gc.playerAgent3.TeleportToOtherPlayer(this.gc.playerAgent);
-						if (!this.gc.sessionDataBig.threePlayer)
+						if (!this.gc.cinematic)
 						{
-							this.gc.playerAgent4.TeleportToOtherPlayer(this.gc.playerAgent);
+							this.gc.playerAgent2.TeleportToOtherPlayer(this.gc.playerAgent);
+							this.gc.playerAgent3.TeleportToOtherPlayer(this.gc.playerAgent);
+							if (!this.gc.sessionDataBig.threePlayer)
+							{
+								this.gc.playerAgent4.TeleportToOtherPlayer(this.gc.playerAgent);
+							}
 						}
 						if (this.gc.sessionDataBig.threePlayer)
 						{
@@ -1586,17 +1597,24 @@ public class CameraScript : MonoBehaviour
 						this.cameraScript.GetComponent<LightingSystem>().enabled = true;
 						if (this.gc.loadComplete)
 						{
-							if (!this.gc.multiplayerMode)
+							if (!this.gc.multiplayerMode && !this.gc.cinematic)
 							{
 								this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.3f, 0.55f));
 							}
 							this.gc.mainGUI.fader.GetComponent<Fader>().FadeSplit();
-							this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
-							this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
-							this.gc.playerAgent3.StartCoroutine(this.gc.playerAgent3.DisplayPlayerIndicator(2f));
-							if (!this.gc.sessionDataBig.threePlayer)
+							if (this.gc.cinematic)
 							{
-								this.gc.playerAgent4.StartCoroutine(this.gc.playerAgent4.DisplayPlayerIndicator(2f));
+								this.gc.cameraScript.containerTr.position = this.gc.cameraScript.playerAgent.tr.position;
+							}
+							else
+							{
+								this.gc.playerAgent.StartCoroutine(this.gc.playerAgent.DisplayPlayerIndicator(2f));
+								this.gc.playerAgent2.StartCoroutine(this.gc.playerAgent2.DisplayPlayerIndicator(2f));
+								this.gc.playerAgent3.StartCoroutine(this.gc.playerAgent3.DisplayPlayerIndicator(2f));
+								if (!this.gc.sessionDataBig.threePlayer)
+								{
+									this.gc.playerAgent4.StartCoroutine(this.gc.playerAgent4.DisplayPlayerIndicator(2f));
+								}
 							}
 							this.gc.audioHandler.Play(this.gc.playerAgent, "SplitScreenSwitch");
 						}
@@ -1613,7 +1631,7 @@ public class CameraScript : MonoBehaviour
 						float num22 = 0f;
 						if (this.gc.coopMode || this.gc.fourPlayerMode)
 						{
-							if (num14 > 2f || num15 > 1f)
+							if ((num14 > 2f || num15 > 1f) && !this.gc.cinematic)
 							{
 								num22 = Mathf.Clamp(0.9f - (num14 - 2f + (num15 - 0.9f) * 2f) / 40f, 0.72f, 0.9f);
 							}
@@ -1823,7 +1841,7 @@ public class CameraScript : MonoBehaviour
 						}
 					}
 				}
-				else if (!this.gc.fourPlayerMode || !(this.gc.levelType != "HomeBase") || !(this.gc.splitScreenModeFourPlayer == "Split"))
+				else if (!this.gc.fourPlayerMode || !(this.gc.levelType != "HomeBase") || !(this.gc.splitScreenModeFourPlayer == "Split") || this.gc.cinematic)
 				{
 					if (this.gc.splitScreen)
 					{

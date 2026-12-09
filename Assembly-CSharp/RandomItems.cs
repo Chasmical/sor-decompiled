@@ -5,7 +5,7 @@ public class RandomItems
 {
 	public void fillItems()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("MoneyTier", "Items", "Item");
 		component.CreateRandomElement(randomList, "MoneyTier1", component.tier1Standard);
 		component.CreateRandomElement(randomList, "MoneyTier2", component.tier2Standard);

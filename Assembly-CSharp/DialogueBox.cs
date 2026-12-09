@@ -67,6 +67,10 @@ public class DialogueBox : MonoBehaviour
 			this.textNormal.resizeTextForBestFit = false;
 			this.textFull.resizeTextForBestFit = false;
 		}
+		if (this.gc.multiplayerMode)
+		{
+			base.transform.localPosition = new Vector3(-306f, base.transform.localPosition.y, base.transform.localPosition.z);
+		}
 		base.StartCoroutine(this.WaitForPlayerAgent());
 	}
 
@@ -213,7 +217,7 @@ public class DialogueBox : MonoBehaviour
 			this.slotAgent.transform.Find("Legs").transform.Find("Leg2").GetComponent<Image>().color = myAgent.agentHitboxScript.legsColor;
 		}
 		bool flag = false;
-		foreach (RandomElement randomElement in myAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+		foreach (RandomElement randomElement in myAgent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 		{
 			if (randomElement.rName == myAgent.agentHitboxScript.hairType)
 			{
@@ -379,7 +383,7 @@ public class DialogueBox : MonoBehaviour
 		{
 			if (this.gc.cinematics.cinematicPlayer == this.gc.playerAgent)
 			{
-				if (this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InteractK") || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InteractJ") || Input.GetMouseButtonDown(0) || (Input.GetMouseButtonDown(1) && !this.gc.playerControl.cantRightClick))
+				if ((this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InteractK") && !this.gc.chatLog.chatting) || this.gc.playerControl.rewiredPlayer[0].GetButtonDown("InteractJ") || Input.GetMouseButtonDown(0) || (Input.GetMouseButtonDown(1) && !this.gc.playerControl.cantRightClick))
 				{
 					if (this.writingText)
 					{

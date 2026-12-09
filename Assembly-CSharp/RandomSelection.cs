@@ -28,7 +28,7 @@ public class RandomSelection : MonoBehaviour
 
 	private void Awake()
 	{
-		this.gc = base.GetComponent<GameController>();
+		this.gc = GameObject.Find("GameController").GetComponent<GameController>();
 		this.tier1Standard = 10;
 		this.tier2Standard = 7;
 		this.tier3Standard = 3;

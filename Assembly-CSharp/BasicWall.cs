@@ -27,9 +27,9 @@ public class BasicWall : MonoBehaviour
 	public void GetInfo()
 	{
 		this.gc = GameController.gameController;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 		this.tilemapFloors = this.tileInfo.tilemapFloors;
 		this.tilemapFloors2 = this.tileInfo.tilemapFloors2;
@@ -136,9 +136,9 @@ public class BasicWall : MonoBehaviour
 					{
 						goto IL_08C9;
 					}
-					if (BasicWall.<>f__switch$map7A == null)
+					if (BasicWall.<>f__switch$map7C == null)
 					{
-						BasicWall.<>f__switch$map7A = new Dictionary<string, int>(10)
+						BasicWall.<>f__switch$map7C = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -156,7 +156,7 @@ public class BasicWall : MonoBehaviour
 						};
 					}
 					int num17;
-					if (!BasicWall.<>f__switch$map7A.TryGetValue(wallName, out num17))
+					if (!BasicWall.<>f__switch$map7C.TryGetValue(wallName, out num17))
 					{
 						goto IL_08C9;
 					}
@@ -441,7 +441,7 @@ public class BasicWall : MonoBehaviour
 	{
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.floorPenaltyPrefab, myPos, Quaternion.Euler(base.transform.eulerAngles.x, base.transform.eulerAngles.y, base.transform.eulerAngles.z));
 		gameObject.transform.localScale = myScale;
-		gameObject.transform.parent = this.gc.floorPenaltiesNest.transform;
+		gameObject.transform.SetParent(this.gc.floorPenaltiesNest.transform);
 		this.gc.floorPenaltiesCount++;
 		this.gc.floorPenaltiesList.Add(gameObject);
 		Vector3 vector = new Vector3(myPos.x, myPos.y, -0.7f);
@@ -460,7 +460,7 @@ public class BasicWall : MonoBehaviour
 		BoxCollider2D component3 = gameObject2.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
 		component3.size = new Vector2(gameObject2.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject2.GetComponent<BoxCollider2D>().size.y + 0.64f);
 		this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
-		component.transform.parent = this.gc.holesNest.transform;
+		component.transform.SetParent(this.gc.holesNest.transform);
 		return component;
 	}
 }

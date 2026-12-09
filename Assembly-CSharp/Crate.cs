@@ -11,7 +11,7 @@ public class Crate : ObjectReal
 		base.NetworkdamageThreshold = 15;
 		this.destroyableForQuest = true;
 		base.Networkinteractable = false;
-		this.pickUppable = true;
+		this.pickUppable = false;
 		this.customShadow = true;
 	}
 

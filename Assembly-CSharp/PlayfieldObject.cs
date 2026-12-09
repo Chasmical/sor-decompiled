@@ -1657,8 +1657,7 @@ public class PlayfieldObject : NetworkBehaviour
 		}
 		if (flag)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.specialInvDatabasePrefab);
-			gameObject.transform.parent = this.tr;
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.specialInvDatabasePrefab, this.tr);
 			gameObject.transform.position = this.tr.position;
 			this.specialInvDatabase = gameObject.GetComponent<InvDatabase>();
 		}
@@ -2135,13 +2134,16 @@ public class PlayfieldObject : NetworkBehaviour
 						if (this.gc.multiplayerMode && this.gc.serverPlayer)
 						{
 							ObjectReal objectReal = this.playfieldObjectReal;
-							if (objectReal.objectBeingThrown)
+							if (this.objectMultPlayfield != null)
 							{
-								this.objectMultPlayfield.CallRpcDestroyAtPosition(this.tr.position);
-							}
-							else
-							{
-								this.objectMultPlayfield.CallRpcDestroy();
+								if (objectReal.objectBeingThrown)
+								{
+									this.objectMultPlayfield.CallRpcDestroyAtPosition(this.tr.position);
+								}
+								else
+								{
+									this.objectMultPlayfield.CallRpcDestroy();
+								}
 							}
 							if (objectReal.nonQuestObjectMarker != null && !objectReal.nonQuestObjectMarker.controlledByServer)
 							{
@@ -2551,6 +2553,11 @@ public class PlayfieldObject : NetworkBehaviour
 				{
 					agent.inventory.DropItem(invItem);
 				}
+			}
+			if (agent.hoistingObject != null)
+			{
+				agent.hoistingObject.tr.position = this.tr.position;
+				agent.hoistingObject.DestroyMe(null);
 			}
 		}
 		if (agent.hasProtector)
@@ -3309,21 +3316,24 @@ public class PlayfieldObject : NetworkBehaviour
 	public void TimeCountdown()
 	{
 		string text = this.timeCountdownClock + string.Empty;
-		if (this.timeCountdownClock == -1)
+		if (!this.gc.cinematic)
 		{
-			base.CancelInvoke();
-		}
-		else
-		{
-			if (this.timeCountdownClock != 0)
-			{
-				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
-			}
-			this.timeCountdownClock--;
 			if (this.timeCountdownClock == -1)
 			{
 				base.CancelInvoke();
-				this.countdownReachedZero();
+			}
+			else
+			{
+				if (this.timeCountdownClock != 0)
+				{
+					this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
+				}
+				this.timeCountdownClock--;
+				if (this.timeCountdownClock == -1)
+				{
+					base.CancelInvoke();
+					this.countdownReachedZero();
+				}
 			}
 		}
 	}

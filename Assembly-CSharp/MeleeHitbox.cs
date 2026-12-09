@@ -173,7 +173,14 @@ public class MeleeHitbox : MonoBehaviour
 			}
 			if (objectReal.damagedAmount < objectReal.damageThreshold && !objectReal.damageAccumulates)
 			{
-				this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+				if (objectReal.noMetallicSound)
+				{
+					this.gc.audioHandler.Play(objectReal, "BulletHitWall");
+				}
+				else
+				{
+					this.gc.audioHandler.Play(objectReal, "BulletHitIndestructibleObject");
+				}
 			}
 			else if (!objectReal.noDamageSound)
 			{
@@ -762,7 +769,7 @@ public class MeleeHitbox : MonoBehaviour
 						return;
 					}
 				}
-				if (this.myMelee.agent != agent2 && !agent2.ghost && this.HasLOSMelee(agent2))
+				if (this.myMelee.agent != agent2 && !agent2.ghost && !this.gc.cinematic && this.HasLOSMelee(agent2))
 				{
 					this.objectList.Add(agent2.melee.meleeHitbox.gameObject);
 					if (this.myMelee.invItem.meleeNoHit && !agent2.dead)

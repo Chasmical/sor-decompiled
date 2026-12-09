@@ -5,7 +5,7 @@ public class RandomSkinHair
 {
 	public void fillSkinHair()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("SkinColor", "SkinColors", string.Empty);
 		component.CreateRandomElement(randomList, "WhiteSkin", 28);
 		component.CreateRandomElement(randomList, "PinkSkin", 12);

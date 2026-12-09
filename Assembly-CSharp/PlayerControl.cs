@@ -4080,7 +4080,7 @@ public class PlayerControl : MonoBehaviour
 		{
 			this.StopVibration();
 		}
-		if (this.gc != null && this.gc.playerAgent != null)
+		if (this.gc != null && this.gc.playerAgent != null && !this.gc.playerAgent.mainGUI.openedCharacterSelect && !this.gc.playerAgent.mainGUI.openedCharacterCreation)
 		{
 			this.gc.playerAgent.mainGUI.overInterface = false;
 		}

@@ -122,7 +122,10 @@ public class Chatlog : NetworkBehaviour
 			if (this.inputFieldWasFocused)
 			{
 				this.inputFieldWasFocused = false;
-				this.gc.playerControl.cantPressGameplayButtonsP[0] = 0;
+				if (!this.gc.cinematic)
+				{
+					this.gc.playerControl.cantPressGameplayButtonsP[0] = 0;
+				}
 			}
 			if (this.scrollBar.value > 0f && this.scrollBarGo.activeSelf)
 			{

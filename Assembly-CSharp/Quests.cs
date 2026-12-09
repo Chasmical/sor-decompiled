@@ -85,9 +85,9 @@ public class Quests : MonoBehaviour
 		this.realStarted = true;
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
 		this.questSheet = this.gc.mainGUI.questSheetScript;
 	}
 
@@ -2236,7 +2236,7 @@ public class Quests : MonoBehaviour
 	public void CreateQuestMarker(PlayfieldObject myObject, Quest newQuest, string markerType, string homeBaseMarkerType)
 	{
 		Vector3 vector = new Vector3(0f, 0f, 0f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerPrefab, vector, Quaternion.Euler(0f, 0f, 0f), myObject.transform);
 		if (newQuest != null)
 		{
 			gameObject.name = markerType + " (" + newQuest.questType + ")";
@@ -2249,12 +2249,11 @@ public class Quests : MonoBehaviour
 		{
 			gameObject.name = markerType + " (" + myObject.objectName + ")";
 		}
-		gameObject.transform.SetParent(myObject.transform);
 		QuestMarker component = gameObject.GetComponent<QuestMarker>();
 		component.quest = newQuest;
 		Vector3 vector2 = new Vector3(0f, 0f, 0f);
-		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
-		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimap.transform);
+		GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerSmallPrefab, vector2, Quaternion.Euler(0f, 0f, 0f), this.gc.minimapBig.transform);
 		if (newQuest != null)
 		{
 			gameObject2.name = markerType + " (" + newQuest.questType + ")";
@@ -2270,8 +2269,6 @@ public class Quests : MonoBehaviour
 			gameObject2.name = markerType + " (" + myObject.objectName + ")";
 			gameObject3.name = markerType + " (" + myObject.objectName + ")";
 		}
-		gameObject2.transform.SetParent(this.gc.minimap.transform);
-		gameObject3.transform.SetParent(this.gc.minimapBig.transform);
 		gameObject2.transform.localScale = new Vector3(1f, 1f, 1f);
 		gameObject3.transform.localScale = new Vector3(1f, 1f, 1f);
 		QuestMarkerSmall component2 = gameObject2.GetComponent<QuestMarkerSmall>();
@@ -2293,9 +2290,8 @@ public class Quests : MonoBehaviour
 		}
 		if (markerType == "QuestTarget")
 		{
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 			gameObject4.name = markerType + " (" + newQuest.questType + ")";
-			gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 			questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 			questMarkerText.playfieldObject = myObject;
 			questMarkerText.quest = newQuest;
@@ -2410,9 +2406,8 @@ public class Quests : MonoBehaviour
 				component3.bigQuest = myObject.bigQuestType;
 				component2.isBigQuest = true;
 				component3.isBigQuest = true;
-				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 				gameObject4.name = "BigQuestTarget (" + homeBaseMarkerType + ")";
-				gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 				questMarkerText.playfieldObject = myObject;
 				questMarkerText.isBigQuest = true;
@@ -2430,9 +2425,8 @@ public class Quests : MonoBehaviour
 				component3.bigQuest = myObject.bigQuestType;
 				component2.isBigQuest = true;
 				component3.isBigQuest = true;
-				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+				GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 				gameObject4.name = "BigQuestTarget (" + homeBaseMarkerType + ")";
-				gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 				questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 				questMarkerText.playfieldObject = myObject;
 				questMarkerText.isBigQuest = true;
@@ -2446,9 +2440,8 @@ public class Quests : MonoBehaviour
 			component.isHomeBaseMarker = true;
 			component.NetworkhomeBaseMarkerType = homeBaseMarkerType;
 			myObject.homeBaseMarker = component;
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.questMarkerTextPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 			gameObject4.name = markerType + " (" + homeBaseMarkerType + ")";
-			gameObject4.transform.SetParent(this.gc.worldSpaceGUI.questMarkerTextNest.transform);
 			questMarkerText = gameObject4.GetComponent<QuestMarkerText>();
 			questMarkerText.playfieldObject = myObject;
 			questMarkerText.questMarker = component;

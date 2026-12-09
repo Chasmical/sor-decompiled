@@ -52,6 +52,10 @@ public class TalkText : MonoBehaviour
 
 	public bool justSpawnedNewText;
 
+	public bool fakeActive;
+
+	public bool hasSetParent;
+
 	private void OnEnable()
 	{
 		this.gc = GameController.gameController;
@@ -72,7 +76,7 @@ public class TalkText : MonoBehaviour
 		this.backgroundGo = this.backgroundTr.gameObject;
 		this.panelEdgesRect = this.panelEdgesTr.GetComponent<RectTransform>();
 		this.backgroundRect = this.backgroundTr.GetComponent<RectTransform>();
-		this.isActive = true;
+		this.isActive = false;
 		this.canvasGroup.alpha = 0f;
 		this.textCanvasGroup.alpha = 0f;
 		this.rectTransform.localScale = new Vector3(0.0072f, 0.0072f, 0.0072f);
@@ -103,6 +107,11 @@ public class TalkText : MonoBehaviour
 
 	private void LateUpdate()
 	{
+		if (!this.fakeActive)
+		{
+			return;
+		}
+		this.UpdateStuff();
 		if (this.playfieldObject == null)
 		{
 			return;
@@ -209,10 +218,5 @@ public class TalkText : MonoBehaviour
 				this.curPosY = 0f;
 			}
 		}
-	}
-
-	private void Update()
-	{
-		this.UpdateStuff();
 	}
 }

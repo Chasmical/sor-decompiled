@@ -5,7 +5,7 @@ public class RandomFloorsWalls
 {
 	public void fillFloorsWalls()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("WallTiles", "RandomFloorWall", "RandomFloorsWalls");
 		component.CreateRandomElement(randomList, "0", 5);
 		component.CreateRandomElement(randomList, "3", 5);

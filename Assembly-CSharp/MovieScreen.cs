@@ -142,10 +142,6 @@ public class MovieScreen : ObjectReal
 		if (damageAmount >= (float)this.damageThreshold)
 		{
 			this.DestroyMe(damagerObject);
-			if (this.gc.levelType == "Tutorial")
-			{
-				this.gc.tutorial.BreakOwned();
-			}
 		}
 	}
 

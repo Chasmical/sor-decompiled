@@ -29,7 +29,7 @@ namespace Google2u
 			"Shack", "Shop", "SlaveShop", "Stadium", "Tunnel", "TVStation", "Warehouse", "Zoo", "Empty", "MilitaryOutpost",
 			"Greenhouse", "Cabin", "HedgeMaze", "Hotel", "DanceClub", "IceRink", "CityPark", "GunShop", "TrainStation", "MusicHall",
 			"JewelryStore", "ChokePoint", "HouseUptown", "PrivateClub", "Bathhouse", "Mansion", "GatedCommunity", "DeportationCenter", "ConfiscationCenter", "PoliceOutpost",
-			"TargetRange", "DrugDen_Chinese", "PoliceStation_Chinese", "Prison_Chinese", "fdfds"
+			"TargetRange", "Podium", "DrugDen_Chinese", "PoliceStation_Chinese", "Prison_Chinese", "fdfds"
 		};
 
 		public List<ObjectNameDBRow> Rows = new List<ObjectNameDBRow>();
@@ -313,6 +313,7 @@ namespace Google2u
 			ConfiscationCenter,
 			PoliceOutpost,
 			TargetRange,
+			Podium,
 			DrugDen_Chinese,
 			PoliceStation_Chinese,
 			Prison_Chinese,

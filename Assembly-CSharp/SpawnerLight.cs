@@ -92,7 +92,7 @@ public class SpawnerLight : Spawner
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightReal2Prefab, vector, Quaternion.Euler(0f, 0f, 0f));
 			LightReal component = gameObject.GetComponent<LightReal>();
 			gameObject.name = string.Concat(new object[] { lightRealName, " (", component.lightRealID, ")" });
-			component.transform.parent = this.gc.lightsNest.transform;
+			component.transform.SetParent(this.gc.lightsNest.transform);
 			component.startingChunk = this.startingChunk;
 			this.gc.lightRealsAmbientList.Add(component);
 			component.curPosition = component.transform.position;

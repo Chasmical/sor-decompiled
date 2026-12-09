@@ -361,8 +361,8 @@ public class SpawnerMain : MonoBehaviour
 		this.lightTemp2Prefab.CreatePool(80);
 		this.uiAnimPrefab.CreatePool(10);
 		this.statusTextPrefab.CreatePool(40);
-		this.talkTextPrefab.CreatePool(20);
-		this.objectInfoPrefab.CreatePool(50);
+		this.talkTextPrefab.CreatePool(15);
+		this.objectInfoPrefab.CreatePool(15);
 		this.dizzyStarsPrefab.CreatePool(30);
 		this.dizzyBStarsPrefab.CreatePool(30);
 		this.stateIndicatorPrefab.CreatePool(20);
@@ -546,14 +546,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		component2.SetupRelationshipList();
 		component2.SetupRelationshipList2();
-		for (int i = 0; i < this.gc.agentList.Count; i++)
-		{
-			Agent agent = this.gc.agentList[i];
-			if (component != agent)
-			{
-				base.StartCoroutine(this.SetRelsLate(component2, component, agent));
-			}
-		}
+		base.StartCoroutine(this.SetRelsLate(component, component2));
 		if (!multPlayer)
 		{
 			float num = this.gc.loadLevel.totalAISpeedOffset;
@@ -614,11 +607,53 @@ public class SpawnerMain : MonoBehaviour
 		return component;
 	}
 
-	private IEnumerator SetRelsLate(Relationships rel, Agent agent, Agent otherAgent)
+	private IEnumerator SetRelsLate(Agent agent, Relationships rel)
 	{
 		yield return null;
-		rel.SetupRelationshipOriginal(otherAgent);
-		otherAgent.relationships.SetupRelationshipOriginal(agent);
+		if (this.gc.serverPlayer && agent.playerColor != 0 && !agent.localPlayer)
+		{
+			while (!agent.readyToEnterLevel)
+			{
+				yield return null;
+			}
+		}
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent2 = this.gc.agentList[i];
+			if (agent != agent2)
+			{
+				rel.SetupRelationshipOriginal(agent2);
+				agent2.relationships.SetupRelationshipOriginal(agent);
+			}
+		}
+		yield break;
+	}
+
+	private IEnumerator SetRelsLate2(string transformationType, Agent myAgent)
+	{
+		if (myAgent.playerColor != 0 && !myAgent.localPlayer)
+		{
+			yield return null;
+			while (!myAgent.readyToEnterLevel)
+			{
+				yield return null;
+			}
+		}
+		if (transformationType == "Transforming" || transformationType == string.Empty)
+		{
+			Relationships component = myAgent.GetComponent<Relationships>();
+			for (int i = 0; i < this.gc.agentList.Count; i++)
+			{
+				Agent agent = this.gc.agentList[i];
+				if (myAgent != agent)
+				{
+					component.SetupRelationshipOriginal(agent);
+					agent.relationships.SetupRelationshipOriginal(myAgent);
+				}
+			}
+			base.StartCoroutine(myAgent.SpawnDangerMajorMinorLateMoreChecks());
+		}
+		this.gc.tileInfo.DirtyWalls();
 		yield break;
 	}
 
@@ -681,28 +716,7 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (this.gc.serverPlayer)
 		{
-			if (transformationType == "Transforming" || transformationType == string.Empty)
-			{
-				Relationships component = myAgent.GetComponent<Relationships>();
-				for (int j = 0; j < this.gc.agentList.Count; j++)
-				{
-					Agent agent = this.gc.agentList[j];
-					if (myAgent != agent)
-					{
-						if (myAgent.playerColor != 0 && !myAgent.localPlayer)
-						{
-							base.StartCoroutine(this.SetRelsLate(component, myAgent, agent));
-						}
-						else
-						{
-							component.SetupRelationshipOriginal(agent);
-							agent.relationships.SetupRelationshipOriginal(myAgent);
-						}
-					}
-				}
-				base.StartCoroutine(myAgent.SpawnDangerMajorMinorLateMoreChecks());
-			}
-			this.gc.tileInfo.DirtyWalls();
+			base.StartCoroutine(this.SetRelsLate2(transformationType, myAgent));
 		}
 	}
 
@@ -964,7 +978,6 @@ public class SpawnerMain : MonoBehaviour
 		component.NetworkstartingPosition = component.tr.position;
 		component.startingChunkReal = null;
 		component.hasStartingChunkReal = false;
-		component.transform.parent = this.gc.objectRealsNest.transform;
 		if (!component.movingObject)
 		{
 			component.gameObject.isStatic = true;
@@ -1044,7 +1057,6 @@ public class SpawnerMain : MonoBehaviour
 		}
 		IL_00B6:
 		bullet.bulletType = bulletType;
-		bullet.tr.SetParent(this.bulletTransform);
 		bullet.spr.transform.localScale = Vector3.one;
 		bullet.bulletNetID = bulletNetID;
 		Agent agent = null;
@@ -1055,7 +1067,7 @@ public class SpawnerMain : MonoBehaviour
 			if (myPlayfieldObject.playfieldObjectType == "Agent")
 			{
 				flag = true;
-				agent = (Agent)myPlayfieldObject;
+				agent = myPlayfieldObject.playfieldObjectAgent;
 				bullet.agent = agent;
 				bullet.cameFromCollider = agent.agentHitbox;
 				if (agent.agentSpriteTransform.localScale.x > 0.65f && agent.agentSpriteTransform.localScale.x < 0.67f)
@@ -1078,13 +1090,13 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else if (myPlayfieldObject.playfieldObjectType == "ObjectReal")
 			{
-				ObjectReal objectReal = (ObjectReal)myPlayfieldObject;
-				bullet.objectReal = objectReal;
-				bullet.cameFromCollider = objectReal.objectHitbox;
+				ObjectReal playfieldObjectReal = myPlayfieldObject.playfieldObjectReal;
+				bullet.objectReal = playfieldObjectReal;
+				bullet.cameFromCollider = playfieldObjectReal.objectHitbox;
 				bullet.cameFromWeapon = myPlayfieldObject.objectName;
-				if (objectReal.hasObjectAgent)
+				if (playfieldObjectReal.hasObjectAgent)
 				{
-					bullet.agent = objectReal.objectAgent;
+					bullet.agent = playfieldObjectReal.objectAgent;
 				}
 			}
 		}
@@ -1692,14 +1704,6 @@ public class SpawnerMain : MonoBehaviour
 				{
 					fire2.tr.SetParent(burningObject.transform);
 				}
-				else
-				{
-					fire2.tr.SetParent(this.fireTransform);
-				}
-			}
-			else
-			{
-				fire2.tr.SetParent(this.fireTransform);
 			}
 			fire2.sourceObject = sourceObject;
 			if (burningObject != null && (burningObject.CompareTag("ObjectReal") || burningObject.CompareTag("Item") || burningObject.CompareTag("Agent")))
@@ -2227,7 +2231,6 @@ public class SpawnerMain : MonoBehaviour
 		Vector3 vector = new Vector3(itemPos.x, itemPos.y, global::UnityEngine.Random.Range(-0.78f, -1.82f));
 		Item item2 = this.wreckagePrefab.Spawn(vector);
 		tk2dSprite component = item2.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
-		item2.tr.SetParent(this.wreckageTransform);
 		item2.name = string.Concat(new object[] { item.invItemName, " (", item2.UID, ")" });
 		item2.invItem = item;
 		item.equipped = false;
@@ -2403,7 +2406,6 @@ public class SpawnerMain : MonoBehaviour
 		}
 		Vector3 vector = new Vector3(noisePos.x, noisePos.y, -5f);
 		Noise noise = this.noisePrefab.Spawn(vector);
-		noise.tr.SetParent(this.noiseTransform);
 		noise.playfieldObject = sourceObject;
 		if (sourceObject != null)
 		{
@@ -2453,7 +2455,6 @@ public class SpawnerMain : MonoBehaviour
 		}
 		gameObject2.transform.position = new Vector3(gameObject2.transform.position.x, gameObject2.transform.position.y + 0.24f, gameObject2.transform.position.z);
 		component.noWalkZone.size = new Vector2(gameObject2.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject2.GetComponent<BoxCollider2D>().size.y + 0.64f);
-		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
 		if (spawnDanger)
 		{
@@ -2484,7 +2485,6 @@ public class SpawnerMain : MonoBehaviour
 		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
 		BoxCollider2D component3 = gameObject.transform.Find("WaterNoWalkZone").GetComponent<BoxCollider2D>();
 		component3.gameObject.SetActive(false);
-		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
 		if (myChunk != null)
 		{
@@ -2593,7 +2593,6 @@ public class SpawnerMain : MonoBehaviour
 			component3.enabled = false;
 			spawnDanger = false;
 		}
-		component.transform.parent = this.gc.holesNest.transform;
 		component.playfieldObject = playfieldObject;
 		component.noWalkZone = component3;
 		if (spawnDanger)
@@ -2855,7 +2854,6 @@ public class SpawnerMain : MonoBehaviour
 					danger2.GetComponent<BoxCollider2D>().size = new Vector2(20.48f, 20.48f);
 				}
 				danger2.tr.position = playfieldObject.startingChunkReal.transform.position;
-				danger2.tr.SetParent(this.gc.dangersNest.transform);
 				break;
 			case "ChunkSize":
 				if (playfieldObject.startingChunkReal.shape < 5)
@@ -2906,7 +2904,6 @@ public class SpawnerMain : MonoBehaviour
 			case "TrackSize":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(this.gc.loadLevel.levelSizePixels, 1.28f);
 				danger2.tr.position = new Vector2(this.gc.loadLevel.levelSizePixels / 2f, playfieldObject.tr.position.y);
-				danger2.transform.SetParent(this.gc.dangersNest.transform);
 				break;
 			case "Varied":
 				danger2.GetComponent<BoxCollider2D>().size = new Vector2(playfieldObject.tr.localScale.x, playfieldObject.tr.localScale.y);
@@ -3031,8 +3028,7 @@ public class SpawnerMain : MonoBehaviour
 
 	public void SpawnPathingHelperTile(Vector3 spawnPosition)
 	{
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.pathingHelperTilePrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
-		gameObject.transform.SetParent(this.gc.dangersNest.transform);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.pathingHelperTilePrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f), this.gc.dangersNest.transform);
 		this.pathingHelpers.Add(gameObject);
 		if (this.pathingHelpers.Count >= 50)
 		{
@@ -3057,17 +3053,13 @@ public class SpawnerMain : MonoBehaviour
 			}
 			else
 			{
-				component.tr.parent = playfieldObject.tr;
+				component.tr.SetParent(playfieldObject.tr);
 			}
 			playfieldObject.lightReal = component;
 			if (playfieldObject.lightAlpha != 0)
 			{
 				component.fancyLight.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, playfieldObject.lightAlpha);
 			}
-		}
-		else
-		{
-			component.tr.SetParent(this.lightTransform);
 		}
 		component.lightRange = lightRange;
 		return component;
@@ -3634,7 +3626,11 @@ public class SpawnerMain : MonoBehaviour
 			Vector3 vector = new Vector3(myPlayfieldObject.tr.position.x, myPlayfieldObject.tr.position.y + 0.36f * (float)(myPlayfieldObject.hasStatusText + 1), -7f);
 			statusText = this.statusTextPrefab.Spawn(vector);
 			statusText.FakeSetActive();
-			statusText.tr.SetParent(this.gc.worldSpaceGUI.statusEffectTextNest.transform);
+			if (!statusText.hasSetParent)
+			{
+				statusText.tr.SetParent(this.gc.worldSpaceGUI.statusEffectTextNest.transform);
+				statusText.hasSetParent = true;
+			}
 			statusText.myText.text = myText;
 			statusText.playfieldObject = myPlayfieldObject;
 			statusText.tr.localScale = Vector3.one;
@@ -3819,7 +3815,16 @@ public class SpawnerMain : MonoBehaviour
 			{
 				Vector3 vector = new Vector3(0f, 0f, 0f);
 				TalkText talkText = this.talkTextPrefab.Spawn(vector);
-				talkText.tr.SetParent(this.gc.worldSpaceGUI.talkTextNest.transform);
+				if (!talkText.hasSetParent)
+				{
+					talkText.tr.SetParent(this.gc.worldSpaceGUI.talkTextNest.transform);
+					talkText.hasSetParent = true;
+					talkText.canvas.enabled = true;
+					talkText.isActive = true;
+					talkText.fakeActive = true;
+					talkText.setTalkTextTime = false;
+					talkText.textTimer = 3f;
+				}
 				talkText.myText.text = myText;
 				talkText.justSpawnedNewText = true;
 				talkText.playfieldObject = myPlayfieldObject;
@@ -3879,25 +3884,54 @@ public class SpawnerMain : MonoBehaviour
 		ObjectInfo objectInfo = this.objectInfoPrefab.Spawn(vector);
 		if (myAgent.isPlayer == 1)
 		{
-			objectInfo.transform.SetParent(this.gc.objectInfoNestP1.transform);
-			objectInfo.gameObject.layer = this.gc.objectInfoNestP1.layer;
+			if (objectInfo.currentlyOnPlayer != 1 || !objectInfo.hasSetParent)
+			{
+				objectInfo.currentlyOnPlayer = 1;
+				objectInfo.transform.SetParent(this.gc.objectInfoNestP1.transform);
+				objectInfo.gameObject.layer = this.gc.objectInfoNestP1.layer;
+				objectInfo.hasSetParent = true;
+				objectInfo.canvas.enabled = true;
+				objectInfo.isActive = true;
+				objectInfo.fakeActive = true;
+			}
 		}
 		else if (myAgent.isPlayer == 2)
 		{
-			objectInfo.transform.SetParent(this.gc.objectInfoNestP2.transform);
-			objectInfo.gameObject.layer = this.gc.objectInfoNestP2.layer;
+			if (objectInfo.currentlyOnPlayer != 2 || !objectInfo.hasSetParent)
+			{
+				objectInfo.currentlyOnPlayer = 2;
+				objectInfo.transform.SetParent(this.gc.objectInfoNestP2.transform);
+				objectInfo.gameObject.layer = this.gc.objectInfoNestP2.layer;
+				objectInfo.hasSetParent = true;
+				objectInfo.canvas.enabled = true;
+				objectInfo.isActive = true;
+				objectInfo.fakeActive = true;
+			}
 		}
 		else if (this.gc.fourPlayerMode)
 		{
 			if (myAgent.isPlayer == 3)
 			{
-				objectInfo.transform.SetParent(this.gc.objectInfoNestP3.transform);
-				objectInfo.gameObject.layer = this.gc.objectInfoNestP3.layer;
+				if (objectInfo.currentlyOnPlayer != 3 || !objectInfo.hasSetParent)
+				{
+					objectInfo.currentlyOnPlayer = 3;
+					objectInfo.transform.SetParent(this.gc.objectInfoNestP3.transform);
+					objectInfo.gameObject.layer = this.gc.objectInfoNestP3.layer;
+					objectInfo.hasSetParent = true;
+					objectInfo.canvas.enabled = true;
+					objectInfo.isActive = true;
+					objectInfo.fakeActive = true;
+				}
 			}
-			else if (myAgent.isPlayer == 4)
+			else if (myAgent.isPlayer == 4 && (objectInfo.currentlyOnPlayer != 4 || !objectInfo.hasSetParent))
 			{
+				objectInfo.currentlyOnPlayer = 4;
 				objectInfo.transform.SetParent(this.gc.objectInfoNestP4.transform);
 				objectInfo.gameObject.layer = this.gc.objectInfoNestP4.layer;
+				objectInfo.hasSetParent = true;
+				objectInfo.canvas.enabled = true;
+				objectInfo.isActive = true;
+				objectInfo.fakeActive = true;
 			}
 		}
 		objectInfo.playfieldObject = myPlayfieldObject;
@@ -3910,7 +3944,17 @@ public class SpawnerMain : MonoBehaviour
 			Agent agent = (Agent)myPlayfieldObject;
 			if (this.gc.levelType == "Normal")
 			{
-				agent.agentHealthBar.ChangeHealth(true, false);
+				if (this.gc.splitScreen)
+				{
+					if (agent.AgentOnCameraQuick(myAgent))
+					{
+						agent.agentHealthBar.ChangeHealth(true, false);
+					}
+				}
+				else
+				{
+					agent.agentHealthBar.ChangeHealth(true, false);
+				}
 			}
 			objectInfo.otherAgent = agent;
 			objectInfo.objectReal = null;
@@ -3949,7 +3993,11 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(myPlayfieldObject.tr.position.x, myPlayfieldObject.tr.position.y + 0.36f * (float)(myPlayfieldObject.hasStatusText + 1), -7f);
 			StateIndicator stateIndicator = this.stateIndicatorPrefab.Spawn(vector);
-			stateIndicator.transform.SetParent(this.gc.worldSpaceGUI.stateIndicatorNest.transform);
+			if (!stateIndicator.hasSetParent)
+			{
+				stateIndicator.transform.SetParent(this.gc.worldSpaceGUI.stateIndicatorNest.transform);
+				stateIndicator.hasSetParent = true;
+			}
 			stateIndicator.transform.localScale = new Vector3(1f, 1f, 1f);
 			stateIndicator.SetupStateIndicator();
 			stateIndicator.playfieldObject = myPlayfieldObject;

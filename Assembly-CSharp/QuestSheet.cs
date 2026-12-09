@@ -121,6 +121,8 @@ public class QuestSheet : MonoBehaviour
 
 	public int clientsShowingQuestSheet;
 
+	public bool canvasEnabled;
+
 	private void Start()
 	{
 		this.gc = GameController.gameController;
@@ -132,7 +134,7 @@ public class QuestSheet : MonoBehaviour
 			this.questSlot[i] = base.transform.Find("QuestSlot" + (i + 1)).GetComponent<QuestSlot>();
 		}
 		this.questSlotBig = base.transform.Find("QuestSlotBig").GetComponent<QuestSlotBig>();
-		this.quests = this.gc.GetComponent<Quests>();
+		this.quests = this.gc.scriptObject.GetComponent<Quests>();
 		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
 		this.agent = this.gc.playerAgent;
 		this.canvasGroup = base.GetComponent<CanvasGroup>();

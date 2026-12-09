@@ -841,18 +841,25 @@ public class LevelTransition : MonoBehaviour
 			this.gc.mainGUI.questNotification.showingSoon = false;
 			this.gc.mainGUI.questNotification.AnimationCompleted();
 			this.gc.mainGUI.questNotification.StopAllCoroutines();
+			this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 			this.gc.mainGUI.fader2.GetComponent<Animator>().enabled = false;
 			this.gc.mainGUI.fader2.GetComponent<CanvasGroup>().alpha = 0f;
 			this.gc.mainGUI.fader2.GetComponent<Image>().color = new Color32(0, 0, 0, byte.MaxValue);
 			this.gc.mainGUI.statsScreenScript.RevertValues();
+			this.gc.mainGUI.scrollingMenuScript.hasSetupLoadouts = false;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.mainGUI2.statsScreenScript.RevertValues();
+				this.gc.mainGUI2.scrollingMenuScript.hasSetupLoadouts = false;
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				this.gc.mainGUI3.statsScreenScript.RevertValues();
 				this.gc.mainGUI4.statsScreenScript.RevertValues();
+				this.gc.mainGUI.scrollingMenuPersonalScript.hasSetupLoadouts = false;
+				this.gc.mainGUI2.scrollingMenuPersonalScript.hasSetupLoadouts = false;
+				this.gc.mainGUI3.scrollingMenuPersonalScript.hasSetupLoadouts = false;
+				this.gc.mainGUI4.scrollingMenuPersonalScript.hasSetupLoadouts = false;
 			}
 			if (this.gc.worldSpaceGUI.startingInfo != null)
 			{
@@ -865,7 +872,21 @@ public class LevelTransition : MonoBehaviour
 			this.gc.menuGUI.startingGame = false;
 			this.gc.menuGUI.canResumeSavedGame = false;
 			this.gc.menuGUI.canResumeSavedMultGame = false;
+			this.gc.menuGUI.onFirstUserSelect = false;
 		}
+		if (this.gc.cinematic)
+		{
+			this.gc.mainGUI.HideDialogueBox();
+			this.gc.cinematics.ShowInterface();
+			this.gc.cinematics.EndCinematic();
+		}
+		this.gc.cinematics.cinematicPart = 0;
+		this.gc.cinematics.cinematicPlayer = null;
+		this.gc.cinematics.currentCinematic = string.Empty;
+		this.gc.cinematics.canSkip = false;
+		this.gc.ending.enabled = false;
+		this.gc.ending.endingState = 0;
+		this.gc.tutorial.enabled = false;
 		this.gc.rnd.loadedRandomness = false;
 		this.gc.rnd.loadedRandomnessEarly = false;
 		this.gc.rnd.setupRandomness = false;

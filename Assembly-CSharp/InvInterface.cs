@@ -3256,14 +3256,14 @@ public class InvInterface : MonoBehaviour
 		}
 		if (this.gc.coopMode || this.gc.fourPlayerMode)
 		{
-			if ((this.gc.playerAgent.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent2.mainGUI.interfaceAnimsPlaying > 0) && (this.mainGUI.questSheetScript.canvas.enabled || this.gc.mainGUI.characterSelectScript.canvas.enabled))
+			if ((this.gc.playerAgent.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent2.mainGUI.interfaceAnimsPlaying > 0) && (this.mainGUI.questSheetScript.canvasEnabled || this.gc.mainGUI.characterSelectScript.canvas.enabled))
 			{
 				this.selectionBoxMainCanvas.enabled = false;
 				this.selectionBoxMainAnimator.enabled = false;
 				this.selectionBoxWorldSpaceCanvas.enabled = false;
 				this.selectionBoxWorldSpaceAnimator.enabled = false;
 			}
-			else if (this.gc.fourPlayerMode && (this.gc.playerAgent.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent2.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent3.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent4.mainGUI.interfaceAnimsPlaying > 0) && (this.mainGUI.questSheetScript.canvas.enabled || this.gc.mainGUI.characterSelectScript.canvas.enabled))
+			else if (this.gc.fourPlayerMode && (this.gc.playerAgent.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent2.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent3.mainGUI.interfaceAnimsPlaying > 0 || this.gc.playerAgent4.mainGUI.interfaceAnimsPlaying > 0) && (this.mainGUI.questSheetScript.canvasEnabled || this.gc.mainGUI.characterSelectScript.canvas.enabled))
 			{
 				this.selectionBoxMainCanvas.enabled = false;
 				this.selectionBoxMainAnimator.enabled = false;

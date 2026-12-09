@@ -129,7 +129,7 @@ public class QuestSlot : MonoBehaviour
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
 		this.go = base.gameObject;
-		this.quests = this.gc.GetComponent<Quests>();
+		this.quests = this.gc.scriptObject.GetComponent<Quests>();
 		this.questSheet = base.transform.parent.GetComponent<QuestSheet>();
 		this.invInterface = GameObject.FindGameObjectWithTag("Inventory").GetComponent<InvInterface>();
 		this.agent = this.gc.playerAgent;
@@ -236,14 +236,12 @@ public class QuestSlot : MonoBehaviour
 		{
 			this.optionalText.gameObject.SetActive(false);
 		}
-		this.slotAgent[0] = global::UnityEngine.Object.Instantiate<GameObject>(this.invInterface.slotAgent);
+		this.slotAgent[0] = global::UnityEngine.Object.Instantiate<GameObject>(this.invInterface.slotAgent, this.questImage1.transform);
 		this.slotAgent[0].transform.position = this.questImage1.transform.position;
-		this.slotAgent[0].transform.SetParent(this.questImage1.transform);
 		this.slotAgent[0].transform.localScale = new Vector3(1f, 1f, 1f);
 		this.slotAgent[0].gameObject.SetActive(true);
-		this.slotAgent[1] = global::UnityEngine.Object.Instantiate<GameObject>(this.invInterface.slotAgent);
+		this.slotAgent[1] = global::UnityEngine.Object.Instantiate<GameObject>(this.invInterface.slotAgent, this.questImage2.transform);
 		this.slotAgent[1].transform.position = this.questImage2.transform.position;
-		this.slotAgent[1].transform.SetParent(this.questImage2.transform);
 		this.slotAgent[1].transform.localScale = new Vector3(1f, 1f, 1f);
 		this.slotAgent[1].gameObject.SetActive(true);
 		this.HideSlotAgent();
@@ -864,7 +862,7 @@ public class QuestSlot : MonoBehaviour
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
 				bool flag2 = false;
-				foreach (RandomElement randomElement in agent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+				foreach (RandomElement randomElement in agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 				{
 					if (randomElement.rName == agent.agentHitboxScript.hairType)
 					{
@@ -964,7 +962,7 @@ public class QuestSlot : MonoBehaviour
 				}
 				this.slotAgent[n].transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().color = agent.agentHitboxScript.eyesColor;
 				bool flag3 = false;
-				foreach (RandomElement randomElement2 in agent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+				foreach (RandomElement randomElement2 in agent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 				{
 					if (randomElement2.rName == agent.agentHitboxScript.hairType)
 					{

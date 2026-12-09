@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using Rewired.Internal;
 using Rewired.Utils.Interfaces;
 using UnityEngine;
 using UnityEngine.UI;
@@ -192,6 +193,11 @@ namespace Rewired.Utils
 			pids = new List<int>();
 		}
 
+		public int GetAndroidAPILevel()
+		{
+			return -1;
+		}
+
 		public bool UnityUI_Graphic_GetRaycastTarget(object graphic)
 		{
 			return !(graphic as Graphic == null) && (graphic as Graphic).raycastTarget;
@@ -222,6 +228,21 @@ namespace Rewired.Utils
 		public float UnityInput_GetTouchMaximumPossiblePressure(ref Touch touch)
 		{
 			return touch.maximumPossiblePressure;
+		}
+
+		public IControllerTemplate CreateControllerTemplate(Guid typeGuid, object payload)
+		{
+			return ControllerTemplateFactory.Create(typeGuid, payload);
+		}
+
+		public Type[] GetControllerTemplateTypes()
+		{
+			return ControllerTemplateFactory.templateTypes;
+		}
+
+		public Type[] GetControllerTemplateInterfaceTypes()
+		{
+			return ControllerTemplateFactory.templateInterfaceTypes;
 		}
 	}
 }

@@ -579,7 +579,7 @@ public class BrainUpdate : MonoBehaviour
 					}
 				}
 			}
-			if (this.brain.active)
+			if (this.brain.active && !this.gc.cinematic)
 			{
 				if (this.agent.loud && !this.agent.ghost && this.agent.rb.velocity.magnitude > 2f && this.gc.serverPlayer)
 				{
@@ -624,7 +624,7 @@ public class BrainUpdate : MonoBehaviour
 					}
 				}
 			}
-			if (this.agent.slaveOwners.Count > 0 && !this.agent.teleporting && !this.agent.fellInHole)
+			if (this.agent.slaveOwners.Count > 0 && !this.agent.teleporting && !this.agent.fellInHole && !this.gc.cinematic)
 			{
 				float num5 = 10000f;
 				List<Agent> slaveOwners = this.agent.slaveOwners;

@@ -15,6 +15,7 @@ public class BoulderSmall : ObjectReal
 		this.lightAlpha = 64;
 		this.simpleObject = true;
 		base.NetworkcantMakeFollowersAttack = true;
+		this.noMetallicSound = true;
 	}
 
 	public override void RevertAllVars()

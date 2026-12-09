@@ -31,8 +31,8 @@ public class BasicSpawn : MonoBehaviour
 	public void GetInfo()
 	{
 		this.gc = GameController.gameController;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
 		this.basicWall = base.GetComponent<BasicWall>();
 		this.basicFloor = base.GetComponent<BasicFloor>();
 		this.basicAgent = base.GetComponent<BasicAgent>();

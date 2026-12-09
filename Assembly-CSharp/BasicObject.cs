@@ -22,9 +22,9 @@ public class BasicObject : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 	}
 
@@ -149,7 +149,7 @@ public class BasicObject : MonoBehaviour
 				component.NetworkstartingSector = startingChunkReal.sector;
 				component.chunkFunctionType = startingChunkReal.functionType;
 				component.NetworkstartingPosition = myPos;
-				component.transform.parent = this.gc.objectRealsNest.transform;
+				component.transform.SetParent(this.gc.objectRealsNest.transform);
 				component.extraVar = spawner.extraVar;
 				component.important = spawner.important;
 				if (!component.movingObject)
@@ -516,7 +516,7 @@ public class BasicObject : MonoBehaviour
 					component4.Networkowner = spawner.ownedByID;
 					component4.NetworkstartingChunk = spawner.startingChunk;
 					component4.NetworkstartingPosition = myPos;
-					component4.transform.parent = component.transform;
+					component4.transform.SetParent(component.transform);
 					DoorHelper2 component5 = component.transform.Find("DoorHelper2").GetComponent<DoorHelper2>();
 					component5.transform.position = zero2;
 					component5.name = "DoorHelper2 (" + component.UID + ")";
@@ -524,7 +524,7 @@ public class BasicObject : MonoBehaviour
 					component5.Networkowner = spawner.ownedByID;
 					component5.NetworkstartingChunk = spawner.startingChunk;
 					component5.NetworkstartingPosition = myPos;
-					component5.transform.parent = component.transform;
+					component5.transform.SetParent(component.transform);
 					Door door = (Door)component;
 					door.doorHelper = component4;
 					component4.door = door;
@@ -611,7 +611,7 @@ public class BasicObject : MonoBehaviour
 					component6.Networkowner = spawner.ownedByID;
 					component6.NetworkstartingChunk = spawner.startingChunk;
 					component6.NetworkstartingPosition = myPos;
-					component6.transform.parent = component.transform;
+					component6.transform.SetParent(component.transform);
 					Window window = (Window)component;
 					window.windowHelperDir = text2;
 					window.windowHelper = component6;

@@ -535,6 +535,11 @@ public class AlarmButton : ObjectReal
 		base.DestroyMe(damagerObject);
 	}
 
+	public override bool playerHasUsableItem(InvItem myItem)
+	{
+		return myItem.canBeUsedOnComputer;
+	}
+
 	private void UNetVersion()
 	{
 	}

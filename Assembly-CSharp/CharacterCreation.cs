@@ -576,30 +576,26 @@ public class CharacterCreation : MonoBehaviour
 		this.canPressButtons = true;
 		for (int i = 0; i < 100; i++)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentLoad.transform);
 			this.buttonCacheLoad.Add(gameObject);
-			gameObject.transform.SetParent(this.contentLoad.transform);
 			gameObject.SetActive(false);
 		}
 		for (int j = 0; j < 100; j++)
 		{
-			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentTraits.transform);
 			this.buttonCacheTraits.Add(gameObject2);
-			gameObject2.transform.SetParent(this.contentTraits.transform);
 			gameObject2.SetActive(false);
 		}
 		for (int k = 0; k < 100; k++)
 		{
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentItems.transform);
 			this.buttonCacheItems.Add(gameObject3);
-			gameObject3.transform.SetParent(this.contentItems.transform);
 			gameObject3.SetActive(false);
 		}
 		for (int l = 0; l < 100; l++)
 		{
-			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(this.scrollingMenuButtonGo, new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 0f), this.contentAbilities.transform);
 			this.buttonCacheAbilities.Add(gameObject4);
-			gameObject4.transform.SetParent(this.contentAbilities.transform);
 			gameObject4.SetActive(false);
 		}
 		this.menuType = "CharacterCreation";
@@ -2918,6 +2914,15 @@ public class CharacterCreation : MonoBehaviour
 
 	public void SetBasicDetails()
 	{
+		string text = string.Empty;
+		foreach (char c in this.characterNameField.text)
+		{
+			if ((c >= '0' && c <= '9') || (char.IsWhiteSpace(c) || (c >= 'A' && c <= 'Z')) || (c >= 'a' && c <= 'z'))
+			{
+				text += c;
+			}
+		}
+		this.characterNameField.text = text;
 		this.nameChosen = this.characterNameField.text;
 		this.descriptionChosen = this.descriptionField.text;
 		this.CreatePointTallyText();
@@ -3922,7 +3927,7 @@ public class CharacterCreation : MonoBehaviour
 			this.slotAgent.transform.Find("Head").transform.Find("Eyes").GetComponent<Image>().sprite = this.gr.eyesDic[text5 + "S"];
 		}
 		bool flag3 = false;
-		foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
+		foreach (RandomElement randomElement2 in this.dummyAgent.agentHitboxScript.agent.gc.scriptObject.GetComponent<RandomSelection>().randomListTableStatic["CantShowUnderHeadPiece"].elementList)
 		{
 			if (randomElement2.rName == text3)
 			{
@@ -4333,11 +4338,11 @@ public class CharacterCreation : MonoBehaviour
 			component2.button.spriteState = spriteState2;
 			component2.button.interactable = true;
 			SaveCharacterData saveCharacterData = null;
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(component2.scrollingButtonType);
+				this.gc.consoleFunctions.LoadData("Ch_" + this.characterName, "OpenLoad", false, num2);
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				if (File.Exists(text + "/Characters/" + component2.scrollingButtonType + ".dat"))
 				{
@@ -4732,11 +4737,11 @@ public class CharacterCreation : MonoBehaviour
 				{
 					saveCharacterData.exceededPoints = false;
 				}
-				if (this.gc.switchVersion)
+				if (this.gc.consoleVersion)
 				{
-					this.gc.switchSaveLoad.SaveCharacter(saveCharacterData, this.nameChosen);
+					this.gc.consoleFunctions.SaveData(saveCharacterData, "Ch_" + this.nameChosen);
 				}
-				else if (!this.gc.xboxVersion)
+				else
 				{
 					BinaryFormatter binaryFormatter = new BinaryFormatter();
 					FileStream fileStream;
@@ -4783,16 +4788,17 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text3 = "/BackupData/Backup" + text + ".dat";
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
 		{
-			if (File.Exists(text2 + text3))
-			{
-				this.LoadCharacterLight2(slotNum, secondTry, true, null);
-			}
-			else
-			{
-				this.LoadCharacterLight2(slotNum, secondTry, false, null);
-			}
+			this.gc.consoleFunctions.LoadData("Ch_" + text, "LoadCharacterLight", secondTry, slotNum);
+		}
+		else if (File.Exists(text2 + text3))
+		{
+			this.LoadCharacterLight2(slotNum, secondTry, true, null);
+		}
+		else
+		{
+			this.LoadCharacterLight2(slotNum, secondTry, false, null);
 		}
 	}
 
@@ -4817,11 +4823,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.switchVersion)
-				{
-					saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(text);
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					saveCharacterData = (SaveCharacterData)mySaveObject;
 				}
@@ -4869,16 +4871,17 @@ public class CharacterCreation : MonoBehaviour
 		{
 			text2 = "/BackupData/Backup" + characterName + ".dat";
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
 		{
-			if (File.Exists(text + text2))
-			{
-				this.LoadCharacter2(characterName, secondTry, true, null);
-			}
-			else
-			{
-				this.LoadCharacter2(characterName, secondTry, false, null);
-			}
+			this.gc.consoleFunctions.LoadData("Ch_" + characterName, "LoadCharacter", secondTry);
+		}
+		else if (File.Exists(text + text2))
+		{
+			this.LoadCharacter2(characterName, secondTry, true, null);
+		}
+		else
+		{
+			this.LoadCharacter2(characterName, secondTry, false, null);
 		}
 	}
 
@@ -4902,11 +4905,7 @@ public class CharacterCreation : MonoBehaviour
 		{
 			try
 			{
-				if (this.gc.switchVersion)
-				{
-					saveCharacterData = this.gc.switchSaveLoad.LoadCharacter(characterName);
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					saveCharacterData = (SaveCharacterData)mySaveObject;
 				}

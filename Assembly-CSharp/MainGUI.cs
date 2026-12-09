@@ -692,7 +692,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 	public void ToggleFromButton(string myButton)
 	{
 		bool flag = true;
-		if (this.questSheetScript.canvas.enabled && this.questSheetScript.openedByPlayer != null && (this.questSheetScript.openedByPlayer == this.gc.playerAgent2 || this.questSheetScript.openedByPlayer == this.gc.playerAgent3 || this.questSheetScript.openedByPlayer == this.gc.playerAgent4))
+		if (this.questSheetScript.canvasEnabled && this.questSheetScript.openedByPlayer != null && (this.questSheetScript.openedByPlayer == this.gc.playerAgent2 || this.questSheetScript.openedByPlayer == this.gc.playerAgent3 || this.questSheetScript.openedByPlayer == this.gc.playerAgent4))
 		{
 			flag = false;
 		}
@@ -1247,6 +1247,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.HideBigImage();
 		}
 		this.questSheetScript.canvas.enabled = true;
+		this.questSheetScript.canvasEnabled = true;
 		if (this.gc.playerAgent.controllerType == "Keyboard")
 		{
 			this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = true;
@@ -1517,7 +1518,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.justClosedQuestSheet = true;
 			base.StartCoroutine(this.HideInterfaceAnim("QuestSheet"));
-			if (this.gc.loadComplete && this.questSheetScript.canvas.enabled)
+			if (this.gc.loadComplete && this.questSheetScript.canvasEnabled)
 			{
 				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn" && ((!this.gc.coopMode && !this.gc.fourPlayerMode) || (this.gc.coopMode && (this.gc.splitScreen || this.gc.splitScreenMode != "Split")) || (this.gc.fourPlayerMode && (this.gc.splitScreen || this.gc.splitScreenModeFourPlayer == "Split" || this.gc.sessionDataBig.threePlayer))))
 				{
@@ -2579,6 +2580,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			break;
 		case "QuestSheet":
 			this.questSheetScript.canvas.enabled = active;
+			this.questSheetScript.canvasEnabled = active;
 			if (this.gc.playerAgent.controllerType == "Keyboard" || !active)
 			{
 				this.questSheetScript.GetComponent<GraphicRaycaster>().enabled = active;

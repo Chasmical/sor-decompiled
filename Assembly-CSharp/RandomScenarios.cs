@@ -5,7 +5,7 @@ public class RandomScenarios
 {
 	public void fillScenarios()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("LevelFeelings", "Scenarios", string.Empty);
 		component.CreateRandomElement(randomList, "Riot", 1);
 		component.CreateRandomElement(randomList, "Killer", 1);

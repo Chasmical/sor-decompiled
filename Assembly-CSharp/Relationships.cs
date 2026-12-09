@@ -1216,6 +1216,10 @@ public class Relationships : MonoBehaviour
 			Relationship relationship = this.RelList2[otherAgent.agentID];
 			if (relationship.relHate < 5f || (float)newHate >= relationship.relHate)
 			{
+				if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
+				{
+					Debug.Log(string.Concat(new object[] { "SETRELHATE: ", this.agent, " - ", otherAgent }));
+				}
 				relationship.relHate = (float)newHate;
 				this.DetermineRel(otherAgent, relationship);
 			}
@@ -1227,6 +1231,10 @@ public class Relationships : MonoBehaviour
 		if (!this.agent.dead && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 		{
 			Relationship relationship = this.RelList2[otherAgent.agentID];
+			if (otherAgent.isPlayer != 0 && this.gc.loadComplete && relationship.relHate == 0f)
+			{
+				Debug.Log(string.Concat(new object[] { "ADDRELHATE: ", this.agent, " - ", otherAgent }));
+			}
 			int num = addedHate;
 			Relationship relationship2 = otherAgent.relationships.RelList2[this.agent.agentID];
 			if (relationship.relTypeCode == relStatus.Loyal || relationship2.relTypeCode == relStatus.Loyal)
@@ -1763,6 +1771,17 @@ public class Relationships : MonoBehaviour
 		if (otherAgent.bountyHunter && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
 		{
 			otherAgent.relationships.SetSecretHate(this.agent);
+		}
+		if (this.agent.objectMult.rioter && otherAgent.isPlayer != 0)
+		{
+			string rel3 = this.agent.relationships.GetRel(otherAgent);
+			if (otherAgent != this.agent && (rel3 == "Neutral" || rel3 == "Annoyed" || rel3 == "Friendly") && this.agent.agentName != "Slave" && (!otherAgent.statusEffects.hasStatusEffect("GenericAgentsAligned") || !(this.agent.agentName == "Hobo")))
+			{
+				this.SetRelInitial(otherAgent, "Hateful");
+				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
+				this.SetRelHate(otherAgent, 5);
+				otherAgent.relationships.SetRelHate(this.agent, 5);
+			}
 		}
 		if (this.agent.statusEffects.hasTrait("RandomPeopleSecretHate") && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0))
 		{
@@ -2403,7 +2422,6 @@ public class Relationships : MonoBehaviour
 							if ((relationship.relTypeCode == relStatus.Hostile || (relationship.relTypeCode == relStatus.Annoyed && this.agent.mostRecentGoalCode == goalType.Follow)) && otherAgent.curOwnerTile == this.agent.ownerID && this.agent.ownerID != 0 && otherAgent.underBox)
 							{
 								relationship.sawUnderBox = true;
-								Debug.LogError(string.Concat(new object[] { "SAW UNDER BOX: ", this.agent, " - ", otherAgent }));
 							}
 							if (otherAgent.objectMultExtra.hidden)
 							{

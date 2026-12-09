@@ -383,7 +383,7 @@ public class SpawnerFloor : Spawner
 		this.spawned = true;
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.floorPenaltyPrefab, base.transform.position, Quaternion.Euler(base.transform.eulerAngles.x, base.transform.eulerAngles.y, base.transform.eulerAngles.z));
 		gameObject.transform.localScale = base.transform.localScale;
-		gameObject.transform.parent = this.gc.floorPenaltiesNest.transform;
+		gameObject.transform.SetParent(this.gc.floorPenaltiesNest.transform);
 		this.gc.floorPenaltiesCount++;
 		this.gc.floorPenaltiesList.Add(gameObject);
 		if (floorName == "Hole" || (floorName == "Canal" && this.gc.canalHoles))
@@ -558,7 +558,7 @@ public class SpawnerFloor : Spawner
 						{
 							component3.size = new Vector2(base.transform.localScale.x * 0.64f, base.transform.localScale.y * 0.64f);
 						}
-						gameObject3.transform.parent = this.gc.floorPenaltiesNest.transform;
+						gameObject3.transform.SetParent(this.gc.floorPenaltiesNest.transform);
 						this.gc.ownerPropertyList.Add(gameObject3);
 					}
 				}

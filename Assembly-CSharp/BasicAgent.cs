@@ -22,9 +22,9 @@ public class BasicAgent : MonoBehaviour
 	{
 		this.gc = GameController.gameController;
 		this.gr = this.gc.gameResources;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		this.tilemapWalls = this.tileInfo.tilemapWalls;
 	}
 

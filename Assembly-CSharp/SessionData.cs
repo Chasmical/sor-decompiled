@@ -89,6 +89,8 @@ public class SessionData : MonoBehaviour
 
 	public int[] debtAmount;
 
+	public int[] levelsGained;
+
 	public string[] deathMethod;
 
 	public string[] deathMethodItem;
@@ -140,6 +142,8 @@ public class SessionData : MonoBehaviour
 	public int[] bigQuestCountGame;
 
 	public int[] bigQuestCountTheme;
+
+	public List<string> bigQuestsCompleted;
 
 	public int gangbangersKilled;
 
@@ -262,6 +266,7 @@ public class SessionData : MonoBehaviour
 			this.critChance = new int[30];
 			this.employerNum = new int[30];
 			this.debtAmount = new int[30];
+			this.levelsGained = new int[30];
 			this.deathMethod = new string[30];
 			this.deathMethodItem = new string[30];
 			this.deathMethodObject = new string[30];
@@ -686,6 +691,7 @@ public class SessionData : MonoBehaviour
 		myAgent.firstName = this.firstName[playerNum];
 		myAgent.lastName = this.lastName[playerNum];
 		myAgent.health = this.health[playerNum];
+		myAgent.skillPoints.levelsGained = this.levelsGained[playerNum];
 		if (!gameController.challenges.Contains("NewCharacterEveryLevel") || (myAgent.isPlayer == 0 && myAgent.playerColor == 0))
 		{
 			myAgent.healthMax = this.healthMax[playerNum];
@@ -1434,6 +1440,7 @@ public class SessionData : MonoBehaviour
 		this.gravestonesDestroyed = 0;
 		this.critChance[i] = 0;
 		this.debtAmount[i] = 0;
+		this.levelsGained[i] = 0;
 		this.deathMethod[i] = string.Empty;
 		this.deathMethodItem[i] = string.Empty;
 		this.deathMethodObject[i] = string.Empty;
@@ -1496,6 +1503,7 @@ public class SessionData : MonoBehaviour
 		this.critChance[i] = 0;
 		this.employerNum[i] = 0;
 		this.debtAmount[i] = 0;
+		this.levelsGained[i] = 0;
 		this.deathMethod[i] = string.Empty;
 		this.deathMethodItem[i] = string.Empty;
 		this.deathMethodObject[i] = string.Empty;

@@ -570,6 +570,8 @@ public class Agent : PlayfieldObject
 
 	public bool NPCChestIsSpecial;
 
+	public bool readyToEnterLevel;
+
 	public string bigQuest;
 
 	public int bigQuestObjectCountTemp;
@@ -1279,6 +1281,7 @@ public class Agent : PlayfieldObject
 		this.cantCannibalize = false;
 		this.AICanGo = false;
 		this.NPCChestIsSpecial = false;
+		this.readyToEnterLevel = false;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
 		this.previousStatusEffectChange = string.Empty;
@@ -1912,7 +1915,6 @@ public class Agent : PlayfieldObject
 		}
 		try
 		{
-			this.tr.SetParent(this.gc.agentsNest.transform);
 			this.description = this.gc.nameDB.GetName(this.agentName, "Description");
 		}
 		catch
@@ -2022,9 +2024,8 @@ public class Agent : PlayfieldObject
 		}
 		if (this.isPlayer == 0 || !this.localPlayer)
 		{
-			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentHealthBarPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.agentHealthBarPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.gc.agentHealthBarNest.transform);
 			AgentHealthBar component2 = gameObject.GetComponent<AgentHealthBar>();
-			gameObject.transform.SetParent(this.gc.agentHealthBarNest.transform);
 			component2.agent = this;
 			component2.playfieldObject = this;
 			this.agentHealthBar = component2;
@@ -2063,9 +2064,8 @@ public class Agent : PlayfieldObject
 			component3.agent = this;
 			component3.playfieldObject = this;
 			this.operatingBar = component3;
-			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.playerIndicatorPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+			GameObject gameObject3 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.playerIndicatorPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.gc.playerIndicatorNest.transform);
 			PlayerIndicator component4 = gameObject3.GetComponent<PlayerIndicator>();
-			gameObject3.transform.SetParent(this.gc.playerIndicatorNest.transform);
 			component4.agent = this;
 			component4.playfieldObject = this;
 			this.playerIndicator = component4;
@@ -3454,8 +3454,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Technology");
 				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
 				this.hasDangerMajorMinor = true;
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f));
-				gameObject.transform.parent = this.tr;
+				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f), this.tr);
 				this.inhuman = true;
 				this.usesNewHead = true;
 				this.dontStopForDanger = true;
@@ -7446,6 +7445,36 @@ public class Agent : PlayfieldObject
 		return false;
 	}
 
+	public bool AgentOnCameraQuick(Agent playerAgent)
+	{
+		if ((!this.brain.active && !this.dead && !this.frozen && !this.wasPossessed2 && this.gc.serverPlayer) || this.objectAgent)
+		{
+			return false;
+		}
+		Vector2 vector = this.tr.position;
+		Vector2 vector2 = this.gc.playerAgent.agentCamera.originalCamera.WorldToViewportPoint(vector);
+		int num = playerAgent.isPlayer;
+		if (num != 2)
+		{
+			if (num != 3)
+			{
+				if (num == 4)
+				{
+					vector2 = playerAgent.agentCamera.originalCamera.WorldToViewportPoint(vector);
+				}
+			}
+			else
+			{
+				vector2 = playerAgent.agentCamera.originalCamera.WorldToViewportPoint(vector);
+			}
+		}
+		else
+		{
+			vector2 = playerAgent.agentCamera.originalCamera.WorldToViewportPoint(vector);
+		}
+		return vector2.x > -0.1f && vector2.x < 1.1f && vector2.y > -0.1f && vector2.y < 1.1f;
+	}
+
 	public void SetLightBrightness()
 	{
 		if ((this.brain.active || this.dead) && !this.isDummy && this.onCamera)
@@ -8215,6 +8244,7 @@ public class Agent : PlayfieldObject
 						}
 						if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[0] == "UseWithItem" || objectReal.objectSprite.curShader[0] == "UseWithItemB"))
 						{
+							objectReal.objectSprite.mustRefreshColor = true;
 							objectReal.objectSprite.curShader[0] = "Off";
 							objectReal.objectSprite.RefreshRenderer();
 						}
@@ -8222,6 +8252,7 @@ public class Agent : PlayfieldObject
 						{
 							if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[1] == "UseWithItem" || objectReal.objectSprite.curShader[1] == "UseWithItemB"))
 							{
+								objectReal.objectSprite.mustRefreshColor = true;
 								objectReal.objectSprite.curShader[1] = "Off";
 								objectReal.objectSprite.RefreshRenderer();
 							}
@@ -8229,11 +8260,13 @@ public class Agent : PlayfieldObject
 							{
 								if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[2] == "UseWithItem" || objectReal.objectSprite.curShader[2] == "UseWithItemB"))
 								{
+									objectReal.objectSprite.mustRefreshColor = true;
 									objectReal.objectSprite.curShader[2] = "Off";
 									objectReal.objectSprite.RefreshRenderer();
 								}
 								if (!flag2 && !flag3 && (objectReal.objectSprite.curShader[3] == "UseWithItem" || objectReal.objectSprite.curShader[3] == "UseWithItemB"))
 								{
+									objectReal.objectSprite.mustRefreshColor = true;
 									objectReal.objectSprite.curShader[3] = "Off";
 									objectReal.objectSprite.RefreshRenderer();
 								}
@@ -8401,7 +8434,7 @@ public class Agent : PlayfieldObject
 		{
 			return;
 		}
-		if (this.hasLight && this.onCamera && !this.objectAgent && !this.lightingTypeMedNon)
+		if (this.hasLight && this.onCamera && !this.objectAgent)
 		{
 			this.SetLightBrightness();
 		}
@@ -8673,7 +8706,7 @@ public class Agent : PlayfieldObject
 				}
 			}
 		}
-		if (!this.objectAgent && (this.onCamera || this.mostRecentGoalCode == goalType.Battle))
+		if (!this.objectAgent && (this.onCamera || this.mostRecentGoalCode == goalType.Battle) && this.agentSpriteContainer.rotation != Quaternion.identity)
 		{
 			this.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agentSpriteTransform.rotation = Quaternion.identity;

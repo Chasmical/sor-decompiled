@@ -147,7 +147,7 @@ public class TileInfo : MonoBehaviour
 		this.tilemapOutsideW = GameObject.Find("TileMapOutsideW").GetComponent<tk2dTileMap>();
 		this.tilemapOutsideE = GameObject.Find("TileMapOutsideE").GetComponent<tk2dTileMap>();
 		this.tilemapOverlays = GameObject.Find("TileMapOverlays").GetComponent<tk2dTileMap>();
-		this.tileLogic = this.gc.GetComponent<TileLogic>();
+		this.tileLogic = this.gc.scriptObject.GetComponent<TileLogic>();
 		this.hitsAlloc = new Collider2D[100];
 		this.hitsAlloc2 = new Collider2D[100];
 		if (this.gc.lightingType != "Full")
@@ -203,12 +203,12 @@ public class TileInfo : MonoBehaviour
 							{
 								gameObject2 = this.gc.poolsScene.SpawnObjectReal("BarbedWire", gameObject, vector2);
 							}
+							gameObject2.transform.SetParent(this.gc.wallsNest.transform);
 						}
 						else
 						{
-							gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity);
+							gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector2, Quaternion.identity, this.gc.wallsNest.transform);
 						}
-						gameObject2.transform.SetParent(this.gc.wallsNest.transform);
 						gameObject2.name = string.Concat(new object[] { "(", i, ".", j, ") ", gameObject.name });
 						ObjectReal component = gameObject2.GetComponent<ObjectReal>();
 						if (wallMaterial == wallMaterialType.Bars)
@@ -1448,8 +1448,7 @@ public class TileInfo : MonoBehaviour
 				}
 				else
 				{
-					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.identity);
-					gameObject2.transform.SetParent(this.gc.wallsNest.transform);
+					gameObject2 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject, vector, Quaternion.identity, this.gc.wallsNest.transform);
 				}
 				this.gc.wallsList.Add(gameObject2);
 				gameObject2.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject.name });
@@ -1577,8 +1576,7 @@ public class TileInfo : MonoBehaviour
 					}
 					else
 					{
-						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector3, Quaternion.identity);
-						gameObject4.transform.SetParent(this.gc.wallsNest.transform);
+						gameObject4 = global::UnityEngine.Object.Instantiate<GameObject>(gameObject3, vector3, Quaternion.identity, this.gc.wallsNest.transform);
 					}
 					this.gc.wallsList.Add(gameObject4);
 					gameObject4.name = string.Concat(new object[] { "(", x, ".", y, ") ", gameObject3.name });

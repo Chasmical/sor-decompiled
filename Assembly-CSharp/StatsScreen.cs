@@ -357,7 +357,6 @@ public class StatsScreen : MonoBehaviour
 				this.gc.unlocks.DoUnlock("NoUptown", "Challenge");
 			}
 		}
-		this.gc.mainGUI.questNotification.transform.SetParent(GameObject.Find("QuestNotificationInFrontHolder").transform);
 		if (flag4 && this.gc.stats.hostiled[agentNum] == 0)
 		{
 			this.gc.unlocks.DoUnlock("Assassin", "Agent");
@@ -812,7 +811,7 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.gavePoints = true;
 				this.timeToNextStep = 0f;
-				if (this.agent.health != 0f && !this.dontGiveBonuses && !this.gc.arcadeMode)
+				if (this.agent.health != 0f && !this.dontGiveBonuses && !this.gc.arcadeMode && this.gc.ending.endingState == 0)
 				{
 					this.DoStatsScreenUnlocks(isPlayer);
 				}
@@ -864,12 +863,12 @@ public class StatsScreen : MonoBehaviour
 	{
 		if (!this.gc.coopMode && !this.gc.fourPlayerMode)
 		{
-			if (this.gc.playerAgent.skillPoints.levelsGained > 0)
+			if (this.gc.playerAgent.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.mainGUI.HideStatsScreen();
 				this.gc.mainGUI.ShowScrollingMenu("Traits", null, this.gc.playerAgent);
 			}
-			else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
+			else if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty && this.gc.ending.endingState == 0)
 			{
 				this.gc.mainGUI.HideStatsScreen();
 				this.gc.mainGUI.ShowScrollingMenu("LevelFeelings", null, this.gc.playerAgent);
@@ -893,12 +892,12 @@ public class StatsScreen : MonoBehaviour
 			this.gc.StartCoroutine(this.gc.mainGUI.statsScreenScript.FourPlayerExitCoroutine());
 			this.gc.mainGUI.HideStatsScreen();
 			this.gc.playerAgent2.mainGUI.HideStatsScreen();
-			if (this.gc.playerAgent.skillPoints.levelsGained > 0)
+			if (this.gc.playerAgent.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.playerAgent.mainGUI.HideStatsScreen();
 				this.gc.playerAgent.mainGUI.ShowScrollingMenuPersonal("Traits", null);
 			}
-			if (this.gc.playerAgent2.skillPoints.levelsGained > 0)
+			if (this.gc.playerAgent2.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.playerAgent2.mainGUI.HideStatsScreen();
 				this.gc.playerAgent2.mainGUI.ShowScrollingMenuPersonal("Traits", null);
@@ -914,22 +913,22 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.gc.playerAgent4.mainGUI.HideStatsScreen();
 			}
-			if (this.gc.playerAgent.skillPoints.levelsGained > 0)
+			if (this.gc.playerAgent.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.playerAgent.mainGUI.HideStatsScreen();
 				this.gc.playerAgent.mainGUI.ShowScrollingMenuPersonal("Traits", null);
 			}
-			if (this.gc.playerAgent2.skillPoints.levelsGained > 0)
+			if (this.gc.playerAgent2.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.playerAgent2.mainGUI.HideStatsScreen();
 				this.gc.playerAgent2.mainGUI.ShowScrollingMenuPersonal("Traits", null);
 			}
-			if (this.gc.playerAgent3.skillPoints.levelsGained > 0)
+			if (this.gc.playerAgent3.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.playerAgent3.mainGUI.HideStatsScreen();
 				this.gc.playerAgent3.mainGUI.ShowScrollingMenuPersonal("Traits", null);
 			}
-			if (!this.gc.sessionDataBig.threePlayer && this.gc.playerAgent4.skillPoints.levelsGained > 0)
+			if (!this.gc.sessionDataBig.threePlayer && this.gc.playerAgent4.skillPoints.levelsGained > 0 && this.gc.ending.endingState == 0)
 			{
 				this.gc.playerAgent4.mainGUI.HideStatsScreen();
 				this.gc.playerAgent4.mainGUI.ShowScrollingMenuPersonal("Traits", null);
@@ -956,7 +955,7 @@ public class StatsScreen : MonoBehaviour
 			yield return null;
 		}
 		while (totalLevelsGained > 0 || onScrollingMenu);
-		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty)
+		if (this.gc.levelFeelingsScript.DoesNextLevelHaveFeeling(false) && (this.gc.sessionDataBig.twitchOn || this.gc.twitchMode) && (this.gc.sessionDataBig.twitchLevelFeelings || this.gc.twitchMode) && !this.gc.challenges.Contains("NoLevelFeelings") && !this.gc.levelFeelingsScript.CanceledAllLevelFeelings() && this.gc.serverPlayer && this.gc.levelFeelingsScript.GetLevelFeeling() != string.Empty && this.gc.ending.endingState == 0)
 		{
 			yield return new WaitForSeconds(0.5f);
 			this.gc.mainGUI.HideStatsScreen();

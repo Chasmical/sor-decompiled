@@ -46,7 +46,7 @@ public class Water : PlayfieldObject
 	{
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		base.NetworkobjectName = "Water";
 	}
 

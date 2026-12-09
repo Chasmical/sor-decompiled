@@ -84,13 +84,9 @@ public class Updater : MonoBehaviour
 	public void UpdateAgents()
 	{
 		List<Agent> agentList = this.gc.agentList;
-		Agent[] array = new Agent[agentList.Count];
 		for (int i = 0; i < agentList.Count; i++)
 		{
-			array[i] = agentList[i];
-		}
-		foreach (Agent agent in array)
-		{
+			Agent agent = agentList[i];
 			if (!agent.objectAgent)
 			{
 				try
@@ -137,7 +133,7 @@ public class Updater : MonoBehaviour
 					{
 						if (this.gc.serverPlayer)
 						{
-							goto IL_025F;
+							goto IL_0219;
 						}
 					}
 					try
@@ -159,7 +155,7 @@ public class Updater : MonoBehaviour
 							Debug.LogError("Error in MeleeHitboxUpdate: " + agent);
 						}
 					}
-					IL_025F:
+					IL_0219:
 					if (agent.brain.active)
 					{
 						agent.relationships.UpdateRelationships();
@@ -466,14 +462,11 @@ public class Updater : MonoBehaviour
 					if (agent.onCamera)
 					{
 						agent.combat.LateUpdateCombat();
+						agent.objectSprite.LateUpdateObjectSprite();
 					}
 					if (agent.agentHealthBarIsActive)
 					{
 						agent.agentHealthBar.LateUpdateAgentHealthBar();
-					}
-					if (agent.onCamera)
-					{
-						agent.objectSprite.LateUpdateObjectSprite();
 					}
 				}
 			}

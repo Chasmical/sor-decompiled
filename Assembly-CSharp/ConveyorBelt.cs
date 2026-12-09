@@ -59,7 +59,7 @@ public class ConveyorBelt : PlayfieldObject
 	private void Start()
 	{
 		this.gc.conveyorBeltList.Add(this);
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
 		base.NetworkobjectName = "ConveyorBelt";
 		this.beltSpeed = 4f;
 		tk2dSpriteCollectionData tk2dSpriteCollectionData = this.conveyorBeltSprites;

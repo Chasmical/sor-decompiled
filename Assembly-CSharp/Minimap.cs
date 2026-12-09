@@ -72,8 +72,8 @@ public class Minimap : MonoBehaviour
 			this.canvas = base.transform.parent.GetComponent<Canvas>();
 			this.canvasGroup = base.transform.parent.GetComponent<CanvasGroup>();
 		}
-		this.tileInfo = this.gc.GetComponent<TileInfo>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
+		this.tileInfo = this.gc.scriptObject.GetComponent<TileInfo>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
 		this.waterColor = new Color(0.25f, 0.25f, 0.25f, 1f);
 		this.windowColor = new Color(0.375f, 0.375f, 0.375f, 1f);
 		this.originalPosition = base.transform.localPosition;
@@ -197,7 +197,10 @@ public class Minimap : MonoBehaviour
 				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 				{
 					this.gc.mainGUI.openedMinimap = true;
-					this.go.SetActive(true);
+					if (!this.gc.cinematic)
+					{
+						this.go.SetActive(true);
+					}
 					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
 					this.canvasGroup.alpha = 1f;
 				}
@@ -209,7 +212,10 @@ public class Minimap : MonoBehaviour
 				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 				{
 					this.gc.mainGUI.openedMinimap = true;
-					this.go.SetActive(true);
+					if (!this.gc.cinematic)
+					{
+						this.go.SetActive(true);
+					}
 					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
 					this.canvasGroup.alpha = 1f;
 				}
@@ -221,7 +227,10 @@ public class Minimap : MonoBehaviour
 				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 				{
 					this.gc.mainGUI.openedMinimap = true;
-					this.go.SetActive(true);
+					if (!this.gc.cinematic)
+					{
+						this.go.SetActive(true);
+					}
 					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
 					this.canvasGroup.alpha = 1f;
 				}
@@ -233,7 +242,10 @@ public class Minimap : MonoBehaviour
 				if (this.gc.sessionDataBig.minimapSetting == "AlwaysOn")
 				{
 					this.gc.mainGUI.openedMinimap = true;
-					this.go.SetActive(true);
+					if (!this.gc.cinematic)
+					{
+						this.go.SetActive(true);
+					}
 					this.gc.mainGUI.SetInterfaceActive("Minimap", true);
 					this.canvasGroup.alpha = 1f;
 				}
@@ -254,6 +266,10 @@ public class Minimap : MonoBehaviour
 			this.gc.mainGUI.openedMinimap = false;
 			this.go.SetActive(false);
 			this.gc.mainGUI.SetInterfaceActive("Minimap", false);
+		}
+		if (this.gc.cinematic)
+		{
+			this.go.SetActive(false);
 		}
 		yield break;
 	}

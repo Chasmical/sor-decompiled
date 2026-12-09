@@ -11,6 +11,8 @@ public class AudioHandler : MonoBehaviour
 
 	public GameController gc;
 
+	public bool loadedDics;
+
 	public SoundHelper soundHelperPrefab;
 
 	public Transform soundHelpersNestTransform;
@@ -57,7 +59,7 @@ public class AudioHandler : MonoBehaviour
 
 	private bool playMust;
 
-	private void Awake()
+	public void RealAwake()
 	{
 		this.gc = GameController.gameController;
 		if (AudioHandler.audioHandler != this && AudioHandler.audioHandler != null)
@@ -69,11 +71,19 @@ public class AudioHandler : MonoBehaviour
 			AudioHandler.audioHandler = this;
 			global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
 		}
+		if (this.gc != null)
+		{
+			this.soundHelpersNestTransform = this.gc.soundHelpersNest.transform;
+		}
 	}
 
-	private void Start()
+	public void SetupDics()
 	{
-		this.soundHelpersNestTransform = this.gc.soundHelpersNest.transform;
+		if (this.loadedDics)
+		{
+			return;
+		}
+		this.loadedDics = true;
 		if (!this.readInFiles)
 		{
 			this.audioClipDic.Add("AddTrait", this.audioClipRealList[0]);
@@ -2594,7 +2604,6 @@ public class AudioHandler : MonoBehaviour
 		soundHelper.audioSource.pitch = pitch;
 		soundHelper.audioSource.volume = vol;
 		soundHelper.originalVol = vol;
-		soundHelper.tr.SetParent(this.soundHelpersNestTransform);
 		if (twoDSound)
 		{
 			soundHelper.audioSource.spatialBlend = 0f;

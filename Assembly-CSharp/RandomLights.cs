@@ -5,7 +5,7 @@ public class RandomLights
 {
 	public void fillLights()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("BarLight", "Lights", string.Empty);
 		component.CreateRandomElement(randomList, "WhiteLight", 1);
 		component.CreateRandomElement(randomList, "HomeLight", 1);

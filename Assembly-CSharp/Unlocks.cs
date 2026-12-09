@@ -59,55 +59,81 @@ public class Unlocks : MonoBehaviour
 
 	public void SetAchievement(string achievementName)
 	{
-		if (this.CanDoUnlocks() && this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		if (this.CanDoUnlocks() && this.gc.sessionDataBig.usingSteam)
 		{
-			SteamUserStats.SetAchievement(achievementName);
-			SteamUserStats.StoreStats();
+			if (this.gc.consoleVersion)
+			{
+				this.gc.consoleFunctions.SetAchievement(achievementName);
+			}
+			else if (SteamManager.Initialized)
+			{
+				SteamUserStats.SetAchievement(achievementName);
+				SteamUserStats.StoreStats();
+			}
 		}
 	}
 
 	public void ClearAchievement(string achievementName)
 	{
-		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.RemoveAchievement(achievementName);
+		}
+		else if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			SteamUserStats.ClearAchievement(achievementName);
 			SteamUserStats.StoreStats();
 		}
 	}
 
+	public void ClearAchievementLight(string achievementName)
+	{
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.RemoveAchievement(achievementName);
+		}
+		else if (SteamManager.Initialized)
+		{
+			SteamUserStats.ClearAchievement(achievementName);
+		}
+	}
+
 	public void ClearAllAchievements()
 	{
-		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		this.ClearAchievementLight("CompleteAnyLevel");
+		this.ClearAchievementLight("CompleteLevel1");
+		this.ClearAchievementLight("CompleteLevel2");
+		this.ClearAchievementLight("CompleteLevel3");
+		this.ClearAchievementLight("CompleteLevel4");
+		this.ClearAchievementLight("CompleteLevel5");
+		this.ClearAchievementLight("Floor_Floor2");
+		this.ClearAchievementLight("Floor_Floor3");
+		this.ClearAchievementLight("Floor_Floor4");
+		this.ClearAchievementLight("Floor_Floor5");
+		this.ClearAchievementLight("CompleteTutorial");
+		this.ClearAchievementLight("Agent_GangbangerB");
+		this.ClearAchievementLight("Agent_Zombie");
+		this.ClearAchievementLight("Agent_Comedian");
+		this.ClearAchievementLight("Agent_Businessman");
+		this.ClearAchievementLight("Agent_Shopkeeper");
+		this.ClearAchievementLight("Agent_Assassin");
+		this.ClearAchievementLight("Agent_Athlete");
+		this.ClearAchievementLight("Agent_Bartender");
+		this.ClearAchievementLight("Agent_Cop");
+		this.ClearAchievementLight("Agent_Gorilla");
+		this.ClearAchievementLight("Agent_Scientist");
+		this.ClearAchievementLight("Agent_ShapeShifter");
+		this.ClearAchievementLight("Agent_Vampire");
+		this.ClearAchievementLight("Agent_Werewolf");
+		this.ClearAchievementLight("Agent_Wrestler");
+		this.ClearAchievementLight("Agent_Cannibal");
+		this.ClearAchievementLight("Agent_Slavemaster");
+		if (!this.gc.consoleVersion)
 		{
-			SteamUserStats.ClearAchievement("CompleteAnyLevel");
-			SteamUserStats.ClearAchievement("CompleteLevel1");
-			SteamUserStats.ClearAchievement("CompleteLevel2");
-			SteamUserStats.ClearAchievement("CompleteLevel3");
-			SteamUserStats.ClearAchievement("CompleteLevel4");
-			SteamUserStats.ClearAchievement("CompleteLevel5");
-			SteamUserStats.ClearAchievement("Floor_Floor2");
-			SteamUserStats.ClearAchievement("Floor_Floor3");
-			SteamUserStats.ClearAchievement("Floor_Floor4");
-			SteamUserStats.ClearAchievement("Floor_Floor5");
-			SteamUserStats.ClearAchievement("CompleteTutorial");
-			SteamUserStats.ClearAchievement("Agent_GangbangerB");
-			SteamUserStats.ClearAchievement("Agent_Zombie");
-			SteamUserStats.ClearAchievement("Agent_Comedian");
-			SteamUserStats.ClearAchievement("Agent_Businessman");
-			SteamUserStats.ClearAchievement("Agent_Shopkeeper");
-			SteamUserStats.ClearAchievement("Agent_Assassin");
-			SteamUserStats.ClearAchievement("Agent_Athlete");
-			SteamUserStats.ClearAchievement("Agent_Bartender");
-			SteamUserStats.ClearAchievement("Agent_Cop");
-			SteamUserStats.ClearAchievement("Agent_Gorilla");
-			SteamUserStats.ClearAchievement("Agent_Scientist");
-			SteamUserStats.ClearAchievement("Agent_ShapeShifter");
-			SteamUserStats.ClearAchievement("Agent_Vampire");
-			SteamUserStats.ClearAchievement("Agent_Werewolf");
-			SteamUserStats.ClearAchievement("Agent_Wrestler");
-			SteamUserStats.ClearAchievement("Agent_Cannibal");
-			SteamUserStats.ClearAchievement("Agent_Slavemaster");
-			SteamUserStats.StoreStats();
+			if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+			{
+				SteamUserStats.StoreStats();
+			}
 		}
 	}
 
@@ -304,11 +330,11 @@ public class Unlocks : MonoBehaviour
 			unlockSaveData.currentVersion = this.gc.version;
 			Debug.Log("SAVE UNLOCK DATA");
 			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
-			if (this.gc.switchVersion)
+			if (this.gc.consoleVersion)
 			{
-				this.gc.switchSaveLoad.SaveUnlocks(unlockSaveData);
+				this.gc.consoleFunctions.SaveData(unlockSaveData, saveSlotText + "GameUnlocks");
 			}
-			else if (!this.gc.xboxVersion)
+			else
 			{
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Create(text + "/CloudData/Temp.dat");
@@ -391,7 +417,11 @@ public class Unlocks : MonoBehaviour
 		{
 			text = "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat";
 		}
-		if (!this.gc.xboxVersion)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.LoadData(saveSlotText + "GameUnlocks", "LoadUnlockData", secondTry);
+		}
+		else
 		{
 			string text2 = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
@@ -424,11 +454,7 @@ public class Unlocks : MonoBehaviour
 			try
 			{
 				UnlockSaveData unlockSaveData;
-				if (this.gc.switchVersion)
-				{
-					unlockSaveData = this.gc.switchSaveLoad.LoadUnlocks();
-				}
-				else if (this.gc.xboxVersion)
+				if (this.gc.consoleVersion)
 				{
 					unlockSaveData = (UnlockSaveData)mySaveObject;
 				}
@@ -515,11 +541,11 @@ public class Unlocks : MonoBehaviour
 				unlockSaveData2.finishedTutorial = this.gc.sessionDataBig.finishedTutorial;
 				unlockSaveData2.viewedReadThis = this.gc.sessionDataBig.viewedReadThis;
 				unlockSaveData2.currentVersion = this.gc.version;
-				if (this.gc.switchVersion)
+				if (this.gc.consoleVersion)
 				{
-					this.gc.switchSaveLoad.DoInitialUnlocks(unlockSaveData2);
+					this.gc.consoleFunctions.SaveData(unlockSaveData2, saveSlotText + "GameUnlocks");
 				}
-				else if (!this.gc.xboxVersion)
+				else
 				{
 					string text3 = Application.persistentDataPath;
 					if (this.gc.usingMyDocuments)
@@ -543,18 +569,18 @@ public class Unlocks : MonoBehaviour
 
 	public void DeleteUnlockData()
 	{
-		if (this.gc.switchVersion)
+		string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
+		if (this.gc.consoleVersion)
 		{
-			this.gc.switchSaveLoad.DeleteUnlockData();
+			this.gc.consoleFunctions.DeleteData(saveSlotText + "GameUnlocks");
 		}
-		else if (!this.gc.xboxVersion)
+		else
 		{
 			string text = Application.persistentDataPath;
 			if (this.gc.usingMyDocuments)
 			{
 				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/Streets of Rogue";
 			}
-			string saveSlotText = this.gc.sessionDataBig.GetSaveSlotText();
 			File.Delete(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
 			File.Delete(text + "/CloudData/" + saveSlotText + "SavedGame.dat");
 		}
@@ -1589,7 +1615,16 @@ public class Unlocks : MonoBehaviour
 				break;
 			}
 		}
-		if (this.gc.sessionDataBig.usingSteam && this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		bool flag = false;
+		if (this.gc.consoleVersion)
+		{
+			flag = true;
+		}
+		else if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		{
+			flag = true;
+		}
+		if (flag)
 		{
 			foreach (Unlock unlock10 in this.gc.sessionDataBig.unlocks)
 			{

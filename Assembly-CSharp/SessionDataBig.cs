@@ -351,8 +351,6 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool usingSteam;
 
-	public bool initializedSwitch;
-
 	public bool loadedPoolsScene;
 
 	public int specialLevelFeeling;

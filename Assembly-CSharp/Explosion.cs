@@ -703,7 +703,7 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost)
+				if (this.HasLOSExplosion(agent3.go) && !agent3.ghost && !this.gc.cinematic)
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{

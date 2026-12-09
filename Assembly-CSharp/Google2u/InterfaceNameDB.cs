@@ -126,8 +126,9 @@ namespace Google2u
 			"BigQuestBonusFloor", "BigQuestBonusSlums", "BigQuestBonusIndustrial", "BigQuestBonusPark", "BigQuestBonusDowntown", "BigQuestBonusUptown", "BigQuestBonusGame", "BigQuestCompleted", "P1", "P2",
 			"P3", "P4", "Remove", "SkipTutorialPrompt", "SaveSlot", "SaveSlotWarning", "SaveSlotCantChange", "ChangeSaveSlotButton", "ChangeSaveSlotButton_Instr", "Kick",
 			"Ban", "WhichPlayerKick", "NoPlayersToKick", "Banned", "MultMsg_BannedPlayer", "Chat_HelpBan", "WhichPlayerBan", "NoPlayersToBan", "DrinksServed", "Freed",
-			"Robbed", "Defeat", "Entertained", "Enslave", "Destroyed", "KillWerewolf", "KilledWerewolf", "CannibalEat", "ChallengeToFight", "yyuyuyuyu",
-			"bvbnbb", "aartrrsdrf", "hghyuy", "CannibalEat_Chinese"
+			"Robbed", "Defeat", "Entertained", "Enslave", "Destroyed", "KillWerewolf", "KilledWerewolf", "CannibalEat", "ChallengeToFight", "ChangeUser",
+			"Chat_Welcome_Console", "UserNotFound", "NoUserSelected", "ControllerDisconnected", "SkipEnding", "SkipEndingPrompt", "MultMsg_WonGame", "yyuyuyuyu", "bvbnbb", "aartrrsdrf",
+			"hghyuy", "CannibalEat_Chinese"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1389,6 +1390,14 @@ namespace Google2u
 			KilledWerewolf,
 			CannibalEat,
 			ChallengeToFight,
+			ChangeUser,
+			Chat_Welcome_Console,
+			UserNotFound,
+			NoUserSelected,
+			ControllerDisconnected,
+			SkipEnding,
+			SkipEndingPrompt,
+			MultMsg_WonGame,
 			yyuyuyuyu,
 			bvbnbb,
 			aartrrsdrf,

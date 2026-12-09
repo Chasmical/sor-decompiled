@@ -137,9 +137,9 @@ public class SpawnerWall : Spawner
 					{
 						goto IL_08DF;
 					}
-					if (SpawnerWall.<>f__switch$map85 == null)
+					if (SpawnerWall.<>f__switch$map87 == null)
 					{
-						SpawnerWall.<>f__switch$map85 = new Dictionary<string, int>(10)
+						SpawnerWall.<>f__switch$map87 = new Dictionary<string, int>(10)
 						{
 							{
 								string.Empty,
@@ -157,7 +157,7 @@ public class SpawnerWall : Spawner
 						};
 					}
 					int num13;
-					if (!SpawnerWall.<>f__switch$map85.TryGetValue(wallName, out num13))
+					if (!SpawnerWall.<>f__switch$map87.TryGetValue(wallName, out num13))
 					{
 						goto IL_08DF;
 					}
@@ -443,7 +443,7 @@ public class SpawnerWall : Spawner
 	{
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.floorPenaltyPrefab, base.transform.position, Quaternion.Euler(base.transform.eulerAngles.x, base.transform.eulerAngles.y, base.transform.eulerAngles.z));
 		gameObject.transform.localScale = base.transform.localScale;
-		gameObject.transform.parent = this.gc.floorPenaltiesNest.transform;
+		gameObject.transform.SetParent(this.gc.floorPenaltiesNest.transform);
 		this.gc.floorPenaltiesCount++;
 		this.gc.floorPenaltiesList.Add(gameObject);
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
@@ -462,7 +462,7 @@ public class SpawnerWall : Spawner
 		BoxCollider2D component3 = gameObject2.transform.Find("HoleNoWalkZone").GetComponent<BoxCollider2D>();
 		component3.size = new Vector2(gameObject2.GetComponent<BoxCollider2D>().size.x + 0.64f, gameObject2.GetComponent<BoxCollider2D>().size.y + 0.64f);
 		this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
-		component.transform.parent = this.gc.holesNest.transform;
+		component.transform.SetParent(this.gc.holesNest.transform);
 		return component;
 	}
 }

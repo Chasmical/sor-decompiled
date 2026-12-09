@@ -126,9 +126,6 @@
     <Reference Include="UnityEngine.VideoModule">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\UnityEngine.VideoModule.dll</HintPath>
     </Reference>
-    <Reference Include="Vectrosity">
-      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Vectrosity.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <AppDesigner Include="Properties\" />
@@ -221,6 +218,7 @@
     <Compile Include="Color32Light.cs" />
     <Compile Include="Combat.cs" />
     <Compile Include="Computer.cs" />
+    <Compile Include="ConsoleFunctions.cs" />
     <Compile Include="Consts.cs" />
     <Compile Include="ControllerScheme.cs" />
     <Compile Include="ConveyorBelt.cs" />
@@ -247,6 +245,7 @@
     <Compile Include="DoorHelper.cs" />
     <Compile Include="DoorHelper2.cs" />
     <Compile Include="Elevator.cs" />
+    <Compile Include="Ending.cs" />
     <Compile Include="EndStats.cs" />
     <Compile Include="EquippedItemSlot.cs" />
     <Compile Include="EventTriggerFloor.cs" />
@@ -657,6 +656,7 @@
     <Compile Include="PlayerSaveData.cs" />
     <Compile Include="PlayfieldObject.cs" />
     <Compile Include="PlayfieldObjectInteractions.cs" />
+    <Compile Include="Podium.cs" />
     <Compile Include="PoliceBox.cs" />
     <Compile Include="PoolsScene.cs" />
     <Compile Include="PoolTable.cs" />
@@ -708,16 +708,29 @@
     <Compile Include="Rewired\Demos\CustomControllersTiltDemo.cs" />
     <Compile Include="Rewired\Demos\EightPlayersExample_Player.cs" />
     <Compile Include="Rewired\Demos\FallbackJoystickIdentificationDemo.cs" />
+    <Compile Include="Rewired\Demos\GamepadTemplateUI\ControllerUIEffect.cs" />
+    <Compile Include="Rewired\Demos\GamepadTemplateUI\ControllerUIElement.cs" />
+    <Compile Include="Rewired\Demos\GamepadTemplateUI\GamepadTemplateUI.cs" />
     <Compile Include="Rewired\Demos\PressAnyButtonToJoinExample_Assigner.cs" />
     <Compile Include="Rewired\Demos\PressAnyButtonToJoinExample_GamePlayer.cs" />
     <Compile Include="Rewired\Demos\PressStartToJoinExample_Assigner.cs" />
     <Compile Include="Rewired\Demos\PressStartToJoinExample_GamePlayer.cs" />
     <Compile Include="Rewired\Demos\SimpleControlRemapping.cs" />
     <Compile Include="Rewired\Demos\TouchButtonExample.cs" />
-    <Compile Include="Rewired\Demos\TouchControllerExample.cs" />
     <Compile Include="Rewired\Demos\TouchJoystickExample.cs" />
+    <Compile Include="Rewired\FlightPedalsTemplate.cs" />
+    <Compile Include="Rewired\FlightYokeTemplate.cs" />
+    <Compile Include="Rewired\GamepadTemplate.cs" />
+    <Compile Include="Rewired\HOTASTemplate.cs" />
+    <Compile Include="Rewired\IFlightPedalsTemplate.cs" />
+    <Compile Include="Rewired\IFlightYokeTemplate.cs" />
+    <Compile Include="Rewired\IGamepadTemplate.cs" />
+    <Compile Include="Rewired\IHOTASTemplate.cs" />
     <Compile Include="Rewired\InputManager.cs" />
     <Compile Include="Rewired\Integration\UnityUI\RewiredStandaloneInputModule.cs" />
+    <Compile Include="Rewired\Internal\ControllerTemplateFactory.cs" />
+    <Compile Include="Rewired\IRacingWheelTemplate.cs" />
+    <Compile Include="Rewired\RacingWheelTemplate.cs" />
     <Compile Include="Rewired\UI\ControlMapper\ButtonInfo.cs" />
     <Compile Include="Rewired\UI\ControlMapper\CalibrationWindow.cs" />
     <Compile Include="Rewired\UI\ControlMapper\CanvasScalerExt.cs" />
@@ -805,11 +818,7 @@
     <Compile Include="SteamScript.cs" />
     <Compile Include="Stove.cs" />
     <Compile Include="SwitchBasic.cs" />
-    <Compile Include="SwitchControls.cs" />
     <Compile Include="SwitchFloor.cs" />
-    <Compile Include="SwitchMenus.cs" />
-    <Compile Include="SwitchSaveLoad.cs" />
-    <Compile Include="SwitchStartup.cs" />
     <Compile Include="SyringeReference.cs" />
     <Compile Include="Table.cs" />
     <Compile Include="TableBig.cs" />

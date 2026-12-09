@@ -32,7 +32,7 @@ public class SpawnerPatrolPoint : Spawner
 	public override void spawn(string unused)
 	{
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, -0.7f);
-		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.patrolPointPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.loadLevel.patrolPointPrefab, vector, Quaternion.Euler(0f, 0f, 0f), this.gc.patrolPointsNest.transform);
 		PatrolPoint component = gameObject.GetComponent<PatrolPoint>();
 		gameObject.name = "PatrolPoint (" + component.UID + ")";
 		component.patrolNum = this.patrolNum;
@@ -40,7 +40,6 @@ public class SpawnerPatrolPoint : Spawner
 		component.NetworkstartingChunk = this.startingChunk;
 		component.scenarioChoice = this.scenarioChoice;
 		component.NetworkstartingPosition = base.transform.position;
-		component.transform.parent = this.gc.patrolPointsNest.transform;
 		this.spawned = true;
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}

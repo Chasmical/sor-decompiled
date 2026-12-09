@@ -240,6 +240,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool breakForAthleteQuest;
 
+	public bool noMetallicSound;
+
 	public int fireDamage;
 
 	public bool destroying;
@@ -596,10 +598,6 @@ public class ObjectReal : PlayfieldObject
 		if (this.objectSprite != null)
 		{
 			this.tk2dAnimator = this.objectSprite.GetComponent<tk2dSpriteAnimator>();
-		}
-		if (base.transform.parent == null)
-		{
-			base.transform.SetParent(this.gc.objectRealsNest.transform);
 		}
 		this.objectInvDatabase = base.GetComponent<InvDatabase>();
 		if (this.objectInvDatabase != null)
@@ -1777,9 +1775,12 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (this.objectShadow == null)
 				{
-					this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+					this.objectShadow = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
 				}
-				this.objectShadow.transform.parent = this.spr.transform;
+				else
+				{
+					this.objectShadow.transform.SetParent(this.spr.transform);
+				}
 				this.objectShadow.transform.localPosition = new Vector3(0.04f, 0.04f, 0f);
 				this.objectShadow.SetSprite(this.spr.GetSpriteIdByName(this.spr.CurrentSprite.name));
 				if (this.tr.localScale.x < 0f)
@@ -1794,9 +1795,12 @@ public class ObjectReal : PlayfieldObject
 			{
 				if (this.objectShadowCustom == null)
 				{
-					this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
+					this.objectShadowCustom = global::UnityEngine.Object.Instantiate<tk2dSprite>(this.gc.spawnerMain.objectShadowPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.spr.transform);
 				}
-				this.objectShadowCustom.transform.parent = this.spr.transform;
+				else
+				{
+					this.objectShadowCustom.transform.SetParent(this.spr.transform);
+				}
 				this.objectShadowCustom.transform.localPosition = new Vector3(0f, -0.08f, 0f);
 				this.objectShadowCustom.color = new Color32(0, 0, 0, 96);
 				if (this.objectName == "Door")

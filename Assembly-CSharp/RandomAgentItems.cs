@@ -5,7 +5,7 @@ public class RandomAgentItems
 {
 	public void fillAgentItems()
 	{
-		RandomSelection component = GameObject.Find("GameController").GetComponent<RandomSelection>();
+		RandomSelection component = GameObject.Find("ScriptObject").GetComponent<RandomSelection>();
 		RandomList randomList = component.CreateRandomList("Actor1", "Agents", string.Empty);
 		component.CreateRandomElement(randomList, "Food", 3);
 		component.CreateRandomElement(randomList, "Drugs", 3);

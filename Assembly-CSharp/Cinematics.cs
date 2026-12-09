@@ -240,6 +240,10 @@ public class Cinematics : MonoBehaviour
 				this.gc.nonClickableGUI4.gameObject.SetActive(false);
 				this.gc.mainGUI4.toolbar.SetActive(false);
 				this.gc.worldSpaceGUI4.HideObjectButtons();
+				if (this.gc.splitScreenModeFourPlayer == "Split")
+				{
+					this.gc.minimap.gameObject.SetActive(false);
+				}
 			}
 		}
 	}
@@ -258,6 +262,10 @@ public class Cinematics : MonoBehaviour
 				this.gc.mainGUI3.toolbar.SetActive(true);
 				this.gc.nonClickableGUI4.gameObject.SetActive(true);
 				this.gc.mainGUI4.toolbar.SetActive(true);
+				if (this.gc.splitScreenModeFourPlayer == "Split")
+				{
+					this.gc.minimap.gameObject.SetActive(true);
+				}
 			}
 		}
 	}

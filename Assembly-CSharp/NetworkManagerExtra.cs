@@ -124,13 +124,20 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode || this.gc.consoleVersion)
 		{
 			this.gc.sessionDataBig.usingSteam = false;
-			this.useUnityMatchmaking = true;
+			if (!this.gc.consoleVersion)
+			{
+				this.useUnityMatchmaking = true;
+			}
 		}
 		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
 		{
 			Debug.Log("Steam Initialized");
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.InitializeMultiplayer();
+		}
+		else if (this.gc.sessionDataBig.usingSteam)
 		{
 			this.lobbyIDS = new List<CSteamID>();
 			this.Callback_lobbyCreated = Callback<LobbyCreated_t>.Create(new Callback<LobbyCreated_t>.DispatchDelegate(this.OnLobbyCreated));
@@ -139,7 +146,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			this.Callback_lobbyInfo = Callback<LobbyDataUpdate_t>.Create(new Callback<LobbyDataUpdate_t>.DispatchDelegate(this.OnGetLobbyInfo));
 		}
 		this.usingNATTraversal = true;
-		if (!this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
+		if (!this.usingNATTraversal && !this.gc.consoleVersion && this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
@@ -412,32 +419,32 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 					yield return new WaitForSeconds(1f);
 				}
 			}
-			if (this.gc.sessionDataBig.usingSteam)
+			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
-				SteamMatchmaking.SetLobbyData(this.myLobby, "levelName", this.gc.floorNameNum);
+				this.SetLobbyData("levelName", this.gc.floorNameNum);
 				if (this.gc.challenges.Count > 0)
 				{
-					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator1", this.gc.challenges[0]);
+					this.SetLobbyData("mutator1", this.gc.challenges[0]);
 				}
 				else
 				{
-					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator1", string.Empty);
+					this.SetLobbyData("mutator1", string.Empty);
 				}
 				if (this.gc.challenges.Count > 1)
 				{
-					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator2", this.gc.challenges[1]);
+					this.SetLobbyData("mutator2", this.gc.challenges[1]);
 				}
 				else
 				{
-					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator2", string.Empty);
+					this.SetLobbyData("mutator2", string.Empty);
 				}
 				if (this.gc.challenges.Count > 2)
 				{
-					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator3", this.gc.challenges[2]);
+					this.SetLobbyData("mutator3", this.gc.challenges[2]);
 				}
 				else
 				{
-					SteamMatchmaking.SetLobbyData(this.myLobby, "mutator3", string.Empty);
+					this.SetLobbyData("mutator3", string.Empty);
 				}
 			}
 		}
@@ -649,9 +656,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			}
 			Debug.Log(string.Concat(new object[] { "RetrieveLoadLevelStuff for ", myAgent, " - ", myAgent.playerUniqueID, " - ", myAgent.playerUniqueNum, " - ", myAgent.UID }));
 			myAgent.objectMult.RetrieveLoadLevelStuff(conn);
-			if (this.gc.sessionDataBig.usingSteam)
+			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
-				SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
+				this.SetLobbyData("curPlayers", string.Empty + this.FindNumPlayers());
 			}
 			myAgent.objectMult.CheckTimeSinceLastPing();
 		}
@@ -909,9 +916,9 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		}
 		this.dontDisconnectIDs.Remove(myPlayerUniqueID);
 		this.disconnectingIDs.Remove(myPlayerUniqueID);
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 		{
-			SteamMatchmaking.SetLobbyData(this.myLobby, "curPlayers", string.Empty + this.FindNumPlayers());
+			this.SetLobbyData("curPlayers", string.Empty + this.FindNumPlayers());
 		}
 		yield break;
 	}
@@ -1052,12 +1059,12 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		Debug.Log("StopHostingExtra");
 		this.DestroyMatch();
-		if (this.usingNATTraversal)
+		if (this.usingNATTraversal || this.gc.consoleVersion)
 		{
 			NetworkServer.SetAllClientsNotReady();
 		}
 		this.StopHost();
-		if (this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
+		if ((this.usingNATTraversal || this.gc.consoleVersion) && this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
@@ -1068,13 +1075,17 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	{
 		Debug.Log("StopClientingExtra");
 		this.StopClient();
-		if (this.usingNATTraversal && this.matchMaker == null && !this.gc.debugMode)
+		if ((this.usingNATTraversal || this.gc.consoleVersion) && this.matchMaker == null && !this.gc.debugMode)
 		{
 			this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 		}
 		try
 		{
-			if (this.gc.sessionDataBig.usingSteam)
+			if (this.gc.consoleVersion)
+			{
+				this.gc.consoleFunctions.LeaveLobby();
+			}
+			else if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamMatchmaking.LeaveLobby(this.myLobby);
 				this.myLobby = CSteamID.Nil;
@@ -1089,17 +1100,31 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 	public void DestroyNetworkManager(bool managerIsHost)
 	{
 		Debug.Log("DestroyNetworkManager");
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.consoleVersion)
 		{
-			if (managerIsHost)
+			if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 			{
-				SteamMatchmaking.LeaveLobby(this.myLobby);
-				this.myLobby = CSteamID.Nil;
+				if (this.gc.consoleVersion)
+				{
+					this.gc.consoleFunctions.LeaveLobby();
+				}
+				else if (managerIsHost)
+				{
+					SteamMatchmaking.LeaveLobby(this.myLobby);
+					this.myLobby = CSteamID.Nil;
+				}
+				if (this.gc.consoleVersion)
+				{
+					this.gc.consoleFunctions.UnregisterLobby();
+				}
+				else
+				{
+					this.Callback_lobbyCreated.Unregister();
+					this.Callback_lobbyList.Unregister();
+					this.Callback_lobbyEnter.Unregister();
+					this.Callback_lobbyInfo.Unregister();
+				}
 			}
-			this.Callback_lobbyCreated.Unregister();
-			this.Callback_lobbyList.Unregister();
-			this.Callback_lobbyEnter.Unregister();
-			this.Callback_lobbyInfo.Unregister();
 		}
 		base.dontDestroyOnLoad = false;
 		NetworkManagerExtra.networkManagerExtra = null;
@@ -1205,6 +1230,15 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.StartHostAll(matchName, (uint)matchSize, true, matchPassword, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 	}
 
+	public void CreateMatchConsole(string matchName, string hostPlayerName, int matchSize, string matchPassword)
+	{
+		this.savedMatchName = matchName;
+		this.savedHostPlayerName = hostPlayerName;
+		this.savedMatchPassword = matchPassword;
+		this.savedMatchSize = matchSize;
+		this.gc.consoleFunctions.StartHost(matchName, matchSize, matchPassword);
+	}
+
 	public void JoinMatch(MatchInfoSnapshot match, string myPassword)
 	{
 		if (this.usingNATTraversal)
@@ -1236,10 +1270,25 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		this.StartClientAll(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, base.getLocalIPv6(), new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchJoined), myPassword, 0, 0, false);
 	}
 
+	public void JoinMatchConsole(int matchConsoleID, string myPassword)
+	{
+		Debug.Log("JoinMatchSteam");
+		ulong num = ulong.Parse(this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "matchID"));
+		NetworkID networkID = (NetworkID)Convert.ToUInt64(num);
+		ulong num2 = (ulong)long.Parse(this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "guid"));
+		string lobbyData = this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "publicIP");
+		string lobbyData2 = this.gc.consoleFunctions.GetLobbyData(matchConsoleID, "internalIP");
+		this.gc.consoleFunctions.StartClient(lobbyData, lobbyData2, num2, networkID, this.externalIPv6, base.getLocalIPv6(), myPassword);
+	}
+
 	public void ListMatches()
 	{
 		Debug.Log("ListMatches");
-		if (this.gc.sessionDataBig.usingSteam)
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.RequestLobbyList(this.gc.sessionDataBig.regionSetting);
+		}
+		else if (this.gc.sessionDataBig.usingSteam)
 		{
 			if (SteamManager.Initialized)
 			{
@@ -1299,7 +1348,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public new void OnMatchCreate(bool success, string extendedInfo, MatchInfo myMatchInfo)
 	{
-		if (this.usingNATTraversal)
+		if (this.usingNATTraversal || this.gc.consoleVersion)
 		{
 			base.OnMatchCreate(success, extendedInfo, myMatchInfo);
 		}
@@ -1307,20 +1356,24 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			Debug.Log("Create match succeeded");
 			this.matchCreated = true;
-			if (!this.usingNATTraversal)
+			if (!this.usingNATTraversal && !this.gc.consoleVersion)
 			{
 				NetworkServer.Listen(myMatchInfo, 9000);
 				Utility.SetAccessTokenForNetwork(myMatchInfo.networkId, myMatchInfo.accessToken);
 			}
 			this.currentCreatedMatchInfo = myMatchInfo;
-			if (this.gc.sessionDataBig.usingSteam)
+			if (this.gc.consoleVersion)
+			{
+				this.gc.consoleFunctions.CreateLobby(this.savedMatchSize);
+			}
+			else if (this.gc.sessionDataBig.usingSteam)
 			{
 				SteamAPICall_t steamAPICall_t = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePublic, this.savedMatchSize);
 			}
 			this.gc.menuGUI.checkForHostStartedCoroutine = this.gc.menuGUI.StartCoroutine(this.gc.menuGUI.CheckForHostStarted());
 			this.myCoroutineList.Add(this.gc.menuGUI.checkForHostStartedCoroutine);
 			this.myCoroutineNames.Add("CheckForHostStarted");
-			if (!this.usingNATTraversal)
+			if (!this.usingNATTraversal && !this.gc.consoleVersion)
 			{
 				this.StartHost(myMatchInfo);
 			}
@@ -1329,6 +1382,18 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			Debug.LogError("Create match failed: " + extendedInfo);
 			this.gc.menuGUI.CreateMatchFailed(extendedInfo);
+		}
+	}
+
+	public void SetLobbyData(string myKey, string myVal)
+	{
+		if (this.gc.consoleVersion)
+		{
+			this.gc.consoleFunctions.SetLobbyData(myKey, myVal);
+		}
+		else if (this.gc.sessionDataBig.usingSteam)
+		{
+			SteamMatchmaking.SetLobbyData(this.myLobby, myKey, myVal);
 		}
 	}
 
@@ -1343,46 +1408,50 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 			Debug.Log("Lobby created -- failure ...");
 		}
 		this.myLobby = (CSteamID)result.m_ulSteamIDLobby;
-		string personaName = SteamFriends.GetPersonaName();
-		Debug.Log("HAAAAARE: " + this.externalIP + " - " + Network.player.externalIP);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ipAddress", Network.player.externalIP);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "ping", this.gc.sessionDataBig.fakePing);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "port", base.networkPort.ToString());
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "name", this.savedMatchName);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "hostName", this.savedHostPlayerName);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "version", this.gc.version);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "curPlayers", "1");
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "maxPlayers", this.savedMatchSize.ToString());
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "password", this.savedMatchPassword);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "levelName", this.gc.floorNameNum);
+		this.CreatedLobby();
+	}
+
+	public void CreatedLobby()
+	{
+		Debug.Log("OnLobbyCreated: " + this.externalIP + " - " + Network.player.externalIP);
+		this.SetLobbyData("ipAddress", Network.player.externalIP);
+		this.SetLobbyData("ping", this.gc.sessionDataBig.fakePing);
+		this.SetLobbyData("port", base.networkPort.ToString());
+		this.SetLobbyData("name", this.savedMatchName);
+		this.SetLobbyData("hostName", this.savedHostPlayerName);
+		this.SetLobbyData("version", this.gc.version);
+		this.SetLobbyData("curPlayers", "1");
+		this.SetLobbyData("maxPlayers", this.savedMatchSize.ToString());
+		this.SetLobbyData("password", this.savedMatchPassword);
+		this.SetLobbyData("levelName", this.gc.floorNameNum);
 		if (this.gc.challenges.Count > 0)
 		{
-			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator1", this.gc.challenges[0]);
+			this.SetLobbyData("mutator1", this.gc.challenges[0]);
 		}
 		else
 		{
-			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator1", string.Empty);
+			this.SetLobbyData("mutator1", string.Empty);
 		}
 		if (this.gc.challenges.Count > 1)
 		{
-			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator2", this.gc.challenges[1]);
+			this.SetLobbyData("mutator2", this.gc.challenges[1]);
 		}
 		else
 		{
-			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator2", string.Empty);
+			this.SetLobbyData("mutator2", string.Empty);
 		}
 		if (this.gc.challenges.Count > 2)
 		{
-			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator3", this.gc.challenges[2]);
+			this.SetLobbyData("mutator3", this.gc.challenges[2]);
 		}
 		else
 		{
-			SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "mutator3", string.Empty);
+			this.SetLobbyData("mutator3", string.Empty);
 		}
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "matchID", this.currentCreatedMatchInfo.networkId.ToString());
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "guid", this.natHelper.guid.ToString());
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "publicIP", this.externalIP);
-		SteamMatchmaking.SetLobbyData((CSteamID)result.m_ulSteamIDLobby, "internalIP", this.hostInternalIP);
+		this.SetLobbyData("matchID", "1");
+		this.SetLobbyData("guid", this.currentCreatedMatchInfo.networkId.ToString());
+		this.SetLobbyData("publicIP", this.externalIP);
+		this.SetLobbyData("internalIP", this.hostInternalIP);
 	}
 
 	public new void OnMatchList(bool success, string extendedInfo, List<MatchInfoSnapshot> matches)
@@ -1437,7 +1506,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public new void OnMatchJoined(bool success, string extendedInfo, MatchInfo myMatchInfo)
 	{
-		if (this.usingNATTraversal)
+		if (this.usingNATTraversal || this.gc.consoleVersion)
 		{
 			base.OnMatchJoined(success, extendedInfo, myMatchInfo);
 		}
@@ -1449,7 +1518,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				Debug.LogWarning("Match already set up, aborting...");
 				return;
 			}
-			if (!this.usingNATTraversal)
+			if (!this.usingNATTraversal && !this.gc.consoleVersion)
 			{
 				Utility.SetAccessTokenForNetwork(myMatchInfo.networkId, myMatchInfo.accessToken);
 				NetworkClient networkClient = new NetworkClient();
@@ -1483,7 +1552,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public new void OnDestroyMatch(bool success, string extendedInfo)
 	{
-		if (this.usingNATTraversal)
+		if (this.usingNATTraversal || this.gc.consoleVersion)
 		{
 			base.OnDestroyMatch(success, extendedInfo);
 		}

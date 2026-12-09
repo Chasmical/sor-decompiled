@@ -170,15 +170,18 @@ public class Generator2 : ObjectReal
 
 	public void Countdown()
 	{
-		string text = this.timeCountdownClock + string.Empty;
-		if (this.timeCountdownClock > 0 && !this.destroyed && !this.destroying)
+		if (!this.gc.cinematic)
 		{
-			this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
-		}
-		this.timeCountdownClock--;
-		if (this.timeCountdownClock == 0 || this.destroyed)
-		{
-			base.CancelInvoke();
+			string text = this.timeCountdownClock + string.Empty;
+			if (this.timeCountdownClock > 0 && !this.destroyed && !this.destroying)
+			{
+				this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
+			}
+			this.timeCountdownClock--;
+			if (this.timeCountdownClock == 0 || this.destroyed)
+			{
+				base.CancelInvoke();
+			}
 		}
 	}
 

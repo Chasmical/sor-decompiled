@@ -326,6 +326,7 @@ public class ArcadeGUI : MonoBehaviour
 	{
 		this.gc.sessionData.ClearDataIndividual(this.agent.isPlayer);
 		this.agent.skillPoints.levelsGained = 0;
+		this.gc.sessionData.levelsGained[this.agent.isPlayer] = 0;
 		this.savedTraits.Clear();
 		this.agent.inactivePlayer = true;
 		this.agent.disappearedArcade = true;

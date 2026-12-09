@@ -368,6 +368,7 @@ public class SkillPoints : MonoBehaviour
 			}
 			this.gc.sessionData.skillLevel[this.agent.isPlayer]++;
 			this.levelsGained++;
+			this.gc.sessionData.levelsGained[this.agent.isPlayer]++;
 			this.justGainedLevel = true;
 			base.StartCoroutine(this.CancelJustGainedLevel());
 			if (this.gc.unlocks.CanDoUnlocks())

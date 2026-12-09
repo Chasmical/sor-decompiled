@@ -18,7 +18,7 @@ public class ChunkLoad : MonoBehaviour
 
 	public GameController gc;
 
-	private void Awake()
+	public void RealAwake()
 	{
 		this.gc = GameController.gameController;
 		if (ChunkLoad.chunkLoad != this && ChunkLoad.chunkLoad != null)
@@ -28,11 +28,6 @@ public class ChunkLoad : MonoBehaviour
 		}
 		ChunkLoad.chunkLoad = this;
 		global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
-		if (this.gc.holeLevel)
-		{
-			this.chunkList.Add(Resources.Load<GameObject>("HoleChunk"));
-			this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Generic";
-		}
 	}
 
 	private void Start()

@@ -57,6 +57,8 @@ public class StateIndicator : MonoBehaviour
 
 	public bool previouslyOnCamera;
 
+	public bool hasSetParent;
+
 	private bool awoken;
 
 	private bool doTempAwake;
@@ -240,49 +242,41 @@ public class StateIndicator : MonoBehaviour
 			this.animator.Play("SleepZAnim", -1, 0f);
 			break;
 		case "DizzyStars":
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
 			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars2.transform.localScale = Vector3.one;
 			this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			break;
 		case "DizzyStarsHigh":
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
 			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars2.transform.localScale = Vector3.one;
 			this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			break;
 		case "DizzyBStars":
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -40f, 0f);
 			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars2.transform.localScale = Vector3.one;
 			this.dizzyStars2.transform.localPosition = new Vector3(0f, -40f, 0f);
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);
 			break;
 		case "DizzyBStarsHigh":
-			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars1.transform.SetParent(this.tr);
+			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars1.transform.localScale = Vector3.one;
 			this.dizzyStars1.transform.localPosition = new Vector3(0f, -10f, 0f);
 			this.dizzyStars1.GetComponent<Animator>().Play("DizzyStars", -1, 0f);
-			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
-			this.dizzyStars2.transform.SetParent(this.tr);
+			this.dizzyStars2 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyBStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f), this.tr);
 			this.dizzyStars2.transform.localScale = Vector3.one;
 			this.dizzyStars2.transform.localPosition = new Vector3(0f, -10f, 0f);
 			this.dizzyStars2.GetComponent<Animator>().Play("DizzyStars", -1, 0.25f);

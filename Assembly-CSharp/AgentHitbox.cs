@@ -446,7 +446,7 @@ public class AgentHitbox : MonoBehaviour
 		this.facialHairColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		this.bodyColor = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);
 		this.objectSprite = base.GetComponent<ObjectSprite>();
-		this.rnd = this.gc.GetComponent<RandomSelection>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
 		this.headAnim = base.transform.GetChild(0).GetComponent<Animator>();
 		this.bodyAnim = base.transform.GetChild(1).GetComponent<Animator>();
 		this.armsAnim = base.transform.GetChild(2).GetComponent<Animator>();
@@ -3041,7 +3041,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (hitObject.CompareTag("AgentSprite"))
 		{
-			if (!this.objectList.Contains(hitObject) && this.gc.loadComplete)
+			if (!this.objectList.Contains(hitObject) && this.gc.loadComplete && !this.gc.cinematic)
 			{
 				if (this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0 && !fromClient)
 				{
@@ -3188,7 +3188,7 @@ public class AgentHitbox : MonoBehaviour
 				}
 			}
 		}
-		else if (hitObject.CompareTag("ItemImage") && !this.objectList.Contains(hitObject) && this.agent.dead && !this.agent.disappeared && this.agent.rb.velocity.magnitude > 4f && !this.dontHitItems && this.gc.serverPlayer)
+		else if (hitObject.CompareTag("ItemImage") && !this.objectList.Contains(hitObject) && this.agent.dead && !this.agent.disappeared && this.agent.rb.velocity.magnitude > 4f && !this.dontHitItems && this.gc.serverPlayer && !this.gc.cinematic)
 		{
 			this.objectList.Add(hitObject);
 			Item item = hitObject.GetComponent<ObjectSprite>().item;

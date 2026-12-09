@@ -82,6 +82,8 @@ public class SaveGameData
 
 	public int[] debtAmount;
 
+	public int[] levelsGained;
+
 	public string[] deathMethod;
 
 	public string[] deathMethodItem;

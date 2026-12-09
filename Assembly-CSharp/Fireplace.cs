@@ -17,6 +17,7 @@ public class Fireplace : ObjectReal
 		this.faceAwayFromWalls = true;
 		this.fireDoesntDamage = true;
 		this.ambientAudio = "FlamingBarrelCrackle";
+		this.noMetallicSound = true;
 	}
 
 	public override void RevertAllVars()

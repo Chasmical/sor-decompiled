@@ -17,8 +17,8 @@ public class ReadChunks : MonoBehaviour
 	public void GetInfo()
 	{
 		this.gc = GameController.gameController;
-		this.rnd = this.gc.GetComponent<RandomSelection>();
-		this.loadLevel = this.gc.GetComponent<LoadLevel>();
+		this.rnd = this.gc.scriptObject.GetComponent<RandomSelection>();
+		this.loadLevel = this.gc.scriptObject.GetComponent<LoadLevel>();
 	}
 
 	public void ReadChunk(Chunk myChunk)

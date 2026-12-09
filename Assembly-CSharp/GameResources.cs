@@ -8,6 +8,8 @@ public class GameResources : MonoBehaviour
 
 	public GameController gc;
 
+	public bool loadedDics;
+
 	public List<GameObject> wallPrefabList = new List<GameObject>();
 
 	public Dictionary<string, GameObject> wallPrefabDic = new Dictionary<string, GameObject>();
@@ -64,7 +66,7 @@ public class GameResources : MonoBehaviour
 
 	public Dictionary<string, Sprite> headDic = new Dictionary<string, Sprite>();
 
-	private void Awake()
+	public void RealAwake()
 	{
 		this.gc = GameController.gameController;
 		if (GameResources.gameResources != this && GameResources.gameResources != null)
@@ -74,6 +76,16 @@ public class GameResources : MonoBehaviour
 		}
 		GameResources.gameResources = this;
 		global::UnityEngine.Object.DontDestroyOnLoad(base.gameObject);
+	}
+
+	public void SetupDics()
+	{
+		if (this.loadedDics)
+		{
+			return;
+		}
+		this.gc = GameController.gameController;
+		this.loadedDics = true;
 		this.wallPrefabDic.Add("WallBorder", this.wallPrefabList[0]);
 		this.wallPrefabDic.Add("WallBorderFront", this.wallPrefabList[1]);
 		this.wallPrefabDic.Add("WallGlass", this.wallPrefabList[2]);
@@ -193,6 +205,7 @@ public class GameResources : MonoBehaviour
 		this.objectPrefabDic.Add("ATMMachine", this.objectPrefabList[106]);
 		this.objectPrefabDic.Add("SecurityBot", this.objectPrefabList[107]);
 		this.objectPrefabDic.Add("Desk", this.objectPrefabList[108]);
+		this.objectPrefabDic.Add("Podium", this.objectPrefabList[109]);
 		this.itemDic.Add("AccuracyMod", this.itemList[0]);
 		this.itemDic.Add("AmmoProcessor", this.itemList[1]);
 		this.itemDic.Add("AmmoStealer", this.itemList[2]);
@@ -494,6 +507,7 @@ public class GameResources : MonoBehaviour
 		this.objectDic.Add("DeportationCenter", this.objectList[95]);
 		this.objectDic.Add("ConfiscationCenter", this.objectList[96]);
 		this.objectDic.Add("Desk", this.objectList[97]);
+		this.objectDic.Add("Podium", this.objectList[98]);
 		this.bodyDic.Add("AssassinS", this.bodyList[0]);
 		this.bodyDic.Add("AthleteS", this.bodyList[1]);
 		this.bodyDic.Add("BartenderS", this.bodyList[2]);
