@@ -2071,7 +2071,14 @@ public class CharacterCreation : MonoBehaviour
 		this.numButtonsAbilities = (float)Unlock.abilityCount;
 		this.listUnlocksAbilities.Clear();
 		this.SortUnlocks(this.gc.sessionDataBig.abilityUnlocks, "Ability");
-		this.numButtonsBigQuests = (float)(Unlock.agentCount - 2);
+		if (this.gc.dcContent)
+		{
+			this.numButtonsBigQuests = (float)(Unlock.agentCount - 3);
+		}
+		else
+		{
+			this.numButtonsBigQuests = (float)(Unlock.agentCount - 2);
+		}
 		this.listUnlocksBigQuests.Clear();
 		this.SortUnlocks(this.gc.sessionDataBig.agentUnlocks, "BigQuest");
 		if (this.numButtonsTraits <= this.numButtonsOnScreen)

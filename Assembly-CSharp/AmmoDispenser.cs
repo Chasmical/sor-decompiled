@@ -196,6 +196,7 @@ public class AmmoDispenser : ObjectReal
 					this.buttonPrices.Add(num3);
 				}
 			}
+			base.ShowCollectAlienPartButton();
 		}
 	}
 

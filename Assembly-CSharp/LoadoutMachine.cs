@@ -182,6 +182,7 @@ public class LoadoutMachine : ObjectReal
 		else
 		{
 			this.buttons.Add("BuyLoadoutItems");
+			base.ShowCollectAlienPartButton();
 		}
 	}
 

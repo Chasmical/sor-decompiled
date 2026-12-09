@@ -5158,7 +5158,7 @@ public class TileInfo : MonoBehaviour
 				{
 					flag = true;
 				}
-				else if (!myAgent.movement.HasLOSPosition360IncludingObjects(vector))
+				else if (!myAgent.movement.HasLOSPosition360IncludingObjects(vector) && myAgent.doorStuck == 0)
 				{
 					flag = true;
 				}

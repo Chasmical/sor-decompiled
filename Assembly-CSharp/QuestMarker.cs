@@ -644,7 +644,13 @@ public class QuestMarker : NetworkBehaviour
 						{
 							this.smallImage.sprite = this.nonQuestAgentSprite;
 							this.smallImage.color = this.vis;
-							this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+							try
+							{
+								this.questMarkerSmall.myText.text = this.tr.parent.GetComponent<Agent>().agentRealName;
+							}
+							catch
+							{
+							}
 						}
 						this.colorVis = true;
 						this.colorInvis = false;

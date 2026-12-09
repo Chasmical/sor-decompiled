@@ -221,6 +221,11 @@ public class ATMMachine : ObjectReal
 				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
+			base.ShowCollectAlienPartButton();
+			if (base.CanCollectAlienPart())
+			{
+				flag = true;
+			}
 			if (!flag)
 			{
 				this.interactingAgent.SayDialogue("NoReasonToUse");

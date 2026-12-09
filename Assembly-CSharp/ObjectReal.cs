@@ -3092,6 +3092,15 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public void ShowCollectAlienPartButton()
+	{
+		if (this.CanCollectAlienPart())
+		{
+			this.buttons.Add("CollectPart");
+			this.buttonPrices.Add(0);
+		}
+	}
+
 	public bool CanCollectAlienPart()
 	{
 		return this.interactingAgent.bigQuest == "Alien" && this.interactingAgent.oma.bigQuestObjectCount < 3 && !this.interactingAgent.interactionHelper.interactingFar && !this.gc.loadLevel.LevelContainsMayor() && !this.CollectedPart();
@@ -3100,11 +3109,6 @@ public class ObjectReal : PlayfieldObject
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (this.vendingMachine && this.CanCollectAlienPart())
-		{
-			this.buttons.Add("CollectPart");
-			this.buttonPrices.Add(0);
-		}
 	}
 
 	public override void FinishedOperating()

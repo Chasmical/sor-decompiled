@@ -150,6 +150,7 @@ public class CapsuleMachine : ObjectReal
 		{
 			this.buttons.Add("SpawnCapsuleItem");
 			this.buttonPrices.Add(base.determineMoneyCost("CapsuleMachine"));
+			base.ShowCollectAlienPartButton();
 		}
 	}
 

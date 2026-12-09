@@ -100,15 +100,19 @@ public class AugmentationBooth : ObjectReal
 				this.buttons.Add("HackExplode");
 			}
 		}
-		else if (this.interactingAgent.possessing)
-		{
-			this.interactingAgent.SayDialogue("CantAugmentPossessing");
-		}
 		else
 		{
-			this.buttons.Add("UpgradeTrait");
-			this.buttons.Add("RemoveTrait");
-			this.buttons.Add("ChangeTraitRandom");
+			if (this.interactingAgent.possessing)
+			{
+				this.interactingAgent.SayDialogue("CantAugmentPossessing");
+			}
+			else
+			{
+				this.buttons.Add("UpgradeTrait");
+				this.buttons.Add("RemoveTrait");
+				this.buttons.Add("ChangeTraitRandom");
+			}
+			base.ShowCollectAlienPartButton();
 		}
 	}
 

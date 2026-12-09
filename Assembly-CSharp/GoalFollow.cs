@@ -36,7 +36,7 @@ public class GoalFollow : Goal
 		}
 		if (this.followingAgent != null)
 		{
-			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || (!this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) && !this.followingAgent.ghost) || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) && !this.agent.tempDontMove && (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) >= 5f || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk || !this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
+			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || (!this.agent.movement.HasLOSAgent(this.followingAgent) && !this.followingAgent.ghost) || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) && !this.agent.tempDontMove && (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) >= 5f || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk || !this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
 			{
 				if (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) > this.followDistance || !this.agent.relationships.GetRelationship(this.followingAgent).HasLOS("360") || this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk)
 				{
@@ -94,7 +94,7 @@ public class GoalFollow : Goal
 					this.agent.SetTraversable("Normal");
 				}
 			}
-			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && (this.agent.relationships.GetRelationship(this.followingAgent).HasLOS(string.Empty) || this.followingAgent.ghost) && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) || this.agent.tempDontMove || (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) < 5f && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
+			if ((Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) <= this.followDistance && (this.agent.movement.HasLOSAgent(this.followingAgent) || this.followingAgent.ghost) && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk) || this.agent.tempDontMove || (Vector2.Distance(this.agent.tr.position, this.followingAgent.tr.position) < 5f && !this.gc.tileInfo.GetTileData(this.agent.tr.position).dangerousToWalk && this.gc.tileInfo.GetTileData(this.followingAgent.tr.position).dangerousToWalk))
 			{
 				this.agent.movement.PathStop();
 				this.brain.RemoveAllSubgoals(this);

@@ -1817,7 +1817,7 @@ public class Gun : MonoBehaviour
 				{
 					if (this.agent.agentInvDatabase.equippedSpecialAbility.invItemCount == 0 && this.agent.agentInvDatabase.equippedSpecialAbility.weaponCode == weaponType.WeaponProjectile)
 					{
-						if (!this.agent.dead && (!this.gc.mainGUI.menuGUI.onMenu || this.gc.multiplayerMode) && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)))
+						if (((!this.mainGUI.overInterface && !this.worldSpaceGUI.overInterface) || !(this.agent.controllerType == "Keyboard")) && !this.mainGUI.showingTarget && !this.worldSpaceGUI.openedObjectButtons && !this.worldSpaceGUI.preventClicks && !this.mainGUI.showingInterface && !this.mainGUI.preventClicks && this.mainGUI.invInterface.thrownItem == null && this.mainGUI.invInterface.draggedInvItem == null && !this.agent.isOperating && !this.agent.dead && (!this.gc.mainGUI.menuGUI.onMenu || this.gc.multiplayerMode) && !((Time.timeScale == 0f) & (this.gc.freezeFrame == -1f)))
 						{
 							this.gc.audioHandler.Play(this.agent, "LaserGunFireEmpty");
 						}

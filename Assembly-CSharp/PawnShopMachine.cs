@@ -176,6 +176,7 @@ public class PawnShopMachine : ObjectReal
 		else
 		{
 			this.buttons.Add("SellItems");
+			base.ShowCollectAlienPartButton();
 		}
 	}
 

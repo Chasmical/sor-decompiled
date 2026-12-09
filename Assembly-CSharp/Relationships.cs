@@ -2180,7 +2180,7 @@ public class Relationships : MonoBehaviour
 				otherAgent.relationships.SetRelHate(this.agent, 5);
 			}
 		}
-		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned && !otherAgent.noRandomPeopleAligned && !this.agent.wasPossessing)
+		if ((this.agent.statusEffects.hasTrait("RandomPeopleAligned") || this.agent.statusEffects.hasTrait("RandomPeopleAligned2")) && this.gc.levelType == "Normal" && (this.agent.isPlayer > 0 || this.agent.playerColor != 0) && !otherAgent.choseRandomAligned && !otherAgent.noRandomPeopleAligned && !this.agent.wasPossessing && !this.agent.guardSequence)
 		{
 			otherAgent.choseRandomAligned = true;
 			int num = 7;
@@ -2656,8 +2656,16 @@ public class Relationships : MonoBehaviour
 					{
 						this.agent.relationships.SetRelHate(agent4, 0);
 						agent4.relationships.SetRelHate(this.agent, 0);
-						this.agent.relationships.SetRel(agent4, "Loyal");
-						agent4.relationships.SetRel(this.agent, "Loyal");
+						if (this.agent.oma.bodyGuarded && otherAgent.isPlayer != 0)
+						{
+							this.agent.relationships.SetRel(agent4, "Aligned");
+							agent4.relationships.SetRel(this.agent, "Aligned");
+						}
+						else
+						{
+							this.agent.relationships.SetRel(agent4, "Loyal");
+							agent4.relationships.SetRel(this.agent, "Loyal");
+						}
 					}
 				}
 				if (otherAgent.oma.superSpecialAbility)

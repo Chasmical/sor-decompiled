@@ -328,6 +328,39 @@ public class GoalDetails : MonoBehaviour
 				this.agent.SayDialogue("BodyguardedCompleteUseATM");
 				this.gc.audioHandler.Play(this.agent, "BuyItem");
 			}
+			if (this.agent.bodyguardedDisobey != 2)
+			{
+				string job2 = this.agent.job;
+				if (job2 != null)
+				{
+					if (!(job2 == "UseATM"))
+					{
+						if (!(job2 == "GetSupplies"))
+						{
+							if (!(job2 == "GetDrugs"))
+							{
+								if (job2 == "GetDrink")
+								{
+									this.agent.bodyguardedReward = 4;
+								}
+							}
+							else
+							{
+								this.agent.bodyguardedReward = 3;
+							}
+						}
+						else
+						{
+							this.agent.bodyguardedReward = 2;
+						}
+					}
+					else
+					{
+						this.agent.bodyguardedReward = 1;
+					}
+				}
+			}
+			this.agent.bodyguardedDisobey = 0;
 			this.agent.job = "Follow";
 			this.agent.jobCode = jobType.Follow;
 			this.agent.StartCoroutine(this.agent.ChangeJobBig(string.Empty));

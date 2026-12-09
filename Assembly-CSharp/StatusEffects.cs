@@ -4010,7 +4010,7 @@ public class StatusEffects : MonoBehaviour
 		{
 			this.agent.statusEffects.AddTrait("Enraged");
 		}
-		if (this.agent.bodyguardedWantsRevenge)
+		if (this.agent.oma.bodyGuarded)
 		{
 			this.agent.BodyguardedSorryMutiny();
 		}
@@ -6491,6 +6491,39 @@ public class StatusEffects : MonoBehaviour
 				break;
 			case "BigCollider":
 				this.agent.bigCollider = true;
+				if (this.agent.interactionHelper != null)
+				{
+					for (int num16 = 0; num16 < this.agent.interactionHelper.TriggerList.Count; num16++)
+					{
+						GameObject gameObject = this.agent.interactionHelper.TriggerList[num16];
+						if (gameObject.CompareTag("ObjectRealSprite"))
+						{
+							try
+							{
+								ObjectReal objectReal = gameObject.GetComponent<ObjectSprite>().objectReal;
+								if (objectReal.isDoor || objectReal.isWindow)
+								{
+									float num17 = Vector2.Distance(this.agent.tr.position, objectReal.tr.position);
+									this.agent.interactionHelper.doorStuckList.Add(objectReal);
+									if (num17 < this.agent.interactionHelper.doorStuckDist)
+									{
+										this.agent.interactionHelper.doorStuck = objectReal;
+										this.agent.interactionHelper.doorStuckDist = num17;
+									}
+								}
+							}
+							catch
+							{
+							}
+						}
+					}
+				}
+				break;
+			case "MindControlled":
+				this.agent.agentHitboxScript.GetColorFromString("Pink", "Eyes");
+				this.agent.objectSprite.agentColorDirty = true;
+				this.agent.agentHitboxScript.MustRefresh();
+				this.agent.agentHitboxScript.UpdateAnim();
 				break;
 			case "CopsDontCare":
 				this.agent.aboveTheLaw = true;
@@ -6499,9 +6532,9 @@ public class StatusEffects : MonoBehaviour
 			case "MechHateTrait":
 				if (this.gc.levelType == "Normal")
 				{
-					for (int num16 = 0; num16 < this.gc.agentList.Count; num16++)
+					for (int num18 = 0; num18 < this.gc.agentList.Count; num18++)
 					{
-						Agent agent16 = this.gc.agentList[num16];
+						Agent agent16 = this.gc.agentList[num18];
 						if ((agent16.agentName == "Gangbanger" || agent16.agentName == "GangbangerB" || agent16.agentName == "Mafia" || agent16.agentName == "DrugDealer" || agent16.agentName == "Cannibal" || agent16.agentName == "Slavemaster" || agent16.agentName == "Thief" || agent16.agentName == "Vampire") && !agent16.cannotSecretHate && !agent16.warZoneAgent)
 						{
 							agent16.relationships.GetRelationship(this.agent).mechHate = true;
@@ -7266,6 +7299,10 @@ public class StatusEffects : MonoBehaviour
 				this.agent.doorStuck = 0;
 				break;
 			case "MindControlled":
+				this.agent.agentHitboxScript.GetColorFromString(this.agent.customCharacterData.eyesColorName, "Eyes");
+				this.agent.objectSprite.agentColorDirty = true;
+				this.agent.agentHitboxScript.MustRefresh();
+				this.agent.agentHitboxScript.UpdateAnim();
 				this.agent.relationships.StopMindControl();
 				break;
 			case "CopsDontCare":
@@ -8984,14 +9021,14 @@ public class StatusEffects : MonoBehaviour
 	public void Stomp()
 	{
 		this.gc.spawnerMain.SpawnExplosion(this.agent, this.agent.tr.position, "Stomp");
-		float num = 10f;
+		float num = 8f;
 		if (this.gc.challenges.Contains("LowHealth"))
 		{
-			num = 5f;
+			num = 4f;
 		}
 		if (this.hasTrait("StompLessDamage") || (this.agent.agentName == "Bouncer" && this.agent.oma.superSpecialAbility))
 		{
-			num *= 0.4f;
+			num *= 0.5f;
 		}
 		if (this.agent.health <= num)
 		{
@@ -11206,6 +11243,10 @@ public class StatusEffects : MonoBehaviour
 			if (num3 < num2 && !this.agent.finishedLevelImmediate && !this.agent.finishedLevel)
 			{
 				Vector3 vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.32f, 0.64f, true, false);
+				if (this.agent.doorStuck != 0)
+				{
+					vector = this.gc.tileInfo.FindLocationNearLocation(this.agent.tr.position, this.agent, 0.64f, 1.12f, true, true);
+				}
 				agent = this.gc.spawnerMain.SpawnAgent(vector, this.agent, "MechEmpty", "LeftMech", this.agent);
 				agent.usesNewHead = true;
 				agent.objectSprite.agentColorDirty = true;
@@ -11432,6 +11473,11 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.gun.HideGun();
 		this.agent.doorStuck = 0;
+		if (this.agent.interactionHelper != null)
+		{
+			this.agent.interactionHelper.doorStuckDist = 9999f;
+			this.agent.interactionHelper.doorStuck = null;
+		}
 		this.agent.objectSprite.agentColorDirty = true;
 		this.agent.agentHitboxScript.MustRefresh();
 		this.agent.agentHitboxScript.UpdateAnim();

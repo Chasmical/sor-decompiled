@@ -124,7 +124,8 @@ namespace Google2u
 			"NA_StartGuardSequence", "NA_CantAttack", "NA_CantTransformMech", "NA_MechNeedsOil", "NA_NeedMoreOilForMech", "NA_CantUseBombTrigger", "NA_CantHealOil", "NA_OnlyOilGivesHealth", "NA_CantFit", "NA_CantTeleportTrait",
 			"NA_ThanksForGuarding", "NA_BodyguardedMutiny", "NA_BodyguardedSorryMutiny", "NA_BodyguardedNeedUseToilet", "NA_BodyguardedNeedUseToilet2", "NA_BodyguardedNeedGetSupplies", "NA_BodyguardedNeedGetSupplies2", "NA_BodyguardedNeedGetDrugs", "NA_BodyguardedNeedGetDrugs2", "NA_BodyguardedNeedGetDrink",
 			"NA_BodyguardedNeedGetDrink2", "NA_BodyguardedNeedUseATM", "NA_BodyguardedNeedUseATM2", "NA_BodyguardedCompleteUseToilet", "NA_BodyguardedCompleteGetSupplies", "NA_BodyguardedCompleteGetDrugs", "NA_BodyguardedCompleteGetDrink", "NA_BodyguardedCompleteUseATM", "NA_CantMechTransformPossessing", "NA_CantReviveNoBlood",
-			"NA_CantMechTransformOnDoor", "NA_CantMechUseAugmentationBooth", "NA_AreYouSure", "N_CopBotAnnoyed", "N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese", "testdialogue"
+			"NA_CantMechTransformOnDoor", "NA_CantMechUseAugmentationBooth", "NA_AreYouSure", "NEEDSTRANSLATION", "NA_BodyguardedReward", "NA_BodyguardedDisobey", "NA_FanJoinParty", "N_CopBotAnnoyed", "N_CopBotAnnoyed2", "NA_CantUseWalkieTalkie_Chinese",
+			"testdialogue"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1360,6 +1361,10 @@ namespace Google2u
 			NA_CantMechTransformOnDoor,
 			NA_CantMechUseAugmentationBooth,
 			NA_AreYouSure,
+			NEEDSTRANSLATION,
+			NA_BodyguardedReward,
+			NA_BodyguardedDisobey,
+			NA_FanJoinParty,
 			N_CopBotAnnoyed,
 			N_CopBotAnnoyed2,
 			NA_CantUseWalkieTalkie_Chinese,

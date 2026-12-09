@@ -498,13 +498,13 @@ public class QuestSlotBig : MonoBehaviour
 				int num3;
 				if (flag)
 				{
-					num2 = 10;
-					num3 = 2;
+					num2 = 15;
+					num3 = 3;
 				}
 				else
 				{
-					num2 = 15;
-					num3 = 3;
+					num2 = 20;
+					num3 = 4;
 				}
 				this.DisplayCounterRunMessage(bigQuestObjectCount, num2, "StatsKilled", true, true);
 				this.DisplayCounterThemeMessage(bigQuestObjectCount, num3, "StatsKilled", true, true);

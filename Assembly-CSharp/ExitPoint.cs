@@ -406,7 +406,11 @@ public class ExitPoint : ObjectReal
 			Agent agent = this.gc.agentList[i];
 			if (agent != myAgent && agent.employer == myAgent)
 			{
-				if (agent.canGoBetweenLevels || myAgent.statusEffects.hasTrait("AgentsFollowToNextLevel"))
+				if (myAgent.isPlayer == 0)
+				{
+					agent.agentInteractions.LetGo(agent, agent.employer);
+				}
+				else if (agent.canGoBetweenLevels || myAgent.statusEffects.hasTrait("AgentsFollowToNextLevel"))
 				{
 					agent.wantsToExit = true;
 				}

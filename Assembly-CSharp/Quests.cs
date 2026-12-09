@@ -6350,6 +6350,10 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Bouncer":
+			if (!myPlayer.statusEffects.hasTrait("Bodyguard"))
+			{
+				return false;
+			}
 			if (myPlayer.oma.bigQuestObjectCount < 1)
 			{
 				return true;
@@ -6583,14 +6587,18 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Bouncer":
+			if (!myPlayer.statusEffects.hasTrait("Bodyguard"))
+			{
+				return false;
+			}
 			if (flag)
 			{
-				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 2 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
+				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 3 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
 				{
 					return true;
 				}
 			}
-			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 3 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
+			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] < 4 && this.gc.sessionData.bigQuestStatusTheme[myPlayer.isPlayer - 1] != "QuestWaitForNextArea")
 			{
 				return true;
 			}
@@ -6854,14 +6862,18 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Bouncer":
+			if (!myPlayer.statusEffects.hasTrait("Bodyguard"))
+			{
+				return false;
+			}
 			if (flag)
 			{
-				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 10 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
+				if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 15 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 				{
 					return true;
 				}
 			}
-			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 15 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
+			else if (myPlayer.oma.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] < 20 && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestWaitForNextGame" && this.gc.sessionData.bigQuestStatusGame[myPlayer.isPlayer - 1] != "QuestStartFromBeginning")
 			{
 				return true;
 			}
@@ -7978,7 +7990,7 @@ public class Quests : MonoBehaviour
 					for (int num56 = 0; num56 < this.gc.agentList.Count; num56++)
 					{
 						Agent agent19 = this.gc.agentList[num56];
-						if (agent19.isPlayer == 0 && (!agent19.dead || agent19.teleporting) && !agent19.objectAgent && !agent19.ghost && !agent19.zombified && !agent19.inhuman && agent19.agentName != "Slave" && !agent19.cantCannibalize && !agent19.oma.hidden && agent19.agentName != "Assassin" && agent19.agentName != "Custom" && !agent19.QuestInvolvementFull())
+						if (agent19.isPlayer == 0 && (!agent19.dead || agent19.teleporting) && !agent19.objectAgent && !agent19.ghost && !agent19.zombified && !agent19.originalWerewolf && !agent19.oma.secretWerewolf && !agent19.inhuman && agent19.agentName != "Slave" && !agent19.cantCannibalize && !agent19.oma.hidden && agent19.agentName != "Assassin" && agent19.agentName != "Custom" && !agent19.QuestInvolvementFull())
 						{
 							if (!list16.Contains(agent19.agentName))
 							{

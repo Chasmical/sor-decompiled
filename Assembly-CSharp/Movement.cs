@@ -792,6 +792,10 @@ public class Movement : MonoBehaviour
 		{
 			num2 = 0f;
 		}
+		if (this.agent.oma.bodyGuarded && this.agent.dead && !this.agent.fellInHole && !this.agent.justDied)
+		{
+			num2 = 0f;
+		}
 		return num2;
 	}
 
@@ -2108,6 +2112,22 @@ public class Movement : MonoBehaviour
 					{
 						vector = new Vector2(-1f, 0f);
 					}
+					if (this.agent.doorStuck == 4 && vector.x > 0f)
+					{
+						vector = new Vector2(0.01f, vector.y);
+					}
+					else if (this.agent.doorStuck == 3 && vector.x < 0f)
+					{
+						vector = new Vector2(-0.01f, vector.y);
+					}
+					else if (this.agent.doorStuck == 2 && vector.y > 0f)
+					{
+						vector = new Vector2(vector.x, 0.01f);
+					}
+					else if (this.agent.doorStuck == 1 && vector.y < 0f)
+					{
+						vector = new Vector2(vector.x, -0.01f);
+					}
 				}
 			}
 		}
@@ -2115,25 +2135,41 @@ public class Movement : MonoBehaviour
 		{
 			int num6 = 0;
 			int num7 = 0;
-			if (this.gc.playerControl.heldLeftK[0] && this.agent.doorStuck != 3)
+			if (this.gc.playerControl.heldLeftK[0])
 			{
 				vector -= Vector2.right;
 				num6++;
 			}
-			if (this.gc.playerControl.heldRightK[0] && this.agent.doorStuck != 4)
+			if (this.gc.playerControl.heldRightK[0])
 			{
 				vector += Vector2.right;
 				num6++;
 			}
-			if (this.gc.playerControl.heldUpK[0] && this.agent.doorStuck != 2)
+			if (this.gc.playerControl.heldUpK[0])
 			{
 				vector += Vector2.up;
 				num7++;
 			}
-			if (this.gc.playerControl.heldDownK[0] && this.agent.doorStuck != 1)
+			if (this.gc.playerControl.heldDownK[0])
 			{
 				vector -= Vector2.up;
 				num7++;
+			}
+			if (this.agent.doorStuck == 4 && vector.x > 0f)
+			{
+				vector = new Vector2(0.01f, vector.y);
+			}
+			else if (this.agent.doorStuck == 3 && vector.x < 0f)
+			{
+				vector = new Vector2(-0.01f, vector.y);
+			}
+			else if (this.agent.doorStuck == 2 && vector.y > 0f)
+			{
+				vector = new Vector2(vector.x, 0.01f);
+			}
+			else if (this.agent.doorStuck == 1 && vector.y < 0f)
+			{
+				vector = new Vector2(vector.x, -0.01f);
 			}
 			if ((num6 == 1 || num7 == 1) && !this.agent.walking)
 			{
@@ -2163,20 +2199,24 @@ public class Movement : MonoBehaviour
 			}
 			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
-		Vector2 normalized2 = vector.normalized;
-		Vector2 vector4 = Vector2.zero;
+		Vector2 vector4 = vector.normalized;
+		if (this.agent.doorStuck != 0)
+		{
+			vector4 = vector;
+		}
+		Vector2 vector5 = Vector2.zero;
 		float num8 = 0f;
 		bool flag = true;
-		if (this.agent.melee.canMove && normalized2 != Vector2.zero && !this.agent.blockWalking)
+		if (this.agent.melee.canMove && vector4 != Vector2.zero && !this.agent.blockWalking)
 		{
-			vector4 = normalized2 * this.agent.GetCurSpeed();
+			vector5 = vector4 * this.agent.GetCurSpeed();
 			if (this.agent.mindControlling)
 			{
 				flag = false;
 			}
 			if (flag)
 			{
-				this.rb.AddForce(vector4);
+				this.rb.AddForce(vector5);
 			}
 		}
 		if (this.agent.walking)
@@ -2184,7 +2224,7 @@ public class Movement : MonoBehaviour
 			if (!this.agent.blockWalking)
 			{
 				this.StopChargingForward();
-				float num9 = Mathf.Atan2(normalized2.y, normalized2.x) * 57.29578f;
+				float num9 = Mathf.Atan2(vector4.y, vector4.x) * 57.29578f;
 				Quaternion quaternion = Quaternion.Euler(0f, 0f, num9);
 				num8 = num9;
 				if (!this.agent.target.AttackTowardTarget() || !this.agent.gun.meshRenderer.enabled)
@@ -2202,7 +2242,7 @@ public class Movement : MonoBehaviour
 		{
 			this.agent.blockWalking = false;
 		}
-		this.MindControlWalk(vector4, normalized2, num8, true);
+		this.MindControlWalk(vector5, vector4, num8, true);
 		if (!flag)
 		{
 			this.agent.walking = false;

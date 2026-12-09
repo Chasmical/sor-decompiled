@@ -280,7 +280,7 @@ public class ScrollingMenu : MonoBehaviour
 		this.numButtonsOnScreen = 12f;
 		this.canPressButtons = true;
 		this.minTraits = 12;
-		this.minRewards = 36;
+		this.minRewards = 19;
 		this.upgradeTraitAdjust = 75;
 		this.removeTraitAdjust = 150;
 		this.changeTraitRandomAdjustPositiveTrait = 35;
@@ -3147,7 +3147,7 @@ public class ScrollingMenu : MonoBehaviour
 					num2++;
 				}
 			}
-			this.minRewards = (num2 - 36) / 3 + 36;
+			this.minRewards = (num2 - 19) / 3 + 19;
 			if (!this.isPersonal)
 			{
 				if (this.agent.controllerType == "Keyboard")

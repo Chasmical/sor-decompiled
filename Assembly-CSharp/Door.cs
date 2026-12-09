@@ -1266,12 +1266,25 @@ public class Door : ObjectReal
 		{
 			if (this.gc.serverPlayer)
 			{
-				if (otherAgent.startingChunk == base.startingChunk && otherAgent.ownerID == base.owner)
+				bool flag = false;
+				foreach (InvItem invItem in otherAgent.inventory.InvItemList)
+				{
+					if ((invItem.invItemName == "Key" || invItem.invItemName == "KeyCard") && (invItem.chunks.Contains(base.startingChunk) || (invItem.sectors.Contains(base.startingSector) && base.startingSector != 0)))
+					{
+						flag = true;
+					}
+				}
+				if ((otherAgent.startingChunk == base.startingChunk && otherAgent.ownerID == base.owner) || flag)
 				{
 					otherAgent.movement.RotateToObject(base.gameObject);
 					this.Unlock();
 					this.OpenDoor(otherAgent);
 					return true;
+				}
+				if (!this.gc.tileInfo.IsIndoors(otherAgent.tr.position))
+				{
+					otherAgent.movement.RotateToObject(base.gameObject);
+					this.KnockOnDoor(otherAgent);
 				}
 			}
 			else

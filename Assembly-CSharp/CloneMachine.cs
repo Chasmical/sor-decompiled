@@ -166,6 +166,7 @@ public class CloneMachine : ObjectReal
 			this.buttonPrices.Add(0);
 			this.buttons.Add("CloneSelf");
 			this.buttonPrices.Add(base.determineMoneyCost("CloneMachineAgent"));
+			base.ShowCollectAlienPartButton();
 		}
 	}
 

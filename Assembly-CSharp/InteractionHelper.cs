@@ -971,7 +971,7 @@ public class InteractionHelper : MonoBehaviour
 					}
 				}
 			}
-			if (this.closestItem != null && !flag3 && this.TriggerList.Count > 0)
+			if (this.closestItem != null && !flag3 && !this.agent.mindControlling && this.TriggerList.Count > 0)
 			{
 				PlayfieldObject component2 = this.closestItem.transform.parent.GetComponent<PlayfieldObject>();
 				if (component2.interactingAgent == null && !component2.someoneInteracting)
@@ -1000,7 +1000,7 @@ public class InteractionHelper : MonoBehaviour
 			else if (this.closestObject != null && !flag3 && this.TriggerList.Count > 0)
 			{
 				ObjectReal objectReal = null;
-				if (this.closestObject.CompareTag("ObjectRealSprite") || this.closestObject.CompareTag("AgentSprite"))
+				if ((this.closestObject.CompareTag("ObjectRealSprite") && !this.agent.mindControlling) || this.closestObject.CompareTag("AgentSprite"))
 				{
 					bool flag4 = false;
 					if (!(this.interactionObject != null) || !(this.closestObject == this.interactionObject))
@@ -1235,7 +1235,7 @@ public class InteractionHelper : MonoBehaviour
 						if (this.agent.tr.position.y > this.doorStuck.tr.position.y)
 						{
 							this.agent.doorStuck = 1;
-							if (this.previousFixedPos.y > this.agent.tr.position.y && this.agent.tr.position.y - this.doorStuck.tr.position.y < 0.52f)
+							if (this.previousFixedPos.y > this.agent.tr.position.y && this.agent.tr.position.y - this.doorStuck.tr.position.y < 0.4f)
 							{
 								this.agent.tr.position = new Vector2(this.agent.tr.position.x, this.previousFixedPos.y);
 							}
@@ -1243,7 +1243,7 @@ public class InteractionHelper : MonoBehaviour
 						else
 						{
 							this.agent.doorStuck = 2;
-							if (this.previousFixedPos.y < this.agent.tr.position.y && this.doorStuck.tr.position.y - this.agent.tr.position.y < 0.24f)
+							if (this.previousFixedPos.y < this.agent.tr.position.y && this.doorStuck.tr.position.y - this.agent.tr.position.y < 0.32f)
 							{
 								this.agent.tr.position = new Vector2(this.agent.tr.position.x, this.previousFixedPos.y);
 							}
@@ -1286,15 +1286,17 @@ public class InteractionHelper : MonoBehaviour
 				{
 					this.agent.doorStuck = 0;
 				}
-				if (this.doorStuckDist > 1.28f)
+				if (this.doorStuckDist > 1.56f)
 				{
 					this.agent.doorStuck = 0;
 					this.doorStuck = null;
+					this.doorStuckDist = 9999f;
 				}
 			}
 			else
 			{
 				this.agent.doorStuck = 0;
+				this.doorStuckDist = 9999f;
 			}
 			this.previousFixedPos = this.agent.tr.position;
 		}

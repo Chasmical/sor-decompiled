@@ -2406,6 +2406,10 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.hasPropertyDeed = true;
 		}
+		if (item.invItemName == "OilContainer")
+		{
+			this.SwitchOilContainer();
+		}
 		bool flag4 = false;
 		if (this.agent != null && this.agent.isDummy)
 		{
@@ -4959,6 +4963,7 @@ public class InvDatabase : MonoBehaviour
 								invItem.invItemCount -= num;
 							}
 							this.gc.audioHandler.Play(this.agent, "OilChangeHealth");
+							this.gc.mainGUI.invInterface.DirtySlots();
 						}
 					}
 					return;
@@ -5180,20 +5185,27 @@ public class InvDatabase : MonoBehaviour
 
 	public void SwitchOilContainer()
 	{
-		for (int i = 0; i < this.InvItemList.Count; i++)
+		if (this.agent != null)
 		{
-			InvItem invItem = this.InvItemList[i];
-			if (invItem.invItemName == "OilContainer")
+			for (int i = 0; i < this.InvItemList.Count; i++)
 			{
-				if (this.agent.statusEffects.hasTrait("OilRestoresHealth"))
+				InvItem invItem = this.InvItemList[i];
+				if (invItem.invItemName == "OilContainer")
 				{
-					invItem.isWeapon = false;
-					invItem.Categories.Add("Usable");
-				}
-				else
-				{
-					invItem.isWeapon = true;
-					invItem.Categories.Remove("Usable");
+					if (this.agent.statusEffects.hasTrait("OilRestoresHealth"))
+					{
+						invItem.isWeapon = false;
+						invItem.Categories.Add("Usable");
+						invItem.cantDropSpecificCharacter = "MechFilled";
+						invItem.characterExclusiveSpecificCharacter = "MechFilled";
+					}
+					else
+					{
+						invItem.isWeapon = true;
+						invItem.Categories.Remove("Usable");
+						invItem.cantDropSpecificCharacter = string.Empty;
+						invItem.characterExclusiveSpecificCharacter = string.Empty;
+					}
 				}
 			}
 		}
@@ -5769,6 +5781,10 @@ public class InvDatabase : MonoBehaviour
 		if (itemName == "PropertyDeed")
 		{
 			this.hasPropertyDeed = true;
+		}
+		if (itemName == "OilContainer")
+		{
+			this.SwitchOilContainer();
 		}
 		if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase") && !flag)
 		{
