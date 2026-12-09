@@ -135,9 +135,16 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 				this.useUnityMatchmaking = true;
 			}
 		}
-		if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		if (this.gc.sessionDataBig.usingSteam && this.gc.steamGog.Initialized())
 		{
-			Debug.Log("Steam Initialized");
+			if (this.gc.usingGog)
+			{
+				Debug.Log("Galaxy Initialized");
+			}
+			else
+			{
+				Debug.Log("Steam Initialized");
+			}
 		}
 		this.usingNATTraversal = true;
 		if (!this.usingNATTraversal && !this.gc.consoleVersion && this.matchMaker == null && !this.gc.debugMode)
@@ -1639,17 +1646,20 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		{
 			if (this.gc.steamGog.Initialized())
 			{
-				if (this.gc.sessionDataBig.regionSetting == "Far")
+				if (!this.gc.usingGalaxy)
 				{
-					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
-				}
-				else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
-				{
-					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
-				}
-				else if (this.gc.sessionDataBig.regionSetting == "Close")
-				{
-					SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
+					if (this.gc.sessionDataBig.regionSetting == "Far")
+					{
+						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterFar);
+					}
+					else if (this.gc.sessionDataBig.regionSetting == "Worldwide")
+					{
+						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
+					}
+					else if (this.gc.sessionDataBig.regionSetting == "Close")
+					{
+						SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterClose);
+					}
 				}
 				this.gc.steamGog.RequestLobbyList();
 			}

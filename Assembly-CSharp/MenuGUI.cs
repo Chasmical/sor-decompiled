@@ -1966,13 +1966,9 @@ public class MenuGUI : MonoBehaviour
 		int numTries = 0;
 		while (!canConnect && numTries < 50)
 		{
-			try
+			if (this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password") != string.Empty)
 			{
-				this.gc.steamGog.GetLobbyData(this.gc.sessionDataBig.inviteLobby, "password");
 				canConnect = true;
-			}
-			catch
-			{
 			}
 			yield return new WaitForSeconds(0.1f);
 			numTries++;
@@ -2084,7 +2080,7 @@ public class MenuGUI : MonoBehaviour
 	{
 		string text = string.Empty;
 		uint num = 32U;
-		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
+		if ((this.gc.sessionDataBig.usingSteam && !this.gc.usingGog) || this.gc.consoleVersion)
 		{
 			string text2 = this.virtualKeyboardType;
 			switch (text2)
@@ -2853,7 +2849,7 @@ public class MenuGUI : MonoBehaviour
 			}
 			else if (this.gc.sessionDataBig.usingSteam)
 			{
-				if (this.gc.steamGog.Initialized())
+				if (this.gc.steamGog.LoggedOn())
 				{
 					GameObject.Find("HostPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
 				}
@@ -2976,7 +2972,7 @@ public class MenuGUI : MonoBehaviour
 		this.RefreshMatches();
 		if (this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text == string.Empty && this.gc.sessionDataBig.usingSteam)
 		{
-			if (this.gc.steamGog.Initialized())
+			if (this.gc.steamGog.LoggedOn())
 			{
 				this.multiplayerJoinContent.transform.Find("ClientPlayerNameButton").transform.Find("ClientPlayerNameField").GetComponent<InputField>().text = this.gc.steamGog.GetPersonaName();
 			}

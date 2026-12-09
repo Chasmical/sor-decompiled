@@ -42,4 +42,20 @@ public class MapChunk
 	public string challenge;
 
 	public int sector;
+
+	public bool customLevelChunk;
+
+	public bool chunkMainTile;
+
+	public string chunkName;
+
+	public int chunkShape;
+
+	public string chunkDirX;
+
+	public string chunkDirY;
+
+	public int chunkRotate;
+
+	public bool randomTile;
 }

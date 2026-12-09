@@ -484,6 +484,7 @@
     <Compile Include="LevelEditor.cs" />
     <Compile Include="LevelEditorMenus.cs" />
     <Compile Include="LevelEditorTile.cs" />
+    <Compile Include="LevelEditorTileChunk.cs" />
     <Compile Include="LevelFeelings.cs" />
     <Compile Include="LevelTransition.cs" />
     <Compile Include="Light2D\CustomSprite.cs" />

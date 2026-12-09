@@ -157,7 +157,7 @@ namespace Google2u
 			"MutatorConfigs", "RewardConfigsInstr", "TraitConfigsInstr", "MutatorConfigsInstr", "SaveConfigButton", "LoadConfigButton", "DeleteConfigButton", "ReallyDeleteConfigButton", "EnterFileName", "ConfigNum",
 			"MultMsg_LoadedNewChallenges", "Add", "VerbBodySwapper", "VerbWalkieTalkie", "EndLevelTimerButton", "EndLevelTimerButton_Instr", "FontSelectionButton", "FontSelectionButton_Instr", "NormalFont", "AlternateFont",
 			"FollowersLeaveWeaponsBehind", "CantTeleportWhileIncapacitated", "DestroyItem", "ClickToDestroy", "MultMsg_CompletedBigQuest", "MultMsg_FailedBigQuest", "Opening", "BuyRound", "WhichPlayerInvite", "PingNumHeading",
-			"Invited", "InviteNotSent"
+			"Invited", "InviteNotSent", "NotLoggedIntoGog"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1721,7 +1721,8 @@ namespace Google2u
 			WhichPlayerInvite,
 			PingNumHeading,
 			Invited,
-			InviteNotSent
+			InviteNotSent,
+			NotLoggedIntoGog
 		}
 	}
 }

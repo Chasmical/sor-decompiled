@@ -90,7 +90,7 @@ public class LogoMenu : MonoBehaviour
 			yield return new WaitForSeconds(0.5f);
 			if (this.gc.usingGalaxy)
 			{
-				yield return new WaitForSeconds(1f);
+				yield return new WaitForSeconds(1.5f);
 			}
 			this.finishedAnimation = false;
 			this.gc.audioHandler.PlayMust(this.gc.playerAgent, "TitleScreenLogo");

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using Galaxy.Api;
 using Steamworks;
 using UnityEngine;
@@ -16,16 +17,46 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			return GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().SignedIn();
+			return !(GalaxyManager.Instance == null) && GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().SignedIn();
 		}
-		return SteamManager.Initialized;
+		try
+		{
+			return SteamManager.Initialized;
+		}
+		catch
+		{
+		}
+		return false;
+	}
+
+	public bool LoggedOn()
+	{
+		if (this.gc.usingGalaxy && this.gc.usingGog)
+		{
+			return !(GalaxyManager.Instance == null) && GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyInstance.User().IsLoggedOn();
+		}
+		try
+		{
+			return SteamManager.Initialized;
+		}
+		catch
+		{
+		}
+		return false;
 	}
 
 	public string GetPersonaName()
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			return GalaxyInstance.Friends().GetPersonaName();
+			try
+			{
+				return GalaxyInstance.Friends().GetPersonaName();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError("GetPersonaName Error: " + error);
+			}
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
@@ -44,7 +75,7 @@ public class SteamGog : MonoBehaviour
 			}
 			catch (GalaxyInstance.Error error)
 			{
-				Debug.LogWarning("Could not create lobby for reason: " + error);
+				Debug.LogWarning("CreateLobby Error: " + error);
 			}
 			return;
 		}
@@ -60,7 +91,14 @@ public class SteamGog : MonoBehaviour
 		{
 			if (id != 0UL)
 			{
-				GalaxyInstance.Matchmaking().SetLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id), key, val);
+				try
+				{
+					GalaxyInstance.Matchmaking().SetLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id), key, val);
+				}
+				catch (GalaxyInstance.Error error)
+				{
+					Debug.LogError(string.Concat(new object[] { "SetLobbyData Error: ", id, " - ", key, " - ", val, " - ", error }));
+				}
 			}
 			return;
 		}
@@ -74,7 +112,15 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy)
 		{
-			return GalaxyInstance.Matchmaking().GetLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id), key);
+			try
+			{
+				return GalaxyInstance.Matchmaking().GetLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id), key);
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "GetLobbyData Error: ", id, " - ", key, " - ", error }));
+			}
+			return string.Empty;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
@@ -87,7 +133,15 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy)
 		{
-			return GalaxyInstance.Matchmaking().GetLobbyByIndex((uint)indexNum).GetRealID();
+			try
+			{
+				return GalaxyInstance.Matchmaking().GetLobbyByIndex((uint)indexNum).GetRealID();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "GetLobbyDataByIndex Error: ", indexNum, " - ", error }));
+			}
+			return 0UL;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
@@ -100,7 +154,14 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy)
 		{
-			GalaxyInstance.Matchmaking().RequestLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
+			try
+			{
+				GalaxyInstance.Matchmaking().RequestLobbyData(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "RequestLobbyData Error: ", id, " - ", error }));
+			}
 			return 0UL;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
@@ -114,7 +175,14 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy)
 		{
-			GalaxyInstance.Matchmaking().LeaveLobby(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
+			try
+			{
+				GalaxyInstance.Matchmaking().LeaveLobby(GalaxyID.FromRealID(GalaxyID.IDType.ID_TYPE_LOBBY, id));
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "LeaveLobby Error: ", id, " - ", error }));
+			}
 			return;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
@@ -127,7 +195,14 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy)
 		{
-			GalaxyInstance.Matchmaking().RequestLobbyList();
+			try
+			{
+				GalaxyInstance.Matchmaking().RequestLobbyList();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError("RequestLobbyList Error: " + error);
+			}
 			return;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
@@ -140,9 +215,17 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			return GalaxyInstance.Apps().GetCurrentGameLanguage();
+			try
+			{
+				return GalaxyInstance.Apps().GetCurrentGameLanguage();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError("GetCurrentGameLanguage Error: " + error);
+			}
+			return string.Empty;
 		}
-		if (this.gc.sessionDataBig.usingSteam)
+		if (!this.gc.consoleVersion)
 		{
 			return SteamApps.GetCurrentGameLanguage();
 		}
@@ -153,7 +236,15 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			return GalaxyInstance.User().GetGalaxyID().GetRealID();
+			try
+			{
+				return GalaxyInstance.User().GetGalaxyID().GetRealID();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError("GetID Error: " + error);
+			}
+			return 0UL;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
@@ -166,7 +257,14 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			GalaxyInstance.Stats().SetAchievement(achievementName);
+			try
+			{
+				GalaxyInstance.Stats().SetAchievement(achievementName);
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "Error: Failed to set achievement - ", achievementName, " - ", error }));
+			}
 			return;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
@@ -179,7 +277,14 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			GalaxyInstance.Stats().ClearAchievement(achievementName);
+			try
+			{
+				GalaxyInstance.Stats().ClearAchievement(achievementName);
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError(string.Concat(new object[] { "Error: Failed to clear achievement - ", achievementName, " - ", error }));
+			}
 			return;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
@@ -192,12 +297,34 @@ public class SteamGog : MonoBehaviour
 	{
 		if (this.gc.usingGalaxy && this.gc.usingGog)
 		{
-			GalaxyInstance.Stats().StoreStatsAndAchievements();
+			try
+			{
+				GalaxyInstance.Stats().StoreStatsAndAchievements();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError("Error: Failed to store stats - " + error);
+			}
 			return;
 		}
 		if (this.gc.sessionDataBig.usingSteam)
 		{
 			SteamUserStats.StoreStats();
+		}
+	}
+
+	public void RequestUserStatsAndAchievements()
+	{
+		if (this.gc.usingGalaxy && this.gc.usingGog)
+		{
+			try
+			{
+				GalaxyInstance.Stats().RequestUserStatsAndAchievements();
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogError("RequestUserStatsAndAchievements Error: " + error);
+			}
 		}
 	}
 
@@ -210,8 +337,44 @@ public class SteamGog : MonoBehaviour
 		}
 		catch (GalaxyInstance.Error error)
 		{
-			Debug.Log(error);
+			Debug.LogError("GetPingWith Error: " + error);
 		}
 		return num;
+	}
+
+	public void ShowOverlayInviteDialog()
+	{
+		try
+		{
+			string text = "lobby_" + this.gc.networkManagerExtra.myLobby.ToString();
+			GalaxyInstance.Friends().ShowOverlayInviteDialog(text);
+		}
+		catch (GalaxyInstance.Error error)
+		{
+			Debug.LogError("ShowOverlayInviteDialog Error: " + error);
+		}
+	}
+
+	public void CloudSave(string absoluteInputPath)
+	{
+		if (this.gc.usingGalaxy && this.gc.usingGog)
+		{
+			if (!File.Exists(absoluteInputPath))
+			{
+				Debug.Log("File " + absoluteInputPath + " does not exist");
+				return;
+			}
+			string fileName = Path.GetFileName(absoluteInputPath);
+			byte[] array = File.ReadAllBytes(absoluteInputPath);
+			try
+			{
+				Debug.Log("Writing file " + absoluteInputPath + " to local storage.");
+				GalaxyInstance.Storage().FileWrite(fileName, array, (uint)array.Length);
+			}
+			catch (GalaxyInstance.Error error)
+			{
+				Debug.LogWarning(string.Concat(new object[] { "Could not write file ", absoluteInputPath, " to local storage for reason: ", error }));
+			}
+		}
 	}
 }

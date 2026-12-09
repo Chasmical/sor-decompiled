@@ -492,6 +492,7 @@ public class SaveGame : MonoBehaviour
 						FileStream fileStream = File.Create(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }));
 						binaryFormatter.Serialize(fileStream, saveGameData);
 						fileStream.Close();
+						this.gc.steamGog.CloudSave(string.Concat(new string[] { text2, "/CloudData/", saveSlotText, text, ".dat" }));
 					}
 				}
 			}
@@ -541,6 +542,7 @@ public class SaveGame : MonoBehaviour
 				FileStream fileStream = File.Create(text + "/CloudData/" + saveSlotText + "SavedGameClient.dat");
 				binaryFormatter.Serialize(fileStream, saveGameData);
 				fileStream.Close();
+				this.gc.steamGog.CloudSave(text + "/CloudData/" + saveSlotText + "SavedGameClient.dat");
 			}
 		}
 		catch
@@ -772,6 +774,7 @@ public class SaveGame : MonoBehaviour
 				FileStream fileStream2 = File.Create(string.Concat(new string[] { text3, "/CloudData/", saveSlotText, text, ".dat" }));
 				binaryFormatter2.Serialize(fileStream2, saveGameData);
 				fileStream2.Close();
+				this.gc.steamGog.CloudSave(string.Concat(new string[] { text3, "/CloudData/", saveSlotText, text, ".dat" }));
 			}
 			this.depletedContinue = true;
 			this.continuesAfterDepletion = saveGameData.continues;
@@ -1229,6 +1232,7 @@ public class SaveGame : MonoBehaviour
 						fileStream.Close();
 						File.Replace(text + "/CloudData/Temp.dat", string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }), string.Concat(new string[] { text, "/BackupData/", saveSlotText, "Backup", text3, ".dat" }));
 						base.StartCoroutine(this.BackupSavedGame(text, saveSlotText, saveGameData, text3));
+						this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", saveSlotText, text3, ".dat" }));
 					}
 				}
 			}

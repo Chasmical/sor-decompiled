@@ -107,7 +107,7 @@ public class LevelEditorMenus : MonoBehaviour
 
 	public void PressedCampaignSaveButton()
 	{
-		this.levelEditor.SaveCampaign();
+		this.levelEditor.SaveCampaign(true);
 	}
 
 	public void PressedCampaignLoadButton()

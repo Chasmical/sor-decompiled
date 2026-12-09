@@ -580,7 +580,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								{
 									if (!this.agent.isOperating)
 									{
-										goto IL_0926;
+										goto IL_09D2;
 									}
 								}
 								try
@@ -589,6 +589,20 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								}
 								catch
 								{
+									try
+									{
+										base.StartCoroutine(this.agent.interactionHelper.interactionObjectReal.GetComponent<PlayfieldObject>().ServerSaysStopOperating());
+									}
+									catch
+									{
+										try
+										{
+											base.StartCoroutine(this.agent.interactionHelper.interactionObject.GetComponent<ObjectSprite>().playFieldObject.ServerSaysStopOperating());
+										}
+										catch
+										{
+										}
+									}
 								}
 								try
 								{
@@ -596,9 +610,23 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 								}
 								catch
 								{
+									try
+									{
+										this.agent.interactionHelper.interactionObjectReal.GetComponent<PlayfieldObject>().StopInteraction();
+									}
+									catch
+									{
+										try
+										{
+											this.agent.interactionHelper.interactionObject.GetComponent<ObjectSprite>().playFieldObject.StopInteraction();
+										}
+										catch
+										{
+										}
+									}
 								}
 							}
-							IL_0926:;
+							IL_09D2:;
 						}
 						else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
 						{
@@ -656,7 +684,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						{
 							if (!this.agent.isOperating)
 							{
-								goto IL_0BEF;
+								goto IL_0C9B;
 							}
 						}
 						try
@@ -674,7 +702,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						{
 						}
 					}
-					IL_0BEF:;
+					IL_0C9B:;
 				}
 				else
 				{
@@ -1318,6 +1346,10 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 
 	public void UseSlot()
 	{
+		if (!this.agent.inventory.HasItem(this.item.invItemName))
+		{
+			return;
+		}
 		if (this.item.isWeapon)
 		{
 			if (!this.item.equipped)

@@ -2720,7 +2720,7 @@ public class PlayerControl : MonoBehaviour
 						}
 					}
 				}
-				if (!this.mainGUI[k].noInterfaceControl && !this.mainGUI[k].noGameplayControl && this.cantPressGameplayButtons == 0)
+				if (!this.mainGUI[k].noInterfaceControl && !this.mainGUI[k].noGameplayControl && this.cantPressGameplayButtons == 0 && !this.gc.levelEditing)
 				{
 					if (this.releasedInventory[k])
 					{
@@ -3126,7 +3126,7 @@ public class PlayerControl : MonoBehaviour
 							{
 								this.gc.mainGUI.HideMainMenu();
 							}
-							else if (this.gc.wasLevelEditing)
+							else if (this.gc.wasLevelEditingChunk || this.gc.wasLevelEditingLevel || this.gc.wasLevelEditingCampaign)
 							{
 								this.gc.levelEditor.ReturnToLevelEditor();
 							}

@@ -265,7 +265,11 @@ public class LevelFeelings : MonoBehaviour
 		{
 			if (!this.gc.challenges.Contains("NoLevelFeelings") && !this.CanceledAllLevelFeelings() && !this.gc.oneTimeVersion)
 			{
-				if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
+				if (this.gc.customLevel)
+				{
+					this.gc.levelFeeling = this.gc.loadLevel.customLevel.levelDisaster;
+				}
+				else if (this.gc.challenges.Contains("QuickGame") || this.gc.loadLevel.quickGame)
 				{
 					if (((!this.gc.sessionDataBig.challenges.Contains("Endless") && (this.gc.sessionDataBig.curLevel == 4 || this.gc.sessionDataBig.curLevel == 8 || this.gc.sessionDataBig.curLevel == 10)) || (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.curLevelEndless % 4 == 0) || this.gc.sessionDataBig.challenges.Contains("LevelFeelingsEveryLevel")) && (this.gc.levelFeeling == string.Empty || this.gc.levelFeeling == null))
 					{

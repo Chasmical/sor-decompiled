@@ -9123,29 +9123,36 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				if (this.gc.usingGalaxy)
 				{
-					this.steamFriendList.Clear();
-					for (int j = 0; j < SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagAll); j++)
+					if (this.gc.usingGog)
 					{
-						CSteamID friendByIndex = SteamFriends.GetFriendByIndex(j, EFriendFlags.k_EFriendFlagAll);
-						if (SteamFriends.GetFriendPersonaState(friendByIndex) != EPersonaState.k_EPersonaStateOffline)
+						this.gc.steamGog.ShowOverlayInviteDialog();
+					}
+					else
+					{
+						this.steamFriendList.Clear();
+						for (int j = 0; j < SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagAll); j++)
 						{
-							this.steamFriendList.Add(friendByIndex);
+							CSteamID friendByIndex = SteamFriends.GetFriendByIndex(j, EFriendFlags.k_EFriendFlagAll);
+							if (SteamFriends.GetFriendPersonaState(friendByIndex) != EPersonaState.k_EPersonaStateOffline)
+							{
+								this.steamFriendList.Add(friendByIndex);
+							}
 						}
-					}
-					for (int k = 0; k < this.steamFriendList.Count; k++)
-					{
-						string friendPersonaName = SteamFriends.GetFriendPersonaName(this.steamFriendList[k]);
-						string text2 = text;
-						text = string.Concat(new object[]
+						for (int k = 0; k < this.steamFriendList.Count; k++)
 						{
-							text2,
-							k + 1,
-							". ",
-							friendPersonaName,
-							" "
-						});
+							string friendPersonaName = SteamFriends.GetFriendPersonaName(this.steamFriendList[k]);
+							string text2 = text;
+							text = string.Concat(new object[]
+							{
+								text2,
+								k + 1,
+								". ",
+								friendPersonaName,
+								" "
+							});
+						}
+						text = text + "\n* " + this.gc.nameDB.GetName("WhichPlayerInvite", "Interface");
 					}
-					text = text + "\n* " + this.gc.nameDB.GetName("WhichPlayerInvite", "Interface");
 				}
 				else
 				{
@@ -9285,7 +9292,7 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			this.KickPlayer(myMessage, true);
 		}
-		else if (myMessage.Contains("/invite ") && this.gc.usingGalaxy)
+		else if (myMessage.Contains("/invite ") && this.gc.usingGalaxy && !this.gc.usingGog)
 		{
 			bool flag3 = false;
 			for (int n = 0; n < SteamFriends.GetFriendCount(EFriendFlags.k_EFriendFlagAll); n++)
@@ -10571,14 +10578,14 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[TargetRpc]
-	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice)
+	public void TargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
 	{
 		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
 		}
-		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice));
+		base.StartCoroutine(this.RetrieveLoadLevelStuff2(targetConnection, gameState, destroyedWallArray, lakeArray, lakeLightArray, changedLakeColorArray, changedLakeColorByteArray, waterArray, oilArray, oozeArray, doorPositionsArray, windowPositionsNSArray, windowPositionsEWArray, simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice, hasLakes));
 	}
 
 	[Command]
@@ -10742,21 +10749,21 @@ public class ObjectMult : ObjectMultPlayfield
 		{
 			array5[m] = this.gc.challenges[m];
 		}
-		this.CallTargetRetrieveLoadLevelStuff5(base.connectionToClient, array, array2, array3, array4, array5, userSetSeed, charactersExceed, this.gc.sessionData.stockPrice);
+		this.CallTargetRetrieveLoadLevelStuff5(base.connectionToClient, array, array2, array3, array4, array5, userSetSeed, charactersExceed, this.gc.sessionData.stockPrice, this.gc.loadLevel.hasLakes);
 	}
 
 	[TargetRpc]
-	public void TargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice)
+	public void TargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
 	{
 		Debug.Log("TARGETRETRIEVELOADLEVELSTUFF " + this.gc.serverPlayer);
 		if (this.gc.serverPlayer)
 		{
 			return;
 		}
-		base.StartCoroutine(this.RetrieveLoadLevelStuff5(simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice));
+		base.StartCoroutine(this.RetrieveLoadLevelStuff5(simpleObjectArray, simpleObjectPositionArray, bushShakingArray, lightsOffArray, challengesArray, userSetSeed, charactersExceed, stockPrice, hasLakes));
 	}
 
-	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice)
+	private IEnumerator RetrieveLoadLevelStuff2(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
 	{
 		Debug.Log(string.Concat(new object[]
 		{
@@ -10856,6 +10863,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.gc.sessionDataBig.userSetSeed = userSetSeed;
 			this.gc.sessionData.charactersExceed = charactersExceed;
 			this.gc.sessionData.stockPrice = stockPrice;
+			this.gc.loadLevel.hasLakes = hasLakes;
 			this.gc.SetDailyRunText();
 			base.StartCoroutine(this.WaitToSetupMore2());
 		}
@@ -10961,7 +10969,7 @@ public class ObjectMult : ObjectMultPlayfield
 		yield break;
 	}
 
-	private IEnumerator RetrieveLoadLevelStuff5(string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice)
+	private IEnumerator RetrieveLoadLevelStuff5(string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
 	{
 		if (!this.gotLoadLevelStuff5)
 		{
@@ -11013,6 +11021,7 @@ public class ObjectMult : ObjectMultPlayfield
 			this.gc.sessionDataBig.userSetSeed = userSetSeed;
 			this.gc.sessionData.charactersExceed = charactersExceed;
 			this.gc.sessionData.stockPrice = stockPrice;
+			this.gc.loadLevel.hasLakes = hasLakes;
 			this.gc.SetDailyRunText();
 			while (!this.setupRetrieveLoadLevelStuff3 || !this.setupRetrieveLoadLevelStuff4)
 			{
@@ -22637,7 +22646,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff called on server.");
 			return;
 		}
-		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadString(), reader.ReadBoolean(), reader.ReadSingle());
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff(ClientScene.readyConnection, (int)reader.ReadPackedUInt32(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), reader.ReadBytesAndSize(), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadString(), reader.ReadBoolean(), reader.ReadSingle(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcTargetRetrieveLoadLevelStuff3(NetworkBehaviour obj, NetworkReader reader)
@@ -22667,7 +22676,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("TargetRPC TargetRetrieveLoadLevelStuff5 called on server.");
 			return;
 		}
-		((ObjectMult)obj).TargetRetrieveLoadLevelStuff5(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadString(), reader.ReadBoolean(), reader.ReadSingle());
+		((ObjectMult)obj).TargetRetrieveLoadLevelStuff5(ClientScene.readyConnection, GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayVector2_None(reader), GeneratedNetworkCode._ReadArrayInt32_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadString(), reader.ReadBoolean(), reader.ReadSingle(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcTargetGotAllQuests(NetworkBehaviour obj, NetworkReader reader)
@@ -25642,7 +25651,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveUsedChunks");
 	}
 
-	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice)
+	public void CallTargetRetrieveLoadLevelStuff(NetworkConnection targetConnection, int gameState, Vector2[] destroyedWallArray, Vector2[] lakeArray, Vector2[] lakeLightArray, Vector2[] changedLakeColorArray, byte[] changedLakeColorByteArray, Vector2[] waterArray, Vector2[] oilArray, Vector2[] oozeArray, Vector2[] doorPositionsArray, Vector2[] windowPositionsNSArray, Vector2[] windowPositionsEWArray, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
 	{
 		if (!NetworkServer.active)
 		{
@@ -25679,6 +25688,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(userSetSeed);
 		networkWriter.Write(charactersExceed);
 		networkWriter.Write(stockPrice);
+		networkWriter.Write(hasLakes);
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff");
 	}
 
@@ -25734,7 +25744,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff4");
 	}
 
-	public void CallTargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice)
+	public void CallTargetRetrieveLoadLevelStuff5(NetworkConnection targetConnection, string[] simpleObjectArray, Vector2[] simpleObjectPositionArray, Vector2[] bushShakingArray, int[] lightsOffArray, string[] challengesArray, string userSetSeed, bool charactersExceed, float stockPrice, bool hasLakes)
 	{
 		if (!NetworkServer.active)
 		{
@@ -25759,6 +25769,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(userSetSeed);
 		networkWriter.Write(charactersExceed);
 		networkWriter.Write(stockPrice);
+		networkWriter.Write(hasLakes);
 		this.SendTargetRPCInternal(targetConnection, networkWriter, 0, "TargetRetrieveLoadLevelStuff5");
 	}
 

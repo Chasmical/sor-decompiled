@@ -921,7 +921,21 @@ public class AudioHandler : MonoBehaviour
 		}
 		if (!this.readInFiles || this.readInFiles)
 		{
-			if (this.gc.demoMode)
+			if (this.gc.customLevel)
+			{
+				try
+				{
+					if (this.gc.loadLevel.customLevel.levelMusic != string.Empty && this.gc.loadLevel.customLevel.levelMusic != "None")
+					{
+						this.gc.musicPlayer.clip = this.gc.sessionDataBig.musicTrackDic[this.gc.loadLevel.customLevel.levelMusic];
+					}
+				}
+				catch
+				{
+					Debug.LogError("Error loading custom level music");
+				}
+			}
+			else if (this.gc.demoMode)
 			{
 				if (!this.gc.sessionDataBig.demoAllMusic)
 				{

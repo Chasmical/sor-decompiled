@@ -2632,6 +2632,10 @@ public class InvInterface : MonoBehaviour
 
 	public void ShowDraggedItem(InvItem item)
 	{
+		if (!this.mainGUI.agent.inventory.HasItem(item.invItemName))
+		{
+			return;
+		}
 		this.draggedItem.SetActive(true);
 		this.invBackground.SetActive(true);
 		if (this.mainGUI.agent.controllerType == "Keyboard")

@@ -437,7 +437,7 @@ public class InvDatabase : MonoBehaviour
 			{
 			}
 		}
-		else if (base.CompareTag("Agent") && this.gc.debugControls && this.agent.isPlayer > 0 && this.agent.localPlayer && !this.HasItem("ItemTeleporter"))
+		else if (base.CompareTag("Agent") && (this.gc.debugControls || this.gc.wasLevelEditingChunk || this.gc.wasLevelEditingLevel || this.gc.wasLevelEditingCampaign) && this.agent.isPlayer > 0 && this.agent.localPlayer && !this.HasItem("ItemTeleporter"))
 		{
 			this.AddItem("ItemTeleporter", 1);
 		}

@@ -149,7 +149,11 @@ public class GameController : MonoBehaviour
 
 	public bool usingMyDocuments;
 
-	public bool wasLevelEditing;
+	public bool wasLevelEditingCampaign;
+
+	public bool wasLevelEditingLevel;
+
+	public bool wasLevelEditingChunk;
 
 	public bool pixelPerfectCanvases;
 
@@ -232,6 +236,10 @@ public class GameController : MonoBehaviour
 	public RandomSelection rnd;
 
 	public float timeSinceLoad;
+
+	public bool customLevel;
+
+	public bool customCampaign;
 
 	public bool cinematic;
 
@@ -1033,9 +1041,19 @@ public class GameController : MonoBehaviour
 		{
 			this.sessionDataBig.finishedTutorial = true;
 		}
-		if (this.consoleVersion)
+		if (this.consoleVersion || this.debugMode)
 		{
 			this.usingGalaxy = false;
+		}
+		else if (SteamManager.Initialized || this.sessionDataBig.usingSteamReal)
+		{
+			this.sessionDataBig.usingSteamReal = true;
+			Debug.Log("Using Steam");
+		}
+		else
+		{
+			Debug.Log("Using Galaxy");
+			this.usingGog = true;
 		}
 		if (this.usingGalaxy && !this.sessionDataBig.spawnedGalaxyManager)
 		{
@@ -1091,6 +1109,7 @@ public class GameController : MonoBehaviour
 			}
 		}
 		this.SetCursorLocked(false);
+		this.versionText.gameObject.SetActive(false);
 		if (this.consoleVersion)
 		{
 			if (GameObject.Find("ConsoleFunctions") == null)
@@ -1586,6 +1605,15 @@ public class GameController : MonoBehaviour
 				yield return null;
 			}
 		}
+		if (this.usingGog && this.menuGUI.firstStartup)
+		{
+			int waitTime = 0;
+			while (!this.steamGog.Initialized() && waitTime < 50)
+			{
+				waitTime++;
+				yield return new WaitForSeconds(0.1f);
+			}
+		}
 		this.Awake3();
 		yield break;
 	}
@@ -1606,17 +1634,16 @@ public class GameController : MonoBehaviour
 					this.sessionDataBig.gameLanguage = "english";
 				}
 			}
+			else if (this.steamGog.Initialized())
+			{
+				this.sessionDataBig.gameLanguage = this.steamGog.GetCurrentGameLanguage();
+				if (this.sessionDataBig.gameLanguage != "english" && this.sessionDataBig.gameLanguage != "schinese" && this.sessionDataBig.gameLanguage != "german" && this.sessionDataBig.gameLanguage != "spanish" && this.sessionDataBig.gameLanguage != "brazilian" && this.sessionDataBig.gameLanguage != "russian" && this.sessionDataBig.gameLanguage != "french" && this.sessionDataBig.gameLanguage != "koreana")
+				{
+					this.sessionDataBig.gameLanguage = "english";
+				}
+			}
 			else
 			{
-				if (this.steamGog.Initialized())
-				{
-					this.sessionDataBig.gameLanguage = this.steamGog.GetCurrentGameLanguage();
-					Debug.Log(this.sessionDataBig.gameLanguage);
-					if (this.sessionDataBig.gameLanguage == string.Empty || this.sessionDataBig.gameLanguage == null)
-					{
-						this.sessionDataBig.gameLanguage = "english";
-					}
-				}
 				this.sessionDataBig.gameLanguage = "english";
 			}
 		}
@@ -1645,32 +1672,32 @@ public class GameController : MonoBehaviour
 			{
 			case "english":
 				this.bwfSources[0] = "english";
-				goto IL_0331;
+				goto IL_03CC;
 			case "schinese":
 				this.bwfSources = new string[0];
-				goto IL_0331;
+				goto IL_03CC;
 			case "german":
 				this.bwfSources[0] = "german";
-				goto IL_0331;
+				goto IL_03CC;
 			case "spanish":
 				this.bwfSources[0] = "spanish";
-				goto IL_0331;
+				goto IL_03CC;
 			case "brazilian":
 				this.bwfSources[0] = "portuguese";
-				goto IL_0331;
+				goto IL_03CC;
 			case "russian":
 				this.bwfSources[0] = "russian";
-				goto IL_0331;
+				goto IL_03CC;
 			case "french":
 				this.bwfSources[0] = "french";
-				goto IL_0331;
+				goto IL_03CC;
 			case "koreana":
 				this.bwfSources = new string[0];
-				goto IL_0331;
+				goto IL_03CC;
 			}
 			this.bwfSources[0] = "english";
 		}
-		IL_0331:
+		IL_03CC:
 		if (!this.debugMode)
 		{
 			this.multiplayerMode = this.sessionDataBig.multiplayerMode;
@@ -3376,7 +3403,7 @@ public class GameController : MonoBehaviour
 			}
 			this.menuGUI.mutatorList.text = string.Empty;
 		}
-		if (this.sessionDataBig.startedGame && !this.demoMode)
+		if ((this.sessionDataBig.startedGame || this.wasLevelEditingLevel || this.wasLevelEditingCampaign) && !this.demoMode)
 		{
 			this.dailyRunText.gameObject.SetActive(true);
 			this.dailyRunText.GetComponent<Canvas>().sortingOrder = 15;
@@ -3660,6 +3687,15 @@ public class GameController : MonoBehaviour
 		for (int i = 0; i < 2; i++)
 		{
 			yield return null;
+		}
+		if (this.usingGog)
+		{
+			int waitTime = 0;
+			while (!this.steamGog.Initialized() && waitTime < 50)
+			{
+				waitTime++;
+				yield return new WaitForSeconds(0.1f);
+			}
 		}
 		this.gettingInvitedToGame = true;
 		this.sessionDataBig.inviteLobby = this.inviteLobbyGalaxy;

@@ -287,6 +287,7 @@ public class SaveLoad : MonoBehaviour
 					fileStream.Close();
 					File.Replace(myDataPath + "/CloudData/Temp.dat", myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat", myDataPath + "/BackupData/" + saveSlotText + "BackupGameSettings.dat");
 					base.StartCoroutine(this.BackupGameSettings(myDataPath, saveSlotText, settingsSaveData));
+					this.gc.steamGog.CloudSave(myDataPath + "/CloudData/" + saveSlotText + "GameSettings.dat");
 				}
 			}
 			catch
@@ -749,7 +750,14 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.multGameTitle = string.Empty;
 		this.gc.sessionDataBig.multPassword = string.Empty;
 		this.gc.sessionDataBig.multPlayerLimit = 4;
-		this.gc.sessionDataBig.multFilter = "None";
+		if (this.gc.usingGalaxy)
+		{
+			this.gc.sessionDataBig.multFilter = "VersionNum";
+		}
+		else
+		{
+			this.gc.sessionDataBig.multFilter = "None";
+		}
 		this.gc.sessionDataBig.slowMotionMenus = true;
 		this.gc.sessionDataBig.slowMotionCinematic = true;
 		this.gc.sessionDataBig.autoEquipWeapons = true;
@@ -865,7 +873,14 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.multGameTitle = string.Empty;
 		this.gc.sessionDataBig.multPassword = string.Empty;
 		this.gc.sessionDataBig.multPlayerLimit = 4;
-		this.gc.sessionDataBig.multFilter = "None";
+		if (this.gc.usingGalaxy)
+		{
+			this.gc.sessionDataBig.multFilter = "VersionNum";
+		}
+		else
+		{
+			this.gc.sessionDataBig.multFilter = "None";
+		}
 		this.gc.sessionDataBig.slowMotionMenus = true;
 		this.gc.sessionDataBig.slowMotionCinematic = true;
 		this.gc.sessionDataBig.autoEquipWeapons = true;
@@ -971,7 +986,14 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.multGameTitle = string.Empty;
 			settingsSaveData.multPassword = string.Empty;
 			settingsSaveData.multPlayerLimit = 4;
-			settingsSaveData.multFilter = "None";
+			if (this.gc.usingGalaxy)
+			{
+				settingsSaveData.multFilter = "VersionNum";
+			}
+			else
+			{
+				settingsSaveData.multFilter = "None";
+			}
 			settingsSaveData.slowMotionMenus = true;
 			settingsSaveData.slowMotionCinematic = true;
 			settingsSaveData.autoEquipWeapons = true;
@@ -1027,6 +1049,7 @@ public class SaveLoad : MonoBehaviour
 				binaryFormatter.Serialize(fileStream, settingsSaveData);
 				Debug.Log("CreateSettings 3");
 				fileStream.Close();
+				this.gc.steamGog.CloudSave(text + "/CloudData/" + saveSlotText + "GameSettings.dat");
 				Debug.Log("CreateSettings 4");
 			}
 			this.LoadSettings(false);

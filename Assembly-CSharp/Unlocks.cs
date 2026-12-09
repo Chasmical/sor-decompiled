@@ -16,6 +16,8 @@ public class Unlocks : MonoBehaviour
 
 	private bool doResetCertainAbilities;
 
+	public bool retrievedUserStatsAndAchievementsGog;
+
 	public int gangbangerUnlockAmount;
 
 	public int gravestoneUnlockAmount;
@@ -294,7 +296,7 @@ public class Unlocks : MonoBehaviour
 
 	public bool CanDoUnlocks()
 	{
-		return (!(this.gc.levelType != "HomeBase") || !this.CharactersExceed()) && !this.gc.freeVersion && !this.gc.demoMode && ((!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed)));
+		return (!(this.gc.levelType != "HomeBase") || !this.CharactersExceed()) && !this.gc.freeVersion && !this.gc.demoMode && !this.gc.levelEditing && !this.gc.customLevel && !this.gc.customCampaign && ((!this.gc.challenges.Contains("Sandbox") || !(this.gc.levelType != "HomeBase")) && (!this.gc.sessionDataBig.dailyRun || !(this.gc.sessionDataBig.lastDailyRun == this.gc.sessionDataBig.dailyRunSeed)));
 	}
 
 	public bool IsUnlocked(string unlockName, string unlockType)
@@ -517,6 +519,7 @@ public class Unlocks : MonoBehaviour
 					fileStream.Close();
 					File.Replace(text + "/CloudData/Temp.dat", text + "/CloudData/" + saveSlotText + "GameUnlocks.dat", text + "/BackupData/" + saveSlotText + "BackupGameUnlocks.dat");
 					base.StartCoroutine(this.BackupGameUnlocks(text, saveSlotText, unlockSaveData));
+					this.gc.steamGog.CloudSave(text + "/CloudData/" + saveSlotText + "GameUnlocks.dat");
 				}
 			}
 		}
@@ -3015,29 +3018,74 @@ public class Unlocks : MonoBehaviour
 				break;
 			}
 		}
-		bool flag = false;
 		if (this.gc.consoleVersion)
 		{
-			flag = true;
+			this.SetInitialAchievements();
 		}
-		else if (!this.gc.debugMode && this.gc.steamGog.Initialized())
+		else if (!this.gc.debugMode)
 		{
-			flag = true;
-		}
-		if (flag)
-		{
-			foreach (Unlock unlock12 in this.gc.sessionDataBig.unlocks)
+			if (this.gc.steamGog.Initialized())
 			{
-				if (unlock12.unlocked)
+				this.SetInitialAchievements();
+			}
+			else
+			{
+				base.StartCoroutine(this.WaitToSetInitialAchievements());
+			}
+		}
+	}
+
+	private IEnumerator WaitToSetInitialAchievements()
+	{
+		while (!this.gc.steamGog.Initialized())
+		{
+			yield return new WaitForSeconds(0.1f);
+		}
+		this.SetInitialAchievements();
+		yield break;
+	}
+
+	public void SetInitialAchievements()
+	{
+		Debug.LogError("SetInitialAchievements");
+		if (this.gc.usingGog)
+		{
+			this.gc.steamGog.RequestUserStatsAndAchievements();
+			base.StartCoroutine(this.WaitForAchievementRequest());
+		}
+		else
+		{
+			this.SetInitialAchievements2();
+		}
+	}
+
+	private IEnumerator WaitForAchievementRequest()
+	{
+		while (!this.retrievedUserStatsAndAchievementsGog)
+		{
+			yield return new WaitForSeconds(0.1f);
+		}
+		this.SetInitialAchievements2();
+		yield break;
+	}
+
+	public void SetInitialAchievements2()
+	{
+		Debug.LogError("SetInitialAchievements2");
+		foreach (Unlock unlock in this.gc.sessionDataBig.unlocks)
+		{
+			if (unlock.unlocked)
+			{
+				if (unlock.unlockType == "Agent" || unlock.unlockType == "Floor")
 				{
-					if (unlock12.unlockType == "Agent" || unlock12.unlockType == "Floor")
+					if (unlock.unlockName != "Cop2" && unlock.unlockName != "Doctor" && unlock.unlockName != "Gangbanger" && unlock.unlockName != "Hacker" && unlock.unlockName != "Hobo" && unlock.unlockName != "UpperCruster" && unlock.unlockName != "Soldier" && unlock.unlockName != "Thief" && unlock.unlockName != "Floor1")
 					{
-						this.SetAchievement(unlock12.unlockType + "_" + unlock12.unlockName);
+						this.SetAchievement(unlock.unlockType + "_" + unlock.unlockName);
 					}
-					else if (unlock12.unlockType == "Extra")
-					{
-						this.SetAchievement(unlock12.unlockName);
-					}
+				}
+				else if (unlock.unlockType == "Extra")
+				{
+					this.SetAchievement(unlock.unlockName);
 				}
 			}
 		}

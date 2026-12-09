@@ -380,6 +380,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public bool usingSteam;
 
+	public bool usingSteamReal;
+
 	public bool loadedPoolsScene;
 
 	public int specialLevelFeeling;

@@ -864,9 +864,9 @@ public class Computer : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (Computer.<>f__switch$map7B == null)
+			if (Computer.<>f__switch$map7C == null)
 			{
-				Computer.<>f__switch$map7B = new Dictionary<string, int>(14)
+				Computer.<>f__switch$map7C = new Dictionary<string, int>(14)
 				{
 					{ "OpenDoors", 0 },
 					{ "CloseDoors", 1 },
@@ -885,7 +885,7 @@ public class Computer : ObjectReal
 				};
 			}
 			int num;
-			if (Computer.<>f__switch$map7B.TryGetValue(myAction, out num))
+			if (Computer.<>f__switch$map7C.TryGetValue(myAction, out num))
 			{
 				switch (num)
 				{

@@ -28,9 +28,13 @@ public class GalaxyManager : MonoBehaviour
 
 	private GalaxyManager.LobbyDataListener lobbyDataListener;
 
+	private GalaxyManager.UserStatsAndAchievementsRetrieveListener achievementRetrieveListener;
+
 	protected Callback<EncryptedAppTicketResponse_t> Callback_encryptedAppTicketResponse;
 
 	private CallResult<EncryptedAppTicketResponse_t> OnEncryptedAppTicketResponseCallResult;
+
+	public int signInTries;
 
 	public GalaxyID MyGalaxyID
 	{
@@ -62,9 +66,16 @@ public class GalaxyManager : MonoBehaviour
 
 	private void OnEnable()
 	{
+		base.StartCoroutine(this.RealEnable());
+	}
+
+	private IEnumerator RealEnable()
+	{
 		this.Init();
 		this.ListenersInit();
 		this.SignIn();
+		yield return null;
+		yield break;
 	}
 
 	private void Update()
@@ -74,9 +85,6 @@ public class GalaxyManager : MonoBehaviour
 
 	private void OnDisable()
 	{
-		Debug.LogError("DISABLE GALAXYMANAGER");
-		this.Callback_encryptedAppTicketResponse.Unregister();
-		this.ListenersDispose();
 	}
 
 	private void OnDestroy()
@@ -108,6 +116,10 @@ public class GalaxyManager : MonoBehaviour
 		{
 			this.lobbyDataListener = new GalaxyManager.LobbyDataListener();
 		}
+		if (this.achievementRetrieveListener == null)
+		{
+			this.achievementRetrieveListener = new GalaxyManager.UserStatsAndAchievementsRetrieveListener();
+		}
 		Debug.Log("ListenersInit");
 		this.OnEncryptedAppTicketResponseCallResult = CallResult<EncryptedAppTicketResponse_t>.Create(new CallResult<EncryptedAppTicketResponse_t>.APIDispatchDelegate(this.OnEncryptedAppTicketResponse));
 	}
@@ -134,6 +146,10 @@ public class GalaxyManager : MonoBehaviour
 		{
 			this.lobbyDataListener.Dispose();
 		}
+		if (this.achievementRetrieveListener != null)
+		{
+			this.achievementRetrieveListener.Dispose();
+		}
 	}
 
 	private void Init()
@@ -157,13 +173,16 @@ public class GalaxyManager : MonoBehaviour
 		Debug.Log("Signing user in...");
 		try
 		{
-			if (SteamManager.Initialized && !this.gc.usingGog)
+			if (!this.gc.usingGog)
 			{
-				Debug.Log("Steam Galaxy Sign In");
-				SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
-				this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
+				if (SteamManager.Initialized)
+				{
+					Debug.Log("Steam Galaxy Sign In");
+					SteamAPICall_t steamAPICall_t = SteamUser.RequestEncryptedAppTicket(null, 0);
+					this.OnEncryptedAppTicketResponseCallResult.Set(steamAPICall_t, null);
+				}
 			}
-			else if (this.gc.usingGog)
+			else
 			{
 				Debug.Log("Gog Galaxy Sign In");
 				GalaxyInstance.User().SignInGalaxy();
@@ -180,17 +199,12 @@ public class GalaxyManager : MonoBehaviour
 	{
 		Debug.Log("Initializing Galaxy SDK...");
 		bool isSignedIn = false;
-		for (int i = 1; i <= 50; i++)
+		for (int i = 1; i <= 25; i++)
 		{
-			if (GalaxyManager.Instance.GalaxyFullyInitialized)
+			if (GalaxyManager.Instance.GalaxyFullyInitialized && GalaxyManager.Instance.IsSignedIn(true))
 			{
-				Debug.Log("Galaxy Initialized");
-				Debug.Log("Signing in...");
-				if (GalaxyManager.Instance.IsSignedIn(false))
-				{
-					Debug.Log("Signed In");
-					isSignedIn = true;
-				}
+				Debug.Log("Signed In: " + i);
+				isSignedIn = true;
 			}
 			if (isSignedIn)
 			{
@@ -201,6 +215,19 @@ public class GalaxyManager : MonoBehaviour
 		if (!isSignedIn)
 		{
 			Debug.Log("Failed to initiate Galaxy");
+			yield return null;
+			if (this.signInTries < 5)
+			{
+				this.signInTries++;
+				try
+				{
+					GalaxyInstance.User().SignInGalaxy();
+				}
+				catch
+				{
+				}
+				base.StartCoroutine(this.TestGalaxySignedIn());
+			}
 		}
 		yield break;
 	}
@@ -357,19 +384,39 @@ public class GalaxyManager : MonoBehaviour
 
 	public class AuthenticationListener : GlobalAuthListener
 	{
+		private GameController myGc = GameController.gameController;
+
 		public override void OnAuthSuccess()
 		{
+			if (this.myGc.usingGog && !GameController.gameController.debugControls && SteamManager.Initialized)
+			{
+				Debug.LogError("Reverting to using Steam A");
+				this.myGc.sessionDataBig.usingSteamReal = true;
+				this.myGc.usingGog = false;
+			}
 			Debug.Log("Successfully signed in");
 			GalaxyManager.myGalaxyID = GalaxyInstance.User().GetGalaxyID();
 		}
 
 		public override void OnAuthFailure(IAuthListener.FailureReason failureReason)
 		{
+			if (this.myGc.usingGog && !this.myGc.debugControls && SteamManager.Initialized)
+			{
+				Debug.LogError("Reverting to using Steam B");
+				this.myGc.sessionDataBig.usingSteamReal = true;
+				this.myGc.usingGog = false;
+			}
 			Debug.LogWarning("Failed to sign in for reason " + failureReason);
 		}
 
 		public override void OnAuthLost()
 		{
+			if (this.myGc.usingGog && !this.myGc.debugControls && SteamManager.Initialized)
+			{
+				Debug.LogError("Reverting to using Steam C");
+				this.myGc.sessionDataBig.usingSteamReal = true;
+				this.myGc.usingGog = false;
+			}
 			Debug.LogWarning("Authorization lost");
 		}
 	}
@@ -441,6 +488,24 @@ public class GalaxyManager : MonoBehaviour
 			{
 				GameController.gameController.networkManagerExtra.OnGetLobbyInfoGog(lobbyID.GetRealID());
 			}
+		}
+	}
+
+	private class UserStatsAndAchievementsRetrieveListener : GlobalUserStatsAndAchievementsRetrieveListener
+	{
+		public bool retrieved;
+
+		public override void OnUserStatsAndAchievementsRetrieveSuccess(GalaxyID userID)
+		{
+			this.retrieved = true;
+			GameController.gameController.unlocks.retrievedUserStatsAndAchievementsGog = true;
+			Debug.Log("User " + userID + " stats and achievements retrieved");
+		}
+
+		public override void OnUserStatsAndAchievementsRetrieveFailure(GalaxyID userID, IUserStatsAndAchievementsRetrieveListener.FailureReason failureReason)
+		{
+			this.retrieved = false;
+			Debug.LogWarning(string.Concat(new object[] { "User ", userID, " stats and achievements could not be retrieved, for reason ", failureReason }));
 		}
 	}
 }

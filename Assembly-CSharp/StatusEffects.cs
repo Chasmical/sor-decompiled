@@ -2214,7 +2214,7 @@ public class StatusEffects : MonoBehaviour
 							for (int num4 = 0; num4 < this.agent.specialInvDatabase.InvItemList.Count; num4++)
 							{
 								InvItem invItem6 = this.agent.specialInvDatabase.InvItemList[num4];
-								if (invItem6.invItemName != null && invItem6.doSpill)
+								if (invItem6.invItemName != null && invItem6.doSpill && invItem6 != invItem5)
 								{
 									list.Add(invItem6);
 								}
@@ -4285,6 +4285,10 @@ public class StatusEffects : MonoBehaviour
 
 	public void AddStatusEffect(string statusEffectName, bool showText, Agent causingAgent, NetworkInstanceId cameFromClient, bool dontPrevent, int specificTime)
 	{
+		if (!this.gc.serverPlayer && this.agent.localPlayer && (this.agent.dead || this.agent.ghost) && cameFromClient == NetworkInstanceId.Invalid)
+		{
+			return;
+		}
 		if (this.agent.preventStatusEffects && !dontPrevent)
 		{
 			this.CreateBuffText("NoEffect", cameFromClient);
@@ -5025,9 +5029,9 @@ public class StatusEffects : MonoBehaviour
 		this.agent.dontHate = false;
 		if (statusEffectName != null)
 		{
-			if (StatusEffects.<>f__switch$mapC0 == null)
+			if (StatusEffects.<>f__switch$mapC1 == null)
 			{
-				StatusEffects.<>f__switch$mapC0 = new Dictionary<string, int>(35)
+				StatusEffects.<>f__switch$mapC1 = new Dictionary<string, int>(35)
 				{
 					{ "Accurate", 0 },
 					{ "AlwaysCrit", 1 },
@@ -5067,7 +5071,7 @@ public class StatusEffects : MonoBehaviour
 				};
 			}
 			int num;
-			if (StatusEffects.<>f__switch$mapC0.TryGetValue(statusEffectName, out num))
+			if (StatusEffects.<>f__switch$mapC1.TryGetValue(statusEffectName, out num))
 			{
 				switch (num)
 				{

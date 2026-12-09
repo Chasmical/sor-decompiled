@@ -15,4 +15,10 @@ public class CampaignData
 	public List<int> levelThemeList = new List<int>();
 
 	public List<LevelData> levelList = new List<LevelData>();
+
+	public List<string> mutatorList = new List<string>();
+
+	public string character;
+
+	public SaveCharacterData customCharacterData;
 }

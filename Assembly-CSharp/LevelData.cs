@@ -8,5 +8,15 @@ public class LevelData
 
 	public List<ChunkData> chunkList = new List<ChunkData>();
 
-	public List<LevelEditorTile> chunkTiles = new List<LevelEditorTile>();
+	public List<LevelEditorTileChunk> chunkTiles = new List<LevelEditorTileChunk>();
+
+	public List<string> levelFeatures = new List<string>();
+
+	public List<string> levelMutators = new List<string>();
+
+	public string levelDisaster;
+
+	public string levelMusic;
+
+	public int levelTheme;
 }

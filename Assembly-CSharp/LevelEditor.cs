@@ -105,13 +105,41 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public List<ChunkData> chunkDataLevelList = new List<ChunkData>();
 
+	public List<string> curLevelFeatures = new List<string>();
+
+	public List<string> curLevelMutators = new List<string>();
+
+	public string curLevelDisaster;
+
+	public string curLevelMusic;
+
+	public int curLevelTheme;
+
+	public List<string> curLevelNameList = new List<string>();
+
+	public List<LevelData> curLevelList = new List<LevelData>();
+
+	public List<string> curCampaignMutatorList = new List<string>();
+
+	public string curCampaignCharacter;
+
+	public List<SaveCharacterData> customCharacterList = new List<SaveCharacterData>();
+
+	public SaveCharacterData curCustomCharacterData;
+
+	public int curStackNum;
+
+	public string testingCharacter;
+
+	public SaveCharacterData testingCustomCharacterData;
+
 	public string chunkName;
 
 	public int chunkShape;
 
 	public string chunkDescription;
 
-	public int chunkShapeChunkMode;
+	public int chunkShapelevelMode;
 
 	public ChunkData loadedChunkData;
 
@@ -135,7 +163,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public string scrollingMenuType;
 
-	public bool chunkMode;
+	public bool levelMode;
+
+	public bool campaignMode;
 
 	private GameObject objectTypeButtons;
 
@@ -172,6 +202,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	private GameObject patrolPointInterface;
 
 	private GameObject chunkInterface;
+
+	private GameObject chunkEditingButtons;
+
+	private GameObject levelEditingButtons;
+
+	private GameObject campaignEditingButtons;
 
 	private GameObject chunkSelectionBox;
 
@@ -363,14 +399,17 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.tilemapDividerRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorDividerTiles Render Data").gameObject;
 			this.tilemapSelectionBoxRenderData = this.levelEditorTileMaps.transform.Find("LevelEditorSelectionBoxTiles Render Data").gameObject;
 			this.objectTypeButtons = base.transform.Find("ObjectTypeButtons").gameObject;
-			this.wallsButton = this.objectTypeButtons.transform.Find("WallsButton").gameObject;
-			this.floorsButton = this.objectTypeButtons.transform.Find("FloorsButton").gameObject;
-			this.floors2Button = this.objectTypeButtons.transform.Find("Floors2Button").gameObject;
-			this.floors3Button = this.objectTypeButtons.transform.Find("Floors3Button").gameObject;
-			this.objectsButton = this.objectTypeButtons.transform.Find("ObjectsButton").gameObject;
-			this.agentsButton = this.objectTypeButtons.transform.Find("AgentsButton").gameObject;
-			this.lightsButton = this.objectTypeButtons.transform.Find("LightsButton").gameObject;
-			this.patrolPointsButton = this.objectTypeButtons.transform.Find("PatrolPointsButton").gameObject;
+			this.chunkEditingButtons = this.objectTypeButtons.transform.Find("ChunkEditingButtons").gameObject;
+			this.levelEditingButtons = this.objectTypeButtons.transform.Find("LevelEditingButtons").gameObject;
+			this.campaignEditingButtons = this.objectTypeButtons.transform.Find("CampaignEditingButtons").gameObject;
+			this.wallsButton = this.chunkEditingButtons.transform.Find("WallsButton").gameObject;
+			this.floorsButton = this.chunkEditingButtons.transform.Find("FloorsButton").gameObject;
+			this.floors2Button = this.chunkEditingButtons.transform.Find("Floors2Button").gameObject;
+			this.floors3Button = this.chunkEditingButtons.transform.Find("Floors3Button").gameObject;
+			this.objectsButton = this.chunkEditingButtons.transform.Find("ObjectsButton").gameObject;
+			this.agentsButton = this.chunkEditingButtons.transform.Find("AgentsButton").gameObject;
+			this.lightsButton = this.chunkEditingButtons.transform.Find("LightsButton").gameObject;
+			this.patrolPointsButton = this.chunkEditingButtons.transform.Find("PatrolPointsButton").gameObject;
 			this.chunksButton = this.objectTypeButtons.transform.Find("ChunksButton").gameObject;
 			this.levelEditorInterfaces = base.transform.Find("LevelEditorInterfaces").gameObject;
 			this.wallInterface = this.levelEditorInterfaces.transform.Find("LevelEditorWallInterface").gameObject;
@@ -381,6 +420,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.patrolPointInterface = this.levelEditorInterfaces.transform.Find("LevelEditorPatrolPointInterface").gameObject;
 			this.chunkInterface = this.levelEditorInterfaces.transform.Find("LevelEditorChunkInterface").gameObject;
 			this.chunkSelectionBox = base.transform.Find("ChunkSelectionBox").gameObject;
+			this.chunkSelectionBox.SetActive(true);
 			this.modeText = base.transform.Find("OtherText").transform.Find("ModeText").GetComponent<Text>();
 			this.interfaceTypeText = base.transform.Find("OtherText").transform.Find("InterfaceTypeText").GetComponent<Text>();
 			this.lightingButtonText = base.transform.Find("OtherText").transform.Find("LightingButton").transform.Find("Text").GetComponent<Text>();
@@ -523,11 +563,18 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.CreateTileLayer("Agents");
 		this.CreateTileLayer("Lights");
 		this.CreateTileLayer("PatrolPoints");
-		this.CreateTileLayer("Chunks");
+		this.CreateTileLayer("Level");
 		this.ClearAllTiles();
 		this.ShowAllLayers();
-		this.EnterSelectMode();
-		this.PressedWallsButton();
+		if (!this.levelMode)
+		{
+			this.EnterSelectMode();
+			this.PressedWallsButton();
+		}
+		else if (this.levelMode)
+		{
+			this.EnterDrawMode();
+		}
 		this.UpdateInterface(true);
 	}
 
@@ -557,7 +604,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	{
 		int num = 16;
 		int num2 = 16;
-		if (this.chunkMode)
+		if (this.levelMode)
 		{
 			num = 160;
 			num2 = 160;
@@ -566,12 +613,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		int num4 = 0;
 		int num5 = 80;
 		GameObject gameObject = this.levelEditorTile;
-		if (tileLayerName != "Walls" && tileLayerName != "Floors" && tileLayerName != "Floors2" && tileLayerName != "Floors3" && tileLayerName != "Chunks")
+		if (tileLayerName != "Walls" && tileLayerName != "Floors" && tileLayerName != "Floors2" && tileLayerName != "Floors3" && tileLayerName != "Level")
 		{
 			num = 32;
 			num2 = 32;
 			num5 = 40;
-			if (this.chunkMode)
+			if (this.levelMode)
 			{
 				num = 320;
 				num2 = 320;
@@ -586,12 +633,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				num2 = 64;
 			}
 		}
-		else if (tileLayerName == "Chunks")
+		else if (tileLayerName == "Level")
 		{
 			num = 10;
 			num2 = 10;
 		}
-		else if (this.chunkMode)
+		else if (this.levelMode)
 		{
 			num = 160;
 			num2 = 160;
@@ -666,7 +713,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					levelEditorTile.tileMap = this.tilemapPatrolPoint;
 					levelEditorTile.spriteCollectionData = this.interfaceSprites;
 					break;
-				case "Chunks":
+				case "Level":
 					this.chunkTiles.Add(levelEditorTile);
 					break;
 				}
@@ -724,8 +771,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			if (levelEditorTile.tileFilled)
 			{
 				levelEditorTile.tileFilled = false;
-				levelEditorTile.tileMap.ClearTile((int)levelEditorTile.posX, (int)levelEditorTile.posY, 0);
-				this.SetTileImage(levelEditorTile);
+				try
+				{
+					levelEditorTile.tileMap.ClearTile((int)levelEditorTile.posX, (int)levelEditorTile.posY, 0);
+					this.SetTileImage(levelEditorTile);
+				}
+				catch
+				{
+					Debug.LogError("ERR: " + levelEditorTile.tileType);
+				}
 			}
 		}
 		int spriteIdByName = this.interfaceSprites.GetSpriteIdByName("SelectionBoxBlackSmall");
@@ -733,7 +787,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		int spriteIdByName3 = this.floorSprites.GetSpriteIdByName("GreyTile/0");
 		int num = 16;
 		int num2 = 16;
-		if (this.chunkMode)
+		if (this.levelMode)
 		{
 			num = 160;
 			num2 = 160;
@@ -820,7 +874,14 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void SwitchDrawSelect()
 	{
-		if (this.mode == "Draw")
+		if (this.levelMode)
+		{
+			if (this.mode != "Draw")
+			{
+				this.EnterDrawMode();
+			}
+		}
+		else if (this.mode == "Draw")
 		{
 			this.EnterSelectMode();
 		}
@@ -964,18 +1025,68 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void PressedChunksButton()
 	{
-		this.chunkShape = 0;
-		this.chunkMode = true;
-		this.CreateTiles();
-		this.loadMenu.gameObject.SetActive(false);
-		this.currentInterface = "Chunks";
-		this.interfaceTypeText.text = "Chunks";
-		this.currentLayer = "Chunks";
-		this.DeactivateInterfaces();
-		this.ClearSelections(true);
-		this.chunkInterface.SetActive(true);
-		this.chunkSelectionBox.SetActive(true);
-		this.chunksButton.transform.Find("ButtonEdges").GetComponent<Image>().color = Color.white;
+		if (this.levelMode || this.campaignMode)
+		{
+			this.levelMode = false;
+			this.campaignMode = false;
+			this.CreateTiles();
+			this.chunkEditingButtons.SetActive(true);
+			this.levelEditingButtons.SetActive(false);
+			this.campaignEditingButtons.SetActive(false);
+			this.loadMenu.gameObject.SetActive(false);
+			this.chunkNameField.text = string.Empty;
+		}
+	}
+
+	public void PressedLevelsButton()
+	{
+		if (!this.levelMode)
+		{
+			this.chunkShape = 0;
+			this.levelMode = true;
+			this.campaignMode = false;
+			this.CreateTiles();
+			this.chunkEditingButtons.SetActive(false);
+			this.levelEditingButtons.SetActive(true);
+			this.campaignEditingButtons.SetActive(false);
+			this.loadMenu.gameObject.SetActive(false);
+			this.chunkNameField.text = string.Empty;
+			this.currentInterface = "Level";
+			this.interfaceTypeText.text = "Level";
+			this.currentLayer = "Level";
+			this.curLevelFeatures.Clear();
+			this.curLevelMutators.Clear();
+			this.curLevelDisaster = string.Empty;
+			this.curLevelMusic = string.Empty;
+			this.curLevelTheme = 0;
+			this.loadedChunkData = null;
+			this.DeactivateInterfaces();
+			this.ClearSelections(true);
+			this.chunkInterface.SetActive(true);
+			this.chunksButton.transform.Find("ButtonEdges").GetComponent<Image>().color = Color.white;
+		}
+	}
+
+	public void PressedCampaignsButton()
+	{
+		if (!this.campaignMode)
+		{
+			this.campaignMode = true;
+			this.levelMode = false;
+			this.chunkEditingButtons.SetActive(false);
+			this.levelEditingButtons.SetActive(false);
+			this.campaignEditingButtons.SetActive(true);
+			this.loadMenu.gameObject.SetActive(false);
+			this.chunkNameField.text = string.Empty;
+			this.curLevelNameList.Clear();
+			for (int i = 0; i < 100; i++)
+			{
+				this.curLevelNameList.Add("None");
+			}
+			this.curLevelList.Clear();
+			this.DeactivateInterfaces();
+			this.ClearSelections(true);
+		}
 	}
 
 	public void UpdateInterface(bool setDefaults)
@@ -1100,7 +1211,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				text17 = "0";
 				text18 = "0";
 				break;
-			case "Chunks":
+			case "Level":
 				text5 = string.Empty;
 				break;
 			}
@@ -1193,7 +1304,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 						text17 = num12.ToString();
 						text18 = num13.ToString();
 						break;
-					case "Chunks":
+					case "Level":
 						text5 = text;
 						text29 = num19.ToString();
 						text30 = num20.ToString();
@@ -1370,7 +1481,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.patrolNumPatrolPoint.text = text17;
 			this.pointNumPatrolPoint.text = text18;
 			break;
-		case "Chunks":
+		case "Level":
 			this.tileNameChunk.text = text5;
 			this.rotationChunk.text = text6;
 			this.directionXChunk.text = text17;
@@ -1414,7 +1525,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "PatrolPoints":
 			text2 = this.tileNamePatrolPoint.text;
 			break;
-		case "Chunks":
+		case "Level":
 			text2 = this.tileNameChunk.text;
 			break;
 		}
@@ -2133,9 +2244,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void PressedSave()
 	{
-		if (this.chunkMode)
+		if (this.campaignMode)
 		{
-			this.SaveLevel();
+			this.SaveCampaign(true);
+		}
+		else if (this.levelMode)
+		{
+			this.SaveLevel(true);
 		}
 		else
 		{
@@ -2143,64 +2258,160 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
-	public void SaveCampaign()
+	public void SaveCampaign(bool saveToFile)
 	{
 		CampaignData campaignData = new CampaignData();
-		campaignData.campaignName = string.Empty;
+		campaignData.campaignName = this.chunkNameField.text;
 		if (campaignData.campaignName == string.Empty)
 		{
-			campaignData.campaignName = "TestData";
+			campaignData.campaignName = "TestDataCampaign";
 		}
 		campaignData.campaignDescription = string.Empty;
 		campaignData.numLevels = 0;
-		campaignData.levelNameList = this.levelEditorMenus.levelNameList;
-		campaignData.levelThemeList = this.levelEditorMenus.levelThemeList;
-		campaignData.levelList = this.levelEditorMenus.levelList;
-		string text = Application.persistentDataPath;
-		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		List<string> list = new List<string>();
+		foreach (string text in this.curLevelNameList)
 		{
-			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			if (text != string.Empty && text != "None")
+			{
+				list.Add(text);
+			}
 		}
-		if (!Directory.Exists(text + "/Campaigns/"))
+		campaignData.levelNameList = list;
+		campaignData.levelList = this.curLevelList;
+		campaignData.mutatorList = this.curCampaignMutatorList;
+		campaignData.character = this.curCampaignCharacter;
+		campaignData.customCharacterData = this.curCustomCharacterData;
+		if (saveToFile)
 		{
-			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Campaigns/");
-		}
-		if (!Directory.Exists(text + "/Campaigns/"))
-		{
-			Debug.LogError("Could not create directory");
-			return;
-		}
-		bool flag = false;
-		BinaryFormatter binaryFormatter = new BinaryFormatter();
-		FileStream fileStream;
-		if (!File.Exists(text + "/Campaigns/" + campaignData.campaignName + ".dat"))
-		{
-			flag = true;
-			fileStream = File.Create(text + "/Campaigns/" + campaignData.campaignName + ".dat");
+			string text2 = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text2 = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text2 + "/Campaigns/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text2 + "/Campaigns/");
+			}
+			if (!Directory.Exists(text2 + "/Campaigns/"))
+			{
+				Debug.LogError("Could not create directory");
+				return;
+			}
+			bool flag = false;
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream;
+			if (!File.Exists(text2 + "/Campaigns/" + campaignData.campaignName + ".dat"))
+			{
+				flag = true;
+				fileStream = File.Create(text2 + "/Campaigns/" + campaignData.campaignName + ".dat");
+			}
+			else
+			{
+				fileStream = File.Create(text2 + "/Campaigns/Temp.dat");
+			}
+			binaryFormatter.Serialize(fileStream, campaignData);
+			fileStream.Close();
+			if (!flag)
+			{
+				File.Replace(text2 + "/Campaigns/Temp.dat", text2 + "/Campaigns/" + campaignData.campaignName + ".dat", text2 + "/Campaigns/Backup" + campaignData.campaignName + ".dat");
+			}
 		}
 		else
 		{
-			fileStream = File.Create(text + "/Campaigns/Temp.dat");
-		}
-		binaryFormatter.Serialize(fileStream, campaignData);
-		fileStream.Close();
-		if (!flag)
-		{
-			File.Replace(text + "/Campaigns/Temp.dat", text + "/Campaigns/" + campaignData.campaignName + ".dat", text + "/Campaigns/Backup" + campaignData.campaignName + ".dat");
+			this.gc.loadLevel.customCampaign = campaignData;
 		}
 	}
 
-	public void SaveLevel()
+	public void SaveLevel(bool saveToFile)
 	{
 		Debug.LogError("CHUNKS:");
 		for (int i = 0; i < this.chunkDataLevelList.Count; i++)
 		{
 			Debug.LogError(this.chunkDataLevelList[i].chunkName);
 		}
-		Debug.LogError("TILES:");
 		for (int j = 0; j < this.chunkTiles.Count; j++)
 		{
-			Debug.LogError(this.chunkTiles[j].tileName);
+			if (this.chunkTiles[j].tileFilled)
+			{
+				Debug.LogError(string.Concat(new object[]
+				{
+					"SAVE FILLED: ",
+					this.chunkTiles[j].posX,
+					" - ",
+					this.chunkTiles[j].posY,
+					" - ",
+					this.chunkTiles[j].directionX
+				}));
+			}
+		}
+		LevelData levelData = new LevelData();
+		levelData.levelName = this.chunkNameField.text;
+		if (levelData.levelName == string.Empty)
+		{
+			levelData.levelName = "TestData";
+		}
+		List<LevelEditorTileChunk> list = new List<LevelEditorTileChunk>();
+		foreach (LevelEditorTile levelEditorTile in this.chunkTiles)
+		{
+			list.Add(new LevelEditorTileChunk
+			{
+				tileName = levelEditorTile.tileName,
+				chunkID = levelEditorTile.chunkID,
+				rotation = levelEditorTile.rotation,
+				directionX = levelEditorTile.directionX,
+				directionY = levelEditorTile.directionY,
+				chunkMainTile = levelEditorTile.chunkMainTile,
+				chunkShape = levelEditorTile.chunkShape,
+				posX = levelEditorTile.posX,
+				posY = levelEditorTile.posY,
+				tileFilled = levelEditorTile.tileFilled
+			});
+		}
+		levelData.chunkTiles = list;
+		levelData.chunkList = this.chunkDataLevelList;
+		levelData.levelFeatures = this.curLevelFeatures;
+		levelData.levelMutators = this.curLevelMutators;
+		levelData.levelDisaster = this.curLevelDisaster;
+		levelData.levelMusic = this.curLevelMusic;
+		levelData.levelTheme = this.curLevelTheme;
+		if (saveToFile)
+		{
+			string text = Application.persistentDataPath;
+			if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+			{
+				text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+			}
+			if (!Directory.Exists(text + "/Levels/"))
+			{
+				DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/Levels/");
+			}
+			if (!Directory.Exists(text + "/Levels/"))
+			{
+				Debug.LogError("Could not create directory");
+				return;
+			}
+			bool flag = false;
+			BinaryFormatter binaryFormatter = new BinaryFormatter();
+			FileStream fileStream;
+			if (!File.Exists(text + "/Levels/" + levelData.levelName + ".dat"))
+			{
+				flag = true;
+				fileStream = File.Create(text + "/Levels/" + levelData.levelName + ".dat");
+			}
+			else
+			{
+				fileStream = File.Create(text + "/Levels/Temp.dat");
+			}
+			binaryFormatter.Serialize(fileStream, levelData);
+			fileStream.Close();
+			if (!flag)
+			{
+				File.Replace(text + "/Levels/Temp.dat", text + "/Levels/" + levelData.levelName + ".dat", text + "/Levels/Backup" + levelData.levelName + ".dat");
+			}
+		}
+		else
+		{
+			this.gc.loadLevel.customLevel = levelData;
 		}
 	}
 
@@ -2553,7 +2764,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			if (list[i].chunkName == myChunkName)
 			{
-				this.LoadChunkData(list[i], 0, 0);
+				this.LoadChunkData(list[i], 0, 0, true);
 				break;
 			}
 		}
@@ -2562,22 +2773,31 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void PressedLoad()
 	{
 		this.loadingPrefab = false;
-		if (this.chunkMode)
+		if (this.campaignMode)
+		{
+			this.scrollingMenuType = "LoadCampaigns";
+			this.OpenLoadCampaign();
+		}
+		else if (this.levelMode)
 		{
 			this.scrollingMenuType = "LoadLevels";
+			this.OpenLoadLevel();
 		}
 		else
 		{
 			this.scrollingMenuType = "LoadFile";
+			this.CreateLoadList();
 		}
-		this.CreateLoadList();
 	}
 
 	public void PressedLoadPrefab()
 	{
 		this.loadingPrefab = true;
-		this.scrollingMenuType = "LoadPrefab";
-		this.CreateLoadListPrefab();
+		if (!this.levelMode && !this.campaignMode)
+		{
+			this.scrollingMenuType = "LoadPrefab";
+			this.CreateLoadListPrefab();
+		}
 	}
 
 	public void PressedLoadObjects()
@@ -2628,6 +2848,12 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.OpenLoadLevel();
 	}
 
+	public void PressedLoadCampaignStack()
+	{
+		this.scrollingMenuType = "LoadCampaignStack";
+		this.CreateCampaignStack();
+	}
+
 	public void PressedLoadLevelListCampaign()
 	{
 		this.scrollingMenuType = "LoadLevelListCampaign";
@@ -2640,9 +2866,109 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.OpenLoadCampaign();
 	}
 
+	public void PressedLoadLevelFeatures()
+	{
+		this.scrollingMenuType = "LoadLevelFeatures";
+		this.CreateLevelFeatureList();
+	}
+
+	public void PressedLoadLevelThemes()
+	{
+		this.scrollingMenuType = "LoadLevelThemes";
+		this.CreateLevelThemeList();
+	}
+
+	public void PressedLoadDisasters()
+	{
+		this.scrollingMenuType = "LoadDisasters";
+		this.CreateDisasterList();
+	}
+
+	public void PressedLoadMusic()
+	{
+		this.scrollingMenuType = "LoadMusic";
+		this.CreateMusicList();
+	}
+
+	public void PressedLoadMutatorsLevel()
+	{
+		this.scrollingMenuType = "LoadMutatorsLevel";
+		this.CreateMutatorListLevel();
+	}
+
+	public void PressedLoadMutatorsCampaign()
+	{
+		this.scrollingMenuType = "LoadMutatorsCampaign";
+		this.CreateMutatorListCampaign();
+	}
+
+	public void PressedLoadCharactersCampaign()
+	{
+		this.scrollingMenuType = "LoadCharactersCampaign";
+		this.CreateCharacterList();
+	}
+
+	public void PressedLoadCharactersTesting()
+	{
+		this.scrollingMenuType = "LoadCharactersTesting";
+		this.CreateCharacterList();
+	}
+
 	public void PressedCancelLoad()
 	{
 		this.loadMenu.gameObject.SetActive(false);
+	}
+
+	public void PressedExtraLoad()
+	{
+		string text = this.scrollingMenuType;
+		if (text != null)
+		{
+			if (text == "LoadLevelFeatures")
+			{
+				List<string> list = new List<string>();
+				switch (this.curLevelTheme)
+				{
+				case 0:
+					list = this.CreateLevelFeatureListSlums();
+					break;
+				case 1:
+					list = this.CreateLevelFeatureListIndustrial();
+					break;
+				case 2:
+					list = this.CreateLevelFeatureListPark();
+					break;
+				case 3:
+					list = this.CreateLevelFeatureListDowntown();
+					break;
+				case 4:
+					list = this.CreateLevelFeatureListUptown();
+					break;
+				case 5:
+					list = this.CreateLevelFeatureListMayorVillage();
+					break;
+				}
+				this.curLevelFeatures.Clear();
+				foreach (ButtonData buttonData in this.buttonsDataLoad)
+				{
+					buttonData.scrollingHighlighted = false;
+				}
+				foreach (ButtonData buttonData2 in this.buttonsDataLoad)
+				{
+					foreach (string text2 in list)
+					{
+						if (buttonData2.scrollingButtonType == text2)
+						{
+							buttonData2.scrollingHighlighted = true;
+							buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+							this.curLevelFeatures.Add(text2);
+						}
+					}
+				}
+				this.scrollerControllerLoad.RefreshMenuData(true);
+				this.scrollerControllerLoad.myScroller.RefreshActiveCellViews();
+			}
+		}
 	}
 
 	public void PressedScrollingMenuButton(ButtonHelper myButtonHelper)
@@ -2692,7 +3018,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			{
 				if (list[i].chunkName == myButtonHelper.myText.text)
 				{
-					this.chunkShapeChunkMode = list[i].shape;
+					this.chunkShapelevelMode = list[i].shape;
 					this.chunkShapeText.text = "Shape: " + list[i].shape.ToString();
 					this.loadedChunkData = list[i];
 					break;
@@ -2714,7 +3040,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				BinaryFormatter binaryFormatter = new BinaryFormatter();
 				FileStream fileStream = File.Open(text2 + "/Chunks/" + myButtonHelper.myText.text + ".dat", FileMode.Open);
 				ChunkData chunkData3 = (ChunkData)binaryFormatter.Deserialize(fileStream);
-				this.chunkShapeChunkMode = chunkData3.shape;
+				this.chunkShapelevelMode = chunkData3.shape;
 				this.chunkShapeText.text = "Shape: " + chunkData3.shape.ToString();
 				this.loadedChunkData = chunkData3;
 				fileStream.Close();
@@ -2722,10 +3048,203 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.loadMenu.gameObject.SetActive(false);
 			break;
 		}
+		case "LoadLevels":
+			this.PressedLoadLevelButton(myButtonHelper);
+			break;
+		case "LoadCampaignStack":
+			this.scrollingMenuType = "LoadLevelListCampaign";
+			this.curStackNum = myButtonHelper.scrollingButtonNum;
+			this.OpenLoadLevel();
+			break;
+		case "LoadLevelListCampaign":
+			if (myButtonHelper.scrollingButtonType == "None" || (myButtonHelper.scrollingButtonType != this.curLevelNameList[this.curStackNum] && this.curLevelNameList[this.curStackNum] != "None"))
+			{
+				int num2 = 0;
+				foreach (string text3 in this.curLevelNameList)
+				{
+					if (text3 == this.curLevelNameList[this.curStackNum])
+					{
+						num2++;
+					}
+				}
+				if (num2 <= 1)
+				{
+					foreach (LevelData levelData in this.curLevelList)
+					{
+						if (levelData.levelName == this.curLevelNameList[this.curStackNum])
+						{
+							this.curLevelList.Remove(levelData);
+							break;
+						}
+					}
+				}
+			}
+			if (myButtonHelper.scrollingButtonType != "None")
+			{
+				this.LoadLevelData(myButtonHelper.scrollingButtonType, true);
+			}
+			this.curLevelNameList[this.curStackNum] = myButtonHelper.scrollingButtonType;
+			this.scrollingMenuType = "LoadCampaignStack";
+			this.CreateCampaignStack();
+			break;
 		case "LoadCampaigns":
 			this.PressedLoadCampaignButton(myButtonHelper);
 			break;
+		case "LoadLevelFeatures":
+			if (!myButtonHelper.scrollingHighlighted)
+			{
+				myButtonHelper.scrollingHighlighted = true;
+				SpriteState spriteState = default(SpriteState);
+				spriteState.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+				myButtonHelper.button.spriteState = spriteState;
+				this.curLevelFeatures.Add(myButtonHelper.myText.text);
+				ButtonData buttonData = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData.scrollingHighlighted = true;
+				buttonData.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted = false;
+				SpriteState spriteState2 = default(SpriteState);
+				spriteState2.highlightedSprite = myButtonHelper.solidObjectButton;
+				myButtonHelper.button.spriteState = spriteState2;
+				this.curLevelFeatures.Remove(myButtonHelper.myText.text);
+				ButtonData buttonData2 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData2.scrollingHighlighted = false;
+			}
+			break;
+		case "LoadLevelThemes":
+		{
+			string text4 = myButtonHelper.myText.text;
+			if (text4 != null)
+			{
+				if (!(text4 == "Slums"))
+				{
+					if (!(text4 == "Industrial"))
+					{
+						if (!(text4 == "Park"))
+						{
+							if (!(text4 == "Downtown"))
+							{
+								if (!(text4 == "Uptown"))
+								{
+									if (text4 == "MayorVillage")
+									{
+										this.curLevelTheme = 5;
+									}
+								}
+								else
+								{
+									this.curLevelTheme = 4;
+								}
+							}
+							else
+							{
+								this.curLevelTheme = 3;
+							}
+						}
+						else
+						{
+							this.curLevelTheme = 2;
+						}
+					}
+					else
+					{
+						this.curLevelTheme = 1;
+					}
+				}
+				else
+				{
+					this.curLevelTheme = 0;
+				}
+			}
+			this.loadMenu.gameObject.SetActive(false);
+			break;
 		}
+		case "LoadDisasters":
+			this.curLevelDisaster = myButtonHelper.myText.text;
+			this.loadMenu.gameObject.SetActive(false);
+			break;
+		case "LoadMusic":
+			this.curLevelMusic = myButtonHelper.myText.text;
+			this.loadMenu.gameObject.SetActive(false);
+			break;
+		case "LoadMutatorsLevel":
+			if (!myButtonHelper.scrollingHighlighted)
+			{
+				myButtonHelper.scrollingHighlighted = true;
+				SpriteState spriteState3 = default(SpriteState);
+				spriteState3.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+				myButtonHelper.button.spriteState = spriteState3;
+				this.curLevelMutators.Add(myButtonHelper.myText.text);
+				ButtonData buttonData3 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData3.scrollingHighlighted = true;
+				buttonData3.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted = false;
+				SpriteState spriteState4 = default(SpriteState);
+				spriteState4.highlightedSprite = myButtonHelper.solidObjectButton;
+				myButtonHelper.button.spriteState = spriteState4;
+				this.curLevelMutators.Remove(myButtonHelper.myText.text);
+				ButtonData buttonData4 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData4.scrollingHighlighted = false;
+			}
+			break;
+		case "LoadMutatorsCampaign":
+			if (!myButtonHelper.scrollingHighlighted)
+			{
+				myButtonHelper.scrollingHighlighted = true;
+				SpriteState spriteState5 = default(SpriteState);
+				spriteState5.highlightedSprite = myButtonHelper.solidObjectButtonSelected;
+				myButtonHelper.button.spriteState = spriteState5;
+				this.curCampaignMutatorList.Add(myButtonHelper.myText.text);
+				ButtonData buttonData5 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData5.scrollingHighlighted = true;
+				buttonData5.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
+			else
+			{
+				myButtonHelper.scrollingHighlighted = false;
+				SpriteState spriteState6 = default(SpriteState);
+				spriteState6.highlightedSprite = myButtonHelper.solidObjectButton;
+				myButtonHelper.button.spriteState = spriteState6;
+				this.curCampaignMutatorList.Remove(myButtonHelper.myText.text);
+				ButtonData buttonData6 = this.buttonsDataLoad[myButtonHelper.scrollingButtonNum];
+				buttonData6.scrollingHighlighted = false;
+			}
+			break;
+		case "LoadCharactersCampaign":
+		{
+			this.curCampaignCharacter = myButtonHelper.myText.text;
+			this.curCustomCharacterData = null;
+			for (int j = 0; j < this.customCharacterList.Count; j++)
+			{
+				if (this.customCharacterList[j].characterName == this.curCampaignCharacter)
+				{
+					this.curCustomCharacterData = this.customCharacterList[j];
+				}
+			}
+			this.loadMenu.gameObject.SetActive(false);
+			break;
+		}
+		case "LoadCharactersTesting":
+		{
+			this.testingCharacter = myButtonHelper.myText.text;
+			this.testingCustomCharacterData = null;
+			for (int k = 0; k < this.customCharacterList.Count; k++)
+			{
+				if (this.customCharacterList[k].characterName == this.testingCharacter)
+				{
+					this.testingCustomCharacterData = this.customCharacterList[k];
+				}
+			}
+			this.loadMenu.gameObject.SetActive(false);
+			break;
+		}
+		}
+		this.scrollerControllerLoad.myScroller.RefreshActiveCellViews();
 	}
 
 	public void ShowDetails(ButtonHelper myButtonHelper)
@@ -2876,13 +3395,45 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.detailsTextDescriptionLoad.text = myButtonHelper.campaignData.campaignDescription;
 			this.detailsTextImageLoad.enabled = false;
 			break;
+		case "LoadLevelFeatures":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Agent");
+			if (this.detailsTextTitleLoad.text.Contains("E_"))
+			{
+				this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Object");
+			}
+			if (this.detailsTextTitleLoad.text.Contains("E_"))
+			{
+				this.detailsTextTitleLoad.text = myButtonHelper.myText.text;
+			}
+			break;
+		case "LoadLevelThemes":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Interface");
+			break;
+		case "LoadDisasters":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Interface");
+			break;
+		case "LoadMusic":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Interface");
+			break;
+		case "LoadMutatorsLevel":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Unlock");
+			break;
+		case "LoadMutatorsCampaign":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Unlock");
+			break;
+		case "LoadCharactersCampaign":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Description");
+			break;
+		case "LoadCharactersTesting":
+			this.detailsTextTitleLoad.text = this.gc.nameDB.GetName(myButtonHelper.myText.text, "Description");
+			break;
 		}
 	}
 
 	public void PressedChunkButton(ButtonHelper myButtonHelper)
 	{
+		this.ClearSelections(false);
 		this.chunkShape = myButtonHelper.chunkData.shape;
-		Debug.LogError("CHUNK SHAPE: " + this.chunkShape);
 		this.CreateTiles();
 		if (this.loadingPrefab)
 		{
@@ -2899,7 +3450,8 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void PressedLoadLevelButton(ButtonHelper myButtonHelper)
 	{
-		this.LoadLevelData(myButtonHelper.levelData.levelName);
+		this.CreateTiles();
+		this.LoadLevelData(myButtonHelper.levelData.levelName, false);
 		this.loadPrefabScrollbarPos = this.scrollBarLoad.value;
 		this.loadMenu.gameObject.SetActive(false);
 	}
@@ -3183,7 +3735,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.scrollBarLoad.value = 1f;
 		base.StartCoroutine(this.MakeButtonsVisible2());
 		float num3 = -23f;
-		for (int i = 0; i < list.Count; i++)
+		if (this.scrollingMenuType == "LoadLevelListCampaign")
 		{
 			ButtonData buttonData2 = new ButtonData();
 			buttonData2.isActive = true;
@@ -3191,7 +3743,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.buttonsDataLoad.Add(buttonData2);
 			num3 -= 46f;
 			string text3 = string.Empty;
-			text3 = list[i].levelName;
+			text3 = "None";
 			buttonData2.scrollingButtonType = text3;
 			buttonData2.buttonText = buttonData2.scrollingButtonType;
 			buttonData2.scrollingHighlighted = false;
@@ -3199,7 +3751,35 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			buttonData2.scrollingHighlighted3 = false;
 			buttonData2.highlightedSprite = this.gc.mainGUI.characterCreationScript.solidObjectButton;
 			buttonData2.interactable = true;
-			buttonData2.levelData = list[i];
+			buttonData2.levelData = null;
+			if (this.curLevelNameList[this.curStackNum] == buttonData2.buttonText)
+			{
+				buttonData2.scrollingHighlighted = true;
+				buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
+		}
+		for (int i = 0; i < list.Count; i++)
+		{
+			ButtonData buttonData3 = new ButtonData();
+			buttonData3.isActive = true;
+			buttonData3.agent = this.gc.playerAgent;
+			this.buttonsDataLoad.Add(buttonData3);
+			num3 -= 46f;
+			string text4 = string.Empty;
+			text4 = list[i].levelName;
+			buttonData3.scrollingButtonType = text4;
+			buttonData3.buttonText = buttonData3.scrollingButtonType;
+			buttonData3.scrollingHighlighted = false;
+			buttonData3.scrollingHighlighted2 = false;
+			buttonData3.scrollingHighlighted3 = false;
+			buttonData3.highlightedSprite = this.gc.mainGUI.characterCreationScript.solidObjectButton;
+			buttonData3.interactable = true;
+			buttonData3.levelData = list[i];
+			if (this.scrollingMenuType == "LoadLevelListCampaign" && this.curLevelNameList[this.curStackNum] == buttonData3.buttonText)
+			{
+				buttonData3.scrollingHighlighted = true;
+				buttonData3.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+			}
 		}
 		this.scrollerControllerLoad.RefreshMenuData(true);
 		this.scrollBarLoad.value = 1f;
@@ -3220,9 +3800,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/Levels/");
 		FileInfo[] files = directoryInfo2.GetFiles();
 		this.numButtonsLoad = (float)files.Length;
-		List<LevelData> levelList = this.levelEditorMenus.levelList;
+		Debug.LogError("BUTTONS: " + this.numButtonsLoad);
+		List<LevelData> list = new List<LevelData>();
 		base.StartCoroutine(this.SetScrollBarPlacement());
-		if (levelList.Count <= 16)
+		if (list.Count <= 16)
 		{
 			this.scrollBarLoad.gameObject.SetActive(false);
 		}
@@ -3243,13 +3824,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			buttonData.interactable = true;
 		}
 		this.buttonsDataLoad.Clear();
-		float num = (float)(levelList.Count * 46);
+		float num = (float)(list.Count * 46);
 		RectTransform component = this.contentLoad.GetComponent<RectTransform>();
 		component.sizeDelta = new Vector2(component.rect.width, num);
 		this.scrollBarLoad.value = 1f;
 		base.StartCoroutine(this.MakeButtonsVisible2());
 		float num2 = -23f;
-		for (int i = 0; i < levelList.Count; i++)
+		for (int i = 0; i < list.Count; i++)
 		{
 			ButtonData buttonData2 = new ButtonData();
 			buttonData2.isActive = true;
@@ -3257,7 +3838,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.buttonsDataLoad.Add(buttonData2);
 			num2 -= 46f;
 			string text2 = string.Empty;
-			text2 = levelList[i].levelName;
+			text2 = list[i].levelName;
 			buttonData2.scrollingButtonType = text2;
 			buttonData2.buttonText = buttonData2.scrollingButtonType;
 			buttonData2.scrollingHighlighted = false;
@@ -3265,7 +3846,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			buttonData2.scrollingHighlighted3 = false;
 			buttonData2.highlightedSprite = this.gc.mainGUI.characterCreationScript.solidObjectButton;
 			buttonData2.interactable = true;
-			buttonData2.levelData = levelList[i];
+			buttonData2.levelData = list[i];
 		}
 		this.scrollerControllerLoad.RefreshMenuData(true);
 		this.scrollBarLoad.value = 1f;
@@ -3296,11 +3877,11 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			FileStream fileStream = File.Open(text + "/Chunks/" + myFileName + ".dat", FileMode.Open);
 			ChunkData chunkData = (ChunkData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
-			this.LoadChunkData(chunkData, 0, 0);
+			this.LoadChunkData(chunkData, 0, 0, true);
 		}
 	}
 
-	public void LoadLevelData(string myFileName)
+	public void LoadLevelData(string myFileName, bool lightLoad)
 	{
 		string text = Application.persistentDataPath;
 		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
@@ -3309,12 +3890,65 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 		if (File.Exists(text + "/Levels/" + myFileName + ".dat"))
 		{
+			LevelData levelData = null;
 			BinaryFormatter binaryFormatter = new BinaryFormatter();
 			FileStream fileStream = File.Open(text + "/Levels/" + myFileName + ".dat", FileMode.Open);
-			LevelData levelData = (LevelData)binaryFormatter.Deserialize(fileStream);
+			levelData = (LevelData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
-			this.chunkTiles = levelData.chunkTiles;
-			this.chunkDataLevelList = levelData.chunkList;
+			if (lightLoad)
+			{
+				bool flag = true;
+				foreach (LevelData levelData2 in this.curLevelList)
+				{
+					if (levelData2.levelName == levelData.levelName)
+					{
+						flag = false;
+						break;
+					}
+				}
+				if (flag)
+				{
+					this.curLevelList.Add(levelData);
+				}
+			}
+			else
+			{
+				this.chunkNameField.text = levelData.levelName;
+				this.chunkTiles.Clear();
+				foreach (LevelEditorTileChunk levelEditorTileChunk in levelData.chunkTiles)
+				{
+					LevelEditorTile levelEditorTile = new LevelEditorTile();
+					levelEditorTile.tileName = levelEditorTileChunk.tileName;
+					levelEditorTile.chunkID = levelEditorTileChunk.chunkID;
+					levelEditorTile.rotation = levelEditorTileChunk.rotation;
+					levelEditorTile.directionX = levelEditorTileChunk.directionX;
+					levelEditorTile.directionY = levelEditorTileChunk.directionY;
+					levelEditorTile.chunkMainTile = levelEditorTileChunk.chunkMainTile;
+					levelEditorTile.chunkShape = levelEditorTileChunk.chunkShape;
+					levelEditorTile.posX = levelEditorTileChunk.posX;
+					levelEditorTile.posY = levelEditorTileChunk.posY;
+					levelEditorTile.tileFilled = levelEditorTileChunk.tileFilled;
+					this.chunkTiles.Add(levelEditorTile);
+				}
+				this.chunkDataLevelList = levelData.chunkList;
+				this.curLevelFeatures = levelData.levelFeatures;
+				this.curLevelMutators = levelData.levelMutators;
+				this.curLevelDisaster = levelData.levelDisaster;
+				this.curLevelMusic = levelData.levelMusic;
+				this.curLevelTheme = levelData.levelTheme;
+				foreach (LevelEditorTile levelEditorTile2 in this.chunkTiles)
+				{
+					foreach (ChunkData chunkData in this.chunkDataLevelList)
+					{
+						if (chunkData.chunkName == levelEditorTile2.tileName && levelEditorTile2.chunkMainTile)
+						{
+							Debug.LogError(string.Concat(new object[] { "LOADDD: ", chunkData.chunkName, " - ", levelEditorTile2.posX, " - ", levelEditorTile2.posY }));
+							this.LoadChunkData(chunkData, (int)levelEditorTile2.posX, (int)levelEditorTile2.posY, false);
+						}
+					}
+				}
+				this.BuildAllTiles();
+			}
 		}
 	}
 
@@ -3331,12 +3965,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			FileStream fileStream = File.Open(text + "/Campaigns/" + myFileName + ".dat", FileMode.Open);
 			CampaignData campaignData = (CampaignData)binaryFormatter.Deserialize(fileStream);
 			fileStream.Close();
-			this.levelEditorMenus.SetCampaignName(campaignData.campaignName);
-			this.levelEditorMenus.SetCampaignDescription(campaignData.campaignDescription);
-			this.levelEditorMenus.SetNumLevels(campaignData.numLevels);
-			this.levelEditorMenus.levelNameList = campaignData.levelNameList;
-			this.levelEditorMenus.levelThemeList = campaignData.levelThemeList;
-			this.levelEditorMenus.levelList = campaignData.levelList;
+			this.chunkNameField.text = campaignData.campaignName;
+			this.curLevelNameList = campaignData.levelNameList;
+			while (this.curLevelNameList.Count < 100)
+			{
+				this.curLevelNameList.Add("None");
+			}
+			this.curLevelList = campaignData.levelList;
+			this.curCampaignMutatorList = campaignData.mutatorList;
+			this.curCampaignCharacter = campaignData.character;
+			this.curCustomCharacterData = campaignData.customCharacterData;
 		}
 	}
 
@@ -3388,7 +4026,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		for (int i = 0; i < tileList.Count; i++)
 		{
 			LevelEditorTile levelEditorTile = tileList[i];
-			if (levelEditorTile.posX >= (float)num && levelEditorTile.posX <= (float)num2 && levelEditorTile.posY >= (float)num3 && levelEditorTile.posY <= (float)num4 && levelEditorTile.tileType != "Chunk")
+			if (levelEditorTile.posX >= (float)num && levelEditorTile.posX <= (float)num2 && levelEditorTile.posY >= (float)num3 && levelEditorTile.posY <= (float)num4 && levelEditorTile.tileType != "Level")
 			{
 				levelEditorTile.tileFilled = false;
 				levelEditorTile.tileName = string.Empty;
@@ -3403,13 +4041,30 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		}
 	}
 
-	public void LoadChunkData(ChunkData data, int xPos, int yPos)
+	public void BuildAllTiles()
+	{
+		this.tilemapFloor.Build();
+		this.tilemapFloor2.Build();
+		this.tilemapFloor3.Build();
+		this.tilemapWall.Build();
+		this.tilemapPatrolPoint.Build();
+		this.tilemapLight.Build();
+		this.tilemapObject.Build();
+		this.tilemapAgent.Build();
+		this.tilemapSelectionBox.Build();
+		this.UpdateInterface(false);
+	}
+
+	public void LoadChunkData(ChunkData data, int xPos, int yPos, bool doBuildAll)
 	{
 		this.chunkName = data.chunkName;
 		this.chunkShape = data.shape;
 		this.chunkDescription = data.description;
-		this.chunkNameField.text = this.chunkName;
-		this.chunkDescriptionField.text = this.chunkDescription;
+		if (!this.levelMode && !this.campaignMode)
+		{
+			this.chunkNameField.text = this.chunkName;
+			this.chunkDescriptionField.text = this.chunkDescription;
+		}
 		int num = 0;
 		int num2 = 0;
 		int num3 = 0;
@@ -3539,7 +4194,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					spawnerBasic3.rightPos = (int)(spawnerBasic3.simplePosX + spawnerBasic3.myScaleX / 2f - 0.5f);
 					spawnerBasic3.topPos = (int)(spawnerBasic3.simplePosY - spawnerBasic3.myScaleY / 2f + 0.5f);
 					spawnerBasic3.bottomPos = (int)(spawnerBasic3.simplePosY + spawnerBasic3.myScaleY / 2f - 0.5f);
-					if (this.chunkMode)
+					if (this.levelMode)
 					{
 						if (num2 == 1)
 						{
@@ -3649,7 +4304,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					spawnerBasic3.simplePosX = Mathf.Round((spawnerBasic3.myPosX + (float)num4) / (float)(num4 * 2) * (float)num5 * 2f + (float)num6 + (float)(num7 * 2));
 					spawnerBasic3.simplePosY = Mathf.Round((spawnerBasic3.myPosY + (float)num8) / (float)(num8 * 2) * (float)num9 * 2f + (float)num10 + (float)(num11 * 2));
 				}
-				if (this.chunkMode)
+				if (this.levelMode)
 				{
 					float simplePosX = spawnerBasic3.simplePosX;
 					float simplePosY = spawnerBasic3.simplePosY;
@@ -3713,19 +4368,13 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 			}
 		}
-		if (this.chunkMode)
+		if (this.levelMode)
 		{
 		}
-		this.tilemapFloor.Build();
-		this.tilemapFloor2.Build();
-		this.tilemapFloor3.Build();
-		this.tilemapWall.Build();
-		this.tilemapPatrolPoint.Build();
-		this.tilemapLight.Build();
-		this.tilemapObject.Build();
-		this.tilemapAgent.Build();
-		this.tilemapSelectionBox.Build();
-		this.UpdateInterface(false);
+		if (doBuildAll)
+		{
+			this.BuildAllTiles();
+		}
 	}
 
 	public LevelEditorTile FillTile(LevelEditorTile myTile, SpawnerBasic mySpawner)
@@ -3893,7 +4542,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "PatrolPoints":
 			list = this.patrolPointTiles;
 			break;
-		case "Chunks":
+		case "Level":
 			list = this.chunkTiles;
 			break;
 		}
@@ -3970,40 +4619,103 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 
 	public void ScrollN()
 	{
-		this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y + 0.1f, this.gc.playerAgent.tr.position.z);
+		if (this.gc.playerAgent.tr.position.y < 100f)
+		{
+			this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y + 0.1f * (1f + (1f - this.gc.cameraScript.zoomLevel) * 8f), this.gc.playerAgent.tr.position.z);
+		}
 	}
 
 	public void ScrollS()
 	{
-		this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y - 0.1f, this.gc.playerAgent.tr.position.z);
+		if (this.gc.playerAgent.tr.position.y > 0f)
+		{
+			this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x, this.gc.playerAgent.tr.position.y - 0.1f * (1f + (1f - this.gc.cameraScript.zoomLevel) * 8f), this.gc.playerAgent.tr.position.z);
+		}
 	}
 
 	public void ScrollE()
 	{
-		this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x + 0.1f, this.gc.playerAgent.tr.position.y, this.gc.playerAgent.tr.position.z);
+		if (this.gc.playerAgent.tr.position.x < 100f)
+		{
+			this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x + 0.1f * (1f + (1f - this.gc.cameraScript.zoomLevel) * 8f), this.gc.playerAgent.tr.position.y, this.gc.playerAgent.tr.position.z);
+		}
 	}
 
 	public void ScrollW()
 	{
-		this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x - 0.1f, this.gc.playerAgent.tr.position.y, this.gc.playerAgent.tr.position.z);
+		if (this.gc.playerAgent.tr.position.x > 0f)
+		{
+			this.gc.playerAgent.tr.position = new Vector3(this.gc.playerAgent.tr.position.x - 0.1f * (1f + (1f - this.gc.cameraScript.zoomLevel) * 8f), this.gc.playerAgent.tr.position.y, this.gc.playerAgent.tr.position.z);
+		}
 	}
 
 	public void ZoomOut()
 	{
 		this.gc.cameraScript.zoomLevel -= 0.1f;
+		if (this.gc.cameraScript.zoomLevel < 0.1f)
+		{
+			this.gc.cameraScript.zoomLevel = 0.1f;
+		}
 	}
 
 	public void ZoomIn()
 	{
 		this.gc.cameraScript.zoomLevel += 0.1f;
+		if (this.gc.cameraScript.zoomLevel > 1f)
+		{
+			this.gc.cameraScript.zoomLevel = 1f;
+		}
 	}
 
 	public void PressedPlayButton()
 	{
-		this.gc.levelEditing = false;
-		this.gc.wasLevelEditing = true;
-		this.gc.staticChunk = this.chunkName;
-		this.SaveChunkData(false);
+		if (this.campaignMode)
+		{
+			this.gc.levelEditing = false;
+			this.gc.wasLevelEditingCampaign = true;
+			this.gc.customLevel = true;
+			this.gc.customCampaign = true;
+			this.gc.staticChunk = string.Empty;
+			this.SaveCampaign(false);
+		}
+		else if (this.levelMode)
+		{
+			this.gc.levelEditing = false;
+			this.gc.wasLevelEditingLevel = true;
+			this.gc.customLevel = true;
+			this.gc.customCampaign = false;
+			this.gc.staticChunk = string.Empty;
+			this.gc.loadLevel.customCampaign = null;
+			this.SaveLevel(false);
+		}
+		else
+		{
+			if (this.chunkName == string.Empty)
+			{
+				return;
+			}
+			this.gc.levelEditing = false;
+			this.gc.wasLevelEditingChunk = true;
+			this.gc.staticChunk = this.chunkName;
+			this.gc.customLevel = false;
+			this.gc.customCampaign = false;
+			this.gc.loadLevel.customLevel = null;
+			this.gc.loadLevel.customCampaign = null;
+			this.SaveChunkData(false);
+		}
+		if (this.testingCustomCharacterData != null)
+		{
+			this.gc.sessionDataBig.newCharacter = "Custom";
+			this.gc.sessionDataBig.customData1 = this.testingCustomCharacterData;
+		}
+		else if (this.testingCharacter == "None")
+		{
+			this.gc.sessionDataBig.newCharacter = string.Empty;
+		}
+		else
+		{
+			this.gc.sessionDataBig.newCharacter = this.testingCharacter;
+		}
 		this.gc.playerAgent.go.SetActive(true);
 		this.gc.mainGUI.toolbar.SetActive(true);
 		this.gc.nonClickableGUI.GetComponent<CanvasGroup>().alpha = 1f;
@@ -4027,7 +4739,9 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void ReturnToLevelEditor()
 	{
 		this.gc.levelEditing = true;
-		this.gc.wasLevelEditing = false;
+		this.gc.wasLevelEditingChunk = false;
+		this.gc.wasLevelEditingLevel = false;
+		this.gc.wasLevelEditingCampaign = false;
 		this.gc.staticChunk = "TestChunk";
 		this.tilemapBackgroundRenderData.SetActive(true);
 		this.tilemapFloorRenderData.SetActive(true);
@@ -4078,30 +4792,33 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void PressedMouseButton(int buttonNum)
 	{
 		LevelEditorTile tile = this.GetTile();
-		if (buttonNum == 0)
+		if (tile != null)
 		{
-			if (this.mode == "Select" && this.selectedTiles.Contains(tile))
+			if (buttonNum == 0)
 			{
-				this.deselecting = true;
+				if (this.mode == "Select" && this.selectedTiles.Contains(tile))
+				{
+					this.deselecting = true;
+				}
+				else
+				{
+					this.deselecting = false;
+				}
+				if (this.mode == "Select" && Input.GetKey(KeyCode.LeftControl))
+				{
+					this.SelectAll(tile);
+				}
+				else
+				{
+					this.LeftClickAction(tile);
+					this.holdingLeftMouse = true;
+				}
 			}
-			else
+			else if (buttonNum == 1)
 			{
-				this.deselecting = false;
+				this.RightClickAction(tile);
+				this.holdingRightMouse = true;
 			}
-			if (this.mode == "Select" && Input.GetKey(KeyCode.LeftControl))
-			{
-				this.SelectAll(tile);
-			}
-			else
-			{
-				this.LeftClickAction(tile);
-				this.holdingLeftMouse = true;
-			}
-		}
-		else if (buttonNum == 1)
-		{
-			this.RightClickAction(tile);
-			this.holdingRightMouse = true;
 		}
 	}
 
@@ -4120,7 +4837,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 	public void EnteredTile()
 	{
 		LevelEditorTile tile = this.GetTile();
-		if (!this.chunkMode)
+		if (!this.levelMode && !this.campaignMode)
 		{
 			if (this.holdingLeftMouse)
 			{
@@ -4141,17 +4858,29 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		int num2 = 0;
 		if (this.currentLayer == "Walls" || this.currentLayer == "Floors" || this.currentLayer == "Floors2" || this.currentLayer == "Floors3")
 		{
-			num = (int)((vector.x + 0.32f) / 0.64f);
-			num2 = (int)((vector.y + 0.32f) / 0.64f);
+			num = (int)Mathf.Clamp((vector.x + 0.32f) / 0.64f, 0f, 159f);
+			num2 = (int)Mathf.Clamp((vector.y + 0.32f) / 0.64f, 0f, 159f);
+			if (!this.overInterface)
+			{
+				this.chunkSelectionBox.SetActive(true);
+				this.chunkSelectionBox.transform.localScale = new Vector2(2f, 2f);
+				this.chunkSelectionBox.transform.position = new Vector2((float)num * 0.64f, (float)num2 * 0.64f);
+			}
 		}
-		else if (this.currentLayer != "Chunks")
+		else if (this.currentLayer != "Level")
 		{
-			num = (int)((vector.x + 0.16f) / 0.32f);
-			num2 = (int)((vector.y + 0.16f) / 0.32f);
+			num = (int)Mathf.Clamp((vector.x + 0.16f) / 0.32f, 0f, 318f);
+			num2 = (int)Mathf.Clamp((vector.y + 0.16f) / 0.32f, 0f, 318f);
+			if (!this.overInterface)
+			{
+				this.chunkSelectionBox.SetActive(true);
+				this.chunkSelectionBox.transform.localScale = new Vector2(2f, 2f);
+				this.chunkSelectionBox.transform.position = new Vector2((float)num * 0.32f, (float)num2 * 0.32f);
+			}
 		}
 		else
 		{
-			int num3 = this.chunkShapeChunkMode;
+			int num3 = this.chunkShapelevelMode;
 			int num4 = 0;
 			if (this.rotationChunk.text != string.Empty)
 			{
@@ -4182,6 +4911,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			if (!this.overInterface)
 			{
+				this.chunkSelectionBox.SetActive(true);
 				if (num3 < 5)
 				{
 					this.chunkSelectionBox.transform.localScale = new Vector2(32f, 32f);
@@ -4235,7 +4965,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		case "PatrolPoints":
 			list = this.patrolPointTiles;
 			break;
-		case "Chunks":
+		case "Level":
 			list = this.chunkTiles;
 			break;
 		}
@@ -4260,11 +4990,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			return;
 		}
+		if (this.campaignMode)
+		{
+			return;
+		}
 		if (this.mode == "Draw")
 		{
-			if (!myTile.tileFilled || this.chunkMode)
+			if (!myTile.tileFilled || this.levelMode)
 			{
-				if (this.chunkMode)
+				if (this.levelMode)
 				{
 					if (this.loadedChunkData != null)
 					{
@@ -4283,9 +5017,19 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								list2.Add(myTile.chunkID);
 							}
 							int num = 0;
+							int num2 = 0;
+							int num3 = 0;
 							if (this.rotationChunk.text != string.Empty)
 							{
 								num = int.Parse(this.rotationChunk.text);
+							}
+							if (this.directionXChunk.text != string.Empty)
+							{
+								num2 = int.Parse(this.directionXChunk.text);
+							}
+							if (this.directionYChunk.text != string.Empty)
+							{
+								num3 = int.Parse(this.directionYChunk.text);
 							}
 							if (this.loadedChunkData.shape == 5)
 							{
@@ -4370,15 +5114,15 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 											" - Rotation: ",
 											this.chunkTiles[l].rotation
 										}));
-										int num2 = 0;
+										int num4 = 0;
 										for (int m = 0; m < this.chunkDataLevelList.Count; m++)
 										{
 											if (this.chunkDataLevelList[m].chunkName == this.chunkTiles[l].tileName)
 											{
-												num2++;
+												num4++;
 											}
 										}
-										if (num2 <= 1)
+										if (num4 <= 1)
 										{
 											for (int n = 0; n < this.chunkDataLevelList.Count; n++)
 											{
@@ -4408,17 +5152,26 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 							myTile.chunkMainTile = true;
 							myTile.chunkShape = this.loadedChunkData.shape;
 							this.chunkIDCount++;
-							for (int num3 = 0; num3 < list.Count; num3++)
+							for (int num5 = 0; num5 < list.Count; num5++)
 							{
-								list[num3].tileFilled = true;
-								list[num3].tileName = this.loadedChunkData.chunkName;
-								list[num3].chunkID = this.chunkIDCount;
-								list[num3].rotation = num;
+								list[num5].tileFilled = true;
+								list[num5].tileName = this.loadedChunkData.chunkName;
+								list[num5].chunkID = this.chunkIDCount;
+								list[num5].rotation = num;
+								list[num5].directionX = num2;
+								list[num5].directionY = num3;
+								Debug.LogError(string.Concat(new object[]
+								{
+									"FILLED: ",
+									list[num5].posX,
+									" - ",
+									list[num5].posY
+								}));
 							}
 							bool flag2 = true;
-							for (int num4 = 0; num4 < this.chunkDataLevelList.Count; num4++)
+							for (int num6 = 0; num6 < this.chunkDataLevelList.Count; num6++)
 							{
-								if (this.chunkDataLevelList[num4].chunkName == this.loadedChunkData.chunkName)
+								if (this.chunkDataLevelList[num6].chunkName == this.loadedChunkData.chunkName)
 								{
 									flag2 = false;
 									break;
@@ -4429,7 +5182,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								this.chunkDataLevelList.Add(this.loadedChunkData);
 							}
 							Debug.LogError(string.Concat(new object[] { "Placing at: ", myTile.posX, ", ", myTile.posY }));
-							this.LoadChunkData(this.loadedChunkData, (int)myTile.posX, (int)myTile.posY);
+							this.LoadChunkData(this.loadedChunkData, (int)myTile.posX, (int)myTile.posY, true);
 						}
 					}
 				}
@@ -4463,7 +5216,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 				}
 			}
 		}
-		else if (this.mode == "Select")
+		else if (this.mode == "Select" && !this.levelMode && !this.campaignMode)
 		{
 			if (!this.selectedTiles.Contains(myTile) && !this.deselecting)
 			{
@@ -4490,12 +5243,16 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			return;
 		}
+		if (this.campaignMode)
+		{
+			return;
+		}
 		if (this.mode == "Draw")
 		{
 			if (myTile.tileFilled)
 			{
 				myTile.tileFilled = false;
-				if (this.chunkMode)
+				if (this.levelMode)
 				{
 					Debug.LogError("RIGHT-CLICK  TILE: " + myTile.chunkID);
 					int chunkID = myTile.chunkID;
@@ -4556,16 +5313,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 								}
 							}
 						}
-						this.tilemapFloor.Build();
-						this.tilemapFloor2.Build();
-						this.tilemapFloor3.Build();
-						this.tilemapWall.Build();
-						this.tilemapPatrolPoint.Build();
-						this.tilemapLight.Build();
-						this.tilemapObject.Build();
-						this.tilemapAgent.Build();
-						this.tilemapSelectionBox.Build();
-						this.UpdateInterface(false);
+						this.BuildAllTiles();
 					}
 				}
 				else
@@ -4573,7 +5321,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 					myTile.tileMap.ClearTile((int)myTile.posX, (int)myTile.posY, 0);
 				}
 			}
-			if (!this.chunkMode)
+			if (!this.levelMode)
 			{
 				myTile.tileMap.Build();
 			}
@@ -4913,6 +5661,10 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			return;
 		}
+		if (this.loadMenu.activeSelf || this.initialSelection.activeSelf)
+		{
+			return;
+		}
 		if (Input.GetKey(KeyCode.A) && !this.InputFieldFocused())
 		{
 			this.ScrollW();
@@ -4966,57 +5718,63 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			this.gc.cameraScript.lightingSystem.enabled = false;
 			this.holdingLeftMouse = false;
 		}
-		if (Input.GetMouseButtonDown(0) && !this.InputFieldFocused())
+		if (!this.loadMenu.activeSelf && !this.initialSelection.activeSelf)
 		{
-			this.PressedMouseButton(0);
-		}
-		if (Input.GetMouseButtonDown(1) && !this.InputFieldFocused())
-		{
-			this.PressedMouseButton(1);
-		}
-		if (Input.GetMouseButtonUp(0))
-		{
-			this.ReleasedMouseButton(0);
-		}
-		if (Input.GetMouseButtonUp(1))
-		{
-			this.ReleasedMouseButton(1);
-		}
-		if (Input.GetKeyDown(KeyCode.Space) && !this.InputFieldFocused())
-		{
-			this.SwitchDrawSelect();
-		}
-		if (!this.showingOneLayer)
-		{
-			if (Input.GetKey(KeyCode.LeftShift) && !this.InputFieldFocused())
+			if (Input.GetMouseButtonDown(0) && !this.InputFieldFocused())
 			{
-				this.ShowOneLayer();
+				this.PressedMouseButton(0);
+			}
+			if (Input.GetMouseButtonDown(1) && !this.InputFieldFocused())
+			{
+				this.PressedMouseButton(1);
+			}
+			if (Input.GetMouseButtonUp(0))
+			{
+				this.ReleasedMouseButton(0);
+			}
+			if (Input.GetMouseButtonUp(1))
+			{
+				this.ReleasedMouseButton(1);
+			}
+			if (Input.GetKeyDown(KeyCode.Space) && !this.InputFieldFocused())
+			{
+				this.SwitchDrawSelect();
+			}
+			if (!this.showingOneLayer)
+			{
+				if (Input.GetKey(KeyCode.LeftShift) && !this.InputFieldFocused())
+				{
+					this.ShowOneLayer();
+				}
+			}
+			else if (!Input.GetKey(KeyCode.LeftShift))
+			{
+				this.ShowAllLayers();
 			}
 		}
-		else if (!Input.GetKey(KeyCode.LeftShift))
+		if (!this.initialSelection.activeSelf)
 		{
-			this.ShowAllLayers();
-		}
-		if (Input.GetAxis("Mouse ScrollWheel") < 0f || Input.GetKeyDown(KeyCode.Z))
-		{
-			if (!this.InputFieldFocused() && !this.loadMenu.gameObject.activeSelf)
+			if (Input.GetAxis("Mouse ScrollWheel") < 0f || Input.GetKeyDown(KeyCode.Z))
 			{
-				this.ZoomOut();
+				if (!this.InputFieldFocused() && !this.loadMenu.gameObject.activeSelf)
+				{
+					this.ZoomOut();
+				}
+				else if (this.loadMenu.gameObject.activeSelf)
+				{
+					this.scrollBarLoad.value -= 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f;
+				}
 			}
-			else if (this.loadMenu.gameObject.activeSelf)
+			if (Input.GetAxis("Mouse ScrollWheel") > 0f || Input.GetKeyDown(KeyCode.X))
 			{
-				this.scrollBarLoad.value -= 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f;
-			}
-		}
-		if (Input.GetAxis("Mouse ScrollWheel") > 0f || Input.GetKeyDown(KeyCode.X))
-		{
-			if (!this.InputFieldFocused() && !this.loadMenu.gameObject.activeSelf)
-			{
-				this.ZoomIn();
-			}
-			else if (this.loadMenu.gameObject.activeSelf)
-			{
-				this.scrollBarLoad.value += 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f;
+				if (!this.InputFieldFocused() && !this.loadMenu.gameObject.activeSelf)
+				{
+					this.ZoomIn();
+				}
+				else if (this.loadMenu.gameObject.activeSelf)
+				{
+					this.scrollBarLoad.value += 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f;
+				}
 			}
 		}
 	}
@@ -5230,6 +5988,92 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			buttonData2.scrollingHighlighted3 = false;
 			buttonData2.highlightedSprite = this.gc.mainGUI.characterCreationScript.solidObjectButton;
 			buttonData2.interactable = true;
+			buttonData2.scrollingButtonNum = i;
+			buttonData2.scrollingHighlighted = false;
+			string text2 = this.scrollingMenuType;
+			switch (text2)
+			{
+			case "LoadMutatorsLevel":
+				if (this.curLevelMutators.Contains(buttonData2.buttonText))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadMutatorsCampaign":
+				if (this.curCampaignMutatorList.Contains(buttonData2.buttonText))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadCharactersCampaign":
+				if (this.curCampaignCharacter == buttonData2.buttonText || (this.curCampaignCharacter == string.Empty && buttonData2.buttonText == "PlayerChooses"))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadCharactersTesting":
+				if (this.testingCharacter == buttonData2.buttonText || (this.testingCharacter == string.Empty && buttonData2.buttonText == "None"))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadDisasters":
+				if (this.curLevelDisaster == buttonData2.buttonText || (this.curLevelDisaster == string.Empty && buttonData2.buttonText == "None"))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadMusic":
+				if (this.curLevelMusic == buttonData2.buttonText || (this.curLevelMusic == string.Empty && buttonData2.buttonText == "None"))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadLevelFeatures":
+				if (this.curLevelFeatures.Contains(buttonData2.buttonText))
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			case "LoadLevelThemes":
+			{
+				string text3 = string.Empty;
+				switch (this.curLevelTheme)
+				{
+				case 0:
+					text3 = "Slums";
+					break;
+				case 1:
+					text3 = "Industrial";
+					break;
+				case 2:
+					text3 = "Park";
+					break;
+				case 3:
+					text3 = "Downtown";
+					break;
+				case 4:
+					text3 = "Uptown";
+					break;
+				case 5:
+					text3 = "MayorVillage";
+					break;
+				}
+				if (text3 == buttonData2.buttonText)
+				{
+					buttonData2.scrollingHighlighted = true;
+					buttonData2.highlightedSprite = this.gc.mainGUI.scrollingMenuScript.solidObjectButtonSelected;
+				}
+				break;
+			}
+			}
 		}
 		this.scrollerControllerLoad.RefreshMenuData(true);
 		this.scrollBarLoad.value = 1f;
@@ -5366,6 +6210,288 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		this.loadMenu.gameObject.SetActive(true);
 		this.numButtonsLoad = (float)list.Count;
 		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateLevelFeatureList()
+	{
+		List<string> list = new List<string>();
+		list.Add("Tracks");
+		list.Add("FlameGrate");
+		list.Add("LockdownWall");
+		list.Add("Lake");
+		list.Add("PowerBox");
+		list.Add("SlimeBarrel");
+		list.Add("OilSpill");
+		list.Add("VendingMachine");
+		list.Add("TrashCan");
+		list.Add("VendorCart");
+		list.Add("PoliceBox");
+		list.Add("AlarmButton");
+		list.Add("Manhole");
+		list.Add("FireHydrant");
+		list.Add("ExplodingSlimeBarrel");
+		list.Add("FlamingBarrel");
+		list.Add("Barbecue");
+		list.Add("Tree");
+		list.Add("Boulder");
+		list.Add("Bush");
+		list.Add("Mine");
+		list.Add("BearTrap");
+		list.Add("Lamp");
+		list.Add("Mayor");
+		list.Add("Hobo");
+		list.Add("Musician");
+		list.Add("Cop");
+		list.Add("CopBot");
+		list.Add("Gangbanger");
+		list.Add("Mafia");
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public List<string> CreateLevelFeatureListSlums()
+	{
+		return new List<string> { "PowerBox", "VendingMachine", "TrashCan", "FireHydrant", "FlamingBarrel", "Lamp", "Hobo", "Cop", "Gangbanger" };
+	}
+
+	public List<string> CreateLevelFeatureListIndustrial()
+	{
+		return new List<string>
+		{
+			"Tracks", "FlameGrate", "PowerBox", "OilSpill", "VendingMachine", "TrashCan", "FireHydrant", "ExplodingSlimeBarrel", "FlamingBarrel", "Lamp",
+			"Hobo", "Cop", "Gangbanger"
+		};
+	}
+
+	public List<string> CreateLevelFeatureListPark()
+	{
+		return new List<string>
+		{
+			"Lake", "SlimeBarrel", "VendingMachine", "TrashCan", "VendorCart", "FlamingBarrel", "Barbecue", "Tree", "Boulder", "Bush",
+			"Mine", "BearTrap", "Lamp", "Hobo", "Gangbanger"
+		};
+	}
+
+	public List<string> CreateLevelFeatureListDowntown()
+	{
+		return new List<string>
+		{
+			"Tracks", "PowerBox", "VendingMachine", "TrashCan", "PoliceBox", "AlarmButton", "Manhole", "FireHydrant", "Lamp", "Hobo",
+			"Cop", "Gangbanger", "Mafia"
+		};
+	}
+
+	public List<string> CreateLevelFeatureListUptown()
+	{
+		return new List<string>
+		{
+			"LockdownWall", "PowerBox", "VendingMachine", "TrashCan", "PoliceBox", "AlarmButton", "FireHydrant", "Lamp", "Hobo", "Cop",
+			"CopBot"
+		};
+	}
+
+	public List<string> CreateLevelFeatureListMayorVillage()
+	{
+		return new List<string> { "PowerBox", "VendingMachine", "TrashCan", "FireHydrant", "Lamp", "Mayor", "Hobo", "Cop" };
+	}
+
+	public void CreateLevelThemeList()
+	{
+		List<string> list = new List<string>();
+		list.Add("Slums");
+		list.Add("Industrial");
+		list.Add("Park");
+		list.Add("Downtown");
+		list.Add("Uptown");
+		list.Add("MayorVillage");
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateDisasterList()
+	{
+		List<string> list = new List<string>();
+		list.Add("None");
+		foreach (RandomElement randomElement in this.gc.randomSelection.randomListTableStatic["LevelFeelings"].elementList)
+		{
+			list.Add(randomElement.rName);
+		}
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateMusicList()
+	{
+		List<string> list = new List<string>();
+		list.Add("None");
+		list.Add("Home_Base_v2");
+		list.Add("Level1_1");
+		list.Add("Level1_2");
+		list.Add("Level1_3");
+		list.Add("Level2_1");
+		list.Add("Level2_2");
+		list.Add("Level2_3");
+		list.Add("Level3_1");
+		list.Add("Level3_2");
+		list.Add("Level3_3");
+		list.Add("Level4_1");
+		list.Add("Level4_2");
+		list.Add("Level4_3");
+		list.Add("Level5_1");
+		list.Add("Level5_2");
+		list.Add("Level5_3");
+		list.Add("Level6");
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateMutatorListLevel()
+	{
+		List<string> list = new List<string>();
+		list.Add("NoGuns");
+		list.Add("NoMelee");
+		list.Add("RocketLaunchers");
+		list.Add("InfiniteAmmo");
+		list.Add("InfiniteAmmoNormalWeapons");
+		list.Add("InfiniteMeleeDurability");
+		list.Add("LowHealth");
+		list.Add("HalfHealth");
+		list.Add("FullHealth");
+		list.Add("EveryoneHatesYou");
+		list.Add("SpeedUp");
+		list.Add("SlowDown");
+		list.Add("ZombieMutator");
+		list.Add("RogueVision");
+		list.Add("ExplodingBodies");
+		list.Add("NoCops");
+		list.Add("MixedUpLevels");
+		list.Add("SupercopsReplaceCops");
+		list.Add("MoneyRewards");
+		list.Add("ManyWerewolf");
+		list.Add("HighCost");
+		list.Add("AssassinsEveryLevel");
+		list.Add("DoctorsMoreImportant");
+		list.Add("BigKnockbackForAll");
+		list.Add("NoCowards");
+		list.Add("CannibalsDontAttack");
+		list.Add("TimeLimit");
+		list.Add("TimeLimit2");
+		list.Add("TimeLimitQuestsGiveMoreTime");
+		list.Add("GorillaTown");
+		list.Add("NoLimits");
+		list.Add("ZombiesWelcome");
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateMutatorListCampaign()
+	{
+		List<string> list = new List<string>();
+		foreach (Unlock unlock in this.gc.sessionDataBig.challengeUnlocks)
+		{
+			list.Add(unlock.unlockName);
+		}
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateCharacterList()
+	{
+		List<string> list = new List<string>();
+		if (this.scrollingMenuType == "LoadCharactersTesting")
+		{
+			list.Add("None");
+		}
+		else
+		{
+			list.Add("PlayerChooses");
+		}
+		list.Add("Hobo");
+		list.Add("Soldier");
+		list.Add("Gangbanger");
+		list.Add("Thief");
+		list.Add("Shopkeeper");
+		list.Add("GangbangerB");
+		list.Add("Bartender");
+		list.Add("Hacker");
+		list.Add("Doctor");
+		list.Add("Scientist");
+		list.Add("Gorilla");
+		list.Add("Cop");
+		list.Add("Vampire");
+		list.Add("Wrestler");
+		list.Add("Assassin");
+		list.Add("Comedian");
+		list.Add("Athlete");
+		list.Add("ShapeShifter");
+		list.Add("Businessman");
+		list.Add("Werewolf");
+		list.Add("Cannibal");
+		list.Add("Slavemaster");
+		list.Add("Zombie");
+		list.Add("Firefighter");
+		string text = Application.persistentDataPath;
+		if (this.gc.usingMyDocuments && !this.gc.macVersion && !this.gc.linuxVersion)
+		{
+			text = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "/" + this.gc.dataFolder;
+		}
+		if (!Directory.Exists(text + "/CloudData/Characters/"))
+		{
+			DirectoryInfo directoryInfo = Directory.CreateDirectory(text + "/CloudData/Characters/");
+		}
+		DirectoryInfo directoryInfo2 = new DirectoryInfo(text + "/CloudData/Characters/");
+		FileInfo[] files = directoryInfo2.GetFiles();
+		this.numButtonsLoad = (float)files.Length;
+		List<SaveCharacterData> list2 = new List<SaveCharacterData>();
+		int num = 0;
+		while ((float)num < this.numButtonsLoad)
+		{
+			string text2 = files[num].Name.ToString();
+			if (!text2.Contains("Backup") && File.Exists(text + "/CloudData/Characters/" + text2))
+			{
+				try
+				{
+					BinaryFormatter binaryFormatter = new BinaryFormatter();
+					FileStream fileStream = File.Open(text + "/CloudData/Characters/" + text2, FileMode.Open);
+					list2.Add((SaveCharacterData)binaryFormatter.Deserialize(fileStream));
+					fileStream.Close();
+				}
+				catch
+				{
+					Debug.LogError("Couldn't load chunks data!");
+				}
+			}
+			num++;
+		}
+		for (int i = 0; i < list2.Count; i++)
+		{
+			list.Add(list2[i].characterName);
+		}
+		this.customCharacterList = list2;
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)list.Count;
+		this.OpenObjectLoad(list);
+		base.StartCoroutine(this.SetScrollBarPlacement());
+	}
+
+	public void CreateCampaignStack()
+	{
+		this.loadMenu.gameObject.SetActive(true);
+		this.numButtonsLoad = (float)this.curLevelNameList.Count;
+		this.OpenObjectLoad(this.curLevelNameList);
 		base.StartCoroutine(this.SetScrollBarPlacement());
 	}
 }

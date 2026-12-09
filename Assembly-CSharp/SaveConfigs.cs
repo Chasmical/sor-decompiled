@@ -87,6 +87,7 @@ public class SaveConfigs : MonoBehaviour
 					File.Replace(text + "/CloudData/" + this.configType + "/Temp.dat", string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }), text + "/BackupData/Backup" + this.nameChosen + ".dat");
 					base.StartCoroutine(this.BackupConfig(text, this.nameChosen, configSaveData));
 				}
+				this.gc.steamGog.CloudSave(string.Concat(new string[] { text, "/CloudData/", this.configType, "/", this.nameChosen, ".dat" }));
 			}
 		}
 		catch

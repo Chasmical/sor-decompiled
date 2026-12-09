@@ -5810,6 +5810,7 @@ public class CharacterCreation : MonoBehaviour
 					File.Replace(text + "/CloudData/Characters/Temp.dat", text + "/CloudData/Characters/" + this.nameChosen + ".dat", text + "/BackupData/Backup" + this.nameChosen + ".dat");
 					base.StartCoroutine(this.BackupCharacter(text, this.nameChosen, saveCharacterData));
 				}
+				this.gc.steamGog.CloudSave(text + "/CloudData/Characters/" + this.nameChosen + ".dat");
 			}
 			this.gc.sessionDataBig.customCharacterSlots[this.slotNumber] = this.nameChosen;
 			this.gc.sessionDataBig.customCharacterSlotsDetails[this.slotNumber] = saveCharacterData;
