@@ -2175,7 +2175,7 @@ public class Relationships : MonoBehaviour
 			{
 				num = 14;
 			}
-			if (this.gc.percentChance(num) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
+			if (this.gc.percentChance(num) && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.agentName != "ButlerBot" && !otherAgent.arenaBattler && !otherAgent.oma.hidden && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");

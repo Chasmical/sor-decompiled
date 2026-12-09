@@ -3672,7 +3672,7 @@ public class AgentInteractions
 
 	public void FoundCourierPackageDistance(float myDist, Agent myDeliveryAgent, bool atATM)
 	{
-		int num = (int)myDist;
+		int num = Mathf.Clamp((int)myDist, 10, 30);
 		myDeliveryAgent.statusEffects.AddStatusEffect("DeliverPackage", true, true, num);
 		if (!atATM)
 		{
@@ -5819,7 +5819,7 @@ public class AgentInteractions
 		}
 		else if (useOnType == "GiveItem" && (agent.employer == interactingAgent || agent.formerEmployer == interactingAgent))
 		{
-			if (item.invItemName != string.Empty && (item.isWeapon || item.isArmor || item.isArmorHead || item.itemType == "Consumable" || item.itemType == "Food") && !item.CharacterExclusiveSpecificCharacter(interactingAgent) && !item.CantDrop(interactingAgent) && !item.questItem && (item.healthChange == 0 || agent.health != agent.healthMax || agent.isPlayer != 0) && (!(item.itemType == "Food") || !agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!item.Categories.Contains("Food") || !agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!item.Categories.Contains("Food") || !agent.electronic) && item.invItemName != "CyanidePill")
+			if (item.invItemName != string.Empty && (item.isWeapon || item.isArmor || item.isArmorHead || item.itemType == "Consumable" || item.itemType == "Food") && !item.CharacterExclusiveSpecificCharacter(interactingAgent) && !item.CantDrop(interactingAgent) && !item.questItem && (item.healthChange == 0 || agent.health != agent.healthMax || agent.isPlayer != 0) && (!(item.itemType == "Food") || !agent.statusEffects.hasTrait("BloodRestoresHealth")) && (!item.Categories.Contains("Food") || !agent.statusEffects.hasTrait("CannibalizeRestoresHealth")) && (!item.Categories.Contains("Food") || !agent.electronic))
 			{
 				if (combineType == "Combine")
 				{

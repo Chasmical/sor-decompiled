@@ -558,7 +558,7 @@ public class ItemFunctions
 			this.UseItemAnim(item, agent);
 			break;
 		case "CyanidePill":
-			if (!agent.preventStatusEffects)
+			if (!agent.preventStatusEffects && agent.isPlayer != 0)
 			{
 				agent.SayDialogue("WontEatCyanide");
 				if (agent.isPlayer != 0 && agent.localPlayer)
@@ -613,11 +613,22 @@ public class ItemFunctions
 					else if (atmmachine.readyForDelivery)
 					{
 						this.gc.audioHandler.Play(agent, "CantDo");
-						agent.SayDialogue("NoDeliveryATMReady");
+						if (!agent.statusEffects.hasStatusEffect("DeliverPackage"))
+						{
+							agent.SayDialogue("OtherPlayerDelivering");
+						}
+						else
+						{
+							agent.SayDialogue("NoDeliveryATMReady");
+						}
 					}
 					else
 					{
-						atmmachine.FindDeliveryAgent(agent, true);
+						Agent agent11 = atmmachine.FindDeliveryAgent(agent, true);
+						if (agent11 != null)
+						{
+							agent11.pathfindingAI.FindPathDist(agent.tr.position, agent, "AtATM");
+						}
 					}
 				}
 				else
@@ -788,7 +799,7 @@ public class ItemFunctions
 					{
 						text = agent.statusEffects.agentInMech;
 					}
-					Agent agent11 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, text, "FriendPhone", agent);
+					Agent agent12 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, text, "FriendPhone", agent);
 				}
 				this.UseItemAnim(item, agent);
 			}
@@ -1003,10 +1014,10 @@ public class ItemFunctions
 			{
 				for (int num30 = 0; num30 < this.gc.agentList.Count; num30++)
 				{
-					Agent agent12 = this.gc.agentList[num30];
-					if (agent12.isPlayer == 0)
+					Agent agent13 = this.gc.agentList[num30];
+					if (agent13.isPlayer == 0)
 					{
-						agent12.statusEffects.AddStatusEffect("HearingBlocked");
+						agent13.statusEffects.AddStatusEffect("HearingBlocked");
 					}
 				}
 				this.gc.audioHandler.Play(agent, "UseEarwarpWhistle");
@@ -1019,7 +1030,7 @@ public class ItemFunctions
 			break;
 		case "HologramItem":
 		{
-			Agent agent13 = this.gc.spawnerMain.SpawnAgent(agent.tr.position, agent, "Hologram", "Hologram", agent);
+			Agent agent14 = this.gc.spawnerMain.SpawnAgent(agent.tr.position, agent, "Hologram", "Hologram", agent);
 			item.database.SubtractFromItemCount(item, 1);
 			this.UseItemAnim(item, agent);
 			break;
@@ -1058,38 +1069,38 @@ public class ItemFunctions
 			{
 				for (int num31 = 0; num31 < this.gc.agentList.Count; num31++)
 				{
-					Agent agent14 = this.gc.agentList[num31];
-					agent14.relationships.ResetAllRelationships();
+					Agent agent15 = this.gc.agentList[num31];
+					agent15.relationships.ResetAllRelationships();
 				}
 				for (int num32 = 0; num32 < this.gc.agentList.Count; num32++)
 				{
-					Agent agent15 = this.gc.agentList[num32];
-					if (agent15.isPlayer == 0 && !agent15.hasEmployer)
+					Agent agent16 = this.gc.agentList[num32];
+					if (agent16.isPlayer == 0 && !agent16.hasEmployer)
 					{
 						for (int num33 = 0; num33 < this.gc.agentList.Count; num33++)
 						{
-							Agent agent16 = this.gc.agentList[num33];
-							if (agent16 != agent15)
+							Agent agent17 = this.gc.agentList[num33];
+							if (agent17 != agent16)
 							{
-								agent15.memoryErasing = true;
 								agent16.memoryErasing = true;
+								agent17.memoryErasing = true;
 								try
 								{
-									agent16.relationships.SetupRelationshipOriginal(agent15);
-									agent15.relationships.SetupRelationshipOriginal(agent16);
+									agent17.relationships.SetupRelationshipOriginal(agent16);
+									agent16.relationships.SetupRelationshipOriginal(agent17);
 								}
 								catch
 								{
 								}
-								agent15.memoryErasing = false;
 								agent16.memoryErasing = false;
+								agent17.memoryErasing = false;
 							}
 						}
-						if (agent15.shapeShifter)
+						if (agent16.shapeShifter)
 						{
 							for (int num34 = 0; num34 < this.gc.playerAgentList.Count; num34++)
 							{
-								agent15.relationships.SetRelHate(this.gc.playerAgentList[num32], 5);
+								agent16.relationships.SetRelHate(this.gc.playerAgentList[num32], 5);
 							}
 						}
 					}
@@ -1123,8 +1134,8 @@ public class ItemFunctions
 			}
 			for (int num38 = 0; num38 < this.gc.agentList.Count; num38++)
 			{
-				Agent agent17 = this.gc.agentList[num38];
-				if (agent17.agentName == "Gorilla" && agent17.statusEffects.hasTrait("Diminutive") && !agent17.dead)
+				Agent agent18 = this.gc.agentList[num38];
+				if (agent18.agentName == "Gorilla" && agent18.statusEffects.hasTrait("Diminutive") && !agent18.dead)
 				{
 					num36++;
 				}
@@ -1163,7 +1174,7 @@ public class ItemFunctions
 					item.database.SubtractFromItemCount(item, 1);
 					for (int num42 = 0; num42 < 4; num42++)
 					{
-						Agent agent18 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal5.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
+						Agent agent19 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(objectReal5.curPosition, agent, 1.28f, 2.56f, true, false), agent, "Zombie", "Necronomicon", agent);
 					}
 					this.UseItemAnim(item, agent);
 					this.gc.audioHandler.Play(agent, "UseNecronomicon");
@@ -1419,11 +1430,11 @@ public class ItemFunctions
 				if (agent.slaveOwners.Count > 0)
 				{
 					flag8 = true;
-					foreach (Agent agent19 in agent.slaveOwners)
+					foreach (Agent agent20 in agent.slaveOwners)
 					{
-						agent19.relationships.SetRel(agent, "Hateful");
-						agent19.relationships.SetRelHate(agent, 5);
-						agent.relationships.SetRel(agent19, "Hateful");
+						agent20.relationships.SetRel(agent, "Hateful");
+						agent20.relationships.SetRelHate(agent, 5);
+						agent.relationships.SetRel(agent20, "Hateful");
 					}
 					agent.agentInteractions.FreeSlave(agent);
 					foreach (InvItem invItem2 in agent.inventory.InvItemList)

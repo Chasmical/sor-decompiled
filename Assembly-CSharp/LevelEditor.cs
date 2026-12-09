@@ -1592,10 +1592,21 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 			}
 			num++;
 		}
-		this.customCharacterList.Clear();
 		for (int i = 0; i < list.Count; i++)
 		{
-			this.customCharacterList.Add(list[i]);
+			bool flag = true;
+			for (int j = 0; j < this.customCharacterList.Count; j++)
+			{
+				if (this.customCharacterList[j].characterName == list[i].characterName)
+				{
+					flag = false;
+					break;
+				}
+			}
+			if (flag)
+			{
+				this.customCharacterList.Add(list[i]);
+			}
 		}
 	}
 
@@ -10395,12 +10406,23 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 		{
 			this.BuildAllTiles();
 		}
-		this.customCharacterList.Clear();
 		if (data.customCharacterList != null)
 		{
 			for (int n = 0; n < data.customCharacterList.Count; n++)
 			{
-				this.customCharacterList.Add(data.customCharacterList[n]);
+				bool flag4 = true;
+				for (int num16 = 0; num16 < this.customCharacterList.Count; num16++)
+				{
+					if (this.customCharacterList[num16].characterName == data.customCharacterList[n].characterName)
+					{
+						flag4 = false;
+						break;
+					}
+				}
+				if (flag4)
+				{
+					this.customCharacterList.Add(data.customCharacterList[n]);
+				}
 			}
 		}
 	}

@@ -356,7 +356,7 @@ public class StatusEffects : MonoBehaviour
 						{
 							this.agent.SetDefaultGoal("WanderFar");
 						}
-						if (healthNum < 0f && (relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Submissive || (relationship.relTypeCode == relStatus.Loyal && this.agent.hasEmployer)) && !this.agent.oma.bodyGuarded)
+						if (healthNum < 0f && (relationship.relTypeCode == relStatus.Aligned || relationship.relTypeCode == relStatus.Submissive || (relationship.relTypeCode == relStatus.Loyal && this.agent.hasEmployer)) && !this.agent.oma.bodyGuarded && this.agent.deathMethod != "Poison")
 						{
 							relationship.damageDone += -(int)healthNum;
 							if (!this.agent.justHitByAgent2.objectAgent)
@@ -535,6 +535,16 @@ public class StatusEffects : MonoBehaviour
 						this.agent.SayDialogue("NotFair", true);
 					}
 				}
+			}
+			if (this.agent.localPlayer && this.agent.isPlayer != 0 && this.agent.inventory.HasItem("CourierPackage"))
+			{
+				this.agent.inventory.DestroyItem(this.agent.inventory.FindItem("CourierPackage"));
+				InvItem invItem = new InvItem();
+				invItem.invItemName = "CourierPackageBroken";
+				invItem.SetupDetails(false);
+				this.agent.inventory.DontPlayPickupSounds(true);
+				this.agent.inventory.AddItemOrDrop(invItem);
+				this.agent.inventory.DontPlayPickupSounds(false);
 			}
 		}
 		else if (healthNum > 0f)
@@ -6962,7 +6972,7 @@ public class StatusEffects : MonoBehaviour
 						ObjectReal objectReal = this.gc.objectRealList[num10];
 						if (objectReal.objectName == "ATMMachine")
 						{
-							objectReal.GetComponent<ATMMachine>().EndDelivery();
+							objectReal.GetComponent<ATMMachine>().EndDelivery(false);
 						}
 					}
 				}

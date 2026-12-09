@@ -275,7 +275,7 @@ public class ATMMachine : ObjectReal
 		{
 			if (ATMMachine.<>f__switch$map8A == null)
 			{
-				ATMMachine.<>f__switch$map8A = new Dictionary<string, int>(8)
+				ATMMachine.<>f__switch$map8A = new Dictionary<string, int>(9)
 				{
 					{ "PayBackDebt2", 0 },
 					{ "FundResearch2", 1 },
@@ -284,7 +284,8 @@ public class ATMMachine : ObjectReal
 					{ "DeliverPackageSuccess", 4 },
 					{ "DeliverPackageSuccessBroken", 5 },
 					{ "FindDeliveryAgent", 6 },
-					{ "DidPayCops", 7 }
+					{ "DidPayCops", 7 },
+					{ "EndDelivery", 8 }
 				};
 			}
 			int num;
@@ -315,6 +316,10 @@ public class ATMMachine : ObjectReal
 					break;
 				case 7:
 					this.DidPayCops(causerAgent);
+					break;
+				case 8:
+					Debug.LogError("5");
+					this.EndDelivery(true);
 					break;
 				}
 			}
@@ -676,12 +681,17 @@ public class ATMMachine : ObjectReal
 		for (int i = 0; i < this.gc.agentList.Count; i++)
 		{
 			Agent agent = this.gc.agentList[i];
+			bool flag2 = false;
+			if (agent.hasStartingChunkReal && (agent.startingChunkReal.description == "Apartments" || agent.startingChunkReal.description == "House" || agent.startingChunkReal.description == "OfficeBuilding" || agent.startingChunkReal.description == "HouseUptown"))
+			{
+				flag2 = true;
+			}
 			if (agent.oma.hasCourierPackage)
 			{
 				flag = true;
 				break;
 			}
-			if (agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || agent.ownerID == 0)
+			if (agent.agentName == "Shopkeeper" || agent.agentName == "DrugDealer" || (agent.agentName == "Clerk" && agent.startingChunkRealDescription != "DeportationCenter") || agent.agentName == "Bartender" || agent.ownerID == 0 || flag2)
 			{
 				relStatus relCode = agent.relationships.GetRelCode(myPlayer);
 				if (agent.startingChunk != 0 && agent.oma.modProtectsProperty != 1 && agent.prisoner == 0 && !agent.isBigQuestObject && !agent.dead && relCode != relStatus.Hostile && relCode != relStatus.Annoyed && Vector2.Distance(agent.tr.position, this.tr.position) > 25f && !agent.oma.previouslyHadCourierPackage && !agent.QuestInvolvementFull())
@@ -693,7 +703,14 @@ public class ATMMachine : ObjectReal
 		if (flag)
 		{
 			this.gc.audioHandler.Play(myPlayer, "CantDo");
-			myPlayer.SayDialogue("SomeoneHasPackage");
+			if (!myPlayer.statusEffects.hasStatusEffect("DeliverPackage"))
+			{
+				myPlayer.SayDialogue("OtherPlayerDelivering");
+			}
+			else
+			{
+				myPlayer.SayDialogue("SomeoneHasPackage");
+			}
 		}
 		else
 		{
@@ -791,6 +808,7 @@ public class ATMMachine : ObjectReal
 				{
 					causerAgent.SayDialogue("DeliverySuccess");
 					this.gc.audioHandler.Play(this.interactingAgent, "Success");
+					this.EndDelivery(true);
 				}
 			}
 			else
@@ -807,12 +825,13 @@ public class ATMMachine : ObjectReal
 				{
 					causerAgent.SayDialogue("DeliverySuccess");
 					this.gc.audioHandler.Play(this.interactingAgent, "Success");
+					this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "EndDelivery");
 				}
 			}
 		}
 	}
 
-	public void EndDelivery()
+	public void EndDelivery(bool reallyEnded)
 	{
 		this.isBigQuestObject = false;
 		this.readyForDelivery = false;
@@ -820,6 +839,39 @@ public class ATMMachine : ObjectReal
 		if (this.nonQuestObjectMarker != null)
 		{
 			global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker);
+		}
+		for (int i = 0; i < this.gc.agentList.Count; i++)
+		{
+			Agent agent = this.gc.agentList[i];
+			if (agent.oma.hasCourierPackage)
+			{
+				reallyEnded = true;
+				agent.oma.hasCourierPackage = false;
+				agent.oma.previouslyHadCourierPackage = false;
+				this.gc.quests.bigQuestObjectList.Remove(agent);
+				agent.isBigQuestObject = false;
+				agent.oma.NetworkbigQuestTarget1 = "x";
+				if (agent.nonQuestObjectMarker != null)
+				{
+					agent.nonQuestObjectMarker.DestroyMe();
+				}
+				agent.MinimapDisplay();
+				if (this.gc.multiplayerMode)
+				{
+					this.gc.playerAgent.objectMult.CallRpcRecreateQuestMarker(agent.objectNetID);
+				}
+			}
+		}
+		if (reallyEnded)
+		{
+			for (int j = 0; j < this.gc.agentList.Count; j++)
+			{
+				Agent agent2 = this.gc.agentList[j];
+				if (agent2.oma.previouslyHadCourierPackage)
+				{
+					agent2.oma.previouslyHadCourierPackage = false;
+				}
+			}
 		}
 		base.MinimapDisplay();
 		if (this.gc.multiplayerMode)

@@ -6407,7 +6407,7 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				this.CallRpcRemoveTrait(traitName);
 			}
-			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			else if (!this.gc.serverPlayer && this.agent.localPlayer && traitName != "DeliverPackage")
 			{
 				this.CallCmdRemoveTrait(traitName);
 			}

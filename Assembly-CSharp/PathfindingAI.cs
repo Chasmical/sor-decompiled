@@ -147,17 +147,13 @@ public class PathfindingAI : MonoBehaviour
 		{
 			Debug.LogError("OnPathCompleteFindDist Error");
 		}
-		else
+		else if (this.curSpecialFindDist == "AtDeliveryAgent")
 		{
-			Debug.LogError("LENGTH: " + p.GetTotalLength());
-			if (this.curSpecialFindDist == "AtDeliveryAgent")
-			{
-				this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false);
-			}
-			else if (this.curSpecialFindDist == "AtATM")
-			{
-				this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true);
-			}
+			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, false);
+		}
+		else if (this.curSpecialFindDist == "AtATM")
+		{
+			this.agent.agentInteractions.FoundCourierPackageDistance(p.GetTotalLength(), this.pathDistAgent, true);
 		}
 	}
 
