@@ -3100,70 +3100,131 @@ public class InvItem : IComparable<InvItem>
 
 	public void OperateItem()
 	{
-		if (this.agent != null)
+		try
 		{
-			if (this.agent.mainGUI.invInterface.thrownItem == this)
+			if (this.agent != null)
 			{
-				this.agent.mainGUI.invInterface.HideThrownItem();
+				if (this.agent.mainGUI.invInterface.thrownItem == this)
+				{
+					this.agent.mainGUI.invInterface.HideThrownItem();
+				}
+				if (this.agent.isHoisting)
+				{
+					return;
+				}
+				this.database = this.agent.GetComponent<InvDatabase>();
 			}
-			if (this.agent.isHoisting)
-			{
-				return;
-			}
+		}
+		catch
+		{
+			Debug.LogError("Operate Item Error 1");
 		}
 		if (this.isWeapon)
 		{
-			if (!this.equipped)
+			try
 			{
-				this.database.EquipWeapon(this);
+				if (!this.equipped)
+				{
+					this.database.EquipWeapon(this);
+				}
+				else
+				{
+					this.database.UnequipWeapon();
+				}
 			}
-			else
+			catch
 			{
-				this.database.UnequipWeapon();
+				Debug.LogError(string.Concat(new object[] { "Operate Item Error 2: ", this.agent, " - ", this.database }));
 			}
 		}
 		else if (this.isArmor)
 		{
-			if (!this.equipped)
+			try
 			{
-				this.database.EquipArmor(this);
+				if (!this.equipped)
+				{
+					this.database.EquipArmor(this);
+				}
+				else
+				{
+					this.database.UnequipArmor();
+				}
 			}
-			else
+			catch
 			{
-				this.database.UnequipArmor();
+				Debug.LogError(string.Concat(new object[] { "Operate Item Error 3: ", this.agent, " - ", this.database }));
 			}
 		}
 		else if (this.isArmorHead)
 		{
-			if (!this.equipped)
+			try
 			{
-				this.database.EquipArmorHead(this);
-			}
-			else
-			{
-				this.database.UnequipArmorHead();
-			}
-		}
-		else if (this.itemType == "Consumable" || this.itemType == "Tool" || this.itemType == "Food")
-		{
-			this.UseItem();
-		}
-		else if (this.itemType == "Combine")
-		{
-			if (this.agent.controllerType == "Keyboard")
-			{
-				this.invInterface.ShowTarget(this);
-			}
-			else
-			{
-				if (!this.agent.mainGUI.openedInventory)
+				if (!this.equipped)
 				{
-					this.agent.mainGUI.ShowInventory();
+					this.database.EquipArmorHead(this);
 				}
-				this.invInterface.CombineItem(this, this.slotNum);
+				else
+				{
+					this.database.UnequipArmorHead();
+				}
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "Operate Item Error 4: ", this.agent, " - ", this.database }));
 			}
 		}
-		this.gc.StartCoroutine(this.TooltipCheck(this.agent));
+		else
+		{
+			if (!(this.itemType == "Consumable") && !(this.itemType == "Tool"))
+			{
+				if (!(this.itemType == "Food"))
+				{
+					if (this.itemType == "Combine")
+					{
+						try
+						{
+							if (this.agent.controllerType == "Keyboard")
+							{
+								this.invInterface.ShowTarget(this);
+							}
+							else
+							{
+								if (!this.agent.mainGUI.openedInventory)
+								{
+									this.agent.mainGUI.ShowInventory();
+								}
+								this.invInterface.CombineItem(this, this.slotNum);
+							}
+						}
+						catch
+						{
+							Debug.LogError(string.Concat(new object[] { "Operate Item Error 6: ", this.agent, " - ", this.database }));
+						}
+						goto Block_8;
+					}
+					goto IL_0313;
+				}
+			}
+			try
+			{
+				this.UseItem();
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "Operate Item Error 5: ", this.agent, " - ", this.database }));
+			}
+		}
+		Block_8:
+		try
+		{
+			IL_0313:
+			this.gc = GameController.gameController;
+			this.gc.StartCoroutine(this.TooltipCheck(this.agent));
+		}
+		catch
+		{
+			Debug.LogError(string.Concat(new object[] { "Operate Item Error 7: ", this.gc, " - ", this.agent, " - ", this.database }));
+		}
 	}
 
 	private IEnumerator TooltipCheck(Agent agent)
@@ -3176,7 +3237,6 @@ public class InvItem : IComparable<InvItem>
 			{
 				flag = true;
 			}
-			Debug.LogError("HIDETOOLTIPPPPPPPPP");
 			agent.mainGUI.invInterface.HideTooltip();
 			if (flag)
 			{
@@ -3184,7 +3244,6 @@ public class InvItem : IComparable<InvItem>
 			}
 			else
 			{
-				Debug.LogError("2");
 				agent.mainGUI.showingInterface = true;
 				agent.mainGUI.CheckMouseOver();
 				agent.mainGUI.showingInterface = false;

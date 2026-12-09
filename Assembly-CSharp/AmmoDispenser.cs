@@ -42,6 +42,8 @@ public class AmmoDispenser : ObjectReal
 		this.doAnimate = false;
 		this.animateSpriteID = 0;
 		this.animateSpriteID2 = 0;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

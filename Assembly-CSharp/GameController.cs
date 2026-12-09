@@ -73,8 +73,6 @@ public class GameController : MonoBehaviour
 
 	public string staticChunk;
 
-	public int staticChunkDifficulty;
-
 	public string scenario;
 
 	public int seedNum;
@@ -98,6 +96,8 @@ public class GameController : MonoBehaviour
 	public bool testMe;
 
 	public int __________________;
+
+	public int staticChunkDifficulty;
 
 	public float musicVolume;
 

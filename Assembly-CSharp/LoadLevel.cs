@@ -10877,7 +10877,7 @@ public class LoadLevel : MonoBehaviour
 			}
 			else
 			{
-				this.gc.loadLevel.LoadScene("MainGame");
+				this.gc.loadLevel.LoadScene("BetweenLevels");
 			}
 		}
 		else
@@ -10908,7 +10908,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				else
 				{
-					this.gc.loadLevel.LoadScene("MainGame");
+					this.gc.loadLevel.LoadScene("BetweenLevels");
 				}
 			}
 			else
@@ -10933,7 +10933,7 @@ public class LoadLevel : MonoBehaviour
 				}
 				else
 				{
-					SceneManager.LoadScene("MainGame");
+					SceneManager.LoadScene("BetweenLevels");
 				}
 			}
 		}
@@ -10954,7 +10954,7 @@ public class LoadLevel : MonoBehaviour
 			yield return null;
 		}
 		Debug.Log("Used StopClient FailSafe");
-		this.gc.loadLevel.LoadScene("MainGame");
+		this.gc.loadLevel.LoadScene("BetweenLevels");
 		yield break;
 	}
 

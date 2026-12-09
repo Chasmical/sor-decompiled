@@ -2069,13 +2069,13 @@ public class PlayerControl : MonoBehaviour
 					{
 						this.gc.sessionDataBig.extraLifeMode = true;
 						Debug.Log("Extra Life Mode On");
-						this.gc.loadLevel.LoadScene("MainGame");
+						this.gc.loadLevel.LoadScene("BetweenLevels");
 					}
 					else
 					{
 						this.gc.sessionDataBig.extraLifeMode = false;
 						Debug.Log("Extra Life Mode Off");
-						this.gc.loadLevel.LoadScene("MainGame");
+						this.gc.loadLevel.LoadScene("BetweenLevels");
 					}
 				}
 				if (Input.GetKeyDown("."))

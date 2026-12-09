@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class AirConditioner : ObjectReal
@@ -17,6 +18,8 @@ public class AirConditioner : ObjectReal
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

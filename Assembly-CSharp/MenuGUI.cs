@@ -1480,8 +1480,6 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (!this.gc.sessionDataBig.viewedReadThis && this.gc.sessionDataBig.quitToMainMenuReason != "InvitedToMatch" && this.titleScreen && !this.gc.demoMode && !this.gc.consoleVersion)
 		{
-			this.gc.sessionDataBig.playedLogoMenuAnimation = true;
-			this.OpenReadThis();
 			this.gc.sessionDataBig.viewedReadThis = true;
 			this.gc.playerAgent.gc.unlocks.SaveUnlockData();
 		}
@@ -9970,12 +9968,12 @@ public class MenuGUI : MonoBehaviour
 					}
 					else
 					{
-						this.gc.loadLevel.LoadScene("MainGame");
+						this.gc.loadLevel.LoadScene("BetweenLevels");
 					}
 				}
 				else
 				{
-					this.gc.loadLevel.LoadScene("MainGame");
+					this.gc.loadLevel.LoadScene("BetweenLevels");
 				}
 			}
 		}

@@ -28,6 +28,8 @@ public class ATMMachine : ObjectReal
 	{
 		base.RevertAllVars();
 		this.NetworkdidSpitOutMoney = false;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

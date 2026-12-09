@@ -181,7 +181,14 @@ public class DialogueBox : MonoBehaviour
 	public void ShowSlotAgent(Agent myAgent)
 	{
 		this.slotAgent.gameObject.SetActive(true);
-		this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[myAgent.agentName + "SE"];
+		if (myAgent.shirtless)
+		{
+			this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterSE"];
+		}
+		else
+		{
+			this.slotAgent.transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[myAgent.agentName + "SE"];
+		}
 		Color32 skinColor = myAgent.agentHitboxScript.skinColor;
 		if (myAgent.shirtless)
 		{

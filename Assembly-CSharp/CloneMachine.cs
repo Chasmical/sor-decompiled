@@ -34,6 +34,8 @@ public class CloneMachine : ObjectReal
 		base.RevertAllVars();
 		this.NetworkitemsCloned = 0;
 		this.Networkhacked = false;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

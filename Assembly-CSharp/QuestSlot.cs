@@ -851,7 +851,14 @@ public class QuestSlot : MonoBehaviour
 			{
 				agent.SetupAgentStats(string.Empty);
 				this.slotAgent[n].gameObject.SetActive(true);
-				this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[agent.agentName + "S"];
+				if (agent.shirtless)
+				{
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];
+				}
+				else
+				{
+					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[agent.agentName + "S"];
+				}
 				Color32 color = agent.agentHitboxScript.chooseSkinColor(agent.agentName);
 				if (agent.shirtless)
 				{
@@ -948,7 +955,14 @@ public class QuestSlot : MonoBehaviour
 				this.slotAgent[n].gameObject.SetActive(true);
 				try
 				{
-					this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[agent.agentName + "S"];
+					if (agent.shirtless)
+					{
+						this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic["ShapeShifterS"];
+					}
+					else
+					{
+						this.slotAgent[n].transform.Find("Body").GetComponent<Image>().sprite = this.gr.bodyDic[agent.agentName + "S"];
+					}
 				}
 				catch
 				{

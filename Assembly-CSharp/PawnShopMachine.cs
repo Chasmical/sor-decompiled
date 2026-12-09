@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class PawnShopMachine : ObjectReal
@@ -32,6 +33,8 @@ public class PawnShopMachine : ObjectReal
 		base.RevertAllVars();
 		this.Networkhacked = 0;
 		this.NetworkmoneyEarned = 0;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

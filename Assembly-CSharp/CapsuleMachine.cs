@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class CapsuleMachine : ObjectReal
@@ -31,6 +32,8 @@ public class CapsuleMachine : ObjectReal
 		this.Networkhacked = false;
 		this.NetworknumPurchases = 0;
 		this.normalPrice = 0;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()

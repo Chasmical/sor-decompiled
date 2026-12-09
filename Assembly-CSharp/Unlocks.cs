@@ -206,10 +206,10 @@ public class Unlocks : MonoBehaviour
 					{
 						this.gc.sessionDataBig.newRewardQueue.Add(unlockName);
 					}
+					this.SaveUnlockData();
 					break;
 				}
 			}
-			this.SaveUnlockData();
 		}
 	}
 

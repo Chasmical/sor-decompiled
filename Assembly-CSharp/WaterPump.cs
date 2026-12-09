@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class WaterPump : ObjectReal
@@ -23,6 +24,8 @@ public class WaterPump : ObjectReal
 		base.RevertAllVars();
 		this.lake = null;
 		this.lakeList = new List<Water>();
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 		base.StopAllCoroutines();
 	}
 

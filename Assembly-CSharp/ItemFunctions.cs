@@ -846,7 +846,6 @@ public class ItemFunctions
 			this.UseItemAnim(item, agent);
 			break;
 		case "Syringe":
-			Debug.LogError("USE");
 			if (item.contents.Count > 0)
 			{
 				item.database.SubtractFromItemCount(item, 1);

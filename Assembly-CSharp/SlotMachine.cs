@@ -30,6 +30,8 @@ public class SlotMachine : ObjectReal
 		SlotMachine.numPlays = 0;
 		SlotMachine.numPlaysPossible = 0;
 		this.Networkadvantage = 0;
+		this.objectSprite.transform.Find("RealSprite").transform.localPosition = Vector3.zero;
+		this.objectSprite.transform.Find("RealSprite").transform.localScale = Vector3.one;
 	}
 
 	protected override void Awake()
