@@ -7336,10 +7336,13 @@ public class Quests : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning && this.gc.sessionDataBig.curLevel >= 1)
+		if (this.gc.serverPlayer && !this.gc.loadLevel.restartingGame && !this.gc.levelTransitioning)
 		{
 			this.QuestUpdate();
-			this.BigQuestUpdate();
+			if (this.gc.sessionDataBig.curLevel >= 1)
+			{
+				this.BigQuestUpdate();
+			}
 			if (this.gc.multiplayerMode)
 			{
 				for (int i = 0; i < this.unchangingQuestList.Count; i++)
