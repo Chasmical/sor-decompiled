@@ -99,7 +99,7 @@ public class CloneMachine : ObjectReal
 			{
 				this.buttons.Add("CloneRandomPerson");
 			}
-			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -201,7 +201,7 @@ public class CloneMachine : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.ClonePerson("Random", causerAgent);
-			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.Networkhackable = false;
 			}

@@ -122,7 +122,7 @@ public class AlarmButton : ObjectReal
 			{
 				this.buttons.Add("AllAccessAlarmButton");
 			}
-			if ((this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility) || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -144,7 +144,7 @@ public class AlarmButton : ObjectReal
 		{
 			if (buttonText == "AllAccessAlarmButton")
 			{
-				if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+				if ((!this.interactingAgent.objectMultExtraVars.superSpecialAbility || !(this.interactingAgent.agentName == "Hacker")) && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 				{
 					base.Networkhackable = false;
 				}

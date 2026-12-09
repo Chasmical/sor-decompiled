@@ -104,7 +104,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			this.buttons.Add("IncreasePawnShopMachinePrices");
 		}
-		if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+		if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 		{
 			this.buttons.Add("HackExplode");
 		}
@@ -117,7 +117,7 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (buttonText == "IncreasePawnShopMachinePrices")
 			{
-				this.IncreasePawnShopMachinePrices();
+				this.IncreasePawnShopMachinePrices(this.interactingAgent);
 				base.StopInteraction();
 				return;
 			}
@@ -139,18 +139,18 @@ public class PawnShopMachine : ObjectReal
 			}
 			else
 			{
-				this.IncreasePawnShopMachinePrices();
+				this.IncreasePawnShopMachinePrices(causerAgent);
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public void IncreasePawnShopMachinePrices()
+	public void IncreasePawnShopMachinePrices(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
 		{
 			this.Networkhacked = 1;
-			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.Networkhackable = false;
 			}

@@ -96,7 +96,7 @@ namespace Google2u
 			"Zombie_Win6", "EndingStoleHat", "EndingAskedForHat", "EndingWonElection", "EndingThreatenedMayor", "EndingBoughtHat", "EndingDead", "EndingKnockedOut", "EndingZombified", "EndingDeadWithResurrect",
 			"EndingPlayedEvidence", "EndingDialog1", "EndingDialog2", "EndingDialog3", "EndingDialog4", "EndingDialog5", "EndingDialog6", "EndingDialog7", "HatGoneEndingDialog1", "HatGoneEndingDialog2",
 			"HatGoneEndingDialog3", "HatGoneEndingDialog4", "HatGoneEndingDialog5", "EndingNoOneNearby1", "EndingNoOneNearby2", "EndingDialogCustom", "NeedMoreControllers", "NA_NoRecordsToPlay", "NA_GotFreeItem", "NA_CantUpgradeTrait",
-			"NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent"
+			"NA_CantRemoveTrait", "NA_CantChangeTraitRandom", "NA_CantChangeTraitRandomEquivalent", "NA_CantAugmentPossessing"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -1051,7 +1051,8 @@ namespace Google2u
 			NA_CantUpgradeTrait,
 			NA_CantRemoveTrait,
 			NA_CantChangeTraitRandom,
-			NA_CantChangeTraitRandomEquivalent
+			NA_CantChangeTraitRandomEquivalent,
+			NA_CantAugmentPossessing
 		}
 	}
 }

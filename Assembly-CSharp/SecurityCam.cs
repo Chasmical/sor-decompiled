@@ -153,7 +153,7 @@ public class SecurityCam : ObjectReal
 	{
 		base.Start();
 		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-		if ((tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
+		if ((tileData.conveyorBelt || tileData.hole) && this.gc.serverPlayer)
 		{
 			base.RemoveMe();
 			return;
@@ -383,7 +383,7 @@ public class SecurityCam : ObjectReal
 			{
 				this.buttonsExtra.Add(string.Empty);
 			}
-			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 				this.buttonsExtra.Add(string.Empty);

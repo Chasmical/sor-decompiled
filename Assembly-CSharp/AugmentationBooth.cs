@@ -71,10 +71,14 @@ public class AugmentationBooth : ObjectReal
 		base.DetermineButtons();
 		if (this.interactingAgent.interactionHelper.interactingFar)
 		{
-			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
+		}
+		else if (this.interactingAgent.possessing)
+		{
+			this.interactingAgent.SayDialogue("CantAugmentPossessing");
 		}
 		else
 		{

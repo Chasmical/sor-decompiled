@@ -252,7 +252,7 @@ public class BulletHitbox : MonoBehaviour
 					this.gc.FreezeFrames(1);
 				}
 				this.gc.playerControl.Vibrate(agent.isPlayer, 0.15f, 0.1f);
-				if (!this.myBullet.agent.killerRobot && !agent.killerRobot && (!(this.myBullet.agent.agentName == "Slavemaster") || (!this.myBullet.agent.objectMultExtraVars.superSpecialAbility && !this.myBullet.agent.statusEffects.hasTrait("LegalEnslavement"))))
+				if (!this.myBullet.agent.killerRobot && !agent.killerRobot && (!(this.myBullet.agent.agentName == "Slavemaster") || !this.myBullet.agent.objectMultExtraVars.superSpecialAbility) && !this.myBullet.agent.statusEffects.hasTrait("LegalEnslavement"))
 				{
 					this.gc.EnforcerAlertAttack(this.myBullet.agent, agent, 7.4f);
 				}

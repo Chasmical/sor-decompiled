@@ -96,7 +96,7 @@ public class SlotMachine : ObjectReal
 			{
 				this.buttons.Add("IncreaseSlotMachineOdds");
 			}
-			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -134,7 +134,7 @@ public class SlotMachine : ObjectReal
 			}
 			if (buttonText == "IncreaseSlotMachineOdds")
 			{
-				this.IncreaseSlotMachineOdds();
+				this.IncreaseSlotMachineOdds(this.interactingAgent);
 				base.StopInteraction();
 				return;
 			}
@@ -163,18 +163,18 @@ public class SlotMachine : ObjectReal
 			}
 			else
 			{
-				this.IncreaseSlotMachineOdds();
+				this.IncreaseSlotMachineOdds(causerAgent);
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public void IncreaseSlotMachineOdds()
+	public void IncreaseSlotMachineOdds(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
 		{
 			this.Networkadvantage = 15;
-			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.Networkhackable = false;
 			}

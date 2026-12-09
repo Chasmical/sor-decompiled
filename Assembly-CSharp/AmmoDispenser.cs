@@ -140,7 +140,7 @@ public class AmmoDispenser : ObjectReal
 			{
 				this.buttons.Add("ReduceAmmoPrices");
 			}
-			if ((this.interactingAgent.agentName == "Hacker" && this.interactingAgent.objectMultExtraVars.superSpecialAbility) || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -163,7 +163,7 @@ public class AmmoDispenser : ObjectReal
 			}
 			if (buttonText == "ReduceAmmoPrices")
 			{
-				this.ReduceAmmoPrices();
+				this.ReduceAmmoPrices(this.interactingAgent);
 				base.StopInteraction();
 				return;
 			}
@@ -178,18 +178,18 @@ public class AmmoDispenser : ObjectReal
 		{
 			if (myAction == "ReduceAmmoPrices")
 			{
-				this.ReduceAmmoPrices();
+				this.ReduceAmmoPrices(causerAgent);
 			}
 		}
 		this.noMoreObjectActions = false;
 	}
 
-	public void ReduceAmmoPrices()
+	public void ReduceAmmoPrices(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
 		{
 			this.Networkhacked = 1;
-			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.Networkhackable = false;
 			}

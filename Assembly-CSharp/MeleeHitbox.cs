@@ -1294,13 +1294,15 @@ public class MeleeHitbox : MonoBehaviour
 					int num11 = 30;
 					int num12 = 50;
 					int num13 = 50;
-					int num14 = 200;
+					int num14 = 50;
+					int num15 = 200;
 					if (this.gc.challenges.Contains("WallsEasilySmashed"))
 					{
 						num11 = 5;
 						num12 = 10;
 						num13 = 50;
-						num14 = 200;
+						num14 = 50;
+						num15 = 200;
 					}
 					if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls2"))
 					{
@@ -1308,18 +1310,20 @@ public class MeleeHitbox : MonoBehaviour
 						num12 = 0;
 						num13 = 0;
 						num14 = 0;
+						num15 = 0;
 					}
 					else if (this.myMelee.agent.statusEffects.hasTrait("MeleeDestroysWalls"))
 					{
 						num11 = 0;
 						num12 = 0;
-						num13 = 50;
-						num14 = 200;
+						num13 = 0;
+						num14 = 50;
+						num15 = 200;
 					}
 					if (num10 >= num11)
 					{
 						TileData tileData2 = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if ((tileData2.wallMaterial == wallMaterialType.Wood && num10 >= num11) || (tileData2.wallMaterial == wallMaterialType.Normal && num10 >= num12) || (tileData2.wallMaterial == wallMaterialType.Steel && num10 >= num14) || (tileData2.wallMaterial == wallMaterialType.Border && num10 >= num13) || (num10 == num14 && tileData2.wallMaterial != wallMaterialType.Steel) || (num10 == num13 && tileData2.wallMaterial != wallMaterialType.Border))
+						if ((tileData2.wallMaterial == wallMaterialType.Wood && num10 >= num11) || (tileData2.wallMaterial == wallMaterialType.Normal && num10 >= num12) || (tileData2.wallMaterial == wallMaterialType.Steel && num10 >= num15) || (tileData2.wallMaterial == wallMaterialType.Border && num10 >= num14) || (tileData2.wallMaterial == wallMaterialType.Glass && num10 >= num13) || (num10 == num15 && tileData2.wallMaterial != wallMaterialType.Steel) || (num10 == num14 && tileData2.wallMaterial != wallMaterialType.Border))
 						{
 							Door.freerAgent = this.myMelee.agent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, true, this.myMelee.agent);

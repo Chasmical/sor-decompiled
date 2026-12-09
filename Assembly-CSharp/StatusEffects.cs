@@ -1925,7 +1925,6 @@ public class StatusEffects : MonoBehaviour
 						item4.SetCantPickUp(false);
 						item4.source = this.agent;
 						item4.canCleanUp = true;
-						this.agent.inventory.InvItemList[num] = new InvItem();
 						if (this.agent.justHitByAgent2.statusEffects.hasTrait("VendorsDropShopItem2"))
 						{
 							list = new List<InvItem>();
@@ -1944,7 +1943,6 @@ public class StatusEffects : MonoBehaviour
 								item4.SetCantPickUp(false);
 								item4.source = this.agent;
 								item4.canCleanUp = true;
-								this.agent.inventory.InvItemList[num] = new InvItem();
 							}
 						}
 					}
@@ -4686,7 +4684,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent7 = this.gc.agentList[num2];
 					if (agent7 != this.agent && agent7.relationships.GetRel(this.agent) == "Neutral" && !agent7.inhuman)
 					{
-						agent7.relationships.SetStrikes(this.agent, 1);
+						agent7.relationships.SetStrikes(this.agent, 2);
 					}
 				}
 				break;
@@ -4711,7 +4709,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent8 = this.gc.agentList[num3];
 					if ((agent8.agentName == "Shopkeeper" || agent8.agentName == "Bartender" || agent8.agentName == "OfficeDrone" || agent8.agentName == "Clerk") && agent8 != this.agent && agent8.relationships.GetRel(this.agent) == "Neutral" && agent8.ownerID > 0)
 					{
-						agent8.relationships.SetStrikes(this.agent, 1);
+						agent8.relationships.SetStrikes(this.agent, 2);
 					}
 					if (agent8.enforcer && agent8 != this.agent && agent8.relationships.GetRelCode(this.agent) != relStatus.Hostile)
 					{
@@ -4767,7 +4765,7 @@ public class StatusEffects : MonoBehaviour
 					Agent agent10 = this.gc.agentList[num5];
 					if ((agent10.agentName == "Shopkeeper" || agent10.agentName == "Bartender" || agent10.agentName == "OfficeDrone" || agent10.agentName == "Clerk") && agent10 != this.agent && agent10.relationships.GetRel(this.agent) == "Neutral" && agent10.ownerID > 0)
 					{
-						agent10.relationships.SetStrikes(this.agent, 1);
+						agent10.relationships.SetStrikes(this.agent, 2);
 					}
 				}
 				break;
@@ -5267,8 +5265,8 @@ public class StatusEffects : MonoBehaviour
 					Agent agent2 = this.gc.agentList[j];
 					if (agent2 != this.agent && agent2.relationships.GetRel(this.agent) == "Annoyed" && !agent2.inhuman)
 					{
-						agent2.relationships.SetStrikes(this.agent, 0);
 						agent2.relationships.SetRel(this.agent, "Neutral");
+						agent2.relationships.SetStrikes(this.agent, 0);
 					}
 				}
 				break;
@@ -5284,8 +5282,8 @@ public class StatusEffects : MonoBehaviour
 						Agent agent3 = this.gc.agentList[k];
 						if ((agent3.agentName == "Shopkeeper" || agent3.agentName == "Bartender" || agent3.agentName == "OfficeDrone" || agent3.agentName == "Clerk") && agent3 != this.agent && agent3.relationships.GetRel(this.agent) == "Annoyed" && agent3.ownerID > 0)
 						{
-							agent3.relationships.SetStrikes(this.agent, 0);
 							agent3.relationships.SetRel(this.agent, "Neutral");
+							agent3.relationships.SetStrikes(this.agent, 0);
 						}
 						if (agent3.enforcer && agent3 != this.agent && agent3.relationships.GetRelCode(this.agent) == relStatus.Hostile && agent3.relationships.GetRelationship(this.agent).relHate <= 5f)
 						{
@@ -5312,8 +5310,8 @@ public class StatusEffects : MonoBehaviour
 					Agent agent4 = this.gc.agentList[l];
 					if ((agent4.agentName == "Shopkeeper" || agent4.agentName == "Bartender" || agent4.agentName == "OfficeDrone" || agent4.agentName == "Clerk") && agent4 != this.agent && agent4.relationships.GetRel(this.agent) == "Annoyed" && agent4.ownerID > 0)
 					{
-						agent4.relationships.SetStrikes(this.agent, 0);
 						agent4.relationships.SetRel(this.agent, "Neutral");
+						agent4.relationships.SetStrikes(this.agent, 0);
 					}
 				}
 				break;
@@ -6324,7 +6322,10 @@ public class StatusEffects : MonoBehaviour
 				{
 					this.gc.spawnerMain.SpawnNoise(this.agent.tr.position, 1f, myBitingAgent, "Normal", myBitingAgent);
 				}
-				this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 7.4f);
+				if (!this.hasTrait("BiteNoAnnoy"))
+				{
+					this.gc.EnforcerAlertAttack(this.agent, myBitingAgent, 7.4f);
+				}
 				if (this.agent.objectMultExtraVars.superSpecialAbility || this.hasTrait("BiteFaster"))
 				{
 					myTime = 2;
@@ -6836,6 +6837,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.haters.Clear();
 		this.annoyeders.Clear();
+		this.tempTraitList.Clear();
 		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
 		{
 			if (!this.agent.statusEffects.hasStatusEffect(this.agent.statusEffects.TraitList[i].traitName))
@@ -6916,6 +6918,7 @@ public class StatusEffects : MonoBehaviour
 		Debug.Log("POSSESS");
 		if (!this.gc.serverPlayer && this.agent.localPlayer)
 		{
+			this.tempTraitList.Clear();
 			for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
 			{
 				if (!this.agent.statusEffects.hasStatusEffect(this.agent.statusEffects.TraitList[i].traitName))
@@ -7494,6 +7497,7 @@ public class StatusEffects : MonoBehaviour
 				this.AddTrait(this.tempTraitList[m].traitName, true);
 			}
 		}
+		this.tempTraitList.Clear();
 		if (agent != null)
 		{
 			for (int n = 0; n < this.gc.agentList.Count; n++)
@@ -7679,6 +7683,7 @@ public class StatusEffects : MonoBehaviour
 		}
 		this.agent.inventory.equippedSpecialAbility = null;
 		this.agent.specialAbility = string.Empty;
+		this.tempTraitList.Clear();
 		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
 		{
 			if (!this.agent.statusEffects.hasStatusEffect(this.agent.statusEffects.TraitList[i].traitName))
@@ -8025,6 +8030,7 @@ public class StatusEffects : MonoBehaviour
 				this.AddTrait(this.tempTraitList[k].traitName, true);
 			}
 		}
+		this.tempTraitList.Clear();
 		if (!isDead)
 		{
 			if (flag)
@@ -8299,6 +8305,7 @@ public class StatusEffects : MonoBehaviour
 	{
 		this.haters.Clear();
 		this.annoyeders.Clear();
+		this.tempTraitList.Clear();
 		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
 		{
 			if (!this.agent.statusEffects.hasStatusEffect(this.agent.statusEffects.TraitList[i].traitName))

@@ -333,7 +333,7 @@ public class Computer : ObjectReal
 			this.buttons.Add("InstallMalware");
 		}
 		this.buttons.Add("ReadEmail");
-		if (this.interactingAgent.interactionHelper.interactingFar && this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+		if (this.interactingAgent.interactionHelper.interactingFar && ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
 		{
 			this.buttons.Add("HackExplode");
 		}

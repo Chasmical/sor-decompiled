@@ -26,6 +26,8 @@ public class Consts
 
 	public const float interestDistance = 10.24f;
 
+	public const float partyBenefitDistance = 10.24f;
+
 	public const float wanderDistance = 5.4f;
 
 	public const float canTeleportDistance = 10.24f;

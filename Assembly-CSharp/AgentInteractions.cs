@@ -5197,7 +5197,7 @@ public class AgentInteractions
 		{
 			agent.gettingArrestedByAgent.skillPoints.AddPoints("Enslaved");
 		}
-		if (!agent.mutinous && agent.gc.percentChance(17) && !agent.zombified && !agent.gettingArrestedByAgent.objectMultExtraVars.superSpecialAbility && !agent.statusEffects.hasTrait("SlavesDontMutiny"))
+		if (!agent.mutinous && agent.gc.percentChance(17) && !agent.zombified && !agent.gettingArrestedByAgent.objectMultExtraVars.superSpecialAbility && !agent.gettingArrestedByAgent.statusEffects.hasTrait("SlavesDontMutiny"))
 		{
 			agent.mutinous = true;
 			this.MutinousTimer(agent);
@@ -5292,7 +5292,7 @@ public class AgentInteractions
 
 	public void Mutiny(Agent agent)
 	{
-		if (agent.employer != null)
+		if (agent.employer != null && !agent.employer.statusEffects.hasTrait("SlavesDontMutiny"))
 		{
 			Agent employer = agent.employer;
 			bool flag = false;

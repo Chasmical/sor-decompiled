@@ -59,7 +59,7 @@ public class ItemFunctions
 			{
 				int num2 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num2);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num2);
 				}
@@ -89,7 +89,7 @@ public class ItemFunctions
 			{
 				int num3 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num3);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num3);
 				}
@@ -116,7 +116,7 @@ public class ItemFunctions
 			{
 				int num4 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num4);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num4);
 				}
@@ -353,7 +353,7 @@ public class ItemFunctions
 			{
 				int num8 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num8);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num8);
 				}
@@ -399,7 +399,7 @@ public class ItemFunctions
 			{
 				int num9 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num9);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num9);
 				}
@@ -425,7 +425,7 @@ public class ItemFunctions
 			{
 				int num10 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num10);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num10);
 				}
@@ -507,7 +507,7 @@ public class ItemFunctions
 			{
 				int num11 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num11);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num11);
 				}
@@ -959,7 +959,7 @@ public class ItemFunctions
 			{
 				int num17 = this.DetermineHealthChange(item, agent);
 				agent.statusEffects.ChangeHealth((float)num17);
-				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+				if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth") || agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 				{
 					this.GiveFollowersHealth(agent, num17);
 				}
@@ -1028,9 +1028,9 @@ public class ItemFunctions
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent2 = this.gc.agentList[i];
-				if (agent2.employer == agent)
+				if (agent2.employer == agent && Vector2.Distance(agent2.employer.tr.position, agent2.tr.position) < 10.24f)
 				{
-					if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersHealth2"))
+					if (agent.statusEffects.hasTrait("HealthItemsGiveFollowersExtraHealth2"))
 					{
 						agent2.statusEffects.ChangeHealth((float)healthNum);
 					}
@@ -1127,11 +1127,13 @@ public class ItemFunctions
 					if (!agent.dead)
 					{
 						agent.statusEffects.ChangeHealth(-200f);
-						if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
+						bool flag = false;
+						if (agent2 != null && agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions"))
 						{
 							this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Big", true, -1, false, true);
+							flag = true;
 						}
-						else
+						if (!flag)
 						{
 							this.gc.spawnerMain.SpawnExplosion(agent2, agent.tr.position, "Normal", true, -1, false, true);
 						}
@@ -1157,16 +1159,16 @@ public class ItemFunctions
 		{
 			foreach (string text in item.contents)
 			{
-				bool flag = true;
+				bool flag2 = true;
 				if (item.isArmor && agent.inventory.equippedArmorHead != null && agent.inventory.equippedArmorHead.contents.Contains(text))
 				{
-					flag = false;
+					flag2 = false;
 				}
 				if (item.isArmorHead && agent.inventory.equippedArmor != null && agent.inventory.equippedArmor.contents.Contains(text))
 				{
-					flag = false;
+					flag2 = false;
 				}
-				if (flag)
+				if (flag2)
 				{
 					agent.statusEffects.RemoveStatusEffect(text, false);
 				}

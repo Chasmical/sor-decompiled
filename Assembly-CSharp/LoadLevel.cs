@@ -5811,7 +5811,7 @@ public class LoadLevel : MonoBehaviour
 				for (int num9 = 0; num9 < this.gc.agentList.Count; num9++)
 				{
 					Agent agent10 = this.gc.agentList[num9];
-					if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.usesNewHead && !agent10.zombified && !agent10.objectMultExtraVars.secretWerewolf && agent10.agentName != "Vampire" && !agent10.QuestInvolvementFull())
+					if (agent10.isPlayer == 0 && !agent10.dead && !agent10.objectAgent && !agent10.ghost && !agent10.inhuman && !agent10.usesNewHead && !agent10.zombified && !agent10.objectMultExtra.hidden && !agent10.objectMultExtraVars.secretWerewolf && agent10.agentName != "Vampire" && !agent10.QuestInvolvementFull())
 					{
 						list.Add(agent10);
 					}

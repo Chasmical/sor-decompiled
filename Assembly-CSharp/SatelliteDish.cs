@@ -96,7 +96,7 @@ public class SatelliteDish : ObjectReal
 			{
 				this.buttons.Add("AdjustSatellite");
 			}
-			if (this.interactingAgent.agentName == "Hacker" && (this.interactingAgent.objectMultExtraVars.superSpecialAbility || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((this.interactingAgent.objectMultExtraVars.superSpecialAbility && this.interactingAgent.agentName == "Hacker") || this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				this.buttons.Add("HackExplode");
 			}
@@ -122,7 +122,7 @@ public class SatelliteDish : ObjectReal
 		{
 			if (buttonText == "AdjustSatellite")
 			{
-				this.AdjustSatellite();
+				this.AdjustSatellite(this.interactingAgent);
 				base.StopInteraction();
 				return;
 			}
@@ -158,7 +158,7 @@ public class SatelliteDish : ObjectReal
 				}
 				else
 				{
-					this.AdjustSatellite();
+					this.AdjustSatellite(this.interactingAgent);
 				}
 			}
 			else
@@ -193,7 +193,7 @@ public class SatelliteDish : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.AdjustSatellite();
+			this.AdjustSatellite(this.interactingAgent);
 			this.interactingAgent.inventory.SubtractFromItemCount(this.interactingAgent.inventory.FindItem("Wrench"), 30);
 			this.interactingAgent.skillPoints.AddPoints("TamperSatelliteDishPoints");
 			this.gc.playerAgent.SetCheckUseWithItemsAgain(this);
@@ -205,13 +205,13 @@ public class SatelliteDish : ObjectReal
 		}
 	}
 
-	public void AdjustSatellite()
+	public void AdjustSatellite(Agent causerAgent)
 	{
 		if (this.gc.serverPlayer)
 		{
 			this.gc.audioHandler.Play(this, "SatelliteAdjust");
 			this.NetworkadjustedSatellite = true;
-			if (!(this.interactingAgent.agentName == "Hacker") || (!this.interactingAgent.objectMultExtraVars.superSpecialAbility && !this.interactingAgent.statusEffects.hasTrait("HacksBlowUpObjects")))
+			if ((!causerAgent.objectMultExtraVars.superSpecialAbility || !(causerAgent.agentName == "Hacker")) && !causerAgent.statusEffects.hasTrait("HacksBlowUpObjects"))
 			{
 				base.Networkhackable = false;
 			}

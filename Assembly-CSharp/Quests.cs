@@ -5011,7 +5011,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "GangbangerB":
 					if (myObject.objectName == "Gangbanger")
 					{
@@ -5039,7 +5039,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "Gorilla":
 					if (myObject.objectName == "Gorilla")
 					{
@@ -5070,7 +5070,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "Thief":
 					if (myObject.objectName == "ChestBasic" || myObject.objectName == "Safe")
 					{
@@ -5097,7 +5097,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "Athlete":
 					if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty && this.gc.serverPlayer)
 					{
@@ -5189,7 +5189,7 @@ public class Quests : MonoBehaviour
 						myObject.bigQuestType = agent.bigQuest;
 						return true;
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "Soldier":
 					if ((myObject.objectName == "Generator" || myObject.objectName == "Generator2") && myObject.startingChunkRealDescription != "MilitaryOutpost" && !myObject.hasOptionalQuest)
 					{
@@ -5217,7 +5217,7 @@ public class Quests : MonoBehaviour
 						}
 						return true;
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "Vampire":
 				{
 					List<Agent> list4 = new List<Agent>();
@@ -5229,7 +5229,7 @@ public class Quests : MonoBehaviour
 							for (int num8 = 0; num8 < this.gc.agentList.Count; num8++)
 							{
 								Agent agent5 = this.gc.agentList[num8];
-								if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.objectMult.rioter && !agent5.ghost && !agent5.inhuman && !agent5.usesNewHead && !agent5.zombified && !agent5.objectMultExtraVars.secretWerewolf && agent5.agentName != "Vampire")
+								if (agent5.isPlayer == 0 && !agent5.dead && !agent5.objectAgent && !agent5.objectMult.rioter && !agent5.ghost && !agent5.inhuman && !agent5.usesNewHead && !agent5.zombified && !agent5.objectMultExtra.hidden && !agent5.objectMultExtraVars.secretWerewolf && agent5.agentName != "Vampire")
 								{
 									if (!agent5.QuestInvolvementFull())
 									{
@@ -5281,7 +5281,7 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				}
 				case "Assassin":
 					if (myObject.isAgent)
@@ -5343,7 +5343,7 @@ public class Quests : MonoBehaviour
 							}
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 				case "Scientist":
 					if (myObject.objectName == "Crate")
 					{
@@ -5363,9 +5363,9 @@ public class Quests : MonoBehaviour
 							return true;
 						}
 					}
-					goto IL_0E7B;
+					goto IL_0E8C;
 
-					goto IL_0E7B;
+					goto IL_0E8C;
 				}
 				if (agent.objectMultExtraVars.bigQuestTarget1 == string.Empty)
 				{
@@ -5373,7 +5373,7 @@ public class Quests : MonoBehaviour
 					return false;
 				}
 			}
-			IL_0E7B:;
+			IL_0E8C:;
 		}
 		return false;
 	}

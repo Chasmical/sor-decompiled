@@ -3561,7 +3561,10 @@ public class Agent : PlayfieldObject
 				this.AddJob("Recruit", 5);
 				this.AddDesire("Money");
 				this.inventory.AddItemPlayerStart("Banana", 2);
-				base.SetupSpecialInvDatabase();
+				if (this.startingChunkRealDescription == "Mall")
+				{
+					base.SetupSpecialInvDatabase();
+				}
 				this.cantChallengeToFight = true;
 				this.agentHitboxScript.legsColor = new Color32(56, 56, 56, byte.MaxValue);
 				this.usesNewHead = true;
@@ -3994,7 +3997,7 @@ public class Agent : PlayfieldObject
 				this.SetAccuracy(0);
 				this.SetSpeed(3);
 				this.statusEffects.GiveSpecialAbility("Possess");
-				if (!this.wasPossessing)
+				if (!this.wasPossessing && !this.possessing)
 				{
 					this.statusEffects.AddTrait("Naked", true);
 					this.statusEffects.AddTrait("Diminutive", true);
@@ -4155,7 +4158,10 @@ public class Agent : PlayfieldObject
 				this.inventory.AddItemPlayerStart("DoorDetonator", 3);
 				this.inventory.AddItemPlayerStart("LandMine", 3);
 				this.inventory.AddItemPlayerStart("KillProfiterAmmo", 1);
-				base.SetupSpecialInvDatabase();
+				if (this.startingChunkRealDescription == "Mall")
+				{
+					base.SetupSpecialInvDatabase();
+				}
 				this.agentHitboxScript.legsColor = new Color32(42, 66, 38, byte.MaxValue);
 				this.agentCategories.Clear();
 				this.agentCategories.Add("Guns");
@@ -4223,7 +4229,6 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Whiskey", 0);
-				base.SetupSpecialInvDatabase();
 				this.agentHitboxScript.legsColor = new Color32(74, 74, 74, byte.MaxValue);
 			}
 			else if (this.agentName == "Vampire")
@@ -6440,11 +6445,11 @@ public class Agent : PlayfieldObject
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
-		if (this.statusEffects.hasTrait("CantSpeakEnglish") || this.agentName == "Gorilla" || this.agentName == "WerewolfB" || this.agentName == "Zombie")
+		if (this.statusEffects.hasTrait("CantSpeakEnglish"))
 		{
 			flag2 = true;
 		}
-		else if (otherAgent.statusEffects.hasTrait("CantSpeakEnglish") || otherAgent.agentName == "Gorilla" || otherAgent.agentName == "WerewolfB" || otherAgent.agentName == "Zombie")
+		else if (otherAgent.statusEffects.hasTrait("CantSpeakEnglish"))
 		{
 			flag3 = true;
 		}

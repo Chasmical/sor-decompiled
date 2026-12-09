@@ -1264,7 +1264,7 @@ public class SessionData : MonoBehaviour
 			{
 				foreach (InvItem invItem15 in myAgent.inventory.InvItemList)
 				{
-					if (invItem15.itemType == "WeaponProjectile" && !invItem15.noRefills)
+					if (invItem15.itemType == "WeaponProjectile" && !invItem15.noRefills && !invItem15.Categories.Contains("NotRealWeapons"))
 					{
 						invItem15.invItemCount = invItem15.maxAmmo;
 					}
