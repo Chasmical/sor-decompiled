@@ -1029,7 +1029,6 @@ public class QuestMarker : NetworkBehaviour
 					global::UnityEngine.Object.Destroy(base.gameObject);
 				}
 			}
-			Debug.Log(string.Concat(new object[] { this, " - ", flag, " - ", this.controlledByServer }));
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer && flag && !this.controlledByServer)
 			{
 				if (this.myObject.playfieldObjectType == "Agent")
