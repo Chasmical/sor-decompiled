@@ -1344,12 +1344,9 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.usedChunks = saveGameData.usedChunks;
 				this.gc.sessionDataBig.challenges = saveGameData.challenges;
 				this.gc.sessionDataBig.originalChallenges = saveGameData.originalChallenges;
-				if (isMultiplayer)
-				{
-					this.gc.challenges = this.gc.sessionDataBig.challenges;
-					this.gc.originalChallenges = this.gc.sessionDataBig.originalChallenges;
-					this.gc.SetDailyRunText();
-				}
+				this.gc.challenges = this.gc.sessionDataBig.challenges;
+				this.gc.originalChallenges = this.gc.sessionDataBig.originalChallenges;
+				this.gc.SetDailyRunText();
 				this.gc.sessionDataBig.coopMode = saveGameData.coopMode;
 				this.gc.sessionDataBig.fourPlayerMode = saveGameData.fourPlayerMode;
 				this.gc.sessionDataBig.threePlayer = saveGameData.threePlayer;

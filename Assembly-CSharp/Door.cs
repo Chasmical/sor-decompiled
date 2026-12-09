@@ -107,6 +107,7 @@ public class Door : ObjectReal
 		this.needsObjectCollideStay = true;
 		this.hasUpdate = true;
 		this.hasLateUpdate = true;
+		base.NetworkdamageAccumulates = true;
 	}
 
 	public override void RevertAllVars()
@@ -346,12 +347,13 @@ public class Door : ObjectReal
 		this.distributedKey = null;
 		this.doorDetonatorAgent = null;
 		this.graphUpdateScene.modifyTag = true;
-		if (this.doorType == string.Empty)
+		if (this.doorType == string.Empty || this.doorType == null)
 		{
 			this.NetworkdoorType = "Normal";
 		}
 		if (this.doorType == "Normal" || this.doorType == "DoorNoEntry")
 		{
+			base.NetworkdamageAccumulates = true;
 			base.NetworkdamageThreshold = 30;
 		}
 		else

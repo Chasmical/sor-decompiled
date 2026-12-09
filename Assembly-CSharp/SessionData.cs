@@ -153,6 +153,8 @@ public class SessionData : MonoBehaviour
 
 	public List<string> bigQuestsCompleted;
 
+	public List<int> agentsCompletedBigQuest;
+
 	public int gangbangersKilled;
 
 	public int gravestonesDestroyed;
@@ -1679,6 +1681,7 @@ public class SessionData : MonoBehaviour
 		this.levelTheme = -1;
 		this.stockPrice = 1f;
 		this.currentStockPrice = 1f;
+		this.agentsCompletedBigQuest.Clear();
 		if (gameController.debugMode)
 		{
 			gameController.levelTheme = gameController.originalLevelTheme;

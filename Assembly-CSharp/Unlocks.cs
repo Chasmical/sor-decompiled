@@ -153,11 +153,11 @@ public class Unlocks : MonoBehaviour
 				if (unlock.unlockName == unlockName && unlock.unlockType == unlockType && !unlock.unlocked)
 				{
 					unlock.unlocked = true;
-					if ((unlock.unlockType == "Agent" || unlock.unlockType == "Challenge" || unlock.unlockType == "Floor" || unlock.unlockType == "BigQuest") && this.gc.loadComplete)
+					if ((unlock.unlockType == "Agent" || unlock.unlockType == "Challenge" || unlock.unlockType == "Floor") && this.gc.loadComplete)
 					{
 						this.gc.mainGUI.questNotification.addTimeForNotifications++;
 						Debug.Log("QUEST NOTIFICATION UNLOCK " + unlockName + " - " + unlockType);
-						base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock(unlock.unlockType, unlock.unlockName));
+						base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock(unlock.unlockType, unlock.unlockName, null));
 					}
 					if (unlock.unlockType == "Agent")
 					{
@@ -868,6 +868,11 @@ public class Unlocks : MonoBehaviour
 		unlock2 = this.AddUnlock(unlock);
 		unlock = new Unlock("NoD_Bounty", "Challenge", true);
 		unlock2 = this.AddUnlock(unlock);
+		if (this.gc.level6Ready)
+		{
+			unlock = new Unlock("SuperSpecialCharacters", "Challenge", true);
+			unlock2 = this.AddUnlock(unlock);
+		}
 		this.AddUnlock("Assassin", "Agent", false);
 		this.AddUnlock("Athlete", "Agent", false);
 		this.AddUnlock("Bartender", "Agent", false);
@@ -1077,7 +1082,15 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("MoreFollowers", "Trait", false, num, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("NoFollowers");
+		unlock6.cancellations.Add("ZombieArmy");
 		unlock6.cancellations.Add("Unlikeable");
+		unlock5 = new Unlock("ZombieArmy", "Trait", false, 0, 0, num13);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Zombie");
+		unlock6.cancellations.Add("NoFollowers");
+		unlock6.cancellations.Add("MoreFollowers");
+		unlock6.cancellations.Add("Unlikeable");
+		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("StartWithFollowers", "Trait", false, num3, 0, num13);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("MoreFollowers");
@@ -1184,6 +1197,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("Cannibal");
 		unlock6.cancellations.Add("MoreFollowers");
+		unlock6.cancellations.Add("ZombieArmy");
 		unlock6.cancellations.Add("Unlikeable");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("TheLaw", "Trait", false, 0, 0, num15);
@@ -1311,6 +1325,7 @@ public class Unlocks : MonoBehaviour
 		unlock6.cancellations.Add("Suspicious");
 		unlock6.cancellations.Add("NoFollowers");
 		unlock6.cancellations.Add("MoreFollowers");
+		unlock6.cancellations.Add("ZombieArmy");
 		unlock6.cancellations.Add("EveryoneHatesZombie");
 		unlock6.cancellations.Add("Naked");
 		unlock6.onlyInCharacterCreation = true;

@@ -2782,7 +2782,10 @@ public class StatusEffects : MonoBehaviour
 		this.agent.agentSprite.gameObject.SetActive(true);
 		if (this.agent.RogueVisionCheck())
 		{
-			this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			if (!this.agent.underWater)
+			{
+				this.agent.agentHitboxScript.shadowGO.SetActive(true);
+			}
 			if (this.agent.lightReal != null)
 			{
 				this.agent.lightReal.gameObject.SetActive(true);

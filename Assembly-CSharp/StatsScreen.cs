@@ -204,6 +204,7 @@ public class StatsScreen : MonoBehaviour
 	{
 		bool flag = this.gc.challenges.Contains("QuickGame");
 		bool flag2 = false;
+		bool flag3 = false;
 		if (this.gc.quests.CanHaveBigQuest(this.agent.agentName))
 		{
 			if (this.gc.quests.BigQuestBasedOnTotal(this.agent))
@@ -216,6 +217,10 @@ public class StatsScreen : MonoBehaviour
 				{
 					flag2 = true;
 				}
+				if (((!flag && this.gc.sessionDataBig.curLevel == 15) || (flag && this.gc.sessionDataBig.curLevel == 10)) && this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
+				{
+					flag3 = true;
+				}
 			}
 			else if (this.agent.objectMultExtraVars.bigQuestObjectCountTotal != 0)
 			{
@@ -226,25 +231,9 @@ public class StatsScreen : MonoBehaviour
 					{
 						flag2 = true;
 					}
-					bool flag3 = false;
-					if (flag3 && this.agent.agentName != "Custom")
+					if (this.gc.level6Ready && this.agent.agentName != "Custom" && this.gc.quests.CheckIfBigQuestCompleteRun(this.agent, false) && !this.gc.challenges.Contains("Endless") && !this.gc.challenges.Contains("Sandbox"))
 					{
-						this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
-						this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
-						this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
-						if (!this.gc.serverPlayer)
-						{
-							this.agent.objectMult.CallCmdBecomeSuperSpecial();
-						}
-						if (this.agent.agentName == "Cop")
-						{
-							this.agent.NetworkagentName = "Cop2";
-							this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
-						}
-						else if (this.agent.agentName == "Hobo")
-						{
-							this.agent.NetworkagentName = "UpperCruster";
-						}
+						flag3 = true;
 					}
 				}
 				else
@@ -288,6 +277,27 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.gc.sessionData.bigQuestCountGame[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
 				this.gc.sessionData.bigQuestCountTheme[this.agent.isPlayer - 1] += this.agent.objectMultExtraVars.bigQuestObjectCount;
+			}
+			if (flag3)
+			{
+				this.gc.sessionData.bigQuestStatusGame[this.agent.isPlayer - 1] = "QuestCompleted";
+				this.gc.unlocks.DoUnlock(this.agent.agentName + "_BQ", "BigQuest");
+				base.StartCoroutine(this.gc.mainGUI.questNotification.Unlock("BigQuest", this.agent.agentName + "_BQ", this.agent));
+				this.agent.objectMultExtraVars.NetworksuperSpecialAbility = true;
+				if (!this.gc.serverPlayer)
+				{
+					this.agent.objectMult.CallCmdBecomeSuperSpecial();
+				}
+				if (this.agent.agentName == "Cop")
+				{
+					this.agent.NetworkagentName = "Cop2";
+					this.agent.inventory.defaultArmorHead.invItemName = "Cop2Hat";
+				}
+				else if (this.agent.agentName == "Hobo")
+				{
+					this.agent.NetworkagentName = "UpperCruster";
+				}
+				this.gc.sessionData.agentsCompletedBigQuest.Add(this.agent.isPlayer);
 			}
 		}
 		bool flag4 = false;

@@ -1168,7 +1168,13 @@ public class PoolsScene : MonoBehaviour
 				break;
 			}
 		}
-		ObjectPool.RecycleLate(obj);
+		try
+		{
+			ObjectPool.RecycleLate(obj);
+		}
+		catch
+		{
+		}
 		yield break;
 	}
 

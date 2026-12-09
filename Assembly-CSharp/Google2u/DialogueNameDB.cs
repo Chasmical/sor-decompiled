@@ -79,7 +79,7 @@ namespace Google2u
 			"NA_CantRevivePossessing", "NA_PawnShopMachineOut", "CopBot_MayorTrigger", "Clerk_MayorComputerBroken", "Clerk_MayorDeadNoElection", "Clerk_MayorLostHat", "Clerk_MayorHatesPlayer", "Clerk_ElectionResultsIn", "Clerk_MayorNotReadyForResults", "Clerk_GetResultsAtPark",
 			"Clerk_ReadyToGiveResults", "Clerk_ReadyForElectionWinner", "Clerk_ElectionWinnerIs", "Clerk_MayorWonElection", "Mayor_WonElection", "Mayor_LostElection", "Mayor_GaveHat", "Mayor_NeedBadge", "Mayor_AskMayorHatFailed", "Sign_MayorOffice1",
 			"Sign_MayorOffice2", "Sign_MayorOffice3", "Sign_MayorOffice4", "NA_CantBorrowHighFloor", "MayorEvidence1", "MayorEvidence2", "MayorEvidence3", "NA_AngerAtMayor1", "NA_AngerAtMayor2", "NA_AngerAtMayor3",
-			"CopBotsReleased", "hfghgfh", "hjytut"
+			"CopBotsReleased", "CompletedBigQuest", "CompletedBigQuest2", "CompletedBigQuest3", "hfghgfh", "hjytut"
 		};
 
 		public List<DialogueNameDBRow> Rows = new List<DialogueNameDBRow>();
@@ -863,6 +863,9 @@ namespace Google2u
 			NA_AngerAtMayor2,
 			NA_AngerAtMayor3,
 			CopBotsReleased,
+			CompletedBigQuest,
+			CompletedBigQuest2,
+			CompletedBigQuest3,
 			hfghgfh,
 			hjytut
 		}

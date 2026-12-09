@@ -1741,11 +1741,11 @@ public class CharacterSelect : MonoBehaviour
 			gameObject2.transform.Find("Legs").transform.Find("Leg1").gameObject.SetActive(true);
 			gameObject2.transform.Find("Legs").transform.Find("Leg2").gameObject.SetActive(true);
 			this.curSelected[curPlayer.isPlayer - 1] = mySlotAgentType;
-			if (mySlotAgentType == "Cop2" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			if (mySlotAgentType == "Cop2" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted("Cop") && !this.slotAgentTypes.Contains("Cop2"))
 			{
 				mySlotAgentType = "Cop";
 			}
-			if (mySlotAgentType == "UpperCruster" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted(mySlotAgentType))
+			if (mySlotAgentType == "UpperCruster" && this.gc.challenges.Contains("SuperSpecialCharacters") && this.gc.unlocks.isBigQuestCompleted("Hobo") && !this.slotAgentTypes.Contains("UpperCruster"))
 			{
 				mySlotAgentType = "Hobo";
 			}

@@ -552,7 +552,7 @@ public class AgentHitbox : MonoBehaviour
 
 	public IEnumerator StartSetup()
 	{
-		while (!this.gc.rnd.loadedRandomness || !this.agent.setupStats)
+		while (!this.gc.rnd.loadedRandomness || (!this.agent.setupStats && !this.gc.loadComplete))
 		{
 			yield return null;
 		}

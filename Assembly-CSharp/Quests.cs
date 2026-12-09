@@ -1354,6 +1354,7 @@ public class Quests : MonoBehaviour
 			this.GetQuestStartingItems(quest);
 			invItem.invItemName = "MayorHat";
 			invItem.SetupDetails(false);
+			invItem.invItemCount = 1;
 			quest.targetItem = invItem;
 			quest.discovered = true;
 			quest.ownerID = 9999;
@@ -5407,14 +5408,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Cop":
-			if ((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9))
-			{
-				if (myPlayer.agentName == "Cop2")
-				{
-					return true;
-				}
-			}
-			else if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= 10)
+			if (myPlayer.objectMultExtraVars.bigQuestObjectCount >= 10)
 			{
 				return true;
 			}
@@ -5568,14 +5562,7 @@ public class Quests : MonoBehaviour
 			}
 			break;
 		case "Cop":
-			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
-			{
-				if (myPlayer.agentName == "Cop2")
-				{
-					return true;
-				}
-			}
-			else if (flag)
+			if (flag)
 			{
 				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountTheme[myPlayer.isPlayer - 1] >= 20)
 				{
@@ -5754,14 +5741,7 @@ public class Quests : MonoBehaviour
 		case "Zombie":
 			return this.StandardRunCheck(myPlayer);
 		case "Cop":
-			if (((!flag && this.gc.sessionDataBig.curLevel >= 13) || (flag && this.gc.sessionDataBig.curLevel >= 9)) && !ignoreFloor)
-			{
-				if (myPlayer.agentName == "Cop2")
-				{
-					return true;
-				}
-			}
-			else if (flag)
+			if (flag)
 			{
 				if (myPlayer.objectMultExtraVars.bigQuestObjectCount + this.gc.sessionData.bigQuestCountGame[myPlayer.isPlayer - 1] >= 100)
 				{

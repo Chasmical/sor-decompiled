@@ -67,6 +67,10 @@ public class QuestNotification : MonoBehaviour
 
 	public bool showingWinMessage;
 
+	public bool showingBigQuestCompleteMessage;
+
+	public bool showedBigQuestCompleteMessage;
+
 	public bool showingSoon;
 
 	public GameObject blocker;
@@ -633,7 +637,7 @@ public class QuestNotification : MonoBehaviour
 		yield break;
 	}
 
-	public IEnumerator Unlock(string unlockType, string unlockName)
+	public IEnumerator Unlock(string unlockType, string unlockName, Agent myAgent)
 	{
 		this.showingSoon = true;
 		if (this.gc.multiplayerMode)
@@ -694,6 +698,21 @@ public class QuestNotification : MonoBehaviour
 			}
 			this.gc.playerAgent.objectMult.ShowChatMessagePersonal(unlockMessage);
 			this.gc.audioHandler.Play(this.gc.playerAgent, "BigUnlock");
+			if (unlockType == "BigQuest" && this.gc.level6Ready && !this.showedBigQuestCompleteMessage)
+			{
+				this.showingBigQuestCompleteMessage = true;
+				this.showingWinMessage = true;
+				string text2 = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
+				});
+				this.gc.mainGUI.ShowBigMessage(text2, string.Empty, string.Empty, null);
+				this.showedBigQuestCompleteMessage = true;
+			}
 		}
 		else
 		{
@@ -740,28 +759,10 @@ public class QuestNotification : MonoBehaviour
 					yield return new WaitForSeconds(0.2f);
 				}
 			}
-			if (unlockType == "BigQuest" && this.gc.level6Ready)
+			if (unlockType == "BigQuest" && this.gc.level6Ready && !this.showedBigQuestCompleteMessage)
 			{
+				this.showingBigQuestCompleteMessage = true;
 				this.showingWinMessage = true;
-				this.myText.text = string.Empty;
-				this.extraText.text = string.Empty;
-				this.extraTextGamepad1.text = string.Empty;
-				this.extraTextGamepad2.text = string.Empty;
-				this.animator.Play("QuestNotificationNoAnim", 0, 0f);
-				string myBigMessage = string.Concat(new string[]
-				{
-					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
-					"\n\n",
-					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
-				});
-				this.gc.mainGUI.ShowBigMessage(myBigMessage, string.Empty, string.Empty, null);
-				do
-				{
-					yield return null;
-				}
-				while (this.showingWinMessage);
 			}
 			Debug.Log("QUEST NOTIFICATION UNLOCK 4");
 			this.gc.mainGUI.HideExtraInfoAndMinimap();
@@ -790,7 +791,33 @@ public class QuestNotification : MonoBehaviour
 			}
 			else if (unlockType == "BigQuest")
 			{
-				this.myText.text = this.gc.nameDB.GetName("BigQuestCompleted", "Interface") + "...";
+				if (this.gc.coopMode || this.gc.fourPlayerMode)
+				{
+					if (myAgent.isPlayer == 1)
+					{
+						this.myText.text = "<color=cyan>";
+					}
+					else if (myAgent.isPlayer == 2)
+					{
+						this.myText.text = "<color=lime>";
+					}
+					else if (myAgent.isPlayer == 3)
+					{
+						this.myText.text = "<color=magenta>";
+					}
+					else if (myAgent.isPlayer == 4)
+					{
+						this.myText.text = "<color=orange>";
+					}
+					Text text3 = this.myText;
+					text3.text = text3.text + " (" + this.gc.nameDB.GetName("Player" + myAgent.isPlayer, "Interface") + ") </color>";
+				}
+				else
+				{
+					this.myText.text = string.Empty;
+				}
+				Text text4 = this.myText;
+				text4.text = text4.text + this.gc.nameDB.GetName("BigQuestCompleted", "Interface") + "...";
 				this.myText2.text = this.gc.nameDB.GetName(unlockName, "Unlock") + "!";
 			}
 			this.rewardText.gameObject.SetActive(false);
@@ -1227,6 +1254,19 @@ public class QuestNotification : MonoBehaviour
 			{
 				Time.timeScale = this.gc.selectedTimeScale;
 				this.gc.freezeFrame = -1f;
+			}
+			if (this.showingBigQuestCompleteMessage && !this.showedBigQuestCompleteMessage)
+			{
+				string text = string.Concat(new string[]
+				{
+					this.gc.nameDB.GetName("CompletedBigQuest", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("CompletedBigQuest2", "Dialogue"),
+					"\n\n",
+					this.gc.nameDB.GetName("CompletedBigQuest3", "Dialogue")
+				});
+				this.gc.mainGUI.ShowBigMessage(text, string.Empty, string.Empty, null);
+				this.showedBigQuestCompleteMessage = true;
 			}
 		}
 	}

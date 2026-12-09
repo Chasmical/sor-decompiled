@@ -4282,6 +4282,14 @@ public class Agent : PlayfieldObject
 		if (this.agentName != "Custom" && !this.agentName.Contains("Playerr") && this.isPlayer != 0 && !this.possessing && !this.transforming)
 		{
 			this.bigQuest = this.agentName;
+			if (this.agentName == "Cop2")
+			{
+				this.bigQuest = "Cop";
+			}
+			else if (this.agentName == "UpperCruster")
+			{
+				this.bigQuest = "Hobo";
+			}
 		}
 		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.isPlayer == 0 && !this.isDummy && !this.inhuman))
 		{

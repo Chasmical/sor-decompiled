@@ -1700,6 +1700,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.ShowToolbarAndOtherInfo();
 		}
 		this.openedBigMessage = false;
+		this.gc.mainGUI.questNotification.showingBigQuestCompleteMessage = false;
 		if (!this.justClosedBigMessage)
 		{
 			this.justClosedBigMessage = true;

@@ -975,7 +975,6 @@ public class LoadLevel : MonoBehaviour
 				string text5 = this.gc.sessionData.bigQuestsCompleted[num11];
 				if (text5 == "Gangbanger")
 				{
-					this.replaceCopWithGangbanger = true;
 				}
 			}
 		}
