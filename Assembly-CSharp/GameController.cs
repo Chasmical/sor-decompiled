@@ -118,6 +118,8 @@ public class GameController : MonoBehaviour
 
 	public int __________________;
 
+	public List<Agent> playerAgentList = new List<Agent>();
+
 	public string levelType;
 
 	public int staticChunkDifficulty;
@@ -521,8 +523,6 @@ public class GameController : MonoBehaviour
 	public List<LightReal> lightRealsList = new List<LightReal>();
 
 	public List<LightReal> lightRealsAmbientList = new List<LightReal>();
-
-	public List<Agent> playerAgentList = new List<Agent>();
 
 	public List<PlayfieldObject> importantObjectList = new List<PlayfieldObject>();
 

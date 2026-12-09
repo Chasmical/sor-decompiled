@@ -1737,7 +1737,7 @@ public class Agent : PlayfieldObject
 		}
 	}
 
-	public new void RevertAllVars()
+	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
 		if (this.playerUniqueID != "")
@@ -3011,6 +3011,11 @@ public class Agent : PlayfieldObject
 			this.gc.StartCoroutine(this.StartReal2());
 			return;
 		}
+		if (!this.gc.serverPlayer && this.playerColor == 0 && !this.localPlayer && (base.name.Contains("AgentPlayer") || (this.playerUniqueID != "" && this.playerUniqueID != null && this.playerUniqueID.Contains("Playerr"))))
+		{
+			this.gc.StartCoroutine(this.StartReal2());
+			return;
+		}
 		this.StartReal3();
 	}
 
@@ -3021,6 +3026,21 @@ public class Agent : PlayfieldObject
 		{
 			yield return null;
 		}
+		if (!this.gc.serverPlayer && this.playerColor == 0 && !this.localPlayer)
+		{
+			if (!base.name.Contains("AgentPlayer"))
+			{
+				if (!(this.playerUniqueID != "") || this.playerUniqueID == null || !this.playerUniqueID.Contains("Playerr"))
+				{
+					goto IL_00F1;
+				}
+			}
+			while (this.playerColor == 0)
+			{
+				yield return null;
+			}
+		}
+		IL_00F1:
 		if (!this.didStartReal)
 		{
 			this.StartReal3();
@@ -3066,7 +3086,7 @@ public class Agent : PlayfieldObject
 				{
 					this.gc.playerAgentList.Add(this);
 				}
-				if (this.playerUniqueID.Contains("Playerr") && this.isPlayer == 0)
+				if (base.name.Contains("AgentPlayer") || (this.playerUniqueID.Contains("Playerr") && this.isPlayer == 0))
 				{
 					this.isPlayer = this.playerColor + 2;
 					base.name = this.playerUniqueID;

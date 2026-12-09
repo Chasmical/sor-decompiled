@@ -3982,6 +3982,22 @@ public class CharacterSelect : MonoBehaviour
 						i++;
 					}
 				}
+				if (!serverAgentChoseCharacter)
+				{
+					for (int j = 0; j < this.gc.agentList.Count; j++)
+					{
+						Agent agent2 = this.gc.agentList[j];
+						if (agent2.playerColor == 1 && agent2.agentName != "" && agent2.agentName != null)
+						{
+							serverAgentChoseCharacter = true;
+							if (!this.gc.playerAgentList.Contains(agent2))
+							{
+								this.gc.playerAgentList.Add(agent2);
+							}
+							break;
+						}
+					}
+				}
 				if (!didFirstTime && !serverAgentChoseCharacter && this.gc.levelType != "HomeBase")
 				{
 					didFirstTime = true;
@@ -4089,11 +4105,11 @@ public class CharacterSelect : MonoBehaviour
 				this.agent.agentHitboxScript.prevDir = "";
 				if (!this.gc.serverPlayer && (this.gc.levelFeeling == "Ooze" || this.gc.levelFeeling == "HarmAtIntervals"))
 				{
-					for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+					for (int k = 0; k < this.gc.playerAgentList.Count; k++)
 					{
-						if (this.gc.playerAgentList[j].playerColor == 1)
+						if (this.gc.playerAgentList[k].playerColor == 1)
 						{
-							this.agent.tr.position = this.agent.FindTeleportLocation(this.gc.playerAgentList[j].tr.position, "");
+							this.agent.tr.position = this.agent.FindTeleportLocation(this.gc.playerAgentList[k].tr.position, "");
 						}
 					}
 				}
