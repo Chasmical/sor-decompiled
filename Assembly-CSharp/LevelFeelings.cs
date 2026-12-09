@@ -105,11 +105,19 @@ public class LevelFeelings : MonoBehaviour
 			{
 				flag = false;
 			}
+			if (this.gc.loadLevel.hasLockdownWalls && text == "FindBombs")
+			{
+				flag = false;
+			}
 			if ((this.gc.challenges.Contains("TimeLimit") || this.gc.challenges.Contains("TimeLimit2") || this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime")) && (text == "FindBombs" || text == "HarmAtIntervals"))
 			{
 				flag = false;
 			}
-			if (this.gc.challenges.Contains("ZombieMutator") && text == "Zombies")
+			if ((this.gc.challenges.Contains("ZombieMutator") || this.gc.challenges.Contains("ZombiesWelcome")) && text == "Zombies")
+			{
+				flag = false;
+			}
+			if (this.gc.challenges.Contains("CannibalsDontAttack") && text == "WarZone")
 			{
 				flag = false;
 			}
@@ -143,6 +151,21 @@ public class LevelFeelings : MonoBehaviour
 					}
 				}
 				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Cop"))
+				{
+					flag = false;
+				}
+			}
+			if (text == "Zombies")
+			{
+				for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+				{
+					Agent agent3 = this.gc.playerAgentList[k];
+					if (agent3.agentName == "Zombie")
+					{
+						flag = false;
+					}
+				}
+				if (this.gc.multiplayerMode && this.gc.serverPlayer && this.gc.networkManagerExtra.nextCharacter.Contains("Zombie"))
 				{
 					flag = false;
 				}
@@ -824,6 +847,7 @@ public class LevelFeelings : MonoBehaviour
 						}
 						Agent agent2 = this.gc.spawnerMain.SpawnAgent(vector, null, agentType, "WarZoneHero", null);
 						agent2.warZoneAgent = true;
+						agent2.warZoneHero = true;
 						agent2.losCheckAtIntervals = false;
 						agent2.SetDefaultGoal("WanderFar");
 						agent2.gang = Agent.gangCount;
@@ -857,6 +881,7 @@ public class LevelFeelings : MonoBehaviour
 					Vector3 vector2 = manhole.curPosition;
 					Agent agent3 = this.gc.spawnerMain.SpawnAgent(vector2, null, agentType, "WarZoneOpponent", null);
 					agent3.warZoneAgent = true;
+					agent3.warZoneOpponent = true;
 					agent3.losCheckAtIntervals = false;
 					agent3.objectMult.Networkrioter = true;
 					agent3.noEnforcerAlert = true;

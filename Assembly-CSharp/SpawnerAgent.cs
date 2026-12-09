@@ -74,13 +74,28 @@ public class SpawnerAgent : Spawner
 		{
 			agentName = "Cop2";
 		}
-		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && agentName == "Cop")
+		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || this.gc.challenges.Contains("SupercopsReplaceCops")) && agentName == "Cop")
 		{
 			agentName = "Cop2";
 		}
 		if (agentName == "Cop2" && this.gc.loadLevel.replaceCopWithGangbanger)
 		{
 			agentName = "Gangbanger";
+		}
+		if (agentName == "Gangbanger" || agentName == "GangbangerB")
+		{
+			if (this.gc.challenges.Contains("NoGangbangers") && !this.gc.challenges.Contains("NoGangbangersB"))
+			{
+				agentName = "GangbangerB";
+			}
+			else if (this.gc.challenges.Contains("NoGangbangersB") && !this.gc.challenges.Contains("NoGangbangers"))
+			{
+				agentName = "Gangbanger";
+			}
+			else if (this.gc.challenges.Contains("NoGangbangers") && this.gc.challenges.Contains("NoGangbangersB"))
+			{
+				agentName = this.gc.Choose<string>("Hobo", "DrugDealer", new string[] { "Thief" });
+			}
 		}
 		Vector3 vector = new Vector3(base.transform.position.x, base.transform.position.y, 0f);
 		GameObject gameObject;
@@ -186,16 +201,16 @@ public class SpawnerAgent : Spawner
 		{
 		case "N":
 			text = "N";
-			goto IL_0C05;
+			goto IL_0D18;
 		case "S":
 			text = "S";
-			goto IL_0C05;
+			goto IL_0D18;
 		case "E":
 			text = "E";
-			goto IL_0C05;
+			goto IL_0D18;
 		case "W":
 			text = "W";
-			goto IL_0C05;
+			goto IL_0D18;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -212,7 +227,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -229,7 +244,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -246,7 +261,7 @@ public class SpawnerAgent : Spawner
 				text = "N";
 				break;
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -263,7 +278,7 @@ public class SpawnerAgent : Spawner
 				text = "S";
 				break;
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		case "NE":
 		{
 			int num5 = global::UnityEngine.Random.Range(0, 2);
@@ -282,7 +297,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		}
 		case "NW":
 		{
@@ -302,7 +317,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		}
 		case "SE":
 		{
@@ -322,7 +337,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		}
 		case "SW":
 		{
@@ -342,7 +357,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "S";
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		}
 		case "NS":
 		{
@@ -362,7 +377,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "N";
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		}
 		case "EW":
 		{
@@ -382,7 +397,7 @@ public class SpawnerAgent : Spawner
 			{
 				text = "E";
 			}
-			goto IL_0C05;
+			goto IL_0D18;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -403,7 +418,7 @@ public class SpawnerAgent : Spawner
 			text = "N";
 			break;
 		}
-		IL_0C05:
+		IL_0D18:
 		if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text != null)
 		{
 			if (!(text == "N"))

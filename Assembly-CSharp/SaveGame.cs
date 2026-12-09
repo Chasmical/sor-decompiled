@@ -1086,9 +1086,29 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionData.firstName = saveGameData.firstName;
 				this.gc.sessionData.lastName = saveGameData.lastName;
 				this.gc.sessionData.health = saveGameData.health;
+				try
+				{
+					if (isMultiplayer && this.gc.sessionData.health[1] == 0f)
+					{
+						this.gc.sessionData.health[1] = 1f;
+					}
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.healthMax = saveGameData.healthMax;
 				this.gc.sessionData.health = saveGameData.health;
 				this.gc.sessionData.ghost = saveGameData.ghost;
+				try
+				{
+					if (isMultiplayer)
+					{
+						this.gc.sessionData.ghost[1] = false;
+					}
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.zombified = saveGameData.zombified;
 				this.gc.sessionData.loud = saveGameData.loud;
 				this.gc.sessionData.shapeShifter = saveGameData.shapeShifter;

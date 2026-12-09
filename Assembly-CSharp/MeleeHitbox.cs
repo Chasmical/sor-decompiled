@@ -853,7 +853,7 @@ public class MeleeHitbox : MonoBehaviour
 							this.gc.StartCoroutine(this.gc.SetSecondaryTimeScale(0.1f, 0.13f));
 						}
 						float num = 0f;
-						if (this.myMelee.successfullySleepKilled)
+						if (this.myMelee.successfullySleepKilled || this.myMelee.successfullyBackstabbed)
 						{
 							num = 0f;
 						}
@@ -1208,10 +1208,19 @@ public class MeleeHitbox : MonoBehaviour
 							this.hitWall2 = 1;
 						}
 					}
-					if (num8 >= 30)
+					int num9 = 30;
+					int num10 = 50;
+					int num11 = 200;
+					if (this.gc.challenges.Contains("WallsEasilySmashed"))
+					{
+						num9 = 5;
+						num10 = 10;
+						num11 = 200;
+					}
+					if (num8 >= num9)
 					{
 						TileData tileData2 = this.gc.tileInfo.GetTileData(hitObject.transform.position);
-						if ((tileData2.wallMaterial == wallMaterialType.Wood && num8 >= 30) || (tileData2.wallMaterial == wallMaterialType.Normal && num8 >= 50) || (num8 == 200 && tileData2.wallMaterial != wallMaterialType.Steel))
+						if ((tileData2.wallMaterial == wallMaterialType.Wood && num8 >= num9) || (tileData2.wallMaterial == wallMaterialType.Normal && num8 >= num10) || (num8 == num11 && tileData2.wallMaterial != wallMaterialType.Steel))
 						{
 							Door.freerAgent = this.myMelee.agent;
 							this.gc.tileInfo.DestroyWallTileAtPosition(hitObject.transform.position.x, hitObject.transform.position.y, true, this.myMelee.agent);

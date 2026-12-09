@@ -123,20 +123,6 @@ public class ATMMachine : ObjectReal
 				this.buttonsExtra.Add(string.Empty);
 				flag = true;
 			}
-			if (this.gc.sessionData.investment[this.interactingAgent.isPlayer] != 0)
-			{
-				this.buttons.Add("WithdrawInvestment");
-				this.buttonPrices.Add(0);
-				this.buttonsExtra.Add(" - $" + this.gc.FindStockMoney(this.gc.sessionData.investment[this.interactingAgent.isPlayer]));
-				this.gc.spawnerMain.SpawnTalkText(this, string.Concat(new string[]
-				{
-					this.gc.nameDB.GetName("NA_StockPrice", "Dialogue"),
-					": $",
-					this.gc.sessionData.stockPrice.ToString("F2"),
-					" ",
-					this.gc.nameDB.GetName("ATMBeep", "Dialogue")
-				}), false);
-			}
 			if (this.interactingAgent.bigQuest == "Hobo")
 			{
 				this.buttons.Add("PutMoneyTowardHome");
@@ -358,6 +344,10 @@ public class ATMMachine : ObjectReal
 		{
 			this.interactingAgent.inventory.DestroyItem(item);
 			this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
+			if (this.gc.sessionDataBig.storedItem != null && this.gc.sessionDataBig.storedItem.invItemName == item.invItemName && item.stackable && !item.isWeapon)
+			{
+				item.invItemCount += this.gc.sessionDataBig.storedItem.invItemCount;
+			}
 			this.gc.sessionDataBig.storedItem = this.gc.saveGame.GetItemLight(item);
 			this.specialInvDatabase.ClearInventory(false);
 			this.specialInvDatabase.AddItem(item);

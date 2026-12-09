@@ -1931,7 +1931,6 @@ public class ObjectReal : PlayfieldObject
 		this.gc.objectRealListAnimator.Remove(this);
 		this.gc.objectRealListAnimatedSprite.Remove(this);
 		this.gc.objectRealListUpdate.Remove(this);
-		this.gc.objectRealListWithDestroyed.Remove(this);
 		this.gc.quests.RemoveObjectFromQuestLists(this);
 		if (this.graphUpdateScene.GetBounds().size != Vector3.zero)
 		{

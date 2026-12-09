@@ -372,23 +372,31 @@ public class StatsScreen : MonoBehaviour
 		if (this.agent.agentName != "Custom")
 		{
 			this.gc.unlocks.DoUnlockProgress("ShapeShifter", "Agent", this.agent.agentName);
+		}
+		if (!this.gc.sessionData.charactersExceed)
+		{
+			string text = this.agent.agentName;
+			if (text == "Custom")
+			{
+				text = this.agent.agentRealName;
+			}
 			if (!this.gc.challenges.Contains("NoSlums") && !this.gc.challenges.Contains("NoIndustrial") && !this.gc.challenges.Contains("NoPark") && !this.gc.challenges.Contains("NoDowntown") && !this.gc.challenges.Contains("NoUptown") && !this.gc.challenges.Contains("RandomLevelThemes"))
 			{
 				if (this.gc.sessionDataBig.curLevelEndless == 3 && !flag)
 				{
-					this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", this.agent.agentName);
+					this.gc.unlocks.DoUnlockProgress("Floor2", "Floor", text);
 				}
 				else if (this.gc.sessionDataBig.curLevelEndless == 6 && !flag)
 				{
-					this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", this.agent.agentName);
+					this.gc.unlocks.DoUnlockProgress("Floor3", "Floor", text);
 				}
 				else if (this.gc.sessionDataBig.curLevelEndless == 9 && this.gc.level4Ready && !flag)
 				{
-					this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", this.agent.agentName);
+					this.gc.unlocks.DoUnlockProgress("Floor4", "Floor", text);
 				}
 				else if (this.gc.sessionDataBig.curLevelEndless == 12 && this.gc.level5Ready && !flag)
 				{
-					this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", this.agent.agentName);
+					this.gc.unlocks.DoUnlockProgress("Floor5", "Floor", text);
 				}
 			}
 		}
@@ -617,7 +625,7 @@ public class StatsScreen : MonoBehaviour
 			{
 				this.deathMethod.text = "<color=cyan>" + this.gc.nameDB.GetName("StatsDeathMethod", "Interface") + ": </color>" + this.gc.nameDB.GetName(this.agent.deathMethodObject, "Object");
 			}
-			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == string.Empty)
+			if (this.agent.deathKiller.Contains("Playerr") || this.agent.deathKiller == "Nature" || this.agent.deathKiller == "Self" || this.agent.deathKiller == string.Empty || this.agent.deathKiller.Contains("ObjectAgent"))
 			{
 				this.deathKiller.text = string.Empty;
 			}

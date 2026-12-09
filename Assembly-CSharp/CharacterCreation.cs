@@ -4566,6 +4566,7 @@ public class CharacterCreation : MonoBehaviour
 			}
 			this.CloseCharacterCreation();
 		}
+		this.gc.unlocks.DoUnlockEarly("CreateCustomCharacter", "Extra");
 	}
 
 	public void DoLoad(string characterName)

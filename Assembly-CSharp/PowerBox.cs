@@ -195,7 +195,15 @@ public class PowerBox : ObjectReal
 						{
 						}
 					}
-					IL_02B0:;
+					IL_02B0:
+					if (objectReal.objectName == "GasVent" && objectReal.startingChunk == this.chunksAffected[i])
+					{
+						GasVent gasVent = (GasVent)objectReal;
+						if (!gasVent.stoppedGas && gasVent.constantSpew)
+						{
+							gasVent.TurnOffGas();
+						}
+					}
 				}
 				List<ConveyorBelt> conveyorBeltList = this.gc.conveyorBeltList;
 				for (int k = 0; k < conveyorBeltList.Count; k++)

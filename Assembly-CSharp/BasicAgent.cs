@@ -68,9 +68,28 @@ public class BasicAgent : MonoBehaviour
 		{
 			agentName = "Cop2";
 		}
-		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5) && agentName == "Cop")
+		else if ((this.gc.levelTheme == 4 || this.gc.levelTheme == 5 || this.gc.challenges.Contains("SupercopsReplaceCops")) && agentName == "Cop")
 		{
 			agentName = "Cop2";
+		}
+		if (agentName == "Cop2" && this.gc.loadLevel.replaceCopWithGangbanger)
+		{
+			agentName = "Gangbanger";
+		}
+		if (agentName == "Gangbanger" || agentName == "GangbangerB")
+		{
+			if (this.gc.challenges.Contains("NoGangbangers") && !this.gc.challenges.Contains("NoGangbangersB"))
+			{
+				agentName = "GangbangerB";
+			}
+			else if (this.gc.challenges.Contains("NoGangbangersB") && !this.gc.challenges.Contains("NoGangbangers"))
+			{
+				agentName = "Gangbanger";
+			}
+			else if (this.gc.challenges.Contains("NoGangbangers") && this.gc.challenges.Contains("NoGangbangersB"))
+			{
+				agentName = this.gc.Choose<string>("Hobo", "DrugDealer", new string[] { "Thief" });
+			}
 		}
 		Vector3 vector = new Vector3(myPos.x, myPos.y, 0f);
 		GameObject gameObject;
@@ -174,16 +193,16 @@ public class BasicAgent : MonoBehaviour
 		{
 		case "N":
 			text = "N";
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "S":
 			text = "S";
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "E":
 			text = "E";
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "W":
 			text = "W";
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "NSE":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -200,7 +219,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "NSW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -217,7 +236,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "NEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -234,7 +253,7 @@ public class BasicAgent : MonoBehaviour
 				text = "N";
 				break;
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "SEW":
 			switch (global::UnityEngine.Random.Range(0, 3))
 			{
@@ -251,7 +270,7 @@ public class BasicAgent : MonoBehaviour
 				text = "S";
 				break;
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		case "NE":
 		{
 			int num5 = global::UnityEngine.Random.Range(0, 2);
@@ -270,7 +289,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		}
 		case "NW":
 		{
@@ -290,7 +309,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		}
 		case "SE":
 		{
@@ -310,7 +329,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		}
 		case "SW":
 		{
@@ -330,7 +349,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "S";
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		}
 		case "NS":
 		{
@@ -350,7 +369,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "N";
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		}
 		case "EW":
 		{
@@ -370,7 +389,7 @@ public class BasicAgent : MonoBehaviour
 			{
 				text = "E";
 			}
-			goto IL_0B6F;
+			goto IL_0CAE;
 		}
 		}
 		switch (global::UnityEngine.Random.Range(0, 4))
@@ -391,7 +410,7 @@ public class BasicAgent : MonoBehaviour
 			text = "N";
 			break;
 		}
-		IL_0B6F:
+		IL_0CAE:
 		if (startingChunkReal.chunkDirX == "Reverse" && !spawner.skipRotations && text != null)
 		{
 			if (!(text == "N"))

@@ -320,6 +320,14 @@ public class EventTriggerFloor : ObjectReal
 		if (allDead && !this.wallsBroken)
 		{
 			this.NetworktriggerState = "NeedToPayOut";
+			for (int num4 = 0; num4 < playerTeamList.Count; num4++)
+			{
+				Agent agent5 = playerTeamList[num4];
+				if (agent5.localPlayer)
+				{
+					this.gc.unlocks.DoUnlockEarly("WinArenaFight", "Extra");
+				}
+			}
 		}
 		else if (playerTeamList.Count > 1 || this.wallsBroken)
 		{
@@ -328,19 +336,19 @@ public class EventTriggerFloor : ObjectReal
 		else
 		{
 			this.NetworktriggerState = "NoPayout";
-			for (int num4 = 0; num4 < arenaAgentList.Count; num4++)
+			for (int num5 = 0; num5 < arenaAgentList.Count; num5++)
 			{
-				if (!arenaAgentList[num4].dead)
+				if (!arenaAgentList[num5].dead)
 				{
-					for (int num5 = 0; num5 < this.gc.agentList.Count; num5++)
+					for (int num6 = 0; num6 < this.gc.agentList.Count; num6++)
 					{
-						Agent agent5 = this.gc.agentList[num5];
-						if (arenaAgentList[num4].relationships.GetRelCode(agent5) == relStatus.Hostile)
+						Agent agent6 = this.gc.agentList[num6];
+						if (arenaAgentList[num5].relationships.GetRelCode(agent6) == relStatus.Hostile)
 						{
-							arenaAgentList[num4].relationships.SetRel(agent5, "Neutral");
-							arenaAgentList[num4].relationships.SetRelHate(agent5, 0);
-							agent5.relationships.SetRel(arenaAgentList[num4], "Neutral");
-							agent5.relationships.SetRelHate(arenaAgentList[num4], 0);
+							arenaAgentList[num5].relationships.SetRel(agent6, "Neutral");
+							arenaAgentList[num5].relationships.SetRelHate(agent6, 0);
+							agent6.relationships.SetRel(arenaAgentList[num5], "Neutral");
+							agent6.relationships.SetRelHate(arenaAgentList[num5], 0);
 						}
 					}
 				}

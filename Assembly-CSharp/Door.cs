@@ -1895,7 +1895,8 @@ public class Door : ObjectReal
 		}
 		else
 		{
-			this.OpenDoor(this.interactingAgent);
+			this.PlaceDetonatorCountdown(this.interactingAgent);
+			base.StopInteraction();
 		}
 	}
 
@@ -2027,7 +2028,15 @@ public class Door : ObjectReal
 		if (this.gc.serverPlayer)
 		{
 			this.doorDetonatorAgent = this.interactingAgent;
-			this.timer = 10f;
+			if (this.placedDetonatorInitial)
+			{
+				this.timer = 1f;
+				this.gc.spawnerMain.SpawnStatusText(this, "Canceled", this.gc.nameDB.GetName("Failed", "Interface"));
+			}
+			else
+			{
+				this.timer = 10f;
+			}
 			this.timeCountdownClock = (int)this.timer;
 			base.InvokeRepeating("TimeCountdown", 0.01f, 1f);
 		}

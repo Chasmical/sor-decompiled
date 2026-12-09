@@ -142,9 +142,23 @@ namespace Rewired.Utils
 			return false;
 		}
 
-		public object PS4Input_PadGetUsersDetails(int slot)
+		public void PS4Input_GetUsersDetails(int slot, object loggedInUser)
+		{
+		}
+
+		public int PS4Input_GetDeviceClassForHandle(int handle)
+		{
+			return -1;
+		}
+
+		public string PS4Input_GetDeviceClassString(int intValue)
 		{
 			return null;
+		}
+
+		public int PS4Input_PadGetUsersHandles2(int maxControllers, int[] handles)
+		{
+			return 0;
 		}
 
 		public Vector3 PS4Input_GetLastMoveAcceleration(int id, int index)

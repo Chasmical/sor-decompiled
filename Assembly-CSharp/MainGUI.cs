@@ -2272,6 +2272,10 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 		{
 			this.gc.nuggetDisplay.GetComponent<Canvas>().sortingOrder = 0;
 		}
+		if (this.gc.fourPlayerMode && !this.gc.mainGUI.questNotification.gameIsOver && this.gc.levelType != "HomeBase")
+		{
+			this.ShowToolbarAndOtherInfo();
+		}
 	}
 
 	public void HideLocalCoopStuff()

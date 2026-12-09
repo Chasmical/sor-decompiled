@@ -22,7 +22,7 @@ public class ItemFunctions
 			this.gc.audioHandler.Play(agent, "CantDo");
 			return;
 		}
-		if (agent.statusEffects.hasTrait("CantInteract"))
+		if (agent.statusEffects.hasTrait("CantInteract") && item.itemType != "Food")
 		{
 			agent.SayDialogue("CantInteract");
 			this.gc.audioHandler.Play(agent, "CantDo");
@@ -358,6 +358,9 @@ public class ItemFunctions
 				for (int k = 0; k < 2; k++)
 				{
 					Agent agent5 = this.gc.spawnerMain.SpawnAgent(this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false), agent, agent.agentName, "FriendPhone", agent);
+					agent5.inventory.DontPlayPickupSounds(true);
+					agent5.inventory.AddRandWeapon();
+					agent5.inventory.DontPlayPickupSounds(false);
 				}
 				this.UseItemAnim(item, agent);
 			}
@@ -938,6 +941,10 @@ public class ItemFunctions
 		if (this.gc.challenges.Contains("LowHealth") && (item.Categories.Contains("Health") || item.Categories.Contains("Food") || item.Categories.Contains("Alcohol")))
 		{
 			num /= 2f;
+		}
+		if (this.gc.challenges.Contains("DoctorsMoreImportant") && (item.Categories.Contains("Health") || item.Categories.Contains("Food") || item.Categories.Contains("Alcohol")))
+		{
+			num /= 2.5f;
 		}
 		return (int)num;
 	}

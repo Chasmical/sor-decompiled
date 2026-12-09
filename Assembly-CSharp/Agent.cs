@@ -306,6 +306,8 @@ public class Agent : PlayfieldObject
 
 	public Chair chosenChair;
 
+	public BarStool chosenBarStool;
+
 	public int curPatrolPoint = -1;
 
 	public int totalPatrolPoints;
@@ -472,6 +474,8 @@ public class Agent : PlayfieldObject
 
 	public bool choseSecretHate;
 
+	public bool cannotSecretHate;
+
 	public bool onIce;
 
 	public bool zombieWhenDead;
@@ -540,6 +544,10 @@ public class Agent : PlayfieldObject
 
 	public bool warZoneAgent;
 
+	public bool warZoneHero;
+
+	public bool warZoneOpponent;
+
 	public bool dontChangeRelationships;
 
 	public bool bountyHunter;
@@ -604,6 +612,8 @@ public class Agent : PlayfieldObject
 
 	public bool settingRelsLate;
 
+	public int stunLocked;
+
 	public int losCheckAtIntervalsTime;
 
 	public int researchedAmount;
@@ -611,6 +621,8 @@ public class Agent : PlayfieldObject
 	public bool researchedFully;
 
 	public float distanceFromMayor = 99f;
+
+	public bool hasLosMayor;
 
 	public int gaveBlood;
 
@@ -1082,6 +1094,8 @@ public class Agent : PlayfieldObject
 
 	public TileData curTileData;
 
+	public GameObject extraLight;
+
 	public goalType testGoal;
 
 	private int teleportQuestNum;
@@ -1235,6 +1249,7 @@ public class Agent : PlayfieldObject
 		this.patrolPointInterest = null;
 		this.chosenBed = null;
 		this.chosenChair = null;
+		this.chosenBarStool = null;
 		this.curPatrolPoint = -1;
 		this.totalPatrolPoints = 0;
 		this.weaponUID = 0;
@@ -1315,6 +1330,7 @@ public class Agent : PlayfieldObject
 		this.mutinous = false;
 		this.hasSecretHate = false;
 		this.choseSecretHate = false;
+		this.cannotSecretHate = false;
 		this.onIce = false;
 		this.hasLight = false;
 		this.checkedRogueVision = false;
@@ -1333,6 +1349,8 @@ public class Agent : PlayfieldObject
 		this.retreatedIndoors = false;
 		this.retreatedDesperate = false;
 		this.warZoneAgent = false;
+		this.warZoneHero = false;
+		this.warZoneOpponent = false;
 		this.dontChangeRelationships = false;
 		this.bountyHunter = false;
 		this.bountyHunterProjectileWeapon = false;
@@ -1364,11 +1382,13 @@ public class Agent : PlayfieldObject
 		this.feelingUnlucky = false;
 		this.removedBigQuestMarkerSpecial = false;
 		this.settingRelsLate = false;
+		this.stunLocked = 0;
 		this.losCheckAtIntervalsTime = 0;
 		this.researchedAmount = 0;
 		this.researchedFully = false;
 		this.availableBackupAgent = true;
 		this.distanceFromMayor = 99f;
+		this.hasLosMayor = true;
 		this.gaveBlood = 0;
 		this.bigQuestObjectCountTemp = 0;
 		this.bigQuestObjectCountTotalTemp = 0;
@@ -1614,6 +1634,7 @@ public class Agent : PlayfieldObject
 		this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 		this.melee.meleeHitbox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agentSpriteTransform.localScale = Vector3.one;
+		this.extraLight = null;
 	}
 
 	protected override void Awake()
@@ -2944,6 +2965,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Supplies");
 				this.inventory.AddItemPlayerStart("PoliceBaton", 0);
 				this.inventory.AddItemPlayerStart("Pistol", 0);
+				this.inventory.AddItemPlayerStart("GrenadeDizzy", 0);
 				this.inventory.startingHeadPiece = "CopHat";
 				this.canChallengeToFight = true;
 				if (this.defaultGoal == string.Empty && this.ownerID == 0)
@@ -3244,7 +3266,7 @@ public class Agent : PlayfieldObject
 				this.modToughness = 0;
 				this.modVigilant = 0;
 				this.AddJob("Hack", 5);
-				this.inventory.AddItemPlayerStart("TimeBomb", 2);
+				this.inventory.AddItemPlayerStart("Translator", 0);
 				this.inventory.AddItemPlayerStart("HologramItem", 3);
 				if (this.gc.version == "Alpha E3")
 				{
@@ -3379,9 +3401,9 @@ public class Agent : PlayfieldObject
 			else if (this.agentName == "Mayor")
 			{
 				this.SetStrength(0);
-				this.SetEndurance(2);
+				this.SetEndurance(3);
 				this.SetAccuracy(0);
-				this.SetSpeed(2);
+				this.SetSpeed(3);
 				this.statusEffects.AddTrait("UpperCrusty");
 				this.modMeleeSkill = 0;
 				this.modGunSkill = 0;
@@ -3567,7 +3589,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Technology");
 				this.agentHitboxScript.legsColor = new Color32(22, 70, 83, byte.MaxValue);
 				this.hasDangerMajorMinor = true;
-				GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f), this.tr);
+				this.extraLight = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.lightRobotPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 270f), this.tr);
 				this.inhuman = true;
 				this.usesNewHead = true;
 				this.dontStopForDanger = true;
@@ -3682,7 +3704,7 @@ public class Agent : PlayfieldObject
 				this.SetStrength(1);
 				this.SetEndurance(1);
 				this.SetAccuracy(2);
-				this.SetSpeed(0);
+				this.SetSpeed(1);
 				this.statusEffects.GiveSpecialAbility("Enslave");
 				if ((this.isPlayer != 0 || this.isDummy) && !this.possessing)
 				{
@@ -3951,11 +3973,15 @@ public class Agent : PlayfieldObject
 				this.statusEffects.GiveSpecialAbility("ZombieSpit");
 				this.statusEffects.AddTrait("Zombify");
 				this.statusEffects.AddTrait("FleshFeast");
-				this.statusEffects.AddTrait("EveryoneHatesZombie");
+				if (!this.gc.challenges.Contains("ZombiesWelcome"))
+				{
+					this.statusEffects.AddTrait("EveryoneHatesZombie");
+				}
 				this.statusEffects.AddTrait("DontHitOwnKind");
 				this.statusEffects.AddTrait("ZombieArmy");
 				this.statusEffects.AddTrait("CantSpeakEnglish");
 				this.statusEffects.AddTrait("CantUseGuns");
+				this.statusEffects.AddTrait("ResistBulletsTrait");
 				if (this.agentOriginalName == string.Empty || this.agentOriginalName == null || this.agentOriginalName.Contains("Playerr"))
 				{
 					this.agentOriginalName = "Zombie";
@@ -3973,6 +3999,7 @@ public class Agent : PlayfieldObject
 				this.agentHitboxScript.GetColorFromString("Yellow", "Eyes");
 				this.agentHitboxScript.legsColor = new Color32(56, 50, 22, byte.MaxValue);
 				this.cantChallengeToFight = true;
+				this.zombified = true;
 			}
 			else
 			{
@@ -4006,7 +4033,7 @@ public class Agent : PlayfieldObject
 		{
 			this.bigQuest = this.agentName;
 		}
-		if (this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy)
+		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.isPlayer == 0 && !this.isDummy && !this.inhuman))
 		{
 			this.usesNewHead = true;
 		}
@@ -5713,7 +5740,7 @@ public class Agent : PlayfieldObject
 		{
 			if (Agent.<>f__switch$map10 == null)
 			{
-				Agent.<>f__switch$map10 = new Dictionary<string, int>(75)
+				Agent.<>f__switch$map10 = new Dictionary<string, int>(76)
 				{
 					{ "AlignWithMe", 0 },
 					{ "AlignWithMeAndFriends", 1 },
@@ -5789,7 +5816,8 @@ public class Agent : PlayfieldObject
 					{ "RunForOffice", 71 },
 					{ "LockpickDoor", 72 },
 					{ "HackSomething", 73 },
-					{ "OfferOfficeDrone", 74 }
+					{ "OfferOfficeDrone", 74 },
+					{ "BribeMayorElevator", 75 }
 				};
 			}
 			int num;
@@ -6021,6 +6049,9 @@ public class Agent : PlayfieldObject
 					break;
 				case 74:
 					this.agentInteractions.OfferOfficeDrone(this, causerAgent);
+					break;
+				case 75:
+					this.agentInteractions.BribeMayorElevator(this, causerAgent);
 					break;
 				}
 			}

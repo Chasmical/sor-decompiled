@@ -634,7 +634,7 @@ public class Item : PlayfieldObject
 			}
 			if (flag)
 			{
-				if (this.invItem.isWeapon && !this.invItem.Categories.Contains("NotRealWeapons") && this.invItem.invItemCount > 0 && !this.cantPickUp)
+				if (this.invItem.isWeapon && !this.invItem.Categories.Contains("NotRealWeapons") && !this.invItem.Categories.Contains("NPCsCantPickUp") && this.invItem.invItemCount > 0 && !this.cantPickUp)
 				{
 					this.gc.weaponList.Add(this);
 				}
@@ -1150,6 +1150,10 @@ public class Item : PlayfieldObject
 					if (damagerObject != null && damagerObject.CompareTag("Agent"))
 					{
 						Agent agent7 = (Agent)damagerObject;
+						if (this.itemObject.objectName == "Gravestone" && agent7.dead && this.thrower != null && this.thrower.localPlayer && this.thrower.isPlayer != 0)
+						{
+							this.gc.unlocks.DoUnlockEarly("KillWithGravestone", "Extra");
+						}
 						if (this.itemObject.itemObjectStatusEffect != string.Empty && this.itemObject.itemObjectStatusEffect != null)
 						{
 							agent7.statusEffects.AddStatusEffect(this.itemObject.itemObjectStatusEffect, this.thrower);
@@ -1474,39 +1478,75 @@ public class Item : PlayfieldObject
 		}
 		if (this.invItem.questItem && this.gc.serverPlayer)
 		{
-			foreach (Quest quest in this.gc.quests.mainQuestList)
+			foreach (Quest myQuest in this.gc.quests.mainQuestList)
 			{
-				if (this.invItem.invItemName == quest.questTargetName1)
+				if (this.invItem.invItemName == myQuest.questTargetName1)
 				{
-					bool flag = true;
+					bool failed = true;
 					for (int i = 0; i < this.gc.playerAgentList.Count; i++)
 					{
 						if (this.gc.playerAgentList[i].inventory.FindItem(this.invItem.invItemName) != null)
 						{
-							flag = false;
+							failed = false;
 						}
 					}
-					if (quest.questType == "FindBombs")
+					if (myQuest.questType == "FindBombs")
 					{
-						if (flag || !this.pickingUp)
+						if (failed || !this.pickingUp)
 						{
-							bool flag2 = false;
+							bool flag = false;
 							if (this.owner != null && this.owner.isPlayer > 0)
 							{
-								quest.itemsDestroyed[this.owner.isPlayer - 1]++;
-								flag2 = true;
+								myQuest.itemsDestroyed[this.owner.isPlayer - 1]++;
+								flag = true;
 							}
-							if (!flag2)
+							if (!flag)
 							{
-								quest.itemsDestroyed[0]++;
+								myQuest.itemsDestroyed[0]++;
 							}
 						}
-						flag = false;
+						failed = false;
 					}
-					if (flag)
+					if (failed)
 					{
-						this.gc.quests.SetQuestProgress(quest, "Failed", "FailLostItem");
-						this.gc.quests.StartCoroutine(this.gc.quests.QuestUpdateBig(quest, "Failed"));
+						if (this.gc.multiplayerMode)
+						{
+							yield return new WaitForSeconds(1f);
+							for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+							{
+								if (this.gc.playerAgentList[j].inventory.FindItem(this.invItem.invItemName) != null)
+								{
+									failed = false;
+								}
+							}
+							if (failed)
+							{
+								yield return new WaitForSeconds(1f);
+								for (int k = 0; k < this.gc.playerAgentList.Count; k++)
+								{
+									if (this.gc.playerAgentList[k].inventory.FindItem(this.invItem.invItemName) != null)
+									{
+										failed = false;
+									}
+								}
+								if (failed)
+								{
+									yield return new WaitForSeconds(1f);
+									for (int l = 0; l < this.gc.playerAgentList.Count; l++)
+									{
+										if (this.gc.playerAgentList[l].inventory.FindItem(this.invItem.invItemName) != null)
+										{
+											failed = false;
+										}
+									}
+								}
+							}
+						}
+						if (failed)
+						{
+							this.gc.quests.SetQuestProgress(myQuest, "Failed", "FailLostItem");
+							this.gc.quests.StartCoroutine(this.gc.quests.QuestUpdateBig(myQuest, "Failed"));
+						}
 					}
 				}
 			}
@@ -1515,11 +1555,11 @@ public class Item : PlayfieldObject
 		{
 			float num = 1000000f;
 			Agent agent = this.gc.playerAgent;
-			for (int j = 0; j < this.gc.playerAgentList.Count; j++)
+			for (int m = 0; m < this.gc.playerAgentList.Count; m++)
 			{
-				if (Vector2.Distance(this.gc.playerAgentList[j].tr.position, this.tr.position) < num && !this.gc.playerAgentList[j].dead && !this.gc.playerAgentList[j].ghost)
+				if (Vector2.Distance(this.gc.playerAgentList[m].tr.position, this.tr.position) < num && !this.gc.playerAgentList[m].dead && !this.gc.playerAgentList[m].ghost)
 				{
-					agent = this.gc.playerAgentList[j];
+					agent = this.gc.playerAgentList[m];
 					num = Vector2.Distance(agent.tr.position, this.tr.position);
 				}
 			}

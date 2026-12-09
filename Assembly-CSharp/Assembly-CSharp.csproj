@@ -746,7 +746,9 @@
     <Compile Include="Rewired\Integration\UnityUI\RewiredStandaloneInputModule.cs" />
     <Compile Include="Rewired\Internal\ControllerTemplateFactory.cs" />
     <Compile Include="Rewired\IRacingWheelTemplate.cs" />
+    <Compile Include="Rewired\ISixDofControllerTemplate.cs" />
     <Compile Include="Rewired\RacingWheelTemplate.cs" />
+    <Compile Include="Rewired\SixDofControllerTemplate.cs" />
     <Compile Include="Rewired\UI\ControlMapper\ButtonInfo.cs" />
     <Compile Include="Rewired\UI\ControlMapper\CalibrationWindow.cs" />
     <Compile Include="Rewired\UI\ControlMapper\CanvasScalerExt.cs" />

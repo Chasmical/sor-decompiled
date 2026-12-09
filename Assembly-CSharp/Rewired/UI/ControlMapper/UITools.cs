@@ -95,10 +95,41 @@ namespace Rewired.UI.ControlMapper
 				return default(Rect);
 			}
 			Rect rect = rt.rect;
-			Vector3 vector = rt.TransformPoint(new Vector2(rect.xMin, rect.yMin));
-			Vector3 vector2 = rt.TransformPoint(new Vector2(rect.xMin, rect.yMax));
-			Vector3 vector3 = rt.TransformPoint(new Vector2(rect.xMax, rect.yMin));
+			Vector2 vector = rt.TransformPoint(new Vector2(rect.xMin, rect.yMin));
+			Vector2 vector2 = rt.TransformPoint(new Vector2(rect.xMin, rect.yMax));
+			Vector2 vector3 = rt.TransformPoint(new Vector2(rect.xMax, rect.yMin));
 			return new Rect(vector.x, vector.y, vector3.x - vector.x, vector2.y - vector.y);
+		}
+
+		public static Rect TransformRectTo(Transform from, Transform to, Rect rect)
+		{
+			Vector3 vector;
+			Vector3 vector2;
+			Vector3 vector3;
+			if (from != null)
+			{
+				vector = from.TransformPoint(new Vector2(rect.xMin, rect.yMin));
+				vector2 = from.TransformPoint(new Vector2(rect.xMin, rect.yMax));
+				vector3 = from.TransformPoint(new Vector2(rect.xMax, rect.yMin));
+			}
+			else
+			{
+				vector = new Vector2(rect.xMin, rect.yMin);
+				vector2 = new Vector2(rect.xMin, rect.yMax);
+				vector3 = new Vector2(rect.xMax, rect.yMin);
+			}
+			if (to != null)
+			{
+				vector = to.InverseTransformPoint(vector);
+				vector2 = to.InverseTransformPoint(vector2);
+				vector3 = to.InverseTransformPoint(vector3);
+			}
+			return new Rect(vector.x, vector.y, vector3.x - vector.x, vector.y - vector2.y);
+		}
+
+		public static Rect InvertY(Rect rect)
+		{
+			return new Rect(rect.xMin, rect.yMin, rect.width, -rect.height);
 		}
 
 		public static void SetInteractable(Selectable selectable, bool state, bool playTransition)

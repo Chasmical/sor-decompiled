@@ -160,6 +160,10 @@ public class WaterPump : ObjectReal
 	public override void FinishedOperating()
 	{
 		this.operatingAgent.inventory.SubtractFromItemCount(this.operatingItem, 1);
+		if (this.operatingItem.invItemName == "ResurrectionShampoo" && this.operatingAgent.localPlayer)
+		{
+			this.gc.unlocks.DoUnlockEarly("PutResurrectionInWater", "Extra");
+		}
 		if (this.gc.serverPlayer)
 		{
 			if (this.lake != null)

@@ -67,6 +67,10 @@ public class BrainUpdate : MonoBehaviour
 
 	public bool activeNextUpdate;
 
+	public bool noCowards;
+
+	public bool thiefNoSteal;
+
 	private GoalBattle tempGoalBattle = new GoalBattle();
 
 	private GoalFlee tempGoalFlee = new GoalFlee();
@@ -180,6 +184,22 @@ public class BrainUpdate : MonoBehaviour
 	public IEnumerator StartBrain(float AIOffset)
 	{
 		this.gc = GameController.gameController;
+		if (this.gc.challenges.Contains("NoCowards"))
+		{
+			this.noCowards = true;
+		}
+		else
+		{
+			this.noCowards = false;
+		}
+		if (this.gc.challenges.Contains("ThiefNoSteal"))
+		{
+			this.thiefNoSteal = true;
+		}
+		else
+		{
+			this.thiefNoSteal = false;
+		}
 		this.gc.loadLevel.totalAISpeedOffset += 0.016f;
 		this.startedBrain = true;
 		this.gc = GameController.gameController;
@@ -618,7 +638,7 @@ public class BrainUpdate : MonoBehaviour
 							}
 							if (this.agent.losCheckAtIntervalsTime > 9)
 							{
-								if (this.agent.agentName == "Thief")
+								if (this.agent.agentName == "Thief" && !this.thiefNoSteal)
 								{
 									this.agent.losCheckAtIntervalsTime = 0;
 									if (!this.agent.hasEmployer)
@@ -656,6 +676,7 @@ public class BrainUpdate : MonoBehaviour
 												this.agent.SetBitingTarget(agent9);
 												this.agent.losCheckAtIntervals = false;
 												this.agent.noEnforcerAlert = true;
+												this.agent.objectMult.NetworkhasAttacked = true;
 												break;
 											}
 										}
@@ -703,6 +724,7 @@ public class BrainUpdate : MonoBehaviour
 					{
 						Agent agent11 = playerAgentList3[num8];
 						agent11.distanceFromMayor = Vector2.Distance(agent11.curPosition, this.agent.curPosition);
+						agent11.hasLosMayor = agent11.movement.HasLOSAgent360(this.agent);
 					}
 				}
 				if (this.gc.serverPlayer && this.agent.objectMultExtra.hidden && this.agent.isPlayer == 0)
@@ -1837,6 +1859,10 @@ public class BrainUpdate : MonoBehaviour
 						{
 							num6 = 0f;
 						}
+						if (this.noCowards)
+						{
+							num6 = 0f;
+						}
 						if (this.agent.hasStealingFromAgent && agent3.agentID == this.agent.stealingFromAgent.agentID && relHate < 15f)
 						{
 							if (this.agent.defaultGoalCode == goalType.Steal)
@@ -2104,6 +2130,10 @@ public class BrainUpdate : MonoBehaviour
 						this.curDesirability = 250f;
 					}
 				}
+				if (goalFleeDanger.danger.dangerSizeCode == dangerSizeType.Spooked)
+				{
+					this.curDesirability = 20f;
+				}
 			}
 			this.topDanger = null;
 			List<Danger> dangerListNoCollider = this.gc.dangerListNoCollider;
@@ -2164,6 +2194,10 @@ public class BrainUpdate : MonoBehaviour
 					{
 						this.curDesirability = 30f;
 					}
+				}
+				else if (this.topDanger.dangerSizeCode == dangerSizeType.Spooked)
+				{
+					this.curDesirability = 20f;
 				}
 				else if (this.topDanger.dangerTypeCode != dangerStatus.Prison && this.topDanger.dangerTypeCode != dangerStatus.Minor && this.topDanger.dangerTypeCode != dangerStatus.ReallyMinor && this.topDanger.dangerSizeCode != dangerSizeType.AnnoyedAgent)
 				{
@@ -3170,9 +3204,21 @@ public class BrainUpdate : MonoBehaviour
 			{
 				if (this.agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee)
 				{
-					if (!this.tempGoalBattle.battlingAgent.objectAgent && (!this.agent.justGotUp || !this.agent.battlingBeforeTrip) && !this.agent.zombified && ((!this.agent.objectMult.rioter && !this.agent.warZoneAgent) || this.tempGoalBattle.battlingAgent.isPlayer != 0) && ((!this.tempGoalBattle.battlingAgent.objectMult.rioter && !this.tempGoalBattle.battlingAgent.warZoneAgent) || this.agent.isPlayer != 0))
+					if (!this.tempGoalBattle.battlingAgent.objectAgent && (!this.agent.justGotUp || !this.agent.battlingBeforeTrip) && ((!this.agent.objectMult.rioter && !this.agent.warZoneAgent) || this.tempGoalBattle.battlingAgent.isPlayer != 0) && ((!this.tempGoalBattle.battlingAgent.objectMult.rioter && !this.tempGoalBattle.battlingAgent.warZoneAgent) || this.agent.isPlayer != 0))
 					{
-						this.gc.spawnerMain.SpawnStateIndicator(this.agent, "StartBattle");
+						bool flag19 = true;
+						if (this.agent.zombified)
+						{
+							flag19 = false;
+							if (this.agent.agentName == "Zombie" && this.gc.challenges.Contains("ZombiesWelcome"))
+							{
+								flag19 = true;
+							}
+						}
+						if (flag19)
+						{
+							this.gc.spawnerMain.SpawnStateIndicator(this.agent, "StartBattle");
+						}
 					}
 					this.agent.battlingBeforeTrip = false;
 					this.agent.relationships.RelList2[this.tempGoalBattle.battlingAgent.agentID].canBeSetBack = false;
@@ -3203,7 +3249,7 @@ public class BrainUpdate : MonoBehaviour
 						}
 					}
 				}
-				if ((this.agent.objectMultExtraVars.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && this.agent.agentName != "WerewolfB")
+				if ((this.agent.objectMultExtraVars.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB")
 				{
 					this.agent.statusEffects.WerewolfTransformStart();
 					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
@@ -3236,7 +3282,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.agent.Say(string.Empty);
 				}
-				if ((this.agent.objectMultExtraVars.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && this.agent.agentName != "WerewolfB")
+				if ((this.agent.objectMultExtraVars.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB")
 				{
 					this.agent.statusEffects.WerewolfTransformStart();
 					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
@@ -3466,7 +3512,7 @@ public class BrainUpdate : MonoBehaviour
 				for (int num45 = 0; num45 < gangMembers2.Count; num45++)
 				{
 					Agent agent16 = gangMembers2[num45];
-					if (agent16.gang == this.agent.gang && !agent16.dead && agent16 != this.agent && agent16.mostRecentGoalCode == goalType.WanderFar)
+					if (agent16.gang == this.agent.gang && !agent16.dead && agent16 != this.agent && agent16.mostRecentGoalCode == goalType.WanderFar && !this.agent.investigatingCrime)
 					{
 						this.agent.dontWalkGang = true;
 					}
@@ -3679,7 +3725,7 @@ public class BrainUpdate : MonoBehaviour
 				for (int num47 = 0; num47 < gangMembers3.Count; num47++)
 				{
 					Agent agent18 = gangMembers3[num47];
-					if (agent18.gang == this.agent.gang && !agent18.dead && agent18 != this.agent && agent18.mostRecentGoalCode == goalType.NoiseReact)
+					if (agent18.gang == this.agent.gang && !agent18.dead && agent18 != this.agent && agent18.mostRecentGoalCode == goalType.NoiseReact && !agent18.investigatingCrime)
 					{
 						this.agent.dontWalkGang = true;
 					}

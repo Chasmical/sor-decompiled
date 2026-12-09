@@ -59,7 +59,7 @@ public class Unlocks : MonoBehaviour
 
 	public void SetAchievement(string achievementName)
 	{
-		if (this.CanDoUnlocks() && this.gc.sessionDataBig.usingSteam)
+		if (this.CanDoUnlocks())
 		{
 			if (this.gc.consoleVersion)
 			{
@@ -135,6 +135,10 @@ public class Unlocks : MonoBehaviour
 				SteamUserStats.StoreStats();
 			}
 		}
+	}
+
+	public void DoUnlockEarly(string unlockName, string unlockType)
+	{
 	}
 
 	public void DoUnlock(string unlockName, string unlockType)
@@ -720,6 +724,21 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Floor3", "Floor", false);
 		this.AddUnlock("Floor4", "Floor", false);
 		this.AddUnlock("Floor5", "Floor", false);
+		this.AddUnlock("KilledKillerRobot", "Extra", false);
+		this.AddUnlock("FoundAlien", "Extra", false);
+		this.AddUnlock("RefrigeratorRun", "Extra", false);
+		this.AddUnlock("KillVampireAsWerewolf", "Extra", false);
+		this.AddUnlock("FallOffLevelEdge", "Extra", false);
+		this.AddUnlock("CreateCustomCharacter", "Extra", false);
+		this.AddUnlock("PutResurrectionInWater", "Extra", false);
+		this.AddUnlock("HaveFourStatusEffects", "Extra", false);
+		this.AddUnlock("EnslaveSlavemaster", "Extra", false);
+		this.AddUnlock("WinArenaFight", "Extra", false);
+		this.AddUnlock("KillEveryoneInLevel", "Extra", false);
+		this.AddUnlock("AskNPCLeaveLevel", "Extra", false);
+		this.AddUnlock("KillWithGravestone", "Extra", false);
+		this.AddUnlock("GiveCyanideCocktail", "Extra", false);
+		this.AddUnlock("ElectrocuteInWater", "Extra", false);
 		this.AddUnlock("ShootingGallery", "HomeBase", true);
 		Unlock unlock = new Unlock("NoGuns", "Challenge", true);
 		Unlock unlock2 = this.AddUnlock(unlock);
@@ -852,55 +871,27 @@ public class Unlocks : MonoBehaviour
 		this.AddUnlock("Werewolf", "Agent", false);
 		this.AddUnlock("Wrestler", "Agent", false);
 		this.AddUnlock("Zombie", "Agent", false);
-		this.AddUnlock("Actor_BQ", "BigQuest", false);
-		this.AddUnlock("Alien_BQ", "BigQuest", false);
-		this.AddUnlock("Artist_BQ", "BigQuest", false);
 		this.AddUnlock("Assassin_BQ", "BigQuest", false);
 		this.AddUnlock("Athlete_BQ", "BigQuest", false);
 		this.AddUnlock("Bartender_BQ", "BigQuest", false);
-		this.AddUnlock("Bouncer_BQ", "BigQuest", false);
 		this.AddUnlock("Businessman_BQ", "BigQuest", false);
 		this.AddUnlock("Cannibal_BQ", "BigQuest", false);
-		this.AddUnlock("Caveman_BQ", "BigQuest", false);
-		this.AddUnlock("Celebrity_BQ", "BigQuest", false);
 		this.AddUnlock("Comedian_BQ", "BigQuest", false);
 		this.AddUnlock("Cop_BQ", "BigQuest", false);
-		this.AddUnlock("Cop2_BQ", "BigQuest", false);
 		this.AddUnlock("Doctor_BQ", "BigQuest", false);
-		this.AddUnlock("DrugDealer_BQ", "BigQuest", false);
-		this.AddUnlock("Farmer_BQ", "BigQuest", false);
-		this.AddUnlock("Firefighter_BQ", "BigQuest", false);
 		this.AddUnlock("Gangbanger_BQ", "BigQuest", false);
 		this.AddUnlock("GangbangerB_BQ", "BigQuest", false);
-		this.AddUnlock("Ghost_BQ", "BigQuest", false);
 		this.AddUnlock("Gorilla_BQ", "BigQuest", false);
-		this.AddUnlock("Guard_BQ", "BigQuest", false);
 		this.AddUnlock("Hacker_BQ", "BigQuest", false);
 		this.AddUnlock("Hobo_BQ", "BigQuest", false);
-		this.AddUnlock("Janitor_BQ", "BigQuest", false);
-		this.AddUnlock("Judge_BQ", "BigQuest", false);
-		this.AddUnlock("Lawyer_BQ", "BigQuest", false);
-		this.AddUnlock("Magician_BQ", "BigQuest", false);
-		this.AddUnlock("Mortician_BQ", "BigQuest", false);
-		this.AddUnlock("Musician_BQ", "BigQuest", false);
-		this.AddUnlock("OfficeDrone_BQ", "BigQuest", false);
-		this.AddUnlock("Pastor_BQ", "BigQuest", false);
-		this.AddUnlock("Pimp_BQ", "BigQuest", false);
-		this.AddUnlock("Politician_BQ", "BigQuest", false);
-		this.AddUnlock("Prostitute_BQ", "BigQuest", false);
-		this.AddUnlock("Reporter_BQ", "BigQuest", false);
-		this.AddUnlock("ResistanceLeader_BQ", "BigQuest", false);
-		this.AddUnlock("Robot_BQ", "BigQuest", false);
 		this.AddUnlock("Scientist_BQ", "BigQuest", false);
 		this.AddUnlock("ShapeShifter_BQ", "BigQuest", false);
 		this.AddUnlock("Shopkeeper_BQ", "BigQuest", false);
-		this.AddUnlock("Slave_BQ", "BigQuest", false);
 		this.AddUnlock("Slavemaster_BQ", "BigQuest", false);
 		this.AddUnlock("Soldier_BQ", "BigQuest", false);
 		this.AddUnlock("Thief_BQ", "BigQuest", false);
 		this.AddUnlock("Vampire_BQ", "BigQuest", false);
 		this.AddUnlock("Werewolf_BQ", "BigQuest", false);
-		this.AddUnlock("Worker_BQ", "BigQuest", false);
 		this.AddUnlock("Wrestler_BQ", "BigQuest", false);
 		this.AddUnlock("Zombie_BQ", "BigQuest", false);
 		int num = 2;
@@ -932,6 +923,7 @@ public class Unlocks : MonoBehaviour
 		int num27 = 3;
 		int num28 = 4;
 		int num29 = 5;
+		int num30 = 10;
 		Unlock unlock3 = new Unlock("Bite", "Ability", false, 0, 0, num15);
 		Unlock unlock4 = this.AddUnlock(unlock3);
 		unlock4.prerequisites.Add("Vampire");
@@ -992,6 +984,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("KnockbackMore");
 		unlock6.cancellations.Add("KnockbackLess2");
+		unlock6.cancellations.Add("ResistBulletsTrait");
 		unlock5 = new Unlock("IncreasedCritChance", "Trait", false, num, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("ChanceToSlowEnemies", "Trait", false, num3, 0, num13);
@@ -1039,7 +1032,7 @@ public class Unlocks : MonoBehaviour
 		unlock5 = new Unlock("NoStealPenalty", "Trait", false, num4, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.prerequisites.Add("NoOwnCheckOnBreak");
-		unlock5 = new Unlock("SleepKiller", "Trait", false, num5, 0, num12);
+		unlock5 = new Unlock("SleepKiller", "Trait", false, num2, 0, num11);
 		unlock6 = this.AddUnlock(unlock5);
 		unlock5 = new Unlock("GoodTrader", "Trait", true, 0, 0, num12);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1103,6 +1096,7 @@ public class Unlocks : MonoBehaviour
 		unlock6 = this.AddUnlock(unlock5);
 		unlock6.cancellations.Add("KnockbackLess");
 		unlock6.cancellations.Add("KnockbackLess2");
+		unlock6.cancellations.Add("ResistBulletsTrait");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("MoreSkillPoints2", "Trait", true, 0, 0, num14);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1242,6 +1236,14 @@ public class Unlocks : MonoBehaviour
 		unlock6.prerequisites.Add("Werewolf");
 		unlock6.cancellations.Add("KnockbackMore");
 		unlock6.cancellations.Add("KnockbackLess");
+		unlock6.cancellations.Add("ResistBulletsTrait");
+		unlock6.onlyInCharacterCreation = true;
+		unlock5 = new Unlock("ResistBulletsTrait", "Trait", false, 0, 0, num14);
+		unlock6 = this.AddUnlock(unlock5);
+		unlock6.prerequisites.Add("Zombie");
+		unlock6.cancellations.Add("KnockbackMore");
+		unlock6.cancellations.Add("KnockbackLess");
+		unlock6.cancellations.Add("KnockbackLess2");
 		unlock6.onlyInCharacterCreation = true;
 		unlock5 = new Unlock("KnockWeapons", "Trait", false, 0, 0, num15);
 		unlock6 = this.AddUnlock(unlock5);
@@ -1383,7 +1385,7 @@ public class Unlocks : MonoBehaviour
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("KillerThrower");
 		unlock8.prerequisites.Add("RagePoison");
-		unlock7 = new Unlock("Cologne", "Item", false, num2, num7, num26);
+		unlock7 = new Unlock("Cologne", "Item", false, num3, num8, num27);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock7 = new Unlock("FourLeafClover", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
@@ -1448,7 +1450,7 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("Hypnotizer2", "Item", false, num2, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Hypnotizer");
-		unlock7 = new Unlock("Haterator", "Item", false, num3, num8, num27);
+		unlock7 = new Unlock("Haterator", "Item", false, num3, num7, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("Hypnotizer2");
 		unlock7 = new Unlock("FriendPhone", "Item", false, num5, num9, num27);
@@ -1457,6 +1459,9 @@ public class Unlocks : MonoBehaviour
 		unlock7 = new Unlock("Necronomicon", "Item", false, num4, num8, num26);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.prerequisites.Add("FriendPhone");
+		unlock7 = new Unlock("Money", "Item", true, num5, num10, num30);
+		unlock8 = this.AddUnlock(unlock7);
+		unlock8.onlyInCharacterCreation = true;
 		unlock7 = new Unlock("BaconCheeseburger", "Item", true, 0, num6, num25);
 		unlock8 = this.AddUnlock(unlock7);
 		unlock8.freeItem = true;
@@ -1649,7 +1654,7 @@ public class Unlocks : MonoBehaviour
 		{
 			flag = true;
 		}
-		else if (this.gc.sessionDataBig.usingSteam && SteamManager.Initialized)
+		else if (SteamManager.Initialized)
 		{
 			flag = true;
 		}
@@ -1959,7 +1964,7 @@ public class Unlocks : MonoBehaviour
 			break;
 		case "Floor2":
 		{
-			text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteFloor1With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{
@@ -1972,13 +1977,18 @@ public class Unlocks : MonoBehaviour
 			});
 			for (int j = 0; j < myUnlock.progressList.Count; j++)
 			{
-				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[j], "Agent");
+				string text3 = this.gc.nameDB.GetName(myUnlock.progressList[j], "Agent");
+				if (text3.Contains("E_"))
+				{
+					text3 = myUnlock.progressList[j];
+				}
+				text = text + "\n" + text3;
 			}
 			break;
 		}
 		case "Floor3":
 		{
-			text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteFloor2With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{
@@ -1991,13 +2001,18 @@ public class Unlocks : MonoBehaviour
 			});
 			for (int k = 0; k < myUnlock.progressList.Count; k++)
 			{
-				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[k], "Agent");
+				string text4 = this.gc.nameDB.GetName(myUnlock.progressList[k], "Agent");
+				if (text4.Contains("E_"))
+				{
+					text4 = myUnlock.progressList[k];
+				}
+				text = text + "\n" + text4;
 			}
 			break;
 		}
 		case "Floor4":
 		{
-			text = this.gc.nameDB.GetName("CompleteFloor3With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteFloor3With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{
@@ -2010,13 +2025,18 @@ public class Unlocks : MonoBehaviour
 			});
 			for (int l = 0; l < myUnlock.progressList.Count; l++)
 			{
-				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[l], "Agent");
+				string text5 = this.gc.nameDB.GetName(myUnlock.progressList[l], "Agent");
+				if (text5.Contains("E_"))
+				{
+					text5 = myUnlock.progressList[l];
+				}
+				text = text + "\n" + text5;
 			}
 			break;
 		}
 		case "Floor5":
 		{
-			text = this.gc.nameDB.GetName("CompleteFloor4With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonCustomCharacters", "Unlock");
+			text = this.gc.nameDB.GetName("CompleteFloor4With", "Unlock") + "\n5 " + this.gc.nameDB.GetName("NonOverpoweredCharacters", "Unlock");
 			string text2 = text;
 			text = string.Concat(new object[]
 			{
@@ -2029,7 +2049,12 @@ public class Unlocks : MonoBehaviour
 			});
 			for (int m = 0; m < myUnlock.progressList.Count; m++)
 			{
-				text = text + "\n" + this.gc.nameDB.GetName(myUnlock.progressList[m], "Agent");
+				string text6 = this.gc.nameDB.GetName(myUnlock.progressList[m], "Agent");
+				if (text6.Contains("E_"))
+				{
+					text6 = myUnlock.progressList[m];
+				}
+				text = text + "\n" + text6;
 			}
 			break;
 		}

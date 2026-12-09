@@ -584,7 +584,7 @@ public class SpawnerMain : MonoBehaviour
 			{
 				num = 0f;
 			}
-			if (spawnType == "PoliceBox" || spawnType == "InstallMalware")
+			if (spawnType == "PoliceBox" || spawnType == "InstallMalware" || spawnType == "MayorTrigger")
 			{
 				num = 0f;
 			}
@@ -882,6 +882,11 @@ public class SpawnerMain : MonoBehaviour
 			this.gc.audioHandler.Play(myAgent, "Spawn");
 			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
 			break;
+		case "MayorTrigger":
+			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
+			this.gc.audioHandler.Play(myAgent, "Spawn");
+			myAgent.objectMultExtra.NetworkeffectsOnSpawn = true;
+			break;
 		case "WarZoneHero":
 			myAgent.SpawnParticleEffect("Spawn", myAgent.tr.position);
 			this.gc.audioHandler.Play(myAgent, "Spawn");
@@ -903,6 +908,8 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.mustFlee = true;
 			myAgent.SetDefaultGoal("WanderFar");
 			myAgent.alwaysRun = true;
+			myAgent.objectMult.NetworkmustBeGuilty = true;
+			myAgent.noEnforcerAlert = true;
 			myAgent.StartCoroutine(myAgent.JustSpawnedNoHitbox());
 			InvItem invItem = new InvItem();
 			invItem.invItemName = "Money";
@@ -957,12 +964,21 @@ public class SpawnerMain : MonoBehaviour
 			text = "CopBot";
 			num = 4;
 		}
+		else if (spawnType == "MayorTrigger")
+		{
+			text = "CopBot";
+			num = 6;
+		}
 		for (int i = 0; i < num; i++)
 		{
 			list.Add(this.gc.spawnerMain.SpawnAgent(vector, spawnedFromObject, text, spawnType, causerAgent));
 			if (spawnType == "InstallMalware")
 			{
 				list[i].agentSecurityBeams.NetworksecurityType = "Laptop";
+			}
+			else if (spawnType == "MayorTrigger")
+			{
+				list[i].agentSecurityBeams.NetworksecurityType = "MayorTrigger";
 			}
 		}
 		bool flag = false;
@@ -1005,7 +1021,7 @@ public class SpawnerMain : MonoBehaviour
 					list[k].relationships.SetRelHate(criminal, 5);
 					criminal.relationships.SetRelHate(list[k], 5);
 				}
-				if (spawnType == "InstallMalware")
+				if (spawnType == "InstallMalware" || spawnType == "MayorTrigger")
 				{
 					list[k].alwaysActiveWanderFar = true;
 					list[k].agentActive = true;
@@ -1015,7 +1031,7 @@ public class SpawnerMain : MonoBehaviour
 				list[k].inventory.DontPlayPickupSounds(false);
 			}
 		}
-		else if (causerAgent != null && causerAgent.isPlayer != 0)
+		else if (causerAgent != null && spawnType != "MayorTrigger" && causerAgent.isPlayer != 0)
 		{
 			for (int l = 0; l < list.Count; l++)
 			{
@@ -1486,7 +1502,7 @@ public class SpawnerMain : MonoBehaviour
 			GameObject gameObject7 = null;
 			try
 			{
-				gameObject7 = bullet.tr.Find("P_BulletTrailGhostBlaster").gameObject;
+				gameObject7 = bullet.tr.Find("P_BulletTrail").gameObject;
 				gameObject7.transform.localPosition = new Vector3(0f, 0.16f, 0f);
 			}
 			catch
@@ -1522,7 +1538,48 @@ public class SpawnerMain : MonoBehaviour
 				}
 				catch
 				{
-					gameObject8 = this.SpawnParticleEffect("BulletTrail", bulletPos, bullet.tr.eulerAngles.z);
+					string text = "BulletTrail";
+					if (bulletType == bulletStatus.Tranquilizer)
+					{
+						text = "BulletTrailTranquilizer";
+					}
+					else if (bulletType == bulletStatus.Taser)
+					{
+						text = "BulletTrailTaser";
+					}
+					else if (bulletType == bulletStatus.Dart)
+					{
+						text = "BulletTrailTranquilizer";
+					}
+					else if (bulletType == bulletStatus.WaterPistol)
+					{
+						text = "BulletTrailTranquilizer";
+					}
+					else if (bulletType == bulletStatus.Shrink)
+					{
+						text = "BulletTrailShrinkRay";
+					}
+					else if (bulletType == bulletStatus.FreezeRay)
+					{
+						text = "BulletTrailFreezeRay";
+					}
+					else if (bulletType == bulletStatus.Fire)
+					{
+						text = "BulletTrailClear";
+					}
+					if (bulletType == bulletStatus.Water)
+					{
+						text = "BulletTrailClear";
+					}
+					else if (bulletType == bulletStatus.Fireball)
+					{
+						text = "BulletTrailClear";
+					}
+					else if (bulletType == bulletStatus.ZombieSpit)
+					{
+						text = "BulletTrailZombieSpit";
+					}
+					gameObject8 = this.SpawnParticleEffect(text, bulletPos, bullet.tr.eulerAngles.z);
 					gameObject8.transform.SetParent(bullet.tr);
 					gameObject8.transform.localPosition = new Vector3(0f, -0.32f, 0f);
 					gameObject8.transform.localEulerAngles = Vector3.zero;
@@ -3266,6 +3323,8 @@ public class SpawnerMain : MonoBehaviour
 	public GameObject SpawnParticleEffect(string effectType, Vector3 particleEffectPos, float angle, Transform myParent)
 	{
 		GameObject gameObject = null;
+		bool flag = false;
+		string text = string.Empty;
 		switch (effectType)
 		{
 		case "AirParticles":
@@ -3375,48 +3434,64 @@ public class SpawnerMain : MonoBehaviour
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailTranquilizer":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailTranquilizerPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailTaser":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailTaserPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailShrinkRay":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailShrinkRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailFreezeRay":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailFreezeRayPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailZombieSpit":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailZombieSpitPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailGhostBlaster":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailGhostBlasterPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "BulletTrailClear":
 		{
 			Vector3 vector = new Vector3(particleEffectPos.x, particleEffectPos.y, -8f);
 			gameObject = this.particleBulletTrailClearPrefab.Spawn(vector, Quaternion.Euler(0f, 0f, angle));
+			flag = true;
+			text = "BulletTrail";
 			break;
 		}
 		case "Electrocution":
@@ -3637,6 +3712,10 @@ public class SpawnerMain : MonoBehaviour
 				gameObject.transform.parent = myParent;
 			}
 			gameObject.transform.localScale = Vector3.one;
+			if (flag)
+			{
+				gameObject.name = text;
+			}
 			if (this.gc.scaledDown)
 			{
 				gameObject.transform.localScale = new Vector3(0.666f, 0.666f, 1f);

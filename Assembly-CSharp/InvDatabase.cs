@@ -384,7 +384,7 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("ItemTeleporter", 1);
 				this.AddItem("MayorBadge", 1);
-				this.AddItem("MoodRing", 1);
+				this.AddItem("Syringe", 1);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -761,7 +761,7 @@ public class InvDatabase : MonoBehaviour
 					flag3 = false;
 				}
 			}
-			else if (component.objectName == "Gravestone" && this.gc.percentChance(70))
+			else if (component.objectName == "Gravestone" && this.gc.percentChance(75))
 			{
 				flag3 = false;
 			}
@@ -835,28 +835,34 @@ public class InvDatabase : MonoBehaviour
 						int num = 5;
 						for (int i = 0; i < list.Count; i++)
 						{
-							InvItem invItem2 = new InvItem();
-							invItem2.invItemName = list[i];
-							invItem2.ItemSetup(false);
-							if (!invItem2.CantDrop(agent) && !invItem2.permanentHeadPiece && !invItem2.notInLoadoutMachine)
+							if (list[i] != "Money")
 							{
-								if (invItem2.itemType == "WeaponProjectile" || invItem2.itemType == "WeaponMelee" || invItem2.itemType == "WeaponThrown")
+								InvItem invItem2 = new InvItem();
+								invItem2.invItemName = list[i];
+								invItem2.ItemSetup(false);
+								if (!invItem2.CantDrop(agent) && !invItem2.permanentHeadPiece && !invItem2.notInLoadoutMachine)
 								{
-									invItem2.invItemCount = invItem2.initCount;
+									if (invItem2.itemType == "WeaponProjectile" || invItem2.itemType == "WeaponMelee" || invItem2.itemType == "WeaponThrown")
+									{
+										invItem2.invItemCount = invItem2.initCount;
+									}
+									else
+									{
+										invItem2.invItemCount = 1;
+									}
+									this.AddItem(invItem2);
+									num--;
 								}
-								else
-								{
-									invItem2.invItemCount = 1;
-								}
-								this.AddItem(invItem2);
-								num--;
 							}
 						}
 						List<string> list3 = new List<string>();
 						List<string> list4 = new List<string>();
 						for (int j = 0; j < list2.Count; j++)
 						{
-							list3.Add(list2[j]);
+							if (list2[j] != "Money")
+							{
+								list3.Add(list2[j]);
+							}
 						}
 						while (num > 0 && list3.Count > 0)
 						{
@@ -936,7 +942,21 @@ public class InvDatabase : MonoBehaviour
 		{
 			if (this.agent != null)
 			{
-				text = this.agent.agentName + "SpecialInv";
+				if (this.gc.challenges.Contains("MoneyRewards"))
+				{
+					if (this.agent.agentName == "Shopkeeper")
+					{
+						text = "ShopkeeperMoneyRewardsSpecialInv";
+					}
+					else
+					{
+						text = this.agent.agentName + "SpecialInv";
+					}
+				}
+				else
+				{
+					text = this.agent.agentName + "SpecialInv";
+				}
 			}
 			else
 			{
@@ -966,6 +986,10 @@ public class InvDatabase : MonoBehaviour
 				{
 					flag = false;
 				}
+			}
+			if (text2 == "FreeItemVoucher")
+			{
+				flag = false;
 			}
 			num++;
 		}
@@ -4141,7 +4165,7 @@ public class InvDatabase : MonoBehaviour
 
 	public void ChooseHealthItem()
 	{
-		if (!this.agent.statusEffects.hasTrait("BloodRestoresHealth") && !this.agent.statusEffects.hasTrait("CantInteract"))
+		if (!this.agent.statusEffects.hasTrait("BloodRestoresHealth"))
 		{
 			List<InvItem> list = new List<InvItem>();
 			foreach (InvItem invItem in this.InvItemList)

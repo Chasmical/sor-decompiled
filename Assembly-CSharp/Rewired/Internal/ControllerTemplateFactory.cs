@@ -10,7 +10,8 @@ namespace Rewired.Internal
 			typeof(RacingWheelTemplate),
 			typeof(HOTASTemplate),
 			typeof(FlightYokeTemplate),
-			typeof(FlightPedalsTemplate)
+			typeof(FlightPedalsTemplate),
+			typeof(SixDofControllerTemplate)
 		};
 
 		private static readonly Type[] _defaultTemplateInterfaceTypes = new Type[]
@@ -19,7 +20,8 @@ namespace Rewired.Internal
 			typeof(IRacingWheelTemplate),
 			typeof(IHOTASTemplate),
 			typeof(IFlightYokeTemplate),
-			typeof(IFlightPedalsTemplate)
+			typeof(IFlightPedalsTemplate),
+			typeof(ISixDofControllerTemplate)
 		};
 
 		public static Type[] templateTypes
@@ -59,6 +61,10 @@ namespace Rewired.Internal
 			if (typeGuid == FlightPedalsTemplate.typeGuid)
 			{
 				return new FlightPedalsTemplate(payload);
+			}
+			if (typeGuid == SixDofControllerTemplate.typeGuid)
+			{
+				return new SixDofControllerTemplate(payload);
 			}
 			return null;
 		}

@@ -368,6 +368,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	private int firstTicks;
 
+	private float timeOperating;
+
 	public bool justFinishedOperating;
 
 	public bool tempNoOperating;
@@ -730,9 +732,28 @@ public class PlayfieldObject : NetworkBehaviour
 				num = 15f;
 				if (flag)
 				{
-					if (agent.underWater)
+					if (agent.underWater || this.gc.tileInfo.GetTileData(agent.tr.position).spillWater)
+					{
+						if (agent.underWater)
+						{
+							num *= 3f;
+						}
+						else
+						{
+							num *= 1.5f;
+						}
+						if (this.gc.serverPlayer && agent.localPlayer && agent.isPlayer != 0)
+						{
+							this.gc.unlocks.DoUnlockEarly("ElectrocuteInWater", "Extra");
+						}
+					}
+					else if (agent.underWater)
 					{
 						num *= 3f;
+						if (this.gc.serverPlayer && agent.localPlayer && agent.isPlayer != 0)
+						{
+							this.gc.unlocks.DoUnlockEarly("ElectrocuteInWater", "Extra");
+						}
 					}
 					if (!agent.dead && !testOnly)
 					{
@@ -824,7 +845,10 @@ public class PlayfieldObject : NetworkBehaviour
 							agent.deathMethodItem = component2.cameFromWeapon;
 							agent.deathMethodObject = component2.cameFromWeapon;
 							agent.deathMethod = component2.cameFromWeapon;
-							agent.deathKiller = agent2.agentName;
+							if (!agent2.objectAgent)
+							{
+								agent.deathKiller = agent2.agentName;
+							}
 						}
 					}
 					else if (!agent.dead && !testOnly)
@@ -940,7 +964,10 @@ public class PlayfieldObject : NetworkBehaviour
 					if (!agent.dead && !testOnly)
 					{
 						agent.deathMethod = "Fire";
-						agent.deathKiller = agent2.agentName;
+						if (!agent2.objectAgent)
+						{
+							agent.deathKiller = agent2.agentName;
+						}
 					}
 				}
 				else if (!agent.dead && !testOnly)
@@ -967,7 +994,10 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.deathMethodItem = objectReal2.objectName;
 					agent.deathMethodObject = objectReal2.objectName;
 					agent.deathMethod = objectReal2.objectName;
-					agent.deathKiller = agent2.agentName;
+					if (!agent2.objectAgent)
+					{
+						agent.deathKiller = agent2.agentName;
+					}
 				}
 			}
 			else if (flag)
@@ -1043,7 +1073,10 @@ public class PlayfieldObject : NetworkBehaviour
 					agent.deathMethodItem = item.invItem.invItemName;
 					agent.deathMethodObject = item.invItem.invItemName;
 					agent.deathMethod = item.invItem.invItemName;
-					agent.deathKiller = agent2.agentName;
+					if (!agent2.objectAgent)
+					{
+						agent.deathKiller = agent2.agentName;
+					}
 				}
 			}
 			else if (flag && !agent.dead && !testOnly)
@@ -1095,20 +1128,9 @@ public class PlayfieldObject : NetworkBehaviour
 					num *= 2f;
 				}
 			}
-			if (agent2.inventory.equippedWeapon.invItemName == "Fist")
+			if (agent2.inventory.equippedWeapon.invItemName == "Fist" && agent2.statusEffects.hasTrait("StrongFists"))
 			{
-				if (agent2.statusEffects.hasStatusEffect("ElectroTouch"))
-				{
-					num = Mathf.Clamp(num * 2f, 15f, 25f);
-					if (flag && agent.underWater)
-					{
-						num *= 3f;
-					}
-				}
-				if (agent2.statusEffects.hasTrait("StrongFists"))
-				{
-					num *= 1.4f;
-				}
+				num *= 1.4f;
 			}
 			if (!flag7 && flag6)
 			{
@@ -1151,6 +1173,10 @@ public class PlayfieldObject : NetworkBehaviour
 						agent.statusEffects.CreateBuffText("Backstab", agent.objectNetID);
 						if (agent2.statusEffects.hasStatusEffect("InvisibleLimited") || (agent2.statusEffects.hasStatusEffect("Invisible") && agent2.statusEffects.hasSpecialAbility("InvisibleLimitedItem")))
 						{
+							if (agent2.isPlayer == 0 || agent2.localPlayer)
+							{
+								agent2.statusEffects.ChangeStatusEffectTime("InvisibleLimited", -2);
+							}
 							num *= 10f;
 							agent2.melee.successfullyBackstabbed = true;
 							this.gc.OwnCheck(agent2, agent.go, "Normal", 0);
@@ -1186,6 +1212,10 @@ public class PlayfieldObject : NetworkBehaviour
 				if (agent.statusEffects.hasTrait("ResistBulletsSmall"))
 				{
 					num /= 1.2f;
+				}
+				if (agent.statusEffects.hasTrait("ResistBulletsTrait"))
+				{
+					num /= 1.5f;
 				}
 			}
 		}
@@ -2574,6 +2604,10 @@ public class PlayfieldObject : NetworkBehaviour
 		{
 			this.lightReal.gameObject.SetActive(false);
 		}
+		if (agent.extraLight != null)
+		{
+			global::UnityEngine.Object.Destroy(agent.extraLight);
+		}
 		if (agent.healthBar != null)
 		{
 			global::UnityEngine.Object.Destroy(agent.agentHealthBar);
@@ -2980,14 +3014,44 @@ public class PlayfieldObject : NetworkBehaviour
 	{
 		float num = (float)moneyAmt;
 		int num2 = this.gc.FindScenarioDifficulty(this);
-		int num3 = Mathf.Clamp(this.gc.sessionDataBig.curLevel, 1, 15);
+		int num3 = Mathf.Clamp(this.gc.sessionDataBig.curLevelEndless, 1, 15);
 		bool flag = false;
 		bool flag2 = false;
 		bool flag3 = false;
 		bool flag4 = true;
+		bool flag5 = true;
 		switch (transactionType)
 		{
 		case "AgentItemSale":
+			if (this.interactingAgent.usingVoucher)
+			{
+				num = 0f;
+			}
+			if (this.interactingAgent.statusEffects.hasTrait("HonorAmongThieves") && this.playfieldObjectAgent.agentName == "Thief")
+			{
+				num *= 0.65f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("GoodTrader"))
+			{
+				num *= 0.65f;
+			}
+			else if (this.interactingAgent.statusEffects.hasTrait("BadTrader"))
+			{
+				num *= 1.25f;
+			}
+			if (this.playfieldObjectAgent.agentName == "Clerk" && this.playfieldObjectAgent.startingChunkRealDescription == "MovieTheater")
+			{
+				num *= 2.5f;
+			}
+			flag2 = true;
+			if (this.interactingAgent.statusEffects.hasTrait("GoodTrader2"))
+			{
+				num = 1f;
+				flag2 = false;
+			}
+			break;
+		case "ArtOfTheDealSale":
+			num *= 2f;
 			if (this.interactingAgent.usingVoucher)
 			{
 				num = 0f;
@@ -3107,7 +3171,14 @@ public class PlayfieldObject : NetworkBehaviour
 			flag2 = true;
 			break;
 		case "Heal":
-			num = (float)(55 + num3 * 4);
+			if (this.gc.challenges.Contains("DoctorsMoreImportant"))
+			{
+				num = (float)(30 + num3 * 3);
+			}
+			else
+			{
+				num = (float)(55 + num3 * 4);
+			}
 			break;
 		case "Revive":
 			num = 70f;
@@ -3124,14 +3195,17 @@ public class PlayfieldObject : NetworkBehaviour
 		case "Investment":
 			num = (float)this.gc.FindStockMoney(50);
 			flag4 = false;
+			flag5 = false;
 			break;
 		case "Investment2":
 			num = (float)this.gc.FindStockMoney(100);
 			flag4 = false;
+			flag5 = false;
 			break;
 		case "Investment3":
 			num = (float)this.gc.FindStockMoney(200);
 			flag4 = false;
+			flag5 = false;
 			break;
 		case "BuyKey":
 			num = 40f;
@@ -3151,9 +3225,14 @@ public class PlayfieldObject : NetworkBehaviour
 			break;
 		case "PutMoneyTowardHome":
 			num = 50f;
+			flag4 = false;
 			flag2 = false;
 			break;
 		case "BribeMayorBadge":
+			num = 300f;
+			flag2 = false;
+			break;
+		case "BribeMayorElevator":
 			num = 300f;
 			flag2 = false;
 			break;
@@ -3198,6 +3277,10 @@ public class PlayfieldObject : NetworkBehaviour
 					num *= 0.6f;
 				}
 			}
+		}
+		if (this.gc.challenges.Contains("HighCost") && flag5)
+		{
+			num *= 1.5f;
 		}
 		moneyAmt = (int)num;
 		return moneyAmt;
@@ -3457,6 +3540,7 @@ public class PlayfieldObject : NetworkBehaviour
 			myAgent.gun.HideGun();
 			this.gc.tileInfo.DirtyWalls();
 			this.firstTicks = 0;
+			this.timeOperating = 0f;
 			do
 			{
 				yield return new WaitForFixedUpdate();
@@ -3491,6 +3575,7 @@ public class PlayfieldObject : NetworkBehaviour
 						stoppedOperating = true;
 					}
 					timeToUnlock -= Time.deltaTime;
+					this.timeOperating = originalTimeToUnlock - timeToUnlock;
 					if (doOwnCheck)
 					{
 						timeToOwnCheck -= Time.deltaTime;
@@ -3538,7 +3623,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					float num2 = timeToUnlock / originalTimeToUnlock;
 					myAgent.operatingBar.dTr.localScale = new Vector3(num2, myAgent.operatingBar.dTr.localScale.y, myAgent.operatingBar.dTr.localScale.z);
-					if (this.firstTicks > 30 && (this.gc.playerControl.keyCheck(buttonType.Cancel, myAgent) || this.gc.playerControl.keyCheck(buttonType.SpecialAbility, myAgent) || this.gc.playerControl.keyCheck(buttonType.Attack, myAgent)))
+					if (this.timeOperating > 0.8f && (this.gc.playerControl.keyCheck(buttonType.Cancel, myAgent) || this.gc.playerControl.keyCheck(buttonType.SpecialAbility, myAgent) || this.gc.playerControl.keyCheck(buttonType.Attack, myAgent)))
 					{
 						stoppedOperating = true;
 					}
@@ -3675,6 +3760,16 @@ public class PlayfieldObject : NetworkBehaviour
 	public void TimeCountdown()
 	{
 		string text = this.timeCountdownClock + string.Empty;
+		bool flag = true;
+		if (this.objectName == "Door")
+		{
+			Door door = (Door)this.playfieldObjectReal;
+			if (door.placedDetonatorInitial)
+			{
+				flag = false;
+				door.NetworkplacedDetonatorInitial = false;
+			}
+		}
 		if (!this.gc.cinematic)
 		{
 			if (this.timeCountdownClock == -1)
@@ -3683,7 +3778,7 @@ public class PlayfieldObject : NetworkBehaviour
 			}
 			else
 			{
-				if (this.timeCountdownClock != 0)
+				if (this.timeCountdownClock != 0 && flag)
 				{
 					this.gc.spawnerMain.SpawnStatusText(this, "Countdown", text);
 				}
@@ -3866,7 +3961,7 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public void StopInteraction(bool dontSend)
 	{
-		if (this.interactingAgent != null && this.interactingAgent.isOperating && this.interactingAgent.localPlayer && this.firstTicks <= 40)
+		if (this.interactingAgent != null && this.interactingAgent.isOperating && this.interactingAgent.localPlayer && this.timeOperating <= 0.8f)
 		{
 			return;
 		}

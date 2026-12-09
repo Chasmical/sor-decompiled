@@ -15,6 +15,8 @@ public class KillerPlant : ObjectReal
 
 	public tk2dSprite plantHeadSprite;
 
+	public Rigidbody2D plantHeadRb;
+
 	private Animator plantHeadAnimator;
 
 	private Movement movement;
@@ -65,6 +67,8 @@ public class KillerPlant : ObjectReal
 		this.originalBoxColliderActive = this.objectCollider.enabled;
 		this.plantHeadSprite = this.objectCollider.GetComponent<tk2dSprite>();
 		this.plantHeadAnimator = this.plantHeadContainer.GetComponent<Animator>();
+		this.plantHeadRb = this.objectCollider.GetComponent<Rigidbody2D>();
+		this.rb = this.plantHeadRb;
 		this.movement = this.tr.Find("VisionHelper").GetComponent<Movement>();
 		this.extraSprites.Add(this.objectSprite);
 		this.extraSprites.Add(this.plantHeadContainer.Find("ExtraSprite").GetComponent<ObjectSprite>());
@@ -241,6 +245,23 @@ public class KillerPlant : ObjectReal
 		yield return new WaitForSeconds(0.1f);
 		KillerPlant.recentlyHitAgents.Remove(myAgent);
 		yield break;
+	}
+
+	public override void SimulateRb(bool isSimulated, bool changeStatus)
+	{
+		if (changeStatus)
+		{
+			this.simulatedRb = isSimulated;
+		}
+		if (this.activeObject && !this.destroying && !this.destroyed)
+		{
+			this.plantHeadRb.simulated = true;
+		}
+		else
+		{
+			this.plantHeadRb.simulated = false;
+			this.plantHeadRb.Sleep();
+		}
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)

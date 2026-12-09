@@ -7,6 +7,11 @@ public class PawnShopMachine : ObjectReal
 	[SyncVar]
 	public int hacked;
 
+	[SyncVar]
+	public int moneyEarned;
+
+	public int moneyLimit;
+
 	public void SetVars()
 	{
 		this.shiftTowardWalls = true;
@@ -19,12 +24,14 @@ public class PawnShopMachine : ObjectReal
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.electronic = true;
+		this.moneyLimit = 200;
 	}
 
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
 		this.Networkhacked = 0;
+		this.NetworkmoneyEarned = 0;
 	}
 
 	protected override void Awake()
@@ -50,7 +57,16 @@ public class PawnShopMachine : ObjectReal
 		base.Interact(agent);
 		if (!base.isBroken())
 		{
-			base.ShowUseOn("SellItem");
+			if (this.moneyEarned >= this.moneyLimit)
+			{
+				this.interactingAgent.SayDialogue("PawnShopMachineOut");
+				this.gc.audioHandler.Play(this, "CantDo");
+				base.StopInteraction();
+			}
+			else
+			{
+				base.ShowUseOn("SellItem");
+			}
 		}
 	}
 
@@ -107,7 +123,14 @@ public class PawnShopMachine : ObjectReal
 		base.ObjectAction(myAction, extraString, extraFloat, causerAgent, extraObject);
 		if (!this.noMoreObjectActions && myAction != null)
 		{
-			if (myAction == "IncreasePawnShopMachinePrices")
+			if (!(myAction == "IncreasePawnShopMachinePrices"))
+			{
+				if (myAction == "IncreaseItemsBought")
+				{
+					this.NetworkmoneyEarned = this.moneyEarned + (int)extraFloat;
+				}
+			}
+			else
 			{
 				this.IncreasePawnShopMachinePrices();
 			}
@@ -143,33 +166,47 @@ public class PawnShopMachine : ObjectReal
 		{
 			if (combineType == "Combine")
 			{
-				int num = base.determineMoneyCostSelling(item, item.itemValue, "PawnShopMachine");
-				if (this.hacked == 1)
+				if (this.moneyEarned >= this.moneyLimit)
 				{
-					num = (int)((float)num * 1.5f);
-				}
-				InvItem invItem = new InvItem();
-				invItem.invItemName = "Money";
-				invItem.invItemCount = num;
-				invItem.ItemSetup(true);
-				if (!this.interactingAgent.inventory.hasEmptySlotForItem(invItem))
-				{
-					this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
+					this.interactingAgent.SayDialogue("PawnShopMachineOut");
+					this.gc.audioHandler.Play(this, "CantDo");
+					base.StopInteraction();
 				}
 				else
 				{
-					if (item.isArmor || item.isArmorHead || (item.isWeapon && item.itemType != "WeaponThrown"))
+					int num = base.determineMoneyCostSelling(item, item.itemValue, "PawnShopMachine");
+					if (this.hacked == 1)
 					{
-						this.interactingAgent.inventory.DestroyItem(item);
+						num = (int)((float)num * 1.5f);
+					}
+					InvItem invItem = new InvItem();
+					invItem.invItemName = "Money";
+					invItem.invItemCount = num;
+					invItem.ItemSetup(true);
+					if (!this.interactingAgent.inventory.hasEmptySlotForItem(invItem))
+					{
+						this.interactingAgent.inventory.PlayerFullResponse(this.interactingAgent);
 					}
 					else
 					{
-						this.interactingAgent.inventory.SubtractFromItemCount(item, 1);
+						if (item.isArmor || item.isArmorHead || (item.isWeapon && item.itemType != "WeaponThrown"))
+						{
+							this.interactingAgent.inventory.DestroyItem(item);
+						}
+						else
+						{
+							this.interactingAgent.inventory.SubtractFromItemCount(item, 1);
+						}
+						this.interactingAgent.inventory.AddItem(invItem);
+						this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
+						this.interactingAgent.SayDialogue("PawnShopMachineItem");
+						base.PlayAnim("MachineOperate", this.interactingAgent);
+						this.NetworkmoneyEarned = this.moneyEarned + num;
+						if (!this.gc.serverPlayer)
+						{
+							this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "IncreaseMoneyEarned", (float)num);
+						}
 					}
-					this.interactingAgent.inventory.AddItem(invItem);
-					this.gc.audioHandler.Play(this.interactingAgent, "SellItem");
-					this.interactingAgent.SayDialogue("PawnShopMachineItem");
-					base.PlayAnim("MachineOperate", this.interactingAgent);
 				}
 			}
 			return true;
@@ -194,12 +231,26 @@ public class PawnShopMachine : ObjectReal
 		}
 	}
 
+	public int NetworkmoneyEarned
+	{
+		get
+		{
+			return this.moneyEarned;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<int>(value, ref this.moneyEarned, 2097152U);
+		}
+	}
+
 	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
 	{
 		bool flag = base.OnSerialize(writer, forceAll);
 		if (forceAll)
 		{
 			writer.WritePackedUInt32((uint)this.hacked);
+			writer.WritePackedUInt32((uint)this.moneyEarned);
 			return true;
 		}
 		bool flag2 = false;
@@ -211,6 +262,15 @@ public class PawnShopMachine : ObjectReal
 				flag2 = true;
 			}
 			writer.WritePackedUInt32((uint)this.hacked);
+		}
+		if ((base.syncVarDirtyBits & 2097152U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.WritePackedUInt32((uint)this.moneyEarned);
 		}
 		if (!flag2)
 		{
@@ -225,12 +285,17 @@ public class PawnShopMachine : ObjectReal
 		if (initialState)
 		{
 			this.hacked = (int)reader.ReadPackedUInt32();
+			this.moneyEarned = (int)reader.ReadPackedUInt32();
 			return;
 		}
 		int num = (int)reader.ReadPackedUInt32();
 		if ((num & 1048576) != 0)
 		{
 			this.hacked = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 2097152) != 0)
+		{
+			this.moneyEarned = (int)reader.ReadPackedUInt32();
 		}
 	}
 }

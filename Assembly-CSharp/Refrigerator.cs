@@ -152,6 +152,10 @@ public class Refrigerator : ObjectReal
 
 	public void RefrigeratorRun(Agent causerAgent)
 	{
+		if (causerAgent.localPlayer)
+		{
+			this.gc.unlocks.DoUnlockEarly("RefrigeratorRun", "Extra");
+		}
 		if (this.gc.serverPlayer)
 		{
 			this.myCauserAgent = causerAgent;

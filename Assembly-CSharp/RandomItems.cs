@@ -235,7 +235,6 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "FriendPhone", 3);
 		component.CreateRandomElement(randomList, "OilContainer", 3);
 		randomList = component.CreateRandomList("Tool3", "Items", "Item");
-		component.CreateRandomElement(randomList, "SafeCrackingTool", 3);
 		component.CreateRandomElement(randomList, "FoodProcessor", 3);
 		randomList = component.CreateRandomList("Science", "Items", "Item");
 		component.CreateRandomElement(randomList, "Science1", component.tier1Standard);
@@ -373,7 +372,6 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Hypnotizer", 3);
 		component.CreateRandomElement(randomList, "Hypnotizer2", 3);
 		component.CreateRandomElement(randomList, "KillProfiter", 3);
-		component.CreateRandomElement(randomList, "SkeletonKey", 3);
 		component.CreateRandomElement(randomList, "MeleeDurabilityDoubler", 3);
 		component.CreateRandomElement(randomList, "MiniFridge", 3);
 		component.CreateRandomElement(randomList, "QuickEscapeTeleporter", 3);
@@ -419,6 +417,9 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Tool1", 1);
 		component.CreateRandomElement(randomList, "Tool2", 1);
 		component.CreateRandomElement(randomList, "Tool3", 1);
+		randomList = component.CreateRandomList("ShopkeeperMoneyRewardsSpecialInv", "Items", "Item");
+		component.CreateRandomElement(randomList, "ShopkeeperSpecialInv", 5);
+		component.CreateRandomElement(randomList, "DefaultChallenge", 7);
 		randomList = component.CreateRandomList("DrugDealerSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Drugs", 3);
 		randomList = component.CreateRandomList("ClerkSpecialInv", "Items", "Item");
@@ -441,5 +442,19 @@ public class RandomItems
 		randomList = component.CreateRandomList("UpperCrusterSpecialInv", "Items", "Item");
 		component.CreateRandomElement(randomList, "Gun2", 3);
 		component.CreateRandomElement(randomList, "Gun3", 3);
+		randomList = component.CreateRandomList("RandomItemsEveryLevelMelee", "Items", "Item");
+		component.CreateRandomElement(randomList, "Melee1", 6);
+		component.CreateRandomElement(randomList, "Melee2", 4);
+		component.CreateRandomElement(randomList, "Melee3", 2);
+		randomList = component.CreateRandomList("RandomItemsEveryLevelGun", "Items", "Item");
+		component.CreateRandomElement(randomList, "Gun1", 6);
+		component.CreateRandomElement(randomList, "Gun2", 4);
+		component.CreateRandomElement(randomList, "Gun3", 2);
+		randomList = component.CreateRandomList("RandomItemsEveryLevelHealing", "Items", "Item");
+		component.CreateRandomElement(randomList, "Food1", 6);
+		component.CreateRandomElement(randomList, "Food2", 4);
+		component.CreateRandomElement(randomList, "Food3", 2);
+		randomList = component.CreateRandomList("RandomItemsEveryLevelTool", "Items", "Item");
+		component.CreateRandomElement(randomList, "DefaultChallenge", 6);
 	}
 }

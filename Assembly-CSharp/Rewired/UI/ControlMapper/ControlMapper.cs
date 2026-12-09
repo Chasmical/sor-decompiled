@@ -1747,8 +1747,8 @@ namespace Rewired.UI.ControlMapper
 			if (allowSwap && mapping.aem != null && this.GetFirstElementAssignmentConflict(elementAssignmentConflictCheck, out elementAssignmentConflictInfo, skipOtherPlayers))
 			{
 				flag = true;
-				actionElementMap = elementAssignmentConflictInfo.elementMap;
 				actionElementMap2 = new ActionElementMap(mapping.aem);
+				actionElementMap = new ActionElementMap(elementAssignmentConflictInfo.elementMap);
 			}
 			IList<Player> allPlayers = ReInput.players.AllPlayers;
 			for (int i = 0; i < allPlayers.Count; i++)
@@ -1763,32 +1763,45 @@ namespace Rewired.UI.ControlMapper
 			if (allowSwap && flag)
 			{
 				int actionId = actionElementMap.actionId;
-				AxisRange axisRange = actionElementMap.axisRange;
-				Pole pole = actionElementMap.axisContribution;
+				Pole axisContribution = actionElementMap.axisContribution;
 				bool flag2 = actionElementMap.invert;
-				if (actionElementMap2.elementType == ControllerElementType.Button)
+				AxisRange axisRange = actionElementMap2.axisRange;
+				ControllerElementType elementType = actionElementMap2.elementType;
+				int elementIdentifierId = actionElementMap2.elementIdentifierId;
+				KeyCode keyCode = actionElementMap2.keyCode;
+				ModifierKeyFlags modifierKeyFlags = actionElementMap2.modifierKeyFlags;
+				if (elementType == actionElementMap.elementType && elementType == ControllerElementType.Axis)
 				{
-					if (actionElementMap.elementType == ControllerElementType.Axis && axisRange == AxisRange.Full)
+					if (axisRange != actionElementMap.axisRange)
 					{
-						flag2 = false;
-						pole = Pole.Positive;
+						if (axisRange == AxisRange.Full)
+						{
+							axisRange = AxisRange.Positive;
+						}
+						else if (actionElementMap.axisRange == AxisRange.Full)
+						{
+						}
 					}
 				}
-				else if (actionElementMap2.elementType == ControllerElementType.Axis && actionElementMap.elementType == ControllerElementType.Button && axisRange == AxisRange.Full)
+				else if (elementType == ControllerElementType.Axis && (actionElementMap.elementType == ControllerElementType.Button || (actionElementMap.elementType == ControllerElementType.Axis && actionElementMap.axisRange != AxisRange.Full)) && axisRange == AxisRange.Full)
 				{
 					axisRange = AxisRange.Positive;
+				}
+				if (elementType != ControllerElementType.Axis || axisRange != AxisRange.Full)
+				{
+					flag2 = false;
 				}
 				int num = 0;
 				foreach (ActionElementMap actionElementMap3 in elementAssignmentConflictInfo.controllerMap.ElementMapsWithAction(actionId))
 				{
-					if (actionElementMap3.axisRange == axisRange)
+					if (this.SwapIsSameInputRange(elementType, axisRange, axisContribution, actionElementMap3.elementType, actionElementMap3.axisRange, actionElementMap3.axisContribution))
 					{
 						num++;
 					}
 				}
 				if (num < this.GetControllerInputFieldCount(mapping.controllerType))
 				{
-					elementAssignmentConflictInfo.controllerMap.ReplaceOrCreateElementMap(ElementAssignment.CompleteAssignment(mapping.controllerType, actionElementMap2.elementType, actionElementMap2.elementIdentifierId, axisRange, actionElementMap2.keyCode, actionElementMap2.modifierKeyFlags, actionId, pole, flag2));
+					elementAssignmentConflictInfo.controllerMap.ReplaceOrCreateElementMap(ElementAssignment.CompleteAssignment(mapping.controllerType, elementType, elementIdentifierId, axisRange, keyCode, modifierKeyFlags, actionId, axisContribution, flag2));
 				}
 			}
 			this.CloseWindow(windowId);
@@ -2407,7 +2420,7 @@ namespace Rewired.UI.ControlMapper
 						this.OnElementAssignmentAddConfirmed(window.id, this.pendingInputMapping, assignment);
 					}, unityAction, false);
 				}
-				else if (this._allowElementAssignmentSwap && this.pendingInputMapping.aem != null)
+				else if (this.ShowSwapButton(window.id, this.pendingInputMapping, assignment, skipOtherPlayers))
 				{
 					window.CreateButton(this.prefabs.fitButton, UIPivot.BottomCenter, UIAnchor.BottomCenter, Vector2.zero, this._language.swap, delegate
 					{
@@ -4509,6 +4522,90 @@ namespace Rewired.UI.ControlMapper
 			default:
 				throw new NotImplementedException();
 			}
+		}
+
+		private bool ShowSwapButton(int windowId, ControlMapper.InputMapping mapping, ElementAssignment assignment, bool skipOtherPlayers)
+		{
+			if (this.currentPlayer == null)
+			{
+				return false;
+			}
+			if (!this._allowElementAssignmentSwap)
+			{
+				return false;
+			}
+			if (mapping == null || mapping.aem == null)
+			{
+				return false;
+			}
+			ElementAssignmentConflictCheck elementAssignmentConflictCheck;
+			if (!this.CreateConflictCheck(mapping, assignment, out elementAssignmentConflictCheck))
+			{
+				Debug.LogError("Rewired Control Mapper: Error creating conflict check!");
+				return false;
+			}
+			List<ElementAssignmentConflictInfo> list = new List<ElementAssignmentConflictInfo>();
+			list.AddRange(this.currentPlayer.controllers.conflictChecking.ElementAssignmentConflicts(elementAssignmentConflictCheck));
+			list.AddRange(ReInput.players.SystemPlayer.controllers.conflictChecking.ElementAssignmentConflicts(elementAssignmentConflictCheck));
+			if (list.Count == 0)
+			{
+				return false;
+			}
+			ActionElementMap aem2 = mapping.aem;
+			ElementAssignmentConflictInfo elementAssignmentConflictInfo = list[0];
+			int actionId = elementAssignmentConflictInfo.elementMap.actionId;
+			Pole axisContribution = elementAssignmentConflictInfo.elementMap.axisContribution;
+			AxisRange axisRange = aem2.axisRange;
+			ControllerElementType elementType = aem2.elementType;
+			if (elementType == elementAssignmentConflictInfo.elementMap.elementType && elementType == ControllerElementType.Axis)
+			{
+				if (axisRange != elementAssignmentConflictInfo.elementMap.axisRange)
+				{
+					if (axisRange == AxisRange.Full)
+					{
+						axisRange = AxisRange.Positive;
+					}
+					else if (elementAssignmentConflictInfo.elementMap.axisRange == AxisRange.Full)
+					{
+					}
+				}
+			}
+			else if (elementType == ControllerElementType.Axis && (elementAssignmentConflictInfo.elementMap.elementType == ControllerElementType.Button || (elementAssignmentConflictInfo.elementMap.elementType == ControllerElementType.Axis && elementAssignmentConflictInfo.elementMap.axisRange != AxisRange.Full)) && axisRange == AxisRange.Full)
+			{
+				axisRange = AxisRange.Positive;
+			}
+			int num = 0;
+			if (assignment.actionId == elementAssignmentConflictInfo.actionId && mapping.map == elementAssignmentConflictInfo.controllerMap)
+			{
+				Controller controller = ReInput.controllers.GetController(mapping.controllerType, mapping.controllerId);
+				if (this.SwapIsSameInputRange(elementType, axisRange, axisContribution, controller.GetElementById(assignment.elementIdentifierId).type, assignment.axisRange, assignment.axisContribution))
+				{
+					num++;
+				}
+			}
+			using (IEnumerator<ActionElementMap> enumerator = elementAssignmentConflictInfo.controllerMap.ElementMapsWithAction(actionId).GetEnumerator())
+			{
+				while (enumerator.MoveNext())
+				{
+					ActionElementMap aem = enumerator.Current;
+					if (aem.id != aem2.id)
+					{
+						if (list.FindIndex((ElementAssignmentConflictInfo x) => x.elementMapId == aem.id) < 0)
+						{
+							if (this.SwapIsSameInputRange(elementType, axisRange, axisContribution, aem.elementType, aem.axisRange, aem.axisContribution))
+							{
+								num++;
+							}
+						}
+					}
+				}
+			}
+			return num < this.GetControllerInputFieldCount(mapping.controllerType);
+		}
+
+		private bool SwapIsSameInputRange(ControllerElementType origElementType, AxisRange origAxisRange, Pole origAxisContribution, ControllerElementType conflictElementType, AxisRange conflictAxisRange, Pole conflictAxisContribution)
+		{
+			return ((origElementType == ControllerElementType.Button || (origElementType == ControllerElementType.Axis && origAxisRange != AxisRange.Full)) && (conflictElementType == ControllerElementType.Button || (conflictElementType == ControllerElementType.Axis && conflictAxisRange != AxisRange.Full)) && conflictAxisContribution == origAxisContribution) || (origElementType == ControllerElementType.Axis && origAxisRange == AxisRange.Full && conflictElementType == ControllerElementType.Axis && conflictAxisRange == AxisRange.Full);
 		}
 
 		public static void ApplyTheme(ThemedElement.ElementInfo[] elementInfo)

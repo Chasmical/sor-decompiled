@@ -260,6 +260,10 @@ public class AgentSecurityBeams : NetworkBehaviour
 					{
 						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam6", this.tr.position, this.tr.eulerAngles.z);
 					}
+					else if (this.securityType == "MayorTrigger")
+					{
+						gameObject = this.gc.spawnerMain.SpawnParticleEffect("SecurityCamBeam6", this.tr.position, this.tr.eulerAngles.z);
+					}
 				}
 				else
 				{
@@ -523,7 +527,14 @@ public class AgentSecurityBeams : NetworkBehaviour
 							flag = true;
 						}
 					}
-					else if (this.securityType == "Laptop" && myAgent.statusEffects.hasSpecialAbility("Laptop"))
+					else if (this.securityType == "Laptop")
+					{
+						if (myAgent.statusEffects.hasSpecialAbility("Laptop"))
+						{
+							flag = true;
+						}
+					}
+					else if (this.securityType == "MayorTrigger")
 					{
 						flag = true;
 					}
@@ -553,9 +564,17 @@ public class AgentSecurityBeams : NetworkBehaviour
 						return true;
 					}
 				}
-				else if (this.securityType == "Laptop" && this.agent.relationships.GetRelCode(myAgent) != relStatus.Hostile)
+				else if (this.securityType == "Laptop")
 				{
-					this.agent.SayDialogue("LaptopDetected", true);
+					if (this.agent.relationships.GetRelCode(myAgent) != relStatus.Hostile)
+					{
+						this.agent.SayDialogue("LaptopDetected", true);
+						this.agent.relationships.SetRelHate(myAgent, 5);
+					}
+				}
+				else if (this.securityType == "MayorTrigger" && this.agent.relationships.GetRelCode(myAgent) != relStatus.Hostile)
+				{
+					this.agent.SayDialogue("MayorTrigger", true);
 					this.agent.relationships.SetRelHate(myAgent, 5);
 				}
 			}

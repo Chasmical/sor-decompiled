@@ -311,7 +311,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Passive");
 			this.hierarchy = 0f;
 			this.itemValue = 1;
-			this.initCount = 5;
+			this.initCount = 300;
 			this.stackable = true;
 			this.throwDamage = 0;
 			this.cantBeCloned = true;
@@ -500,7 +500,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 50;
+			this.itemValue = 100;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = true;
@@ -647,7 +647,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Consumable";
 			this.Categories.Add("Drugs");
 			this.hierarchy = 0f;
-			this.itemValue = 30;
+			this.itemValue = 50;
 			this.initCount = 1;
 			this.stackable = false;
 			this.stackableContents = true;
@@ -1649,7 +1649,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Tool";
 			this.Categories.Add("Passive");
 			this.hierarchy = 0f;
-			this.itemValue = 70;
+			this.itemValue = 100;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = false;
@@ -1663,7 +1663,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Passive");
 			this.Categories.Add("GunAccessory");
 			this.hierarchy = 0f;
-			this.itemValue = 70;
+			this.itemValue = 100;
 			this.initCount = 1;
 			this.rewardCount = 1;
 			this.stackable = false;
@@ -2101,6 +2101,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.Categories.Add("NonStandardWeapons2");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.shortRangeProjectile = true;
@@ -2143,6 +2144,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonStandardWeapons");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.hierarchy = 21f;
 			this.itemValue = 100;
@@ -2162,6 +2164,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonStandardWeapons");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 27f;
@@ -2197,6 +2200,7 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.Categories.Add("NonStandardWeapons2");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.rapidFire = true;
 			this.hierarchy = 29f;
@@ -2344,6 +2348,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonStandardWeapons");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
 			this.itemValue = 100;
@@ -2379,6 +2384,7 @@ public class InvItem : IComparable<InvItem>
 			this.weaponCode = weaponType.WeaponProjectile;
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
 			this.itemValue = 70;
@@ -2403,9 +2409,10 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonViolent");
 			this.Categories.Add("NonStandardWeapons2");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = true;
 			this.hierarchy = 20f;
-			this.itemValue = 100;
+			this.itemValue = 120;
 			this.initCount = 8;
 			this.initCountAI = 10;
 			this.stackable = true;
@@ -2421,6 +2428,7 @@ public class InvItem : IComparable<InvItem>
 			this.itemType = "Combine";
 			this.Categories.Add("Weapons");
 			this.Categories.Add("NonStandardWeapons2");
+			this.Categories.Add("NPCsCantPickUp");
 			this.isWeapon = false;
 			this.hierarchy = 30f;
 			this.itemValue = 100;
@@ -2819,7 +2827,7 @@ public class InvItem : IComparable<InvItem>
 			this.isWeapon = true;
 			this.hierarchy = 28f;
 			this.itemValue = 20;
-			this.initCount = 2;
+			this.initCount = 5;
 			this.rewardCount = 6;
 			this.stackable = true;
 			this.incendiaryDamage = true;

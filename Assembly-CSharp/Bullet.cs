@@ -598,7 +598,14 @@ public class Bullet : PlayfieldObject
 			this.speed = 17;
 			break;
 		case bulletStatus.Fire:
-			this.damage = 2;
+			if (this.objectReal != null)
+			{
+				this.damage = 2;
+			}
+			else
+			{
+				this.damage = 4;
+			}
 			this.speed = 10;
 			if (this.objectReal != null)
 			{
@@ -1217,7 +1224,7 @@ public class Bullet : PlayfieldObject
 		else if (myObject.playfieldObjectType == "Agent")
 		{
 			Agent agent = (Agent)myObject;
-			if (agent.ghost)
+			if (agent.ghost || agent.agentName == "Werewolf" || agent.agentName == "WerewolfB" || agent.agentName == "Vampire" || agent.zombified)
 			{
 				agent.Damage(this);
 			}
@@ -1406,7 +1413,7 @@ public class Bullet : PlayfieldObject
 						flag2 = true;
 						this.timeToDamage = 0f;
 					}
-					if (this.gc.multiplayerMode)
+					if (this.gc.multiplayerMode && this.agent.isPlayer != 0)
 					{
 						this.timeToSendAimPoint += Time.deltaTime;
 						if (this.timeToSendAimPoint >= 0.1f && (this.agent.isPlayer == 0 || this.agent.localPlayer) && (this.gc.serverPlayer || this.agent.isPlayer != 0))

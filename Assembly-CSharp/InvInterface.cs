@@ -550,6 +550,10 @@ public class InvInterface : MonoBehaviour
 					{
 						gameObject2.SetActive(true);
 					}
+					else
+					{
+						gameObject2.SetActive(false);
+					}
 					if (num == 20)
 					{
 						gameObject2.transform.localRotation = Quaternion.Euler(0f, 0f, 180f);
@@ -663,6 +667,10 @@ public class InvInterface : MonoBehaviour
 				if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
 				{
 					gameObject5.SetActive(true);
+				}
+				else
+				{
+					gameObject5.SetActive(false);
 				}
 				if (num == 20)
 				{

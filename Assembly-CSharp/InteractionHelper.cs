@@ -87,7 +87,7 @@ public class InteractionHelper : MonoBehaviour
 				else
 				{
 					Agent agent = myObject.GetComponent<ObjectSprite>().agent;
-					if (agent.inCombat || agent.inFleeCombat)
+					if (agent.inCombat)
 					{
 						flag = false;
 					}

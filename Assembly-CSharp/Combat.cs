@@ -330,7 +330,7 @@ public class Combat : NetworkBehaviour
 					{
 						flag = false;
 					}
-					if (flag && !this.agent.bouncy && !this.moveAwayFromAgent)
+					if (flag && this.agent.stunLocked != 1 && !this.moveAwayFromAgent)
 					{
 						this.agent.melee.Attack(this.agent.opponent);
 					}
@@ -371,7 +371,7 @@ public class Combat : NetworkBehaviour
 
 	public void CombatCheck()
 	{
-		if (!this.agent.dead && this.agent.hasOpponent)
+		if (!this.agent.dead && this.agent.hasOpponent && !this.agent.hasGettingBitByAgent && !this.agent.hasGettingArrestedByAgent)
 		{
 			if (this.agent.inCombat && this.agent.opponent)
 			{
@@ -951,7 +951,7 @@ public class Combat : NetworkBehaviour
 						this.moveAwayFromAgent = null;
 						this.hasMoveAwayFromAgent = false;
 					}
-					if (((flag && !this.agent.bouncy && !this.moveAwayFromAgent) || this.agent.justKnocked > 0f || (opponent.isPlayer == 0 && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && !this.agent.bouncy)) && flag9 && this.gc.levelType != "Tutorial")
+					if (((flag && this.agent.stunLocked != 1 && !this.moveAwayFromAgent) || this.agent.justKnocked > 0f || (opponent.isPlayer == 0 && relationship2.relTypeCode != relStatus.Hostile && !opponent.objectAgent && this.agent.stunLocked != 1)) && flag9 && this.gc.levelType != "Tutorial")
 					{
 						if (flag10)
 						{
@@ -1163,7 +1163,7 @@ public class Combat : NetworkBehaviour
 					{
 						flag = false;
 					}
-					if (flag && !this.agent.bouncy)
+					if (flag && this.agent.stunLocked != 1)
 					{
 						PlayfieldObject playfieldObject = opponent;
 						if (opponent.objectAgent && !opponent.hasObjectAgentFire)
@@ -1268,14 +1268,14 @@ public class Combat : NetworkBehaviour
 				{
 					flag = false;
 				}
-				if (flag && !this.agent.bouncy && !this.moveAwayFromAgent && this.gc.levelType != "Tutorial")
+				if (flag && this.agent.stunLocked != 1 && !this.moveAwayFromAgent && this.gc.levelType != "Tutorial")
 				{
 					this.meleeStrength = 0;
 					this.agent.melee.Attack(opponent);
 					this.AIHold = 0.1f;
 				}
 			}
-			if (flag && !this.agent.bouncy && !this.moveAwayFromAgent && this.gc.levelType != "Tutorial")
+			if (flag && this.agent.stunLocked != 1 && !this.moveAwayFromAgent && this.gc.levelType != "Tutorial")
 			{
 				this.meleeStrength = 0;
 				this.agent.melee.Attack(opponent);
@@ -1320,7 +1320,7 @@ public class Combat : NetworkBehaviour
 					{
 						flag = false;
 					}
-					if (flag && !this.agent.bouncy)
+					if (flag && this.agent.stunLocked != 1)
 					{
 						PlayfieldObject playfieldObject = opponent;
 						if (opponent.objectAgent && !opponent.hasObjectAgentFire)
@@ -1390,7 +1390,7 @@ public class Combat : NetworkBehaviour
 				{
 					flag = false;
 				}
-				if (flag && !this.agent.bouncy)
+				if (flag && this.agent.stunLocked != 1)
 				{
 					PlayfieldObject playfieldObject = opponent;
 					if (opponent.objectAgent && !opponent.hasObjectAgentFire)

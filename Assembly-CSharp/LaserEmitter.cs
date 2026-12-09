@@ -615,6 +615,30 @@ public class LaserEmitter : ObjectReal
 						{
 							this.gc.OwnCheck(myAgent, this.laser.gameObject, "Security", 0);
 						}
+						if (this.gc.levelTheme == 5)
+						{
+							bool flag = false;
+							for (int i = 0; i < this.gc.agentList.Count; i++)
+							{
+								if (this.gc.agentList[i].copBot)
+								{
+									flag = true;
+								}
+							}
+							if (!flag)
+							{
+								ObjectReal objectReal = null;
+								for (int j = 0; j < this.gc.objectRealList.Count; j++)
+								{
+									objectReal = this.gc.objectRealList[j];
+									if (objectReal.objectName == "Podium")
+									{
+										break;
+									}
+								}
+								this.gc.spawnerMain.SpawnEnforcer(myAgent, null, objectReal, "MayorTrigger", this.tr.position);
+							}
+						}
 					}
 				}
 				else

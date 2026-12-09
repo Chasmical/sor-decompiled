@@ -939,6 +939,26 @@ public class SecurityCam : ObjectReal
 		}
 	}
 
+	public override void SimulateRb(bool isSimulated, bool changeStatus)
+	{
+		if (changeStatus)
+		{
+			this.simulatedRb = isSimulated;
+		}
+		if (this.activeObject && !this.destroying && !this.destroyed)
+		{
+			this.rb.simulated = true;
+			this.objectSprite.rb.simulated = true;
+		}
+		else
+		{
+			this.rb.simulated = false;
+			this.objectSprite.rb.simulated = false;
+			this.rb.Sleep();
+			this.objectSprite.rb.Sleep();
+		}
+	}
+
 	public override void DestroyMe(PlayfieldObject damagerObject)
 	{
 		this.MakeNonFunctional(null);

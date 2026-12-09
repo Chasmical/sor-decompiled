@@ -244,6 +244,7 @@ public class SatelliteDish : ObjectReal
 					vector = vector5;
 				}
 				Agent agent = this.gc.spawnerMain.SpawnAgent(vector, this, "Alien", "SatelliteDish", null);
+				this.gc.unlocks.DoUnlockEarly("FoundAlien", "Extra");
 			}
 			this.Networkbroadcasted = true;
 		}
@@ -251,6 +252,10 @@ public class SatelliteDish : ObjectReal
 		{
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "SatelliteBroadcast");
 			this.Networkbroadcasted = true;
+			if (this.adjustedSatellite)
+			{
+				this.gc.unlocks.DoUnlockEarly("FoundAlien", "Extra");
+			}
 		}
 	}
 

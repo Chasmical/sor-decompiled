@@ -2152,31 +2152,13 @@ public class MenuGUI : MonoBehaviour
 
 	private IEnumerator FindExternalIP()
 	{
-		this.findingExternalIP = true;
-		Network.Connect("http://www.streetsofrogue.com");
-		float myTime = 0f;
-		do
-		{
-			myTime += Time.deltaTime;
-			this.gc.sessionDataBig.externalIP = Network.player.externalIP;
-			yield return null;
-		}
-		while (myTime < 5f && (this.gc.sessionDataBig.externalIP == string.Empty || this.gc.sessionDataBig.externalIP == null || this.gc.sessionDataBig.externalIP == "UNASSIGNED_SYSTEM_ADDRESS"));
-		Network.Disconnect();
-		Debug.Log("External IP: " + Network.player.externalIP);
-		this.findingExternalIP = false;
+		yield return null;
 		yield break;
 	}
 
 	private IEnumerator FindFakePing()
 	{
-		Debug.Log("Finding FakePing");
-		Ping myPing = new Ping("http://www.google.com");
-		while (!myPing.isDone)
-		{
-			yield return null;
-		}
-		Debug.Log("FakePing: " + myPing.time);
+		yield return null;
 		yield break;
 	}
 
@@ -2539,20 +2521,19 @@ public class MenuGUI : MonoBehaviour
 		{
 			Debug.Log("NOPE");
 		}
-		this.ListIndividualMatch(gameObject, i, string.Empty, string.Empty, text, text2, text3, text4, text5, text6, text7, text8);
+		this.ListIndividualMatch(gameObject, i, string.Empty, text, text2, text3, text4, text5, text6, text7, text8);
 	}
 
 	public void ListIndividualMatchSteam(CSteamID myMatch, int i)
 	{
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f));
 		gameObject.GetComponent<MenuButtonHelper>().myMatchSteam = myMatch;
-		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "ipAddress");
-		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "port");
-		string lobbyData3 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "name");
-		string lobbyData4 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "hostName");
-		string lobbyData5 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "password");
-		string lobbyData6 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "curPlayers");
-		string lobbyData7 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "maxPlayers");
+		string lobbyData = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "port");
+		string lobbyData2 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "name");
+		string lobbyData3 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "hostName");
+		string lobbyData4 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "password");
+		string lobbyData5 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "curPlayers");
+		string lobbyData6 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "maxPlayers");
 		string text = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "levelName");
 		bool flag = false;
 		if (flag)
@@ -2576,8 +2557,8 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		string lobbyData8 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "version");
-		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, lobbyData7, text, text2, lobbyData8);
+		string lobbyData7 = SteamMatchmaking.GetLobbyData((CSteamID)myMatch.m_SteamID, "version");
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7);
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -2592,13 +2573,12 @@ public class MenuGUI : MonoBehaviour
 	{
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gameListingPrefab, Vector3.zero, Quaternion.Euler(0f, 0f, 0f));
 		gameObject.GetComponent<MenuButtonHelper>().myMatchConsoleID = myMatchID;
-		string lobbyData = this.gc.consoleFunctions.GetLobbyData(myMatchID, "ipAddress");
-		string lobbyData2 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "port");
-		string lobbyData3 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "name");
-		string lobbyData4 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "hostName");
-		string lobbyData5 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "password");
-		string lobbyData6 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "curPlayers");
-		string lobbyData7 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "maxPlayers");
+		string lobbyData = this.gc.consoleFunctions.GetLobbyData(myMatchID, "port");
+		string lobbyData2 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "name");
+		string lobbyData3 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "hostName");
+		string lobbyData4 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "password");
+		string lobbyData5 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "curPlayers");
+		string lobbyData6 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "maxPlayers");
 		string text = this.gc.consoleFunctions.GetLobbyData(myMatchID, "levelName");
 		if (text == "0")
 		{
@@ -2617,8 +2597,8 @@ public class MenuGUI : MonoBehaviour
 				}
 			}
 		}
-		string lobbyData8 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "version");
-		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, lobbyData7, text, text2, lobbyData8);
+		string lobbyData7 = this.gc.consoleFunctions.GetLobbyData(myMatchID, "version");
+		this.ListIndividualMatch(gameObject, i, lobbyData, lobbyData2, lobbyData3, lobbyData4, lobbyData5, lobbyData6, text, text2, lobbyData7);
 		try
 		{
 			base.StartCoroutine(this.SetGameListingScrolling(true));
@@ -2629,7 +2609,7 @@ public class MenuGUI : MonoBehaviour
 		}
 	}
 
-	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myIpAddress, string myPort, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum)
+	public void ListIndividualMatch(GameObject gameListingInstance, int i, string myPort, string myGameName, string myHostName, string myPassword, string myCurrentSize, string myMaxSize, string myLevelName, string myMutators, string myVersionNum)
 	{
 		RectTransform component = this.gameBrowserContent.GetComponent<RectTransform>();
 		gameListingInstance.transform.SetParent(this.gameBrowserContent.transform);
@@ -2664,7 +2644,6 @@ public class MenuGUI : MonoBehaviour
 		component8.text = myMutators;
 		component9.text = myVersionNum;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPassword = myPassword;
-		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchIpAddress = myIpAddress;
 		gameListingInstance.GetComponent<MenuButtonHelper>().myMatchPort = myPort;
 		if (this.gc.sessionDataBig.usingSteam || this.gc.consoleVersion)
 		{
@@ -9230,8 +9209,8 @@ public class MenuGUI : MonoBehaviour
 		{
 			if (this.gc.levelType == "HomeBase" && !this.gc.multiplayerMode)
 			{
-				this.yesNoType = "ChangeControlsWarning";
-				this.OpenYesNoScreen();
+				this.notificationType = "CantChangeControls";
+				this.OpenNotification();
 			}
 			else
 			{

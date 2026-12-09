@@ -15,10 +15,10 @@ namespace Rewired.UI.ControlMapper
 			{
 				return null;
 			}
-			direction = direction.normalized;
-			Vector2 vector = Quaternion.Inverse(transform.rotation) * direction;
-			Vector2 vector2 = transform.TransformPoint(UITools.GetPointOnRectEdge(rectTransform, vector));
-			bool flag = direction == Vector3.left || direction == Vector3.right;
+			direction.Normalize();
+			Vector2 vector = direction;
+			Vector2 vector2 = UITools.GetPointOnRectEdge(rectTransform, vector);
+			bool flag = vector == Vector2.right * -1f || vector == Vector2.right;
 			float num = float.PositiveInfinity;
 			float num2 = float.PositiveInfinity;
 			Selectable selectable2 = null;
@@ -36,9 +36,9 @@ namespace Rewired.UI.ControlMapper
 							RectTransform rectTransform2 = selectable4.transform as RectTransform;
 							if (!(rectTransform2 == null))
 							{
-								Rect worldSpaceRect = UITools.GetWorldSpaceRect(rectTransform2);
+								Rect rect = UITools.InvertY(UITools.TransformRectTo(rectTransform2, transform, rectTransform2.rect));
 								float num3;
-								if (MathTools.LineIntersectsRect(vector2, vector3, worldSpaceRect, out num3))
+								if (MathTools.LineIntersectsRect(vector2, vector3, rect, out num3))
 								{
 									if (flag)
 									{
@@ -50,8 +50,8 @@ namespace Rewired.UI.ControlMapper
 										selectable3 = selectable4;
 									}
 								}
-								Vector2 vector4 = rectTransform2.rect.center;
-								Vector2 vector5 = selectable4.transform.TransformPoint(vector4) - vector2;
+								Vector2 vector4 = UnityTools.TransformPoint(rectTransform2, transform, rectTransform2.rect.center);
+								Vector2 vector5 = vector4 - vector2;
 								float num4 = Mathf.Abs(Vector2.Angle(vector, vector5));
 								if (num4 <= 75f)
 								{

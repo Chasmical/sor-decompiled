@@ -71,6 +71,8 @@ public class Movement : MonoBehaviour
 
 	private Coroutine knockBackAfterCoroutine;
 
+	private Coroutine stunLockCoroutine;
+
 	public float dizzyCountdown;
 
 	public float EWDizzyDir;
@@ -727,19 +729,28 @@ public class Movement : MonoBehaviour
 		{
 			flag = true;
 		}
+		float num2;
 		if (this.agent.statusEffects.hasTrait("KnockbackMore") && !flag)
 		{
-			return Mathf.Clamp(strength * 1.5f, 0f, (float)num);
+			num2 = Mathf.Clamp(strength * 1.5f, 0f, (float)num);
 		}
-		if (this.agent.statusEffects.hasTrait("KnockbackLess") && !flag)
+		else if (this.agent.statusEffects.hasTrait("KnockbackLess") && !flag)
 		{
-			return Mathf.Clamp(strength / 1.5f, 0f, (float)num);
+			num2 = Mathf.Clamp(strength / 1.5f, 0f, (float)num);
 		}
-		if (this.agent.statusEffects.hasTrait("KnockbackLess2") && !flag)
+		else if (this.agent.statusEffects.hasTrait("KnockbackLess2") && !flag)
 		{
-			return Mathf.Clamp(strength / 2f, 0f, (float)num);
+			num2 = Mathf.Clamp(strength / 2f, 0f, (float)num);
 		}
-		return Mathf.Clamp(strength, 0f, (float)num);
+		else
+		{
+			num2 = Mathf.Clamp(strength, 0f, (float)num);
+		}
+		if (this.gc.challenges.Contains("BigKnockbackForAll"))
+		{
+			num2 = Mathf.Clamp(num2 * 1.5f, 0f, (float)num);
+		}
+		return num2;
 	}
 
 	public void SetRecentlyKnockedBack(PlayfieldObject knockerObject)
@@ -1031,6 +1042,10 @@ public class Movement : MonoBehaviour
 				base.StopCoroutine(this.knockBackAfterCoroutine);
 			}
 			this.knockBackAfterCoroutine = base.StartCoroutine(this.KnockBackAfter(strength));
+			if (this.agent.stunLocked == 0)
+			{
+				this.stunLockCoroutine = base.StartCoroutine(this.StunLockAfter(strength));
+			}
 		}
 	}
 
@@ -1082,6 +1097,16 @@ public class Movement : MonoBehaviour
 				}
 			}
 		}
+		yield break;
+	}
+
+	private IEnumerator StunLockAfter(float strength)
+	{
+		this.agent.stunLocked = 1;
+		yield return new WaitForSeconds(0.2f);
+		this.agent.stunLocked = 2;
+		yield return new WaitForSeconds(0.2f);
+		this.agent.stunLocked = 0;
 		yield break;
 	}
 

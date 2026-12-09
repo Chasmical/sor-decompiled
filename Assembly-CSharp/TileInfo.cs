@@ -3279,6 +3279,10 @@ public class TileInfo : MonoBehaviour
 		{
 			vector = customPosition;
 		}
+		if (searcher.startingChunk == 0)
+		{
+			vector = searcher.tr.position;
+		}
 		for (int i = 0; i < 50; i++)
 		{
 			float num = Mathf.Clamp(vector.x - 5.4f, 1.28f, this.gc.loadLevel.levelSizePixels - 1.28f);
@@ -3325,6 +3329,10 @@ public class TileInfo : MonoBehaviour
 				flag5 = true;
 			}
 			else if (tileData.owner > 0 && tileData.owner != 88 && tileData.owner != searcher.ownerID && !wanderInOwnedProperty)
+			{
+				flag5 = true;
+			}
+			else if (tileData.chunkID != searcher.startingChunk && wanderInOwnedProperty)
 			{
 				flag5 = true;
 			}
@@ -3479,6 +3487,10 @@ public class TileInfo : MonoBehaviour
 			if (dangerSource.dangerType != "ReallyMinor")
 			{
 				num = 10f;
+			}
+			if (dangerSource.dangerSizeCode == dangerSizeType.Spooked)
+			{
+				num = 30f;
 			}
 		}
 		for (int i = 0; i < 50; i++)

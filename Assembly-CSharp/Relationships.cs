@@ -427,121 +427,128 @@ public class Relationships : MonoBehaviour
 		{
 			agent = otherAgent.myBackupAgent;
 		}
-		if (this.agent.isPlayer > 0)
+		try
 		{
-			if (!this.gc.multiplayerMode)
+			if (this.agent.isPlayer > 0)
 			{
-				if (this.agent.isPlayer == 0)
+				if (!this.gc.multiplayerMode)
+				{
+					if (this.agent.isPlayer == 0)
+					{
+						agent.relationships.RelList.Clear();
+						agent.relationships.RelDic.Clear();
+						foreach (Relationship relationship in this.RelList)
+						{
+							agent.relationships.RelList.Add(relationship);
+							agent.relationships.RelList2[relationship.agent.agentID] = relationship;
+							agent.relationships.RelDic.Add(relationship.agent.UID, relationship);
+						}
+					}
+					else if (this.agent.isPlayer == 1)
+					{
+						this.gc.backupAgent1.relationships.RelList.Clear();
+						this.gc.backupAgent1.relationships.RelDic.Clear();
+						foreach (Relationship relationship2 in this.RelList)
+						{
+							this.gc.backupAgent1.relationships.RelList.Add(relationship2);
+							this.gc.backupAgent1.relationships.RelList2[relationship2.agent.agentID] = relationship2;
+							this.gc.backupAgent1.relationships.RelDic.Add(relationship2.agent.UID, relationship2);
+						}
+					}
+					else if (this.agent.isPlayer == 2)
+					{
+						this.gc.backupAgent2.relationships.RelList.Clear();
+						this.gc.backupAgent2.relationships.RelDic.Clear();
+						foreach (Relationship relationship3 in this.RelList)
+						{
+							this.gc.backupAgent2.relationships.RelList.Add(relationship3);
+							this.gc.backupAgent2.relationships.RelList2[relationship3.agent.agentID] = relationship3;
+							this.gc.backupAgent2.relationships.RelDic.Add(relationship3.agent.UID, relationship3);
+						}
+					}
+					else if (this.agent.isPlayer == 3)
+					{
+						this.gc.backupAgent3.relationships.RelList.Clear();
+						this.gc.backupAgent3.relationships.RelDic.Clear();
+						foreach (Relationship relationship4 in this.RelList)
+						{
+							this.gc.backupAgent3.relationships.RelList.Add(relationship4);
+							this.gc.backupAgent3.relationships.RelList2[relationship4.agent.agentID] = relationship4;
+							this.gc.backupAgent3.relationships.RelDic.Add(relationship4.agent.UID, relationship4);
+						}
+					}
+					else if (this.agent.isPlayer == 4)
+					{
+						this.gc.backupAgent4.relationships.RelList.Clear();
+						this.gc.backupAgent4.relationships.RelDic.Clear();
+						foreach (Relationship relationship5 in this.RelList)
+						{
+							this.gc.backupAgent4.relationships.RelList.Add(relationship5);
+							this.gc.backupAgent4.relationships.RelList2[relationship5.agent.agentID] = relationship5;
+							this.gc.backupAgent4.relationships.RelDic.Add(relationship5.agent.UID, relationship5);
+						}
+					}
+				}
+				else if (this.agent.isPlayer == 0)
 				{
 					agent.relationships.RelList.Clear();
 					agent.relationships.RelDic.Clear();
-					foreach (Relationship relationship in this.RelList)
+					foreach (Relationship relationship6 in this.RelList)
 					{
-						agent.relationships.RelList.Add(relationship);
-						agent.relationships.RelList2[relationship.agent.agentID] = relationship;
-						agent.relationships.RelDic.Add(relationship.agent.UID, relationship);
+						agent.relationships.RelList.Add(relationship6);
+						agent.relationships.RelList2[relationship6.agent.agentID] = relationship6;
+						agent.relationships.RelDic.Add(relationship6.agent.UID, relationship6);
 					}
 				}
-				else if (this.agent.isPlayer == 1)
+				else if (this.agent.playerColor == 1)
 				{
 					this.gc.backupAgent1.relationships.RelList.Clear();
 					this.gc.backupAgent1.relationships.RelDic.Clear();
-					foreach (Relationship relationship2 in this.RelList)
+					foreach (Relationship relationship7 in this.RelList)
 					{
-						this.gc.backupAgent1.relationships.RelList.Add(relationship2);
-						this.gc.backupAgent1.relationships.RelList2[relationship2.agent.agentID] = relationship2;
-						this.gc.backupAgent1.relationships.RelDic.Add(relationship2.agent.UID, relationship2);
+						this.gc.backupAgent1.relationships.RelList.Add(relationship7);
+						this.gc.backupAgent1.relationships.RelList2[relationship7.agent.agentID] = relationship7;
+						this.gc.backupAgent1.relationships.RelDic.Add(relationship7.agent.UID, relationship7);
 					}
 				}
-				else if (this.agent.isPlayer == 2)
+				else if (this.agent.playerColor == 2)
 				{
 					this.gc.backupAgent2.relationships.RelList.Clear();
 					this.gc.backupAgent2.relationships.RelDic.Clear();
-					foreach (Relationship relationship3 in this.RelList)
+					foreach (Relationship relationship8 in this.RelList)
 					{
-						this.gc.backupAgent2.relationships.RelList.Add(relationship3);
-						this.gc.backupAgent2.relationships.RelList2[relationship3.agent.agentID] = relationship3;
-						this.gc.backupAgent2.relationships.RelDic.Add(relationship3.agent.UID, relationship3);
+						this.gc.backupAgent2.relationships.RelList.Add(relationship8);
+						this.gc.backupAgent2.relationships.RelList2[relationship8.agent.agentID] = relationship8;
+						this.gc.backupAgent2.relationships.RelDic.Add(relationship8.agent.UID, relationship8);
 					}
 				}
-				else if (this.agent.isPlayer == 3)
+				else if (this.agent.playerColor == 3)
 				{
 					this.gc.backupAgent3.relationships.RelList.Clear();
 					this.gc.backupAgent3.relationships.RelDic.Clear();
-					foreach (Relationship relationship4 in this.RelList)
+					foreach (Relationship relationship9 in this.RelList)
 					{
-						this.gc.backupAgent3.relationships.RelList.Add(relationship4);
-						this.gc.backupAgent3.relationships.RelList2[relationship4.agent.agentID] = relationship4;
-						this.gc.backupAgent3.relationships.RelDic.Add(relationship4.agent.UID, relationship4);
+						this.gc.backupAgent3.relationships.RelList.Add(relationship9);
+						this.gc.backupAgent3.relationships.RelList2[relationship9.agent.agentID] = relationship9;
+						this.gc.backupAgent3.relationships.RelDic.Add(relationship9.agent.UID, relationship9);
 					}
 				}
-				else if (this.agent.isPlayer == 4)
+				else if (this.agent.playerColor == 4)
 				{
 					this.gc.backupAgent4.relationships.RelList.Clear();
 					this.gc.backupAgent4.relationships.RelDic.Clear();
-					foreach (Relationship relationship5 in this.RelList)
+					foreach (Relationship relationship10 in this.RelList)
 					{
-						this.gc.backupAgent4.relationships.RelList.Add(relationship5);
-						this.gc.backupAgent4.relationships.RelList2[relationship5.agent.agentID] = relationship5;
-						this.gc.backupAgent4.relationships.RelDic.Add(relationship5.agent.UID, relationship5);
+						this.gc.backupAgent4.relationships.RelList.Add(relationship10);
+						this.gc.backupAgent4.relationships.RelList2[relationship10.agent.agentID] = relationship10;
+						this.gc.backupAgent4.relationships.RelDic.Add(relationship10.agent.UID, relationship10);
 					}
 				}
 			}
-			else if (this.agent.isPlayer == 0)
-			{
-				agent.relationships.RelList.Clear();
-				agent.relationships.RelDic.Clear();
-				foreach (Relationship relationship6 in this.RelList)
-				{
-					agent.relationships.RelList.Add(relationship6);
-					agent.relationships.RelList2[relationship6.agent.agentID] = relationship6;
-					agent.relationships.RelDic.Add(relationship6.agent.UID, relationship6);
-				}
-			}
-			else if (this.agent.playerColor == 1)
-			{
-				this.gc.backupAgent1.relationships.RelList.Clear();
-				this.gc.backupAgent1.relationships.RelDic.Clear();
-				foreach (Relationship relationship7 in this.RelList)
-				{
-					this.gc.backupAgent1.relationships.RelList.Add(relationship7);
-					this.gc.backupAgent1.relationships.RelList2[relationship7.agent.agentID] = relationship7;
-					this.gc.backupAgent1.relationships.RelDic.Add(relationship7.agent.UID, relationship7);
-				}
-			}
-			else if (this.agent.playerColor == 2)
-			{
-				this.gc.backupAgent2.relationships.RelList.Clear();
-				this.gc.backupAgent2.relationships.RelDic.Clear();
-				foreach (Relationship relationship8 in this.RelList)
-				{
-					this.gc.backupAgent2.relationships.RelList.Add(relationship8);
-					this.gc.backupAgent2.relationships.RelList2[relationship8.agent.agentID] = relationship8;
-					this.gc.backupAgent2.relationships.RelDic.Add(relationship8.agent.UID, relationship8);
-				}
-			}
-			else if (this.agent.playerColor == 3)
-			{
-				this.gc.backupAgent3.relationships.RelList.Clear();
-				this.gc.backupAgent3.relationships.RelDic.Clear();
-				foreach (Relationship relationship9 in this.RelList)
-				{
-					this.gc.backupAgent3.relationships.RelList.Add(relationship9);
-					this.gc.backupAgent3.relationships.RelList2[relationship9.agent.agentID] = relationship9;
-					this.gc.backupAgent3.relationships.RelDic.Add(relationship9.agent.UID, relationship9);
-				}
-			}
-			else if (this.agent.playerColor == 4)
-			{
-				this.gc.backupAgent4.relationships.RelList.Clear();
-				this.gc.backupAgent4.relationships.RelDic.Clear();
-				foreach (Relationship relationship10 in this.RelList)
-				{
-					this.gc.backupAgent4.relationships.RelList.Add(relationship10);
-					this.gc.backupAgent4.relationships.RelList2[relationship10.agent.agentID] = relationship10;
-					this.gc.backupAgent4.relationships.RelDic.Add(relationship10.agent.UID, relationship10);
-				}
-			}
+		}
+		catch
+		{
+			Debug.LogError("CopyRelationships Error 1");
 		}
 		this.RelList.Clear();
 		this.RelDic.Clear();
@@ -552,185 +559,199 @@ public class Relationships : MonoBehaviour
 		}
 		foreach (Relationship relationship11 in otherAgent.relationships.RelList)
 		{
-			if (flag)
+			try
 			{
-				relationship11.thisAgent = otherAgent;
-			}
-			else
-			{
-				relationship11.thisAgent = this.agent;
-			}
-			this.RelList.Add(relationship11);
-			this.RelList2[relationship11.agent.agentID] = relationship11;
-			this.RelDic.Add(relationship11.agent.UID, relationship11);
-			if (this.agent.isPlayer > 0 && this.agent != relationship11.agent && (relationship11.agent.isPlayer != 0 || relationship11.agent.employer != null))
-			{
-				this.RelList.Remove(relationship11);
-				this.RelDic.Remove(relationship11.agent.UID);
-				if (!this.gc.multiplayerMode)
+				if (flag)
 				{
-					if (this.agent.isPlayer == 0)
+					relationship11.thisAgent = otherAgent;
+				}
+				else
+				{
+					relationship11.thisAgent = this.agent;
+				}
+				this.RelList.Add(relationship11);
+				this.RelList2[relationship11.agent.agentID] = relationship11;
+				this.RelDic.Add(relationship11.agent.UID, relationship11);
+				if (this.agent.isPlayer > 0 && this.agent != relationship11.agent && (relationship11.agent.isPlayer != 0 || relationship11.agent.employer != null))
+				{
+					this.RelList.Remove(relationship11);
+					this.RelDic.Remove(relationship11.agent.UID);
+					if (!this.gc.multiplayerMode)
+					{
+						if (this.agent.isPlayer == 0)
+						{
+							this.RelList.Add(agent.relationships.RelDic[relationship11.agent.UID]);
+							this.RelList2[relationship11.agent.agentID] = agent.relationships.RelDic[relationship11.agent.UID];
+							this.RelDic.Add(relationship11.agent.UID, agent.relationships.RelDic[relationship11.agent.UID]);
+						}
+						else if (this.agent.isPlayer == 1)
+						{
+							this.RelList.Add(this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID]);
+							this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID];
+							this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID]);
+						}
+						else if (this.agent.isPlayer == 2)
+						{
+							this.RelList.Add(this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID]);
+							this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID];
+							this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID]);
+						}
+						else if (this.agent.isPlayer == 3)
+						{
+							this.RelList.Add(this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID]);
+							this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID];
+							this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID]);
+						}
+						else if (this.agent.isPlayer == 4)
+						{
+							this.RelList.Add(this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID]);
+							this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID];
+							this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID]);
+						}
+					}
+					else if (this.agent.isPlayer == 0)
 					{
 						this.RelList.Add(agent.relationships.RelDic[relationship11.agent.UID]);
 						this.RelList2[relationship11.agent.agentID] = agent.relationships.RelDic[relationship11.agent.UID];
 						this.RelDic.Add(relationship11.agent.UID, agent.relationships.RelDic[relationship11.agent.UID]);
 					}
-					else if (this.agent.isPlayer == 1)
+					else if (this.agent.playerColor == 1)
 					{
 						this.RelList.Add(this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID]);
 						this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID];
 						this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID]);
 					}
-					else if (this.agent.isPlayer == 2)
+					else if (this.agent.playerColor == 2)
 					{
 						this.RelList.Add(this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID]);
 						this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID];
 						this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID]);
 					}
-					else if (this.agent.isPlayer == 3)
+					else if (this.agent.playerColor == 3)
 					{
 						this.RelList.Add(this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID]);
 						this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID];
 						this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID]);
 					}
-					else if (this.agent.isPlayer == 4)
+					else if (this.agent.playerColor == 4)
 					{
 						this.RelList.Add(this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID]);
 						this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID];
 						this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID]);
 					}
 				}
-				else if (this.agent.isPlayer == 0)
-				{
-					this.RelList.Add(agent.relationships.RelDic[relationship11.agent.UID]);
-					this.RelList2[relationship11.agent.agentID] = agent.relationships.RelDic[relationship11.agent.UID];
-					this.RelDic.Add(relationship11.agent.UID, agent.relationships.RelDic[relationship11.agent.UID]);
-				}
-				else if (this.agent.playerColor == 1)
-				{
-					this.RelList.Add(this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID]);
-					this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID];
-					this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent1.relationships.RelDic[relationship11.agent.UID]);
-				}
-				else if (this.agent.playerColor == 2)
-				{
-					this.RelList.Add(this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID]);
-					this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID];
-					this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent2.relationships.RelDic[relationship11.agent.UID]);
-				}
-				else if (this.agent.playerColor == 3)
-				{
-					this.RelList.Add(this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID]);
-					this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID];
-					this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent3.relationships.RelDic[relationship11.agent.UID]);
-				}
-				else if (this.agent.playerColor == 4)
-				{
-					this.RelList.Add(this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID]);
-					this.RelList2[relationship11.agent.agentID] = this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID];
-					this.RelDic.Add(relationship11.agent.UID, this.gc.backupAgent4.relationships.RelDic[relationship11.agent.UID]);
-				}
+			}
+			catch
+			{
+				Debug.LogError("CopyRelationships Error 2: " + relationship11.agent);
 			}
 		}
 		foreach (Agent agent2 in this.gc.agentListWithBackups)
 		{
-			bool flag2;
-			if (this.agent.isPlayer > 0)
+			try
 			{
-				flag2 = !(agent2.employer == this.agent) && agent2.isPlayer <= 0;
-			}
-			else if (agent2.isPlayer == 0 && !agent2.hasEmployer)
-			{
-				flag2 = true;
-			}
-			else
-			{
-				flag2 = false;
-				if (this.agent != this.gc.backupAgent1 && this.agent != this.gc.backupAgent2 && this.agent != this.gc.backupAgent3 && this.agent != this.gc.backupAgent4 && this.agent != agent && !agent2.finishedLevel && !agent2.finishedLevelImmediate)
+				bool flag2;
+				if (this.agent.isPlayer > 0)
 				{
-					this.agent.relationships.SetRel(agent2, "Hateful");
-					this.agent.relationships.AddRelHate(agent2, 5);
-					agent2.relationships.SetRel(this.agent, "Hateful");
-					agent2.relationships.AddRelHate(this.agent, 5);
+					flag2 = !(agent2.employer == this.agent) && agent2.isPlayer <= 0;
 				}
-			}
-			if (agent2 != this.agent && agent2 != otherAgent && flag2 && agent2 != this.gc.backupAgent1 && agent2 != this.gc.backupAgent2 && agent2 != this.gc.backupAgent3 && agent2 != this.gc.backupAgent4 && agent2 != agent && agent2.rescueForQuest == null)
-			{
-				Relationship relationship12 = agent2.relationships.RelDic[this.agent.UID];
-				Relationship relationship13 = agent2.relationships.RelDic[otherAgent.UID];
-				agent2.objectMult.SetRel(this.agent, relationship13.relType);
-				relationship12.relType = relationship13.relType;
-				relationship12.relTypeCode = relationship13.relTypeCode;
-				if (relationship12.relTypeCode == relStatus.Hostile)
+				else if (agent2.isPlayer == 0 && !agent2.hasEmployer)
 				{
-					if (!agent2.relationships.hateList.Contains(this.agent))
+					flag2 = true;
+				}
+				else
+				{
+					flag2 = false;
+					if (this.agent != this.gc.backupAgent1 && this.agent != this.gc.backupAgent2 && this.agent != this.gc.backupAgent3 && this.agent != this.gc.backupAgent4 && this.agent != agent && !agent2.finishedLevel && !agent2.finishedLevelImmediate)
 					{
-						agent2.relationships.hateList.Add(this.agent);
+						this.agent.relationships.SetRel(agent2, "Hateful");
+						this.agent.relationships.AddRelHate(agent2, 5);
+						agent2.relationships.SetRel(this.agent, "Hateful");
+						agent2.relationships.AddRelHate(this.agent, 5);
 					}
 				}
-				else if (agent2.relationships.hateList.Contains(this.agent))
+				if (agent2 != this.agent && agent2 != otherAgent && flag2 && agent2 != this.gc.backupAgent1 && agent2 != this.gc.backupAgent2 && agent2 != this.gc.backupAgent3 && agent2 != this.gc.backupAgent4 && agent2 != agent && agent2.rescueForQuest == null)
 				{
-					agent2.relationships.hateList.Remove(this.agent);
-				}
-				if (relationship12.relTypeCode == relStatus.Aligned)
-				{
-					if (!agent2.relationships.alignedList.Contains(this.agent))
+					Relationship relationship12 = agent2.relationships.RelDic[this.agent.UID];
+					Relationship relationship13 = agent2.relationships.RelDic[otherAgent.UID];
+					agent2.objectMult.SetRel(this.agent, relationship13.relType);
+					relationship12.relType = relationship13.relType;
+					relationship12.relTypeCode = relationship13.relTypeCode;
+					if (relationship12.relTypeCode == relStatus.Hostile)
 					{
-						agent2.relationships.alignedList.Add(this.agent);
-						agent2.relationships.alignedLoyalList.Add(this.agent);
+						if (!agent2.relationships.hateList.Contains(this.agent))
+						{
+							agent2.relationships.hateList.Add(this.agent);
+						}
 					}
-				}
-				else if (agent2.relationships.alignedList.Contains(this.agent))
-				{
-					agent2.relationships.alignedList.Remove(this.agent);
-					agent2.relationships.alignedLoyalList.Remove(this.agent);
-				}
-				if (relationship12.relTypeCode == relStatus.Loyal)
-				{
-					if (!agent2.relationships.loyalList.Contains(this.agent))
+					else if (agent2.relationships.hateList.Contains(this.agent))
 					{
-						agent2.relationships.loyalList.Add(this.agent);
-						agent2.relationships.alignedLoyalList.Add(this.agent);
+						agent2.relationships.hateList.Remove(this.agent);
 					}
+					if (relationship12.relTypeCode == relStatus.Aligned)
+					{
+						if (!agent2.relationships.alignedList.Contains(this.agent))
+						{
+							agent2.relationships.alignedList.Add(this.agent);
+							agent2.relationships.alignedLoyalList.Add(this.agent);
+						}
+					}
+					else if (agent2.relationships.alignedList.Contains(this.agent))
+					{
+						agent2.relationships.alignedList.Remove(this.agent);
+						agent2.relationships.alignedLoyalList.Remove(this.agent);
+					}
+					if (relationship12.relTypeCode == relStatus.Loyal)
+					{
+						if (!agent2.relationships.loyalList.Contains(this.agent))
+						{
+							agent2.relationships.loyalList.Add(this.agent);
+							agent2.relationships.alignedLoyalList.Add(this.agent);
+						}
+					}
+					else if (agent2.relationships.loyalList.Contains(this.agent))
+					{
+						agent2.relationships.loyalList.Remove(this.agent);
+						agent2.relationships.alignedLoyalList.Remove(this.agent);
+					}
+					relationship12.initialRelType = relationship13.initialRelType;
+					relationship12.initialRelTypeCode = relationship13.initialRelTypeCode;
+					relationship12.relBeforeRage = relationship13.relBeforeRage;
+					relationship12.relBeforeRageCode = relationship13.relBeforeRageCode;
+					relationship12.relHate = relationship13.relHate;
+					relationship12.relHateBeforeRage = relationship13.relHateBeforeRage;
+					relationship12.relBeforeRageOtherAgent = relationship13.relBeforeRageOtherAgent;
+					relationship12.relBeforeRageOtherAgentCode = relationship13.relBeforeRageOtherAgentCode;
+					relationship12.relStrikes = relationship13.relStrikes;
+					relationship12.lastSawPosition = relationship13.lastSawPosition;
+					relationship12.lastSawAngle = relationship13.lastSawAngle;
+					relationship12.annoyedCountdown = relationship13.annoyedCountdown;
+					relationship12.distance = relationship13.distance;
+					relationship12.hasLOS = relationship13.hasLOS;
+					relationship12.hasLOS360 = relationship13.hasLOS360;
+					relationship12.checkedLOS = relationship13.checkedLOS;
+					relationship12.checkedLOS360 = relationship13.checkedLOS360;
+					relationship12.didLOS360Check = relationship13.didLOS360Check;
+					relationship12.LOS360CheckResult = relationship13.LOS360CheckResult;
+					relationship12.didDeadBodySearch = relationship13.didDeadBodySearch;
+					relationship12.sawProjectileWeapon = relationship13.sawProjectileWeapon;
+					relationship12.saidStrike1 = relationship13.saidStrike1;
+					relationship12.saidStrike2 = relationship13.saidStrike2;
+					relationship12.didAnger = relationship13.didAnger;
+					relationship12.didHostile = relationship13.didHostile;
+					relationship12.sawUnderBox = relationship13.sawUnderBox;
+					relationship12.sawBecomeHidden = relationship13.sawBecomeHidden;
+					relationship12.secretHate = relationship13.secretHate;
+					relationship12.hitNumberOfTimes = relationship13.hitNumberOfTimes;
+					relationship12.hitNumberOfTimesInCombat = relationship13.hitNumberOfTimesInCombat;
+					relationship12.damageDone = relationship13.damageDone;
+					relationship12.canBeSetBack = relationship13.canBeSetBack;
+					relationship12.toldJoke = relationship13.toldJoke;
 				}
-				else if (agent2.relationships.loyalList.Contains(this.agent))
-				{
-					agent2.relationships.loyalList.Remove(this.agent);
-					agent2.relationships.alignedLoyalList.Remove(this.agent);
-				}
-				relationship12.initialRelType = relationship13.initialRelType;
-				relationship12.initialRelTypeCode = relationship13.initialRelTypeCode;
-				relationship12.relBeforeRage = relationship13.relBeforeRage;
-				relationship12.relBeforeRageCode = relationship13.relBeforeRageCode;
-				relationship12.relHate = relationship13.relHate;
-				relationship12.relHateBeforeRage = relationship13.relHateBeforeRage;
-				relationship12.relBeforeRageOtherAgent = relationship13.relBeforeRageOtherAgent;
-				relationship12.relBeforeRageOtherAgentCode = relationship13.relBeforeRageOtherAgentCode;
-				relationship12.relStrikes = relationship13.relStrikes;
-				relationship12.lastSawPosition = relationship13.lastSawPosition;
-				relationship12.lastSawAngle = relationship13.lastSawAngle;
-				relationship12.annoyedCountdown = relationship13.annoyedCountdown;
-				relationship12.distance = relationship13.distance;
-				relationship12.hasLOS = relationship13.hasLOS;
-				relationship12.hasLOS360 = relationship13.hasLOS360;
-				relationship12.checkedLOS = relationship13.checkedLOS;
-				relationship12.checkedLOS360 = relationship13.checkedLOS360;
-				relationship12.didLOS360Check = relationship13.didLOS360Check;
-				relationship12.LOS360CheckResult = relationship13.LOS360CheckResult;
-				relationship12.didDeadBodySearch = relationship13.didDeadBodySearch;
-				relationship12.sawProjectileWeapon = relationship13.sawProjectileWeapon;
-				relationship12.saidStrike1 = relationship13.saidStrike1;
-				relationship12.saidStrike2 = relationship13.saidStrike2;
-				relationship12.didAnger = relationship13.didAnger;
-				relationship12.didHostile = relationship13.didHostile;
-				relationship12.sawUnderBox = relationship13.sawUnderBox;
-				relationship12.sawBecomeHidden = relationship13.sawBecomeHidden;
-				relationship12.secretHate = relationship13.secretHate;
-				relationship12.hitNumberOfTimes = relationship13.hitNumberOfTimes;
-				relationship12.hitNumberOfTimesInCombat = relationship13.hitNumberOfTimesInCombat;
-				relationship12.damageDone = relationship13.damageDone;
-				relationship12.canBeSetBack = relationship13.canBeSetBack;
-				relationship12.toldJoke = relationship13.toldJoke;
+			}
+			catch
+			{
+				Debug.LogError("CopyRelationships Error 3: " + agent2);
 			}
 		}
 	}
@@ -744,213 +765,227 @@ public class Relationships : MonoBehaviour
 		}
 		this.RelList.Clear();
 		this.RelDic.Clear();
-		if (!this.gc.multiplayerMode)
+		try
 		{
-			if (this.agent.isPlayer == 0)
+			if (!this.gc.multiplayerMode)
 			{
-				foreach (Relationship relationship in agent.relationships.RelList)
+				if (this.agent.isPlayer == 0)
 				{
-					this.RelList.Add(relationship);
-					this.RelList2[relationship.agent.agentID] = relationship;
-					this.RelDic.Add(relationship.agent.UID, relationship);
+					foreach (Relationship relationship in agent.relationships.RelList)
+					{
+						this.RelList.Add(relationship);
+						this.RelList2[relationship.agent.agentID] = relationship;
+						this.RelDic.Add(relationship.agent.UID, relationship);
+					}
+				}
+				else if (this.agent.isPlayer == 1)
+				{
+					foreach (Relationship relationship2 in this.gc.backupAgent1.relationships.RelList)
+					{
+						this.RelList.Add(relationship2);
+						this.RelList2[relationship2.agent.agentID] = relationship2;
+						this.RelDic.Add(relationship2.agent.UID, relationship2);
+					}
+				}
+				else if (this.agent.isPlayer == 2)
+				{
+					foreach (Relationship relationship3 in this.gc.backupAgent2.relationships.RelList)
+					{
+						this.RelList.Add(relationship3);
+						this.RelList2[relationship3.agent.agentID] = relationship3;
+						this.RelDic.Add(relationship3.agent.UID, relationship3);
+					}
+				}
+				else if (this.agent.isPlayer == 3)
+				{
+					foreach (Relationship relationship4 in this.gc.backupAgent3.relationships.RelList)
+					{
+						this.RelList.Add(relationship4);
+						this.RelList2[relationship4.agent.agentID] = relationship4;
+						this.RelDic.Add(relationship4.agent.UID, relationship4);
+					}
+				}
+				else if (this.agent.isPlayer == 4)
+				{
+					foreach (Relationship relationship5 in this.gc.backupAgent4.relationships.RelList)
+					{
+						this.RelList.Add(relationship5);
+						this.RelList2[relationship5.agent.agentID] = relationship5;
+						this.RelDic.Add(relationship5.agent.UID, relationship5);
+					}
 				}
 			}
-			else if (this.agent.isPlayer == 1)
+			else if (this.agent.isPlayer == 0)
 			{
-				foreach (Relationship relationship2 in this.gc.backupAgent1.relationships.RelList)
+				foreach (Relationship relationship6 in agent.relationships.RelList)
 				{
-					this.RelList.Add(relationship2);
-					this.RelList2[relationship2.agent.agentID] = relationship2;
-					this.RelDic.Add(relationship2.agent.UID, relationship2);
+					this.RelList.Add(relationship6);
+					this.RelList2[relationship6.agent.agentID] = relationship6;
+					this.RelDic.Add(relationship6.agent.UID, relationship6);
 				}
 			}
-			else if (this.agent.isPlayer == 2)
+			else if (this.agent.playerColor == 1)
 			{
-				foreach (Relationship relationship3 in this.gc.backupAgent2.relationships.RelList)
+				foreach (Relationship relationship7 in this.gc.backupAgent1.relationships.RelList)
 				{
-					this.RelList.Add(relationship3);
-					this.RelList2[relationship3.agent.agentID] = relationship3;
-					this.RelDic.Add(relationship3.agent.UID, relationship3);
+					this.RelList.Add(relationship7);
+					this.RelList2[relationship7.agent.agentID] = relationship7;
+					this.RelDic.Add(relationship7.agent.UID, relationship7);
 				}
 			}
-			else if (this.agent.isPlayer == 3)
+			else if (this.agent.playerColor == 2)
 			{
-				foreach (Relationship relationship4 in this.gc.backupAgent3.relationships.RelList)
+				foreach (Relationship relationship8 in this.gc.backupAgent2.relationships.RelList)
 				{
-					this.RelList.Add(relationship4);
-					this.RelList2[relationship4.agent.agentID] = relationship4;
-					this.RelDic.Add(relationship4.agent.UID, relationship4);
+					this.RelList.Add(relationship8);
+					this.RelList2[relationship8.agent.agentID] = relationship8;
+					this.RelDic.Add(relationship8.agent.UID, relationship8);
 				}
 			}
-			else if (this.agent.isPlayer == 4)
+			else if (this.agent.playerColor == 3)
 			{
-				foreach (Relationship relationship5 in this.gc.backupAgent4.relationships.RelList)
+				foreach (Relationship relationship9 in this.gc.backupAgent3.relationships.RelList)
 				{
-					this.RelList.Add(relationship5);
-					this.RelList2[relationship5.agent.agentID] = relationship5;
-					this.RelDic.Add(relationship5.agent.UID, relationship5);
+					this.RelList.Add(relationship9);
+					this.RelList2[relationship9.agent.agentID] = relationship9;
+					this.RelDic.Add(relationship9.agent.UID, relationship9);
+				}
+			}
+			else if (this.agent.playerColor == 4)
+			{
+				foreach (Relationship relationship10 in this.gc.backupAgent4.relationships.RelList)
+				{
+					this.RelList.Add(relationship10);
+					this.RelList2[relationship10.agent.agentID] = relationship10;
+					this.RelDic.Add(relationship10.agent.UID, relationship10);
 				}
 			}
 		}
-		else if (this.agent.isPlayer == 0)
+		catch
 		{
-			foreach (Relationship relationship6 in agent.relationships.RelList)
-			{
-				this.RelList.Add(relationship6);
-				this.RelList2[relationship6.agent.agentID] = relationship6;
-				this.RelDic.Add(relationship6.agent.UID, relationship6);
-			}
-		}
-		else if (this.agent.playerColor == 1)
-		{
-			foreach (Relationship relationship7 in this.gc.backupAgent1.relationships.RelList)
-			{
-				this.RelList.Add(relationship7);
-				this.RelList2[relationship7.agent.agentID] = relationship7;
-				this.RelDic.Add(relationship7.agent.UID, relationship7);
-			}
-		}
-		else if (this.agent.playerColor == 2)
-		{
-			foreach (Relationship relationship8 in this.gc.backupAgent2.relationships.RelList)
-			{
-				this.RelList.Add(relationship8);
-				this.RelList2[relationship8.agent.agentID] = relationship8;
-				this.RelDic.Add(relationship8.agent.UID, relationship8);
-			}
-		}
-		else if (this.agent.playerColor == 3)
-		{
-			foreach (Relationship relationship9 in this.gc.backupAgent3.relationships.RelList)
-			{
-				this.RelList.Add(relationship9);
-				this.RelList2[relationship9.agent.agentID] = relationship9;
-				this.RelDic.Add(relationship9.agent.UID, relationship9);
-			}
-		}
-		else if (this.agent.playerColor == 4)
-		{
-			foreach (Relationship relationship10 in this.gc.backupAgent4.relationships.RelList)
-			{
-				this.RelList.Add(relationship10);
-				this.RelList2[relationship10.agent.agentID] = relationship10;
-				this.RelDic.Add(relationship10.agent.UID, relationship10);
-			}
+			Debug.LogError("RestoreBackupRelationships Error 1");
 		}
 		foreach (Agent agent2 in this.gc.agentListWithBackups)
 		{
-			if (agent2 != this.agent && agent2 != otherAgent && agent2 != this.gc.backupAgent1 && agent2 != this.gc.backupAgent2 && agent2 != this.gc.backupAgent3 && agent2 != this.gc.backupAgent4 && agent2 != agent && agent2.employer != this.agent && agent2.isPlayer == 0 && agent2.rescueForQuest == null)
+			try
 			{
-				Relationship relationship11 = agent2.relationships.RelDic[this.agent.UID];
-				Relationship relationship12;
-				if (!this.gc.multiplayerMode)
+				if (agent2 != this.agent && agent2 != otherAgent && agent2 != this.gc.backupAgent1 && agent2 != this.gc.backupAgent2 && agent2 != this.gc.backupAgent3 && agent2 != this.gc.backupAgent4 && agent2 != agent && agent2.employer != this.agent && agent2.isPlayer == 0 && agent2.rescueForQuest == null)
 				{
-					if (this.agent.isPlayer == 0)
+					Relationship relationship11 = agent2.relationships.RelDic[this.agent.UID];
+					Relationship relationship12;
+					if (!this.gc.multiplayerMode)
+					{
+						if (this.agent.isPlayer == 0)
+						{
+							relationship12 = agent2.relationships.RelDic[agent.UID];
+						}
+						else if (this.agent.isPlayer == 1)
+						{
+							relationship12 = agent2.relationships.RelDic[this.gc.backupAgent1.UID];
+						}
+						else
+						{
+							relationship12 = agent2.relationships.RelDic[this.gc.backupAgent2.UID];
+						}
+					}
+					else if (this.agent.playerColor == 0)
 					{
 						relationship12 = agent2.relationships.RelDic[agent.UID];
 					}
-					else if (this.agent.isPlayer == 1)
+					else if (this.agent.playerColor == 1)
 					{
 						relationship12 = agent2.relationships.RelDic[this.gc.backupAgent1.UID];
 					}
-					else
+					else if (this.agent.playerColor == 2)
 					{
 						relationship12 = agent2.relationships.RelDic[this.gc.backupAgent2.UID];
 					}
-				}
-				else if (this.agent.playerColor == 0)
-				{
-					relationship12 = agent2.relationships.RelDic[agent.UID];
-				}
-				else if (this.agent.playerColor == 1)
-				{
-					relationship12 = agent2.relationships.RelDic[this.gc.backupAgent1.UID];
-				}
-				else if (this.agent.playerColor == 2)
-				{
-					relationship12 = agent2.relationships.RelDic[this.gc.backupAgent2.UID];
-				}
-				else if (this.agent.playerColor == 3)
-				{
-					relationship12 = agent2.relationships.RelDic[this.gc.backupAgent3.UID];
-				}
-				else
-				{
-					relationship12 = agent2.relationships.RelDic[this.gc.backupAgent4.UID];
-				}
-				agent2.objectMult.SetRel(this.agent, relationship12.relType);
-				relationship11.relType = relationship12.relType;
-				relationship11.relTypeCode = relationship12.relTypeCode;
-				if (relationship11.relTypeCode == relStatus.Hostile)
-				{
-					if (!agent2.relationships.hateList.Contains(this.agent))
+					else if (this.agent.playerColor == 3)
 					{
-						agent2.relationships.hateList.Add(this.agent);
+						relationship12 = agent2.relationships.RelDic[this.gc.backupAgent3.UID];
 					}
-				}
-				else if (agent2.relationships.hateList.Contains(this.agent))
-				{
-					agent2.relationships.hateList.Remove(this.agent);
-				}
-				if (relationship11.relTypeCode == relStatus.Aligned)
-				{
-					if (!agent2.relationships.alignedList.Contains(this.agent))
+					else
 					{
-						agent2.relationships.alignedList.Add(this.agent);
-						agent2.relationships.alignedLoyalList.Add(this.agent);
+						relationship12 = agent2.relationships.RelDic[this.gc.backupAgent4.UID];
 					}
-				}
-				else if (agent2.relationships.alignedList.Contains(this.agent))
-				{
-					agent2.relationships.alignedList.Remove(this.agent);
-					agent2.relationships.alignedLoyalList.Remove(this.agent);
-				}
-				if (relationship11.relTypeCode == relStatus.Loyal)
-				{
-					if (!agent2.relationships.loyalList.Contains(this.agent))
+					agent2.objectMult.SetRel(this.agent, relationship12.relType);
+					relationship11.relType = relationship12.relType;
+					relationship11.relTypeCode = relationship12.relTypeCode;
+					if (relationship11.relTypeCode == relStatus.Hostile)
 					{
-						agent2.relationships.loyalList.Add(this.agent);
-						agent2.relationships.alignedLoyalList.Add(this.agent);
+						if (!agent2.relationships.hateList.Contains(this.agent))
+						{
+							agent2.relationships.hateList.Add(this.agent);
+						}
 					}
+					else if (agent2.relationships.hateList.Contains(this.agent))
+					{
+						agent2.relationships.hateList.Remove(this.agent);
+					}
+					if (relationship11.relTypeCode == relStatus.Aligned)
+					{
+						if (!agent2.relationships.alignedList.Contains(this.agent))
+						{
+							agent2.relationships.alignedList.Add(this.agent);
+							agent2.relationships.alignedLoyalList.Add(this.agent);
+						}
+					}
+					else if (agent2.relationships.alignedList.Contains(this.agent))
+					{
+						agent2.relationships.alignedList.Remove(this.agent);
+						agent2.relationships.alignedLoyalList.Remove(this.agent);
+					}
+					if (relationship11.relTypeCode == relStatus.Loyal)
+					{
+						if (!agent2.relationships.loyalList.Contains(this.agent))
+						{
+							agent2.relationships.loyalList.Add(this.agent);
+							agent2.relationships.alignedLoyalList.Add(this.agent);
+						}
+					}
+					else if (agent2.relationships.loyalList.Contains(this.agent))
+					{
+						agent2.relationships.loyalList.Remove(this.agent);
+						agent2.relationships.alignedLoyalList.Remove(this.agent);
+					}
+					relationship11.initialRelType = relationship12.initialRelType;
+					relationship11.initialRelTypeCode = relationship12.initialRelTypeCode;
+					relationship11.relBeforeRage = relationship12.relBeforeRage;
+					relationship11.relBeforeRageCode = relationship12.relBeforeRageCode;
+					relationship11.relHate = relationship12.relHate;
+					relationship11.relHateBeforeRage = relationship12.relHateBeforeRage;
+					relationship11.relBeforeRageOtherAgent = relationship12.relBeforeRageOtherAgent;
+					relationship11.relBeforeRageOtherAgentCode = relationship12.relBeforeRageOtherAgentCode;
+					relationship11.relStrikes = relationship12.relStrikes;
+					relationship11.lastSawPosition = relationship12.lastSawPosition;
+					relationship11.lastSawAngle = relationship12.lastSawAngle;
+					relationship11.annoyedCountdown = relationship12.annoyedCountdown;
+					relationship11.distance = relationship12.distance;
+					relationship11.hasLOS = relationship12.hasLOS;
+					relationship11.hasLOS360 = relationship12.hasLOS360;
+					relationship11.checkedLOS = relationship12.checkedLOS;
+					relationship11.checkedLOS360 = relationship12.checkedLOS360;
+					relationship11.didLOS360Check = relationship12.didLOS360Check;
+					relationship11.LOS360CheckResult = relationship12.LOS360CheckResult;
+					relationship11.didDeadBodySearch = relationship12.didDeadBodySearch;
+					relationship11.sawProjectileWeapon = relationship12.sawProjectileWeapon;
+					relationship11.saidStrike1 = relationship12.saidStrike1;
+					relationship11.saidStrike2 = relationship12.saidStrike2;
+					relationship11.didAnger = relationship12.didAnger;
+					relationship11.didHostile = relationship12.didHostile;
+					relationship11.sawUnderBox = relationship12.sawUnderBox;
+					relationship11.sawBecomeHidden = relationship12.sawBecomeHidden;
+					relationship11.secretHate = relationship12.secretHate;
+					relationship11.hitNumberOfTimes = relationship12.hitNumberOfTimes;
+					relationship11.hitNumberOfTimesInCombat = relationship12.hitNumberOfTimesInCombat;
+					relationship11.damageDone = relationship12.damageDone;
+					relationship11.canBeSetBack = relationship12.canBeSetBack;
+					relationship11.toldJoke = relationship12.toldJoke;
 				}
-				else if (agent2.relationships.loyalList.Contains(this.agent))
-				{
-					agent2.relationships.loyalList.Remove(this.agent);
-					agent2.relationships.alignedLoyalList.Remove(this.agent);
-				}
-				relationship11.initialRelType = relationship12.initialRelType;
-				relationship11.initialRelTypeCode = relationship12.initialRelTypeCode;
-				relationship11.relBeforeRage = relationship12.relBeforeRage;
-				relationship11.relBeforeRageCode = relationship12.relBeforeRageCode;
-				relationship11.relHate = relationship12.relHate;
-				relationship11.relHateBeforeRage = relationship12.relHateBeforeRage;
-				relationship11.relBeforeRageOtherAgent = relationship12.relBeforeRageOtherAgent;
-				relationship11.relBeforeRageOtherAgentCode = relationship12.relBeforeRageOtherAgentCode;
-				relationship11.relStrikes = relationship12.relStrikes;
-				relationship11.lastSawPosition = relationship12.lastSawPosition;
-				relationship11.lastSawAngle = relationship12.lastSawAngle;
-				relationship11.annoyedCountdown = relationship12.annoyedCountdown;
-				relationship11.distance = relationship12.distance;
-				relationship11.hasLOS = relationship12.hasLOS;
-				relationship11.hasLOS360 = relationship12.hasLOS360;
-				relationship11.checkedLOS = relationship12.checkedLOS;
-				relationship11.checkedLOS360 = relationship12.checkedLOS360;
-				relationship11.didLOS360Check = relationship12.didLOS360Check;
-				relationship11.LOS360CheckResult = relationship12.LOS360CheckResult;
-				relationship11.didDeadBodySearch = relationship12.didDeadBodySearch;
-				relationship11.sawProjectileWeapon = relationship12.sawProjectileWeapon;
-				relationship11.saidStrike1 = relationship12.saidStrike1;
-				relationship11.saidStrike2 = relationship12.saidStrike2;
-				relationship11.didAnger = relationship12.didAnger;
-				relationship11.didHostile = relationship12.didHostile;
-				relationship11.sawUnderBox = relationship12.sawUnderBox;
-				relationship11.sawBecomeHidden = relationship12.sawBecomeHidden;
-				relationship11.secretHate = relationship12.secretHate;
-				relationship11.hitNumberOfTimes = relationship12.hitNumberOfTimes;
-				relationship11.hitNumberOfTimesInCombat = relationship12.hitNumberOfTimesInCombat;
-				relationship11.damageDone = relationship12.damageDone;
-				relationship11.canBeSetBack = relationship12.canBeSetBack;
-				relationship11.toldJoke = relationship12.toldJoke;
+			}
+			catch
+			{
+				Debug.LogError("RestoreBackupRelationships Error 2: " + agent2);
 			}
 		}
 	}
@@ -1736,7 +1771,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			else if (otherAgent.isPlayer > 0 || (this.agent.warZoneAgent && !otherAgent.objectAgent))
+			else if ((otherAgent.isPlayer > 0 || (this.agent.warZoneAgent && !otherAgent.objectAgent)) && !this.gc.challenges.Contains("CannibalsDontAttack"))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				this.SetRelHate(otherAgent, 5);
@@ -1749,7 +1784,7 @@ public class Relationships : MonoBehaviour
 				this.SetRelInitial(otherAgent, "Aligned");
 				otherAgent.relationships.SetRelInitial(this.agent, "Aligned");
 			}
-			if (otherAgent.agentName == "Cannibal" && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
+			if (otherAgent.agentName == "Cannibal" && !this.gc.challenges.Contains("CannibalsDontAttack") && !otherAgent.statusEffects.hasTrait("Likeable") && !otherAgent.transforming && !this.QuestInvolvement(otherAgent))
 			{
 				this.SetRelInitial(otherAgent, "Hateful");
 				otherAgent.relationships.SetRelInitial(this.agent, "Hateful");
@@ -1858,9 +1893,13 @@ public class Relationships : MonoBehaviour
 			{
 				flag4 = false;
 			}
-			else if (!otherAgent.choseSecretHate && this.gc.percentChance(10))
+			else if (!otherAgent.choseSecretHate && this.gc.percentChance(7))
 			{
 				flag4 = true;
+			}
+			if (otherAgent.cannotSecretHate)
+			{
+				flag4 = false;
 			}
 			if (flag4 && otherAgent.isPlayer == 0 && otherAgent.questGiverQuest == null && otherAgent.questEnderQuest == null && otherAgent.rescueForQuest == null && otherAgent.relationships.GetRel(this.agent) != "Aligned" && otherAgent.relationships.GetRel(this.agent) != "Loyal" && otherAgent.relationships.GetRel(this.agent) != "Friendly" && !otherAgent.ghost && otherAgent.gang == 0 && otherAgent.agentName != "UpperCruster" && otherAgent.agentName != "ButlerBot" && otherAgent.agentName != "CopBot" && otherAgent.agentName != "Alien" && !otherAgent.enforcer && !otherAgent.arenaBattler && (!(this.agent.agentName == "Slavemaster") || (!(otherAgent.agentName == "Slavemaster") && !otherAgent.statusEffects.hasSpecialAbility("Enslave") && !(otherAgent.agentName == "Slave"))))
 			{
@@ -1900,7 +1939,7 @@ public class Relationships : MonoBehaviour
 						text = "Hateful";
 					}
 				}
-				if (otherAgent.ghost || otherAgent.inhuman || (otherAgent.rescueForQuest != null && this.gc.levelFeeling != "Zombies"))
+				if (otherAgent.ghost || otherAgent.inhuman || otherAgent.warZoneHero || (otherAgent.rescueForQuest != null && this.gc.levelFeeling != "Zombies"))
 				{
 					this.agent.relationships.SetRelInitial(otherAgent, "Neutral");
 					otherAgent.relationships.SetRelInitial(this.agent, "Neutral");
@@ -1942,6 +1981,10 @@ public class Relationships : MonoBehaviour
 						text2 = "Hateful";
 					}
 				}
+				if (otherAgent.cannotSecretHate)
+				{
+					text2 = "Scared";
+				}
 				if (text2 == "Hateful" || text2 == "Scared")
 				{
 					this.SetupZombieReaction(text2, otherAgent);
@@ -1979,6 +2022,16 @@ public class Relationships : MonoBehaviour
 				otherAgent.zombieReaction = "Scared";
 			}
 		}
+	}
+
+	public bool RelForRescueQuestOkay(Agent otherAgent)
+	{
+		return (!this.agent.statusEffects.hasTrait("HatesBlahds") || !(otherAgent.agentName == "GangbangerB")) && (!otherAgent.statusEffects.hasTrait("HatesBlahds") || !(this.agent.agentName == "GangbangerB")) && (!this.agent.statusEffects.hasTrait("HatesCrepes") || !(otherAgent.agentName == "Gangbanger")) && (!otherAgent.statusEffects.hasTrait("HatesCrepes") || !(this.agent.agentName == "Gangbanger")) && (!this.agent.statusEffects.hasTrait("HatesScientist") || !(otherAgent.agentName == "Scientist")) && (!otherAgent.statusEffects.hasTrait("HatesScientist") || !(this.agent.agentName == "Scientist")) && (!this.agent.statusEffects.hasTrait("HatesGorilla") || !(otherAgent.agentName == "Gorilla")) && (!otherAgent.statusEffects.hasTrait("HatesGorilla") || !(this.agent.agentName == "Gorilla"));
+	}
+
+	public bool RelForRescueQuestOkayMult(string otherAgentName)
+	{
+		return (!(this.agent.agentName == "Gangbanger") || !(otherAgentName == "GangbangerB")) && (!(otherAgentName == "Gangbanger") || !(this.agent.agentName == "GangbangerB")) && (!(this.agent.agentName == "GangbangerB") || !(otherAgentName == "Gangbanger")) && (!(otherAgentName == "GangbangerB") || !(this.agent.agentName == "Gangbanger")) && (!(this.agent.agentName == "Gorilla") || !(otherAgentName == "Scientist")) && (!(otherAgentName == "Gorilla") || !(this.agent.agentName == "Scientist")) && (!(this.agent.agentName == "Scientist") || !(otherAgentName == "Gorilla")) && (!(otherAgentName == "Scientist") || !(this.agent.agentName == "Gorilla"));
 	}
 
 	public void DetermineRel(Agent otherAgent, Relationship myRel)
@@ -2569,7 +2622,7 @@ public class Relationships : MonoBehaviour
 					}
 				}
 			}
-			if ((this.agent.objectMult.modProtectsProperty == 2 || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f)) && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost)
+			if ((this.agent.objectMult.modProtectsProperty == 2 || (this.agent.gangLeader && !this.agent.isMayor && !this.agent.hasMugged) || this.agent.copBot || (this.agent.guardingMayor && otherAgent.distanceFromMayor < 3f && otherAgent.hasLosMayor)) && !otherAgent.dead && !otherAgent.invisible && !otherAgent.ghost)
 			{
 				if (flag || this.agent.brain.Goals[0].goalCode == goalType.Follow || this.agent.answeringDoor)
 				{
@@ -3654,7 +3707,7 @@ public class Relationships : MonoBehaviour
 				TileData curTileData = otherAgent.curTileData;
 				relStatus relTypeCode4 = this.RelList2[otherAgent.agentID].relTypeCode;
 				Door door2 = (Door)objectReal;
-				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relTypeCode4 != relStatus.Friendly && relTypeCode4 != relStatus.Aligned && relTypeCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relTypeCode4 != relStatus.Submissive && (this.agent.objectMult.modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
+				if (this.agent.ownerID != 0 && (this.agent.ownerID == num || this.agent.ownerID == 99) && this.agent.startingChunk == num2 && !door2.canComeIn && relTypeCode4 != relStatus.Friendly && relTypeCode4 != relStatus.Aligned && relTypeCode4 != relStatus.Loyal && this.GetRelHate(otherAgent) < 5f && relTypeCode4 != relStatus.Submissive && (!otherAgent.enforcer || otherAgent.isPlayer != 0) && (this.agent.objectMult.modProtectsProperty == 1 || objectReal.extraVar == 2 || (objectReal.prisonObject > 0 && otherAgent.startingChunk != this.agent.startingChunk)) && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 				{
 					if (this.agent.mostRecentGoalCode == goalType.Guard)
 					{

@@ -1325,7 +1325,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 		{
-			if (agentName == "Gorilla" || (this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy))
+			if (agentName == "Gorilla" || (agentName != "Zombie" && ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))))
 			{
 				this.skinColorChoice = "GorillaSkin";
 			}
@@ -1523,7 +1523,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 			{
-				if (this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy)
+				if ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))
 				{
 					this.hairType = "GorillaHead";
 				}
@@ -3131,6 +3131,15 @@ public class AgentHitbox : MonoBehaviour
 						}
 					}
 				}
+				else if (this.agent.statusEffects.hasStatusEffect("InvisibleLimited"))
+				{
+					relStatus relCode = this.agent.relationships.GetRelCode(agent);
+					if (!agent.dead && !agent.disappeared && !agent.sleeping && !agent.ghost && !agent.hologram && agent.isPlayer == 0 && !this.agent.melee.attackAnimPlaying && relCode != relStatus.Aligned && relCode != relStatus.Loyal && relCode != relStatus.Friendly && relCode != relStatus.Submissive && !agent.hasEmployer)
+					{
+						this.agent.statusEffects.RemoveInvisibleLimited();
+						this.gc.spawnerMain.SpawnNoise(base.transform.position, 0f, null, null, this.agent);
+					}
+				}
 				else if (this.agent.chargingForward && (!agent.dead || agent.justDied) && !agent.disappeared && !agent.ghost)
 				{
 					if (this.agent.isPlayer != 0 && !this.agent.localPlayer)
@@ -3164,7 +3173,7 @@ public class AgentHitbox : MonoBehaviour
 						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num);
 					}
 				}
-				if (agent.underBox && !this.agent.ghost)
+				if (agent.underBox && !this.agent.ghost && !this.agent.hologram)
 				{
 					string rel = this.agent.relationships.GetRel(agent);
 					if (!this.agent.sleeping && !this.agent.dead && (rel == "Hateful" || rel == "Annoyed" || (rel == "Neutral" && this.agent.objectMult.modProtectsProperty > 0)))

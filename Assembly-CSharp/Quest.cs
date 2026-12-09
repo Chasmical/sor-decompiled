@@ -95,6 +95,8 @@ public class Quest
 
 	public bool setupQuestMarkers;
 
+	public float lostItemBuffer;
+
 	public bool createdLists;
 
 	public List<Agent> questAgentList = new List<Agent>();

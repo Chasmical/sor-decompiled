@@ -468,7 +468,12 @@ public class BulletHitbox : MonoBehaviour
 			agent.Damage(this.myBullet, fromClient);
 			if (!agent.justDied && agent.tickEndDamage == 0 && !fromClient && !agent.statusEffects.hasTrait("KnockbackLess2"))
 			{
-				agent.movement.KnockBackBullet(this.myBullet.go, 30f, false, this.myBullet);
+				int num = 30;
+				if (agent.statusEffects.hasTrait("ResistBulletsTrait"))
+				{
+					num = 10;
+				}
+				agent.movement.KnockBackBullet(this.myBullet.go, (float)num, false, this.myBullet);
 			}
 			if (this.gc.serverPlayer)
 			{

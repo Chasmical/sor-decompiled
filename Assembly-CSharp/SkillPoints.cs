@@ -270,6 +270,9 @@ public class SkillPoints : MonoBehaviour
 				myPoints = 150;
 			}
 			break;
+		case "CompleteMissionFindBombs":
+			myPoints = 700;
+			break;
 		case "TwoPlayerWinner1":
 			myPoints = 200;
 			break;

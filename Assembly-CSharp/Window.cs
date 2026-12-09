@@ -122,7 +122,7 @@ public class Window : ObjectReal
 	public override void DetermineButtons()
 	{
 		base.DetermineButtons();
-		if (!this.interactingAgent.interactionHelper.TriggerList.Contains(this.windowHelper.tr.Find("ObjectSprite").gameObject) && !this.gc.tileInfo.IsIndoors(this.interactingAgent.tr.position))
+		if (!this.interactingAgent.interactionHelper.TriggerList.Contains(this.windowHelper.tr.Find("ObjectSprite").gameObject) && !this.gc.tileInfo.IsIndoors(this.interactingAgent.tr.position, false))
 		{
 			this.buttons.Add("RapOnWindow");
 			this.buttonsExtra.Add(string.Empty);

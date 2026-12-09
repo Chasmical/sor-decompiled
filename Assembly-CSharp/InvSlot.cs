@@ -1185,9 +1185,16 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			if (this.slotType == "Player")
 			{
 				this.toolbarNumTextGo.SetActive(false);
-				if (this.agent.controllerType != "Keyboard" && this.slotNumber > 19 && this.slotNumber < 24 && (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar))
+				if (this.agent.controllerType != "Keyboard" && this.slotNumber > 19 && this.slotNumber < 24)
 				{
-					this.toolbarArrowImageGo.SetActive(true);
+					if (!this.gc.fourPlayerMode || !this.mainGUI.fourPlayerNoToolbar)
+					{
+						this.toolbarArrowImageGo.SetActive(true);
+					}
+					else
+					{
+						this.toolbarArrowImageGo.SetActive(false);
+					}
 				}
 			}
 			else if (this.slotType == "Toolbar" && this.agent.controllerType == "Keyboard")
@@ -1529,7 +1536,12 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 			}
 			else if (this.agent.interactionHelper.interactionAgent != null)
 			{
-				if (this.agent.interactionHelper.interactionAgent.moneySuccess(this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, "AgentItemSale")))
+				string text = "AgentItemSale";
+				if (this.agent.interactionHelper.interactionAgent.inventory == this.invInterface.chestDatabase)
+				{
+					text = "ArtOfTheDealSale";
+				}
+				if (this.agent.interactionHelper.interactionAgent.moneySuccess(this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text)))
 				{
 					bool flag = false;
 					if (this.agent.NPCChestIsSpecial)
@@ -2143,7 +2155,12 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				}
 				if (this.agent.interactionHelper.interactionAgent != null && this.agent.worldSpaceGUI.openedNPCChest)
 				{
-					int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, "AgentItemSale");
+					string text = "AgentItemSale";
+					if (this.agent.interactionHelper.interactionAgent.inventory == this.invInterface.chestDatabase)
+					{
+						text = "ArtOfTheDealSale";
+					}
+					int num = this.agent.interactionHelper.interactionAgent.determineMoneyCost(this.item, this.item.itemValue, text);
 					if (num != this.previousPrice)
 					{
 						this.toolbarNumText.text = "$" + num;

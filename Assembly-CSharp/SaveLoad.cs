@@ -2,6 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Runtime.Serialization.Formatters.Binary;
 using Rewired;
 using UnityEngine;
@@ -630,7 +632,7 @@ public class SaveLoad : MonoBehaviour
 		this.gc.sessionDataBig.multLANLevelSetting = "NewGame";
 		this.gc.sessionDataBig.multInternetLevelSetting = "NewGame";
 		this.gc.sessionDataBig.multHostPort = "7777";
-		this.gc.sessionDataBig.multIPAddress = Network.player.ipAddress;
+		this.gc.sessionDataBig.multIPAddress = this.FindIPAddress();
 		this.gc.sessionDataBig.multClientPort = "7777";
 		this.gc.sessionDataBig.multGameTitle = string.Empty;
 		this.gc.sessionDataBig.multPassword = string.Empty;
@@ -745,7 +747,7 @@ public class SaveLoad : MonoBehaviour
 			settingsSaveData.multLANLevelSetting = "NewGame";
 			settingsSaveData.multInternetLevelSetting = "NewGame";
 			settingsSaveData.multHostPort = "7777";
-			settingsSaveData.multIPAddress = Network.player.ipAddress;
+			settingsSaveData.multIPAddress = this.FindIPAddress();
 			settingsSaveData.multClientPort = "7777";
 			settingsSaveData.multGameTitle = string.Empty;
 			settingsSaveData.multPassword = string.Empty;
@@ -993,5 +995,25 @@ public class SaveLoad : MonoBehaviour
 			this.gc.mainGUI.characterCreationScript.OpenLoad2(0, null);
 			break;
 		}
+	}
+
+	public string FindIPAddress()
+	{
+		string text = "192.168.0.2";
+		foreach (NetworkInterface networkInterface in NetworkInterface.GetAllNetworkInterfaces())
+		{
+			if (networkInterface.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 || networkInterface.NetworkInterfaceType == NetworkInterfaceType.Ethernet)
+			{
+				foreach (UnicastIPAddressInformation unicastIPAddressInformation in networkInterface.GetIPProperties().UnicastAddresses)
+				{
+					if (unicastIPAddressInformation.Address.AddressFamily == AddressFamily.InterNetwork && unicastIPAddressInformation.Address.ToString().Contains("192"))
+					{
+						text = unicastIPAddressInformation.Address.ToString();
+						return text;
+					}
+				}
+			}
+		}
+		return text;
 	}
 }

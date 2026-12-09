@@ -1431,8 +1431,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 
 	public void CreatedLobby()
 	{
-		Debug.Log("OnLobbyCreated: " + this.externalIP + " - " + Network.player.externalIP);
-		this.SetLobbyData("ipAddress", Network.player.externalIP);
+		Debug.Log("OnLobbyCreated: " + this.externalIP);
 		this.SetLobbyData("ping", this.gc.sessionDataBig.fakePing);
 		this.SetLobbyData("port", base.networkPort.ToString());
 		this.SetLobbyData("name", this.savedMatchName);

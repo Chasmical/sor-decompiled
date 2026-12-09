@@ -303,6 +303,10 @@ public class Hole : PlayfieldObject
 						vector += Vector2.right;
 						component.rb.AddForce(vector.normalized * 50f * component.agentSpriteTransform.localScale.x);
 					}
+					if (base.name.Contains("EdgeCollider") && component.isPlayer != 0 && component.localPlayer)
+					{
+						this.gc.unlocks.DoUnlockEarly("FallOffLevelEdge", "Extra");
+					}
 					base.StartCoroutine(this.AgentFell(component));
 				}
 			}
@@ -480,7 +484,7 @@ public class Hole : PlayfieldObject
 			myAgent.justHitByAgent2 = myAgent.lastHitByAgent;
 			if (myAgent.health > 0f)
 			{
-				myAgent.statusEffects.ChangeHealth(-200f);
+				myAgent.statusEffects.ChangeHealth(-2000f);
 			}
 			myAgent.fakeDead = false;
 			if (myAgent.butlerBot)

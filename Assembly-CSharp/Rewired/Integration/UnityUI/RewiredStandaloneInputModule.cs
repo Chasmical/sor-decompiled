@@ -86,6 +86,10 @@ namespace Rewired.Integration.UnityUI
 		[Tooltip("Allows the mouse to be used to select elements if the device also supports touch control.")]
 		private bool m_allowMouseInputIfTouchSupported = true;
 
+		[SerializeField]
+		[Tooltip("Allows touch input to be used to select elements.")]
+		private bool m_allowTouchInput = true;
+
 		[FormerlySerializedAs("m_AllowActivationOnMobileDevice")]
 		[SerializeField]
 		[Tooltip("Forces the module to always be active.")]
@@ -190,11 +194,31 @@ namespace Rewired.Integration.UnityUI
 			}
 		}
 
+		public bool allowTouchInput
+		{
+			get
+			{
+				return this.m_allowTouchInput;
+			}
+			set
+			{
+				this.m_allowTouchInput = value;
+			}
+		}
+
 		private bool isMouseSupported
 		{
 			get
 			{
 				return Input.mousePresent && this.m_allowMouseInput && (!this.isTouchSupported || this.m_allowMouseInputIfTouchSupported);
+			}
+		}
+
+		private bool isTouchAllowed
+		{
+			get
+			{
+				return this.isTouchSupported && this.m_allowTouchInput;
 			}
 		}
 
@@ -376,7 +400,7 @@ namespace Rewired.Integration.UnityUI
 				flag |= (this.m_MousePosition - this.m_LastMousePosition).sqrMagnitude > 0f;
 				flag |= Input.GetMouseButtonDown(0);
 			}
-			if (this.isTouchSupported)
+			if (this.isTouchAllowed)
 			{
 				for (int j = 0; j < Input.touchCount; j++)
 				{
@@ -444,7 +468,7 @@ namespace Rewired.Integration.UnityUI
 
 		private bool ProcessTouchEvents()
 		{
-			if (!this.isTouchSupported)
+			if (!this.isTouchAllowed)
 			{
 				return false;
 			}
