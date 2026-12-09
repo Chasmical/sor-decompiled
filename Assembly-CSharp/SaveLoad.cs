@@ -618,7 +618,7 @@ public class SaveLoad : MonoBehaviour
 				this.gc.sessionDataBig.buttonImagesG4 = settingsSaveData.buttonImagesG4;
 				this.gc.sessionDataBig.swapMouseButtons = settingsSaveData.swapMouseButtons;
 				this.gc.sessionDataBig.minimapSetting = settingsSaveData.minimapSetting;
-				this.gc.sessionDataBig.twitchOn = settingsSaveData.twitchOn;
+				this.gc.sessionDataBig.twitchOn = false;
 				this.gc.sessionDataBig.twitchName = settingsSaveData.twitchName;
 				this.gc.sessionDataBig.twitchChannel = settingsSaveData.twitchChannel;
 				this.gc.sessionDataBig.twitchOAuth = settingsSaveData.twitchOAuth;

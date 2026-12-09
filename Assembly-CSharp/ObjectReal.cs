@@ -216,6 +216,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool didStart;
 
+	public bool didStartOnce;
+
 	public bool isDoor;
 
 	public bool isWindow;
@@ -319,6 +321,10 @@ public class ObjectReal : PlayfieldObject
 	public BoxCollider2D extraCollider;
 
 	public MeshRenderer objectMeshRenderer;
+
+	public bool enableWhenSyncVarsAvailable;
+
+	private bool enabledOnce;
 
 	private List<Agent> AgentCollisions = new List<Agent>();
 
@@ -928,6 +934,34 @@ public class ObjectReal : PlayfieldObject
 
 	public void RecycleStart()
 	{
+		try
+		{
+			if (this.gc.poolsScene.clientLateEnableObjectLogs)
+			{
+				Debug.LogError(string.Concat(new string[]
+				{
+					"RecycleStart: ",
+					(this != null) ? this.ToString() : null,
+					" - ",
+					this.UID.ToString(),
+					" - ",
+					this.objectNetID.ToString(),
+					" - ",
+					this.go.activeSelf.ToString(),
+					" - ",
+					this.didStart.ToString(),
+					" - ",
+					this.ora.objectName,
+					" - ",
+					this.ora.startingObjectSprite,
+					" - ",
+					base.gameObject.activeSelf.ToString()
+				}));
+			}
+		}
+		catch
+		{
+		}
 		if (this.go.activeSelf)
 		{
 			base.StartCoroutine(this.RecycleStart2());
@@ -937,6 +971,34 @@ public class ObjectReal : PlayfieldObject
 	private IEnumerator RecycleStart2()
 	{
 		yield return null;
+		try
+		{
+			if (this.gc.poolsScene.clientLateEnableObjectLogs)
+			{
+				Debug.LogError(string.Concat(new string[]
+				{
+					"RecycleStart2: ",
+					(this != null) ? this.ToString() : null,
+					" - ",
+					this.UID.ToString(),
+					" - ",
+					this.objectNetID.ToString(),
+					" - ",
+					this.go.activeSelf.ToString(),
+					" - ",
+					this.didStart.ToString(),
+					" - ",
+					this.ora.objectName,
+					" - ",
+					this.ora.startingObjectSprite,
+					" - ",
+					base.gameObject.activeSelf.ToString()
+				}));
+			}
+		}
+		catch
+		{
+		}
 		if (!this.didStart)
 		{
 			this.Start();
@@ -953,9 +1015,120 @@ public class ObjectReal : PlayfieldObject
 		this.Start();
 	}
 
+	private void OnEnable()
+	{
+		this.gc = GameController.gameController;
+		if (this.gc.poolsScene.clientLateEnableObjectLogs)
+		{
+			Debug.LogError(string.Concat(new string[]
+			{
+				"ENABLE: ",
+				(this != null) ? this.ToString() : null,
+				" - ",
+				this.UID.ToString(),
+				" - ",
+				this.objectNetID.ToString(),
+				" - ",
+				this.go.activeSelf.ToString(),
+				" - ",
+				this.didStart.ToString(),
+				" - ",
+				this.ora.objectName,
+				" - ",
+				this.ora.startingObjectSprite,
+				" - ",
+				base.gameObject.activeSelf.ToString()
+			}));
+		}
+		if (this.enabledOnce)
+		{
+			if (!this.gc.serverPlayer && !this.gc.clientControlling && this.gc.levelType != "HomeBase" && base.GetComponent<NetworkIdentity>() != null && !this.gc.poolsScene.IsSimpleObject(base.gameObject) && (base.objectName == "" || base.objectName == null || this.enableWhenSyncVarsAvailable))
+			{
+				if (this.gc.poolsScene.clientLateEnableObjectLogs)
+				{
+					Debug.LogError(string.Concat(new string[]
+					{
+						"DE-ENABLE: ",
+						(this != null) ? this.ToString() : null,
+						" - ",
+						this.UID.ToString(),
+						" - ",
+						this.objectNetID.ToString(),
+						" - ",
+						this.go.activeSelf.ToString(),
+						" - ",
+						this.didStart.ToString(),
+						" - ",
+						this.ora.objectName,
+						" - ",
+						this.ora.startingObjectSprite,
+						" - ",
+						base.gameObject.activeSelf.ToString()
+					}));
+				}
+				base.gameObject.SetActive(false);
+				return;
+			}
+		}
+		else
+		{
+			this.enabledOnce = true;
+		}
+	}
+
+	private void OnDisable()
+	{
+		this.gc = GameController.gameController;
+		if (this.gc.poolsScene.clientLateEnableObjectLogs)
+		{
+			Debug.LogError(string.Concat(new string[]
+			{
+				"ONDISABLE: ",
+				(this != null) ? this.ToString() : null,
+				" - ",
+				this.UID.ToString(),
+				" - ",
+				this.objectNetID.ToString(),
+				" - ",
+				this.go.activeSelf.ToString(),
+				" - ",
+				this.didStart.ToString(),
+				" - ",
+				this.ora.objectName,
+				" - ",
+				this.ora.startingObjectSprite,
+				" - ",
+				base.gameObject.activeSelf.ToString()
+			}));
+		}
+	}
+
 	protected virtual void Start()
 	{
+		if (this.gc.poolsScene.clientLateEnableObjectLogs)
+		{
+			Debug.LogError(string.Concat(new string[]
+			{
+				"Start: ",
+				(this != null) ? this.ToString() : null,
+				" - ",
+				this.UID.ToString(),
+				" - ",
+				this.objectNetID.ToString(),
+				" - ",
+				this.go.activeSelf.ToString(),
+				" - ",
+				this.didStart.ToString(),
+				" - ",
+				this.ora.objectName,
+				" - ",
+				this.ora.startingObjectSprite,
+				" - ",
+				base.gameObject.activeSelf.ToString()
+			}));
+		}
 		this.didStart = true;
+		this.didStartOnce = true;
 		this.originalLocation = this.tr.position;
 		this.curPosition = this.tr.position;
 		if (this.gc.multiplayerMode && base.GetComponent<NetworkIdentity>() != null)
@@ -2031,6 +2204,26 @@ public class ObjectReal : PlayfieldObject
 	{
 		if (!this.destroyed && !this.destroying && this.spr != null)
 		{
+			try
+			{
+				if (this.gc.poolsScene.clientLateEnableObjectLogs)
+				{
+					Debug.LogError(string.Concat(new string[]
+					{
+						"SetObjectSprite: ",
+						(this != null) ? this.ToString() : null,
+						" - ",
+						this.UID.ToString(),
+						" - ",
+						this.objectNetID.ToString(),
+						" - ",
+						newSprite
+					}));
+				}
+			}
+			catch
+			{
+			}
 			this.spr.SetSprite(newSprite);
 			this.startingObjectSprite = newSprite;
 			this.objectSprite.RefreshRenderer();
@@ -2081,6 +2274,26 @@ public class ObjectReal : PlayfieldObject
 
 	public void ChangeSprite(string newSprite)
 	{
+		try
+		{
+			if (this.gc.poolsScene.clientLateEnableObjectLogs)
+			{
+				Debug.LogError(string.Concat(new string[]
+				{
+					"ChangeSprite: ",
+					(this != null) ? this.ToString() : null,
+					" - ",
+					this.UID.ToString(),
+					" - ",
+					this.objectNetID.ToString(),
+					" - ",
+					newSprite
+				}));
+			}
+		}
+		catch
+		{
+		}
 		this.spr.SetSprite(newSprite);
 		if (this.objectSprite.curHighlight[0] != "Off" || this.objectSprite.curHighlight[1] != "Off" || this.objectSprite.curHighlight[2] != "Off" || this.objectSprite.curHighlight[3] != "Off")
 		{

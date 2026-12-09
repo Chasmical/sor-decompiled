@@ -2540,7 +2540,7 @@ public class AgentHitbox : MonoBehaviour
 					{
 						this.agent.playerIdentifier.SetActive(false);
 					}
-					if ((!this.agent.justDied || this.wholeBodyMode != 1) && !this.agent.disappeared)
+					if ((!this.agent.justDied || this.wholeBodyMode != 1) && !this.agent.gibbed)
 					{
 						this.wholeBodyGo.SetActive(true);
 						this.wholeBodyGo.transform.localPosition = Vector3.zero;

@@ -565,6 +565,8 @@ public class PoolsScene : MonoBehaviour
 
 	public Dictionary<string, ObjectRealPool> objectRealLocalPoolDic = new Dictionary<string, ObjectRealPool>();
 
+	public bool clientLateEnableObjectLogs;
+
 	private bool resettingPoolObjectRealChunk;
 
 	public List<GameObject> agentListGo = new List<GameObject>();
@@ -2777,11 +2779,28 @@ public class PoolsScene : MonoBehaviour
 		if (objectRealPool.objectIterator >= objectRealPool.objectCount)
 		{
 			gameObject = Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+			if (this.clientLateEnableObjectLogs && !this.gc.serverPlayer)
+			{
+				string[] array = new string[6];
+				array[0] = "Instantiate A: ";
+				int num = 1;
+				GameObject gameObject2 = gameObject;
+				array[num] = ((gameObject2 != null) ? gameObject2.ToString() : null);
+				array[2] = " - ";
+				array[3] = gameObject.GetComponent<ObjectMultObject>().objectName;
+				array[4] = " - ";
+				array[5] = gameObject.GetComponent<ObjectMultObject>().startingObjectSprite;
+				Debug.LogError(string.Concat(array));
+			}
 			objectReal = gameObject.GetComponent<ObjectReal>();
 			objectReal.dirtyObject = true;
 			objectRealPool.objectRealList.Add(objectReal);
 			objectRealPool.objectCount++;
 			flag = true;
+			if (!this.IsSimpleObject(gameObject) && !this.gc.clientControlling)
+			{
+				base.StartCoroutine(this.EnableWhenSyncVarsAvailable(objectReal, false));
+			}
 			if (this.gc.loadComplete)
 			{
 				bool streamingWorld = this.gc.streamingWorld;
@@ -2795,9 +2814,26 @@ public class PoolsScene : MonoBehaviour
 				if (objectReal == null)
 				{
 					gameObject = Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+					if (this.clientLateEnableObjectLogs && !this.gc.serverPlayer)
+					{
+						string[] array2 = new string[6];
+						array2[0] = "Instantiate B: ";
+						int num2 = 1;
+						GameObject gameObject3 = gameObject;
+						array2[num2] = ((gameObject3 != null) ? gameObject3.ToString() : null);
+						array2[2] = " - ";
+						array2[3] = gameObject.GetComponent<ObjectMultObject>().objectName;
+						array2[4] = " - ";
+						array2[5] = gameObject.GetComponent<ObjectMultObject>().startingObjectSprite;
+						Debug.LogError(string.Concat(array2));
+					}
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
+					if (!this.IsSimpleObject(gameObject))
+					{
+						base.StartCoroutine(this.EnableWhenSyncVarsAvailable(objectReal, false));
+					}
 					string text = "Pool Object Null, created new object: ";
 					ObjectReal objectReal2 = objectReal;
 					Debug.LogError(text + ((objectReal2 != null) ? objectReal2.ToString() : null));
@@ -2805,11 +2841,31 @@ public class PoolsScene : MonoBehaviour
 				else
 				{
 					gameObject = objectReal.gameObject;
+					if (this.clientLateEnableObjectLogs && !this.gc.serverPlayer)
+					{
+						string[] array3 = new string[6];
+						array3[0] = "Instantiate C: ";
+						int num3 = 1;
+						GameObject gameObject4 = gameObject;
+						array3[num3] = ((gameObject4 != null) ? gameObject4.ToString() : null);
+						array3[2] = " - ";
+						array3[3] = gameObject.GetComponent<ObjectMultObject>().objectName;
+						array3[4] = " - ";
+						array3[5] = gameObject.GetComponent<ObjectMultObject>().startingObjectSprite;
+						Debug.LogError(string.Concat(array3));
+					}
 					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
 					objectReal.dirtyObject = true;
-					gameObject.SetActive(true);
-					objectReal.RecycleAwake();
-					objectReal.RecycleStart();
+					if (!this.IsSimpleObject(gameObject) && (!this.gc.loadLevel.startedSetupMore || objectReal.objectMultObject.objectName == "" || objectReal.objectMultObject.objectName == null))
+					{
+						base.StartCoroutine(this.EnableWhenSyncVarsAvailable(objectReal, true));
+					}
+					else
+					{
+						gameObject.SetActive(true);
+						objectReal.RecycleAwake();
+						objectReal.RecycleStart();
+					}
 					if (!this.gc.serverPlayer && !this.gc.clientControlling && objectReal.simpleObject)
 					{
 						gameObject.transform.position = spawnPosition;
@@ -2822,16 +2878,28 @@ public class PoolsScene : MonoBehaviour
 				if (objectReal == null)
 				{
 					gameObject = Object.Instantiate<GameObject>(objectRealPrefab, spawnPosition, Quaternion.Euler(0f, 0f, 0f));
+					if (this.clientLateEnableObjectLogs && !this.gc.serverPlayer)
+					{
+						string text2 = "Instantiate D: ";
+						GameObject gameObject5 = gameObject;
+						Debug.LogError(text2 + ((gameObject5 != null) ? gameObject5.ToString() : null));
+					}
 					objectReal = gameObject.GetComponent<ObjectReal>();
 					objectReal.dirtyObject = true;
 					objectRealPool.objectRealList[objectRealPool.objectIterator] = objectReal;
-					string text2 = "Pool Object Null, created new object: ";
+					string text3 = "Pool Object Null, created new object: ";
 					ObjectReal objectReal3 = objectReal;
-					Debug.LogError(text2 + ((objectReal3 != null) ? objectReal3.ToString() : null));
+					Debug.LogError(text3 + ((objectReal3 != null) ? objectReal3.ToString() : null));
 				}
 				else
 				{
 					gameObject = objectReal.gameObject;
+					if (this.clientLateEnableObjectLogs && !this.gc.serverPlayer)
+					{
+						string text4 = "Instantiate E: ";
+						GameObject gameObject6 = gameObject;
+						Debug.LogError(text4 + ((gameObject6 != null) ? gameObject6.ToString() : null));
+					}
 					gameObject.transform.position = spawnPosition;
 					gameObject.SetActive(true);
 					objectReal = objectRealPool.objectRealList[objectRealPool.objectIterator];
@@ -2850,6 +2918,100 @@ public class PoolsScene : MonoBehaviour
 			objectRealPool.objectIterator--;
 		}
 		return gameObject;
+	}
+
+	private IEnumerator EnableWhenSyncVarsAvailable(ObjectReal myObjectReal, bool recycling)
+	{
+		myObjectReal.gameObject.SetActive(false);
+		myObjectReal.enableWhenSyncVarsAvailable = true;
+		if (this.clientLateEnableObjectLogs)
+		{
+			Debug.LogError(string.Concat(new string[]
+			{
+				"TesttO: ",
+				(myObjectReal != null) ? myObjectReal.ToString() : null,
+				" - ",
+				myObjectReal.UID.ToString(),
+				" - ",
+				myObjectReal.objectNetID.ToString(),
+				" - ",
+				myObjectReal.objectName,
+				" - ",
+				myObjectReal.startingObjectSprite,
+				" - ",
+				myObjectReal.gameObject.activeSelf.ToString()
+			}));
+		}
+		while (myObjectReal.objectMultObject.objectName == "" || myObjectReal.objectMultObject.objectName == null)
+		{
+			yield return null;
+		}
+		if (this.clientLateEnableObjectLogs)
+		{
+			Debug.LogError(string.Concat(new string[]
+			{
+				"TesttO2: ",
+				(myObjectReal != null) ? myObjectReal.ToString() : null,
+				" - ",
+				myObjectReal.UID.ToString(),
+				" - ",
+				myObjectReal.objectNetID.ToString(),
+				" - ",
+				myObjectReal.objectName,
+				" - ",
+				myObjectReal.startingObjectSprite,
+				" - ",
+				myObjectReal.gameObject.activeSelf.ToString(),
+				" - ",
+				myObjectReal.didAwake.ToString(),
+				" - ",
+				myObjectReal.didStart.ToString(),
+				" - ",
+				myObjectReal.didStartOnce.ToString()
+			}));
+		}
+		myObjectReal.enableWhenSyncVarsAvailable = false;
+		myObjectReal.gameObject.SetActive(true);
+		if (this.clientLateEnableObjectLogs)
+		{
+			Debug.LogError(string.Concat(new string[]
+			{
+				"TesttO2a: ",
+				(myObjectReal != null) ? myObjectReal.ToString() : null,
+				" - ",
+				myObjectReal.UID.ToString(),
+				" - ",
+				myObjectReal.objectNetID.ToString(),
+				" - ",
+				myObjectReal.objectName,
+				" - ",
+				myObjectReal.startingObjectSprite,
+				" - ",
+				myObjectReal.gameObject.activeSelf.ToString(),
+				" - ",
+				myObjectReal.didAwake.ToString(),
+				" - ",
+				myObjectReal.didStart.ToString(),
+				" - ",
+				myObjectReal.didStartOnce.ToString()
+			}));
+		}
+		if (myObjectReal.didAwake && !myObjectReal.didStartOnce)
+		{
+			myObjectReal.RecycleAwake();
+		}
+		else if (recycling)
+		{
+			myObjectReal.RecycleAwake();
+			myObjectReal.RecycleStart();
+		}
+		yield break;
+	}
+
+	public bool IsSimpleObject(GameObject myGo)
+	{
+		string text = myGo.name.Replace("(Clone)", "");
+		return text.Contains("BarbedWire") || (text.Contains("Bars") && !text.Contains("BarStool")) || text.Contains("Boulder") || text.Contains("Bush") || text.Contains("CornStalk") || text.Contains("LightObject") || text.Contains("LockdownWall") || text.Contains("Manhole") || text.Contains("BarbedWire");
 	}
 
 	private IEnumerator WaitToRecycleObject(GameObject myObject, ObjectReal myObjectReal)
@@ -4261,6 +4423,12 @@ public class PoolsScene : MonoBehaviour
 			return null;
 		}
 		GameObject gameObject = this.objectRealAssetIDDic[assetId.ToString()];
+		if (this.clientLateEnableObjectLogs)
+		{
+			string text = "SpawnObjectRealClient: ";
+			GameObject gameObject2 = gameObject;
+			Debug.LogError(text + ((gameObject2 != null) ? gameObject2.ToString() : null));
+		}
 		return this.SpawnObjectReal(gameObject.name, gameObject, position);
 	}
 
