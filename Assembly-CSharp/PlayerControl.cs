@@ -440,6 +440,8 @@ public class PlayerControl : MonoBehaviour
 
 	public bool changingKeyboardGamepad;
 
+	public bool applicationJustFocused;
+
 	private bool realStarted;
 
 	public bool analogNewsUpdating1;
@@ -4624,6 +4626,7 @@ public class PlayerControl : MonoBehaviour
 			if (this.gc.playerAgent.controllerTypeSpecific == "Keyboard")
 			{
 				this.gc.mainGUI.invInterface.HideTooltip();
+				base.StartCoroutine(this.ApplicationJustFocused());
 			}
 			if (!this.gc.playerAgent.mainGUI.openedCharacterSelect && !this.gc.playerAgent.mainGUI.openedCharacterCreation)
 			{
@@ -4634,6 +4637,16 @@ public class PlayerControl : MonoBehaviour
 				base.StartCoroutine(this.gc.chatLog.RetainCurrentVal());
 			}
 		}
+	}
+
+	private IEnumerator ApplicationJustFocused()
+	{
+		this.gc.mainGUI.preventClicks = true;
+		this.applicationJustFocused = true;
+		yield return new WaitForSeconds(0.1f);
+		yield return null;
+		this.applicationJustFocused = false;
+		yield break;
 	}
 
 	private void OnApplicationQuit()

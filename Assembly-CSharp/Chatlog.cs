@@ -142,6 +142,7 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IEventSystemHandl
 
 	public IEnumerator ScrollToBottom()
 	{
+		this.scrollBar.value = 1f;
 		this.scrollBar.value = 0f;
 		int num;
 		for (int i = 0; i < 10; i = num + 1)

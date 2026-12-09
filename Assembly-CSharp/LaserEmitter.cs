@@ -304,7 +304,7 @@ public class LaserEmitter : ObjectReal
 		}
 		if (this.interactingAgent.inventory.HasItem("Wrench"))
 		{
-			if (!this.startedFlashing)
+			if (!this.startedFlashing && base.functional && this.emittingLaser)
 			{
 				this.buttons.Add("UseWrenchToDeactivate");
 				this.buttonsExtra.Add(" (" + this.interactingAgent.inventory.FindItem("Wrench").invItemCount + ") -30");

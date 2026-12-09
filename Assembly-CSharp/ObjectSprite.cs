@@ -1144,12 +1144,14 @@ public class ObjectSprite : MonoBehaviour
 			this.sprTrH.position = new Vector3(this.sprTr.position.x, this.sprTr.position.y, this.sprTr.position.z - 1E-05f);
 			this.sprTrH.rotation = this.sprTr.rotation;
 			this.sprTrH.localScale = this.sprTr.localScale;
+			this.sprH.scale = this.spr.scale;
 		}
 		else
 		{
 			this.sprTrH.localPosition = new Vector3(this.sprTr.localPosition.x, this.sprTr.localPosition.y, this.sprTr.localPosition.z - 1E-05f);
 			this.sprTrH.localRotation = this.sprTr.localRotation;
 			this.sprTrH.localScale = this.sprTr.localScale;
+			this.sprH.scale = this.spr.scale;
 		}
 		if (this.objectRenderer.enabled)
 		{
@@ -1401,7 +1403,7 @@ public class ObjectSprite : MonoBehaviour
 				{
 					num2 = 0.8f;
 				}
-				if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0 && !this.agent.hasEmployer)
+				if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0 && !this.agent.hasEmployer && !this.agent.oma.mindControlled)
 				{
 					num2 = 0f;
 				}
@@ -1464,7 +1466,7 @@ public class ObjectSprite : MonoBehaviour
 			{
 				num3 = 0.3f;
 			}
-			if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0 && !this.agent.hasEmployer)
+			if ((this.agent.invisible || this.agent.rogueVisionInvisible) && this.agent.isPlayer == 0 && !this.agent.hasEmployer && !this.agent.oma.mindControlled)
 			{
 				num3 = 0f;
 			}

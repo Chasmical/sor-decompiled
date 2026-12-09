@@ -130,6 +130,7 @@ public class ATMMachine : ObjectReal
 		base.Start();
 		base.StartCoroutine(this.FillWhenPossible());
 		base.MinimapDisplay();
+		base.AddExtraColliderWallS();
 	}
 
 	private IEnumerator FillWhenPossible()

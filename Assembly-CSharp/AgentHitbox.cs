@@ -1515,7 +1515,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 		{
-			if (agentName == "Gorilla" || (agentName != "Zombie" && ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))))
+			if (agentName == "Gorilla" || (agentName != "Zombie" && ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy && this.agent.agentName != "MechEmpty") || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman && this.agent.agentName != "MechEmpty"))))
 			{
 				this.skinColorChoice = "GorillaSkin";
 			}
@@ -1878,7 +1878,7 @@ public class AgentHitbox : MonoBehaviour
 	{
 		if (this.hairType == "GorillaHead" || this.hairType == "WerewolfHead" || this.hairType == "RobotHead" || this.hairType == "HologramHead" || this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead" || this.hairType == "AlienHead" || this.agent.agentName == "MechEmpty")
 		{
-			if (this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead")
+			if (this.hairType == "RobotPlayerHead" || this.hairType == "CopBotHead" || this.hairType == "ButlerBotHead")
 			{
 				this.headPiecePosY = 0.28f;
 			}
@@ -1894,7 +1894,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			if (this.gc.serverPlayer || this.gc.clientControlling || this.agent.localPlayer || !(this.agent.name != "DummyAgent"))
 			{
-				if ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman))
+				if ((this.gc.levelFeeling == "PlanetOfApes" && this.agent.isPlayer == 0 && !this.agent.isDummy && this.agent.agentName != "MechEmpty") || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.agent.isPlayer == 0 && !this.agent.isDummy && !this.agent.inhuman && this.agent.agentName != "MechEmpty"))
 				{
 					this.hairType = "GorillaHead";
 				}
@@ -3905,7 +3905,7 @@ public class AgentHitbox : MonoBehaviour
 							this.agent.agentHelperTr.localPosition = new Vector3(0f, 10f, 0f);
 							Vector3 position = this.agent.agentHelperTr.position;
 							this.agent.agentHelperTr.localPosition = Vector3.zero;
-							this.agent.objectMult.CallCmdAgentTouchAgent2(agent.objectNetID, position, num * 20, agent.tr.position);
+							this.agent.objectMult.CallCmdAgentTouchAgent2(agent.objectNetID, position, num * 20, agent.tr.position, agent.rb.velocity);
 						}
 					}
 				}
@@ -3952,7 +3952,7 @@ public class AgentHitbox : MonoBehaviour
 						this.agent.agentHelperTr.localPosition = new Vector3(0f, 10f, 0f);
 						Vector3 position2 = this.agent.agentHelperTr.position;
 						this.agent.agentHelperTr.localPosition = Vector3.zero;
-						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num2);
+						this.agent.objectMult.CallCmdAgentTouchAgent3(agent.objectNetID, position2, (int)(this.agent.rb.velocity.magnitude * 20f), agent.tr.position, num2, agent.rb.velocity);
 					}
 				}
 				if (agent.underBox && !this.agent.ghost && !this.agent.hologram)

@@ -685,6 +685,10 @@ public class LevelFeelings : MonoBehaviour
 				{
 					flag = false;
 				}
+				if (agent.ghost)
+				{
+					flag = false;
+				}
 				TileData tileData = this.gc.tileInfo.GetTileData(agent.tr.position);
 				if (tileData.floorMaterial == floorMaterialType.Pool || tileData.floorMaterial == floorMaterialType.CityParkFloor || tileData.floorMaterial3 == floorMaterialType.Pool || tileData.floorMaterial3 == floorMaterialType.CityParkFloor)
 				{

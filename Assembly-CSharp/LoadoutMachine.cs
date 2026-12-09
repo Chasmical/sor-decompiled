@@ -81,6 +81,7 @@ public class LoadoutMachine : ObjectReal
 		base.Start();
 		base.MinimapDisplay();
 		base.StartCoroutine(this.FillWhenPossible());
+		base.AddExtraColliderWallS();
 	}
 
 	private IEnumerator FillWhenPossible()

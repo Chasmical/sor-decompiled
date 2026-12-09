@@ -64,6 +64,7 @@ public class AugmentationBooth : ObjectReal
 	{
 		base.Start();
 		base.MinimapDisplay();
+		base.AddExtraColliderWallS();
 	}
 
 	public override void MakeNonFunctional(PlayfieldObject damagerObject)

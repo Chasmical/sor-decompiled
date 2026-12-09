@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Light2D;
+using Pathfinding;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -62,6 +63,8 @@ public class ObjectReal : PlayfieldObject
 	public bool hasLateUpdate;
 
 	public bool beingAttacked;
+
+	public bool destroyingDisappear;
 
 	public bool needsParticleStoppingPoint;
 
@@ -308,6 +311,8 @@ public class ObjectReal : PlayfieldObject
 	public BoxCollider2D objectCollider;
 
 	public BoxCollider2D objectHitbox;
+
+	public BoxCollider2D extraCollider;
 
 	public MeshRenderer objectMeshRenderer;
 
@@ -557,6 +562,18 @@ public class ObjectReal : PlayfieldObject
 		}
 	}
 
+	public bool shiftedS
+	{
+		get
+		{
+			return this.ora.shiftedS;
+		}
+		set
+		{
+			this.ora.shiftedS = value;
+		}
+	}
+
 	public override void RevertAllVars()
 	{
 		base.RevertAllVars();
@@ -644,6 +661,10 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.questChest = false;
 		}
+		if (this.shiftedS)
+		{
+			this.shiftedS = false;
+		}
 		this.fireDoesntDestroy = false;
 		this.fireDoesntDamage = false;
 		this.removeClientVersion = false;
@@ -655,6 +676,7 @@ public class ObjectReal : PlayfieldObject
 		this.hasUpdate = false;
 		this.hasLateUpdate = false;
 		this.beingAttacked = false;
+		this.destroyingDisappear = false;
 		this.needsParticleStoppingPoint = false;
 		this.particleStoppingPoint = Vector3.zero;
 		this.destroyedSimpleObject = false;
@@ -784,6 +806,11 @@ public class ObjectReal : PlayfieldObject
 			this.objectHitbox.gameObject.layer = this.originalSpriteLayer;
 			this.objectHitbox.tag = this.originalSpriteTag;
 		}
+		if (this.extraCollider != null)
+		{
+			this.extraCollider.enabled = false;
+			this.extraCollider.gameObject.layer = this.originalLayer;
+		}
 		if (this.objectMeshRenderer != null)
 		{
 			this.objectMeshRenderer.enabled = true;
@@ -826,6 +853,11 @@ public class ObjectReal : PlayfieldObject
 		base.interactable = true;
 		base.functional = true;
 		this.objectCollider = base.GetComponent<BoxCollider2D>();
+		Transform transform = this.tr.Find("ExtraCollider");
+		if (transform != null)
+		{
+			this.extraCollider = transform.GetComponent<BoxCollider2D>();
+		}
 		try
 		{
 			this.objectHitbox = base.transform.GetChild(0).GetComponent<BoxCollider2D>();
@@ -1558,6 +1590,12 @@ public class ObjectReal : PlayfieldObject
 		{
 			this.graphUpdateScene.Apply();
 		}
+		if (this.extraCollider != null)
+		{
+			GraphUpdateScene component = this.extraCollider.GetComponent<GraphUpdateScene>();
+			component.gameObject.layer = 1;
+			component.Apply();
+		}
 		if (this.destroyForQuest != null && this.gc.serverPlayer && this.lastHitByAgent != null && this.lastHitByAgent.isPlayer > 0)
 		{
 			try
@@ -1568,11 +1606,11 @@ public class ObjectReal : PlayfieldObject
 			{
 			}
 		}
-		if (this.specialDestroySound != "" && this.specialDestroySound != null)
+		if (this.specialDestroySound != "" && this.specialDestroySound != null && !this.destroyingDisappear)
 		{
 			this.gc.audioHandler.Play(this, this.specialDestroySound);
 		}
-		else if (!this.noDestroySound)
+		else if (!this.noDestroySound && !this.destroyingDisappear)
 		{
 			this.gc.audioHandler.Play(this, "ObjectDestroy");
 		}
@@ -1602,7 +1640,7 @@ public class ObjectReal : PlayfieldObject
 			}
 			this.objectInvDatabase.DestroyAllItems();
 		}
-		if (!this.noWreckage && !this.notRealObject)
+		if (!this.noWreckage && !this.notRealObject && !this.destroyingDisappear)
 		{
 			InvItem invItem2 = new InvItem();
 			invItem2.invItemName = "Wreckage";
@@ -1703,7 +1741,10 @@ public class ObjectReal : PlayfieldObject
 		}
 		try
 		{
-			this.DestroyMe3();
+			if (!this.destroyingDisappear)
+			{
+				this.DestroyMe3();
+			}
 		}
 		catch
 		{
@@ -2253,6 +2294,7 @@ public class ObjectReal : PlayfieldObject
 				if (this.gc.tileInfo.GetTileData(new Vector2(this.tr.position.x, this.tr.position.y - 0.64f)).wallMaterial != wallMaterialType.None && (myDir == "" || myDir == "N"))
 				{
 					base.transform.position = new Vector3(base.transform.position.x, base.transform.position.y - this.shiftAmountS, base.transform.position.z);
+					this.shiftedS = true;
 				}
 			}
 			catch
@@ -2346,6 +2388,14 @@ public class ObjectReal : PlayfieldObject
 		catch
 		{
 			Debug.LogError("ShiftTowardWallsExclusive Error: " + this);
+		}
+	}
+
+	public void AddExtraColliderWallS()
+	{
+		if (this.shiftedS && this.extraCollider != null)
+		{
+			this.extraCollider.enabled = true;
 		}
 	}
 

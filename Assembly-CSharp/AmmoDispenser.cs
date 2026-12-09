@@ -117,6 +117,7 @@ public class AmmoDispenser : ObjectReal
 		base.Start();
 		base.MinimapDisplay();
 		base.StartCoroutine(this.SetAnimationFrames());
+		base.AddExtraColliderWallS();
 	}
 
 	private IEnumerator SetAnimationFrames()

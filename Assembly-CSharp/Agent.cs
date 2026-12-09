@@ -343,6 +343,8 @@ public class Agent : PlayfieldObject
 
 	public bool justTeleported;
 
+	public bool justTeleportedLonger;
+
 	public bool aboveTheLaw;
 
 	public bool copsDontCare;
@@ -995,6 +997,8 @@ public class Agent : PlayfieldObject
 
 	public Agent formerSlaveOwner;
 
+	public bool hasFormerSlaveOwner;
+
 	public Vector3 podiumPos;
 
 	public bool gaveFreeSlave;
@@ -1346,6 +1350,10 @@ public class Agent : PlayfieldObject
 	public AgentHitbox agentHitboxScript;
 
 	public Transform agentSpriteTransform;
+
+	public Transform agentHeadTransform;
+
+	public Transform agentHeadTransformWB;
 
 	public Transform agentMouseBoxTr;
 
@@ -2011,6 +2019,7 @@ public class Agent : PlayfieldObject
 		this.addedEndLevelTrait = false;
 		this.teleporting = false;
 		this.justTeleported = false;
+		this.justTeleportedLonger = false;
 		this.aboveTheLaw = false;
 		this.copsDontCare = false;
 		this.upperCrusty = false;
@@ -2329,6 +2338,7 @@ public class Agent : PlayfieldObject
 		this.playersReceivedPoints.Clear();
 		this.hectoredAgents.Clear();
 		this.formerSlaveOwner = null;
+		this.hasFormerSlaveOwner = false;
 		this.podiumPos = Vector3.zero;
 		this.gaveFreeSlave = false;
 		this.gotSlaveLegit = false;
@@ -2528,6 +2538,8 @@ public class Agent : PlayfieldObject
 			this.EnableHitboxes(true);
 			this.agentItemColliderTr.GetComponent<BoxCollider2D>().enabled = true;
 			this.agentSpriteTransform.localScale = Vector3.one;
+			this.agentHeadTransform.localScale = Vector3.one;
+			this.agentHeadTransformWB.localScale = Vector3.one;
 			this.extraLight = null;
 			this.melee.realArm2Sprite.SetSprite(this.melee.realArm2Sprite.GetSpriteIdByName("Arm"));
 			this.melee.realArm2HSprite.SetSprite(this.melee.realArm2HSprite.GetSpriteIdByName("Arm"));
@@ -2779,6 +2791,9 @@ public class Agent : PlayfieldObject
 			this.playerIdentifier = this.sprTr.Find("PlayerIdentifier").gameObject;
 			this.playerIdentifierTr = this.playerIdentifier.transform;
 			this.agentSpriteTransform = this.tr.GetChild(0).transform.GetChild(0).transform;
+			this.agentHeadTransform = this.agentSpriteTransform.transform.GetChild(0).transform;
+			this.agentHeadTransformWB = this.agentSpriteTransform.Find("WholeBody").Find("WholeBodyContainer").GetChild(0)
+				.transform;
 			this.agentSpriteAnimator = this.agentSpriteTransform.GetComponent<Animator>();
 			base.StartCoroutine(this.TurnOffAnimatorLate());
 			this.agentMouseBoxNormalRb = this.agentMouseBoxNormal.GetComponent<Rigidbody2D>();
@@ -5379,6 +5394,7 @@ public class Agent : PlayfieldObject
 				this.AddDesire("Drugs");
 				this.AddDesire("Alcohol");
 				this.inventory.AddItemPlayerStart("Money", 300);
+				this.inventory.AddItemPlayerStart("WalkieTalkie", 3);
 				if (base.startingChunkRealDescription == "Mall")
 				{
 					base.SetupSpecialInvDatabase();
@@ -5770,7 +5786,7 @@ public class Agent : PlayfieldObject
 			}
 			Debug.Log("Set BigQuest: " + this.bigQuest);
 		}
-		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.isPlayer == 0 && !this.isDummy && !this.inhuman))
+		if ((this.gc.levelFeeling == "PlanetOfApes" && this.isPlayer == 0 && !this.isDummy && !this.mechEmpty) || (this.gc.challenges.Contains("GorillaTown") && this.gc.levelType != "HomeBase" && this.isPlayer == 0 && !this.isDummy && !this.inhuman && !this.mechEmpty))
 		{
 			this.usesNewHead = true;
 		}
@@ -6112,7 +6128,7 @@ public class Agent : PlayfieldObject
 
 	public void AddRevenueAtPlayerStart()
 	{
-		if (!this.gc.sessionDataBig.restoringClientGame)
+		if (!this.gc.sessionDataBig.restoringClientGame && !this.wasPossessing && !this.possessing && !this.wasTransforming && !this.transforming)
 		{
 			InvItem invItem = new InvItem();
 			invItem.invItemName = "Money";
@@ -6313,7 +6329,7 @@ public class Agent : PlayfieldObject
 			this.defaultGoal = myGoal;
 			this.defaultGoalCode = this.GetGoalCode(myGoal);
 			this.oma.defaultGoalCode = (int)this.defaultGoalCode;
-			if (this.gc.levelFeeling == "HarmAtIntervals" && this.gc.loadComplete && myGoal == "WanderFar" && !this.retreatedIndoors && this.prisonEscape == 0)
+			if (this.gc.levelFeeling == "HarmAtIntervals" && !this.ghost && this.gc.loadComplete && myGoal == "WanderFar" && !this.retreatedIndoors && this.prisonEscape == 0)
 			{
 				this.RetreatIndoors();
 			}
@@ -8121,7 +8137,7 @@ public class Agent : PlayfieldObject
 		bool flag2 = true;
 		bool flag3 = true;
 		string text = "";
-		if ((this.agentName == "Custom" || this.agentName == "Playerr") && this.isPlayer == 0)
+		if ((this.agentName == "Custom" || this.agentName == "Playerr" || this.frozen) && this.isPlayer == 0)
 		{
 			flag2 = false;
 			flag3 = false;
@@ -9592,6 +9608,7 @@ public class Agent : PlayfieldObject
 		this.fakeDead = true;
 		this.agentSpriteTransform.gameObject.SetActive(true);
 		this.teleporting = true;
+		this.justTeleportedLonger = true;
 	}
 
 	public void TeleportReturnEffects(Vector3 pos)
@@ -9907,6 +9924,10 @@ public class Agent : PlayfieldObject
 				this.SetBrainActive(true);
 				this.AgentOnCamera();
 				this.AgentLateUpdate();
+			}
+			if (!this.teleporting)
+			{
+				this.justTeleportedLonger = false;
 			}
 		}
 		yield break;
@@ -11286,6 +11307,58 @@ public class Agent : PlayfieldObject
 		this.gc.sessionData.electionScore[this.isPlayer] += numPoints;
 	}
 
+	public Quest GetCurrentQuest()
+	{
+		Quest quest = null;
+		if (this.startingChunkReal != null)
+		{
+			quest = this.startingChunkReal.finalQuest;
+		}
+		else
+		{
+			if (this.killForQuest != null)
+			{
+				quest = this.killForQuest;
+			}
+			else if (this.rescueForQuest != null)
+			{
+				quest = this.rescueForQuest;
+			}
+			else if (this.questGiverQuest != null)
+			{
+				quest = this.questGiverQuest;
+			}
+			else if (this.questEnderQuest != null)
+			{
+				quest = this.questEnderQuest;
+			}
+			if (quest == null)
+			{
+				for (int i = 0; i < this.gangMembers.Count; i++)
+				{
+					Agent agent = this.gangMembers[i];
+					if (agent.killForQuest != null)
+					{
+						quest = agent.killForQuest;
+					}
+					else if (agent.rescueForQuest != null)
+					{
+						quest = agent.rescueForQuest;
+					}
+					else if (agent.questGiverQuest != null)
+					{
+						quest = agent.questGiverQuest;
+					}
+					else if (agent.questEnderQuest != null)
+					{
+						quest = agent.questEnderQuest;
+					}
+				}
+			}
+		}
+		return quest;
+	}
+
 	public bool QuestInvolvementFull()
 	{
 		return this.questGiverQuest != null || this.questEnderQuest != null || this.rescueForQuest != null || this.killForQuest != null;
@@ -12171,7 +12244,7 @@ public class Agent : PlayfieldObject
 			this.runBackToPosition = true;
 			return;
 		}
-		if (!(this.gc.levelFeeling == "HarmAtIntervals"))
+		if (!(this.gc.levelFeeling == "HarmAtIntervals") || this.ghost)
 		{
 			this.runBackToPosition = false;
 			return;
@@ -12956,10 +13029,10 @@ public class Agent : PlayfieldObject
 		{
 			return true;
 		}
-		if (this.agentName == otherAgent.agentName && !otherAgent.dead)
+		if ((this.agentName == otherAgent.agentName || (this.zombified && otherAgent.zombified)) && !otherAgent.dead)
 		{
 			bool flag5 = true;
-			if (this.agentName == "Custom" && this.agentRealName != otherAgent.agentRealName)
+			if (this.agentName == "Custom" && this.agentRealName != otherAgent.agentRealName && (!this.zombified || !otherAgent.zombified))
 			{
 				flag5 = false;
 			}

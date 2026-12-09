@@ -1081,10 +1081,6 @@ public class Movement : MonoBehaviour
 				return;
 			}
 			this.agent.knockBackFrom = this.agent.tr.position;
-			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.oma.mindControlled && !this.agent.localPlayer && knockerObject != null)
-			{
-				this.agent.objectMult.CallRpcKnockBack(rot, strength, offset, knockerObject.objectNetID);
-			}
 		}
 		this.SetRecentlyKnockedBack(knockerObject);
 		this.playfieldObject.knockedByObject = knockerObject;
@@ -1131,6 +1127,45 @@ public class Movement : MonoBehaviour
 		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
+		this.TurnOnCollisionMult(false);
+		this.BouncyPhysics(strength);
+		if (this.isAgent && this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.oma.mindControlled && !this.agent.localPlayer && knockerObject != null)
+		{
+			this.agent.objectMult.CallRpcKnockBack(rot, strength, offset, knockerObject.objectNetID, this.agent.rb.velocity);
+		}
+	}
+
+	public void KnockbackSpecificVelocity(Vector2 myVelocity, float strength, PlayfieldObject knockerObject)
+	{
+		if (this.isAgent)
+		{
+			if (this.gc.multiplayerMode && this.gc.serverPlayer && this.agent.dead && this.agent.objectMult.clientHasControl)
+			{
+				return;
+			}
+			if (this.agent.disappeared)
+			{
+				return;
+			}
+			this.agent.knockBackFrom = this.agent.tr.position;
+		}
+		this.SetRecentlyKnockedBack(knockerObject);
+		this.playfieldObject.knockedByObject = knockerObject;
+		strength = this.FindKnockBackStrength(strength);
+		if (this.isAgent)
+		{
+			this.SetPhysics("Normal");
+		}
+		else
+		{
+			this.SetPhysics("Normal");
+			if (this.knockBackAfterCoroutine != null)
+			{
+				base.StopCoroutine(this.knockBackAfterCoroutine);
+			}
+			this.knockBackAfterCoroutine = base.StartCoroutine(this.KnockBackAfter(strength));
+		}
+		this.rb.velocity = myVelocity;
 		this.TurnOnCollisionMult(false);
 		this.BouncyPhysics(strength);
 	}

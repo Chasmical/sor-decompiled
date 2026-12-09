@@ -468,22 +468,33 @@ public class ItemFunctions
 						{
 							if (invItemName == "TimeBomb")
 							{
-								int num16 = 0;
-								for (int num17 = 0; num17 < this.gc.itemList.Count; num17++)
+								if (agent.statusEffects.hasTrait("CantAttack") || agent.agentName == "Doctor" || agent.statusEffects.hasTrait("CantUseWeapons"))
 								{
-									if (this.gc.itemList[num17].itemName == "TimeBomb")
+									agent.SayDialogue("CantAttack");
+									if (agent.isPlayer != 0 && agent.localPlayer)
 									{
-										num16++;
+										this.gc.audioHandler.Play(agent, "CantDo");
 									}
-								}
-								if (num16 < 10)
-								{
-									agent.inventory.DropItemAmount(item, 1, true);
 								}
 								else
 								{
-									agent.SayDialogue("CantUseTimeBomb");
-									this.gc.audioHandler.Play(agent, "CantDo");
+									int num16 = 0;
+									for (int num17 = 0; num17 < this.gc.itemList.Count; num17++)
+									{
+										if (this.gc.itemList[num17].itemName == "TimeBomb")
+										{
+											num16++;
+										}
+									}
+									if (num16 < 10)
+									{
+										agent.inventory.DropItemAmount(item, 1, true);
+									}
+									else
+									{
+										agent.SayDialogue("CantUseTimeBomb");
+										this.gc.audioHandler.Play(agent, "CantDo");
+									}
 								}
 							}
 						}
@@ -1666,7 +1677,15 @@ public class ItemFunctions
 					{
 						if (invItemName == "RemoteBomb")
 						{
-							if (!agent.localPlayer)
+							if (agent.statusEffects.hasTrait("CantAttack") || agent.agentName == "Doctor" || agent.statusEffects.hasTrait("CantUseWeapons"))
+							{
+								agent.SayDialogue("CantAttack");
+								if (agent.isPlayer != 0 && agent.localPlayer)
+								{
+									this.gc.audioHandler.Play(agent, "CantDo");
+								}
+							}
+							else if (!agent.localPlayer)
 							{
 								this.gc.OwnCheckPosition(agent, agent.tr.position, 0);
 							}
@@ -2337,13 +2356,21 @@ public class ItemFunctions
 					agent.agentInteractions.FreeSlave(agent);
 				}
 			}
-			else if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
-			{
-				this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true);
-			}
 			else
 			{
-				this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", false, -1, false, true);
+				Agent agent5 = null;
+				if (agent.slaveOwners.Count > 0)
+				{
+					agent5 = agent.slaveOwners[0];
+				}
+				if (agent2.statusEffects.hasTrait("BiggerSlaveHelmetExplosions") || (agent2.oma.superSpecialAbility && agent2.agentName == "Slavemaster"))
+				{
+					this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Big", true, -1, false, true, null, agent5);
+				}
+				else
+				{
+					this.gc.spawnerMain.SpawnExplosion(agent3, agent.tr.position, "Normal", false, -1, false, true, null, agent5);
+				}
 			}
 			if (agent.isPlayer > 0 && agent.localPlayer)
 			{

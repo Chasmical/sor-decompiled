@@ -1532,6 +1532,9 @@ public class Relationships : MonoBehaviour
 			this.agent.SetAccuracy(this.agent.accuracyStatMod);
 			this.agent.patrolNum = otherAgent.patrolNum;
 			this.agent.totalPatrolPoints = otherAgent.totalPatrolPoints;
+			this.agent.oma.shookDown = otherAgent.oma.shookDown;
+			this.agent.shookDownAgent = otherAgent.shookDownAgent;
+			this.agent.shakedownAmount = otherAgent.shakedownAmount;
 			this.agent.interests.Clear();
 			for (int i = 0; i < otherAgent.interests.Count; i++)
 			{
@@ -1703,10 +1706,20 @@ public class Relationships : MonoBehaviour
 		{
 			rel.didAnger = true;
 			this.gc.stats.AddToStat(otherAgent, "Angered", 1);
-			if (this.agent.startingChunkReal != null && this.agent.startingChunkReal.finalQuest != null && this.agent.isPlayer == 0 && otherAgent.isPlayer != 0 && !this.agent.KnockedOut() && this.agent.startingChunkReal.finalQuest.questType != "")
+			Quest currentQuest = this.agent.GetCurrentQuest();
+			if (currentQuest != null && currentQuest != null && this.agent.isPlayer == 0 && otherAgent.isPlayer != 0 && !this.agent.KnockedOut() && currentQuest.questType != "")
 			{
-				this.agent.startingChunkReal.finalQuest.angeredOnQuest[otherAgent.isPlayer] = true;
+				currentQuest.angeredOnQuest[otherAgent.isPlayer] = true;
 			}
+		}
+	}
+
+	public void AddToKillStat(Agent otherAgent)
+	{
+		Quest currentQuest = this.agent.GetCurrentQuest();
+		if (currentQuest != null && this.agent.isPlayer == 0 && currentQuest.questType != "")
+		{
+			currentQuest.killedOnQuest[otherAgent.isPlayer] = true;
 		}
 	}
 
@@ -4693,7 +4706,7 @@ public class Relationships : MonoBehaviour
 			{
 				flag = false;
 			}
-			if (otherAgent.statusEffects.hasTrait("NoOwnCheckOnBreak") && ownCheckType != "Operating" && ownCheckType != "Security")
+			if (otherAgent.statusEffects.hasTrait("NoOwnCheckOnBreak") && ownCheckType != "Operating" && ownCheckType != "Security" && (!(objectReal.objectName == "Door") || objectReal.destroying))
 			{
 				flag = false;
 			}

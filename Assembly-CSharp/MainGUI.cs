@@ -6775,7 +6775,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IEventSystemHandler,
 		{
 			this.showingInterface = false;
 		}
-		if (this.gc.playerControl.mouseButtonDown(0) && this.agent.controllerType == "Keyboard" && this.showingInterface && !this.overInterface && !this.agent.worldSpaceGUI.overInterface && !this.preventClicks)
+		if (this.gc.playerControl.mouseButtonDown(0) && this.agent.controllerType == "Keyboard" && this.showingInterface && !this.overInterface && !this.agent.worldSpaceGUI.overInterface && !this.preventClicks && !this.gc.playerControl.applicationJustFocused)
 		{
 			this.HideEverything();
 			this.agent.worldSpaceGUI.HideEverything();

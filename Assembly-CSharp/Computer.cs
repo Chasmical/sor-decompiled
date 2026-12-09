@@ -380,7 +380,7 @@ public class Computer : ObjectReal
 				num++;
 			}
 		}
-		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.oma.bigQuestObjectCount == 0 && !this.justInstalledMalware)
+		if (this.interactingAgent.bigQuest == "Hacker" && this.interactingAgent.oma.bigQuestObjectCount == 0 && !this.justInstalledMalware && !this.gc.loadLevel.LevelContainsMayor())
 		{
 			this.buttons.Add("InstallMalware");
 		}

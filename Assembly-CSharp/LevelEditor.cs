@@ -16178,7 +16178,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		{
 			if (this.loadMenu.gameObject.activeSelf)
 			{
-				this.scrollBarLoad.value -= 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f;
+				this.scrollBarLoad.value = Mathf.Clamp01(this.scrollBarLoad.value - 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f);
 				if (this.scrollBarLoad.value < 0f)
 				{
 					this.scrollBarLoad.value = 0f;
@@ -16186,7 +16186,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			}
 			else if (this.helpScreen.gameObject.activeSelf)
 			{
-				this.scrollBarHelp.value -= 0.2f;
+				this.scrollBarHelp.value = Mathf.Clamp01(this.scrollBarLoad.value - 0.2f);
 				if (this.scrollBarHelp.value < 0f)
 				{
 					this.scrollBarHelp.value = 0f;
@@ -16197,7 +16197,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 		{
 			if (this.loadMenu.gameObject.activeSelf)
 			{
-				this.scrollBarLoad.value += 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f;
+				this.scrollBarLoad.value = Mathf.Clamp01(this.scrollBarLoad.value + 46f / ((this.numButtonsLoad + 1f - 16f) * 46f) * 2f);
 				if (this.scrollBarLoad.value > 1f)
 				{
 					this.scrollBarLoad.value = 1f;
@@ -16206,7 +16206,7 @@ public class LevelEditor : MonoBehaviour, IPointerDownHandler, IEventSystemHandl
 			}
 			else if (this.helpScreen.gameObject.activeSelf)
 			{
-				this.scrollBarHelp.value += 0.2f;
+				this.scrollBarHelp.value = Mathf.Clamp01(this.scrollBarLoad.value + 0.2f);
 				if (this.scrollBarHelp.value > 1f)
 				{
 					this.scrollBarHelp.value = 1f;

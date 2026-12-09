@@ -982,16 +982,20 @@ public class CameraScript : MonoBehaviour
 			Vector2 vector = new Vector2(axis, axis2);
 			this.followTarget = true;
 			float num5 = 0.19f;
-			float magnitude = vector.magnitude;
-			if (magnitude < num5 || this.gc.playerControl.cantPressButtons)
+			float num6 = vector.magnitude;
+			if (this.gc.mainGUI.openedQuestSheet)
+			{
+				num6 = 0f;
+			}
+			if (num6 < num5 || this.gc.playerControl.cantPressButtons)
 			{
 				vector = Vector2.zero;
 			}
 			else
 			{
-				vector = vector.normalized * ((magnitude - num5) / (1f - num5));
+				vector = vector.normalized * ((num6 - num5) / (1f - num5));
 			}
-			float num6 = Mathf.Atan2(vector.x, vector.y);
+			float num7 = Mathf.Atan2(vector.x, vector.y);
 			Vector3 position2 = myAgent.tr.position;
 			float z = myAgent.target.tr.position.z;
 			if (!myAgent.mainGUI.showingTarget)
@@ -999,13 +1003,13 @@ public class CameraScript : MonoBehaviour
 				myAgent.target.tr.position = new Vector3(position2.x, position2.y, z);
 			}
 			this.targetHelperItemPos = new Vector3(position2.x, position2.y, z);
-			if (magnitude >= num5)
+			if (num6 >= num5)
 			{
-				myAgent.target.tr.rotation = Quaternion.Euler(0f, 0f, -num6 * 57.29578f);
+				myAgent.target.tr.rotation = Quaternion.Euler(0f, 0f, -num7 * 57.29578f);
 			}
-			if (magnitude >= num5)
+			if (num6 >= num5)
 			{
-				myAgent.target.magnitude = magnitude;
+				myAgent.target.magnitude = num6;
 			}
 			else
 			{
@@ -1015,61 +1019,61 @@ public class CameraScript : MonoBehaviour
 			if (myAgent.mainGUI.showingTarget)
 			{
 				Vector3 localPosition = myAgent.target.tr.localPosition;
-				float num7 = (vector2.x - position2.x) * 0.7f;
-				float num8 = (vector2.y - position2.y) * 0.58f;
+				float num8 = (vector2.x - position2.x) * 0.7f;
+				float num9 = (vector2.y - position2.y) * 0.58f;
 				if (this.gc.splitScreen)
 				{
-					num7 = (vector2.x - position2.x) * 0.45f;
-					num8 = (vector2.y - position2.y) * 0.66f;
+					num8 = (vector2.x - position2.x) * 0.45f;
+					num9 = (vector2.y - position2.y) * 0.66f;
 				}
-				this.targetHelperItemPos = new Vector3(vector2.x - num7, vector2.y - num8, vector2.z);
-				float num9 = Time.deltaTime;
-				if (num9 != 0f)
+				this.targetHelperItemPos = new Vector3(vector2.x - num8, vector2.y - num9, vector2.z);
+				float num10 = Time.deltaTime;
+				if (num10 != 0f)
 				{
-					num9 *= 1f / Time.timeScale;
+					num10 *= 1f / Time.timeScale;
 				}
-				float num10 = localPosition.x + vector.x / 4.5f * num9 * 60f;
-				float num11 = localPosition.y + vector.y / 4.5f * num9 * 60f;
-				float num12 = 12f;
-				float num13 = 9.5f;
-				if (num10 > position2.x + num12)
+				float num11 = localPosition.x + vector.x / 4.5f * num10 * 60f;
+				float num12 = localPosition.y + vector.y / 4.5f * num10 * 60f;
+				float num13 = 12f;
+				float num14 = 9.5f;
+				if (num11 > position2.x + num13)
 				{
-					num10 = position2.x + num12;
+					num11 = position2.x + num13;
 				}
-				else if (num10 < position2.x - num12)
+				else if (num11 < position2.x - num13)
 				{
-					num10 = position2.x - num12;
+					num11 = position2.x - num13;
 				}
-				if (num11 > position2.y + num13)
+				if (num12 > position2.y + num14)
 				{
-					num11 = position2.y + num13;
+					num12 = position2.y + num14;
 				}
-				else if (num11 < position2.y - num13)
+				else if (num12 < position2.y - num14)
 				{
-					num11 = position2.y - num13;
+					num12 = position2.y - num14;
 				}
-				myAgent.target.tr.position = new Vector3(num10, num11, vector2.z);
+				myAgent.target.tr.position = new Vector3(num11, num12, vector2.z);
 				this.justTargetedWithGamepad = true;
 			}
 			vector2 = myAgent.target.tr.position;
 			bool flag6 = false;
-			float num14 = 0f;
-			if (magnitude >= num5)
+			float num15 = 0f;
+			if (num6 >= num5)
 			{
 				if (!myAgent.mainGUI.showingTarget)
 				{
 					if (myAgent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || myAgent.mainGUI.invInterface.thrownItem != null)
 					{
-						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + magnitude * 4f, 0.2f));
+						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + num6 * 4f, 0.2f));
 						this.targetHelperItemPos = myAgent.target.tr.position;
 						myAgent.target.tr.position = new Vector3(position2.x, position2.y, vector2.z);
-						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + magnitude * (float)myAgent.inventory.equippedWeapon.throwDistance, 0.2f));
-						num14 = magnitude * (float)myAgent.inventory.equippedWeapon.throwDistance;
+						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + num6 * (float)myAgent.inventory.equippedWeapon.throwDistance, 0.2f));
+						num15 = num6 * (float)myAgent.inventory.equippedWeapon.throwDistance;
 						flag6 = true;
 					}
 					else
 					{
-						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + magnitude * 4f, 0.2f));
+						myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + num6 * 4f, 0.2f));
 					}
 				}
 			}
@@ -1077,7 +1081,7 @@ public class CameraScript : MonoBehaviour
 			{
 				if (myAgent.inventory.equippedWeapon.weaponCode == weaponType.WeaponThrown || myAgent.mainGUI.invInterface.thrownItem != null)
 				{
-					myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + magnitude * 4f, 0.01f));
+					myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + num6 * 4f, 0.01f));
 					this.targetHelperItemPos = myAgent.target.tr.position;
 				}
 				else if (this.justTargetedWithGamepad)
@@ -1088,13 +1092,13 @@ public class CameraScript : MonoBehaviour
 				}
 				else
 				{
-					myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + magnitude * 4f, 0.01f));
+					myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistance, myAgent.target.targetOffset + num6 * 4f, 0.01f));
 				}
 			}
 			vector2 = myAgent.target.tr.position;
 			myAgent.target.curTargetDistance = Vector2.Distance(position2, vector2);
 			myAgent.target.curTargetDistanceItem = Vector2.Distance(position2, this.targetHelperItemPos);
-			if (magnitude >= num5 || myAgent.mainGUI.showingTarget)
+			if ((num6 >= num5 || myAgent.mainGUI.showingTarget) && this.gc.mainTimeScale != 0f)
 			{
 				myAgent.targetImage.alphaVal = 255;
 				myAgent.targetImage.spr.color = Color.white;
@@ -1118,15 +1122,18 @@ public class CameraScript : MonoBehaviour
 					}
 				}
 			}
-			else if ((myAgent.isPlayer == 1 && !this.targetHome1) || (myAgent.isPlayer == 2 && !this.targetHome2) || (myAgent.isPlayer == 3 && !this.targetHome3) || (myAgent.isPlayer == 4 && !this.targetHome4) || myAgent.mainGUI.invInterface.thrownItem != null)
+			else if (this.gc.mainTimeScale != 0f)
 			{
-				myAgent.targetImage.alphaVal = Mathf.Clamp((int)((Vector2.Distance(position2, vector2) + 0.8f) * 100f), 0, 255);
-				myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)myAgent.targetImage.alphaVal);
-			}
-			else
-			{
-				myAgent.targetImage.alphaVal = 0;
-				myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
+				if ((myAgent.isPlayer == 1 && !this.targetHome1) || (myAgent.isPlayer == 2 && !this.targetHome2) || (myAgent.isPlayer == 3 && !this.targetHome3) || (myAgent.isPlayer == 4 && !this.targetHome4) || myAgent.mainGUI.invInterface.thrownItem != null)
+				{
+					myAgent.targetImage.alphaVal = Mathf.Clamp((int)((Vector2.Distance(position2, vector2) + 0.8f) * 100f), 0, 255);
+					myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, (byte)myAgent.targetImage.alphaVal);
+				}
+				else
+				{
+					myAgent.targetImage.alphaVal = 0;
+					myAgent.targetImage.spr.color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
+				}
 			}
 			if (Vector2.Distance(position2, myAgent.targetImage.tr.position) < 1f && Vector2.Distance(position2, myAgent.targetImage.tr.position) < 1f)
 			{
@@ -1147,18 +1154,18 @@ public class CameraScript : MonoBehaviour
 					this.targetHome4 = true;
 				}
 			}
-			float num15 = vector2.x;
-			float num16 = vector2.y;
+			float num16 = vector2.x;
+			float num17 = vector2.y;
 			if (myAgent.inventory.equippedWeapon.itemType == "WeaponMelee" && myAgent.mainGUI.invInterface.thrownItem == null && !myAgent.mainGUI.showingTarget)
 			{
-				num15 = (vector2.x + position2.x) / 2f;
-				num16 = (vector2.y + position2.y) / 2f;
+				num16 = (vector2.x + position2.x) / 2f;
+				num17 = (vector2.y + position2.y) / 2f;
 			}
 			if (Time.timeScale > 0f)
 			{
-				if (magnitude > num5 || myAgent.mainGUI.showingTarget || myAgent.mainGUI.invInterface.thrownItem != null)
+				if (num6 > num5 || myAgent.mainGUI.showingTarget || myAgent.mainGUI.invInterface.thrownItem != null)
 				{
-					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num15, num16, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num16, num17, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
 				}
 				else
 				{
@@ -1184,7 +1191,7 @@ public class CameraScript : MonoBehaviour
 			if (flag6)
 			{
 				myAgent.target.tr.position = new Vector3(position2.x, position2.y, vector2.z);
-				myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + Mathf.Clamp(num14, 0f, 12f), 0.2f));
+				myAgent.target.movement.MoveForwardTransform(Mathf.Lerp(myAgent.target.curTargetDistanceItem, myAgent.target.targetOffset + Mathf.Clamp(num15, 0f, 12f), 0.2f));
 			}
 		}
 	}

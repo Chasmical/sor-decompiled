@@ -1690,10 +1690,18 @@ public class Unlocks : MonoBehaviour
 		}
 		Unlock unlock23 = new Unlock("MoreKnockingThroughWalls", "Trait", true, 0, 0, num11);
 		Unlock unlock24 = this.AddUnlock(unlock23);
+		if (this.gc.dcContent)
+		{
+			unlock24.cancellations.Add("AttacksOneDamage");
+		}
 		unlock24.categories.Add("Melee");
 		unlock24.upgrade = "MoreKnockingThroughWalls2";
 		unlock23 = new Unlock("MoreKnockingThroughWalls2", "Trait", true, 0, 0, num12);
 		unlock24 = this.AddUnlock(unlock23);
+		if (this.gc.dcContent)
+		{
+			unlock24.cancellations.Add("AttacksOneDamage");
+		}
 		unlock24.categories.Add("Melee");
 		unlock24.isUpgrade = true;
 		unlock24.unavailable = true;
@@ -1873,6 +1881,10 @@ public class Unlocks : MonoBehaviour
 		unlock24.removal = true;
 		unlock23 = new Unlock("CauseBiggerKnockback", "Trait", false, num2, 0, num12);
 		unlock24 = this.AddUnlock(unlock23);
+		if (this.gc.dcContent)
+		{
+			unlock24.cancellations.Add("AttacksOneDamage");
+		}
 		unlock24.categories.Add("Melee");
 		unlock24.categories.Add("Guns");
 		unlock23 = new Unlock("BlocksSometimesHit", "Trait", false, num3, 0, num13);
@@ -2390,6 +2402,8 @@ public class Unlocks : MonoBehaviour
 			unlock24.cancellations.Add("CantUseWeapons2");
 			unlock24.cancellations.Add("StrongFists");
 			unlock24.cancellations.Add("Toss");
+			unlock24.cancellations.Add("MoreKnockingThroughWalls");
+			unlock24.cancellations.Add("CauseBiggerKnockback");
 			unlock24.categories.Add("Negative");
 			unlock24.categories.Add("Melee");
 			unlock24.categories.Add("Guns");

@@ -2311,19 +2311,19 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			Debug.Log(string.Concat(new object[] { "CmdMeleeHitAgent ", this.agent, " - ", component }));
-			this.MeleeHitAgent(this.agent, component, knockToPosition, knockBackStrength, otherAgentPos);
+			this.MeleeHitAgent(this.agent, component, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 		}
 	}
 
 	[Command]
-	public void CmdMeleeHitAgentNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdMeleeHitAgentNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(myAgentNetID);
 		if (gameObject != null)
@@ -2334,12 +2334,12 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				Agent component2 = gameObject2.GetComponent<Agent>();
 				Debug.Log(string.Concat(new object[] { "CmdMeleeHitAgentNPC ", component, " - ", component2 }));
-				this.MeleeHitAgent(component, component2, knockToPosition, knockBackStrength, otherAgentPos);
+				this.MeleeHitAgent(component, component2, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			}
 		}
 	}
 
-	public void MeleeHitAgent(Agent myAgent, Agent otherAgent, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void MeleeHitAgent(Agent myAgent, Agent otherAgent, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		otherAgent.SetJustHitByAgent(myAgent);
 		otherAgent.justHitByAgent2 = myAgent;
@@ -2348,7 +2348,7 @@ public class ObjectMult : ObjectMultPlayfield
 		Vector2 vector = knockToPosition - new Vector2(otherAgent.tr.position.x, otherAgent.tr.position.y);
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-		Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+		Quaternion.Euler(0f, 0f, num - 90f);
 		Debug.Log(string.Concat(new object[]
 		{
 			"Agent KnockToPosition: ",
@@ -2361,24 +2361,24 @@ public class ObjectMult : ObjectMultPlayfield
 		myAgent.melee.meleeHitbox.HitObject(otherAgent.agentSpriteTransform.gameObject, true);
 		if (!otherAgent.testingNewClientLerps)
 		{
-			otherAgent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, myAgent);
+			otherAgent.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, myAgent);
 		}
 	}
 
 	[Command]
-	public void CmdMeleeHitMelee(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdMeleeHitMelee(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			Debug.Log(string.Concat(new object[] { "CmdMeleeHitMelee", this.agent, " - ", component, " - " }));
-			this.MeleeHitMelee(this.agent, component, knockToPosition, knockBackStrength, otherAgentPos);
+			this.MeleeHitMelee(this.agent, component, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 		}
 	}
 
 	[Command]
-	public void CmdMeleeHitMeleeNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdMeleeHitMeleeNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(myAgentNetID);
 		if (gameObject != null)
@@ -2389,12 +2389,12 @@ public class ObjectMult : ObjectMultPlayfield
 			{
 				Agent component2 = gameObject2.GetComponent<Agent>();
 				Debug.Log(string.Concat(new object[] { "CmdMeleeHitMeleeNPC: ", component, " - ", component2, " - " }));
-				this.MeleeHitMelee(component, component2, knockToPosition, knockBackStrength, otherAgentPos);
+				this.MeleeHitMelee(component, component2, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			}
 		}
 	}
 
-	public void MeleeHitMelee(Agent myAgent, Agent otherAgent, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void MeleeHitMelee(Agent myAgent, Agent otherAgent, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		otherAgent.SetJustHitByAgent(myAgent);
 		otherAgent.justHitByAgent2 = myAgent;
@@ -2403,7 +2403,7 @@ public class ObjectMult : ObjectMultPlayfield
 		Vector2 vector = knockToPosition - new Vector2(otherAgent.tr.position.x, otherAgent.tr.position.y);
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-		Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+		Quaternion.Euler(0f, 0f, num - 90f);
 		Debug.Log(string.Concat(new object[]
 		{
 			"CmdMeleeHitMelee KnockToPosition: ",
@@ -2412,7 +2412,7 @@ public class ObjectMult : ObjectMultPlayfield
 			otherAgent.tr.position
 		}));
 		myAgent.melee.meleeHitbox.HitObject(otherAgent.melee.meleeHitbox.meleeColliderBox.gameObject, true);
-		otherAgent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, myAgent);
+		otherAgent.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, myAgent);
 	}
 
 	[Command]
@@ -2447,18 +2447,18 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdMeleeHitItem(NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	public void CmdMeleeHitItem(NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(itemNetID);
 		if (gameObject != null)
 		{
 			Item component = gameObject.GetComponent<Item>();
-			this.MeleeHitItem(this.agent, component, knockToPosition, knockBackStrength, itemPos);
+			this.MeleeHitItem(this.agent, component, knockToPosition, knockBackStrength, itemPos, myVelocity);
 		}
 	}
 
 	[Command]
-	public void CmdMeleeHitItemNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	public void CmdMeleeHitItemNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(itemNetID);
 		if (gameObject != null)
@@ -2468,18 +2468,18 @@ public class ObjectMult : ObjectMultPlayfield
 			if (gameObject2 != null)
 			{
 				Agent component2 = gameObject2.GetComponent<Agent>();
-				this.MeleeHitItem(component2, component, knockToPosition, knockBackStrength, itemPos);
+				this.MeleeHitItem(component2, component, knockToPosition, knockBackStrength, itemPos, myVelocity);
 			}
 		}
 	}
 
-	public void MeleeHitItem(Agent myAgent, Item item, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	public void MeleeHitItem(Agent myAgent, Item item, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos, Vector2 myVelocity)
 	{
 		item.tr.position = itemPos;
 		Vector2 vector = knockToPosition - new Vector2(item.tr.position.x, item.tr.position.y);
 		vector.Normalize();
 		float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-		Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+		Quaternion.Euler(0f, 0f, num - 90f);
 		Debug.Log(string.Concat(new object[]
 		{
 			"Item KnockToPosition: ",
@@ -2488,7 +2488,7 @@ public class ObjectMult : ObjectMultPlayfield
 			item.tr.position
 		}));
 		myAgent.melee.meleeHitbox.HitObject(item.objectSprite.go, true);
-		item.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, myAgent);
+		item.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, myAgent);
 	}
 
 	[Command]
@@ -2556,18 +2556,18 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdBulletHitAgent(NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdBulletHitAgent(NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
-			this.BulletHitAgent(this.agent, component, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.BulletHitAgent(this.agent, component, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 		}
 	}
 
 	[Command]
-	public void CmdBulletHitAgentNPC(NetworkInstanceId myAgentID, NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdBulletHitAgentNPC(NetworkInstanceId myAgentID, NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
 		if (gameObject != null)
@@ -2577,12 +2577,12 @@ public class ObjectMult : ObjectMultPlayfield
 			if (gameObject2 != null)
 			{
 				Agent component2 = gameObject2.GetComponent<Agent>();
-				this.BulletHitAgent(component2, component, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos);
+				this.BulletHitAgent(component2, component, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			}
 		}
 	}
 
-	public void BulletHitAgent(Agent myAgent, Agent otherAgent, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void BulletHitAgent(Agent myAgent, Agent otherAgent, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		Bullet bullet = null;
 		for (int i = 0; i < this.gc.bulletList.Count; i++)
@@ -2606,11 +2606,11 @@ public class ObjectMult : ObjectMultPlayfield
 			Vector3 vector = knockToPosition - new Vector2(otherAgent.tr.position.x, otherAgent.tr.position.y);
 			vector.Normalize();
 			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-			Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+			Quaternion.Euler(0f, 0f, num);
 			bullet.bulletHitboxScript.HitObject(otherAgent.agentSpriteTransform.gameObject, true);
 			if (knockBackStrength != 0)
 			{
-				otherAgent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, myAgent);
+				otherAgent.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, myAgent);
 				return;
 			}
 		}
@@ -2846,7 +2846,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdAgentTouchAgent2(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CmdAgentTouchAgent2(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
 		if (gameObject != null)
@@ -2856,14 +2856,14 @@ public class ObjectMult : ObjectMultPlayfield
 			Vector3 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
 			vector.Normalize();
 			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			Quaternion.Euler(0f, 0f, num - 90f);
 			this.agent.agentHitboxScript.HitAgent(component.agentColliderNormalGo, true);
-			component.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+			component.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, this.agent);
 		}
 	}
 
 	[Command]
-	public void CmdAgentTouchAgent3(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, float specificAngle)
+	public void CmdAgentTouchAgent3(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, float specificAngle, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentID);
 		if (gameObject != null)
@@ -2873,9 +2873,9 @@ public class ObjectMult : ObjectMultPlayfield
 			Vector3 vector = knockToPosition - new Vector2(component.tr.position.x, component.tr.position.y);
 			vector.Normalize();
 			float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
+			Quaternion.Euler(0f, 0f, num - 90f);
 			this.agent.agentHitboxScript.HitAgent(component.agentColliderNormalGo, true);
-			component.movement.KnockBackSpecificAngleFromPoint(quaternion, (float)knockBackStrength, specificAngle, this.agent);
+			component.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, this.agent);
 		}
 	}
 
@@ -2883,26 +2883,30 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		if (this.gc.serverPlayer)
 		{
-			this.CallRpcDestroyObjectSimple(myObjectReal.tr.position);
+			this.CallRpcDestroyObjectSimple(myObjectReal.tr.position, myObjectReal.destroyingDisappear);
 			return;
 		}
-		this.CallCmdDestroyObjectSimple(myObjectReal.tr.position);
+		this.CallCmdDestroyObjectSimple(myObjectReal.tr.position, myObjectReal.destroyingDisappear);
 	}
 
 	[Command]
-	public void CmdDestroyObjectSimple(Vector2 objectPos)
+	public void CmdDestroyObjectSimple(Vector2 objectPos, bool destroyingDisappear)
 	{
 		for (int i = 0; i < this.gc.objectRealList.Count; i++)
 		{
 			if (new Vector2(this.gc.objectRealList[i].tr.position.x, this.gc.objectRealList[i].tr.position.y) == objectPos)
 			{
+				if (destroyingDisappear)
+				{
+					this.gc.objectRealList[i].destroyingDisappear = true;
+				}
 				this.gc.objectRealList[i].DestroyMe();
 			}
 		}
 	}
 
 	[ClientRpc]
-	public void RpcDestroyObjectSimple(Vector2 objectPos)
+	public void RpcDestroyObjectSimple(Vector2 objectPos, bool destroyingDisappear)
 	{
 		if (!this.gc.serverPlayer)
 		{
@@ -2911,6 +2915,10 @@ public class ObjectMult : ObjectMultPlayfield
 				if (new Vector2(this.gc.objectRealList[i].tr.position.x, this.gc.objectRealList[i].tr.position.y) == objectPos && !this.gc.objectRealList[i].destroyed)
 				{
 					this.gc.objectRealList[i].destroyedSimpleObject = true;
+					if (destroyingDisappear)
+					{
+						this.gc.objectRealList[i].destroyingDisappear = true;
+					}
 					this.gc.objectRealList[i].DestroyMe();
 				}
 			}
@@ -2918,7 +2926,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdDestroyHoistingObject(NetworkInstanceId myObjectID)
+	public void CmdDestroyHoistingObject(NetworkInstanceId myObjectID, bool doDisappear)
 	{
 		if (this.gc.serverPlayer)
 		{
@@ -2930,6 +2938,10 @@ public class ObjectMult : ObjectMultPlayfield
 				component.tr.position = this.agent.tr.position;
 				this.agent.hoistingObject = null;
 				this.agent.isHoisting = false;
+				if (doDisappear)
+				{
+					component.destroyingDisappear = true;
+				}
 				component.DestroyMe();
 			}
 		}
@@ -3023,19 +3035,19 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
+	public void CmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(otherAgentNetID);
 		if (gameObject != null)
 		{
 			Agent component = gameObject.GetComponent<Agent>();
 			Debug.Log(string.Concat(new object[] { this.agent, " - ", component, " - ", damageAmount, " - ", myAngle }));
-			component.movement.KnockBackBullet(myAngle, (float)damageAmount, true, this.agent);
+			component.movement.KnockbackSpecificVelocity(myVelocity, myVelocity.magnitude * 20f, this.agent);
 		}
 	}
 
 	[ClientRpc]
-	public void RpcKnockBack(Quaternion myAngle, float strength, bool offset, NetworkInstanceId otherAgentNetID)
+	public void RpcKnockBack(Quaternion myAngle, float strength, bool offset, NetworkInstanceId otherAgentNetID, Vector2 myVelocity)
 	{
 		if (!this.gc.serverPlayer && !this.agent.networkTransform.enabled)
 		{
@@ -3046,7 +3058,7 @@ public class ObjectMult : ObjectMultPlayfield
 				agent = gameObject.GetComponent<Agent>();
 			}
 			Debug.Log(string.Concat(new object[] { "RpcKnockBack: ", this.agent, " - ", agent, " - ", strength, " - ", myAngle }));
-			this.agent.movement.KnockBackBullet(myAngle, strength, offset, agent);
+			this.agent.movement.KnockbackSpecificVelocity(myVelocity, myVelocity.magnitude * 20f, agent);
 		}
 	}
 
@@ -3190,6 +3202,7 @@ public class ObjectMult : ObjectMultPlayfield
 						array2 = new string[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
 						array3 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
 						array4 = new bool[objectReal.counterAgent.specialInvDatabase.npcInvSlots];
+						array9 = new int[myObject.counterAgent.specialInvDatabase.npcInvSlots];
 						for (int k = 0; k < objectReal.counterAgent.specialInvDatabase.InvItemList.Count; k++)
 						{
 							array[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].invItemName;
@@ -3199,6 +3212,7 @@ public class ObjectMult : ObjectMultPlayfield
 							}
 							array3[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].stealable;
 							array4[k] = objectReal.counterAgent.specialInvDatabase.InvItemList[k].questItem;
+							array9[k] = myObject.counterAgent.specialInvDatabase.InvItemList[k].invItemCount;
 						}
 					}
 					num = objectReal.counterAgent.relationships.GetTeamSize(false);
@@ -3235,6 +3249,7 @@ public class ObjectMult : ObjectMultPlayfield
 					array2 = new string[agent.specialInvDatabase.npcInvSlots];
 					array3 = new bool[agent.specialInvDatabase.npcInvSlots];
 					array4 = new bool[agent.specialInvDatabase.npcInvSlots];
+					array9 = new int[agent.specialInvDatabase.npcInvSlots];
 					for (int m = 0; m < agent.specialInvDatabase.InvItemList.Count; m++)
 					{
 						array[m] = agent.specialInvDatabase.InvItemList[m].invItemName;
@@ -3244,6 +3259,7 @@ public class ObjectMult : ObjectMultPlayfield
 						}
 						array3[m] = agent.specialInvDatabase.InvItemList[m].stealable;
 						array4[m] = agent.specialInvDatabase.InvItemList[m].questItem;
+						array9[m] = agent.specialInvDatabase.InvItemList[m].invItemCount;
 					}
 				}
 				num = agent.relationships.GetTeamSize(false);
@@ -5582,7 +5598,7 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[Command]
-	public void CmdExplosionHitObject2(NetworkInstanceId objectID, int explosionNetID, Vector3 knockToPosition, int knockBackStrength, Vector3 otherObjectPos)
+	public void CmdExplosionHitObject2(NetworkInstanceId objectID, int explosionNetID, Vector3 knockToPosition, int knockBackStrength, Vector3 otherObjectPos, Vector2 myVelocity)
 	{
 		GameObject gameObject = NetworkServer.FindLocalObject(objectID);
 		PlayfieldObject playfieldObject = null;
@@ -5636,7 +5652,7 @@ public class ObjectMult : ObjectMultPlayfield
 				Vector3 vector = knockToPosition - agent.tr.position;
 				vector.Normalize();
 				float num = Mathf.Atan2(vector.y, vector.x) * 57.29578f;
-				Quaternion quaternion = Quaternion.Euler(0f, 0f, num);
+				Quaternion.Euler(0f, 0f, num);
 				Debug.Log(string.Concat(new object[]
 				{
 					"Agent KnockToPosition: ",
@@ -5653,7 +5669,7 @@ public class ObjectMult : ObjectMultPlayfield
 				}
 				if (this.agent.DontHitAlignedCheck(agent) && flag)
 				{
-					agent.movement.KnockBackBullet(quaternion, (float)knockBackStrength, true, this.agent);
+					agent.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, this.agent);
 				}
 			}
 			else if (playfieldObject.playfieldObjectType == "Item")
@@ -5663,7 +5679,7 @@ public class ObjectMult : ObjectMultPlayfield
 				Vector3 vector2 = knockToPosition - item.tr.position;
 				vector2.Normalize();
 				float num2 = Mathf.Atan2(vector2.y, vector2.x) * 57.29578f;
-				Quaternion quaternion2 = Quaternion.Euler(0f, 0f, num2);
+				Quaternion quaternion = Quaternion.Euler(0f, 0f, num2);
 				Debug.Log(string.Concat(new object[]
 				{
 					"Item KnockToPosition: ",
@@ -5671,9 +5687,9 @@ public class ObjectMult : ObjectMultPlayfield
 					" - ",
 					item.tr.position,
 					" - ",
-					quaternion2
+					quaternion
 				}));
-				item.movement.KnockBackBullet(quaternion2, (float)knockBackStrength, true, this.agent);
+				item.movement.KnockbackSpecificVelocity(myVelocity, (float)knockBackStrength, this.agent);
 			}
 			explosion.ExplosionHit(playfieldObject.objectSprite.go, true);
 			return;
@@ -7520,7 +7536,7 @@ public class ObjectMult : ObjectMultPlayfield
 		if (gameObject != null)
 		{
 			ObjectReal component = gameObject.GetComponent<ObjectReal>();
-			GameObject gameObject2 = NetworkServer.FindLocalObject(objectID);
+			GameObject gameObject2 = NetworkServer.FindLocalObject(agentID);
 			if (gameObject2 != null)
 			{
 				Agent component2 = gameObject2.GetComponent<Agent>();
@@ -17618,7 +17634,7 @@ public class ObjectMult : ObjectMultPlayfield
 					if (this.agent.isPlayer == 0)
 					{
 						bool flag = false;
-						if (this.agent.oma.mindControlled && !this.agent.mindControlAgent.localPlayer)
+						if (this.agent.oma.mindControlled && !this.agent.mindControlAgent.localPlayer && Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) < 5f)
 						{
 							flag = true;
 							if (!this.clientHasControl && !this.givingClientControl)
@@ -17647,11 +17663,14 @@ public class ObjectMult : ObjectMultPlayfield
 								{
 									if (agent != null)
 									{
-										this.CallRpcSetMindControlOpponent(agent.objectNetID);
-										this.mindControlOpponent = agent;
-										this.giveClientControlCoroutine = base.StartCoroutine(base.GiveClientControl(agent.mindControlAgent));
+										if (Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) < 5f)
+										{
+											this.CallRpcSetMindControlOpponent(agent.objectNetID);
+											this.mindControlOpponent = agent;
+											this.giveClientControlCoroutine = base.StartCoroutine(base.GiveClientControl(agent.mindControlAgent));
+										}
 									}
-									else
+									else if (Vector2.Distance(this.agent.oma.multPos, this.agent.tr.position) < 5f)
 									{
 										this.giveClientControlCoroutine = base.StartCoroutine(base.GiveClientControl(this.agent.opponent));
 									}
@@ -18917,7 +18936,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdMeleeHitAgent called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdMeleeHitAgent(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdMeleeHitAgent(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitAgentNPC(NetworkBehaviour obj, NetworkReader reader)
@@ -18927,7 +18946,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdMeleeHitAgentNPC called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdMeleeHitAgentNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdMeleeHitAgentNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitMelee(NetworkBehaviour obj, NetworkReader reader)
@@ -18937,7 +18956,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdMeleeHitMelee called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdMeleeHitMelee(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdMeleeHitMelee(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitMeleeNPC(NetworkBehaviour obj, NetworkReader reader)
@@ -18947,7 +18966,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdMeleeHitMeleeNPC called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdMeleeHitMeleeNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdMeleeHitMeleeNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitObjectReal(NetworkBehaviour obj, NetworkReader reader)
@@ -18977,7 +18996,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdMeleeHitItem called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdMeleeHitItem(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdMeleeHitItem(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitItemNPC(NetworkBehaviour obj, NetworkReader reader)
@@ -18987,7 +19006,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdMeleeHitItemNPC called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdMeleeHitItemNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdMeleeHitItemNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdMeleeHitWall(NetworkBehaviour obj, NetworkReader reader)
@@ -19027,7 +19046,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdBulletHitAgent called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdBulletHitAgent(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdBulletHitAgent(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdBulletHitAgentNPC(NetworkBehaviour obj, NetworkReader reader)
@@ -19037,7 +19056,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdBulletHitAgentNPC called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdBulletHitAgentNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdBulletHitAgentNPC(reader.ReadNetworkId(), reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdBulletHitAgentTickEnd(NetworkBehaviour obj, NetworkReader reader)
@@ -19147,7 +19166,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdAgentTouchAgent2 called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAgentTouchAgent2(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
+		((ObjectMult)obj).CmdAgentTouchAgent2(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdAgentTouchAgent3(NetworkBehaviour obj, NetworkReader reader)
@@ -19157,7 +19176,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdAgentTouchAgent3 called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdAgentTouchAgent3(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadSingle());
+		((ObjectMult)obj).CmdAgentTouchAgent3(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadSingle(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdDestroyObjectSimple(NetworkBehaviour obj, NetworkReader reader)
@@ -19167,7 +19186,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdDestroyObjectSimple called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdDestroyObjectSimple(reader.ReadVector2());
+		((ObjectMult)obj).CmdDestroyObjectSimple(reader.ReadVector2(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdDestroyHoistingObject(NetworkBehaviour obj, NetworkReader reader)
@@ -19177,7 +19196,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdDestroyHoistingObject called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdDestroyHoistingObject(reader.ReadNetworkId());
+		((ObjectMult)obj).CmdDestroyHoistingObject(reader.ReadNetworkId(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdAgentJump(NetworkBehaviour obj, NetworkReader reader)
@@ -19227,7 +19246,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdKnockBack called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdKnockBack(reader.ReadNetworkId(), reader.ReadQuaternion(), (int)reader.ReadPackedUInt32());
+		((ObjectMult)obj).CmdKnockBack(reader.ReadNetworkId(), reader.ReadQuaternion(), (int)reader.ReadPackedUInt32(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdInteract(NetworkBehaviour obj, NetworkReader reader)
@@ -19487,7 +19506,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdExplosionHitObject2 called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdExplosionHitObject2(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector3(), (int)reader.ReadPackedUInt32(), reader.ReadVector3());
+		((ObjectMult)obj).CmdExplosionHitObject2(reader.ReadNetworkId(), (int)reader.ReadPackedUInt32(), reader.ReadVector3(), (int)reader.ReadPackedUInt32(), reader.ReadVector3(), reader.ReadVector2());
 	}
 
 	protected static void InvokeCmdCmdFireAddTimesDamaged(NetworkBehaviour obj, NetworkReader reader)
@@ -21244,7 +21263,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdNPCThrowItem");
 	}
 
-	public void CallCmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdMeleeHitAgent(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21253,7 +21272,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdMeleeHitAgent(otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdMeleeHitAgent(otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21265,10 +21284,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitAgent");
 	}
 
-	public void CallCmdMeleeHitAgentNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdMeleeHitAgentNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21277,7 +21297,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdMeleeHitAgentNPC(myAgentNetID, otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdMeleeHitAgentNPC(myAgentNetID, otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21290,10 +21310,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitAgentNPC");
 	}
 
-	public void CallCmdMeleeHitMelee(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdMeleeHitMelee(NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21302,7 +21323,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdMeleeHitMelee(otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdMeleeHitMelee(otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21314,10 +21335,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitMelee");
 	}
 
-	public void CallCmdMeleeHitMeleeNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdMeleeHitMeleeNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId otherAgentNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21326,7 +21348,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdMeleeHitMeleeNPC(myAgentNetID, otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdMeleeHitMeleeNPC(myAgentNetID, otherAgentNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21339,6 +21361,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitMeleeNPC");
 	}
 
@@ -21385,7 +21408,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitObjectRealNPC");
 	}
 
-	public void CallCmdMeleeHitItem(NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	public void CallCmdMeleeHitItem(NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21394,7 +21417,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdMeleeHitItem(itemNetID, knockToPosition, knockBackStrength, itemPos);
+			this.CmdMeleeHitItem(itemNetID, knockToPosition, knockBackStrength, itemPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21406,10 +21429,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(itemPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitItem");
 	}
 
-	public void CallCmdMeleeHitItemNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos)
+	public void CallCmdMeleeHitItemNPC(NetworkInstanceId myAgentNetID, NetworkInstanceId itemNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 itemPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21418,7 +21442,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdMeleeHitItemNPC(myAgentNetID, itemNetID, knockToPosition, knockBackStrength, itemPos);
+			this.CmdMeleeHitItemNPC(myAgentNetID, itemNetID, knockToPosition, knockBackStrength, itemPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21431,6 +21455,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(itemPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitItemNPC");
 	}
 
@@ -21499,7 +21524,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdMeleeHitAftermath");
 	}
 
-	public void CallCmdBulletHitAgent(NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdBulletHitAgent(NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21508,7 +21533,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdBulletHitAgent(otherAgentNetID, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdBulletHitAgent(otherAgentNetID, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21521,10 +21546,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitAgent");
 	}
 
-	public void CallCmdBulletHitAgentNPC(NetworkInstanceId myAgentID, NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdBulletHitAgentNPC(NetworkInstanceId myAgentID, NetworkInstanceId otherAgentNetID, int bulletNetID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21533,7 +21559,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdBulletHitAgentNPC(myAgentID, otherAgentNetID, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdBulletHitAgentNPC(myAgentID, otherAgentNetID, bulletNetID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21547,6 +21573,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdBulletHitAgentNPC");
 	}
 
@@ -21781,7 +21808,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent");
 	}
 
-	public void CallCmdAgentTouchAgent2(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos)
+	public void CallCmdAgentTouchAgent2(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21790,7 +21817,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdAgentTouchAgent2(otherAgentID, knockToPosition, knockBackStrength, otherAgentPos);
+			this.CmdAgentTouchAgent2(otherAgentID, knockToPosition, knockBackStrength, otherAgentPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21802,10 +21829,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent2");
 	}
 
-	public void CallCmdAgentTouchAgent3(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, float specificAngle)
+	public void CallCmdAgentTouchAgent3(NetworkInstanceId otherAgentID, Vector2 knockToPosition, int knockBackStrength, Vector2 otherAgentPos, float specificAngle, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21814,7 +21842,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdAgentTouchAgent3(otherAgentID, knockToPosition, knockBackStrength, otherAgentPos, specificAngle);
+			this.CmdAgentTouchAgent3(otherAgentID, knockToPosition, knockBackStrength, otherAgentPos, specificAngle, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21827,10 +21855,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherAgentPos);
 		networkWriter.Write(specificAngle);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent3");
 	}
 
-	public void CallCmdDestroyObjectSimple(Vector2 objectPos)
+	public void CallCmdDestroyObjectSimple(Vector2 objectPos, bool destroyingDisappear)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21839,7 +21868,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdDestroyObjectSimple(objectPos);
+			this.CmdDestroyObjectSimple(objectPos, destroyingDisappear);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21848,10 +21877,11 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyObjectSimple);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(objectPos);
+		networkWriter.Write(destroyingDisappear);
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyObjectSimple");
 	}
 
-	public void CallCmdDestroyHoistingObject(NetworkInstanceId myObjectID)
+	public void CallCmdDestroyHoistingObject(NetworkInstanceId myObjectID, bool doDisappear)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21860,7 +21890,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdDestroyHoistingObject(myObjectID);
+			this.CmdDestroyHoistingObject(myObjectID, doDisappear);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21869,6 +21899,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdDestroyHoistingObject);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myObjectID);
+		networkWriter.Write(doDisappear);
 		base.SendCommandInternal(networkWriter, 0, "CmdDestroyHoistingObject");
 	}
 
@@ -21954,7 +21985,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdLandOnLand");
 	}
 
-	public void CallCmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
+	public void CallCmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -21963,7 +21994,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdKnockBack(otherAgentNetID, myAngle, damageAmount);
+			this.CmdKnockBack(otherAgentNetID, myAngle, damageAmount, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -21974,6 +22005,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(otherAgentNetID);
 		networkWriter.Write(myAngle);
 		networkWriter.WritePackedUInt32((uint)damageAmount);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdKnockBack");
 	}
 
@@ -22522,7 +22554,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdExplosionHitObject");
 	}
 
-	public void CallCmdExplosionHitObject2(NetworkInstanceId objectID, int explosionNetID, Vector3 knockToPosition, int knockBackStrength, Vector3 otherObjectPos)
+	public void CallCmdExplosionHitObject2(NetworkInstanceId objectID, int explosionNetID, Vector3 knockToPosition, int knockBackStrength, Vector3 otherObjectPos, Vector2 myVelocity)
 	{
 		if (!NetworkClient.active)
 		{
@@ -22531,7 +22563,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdExplosionHitObject2(objectID, explosionNetID, knockToPosition, knockBackStrength, otherObjectPos);
+			this.CmdExplosionHitObject2(objectID, explosionNetID, knockToPosition, knockBackStrength, otherObjectPos, myVelocity);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -22544,6 +22576,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(knockToPosition);
 		networkWriter.WritePackedUInt32((uint)knockBackStrength);
 		networkWriter.Write(otherObjectPos);
+		networkWriter.Write(myVelocity);
 		base.SendCommandInternal(networkWriter, 0, "CmdExplosionHitObject2");
 	}
 
@@ -25697,7 +25730,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcDestroyObjectSimple called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcDestroyObjectSimple(reader.ReadVector2());
+		((ObjectMult)obj).RpcDestroyObjectSimple(reader.ReadVector2(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcStopBushShaking(NetworkBehaviour obj, NetworkReader reader)
@@ -25727,7 +25760,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcKnockBack called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcKnockBack(reader.ReadQuaternion(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadNetworkId());
+		((ObjectMult)obj).RpcKnockBack(reader.ReadQuaternion(), reader.ReadSingle(), reader.ReadBoolean(), reader.ReadNetworkId(), reader.ReadVector2());
 	}
 
 	protected static void InvokeRpcRpcTurnOffLights(NetworkBehaviour obj, NetworkReader reader)
@@ -27890,7 +27923,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcMeleeHitAftermath");
 	}
 
-	public void CallRpcDestroyObjectSimple(Vector2 objectPos)
+	public void CallRpcDestroyObjectSimple(Vector2 objectPos, bool destroyingDisappear)
 	{
 		if (!NetworkServer.active)
 		{
@@ -27903,6 +27936,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcDestroyObjectSimple);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(objectPos);
+		networkWriter.Write(destroyingDisappear);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyObjectSimple");
 	}
 
@@ -27938,7 +27972,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcAgentJump");
 	}
 
-	public void CallRpcKnockBack(Quaternion myAngle, float strength, bool offset, NetworkInstanceId otherAgentNetID)
+	public void CallRpcKnockBack(Quaternion myAngle, float strength, bool offset, NetworkInstanceId otherAgentNetID, Vector2 myVelocity)
 	{
 		if (!NetworkServer.active)
 		{
@@ -27954,6 +27988,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(strength);
 		networkWriter.Write(offset);
 		networkWriter.Write(otherAgentNetID);
+		networkWriter.Write(myVelocity);
 		this.SendRPCInternal(networkWriter, 0, "RpcKnockBack");
 	}
 

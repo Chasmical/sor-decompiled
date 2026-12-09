@@ -2019,6 +2019,10 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					num = (float)item.invItem.otherDamage;
 				}
+				if (item.thrower != null)
+				{
+					text = "Throw";
+				}
 			}
 			else
 			{
@@ -3380,7 +3384,7 @@ public class PlayfieldObject : MonoBehaviour
 				this.gc.audioHandler.StopSoundsOnDeath(this);
 				if (this.gc.multiplayerMode && this.gc.serverPlayer)
 				{
-					this.objectMultPlayfield.CallRpcDestroy();
+					this.objectMultPlayfield.CallRpcDestroy(false);
 				}
 			}
 			if (this.isItem || this.isWreckage || this.isExplosion)
@@ -3400,11 +3404,11 @@ public class PlayfieldObject : MonoBehaviour
 				{
 					if (objectReal.objectBeingThrown)
 					{
-						this.objectMultPlayfield.CallRpcDestroyAtPosition(this.tr.position);
+						this.objectMultPlayfield.CallRpcDestroyAtPosition(this.tr.position, objectReal.destroyingDisappear);
 					}
 					else
 					{
-						this.objectMultPlayfield.CallRpcDestroy();
+						this.objectMultPlayfield.CallRpcDestroy(objectReal.destroyingDisappear);
 					}
 				}
 				if (objectReal.nonQuestObjectMarker != null && !objectReal.nonQuestObjectMarker.controlledByServer)
@@ -3995,7 +3999,7 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		try
 		{
-			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite && !this.gc.tileInfo.GetTileData(component.tr.position).water && !this.gc.tileInfo.GetTileData(component.tr.position).conveyorBelt)
+			if (this.spr.GetSpriteIdByName(this.objectName + "Broken") != 0 && this.objectName != "Window" && !component.noBrokenSprite && !this.gc.tileInfo.GetTileData(component.tr.position).water && !this.gc.tileInfo.GetTileData(component.tr.position).conveyorBelt && !component.destroyingDisappear)
 			{
 				this.spr.SetSprite(this.objectName + "Broken");
 			}
@@ -4116,6 +4120,10 @@ public class PlayfieldObject : MonoBehaviour
 			if (component.objectCollider != null)
 			{
 				component.objectCollider.enabled = false;
+			}
+			if (component.extraCollider != null)
+			{
+				component.extraCollider.enabled = false;
 			}
 			if (component.tr.Find("MovingObjectItemCollider") != null)
 			{
@@ -5920,19 +5928,30 @@ public class PlayfieldObject : MonoBehaviour
 		}
 		if (this.go.activeSelf && this.gc.quests.CheckIfBigQuestObject(this) && !this.noBigQuestMarker && !fromClient)
 		{
+			bool flag = true;
 			if (this.nonQuestObjectMarker != null)
 			{
-				if (this.gc.streamingWorld)
+				if (!this.nonQuestObjectMarker.isBigQuestMarker)
 				{
-					this.nonQuestObjectMarker.DestroyStreaming(false);
+					if (this.gc.streamingWorld)
+					{
+						this.nonQuestObjectMarker.DestroyStreaming(false);
+					}
+					else
+					{
+						global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
+					}
 				}
 				else
 				{
-					global::UnityEngine.Object.Destroy(this.nonQuestObjectMarker.gameObject);
+					flag = false;
 				}
 			}
-			this.MinimapDisplay(true);
-			base.StartCoroutine(this.SpawnedBigQuestMarkerRecently());
+			if (flag)
+			{
+				this.MinimapDisplay(true);
+				base.StartCoroutine(this.SpawnedBigQuestMarkerRecently());
+			}
 		}
 		yield break;
 	}

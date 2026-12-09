@@ -36,7 +36,7 @@ public class GoalCombatEngage : Goal
 				this.gc.spawnerMain.SpawnDanger(this.battlingAgent, "ReallyMinor", "Large");
 			}
 		}
-		if (this.gc.levelTheme == 4 && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && !this.agent.curTileData.lockdownWall && !this.agent.curTileData.dangerousToWalk && (AlarmButton.lockdownTimer < 5f || !this.gc.lockdown) && this.battlingAgent.isPlayer != 0)
+		if ((this.gc.levelTheme == 4 || this.gc.loadLevel.hasLockdownWalls) && this.agent.enforcer && this.agent.curTileData.lockdownZone == this.battlingAgent.curTileData.lockdownZone && !this.agent.curTileData.lockdownWall && !this.agent.curTileData.dangerousToWalk && (AlarmButton.lockdownTimer < 5f || !this.gc.lockdown) && this.battlingAgent.isPlayer != 0)
 		{
 			this.agent.CauseLockdown();
 		}

@@ -6582,7 +6582,7 @@ public class TileInfo : MonoBehaviour
 
 	public Vector2 FindSearchLocation(Agent searcher, Agent fugitive)
 	{
-		if (this.gc.levelFeeling == "HarmAtIntervals")
+		if (this.gc.levelFeeling == "HarmAtIntervals" && !searcher.ghost)
 		{
 			return this.FindWanderLocation(searcher, false);
 		}
@@ -6729,7 +6729,7 @@ public class TileInfo : MonoBehaviour
 			flag3 = true;
 		}
 		bool flag4 = false;
-		if (this.gc.levelFeeling == "HarmAtIntervals" || mustStayIndoors)
+		if ((this.gc.levelFeeling == "HarmAtIntervals" && !searcher.ghost) || mustStayIndoors)
 		{
 			flag4 = true;
 		}

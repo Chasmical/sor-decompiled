@@ -1913,6 +1913,7 @@ public class Door : ObjectReal
 				this.objectSprite.sprH.color = ObjectSprite.clearColor;
 				this.bulletsCanPass = true;
 				this.meleeCanPass = true;
+				this.lowInteractionPriority = true;
 				this.doorCooldown = 0.25f;
 				if (this.gc.serverPlayer)
 				{
@@ -2211,6 +2212,7 @@ public class Door : ObjectReal
 				base.GetComponent<BoxCollider2D>().enabled = true;
 				this.bulletsCanPass = false;
 				this.meleeCanPass = false;
+				this.lowInteractionPriority = false;
 				this.doorCooldown = 0.25f;
 				if (myAgent != null && myAgent.isPlayer > 0 && this.gc.serverPlayer && !this.outsideDoor)
 				{

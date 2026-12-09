@@ -1449,10 +1449,10 @@ public class BulletHitbox : MonoBehaviour
 								}
 								if (this.myBullet.agent.localPlayer)
 								{
-									this.myBullet.agent.objectMult.CallCmdBulletHitAgent(agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position);
+									this.myBullet.agent.objectMult.CallCmdBulletHitAgent(agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position, agent3.rb.velocity);
 									return;
 								}
-								this.gc.playerAgent.objectMult.CallCmdBulletHitAgentNPC(this.myBullet.agent.objectNetID, agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position);
+								this.gc.playerAgent.objectMult.CallCmdBulletHitAgentNPC(this.myBullet.agent.objectNetID, agent3.objectNetID, this.myBullet.bulletNetID, position, num2, agent3.tr.position, agent3.rb.velocity);
 								return;
 							}
 						}

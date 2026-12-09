@@ -146,7 +146,7 @@ public class GoalNoiseReact : Goal
 			{
 				flag9 = true;
 			}
-			if (this.gc.levelFeeling == "HarmAtIntervals" && !this.gc.tileInfo.IsIndoors(this.noise.tr.position))
+			if (this.gc.levelFeeling == "HarmAtIntervals" && !this.agent.ghost && !this.gc.tileInfo.IsIndoors(this.noise.tr.position))
 			{
 				flag5 = true;
 			}

@@ -81,16 +81,14 @@ public class Clock : MonoBehaviour
 			this.timeLeft = 20.999f;
 			this.countingDown = false;
 			this.clockText.text = "";
-			return;
 		}
-		if (this.gc.levelFeeling == "FindBombs")
+		else if (this.gc.levelFeeling == "FindBombs")
 		{
 			this.timeLeft = 179.999f;
 			this.countingDown = false;
 			this.clockText.text = "";
-			return;
 		}
-		if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal")
+		else if (this.gc.challenges.Contains("TimeLimit") && this.gc.levelType == "Normal")
 		{
 			int num = 0;
 			for (int i = 0; i < this.gc.quests.unchangingQuestList.Count; i++)
@@ -102,9 +100,8 @@ public class Clock : MonoBehaviour
 			}
 			this.timeLeft = (float)(135 + num * 45);
 			this.countingDown = true;
-			return;
 		}
-		if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal")
+		else if (this.gc.challenges.Contains("TimeLimit2") && this.gc.levelType == "Normal")
 		{
 			int num2 = 0;
 			for (int j = 0; j < this.gc.quests.unchangingQuestList.Count; j++)
@@ -116,15 +113,20 @@ public class Clock : MonoBehaviour
 			}
 			this.timeLeft = (float)(45 + num2 * 45);
 			this.countingDown = true;
-			return;
 		}
-		if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal")
+		else if (this.gc.challenges.Contains("TimeLimitQuestsGiveMoreTime") && this.gc.levelType == "Normal")
 		{
 			this.timeLeft = 90f;
 			this.countingDown = true;
-			return;
 		}
-		base.gameObject.SetActive(false);
+		else
+		{
+			base.gameObject.SetActive(false);
+		}
+		if (this.timeLeft > 255f)
+		{
+			this.timeLeft = 255f;
+		}
 	}
 
 	public void StopClock()

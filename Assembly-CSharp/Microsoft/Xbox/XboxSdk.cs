@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using XGamingRuntime;
@@ -44,6 +45,14 @@ namespace Microsoft.Xbox
 
 		private const string _GAME_SAVE_BLOB_NAME = "x_game_save_default_blob";
 
+		private int tempResX;
+
+		private int tempResY;
+
+		private bool tempFullScreen;
+
+		private bool tempSetRes;
+
 		private XStoreContext storeContext;
 
 		public static XboxSdk Helpers
@@ -73,7 +82,32 @@ namespace Microsoft.Xbox
 
 		private void Start()
 		{
+			base.StartCoroutine(this.InitializeLate());
+		}
+
+		private IEnumerator InitializeLate()
+		{
+			this.tempResX = Screen.currentResolution.width;
+			this.tempResY = Screen.currentResolution.height;
+			this.tempFullScreen = Screen.fullScreen;
+			Debug.Log(string.Concat(new object[]
+			{
+				"Res: ",
+				this.tempResX,
+				", ",
+				this.tempResY,
+				" - ",
+				this.tempFullScreen.ToString()
+			}));
+			if (this.tempFullScreen)
+			{
+				this.tempSetRes = true;
+				Screen.SetResolution(1366, 768, false);
+			}
+			yield return new WaitForSeconds(1f);
 			this._Initialize();
+			yield return null;
+			yield break;
 		}
 
 		private void _Initialize()
@@ -189,11 +223,17 @@ namespace Microsoft.Xbox
 
 		private void SignInImpl()
 		{
+			Debug.Log("SignInImpl");
 			SDK.XUserAddAsync(XUserAddOptions.AddDefaultUserAllowingUI, new XUserAddCompleted(this.AddUserComplete));
 		}
 
 		private void AddUserComplete(int hresult, XUserHandle userHandle)
 		{
+			if (this.tempSetRes)
+			{
+				Screen.SetResolution(this.tempResX, this.tempResY, this.tempFullScreen);
+			}
+			Debug.Log(string.Concat(new object[] { "AddUserComplete ", hresult, " - ", userHandle }));
 			if (!XboxSdk.Succeeded(hresult, "Sign in."))
 			{
 				return;

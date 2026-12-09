@@ -12,6 +12,8 @@ public class Bush : ObjectReal
 
 	public float waitTime;
 
+	public Transform realSpriteTr;
+
 	public void SetVars()
 	{
 		base.interactable = true;
@@ -30,6 +32,7 @@ public class Bush : ObjectReal
 		base.noLight = true;
 		this.lowInteractionPriority = true;
 		this.noInterest = true;
+		this.realSpriteTr = this.objectSprite.transform.Find("RealSprite").transform;
 	}
 
 	public override void RevertAllVars()
@@ -39,6 +42,8 @@ public class Bush : ObjectReal
 		this.shakeTime = 0f;
 		this.shakeOn = false;
 		this.waitTime = 0f;
+		this.realSpriteTr.localPosition = Vector3.zero;
+		this.realSpriteTr.localScale = Vector3.one;
 	}
 
 	protected override void Awake()
@@ -93,6 +98,7 @@ public class Bush : ObjectReal
 		}
 		this.hasUpdate = true;
 		this.canShake = true;
+		base.interactable = false;
 		this.gc.objectRealListUpdate.Add(this);
 	}
 
@@ -101,6 +107,7 @@ public class Bush : ObjectReal
 		this.gc.tileInfo.bushShakingPositions.Remove(this.tr.position);
 		this.canShake = false;
 		this.hasUpdate = false;
+		base.interactable = true;
 		this.gc.objectRealListUpdate.Remove(this);
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
@@ -158,7 +165,7 @@ public class Bush : ObjectReal
 					num2 = global::UnityEngine.Random.Range(-0.08f, 0.08f);
 				}
 				Vector3 vector = new Vector3(this.curPosition.x + num, this.curPosition.y + num2, this.tr.position.z);
-				this.objectSprite.tr.position = vector;
+				this.realSpriteTr.position = vector;
 				this.shakeTime += Time.deltaTime;
 				if (this.shakeTime > this.waitTime)
 				{

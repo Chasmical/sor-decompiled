@@ -89,6 +89,8 @@ public class Quest
 
 	public int ownerID;
 
+	public List<int> ownerIDs = new List<int>();
+
 	public bool discovered;
 
 	public bool setTeleportOnce;

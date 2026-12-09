@@ -152,6 +152,11 @@ public class Quests : MonoBehaviour
 		questLight.itemsDestroyed = myQuest.itemsDestroyed;
 		questLight.chosenChunkID = myQuest.chosenChunkID;
 		questLight.ownerID = myQuest.ownerID;
+		questLight.ownerIDs = new int[myQuest.ownerIDs.Count];
+		for (int i = 0; i < myQuest.ownerIDs.Count; i++)
+		{
+			questLight.ownerIDs[i] = myQuest.ownerIDs[i];
+		}
 		questLight.discovered = myQuest.discovered;
 		questLight.setTeleportOnce = myQuest.setTeleportOnce;
 		questLight.killedOnQuest = myQuest.killedOnQuest;
@@ -294,6 +299,11 @@ public class Quests : MonoBehaviour
 		quest.itemsDestroyed = myQuestLight.itemsDestroyed;
 		quest.chosenChunkID = myQuestLight.chosenChunkID;
 		quest.ownerID = myQuestLight.ownerID;
+		quest.ownerIDs.Clear();
+		for (int i = 0; i < myQuestLight.ownerIDs.Length; i++)
+		{
+			quest.ownerIDs.Add(myQuestLight.ownerIDs[i]);
+		}
 		quest.discovered = myQuestLight.discovered;
 		quest.setTeleportOnce = myQuestLight.setTeleportOnce;
 		quest.killedOnQuest = myQuestLight.killedOnQuest;
@@ -1745,6 +1755,7 @@ public class Quests : MonoBehaviour
 								invItem.SetupDetails(false);
 								quest.targetItem = invItem;
 								quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+								quest.ownerIDs.Add(quest.questTarget1.GetComponent<ObjectReal>().owner);
 							}
 						}
 					}
@@ -1763,6 +1774,7 @@ public class Quests : MonoBehaviour
 							quest.questTargetName2 = quest.questTarget1.objectName;
 						}
 						quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+						quest.ownerIDs.Add(quest.questTarget1.GetComponent<ObjectReal>().owner);
 					}
 				}
 				else if (num != 637477804U)
@@ -1786,6 +1798,14 @@ public class Quests : MonoBehaviour
 									quest.questTargetName2 = quest.questTarget1.objectName;
 								}
 								quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+								for (int l = 0; l < this.gc.objectRealList.Count; l++)
+								{
+									ObjectReal objectReal = this.gc.objectRealList[l];
+									if (quest.questTarget1.startingChunk == objectReal.startingChunk && objectReal.objectName == quest.questTarget1.objectName)
+									{
+										quest.ownerIDs.Add(objectReal.owner);
+									}
+								}
 								quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
 							}
 						}
@@ -1806,18 +1826,25 @@ public class Quests : MonoBehaviour
 						if (targetObject.GetComponent<Agent>().prisoner != 0)
 						{
 							quest.ownerID = 255;
+							quest.ownerIDs.Add(255);
+							TileData tileData = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+							if (tileData != null && tileData.owner != 0)
+							{
+								quest.ownerIDs.Add(tileData.owner);
+							}
 						}
 						else
 						{
 							quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+							quest.ownerIDs.Add(quest.questTarget1.GetComponent<Agent>().ownerID);
 						}
 						if (targetObject.GetComponent<Agent>().gang != 0)
 						{
-							for (int l = 0; l < this.gc.agentList.Count; l++)
+							for (int m = 0; m < this.gc.agentList.Count; m++)
 							{
-								if (this.gc.agentList[l].gang == targetObject.GetComponent<Agent>().gang)
+								if (this.gc.agentList[m].gang == targetObject.GetComponent<Agent>().gang)
 								{
-									this.gc.agentList[l].oma.mustBeGuilty = true;
+									this.gc.agentList[m].oma.mustBeGuilty = true;
 								}
 							}
 						}
@@ -1844,9 +1871,9 @@ public class Quests : MonoBehaviour
 					quest.questTarget1.playfieldObjectAgent.choseSecretHate = true;
 					quest.questTarget1.playfieldObjectAgent.cannotSecretHate = true;
 					quest.questTarget1.playfieldObjectAgent.choseRandomAligned = true;
-					for (int m = 0; m < this.gc.agentList.Count; m++)
+					for (int n = 0; n < this.gc.agentList.Count; n++)
 					{
-						Agent agent4 = this.gc.agentList[m];
+						Agent agent4 = this.gc.agentList[n];
 						try
 						{
 							quest.questTarget1.playfieldObjectAgent.relationships.GetRelationship(agent4).secretHate = false;
@@ -1857,6 +1884,12 @@ public class Quests : MonoBehaviour
 						}
 					}
 					quest.ownerID = 255;
+					quest.ownerIDs.Add(255);
+					TileData tileData = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+					if (tileData != null && tileData.owner != 0)
+					{
+						quest.ownerIDs.Add(tileData.owner);
+					}
 					if (this.gc.percentChance(50))
 					{
 						quest.extraVar = 1;
@@ -1885,6 +1918,14 @@ public class Quests : MonoBehaviour
 								quest.questTargetName2 = quest.questTarget1.objectName;
 							}
 							quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+							for (int num2 = 0; num2 < this.gc.objectRealList.Count; num2++)
+							{
+								ObjectReal objectReal2 = this.gc.objectRealList[num2];
+								if (quest.questTarget1.startingChunk == objectReal2.startingChunk && objectReal2.objectName == quest.questTarget1.objectName)
+								{
+									quest.ownerIDs.Add(objectReal2.owner);
+								}
+							}
 							quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
 						}
 					}
@@ -1916,6 +1957,7 @@ public class Quests : MonoBehaviour
 					invItem.SetupDetails(false);
 					quest.targetItem = invItem;
 					quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+					quest.ownerIDs.Add(quest.questTarget1.GetComponent<ObjectReal>().owner);
 				}
 			}
 			else if (num != 915147270U)
@@ -1958,10 +2000,17 @@ public class Quests : MonoBehaviour
 					if (targetObject.GetComponent<Agent>().prisoner != 0)
 					{
 						quest.ownerID = 255;
+						quest.ownerIDs.Add(255);
+						TileData tileData = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+						if (tileData != null && tileData.owner != 0)
+						{
+							quest.ownerIDs.Add(tileData.owner);
+						}
 					}
 					else
 					{
 						quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+						quest.ownerIDs.Add(quest.questTarget1.GetComponent<Agent>().ownerID);
 					}
 				}
 			}
@@ -1993,6 +2042,7 @@ public class Quests : MonoBehaviour
 				invItem.SetupDetails(false);
 				quest.targetItem = invItem;
 				quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+				quest.ownerIDs.Add(quest.questTarget1.GetComponent<ObjectReal>().owner);
 			}
 		}
 		else if (num <= 2624426747U)
@@ -2016,6 +2066,7 @@ public class Quests : MonoBehaviour
 							quest.targetItem = invItem;
 							quest.discovered = true;
 							quest.ownerID = 255;
+							quest.ownerIDs.Add(255);
 						}
 					}
 				}
@@ -2035,6 +2086,7 @@ public class Quests : MonoBehaviour
 						quest.questTargetName2 = quest.questTarget1.objectName;
 					}
 					quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+					quest.ownerIDs.Add(quest.questTarget1.GetComponent<ObjectReal>().owner);
 					quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
 				}
 			}
@@ -2067,10 +2119,17 @@ public class Quests : MonoBehaviour
 							if (targetObject.GetComponent<Agent>().prisoner != 0)
 							{
 								quest.ownerID = 255;
+								quest.ownerIDs.Add(255);
+								TileData tileData = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+								if (tileData != null && tileData.owner != 0)
+								{
+									quest.ownerIDs.Add(tileData.owner);
+								}
 							}
 							else
 							{
 								quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+								quest.ownerIDs.Add(quest.questTarget1.GetComponent<Agent>().ownerID);
 							}
 						}
 					}
@@ -2088,6 +2147,7 @@ public class Quests : MonoBehaviour
 					{
 					}
 					quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+					quest.ownerIDs.Add(quest.questTarget1.GetComponent<Agent>().ownerID);
 				}
 			}
 			else if (randQuestType == "FindBombs")
@@ -2112,6 +2172,7 @@ public class Quests : MonoBehaviour
 				quest.questTarget2.startingChunkReal.finalQuest = quest;
 				quest.questTarget3.startingChunkReal.finalQuest = quest;
 				quest.ownerID = 255;
+				quest.ownerIDs.Add(255);
 			}
 		}
 		else if (num <= 3558474965U)
@@ -2148,9 +2209,9 @@ public class Quests : MonoBehaviour
 						quest.questTarget1.playfieldObjectAgent.choseSecretHate = true;
 						quest.questTarget1.playfieldObjectAgent.cannotSecretHate = true;
 						quest.questTarget1.playfieldObjectAgent.choseRandomAligned = true;
-						for (int n = 0; n < this.gc.agentList.Count; n++)
+						for (int num3 = 0; num3 < this.gc.agentList.Count; num3++)
 						{
-							Agent agent5 = this.gc.agentList[n];
+							Agent agent5 = this.gc.agentList[num3];
 							try
 							{
 								quest.questTarget1.playfieldObjectAgent.relationships.GetRelationship(agent5).secretHate = false;
@@ -2184,9 +2245,9 @@ public class Quests : MonoBehaviour
 				quest.questTarget1.playfieldObjectAgent.choseSecretHate = true;
 				quest.questTarget1.playfieldObjectAgent.cannotSecretHate = true;
 				quest.questTarget1.playfieldObjectAgent.choseRandomAligned = true;
-				for (int num2 = 0; num2 < this.gc.agentList.Count; num2++)
+				for (int num4 = 0; num4 < this.gc.agentList.Count; num4++)
 				{
-					Agent agent6 = this.gc.agentList[num2];
+					Agent agent6 = this.gc.agentList[num4];
 					try
 					{
 						quest.questTarget1.playfieldObjectAgent.relationships.GetRelationship(agent6).secretHate = false;
@@ -2197,6 +2258,15 @@ public class Quests : MonoBehaviour
 					}
 				}
 				quest.ownerID = 255;
+				quest.ownerIDs.Add(255);
+				if (quest.questTarget1.playfieldObjectAgent != null && quest.questTarget1.playfieldObjectAgent.slaveOwners.Count > 0)
+				{
+					Agent agent7 = quest.questTarget1.playfieldObjectAgent.slaveOwners[0];
+					if (quest.questTarget1.playfieldObjectAgent.slaveOwners[0].ownerID != 0)
+					{
+						quest.ownerIDs.Add(quest.questTarget1.playfieldObjectAgent.slaveOwners[0].ownerID);
+					}
+				}
 			}
 		}
 		else if (num != 3858897898U)
@@ -2218,6 +2288,12 @@ public class Quests : MonoBehaviour
 						{
 						}
 						quest.ownerID = 255;
+						quest.ownerIDs.Add(255);
+						TileData tileData = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+						if (tileData != null && tileData.owner != 0)
+						{
+							quest.ownerIDs.Add(tileData.owner);
+						}
 					}
 				}
 			}
@@ -2236,6 +2312,7 @@ public class Quests : MonoBehaviour
 					quest.questTargetName2 = quest.questTarget1.objectName;
 				}
 				quest.ownerID = quest.questTarget1.GetComponent<ObjectReal>().owner;
+				quest.ownerIDs.Add(quest.questTarget1.GetComponent<ObjectReal>().owner);
 				quest.questTarget1.GetComponent<ObjectReal>().importantToClient = true;
 			}
 		}
@@ -2267,10 +2344,17 @@ public class Quests : MonoBehaviour
 			if (targetObject.GetComponent<Agent>().prisoner != 0)
 			{
 				quest.ownerID = 255;
+				quest.ownerIDs.Add(255);
+				TileData tileData = this.gc.tileInfo.GetTileData(quest.questTarget1.tr.position);
+				if (tileData != null && tileData.owner != 0)
+				{
+					quest.ownerIDs.Add(tileData.owner);
+				}
 			}
 			else
 			{
 				quest.ownerID = quest.questTarget1.GetComponent<Agent>().ownerID;
+				quest.ownerIDs.Add(quest.questTarget1.GetComponent<Agent>().ownerID);
 			}
 		}
 		if (quest.questEnder != null)
@@ -2312,40 +2396,40 @@ public class Quests : MonoBehaviour
 		}
 		this.SetupQuestMarkers(quest);
 		Debug.Log("Set up quest");
-		int num3;
+		int num5;
 		if (!agentQuest)
 		{
-			num3 = this.AddQuest(this.gc.playerAgent, quest);
+			num5 = this.AddQuest(this.gc.playerAgent, quest);
 		}
 		else
 		{
-			num3 = 3;
+			num5 = 3;
 		}
-		if (num3 == -1)
+		if (num5 == -1)
 		{
 			Debug.LogError("Couldn't find quest slot");
 		}
-		quest.questSlot = this.questSheet.questSlot[num3];
-		quest.questSlotNum = num3;
+		quest.questSlot = this.questSheet.questSlot[num5];
+		quest.questSlotNum = num5;
 		if (quest.questGiver != null)
 		{
-			quest.questGiver.oma.questNum = num3;
+			quest.questGiver.oma.questNum = num5;
 		}
 		if (quest.questEnder != null)
 		{
-			quest.questEnder.oma.questNum = num3;
+			quest.questEnder.oma.questNum = num5;
 		}
 		if (quest.questTarget1 != null && (quest.questTarget1.playfieldObjectType == "Agent" || quest.questTarget1.playfieldObjectType == "ObjectReal"))
 		{
-			quest.questTarget1.questNum = num3;
+			quest.questTarget1.questNum = num5;
 		}
 		if (quest.questTarget2 != null && (quest.questTarget2.playfieldObjectType == "Agent" || quest.questTarget2.playfieldObjectType == "ObjectReal"))
 		{
-			quest.questTarget2.questNum = num3;
+			quest.questTarget2.questNum = num5;
 		}
 		if (quest.questTarget3 != null && (quest.questTarget3.playfieldObjectType == "Agent" || quest.questTarget3.playfieldObjectType == "ObjectReal"))
 		{
-			quest.questTarget3.questNum = num3;
+			quest.questTarget3.questNum = num5;
 		}
 	}
 
@@ -3266,6 +3350,10 @@ public class Quests : MonoBehaviour
 					text = "";
 				}
 				else if (invItem.itemType == "WeaponThrown" && (flag2 || flag3))
+				{
+					text = "";
+				}
+				else if ((flag3 || flag) && invItem.Categories.Contains("Bomb"))
 				{
 					text = "";
 				}
@@ -4421,20 +4509,23 @@ public class Quests : MonoBehaviour
 		yield return new WaitForSeconds(0.1f);
 		if (!this.gc.levelTransitioning)
 		{
-			if (myQuest.chosenChunk == null)
+			if (myQuest.chosenChunk == null && myQuest.questType == "FindBombs")
 			{
 				if (myQuest.questType == "FindBombs")
 				{
 					myAgent.skillPoints.AddPoints("CompleteMissionFindBombs", 1);
 				}
-				else
-				{
-					myAgent.skillPoints.AddPoints("CompleteMission", 1);
-				}
 			}
 			else if (fullPoints)
 			{
-				myAgent.skillPoints.AddPoints("CompleteMission", myQuest.chosenChunk.difficultyLevel);
+				if (myQuest.chosenChunk != null)
+				{
+					myAgent.skillPoints.AddPoints("CompleteMission", myQuest.chosenChunk.difficultyLevel);
+				}
+				else
+				{
+					myAgent.skillPoints.AddPoints("CompleteMission", 2);
+				}
 				bool flag = true;
 				bool flag2 = true;
 				for (int i = 0; i < 10; i++)
@@ -4459,7 +4550,14 @@ public class Quests : MonoBehaviour
 			}
 			else if (myAgent.health != 0f)
 			{
-				myAgent.skillPoints.AddPoints("CompleteMissionReduced", myQuest.chosenChunk.difficultyLevel);
+				if (myQuest.chosenChunk != null)
+				{
+					myAgent.skillPoints.AddPoints("CompleteMissionReduced", myQuest.chosenChunk.difficultyLevel);
+				}
+				else
+				{
+					myAgent.skillPoints.AddPoints("CompleteMissionReduced", 2);
+				}
 			}
 		}
 		yield break;
@@ -6067,7 +6165,7 @@ public class Quests : MonoBehaviour
 						this.SetQuestProgress(quest, "Failed", "FailKilledSlave");
 						this.StartFailedCoroutine(quest);
 					}
-					else if (agent.slaveOwners.Count == 0)
+					else if (agent.slaveOwners.Count == 0 && agent.hasFormerSlaveOwner)
 					{
 						this.SetQuestProgress(quest, "Completed");
 						if (agent.formerSlaveOwner.isPlayer == 0)
@@ -10735,6 +10833,35 @@ public class Quests : MonoBehaviour
 								num88++;
 							}
 							while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 2f) && num88 < 100);
+							if (vector2 == Vector2.zero)
+							{
+								num88 = 0;
+								do
+								{
+									vector2 = this.gc.tileInfo.FindRandLocationGeneral();
+									if (vector2 != Vector2.zero)
+									{
+										this.gc.tileInfo.GetTileData(vector2);
+									}
+									if (vector2 != Vector2.zero)
+									{
+										if (this.gc.tileInfo.WaterNearby(vector2))
+										{
+											vector2 = Vector2.zero;
+										}
+										if (this.gc.tileInfo.IceNearby(vector2))
+										{
+											vector2 = Vector2.zero;
+										}
+										if (this.gc.tileInfo.BridgeNearby(vector2))
+										{
+											vector2 = Vector2.zero;
+										}
+									}
+									num88++;
+								}
+								while ((vector2 == Vector2.zero || Vector2.Distance(vector2, this.gc.playerAgent.tr.position) < 5f) && num88 < 100);
+							}
 							if (vector2 != Vector2.zero)
 							{
 								Crate component = this.gc.spawnerMain.spawnObjectReal(vector2, null, "Crate").GetComponent<Crate>();

@@ -2266,6 +2266,10 @@ public class AgentInteractions
 				{
 					num11 = 100;
 				}
+				else if (agent.slaveOwners.Contains(interactingAgent))
+				{
+					num11 = 100;
+				}
 				this.AddButton("Shakedown", " (" + num11 + "%)");
 			}
 			if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.relationships.GetRel(interactingAgent) != "Loyal" && agent.relationships.GetRel(interactingAgent) != "Submissive" && agent.isPlayer == 0 && agent.startingChunkRealDescription != "Generic" && (interactingAgent.statusEffects.hasTrait("Mugger") || interactingAgent.statusEffects.hasTrait("Mugger2")) && agent.isPlayer == 0)
@@ -2867,7 +2871,7 @@ public class AgentInteractions
 					}
 					else if (buttonText == "SlaveBuyFreedom")
 					{
-						this.GiveSlave(agent, interactingAgent, true, num, buttonPrice, flag);
+						this.GiveSlave(agent, interactingAgent, true, num, buttonPrice, flag, true);
 						return;
 					}
 				}
@@ -3563,7 +3567,7 @@ public class AgentInteractions
 						}
 						else if (buttonText == "GiveMeSlave")
 						{
-							this.GiveSlave(agent, interactingAgent, false, num, buttonPrice, flag);
+							this.GiveSlave(agent, interactingAgent, false, num, buttonPrice, flag, false);
 							return;
 						}
 					}
@@ -3969,7 +3973,7 @@ public class AgentInteractions
 					}
 					else if (buttonText == "PurchaseSlave")
 					{
-						this.GiveSlave(agent, interactingAgent, true, num, buttonPrice, flag);
+						this.GiveSlave(agent, interactingAgent, true, num, buttonPrice, flag, false);
 						return;
 					}
 				}
@@ -6335,7 +6339,7 @@ public class AgentInteractions
 			return;
 		}
 		int num = agent.relationships.FindThreat(interactingAgent, true);
-		if (agent.gc.percentChance(num) || agent.health <= agent.healthMax * 0.4f || agent.relationships.GetRel(interactingAgent) == "Aligned")
+		if (agent.gc.percentChance(num) || agent.health <= agent.healthMax * 0.4f || agent.relationships.GetRel(interactingAgent) == "Aligned" || agent.slaveOwners.Contains(interactingAgent))
 		{
 			int num2 = 0;
 			for (int i = 0; i < agent.gc.agentList.Count; i++)
@@ -6667,19 +6671,19 @@ public class AgentInteractions
 			agent.SayDialogue("LetGoSlave");
 			if (agent.enslavedByPlayer)
 			{
-				if (agent.relationships.GetRel(interactingAgent) != "Aligned")
+				if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.shookDownAgent != interactingAgent)
 				{
 					agent.relationships.SetRel(interactingAgent, "Neutral");
 				}
 			}
-			else if (agent.relationships.GetRel(interactingAgent) != "Aligned")
+			else if (agent.relationships.GetRel(interactingAgent) != "Aligned" && agent.shookDownAgent != interactingAgent)
 			{
 				agent.relationships.SetRel(interactingAgent, "Friendly");
 			}
 			for (int i = 0; i < agent.gc.playerAgentList.Count; i++)
 			{
 				Agent agent2 = agent.gc.playerAgentList[i];
-				if (agent2 != interactingAgent && agent.relationships.GetRel(agent2) != "Aligned")
+				if (agent2 != interactingAgent && agent.relationships.GetRel(agent2) != "Aligned" && agent.shookDownAgent != agent2)
 				{
 					agent.relationships.SetRel(agent2, "Neutral");
 				}
@@ -7028,7 +7032,7 @@ public class AgentInteractions
 		interactingAgent.objectMult.ObjectAction(agent.objectNetID, "GetSlave");
 	}
 
-	public void GiveSlave(Agent agent, Agent interactingAgent, bool mustPay, int numFollowing, int buttonPrice, bool canFollow)
+	public void GiveSlave(Agent agent, Agent interactingAgent, bool mustPay, int numFollowing, int buttonPrice, bool canFollow, bool buyingFreedom)
 	{
 		Agent agent2 = null;
 		bool flag = false;
@@ -7047,7 +7051,7 @@ public class AgentInteractions
 		}
 		if (agent2 == null)
 		{
-			agent.SayDialogue("OutOfSlaves");
+			agent.SayDialogue("OutOfSlaves", true);
 			agent.StopInteraction();
 			return;
 		}
@@ -7068,22 +7072,31 @@ public class AgentInteractions
 		{
 			if (agent.statusEffects.hasTrait("Unlikeable"))
 			{
-				agent.SayDialogue("WontJoinB");
+				agent.SayDialogue("WontJoinB", true);
 			}
 			else
 			{
-				agent.SayDialogue("WontJoinA");
+				agent.SayDialogue("WontJoinA", true);
 			}
 			agent.StopInteraction();
 		}
 		else if (interactingAgent.statusEffects.hasTrait("NoFollowers") && !flag)
 		{
-			agent.SayDialogue("WontJoinA");
+			agent.SayDialogue("WontJoinA", true);
 			agent.StopInteraction();
+		}
+		else if (numFollowing < 1)
+		{
+			canFollow = true;
+		}
+		else if (buyingFreedom)
+		{
+			canFollow = true;
 		}
 		else
 		{
-			canFollow = numFollowing >= 1 || true;
+			agent.SayDialogue("WontJoinB", true);
+			agent.StopInteraction();
 		}
 		if (canFollow)
 		{
@@ -7136,7 +7149,7 @@ public class AgentInteractions
 			{
 				if (interactingAgent.slaveOwners.Contains(agent))
 				{
-					agent.SayDialogue("Joined");
+					agent.SayDialogue("Joined", true);
 					foreach (Agent agent5 in interactingAgent.slaveOwners)
 					{
 						interactingAgent.relationships.SetRel(agent5, "Neutral");
@@ -7181,7 +7194,7 @@ public class AgentInteractions
 						break;
 					}
 				}
-				agent.SayDialogue("Joined");
+				agent.SayDialogue("Joined", true);
 				agent.gc.audioHandler.Play(agent, "AgentJoin");
 				agent.gotSlaveLegit = true;
 				foreach (Agent agent6 in agent2.slaveOwners)
@@ -7234,6 +7247,7 @@ public class AgentInteractions
 		agent.SetEmployer(null);
 		agent.SetTraversable("");
 		agent.formerSlaveOwner = agent.slaveOwners[0];
+		agent.hasFormerSlaveOwner = true;
 		if (!agent.formerSlaveOwners.Contains(agent.slaveOwners[0]))
 		{
 			agent.formerSlaveOwners.Add(agent.slaveOwners[0]);
@@ -7974,7 +7988,7 @@ public class AgentInteractions
 		}
 		if (agent.gc.serverPlayer)
 		{
-			if (agent.relationships.GetRel(causerAgent) != "Aligned" && agent.relationships.GetRel(causerAgent) != "Loyal" && agent.relationships.GetRel(causerAgent) != "Submissive")
+			if (agent.relationships.GetRel(causerAgent) != "Aligned" && agent.relationships.GetRel(causerAgent) != "Loyal" && agent.relationships.GetRel(causerAgent) != "Submissive" && agent.shookDownAgent != causerAgent)
 			{
 				agent.relationships.SetRel(causerAgent, "Friendly");
 			}
@@ -8030,7 +8044,7 @@ public class AgentInteractions
 		if (agent.gc.serverPlayer)
 		{
 			agent.SayDialogue("LetGoSlave");
-			if (agent.relationships.GetRel(causerAgent) != "Aligned")
+			if (agent.relationships.GetRel(causerAgent) != "Aligned" && agent.shookDownAgent != causerAgent)
 			{
 				agent.relationships.SetRel(causerAgent, "Loyal");
 			}

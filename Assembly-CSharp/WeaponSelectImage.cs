@@ -295,7 +295,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 				{
 					if (this.parentCanvasGroup.alpha > 0f)
 					{
-						this.parentCanvasGroup.alpha -= 0.15f;
+						this.parentCanvasGroup.alpha -= 0.15f * Time.unscaledDeltaTime * 60f;
 					}
 					if (this.parentCanvasGroup.alpha <= 0f)
 					{
@@ -310,7 +310,7 @@ public class WeaponSelectImage : MonoBehaviour, IComparable<WeaponSelectImage>
 				{
 					if (this.parentCanvasGroup.alpha < 1f)
 					{
-						this.parentCanvasGroup.alpha += 0.25f;
+						this.parentCanvasGroup.alpha += 0.25f * Time.unscaledDeltaTime * 60f;
 					}
 					if (this.parentCanvasGroup.alpha > 1f)
 					{

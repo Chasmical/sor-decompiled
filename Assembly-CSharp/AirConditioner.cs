@@ -39,6 +39,7 @@ public class AirConditioner : ObjectReal
 		base.Start();
 		base.StartCoroutine(base.RemoveIfNextToObject());
 		base.StartCoroutine(base.WaitToStartAmbientAudio());
+		base.AddExtraColliderWallS();
 	}
 
 	public override void Interact(Agent agent)

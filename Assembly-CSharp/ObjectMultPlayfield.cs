@@ -463,21 +463,29 @@ public class ObjectMultPlayfield : NetworkBehaviour
 	}
 
 	[ClientRpc]
-	public void RpcDestroy()
+	public void RpcDestroy(bool destroyingDisappear)
 	{
 		if (!this.gc.serverPlayer)
 		{
 			Debug.Log("Destroying: " + this.playfieldObject);
+			if (this.playfieldObject.isObjectReal && destroyingDisappear)
+			{
+				this.playfieldObject.playfieldObjectReal.destroyingDisappear = true;
+			}
 			this.playfieldObject.DestroyMe();
 		}
 	}
 
 	[ClientRpc]
-	public void RpcDestroyAtPosition(Vector3 myPos)
+	public void RpcDestroyAtPosition(Vector3 myPos, bool destroyingDisappear)
 	{
 		if (!this.gc.serverPlayer)
 		{
 			this.playfieldObject.tr.position = myPos;
+			if (this.playfieldObject.isObjectReal && destroyingDisappear)
+			{
+				this.playfieldObject.playfieldObjectReal.destroyingDisappear = true;
+			}
 			this.playfieldObject.DestroyMe();
 		}
 	}
@@ -1690,7 +1698,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			Debug.LogError("RPC RpcDestroy called on server.");
 			return;
 		}
-		((ObjectMultPlayfield)obj).RpcDestroy();
+		((ObjectMultPlayfield)obj).RpcDestroy(reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcDestroyAtPosition(NetworkBehaviour obj, NetworkReader reader)
@@ -1700,7 +1708,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 			Debug.LogError("RPC RpcDestroyAtPosition called on server.");
 			return;
 		}
-		((ObjectMultPlayfield)obj).RpcDestroyAtPosition(reader.ReadVector3());
+		((ObjectMultPlayfield)obj).RpcDestroyAtPosition(reader.ReadVector3(), reader.ReadBoolean());
 	}
 
 	protected static void InvokeRpcRpcDisappearWarZoneSpecial(NetworkBehaviour obj, NetworkReader reader)
@@ -1813,7 +1821,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		((ObjectMultPlayfield)obj).RpcSpawnStatusText(reader.ReadString(), reader.ReadString(), reader.ReadString(), reader.ReadNetworkId(), reader.ReadString(), reader.ReadString());
 	}
 
-	public void CallRpcDestroy()
+	public void CallRpcDestroy(bool destroyingDisappear)
 	{
 		if (!NetworkServer.active)
 		{
@@ -1825,10 +1833,11 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.Write((short)((ushort)2));
 		networkWriter.WritePackedUInt32((uint)ObjectMultPlayfield.kRpcRpcDestroy);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(destroyingDisappear);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroy");
 	}
 
-	public void CallRpcDestroyAtPosition(Vector3 myPos)
+	public void CallRpcDestroyAtPosition(Vector3 myPos, bool destroyingDisappear)
 	{
 		if (!NetworkServer.active)
 		{
@@ -1841,6 +1850,7 @@ public class ObjectMultPlayfield : NetworkBehaviour
 		networkWriter.WritePackedUInt32((uint)ObjectMultPlayfield.kRpcRpcDestroyAtPosition);
 		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
 		networkWriter.Write(myPos);
+		networkWriter.Write(destroyingDisappear);
 		this.SendRPCInternal(networkWriter, 0, "RpcDestroyAtPosition");
 	}
 

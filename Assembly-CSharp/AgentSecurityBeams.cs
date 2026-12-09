@@ -552,7 +552,7 @@ public class AgentSecurityBeams : MonoBehaviour
 					}
 					else if (text == "Laptop")
 					{
-						if (myAgent.statusEffects.hasSpecialAbility("Laptop"))
+						if (myAgent.statusEffects.hasSpecialAbility("Laptop") || myAgent.bigQuest == "Hacker")
 						{
 							flag = true;
 						}
@@ -599,7 +599,14 @@ public class AgentSecurityBeams : MonoBehaviour
 					{
 						if (text2 == "Laptop")
 						{
-							this.agent.SayDialogue("LaptopDetected", true);
+							if (myAgent.statusEffects.hasSpecialAbility("Laptop"))
+							{
+								this.agent.SayDialogue("LaptopDetected", true);
+							}
+							else
+							{
+								this.agent.SayDialogue("LaptopDetected2", true);
+							}
 							this.agent.relationships.SetRel(myAgent, "Hateful");
 							this.agent.relationships.SetRelHate(myAgent, 5);
 						}

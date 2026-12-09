@@ -43,6 +43,7 @@ public class TrashCan : ObjectReal
 	{
 		base.Start();
 		base.StartCoroutine(base.RemoveIfNextToObject());
+		base.AddExtraColliderWallS();
 	}
 
 	public override void Interact(Agent agent)

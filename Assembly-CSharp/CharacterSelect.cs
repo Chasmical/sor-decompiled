@@ -564,25 +564,31 @@ public class CharacterSelect : MonoBehaviour
 			{
 				text = "Hobo";
 			}
-			else if (this.gc.playerAgent.agentName == "MechFilled")
+			else if (this.gc.playerAgent.agentName == "MechFilled" && this.gc.playerAgent.oma.originalName != "Custom")
 			{
 				text = "MechPilot";
+			}
+			else if (this.gc.playerAgent.mechFilled)
+			{
+				for (int j = 32; j < 48; j++)
+				{
+					if (this.slotAgent[j].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent.statusEffects.customShapeShifterOriginalName)
+					{
+						text = this.gc.playerAgent.statusEffects.customShapeShifterOriginalName;
+					}
+				}
 			}
 			else if (this.gc.playerAgent.transforming || this.gc.playerAgent.agentName == "WerewolfB")
 			{
 				text = "Werewolf";
 			}
-			else if (this.gc.playerAgent.mechFilled || this.gc.playerAgent.agentName == "MechFilled")
-			{
-				text = "MechPilot";
-			}
 			else if (this.gc.playerAgent.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent.agentName))
 			{
 				if (this.gc.playerAgent.statusEffects.customShapeShifter)
 				{
-					for (int j = 32; j < 48; j++)
+					for (int k = 32; k < 48; k++)
 					{
-						if (this.slotAgent[j].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent.statusEffects.customShapeShifterOriginalName)
+						if (this.slotAgent[k].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent.statusEffects.customShapeShifterOriginalName)
 						{
 							text = this.gc.playerAgent.statusEffects.customShapeShifterOriginalName;
 						}
@@ -604,33 +610,51 @@ public class CharacterSelect : MonoBehaviour
 			{
 				if (this.gc.playerAgent2.agentName == "Custom")
 				{
-					for (int k = 32; k < 48; k++)
+					for (int l = 32; l < 48; l++)
 					{
-						if (this.slotAgent[k].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.agentRealName)
+						if (this.slotAgent[l].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.agentRealName)
 						{
 							text2 = this.gc.playerAgent2.agentRealName;
 						}
 					}
 				}
-				else if (this.gc.playerAgent2.agentName == "MechFilled")
+				else if (this.gc.playerAgent2.agentName == "Cop2" && !this.gc.playerAgent2.possessing)
+				{
+					text2 = "Cop";
+				}
+				else if (this.gc.playerAgent2.agentName == "Guard2" && !this.gc.playerAgent2.possessing)
+				{
+					text2 = "Guard";
+				}
+				else if (this.gc.playerAgent2.agentName == "UpperCruster" && !this.gc.playerAgent2.possessing)
+				{
+					text2 = "Hobo";
+				}
+				else if (this.gc.playerAgent2.agentName == "MechFilled" && this.gc.playerAgent2.oma.originalName != "Custom")
 				{
 					text2 = "MechPilot";
+				}
+				else if (this.gc.playerAgent2.mechFilled)
+				{
+					for (int m = 32; m < 48; m++)
+					{
+						if (this.slotAgent[m].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.statusEffects.customShapeShifterOriginalName)
+						{
+							text2 = this.gc.playerAgent2.statusEffects.customShapeShifterOriginalName;
+						}
+					}
 				}
 				else if (this.gc.playerAgent2.transforming || this.gc.playerAgent2.agentName == "WerewolfB")
 				{
 					text2 = "Werewolf";
 				}
-				else if (this.gc.playerAgent2.mechFilled || this.gc.playerAgent2.agentName == "MechFilled")
-				{
-					text2 = "MechPilot";
-				}
 				else if (this.gc.playerAgent2.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent2.agentName))
 				{
 					if (this.gc.playerAgent2.statusEffects.customShapeShifter)
 					{
-						for (int l = 32; l < 48; l++)
+						for (int n = 32; n < 48; n++)
 						{
-							if (this.slotAgent[l].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.statusEffects.customShapeShifterOriginalName)
+							if (this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent2.statusEffects.customShapeShifterOriginalName)
 							{
 								text2 = this.gc.playerAgent2.statusEffects.customShapeShifterOriginalName;
 							}
@@ -652,33 +676,51 @@ public class CharacterSelect : MonoBehaviour
 				{
 					if (this.gc.playerAgent3.agentName == "Custom")
 					{
-						for (int m = 32; m < 48; m++)
+						for (int num = 32; num < 48; num++)
 						{
-							if (this.slotAgent[m].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.agentRealName)
+							if (this.slotAgent[num].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.agentRealName)
 							{
 								text3 = this.gc.playerAgent3.agentRealName;
 							}
 						}
 					}
-					else if (this.gc.playerAgent3.agentName == "MechFilled")
+					else if (this.gc.playerAgent3.agentName == "Cop2" && !this.gc.playerAgent3.possessing)
+					{
+						text3 = "Cop";
+					}
+					else if (this.gc.playerAgent3.agentName == "Guard2" && !this.gc.playerAgent3.possessing)
+					{
+						text3 = "Guard";
+					}
+					else if (this.gc.playerAgent3.agentName == "UpperCruster" && !this.gc.playerAgent3.possessing)
+					{
+						text3 = "Hobo";
+					}
+					else if (this.gc.playerAgent3.agentName == "MechFilled" && this.gc.playerAgent3.oma.originalName != "Custom")
 					{
 						text3 = "MechPilot";
+					}
+					else if (this.gc.playerAgent3.mechFilled)
+					{
+						for (int num2 = 32; num2 < 48; num2++)
+						{
+							if (this.slotAgent[num2].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.statusEffects.customShapeShifterOriginalName)
+							{
+								text3 = this.gc.playerAgent3.statusEffects.customShapeShifterOriginalName;
+							}
+						}
 					}
 					else if (this.gc.playerAgent3.transforming || this.gc.playerAgent3.agentName == "WerewolfB")
 					{
 						text3 = "Werewolf";
 					}
-					else if (this.gc.playerAgent3.mechFilled || this.gc.playerAgent3.agentName == "MechFilled")
-					{
-						text3 = "MechPilot";
-					}
 					else if (this.gc.playerAgent3.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent3.agentName))
 					{
 						if (this.gc.playerAgent3.statusEffects.customShapeShifter)
 						{
-							for (int n = 32; n < 48; n++)
+							for (int num3 = 32; num3 < 48; num3++)
 							{
-								if (this.slotAgent[n].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.statusEffects.customShapeShifterOriginalName)
+								if (this.slotAgent[num3].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent3.statusEffects.customShapeShifterOriginalName)
 								{
 									text3 = this.gc.playerAgent3.statusEffects.customShapeShifterOriginalName;
 								}
@@ -698,33 +740,51 @@ public class CharacterSelect : MonoBehaviour
 				{
 					if (this.gc.playerAgent4.agentName == "Custom")
 					{
-						for (int num = 32; num < 48; num++)
+						for (int num4 = 32; num4 < 48; num4++)
 						{
-							if (this.slotAgent[num].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.agentRealName)
+							if (this.slotAgent[num4].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.agentRealName)
 							{
 								text4 = this.gc.playerAgent4.agentRealName;
 							}
 						}
 					}
-					else if (this.gc.playerAgent4.agentName == "MechFilled")
+					else if (this.gc.playerAgent4.agentName == "Cop2" && !this.gc.playerAgent4.possessing)
+					{
+						text4 = "Cop";
+					}
+					else if (this.gc.playerAgent4.agentName == "Guard2" && !this.gc.playerAgent4.possessing)
+					{
+						text4 = "Guard";
+					}
+					else if (this.gc.playerAgent4.agentName == "UpperCruster" && !this.gc.playerAgent4.possessing)
+					{
+						text4 = "Hobo";
+					}
+					else if (this.gc.playerAgent4.agentName == "MechFilled" && this.gc.playerAgent4.oma.originalName != "Custom")
 					{
 						text4 = "MechPilot";
+					}
+					else if (this.gc.playerAgent4.mechFilled)
+					{
+						for (int num5 = 32; num5 < 48; num5++)
+						{
+							if (this.slotAgent[num5].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.statusEffects.customShapeShifterOriginalName)
+							{
+								text4 = this.gc.playerAgent4.statusEffects.customShapeShifterOriginalName;
+							}
+						}
 					}
 					else if (this.gc.playerAgent4.transforming || this.gc.playerAgent4.agentName == "WerewolfB")
 					{
 						text4 = "Werewolf";
 					}
-					else if (this.gc.playerAgent4.mechFilled || this.gc.playerAgent4.agentName == "MechFilled")
-					{
-						text4 = "MechPilot";
-					}
 					else if (this.gc.playerAgent4.possessing || !this.slotAgentTypes.Contains(this.gc.playerAgent4.agentName))
 					{
 						if (this.gc.playerAgent4.statusEffects.customShapeShifter)
 						{
-							for (int num2 = 32; num2 < 48; num2++)
+							for (int num6 = 32; num6 < 48; num6++)
 							{
-								if (this.slotAgent[num2].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.statusEffects.customShapeShifterOriginalName)
+								if (this.slotAgent[num6].transform.parent.GetComponent<InvSlot>().characterSelectType == this.gc.playerAgent4.statusEffects.customShapeShifterOriginalName)
 								{
 									text4 = this.gc.playerAgent4.statusEffects.customShapeShifterOriginalName;
 								}

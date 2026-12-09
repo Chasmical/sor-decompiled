@@ -146,6 +146,8 @@ public class ObjectMultObject : ObjectMultPlayfield
 
 	public bool _bool4;
 
+	public bool _shiftedS;
+
 	public int _damageThreshold;
 
 	public int _prisonObject;
@@ -725,6 +727,20 @@ public class ObjectMultObject : ObjectMultPlayfield
 		{
 			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294705151U) | (Convert.ToUInt32(value) << 18));
 			this._bool4 = value;
+		}
+	}
+
+	public bool shiftedS
+	{
+		get
+		{
+			this._shiftedS = ((this.boolsPack2 >> 19) & 1U) > 0U;
+			return ((this.boolsPack2 >> 19) & 1U) > 0U;
+		}
+		set
+		{
+			this.NetworkboolsPack2 = Convert.ToUInt32((this.boolsPack2 & 4294443007U) | (Convert.ToUInt32(value) << 19));
+			this._shiftedS = value;
 		}
 	}
 

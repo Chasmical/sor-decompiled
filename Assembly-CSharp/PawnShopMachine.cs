@@ -130,6 +130,7 @@ public class PawnShopMachine : ObjectReal
 	{
 		base.Start();
 		base.MinimapDisplay();
+		base.AddExtraColliderWallS();
 	}
 
 	public override void Interact(Agent agent)

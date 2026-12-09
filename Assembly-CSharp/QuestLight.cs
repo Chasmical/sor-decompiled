@@ -113,6 +113,8 @@ public class QuestLight
 
 	public int ownerID;
 
+	public int[] ownerIDs;
+
 	public bool discovered;
 
 	public bool setTeleportOnce;

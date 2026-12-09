@@ -85,7 +85,7 @@ public class InterfaceTarget : MonoBehaviour
 		{
 			float num = this.gc.playerControl.heldAxisX[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
 			float num2 = this.gc.playerControl.heldAxisY[this.gc.mainGUI.questSheetScript.lastOpenedByPlayer.isPlayer - 1] * Time.unscaledDeltaTime * 60f;
-			float num3 = 0.18f;
+			float num3 = 0.18f * Time.unscaledDeltaTime * 60f;
 			if (this.gc.switchVersion)
 			{
 				num3 = 0.22f;

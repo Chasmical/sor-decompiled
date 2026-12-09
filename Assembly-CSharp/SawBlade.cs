@@ -592,7 +592,7 @@ public class SawBlade : ObjectReal
 			{
 				this.movementDirection = "E";
 			}
-			if (this.gc.serverPlayer && this.gc.multiplayerMode && (this.movementDirection == "N" || this.movementDirection == "E"))
+			if (this.gc.serverPlayer && this.gc.multiplayerMode && this.movementDirection == base.direction)
 			{
 				this.gc.playerAgent.objectMult.ObjectAction(this.objectNetID, "StartMoving");
 			}

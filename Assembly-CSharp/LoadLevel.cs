@@ -7155,7 +7155,7 @@ public class LoadLevel : MonoBehaviour
 							}
 						}
 					}
-					else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != "" && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || agent7.ownerID > 0 || (agent7.startingChunkReal.finalQuest.chosenChunkID == agent7.startingChunk && agent7.ownerID == 99)))
+					else if (agent7.startingChunkReal != null && agent7.isPlayer == 0 && agent7.startingChunkReal.finalQuest != null && agent7.rescueForQuest == null && agent7.startingChunkReal.finalQuest.questType != "" && ((agent7.agentName != "Slave" && agent7.startingChunkReal.finalQuest.ownerID == agent7.ownerID && agent7.startingChunkReal.finalQuest.ownerID != 0) || (agent7.startingChunkReal.finalQuest.ownerIDs.Contains(agent7.ownerID) && agent7.ownerID != 0) || (agent7.startingChunkReal.finalQuest.chosenChunkID == agent7.startingChunk && agent7.ownerID == 99)))
 					{
 						agent7.oma.mustBeGuilty = true;
 					}

@@ -597,7 +597,7 @@ public class MeleeHitbox : MonoBehaviour
 		{
 			otherAgent.agentHelperTr.localPosition = Vector3.zero;
 			InvItem invItem = otherAgent.inventory.StealItem(this.myMelee.agent.isPlayer != 0, false);
-			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && this.gc.serverPlayer && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves")) && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves2")))
+			if ((this.myMelee.agent.isPlayer == 0 || otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.invisible && (this.gc.serverPlayer || otherAgent.localPlayer) && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves")) && (this.myMelee.agent.isPlayer != 0 || !otherAgent.statusEffects.hasTrait("HonorAmongThieves2")))
 			{
 				if (invItem != null)
 				{
@@ -606,7 +606,7 @@ public class MeleeHitbox : MonoBehaviour
 					{
 						num = global::UnityEngine.Random.Range(1, invItem.invItemCount + 1);
 					}
-					if (!this.myMelee.agent.inventory.hasEmptySlotForItem(invItem))
+					if (!this.myMelee.agent.inventory.hasEmptySlotForItem(invItem) && this.gc.serverPlayer)
 					{
 						this.myMelee.agent.inventory.PlayerFullResponse(this.myMelee.agent);
 					}
@@ -1244,11 +1244,11 @@ public class MeleeHitbox : MonoBehaviour
 							{
 								if (this.myMelee.agent.isPlayer != 0)
 								{
-									this.myMelee.agent.objectMult.CallCmdMeleeHitAgent(agent3.objectNetID, position2, (int)num3, position);
+									this.myMelee.agent.objectMult.CallCmdMeleeHitAgent(agent3.objectNetID, position2, (int)num3, position, agent3.rb.velocity);
 								}
 								else
 								{
-									this.gc.playerAgent.objectMult.CallCmdMeleeHitAgentNPC(this.myMelee.agent.objectNetID, agent3.objectNetID, position2, (int)num3, position);
+									this.gc.playerAgent.objectMult.CallCmdMeleeHitAgentNPC(this.myMelee.agent.objectNetID, agent3.objectNetID, position2, (int)num3, position, agent3.rb.velocity);
 								}
 							}
 						}
@@ -1341,10 +1341,10 @@ public class MeleeHitbox : MonoBehaviour
 						this.myMelee.meleeHelperTr.localRotation = localRotation2;
 						if (this.myMelee.agent.isPlayer != 0)
 						{
-							this.myMelee.agent.objectMult.CallCmdMeleeHitItem(component2.objectNetID, position4, 250, position3);
+							this.myMelee.agent.objectMult.CallCmdMeleeHitItem(component2.objectNetID, position4, 250, position3, component2.rb.velocity);
 							return;
 						}
-						this.gc.playerAgent.objectMult.CallCmdMeleeHitItemNPC(this.myMelee.agent.objectNetID, component2.objectNetID, position4, 250, position3);
+						this.gc.playerAgent.objectMult.CallCmdMeleeHitItemNPC(this.myMelee.agent.objectNetID, component2.objectNetID, position4, 250, position3, component2.rb.velocity);
 						return;
 					}
 					else if (this.gc.multiplayerMode)
@@ -1466,11 +1466,11 @@ public class MeleeHitbox : MonoBehaviour
 							agent5.melee.meleeHelperTr.localRotation = localRotation3;
 							if (agent5.isPlayer != 0)
 							{
-								agent5.objectMult.CallCmdMeleeHitMelee(agent6.objectNetID, position6, num8, position5);
+								agent5.objectMult.CallCmdMeleeHitMelee(agent6.objectNetID, position6, num8, position5, agent6.rb.velocity);
 							}
 							else
 							{
-								this.gc.playerAgent.objectMult.CallCmdMeleeHitMeleeNPC(agent5.objectNetID, agent6.objectNetID, position6, num8, position5);
+								this.gc.playerAgent.objectMult.CallCmdMeleeHitMeleeNPC(agent5.objectNetID, agent6.objectNetID, position6, num8, position5, agent6.rb.velocity);
 							}
 						}
 					}

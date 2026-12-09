@@ -11394,40 +11394,36 @@ public class MenuGUI : MonoBehaviour
 			this.OpenNotification();
 			return;
 		}
-		string text = "";
-		if (this.playerNum == 2)
-		{
-			text = "2";
-		}
+		int num = this.playerNum;
 		this.changingKey = true;
 		this.screenBlocker.SetActive(true);
 		if (this.playerNum == 1 && this.player1Controller == "Keyboard")
 		{
 			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeKey", "Interface");
+			return;
 		}
-		else if (this.playerNum == 2 && this.player1Controller == "Keyboard")
+		if (this.playerNum == 2 && this.player1Controller == "Keyboard")
 		{
 			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+			return;
 		}
-		else if (this.playerNum == 1)
+		if (this.playerNum == 1)
 		{
 			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton1", "Interface");
+			return;
 		}
-		else if (this.playerNum == 2)
+		if (this.playerNum == 2)
 		{
 			this.screenBlocker.transform.Find("Text").GetComponent<Text>().text = this.gc.nameDB.GetName("ChangeButton2", "Interface");
 		}
-		cInput.ChangeKey(keyName + text);
 	}
 
 	private void OnEnable()
 	{
-		cInput.OnKeyChanged += this.SetControlText;
 	}
 
 	private void OnDisable()
 	{
-		cInput.OnKeyChanged -= this.SetControlText;
 	}
 
 	public string FixText(string myText)
@@ -12583,7 +12579,6 @@ public class MenuGUI : MonoBehaviour
 			transform2.Find("KeySelectDown").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[1]);
 			transform2.Find("KeySelectLeft").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[2]);
 			transform2.Find("KeySelectRight").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[3]);
-			transform2.Find("KeyUseItem").transform.Find("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem"));
 			transform2.Find("KeyMenuJ").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[11]);
 			transform2.Find("KeySelectPrev").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[4]);
 			transform2.Find("KeySelectNext").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list2[5]);
@@ -12607,7 +12602,6 @@ public class MenuGUI : MonoBehaviour
 			transform2.Find("KeySelectDown").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[1]);
 			transform2.Find("KeySelectLeft").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[2]);
 			transform2.Find("KeySelectRight").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[3]);
-			transform2.Find("KeyUseItem").transform.Find("Text2").GetComponent<Text>().text = this.FixText(cInput.GetText("UseItem2"));
 			transform2.Find("KeyMenuJ").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[11]);
 			transform2.Find("KeySelectPrev").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[4]);
 			transform2.Find("KeySelectNext").transform.Find("Text2").GetComponent<Text>().text = this.FixText(list3[5]);

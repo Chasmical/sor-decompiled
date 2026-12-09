@@ -1544,6 +1544,10 @@ public class InvDatabase : MonoBehaviour
 					num3 = invItem.initCount;
 				}
 				invItem.invItemCount = num3;
+				if (this.agent.warZoneAgent)
+				{
+					invItem.cantDrop = true;
+				}
 			}
 			i++;
 			continue;
@@ -4449,6 +4453,7 @@ public class InvDatabase : MonoBehaviour
 					this.agent.objectMult.EquipItem(item, sfx);
 				}
 				this.agent.melee.refreshWeapon = true;
+				this.agent.gun.holdingAttack = false;
 				return;
 			}
 			if (this.agent.isPlayer != 0 && this.agent.localPlayer && item != this.fist)
@@ -4706,6 +4711,7 @@ public class InvDatabase : MonoBehaviour
 				Debug.LogError("UnequipWeapon Error");
 			}
 			this.agent.melee.refreshWeapon = true;
+			this.agent.gun.holdingAttack = false;
 			if (this.agent.isPlayer > 0 && this.agent.localPlayer && this.invInterface.draggedItem.activeSelf && this.invInterface.draggedInvItem.equipped && this.invInterface.draggedInvItem.isWeapon)
 			{
 				this.invInterface.draggedInvItem.equipped = false;

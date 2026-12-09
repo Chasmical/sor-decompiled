@@ -47,6 +47,8 @@ public class InteractionHelper : MonoBehaviour
 
 	public bool justStartedInteracting;
 
+	private Coroutine refreshMeCoroutine;
+
 	public List<GameObject> TriggerList = new List<GameObject>();
 
 	public List<GameObject> UpdatedTriggerList = new List<GameObject>();
@@ -135,7 +137,7 @@ public class InteractionHelper : MonoBehaviour
 			if (flag)
 			{
 				this.TriggerList.Add(myObject);
-				if (this.agent.bigCollider && myObject.CompareTag("ObjectRealSprite"))
+				if (this.agent.bigCollider && !this.agent.shrunk && myObject.CompareTag("ObjectRealSprite"))
 				{
 					try
 					{
@@ -671,16 +673,24 @@ public class InteractionHelper : MonoBehaviour
 		this.ExitRange(gameObject);
 		if (!this.agent.disappeared && this.go.activeSelf && !this.agent.revertingAgent)
 		{
-			base.StartCoroutine(this.RefreshMe());
+			if (this.refreshMeCoroutine != null)
+			{
+				base.StopCoroutine(this.refreshMeCoroutine);
+				this.refreshMeCoroutine = null;
+			}
+			this.refreshMeCoroutine = base.StartCoroutine(this.RefreshMe());
 		}
 	}
 
 	public IEnumerator RefreshMe()
 	{
-		this.doRefresh = true;
-		yield return null;
-		this.doRefresh = true;
-		yield return null;
+		int num;
+		for (int i = 0; i < 8; i = num + 1)
+		{
+			this.doRefresh = true;
+			yield return null;
+			num = i;
+		}
 		this.doRefresh = false;
 		yield break;
 	}
@@ -716,7 +726,7 @@ public class InteractionHelper : MonoBehaviour
 				}
 			}
 			this.TriggerList.Remove(myObject);
-			if (this.agent.bigCollider && myObject.CompareTag("ObjectRealSprite"))
+			if (this.agent.bigCollider && !this.agent.shrunk && myObject.CompareTag("ObjectRealSprite"))
 			{
 				try
 				{
@@ -1056,7 +1066,12 @@ public class InteractionHelper : MonoBehaviour
 						component2.Interact(this.agent);
 					}
 					flag = true;
-					base.StartCoroutine(this.RefreshMe());
+					if (this.refreshMeCoroutine != null)
+					{
+						base.StopCoroutine(this.refreshMeCoroutine);
+						this.refreshMeCoroutine = null;
+					}
+					this.refreshMeCoroutine = base.StartCoroutine(this.RefreshMe());
 				}
 			}
 			else if (this.closestObject != null && !flag3 && this.TriggerList.Count > 0)
@@ -1252,7 +1267,7 @@ public class InteractionHelper : MonoBehaviour
 
 	private void FixedUpdate()
 	{
-		if (this.agent.bigCollider)
+		if (this.agent.bigCollider && !this.agent.shrunk)
 		{
 			if (this.doorStuck != null && this.agent.agentSpriteTransform.localScale.x <= 1f)
 			{

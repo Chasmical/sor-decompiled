@@ -227,6 +227,14 @@ public class Explosion : PlayfieldObject
 					{
 						this.destroySteel = true;
 					}
+					if (!this.destroySteel && this.realSource != null && this.realSource.isAgent)
+					{
+						Agent playfieldObjectAgent = this.realSource.playfieldObjectAgent;
+						if (playfieldObjectAgent.statusEffects.hasTrait("ExplosionsBreakEverything") || (playfieldObjectAgent.oma.superSpecialAbility && playfieldObjectAgent.agentName == "Demolitionist"))
+						{
+							this.destroySteel = true;
+						}
+					}
 				}
 			}
 			else if (num != 2703190414U)
@@ -1042,7 +1050,7 @@ public class Explosion : PlayfieldObject
 						item.tr.rotation = rotation;
 						if (this.damage > 0)
 						{
-							this.agent.objectMult.CallCmdExplosionHitObject2(item.objectNetID, this.explosionNetID, position, 300, item.tr.position);
+							this.agent.objectMult.CallCmdExplosionHitObject2(item.objectNetID, this.explosionNetID, position, 300, item.tr.position, item.rb.velocity);
 							return;
 						}
 					}
@@ -1101,7 +1109,12 @@ public class Explosion : PlayfieldObject
 						return;
 					}
 				}
-				if ((this.HasLOSExplosion(agent2.go) || this.explosionType == "Stomp") && !agent2.ghost && !this.gc.cinematic && (!(this.agent == agent2) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser") || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
+				bool flag6 = false;
+				if (this.agent != null && this.agent.oma.mindControlled && this.agent.mindControlAgent == agent2 && agent2.statusEffects.hasTrait("ExplosionsDontDamageCauser"))
+				{
+					flag6 = true;
+				}
+				if ((this.HasLOSExplosion(agent2.go) || this.explosionType == "Stomp") && !agent2.ghost && !this.gc.cinematic && (((!(this.agent == agent2) || !this.agent.statusEffects.hasTrait("ExplosionsDontDamageCauser")) && !flag6) || (!(this.explosionType == "Normal") && !(this.explosionType == "Big") && !(this.explosionType == "Huge") && !(this.explosionType == "Ridiculous"))))
 				{
 					if (this.damage > 0 && (this.explosionType == "Normal" || this.explosionType == "Big" || this.explosionType == "Huge" || this.explosionType == "Ridiculous"))
 					{
@@ -1483,7 +1496,7 @@ public class Explosion : PlayfieldObject
 							Vector3 position2 = agent2.agentHelperTr.position;
 							agent2.agentHelperTr.localPosition = Vector3.zero;
 							agent2.tr.rotation = rotation2;
-							this.agent.objectMult.CallCmdExplosionHitObject2(agent2.objectNetID, this.explosionNetID, position2, 150, agent2.tr.position);
+							this.agent.objectMult.CallCmdExplosionHitObject2(agent2.objectNetID, this.explosionNetID, position2, 150, agent2.tr.position, agent2.rb.velocity);
 							return;
 						}
 						Quaternion localRotation = this.explosionHelperTr.localRotation;
@@ -1493,7 +1506,7 @@ public class Explosion : PlayfieldObject
 						Vector3 position3 = this.explosionHelperTr.position;
 						this.explosionHelperTr.localPosition = Vector3.zero;
 						this.explosionHelperTr.localRotation = localRotation;
-						this.agent.objectMult.CallCmdExplosionHitObject2(agent2.objectNetID, this.explosionNetID, position3, 150, agent2.tr.position);
+						this.agent.objectMult.CallCmdExplosionHitObject2(agent2.objectNetID, this.explosionNetID, position3, 150, agent2.tr.position, agent2.rb.velocity);
 						return;
 					}
 				}
@@ -1514,12 +1527,12 @@ public class Explosion : PlayfieldObject
 			}
 			else if (hitObject.CompareTag("Wall"))
 			{
-				bool flag6 = this.HasLOSExplosion(hitObject);
+				bool flag7 = this.HasLOSExplosion(hitObject);
 				if (hitObject.name.Contains("Steel") && !this.destroySteel)
 				{
 					this.initialHitSteel = true;
 				}
-				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag6)
+				else if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag7)
 				{
 					this.initialBreak = true;
 					if (hitObject.name.Contains("Glass"))
@@ -1547,7 +1560,7 @@ public class Explosion : PlayfieldObject
 						this.initialHitSteel = true;
 						return;
 					}
-					if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag6)
+					if ((!hitObject.name.Contains("Steel") || this.destroySteel) && flag7)
 					{
 						if (hitObject.name.Contains("Glass"))
 						{

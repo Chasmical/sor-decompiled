@@ -417,7 +417,7 @@ public class Window : ObjectReal
 
 	public void SlipThroughWindow(Agent myAgent)
 	{
-		if (myAgent.statusEffects.hasTrait("BigCollider"))
+		if (myAgent.statusEffects.hasTrait("BigCollider") && !myAgent.shrunk)
 		{
 			this.interactingAgent.SayDialogue("CantFit");
 			this.gc.audioHandler.Play(myAgent, "CantDo");

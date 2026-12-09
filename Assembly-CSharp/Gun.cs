@@ -943,6 +943,7 @@ public class Gun : MonoBehaviour
 		{
 			this.HideGun();
 		}
+		string text = this.mostRecentGunUsed;
 		this.mostRecentGunUsed = invItem.invItemName;
 		if (invItem.invItemCount > 0 || (!this.agent.localPlayer && this.agent.isPlayer != 0))
 		{
@@ -1023,6 +1024,10 @@ public class Gun : MonoBehaviour
 							else
 							{
 								num2 *= this.gc.SFXVolume / 100f;
+							}
+							if (text != invItem.invItemName)
+							{
+								this.StopLoopingSounds();
 							}
 							if (this.gc.audioHandler.IsPlaying(this.agent, "WaterCannonEnd"))
 							{
@@ -1280,6 +1285,10 @@ public class Gun : MonoBehaviour
 								{
 									num2 *= this.gc.SFXVolume / 100f;
 								}
+								if (text != invItem.invItemName)
+								{
+									this.StopLoopingSounds();
+								}
 								if (this.gc.audioHandler.IsPlaying(this.agent, "LeafBlowerEnd"))
 								{
 									this.gc.audioHandler.Stop(this.agent, "LeafBlowerEnd");
@@ -1332,12 +1341,12 @@ public class Gun : MonoBehaviour
 						{
 							if (invItemName == "WaterPistol")
 							{
-								string text = invItem.contents[0];
+								string text2 = invItem.contents[0];
 								if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
 								{
-									text = bulletStatusEffect;
+									text2 = bulletStatusEffect;
 								}
-								bullet = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false, text);
+								bullet = this.spawnBullet(bulletStatus.WaterPistol, invItem, bulletNetID, false, text2);
 								if (this.gc.serverPlayer)
 								{
 									this.gc.spawnerMain.SpawnDanger(this.agent, "Minor", "Huge");
@@ -1368,6 +1377,10 @@ public class Gun : MonoBehaviour
 						else
 						{
 							num2 *= this.gc.SFXVolume / 100f;
+						}
+						if (text != invItem.invItemName)
+						{
+							this.StopLoopingSounds();
 						}
 						if (this.gc.audioHandler.IsPlaying(this.agent, "ResearchGunEnd"))
 						{
@@ -1448,6 +1461,10 @@ public class Gun : MonoBehaviour
 							else
 							{
 								num2 *= this.gc.SFXVolume / 100f;
+							}
+							if (text != invItem.invItemName)
+							{
+								this.StopLoopingSounds();
 							}
 							if (this.gc.audioHandler.IsPlaying(this.agent, "FlamethrowerEnd"))
 							{
@@ -1534,6 +1551,10 @@ public class Gun : MonoBehaviour
 							{
 								this.gc.ScreenBump(2f, 10, this.agent);
 							}
+							if (text != invItem.invItemName)
+							{
+								this.StopLoopingSounds();
+							}
 							if (this.gc.audioHandler.IsPlaying(this.agent, "GhostGibberEnd"))
 							{
 								this.gc.audioHandler.Stop(this.agent, "GhostGibberEnd");
@@ -1588,6 +1609,10 @@ public class Gun : MonoBehaviour
 				else
 				{
 					num2 *= this.gc.SFXVolume / 100f;
+				}
+				if (text != invItem.invItemName)
+				{
+					this.StopLoopingSounds();
 				}
 				if (this.gc.audioHandler.IsPlaying(this.agent, "FireExtinguisherEnd"))
 				{
@@ -1652,6 +1677,22 @@ public class Gun : MonoBehaviour
 		{
 			this.firstShotCompleted = true;
 		}
+	}
+
+	public void StopLoopingSounds()
+	{
+		this.gc.audioHandler.Fade(this.agent, "FlamethrowerFire");
+		this.gc.audioHandler.Fade(this.agent, "FlamethrowerLoop");
+		this.gc.audioHandler.Fade(this.agent, "GhostGibberFire");
+		this.gc.audioHandler.Fade(this.agent, "GhostGibberLoop");
+		this.gc.audioHandler.Fade(this.agent, "LeafBlowerFire");
+		this.gc.audioHandler.Fade(this.agent, "LeafBlowerLoop");
+		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherFire");
+		this.gc.audioHandler.Fade(this.agent, "FireExtinguisherLoop");
+		this.gc.audioHandler.Fade(this.agent, "WaterCannonFire");
+		this.gc.audioHandler.Fade(this.agent, "WaterCannonLoop");
+		this.gc.audioHandler.Fade(this.agent, "ResearchGunFire");
+		this.gc.audioHandler.Fade(this.agent, "ResearchGunLoop");
 	}
 
 	public void stopShootAnim()
