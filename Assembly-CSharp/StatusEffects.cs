@@ -709,7 +709,13 @@ public class StatusEffects : MonoBehaviour
 		}
 		if (this.agent.mechEmpty)
 		{
-			this.gc.sessionData.mechHealth[this.agent.mechTiedToPlayer] = (int)this.agent.health;
+			try
+			{
+				this.gc.sessionData.mechHealth[this.agent.mechTiedToPlayer] = (int)this.agent.health;
+			}
+			catch
+			{
+			}
 		}
 		if ((this.agent.isPlayer == 0 || !this.agent.localPlayer) && this.agent.agentHealthBar != null)
 		{
@@ -11095,7 +11101,13 @@ public class StatusEffects : MonoBehaviour
 			this.ExitBox(false);
 		}
 		float health = this.agent.health;
-		this.gc.sessionData.mechHealth[this.agent.isPlayer] = (int)this.agent.health;
+		try
+		{
+			this.gc.sessionData.mechHealth[this.agent.isPlayer] = (int)this.agent.health;
+		}
+		catch
+		{
+		}
 		int num = 15;
 		if (flag)
 		{

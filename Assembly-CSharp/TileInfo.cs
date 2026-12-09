@@ -3640,7 +3640,14 @@ public class TileInfo : MonoBehaviour
 			}
 			if (myTileData.wallOffset != myTileData.wallCollider.offset)
 			{
-				this.gc.poolsScene.ChangeWallSize(myTileData.wallCollider, Vector2.zero, myTileData.wallOffset);
+				if (this.gc.streamingWorld)
+				{
+					this.gc.poolsScene.ChangeWallSize(myTileData.wallCollider, Vector2.zero, myTileData.wallOffset);
+				}
+				else
+				{
+					myTileData.wallCollider.offset = myTileData.wallOffset;
+				}
 			}
 		}
 		return gameObject;
