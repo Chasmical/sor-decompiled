@@ -575,13 +575,19 @@ public class SessionData : MonoBehaviour
 		this.traitList[playerNum] = new List<Trait>();
 		this.statusEffectList[playerNum].Clear();
 		this.traitList[playerNum].Clear();
-		for (int l = 0; l < agent.statusEffects.StatusEffectList.Count; l++)
+		if (agent.statusEffects.StatusEffectList != null)
 		{
-			this.statusEffectList[playerNum].Add(agent.statusEffects.StatusEffectList[l]);
+			for (int l = 0; l < agent.statusEffects.StatusEffectList.Count; l++)
+			{
+				this.statusEffectList[playerNum].Add(agent.statusEffects.StatusEffectList[l]);
+			}
 		}
-		for (int m = 0; m < agent.statusEffects.TraitList.Count; m++)
+		if (agent.statusEffects.TraitList != null)
 		{
-			this.traitList[playerNum].Add(agent.statusEffects.TraitList[m]);
+			for (int m = 0; m < agent.statusEffects.TraitList.Count; m++)
+			{
+				this.traitList[playerNum].Add(agent.statusEffects.TraitList[m]);
+			}
 		}
 		if (isLevelEnd)
 		{

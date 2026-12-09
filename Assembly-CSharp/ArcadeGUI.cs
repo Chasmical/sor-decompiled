@@ -112,24 +112,52 @@ public class ArcadeGUI : MonoBehaviour
 		{
 			yield return null;
 		}
-		if (this.agent.isPlayer == 1)
+		if (!this.gc.arcadeMode)
 		{
-			bool flag = true;
-			for (int i = 0; i < this.gc.sessionData.fourPlayerActive.Length; i++)
+			if (this.gc.sessionDataBig.threePlayer && this.agent.isPlayer == 4)
 			{
-				if (this.gc.sessionData.fourPlayerActive[i])
+				this.RemovePlayer();
+				this.agent.mainGUI.HideToolbarAndOtherInfo();
+			}
+		}
+		else
+		{
+			if (this.agent.isPlayer == 1)
+			{
+				bool flag = true;
+				for (int i = 0; i < this.gc.sessionData.fourPlayerActive.Length; i++)
 				{
-					flag = false;
+					if (this.gc.sessionData.fourPlayerActive[i])
+					{
+						flag = false;
+					}
+				}
+				if ((flag && this.gc.sessionDataBig.fourPlayerStarted == 0) || this.gc.sessionDataBig.fourPlayerStarted == 1)
+				{
+					this.RemovePlayer();
+					this.ClosePressStart();
+					if (this.gc.arcadeMode)
+					{
+						this.OpenCharacterSelect();
+					}
+				}
+				else if (this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1])
+				{
+					this.ClosePressStart();
+					this.StartGame();
+				}
+				else
+				{
+					this.RemovePlayer();
+					this.agent.mainGUI.HideToolbarAndOtherInfo();
 				}
 			}
-			if ((flag && this.gc.sessionDataBig.fourPlayerStarted == 0) || this.gc.sessionDataBig.fourPlayerStarted == 1)
+			else if (this.gc.sessionDataBig.fourPlayerStarted == this.agent.isPlayer)
 			{
 				this.RemovePlayer();
 				this.ClosePressStart();
-				if (this.gc.arcadeMode)
-				{
-					this.OpenCharacterSelect();
-				}
+				this.OpenCharacterSelect();
+				this.agent.mainGUI.HideToolbarAndOtherInfo();
 			}
 			else if (this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1])
 			{
@@ -141,31 +169,14 @@ public class ArcadeGUI : MonoBehaviour
 				this.RemovePlayer();
 				this.agent.mainGUI.HideToolbarAndOtherInfo();
 			}
+			Agent newCameraAgent = this.CanGiveCamera(true);
+			if (newCameraAgent != null)
+			{
+				this.gc.cameraScript.playerAgent = newCameraAgent;
+			}
+			yield return null;
+			this.gc.sessionDataBig.fourPlayerStarted = 0;
 		}
-		else if (this.gc.sessionDataBig.fourPlayerStarted == this.agent.isPlayer)
-		{
-			this.RemovePlayer();
-			this.ClosePressStart();
-			this.OpenCharacterSelect();
-			this.agent.mainGUI.HideToolbarAndOtherInfo();
-		}
-		else if (this.gc.sessionData.fourPlayerActive[this.agent.isPlayer - 1])
-		{
-			this.ClosePressStart();
-			this.StartGame();
-		}
-		else
-		{
-			this.RemovePlayer();
-			this.agent.mainGUI.HideToolbarAndOtherInfo();
-		}
-		Agent newCameraAgent = this.CanGiveCamera(true);
-		if (newCameraAgent != null)
-		{
-			this.gc.cameraScript.playerAgent = newCameraAgent;
-		}
-		yield return null;
-		this.gc.sessionDataBig.fourPlayerStarted = 0;
 		yield break;
 	}
 

@@ -20,6 +20,7 @@ public class ExitPoint : ObjectReal
 	{
 		base.RevertAllVars();
 		base.StopAllCoroutines();
+		this.waitingForEveryoneFourPlayer = false;
 	}
 
 	protected override void Awake()
