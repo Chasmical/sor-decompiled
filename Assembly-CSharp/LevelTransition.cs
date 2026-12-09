@@ -891,6 +891,7 @@ public class LevelTransition : MonoBehaviour
 		}
 		this.gc.levelFeelingsScript.StopAllCoroutines();
 		this.gc.levelFeelingsScript.CancelInvoke();
+		this.gc.levelFeelingsScript.giantBombsExploded = false;
 		this.gc.spawnerDic.Clear();
 		this.gc.spawnerBasicList.Clear();
 		this.gc.loadLevel.spawners.Clear();
@@ -1182,7 +1183,7 @@ public class LevelTransition : MonoBehaviour
 			{
 				if (!this.gc.fourPlayerMode)
 				{
-					goto IL_318C;
+					goto IL_319D;
 				}
 			}
 			try
@@ -1206,7 +1207,7 @@ public class LevelTransition : MonoBehaviour
 			catch
 			{
 			}
-			IL_318C:
+			IL_319D:
 			if (this.gc.fourPlayerMode)
 			{
 				try
@@ -1288,10 +1289,14 @@ public class LevelTransition : MonoBehaviour
 			this.gc.mainGUI.fader2.GetComponent<Image>().color = new Color32(0, 0, 0, byte.MaxValue);
 			this.gc.mainGUI.statsScreenScript.RevertValues();
 			this.gc.mainGUI.scrollingMenuScript.hasSetupLoadouts = false;
+			this.gc.mainGUI.scrollingMenuScript.twitchCountdownOn = false;
+			this.gc.mainGUI.scrollingMenuScript.twitchCountdownWasOn = false;
 			if (this.gc.coopMode || this.gc.fourPlayerMode)
 			{
 				this.gc.mainGUI2.statsScreenScript.RevertValues();
 				this.gc.mainGUI2.scrollingMenuScript.hasSetupLoadouts = false;
+				this.gc.mainGUI2.scrollingMenuScript.twitchCountdownOn = false;
+				this.gc.mainGUI2.scrollingMenuScript.twitchCountdownWasOn = false;
 			}
 			if (this.gc.fourPlayerMode)
 			{
@@ -1301,6 +1306,14 @@ public class LevelTransition : MonoBehaviour
 				this.gc.mainGUI2.scrollingMenuPersonalScript.hasSetupLoadouts = false;
 				this.gc.mainGUI3.scrollingMenuPersonalScript.hasSetupLoadouts = false;
 				this.gc.mainGUI4.scrollingMenuPersonalScript.hasSetupLoadouts = false;
+				this.gc.mainGUI.scrollingMenuPersonalScript.twitchCountdownOn = false;
+				this.gc.mainGUI2.scrollingMenuPersonalScript.twitchCountdownOn = false;
+				this.gc.mainGUI3.scrollingMenuPersonalScript.twitchCountdownOn = false;
+				this.gc.mainGUI4.scrollingMenuPersonalScript.twitchCountdownOn = false;
+				this.gc.mainGUI.scrollingMenuPersonalScript.twitchCountdownWasOn = false;
+				this.gc.mainGUI2.scrollingMenuPersonalScript.twitchCountdownWasOn = false;
+				this.gc.mainGUI3.scrollingMenuPersonalScript.twitchCountdownWasOn = false;
+				this.gc.mainGUI4.scrollingMenuPersonalScript.twitchCountdownWasOn = false;
 			}
 			if (this.gc.worldSpaceGUI.startingInfo != null)
 			{

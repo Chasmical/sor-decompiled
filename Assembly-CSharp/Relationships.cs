@@ -4191,7 +4191,7 @@ public class Relationships : MonoBehaviour
 									{
 										noise2.curPosition = otherAgent.curPosLateUpdate;
 									}
-									if (strikes == 0)
+									if (strikes == 0 && !this.agent.statusEffects.hasStatusEffect("HearingBlocked"))
 									{
 										this.agent.cantSleep = true;
 									}
@@ -4405,7 +4405,7 @@ public class Relationships : MonoBehaviour
 		return agent;
 	}
 
-	public void EnforcerAlert(Agent criminal, float noiseDist, Vector2 noisePos, int numStrikes)
+	public void EnforcerAlert(Agent criminal, float noiseDist, Vector2 noisePos, int numStrikes, Agent victim)
 	{
 		if (!criminal.aboveTheLaw && !criminal.upperCrusty)
 		{
@@ -4424,7 +4424,7 @@ public class Relationships : MonoBehaviour
 				float num3 = Vector2.Distance(noisePos, this.agent.curPosition);
 				if (num2 < noiseDist && (num3 < noiseDist || noisePos == Vector2.zero) && num2 <= this.agent.LOSRange / criminal.hardToSeeFromDistance && this.agent.movement.HasLOSObject360(criminal))
 				{
-					flag = true;
+					flag = !(victim != null) || this.agent.movement.HasLOSObject360(victim);
 				}
 			}
 			if (flag)

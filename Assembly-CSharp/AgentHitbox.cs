@@ -1254,7 +1254,7 @@ public class AgentHitbox : MonoBehaviour
 						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
 						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;
 					}
-					else if (this.agent.customCharacterData.bodyType == string.Empty || this.agent.customCharacterData.bodyType == null)
+					else if ((this.agent.customCharacterData.bodyType == string.Empty || this.agent.customCharacterData.bodyType == null) && this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] != null)
 					{
 						this.agent.customCharacterData = this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer];
 						this.gc.sessionDataBig.homeBaseCustomCharacter[this.agent.isPlayer] = null;

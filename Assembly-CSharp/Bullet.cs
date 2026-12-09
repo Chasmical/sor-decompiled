@@ -694,6 +694,7 @@ public class Bullet : PlayfieldObject
 					if (this.gc.serverPlayer)
 					{
 						this.objectReal.particleStoppingPoint = this.FindParticleStoppingPoint();
+						this.objectReal.GetComponent<FireSpewer>().StartSetupDanger();
 						try
 						{
 							if (this.gc.multiplayerMode && this.objectReal.objectName == "FireSpewer")
@@ -720,6 +721,7 @@ public class Bullet : PlayfieldObject
 							else
 							{
 								this.particleStoppingPoint = this.FindParticleStoppingPoint();
+								this.objectReal.GetComponent<FireSpewer>().StartSetupDanger();
 							}
 							this.didSetParticleStoppingPoint = true;
 						}
@@ -807,6 +809,7 @@ public class Bullet : PlayfieldObject
 							Debug.LogError("FireHydrant ParticleStoppingPoint Error");
 						}
 						this.particleStoppingPoint = this.objectReal.particleStoppingPoint;
+						this.objectReal.GetComponent<FireHydrant>().StartSetupDanger();
 						this.didSetParticleStoppingPoint = true;
 					}
 					else if (this.objectReal.objectName == "FireHydrant")
@@ -821,6 +824,7 @@ public class Bullet : PlayfieldObject
 							else
 							{
 								this.particleStoppingPoint = this.FindParticleStoppingPoint();
+								this.objectReal.GetComponent<FireHydrant>().StartSetupDanger();
 							}
 							this.didSetParticleStoppingPoint = true;
 						}

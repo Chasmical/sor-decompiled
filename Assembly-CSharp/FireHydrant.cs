@@ -18,6 +18,8 @@ public class FireHydrant : ObjectReal
 
 	private Vector3 originalPosition;
 
+	private Vector2 myBlockerPos;
+
 	private GameObject myBlocker;
 
 	private bool foundWall;
@@ -62,6 +64,7 @@ public class FireHydrant : ObjectReal
 		this.damageImmediateOnClient = true;
 		this.hasUpdate = true;
 		this.breakForAthleteQuest = true;
+		this.needsParticleStoppingPoint = true;
 	}
 
 	public override void RevertAllVars()
@@ -73,6 +76,7 @@ public class FireHydrant : ObjectReal
 		this.movementDirection = string.Empty;
 		this.particleStoppingPointFireHydrant = Vector3.zero;
 		this.originalPosition = Vector3.zero;
+		this.myBlockerPos = Vector2.zero;
 		this.myBlocker = null;
 		this.foundWall = false;
 		this.stepCount = 0;
@@ -137,12 +141,16 @@ public class FireHydrant : ObjectReal
 		}
 		this.tr.rotation = Quaternion.Euler(0f, 0f, num);
 		this.spr.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-		while (!this.foundWall)
+		this.StartSetupDanger();
+	}
+
+	public void StartSetupDanger()
+	{
+		Vector2 vector = Vector2.zero;
+		this.stepCount = 0;
+		this.foundWall = false;
+		while (!this.foundWall && this.stepCount < 8)
 		{
-			if (this.stepCount >= 8)
-			{
-				break;
-			}
 			this.stepCount++;
 			Vector2 zero = Vector2.zero;
 			if (base.direction == "E")
@@ -181,7 +189,14 @@ public class FireHydrant : ObjectReal
 			if (this.myBlocker != null)
 			{
 				this.foundWall = true;
+				this.myBlockerPos = this.myBlocker.transform.position;
 			}
+			vector = zero;
+		}
+		if (this.stepCount > 7)
+		{
+			this.stepCount = 7;
+			this.myBlockerPos = vector;
 		}
 		try
 		{
@@ -195,7 +210,7 @@ public class FireHydrant : ObjectReal
 
 	public void SetupDanger()
 	{
-		if (this.myBlocker == null)
+		if (this.myBlockerPos == Vector2.zero)
 		{
 			float num = 6f;
 			this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
@@ -250,16 +265,16 @@ public class FireHydrant : ObjectReal
 			if (base.direction == "NW" || base.direction == "NE" || base.direction == "SW" || base.direction == "SE")
 			{
 				this.pathingHelper.tr.rotation = Quaternion.Euler(0f, 0f, 0f);
-				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlocker.transform.position), Vector2.Distance(this.tr.position, this.myBlocker.transform.position));
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(Vector2.Distance(this.tr.position, this.myBlockerPos), Vector2.Distance(this.tr.position, this.myBlockerPos));
 				float num2 = 0f;
 				float num3 = 0f;
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f + num2, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f + num3);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f + num2, (this.tr.position.y + this.myBlockerPos.y) / 2f + num3);
 			}
 			else
 			{
 				this.pathingHelper.tr.localRotation = Quaternion.Euler(0f, 0f, 0f);
-				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlocker.transform.position) + 0.5f);
-				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlocker.transform.position.x) / 2f, (this.tr.position.y + this.myBlocker.transform.position.y) / 2f - 0.25f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().size = new Vector2(1f, Vector2.Distance(this.tr.position, this.myBlockerPos) + 0.5f);
+				this.pathingHelper.GetComponent<BoxCollider2D>().transform.position = new Vector2((this.tr.position.x + this.myBlockerPos.x) / 2f, (this.tr.position.y + this.myBlockerPos.y) / 2f - 0.25f);
 			}
 			this.pathingHelper.GetComponent<GraphUpdateScene>().penaltyDelta = 1000;
 			this.pathingHelper.GetComponent<GraphUpdateScene>().setTag = 0;

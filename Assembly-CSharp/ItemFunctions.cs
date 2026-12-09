@@ -1146,6 +1146,20 @@ public class ItemFunctions
 		}
 	}
 
+	public void AddToWaterPistol(InvItem myItem, Agent agent, string myStatusEffect, bool identifiedContents, bool filledExternally)
+	{
+		myItem.contents.Add(myStatusEffect);
+		myItem.identifiedContents = identifiedContents;
+		myItem.itemType = "WeaponProjectile";
+		myItem.isWeapon = true;
+		myItem.invItemCount = 5;
+		if (filledExternally)
+		{
+			agent.gc.spawnerMain.SpawnStatusText(agent, "ItemPickup", myStatusEffect, "WaterPistol", "ItemPickUpCocktailIdentified", string.Empty);
+			agent.mainGUI.invInterface.DirtySlots();
+		}
+	}
+
 	public void EquipArmor(InvItem item, Agent agent)
 	{
 		this.MyStart();
@@ -1521,17 +1535,12 @@ public class ItemFunctions
 					}
 					if (otherItem.invItemName == "Syringe" || otherItem.invItemName == "Cocktail")
 					{
-						invItem.contents.Add(otherItem.contents[0]);
-						invItem.identifiedContents = false;
+						this.AddToWaterPistol(invItem, agent, otherItem.contents[0], false, false);
 					}
 					else if (otherItem.itemType == "Consumable" && otherItem.Categories.Contains("Drugs"))
 					{
-						invItem.contents.Add(otherItem.statusEffect);
-						invItem.identifiedContents = true;
+						this.AddToWaterPistol(invItem, agent, otherItem.statusEffect, true, false);
 					}
-					invItem.itemType = "WeaponProjectile";
-					invItem.isWeapon = true;
-					invItem.invItemCount = 5;
 					if (otherItem.isArmor || otherItem.isArmorHead || otherItem.hasCharges || (otherItem.isWeapon && otherItem.itemType != "WeaponThrown"))
 					{
 						agent.agentInvDatabase.DestroyItem(otherItem);
@@ -1684,57 +1693,58 @@ public class ItemFunctions
 			{
 				if (combineType == "Combine")
 				{
-					InvItem invItem5;
+					InvItem invItem5 = agent.agentInvDatabase.FindItem("FoodProcessor");
+					InvItem invItem6;
 					if (item.invItemName == "FoodProcessor")
 					{
-						invItem5 = otherItem;
+						invItem6 = otherItem;
 					}
 					else
 					{
-						invItem5 = item;
+						invItem6 = item;
 					}
-					if (agent.agentInvDatabase.equippedWeapon == invItem5)
+					if (agent.agentInvDatabase.equippedWeapon == invItem6)
 					{
 						agent.agentInvDatabase.UnequipWeapon();
 					}
-					else if (agent.agentInvDatabase.equippedArmor == invItem5)
+					else if (agent.agentInvDatabase.equippedArmor == invItem6)
 					{
 						agent.agentInvDatabase.UnequipArmor();
 					}
-					else if (agent.agentInvDatabase.equippedArmorHead == invItem5)
+					else if (agent.agentInvDatabase.equippedArmorHead == invItem6)
 					{
 						agent.agentInvDatabase.UnequipArmorHead();
 					}
-					if (invItem5.isArmor || invItem5.isArmorHead || invItem5.hasCharges || (invItem5.isWeapon && invItem5.itemType != "WeaponThrown"))
+					if (invItem6.isArmor || invItem6.isArmorHead || invItem6.hasCharges || (invItem6.isWeapon && invItem6.itemType != "WeaponThrown"))
 					{
-						agent.agentInvDatabase.DestroyItem(invItem5);
+						agent.agentInvDatabase.DestroyItem(invItem6);
 					}
 					else
 					{
-						agent.agentInvDatabase.SubtractFromItemCount(invItem5, 1);
+						agent.agentInvDatabase.SubtractFromItemCount(invItem6, 1);
 					}
 					if (!this.gc.challenges.Contains("NoLimits"))
 					{
 						agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("FoodProcessor"), 1);
 					}
-					if (item.invItemCount <= 0)
+					if (invItem5.invItemCount <= 0)
 					{
 						agent.mainGUI.invInterface.HideDraggedItem();
 						agent.mainGUI.invInterface.HideTarget();
 					}
-					InvItem invItem6 = new InvItem();
-					invItem6.invItemName = "Fud";
-					invItem6.invItemCount = 1;
-					invItem6.contents.Clear();
-					invItem6.SetupDetails(false);
+					InvItem invItem7 = new InvItem();
+					invItem7.invItemName = "Fud";
+					invItem7.invItemCount = 1;
+					invItem7.contents.Clear();
+					invItem7.SetupDetails(false);
 					if (otherItem.invItemName == "FoodProcessor")
 					{
-						agent.inventory.AddItemOrDrop(invItem6);
+						agent.inventory.AddItemOrDrop(invItem7);
 						agent.mainGUI.invInterface.HideDraggedItem();
 					}
 					else
 					{
-						agent.inventory.AddItemOrDrop(invItem6);
+						agent.inventory.AddItemOrDrop(invItem7);
 					}
 					this.gc.audioHandler.Play(agent, "CombineItem");
 				}
@@ -1745,9 +1755,9 @@ public class ItemFunctions
 				if (combineType == "Combine")
 				{
 					bool flag2 = false;
-					foreach (InvItem invItem7 in agent.agentInvDatabase.InvItemList)
+					foreach (InvItem invItem8 in agent.agentInvDatabase.InvItemList)
 					{
-						if (invItem7.itemType == "WeaponProjectile" && !invItem7.noRefills && !invItem7.Categories.Contains("NotRealWeapons"))
+						if (invItem8.itemType == "WeaponProjectile" && !invItem8.noRefills && !invItem8.Categories.Contains("NotRealWeapons"))
 						{
 							flag2 = true;
 							break;
@@ -1755,56 +1765,57 @@ public class ItemFunctions
 					}
 					if (flag2)
 					{
-						InvItem invItem8;
+						InvItem invItem9 = agent.agentInvDatabase.FindItem("AmmoProcessor");
+						InvItem invItem10;
 						if (item.invItemName == "AmmoProcessor")
 						{
-							invItem8 = otherItem;
+							invItem10 = otherItem;
 						}
 						else
 						{
-							invItem8 = item;
+							invItem10 = item;
 						}
-						if (agent.agentInvDatabase.equippedWeapon == invItem8)
+						if (agent.agentInvDatabase.equippedWeapon == invItem10)
 						{
 							agent.agentInvDatabase.UnequipWeapon();
 						}
-						else if (agent.agentInvDatabase.equippedArmor == invItem8)
+						else if (agent.agentInvDatabase.equippedArmor == invItem10)
 						{
 							agent.agentInvDatabase.UnequipArmor();
 						}
-						else if (agent.agentInvDatabase.equippedArmorHead == invItem8)
+						else if (agent.agentInvDatabase.equippedArmorHead == invItem10)
 						{
 							agent.agentInvDatabase.UnequipArmorHead();
 						}
-						if (invItem8.isArmor || invItem8.isArmorHead || invItem8.hasCharges || (invItem8.isWeapon && invItem8.itemType != "WeaponThrown"))
+						if (invItem10.isArmor || invItem10.isArmorHead || invItem10.hasCharges || (invItem10.isWeapon && invItem10.itemType != "WeaponThrown"))
 						{
-							agent.agentInvDatabase.DestroyItem(invItem8);
+							agent.agentInvDatabase.DestroyItem(invItem10);
 						}
 						else
 						{
-							agent.agentInvDatabase.SubtractFromItemCount(invItem8, 1);
+							agent.agentInvDatabase.SubtractFromItemCount(invItem10, 1);
 						}
 						if (!this.gc.challenges.Contains("NoLimits"))
 						{
 							agent.agentInvDatabase.SubtractFromItemCount(agent.agentInvDatabase.FindItem("AmmoProcessor"), 1);
 						}
-						if (item.invItemCount <= 0)
+						if (invItem9.invItemCount <= 0)
 						{
 							agent.mainGUI.invInterface.HideDraggedItem();
 							agent.mainGUI.invInterface.HideTarget();
 						}
-						float num = Mathf.Clamp01((float)invItem8.itemValue / 150f);
+						float num = Mathf.Clamp01((float)invItem10.itemValue / 150f);
 						int num2 = 0;
-						foreach (InvItem invItem9 in agent.agentInvDatabase.InvItemList)
+						foreach (InvItem invItem11 in agent.agentInvDatabase.InvItemList)
 						{
-							if (invItem9.itemType == "WeaponProjectile" && !invItem9.noRefills && !invItem9.Categories.Contains("NotRealWeapons"))
+							if (invItem11.itemType == "WeaponProjectile" && !invItem11.noRefills && !invItem11.Categories.Contains("NotRealWeapons"))
 							{
-								int num3 = Mathf.Clamp((int)((float)invItem9.maxAmmo * num), 1, 1000);
+								int num3 = Mathf.Clamp((int)((float)invItem11.maxAmmo * num), 1, 1000);
 								this.gc.mainGUI.invInterface.DirtySlots();
-								invItem9.invItemCount += num3;
-								if (invItem9.invItemCount > invItem9.maxAmmo)
+								invItem11.invItemCount += num3;
+								if (invItem11.invItemCount > invItem11.maxAmmo)
 								{
-									invItem9.invItemCount = invItem9.maxAmmo;
+									invItem11.invItemCount = invItem11.maxAmmo;
 								}
 								agent.agentInvDatabase.StartCoroutine(agent.agentInvDatabase.EquipItemAnim(agent.agentInvDatabase.InvItemList[num2]));
 							}
@@ -1861,11 +1872,11 @@ public class ItemFunctions
 					{
 						agent.agentInvDatabase.SubtractFromItemCount(otherItem, 1);
 					}
-					InvItem invItem10 = new InvItem();
-					invItem10.invItemName = "Money";
-					invItem10.invItemCount = agent.determineMoneyCostSelling(otherItem, otherItem.itemValue, "PortableSellOMatic");
-					invItem10.ItemSetup(true);
-					agent.inventory.AddItemOrDrop(invItem10);
+					InvItem invItem12 = new InvItem();
+					invItem12.invItemName = "Money";
+					invItem12.invItemCount = agent.determineMoneyCostSelling(otherItem, otherItem.itemValue, "PortableSellOMatic");
+					invItem12.ItemSetup(true);
+					agent.inventory.AddItemOrDrop(invItem12);
 					this.gc.audioHandler.Play(agent, "BuyItem");
 				}
 				return true;

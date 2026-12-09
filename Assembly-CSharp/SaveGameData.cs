@@ -244,6 +244,8 @@ public class SaveGameData
 
 	public int curLevelEndless;
 
+	public int curLevelActual;
+
 	public bool didCanalHoles;
 
 	public int levelTheme;

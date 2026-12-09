@@ -57,6 +57,8 @@ public class ObjectReal : PlayfieldObject
 
 	public bool beingAttacked;
 
+	public bool needsParticleStoppingPoint;
+
 	public Vector3 particleStoppingPoint;
 
 	public bool destroyedSimpleObject;
@@ -565,6 +567,7 @@ public class ObjectReal : PlayfieldObject
 		this.hasUpdate = false;
 		this.hasLateUpdate = false;
 		this.beingAttacked = false;
+		this.needsParticleStoppingPoint = false;
 		this.particleStoppingPoint = Vector3.zero;
 		this.destroyedSimpleObject = false;
 		this.objectWall = false;
@@ -2620,7 +2623,7 @@ public class ObjectReal : PlayfieldObject
 					return true;
 				}
 			}
-			if (damagerObject.playfieldObjectType == "Item")
+			else if (damagerObject.playfieldObjectType == "Item")
 			{
 				Item item = (Item)damagerObject;
 				Agent agent2 = item.owner;
@@ -2629,6 +2632,15 @@ public class ObjectReal : PlayfieldObject
 					agent2 = item.hitCauser;
 				}
 				if (agent2 != null && agent2.isPlayer > 0 && !agent2.localPlayer)
+				{
+					return true;
+				}
+			}
+			else if (damagerObject.playfieldObjectType == "Explosion")
+			{
+				Explosion explosion = (Explosion)damagerObject;
+				Agent agent3 = explosion.agent;
+				if (agent3 != null && agent3.isPlayer > 0 && !agent3.localPlayer)
 				{
 					return true;
 				}

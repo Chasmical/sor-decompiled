@@ -258,6 +258,7 @@ public class Gas : PlayfieldObject
 		{
 			this.particles.GetComponent<ParticleSystem>().Stop();
 			base.StartCoroutine(this.ParticlesFaded());
+			this.agentsInGas.Clear();
 		}
 	}
 
@@ -283,9 +284,18 @@ public class Gas : PlayfieldObject
 		{
 			this.timeUntilCheck = 0.3f;
 			this.canCheck = true;
+			List<Agent> list = new List<Agent>();
 			for (int i = 0; i < this.agentsInGas.Count; i++)
 			{
 				this.GasAgent(this.agentsInGas[i]);
+				if (Vector2.Distance(this.tr.position, this.agentsInGas[i].tr.position) > 1f)
+				{
+					list.Add(this.agentsInGas[i]);
+				}
+			}
+			for (int j = 0; j < list.Count; j++)
+			{
+				this.agentsInGas.Remove(list[j]);
 			}
 		}
 	}

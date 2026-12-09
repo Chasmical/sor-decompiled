@@ -316,7 +316,7 @@ public class BasicSpawn : MonoBehaviour
 		{
 			spawnerBasic.type = "Clerk";
 		}
-		if (spawnerBasic.type == "Kidnapped")
+		if (spawnerBasic.type == "Kidnapped" && this.gc.levelTheme != 5)
 		{
 			for (int m = 0; m < 5; m++)
 			{

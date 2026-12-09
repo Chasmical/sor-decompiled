@@ -911,7 +911,7 @@ public class Door : ObjectReal
 			}
 			if (this.locked && this.placedDetonatorInitial == 0 && this.doorType != "DoorAutomatic" && this.doorType != "DoorPanicRoom")
 			{
-				if ((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) || flag2) && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
+				if (flag2 && this.gc.levelShape == 0 && this.gc.levelType != "Tutorial" && this.gc.levelType != "HomeBase")
 				{
 					if (!this.open)
 					{
@@ -937,7 +937,7 @@ public class Door : ObjectReal
 			}
 			else if (this.doorType == "DoorNoEntry")
 			{
-				if (((agent.interactionHelper.TriggerList.Contains(this.doorHelper.tr.Find("ObjectSprite").gameObject) || flag2) && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
+				if ((flag2 && this.gc.levelShape == 0) || base.prisonObject != 0 || this.gc.levelType == "Tutorial" || this.gc.levelType == "HomeBase")
 				{
 					if (!this.open)
 					{

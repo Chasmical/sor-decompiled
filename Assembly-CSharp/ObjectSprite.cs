@@ -584,7 +584,7 @@ public class ObjectSprite : MonoBehaviour
 			{
 				return;
 			}
-			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic)
+			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && !this.gc.levelFeelingsScript.giantBombsExploded)
 			{
 				this.CursorHighlight(mainGUI, true);
 				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI)
@@ -750,7 +750,7 @@ public class ObjectSprite : MonoBehaviour
 			{
 				myAgent = this.gc.playerControl.keyboardPlayer;
 			}
-			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && myAgent != null)
+			if ((Cursor.visible || this.targetOver[myAgent.isPlayer - 1]) && !this.gc.cinematic && myAgent != null && !this.gc.levelFeelingsScript.giantBombsExploded)
 			{
 				this.CursorHighlight(mainGUI, true);
 				if (!mainGUI.overInterface && !this.worldSpaceGUI.overInterface && this.playFieldObject.mouseable && !mainGUI.overNonClickableGUI && ((!this.agent.invisible && !this.agent.rogueVisionInvisible) || this.agent.isPlayer != 0))

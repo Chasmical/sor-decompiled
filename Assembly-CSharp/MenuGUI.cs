@@ -2310,8 +2310,15 @@ public class MenuGUI : MonoBehaviour
 		string text = string.Empty;
 		string text2 = string.Empty;
 		string empty = string.Empty;
-		Unlock unlock = list[global::UnityEngine.Random.Range(0, list.Count)];
-		text = unlock.unlockName;
+		int num2 = 0;
+		do
+		{
+			Unlock unlock = list[global::UnityEngine.Random.Range(0, list.Count)];
+			text = unlock.unlockName;
+			num2++;
+		}
+		while (this.gc.challenges.Contains(text) && num2 < 100);
+		num2 = 0;
 		if (num > 1)
 		{
 			Unlock unlock2;
@@ -2319,8 +2326,9 @@ public class MenuGUI : MonoBehaviour
 			{
 				unlock2 = list[global::UnityEngine.Random.Range(0, list.Count)];
 				text2 = unlock2.unlockName;
+				num2++;
 			}
-			while (text2 == text || unlock2.cancellations.Contains(text));
+			while ((text2 == text || unlock2.cancellations.Contains(text) || this.gc.challenges.Contains(text2)) && num2 < 100);
 		}
 		if (this.gc.serverPlayer)
 		{
@@ -6029,6 +6037,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_1: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 1;
+			this.gc.sessionDataBig.curLevelActual = 1;
 			this.gc.saveGame.Invalidate(true);
 		}
 		this.gc.sessionDataBig.startedGame = true;
@@ -6038,12 +6047,14 @@ public class MenuGUI : MonoBehaviour
 			this.gc.levelType = "HomeBase";
 			this.gc.sessionDataBig.curLevel = 0;
 			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
+			this.gc.sessionDataBig.curLevelActual = 0;
 		}
 		else if ((this.levelSettingHost == "Floor2" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor2" && this.gc.sessionDataBig.multGameType == "LAN"))
 		{
 			this.gc.sessionDataBig.curLevel = 4;
 			Debug.Log("CURLEVEL_2: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 4;
+			this.gc.sessionDataBig.curLevelActual = 1;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		else if ((this.levelSettingHost == "Floor3" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor3" && this.gc.sessionDataBig.multGameType == "LAN"))
@@ -6051,6 +6062,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.curLevel = 7;
 			Debug.Log("CURLEVEL_15: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 7;
+			this.gc.sessionDataBig.curLevelActual = 1;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		else if ((this.levelSettingHost == "Floor4" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor4" && this.gc.sessionDataBig.multGameType == "LAN"))
@@ -6058,6 +6070,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.curLevel = 10;
 			Debug.Log("CURLEVEL_16: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 10;
+			this.gc.sessionDataBig.curLevelActual = 1;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		else if ((this.levelSettingHost == "Floor5" && this.gc.sessionDataBig.multGameType == "Internet") || (this.levelSettingLAN == "Floor5" && this.gc.sessionDataBig.multGameType == "LAN"))
@@ -6065,6 +6078,7 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.curLevel = 13;
 			Debug.Log("CURLEVEL_17: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless = 13;
+			this.gc.sessionDataBig.curLevelActual = 1;
 			this.gc.sessionDataBig.comingFromElevator = true;
 		}
 		this.gc.sessionDataBig.coopMode = this.coopMode;
@@ -6399,6 +6413,7 @@ public class MenuGUI : MonoBehaviour
 		this.gc.sessionDataBig.curLevel = 1;
 		Debug.Log("CURLEVEL_3: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 1;
+		this.gc.sessionDataBig.curLevelActual = 1;
 		this.gc.sessionDataBig.startedGame = true;
 		this.gc.SetControllersAndLighting();
 		this.gc.sessionDataBig.coopMode = this.coopMode;
@@ -10471,6 +10486,7 @@ public class MenuGUI : MonoBehaviour
 				this.gc.sessionDataBig.curLevel = 0;
 				Debug.Log("CURLEVEL_4: " + this.gc.sessionDataBig.curLevel);
 				this.gc.sessionDataBig.curLevelEndless = 0;
+				this.gc.sessionDataBig.curLevelActual = 0;
 				if (!this.gc.sessionDataBig.passedAttract)
 				{
 					this.gc.sessionDataBig.player1Controller = "Gamepad";
@@ -10513,6 +10529,7 @@ public class MenuGUI : MonoBehaviour
 					this.gc.sessionDataBig.curLevel = 1;
 					Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = 1;
+					this.gc.sessionDataBig.curLevelActual = 1;
 				}
 				else
 				{
@@ -10710,6 +10727,7 @@ public class MenuGUI : MonoBehaviour
 				this.gc.sessionDataBig.curLevel = 1;
 				Debug.Log("CURLEVEL_18: " + this.gc.sessionDataBig.curLevel);
 				this.gc.sessionDataBig.curLevelEndless = 1;
+				this.gc.sessionDataBig.curLevelActual = 1;
 				this.gc.saveGame.Invalidate(false);
 				this.gc.proTip.myText.text = this.gc.nameDB.GetName("GeneratingFloor", "Interface");
 				this.gc.sessionDataBig.generatingFloorText = this.gc.proTip.myText.text;
@@ -10719,6 +10737,7 @@ public class MenuGUI : MonoBehaviour
 			{
 				this.gc.levelType = "HomeBase";
 				this.gc.sessionDataBig.curLevel = 0;
+				this.gc.sessionDataBig.curLevelActual = 0;
 				this.gc.sessionDataBig.nextLevelType = "HomeBase";
 				if (this.charSelectType == "Tutorial")
 				{

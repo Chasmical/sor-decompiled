@@ -2971,6 +2971,7 @@ public class PlayerControl : MonoBehaviour
 						this.player[k].worldSpaceGUI.objectNameDisplayText.text = this.gc.nameDB.GetName("Emote", "Interface");
 						this.player[k].personalObjectButtonsType = "Emote";
 						this.player[k].Interact(this.player[k]);
+						this.gc.chatLog.OpenedEmoteMenu();
 					}
 					if (this.heldQuests[k] && this.player[k].controllerType != "Keyboard" && !this.mainGUI[k].showingInterface && this.pressedQuestsTime[k] > 0f && Time.timeScale > 0f && this.player[k].controllerType != "Keyboard" && !this.player[k].teleporting && !this.gc.arcadeMode)
 					{

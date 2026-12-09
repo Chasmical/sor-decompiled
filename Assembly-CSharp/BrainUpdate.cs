@@ -2104,7 +2104,7 @@ public class BrainUpdate : MonoBehaviour
 						{
 							num3 = 0f;
 						}
-						if (agent.objectAgent && agent.assignedObjectReal != null && agent.assignedObjectReal.meleeCanPass)
+						if (agent.objectAgent && agent.assignedObjectReal != null && (agent.assignedObjectReal.meleeCanPass || agent.assignedObjectReal.destroyed))
 						{
 							num3 = 0f;
 							num4 = 0f;
@@ -2291,7 +2291,7 @@ public class BrainUpdate : MonoBehaviour
 						this.mustBeZero = true;
 					}
 				}
-				if (goalFleeDanger.dangerTypeCode == dangerStatus.Prison)
+				if (goalFleeDanger.dangerTypeCode == dangerStatus.Prison && !this.agent.retreatedIndoors)
 				{
 					if (this.agent.agentName == "Gorilla")
 					{
@@ -3563,7 +3563,7 @@ public class BrainUpdate : MonoBehaviour
 						}
 					}
 				}
-				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB")
+				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB" && this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
 				{
 					this.agent.statusEffects.WerewolfTransformStart();
 					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
@@ -3596,7 +3596,7 @@ public class BrainUpdate : MonoBehaviour
 				{
 					this.agent.Say(string.Empty);
 				}
-				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB")
+				if ((this.agent.oma.secretWerewolf || this.agent.originalWerewolf) && this.agent.isPlayer == 0 && !this.agent.zombified && this.agent.agentName != "WerewolfB" && this.agent.inventory.equippedSpecialAbility.invItemCount == 0)
 				{
 					this.agent.statusEffects.WerewolfTransformStart();
 					this.agent.objectMult.SpecialAbility("WerewolfTransform", null);
@@ -4380,7 +4380,7 @@ public class BrainUpdate : MonoBehaviour
 		}
 		this.agent.mostRecentGoalCode = goalType.None;
 		IL_05A6:
-		if (this.agent.mostRecentGoalCode == goalType.Battle || this.agent.mostRecentGoalCode == goalType.Flee || this.agent.mostRecentGoalCode == goalType.RobotFollow)
+		if (this.agent.mostRecentGoalCode == goalType.Battle || this.agent.mostRecentGoalCode == goalType.Flee || this.agent.mostRecentGoalCode == goalType.DoJob || this.agent.mostRecentGoalCode == goalType.RobotFollow)
 		{
 			this.agent.relationships.lastSawGoalSpecial = true;
 		}
@@ -4702,7 +4702,7 @@ public class BrainUpdate : MonoBehaviour
 		}
 		if (!flag)
 		{
-			if (danger.dangerTypeCode == dangerStatus.Prison || danger.dangerTypeCode == dangerStatus.Gas || danger.dangerTypeCode == dangerStatus.Fire || danger.dangerTypeCode == dangerStatus.Targeted || danger.dangerTypeCode == dangerStatus.BadMusic1 || danger.dangerTypeCode == dangerStatus.BadMusic2 || danger.dangerTypeCode == dangerStatus.Water)
+			if ((danger.dangerTypeCode == dangerStatus.Prison && !this.agent.retreatedIndoors) || danger.dangerTypeCode == dangerStatus.Gas || danger.dangerTypeCode == dangerStatus.Fire || danger.dangerTypeCode == dangerStatus.Targeted || danger.dangerTypeCode == dangerStatus.BadMusic1 || danger.dangerTypeCode == dangerStatus.BadMusic2 || danger.dangerTypeCode == dangerStatus.Water)
 			{
 				flag = true;
 			}

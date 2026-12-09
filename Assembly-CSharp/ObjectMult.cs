@@ -539,6 +539,8 @@ public class ObjectMult : ObjectMultPlayfield
 
 	private static int kRpcRpcHideGun;
 
+	private static int kRpcRpcFillWaterPistol;
+
 	private static int kRpcRpcDestroyExtraLight;
 
 	private static int kRpcRpcSetStrength;
@@ -622,6 +624,8 @@ public class ObjectMult : ObjectMultPlayfield
 	private static int kRpcRpcRemoveStatusEffect;
 
 	private static int kCmdCmdBecomeSuperSpecial;
+
+	private static int kCmdCmdSetSuperSpecial;
 
 	private static int kCmdCmdEnterBox;
 
@@ -5505,6 +5509,19 @@ public class ObjectMult : ObjectMultPlayfield
 	}
 
 	[ClientRpc]
+	public void RpcFillWaterPistol(string myStatusEffect)
+	{
+		if (this.agent.localPlayer)
+		{
+			InvItem invItem = this.agent.inventory.FindItem("WaterPistol");
+			if (invItem != null && !invItem.isWeapon)
+			{
+				invItem.itemFunctions.AddToWaterPistol(invItem, this.agent, myStatusEffect, true, true);
+			}
+		}
+	}
+
+	[ClientRpc]
 	public void RpcDestroyExtraLight()
 	{
 		if (!this.gc.serverPlayer && this.agent.extraLight != null)
@@ -6456,6 +6473,12 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = this.agent.agentName;
 		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = true;
+	}
+
+	[Command]
+	public void CmdSetSuperSpecial(bool isSuperSpecial)
+	{
+		this.agent.oma.superSpecialAbility = isSuperSpecial;
 	}
 
 	public void EnterBox()
@@ -11949,28 +11972,41 @@ public class ObjectMult : ObjectMultPlayfield
 	{
 		int playerColor = this.agent.playerColor;
 		string[] array = new string[this.agent.statusEffects.TraitList.Count];
-		for (int i = 0; i < this.agent.statusEffects.TraitList.Count; i++)
+		List<string> list = new List<string>();
+		for (int i = 0; i < this.agent.inventory.InvItemList.Count; i++)
 		{
-			array[i] = this.agent.statusEffects.TraitList[i].traitName;
+			if (this.agent.inventory.InvItemList[i].invItemName != string.Empty && this.agent.inventory.InvItemList[i].invItemName != null)
+			{
+				list.Add(this.agent.inventory.InvItemList[i].invItemName);
+			}
 		}
-		string[] array2 = new string[this.agent.statusEffects.StatusEffectList.Count];
-		for (int j = 0; j < this.agent.statusEffects.StatusEffectList.Count; j++)
+		string[] array2 = new string[list.Count];
+		for (int j = 0; j < this.agent.statusEffects.TraitList.Count; j++)
 		{
-			array2[j] = this.agent.statusEffects.StatusEffectList[j].statusEffectName;
+			array[j] = this.agent.statusEffects.TraitList[j].traitName;
+		}
+		string[] array3 = new string[this.agent.statusEffects.StatusEffectList.Count];
+		for (int k = 0; k < this.agent.statusEffects.StatusEffectList.Count; k++)
+		{
+			array3[k] = this.agent.statusEffects.StatusEffectList[k].statusEffectName;
+		}
+		for (int l = 0; l < list.Count; l++)
+		{
+			array2[l] = list[l];
 		}
 		if (this.agent.agentName == "Custom")
 		{
-			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array2, this.gc.sessionData.customCharacterData[playerColor].strength, this.gc.sessionData.customCharacterData[playerColor].endurance, this.gc.sessionData.customCharacterData[playerColor].accuracy, this.gc.sessionData.customCharacterData[playerColor].speed);
+			this.CallCmdCharacterSelectedCustom(this.agent.agentName, this.gc.sessionData.customCharacterData[playerColor].characterName, this.gc.sessionData.customCharacterData[playerColor].bodyType, this.gc.sessionData.customCharacterData[playerColor].bodyColorName, this.gc.sessionData.customCharacterData[playerColor].hairType, this.gc.sessionData.customCharacterData[playerColor].hairColorName, this.gc.sessionData.customCharacterData[playerColor].facialHair, this.gc.sessionData.customCharacterData[playerColor].skinColorName, this.gc.sessionData.customCharacterData[playerColor].legsColorName, this.gc.sessionData.customCharacterData[playerColor].eyesType, this.gc.sessionData.customCharacterData[playerColor].eyesColorName, this.gc.sessionData.customCharacterData[playerColor].startingHeadPiece, this.gc.sessionData.customCharacterData[playerColor].exceededPoints, array, array3, this.gc.sessionData.customCharacterData[playerColor].strength, this.gc.sessionData.customCharacterData[playerColor].endurance, this.gc.sessionData.customCharacterData[playerColor].accuracy, this.gc.sessionData.customCharacterData[playerColor].speed);
 		}
 		else
 		{
-			this.CallCmdLoadSavedClient(this.agent.agentName, array, array2, this.gc.unlocks.isBigQuestCompleted(this.agent.agentName));
+			this.CallCmdLoadSavedClient(this.agent.agentName, array, array3, array2, this.gc.unlocks.isBigQuestCompleted(this.agent.agentName));
 		}
 		this.AddItemsPlayerStart();
 	}
 
 	[Command]
-	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, bool superSpecial)
+	public void CmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, string[] invItemArray, bool superSpecial)
 	{
 		Debug.Log(string.Concat(new object[] { "CmdLoadSavedClient: ", characterName, " - ", traitArray.Length, " - ", statusEffectArray.Length }));
 		if (!this.gc.mainGUI.questNotification.gameIsOver)
@@ -11979,11 +12015,11 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		this.gc.networkManagerExtra.nextCharacter[this.agent.playerColor - 1] = characterName;
 		this.gc.networkManagerExtra.nextCharacterSuperSpecial[this.agent.playerColor - 1] = superSpecial;
-		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray);
+		this.CallRpcLoadSavedClient(characterName, traitArray, statusEffectArray, invItemArray);
 	}
 
 	[ClientRpc]
-	public void RpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	public void RpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, string[] invItemArray)
 	{
 		Debug.Log(string.Concat(new object[] { "RpcLoadSavedClient: ", characterName, " - ", traitArray.Length, " - ", statusEffectArray.Length }));
 		this.agent.agentRealName = this.gc.nameDB.GetName(characterName, "Agent");
@@ -11993,6 +12029,10 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		base.StartCoroutine(this.AddTraitsLate(traitArray));
 		base.StartCoroutine(this.AddStatusEffectsLate(statusEffectArray));
+		if (!this.agent.localPlayer)
+		{
+			base.StartCoroutine(this.AddItemsLate(invItemArray));
+		}
 		if (this.gc.loadCompleteEarly && (!this.agent.dead || this.agent.finishedLevel || this.agent.finishedLevelImmediate) && this.agent != this.gc.playerAgent)
 		{
 			this.agent.justStartedGameClient = true;
@@ -12169,6 +12209,25 @@ public class ObjectMult : ObjectMultPlayfield
 			if (!this.agent.statusEffects.hasStatusEffect(statusEffectArray[i]) && statusEffectArray[i] != null && statusEffectArray[i] != string.Empty)
 			{
 				this.agent.statusEffects.AddStatusEffect(statusEffectArray[i]);
+			}
+		}
+		yield break;
+	}
+
+	private IEnumerator AddItemsLate(string[] invItemArray)
+	{
+		yield return null;
+		this.agent.inventory.ClearInventory(true);
+		for (int i = 0; i < invItemArray.Length; i++)
+		{
+			if (invItemArray[i] != string.Empty && invItemArray[i] != null)
+			{
+				InvItem invItem = new InvItem();
+				invItem.invItemName = invItemArray[i];
+				invItem.SetupDetails(false);
+				invItem.invItemCount = invItem.initCount;
+				invItem.startingItem = true;
+				this.agent.inventory.InvItemList[i] = invItem;
 			}
 		}
 		yield break;
@@ -12821,6 +12880,12 @@ public class ObjectMult : ObjectMultPlayfield
 
 	public void StartWithFollowers()
 	{
+		base.StartCoroutine(this.StartWithFollowersA());
+	}
+
+	private IEnumerator StartWithFollowersA()
+	{
+		yield return null;
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
@@ -12831,16 +12896,27 @@ public class ObjectMult : ObjectMultPlayfield
 				agent.inventory.DontPlayPickupSounds(true);
 				agent.inventory.AddRandWeapon();
 				agent.inventory.DontPlayPickupSounds(false);
+				if (this.agent.statusEffects.hasTrait("MoneyAtLevelStart") || this.agent.statusEffects.hasTrait("MoneyAtLevelStart2"))
+				{
+					agent.AddMoneyAtPlayerStart();
+				}
 			}
 			else
 			{
 				this.CallCmdStartWithFollowers();
 			}
 		}
+		yield break;
 	}
 
 	public void StartWithFollowers2()
 	{
+		base.StartCoroutine(this.StartWithFollowers2A());
+	}
+
+	private IEnumerator StartWithFollowers2A()
+	{
+		yield return null;
 		if (this.gc.multiplayerMode)
 		{
 			if (this.gc.serverPlayer)
@@ -12853,6 +12929,10 @@ public class ObjectMult : ObjectMultPlayfield
 					agent.inventory.DontPlayPickupSounds(true);
 					agent.inventory.AddRandWeapon();
 					agent.inventory.DontPlayPickupSounds(false);
+					if (agent.statusEffects.hasTrait("MoneyAtLevelStart") || agent.statusEffects.hasTrait("MoneyAtLevelStart2"))
+					{
+						agent.AddMoneyAtPlayerStart();
+					}
 				}
 			}
 			else
@@ -12860,6 +12940,7 @@ public class ObjectMult : ObjectMultPlayfield
 				this.CallCmdStartWithFollowers2();
 			}
 		}
+		yield break;
 	}
 
 	[Command]
@@ -15813,6 +15894,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).CmdBecomeSuperSpecial();
 	}
 
+	protected static void InvokeCmdCmdSetSuperSpecial(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSetSuperSpecial called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdSetSuperSpecial(reader.ReadBoolean());
+	}
+
 	protected static void InvokeCmdCmdEnterBox(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -16250,7 +16341,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("Command CmdLoadSavedClient called on client.");
 			return;
 		}
-		((ObjectMult)obj).CmdLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
+		((ObjectMult)obj).CmdLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), reader.ReadBoolean());
 	}
 
 	protected static void InvokeCmdCmdCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
@@ -18974,6 +19065,27 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdBecomeSuperSpecial");
 	}
 
+	public void CallCmdSetSuperSpecial(bool isSuperSpecial)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSetSuperSpecial called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdSetSuperSpecial(isSuperSpecial);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdSetSuperSpecial);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(isSuperSpecial);
+		base.SendCommandInternal(networkWriter, 0, "CmdSetSuperSpecial");
+	}
+
 	public void CallCmdEnterBox()
 	{
 		if (!NetworkClient.active)
@@ -19891,7 +20003,7 @@ public class ObjectMult : ObjectMultPlayfield
 		base.SendCommandInternal(networkWriter, 0, "CmdFinishLevelRealMult");
 	}
 
-	public void CallCmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, bool superSpecial)
+	public void CallCmdLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, string[] invItemArray, bool superSpecial)
 	{
 		if (!NetworkClient.active)
 		{
@@ -19900,7 +20012,7 @@ public class ObjectMult : ObjectMultPlayfield
 		}
 		if (base.isServer)
 		{
-			this.CmdLoadSavedClient(characterName, traitArray, statusEffectArray, superSpecial);
+			this.CmdLoadSavedClient(characterName, traitArray, statusEffectArray, invItemArray, superSpecial);
 			return;
 		}
 		NetworkWriter networkWriter = new NetworkWriter();
@@ -19911,6 +20023,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(characterName);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, invItemArray);
 		networkWriter.Write(superSpecial);
 		base.SendCommandInternal(networkWriter, 0, "CmdLoadSavedClient");
 	}
@@ -21016,6 +21129,16 @@ public class ObjectMult : ObjectMultPlayfield
 		((ObjectMult)obj).RpcHideGun();
 	}
 
+	protected static void InvokeRpcRpcFillWaterPistol(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcFillWaterPistol called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcFillWaterPistol(reader.ReadString());
+	}
+
 	protected static void InvokeRpcRpcDestroyExtraLight(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -21783,7 +21906,7 @@ public class ObjectMult : ObjectMultPlayfield
 			Debug.LogError("RPC RpcLoadSavedClient called on server.");
 			return;
 		}
-		((ObjectMult)obj).RpcLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
+		((ObjectMult)obj).RpcLoadSavedClient(reader.ReadString(), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader), GeneratedNetworkCode._ReadArrayString_None(reader));
 	}
 
 	protected static void InvokeRpcRpcCharacterSelected(NetworkBehaviour obj, NetworkReader reader)
@@ -23207,6 +23330,22 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcHideGun");
 	}
 
+	public void CallRpcFillWaterPistol(string myStatusEffect)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcFillWaterPistol called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcFillWaterPistol);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myStatusEffect);
+		this.SendRPCInternal(networkWriter, 0, "RpcFillWaterPistol");
+	}
+
 	public void CallRpcDestroyExtraLight()
 	{
 		if (!NetworkServer.active)
@@ -24450,7 +24589,7 @@ public class ObjectMult : ObjectMultPlayfield
 		this.SendRPCInternal(networkWriter, 0, "RpcFinishLevelAll");
 	}
 
-	public void CallRpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray)
+	public void CallRpcLoadSavedClient(string characterName, string[] traitArray, string[] statusEffectArray, string[] invItemArray)
 	{
 		if (!NetworkServer.active)
 		{
@@ -24465,6 +24604,7 @@ public class ObjectMult : ObjectMultPlayfield
 		networkWriter.Write(characterName);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, traitArray);
 		GeneratedNetworkCode._WriteArrayString_None(networkWriter, statusEffectArray);
+		GeneratedNetworkCode._WriteArrayString_None(networkWriter, invItemArray);
 		this.SendRPCInternal(networkWriter, 0, "RpcLoadSavedClient");
 	}
 
@@ -25567,6 +25707,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdRemoveStatusEffect, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdRemoveStatusEffect));
 		ObjectMult.kCmdCmdBecomeSuperSpecial = 374056436;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdBecomeSuperSpecial, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdBecomeSuperSpecial));
+		ObjectMult.kCmdCmdSetSuperSpecial = -827668783;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdSetSuperSpecial, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdSetSuperSpecial));
 		ObjectMult.kCmdCmdEnterBox = -882810782;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdEnterBox, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdEnterBox));
 		ObjectMult.kCmdCmdExitBox = 1356435806;
@@ -25813,6 +25955,8 @@ public class ObjectMult : ObjectMultPlayfield
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcIdentifySyringe, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcIdentifySyringe));
 		ObjectMult.kRpcRpcHideGun = 2058771865;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcHideGun, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcHideGun));
+		ObjectMult.kRpcRpcFillWaterPistol = -1623982618;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcFillWaterPistol, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcFillWaterPistol));
 		ObjectMult.kRpcRpcDestroyExtraLight = -1044346437;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcDestroyExtraLight, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcDestroyExtraLight));
 		ObjectMult.kRpcRpcSetStrength = 685390398;

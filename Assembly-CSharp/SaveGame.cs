@@ -63,6 +63,13 @@ public class SaveGame : MonoBehaviour
 		invItem.incendiaryDamage = myItem.incendiaryDamage;
 		invItem.throwDistance = myItem.throwDistance;
 		invItem.throwDamage = myItem.throwDamage;
+		try
+		{
+			invItem.throwExtraDist = myItem.throwExtraDist;
+		}
+		catch
+		{
+		}
 		invItem.touchDamage = myItem.touchDamage;
 		invItem.otherDamage = myItem.otherDamage;
 		invItem.meleeDamage = myItem.meleeDamage;
@@ -232,6 +239,13 @@ public class SaveGame : MonoBehaviour
 		invItemLight.incendiaryDamage = myItem.incendiaryDamage;
 		invItemLight.throwDistance = myItem.throwDistance;
 		invItemLight.throwDamage = myItem.throwDamage;
+		try
+		{
+			invItemLight.throwExtraDist = myItem.throwExtraDist;
+		}
+		catch
+		{
+		}
 		invItemLight.touchDamage = myItem.touchDamage;
 		invItemLight.otherDamage = myItem.otherDamage;
 		invItemLight.meleeDamage = myItem.meleeDamage;
@@ -1155,10 +1169,24 @@ public class SaveGame : MonoBehaviour
 					if (!this.gc.serverPlayer && this.gc.finishedLevel)
 					{
 						saveGameData.curLevel = this.gc.sessionDataBig.curLevel + 1;
+						try
+						{
+							saveGameData.curLevelActual = this.gc.sessionDataBig.curLevelActual + 1;
+						}
+						catch
+						{
+						}
 					}
 					else
 					{
 						saveGameData.curLevel = this.gc.sessionDataBig.curLevel;
+						try
+						{
+							saveGameData.curLevelActual = this.gc.sessionDataBig.curLevelActual;
+						}
+						catch
+						{
+						}
 					}
 					saveGameData.curLevelEndless = this.gc.sessionDataBig.curLevelEndless;
 					saveGameData.didCanalHoles = this.gc.sessionData.didCanalHoles;
@@ -1671,6 +1699,13 @@ public class SaveGame : MonoBehaviour
 				this.gc.sessionDataBig.curLevel = saveGameData.curLevel;
 				Debug.Log("CURLEVEL_20: " + this.gc.sessionDataBig.curLevel);
 				this.gc.sessionDataBig.curLevelEndless = saveGameData.curLevelEndless;
+				try
+				{
+					this.gc.sessionDataBig.curLevelActual = saveGameData.curLevelActual;
+				}
+				catch
+				{
+				}
 				this.gc.sessionData.didCanalHoles = saveGameData.didCanalHoles;
 				this.gc.sessionData.levelTheme = saveGameData.levelTheme;
 				this.gc.sessionData.continues = saveGameData.continues;

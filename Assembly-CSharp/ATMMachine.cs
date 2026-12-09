@@ -375,7 +375,6 @@ public class ATMMachine : ObjectReal
 				InvItem invItem = this.specialInvDatabase.FindItem(item.invItemName);
 				if (invItem != null)
 				{
-					item.invItemCount += invItem.invItemCount;
 				}
 			}
 			if (!this.specialInvDatabase.hasEmptySlotForItem(item))

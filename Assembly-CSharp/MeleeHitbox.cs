@@ -459,7 +459,7 @@ public class MeleeHitbox : MonoBehaviour
 		}
 		if (meleeType == "ChloroformHankie")
 		{
-			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp))
+			if (!otherAgent.statusEffects.hasStatusEffect("Invincible") && !otherAgent.inhuman && (otherAgent.isPlayer == 0 || this.gc.pvp) && !otherAgent.dead)
 			{
 				otherAgent.knockedOut = true;
 				otherAgent.knockedOutLocal = true;
@@ -472,7 +472,10 @@ public class MeleeHitbox : MonoBehaviour
 				otherAgent.healthBeforeKnockout = otherAgent.health;
 				otherAgent.deathMethod = "Chloroform";
 				otherAgent.deathKiller = this.myMelee.agent.agentName;
-				this.gc.audioHandler.Play(this.myMelee.agent, "ChloroformAgent");
+				if (this.gc.serverPlayer)
+				{
+					this.gc.audioHandler.Play(this.myMelee.agent, "ChloroformAgent");
+				}
 				if (this.gc.serverPlayer || otherAgent.localPlayer)
 				{
 					otherAgent.statusEffects.ChangeHealth(-200f);
@@ -491,7 +494,7 @@ public class MeleeHitbox : MonoBehaviour
 					for (int i = 0; i < this.gc.agentList.Count; i++)
 					{
 						Agent agent = this.gc.agentList[i];
-						if (Vector2.Distance(agent.tr.position, this.myMelee.agent.tr.position) < agent.LOSRange / this.myMelee.agent.hardToSeeFromDistance && agent != this.myMelee.agent && agent != otherAgent && !agent.zombified && !agent.oma.hidden && (!this.myMelee.agent.aboveTheLaw || !agent.enforcer || otherAgent.enforcer))
+						if (Vector2.Distance(agent.tr.position, this.myMelee.agent.tr.position) < agent.LOSRange / this.myMelee.agent.hardToSeeFromDistance && agent != this.myMelee.agent && agent != otherAgent && !agent.zombified && !agent.ghost && !agent.oma.hidden && (!this.myMelee.agent.aboveTheLaw || !agent.enforcer || otherAgent.enforcer))
 						{
 							string rel = agent.relationships.GetRel(this.myMelee.agent);
 							string rel2 = agent.relationships.GetRel(otherAgent);
@@ -604,8 +607,9 @@ public class MeleeHitbox : MonoBehaviour
 							otherAgent.inventory.SubtractFromItemCount(invItem, num);
 						}
 						this.myMelee.agent.inventory.DontPlayPickupSounds(false);
-						if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned" && otherAgent.isPlayer == 0)
+						if (otherAgent.relationships.GetRel(this.myMelee.agent) != "Aligned" && otherAgent.isPlayer == 0 && otherAgent.pickpocketedTimes < 3)
 						{
+							otherAgent.pickpocketedTimes++;
 							this.gc.stats.AddToStat(this.myMelee.agent, "StoleItems", 1);
 							this.myMelee.agent.skillPoints.AddPoints("PickpocketPoints");
 						}
@@ -948,7 +952,7 @@ public class MeleeHitbox : MonoBehaviour
 					if (this.myMelee.invItem.meleeNoHit && !agent3.dead)
 					{
 						Relationship relationship = agent3.relationships.GetRelationship(this.myMelee.agent);
-						if (!agent3.movement.HasLOSObjectBehind(this.myMelee.agent) || agent3.sleeping || this.myMelee.agent.isPlayer == 0 || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.oma.superSpecialAbility))
+						if (!agent3.movement.HasLOSObjectBehind(this.myMelee.agent) || agent3.sleeping || this.myMelee.agent.isPlayer == 0 || this.myMelee.agent.invisible || (this.myMelee.invItem.invItemName == "StealingGlove" && this.myMelee.agent.oma.superSpecialAbility))
 						{
 							this.canHitMore = false;
 							if (this.myMelee.invItem.invItemName == "ChloroformHankie")

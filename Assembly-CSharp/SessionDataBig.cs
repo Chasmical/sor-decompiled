@@ -37,6 +37,8 @@ public class SessionDataBig : MonoBehaviour
 
 	public int curLevelEndless;
 
+	public int curLevelActual;
+
 	public string newCharacter;
 
 	public string newCharacter2;

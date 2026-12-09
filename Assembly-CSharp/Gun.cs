@@ -543,13 +543,27 @@ public class Gun : MonoBehaviour
 				{
 					this.agent.objectMultPlayfield.SpawnStatusText("OutOfAmmo", myWeapon.invItemName, "Item", this.agent.objectNetID, string.Empty, string.Empty);
 				}
-				this.gc.audioHandler.Play(this.agent, "AmmoOut");
 				if (myWeapon == this.agent.inventory.equippedSpecialAbility)
 				{
+					this.gc.audioHandler.Play(this.agent, "AmmoOut");
 					this.HideGun();
+				}
+				else if (myWeapon.invItemName == "WaterPistol")
+				{
+					bool flag = true;
+					if (myWeapon.invItemName == "WaterPistol" && this.agent.isPlayer != 0 && this.agent.localPlayer && this.agent.underWater && this.agent.curTileData.waterReal != null && (this.agent.curTileData.waterReal.syringeContents.Count > 0 || this.agent.curTileData.waterReal.effectContents.Count > 0))
+					{
+						flag = false;
+					}
+					if (flag)
+					{
+						this.gc.audioHandler.Play(this.agent, "AmmoOut");
+						this.agent.inventory.ChooseWeapon();
+					}
 				}
 				else
 				{
+					this.gc.audioHandler.Play(this.agent, "AmmoOut");
 					this.agent.inventory.ChooseWeapon();
 				}
 				this.agent.inventory.SpecificWeaponsOut(myWeapon);

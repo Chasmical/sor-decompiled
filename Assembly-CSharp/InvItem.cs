@@ -837,6 +837,10 @@ public class InvItem : IComparable<InvItem>
 			{
 				this.contents.Add("ResistFire");
 			}
+			if (!this.contents.Contains("ResistDamageSmall"))
+			{
+				this.contents.Add("ResistDamageSmall");
+			}
 			break;
 		case "GasMask":
 			this.LoadItemSprite("GasMask");

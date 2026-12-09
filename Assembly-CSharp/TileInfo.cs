@@ -2086,6 +2086,17 @@ public class TileInfo : MonoBehaviour
 		for (int j = 0; j < this.gc.objectRealList.Count; j++)
 		{
 			this.gc.objectRealList[j].particleStoppingPoint = Vector3.zero;
+			if (this.gc.objectRealList[j].needsParticleStoppingPoint && this.gc.serverPlayer && this.gc.multiplayerMode)
+			{
+				if (this.gc.objectRealList[j].objectName == "FireSpewer")
+				{
+					this.gc.objectRealList[j].GetComponent<FireSpewer>().particleStoppingPointFireSpewer = Vector3.zero;
+				}
+				else if (this.gc.objectRealList[j].objectName == "FireHydrant")
+				{
+					this.gc.objectRealList[j].GetComponent<FireHydrant>().particleStoppingPointFireHydrant = Vector3.zero;
+				}
+			}
 		}
 		this.endOfFrameBuild = false;
 		yield break;
@@ -4898,11 +4909,11 @@ public class TileInfo : MonoBehaviour
 					TileData tileData2 = this.tileArray[m, num7];
 					TileData tileData3 = this.tileArray[m, num7 + 1];
 					TileData tileData4 = this.tileArray[m, num7 - 1];
-					this.tileArray[m, num7].dangerousToWalk = true;
-					this.tileArray[m, num7 + 1].dangerousToWalk = true;
-					this.tileArray[m, num7 - 1].dangerousToWalk = true;
 					if (tileData2.wallMaterial != wallMaterialType.Border && tileData3.wallMaterial != wallMaterialType.Border && tileData4.wallMaterial != wallMaterialType.Border && (tileData2.wallMaterial == wallMaterialType.None || tileData2.wallMaterial == wallMaterialType.Bars || tileData2.wallMaterial == wallMaterialType.BarbedWire) && (tileData3.wallMaterial == wallMaterialType.None || tileData3.wallMaterial == wallMaterialType.Bars || tileData3.wallMaterial == wallMaterialType.BarbedWire) && (tileData4.wallMaterial == wallMaterialType.None || tileData4.wallMaterial == wallMaterialType.Bars || tileData4.wallMaterial == wallMaterialType.BarbedWire) && tileData2.floorMaterial == floorMaterialType.None && tileData2.floorMaterial3 == floorMaterialType.None && tileData2.floorMaterial4 == floorMaterialType.None && !tileData2.tracks)
 					{
+						this.tileArray[m, num7].dangerousToWalk = true;
+						this.tileArray[m, num7 + 1].dangerousToWalk = true;
+						this.tileArray[m, num7 - 1].dangerousToWalk = true;
 						int num11 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 						this.tilemapWalls.ClearTile(m, num7, 0);
 						this.tileArray[m, num7].wallMaterialOffset = 0;
@@ -4983,11 +4994,11 @@ public class TileInfo : MonoBehaviour
 					TileData tileData6 = this.tileArray[num12, num17];
 					TileData tileData7 = this.tileArray[num12 + 1, num17];
 					TileData tileData8 = this.tileArray[num12 - 1, num17];
-					this.tileArray[num12, num17].dangerousToWalk = true;
-					this.tileArray[num12 + 1, num17].dangerousToWalk = true;
-					this.tileArray[num12 - 1, num17].dangerousToWalk = true;
 					if (tileData6.wallMaterial != wallMaterialType.Border && tileData7.wallMaterial != wallMaterialType.Border && tileData8.wallMaterial != wallMaterialType.Border && (tileData6.wallMaterial == wallMaterialType.None || tileData6.wallMaterial == wallMaterialType.Bars || tileData6.wallMaterial == wallMaterialType.BarbedWire) && (tileData7.wallMaterial == wallMaterialType.None || tileData7.wallMaterial == wallMaterialType.Bars || tileData7.wallMaterial == wallMaterialType.BarbedWire) && (tileData8.wallMaterial == wallMaterialType.None || tileData8.wallMaterial == wallMaterialType.Bars || tileData8.wallMaterial == wallMaterialType.BarbedWire) && tileData6.floorMaterial == floorMaterialType.None && tileData6.floorMaterial3 == floorMaterialType.None && tileData6.floorMaterial4 == floorMaterialType.None && !tileData6.tracks)
 					{
+						this.tileArray[num12, num17].dangerousToWalk = true;
+						this.tileArray[num12 + 1, num17].dangerousToWalk = true;
+						this.tileArray[num12 - 1, num17].dangerousToWalk = true;
 						int num18 = int.Parse(this.gc.rnd.RandomSelect("FloorTilesWealthy", "RandomFloorsWalls"));
 						this.tilemapWalls.ClearTile(num12, num17, 0);
 						this.tileArray[num12, num17].wallMaterialOffset = 0;

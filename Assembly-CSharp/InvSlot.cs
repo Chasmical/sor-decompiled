@@ -558,7 +558,29 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 									invDatabase.DropItem(this.slotNumber);
 								}
 								this.invInterface.HideTooltip();
+								if (!this.agent.worldSpaceGUI.openedObjectButtons)
+								{
+									if (!this.agent.isOperating)
+									{
+										goto IL_08CC;
+									}
+								}
+								try
+								{
+									base.StartCoroutine(this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().ServerSaysStopOperating());
+								}
+								catch
+								{
+								}
+								try
+								{
+									this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
+								}
+								catch
+								{
+								}
 							}
+							IL_08CC:;
 						}
 						else if (!this.mainGUI.agent.dead && !this.gc.mainGUI.openedQuestSheet && ((!invItem.stackable && !invItem.stackableContents) || invItem.itemType == "WeaponProjectile" || invItem.itemType == "WeaponMelee"))
 						{
@@ -610,16 +632,31 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				{
 					if (this.item != null && !this.item.CantDrop(this.agent))
 					{
-						if (InvSlot.autoSort)
-						{
-							invDatabase.DropItem(this.database.newUsableItemList[this.slotNumber]);
-						}
-						else
-						{
-							invDatabase.DropItem(this.slotNumber);
-						}
+						invDatabase.DropItem(this.database.newUsableItemList[this.slotNumber]);
 						this.invInterface.HideTooltip();
+						if (!this.agent.worldSpaceGUI.openedObjectButtons)
+						{
+							if (!this.agent.isOperating)
+							{
+								goto IL_0B8E;
+							}
+						}
+						try
+						{
+							base.StartCoroutine(this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().ServerSaysStopOperating());
+						}
+						catch
+						{
+						}
+						try
+						{
+							this.agent.worldSpaceGUI.interactionObject.GetComponent<PlayfieldObject>().StopInteraction();
+						}
+						catch
+						{
+						}
 					}
+					IL_0B8E:;
 				}
 				else
 				{
@@ -1539,7 +1576,12 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 	{
 		if (this.item != null && (!this.item.questItem || this.item.questItemCanBuy) && this.item.invItemName != "Money" && this.item.itemValue != 0)
 		{
-			if (!this.agent.inventory.hasEmptySlotForItem(this.item))
+			InvItem invItem = null;
+			if (this.agent.usingVoucher)
+			{
+				invItem = this.agent.inventory.FindItem("FreeItemVoucher");
+			}
+			if (!this.agent.inventory.hasEmptySlotForItem(this.item, invItem))
 			{
 				this.agent.inventory.PlayerFullResponse(this.agent);
 			}
@@ -1559,16 +1601,25 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						flag = true;
 					}
 					bool flag2 = false;
+					if (this.agent.usingVoucher)
+					{
+						InvItem invItem2 = this.agent.inventory.FindItem("FreeItemVoucher");
+						this.agent.inventory.SubtractFromItemCount(invItem2, 1);
+						if (!this.agent.inventory.HasItem("FreeItemVoucher"))
+						{
+							this.agent.usingVoucher = false;
+						}
+					}
 					if (this.agent.statusEffects.hasTrait("ChanceFreeShopItem2"))
 					{
 						int num2 = this.agent.DetermineLuck(50, "FreeShopItem2", true);
 						if (this.gc.percentChance(num2))
 						{
-							InvItem invItem = new InvItem();
-							invItem.invItemName = "Money";
-							invItem.invItemCount = num;
-							invItem.ItemSetup(true);
-							this.agent.inventory.AddItem(invItem);
+							InvItem invItem3 = new InvItem();
+							invItem3.invItemName = "Money";
+							invItem3.invItemCount = num;
+							invItem3.ItemSetup(true);
+							this.agent.inventory.AddItem(invItem3);
 							flag2 = true;
 						}
 					}
@@ -1577,11 +1628,11 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						int num3 = this.agent.DetermineLuck(25, "FreeShopItem", true);
 						if (this.gc.percentChance(num3))
 						{
-							InvItem invItem2 = new InvItem();
-							invItem2.invItemName = "Money";
-							invItem2.invItemCount = num;
-							invItem2.ItemSetup(true);
-							this.agent.inventory.AddItem(invItem2);
+							InvItem invItem4 = new InvItem();
+							invItem4.invItemName = "Money";
+							invItem4.invItemCount = num;
+							invItem4.ItemSetup(true);
+							this.agent.inventory.AddItem(invItem4);
 							flag2 = true;
 						}
 					}
@@ -1595,15 +1646,6 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					this.agent.interactionHelper.interactionAgent.SetChangeElectionPoints(this.agent);
 					bool flag3 = this.MoveFromChestToInventory();
-					if (this.agent.usingVoucher)
-					{
-						InvItem invItem3 = this.agent.inventory.FindItem("FreeItemVoucher");
-						this.agent.inventory.SubtractFromItemCount(invItem3, 1);
-						if (!this.agent.inventory.HasItem("FreeItemVoucher"))
-						{
-							this.agent.usingVoucher = false;
-						}
-					}
 					if (this.item.invItemName == "MayorHat")
 					{
 						this.gc.ending.SetMayorTurnover("BoughtHat");
@@ -2186,6 +2228,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 					{
+						this.itemText.color = Color.white;
 						this.itemText.text = this.item.invItemCount.ToString();
 					}
 					else
@@ -2297,6 +2340,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 					{
+						this.itemText.color = Color.white;
 						this.itemText.text = this.item.invItemCount.ToString();
 					}
 					else
@@ -2516,6 +2560,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					else if (this.item.stackable || this.item.stackableContents || this.item.itemType == "WeaponProjectile" || this.item.itemType == "WeaponMelee" || this.item.isArmor || this.item.isArmorHead)
 					{
+						this.itemText.color = Color.white;
 						this.itemText.text = this.item.invItemCount.ToString();
 					}
 					else

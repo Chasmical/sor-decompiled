@@ -3950,7 +3950,7 @@ public class GameController : MonoBehaviour
 			Agent agent = this.activeBrainAgentList[i];
 			if (agent.enforcer && agent.brain.active && !agent.dead && agent.agentID != criminal.agentID)
 			{
-				agent.relationships.EnforcerAlert(criminal, noiseDist, noisePos, numStrikes);
+				agent.relationships.EnforcerAlert(criminal, noiseDist, noisePos, numStrikes, null);
 			}
 		}
 	}
@@ -3981,7 +3981,7 @@ public class GameController : MonoBehaviour
 				Agent agent = this.activeBrainAgentList[i];
 				if (agent.enforcer && agent.brain.active && !agent.dead && agent != criminal && agent != victim)
 				{
-					agent.relationships.EnforcerAlert(criminal, noiseDist, noisePos, 0);
+					agent.relationships.EnforcerAlert(criminal, noiseDist, noisePos, 0, victim);
 				}
 			}
 		}

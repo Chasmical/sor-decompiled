@@ -16,7 +16,7 @@ public class DoorHelper : ObjectReal
 		this.noShadow = true;
 		this.dontRecycleOrDestroy = true;
 		base.GetComponent<BoxCollider2D>().size = new Vector2(0.64f, 0.64f);
-		this.objectSprite.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.52f);
+		this.objectSprite.GetComponent<BoxCollider2D>().size = Vector2.zero;
 	}
 
 	public override void RevertAllVars()

@@ -141,6 +141,8 @@ public class ScrollingMenu : MonoBehaviour
 
 	public bool twitchCountdownOn;
 
+	public bool twitchCountdownWasOn;
+
 	public float twitchCountdown;
 
 	public int twitchCountdownLimit;
@@ -371,6 +373,10 @@ public class ScrollingMenu : MonoBehaviour
 			return false;
 		}
 		if ((myUnlock.unlockName == "MoreFollowers" || myUnlock.unlockName == "FollowersExtraHealth" || myUnlock.unlockName == "MoreFollowersLessDamageToPlayer" || myUnlock.unlockName == "MoreFollowersCauseMoreDamage" || myUnlock.unlockName == "HealthItemsGiveFollowersExtraHealth" || myUnlock.unlockName == "MedicalProfessional" || myUnlock.unlockName == "MoreFollowers" || myUnlock.unlockName == "ZombieArmy") && this.agent.statusEffects.hasTrait("NoFollowers") && !this.agent.statusEffects.hasTrait("StartWithFollowers") && !this.agent.statusEffects.hasTrait("StartWithFollowers2"))
+		{
+			return false;
+		}
+		if ((myUnlock.unlockName == "LessArrestXPLoss" || myUnlock.unlockName == "NoArrestXPLoss") && !this.agent.statusEffects.hasTrait("TheLaw"))
 		{
 			return false;
 		}
@@ -1065,7 +1071,10 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.smallTraitList.Add(unlock);
 					buttonData2.scrollingButtonType = this.smallTraitList[num4].unlockName;
-					this.twitchButtonNum++;
+					if (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchTraits)
+					{
+						this.twitchButtonNum++;
+					}
 					this.RefreshButtonText(num4, buttonData2);
 					buttonData2.scrollingButtonUnlock = this.smallTraitList[num4];
 				}
@@ -1093,7 +1102,10 @@ public class ScrollingMenu : MonoBehaviour
 					invItem.invItemCount = invItem.rewardCount;
 					this.smallRewardList.Add(invItem);
 					buttonData2.scrollingButtonType = this.smallRewardList[num4].invItemName;
-					this.twitchButtonNum++;
+					if (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchRewards)
+					{
+						this.twitchButtonNum++;
+					}
 					this.RefreshButtonText(num4, buttonData2);
 					buttonData2.scrollingButtonItem = this.smallRewardList[num4];
 				}
@@ -1116,7 +1128,10 @@ public class ScrollingMenu : MonoBehaviour
 				{
 					this.smallLevelFeelingList.Add(levelFeeling);
 					buttonData2.scrollingButtonType = levelFeeling;
-					this.twitchButtonNum++;
+					if (this.gc.sessionDataBig.twitchOn && this.gc.sessionDataBig.twitchLevelFeelings)
+					{
+						this.twitchButtonNum++;
+					}
 					this.RefreshButtonText(num4, buttonData2);
 					buttonData2.scrollingButtonLevelFeeling = this.smallLevelFeelingList[num4];
 				}
@@ -1134,11 +1149,11 @@ public class ScrollingMenu : MonoBehaviour
 				this.SetupChangeTraitsRandom(buttonData2, this.customTraitList[num4]);
 				break;
 			}
-			IL_1CC1:
+			IL_1D3F:
 			num3++;
 			num4++;
 			continue;
-			goto IL_1CC1;
+			goto IL_1D3F;
 		}
 		bool flag2 = false;
 		if (this.gc.twitchMode && (this.menuType == "Traits" || this.menuType == "Rewards" || this.menuType == "LevelFeelings"))
@@ -1148,6 +1163,7 @@ public class ScrollingMenu : MonoBehaviour
 		if ((((this.menuType == "Traits" && this.gc.sessionDataBig.twitchTraits) || (this.menuType == "Rewards" && this.gc.sessionDataBig.twitchRewards) || (this.menuType == "LevelFeelings" && this.gc.sessionDataBig.twitchLevelFeelings)) && this.gc.sessionDataBig.twitchOn) || flag2)
 		{
 			this.twitchCountdownOn = true;
+			this.twitchCountdownWasOn = true;
 			this.twitchCountdown = 0f;
 			if (this.menuType == "LevelFeelings")
 			{
@@ -4110,8 +4126,9 @@ public class ScrollingMenu : MonoBehaviour
 
 	private IEnumerator ShowMenuDelay(string newMenuType, Agent myAgent)
 	{
-		if (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn)
+		if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && this.twitchCountdownWasOn)
 		{
+			this.twitchCountdownWasOn = false;
 			yield return new WaitForSeconds(3f);
 		}
 		else
@@ -4125,8 +4142,9 @@ public class ScrollingMenu : MonoBehaviour
 
 	private IEnumerator PersonalMenuDelay()
 	{
-		if (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn)
+		if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && this.twitchCountdownWasOn)
 		{
+			this.twitchCountdownWasOn = false;
 			yield return new WaitForSeconds(3f);
 		}
 		else
@@ -4139,8 +4157,9 @@ public class ScrollingMenu : MonoBehaviour
 
 	public IEnumerator NextLevelDelay()
 	{
-		if (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn)
+		if ((this.gc.twitchMode || this.gc.sessionDataBig.twitchOn) && this.twitchCountdownWasOn)
 		{
+			this.twitchCountdownWasOn = false;
 			yield return new WaitForSeconds(3f);
 		}
 		else
@@ -4164,6 +4183,7 @@ public class ScrollingMenu : MonoBehaviour
 		int mySeconds = 1;
 		if (this.gc.twitchMode || this.gc.sessionDataBig.twitchOn)
 		{
+			this.twitchCountdownWasOn = false;
 			mySeconds = 3;
 		}
 		while (Time.unscaledTime - secondsTime < (float)mySeconds)

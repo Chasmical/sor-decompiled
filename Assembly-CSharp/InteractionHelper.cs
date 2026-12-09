@@ -662,13 +662,19 @@ public class InteractionHelper : MonoBehaviour
 		{
 			if (this.interactionObject.CompareTag("ObjectRealSprite"))
 			{
-				this.interactionObject.transform.parent.GetComponent<PlayfieldObject>().interactingAgent = this.agent;
-				this.interactionObject.transform.parent.GetComponent<PlayfieldObject>().StopInteraction();
+				PlayfieldObject component = this.interactionObject.transform.parent.GetComponent<PlayfieldObject>();
+				component.exitingRange = true;
+				component.interactingAgent = this.agent;
+				component.StopInteraction();
+				component.exitingRange = false;
 			}
 			else if (this.interactionObject.CompareTag("AgentSprite"))
 			{
-				this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.interactingAgent = this.agent;
-				this.interactionObject.GetComponent<ObjectSprite>().playFieldObject.StopInteraction();
+				PlayfieldObject playFieldObject = this.interactionObject.GetComponent<ObjectSprite>().playFieldObject;
+				playFieldObject.exitingRange = true;
+				playFieldObject.interactingAgent = this.agent;
+				playFieldObject.StopInteraction();
+				playFieldObject.exitingRange = false;
 			}
 		}
 	}

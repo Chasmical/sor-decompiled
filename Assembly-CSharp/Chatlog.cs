@@ -82,6 +82,14 @@ public class Chatlog : NetworkBehaviour, IPointerEnterHandler, IPointerExitHandl
 		this.gc.playerAgent.gun.dontAttackOneFrame = true;
 	}
 
+	public void OpenedEmoteMenu()
+	{
+		this.scrollView.SetActive(true);
+		this.scrollBar.gameObject.SetActive(true);
+		base.StartCoroutine(this.ScrollToBottom());
+		this.timeUntilHide = this.standardTimeUntilHide;
+	}
+
 	public void PlayerEntersInput()
 	{
 		if (this.inputField.text != string.Empty)

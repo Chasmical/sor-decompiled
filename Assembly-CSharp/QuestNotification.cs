@@ -911,7 +911,7 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (this.gc.challenges.Contains("ContinuesMode") && this.gc.serverPlayer)
 			{
-				if (this.gc.playerAgent.suicided)
+				if ((this.gc.playerAgent.suicided && !this.gc.clock.reachedZero) || this.gc.sessionDataBig.curLevelActual == 1)
 				{
 					this.gc.sessionData.continues = 3;
 					if (!this.gc.consoleVersion)

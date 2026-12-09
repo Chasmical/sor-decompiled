@@ -56,6 +56,8 @@ public class InvItemLight
 
 	public int throwDamage;
 
+	public bool throwExtraDist;
+
 	public int touchDamage;
 
 	public int otherDamage;

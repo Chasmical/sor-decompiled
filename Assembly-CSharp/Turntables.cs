@@ -505,11 +505,17 @@ public class Turntables : ObjectReal
 		else if (this.gc.serverPlayer)
 		{
 			this.playedEvidence = true;
+			InvItem invItem = this.interactingAgent.inventory.FindItem("MayorEvidence");
+			this.interactingAgent.inventory.DestroyItem(invItem);
+			this.gc.audioHandler.Play(this.interactingAgent, "Success");
 			base.StartCoroutine(this.PlayMayorEvidence2());
 		}
 		else
 		{
 			this.playedEvidence = true;
+			InvItem invItem2 = this.interactingAgent.inventory.FindItem("MayorEvidence");
+			this.interactingAgent.inventory.DestroyItem(invItem2);
+			this.gc.audioHandler.Play(this.interactingAgent, "Success");
 			this.interactingAgent.objectMult.ObjectAction(this.objectNetID, "PlayMayorEvidence");
 		}
 	}

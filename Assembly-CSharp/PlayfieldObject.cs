@@ -365,6 +365,8 @@ public class PlayfieldObject : MonoBehaviour
 
 	public bool dontPlayMultAudio;
 
+	public bool exitingRange;
+
 	protected bool noMoreObjectActions;
 
 	private bool removingObjectRealLate;
@@ -1316,6 +1318,7 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			this.objectMultPlayfield.RevertAllVars();
 		}
+		this.exitingRange = false;
 	}
 
 	protected virtual void Awake()
@@ -2346,7 +2349,7 @@ public class PlayfieldObject : MonoBehaviour
 					}
 				}
 			}
-			if (!testOnly)
+			if (!testOnly && flag4)
 			{
 				agent.attackCooldown = 2f;
 			}
@@ -2394,7 +2397,10 @@ public class PlayfieldObject : MonoBehaviour
 					agent.relationships.PotentialAlignmentCheck(relStatus);
 				}
 			}
-			agent.SetJustHitByAgent(agent2);
+			if (flag4)
+			{
+				agent.SetJustHitByAgent(agent2);
+			}
 			agent.justHitByAgent2 = agent2;
 			agent.lastHitByAgent = agent2;
 			if (!agent2.inhuman && !agent.inhuman)
@@ -2534,7 +2540,14 @@ public class PlayfieldObject : MonoBehaviour
 		{
 			if (this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedChest)
 			{
-				this.interactingAgent.mainGUI.HideInventory();
+				if (this.exitingRange)
+				{
+					this.interactingAgent.mainGUI.HideInventory();
+				}
+				else
+				{
+					this.interactingAgent.worldSpaceGUI.HideChest(this.interactingAgent);
+				}
 			}
 			if (this.objectInvDatabase != null && this.chestReal && this.objectInvDatabase.isEmpty() && this.hasInteracted)
 			{
@@ -2580,7 +2593,14 @@ public class PlayfieldObject : MonoBehaviour
 	{
 		if (this.interactingAgent != null && this.interactingAgent.localPlayer && this.interactingAgent.worldSpaceGUI.openedNPCChest)
 		{
-			this.interactingAgent.mainGUI.HideInventory();
+			if (this.exitingRange)
+			{
+				this.interactingAgent.mainGUI.HideInventory();
+			}
+			else
+			{
+				this.interactingAgent.worldSpaceGUI.HideNPCChest(this.interactingAgent);
+			}
 		}
 	}
 
@@ -3934,7 +3954,14 @@ public class PlayfieldObject : MonoBehaviour
 			{
 				this.stateIndicator.StateIndicatorOff();
 			}
-			component.RemoveObjectAgent();
+			try
+			{
+				component.RemoveObjectAgent();
+			}
+			catch
+			{
+				Debug.LogError(string.Concat(new object[] { "Error Removing ObjectAgent: ", component, " - ", component.objectAgent }));
+			}
 			if (this.questObjectMarker != null)
 			{
 				try
@@ -5077,7 +5104,7 @@ public class PlayfieldObject : MonoBehaviour
 			for (int i = 0; i < this.gc.agentList.Count; i++)
 			{
 				Agent agent = this.gc.agentList[i];
-				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer) && !agent.enforcer && !agent.inhuman && !agent.zombified)
+				if (Vector2.Distance(agent.tr.position, myAgent.tr.position) < agent.LOSRange / myAgent.hardToSeeFromDistance && agent != myAgent && agent != enslavingAgent && agent.agentName != "Slavemaster" && !agent.statusEffects.hasSpecialAbility("Enslave") && (!legallyEnslaving || !agent.enforcer) && !agent.enforcer && !agent.inhuman && !agent.zombified && !agent.ghost)
 				{
 					string rel = agent.relationships.GetRel(myAgent);
 					if (rel == "Neutral" && agent.relationships.GetRelationship(myAgent).hasLOS)

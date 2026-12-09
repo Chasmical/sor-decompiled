@@ -1104,6 +1104,7 @@ public class SpawnerMain : MonoBehaviour
 			myAgent.oma.effectsOnSpawn = true;
 			break;
 		case "CloneMachine":
+			myAgent.clonedAgent = true;
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SayDialogue("CloneMachineAgent");
 			if (this.gc.multiplayerMode)
@@ -1127,6 +1128,7 @@ public class SpawnerMain : MonoBehaviour
 			break;
 		case "FriendPhone":
 		{
+			myAgent.clonedAgent = true;
 			myAgent.agentInteractions.HireUnofficially(myAgent, cameFromAgent);
 			myAgent.SayDialogue("CloneMachineAgent");
 			if (this.gc.multiplayerMode)

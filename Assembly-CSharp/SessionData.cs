@@ -1435,21 +1435,9 @@ public class SessionData : MonoBehaviour
 		}
 		try
 		{
-			if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart2") && (myAgent.localPlayer || myAgent.isPlayer == 0))
+			if ((myAgent.statusEffects.hasTrait("MoneyAtLevelStart") || myAgent.statusEffects.hasTrait("MoneyAtLevelStart2")) && ((myAgent.isPlayer != 0 && myAgent.localPlayer) || (gameController.serverPlayer && myAgent.isPlayer == 0)))
 			{
-				InvItem invItem18 = new InvItem();
-				invItem18.invItemName = "Money";
-				invItem18.invItemCount = 80;
-				invItem18.ItemSetup(true);
-				myAgent.inventory.AddItem(invItem18);
-			}
-			else if (myAgent.statusEffects.hasTrait("MoneyAtLevelStart") && (myAgent.localPlayer || myAgent.isPlayer == 0))
-			{
-				InvItem invItem19 = new InvItem();
-				invItem19.invItemName = "Money";
-				invItem19.invItemCount = 40;
-				invItem19.ItemSetup(true);
-				myAgent.inventory.AddItem(invItem19);
+				myAgent.AddMoneyAtPlayerStart();
 			}
 		}
 		catch
@@ -1752,6 +1740,10 @@ public class SessionData : MonoBehaviour
 			}
 			catch
 			{
+			}
+			if (myAgent.oma.superSpecialAbility && !gc.serverPlayer && myAgent.localPlayer)
+			{
+				myAgent.objectMult.CallCmdSetSuperSpecial(true);
 			}
 			myAgent.mutinous = this.mutinous[playerNum];
 			try

@@ -805,6 +805,7 @@ public class LoadLevel : MonoBehaviour
 					this.gc.sessionDataBig.curLevel = 1;
 					Debug.Log("CURLEVEL SERVER ONLY_8: " + this.gc.sessionDataBig.curLevel);
 					this.gc.sessionDataBig.curLevelEndless = 1;
+					this.gc.sessionDataBig.curLevelActual = 1;
 				}
 				if (this.gc.serverPlayer)
 				{
@@ -5584,11 +5585,11 @@ public class LoadLevel : MonoBehaviour
 					bool hasRovingGangs = false;
 					bool needsGangbangers = false;
 					bool needsGangbangersB = false;
-					if ((this.gc.sessionDataBig.curLevel >= 2 && (this.gc.levelTheme == 0 || this.gc.levelTheme == 1 || this.gc.levelTheme == 3)) || (this.gc.sessionDataBig.curLevel >= 2 && this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
+					if ((this.gc.sessionDataBig.curLevel >= 2 && (this.gc.levelTheme == 0 || this.gc.levelTheme == 1 || this.gc.levelTheme == 2 || this.gc.levelTheme == 3)) || (this.gc.sessionDataBig.curLevel >= 2 && this.gc.challenges.Contains("MixedUpLevels") && this.gc.percentChance(33)))
 					{
 						hasRovingGangs = true;
 					}
-					if (this.gc.levelTheme == 4)
+					if (this.gc.levelTheme == 2 || this.gc.levelTheme == 4)
 					{
 						for (int num58 = 0; num58 < this.gc.playerAgentList.Count; num58++)
 						{
@@ -5620,6 +5621,10 @@ public class LoadLevel : MonoBehaviour
 						{
 							numGangs = this.gc.Choose<int>(1, 2, new int[0]);
 						}
+						else if (this.gc.levelTheme == 2)
+						{
+							numGangs = this.gc.Choose<int>(1, 1, new int[] { 1, 1, 1, 2 });
+						}
 						for (int k2 = 0; k2 < numGangs; k2++)
 						{
 							string gangType = this.gc.Choose<string>("Gangbanger", "GangbangerB", new string[0]);
@@ -5646,6 +5651,10 @@ public class LoadLevel : MonoBehaviour
 							}
 							Agent.gangCount++;
 							int numAgents5 = global::UnityEngine.Random.Range(3, 5);
+							if (this.gc.levelTheme == 2)
+							{
+								numAgents5 = global::UnityEngine.Random.Range(2, 4);
+							}
 							Vector2 gangLocation = Vector2.zero;
 							for (int num59 = 0; num59 < numAgents5; num59++)
 							{
@@ -7370,6 +7379,10 @@ public class LoadLevel : MonoBehaviour
 				agent.inventory.DontPlayPickupSounds(true);
 				agent.inventory.AddRandWeapon();
 				agent.inventory.DontPlayPickupSounds(false);
+				if (agent.statusEffects.hasTrait("MoneyAtLevelStart") || agent.statusEffects.hasTrait("MoneyAtLevelStart2"))
+				{
+					agent.AddMoneyAtPlayerStart();
+				}
 			}
 		}
 		yield break;
@@ -10694,17 +10707,20 @@ public class LoadLevel : MonoBehaviour
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_9: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
+			this.gc.sessionDataBig.curLevelActual++;
 		}
 		else if (this.gc.sessionDataBig.challenges.Contains("Endless") && this.gc.sessionDataBig.challenges.Contains("QuickGame") && this.gc.sessionDataBig.curLevel == 10)
 		{
 			this.gc.sessionDataBig.curLevel = 1;
 			Debug.Log("CURLEVEL_9.5: " + this.gc.sessionDataBig.curLevel);
 			this.gc.sessionDataBig.curLevelEndless++;
+			this.gc.sessionDataBig.curLevelActual++;
 		}
 		else
 		{
 			this.gc.sessionDataBig.curLevel++;
 			this.gc.sessionDataBig.curLevelEndless++;
+			this.gc.sessionDataBig.curLevelActual++;
 			Debug.Log("CURLEVEL_10: " + this.gc.sessionDataBig.curLevel);
 		}
 	}
@@ -11121,6 +11137,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.curLevel = myLevel;
 		Debug.Log("CURLEVEL_11: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = myLevel;
+		this.gc.sessionDataBig.curLevelActual = 1;
 		if (this.gc.sessionDataBig.dailyRun)
 		{
 			this.gc.sessionDataBig.newCharacter = this.gc.sessionDataBig.dailyRunInitialCharacter;
@@ -11238,6 +11255,7 @@ public class LoadLevel : MonoBehaviour
 			{
 				this.gc.sessionDataBig.curLevel = 0;
 				this.gc.sessionDataBig.curLevelEndless = 0;
+				this.gc.sessionDataBig.curLevelActual = 0;
 				this.gc.sessionDataBig.ResetCharacterLooks();
 				this.gc.sessionDataBig.nextLevelType = "Tutorial";
 			}
@@ -11408,6 +11426,7 @@ public class LoadLevel : MonoBehaviour
 		this.gc.sessionDataBig.curLevel = 0;
 		Debug.Log("CURLEVEL_12: " + this.gc.sessionDataBig.curLevel);
 		this.gc.sessionDataBig.curLevelEndless = 0;
+		this.gc.sessionDataBig.curLevelActual = 0;
 		this.gc.sessionDataBig.elevatorLevel = -1;
 		this.gc.sessionData.ClearData();
 		this.gc.sessionData.ClearNPCData();

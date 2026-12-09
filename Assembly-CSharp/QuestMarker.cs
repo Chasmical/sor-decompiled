@@ -1075,6 +1075,10 @@ public class QuestMarker : NetworkBehaviour
 								playfieldObjectAgent2.questObjectMarker.questMarkerText.SetText("RescueMarker3");
 							}
 						}
+						else if (this.quest.questType == "MayorQuest" && !playfieldObjectAgent2.inventory.HasItem("MayorHat"))
+						{
+							global::UnityEngine.Object.Destroy(base.gameObject);
+						}
 					}
 				}
 				else if (this.myObject.playfieldObjectType == "ObjectReal")

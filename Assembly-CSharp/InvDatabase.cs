@@ -1058,6 +1058,10 @@ public class InvDatabase : MonoBehaviour
 							num2 = global::UnityEngine.Random.Range(3, 6);
 						}
 					}
+					if (this.agent.clonedAgent)
+					{
+						num2 = global::UnityEngine.Random.Range(2, 4);
+					}
 				}
 				for (int m = 0; m < num2; m++)
 				{
@@ -2352,6 +2356,11 @@ public class InvDatabase : MonoBehaviour
 
 	public bool hasEmptySlotForItem(InvItem item)
 	{
+		return this.hasEmptySlotForItem(item, null);
+	}
+
+	public bool hasEmptySlotForItem(InvItem item, InvItem replacingItem)
+	{
 		bool flag = false;
 		bool flag2 = false;
 		if (item == null)
@@ -2403,6 +2412,10 @@ public class InvDatabase : MonoBehaviour
 		if (!flag2)
 		{
 			flag2 = this.QuestItemCheck(item.invItemName);
+		}
+		if (!flag2 && replacingItem != null && (replacingItem.invItemCount == 1 || replacingItem.hasCharges || replacingItem.itemType == "WeaponProjectile" || replacingItem.itemType == "WeaponMelee" || replacingItem.isArmor || replacingItem.isArmorHead))
+		{
+			flag2 = true;
 		}
 		return flag2;
 	}
@@ -2707,7 +2720,7 @@ public class InvDatabase : MonoBehaviour
 			this.DestroyItem(myItem);
 		}
 		this.MoneyCheck();
-		if ((otherAgent.employer == this.agent || otherAgent.previousEmployer == this.agent) && this.gc.serverPlayer)
+		if ((otherAgent.employer == this.agent || otherAgent.previousEmployer == this.agent || otherAgent.formerEmployer == this.agent) && this.gc.serverPlayer)
 		{
 			bool flag = true;
 			if (myItem.isWeapon && myItem.invItemName != otherAgent.inventory.equippedWeapon.invItemName)
@@ -5512,7 +5525,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			this.hasPropertyDeed = true;
 		}
-		if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase"))
+		if (this.gc.loadComplete && !puttingBack && !base.CompareTag("SpecialInvDatabase") && !flag)
 		{
 			base.StartCoroutine(this.ChooseAfterPickup(invItem2));
 		}

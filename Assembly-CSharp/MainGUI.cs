@@ -919,6 +919,16 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.menuGUI.onMenu = false;
 		}
 		this.closingMenu = false;
+		for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+		{
+			Agent agent = this.gc.playerAgentList[i];
+			if (agent.localPlayer && agent.interactionHelper.gameObject.activeSelf && agent.interactionHelper.boxCollider2D.size.x == 0.98f)
+			{
+				agent.interactionHelper.boxCollider2D.size = new Vector2(1.7f, 1.7f);
+				agent.interactionHelper.boxCollider2D.size = new Vector2(0.98f, 0.98f);
+				agent.interactionHelper.StartCoroutine(agent.interactionHelper.RefreshMe());
+			}
+		}
 		yield break;
 	}
 
@@ -2489,7 +2499,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.scrollingMenuScript.CloseScrollingMenu();
 			base.StartCoroutine(this.HideInterfaceAnim("ScrollingMenu"));
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
-			if (!this.gc.finishedLevel)
+			if (!this.gc.finishedLevel && this.gc.loadCompleteEarly)
 			{
 				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
@@ -2576,7 +2586,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.scrollingMenuPersonalScript.CloseScrollingMenu();
 			base.StartCoroutine(this.HideInterfaceAnim("ScrollingMenuPersonal"));
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
-			if (!this.gc.finishedLevel)
+			if (!this.gc.finishedLevel && this.gc.loadCompleteEarly)
 			{
 				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
@@ -2742,7 +2752,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.characterCreationScript.scrollViewItems.enabled = false;
 			this.characterCreationScript.scrollViewAbilities.enabled = false;
 			base.StartCoroutine(this.ReturnFromTimescaleZero());
-			if (!this.gc.finishedLevel)
+			if (!this.gc.finishedLevel && this.gc.loadCompleteEarly)
 			{
 				this.gc.playerControl.SetCantPressGameplayButtons("All", 0, 0);
 			}
@@ -5616,7 +5626,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 					flag = true;
 				}
 			}
-			if (this.dPadDir("N") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2 && !flag)
+			if (this.dPadDir("N") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2 && !flag && !this.questNotification.isActiveAndEnabled)
 			{
 				Selectable selectable = this.findSelectable("N");
 				if (this.curSelected != selectable)
@@ -5625,7 +5635,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 				}
 				this.curSelected = selectable;
 			}
-			if (this.dPadDir("S") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2 && !flag)
+			if (this.dPadDir("S") && this.agent.worldSpaceGUI.openedObjectButtons && !this.alreadyPressing && !this.alreadyPressing2 && !flag && !this.questNotification.isActiveAndEnabled)
 			{
 				Selectable selectable2 = this.findSelectable("S");
 				if (this.curSelected != selectable2)

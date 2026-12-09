@@ -392,7 +392,7 @@ public class Spawner : MonoBehaviour
 		{
 			this.type = "Clerk";
 		}
-		if (this.type == "Kidnapped")
+		if (this.type == "Kidnapped" && this.gc.levelTheme != 5)
 		{
 			for (int m = 0; m < 5; m++)
 			{
