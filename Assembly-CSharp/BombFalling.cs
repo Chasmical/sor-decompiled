@@ -27,10 +27,12 @@ public class BombFalling : PlayfieldObject
 		this.lightSprite.Color = new Color32(byte.MaxValue, byte.MaxValue, byte.MaxValue, 0);
 		this.brightness = 0f;
 		this.timePassed = 0f;
+		this.gc.bombsFallingList.Add(this);
 	}
 
 	private void OnDisable()
 	{
+		this.gc.bombsFallingList.Remove(this);
 	}
 
 	private void Start()

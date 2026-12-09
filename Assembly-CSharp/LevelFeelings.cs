@@ -9,12 +9,27 @@ public class LevelFeelings : MonoBehaviour
 
 	public bool startFeeling;
 
+	public bool awoken;
+
 	public bool giantBombsExploded;
 
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		base.StartCoroutine(this.StartAfterNotification());
+		if (!this.awoken)
+		{
+			this.awoken = true;
+			base.StartCoroutine(this.StartAfterNotification());
+		}
+	}
+
+	public void RealAwakeB()
+	{
+		if (!this.awoken)
+		{
+			this.awoken = true;
+			base.StartCoroutine(this.StartAfterNotification());
+		}
 	}
 
 	private IEnumerator StartAfterNotification()
@@ -23,6 +38,7 @@ public class LevelFeelings : MonoBehaviour
 		{
 			yield return null;
 		}
+		this.awoken = false;
 		if (this.gc.levelFeeling == "HarmAtIntervals")
 		{
 			this.gc.clock.countingDown = true;

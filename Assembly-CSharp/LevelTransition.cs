@@ -261,6 +261,18 @@ public class LevelTransition : MonoBehaviour
 			}
 			this.gc.firesList.Remove(fire);
 		}
+		while (this.gc.bombsFallingList.Count > 0)
+		{
+			BombFalling bombFalling = this.gc.bombsFallingList[0];
+			try
+			{
+				bombFalling.DestroyMe();
+			}
+			catch
+			{
+			}
+			this.gc.bombsFallingList.Remove(bombFalling);
+		}
 		while (this.gc.watersList.Count > 0)
 		{
 			Water water = this.gc.watersList[0];
@@ -462,6 +474,10 @@ public class LevelTransition : MonoBehaviour
 		catch
 		{
 		}
+		this.gc.levelFeelingsScript.startFeeling = false;
+		this.gc.levelFeelingsScript.awoken = false;
+		this.gc.levelFeelingsScript.StopAllCoroutines();
+		this.gc.levelFeelingsScript.CancelInvoke();
 		this.gc.spawnerDic.Clear();
 		this.gc.spawnerBasicList.Clear();
 		this.gc.loadLevel.spawners.Clear();
@@ -547,7 +563,6 @@ public class LevelTransition : MonoBehaviour
 		this.gc.tileInfo.windowPositionsNS.Clear();
 		this.gc.tileInfo.simpleObjects.Clear();
 		this.gc.tileInfo.simpleObjectPositions.Clear();
-		this.gc.levelFeelingsScript.startFeeling = false;
 		this.gc.clock.clockText.text = string.Empty;
 		this.gc.clock.timeLeft = 0f;
 		this.gc.clock.prevMinutes = string.Empty;
@@ -556,6 +571,7 @@ public class LevelTransition : MonoBehaviour
 		this.gc.clock.reachedZero = false;
 		this.gc.clock.countingDown = false;
 		this.gc.clock.gameObject.SetActive(true);
+		this.gc.clock.StopAllCoroutines();
 		for (int num12 = 0; num12 < this.gc.quests.questCoroutineList.Count; num12++)
 		{
 			try

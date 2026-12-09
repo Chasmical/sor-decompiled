@@ -366,6 +366,8 @@ public class GameController : MonoBehaviour
 
 	public List<Water> watersList = new List<Water>();
 
+	public List<BombFalling> bombsFallingList = new List<BombFalling>();
+
 	public List<GameObject> floorDecalsList = new List<GameObject>();
 
 	public List<ObjectInfo> objectInfoList = new List<ObjectInfo>();
@@ -1670,6 +1672,7 @@ public class GameController : MonoBehaviour
 		}
 		else
 		{
+			this.levelFeelingsScript.RealAwakeB();
 			this.cameraScript.RealAwakeB();
 			if (this.coopMode)
 			{
