@@ -107,6 +107,12 @@ public class SecurityCam : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		if (tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole)
+		{
+			base.RemoveMe();
+			return;
+		}
 		this.objectHitbox.offset = new Vector2(0.16f, 0f);
 		this.objectHitbox.size = new Vector2(0.8f, 0.8f);
 		this.SetupBeams();

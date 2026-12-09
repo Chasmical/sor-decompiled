@@ -201,6 +201,8 @@ public class SpawnerMain : MonoBehaviour
 
 	public GameObject holePrefab;
 
+	public GameObject waterPrefab;
+
 	public GameObject conveyorBeltPrefab;
 
 	public Material agentsMaterial;
@@ -897,7 +899,7 @@ public class SpawnerMain : MonoBehaviour
 			}
 			bullet.particles = gameObject6;
 		}
-		if (bulletType != "LeafBlower")
+		if (bulletType != "LeafBlower" && bulletType != "Water")
 		{
 			this.SpawnLightTemp(bulletPos, bullet, "Bullet" + bulletType);
 		}
@@ -1049,9 +1051,18 @@ public class SpawnerMain : MonoBehaviour
 					flag = true;
 				}
 			}
-			else if (burningObject.CompareTag("ObjectReal") && burningObject.GetComponent<ObjectReal>().fireProof)
+			else if (burningObject.CompareTag("ObjectReal"))
 			{
-				flag = true;
+				ObjectReal component = burningObject.GetComponent<ObjectReal>();
+				if (component.fireProof)
+				{
+					flag = true;
+				}
+				if (component.canStartFireInObject)
+				{
+					flag = true;
+					component.StartFireInObject();
+				}
 			}
 		}
 		if (!flag)
@@ -1071,6 +1082,7 @@ public class SpawnerMain : MonoBehaviour
 			fire2.agent = this.FindSourceAgent(sourceObject);
 			fire2.fireNetID = fireNetID;
 			fire2.burningObject = burningObject;
+			fire2.sourceObject = sourceObject;
 			if (burningObject != null && (burningObject.CompareTag("ObjectReal") || burningObject.CompareTag("Item") || burningObject.CompareTag("Agent")))
 			{
 				burningObject.transform.GetComponent<PlayfieldObject>().fire = fire2;
@@ -1081,8 +1093,8 @@ public class SpawnerMain : MonoBehaviour
 			{
 				if (burningObject.CompareTag("ObjectReal"))
 				{
-					ObjectReal component = burningObject.GetComponent<ObjectReal>();
-					fire2.objectReal = component;
+					ObjectReal component2 = burningObject.GetComponent<ObjectReal>();
+					fire2.objectReal = component2;
 				}
 				if (burningObject.CompareTag("Agent"))
 				{
@@ -1186,11 +1198,17 @@ public class SpawnerMain : MonoBehaviour
 						break;
 					}
 				}
+				if (fire2.startingChunkReal.description == "Factory" || fire2.startingChunkReal.description == "Hideout")
+				{
+					flag2 = false;
+					Danger danger = this.SpawnDanger(fire2, "Major", "Normal");
+				}
 				if (flag2)
 				{
 					Danger danger = this.SpawnDanger(fire2, "Fire", "ChunkSize");
 					danger.tr.position = fire2.startingChunkReal.transform.position;
 					fire2.danger = danger;
+					fire2.getOut = true;
 				}
 			}
 			if (!noObject)
@@ -1309,7 +1327,15 @@ public class SpawnerMain : MonoBehaviour
 		this.SpawnItemSprite(item, component, item2);
 		item2.NetworkspriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
-		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+		TileData tileData = this.gc.tileInfo.GetTileData(item2.tr.position);
+		if (tileData.water)
+		{
+			item2.itemHitbox.GetComponent<Animator>().Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+		}
+		else
+		{
+			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+		}
 		item.slotNum = -1;
 		CircleCollider2D component2 = item2.GetComponent<CircleCollider2D>();
 		CircleCollider2D component3 = item2.spr.GetComponent<CircleCollider2D>();
@@ -1318,14 +1344,14 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (colliderSize == "Big")
 			{
-				goto IL_01DA;
+				goto IL_0234;
 			}
 		}
 		component2.radius = 0.16f;
 		component2.offset = new Vector2(0f, 0f);
 		component3.radius = 0.32f;
 		component3.offset = new Vector2(0f, 0f);
-		IL_01DA:
+		IL_0234:
 		if (actionsAfterDrop)
 		{
 			item2.ActionsAfterDrop();
@@ -1366,7 +1392,7 @@ public class SpawnerMain : MonoBehaviour
 		this.SpawnItemSprite(item, component, item2);
 		item2.NetworkspriteName = item2.invItem.spriteName;
 		component.transform.localPosition = Vector3.zero;
-		item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 1");
+		item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 1", -1, 0f);
 		item2.NetworkjustSpilled = true;
 		int num = 40;
 		if (item.invItemName == "Wreckage" || item.invItemName == "Giblet")
@@ -1446,11 +1472,11 @@ public class SpawnerMain : MonoBehaviour
 		}
 		if (item.spriteName.Contains("Wall"))
 		{
-			item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 2");
+			item2.itemHitbox.GetComponent<Animator>().Play("ItemJump 2", -1, 0f);
 		}
 		else
 		{
-			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+			item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
 		}
 		item2.NetworkjustSpilled = true;
 		item2.source = sourceObject;
@@ -1506,7 +1532,7 @@ public class SpawnerMain : MonoBehaviour
 			component.SetSprite(this.gc.spawnerMain.itemSprites, item.spriteName);
 		}
 		component.transform.localPosition = Vector3.zero;
-		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+		item2.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
 		if (this.gc.serverPlayer)
 		{
 			item2.ThrowAsWeapon();
@@ -1633,6 +1659,28 @@ public class SpawnerMain : MonoBehaviour
 		{
 			this.gc.spawnerMain.SpawnDanger(component, "Hole", "HoleSize");
 		}
+		return component;
+	}
+
+	public Water SpawnWater(PlayfieldObject playfieldObject, Vector3 waterPos, Vector3 waterScale, Quaternion waterRot, bool spawnDanger)
+	{
+		Vector3 vector = new Vector3(waterPos.x, waterPos.y, -0.7f);
+		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.waterPrefab, vector, Quaternion.Euler(0f, 0f, 0f));
+		Water component = gameObject.GetComponent<Water>();
+		BoxCollider2D component2 = gameObject.GetComponent<BoxCollider2D>();
+		if (waterRot.z > 0f)
+		{
+			component2.size = new Vector2(waterScale.y * 0.64f + 1.28f, waterScale.x * 0.64f + 0.64f);
+		}
+		else
+		{
+			component2.size = new Vector2(waterScale.x * 0.64f + 1.28f, waterScale.y * 0.64f + 0.64f);
+		}
+		gameObject.transform.position = new Vector3(gameObject.transform.position.x, gameObject.transform.position.y + 0.24f, gameObject.transform.position.z);
+		BoxCollider2D component3 = gameObject.transform.FindChild("WaterNoWalkZone").GetComponent<BoxCollider2D>();
+		component3.gameObject.SetActive(false);
+		component.transform.parent = this.gc.holesNest.transform;
+		component.playfieldObject = playfieldObject;
 		return component;
 	}
 
@@ -1795,6 +1843,9 @@ public class SpawnerMain : MonoBehaviour
 				num = 0.06f;
 				break;
 			case "Hole":
+				num = 0.06f;
+				break;
+			case "Water":
 				num = 0.06f;
 				break;
 			case "ConveyorBelt":
@@ -1984,6 +2035,10 @@ public class SpawnerMain : MonoBehaviour
 				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
 				break;
+			case "Water":
+				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
+				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
+				break;
 			case "ConveyorBelt":
 				danger2.GetComponent<GraphUpdateScene>().penaltyDelta = 100000;
 				base.StartCoroutine(this.UpdateDangerAfterLoad(danger2));
@@ -2045,7 +2100,7 @@ public class SpawnerMain : MonoBehaviour
 		{
 			if (playfieldObject.playfieldObjectType == "Agent")
 			{
-				component.tr.SetParent(playfieldObject.tr.FindChild("AgentSprite").transform);
+				component.tr.SetParent(playfieldObject.tr.GetChild(0).transform.FindChild("AgentSprite").transform);
 			}
 			else
 			{
@@ -2078,7 +2133,14 @@ public class SpawnerMain : MonoBehaviour
 			lightTemp.lightType = lightType;
 			if (playfieldObject != null)
 			{
-				lightTemp.tr.parent = playfieldObject.tr;
+				if (lightType == "Item")
+				{
+					lightTemp.tr.SetParent(playfieldObject.tr.FindChild("ItemImage").transform.FindChild("RealImage").transform);
+				}
+				else
+				{
+					lightTemp.tr.SetParent(playfieldObject.tr);
+				}
 				playfieldObject.lightTemp = lightTemp;
 			}
 			else
@@ -2481,98 +2543,98 @@ public class SpawnerMain : MonoBehaviour
 			{
 			case "ItemPickup":
 				statusText.myText.color = Color.white;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "ItemPickupSlow":
 				statusText.myText.color = Color.white;
-				statusText.animator.Play("StatusTextRiseSlow");
+				statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
 				break;
 			case "ItemPickupSlower":
 				statusText.myText.color = Color.white;
-				statusText.animator.Play("StatusTextRiseSlower");
+				statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 				break;
 			case "Canceled":
 				statusText.myText.color = Color.red;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "PlayerHealthDown":
 				statusText.myText.color = Color.red;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "PlayerHealthDownCrit":
 				statusText.myText.color = Color.red;
-				statusText.animator.Play("StatusTextRiseCrit");
+				statusText.animator.Play("StatusTextRiseCrit", -1, 0f);
 				break;
 			case "Countdown":
 				statusText.myText.color = Color.yellow;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "NPCHealthDown":
 				statusText.myText.color = Color.yellow;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "NPCHealthDownCrit":
 				statusText.myText.color = Color.yellow;
-				statusText.animator.Play("StatusTextRiseCrit");
+				statusText.animator.Play("StatusTextRiseCrit", -1, 0f);
 				break;
 			case "HealthUp":
 				statusText.myText.color = Color.green;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "HealthUpSlow":
 				statusText.myText.color = Color.green;
-				statusText.animator.Play("StatusTextRiseSlow");
+				statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
 				break;
 			case "HealthUpSlower":
 				statusText.myText.color = Color.green;
-				statusText.animator.Play("StatusTextRiseSlower");
+				statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 				break;
 			case "Buff":
 				statusText.myText.color = Color.cyan;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				break;
 			case "Debuff":
 				statusText.myText.color = Color.magenta;
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				statusText.myText.text = "- " + myText;
 				break;
 			case "BuffSpecial":
 				statusText.myText.color = Color.cyan;
-				statusText.animator.Play("StatusTextRiseSlower");
+				statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 				break;
 			case "OutOfArmor":
 				statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				statusText.myText.text = "- " + myText;
 				break;
 			case "OutOfAmmo":
 				statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				statusText.myText.text = "- " + myText;
 				break;
 			case "UseItem":
 				statusText.myText.color = new Color32(byte.MaxValue, 132, 0, byte.MaxValue);
-				statusText.animator.Play("StatusTextRise");
+				statusText.animator.Play("StatusTextRise", -1, 0f);
 				statusText.myText.text = "- " + myText;
 				break;
 			case "LevelUp":
 				statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
-				statusText.animator.Play("StatusTextRiseCritSlower");
+				statusText.animator.Play("StatusTextRiseCritSlower", -1, 0f);
 				break;
 			case "SkillPointsUp":
 				statusText.myText.color = new Color32(byte.MaxValue, 241, 129, byte.MaxValue);
 				if (!this.gc.finishedLevel)
 				{
-					statusText.animator.Play("StatusTextRiseSlow");
+					statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
 				}
 				else
 				{
-					statusText.animator.Play("StatusTextRiseSlower");
+					statusText.animator.Play("StatusTextRiseSlower", -1, 0f);
 				}
 				break;
 			case "SkillPointsDown":
 				statusText.myText.color = Color.red;
-				statusText.animator.Play("StatusTextRiseSlow");
+				statusText.animator.Play("StatusTextRiseSlow", -1, 0f);
 				break;
 			}
 			myPlayfieldObject.hasStatusText++;

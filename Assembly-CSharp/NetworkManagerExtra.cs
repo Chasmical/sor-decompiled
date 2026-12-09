@@ -102,7 +102,7 @@ public class NetworkManagerExtra : global::NATTraversal.NetworkManager
 		base.connectionConfig.PacketSize = 1400;
 		this.currentCreatedMatchInfo = null;
 		this.usingSteam = true;
-		this.useUnityMatchmaking = false;
+		this.useUnityMatchmaking = true;
 		if (this.gc.freeVersion || this.gc.demoMode || this.gc.debugMode)
 		{
 			this.usingSteam = false;

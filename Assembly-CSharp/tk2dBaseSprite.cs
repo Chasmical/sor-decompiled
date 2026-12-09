@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using tk2dRuntime;
 using UnityEngine;
 
@@ -52,6 +53,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dBaseSprite> SpriteChanged;
 
 	private void InitInstance()
@@ -199,7 +201,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		else
 		{
-			Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
+			global::UnityEngine.Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
 		}
 		return spriteIdByName != -1;
 	}
@@ -230,7 +232,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		else
 		{
-			Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
+			global::UnityEngine.Debug.LogError("SetSprite - Sprite not found in collection: " + spriteName);
 		}
 		return spriteIdByName != -1;
 	}
@@ -243,7 +245,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		{
 			if (this.Collection.version < 2)
 			{
-				Debug.LogError("Need to rebuild sprite collection.");
+				global::UnityEngine.Debug.LogError("Need to rebuild sprite collection.");
 			}
 			float num2 = base.transform.position.z - tk2dCamera.transform.position.z;
 			float num3 = this.Collection.invOrthoSize * this.Collection.halfTargetHeight;
@@ -264,7 +266,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		}
 		else
 		{
-			Debug.LogError("Main camera not found.");
+			global::UnityEngine.Debug.LogError("Main camera not found.");
 		}
 		this.scale = new Vector3(Mathf.Sign(this.scale.x) * num, Mathf.Sign(this.scale.y) * num, Mathf.Sign(this.scale.z) * num);
 	}
@@ -301,7 +303,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 		int spriteIdByName = spriteCollection.GetSpriteIdByName(spriteName, -1);
 		if (spriteIdByName == -1)
 		{
-			Debug.LogError(string.Format("Unable to find sprite named {0} in sprite collection {1}", spriteName, spriteCollection.spriteCollectionName));
+			global::UnityEngine.Debug.LogError(string.Format("Unable to find sprite named {0} in sprite collection {1}", spriteName, spriteCollection.spriteCollectionName));
 			return (T)((object)null);
 		}
 		return tk2dBaseSprite.AddComponent<T>(go, spriteCollection, spriteIdByName);
@@ -645,7 +647,7 @@ public abstract class tk2dBaseSprite : MonoBehaviour, ISpriteCollectionForceBuil
 			}
 			else if (tk2dSpriteDefinition.colliderType != tk2dSpriteDefinition.ColliderType.None && Application.isPlaying)
 			{
-				Debug.LogError("Invalid mesh collider on sprite '" + base.name + "', please remove and try again.");
+				global::UnityEngine.Debug.LogError("Invalid mesh collider on sprite '" + base.name + "', please remove and try again.");
 			}
 			this.UpdateCollider();
 		}

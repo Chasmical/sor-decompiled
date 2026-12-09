@@ -331,7 +331,7 @@ public class ObjectInfo : MonoBehaviour
 		{
 			this.myText.text = this.objectReal.objectRealRealName;
 		}
-		this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y - 0.72f + this.curPosY, -8f);
+		this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y - 0.72f + this.curPosY, -8f);
 		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
 		float num = this.myTextRect.rect.width;
 		if (this.myTextRect2.rect.width > this.myTextRect.rect.width)

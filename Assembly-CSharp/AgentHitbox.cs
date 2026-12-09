@@ -151,6 +151,8 @@ public class AgentHitbox : MonoBehaviour
 
 	public GameObject shadowGO;
 
+	public Transform shadowTr;
+
 	public Color32 skinColor;
 
 	public Color32 hairColor;
@@ -351,7 +353,7 @@ public class AgentHitbox : MonoBehaviour
 			AgentHitbox.skinWerewolf = new Color32(128, 128, 128, byte.MaxValue);
 			AgentHitbox.skinClear = new Color32(0, 0, 0, 0);
 		}
-		this.agent = base.transform.parent.GetComponent<Agent>();
+		this.agent = base.transform.parent.transform.parent.GetComponent<Agent>();
 		this.eyesColor = Color.white;
 		this.legsColor = new Color32(64, 64, 64, byte.MaxValue);
 		this.hair = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
@@ -375,6 +377,7 @@ public class AgentHitbox : MonoBehaviour
 		this.gunArm2 = transform2.FindChild("GunArm2").GetComponent<tk2dSprite>();
 		this.gunWeapon = transform2.FindChild("GunSprite").GetComponent<tk2dSprite>();
 		this.shadowGO = base.transform.FindChild("Shadow").gameObject;
+		this.shadowTr = this.shadowGO.transform;
 		this.shadow = this.shadowGO.GetComponent<tk2dSprite>();
 		this.hairH = base.transform.GetChild(0).transform.FindChild("HairH").GetComponent<tk2dSprite>();
 		this.headH = base.transform.GetChild(0).transform.FindChild("HeadH").GetComponent<tk2dSprite>();
@@ -1050,6 +1053,7 @@ public class AgentHitbox : MonoBehaviour
 		{
 			base.gameObject.SetActive(false);
 			this.agent.agentMouseBox.gameObject.SetActive(false);
+			this.shadowGO.SetActive(false);
 		}
 		if (this.agent.hologram)
 		{
@@ -1592,6 +1596,18 @@ public class AgentHitbox : MonoBehaviour
 			}
 		}
 		int num3 = this.wholeBodyMode;
+		if (this.agent.jumped)
+		{
+			this.agent.agentSpriteAnimator.Play("AgentSpriteJump");
+		}
+		else if (this.agent.underWater && !this.agent.depthMask.activeSelf && !this.agent.jumped)
+		{
+			this.EnterWater();
+		}
+		else if (!this.agent.underWater && this.agent.depthMask.activeSelf && !this.agent.jumped)
+		{
+			this.ExitWater();
+		}
 		if (this.agent.dead)
 		{
 			if (this.wholeBodyMode != 1 || (this.wholeBodyMode == 1 && this.agent.dancing))
@@ -1622,18 +1638,18 @@ public class AgentHitbox : MonoBehaviour
 					}
 					this.wholeBodyAnim.gameObject.SetActive(true);
 					this.wholeBodyAnim.speed = 0.5f;
-					this.wholeBodyAnim.Play("Falling");
+					this.wholeBodyAnim.Play("Falling", -1, 0f);
 				}
 				else if (this.agent.arrested)
 				{
 					this.wholeBodyAnim.speed = 1f;
 					if (this.agent.knockedOut)
 					{
-						this.wholeBodyAnim.Play("ArrestedJump");
+						this.wholeBodyAnim.Play("ArrestedJump", -1, 0f);
 					}
 					else
 					{
-						this.wholeBodyAnim.Play("Arrested");
+						this.wholeBodyAnim.Play("Arrested", -1, 0f);
 					}
 					this.ChangeHitBox("Dead");
 				}
@@ -1667,7 +1683,7 @@ public class AgentHitbox : MonoBehaviour
 					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
 				this.wholeBodyAnim.speed = 1f;
-				this.wholeBodyAnim.Play("Sleep");
+				this.wholeBodyAnim.Play("Sleep", -1, 0f);
 				this.ChangeHitBox("Dead");
 			}
 		}
@@ -1692,7 +1708,7 @@ public class AgentHitbox : MonoBehaviour
 					this.wholeBodyAnim.transform.localScale = new Vector3(1f, 1f, 1f);
 				}
 				this.wholeBodyAnim.speed = 1f;
-				this.wholeBodyAnim.Play("BodyFly");
+				this.wholeBodyAnim.Play("BodyFly", -1, 0f);
 				this.ChangeHitBox("Dead");
 			}
 		}
@@ -1709,7 +1725,7 @@ public class AgentHitbox : MonoBehaviour
 				this.wholeBodyAnim.gameObject.SetActive(true);
 				this.SetWBSprites();
 				this.wholeBodyAnim.speed = 0.5f;
-				this.wholeBodyAnim.Play("Dance");
+				this.wholeBodyAnim.Play("Dance", -1, 0f);
 			}
 		}
 		else if (this.agent.fellInHole)
@@ -2322,6 +2338,109 @@ public class AgentHitbox : MonoBehaviour
 					agent.movement.KnockBackBump(this.agent, 0.7f, this.agent);
 				}
 			}
+		}
+	}
+
+	public void Landed()
+	{
+		TileData tileData = this.gc.tileInfo.GetTileData(this.agent.tr.position);
+		if (tileData.water)
+		{
+			this.agent.depthMask.SetActive(true);
+			this.shadowGO.SetActive(false);
+		}
+		else
+		{
+			this.LandedOnLand();
+		}
+	}
+
+	public void LandedOnLand()
+	{
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+		}
+		this.agent.jumped = false;
+		this.agent.justGotUp = true;
+		this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
+		this.agent.justLanded = true;
+		this.agent.SetOverHole(false);
+	}
+
+	public void LandedInWater()
+	{
+		if (this.agent.isPlayer > 0 && this.agent.localPlayer)
+		{
+			this.gc.playerControl.cantPressGameplayButtonsP[this.agent.isPlayer - 1] = 0;
+		}
+		this.agent.jumped = false;
+		this.agent.justGotUp = true;
+		if (this.agent.overHole)
+		{
+			this.EnterWater();
+		}
+		else
+		{
+			this.LandedOnLand();
+		}
+		this.agent.justLanded = true;
+	}
+
+	public void EnterWater()
+	{
+		this.agent.NetworkunderWater = true;
+		this.agent.depthMask.SetActive(true);
+		this.shadowGO.SetActive(false);
+		if (this.agent.dead)
+		{
+			this.agent.agentSpriteAnimator.Play("AgentSpriteFloatDead");
+		}
+		else
+		{
+			this.agent.agentSpriteAnimator.Play("AgentSpriteFloat");
+		}
+		Vector3 localPosition = this.agent.depthMask.transform.localPosition;
+		if (this.agent.agentSpriteTransform.localScale.x > 1f)
+		{
+			this.agent.depthMask.transform.localPosition = new Vector3(localPosition.x, -1.44f, localPosition.z);
+			foreach (tk2dSprite tk2dSprite in this.agent.objectSprite.agentHitbox.agentSpriteList)
+			{
+				tk2dSprite.gameObject.layer = 25;
+			}
+			this.agent.melee.arm1Sprite.gameObject.layer = 25;
+			this.agent.melee.arm2Sprite.gameObject.layer = 25;
+			this.agent.melee.meleeSprite.gameObject.layer = 25;
+			this.agent.gun.arm1Sprite.gameObject.layer = 25;
+			this.agent.gun.arm2Sprite.gameObject.layer = 25;
+			this.agent.gun.gunSprite.gameObject.layer = 25;
+			this.agent.melee.meleeHitbox.gameObject.layer = 23;
+		}
+	}
+
+	public void ExitWater()
+	{
+		this.agent.NetworkunderWater = false;
+		this.agent.depthMask.SetActive(false);
+		this.shadowGO.SetActive(true);
+		if (!this.agent.jumped)
+		{
+			this.agent.agentSpriteAnimator.Play("AgentSpriteNoAnim");
+		}
+		Vector3 localPosition = this.agent.depthMask.transform.localPosition;
+		if (this.agent.agentSpriteTransform.localScale.x > 1f)
+		{
+			foreach (tk2dSprite tk2dSprite in this.agent.objectSprite.agentHitbox.agentSpriteList)
+			{
+				tk2dSprite.gameObject.layer = 5;
+			}
+			this.agent.melee.arm1Sprite.gameObject.layer = 5;
+			this.agent.melee.arm2Sprite.gameObject.layer = 5;
+			this.agent.melee.meleeSprite.gameObject.layer = 5;
+			this.agent.gun.arm1Sprite.gameObject.layer = 5;
+			this.agent.gun.arm2Sprite.gameObject.layer = 5;
+			this.agent.gun.gunSprite.gameObject.layer = 5;
+			this.agent.melee.meleeHitbox.gameObject.layer = 23;
 		}
 	}
 

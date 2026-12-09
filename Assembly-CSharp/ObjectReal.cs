@@ -74,11 +74,15 @@ public class ObjectReal : PlayfieldObject
 
 	public bool fireDoesntDestroy;
 
+	public bool fireDoesntDamage;
+
 	public bool removeClientVersion;
 
 	public bool dontDestroyImmediateOnClient;
 
 	public bool damageImmediateOnClient;
+
+	public bool canStartFireInObject;
 
 	public bool movingObject;
 
@@ -312,7 +316,7 @@ public class ObjectReal : PlayfieldObject
 		if (this.OnFloor)
 		{
 			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
-			if (tileData.hole || tileData.conveyorBelt)
+			if (tileData.hole || tileData.conveyorBelt || tileData.water)
 			{
 				this.RemoveMe();
 			}
@@ -423,7 +427,7 @@ public class ObjectReal : PlayfieldObject
 					return;
 				}
 			}
-			if (!this.AgentCollisions.Contains(component) && (!this.OnFloor || !component.statusEffects.hasTrait("DontTriggerFloorHazards")))
+			if (!this.AgentCollisions.Contains(component) && (!this.OnFloor || (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped)))
 			{
 				this.ObjectCollide(component, isTrigger);
 				this.AgentCollisions.Add(component);
@@ -488,7 +492,7 @@ public class ObjectReal : PlayfieldObject
 		if (collider2D.CompareTag("Agent"))
 		{
 			Agent component = collider2D.GetComponent<Agent>();
-			if (!this.OnFloor || !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
+			if (!this.OnFloor || (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped))
 			{
 				this.ObjectCollideStay(component, isTrigger);
 			}
@@ -516,7 +520,7 @@ public class ObjectReal : PlayfieldObject
 		if (collider2D.CompareTag("Agent"))
 		{
 			Agent component = collider2D.GetComponent<Agent>();
-			if (!this.OnFloor || !component.statusEffects.hasTrait("DontTriggerFloorHazards"))
+			if (!this.OnFloor || (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped))
 			{
 				this.ObjectExit(component, isTrigger);
 			}
@@ -1504,6 +1508,19 @@ public class ObjectReal : PlayfieldObject
 
 	public void TreasureBonus(Agent myAgent)
 	{
+	}
+
+	public virtual void StartFireInObject()
+	{
+	}
+
+	public virtual void StopFireInObject()
+	{
+		if (this.attachedParticleEffect != null)
+		{
+			ParticleSystem component = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+			component.emission.enabled = false;
+		}
 	}
 
 	public void SetLightBrightness()

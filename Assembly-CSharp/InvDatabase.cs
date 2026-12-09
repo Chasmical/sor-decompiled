@@ -272,14 +272,14 @@ public class InvDatabase : MonoBehaviour
 				this.AddItem("ResurrectionShampoo", 100);
 				this.AddItem("Money", 150);
 				this.AddItem("GrenadeDizzy", 10);
+				this.AddItem("QuickEscapeTeleporter", 10);
 				this.AddItem("ShrinkRay", 10);
-				this.AddItem("GhostBlaster", 1000);
 				this.AddItem("WaterPistol", 0);
 				this.AddItem("Sledgehammer", 1000);
 				this.AddItem("FriendPhone", 1000);
 				this.AddItem("CigaretteLighter", 1);
 				this.AddItem("OilContainer", 100);
-				this.AddItem("AmmoStealer", 100);
+				this.AddItem("ParalyzerTrap", 1000);
 			}
 			if (this.agent.isPlayer == 0)
 			{
@@ -760,7 +760,7 @@ public class InvDatabase : MonoBehaviour
 		{
 			text = "RocketLauncher";
 		}
-		if (text != "Empty")
+		if (text != "Empty" && text != string.Empty)
 		{
 			InvItem invItem = this.AddItem(text, 1);
 			int num2;
@@ -996,23 +996,26 @@ public class InvDatabase : MonoBehaviour
 		if (((this.agent.isPlayer >= 1 && this.gc.levelType == "Normal") || this.agent.name == "DummyAgent") && !base.name.Contains("BackupAgent") && !this.agent.possessing && !this.agent.transforming)
 		{
 			itemName = this.SwapWeaponTypes(itemName);
-			InvItem invItem = this.AddItem(itemName, itemCount);
-			if (this.gc.challenges.Contains("NewCharacterEveryLevel") && invItem.cantDrop && this.agent.localPlayer)
+			if (itemName != "Empty" && itemName != string.Empty)
 			{
-				invItem.justAddedForNewCharacterEveryLevel = true;
-			}
-			if (itemCount == 0)
-			{
-				invItem.invItemCount = invItem.initCount;
-			}
-			if (invItem.goesInToolbar && this.agent.isPlayer > 0 && this.agent.localPlayer)
-			{
-				for (int i = 0; i < this.playerInvSlots; i++)
+				InvItem invItem = this.AddItem(itemName, itemCount);
+				if (this.gc.challenges.Contains("NewCharacterEveryLevel") && invItem.cantDrop && this.agent.localPlayer)
 				{
-					if (this.InvItemList[i] == invItem)
+					invItem.justAddedForNewCharacterEveryLevel = true;
+				}
+				if (itemCount == 0)
+				{
+					invItem.invItemCount = invItem.initCount;
+				}
+				if (invItem.goesInToolbar && this.agent.isPlayer > 0 && this.agent.localPlayer)
+				{
+					for (int i = 0; i < this.playerInvSlots; i++)
 					{
-						this.MoveItemToToolbar(i);
-						break;
+						if (this.InvItemList[i] == invItem)
+						{
+							this.MoveItemToToolbar(i);
+							break;
+						}
 					}
 				}
 			}
@@ -3271,15 +3274,15 @@ public class InvDatabase : MonoBehaviour
 					}
 				}
 			}
-			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2"))
+			if (newItem.isWeapon && this.equippedWeapon.invItemName == "Fist" && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && this.gc.loadComplete && (!(newItem.itemType == "WeaponProjectile") || !this.agent.statusEffects.hasTrait("CantUseGuns")) && (!this.agent.statusEffects.hasTrait("CantUseWeapons") || newItem.Categories.Contains("NonViolent")) && !this.agent.statusEffects.hasTrait("CantUseWeapons2") && (!newItem.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				this.EquipWeapon(newItem);
 			}
-			else if (newItem.isArmor && this.equippedArmor == null && this.gc.loadComplete && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			else if (newItem.isArmor && this.equippedArmor == null && this.gc.loadComplete && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!newItem.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				this.EquipArmor(newItem);
 			}
-			else if (newItem.isArmorHead && this.equippedArmorHead == null && this.gc.loadComplete && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			else if (newItem.isArmorHead && this.equippedArmorHead == null && this.gc.loadComplete && (!newItem.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!newItem.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				this.EquipArmorHead(newItem);
 			}
@@ -3322,12 +3325,12 @@ public class InvDatabase : MonoBehaviour
 		}
 		foreach (InvItem invItem3 in this.InvItemList)
 		{
-			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy > num && !noGuns && (!flag2 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)))
+			if (invItem3.itemType == "WeaponProjectile" && invItem3.hierarchy > num && !noGuns && (!flag2 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (this.agent.isPlayer <= 0 || !(invItem3.itemType != this.lastEquippedWeaponType)) && (!invItem3.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem = invItem3;
 				num = invItem3.hierarchy;
 			}
-			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy > num2 && !flag && (!flag3 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			if (invItem3.itemType == "WeaponMelee" && invItem3.hierarchy > num2 && !flag && (!flag3 || invItem3.Categories.Contains("NonViolent")) && invItem3.invItemCount > 0 && (!invItem3.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem3.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem2 = invItem3;
 				num2 = invItem3.hierarchy;
@@ -3353,7 +3356,7 @@ public class InvDatabase : MonoBehaviour
 		float num = 0f;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
-			if (invItem2.isArmor && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			if (invItem2.isArmor && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem2.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem = invItem2;
 				num = invItem2.hierarchy;
@@ -3371,7 +3374,7 @@ public class InvDatabase : MonoBehaviour
 		float num = 0f;
 		foreach (InvItem invItem2 in this.InvItemList)
 		{
-			if (invItem2.isArmorHead && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0))
+			if (invItem2.isArmorHead && invItem2.hierarchy > num && invItem2.invItemCount > 0 && (!invItem2.dontAutomaticallySelect || this.agent.isPlayer <= 0) && (!invItem2.dontSelectNPC || this.agent.isPlayer != 0))
 			{
 				invItem = invItem2;
 				num = invItem2.hierarchy;

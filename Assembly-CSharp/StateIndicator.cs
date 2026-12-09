@@ -98,7 +98,7 @@ public class StateIndicator : MonoBehaviour
 			}
 		}
 		this.image.enabled = true;
-		this.animator.Play("NoAnim");
+		this.animator.Play("NoAnim", -1, 0f);
 		this.curAnim = myAnim;
 		if (this.gc.multiplayerMode)
 		{
@@ -115,55 +115,55 @@ public class StateIndicator : MonoBehaviour
 		switch (myAnim)
 		{
 		case "NoAnim":
-			this.animator.Play("NoAnim");
+			this.animator.Play("NoAnim", -1, 0f);
 			break;
 		case "StartBattle":
 			this.image.sprite = this.startBattleSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 2f;
-			this.animator.Play("StartBattle");
+			this.animator.Play("StartBattle", -1, 0f);
 			break;
 		case "Flee":
 			this.image.sprite = this.fleeSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 4f;
-			this.animator.Play("Flee");
+			this.animator.Play("Flee", -1, 0f);
 			break;
 		case "MusicNotes":
 			this.image.sprite = this.musicNotesSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 2f;
-			this.animator.Play("SleepZAnim");
+			this.animator.Play("SleepZAnim", -1, 0f);
 			break;
 		case "HighVolume":
 			this.image.sprite = this.highVolumeSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 2f;
-			this.animator.Play("HighVolume");
+			this.animator.Play("HighVolume", -1, 0f);
 			break;
 		case "HighVolumeRepeating":
 			this.image.sprite = this.highVolumeSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 2f;
-			this.animator.Play("HighVolumeRepeating");
+			this.animator.Play("HighVolumeRepeating", -1, 0f);
 			break;
 		case "Search":
 			this.image.sprite = this.searchSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 2f;
-			this.animator.Play("Search");
+			this.animator.Play("Search", -1, 0f);
 			break;
 		case "SearchStatic":
 			this.image.sprite = this.searchSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 2f;
-			this.animator.Play("SearchStatic");
+			this.animator.Play("SearchStatic", -1, 0f);
 			break;
 		case "Sleep":
 			this.image.sprite = this.sleepSpr;
 			this.image.color = Color.white;
 			this.animator.speed = 1f;
-			this.animator.Play("SleepZAnim");
+			this.animator.Play("SleepZAnim", -1, 0f);
 			break;
 		case "DizzyStars":
 			this.dizzyStars1 = global::UnityEngine.Object.Instantiate<GameObject>(this.gc.spawnerMain.dizzyStarsPrefab, this.tr.position, Quaternion.Euler(0f, 0f, 0f));
@@ -222,7 +222,7 @@ public class StateIndicator : MonoBehaviour
 	public void StateIndicatorOff()
 	{
 		this.image.enabled = false;
-		this.animator.Play("NoAnim");
+		this.animator.Play("NoAnim", -1, 0f);
 		this.playfieldObject.stateIndicator = null;
 		this.prevAnim = this.curAnim;
 		this.curAnim = "NoAnim";
@@ -249,7 +249,7 @@ public class StateIndicator : MonoBehaviour
 		{
 			return;
 		}
-		this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
+		this.tr.position = new Vector3(this.playfieldObject.objectSprite.tr.position.x, this.playfieldObject.tr.position.y + 0.64f * this.playfieldObject.objectSprite.tr.localScale.x, this.playfieldObject.tr.position.z);
 		this.tr.localScale = new Vector3(1f, 1f, 1f);
 	}
 }

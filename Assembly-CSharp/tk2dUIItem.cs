@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/Core/tk2dUIItem")]
@@ -33,28 +34,40 @@ public class tk2dUIItem : MonoBehaviour
 
 	private tk2dUIItem parentUIItem;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnDown;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnUp;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnClick;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnRelease;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnHoverOver;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnHoverOut;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIItem> OnDownUIItem;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIItem> OnUpUIItem;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIItem> OnClickUIItem;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIItem> OnReleaseUIItem;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIItem> OnHoverOverUIItem;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIItem> OnHoverOutUIItem;
 
 	private void Awake()
@@ -69,7 +82,7 @@ public class tk2dUIItem : MonoBehaviour
 	{
 		if (tk2dUIManager.Instance == null)
 		{
-			Debug.LogError("Unable to find tk2dUIManager. Please create a tk2dUIManager in the scene before proceeding.");
+			global::UnityEngine.Debug.LogError("Unable to find tk2dUIManager. Please create a tk2dUIManager in the scene before proceeding.");
 		}
 		if (this.isChildOfAnotherUIItem && this.parentUIItem == null)
 		{

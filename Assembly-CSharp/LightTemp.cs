@@ -90,6 +90,10 @@ public class LightTemp : MonoBehaviour
 	public void SetupLight()
 	{
 		this.wallsBlock = false;
+		if (this.animator != null)
+		{
+			this.animator.enabled = true;
+		}
 		this.fancyLight.transform.localPosition = Vector3.zero;
 		string text = this.lightType;
 		switch (text)
@@ -133,6 +137,21 @@ public class LightTemp : MonoBehaviour
 		case "Fire":
 			this.animator.Play("FireStart");
 			break;
+		case "BulletTranquilizer":
+			this.animator.Play("ShotgunBullet");
+			break;
+		case "BulletDart":
+			this.animator.Play("ShotgunBullet");
+			break;
+		case "BulletShrink":
+			this.animator.Play("Bullet");
+			break;
+		case "BulletFreezeRay":
+			this.animator.Play("Bullet");
+			break;
+		case "BulletWaterPistol":
+			this.animator.Play("ShotgunBullet");
+			break;
 		}
 		if (!this.wallsBlock && this.fancyLight != null)
 		{
@@ -169,7 +188,7 @@ public class LightTemp : MonoBehaviour
 	public void LightFade()
 	{
 		this.tr.SetParent(this.gc.lightsNest.transform);
-		this.animator.Stop();
+		this.animator.enabled = false;
 		base.StartCoroutine(this.LightFade2());
 	}
 

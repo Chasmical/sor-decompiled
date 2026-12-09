@@ -137,7 +137,7 @@ public class SawBlade : ObjectReal
 			{
 				vector = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num2 * 0.64f);
 			}
-			this.myBlocker = this.gc.tileInfo.IsOverlapping(vector, "Wall");
+			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(vector);
 			if (this.myBlocker != null)
 			{
 				flag = true;
@@ -259,7 +259,7 @@ public class SawBlade : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.tempDontMove = false;
 					component.tempRun = false;
 				}
@@ -279,6 +279,10 @@ public class SawBlade : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
+		if (myAgent.dontStopForDanger)
+		{
+			return false;
+		}
 		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
 		if (this.direction == "N" || this.direction == "S")
 		{
@@ -383,10 +387,10 @@ public class SawBlade : ObjectReal
 			{
 				return;
 			}
-			if (!agent.objectAgent && !agent.disappeared)
+			if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 			{
 				agent.Damage(this);
-				agent.movement.KnockBack(base.gameObject, 200f, this);
+				agent.movement.KnockBack(base.gameObject, 115f, this);
 				this.gc.audioHandler.Play(agent, "MeleeHitAgentCutSmall");
 			}
 		}
@@ -398,7 +402,7 @@ public class SawBlade : ObjectReal
 				return;
 			}
 			item.Damage(this);
-			item.movement.KnockBack(base.gameObject, 200f, this);
+			item.movement.KnockBack(base.gameObject, 115f, this);
 			this.gc.audioHandler.Play(item, "BulletHitWall");
 		}
 		if (flag)
@@ -496,6 +500,10 @@ public class SawBlade : ObjectReal
 		{
 			return;
 		}
+		if (this.destroyed || this.destroying)
+		{
+			return;
+		}
 		if (this.activeObject)
 		{
 			if (this.functional)
@@ -557,7 +565,7 @@ public class SawBlade : ObjectReal
 			{
 				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					if (this.MustStop(component))
 					{
 						component.tempDontMove = true;

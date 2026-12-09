@@ -326,6 +326,8 @@ public class ChunkLoad : MonoBehaviour
 				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Hideout";
 				this.chunkList.Add(Resources.Load<GameObject>("Hideout_Huge_002"));
 				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Hideout";
+				this.chunkList.Add(Resources.Load<GameObject>("Island_Huge_001"));
+				this.chunkList[this.chunkList.Count - 1].GetComponent<Chunk>().description = "Island";
 			}
 		}
 		else if (this.gc.levelShape == 2)

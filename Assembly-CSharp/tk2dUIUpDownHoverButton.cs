@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIUpDownHoverButton")]
@@ -79,6 +80,7 @@ public class tk2dUIUpDownHoverButton : tk2dUIBaseItemControl
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIUpDownHoverButton> OnToggleOver;
 
 	private void Start()

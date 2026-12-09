@@ -74,6 +74,8 @@ public class InvItemLight
 
 	public bool dontAutomaticallySelect;
 
+	public bool dontSelectNPC;
+
 	public bool isWeapon;
 
 	public bool isArmor;

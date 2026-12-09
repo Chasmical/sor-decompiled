@@ -79,7 +79,7 @@ public class Hole : PlayfieldObject
 					}
 					return;
 				}
-				component.overHole = true;
+				component.SetOverHole(true);
 				if (component.rb.velocity.magnitude < 8f && !component.ghost && !component.fellInHole)
 				{
 					if (component.isPlayer > 0 && component.localPlayer)
@@ -107,6 +107,7 @@ public class Hole : PlayfieldObject
 					component.Say(string.Empty);
 					component.NetworkfellInHole = true;
 					component.Networktripped = false;
+					component.jumped = false;
 					if (component.isPlayer > 0 && component.localPlayer)
 					{
 						this.gc.playerControl.cantPressGameplayButtonsP[component.isPlayer - 1] = 0;
@@ -194,21 +195,27 @@ public class Hole : PlayfieldObject
 		if (myObject.CompareTag("Agent"))
 		{
 			Agent component = myObject.GetComponent<Agent>();
-			component.overHole = false;
-			TileData tileData = this.gc.tileInfo.GetTileData(component.tr.position);
-			if (!tileData.prisonOpened)
+			if (!component.fellInHole)
 			{
-				component.prisoner = tileData.prison;
-			}
-			else
-			{
-				component.prisoner = 0;
+				component.SetOverHole(false);
+				TileData tileData = this.gc.tileInfo.GetTileData(component.tr.position);
+				if (!tileData.prisonOpened)
+				{
+					component.prisoner = tileData.prison;
+				}
+				else
+				{
+					component.prisoner = 0;
+				}
 			}
 		}
 		else if (myObject.CompareTag("Item"))
 		{
 			Item component2 = myObject.GetComponent<Item>();
-			component2.overHole = false;
+			if (!component2.fellInHole)
+			{
+				component2.overHole = false;
+			}
 		}
 	}
 
@@ -242,7 +249,7 @@ public class Hole : PlayfieldObject
 			myAgent.fakeDead = false;
 			if (myAgent.ghost)
 			{
-				myAgent.overHole = false;
+				myAgent.SetOverHole(false);
 				myAgent.NetworkfellInHole = false;
 			}
 			if (myAgent.health > 0f)
@@ -257,7 +264,7 @@ public class Hole : PlayfieldObject
 				myAgent.Networkdisappeared = false;
 				myAgent.agentSprite.gameObject.SetActive(true);
 				myAgent.agentHitboxScript.wholeBodyAnim.gameObject.SetActive(false);
-				myAgent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+				myAgent.agentHitboxScript.shadowGO.SetActive(true);
 				if ((this.gc.coopMode || this.gc.fourPlayerMode || this.gc.multiplayerMode) && myAgent.isPlayer > 0 && myAgent.playerIdentifier != null)
 				{
 					myAgent.playerIdentifier.SetActive(true);
@@ -271,7 +278,7 @@ public class Hole : PlayfieldObject
 				myAgent.Networkdead = false;
 				myAgent.bodyVanished = false;
 				myAgent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
-				myAgent.overHole = false;
+				myAgent.SetOverHole(false);
 				myAgent.NetworkfellInHole = false;
 				myAgent.tr.position = myAgent.mostRecentLandPos2;
 				this.gc.spawnerMain.SpawnParticleEffect("Spawn", myAgent.tr.position, 0f);

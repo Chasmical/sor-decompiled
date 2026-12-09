@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 namespace G2USample
@@ -37,6 +38,7 @@ namespace G2USample
 
 		private Rect _StatsRect = default(Rect);
 
+		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Hud.OnSpawnClicked OnSpawn;
 
 		private void Start()

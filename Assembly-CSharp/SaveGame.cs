@@ -53,6 +53,7 @@ public class SaveGame : MonoBehaviour
 		invItem.goesInToolbar = myItem.goesInToolbar;
 		invItem.cantBeCloned = myItem.cantBeCloned;
 		invItem.dontAutomaticallySelect = myItem.dontAutomaticallySelect;
+		invItem.dontSelectNPC = myItem.dontSelectNPC;
 		invItem.isWeapon = myItem.isWeapon;
 		invItem.isArmor = myItem.isArmor;
 		invItem.isArmorHead = myItem.isArmorHead;
@@ -129,6 +130,7 @@ public class SaveGame : MonoBehaviour
 			goesInToolbar = myItem.goesInToolbar,
 			cantBeCloned = myItem.cantBeCloned,
 			dontAutomaticallySelect = myItem.dontAutomaticallySelect,
+			dontSelectNPC = myItem.dontSelectNPC,
 			isWeapon = myItem.isWeapon,
 			isArmor = myItem.isArmor,
 			isArmorHead = myItem.isArmorHead,

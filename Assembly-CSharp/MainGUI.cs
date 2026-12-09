@@ -371,7 +371,7 @@ public class MainGUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
 			this.fader.GetComponent<CanvasGroup>().alpha = 1f;
 			this.fader2 = base.transform.FindChild("Fader2").gameObject;
 			this.fader2.GetComponent<CanvasGroup>().alpha = 0f;
-			this.fader2.GetComponent<Animator>().Play("FadedIn");
+			this.fader2.GetComponent<Animator>().Play("FadedIn", -1, 0f);
 			this.curtains = base.transform.FindChild("Curtains").gameObject;
 			this.curtains.GetComponent<CanvasGroup>().alpha = 1f;
 			if (this.gc.demoMode)

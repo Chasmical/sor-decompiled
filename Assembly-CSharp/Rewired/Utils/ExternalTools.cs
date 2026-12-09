@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using Rewired.Utils.Interfaces;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Rewired.Utils
 {
@@ -14,6 +16,7 @@ namespace Rewired.Utils
 			return false;
 		}
 
+		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Action<uint, bool> XboxOneInput_OnGamepadStateChange;
 
 		public int XboxOneInput_GetUserIdForGamepad(uint id)
@@ -177,6 +180,20 @@ namespace Rewired.Utils
 		{
 			vids = new List<int>();
 			pids = new List<int>();
+		}
+
+		public bool UnityUI_Graphic_GetRaycastTarget(object graphic)
+		{
+			return !(graphic as Graphic == null) && (graphic as Graphic).raycastTarget;
+		}
+
+		public void UnityUI_Graphic_SetRaycastTarget(object graphic, bool value)
+		{
+			if (graphic as Graphic == null)
+			{
+				return;
+			}
+			(graphic as Graphic).raycastTarget = value;
 		}
 	}
 }

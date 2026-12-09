@@ -390,7 +390,7 @@ public class ArcadeGUI : MonoBehaviour
 		if (this.agent.fellInHole)
 		{
 			this.agent.NetworkfellInHole = false;
-			this.agent.overHole = false;
+			this.agent.SetOverHole(false);
 			this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
 		}
 		this.agent.cantShowHealthBar = 1f;
@@ -406,7 +406,7 @@ public class ArcadeGUI : MonoBehaviour
 		this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 		this.agent.Networkdisappeared = false;
 		this.agent.agentSprite.gameObject.SetActive(true);
-		this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+		this.agent.agentHitboxScript.shadowGO.SetActive(true);
 		if (this.agent.lightReal != null)
 		{
 			this.agent.lightReal.gameObject.SetActive(true);

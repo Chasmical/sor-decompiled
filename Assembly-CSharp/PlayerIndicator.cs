@@ -80,7 +80,7 @@ public class PlayerIndicator : MonoBehaviour
 		}
 		if (this.gc.coopMode && !this.gc.splitScreen)
 		{
-			this.tr.position = Vector3.Lerp(this.tr.position, new Vector3(this.agent.tr.position.x, this.agent.tr.position.y + 0.64f, -9f), this.lerpAmount);
+			this.tr.position = Vector3.Lerp(this.tr.position, new Vector3(this.agent.tr.position.x, this.agent.objectSprite.tr.position.y + 0.64f, -9f), this.lerpAmount);
 			this.myHeight = 2f * this.agent.agentCamera.originalCamera.orthographicSize;
 			this.myWidth = this.myHeight * this.agent.agentCamera.originalCamera.aspect;
 			this.cameraRight = this.agent.agentCamera.originalCamera.transform.position.x + this.myWidth / 2f - 2.5f;

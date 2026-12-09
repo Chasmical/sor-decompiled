@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIDropDownMenu")]
@@ -50,6 +51,7 @@ public class tk2dUIDropDownMenu : MonoBehaviour
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnSelectedItemChange;
 
 	public int Index

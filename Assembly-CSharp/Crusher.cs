@@ -210,6 +210,8 @@ public class Crusher : ObjectReal
 	{
 		if (this.gc.serverPlayer)
 		{
+			float waitTime = global::UnityEngine.Random.Range(0f, 0.5f);
+			yield return new WaitForSeconds(waitTime);
 			for (;;)
 			{
 				if (this.functional)
@@ -294,7 +296,7 @@ public class Crusher : ObjectReal
 			{
 				zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f);
 			}
-			this.myBlocker = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (this.myBlocker != null)
 			{
 				this.NetworkblockerPos = zero;
@@ -431,7 +433,7 @@ public class Crusher : ObjectReal
 						{
 							return;
 						}
-						if (!agent.objectAgent && !agent.disappeared)
+						if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 						{
 							this.gc.audioHandler.Play(this, "PushTrapHit");
 							agent.Damage(this);
@@ -539,8 +541,18 @@ public class Crusher : ObjectReal
 		}
 	}
 
+	public override void DestroyMe()
+	{
+		this.StopCrushing();
+		base.DestroyMe();
+	}
+
 	public bool MustStop(Agent myAgent)
 	{
+		if (myAgent.dontStopForDanger)
+		{
+			return false;
+		}
 		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
 		if (this.direction == "N" || this.direction == "S")
 		{
@@ -627,7 +639,7 @@ public class Crusher : ObjectReal
 					{
 						if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 						{
-							Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+							Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 							component.tempDontMove = false;
 							component.tempRun = true;
 						}
@@ -646,7 +658,7 @@ public class Crusher : ObjectReal
 					{
 						if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[j] != null && this.dangerHelper.danger.colliderList[j].CompareTag("AgentSprite"))
 						{
-							Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.GetComponent<Agent>();
+							Agent component2 = this.dangerHelper.danger.colliderList[j].transform.parent.transform.parent.GetComponent<Agent>();
 							if (this.MustStop(component2))
 							{
 								component2.tempDontMove = true;

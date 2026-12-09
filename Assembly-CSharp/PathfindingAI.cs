@@ -181,6 +181,12 @@ public class PathfindingAI : MonoBehaviour
 					this.agent.walking = false;
 				}
 				IL_0220:
+				if (this.agent.jumped)
+				{
+					this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
+					this.agent.tr.eulerAngles = this.agent.jumpEuler;
+					return;
+				}
 				Vector3 vector = this.path.vectorPath[this.currentWaypoint] - base.transform.position;
 				vector = new Vector3(vector.x, vector.y, vector.z * 0.01f);
 				Vector3 normalized = vector.normalized;
@@ -219,6 +225,32 @@ public class PathfindingAI : MonoBehaviour
 				if (!this.agent.walking)
 				{
 					this.agent.walking = true;
+				}
+				if (this.agent.walking && !this.agent.jumped)
+				{
+					this.agent.jumpDirection = normalized;
+					if (this.agent.chargingForward)
+					{
+						this.agent.jumpSpeed = 54f;
+					}
+					else if (this.agent.bouncy)
+					{
+						this.agent.jumpSpeed = 0f;
+					}
+					else
+					{
+						bool underWater = this.agent.underWater;
+						if (underWater)
+						{
+							this.agent.NetworkunderWater = false;
+						}
+						this.agent.jumpSpeed = this.agent.GetCurSpeed();
+						if (underWater)
+						{
+							this.agent.NetworkunderWater = true;
+						}
+					}
+					this.agent.jumpEuler = this.agent.tr.eulerAngles;
 				}
 				float num2 = Mathf.Atan2(normalized.normalized.y, normalized.normalized.x) * 57.29578f;
 				Quaternion quaternion = Quaternion.Euler(0f, 0f, num2);

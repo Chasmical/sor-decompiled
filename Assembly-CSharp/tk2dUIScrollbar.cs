@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIScrollbar")]
@@ -80,6 +81,7 @@ public class tk2dUIScrollbar : MonoBehaviour
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIScrollbar> OnScroll;
 
 	public GameObject SendMessageTarget

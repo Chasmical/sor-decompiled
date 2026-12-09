@@ -7,8 +7,6 @@ namespace Rewired.Demos
 	[AddComponentMenu("")]
 	public class ControlRemappingDemo1 : MonoBehaviour
 	{
-		private const string playerPrefsBaseKey = "UserRemappingDemo";
-
 		private const float defaultModalWidth = 250f;
 
 		private const float defaultModalHeight = 200f;
@@ -16,6 +14,10 @@ namespace Rewired.Demos
 		private const float assignmentTimeout = 5f;
 
 		private ControlRemappingDemo1.DialogHelper dialog;
+
+		private InputMapper inputMapper = new InputMapper();
+
+		private InputMapper.ConflictFoundEventData conflictFoundEventData;
 
 		private bool guiState;
 
@@ -32,6 +34,8 @@ namespace Rewired.Demos
 		private ControllerMap selectedMap;
 
 		private bool showMenu;
+
+		private bool startListening;
 
 		private Vector2 actionScrollPos;
 
@@ -52,7 +56,20 @@ namespace Rewired.Demos
 
 		private void Awake()
 		{
+			this.inputMapper.options.timeout = 5f;
+			this.inputMapper.options.ignoreMouseXAxis = true;
+			this.inputMapper.options.ignoreMouseYAxis = true;
 			this.Initialize();
+		}
+
+		private void OnEnable()
+		{
+			this.Subscribe();
+		}
+
+		private void OnDisable()
+		{
+			this.Unsubscribe();
 		}
 
 		private void Initialize()
@@ -63,9 +80,9 @@ namespace Rewired.Demos
 			ReInput.ControllerConnectedEvent += this.JoystickConnected;
 			ReInput.ControllerPreDisconnectEvent += this.JoystickPreDisconnect;
 			ReInput.ControllerDisconnectedEvent += this.JoystickDisconnected;
-			this.Reset();
+			this.ResetAll();
 			this.initialized = true;
-			this.LoadAllMaps();
+			ReInput.userDataStore.Load();
 			if (ReInput.unityJoystickIdentificationRequired)
 			{
 				this.IdentifyAllJoysticks();
@@ -83,6 +100,18 @@ namespace Rewired.Demos
 			this.style_centeredBox = new GUIStyle(GUI.skin.box);
 			this.style_centeredBox.alignment = TextAnchor.MiddleCenter;
 			this.setupFinished = true;
+		}
+
+		private void Subscribe()
+		{
+			this.Unsubscribe();
+			this.inputMapper.ConflictFoundEvent += this.OnConflictFound;
+			this.inputMapper.StoppedEvent += this.OnStopped;
+		}
+
+		private void Unsubscribe()
+		{
+			this.inputMapper.RemoveAllEventListeners();
 		}
 
 		public void OnGUI()
@@ -116,7 +145,7 @@ namespace Rewired.Demos
 			{
 				if (this.showMenu)
 				{
-					this.SaveAllMaps();
+					ReInput.userDataStore.Save();
 					this.Close();
 				}
 				else
@@ -448,12 +477,12 @@ namespace Rewired.Demos
 				{
 					GUILayout.BeginHorizontal(new GUILayoutOption[0]);
 					GUILayout.Label(text, new GUILayoutOption[] { GUILayout.Width(num) });
-					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, true);
+					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap);
 					foreach (ActionElementMap actionElementMap in this.selectedMap.AllMaps)
 					{
 						if (actionElementMap.actionId == inputAction.id)
 						{
-							this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, true, actionElementMap);
+							this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap, actionElementMap);
 						}
 					}
 					GUILayout.EndHorizontal();
@@ -464,7 +493,7 @@ namespace Rewired.Demos
 					{
 						GUILayout.BeginHorizontal(new GUILayoutOption[0]);
 						GUILayout.Label(text, new GUILayoutOption[] { GUILayout.Width(num) });
-						this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, true);
+						this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Full, this.selectedController, this.selectedMap);
 						foreach (ActionElementMap actionElementMap2 in this.selectedMap.AllMaps)
 						{
 							if (actionElementMap2.actionId == inputAction.id)
@@ -473,7 +502,7 @@ namespace Rewired.Demos
 								{
 									if (actionElementMap2.axisType != AxisType.Split)
 									{
-										this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, true, actionElementMap2);
+										this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Full, this.selectedController, this.selectedMap, actionElementMap2);
 										this.DrawInvertButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, actionElementMap2);
 									}
 								}
@@ -484,7 +513,7 @@ namespace Rewired.Demos
 					string text2 = ((!(inputAction.positiveDescriptiveName != string.Empty)) ? (inputAction.descriptiveName + " +") : inputAction.positiveDescriptiveName);
 					GUILayout.BeginHorizontal(new GUILayoutOption[0]);
 					GUILayout.Label(text2, new GUILayoutOption[] { GUILayout.Width(num) });
-					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, false);
+					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap);
 					foreach (ActionElementMap actionElementMap3 in this.selectedMap.AllMaps)
 					{
 						if (actionElementMap3.actionId == inputAction.id)
@@ -493,7 +522,7 @@ namespace Rewired.Demos
 							{
 								if (actionElementMap3.axisType != AxisType.Normal)
 								{
-									this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, Pole.Positive, this.selectedController, this.selectedMap, false, actionElementMap3);
+									this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Positive, this.selectedController, this.selectedMap, actionElementMap3);
 								}
 							}
 						}
@@ -502,7 +531,7 @@ namespace Rewired.Demos
 					string text3 = ((!(inputAction.negativeDescriptiveName != string.Empty)) ? (inputAction.descriptiveName + " -") : inputAction.negativeDescriptiveName);
 					GUILayout.BeginHorizontal(new GUILayoutOption[0]);
 					GUILayout.Label(text3, new GUILayoutOption[] { GUILayout.Width(num) });
-					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, Pole.Negative, this.selectedController, this.selectedMap, false);
+					this.DrawAddActionMapButton(this.selectedPlayer.id, inputAction, AxisRange.Negative, this.selectedController, this.selectedMap);
 					foreach (ActionElementMap actionElementMap4 in this.selectedMap.AllMaps)
 					{
 						if (actionElementMap4.actionId == inputAction.id)
@@ -511,7 +540,7 @@ namespace Rewired.Demos
 							{
 								if (actionElementMap4.axisType != AxisType.Normal)
 								{
-									this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, Pole.Negative, this.selectedController, this.selectedMap, false, actionElementMap4);
+									this.DrawActionAssignmentButton(this.selectedPlayer.id, inputAction, AxisRange.Negative, this.selectedController, this.selectedMap, actionElementMap4);
 								}
 							}
 						}
@@ -525,7 +554,7 @@ namespace Rewired.Demos
 			}
 		}
 
-		private void DrawActionAssignmentButton(int playerId, InputAction action, Pole actionAxisContribution, ControlRemappingDemo1.ControllerSelection controller, ControllerMap controllerMap, bool assignFullAxis, ActionElementMap elementMap)
+		private void DrawActionAssignmentButton(int playerId, InputAction action, AxisRange actionRange, ControlRemappingDemo1.ControllerSelection controller, ControllerMap controllerMap, ActionElementMap elementMap)
 		{
 			if (GUILayout.Button(elementMap.elementIdentifierName, new GUILayoutOption[]
 			{
@@ -533,7 +562,15 @@ namespace Rewired.Demos
 				GUILayout.MinWidth(30f)
 			}))
 			{
-				this.EnqueueAction(new ControlRemappingDemo1.ElementAssignmentChange(playerId, controller.id, controller.type, controllerMap, ControlRemappingDemo1.ElementAssignmentChangeType.ReassignOrRemove, elementMap.id, action.id, actionAxisContribution, action.type, assignFullAxis, elementMap.invert));
+				InputMapper.Context context = new InputMapper.Context
+				{
+					actionId = action.id,
+					actionRange = actionRange,
+					controllerMap = controllerMap,
+					actionElementMapToReplace = elementMap
+				};
+				this.EnqueueAction(new ControlRemappingDemo1.ElementAssignmentChange(ControlRemappingDemo1.ElementAssignmentChangeType.ReassignOrRemove, context));
+				this.startListening = true;
 			}
 			GUILayout.Space(4f);
 		}
@@ -549,11 +586,18 @@ namespace Rewired.Demos
 			GUILayout.Space(10f);
 		}
 
-		private void DrawAddActionMapButton(int playerId, InputAction action, Pole actionAxisContribution, ControlRemappingDemo1.ControllerSelection controller, ControllerMap controllerMap, bool assignFullAxis)
+		private void DrawAddActionMapButton(int playerId, InputAction action, AxisRange actionRange, ControlRemappingDemo1.ControllerSelection controller, ControllerMap controllerMap)
 		{
 			if (GUILayout.Button("Add...", new GUILayoutOption[] { GUILayout.ExpandWidth(false) }))
 			{
-				this.EnqueueAction(new ControlRemappingDemo1.ElementAssignmentChange(playerId, controller.id, controller.type, controllerMap, ControlRemappingDemo1.ElementAssignmentChangeType.Add, -1, action.id, actionAxisContribution, action.type, assignFullAxis, false));
+				InputMapper.Context context = new InputMapper.Context
+				{
+					actionId = action.id,
+					actionRange = actionRange,
+					controllerMap = controllerMap
+				};
+				this.EnqueueAction(new ControlRemappingDemo1.ElementAssignmentChange(ControlRemappingDemo1.ElementAssignmentChangeType.Add, context));
+				this.startListening = true;
 			}
 			GUILayout.Space(10f);
 		}
@@ -608,8 +652,31 @@ namespace Rewired.Demos
 				this.dialog.Cancel();
 				return;
 			}
-			this.PollControllerForAssignment(elementAssignmentChange);
-			GUILayout.Label("Assignment will be canceled in " + ((int)Mathf.Ceil(this.dialog.closeTimer)).ToString() + "...", this.style_wordWrap, new GUILayoutOption[0]);
+			float num;
+			if (!this.dialog.busy)
+			{
+				if (this.startListening && this.inputMapper.status == InputMapper.Status.Idle)
+				{
+					this.inputMapper.Start(elementAssignmentChange.context);
+					this.startListening = false;
+				}
+				if (this.conflictFoundEventData != null)
+				{
+					this.dialog.Confirm();
+					return;
+				}
+				num = this.inputMapper.timeRemaining;
+				if (num == 0f)
+				{
+					this.dialog.Cancel();
+					return;
+				}
+			}
+			else
+			{
+				num = this.inputMapper.options.timeout;
+			}
+			GUILayout.Label("Assignment will be canceled in " + ((int)Mathf.Ceil(num)).ToString() + "...", this.style_wordWrap, new GUILayoutOption[0]);
 		}
 
 		private void DrawElementAssignmentProtectedConflictWindow(string title, string message)
@@ -843,122 +910,6 @@ namespace Rewired.Demos
 			}
 		}
 
-		private void PollControllerForAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
-		{
-			if (this.dialog.busy)
-			{
-				return;
-			}
-			ControllerType controllerType = entry.controllerType;
-			if (controllerType != ControllerType.Keyboard)
-			{
-				if (controllerType != ControllerType.Joystick)
-				{
-					if (controllerType == ControllerType.Mouse)
-					{
-						this.PollMouseForAssignment(entry);
-					}
-				}
-				else
-				{
-					this.PollJoystickForAssignment(entry);
-				}
-			}
-			else
-			{
-				this.PollKeyboardForAssignment(entry);
-			}
-		}
-
-		private void PollKeyboardForAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
-		{
-			int num = 0;
-			ControllerPollingInfo controllerPollingInfo = default(ControllerPollingInfo);
-			ControllerPollingInfo controllerPollingInfo2 = default(ControllerPollingInfo);
-			ModifierKeyFlags modifierKeyFlags = ModifierKeyFlags.None;
-			foreach (ControllerPollingInfo controllerPollingInfo3 in ReInput.controllers.Keyboard.PollForAllKeys())
-			{
-				KeyCode keyboardKey = controllerPollingInfo3.keyboardKey;
-				if (keyboardKey != KeyCode.AltGr)
-				{
-					if (Keyboard.IsModifierKey(controllerPollingInfo3.keyboardKey))
-					{
-						if (num == 0)
-						{
-							controllerPollingInfo2 = controllerPollingInfo3;
-						}
-						modifierKeyFlags |= Keyboard.KeyCodeToModifierKeyFlags(keyboardKey);
-						num++;
-					}
-					else if (controllerPollingInfo.keyboardKey == KeyCode.None)
-					{
-						controllerPollingInfo = controllerPollingInfo3;
-					}
-				}
-			}
-			if (controllerPollingInfo.keyboardKey == KeyCode.None)
-			{
-				if (num > 0)
-				{
-					this.dialog.StartCloseTimer(5f);
-					if (num == 1)
-					{
-						if (ReInput.controllers.Keyboard.GetKeyTimePressed(controllerPollingInfo2.keyboardKey) > 1f)
-						{
-							entry.pollingInfo = controllerPollingInfo2;
-							this.dialog.Confirm();
-							return;
-						}
-						GUILayout.Label(Keyboard.GetKeyName(controllerPollingInfo2.keyboardKey), new GUILayoutOption[0]);
-					}
-					else
-					{
-						GUILayout.Label(Keyboard.ModifierKeyFlagsToString(modifierKeyFlags), new GUILayoutOption[0]);
-					}
-				}
-				return;
-			}
-			if (num == 0)
-			{
-				entry.pollingInfo = controllerPollingInfo;
-				this.dialog.Confirm();
-				return;
-			}
-			entry.pollingInfo = controllerPollingInfo;
-			entry.modifierKeyFlags = modifierKeyFlags;
-			this.dialog.Confirm();
-		}
-
-		private void PollJoystickForAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
-		{
-			Player player = ReInput.players.GetPlayer(entry.playerId);
-			if (player == null)
-			{
-				this.dialog.Cancel();
-				return;
-			}
-			entry.pollingInfo = player.controllers.polling.PollControllerForFirstElementDown(entry.controllerType, entry.controllerId);
-			if (entry.pollingInfo.success)
-			{
-				this.dialog.Confirm();
-			}
-		}
-
-		private void PollMouseForAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
-		{
-			Player player = ReInput.players.GetPlayer(entry.playerId);
-			if (player == null)
-			{
-				this.dialog.Cancel();
-				return;
-			}
-			entry.pollingInfo = player.controllers.polling.PollControllerForFirstElementDown(entry.controllerType, entry.controllerId);
-			if (entry.pollingInfo.success)
-			{
-				this.dialog.Confirm();
-			}
-		}
-
 		private Rect GetScreenCenteredRect(float width, float height)
 		{
 			return new Rect((float)Screen.width * 0.5f - width * 0.5f, (float)((double)Screen.height * 0.5 - (double)(height * 0.5f)), width, height);
@@ -1070,7 +1021,7 @@ namespace Rewired.Demos
 
 		private bool ProcessRemoveOrReassignElementAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
 		{
-			if (entry.controllerMap == null)
+			if (entry.context.controllerMap == null)
 			{
 				return true;
 			}
@@ -1100,7 +1051,7 @@ namespace Rewired.Demos
 
 		private bool ProcessRemoveElementAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
 		{
-			if (entry.controllerMap == null)
+			if (entry.context.controllerMap == null)
 			{
 				return true;
 			}
@@ -1110,7 +1061,7 @@ namespace Rewired.Demos
 			}
 			if (entry.state == ControlRemappingDemo1.QueueEntry.State.Confirmed)
 			{
-				entry.controllerMap.DeleteElementMap(entry.actionElementMapId);
+				entry.context.controllerMap.DeleteElementMap(entry.context.actionElementMapToReplace.id);
 				return true;
 			}
 			this.dialog.StartModal(entry.id, ControlRemappingDemo1.DialogHelper.DialogType.DeleteAssignmentConfirmation, new ControlRemappingDemo1.WindowProperties
@@ -1125,22 +1076,15 @@ namespace Rewired.Demos
 
 		private bool ProcessAddOrReplaceElementAssignment(ControlRemappingDemo1.ElementAssignmentChange entry)
 		{
-			if (ReInput.players.GetPlayer(entry.playerId) == null)
-			{
-				return true;
-			}
-			if (entry.controllerMap == null)
-			{
-				return true;
-			}
 			if (entry.state == ControlRemappingDemo1.QueueEntry.State.Canceled)
 			{
+				this.inputMapper.Stop();
 				return true;
 			}
 			if (entry.state != ControlRemappingDemo1.QueueEntry.State.Confirmed)
 			{
 				string text;
-				if (entry.controllerType == ControllerType.Keyboard)
+				if (entry.context.controllerMap.controllerType == ControllerType.Keyboard)
 				{
 					bool flag = Application.platform == RuntimePlatform.OSXEditor || Application.platform == RuntimePlatform.OSXPlayer;
 					if (flag)
@@ -1156,7 +1100,7 @@ namespace Rewired.Demos
 						text += "\n\nNOTE: Some modifier key combinations will not work in the Unity Editor, but they will work in a game build.";
 					}
 				}
-				else if (entry.controllerType == ControllerType.Mouse)
+				else if (entry.context.controllerMap.controllerType == ControllerType.Mouse)
 				{
 					text = "Press any mouse button or axis to assign it to this action.\n\nTo assign mouse movement axes, move the mouse quickly in the direction you want mapped to the action. Slow movements will be ignored.";
 				}
@@ -1170,18 +1114,14 @@ namespace Rewired.Demos
 					message = text,
 					rect = this.GetScreenCenteredRect(250f, 200f),
 					windowDrawDelegate = new Action<string, string>(this.DrawElementAssignmentWindow)
-				}, new Action<int, ControlRemappingDemo1.UserResponse>(this.DialogResultCallback), 5f);
+				}, new Action<int, ControlRemappingDemo1.UserResponse>(this.DialogResultCallback));
 				return false;
 			}
 			if (Event.current.type != EventType.Layout)
 			{
 				return false;
 			}
-			if (!ReInput.controllers.conflictChecking.DoesElementAssignmentConflict(entry.ToElementAssignmentConflictCheck()))
-			{
-				entry.ReplaceOrCreateActionElementMap();
-			}
-			else
+			if (this.conflictFoundEventData != null)
 			{
 				ControlRemappingDemo1.ElementAssignmentChange elementAssignmentChange = new ControlRemappingDemo1.ElementAssignmentChange(entry);
 				elementAssignmentChange.changeType = ControlRemappingDemo1.ElementAssignmentChangeType.ConflictCheck;
@@ -1192,25 +1132,24 @@ namespace Rewired.Demos
 
 		private bool ProcessElementAssignmentConflictCheck(ControlRemappingDemo1.ElementAssignmentChange entry)
 		{
-			if (ReInput.players.GetPlayer(entry.playerId) == null)
-			{
-				return true;
-			}
-			if (entry.controllerMap == null)
+			if (entry.context.controllerMap == null)
 			{
 				return true;
 			}
 			if (entry.state == ControlRemappingDemo1.QueueEntry.State.Canceled)
 			{
+				this.inputMapper.Stop();
+				return true;
+			}
+			if (this.conflictFoundEventData == null)
+			{
 				return true;
 			}
 			if (entry.state == ControlRemappingDemo1.QueueEntry.State.Confirmed)
 			{
-				entry.changeType = ControlRemappingDemo1.ElementAssignmentChangeType.Add;
 				if (entry.response == ControlRemappingDemo1.UserResponse.Confirm)
 				{
-					ReInput.controllers.conflictChecking.RemoveElementAssignmentConflicts(entry.ToElementAssignmentConflictCheck());
-					entry.ReplaceOrCreateActionElementMap();
+					this.conflictFoundEventData.responseCallback(InputMapper.ConflictResponse.Replace);
 				}
 				else
 				{
@@ -1218,22 +1157,13 @@ namespace Rewired.Demos
 					{
 						throw new NotImplementedException();
 					}
-					entry.ReplaceOrCreateActionElementMap();
+					this.conflictFoundEventData.responseCallback(InputMapper.ConflictResponse.Add);
 				}
 				return true;
 			}
-			bool flag = false;
-			foreach (ElementAssignmentConflictInfo elementAssignmentConflictInfo in ReInput.controllers.conflictChecking.ElementAssignmentConflicts(entry.ToElementAssignmentConflictCheck()))
+			if (this.conflictFoundEventData.isProtected)
 			{
-				if (!elementAssignmentConflictInfo.isUserAssignable)
-				{
-					flag = true;
-					break;
-				}
-			}
-			if (flag)
-			{
-				string text = entry.elementName + " is already in use and is protected from reassignment. You cannot remove the protected assignment, but you can still assign the action to this element. If you do so, the element will trigger multiple actions when activated.";
+				string text = this.conflictFoundEventData.assignment.elementDisplayName + " is already in use and is protected from reassignment. You cannot remove the protected assignment, but you can still assign the action to this element. If you do so, the element will trigger multiple actions when activated.";
 				this.dialog.StartModal(entry.id, ControlRemappingDemo1.DialogHelper.DialogType.AssignElement, new ControlRemappingDemo1.WindowProperties
 				{
 					title = "Assignment Conflict",
@@ -1244,7 +1174,7 @@ namespace Rewired.Demos
 			}
 			else
 			{
-				string text2 = entry.elementName + " is already in use. You may replace the other conflicting assignments, add this assignment anyway which will leave multiple actions assigned to this element, or cancel this assignment.";
+				string text2 = this.conflictFoundEventData.assignment.elementDisplayName + " is already in use. You may replace the other conflicting assignments, add this assignment anyway which will leave multiple actions assigned to this element, or cancel this assignment.";
 				this.dialog.StartModal(entry.id, ControlRemappingDemo1.DialogHelper.DialogType.AssignElement, new ControlRemappingDemo1.WindowProperties
 				{
 					title = "Assignment Conflict",
@@ -1272,7 +1202,7 @@ namespace Rewired.Demos
 				message = "A joystick has been attached or removed. You will need to identify each joystick by pressing a button on the controller listed below:",
 				rect = this.GetScreenCenteredRect(250f, 200f),
 				windowDrawDelegate = new Action<string, string>(this.DrawFallbackJoystickIdentificationWindow)
-			}, new Action<int, ControlRemappingDemo1.UserResponse>(this.DialogResultCallback), 0f, 1f);
+			}, new Action<int, ControlRemappingDemo1.UserResponse>(this.DialogResultCallback), 1f);
 			return false;
 		}
 
@@ -1318,7 +1248,7 @@ namespace Rewired.Demos
 			this.selectedMap = null;
 		}
 
-		private void Reset()
+		private void ResetAll()
 		{
 			this.ClearWorkingVars();
 			this.initialized = false;
@@ -1334,6 +1264,9 @@ namespace Rewired.Demos
 			this.dialog.FullReset();
 			this.actionQueue.Clear();
 			this.busy = false;
+			this.startListening = false;
+			this.conflictFoundEventData = null;
+			this.inputMapper.Stop();
 		}
 
 		private void SetGUIStateStart()
@@ -1361,7 +1294,20 @@ namespace Rewired.Demos
 
 		private void JoystickConnected(ControllerStatusChangedEventArgs args)
 		{
-			this.LoadJoystickMaps(args.controllerId);
+			if (ReInput.controllers.IsControllerAssigned(args.controllerType, args.controllerId))
+			{
+				foreach (Player player in ReInput.players.AllPlayers)
+				{
+					if (player.controllers.ContainsController(args.controllerType, args.controllerId))
+					{
+						ReInput.userDataStore.LoadControllerData(player.id, args.controllerType, args.controllerId);
+					}
+				}
+			}
+			else
+			{
+				ReInput.userDataStore.LoadControllerData(args.controllerType, args.controllerId);
+			}
 			if (ReInput.unityJoystickIdentificationRequired)
 			{
 				this.IdentifyAllJoysticks();
@@ -1376,7 +1322,20 @@ namespace Rewired.Demos
 			}
 			if (this.showMenu)
 			{
-				this.SaveJoystickMaps(args.controllerId);
+				if (ReInput.controllers.IsControllerAssigned(args.controllerType, args.controllerId))
+				{
+					foreach (Player player in ReInput.players.AllPlayers)
+					{
+						if (player.controllers.ContainsController(args.controllerType, args.controllerId))
+						{
+							ReInput.userDataStore.SaveControllerData(player.id, args.controllerType, args.controllerId);
+						}
+					}
+				}
+				else
+				{
+					ReInput.userDataStore.SaveControllerData(args.controllerType, args.controllerId);
+				}
 			}
 		}
 
@@ -1392,256 +1351,14 @@ namespace Rewired.Demos
 			}
 		}
 
-		private void LoadAllMaps()
+		private void OnConflictFound(InputMapper.ConflictFoundEventData data)
 		{
-			IList<Player> allPlayers = ReInput.players.AllPlayers;
-			for (int i = 0; i < allPlayers.Count; i++)
-			{
-				Player player = allPlayers[i];
-				IList<InputBehavior> inputBehaviors = ReInput.mapping.GetInputBehaviors(player.id);
-				for (int j = 0; j < inputBehaviors.Count; j++)
-				{
-					string inputBehaviorXml = this.GetInputBehaviorXml(player, inputBehaviors[j].id);
-					if (inputBehaviorXml != null && !(inputBehaviorXml == string.Empty))
-					{
-						inputBehaviors[j].ImportXmlString(inputBehaviorXml);
-					}
-				}
-				List<string> allControllerMapsXml = this.GetAllControllerMapsXml(player, true, ControllerType.Keyboard, ReInput.controllers.Keyboard);
-				List<string> allControllerMapsXml2 = this.GetAllControllerMapsXml(player, true, ControllerType.Mouse, ReInput.controllers.Mouse);
-				bool flag = false;
-				List<List<string>> list = new List<List<string>>();
-				foreach (Joystick joystick in player.controllers.Joysticks)
-				{
-					List<string> allControllerMapsXml3 = this.GetAllControllerMapsXml(player, true, ControllerType.Joystick, joystick);
-					list.Add(allControllerMapsXml3);
-					if (allControllerMapsXml3.Count > 0)
-					{
-						flag = true;
-					}
-				}
-				if (allControllerMapsXml.Count > 0)
-				{
-					player.controllers.maps.ClearMaps(ControllerType.Keyboard, true);
-				}
-				player.controllers.maps.AddMapsFromXml(ControllerType.Keyboard, 0, allControllerMapsXml);
-				if (flag)
-				{
-					player.controllers.maps.ClearMaps(ControllerType.Joystick, true);
-				}
-				int num = 0;
-				foreach (Joystick joystick2 in player.controllers.Joysticks)
-				{
-					player.controllers.maps.AddMapsFromXml(ControllerType.Joystick, joystick2.id, list[num]);
-					num++;
-				}
-				if (allControllerMapsXml2.Count > 0)
-				{
-					player.controllers.maps.ClearMaps(ControllerType.Mouse, true);
-				}
-				player.controllers.maps.AddMapsFromXml(ControllerType.Mouse, 0, allControllerMapsXml2);
-			}
-			foreach (Joystick joystick3 in ReInput.controllers.Joysticks)
-			{
-				joystick3.ImportCalibrationMapFromXmlString(this.GetJoystickCalibrationMapXml(joystick3));
-			}
+			this.conflictFoundEventData = data;
 		}
 
-		private void SaveAllMaps()
+		private void OnStopped(InputMapper.StoppedEventData data)
 		{
-			IList<Player> allPlayers = ReInput.players.AllPlayers;
-			for (int i = 0; i < allPlayers.Count; i++)
-			{
-				Player player = allPlayers[i];
-				PlayerSaveData saveData = player.GetSaveData(true);
-				foreach (InputBehavior inputBehavior in saveData.inputBehaviors)
-				{
-					string inputBehaviorPlayerPrefsKey = this.GetInputBehaviorPlayerPrefsKey(player, inputBehavior);
-					PlayerPrefs.SetString(inputBehaviorPlayerPrefsKey, inputBehavior.ToXmlString());
-				}
-				foreach (ControllerMapSaveData controllerMapSaveData in saveData.AllControllerMapSaveData)
-				{
-					string controllerMapPlayerPrefsKey = this.GetControllerMapPlayerPrefsKey(player, controllerMapSaveData);
-					PlayerPrefs.SetString(controllerMapPlayerPrefsKey, controllerMapSaveData.map.ToXmlString());
-				}
-			}
-			foreach (Joystick joystick in ReInput.controllers.Joysticks)
-			{
-				JoystickCalibrationMapSaveData calibrationMapSaveData = joystick.GetCalibrationMapSaveData();
-				string joystickCalibrationMapPlayerPrefsKey = this.GetJoystickCalibrationMapPlayerPrefsKey(calibrationMapSaveData);
-				PlayerPrefs.SetString(joystickCalibrationMapPlayerPrefsKey, calibrationMapSaveData.map.ToXmlString());
-			}
-			PlayerPrefs.Save();
-		}
-
-		private void LoadJoystickMaps(int joystickId)
-		{
-			IList<Player> allPlayers = ReInput.players.AllPlayers;
-			for (int i = 0; i < allPlayers.Count; i++)
-			{
-				Player player = allPlayers[i];
-				if (player.controllers.ContainsController(ControllerType.Joystick, joystickId))
-				{
-					Joystick controller = player.controllers.GetController<Joystick>(joystickId);
-					if (controller != null)
-					{
-						List<string> allControllerMapsXml = this.GetAllControllerMapsXml(player, true, ControllerType.Joystick, controller);
-						if (allControllerMapsXml.Count != 0)
-						{
-							player.controllers.maps.ClearMaps(ControllerType.Joystick, true);
-							player.controllers.maps.AddMapsFromXml(ControllerType.Joystick, joystickId, allControllerMapsXml);
-							controller.ImportCalibrationMapFromXmlString(this.GetJoystickCalibrationMapXml(controller));
-						}
-					}
-				}
-			}
-		}
-
-		private void SaveJoystickMaps(int joystickId)
-		{
-			IList<Player> allPlayers = ReInput.players.AllPlayers;
-			for (int i = 0; i < allPlayers.Count; i++)
-			{
-				Player player = allPlayers[i];
-				if (player.controllers.ContainsController(ControllerType.Joystick, joystickId))
-				{
-					JoystickMapSaveData[] mapSaveData = player.controllers.maps.GetMapSaveData<JoystickMapSaveData>(joystickId, true);
-					string text;
-					if (mapSaveData != null)
-					{
-						for (int j = 0; j < mapSaveData.Length; j++)
-						{
-							text = this.GetControllerMapPlayerPrefsKey(player, mapSaveData[j]);
-							PlayerPrefs.SetString(text, mapSaveData[j].map.ToXmlString());
-						}
-					}
-					Joystick controller = player.controllers.GetController<Joystick>(joystickId);
-					JoystickCalibrationMapSaveData calibrationMapSaveData = controller.GetCalibrationMapSaveData();
-					text = this.GetJoystickCalibrationMapPlayerPrefsKey(calibrationMapSaveData);
-					PlayerPrefs.SetString(text, calibrationMapSaveData.map.ToXmlString());
-				}
-			}
-			IList<Joystick> joysticks = ReInput.controllers.Joysticks;
-			for (int k = 0; k < joysticks.Count; k++)
-			{
-				JoystickCalibrationMapSaveData calibrationMapSaveData2 = joysticks[k].GetCalibrationMapSaveData();
-				string joystickCalibrationMapPlayerPrefsKey = this.GetJoystickCalibrationMapPlayerPrefsKey(calibrationMapSaveData2);
-				PlayerPrefs.SetString(joystickCalibrationMapPlayerPrefsKey, calibrationMapSaveData2.map.ToXmlString());
-			}
-		}
-
-		private string GetBasePlayerPrefsKey(Player player)
-		{
-			string text = "UserRemappingDemo";
-			return text + "|playerName=" + player.name;
-		}
-
-		private string GetControllerMapPlayerPrefsKey(Player player, ControllerMapSaveData saveData)
-		{
-			string text = this.GetBasePlayerPrefsKey(player);
-			text += "|dataType=ControllerMap";
-			text = text + "|controllerMapType=" + saveData.mapTypeString;
-			string text2 = text;
-			text = string.Concat(new object[]
-			{
-				text2,
-				"|categoryId=",
-				saveData.map.categoryId,
-				"|layoutId=",
-				saveData.map.layoutId
-			});
-			text = text + "|hardwareIdentifier=" + saveData.controllerHardwareIdentifier;
-			if (saveData.mapType == typeof(JoystickMap))
-			{
-				text = text + "|hardwareGuid=" + ((JoystickMapSaveData)saveData).joystickHardwareTypeGuid.ToString();
-			}
-			return text;
-		}
-
-		private string GetControllerMapXml(Player player, ControllerType controllerType, int categoryId, int layoutId, Controller controller)
-		{
-			string text = this.GetBasePlayerPrefsKey(player);
-			text += "|dataType=ControllerMap";
-			text = text + "|controllerMapType=" + controller.mapTypeString;
-			string text2 = text;
-			text = string.Concat(new object[] { text2, "|categoryId=", categoryId, "|layoutId=", layoutId });
-			text = text + "|hardwareIdentifier=" + controller.hardwareIdentifier;
-			if (controllerType == ControllerType.Joystick)
-			{
-				Joystick joystick = (Joystick)controller;
-				text = text + "|hardwareGuid=" + joystick.hardwareTypeGuid.ToString();
-			}
-			if (!PlayerPrefs.HasKey(text))
-			{
-				return string.Empty;
-			}
-			return PlayerPrefs.GetString(text);
-		}
-
-		private List<string> GetAllControllerMapsXml(Player player, bool userAssignableMapsOnly, ControllerType controllerType, Controller controller)
-		{
-			List<string> list = new List<string>();
-			IList<InputMapCategory> mapCategories = ReInput.mapping.MapCategories;
-			for (int i = 0; i < mapCategories.Count; i++)
-			{
-				InputMapCategory inputMapCategory = mapCategories[i];
-				if (!userAssignableMapsOnly || inputMapCategory.userAssignable)
-				{
-					IList<InputLayout> list2 = ReInput.mapping.MapLayouts(controllerType);
-					for (int j = 0; j < list2.Count; j++)
-					{
-						InputLayout inputLayout = list2[j];
-						string controllerMapXml = this.GetControllerMapXml(player, controllerType, inputMapCategory.id, inputLayout.id, controller);
-						if (!(controllerMapXml == string.Empty))
-						{
-							list.Add(controllerMapXml);
-						}
-					}
-				}
-			}
-			return list;
-		}
-
-		private string GetJoystickCalibrationMapPlayerPrefsKey(JoystickCalibrationMapSaveData saveData)
-		{
-			string text = "UserRemappingDemo";
-			text += "|dataType=CalibrationMap";
-			text = text + "|controllerType=" + saveData.controllerType.ToString();
-			text = text + "|hardwareIdentifier=" + saveData.hardwareIdentifier;
-			return text + "|hardwareGuid=" + saveData.joystickHardwareTypeGuid.ToString();
-		}
-
-		private string GetJoystickCalibrationMapXml(Joystick joystick)
-		{
-			string text = "UserRemappingDemo";
-			text += "|dataType=CalibrationMap";
-			text = text + "|controllerType=" + joystick.type.ToString();
-			text = text + "|hardwareIdentifier=" + joystick.hardwareIdentifier;
-			text = text + "|hardwareGuid=" + joystick.hardwareTypeGuid.ToString();
-			if (!PlayerPrefs.HasKey(text))
-			{
-				return string.Empty;
-			}
-			return PlayerPrefs.GetString(text);
-		}
-
-		private string GetInputBehaviorPlayerPrefsKey(Player player, InputBehavior saveData)
-		{
-			string text = this.GetBasePlayerPrefsKey(player);
-			text += "|dataType=InputBehavior";
-			return text + "|id=" + saveData.id;
-		}
-
-		private string GetInputBehaviorXml(Player player, int id)
-		{
-			string text = this.GetBasePlayerPrefsKey(player);
-			text += "|dataType=InputBehavior";
-			text = text + "|id=" + id;
-			if (!PlayerPrefs.HasKey(text))
-			{
-				return string.Empty;
-			}
-			return PlayerPrefs.GetString(text);
+			this.conflictFoundEventData = null;
 		}
 
 		public void IdentifyAllJoysticks()
@@ -1756,10 +1473,6 @@ namespace Rewired.Demos
 
 			private bool _enabled;
 
-			private float _closeTime;
-
-			private bool _closeTimerRunning;
-
 			private float _busyTime;
 
 			private bool _busyTimerRunning;
@@ -1843,18 +1556,6 @@ namespace Rewired.Demos
 				}
 			}
 
-			public float closeTimer
-			{
-				get
-				{
-					if (!this._closeTimerRunning)
-					{
-						return 0f;
-					}
-					return this._closeTime - Time.realtimeSinceStartup;
-				}
-			}
-
 			public bool busy
 			{
 				get
@@ -1865,24 +1566,15 @@ namespace Rewired.Demos
 
 			public void StartModal(int queueActionId, ControlRemappingDemo1.DialogHelper.DialogType type, ControlRemappingDemo1.WindowProperties windowProperties, Action<int, ControlRemappingDemo1.UserResponse> resultCallback)
 			{
-				this.StartModal(queueActionId, type, windowProperties, resultCallback, 0f, -1f);
+				this.StartModal(queueActionId, type, windowProperties, resultCallback, -1f);
 			}
 
-			public void StartModal(int queueActionId, ControlRemappingDemo1.DialogHelper.DialogType type, ControlRemappingDemo1.WindowProperties windowProperties, Action<int, ControlRemappingDemo1.UserResponse> resultCallback, float closeTimer)
-			{
-				this.StartModal(queueActionId, type, windowProperties, resultCallback, closeTimer, -1f);
-			}
-
-			public void StartModal(int queueActionId, ControlRemappingDemo1.DialogHelper.DialogType type, ControlRemappingDemo1.WindowProperties windowProperties, Action<int, ControlRemappingDemo1.UserResponse> resultCallback, float closeTimer, float openBusyDelay)
+			public void StartModal(int queueActionId, ControlRemappingDemo1.DialogHelper.DialogType type, ControlRemappingDemo1.WindowProperties windowProperties, Action<int, ControlRemappingDemo1.UserResponse> resultCallback, float openBusyDelay)
 			{
 				this.currentActionId = queueActionId;
 				this.windowProperties = windowProperties;
 				this.type = type;
 				this.resultCallback = resultCallback;
-				if (closeTimer > 0f)
-				{
-					this.StartCloseTimer(closeTimer);
-				}
 				if (openBusyDelay >= 0f)
 				{
 					this.StateChanged(openBusyDelay);
@@ -2001,20 +1693,10 @@ namespace Rewired.Demos
 
 			private void UpdateTimers()
 			{
-				if (this._closeTimerRunning && this.closeTimer <= 0f)
-				{
-					this.Cancel();
-				}
 				if (this._busyTimerRunning && this.busyTimer <= 0f)
 				{
 					this._busyTimerRunning = false;
 				}
-			}
-
-			public void StartCloseTimer(float time)
-			{
-				this._closeTime = time + Time.realtimeSinceStartup;
-				this._closeTimerRunning = true;
 			}
 
 			private void StartBusyTimer(float time)
@@ -2040,14 +1722,11 @@ namespace Rewired.Demos
 				this._type = ControlRemappingDemo1.DialogHelper.DialogType.None;
 				this.currentActionId = -1;
 				this.resultCallback = null;
-				this._closeTimerRunning = false;
-				this._closeTime = 0f;
 			}
 
 			private void ResetTimers()
 			{
 				this._busyTimerRunning = false;
-				this._closeTimerRunning = false;
 			}
 
 			public void FullReset()
@@ -2133,125 +1812,21 @@ namespace Rewired.Demos
 
 		private class ElementAssignmentChange : ControlRemappingDemo1.QueueEntry
 		{
-			public ElementAssignmentChange(int playerId, int controllerId, ControllerType controllerType, ControllerMap controllerMap, ControlRemappingDemo1.ElementAssignmentChangeType changeType, int actionElementMapId, int actionId, Pole actionAxisContribution, InputActionType actionType, bool assignFullAxis, bool invert)
+			public ElementAssignmentChange(ControlRemappingDemo1.ElementAssignmentChangeType changeType, InputMapper.Context context)
 				: base(ControlRemappingDemo1.QueueActionType.ElementAssignment)
 			{
-				this.playerId = playerId;
-				this.controllerId = controllerId;
-				this.controllerType = controllerType;
-				this.controllerMap = controllerMap;
 				this.changeType = changeType;
-				this.actionElementMapId = actionElementMapId;
-				this.actionId = actionId;
-				this.actionAxisContribution = actionAxisContribution;
-				this.actionType = actionType;
-				this.assignFullAxis = assignFullAxis;
-				this.invert = invert;
+				this.context = context;
 			}
 
-			public ElementAssignmentChange(ControlRemappingDemo1.ElementAssignmentChange source)
-				: base(ControlRemappingDemo1.QueueActionType.ElementAssignment)
+			public ElementAssignmentChange(ControlRemappingDemo1.ElementAssignmentChange other)
+				: this(other.changeType, other.context.Clone())
 			{
-				this.playerId = source.playerId;
-				this.controllerId = source.controllerId;
-				this.controllerType = source.controllerType;
-				this.controllerMap = source.controllerMap;
-				this.changeType = source.changeType;
-				this.actionElementMapId = source.actionElementMapId;
-				this.actionId = source.actionId;
-				this.actionAxisContribution = source.actionAxisContribution;
-				this.actionType = source.actionType;
-				this.assignFullAxis = source.assignFullAxis;
-				this.invert = source.invert;
-				this.pollingInfo = source.pollingInfo;
-				this.modifierKeyFlags = source.modifierKeyFlags;
 			}
-
-			public int playerId { get; private set; }
-
-			public int controllerId { get; private set; }
-
-			public ControllerType controllerType { get; private set; }
-
-			public ControllerMap controllerMap { get; private set; }
-
-			public int actionElementMapId { get; private set; }
-
-			public int actionId { get; private set; }
-
-			public Pole actionAxisContribution { get; private set; }
-
-			public InputActionType actionType { get; private set; }
-
-			public bool assignFullAxis { get; private set; }
-
-			public bool invert { get; private set; }
 
 			public ControlRemappingDemo1.ElementAssignmentChangeType changeType { get; set; }
 
-			public ControllerPollingInfo pollingInfo { get; set; }
-
-			public ModifierKeyFlags modifierKeyFlags { get; set; }
-
-			public AxisRange AssignedAxisRange
-			{
-				get
-				{
-					if (!this.pollingInfo.success)
-					{
-						return AxisRange.Positive;
-					}
-					ControllerElementType elementType = this.pollingInfo.elementType;
-					Pole axisPole = this.pollingInfo.axisPole;
-					AxisRange axisRange = AxisRange.Positive;
-					if (elementType == ControllerElementType.Axis)
-					{
-						if (this.actionType == InputActionType.Axis)
-						{
-							if (this.assignFullAxis)
-							{
-								axisRange = AxisRange.Full;
-							}
-							else
-							{
-								axisRange = ((axisPole != Pole.Positive) ? AxisRange.Negative : AxisRange.Positive);
-							}
-						}
-						else
-						{
-							axisRange = ((axisPole != Pole.Positive) ? AxisRange.Negative : AxisRange.Positive);
-						}
-					}
-					return axisRange;
-				}
-			}
-
-			public string elementName
-			{
-				get
-				{
-					if (this.controllerType == ControllerType.Keyboard && this.modifierKeyFlags != ModifierKeyFlags.None)
-					{
-						return string.Format("{0} + {1}", Keyboard.ModifierKeyFlagsToString(this.modifierKeyFlags), this.pollingInfo.elementIdentifierName);
-					}
-					return this.pollingInfo.elementIdentifierName;
-				}
-			}
-
-			public void ReplaceOrCreateActionElementMap()
-			{
-				this.controllerMap.ReplaceOrCreateElementMap(this.ToElementAssignment());
-			}
-
-			public ElementAssignmentConflictCheck ToElementAssignmentConflictCheck()
-			{
-				return new ElementAssignmentConflictCheck(this.playerId, this.controllerType, this.controllerId, this.controllerMap.id, this.pollingInfo.elementType, this.pollingInfo.elementIdentifierId, this.AssignedAxisRange, this.pollingInfo.keyboardKey, this.modifierKeyFlags, this.actionId, this.actionAxisContribution, this.invert, this.actionElementMapId);
-			}
-
-			public ElementAssignment ToElementAssignment()
-			{
-				return new ElementAssignment(this.controllerType, this.pollingInfo.elementType, this.pollingInfo.elementIdentifierId, this.AssignedAxisRange, this.pollingInfo.keyboardKey, this.modifierKeyFlags, this.actionId, this.actionAxisContribution, this.invert, this.actionElementMapId);
-			}
+			public InputMapper.Context context { get; private set; }
 		}
 
 		private class FallbackJoystickIdentification : ControlRemappingDemo1.QueueEntry

@@ -1134,6 +1134,10 @@ public class BrainUpdate : MonoBehaviour
 				{
 					flag5 = false;
 				}
+				if (danger2.dangerType == "Water")
+				{
+					flag5 = false;
+				}
 				if (danger2.dangerType == "MajorMinor" && this.agent.employer != null && this.agent.employer == danger2.agent)
 				{
 					num = 0f;

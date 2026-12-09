@@ -25,7 +25,7 @@ public class BulletCollider : MonoBehaviour
 
 	public void CollideWithWall(Collider2D other)
 	{
-		if ((!this.myBullet.fakeDestroyed && other.CompareTag("Wall") && this.myBullet.bulletType != "GhostBlaster") || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == "LeafBlower"))
+		if (!this.myBullet.fakeDestroyed && ((other.CompareTag("Wall") && this.myBullet.bulletType != "GhostBlaster") || (other.CompareTag("ObjectRealSprite") && this.myBullet.bulletType == "LeafBlower")))
 		{
 			bool flag = true;
 			if (other.transform.position.y > this.myBullet.tr.position.y && other.name.Contains("Front"))

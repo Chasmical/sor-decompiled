@@ -22,7 +22,7 @@ public class Fader : MonoBehaviour
 	public void FadeIn()
 	{
 		base.GetComponent<Animator>().speed = 2.5f;
-		base.GetComponent<Animator>().Play("FadeIn");
+		base.GetComponent<Animator>().Play("FadeIn", -1, 0f);
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsOpened", 0, 0f);
 	}
 
@@ -36,7 +36,7 @@ public class Fader : MonoBehaviour
 	public void CurtainsOpen()
 	{
 		base.GetComponent<Animator>().speed = 2.5f;
-		base.GetComponent<Animator>().Play("FadeInFake");
+		base.GetComponent<Animator>().Play("FadeInFake", -1, 0f);
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsOpen", 0, 0f);
 	}
 
@@ -44,7 +44,7 @@ public class Fader : MonoBehaviour
 	{
 		this.AddLetterboxSides();
 		base.GetComponent<Animator>().speed = 2.5f;
-		base.GetComponent<Animator>().Play("FadeOutFake");
+		base.GetComponent<Animator>().Play("FadeOutFake", -1, 0f);
 		this.gc.mainGUI.curtains.GetComponent<Animator>().Play("CurtainsClose", 0, 0f);
 	}
 

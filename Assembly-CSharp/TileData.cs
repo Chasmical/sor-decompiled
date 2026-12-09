@@ -19,6 +19,12 @@ public class TileData
 
 	public bool dangerousToWalk;
 
+	public bool water;
+
+	public bool ice;
+
+	public bool incinerator;
+
 	public string direction = string.Empty;
 
 	public int owner;

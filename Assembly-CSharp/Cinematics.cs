@@ -609,7 +609,7 @@ public class Cinematics : MonoBehaviour
 	public void CinematicFade()
 	{
 		this.gc.mainGUI.fader.GetComponent<Animator>().speed = 2f;
-		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeCutscene");
+		this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadeCutscene", -1, 0f);
 	}
 
 	private void Update()

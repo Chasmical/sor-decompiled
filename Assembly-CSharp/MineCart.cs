@@ -52,6 +52,8 @@ public class MineCart : ObjectReal
 		{
 			this.SetupDanger();
 		}
+		this.objectCollider.offset = new Vector2(this.objectCollider.offset.x, 0.05f);
+		this.objectCollider.size = new Vector2(this.objectCollider.size.x, 0.42f);
 	}
 
 	public void SetupDanger()
@@ -95,7 +97,7 @@ public class MineCart : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.tempDontMove = false;
 					component.tempRun = false;
 				}
@@ -116,6 +118,10 @@ public class MineCart : ObjectReal
 	public bool MustStop(Agent myAgent)
 	{
 		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
+		if (myAgent.mostRecentGoal == "Flee" || myAgent.mostRecentGoal == "FleeDanger")
+		{
+			return false;
+		}
 		if (this.direction == "N" || this.direction == "S")
 		{
 			if (this.tr.position.x - myAgent.tr.position.x > 0.5f || this.tr.position.x - myAgent.tr.position.x < -0.5f)
@@ -223,7 +229,7 @@ public class MineCart : ObjectReal
 				{
 					return;
 				}
-				if (!agent.objectAgent && !agent.disappeared)
+				if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 				{
 					agent.Damage(this);
 					agent.movement.KnockBack(base.gameObject, 200f, this);
@@ -331,7 +337,7 @@ public class MineCart : ObjectReal
 			{
 				if (this.dangerHelper != null && this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					if (this.MustStop(component))
 					{
 						component.tempDontMove = true;

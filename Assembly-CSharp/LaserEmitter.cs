@@ -249,7 +249,7 @@ public class LaserEmitter : ObjectReal
 			{
 				zero = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCount * 0.64f);
 			}
-			GameObject gameObject = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			GameObject gameObject = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (gameObject != null && this.gc.serverPlayer)
 			{
 				flag = true;

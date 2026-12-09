@@ -138,6 +138,10 @@ public class ObjectSprite : MonoBehaviour
 		this.rb = base.GetComponent<Rigidbody2D>();
 		this.meshRenderer = base.GetComponent<MeshRenderer>();
 		this.playFieldObject = this.tr.parent.GetComponent<PlayfieldObject>();
+		if (this.playFieldObject == null)
+		{
+			this.playFieldObject = this.tr.parent.transform.parent.GetComponent<PlayfieldObject>();
+		}
 		this.curHighlight = new string[4];
 		this.curHighlight[0] = "Off";
 		this.curHighlight[1] = "Off";
@@ -219,7 +223,7 @@ public class ObjectSprite : MonoBehaviour
 		}
 		else if (base.CompareTag("AgentSprite"))
 		{
-			this.agent = this.tr.parent.GetComponent<Agent>();
+			this.agent = this.tr.parent.transform.parent.GetComponent<Agent>();
 			this.agentHitbox = base.GetComponent<AgentHitbox>();
 		}
 		else if (base.CompareTag("ItemImage"))

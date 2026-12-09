@@ -893,7 +893,7 @@ public class Door : ObjectReal
 		Collider2D[] array = Physics2D.OverlapCircleAll(this.tr.position, 0.32f);
 		foreach (Collider2D collider2D in array)
 		{
-			if (collider2D.CompareTag("AgentSprite") && collider2D.transform.parent.GetComponent<Agent>() != this.interactingAgent)
+			if (collider2D.CompareTag("AgentSprite") && collider2D.transform.parent.transform.parent.GetComponent<Agent>() != this.interactingAgent)
 			{
 				return true;
 			}

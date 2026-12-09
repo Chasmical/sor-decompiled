@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIScrollableArea")]
@@ -159,6 +160,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIScrollableArea> OnScroll;
 
 	public float Value
@@ -221,7 +223,7 @@ public class tk2dUIScrollableArea : MonoBehaviour
 			array[1] = Vector3.Max(array[1], Vector3.zero);
 			return (this.scrollAxes != tk2dUIScrollableArea.Axes.YAxis) ? (array[1].x - array[0].x) : (array[1].y - array[0].y);
 		}
-		Debug.LogError("Unable to measure content length");
+		global::UnityEngine.Debug.LogError("Unable to measure content length");
 		return this.VisibleAreaLength * 0.9f;
 	}
 

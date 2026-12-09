@@ -18,6 +18,18 @@ public class RandomFloorsWalls
 		component.CreateRandomElement(randomList, "15", 5);
 		component.CreateRandomElement(randomList, "16", 5);
 		component.CreateRandomElement(randomList, "17", 5);
+		randomList = component.CreateRandomList("WaterTiles", "RandomFloorWall", "RandomFloorsWalls");
+		component.CreateRandomElement(randomList, "0", 5);
+		component.CreateRandomElement(randomList, "1", 5);
+		component.CreateRandomElement(randomList, "2", 5);
+		component.CreateRandomElement(randomList, "3", 5);
+		component.CreateRandomElement(randomList, "4", 5);
+		randomList = component.CreateRandomList("IceTiles", "RandomFloorWall", "RandomFloorsWalls");
+		component.CreateRandomElement(randomList, "0", 5);
+		component.CreateRandomElement(randomList, "14", 5);
+		component.CreateRandomElement(randomList, "15", 5);
+		component.CreateRandomElement(randomList, "16", 5);
+		component.CreateRandomElement(randomList, "17", 5);
 		randomList = component.CreateRandomList("FloorTiles", "RandomFloorWall", "RandomFloorsWalls");
 		component.CreateRandomElement(randomList, "0", 5);
 		component.CreateRandomElement(randomList, "15", 5);

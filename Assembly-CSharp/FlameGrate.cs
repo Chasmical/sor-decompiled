@@ -102,6 +102,8 @@ public class FlameGrate : ObjectReal
 	{
 		this.myFire = this.gc.spawnerMain.SpawnFire(this, this.tr.position);
 		this.myFire.neverGoOut = true;
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		tileData.incinerator = true;
 	}
 
 	public void StopFire()

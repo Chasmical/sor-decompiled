@@ -103,7 +103,7 @@ namespace Google2u
 			"QuestsGamepad", "QuickHealthGamepad", "InteractGamepad", "KeyboardMouse", "FreeItemsInstr", "MultMsg_AddedChallenge", "MultMsg_RemovedChallenge", "Home", "HostOnly", "CantTeleportGhost",
 			"Esc", "FilterButton", "Chat_HelpInvite", "MultMsg_ClearedAllChallenges", "MultMsg_LevelEndTimeout", "MultMsg_LevelEndTimeout2", "MultMsg_LevelEndTimeout3", "MultMsg_WaitingForCharacterSelections", "FloorUnlocked", "StartOnline",
 			"Reward", "RegionClose", "RegionFar", "RegionWorldwide", "MultMsg_WaitForFinishTimeout", "MultMsg_WaitForFinishTimeout2", "MultMsg_WaitForFinishTimeout3", "MultMsg_WaitingForTwitchVoteDisasters", "MultMsg_WaitingForTwitchVoteTraits", "OfflineOnly",
-			"MultMsg_ChoseDisaster", "Testfdffsd", "Blahhhhhh", "fsdf"
+			"MultMsg_ChoseDisaster", "DontFollowTarget", "Testfdffsd", "Blahhhhhh", "fsdf"
 		};
 
 		public List<InterfaceNameDBRow> Rows = new List<InterfaceNameDBRow>();
@@ -1127,6 +1127,7 @@ namespace Google2u
 			MultMsg_WaitingForTwitchVoteTraits,
 			OfflineOnly,
 			MultMsg_ChoseDisaster,
+			DontFollowTarget,
 			Testfdffsd,
 			Blahhhhhh,
 			fsdf

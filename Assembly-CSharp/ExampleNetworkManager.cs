@@ -52,6 +52,12 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 		this.StartClientAll(matchInfoSnapshot, null, string.Empty, 0, 0, false);
 	}
 
+	public new void OnMatchCreate(bool success, string extendedInfo, MatchInfo myMatchInfo)
+	{
+		base.OnMatchCreate(success, extendedInfo, myMatchInfo);
+		Debug.Log("SUCCESS: " + success);
+	}
+
 	private void OnGUI()
 	{
 		if (GUI.Button(new Rect(10f, 10f, 150f, 100f), "Host"))
@@ -60,7 +66,8 @@ public class ExampleNetworkManager : global::NATTraversal.NetworkManager
 			{
 				this.matchMaker = base.gameObject.AddComponent<NetworkMatch>();
 			}
-			this.StartHostAll("Hello World", 6U, true, string.Empty, 0, 0, null);
+			Debug.Log("STARTHOSTALL");
+			this.StartHostAll(this.matchName, 6U, true, string.Empty, 0, 0, new NetworkMatch.DataResponseDelegate<MatchInfo>(this.OnMatchCreate));
 		}
 		if (GUI.Button(new Rect(10f, 110f, 150f, 100f), "Join"))
 		{

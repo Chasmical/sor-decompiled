@@ -281,7 +281,7 @@ public class SessionData : MonoBehaviour
 		{
 			agent = npcAgent;
 		}
-		if (this.endStats[playerNum] == null)
+		if (this.endStats[playerNum] == null && playerNum <= 5)
 		{
 			Debug.LogError("Couldn't store data for player " + playerNum);
 			this.gotData = true;
@@ -408,7 +408,7 @@ public class SessionData : MonoBehaviour
 		this.confused[playerNum] = agent.confused;
 		this.hardToSeeFromDistance[playerNum] = agent.hardToSeeFromDistance;
 		this.timeSinceLastTookDrugs[playerNum] = agent.timeSinceLastTookDrugs;
-		if ((agent.dead && (agent.isPlayer > 0 || agent.playerColor != 0)) || agent.ghost)
+		if ((agent.dead && (agent.isPlayer > 0 || agent.playerColor != 0)) || agent.ghost || agent.health <= 0f)
 		{
 			this.ghost[playerNum] = true;
 			agent.health = 0f;

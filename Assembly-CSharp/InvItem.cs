@@ -97,6 +97,8 @@ public class InvItem : IComparable<InvItem>
 
 	public bool dontAutomaticallySelect;
 
+	public bool dontSelectNPC;
+
 	public bool isWeapon;
 
 	public bool isArmor;
@@ -2001,6 +2003,7 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 50;
 			this.stackable = true;
 			this.dontAutomaticallySelect = true;
+			this.dontSelectNPC = true;
 			this.throwDamage = 0;
 			this.shadowOffset = 1;
 			break;
@@ -2023,7 +2026,14 @@ public class InvItem : IComparable<InvItem>
 			this.Categories.Add("Weapons");
 			this.isWeapon = true;
 			this.hierarchy = 23f;
-			this.itemValue = 140;
+			if (this.gc.challenges.Contains("EveryoneHatesYou"))
+			{
+				this.itemValue = 20;
+			}
+			else
+			{
+				this.itemValue = 140;
+			}
 			this.initCount = 8;
 			this.initCountAI = 5;
 			this.stackable = true;
@@ -2515,7 +2525,14 @@ public class InvItem : IComparable<InvItem>
 			this.initCount = 1;
 			this.rewardCount = 10;
 			this.stackable = true;
-			this.throwDamage = 5;
+			if (this.gc.levelType == "Tutorial")
+			{
+				this.throwDamage = 0;
+			}
+			else
+			{
+				this.throwDamage = 5;
+			}
 			this.throwDistance = 8;
 			this.dontAutomaticallySelect = true;
 			this.specialDamage = true;

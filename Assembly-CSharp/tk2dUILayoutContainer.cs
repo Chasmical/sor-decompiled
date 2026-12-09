@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 public abstract class tk2dUILayoutContainer : tk2dUILayout
@@ -12,6 +13,7 @@ public abstract class tk2dUILayoutContainer : tk2dUILayout
 
 	protected abstract void DoChildLayout();
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnChangeContent;
 
 	public override void Reshape(Vector3 dMin, Vector3 dMax, bool updateChildren)

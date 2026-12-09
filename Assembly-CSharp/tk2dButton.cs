@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/Deprecated/GUI/tk2dButton")]
@@ -39,12 +40,16 @@ public class tk2dButton : MonoBehaviour
 
 	public float pressedWaitTime = 0.3f;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonPressedEvent;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonAutoFireEvent;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonDownEvent;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event tk2dButton.ButtonHandlerDelegate ButtonUpEvent;
 
 	private void OnEnable()

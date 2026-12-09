@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/Core/tk2dUIManager")]
@@ -116,7 +117,7 @@ public class tk2dUIManager : MonoBehaviour
 				return tk2dUICamera.HostCamera;
 			}
 		}
-		Debug.LogError("Unable to find UI camera for " + go.name);
+		global::UnityEngine.Debug.LogError("Unable to find UI camera for " + go.name);
 		return null;
 	}
 
@@ -203,10 +204,13 @@ public class tk2dUIManager : MonoBehaviour
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnAnyPress;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnInputUpdate;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<float> OnScrollWheelChange;
 
 	private void SortCameras()
@@ -231,7 +235,7 @@ public class tk2dUIManager : MonoBehaviour
 			tk2dUIManager.instance = this;
 			if (tk2dUIManager.instance.transform.childCount != 0)
 			{
-				Debug.LogError("You should not attach anything to the tk2dUIManager object. The tk2dUIManager will not get destroyed between scene switches and any children will persist as well.");
+				global::UnityEngine.Debug.LogError("You should not attach anything to the tk2dUIManager object. The tk2dUIManager will not get destroyed between scene switches and any children will persist as well.");
 			}
 			if (Application.isPlaying)
 			{
@@ -240,7 +244,7 @@ public class tk2dUIManager : MonoBehaviour
 		}
 		else if (tk2dUIManager.instance != this)
 		{
-			Debug.Log("Discarding unnecessary tk2dUIManager instance.");
+			global::UnityEngine.Debug.Log("Discarding unnecessary tk2dUIManager instance.");
 			if (this.uiCamera != null)
 			{
 				this.HookUpLegacyCamera(this.uiCamera);
@@ -266,13 +270,13 @@ public class tk2dUIManager : MonoBehaviour
 	{
 		if (this.uiCamera != null)
 		{
-			Debug.Log("It is no longer necessary to hook up a camera to the tk2dUIManager. You can simply attach a tk2dUICamera script to the cameras that interact with UI.");
+			global::UnityEngine.Debug.Log("It is no longer necessary to hook up a camera to the tk2dUIManager. You can simply attach a tk2dUICamera script to the cameras that interact with UI.");
 			this.HookUpLegacyCamera(this.uiCamera);
 			this.uiCamera = null;
 		}
 		if (tk2dUIManager.allCameras.Count == 0)
 		{
-			Debug.LogError("Unable to find any tk2dUICameras, and no cameras are connected to the tk2dUIManager. You will not be able to interact with the UI.");
+			global::UnityEngine.Debug.LogError("Unable to find any tk2dUICameras, and no cameras are connected to the tk2dUIManager. You will not be able to interact with the UI.");
 		}
 	}
 

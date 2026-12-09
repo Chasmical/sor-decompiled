@@ -251,6 +251,7 @@ public class tk2dSpriteAnimator : MonoBehaviour
 					if (this.currentClip.wrapMode == tk2dSpriteAnimationClip.WrapMode.Once && num3 >= this.clipFps * (float)this.currentClip.frames.Length)
 					{
 						this.WarpClipToLocalTime(this.currentClip, (float)(this.currentClip.frames.Length - 1));
+						this.OnAnimationCompleted();
 						this.state &= (tk2dSpriteAnimator.State)(-2);
 					}
 					else

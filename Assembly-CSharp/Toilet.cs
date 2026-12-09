@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 using UnityEngine.Networking;
 
 public class Toilet : ObjectReal
@@ -36,6 +37,29 @@ public class Toilet : ObjectReal
 		{
 			this.DestroyMe(damagerObject);
 		}
+	}
+
+	public override void DestroyMe(PlayfieldObject damagerObject)
+	{
+		if (this.gc.serverPlayer)
+		{
+			bool flag = false;
+			if (damagerObject.playfieldObjectType == "Agent")
+			{
+				Agent agent = (Agent)damagerObject;
+				if (agent.isPlayer > 0 && !agent.localPlayer)
+				{
+					flag = true;
+				}
+			}
+			Vector3 position = this.tr.position;
+			if (this.direction == "S")
+			{
+				position = new Vector3(this.tr.position.x, this.tr.position.y - 0.08f, this.tr.position.z);
+			}
+			this.gc.spawnerMain.SpawnExplosion(damagerObject, position, "Water", false, -1, false, flag);
+		}
+		base.DestroyMe(damagerObject);
 	}
 
 	private void UNetVersion()

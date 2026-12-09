@@ -297,7 +297,7 @@ public class WallDestroyDetector : MonoBehaviour
 					}
 				}
 			}
-			else if (other.CompareTag("Hole") && this.agent.chargingForward)
+			else if ((other.CompareTag("Hole") || other.CompareTag("Water")) && this.agent.chargingForward)
 			{
 				this.agent.go.layer = 20;
 				this.DisableIfPossible();

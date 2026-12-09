@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using Rewired.Utils;
 using UnityEngine;
 using UnityEngine.Events;
@@ -289,8 +290,10 @@ namespace Rewired.UI.ControlMapper
 
 		private Action<ToggleInfo, bool> inputFieldInvertToggleStateChangedDelegate;
 
+		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Action ScreenClosedEvent;
 
+		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Action ScreenOpenedEvent;
 
 		public InputManager rewiredInputManager
@@ -1051,7 +1054,7 @@ namespace Rewired.UI.ControlMapper
 		{
 			if (!ReInput.isReady)
 			{
-				Debug.LogError("Rewired Control Mapper: Rewired has not been initialized! Are you missing a Rewired Input Manager in your scene?");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Rewired has not been initialized! Are you missing a Rewired Input Manager in your scene?");
 				return;
 			}
 			this.SubscribeMenuControlInputEvents();
@@ -1072,58 +1075,60 @@ namespace Rewired.UI.ControlMapper
 				this._rewiredInputManager = global::UnityEngine.Object.FindObjectOfType<InputManager>();
 				if (this._rewiredInputManager == null)
 				{
-					Debug.LogError("Rewired Control Mapper: A Rewired Input Manager was not assigned in the inspector or found in the current scene! Control Mapper will not function.");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: A Rewired Input Manager was not assigned in the inspector or found in the current scene! Control Mapper will not function.");
 					return;
 				}
 			}
 			if (ControlMapper.Instance != null)
 			{
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Only one ControlMapper can exist at one time!");
+				return;
 			}
 			ControlMapper.Instance = this;
 			if (this.prefabs == null || !this.prefabs.Check())
 			{
-				Debug.LogError("Rewired Control Mapper: All prefabs must be assigned in the inspector!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: All prefabs must be assigned in the inspector!");
 				return;
 			}
 			if (this.references == null || !this.references.Check())
 			{
-				Debug.LogError("Rewired Control Mapper: All references must be assigned in the inspector!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: All references must be assigned in the inspector!");
 				return;
 			}
 			this.references.inputGridLayoutElement = this.references.inputGridContainer.GetComponent<LayoutElement>();
 			if (this.references.inputGridLayoutElement == null)
 			{
-				Debug.LogError("Rewired Control Mapper: InputGridContainer is missing LayoutElement component!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: InputGridContainer is missing LayoutElement component!");
 				return;
 			}
 			if (this._showKeyboard && this._keyboardInputFieldCount < 1)
 			{
-				Debug.LogWarning("Rewired Control Mapper: Keyboard Input Fields must be at least 1!");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Keyboard Input Fields must be at least 1!");
 				this._keyboardInputFieldCount = 1;
 			}
 			if (this._showMouse && this._mouseInputFieldCount < 1)
 			{
-				Debug.LogWarning("Rewired Control Mapper: Mouse Input Fields must be at least 1!");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Mouse Input Fields must be at least 1!");
 				this._mouseInputFieldCount = 1;
 			}
 			if (this._showControllers && this._controllerInputFieldCount < 1)
 			{
-				Debug.LogWarning("Rewired Control Mapper: Controller Input Fields must be at least 1!");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Controller Input Fields must be at least 1!");
 				this._controllerInputFieldCount = 1;
 			}
 			if (this._maxControllersPerPlayer < 0)
 			{
-				Debug.LogWarning("Rewired Control Mapper: Max Controllers Per Player must be at least 0 (no limit)!");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: Max Controllers Per Player must be at least 0 (no limit)!");
 				this._maxControllersPerPlayer = 0;
 			}
 			if (this._useThemeSettings && this._themeSettings == null)
 			{
-				Debug.LogWarning("Rewired Control Mapper: To use theming, Theme Settings must be set in the inspector! Theming has been disabled.");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: To use theming, Theme Settings must be set in the inspector! Theming has been disabled.");
 				this._useThemeSettings = false;
 			}
 			if (this._language == null)
 			{
-				Debug.LogError("Rawired UI: Language must be set in the inspector!");
+				global::UnityEngine.Debug.LogError("Rawired UI: Language must be set in the inspector!");
 				return;
 			}
 			this._language.Initialize();
@@ -1529,7 +1534,7 @@ namespace Rewired.UI.ControlMapper
 			ElementAssignmentConflictCheck elementAssignmentConflictCheck;
 			if (!this.CreateConflictCheck(mapping, assignment, out elementAssignmentConflictCheck))
 			{
-				Debug.LogError("Rewired Control Mapper: Error creating conflict check!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Error creating conflict check!");
 				this.CloseWindow(windowId);
 				return;
 			}
@@ -3194,7 +3199,7 @@ namespace Rewired.UI.ControlMapper
 			Text componentInSelfOrChildren = UnityTools.GetComponentInSelfOrChildren<Text>(gameObject);
 			if (componentInSelfOrChildren == null)
 			{
-				Debug.LogError("Rewired Control Mapper: Label prefab is missing Text component!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Label prefab is missing Text component!");
 				return null;
 			}
 			componentInSelfOrChildren.text = labelText;
@@ -3248,7 +3253,7 @@ namespace Rewired.UI.ControlMapper
 		{
 			if (prefab == null)
 			{
-				Debug.LogError("Rewired Control Mapper: Prefab is null!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: Prefab is null!");
 				return null;
 			}
 			GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(prefab);
@@ -3267,13 +3272,13 @@ namespace Rewired.UI.ControlMapper
 		{
 			if (gameObject == null)
 			{
-				Debug.LogError("Rewired Control Mapper: GameObject is null!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: GameObject is null!");
 				return null;
 			}
 			RectTransform component = gameObject.GetComponent<RectTransform>();
 			if (component == null)
 			{
-				Debug.LogError("Rewired Control Mapper: GameObject does not have a RectTransform component!");
+				global::UnityEngine.Debug.LogError("Rewired Control Mapper: GameObject does not have a RectTransform component!");
 				return gameObject;
 			}
 			if (parent != null)
@@ -3995,7 +4000,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ReInput.mapping.GetAction(actionId) == null)
 			{
-				Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
 				return;
 			}
 			foreach (Player player in ReInput.players.AllPlayers)
@@ -4016,7 +4021,7 @@ namespace Rewired.UI.ControlMapper
 			}
 			if (ReInput.mapping.GetAction(actionId) == null)
 			{
-				Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
+				global::UnityEngine.Debug.LogWarning("Rewired Control Mapper: " + actionId + " is not a valid Action id!");
 				return;
 			}
 			foreach (Player player in ReInput.players.AllPlayers)
@@ -4155,13 +4160,13 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (gameObject == null)
 				{
-					Debug.LogError("Rewired Control Mapper: gameObject is null!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: gameObject is null!");
 					return;
 				}
 				this.selectable = gameObject.GetComponent<Selectable>();
 				if (this.selectable == null)
 				{
-					Debug.LogError("Rewired Control Mapper: Selectable is null!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Selectable is null!");
 					return;
 				}
 				this.gameObject = gameObject;
@@ -4175,7 +4180,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (selectable == null)
 				{
-					Debug.LogError("Rewired Control Mapper: Selectable is null!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Selectable is null!");
 					return;
 				}
 				this.selectable = selectable;
@@ -4318,17 +4323,17 @@ namespace Rewired.UI.ControlMapper
 				}
 				if (this.selectable == null)
 				{
-					Debug.LogError("Rewired Control Mapper: UI Element is missing Selectable component!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: UI Element is missing Selectable component!");
 					flag = false;
 				}
 				if (this.rectTransform == null)
 				{
-					Debug.LogError("Rewired Control Mapper: UI Element is missing RectTransform component!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: UI Element is missing RectTransform component!");
 					flag = false;
 				}
 				if (this.uiElementInfo == null)
 				{
-					Debug.LogError("Rewired Control Mapper: UI Element is missing UIElementInfo component!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: UI Element is missing UIElementInfo component!");
 					flag = false;
 				}
 				return flag;
@@ -4649,7 +4654,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (gameObject == null)
 				{
-					Debug.LogError("Rewired Control Mapper: gameObject is null!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: gameObject is null!");
 					return;
 				}
 				this.text = UnityTools.GetComponentInSelfOrChildren<Text>(gameObject);
@@ -4740,7 +4745,7 @@ namespace Rewired.UI.ControlMapper
 				bool flag = true;
 				if (this.text == null)
 				{
-					Debug.LogError("Rewired Control Mapper: Button is missing Text child component!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Button is missing Text child component!");
 					flag = false;
 				}
 				this.gameObject = this.text.gameObject;
@@ -6651,7 +6656,7 @@ namespace Rewired.UI.ControlMapper
 			{
 				if (windowPrefab == null)
 				{
-					Debug.LogError("Rewired Control Mapper: Window Prefab is null!");
+					global::UnityEngine.Debug.LogError("Rewired Control Mapper: Window Prefab is null!");
 					return null;
 				}
 				Window window = this.InstantiateWindow(name, windowPrefab);

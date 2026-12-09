@@ -20,6 +20,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -29,6 +30,7 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Assembly-CSharp-firstpass">
@@ -52,9 +54,15 @@
     <Reference Include="Rewired_Core">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\Rewired_Core.dll</HintPath>
     </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml" />
+    <Reference Include="System">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml">
+      <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\System.Xml.dll</HintPath>
+    </Reference>
     <Reference Include="TwitchChatter">
       <HintPath>E:\Games\Steam\steamapps\content\app_512900\depot_512901\StreetsOfRogue_Data\Managed\TwitchChatter.dll</HintPath>
     </Reference>
@@ -94,14 +102,18 @@
     <Compile Include="AstarSmoothFollow2.cs" />
     <Compile Include="AudioHandler.cs" />
     <Compile Include="AugmentationBooth.cs" />
+    <Compile Include="Barbecue.cs" />
+    <Compile Include="BarbedWire.cs" />
     <Compile Include="Bars.cs" />
     <Compile Include="BarStool.cs" />
     <Compile Include="Bathtub.cs" />
     <Compile Include="Bed.cs" />
+    <Compile Include="Bench.cs" />
     <Compile Include="BetweenLevels.cs" />
     <Compile Include="BigImage.cs" />
     <Compile Include="BigMessage.cs" />
     <Compile Include="BombFalling.cs" />
+    <Compile Include="Boulder.cs" />
     <Compile Include="Brain.cs" />
     <Compile Include="BrainUpdate.cs" />
     <Compile Include="BuffDisplay.cs" />
@@ -111,6 +123,7 @@
     <Compile Include="ButtonHelper.cs" />
     <Compile Include="CameraHelper.cs" />
     <Compile Include="CameraScript.cs" />
+    <Compile Include="Campfire.cs" />
     <Compile Include="CapsuleMachine.cs" />
     <Compile Include="Chair.cs" />
     <Compile Include="ChallengeSetter.cs" />
@@ -176,6 +189,7 @@
     <Compile Include="Fire.cs" />
     <Compile Include="FireballSpitter.cs" />
     <Compile Include="FireHydrant.cs" />
+    <Compile Include="Fireplace.cs" />
     <Compile Include="FireSpewer.cs" />
     <Compile Include="FlameGrate.cs" />
     <Compile Include="FlamingBarrel.cs" />
@@ -285,6 +299,7 @@
     <Compile Include="Job.cs" />
     <Compile Include="Jukebox.cs" />
     <Compile Include="Key.cs" />
+    <Compile Include="KillerPlant.cs" />
     <Compile Include="Lamp.cs" />
     <Compile Include="Laser.cs" />
     <Compile Include="LaserEmitter.cs" />
@@ -553,6 +568,11 @@
     <Compile Include="Rewired\Demos\CustomControllersTiltDemo.cs" />
     <Compile Include="Rewired\Demos\EightPlayersExample_Player.cs" />
     <Compile Include="Rewired\Demos\FallbackJoystickIdentificationDemo.cs" />
+    <Compile Include="Rewired\Demos\PressAnyButtonToJoinExample_Assigner.cs" />
+    <Compile Include="Rewired\Demos\PressAnyButtonToJoinExample_GamePlayer.cs" />
+    <Compile Include="Rewired\Demos\PressStartToJoinExample_Assigner.cs" />
+    <Compile Include="Rewired\Demos\PressStartToJoinExample_GamePlayer.cs" />
+    <Compile Include="Rewired\Demos\SimpleControlRemapping.cs" />
     <Compile Include="Rewired\Demos\TouchButtonExample.cs" />
     <Compile Include="Rewired\Demos\TouchControllerExample.cs" />
     <Compile Include="Rewired\Demos\TouchJoystickExample.cs" />
@@ -768,6 +788,7 @@
     <Compile Include="Transmogrifier.cs" />
     <Compile Include="TrapDoor.cs" />
     <Compile Include="TrashCan.cs" />
+    <Compile Include="Tree.cs" />
     <Compile Include="Tube.cs" />
     <Compile Include="Turret.cs" />
     <Compile Include="Tutorial.cs" />
@@ -829,8 +850,10 @@
     <Compile Include="WallDestroyDetector.cs" />
     <Compile Include="WallDestroyDetector2.cs" />
     <Compile Include="WasteBasket.cs" />
+    <Compile Include="Water.cs" />
     <Compile Include="WeaponSelectImage.cs" />
     <Compile Include="WeaponSlot.cs" />
+    <Compile Include="Well.cs" />
     <Compile Include="WholeBody.cs" />
     <Compile Include="Wife.cs" />
     <Compile Include="Window.cs" />

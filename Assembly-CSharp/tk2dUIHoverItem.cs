@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIHoverItem")]
@@ -12,6 +13,7 @@ public class tk2dUIHoverItem : tk2dUIBaseItemControl
 
 	public string SendMessageOnToggleHoverMethodName = string.Empty;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIHoverItem> OnToggleHover;
 
 	public bool IsOver

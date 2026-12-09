@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIProgressBar")]
@@ -27,6 +28,7 @@ public class tk2dUIProgressBar : MonoBehaviour
 
 	public string SendMessageOnProgressCompleteMethodName = string.Empty;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action OnProgressComplete;
 
 	private void Start()

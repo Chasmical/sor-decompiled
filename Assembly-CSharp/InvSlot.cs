@@ -970,7 +970,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					this.gc.playerAgent2.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
 					if (this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMain.activeSelf)
 					{
-						this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2");
+						this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2", -1, 0f);
 					}
 				}
 				if (this.gc.fourPlayerMode)
@@ -980,7 +980,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.gc.playerAgent3.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
 						if (this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMain.activeSelf)
 						{
-							this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3");
+							this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3", -1, 0f);
 						}
 					}
 					if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable)
@@ -988,7 +988,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 						this.gc.playerAgent4.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
 						if (this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMain.activeSelf)
 						{
-							this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4");
+							this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4", -1, 0f);
 						}
 					}
 				}
@@ -998,7 +998,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 				this.gc.playerAgent.mainGUI.invInterface.OnSelectionBox(this.slotType, this.tr.position);
 				if (this.gc.playerAgent.mainGUI.invInterface.selectionBoxMain.activeSelf)
 				{
-					this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1");
+					this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1", -1, 0f);
 				}
 			}
 		}
@@ -1059,22 +1059,22 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 		{
 			if (this.gc.playerAgent2.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent2.mainGUI.invInterface.selectionBoxMain.activeSelf)
 			{
-				this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2");
+				this.gc.playerAgent2.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP2", -1, 0f);
 			}
 			if (this.gc.fourPlayerMode)
 			{
 				if (this.gc.playerAgent3.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent3.mainGUI.invInterface.selectionBoxMain.activeSelf)
 				{
-					this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3");
+					this.gc.playerAgent3.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP3", -1, 0f);
 				}
 				if (this.gc.playerAgent4.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent4.mainGUI.invInterface.selectionBoxMain.activeSelf)
 				{
-					this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4");
+					this.gc.playerAgent4.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP4", -1, 0f);
 				}
 			}
 			if (this.gc.playerAgent.mainGUI.curSelected == this.mySelectable && this.gc.playerAgent.mainGUI.invInterface.selectionBoxMain.activeSelf)
 			{
-				this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1");
+				this.gc.playerAgent.mainGUI.invInterface.selectionBoxAnimator.Play("SelectionBoxP1", -1, 0f);
 			}
 		}
 	}
@@ -1351,7 +1351,7 @@ public class InvSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler,
 					}
 					if (flag)
 					{
-						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag2);
+						this.agent.objectMult.TakeItemFromShop(this.agent.interactionHelper.interactionObject.transform.parent.transform.parent.GetComponent<Agent>(), this.item.invItemName, flag2);
 					}
 					return flag;
 				}

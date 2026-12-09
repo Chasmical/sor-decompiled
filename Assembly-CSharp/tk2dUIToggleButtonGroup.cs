@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIToggleButtonGroup")]
@@ -52,6 +53,7 @@ public class tk2dUIToggleButtonGroup : MonoBehaviour
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIToggleButtonGroup> OnChange;
 
 	protected virtual void Awake()

@@ -218,7 +218,7 @@ public class Tube : ObjectReal
 			{
 				zero = new Vector2(this.originalPosition.x, this.originalPosition.y - (float)num * 0.64f);
 			}
-			this.myBlocker = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (this.myBlocker != null)
 			{
 				flag = true;
@@ -653,7 +653,7 @@ public class Tube : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.tempDontMove = false;
 					component.tempRun = false;
 				}
@@ -682,6 +682,10 @@ public class Tube : ObjectReal
 
 	public bool MustStop(Agent myAgent)
 	{
+		if (myAgent.dontStopForDanger)
+		{
+			return false;
+		}
 		myAgent.agentHelperTr.localPosition = new Vector3(3f, 0f, 0f);
 		if (this.direction == "N" || this.direction == "S")
 		{
@@ -723,7 +727,7 @@ public class Tube : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.pathfindingAI.rePath = true;
 					if (this.MustStop(component))
 					{
@@ -775,7 +779,7 @@ public class Tube : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.tempDontMove = false;
 					component.tempRun = false;
 				}

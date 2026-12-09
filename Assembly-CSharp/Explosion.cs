@@ -543,6 +543,10 @@ public class Explosion : PlayfieldObject
 						}
 						objectReal.MakeNonFunctional(this.agent);
 					}
+					else if (this.explosionType == "Water" && objectReal.canStartFireInObject)
+					{
+						objectReal.StopFireInObject();
+					}
 					if (this.agent != null && !this.gc.serverPlayer && this.agent.localPlayer)
 					{
 						this.agent.objectMult.CallCmdExplosionHitObject(objectReal.objectNetID, this.explosionNetID);
@@ -677,7 +681,6 @@ public class Explosion : PlayfieldObject
 					}
 					else if (this.explosionType == "Water")
 					{
-						agent3.statusEffects.AddStatusEffect("Wet", this.agent, this.agent);
 						agent3.statusEffects.AddStatusEffect("Wet", this.agent, this.agent, true);
 					}
 					else if (this.explosionType == "Slime")

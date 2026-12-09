@@ -248,6 +248,8 @@ public class PlayfieldObject : NetworkBehaviour
 
 	public ObjectReal playfieldObjectReal;
 
+	public Item playfieldObjectItem;
+
 	protected bool noMoreObjectActions;
 
 	public Agent operatingAgent;
@@ -323,6 +325,11 @@ public class PlayfieldObject : NetworkBehaviour
 			if (base.CompareTag("ObjectReal") && base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>() != null)
 			{
 				this.spr = base.transform.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+			}
+			if (base.CompareTag("Agent"))
+			{
+				this.spr = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
+				this.objectSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<ObjectSprite>();
 			}
 		}
 		catch
@@ -2690,7 +2697,7 @@ public class PlayfieldObject : NetworkBehaviour
 					}
 					this.tickEndBullet.agent.objectMult.CallCmdBulletHitAgentTickEnd(agent.objectNetID, this.tickEndBullet.bulletNetID, this.tickEndDamage, position, num, agent.tr.position);
 				}
-				if (this.tickEndShakes)
+				if (this.tickEndShakes && this.tickEndBullet.tr != null)
 				{
 					if (agent.tickEndDamage < 10)
 					{

@@ -11,16 +11,31 @@ public class FlamingBarrel : ObjectReal
 		base.Awake();
 		base.NetworkdamageThreshold = 5;
 		base.Networkinteractable = false;
-		Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.24f, this.tr.position.z);
-		this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect("FireBarrel", vector, 0f).GetComponent<ParticleEffect>();
-		this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
-		this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+		this.StartFireInObject();
 		this.gc.spawnerMain.SpawnLightTemp(this.tr.position, this, "Fire");
 		base.NetworknoLight = true;
 		base.NetworkfireProof = true;
 		this.pickUppable = true;
 		this.customShadow = true;
 		this.aimAtObject = true;
+		this.canStartFireInObject = true;
+	}
+
+	public override void StartFireInObject()
+	{
+		if (this.attachedParticleEffect == null)
+		{
+			base.StartFireInObject();
+			Vector3 vector = new Vector3(this.tr.position.x, this.tr.position.y + 0.24f, this.tr.position.z);
+			this.attachedParticleEffect = this.gc.spawnerMain.SpawnParticleEffect("FireBarrel", vector, 0f).GetComponent<ParticleEffect>();
+			this.attachedParticleEffect.transform.localScale = new Vector3(0.4f, 0.4f, 0.4f);
+			this.myParticleSystem = this.attachedParticleEffect.GetComponent<ParticleSystem>();
+		}
+	}
+
+	public override void StopFireInObject()
+	{
+		base.StopFireInObject();
 	}
 
 	public override void DamagedObject(PlayfieldObject damagerObject, float damageAmount)
@@ -40,7 +55,7 @@ public class FlamingBarrel : ObjectReal
 
 	public override void DestroyMe3()
 	{
-		if (this.gc.serverPlayer || !this.objectBeingThrown)
+		if ((this.gc.serverPlayer || !this.objectBeingThrown) && this.attachedParticleEffect != null)
 		{
 			this.gc.spawnerMain.SpawnFire(this.tossedBy, this.tr.position);
 		}

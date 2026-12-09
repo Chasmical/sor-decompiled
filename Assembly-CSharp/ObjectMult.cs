@@ -147,6 +147,8 @@ public class ObjectMult : NetworkBehaviour
 
 	public bool previousTripped;
 
+	public bool previousJumped;
+
 	public bool previousFellInHole;
 
 	public float previousHealth;
@@ -302,6 +304,12 @@ public class ObjectMult : NetworkBehaviour
 	private static int kCmdCmdAgentTouchAgent2;
 
 	private static int kCmdCmdAgentTouchAgent3;
+
+	private static int kCmdCmdAgentJump;
+
+	private static int kCmdCmdAgentJumpBattle;
+
+	private static int kRpcRpcAgentJump;
 
 	private static int kCmdCmdKnockBack;
 
@@ -1597,6 +1605,51 @@ public class ObjectMult : NetworkBehaviour
 			Quaternion quaternion = Quaternion.Euler(0f, 0f, num - 90f);
 			this.agent.agentHitboxScript.HitAgent(component.objectSprite.go, true);
 			component.movement.KnockBackSpecificAngleFromPoint(quaternion, (float)knockBackStrength, specificAngle, this.agent);
+		}
+	}
+
+	public void Jump()
+	{
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && (this.agent.isPlayer == 0 || this.agent.localPlayer))
+			{
+				this.CallRpcAgentJump();
+			}
+			else if (!this.gc.serverPlayer && this.agent.combat.clientBattle)
+			{
+				this.gc.playerAgent.objectMult.CallCmdAgentJumpBattle(this.agent.objectNetID);
+			}
+			else if (!this.gc.serverPlayer && this.agent.localPlayer)
+			{
+				this.CallCmdAgentJump();
+			}
+		}
+	}
+
+	[Command]
+	public void CmdAgentJump()
+	{
+		this.agent.Jump();
+	}
+
+	[Command]
+	public void CmdAgentJumpBattle(NetworkInstanceId myAgentID)
+	{
+		GameObject gameObject = NetworkServer.FindLocalObject(myAgentID);
+		if (gameObject != null)
+		{
+			Agent component = gameObject.GetComponent<Agent>();
+			component.Jump();
+		}
+	}
+
+	[ClientRpc]
+	public void RpcAgentJump()
+	{
+		if (!this.gc.serverPlayer && this.agent != this.gc.playerAgent)
+		{
+			this.agent.Jump();
 		}
 	}
 
@@ -4667,6 +4720,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.melee.meleeHitbox.SetDisabled();
 			this.agent.agentItemColliderTr.gameObject.SetActive(false);
 			this.agent.Networktripped = false;
+			this.agent.jumped = false;
 		}
 		this.agent.killedOnClient = false;
 	}
@@ -4705,7 +4759,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.gun.enabled = true;
 			this.agent.melee.enabled = true;
 			this.agent.NetworkfellInHole = false;
-			this.agent.overHole = false;
+			this.agent.SetOverHole(false);
 			this.agent.agentHitboxScript.dontHitItems = true;
 			this.agent.burnt = false;
 			this.agent.ghost = true;
@@ -4728,7 +4782,7 @@ public class ObjectMult : NetworkBehaviour
 			{
 				this.agent.playerIdentifier.gameObject.SetActive(true);
 			}
-			this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+			this.agent.agentHitboxScript.shadowGO.SetActive(true);
 			if (this.agent.lightReal != null)
 			{
 				this.agent.lightReal.gameObject.SetActive(true);
@@ -4875,7 +4929,7 @@ public class ObjectMult : NetworkBehaviour
 			if (this.agent.fellInHole)
 			{
 				this.agent.NetworkfellInHole = false;
-				this.agent.overHole = false;
+				this.agent.SetOverHole(false);
 				this.agent.agentHitboxScript.wholeBodyAnim.Play("Dead");
 				this.agent.wholeBody.transform.FindChild("WholeBodyContainer").transform.localScale = Vector3.one;
 				if (flag)
@@ -4896,7 +4950,7 @@ public class ObjectMult : NetworkBehaviour
 			this.agent.agentMouseBox.GetComponent<BoxCollider2D>().enabled = true;
 			this.agent.Networkdisappeared = false;
 			this.agent.agentSprite.gameObject.SetActive(true);
-			this.agent.spr.transform.FindChild("Shadow").gameObject.SetActive(true);
+			this.agent.agentHitboxScript.shadowGO.SetActive(true);
 			if (this.agent.lightReal != null)
 			{
 				this.agent.lightReal.gameObject.SetActive(true);
@@ -9403,6 +9457,26 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).CmdAgentTouchAgent3(reader.ReadNetworkId(), reader.ReadVector2(), (int)reader.ReadPackedUInt32(), reader.ReadVector2(), reader.ReadSingle());
 	}
 
+	protected static void InvokeCmdCmdAgentJump(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentJump called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentJump();
+	}
+
+	protected static void InvokeCmdCmdAgentJumpBattle(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdAgentJumpBattle called on client.");
+			return;
+		}
+		((ObjectMult)obj).CmdAgentJumpBattle(reader.ReadNetworkId());
+	}
+
 	protected static void InvokeCmdCmdKnockBack(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkServer.active)
@@ -11042,6 +11116,47 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(otherAgentPos);
 		networkWriter.Write(specificAngle);
 		base.SendCommandInternal(networkWriter, 0, "CmdAgentTouchAgent3");
+	}
+
+	public void CallCmdAgentJump()
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentJump called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentJump();
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentJump);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentJump");
+	}
+
+	public void CallCmdAgentJumpBattle(NetworkInstanceId myAgentID)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdAgentJumpBattle called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			this.CmdAgentJumpBattle(myAgentID);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)5));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kCmdCmdAgentJumpBattle);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(myAgentID);
+		base.SendCommandInternal(networkWriter, 0, "CmdAgentJumpBattle");
 	}
 
 	public void CallCmdKnockBack(NetworkInstanceId otherAgentNetID, Quaternion myAngle, int damageAmount)
@@ -13399,6 +13514,16 @@ public class ObjectMult : NetworkBehaviour
 		((ObjectMult)obj).RpcMeleeHitAftermath(reader.ReadNetworkId(), reader.ReadString());
 	}
 
+	protected static void InvokeRpcRpcAgentJump(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("RPC RpcAgentJump called on server.");
+			return;
+		}
+		((ObjectMult)obj).RpcAgentJump();
+	}
+
 	protected static void InvokeRpcRpcTurnOffLights(NetworkBehaviour obj, NetworkReader reader)
 	{
 		if (!NetworkClient.active)
@@ -14662,6 +14787,21 @@ public class ObjectMult : NetworkBehaviour
 		networkWriter.Write(otherAgentNetID);
 		networkWriter.Write(meleeType);
 		this.SendRPCInternal(networkWriter, 0, "RpcMeleeHitAftermath");
+	}
+
+	public void CallRpcAgentJump()
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("RPC Function RpcAgentJump called on client.");
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write(0);
+		networkWriter.Write((short)((ushort)2));
+		networkWriter.WritePackedUInt32((uint)ObjectMult.kRpcRpcAgentJump);
+		networkWriter.Write(base.GetComponent<NetworkIdentity>().netId);
+		this.SendRPCInternal(networkWriter, 0, "RpcAgentJump");
 	}
 
 	public void CallRpcTurnOffLights(int chunkID)
@@ -16535,6 +16675,10 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentTouchAgent2, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentTouchAgent2));
 		ObjectMult.kCmdCmdAgentTouchAgent3 = 1519775543;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentTouchAgent3, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentTouchAgent3));
+		ObjectMult.kCmdCmdAgentJump = 1854849572;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentJump, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentJump));
+		ObjectMult.kCmdCmdAgentJumpBattle = 729994236;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdAgentJumpBattle, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdAgentJumpBattle));
 		ObjectMult.kCmdCmdKnockBack = 236556588;
 		NetworkBehaviour.RegisterCommandDelegate(typeof(ObjectMult), ObjectMult.kCmdCmdKnockBack, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeCmdCmdKnockBack));
 		ObjectMult.kCmdCmdInteract = 1793492677;
@@ -16759,6 +16903,8 @@ public class ObjectMult : NetworkBehaviour
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcMeleeHitObjectFake, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcMeleeHitObjectFake));
 		ObjectMult.kRpcRpcMeleeHitAftermath = 317224800;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcMeleeHitAftermath, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcMeleeHitAftermath));
+		ObjectMult.kRpcRpcAgentJump = 261918478;
+		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcAgentJump, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcAgentJump));
 		ObjectMult.kRpcRpcTurnOffLights = 223161642;
 		NetworkBehaviour.RegisterRpcDelegate(typeof(ObjectMult), ObjectMult.kRpcRpcTurnOffLights, new NetworkBehaviour.CmdDelegate(ObjectMult.InvokeRpcRpcTurnOffLights));
 		ObjectMult.kRpcRpcInteractSuccess = 486739688;

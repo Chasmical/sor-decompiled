@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/Core/tk2dUILayout")]
@@ -21,6 +22,7 @@ public class tk2dUILayout : MonoBehaviour
 		}
 	}
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<Vector3, Vector3> OnReshape;
 
 	private void Reset()

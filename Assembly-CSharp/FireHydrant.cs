@@ -117,7 +117,7 @@ public class FireHydrant : ObjectReal
 			{
 				zero = new Vector2(this.originalPosition.x + (float)num3 * 0.32f, this.originalPosition.y - (float)num3 * 0.32f);
 			}
-			this.myBlocker = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			this.myBlocker = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (this.myBlocker != null)
 			{
 				flag = true;
@@ -470,7 +470,7 @@ public class FireHydrant : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.pathfindingAI.rePath = true;
 				}
 			}
@@ -517,7 +517,7 @@ public class FireHydrant : ObjectReal
 			{
 				if (this.dangerHelper.danger.colliderList[i] != null && this.dangerHelper.danger.colliderList[i].CompareTag("AgentSprite"))
 				{
-					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.GetComponent<Agent>();
+					Agent component = this.dangerHelper.danger.colliderList[i].transform.parent.transform.parent.GetComponent<Agent>();
 					component.tempDontMove = false;
 					component.tempRun = false;
 				}

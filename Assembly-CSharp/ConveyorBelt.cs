@@ -61,7 +61,7 @@ public class ConveyorBelt : PlayfieldObject
 						return;
 					}
 				}
-				component.overHole = true;
+				component.SetOverHole(true);
 				Vector2 vector = new Vector2(0f, 0f);
 				string text = this.direction;
 				if (text != null)
@@ -143,7 +143,7 @@ public class ConveyorBelt : PlayfieldObject
 		if (myObject.CompareTag("Agent"))
 		{
 			Agent component = myObject.GetComponent<Agent>();
-			component.overHole = false;
+			component.SetOverHole(false);
 			component.tempRun = false;
 		}
 		else if (myObject.CompareTag("Item"))

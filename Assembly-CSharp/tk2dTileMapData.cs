@@ -21,6 +21,8 @@ public class tk2dTileMapData : ScriptableObject
 
 	public bool useSortingLayers;
 
+	public bool usePolygonColliders;
+
 	public GameObject[] tilePrefabs = new GameObject[0];
 
 	[SerializeField]

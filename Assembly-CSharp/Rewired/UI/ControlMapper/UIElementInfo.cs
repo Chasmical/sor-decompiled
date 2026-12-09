@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,6 +15,7 @@ namespace Rewired.UI.ControlMapper
 
 		public Text text;
 
+		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		public event Action<GameObject> OnSelectedEvent;
 
 		public void OnSelect(BaseEventData eventData)

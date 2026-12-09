@@ -232,7 +232,7 @@ public class Bullet : PlayfieldObject
 			}
 			else if (raycastHit2D.collider.CompareTag("AgentSprite") && raycastHit2D.collider.gameObject != this.agent.agentSprite.gameObject)
 			{
-				Agent component2 = raycastHit2D.collider.transform.parent.GetComponent<Agent>();
+				Agent component2 = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<Agent>();
 				if (this.gc.multiplayerMode)
 				{
 					if (this.gc.serverPlayer && this.agent.localPlayer && component2.isPlayer > 0 && !component2.localPlayer && component2 != this.agent)
@@ -264,7 +264,7 @@ public class Bullet : PlayfieldObject
 				{
 					num2 = raycastHit2D.distance;
 					vector2 = raycastHit2D.collider.transform.position;
-					this.stoppingPointObject = raycastHit2D.collider.transform.parent.GetComponent<PlayfieldObject>();
+					this.stoppingPointObject = raycastHit2D.collider.transform.parent.transform.parent.GetComponent<PlayfieldObject>();
 				}
 			}
 			if (!flag)
@@ -761,6 +761,7 @@ public class Bullet : PlayfieldObject
 			}
 			if (flag)
 			{
+				this.exploding = true;
 				Explosion explosion = this.gc.spawnerMain.SpawnExplosion(this, this.tr.position, "Normal", false, this.mustExplode);
 				explosion.tr.eulerAngles = this.tr.eulerAngles;
 				explosion.explosionHelperTr.transform.Translate(Vector3.up * -0.32f, Space.Self);

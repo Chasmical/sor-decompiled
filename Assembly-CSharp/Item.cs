@@ -80,6 +80,10 @@ public class Item : PlayfieldObject
 
 	public int dangerPenaltyAmount;
 
+	public bool underwater;
+
+	public bool wasAirborne;
+
 	public tk2dSprite itemImage;
 
 	public tk2dSprite itemImageReal;
@@ -99,6 +103,8 @@ public class Item : PlayfieldObject
 	public float originalShadowPos;
 
 	public Transform shadowTr;
+
+	public GameObject shadowGO;
 
 	public Explosion containerExplosion;
 
@@ -123,6 +129,10 @@ public class Item : PlayfieldObject
 	public float timeSinceSpawn;
 
 	public Tube cameFromTube;
+
+	public GameObject depthMask;
+
+	public bool onIce;
 
 	public virtual void UseItem()
 	{
@@ -151,6 +161,7 @@ public class Item : PlayfieldObject
 		this.animator = this.itemImage.GetComponent<Animator>();
 		this.itemHitboxCollider = base.transform.GetChild(0).GetComponent<CircleCollider2D>();
 		this.myCollider2D = base.GetComponent<Collider2D>();
+		this.depthMask = this.itemImage.transform.FindChild("DepthMask").gameObject;
 		if (base.CompareTag("Item"))
 		{
 			this.itemHelperTr = this.tr.FindChild("ItemHelper").transform;
@@ -158,9 +169,11 @@ public class Item : PlayfieldObject
 		this.spriteTr = this.spr.transform;
 		this.spriteRealTr = this.spr.transform.GetChild(0).transform;
 		this.shadowTr = this.spr.transform.FindChild("Shadow").transform;
+		this.shadowGO = this.spr.transform.FindChild("Shadow").gameObject;
 		this.originalShadowPos = this.shadowTr.localPosition.y;
 		this.playfieldObjectType = "Item";
 		this.objectMultItem = base.GetComponent<ObjectMultItem>();
+		this.playfieldObjectItem = this;
 	}
 
 	public override void Interact(Agent agent)
@@ -292,6 +305,7 @@ public class Item : PlayfieldObject
 			this.pickingUp = false;
 			this.NetworkjustSpilled = false;
 			this.Networkairborne = false;
+			this.wasAirborne = false;
 			this.beingThrown = false;
 			this.dangerPenalty = false;
 			this.otherDamageMode = false;
@@ -315,6 +329,7 @@ public class Item : PlayfieldObject
 			this.rogueVisionSeen = false;
 			this.rogueVisionInvisible = false;
 			this.cameFromTube = null;
+			this.onIce = false;
 		}
 	}
 
@@ -356,13 +371,17 @@ public class Item : PlayfieldObject
 					this.gc.spawnerMain.SpawnItemSprite(this.invItem, this.itemImageReal, this);
 				}
 				this.itemImage.transform.localPosition = Vector3.zero;
-				if (this.justSpilled && base.CompareTag("Item"))
+				if (this.justSpilled && base.CompareTag("Item") && !this.underwater)
 				{
-					this.itemHitbox.GetComponent<Animator>().Play("ItemJump 1");
+					this.itemHitbox.GetComponent<Animator>().Play("ItemJump 1", -1, 0f);
+				}
+				else if (this.underwater)
+				{
+					this.itemHitbox.GetComponent<Animator>().Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
 				}
 				else
 				{
-					this.itemHitbox.GetComponent<Animator>().Play("ItemStop");
+					this.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
 				}
 				this.invItem.slotNum = -1;
 				if (this.dangerous)
@@ -462,7 +481,7 @@ public class Item : PlayfieldObject
 				{
 					return;
 				}
-				if (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.dead)
+				if (!component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped && !component.dead)
 				{
 					this.TouchMe(component);
 				}
@@ -770,7 +789,7 @@ public class Item : PlayfieldObject
 				if (damagerObject.CompareTag("Agent"))
 				{
 					Agent agent = (Agent)damagerObject;
-					if (!agent.dead && !agent.sleeping)
+					if (!agent.dead && !agent.sleeping && !this.underwater && !agent.underWater)
 					{
 						agent.Trip(this);
 						this.gc.audioHandler.Play(agent, "Slip");
@@ -1321,7 +1340,6 @@ public class Item : PlayfieldObject
 
 	public void FallInHole(Hole myHole)
 	{
-		Debug.Log("FallInHole");
 		if (this.gc.multiplayerMode && this.gc.serverPlayer)
 		{
 			this.objectMultItem.CallRpcFallInHole();
@@ -1336,7 +1354,7 @@ public class Item : PlayfieldObject
 		this.gc.audioHandler.Play(this, "ItemFallInHole");
 	}
 
-	public IEnumerator TemporarilyStopBeforeFalling(Hole myHole)
+	public IEnumerator TemporarilyStopBeforeFalling(PlayfieldObject myHole)
 	{
 		float originalDrag = this.rb.drag;
 		this.rb.drag = 100f;
@@ -1423,7 +1441,7 @@ public class Item : PlayfieldObject
 				this.SpecialDamage(null);
 			}
 		}
-		else if (this.rb.velocity.magnitude <= 0f && base.CompareTag("Wreckage") && !this.go.isStatic && !this.turnedIntoWreckage2)
+		else if (this.rb.velocity.magnitude <= 0f && base.CompareTag("Wreckage") && !this.go.isStatic && !this.turnedIntoWreckage2 && !this.underwater)
 		{
 			this.turnedIntoWreckage2 = true;
 			GameObject gameObject = this.gc.spawnerMain.wreckage2Prefab.Spawn(this.itemImageReal.transform.position, this.tr.rotation);
@@ -1441,6 +1459,7 @@ public class Item : PlayfieldObject
 		else if ((this.gc.serverPlayer && this.rb.velocity.magnitude <= 4f) || (!this.gc.serverPlayer && !this.airborne))
 		{
 			this.Networkairborne = false;
+			this.wasAirborne = true;
 			this.beingThrown = false;
 			if ((base.CompareTag("Item") && this.go.layer != 18) || (base.CompareTag("Wreckage") && this.go.layer != 16))
 			{
@@ -1565,22 +1584,147 @@ public class Item : PlayfieldObject
 		this.shadowTr.position = new Vector3(this.tr.position.x, this.tr.position.y + this.originalShadowPos + (float)this.invItem.shadowOffset * 0.04f, this.tr.position.z);
 	}
 
+	public void EnterWater()
+	{
+		this.EnterWater(false);
+	}
+
+	public void EnterWater(bool comingFromSouth)
+	{
+		this.underwater = true;
+		if (this.wasAirborne && !comingFromSouth)
+		{
+			this.itemHitbox.GetComponent<Animator>().Play("ItemFallInWater", -1, 0f);
+			this.shadowGO.SetActive(false);
+			this.depthMask.SetActive(true);
+		}
+		else
+		{
+			if (comingFromSouth)
+			{
+				this.itemHitbox.GetComponent<Animator>().Play("ItemFloat", -1, 0f);
+			}
+			else
+			{
+				this.itemHitbox.GetComponent<Animator>().Play("ItemFloat", 0, global::UnityEngine.Random.Range(0f, 1f));
+			}
+			this.shadowGO.SetActive(false);
+			this.depthMask.SetActive(true);
+		}
+		string text = this.itemName;
+		if (text != null)
+		{
+			if (text == "BananaPeel")
+			{
+				if (!this.interactable)
+				{
+					this.objectSprite.useWithItemB[0] = true;
+					this.objectSprite.useWithItemB[1] = true;
+					this.objectSprite.useWithItemB[2] = true;
+					this.objectSprite.useWithItemB[3] = true;
+					base.Networkinteractable = true;
+					this.SetCantPickUp(false);
+					this.objectSprite.dangerous = false;
+					this.Networkdangerous = false;
+				}
+			}
+		}
+	}
+
+	public void ExitWater()
+	{
+		this.underwater = false;
+		this.itemHitbox.GetComponent<Animator>().Play("ItemStop", -1, 0f);
+		this.shadowGO.SetActive(true);
+		this.depthMask.SetActive(false);
+	}
+
+	private IEnumerator ModifyYInWater(float myAmount)
+	{
+		this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + myAmount, this.tr.position.z);
+		yield return null;
+		this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + myAmount, this.tr.position.z);
+		yield break;
+	}
+
 	protected override void LateUpdate()
 	{
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		TileData tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, this.tr.position.z));
+		if (this.airborne)
+		{
+			if (this.underwater)
+			{
+				this.ExitWater();
+			}
+		}
+		else if (tileData.ice && !this.onIce)
+		{
+			this.onIce = true;
+			this.movement.SetPhysics("Ice");
+		}
+		else if (!tileData.ice && this.onIce)
+		{
+			this.onIce = false;
+			this.movement.SetPhysics("Normal");
+		}
+		else if (tileData.incinerator)
+		{
+			if (this.gc.serverPlayer && !this.pickingUp && !this.destroyedForReal && (this.invItem.invItemName == "Key" || this.invItem.invItemName == "KeyCard" || this.invItem.invItemName == "SafeCombination" || this.invItem.questItem))
+			{
+				float num = 1000000f;
+				Agent agent = this.gc.playerAgent;
+				for (int i = 0; i < this.gc.playerAgentList.Count; i++)
+				{
+					if (Vector2.Distance(this.gc.playerAgentList[i].tr.position, this.tr.position) < num && !this.gc.playerAgentList[i].dead && !this.gc.playerAgentList[i].ghost)
+					{
+						agent = this.gc.playerAgentList[i];
+						num = Vector2.Distance(agent.tr.position, this.tr.position);
+					}
+				}
+				this.tr.position = this.gc.tileInfo.FindLocationNearLocation(agent.tr.position, agent, 0.32f, 0.96f, true, false);
+				this.SetCantPickUp(false);
+				this.gc.spawnerMain.SpawnParticleEffect("Spawn", this.tr.position, 0f);
+				this.gc.audioHandler.Play(this, "Spawn");
+			}
+		}
+		else if (this.underwater && tileData.water && !tileData2.water)
+		{
+			this.ExitWater();
+			base.StartCoroutine(this.ModifyYInWater(-0.2f));
+		}
+		else if (!this.underwater && tileData.water && !tileData2.water)
+		{
+			this.EnterWater(true);
+			base.StartCoroutine(this.ModifyYInWater(0.2f));
+		}
+		else if (tileData.water && !this.underwater)
+		{
+			this.EnterWater();
+		}
+		else if (!tileData.water && this.underwater)
+		{
+			this.ExitWater();
+		}
 		if (!base.CompareTag("Wreckage") || !(this.invItem.invItemName != "Giblet"))
 		{
 			Vector3 zero = Vector3.zero;
-			float num = 1f;
+			float num2 = 1f;
 			if (this.airborne)
 			{
 				zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.08f, -2f + (this.tr.position.y - 1.28f) * 100f / 100000f);
 			}
+			else if (this.underwater)
+			{
+				zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.08f, -2f + (this.tr.position.y - 0.08f * num2) * 100f / 100000f);
+			}
 			else
 			{
-				zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.08f, -2f + (this.tr.position.y + 0.16f * num) * 100f / 100000f);
+				zero = new Vector3(this.tr.position.x, this.tr.position.y + 0.08f, -2f + (this.tr.position.y + 0.16f * num2) * 100f / 100000f);
 			}
 			this.itemImage.transform.position = zero;
 		}
+		this.wasAirborne = false;
 	}
 
 	private void UNetVersion()

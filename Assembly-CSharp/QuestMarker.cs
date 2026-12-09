@@ -743,7 +743,16 @@ public class QuestMarker : NetworkBehaviour
 			}
 			else if (this.tr.parent != this.gc.questMarkerNest)
 			{
-				position = new Vector3(this.tr.parent.transform.position.x, this.tr.parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+				bool flag = false;
+				if (this.myObject != null && this.myObject.playfieldObjectAgent != null)
+				{
+					position = new Vector3(this.myObject.objectSprite.tr.position.x, this.myObject.objectSprite.tr.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+					flag = true;
+				}
+				if (!flag)
+				{
+					position = new Vector3(this.tr.parent.transform.position.x, this.tr.parent.transform.position.y + 0.85f + (this.myObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -6f);
+				}
 				this.objectPos = this.myObject.tr.position;
 			}
 			this.tr.position = position;

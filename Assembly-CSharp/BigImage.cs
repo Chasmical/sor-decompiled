@@ -51,6 +51,11 @@ public class BigImage : MonoBehaviour
 				base.transform.localPosition = new Vector2(base.transform.localPosition.x, -464f);
 			}
 		}
+		else
+		{
+			base.transform.FindChild("ScrollViewBigImage").gameObject.SetActive(false);
+			base.transform.FindChild("ScrollbarBigImage").gameObject.SetActive(false);
+		}
 		if (this.gc.sessionDataBig.gameLanguage == "schinese")
 		{
 			this.myText.resizeTextForBestFit = false;

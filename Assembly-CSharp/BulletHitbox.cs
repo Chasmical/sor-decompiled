@@ -98,7 +98,7 @@ public class BulletHitbox : MonoBehaviour
 				if (this.gc.serverPlayer)
 				{
 				}
-				agent.movement.KnockBackBullet(this.myBullet.go, 40f, false, this.myBullet);
+				agent.movement.KnockBackBullet(this.myBullet.go, 15f, false, this.myBullet);
 				agent.justHitByAgent = this.myBullet.agent;
 				agent.justHitByAgent2 = this.myBullet.agent;
 				agent.lastHitByAgent = this.myBullet.agent;
@@ -466,7 +466,7 @@ public class BulletHitbox : MonoBehaviour
 						{
 							this.myBullet.BulletHitEffect(hitObject);
 						}
-						else
+						else if (!(this.myBullet.bulletType == "Fire") || !objectReal.fireDoesntDamage)
 						{
 							if (!this.myBullet.doingFakeHit)
 							{
@@ -513,9 +513,16 @@ public class BulletHitbox : MonoBehaviour
 					}
 					if (!objectReal.bulletsCanPass)
 					{
-						if (!this.myBullet.doingFakeHit && (this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof)
+						if (!this.myBullet.doingFakeHit)
 						{
-							this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
+							if ((this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof)
+							{
+								this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
+							}
+							else if (this.myBullet.bulletType == "Water" && objectReal.canStartFireInObject)
+							{
+								objectReal.StopFireInObject();
+							}
 						}
 						if ((this.myBullet.bulletType == "Normal" || this.myBullet.bulletType == "Shotgun") && !this.myBullet.fakeDestroyed && !this.myBullet.playedBulletHitEffect)
 						{
@@ -523,9 +530,16 @@ public class BulletHitbox : MonoBehaviour
 						}
 						this.DestroyBullet(hitObject);
 					}
-					if (!this.myBullet.doingFakeHit && flag5 && (this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof)
+					if (!this.myBullet.doingFakeHit && flag5)
 					{
-						this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
+						if ((this.myBullet.bulletType == "Fire" || this.myBullet.bulletType == "Fireball") && !objectReal.fireProof)
+						{
+							this.gc.spawnerMain.SpawnFire(this.myBullet, objectReal.gameObject);
+						}
+						else if (this.myBullet.bulletType == "Water" && objectReal.canStartFireInObject)
+						{
+							objectReal.StopFireInObject();
+						}
 					}
 					if (!this.gc.serverPlayer && flag)
 					{

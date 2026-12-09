@@ -100,7 +100,7 @@ public class Gun : MonoBehaviour
 	private void Awake()
 	{
 		this.gc = GameController.gameController;
-		this.agent = base.transform.parent.transform.parent.transform.parent.transform.parent.GetComponent<Agent>();
+		this.agent = base.transform.parent.transform.parent.transform.parent.transform.parent.transform.parent.GetComponent<Agent>();
 		this.tr = base.transform;
 		this.go = base.gameObject;
 		this.movement = base.GetComponent<Movement>();
@@ -202,6 +202,7 @@ public class Gun : MonoBehaviour
 			}
 			if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 			{
+				this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 				if (this.agent.controllerType == "Keyboard")
 				{
@@ -434,6 +435,7 @@ public class Gun : MonoBehaviour
 		InvItem equippedWeapon = this.agent.inventory.equippedWeapon;
 		if (this.agent.isPlayer > 0 && !this.agent.outOfControl && this.agent.localPlayer)
 		{
+			this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 			if (this.agent.controllerType == "Keyboard")
 			{
@@ -443,6 +445,7 @@ public class Gun : MonoBehaviour
 			{
 				this.gunContainerTr.rotation = Quaternion.Euler(0f, 0f, this.agent.target.transform.eulerAngles.z);
 				this.agent.tr.eulerAngles = new Vector3(0f, 0f, this.gunContainerTr.eulerAngles.z + 90f);
+				this.agent.agentSpriteContainer.rotation = Quaternion.identity;
 				this.agent.agentSpriteTransform.rotation = Quaternion.identity;
 			}
 			else
@@ -814,7 +817,7 @@ public class Gun : MonoBehaviour
 				quaternion.eulerAngles = new Vector3(bullet.tr.eulerAngles.x, bullet.tr.eulerAngles.y, bullet.tr.eulerAngles.z + 270f);
 				this.agent.movement.KnockBackBullet(quaternion, (float)invItem.gunKnockback, true, null);
 			}
-			this.gunContainerAnim.Play(string.Empty);
+			this.gunContainerAnim.Play(string.Empty, -1, 0f);
 			if (invItem.invItemName == "OilContainer")
 			{
 				if (!this.firstShotCompleted)
@@ -828,7 +831,7 @@ public class Gun : MonoBehaviour
 			}
 			else
 			{
-				this.gunContainerAnim.Play("Gun-Shoot");
+				this.gunContainerAnim.Play("Gun-Shoot", -1, 0f);
 			}
 			this.shootAnimPlaying = true;
 			if (this.agent.statusEffects.hasTrait("GunKnockback"))

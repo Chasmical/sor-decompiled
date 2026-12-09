@@ -127,11 +127,11 @@ public class AgentHealthBar : MonoBehaviour
 		}
 		if (this.playfieldObject.objectSprite.tr.localScale.x > 1f)
 		{
-			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.4f - 0.625f), -8f);
+			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.4f - 0.625f), -8f);
 		}
 		else
 		{
-			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -8f);
+			this.tr.position = new Vector3(this.playfieldObject.tr.position.x, this.playfieldObject.objectSprite.tr.position.y + 0.56f + this.curPosY + (this.playfieldObject.objectSprite.tr.localScale.x / 1.6f - 0.625f), -8f);
 		}
 		this.tr.localScale = new Vector3(this.curScale, this.curScale, this.curScale);
 		if (this.activeTime > 0f)

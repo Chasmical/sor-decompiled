@@ -6158,12 +6158,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
 		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0f)
+		{
+			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
+		}
 	}
 
 	public void PressedIncreaseCameraSpeedKeyboard()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0f)
 		{
 			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.025f;
 		}
@@ -6191,6 +6199,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0.025f)
 		{
+			this.gc.sessionDataBig.cameraSpeedKeyboard = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedKeyboard == 0f)
+		{
 			this.gc.sessionDataBig.cameraSpeedKeyboard = 0.3f;
 		}
 		this.SetCameraSpeedKeyboardText();
@@ -6211,12 +6223,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
 		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0f)
+		{
+			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
+		}
 	}
 
 	public void PressedIncreaseCameraSpeedG1()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.gc.sessionDataBig.cameraSpeedG1 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG1 = 0.025f;
 		}
@@ -6244,6 +6264,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0.025f)
 		{
+			this.gc.sessionDataBig.cameraSpeedG1 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG1 == 0f)
+		{
 			this.gc.sessionDataBig.cameraSpeedG1 = 0.3f;
 		}
 		this.SetCameraSpeedG1Text();
@@ -6264,12 +6288,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
 		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0f)
+		{
+			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
+		}
 	}
 
 	public void PressedIncreaseCameraSpeedG2()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.gc.sessionDataBig.cameraSpeedG2 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG2 = 0.025f;
 		}
@@ -6297,6 +6329,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0.025f)
 		{
+			this.gc.sessionDataBig.cameraSpeedG2 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG2 == 0f)
+		{
 			this.gc.sessionDataBig.cameraSpeedG2 = 0.3f;
 		}
 		this.SetCameraSpeedG2Text();
@@ -6317,12 +6353,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
 		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0f)
+		{
+			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
+		}
 	}
 
 	public void PressedIncreaseCameraSpeedG3()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.gc.sessionDataBig.cameraSpeedG3 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG3 = 0.025f;
 		}
@@ -6350,6 +6394,10 @@ public class MenuGUI : MonoBehaviour
 		}
 		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0.025f)
 		{
+			this.gc.sessionDataBig.cameraSpeedG3 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG3 == 0f)
+		{
 			this.gc.sessionDataBig.cameraSpeedG3 = 0.3f;
 		}
 		this.SetCameraSpeedG3Text();
@@ -6370,12 +6418,20 @@ public class MenuGUI : MonoBehaviour
 		{
 			component.text = this.gc.nameDB.GetName("Slow", "Interface");
 		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0f)
+		{
+			component.text = this.gc.nameDB.GetName("DontFollowTarget", "Interface");
+		}
 	}
 
 	public void PressedIncreaseCameraSpeedG4()
 	{
 		this.gc.audioHandler.PlayMust(this.gc.playerAgent, "MenuChangeOption");
 		if (this.gc.sessionDataBig.cameraSpeedG4 == 0.3f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG4 = 0.025f;
 		}
@@ -6402,6 +6458,10 @@ public class MenuGUI : MonoBehaviour
 			this.gc.sessionDataBig.cameraSpeedG4 = 0.025f;
 		}
 		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0.025f)
+		{
+			this.gc.sessionDataBig.cameraSpeedG4 = 0f;
+		}
+		else if (this.gc.sessionDataBig.cameraSpeedG4 == 0f)
 		{
 			this.gc.sessionDataBig.cameraSpeedG4 = 0.3f;
 		}

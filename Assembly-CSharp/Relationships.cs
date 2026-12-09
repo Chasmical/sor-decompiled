@@ -2077,7 +2077,7 @@ public class Relationships : MonoBehaviour
 		}
 		else if (affectedGameObject.CompareTag("AgentSprite"))
 		{
-			agent = affectedGameObject.transform.parent.GetComponent<Agent>();
+			agent = affectedGameObject.transform.parent.transform.parent.GetComponent<Agent>();
 		}
 		if (flag)
 		{
@@ -2156,7 +2156,7 @@ public class Relationships : MonoBehaviour
 						{
 						}
 					}
-					if (ownCheckType == "Fire" && this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag6 && this.agent.movement.HasLOSPositionNormal(fire.ownCheckWallHelper.position) && this.agent.movement.InVisionBounds(otherAgent))
+					if (ownCheckType == "Fire" && fire.ownCheckWallHelper != null && this.agent.movement.HasLOSObjectNormal(otherAgent) && !flag6 && this.agent.movement.HasLOSPositionNormal(fire.ownCheckWallHelper.position) && this.agent.movement.InVisionBounds(otherAgent))
 					{
 						flag5 = true;
 					}

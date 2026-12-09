@@ -64,6 +64,10 @@ public class Fire : PlayfieldObject
 
 	public bool canSpread;
 
+	public PlayfieldObject sourceObject;
+
+	public bool getOut;
+
 	private static List<Agent> AgentCollisions = new List<Agent>();
 
 	protected override void Awake()
@@ -102,6 +106,8 @@ public class Fire : PlayfieldObject
 		this.oilFireTime = 0;
 		this.pathingHelper.gameObject.SetActive(false);
 		this.canSpread = true;
+		this.sourceObject = null;
+		this.getOut = false;
 		if (!this.gc.serverPlayer)
 		{
 			this.SetParticlesAndLight();
@@ -257,7 +263,7 @@ public class Fire : PlayfieldObject
 		{
 			for (int i = 0; i < this.gc.firesList.Count; i++)
 			{
-				if (this.gc.firesList[i] != this && !this.gc.firesList[i].destroying && this.gc.firesList[i].startingChunk == this.startingChunk)
+				if (this.gc.firesList[i] != this && !this.gc.firesList[i].destroying && this.gc.firesList[i].getOut && this.gc.firesList[i].startingChunk == this.startingChunk)
 				{
 					this.danger.tr.SetParent(this.gc.firesList[i].tr);
 					this.gc.firesList[i].danger = this.danger;

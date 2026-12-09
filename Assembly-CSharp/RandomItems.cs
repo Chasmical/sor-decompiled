@@ -90,6 +90,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Supplies2", component.tier2Standard);
 		component.CreateRandomElement(randomList, "Supplies3", component.tier3Standard);
 		randomList = component.CreateRandomList("Supplies1", "Items", "Item");
+		component.CreateRandomElement(randomList, "Everyday1", 3);
 		component.CreateRandomElement(randomList, "Tool1", 3);
 		component.CreateRandomElement(randomList, "Science1", 3);
 		component.CreateRandomElement(randomList, "Tech1", 3);
@@ -394,7 +395,7 @@ public class RandomItems
 		component.CreateRandomElement(randomList, "Melee2", 2);
 		component.CreateRandomElement(randomList, "Armor1", 3);
 		component.CreateRandomElement(randomList, "Armor2", 2);
-		component.CreateRandomElement(randomList, "Everyday", 1);
+		component.CreateRandomElement(randomList, "Everyday1", 3);
 		component.CreateRandomElement(randomList, "Tech2", 1);
 		component.CreateRandomElement(randomList, "Tool1", 1);
 		component.CreateRandomElement(randomList, "Tool2", 1);

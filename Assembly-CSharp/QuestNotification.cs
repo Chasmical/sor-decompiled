@@ -1120,7 +1120,6 @@ public class QuestNotification : MonoBehaviour
 			}
 			if (flag)
 			{
-				this.animator.Stop();
 				if (this.gc.quests.floorComplete && !this.showedFloorComplete && this.gc.levelType != "Tutorial")
 				{
 					base.gameObject.SetActive(false);

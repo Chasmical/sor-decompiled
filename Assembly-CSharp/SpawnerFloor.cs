@@ -144,8 +144,18 @@ public class SpawnerFloor : Spawner
 					list.Add(this.tileInfo.tileArray[num, num2]);
 					this.floorLayer = 2;
 					break;
+				case "Water":
+					num5 = 688;
+					this.tileInfo.tileArray[num, num2].water = true;
+					this.floorLayer = 2;
+					break;
+				case "Ice":
+					num5 = 688;
+					this.tileInfo.tileArray[num, num2].ice = true;
+					this.floorLayer = 2;
+					break;
 				}
-				IL_057D:
+				IL_05FB:
 				if (this.floorLayer == 0)
 				{
 					this.tilemapFloors.SetTile(num, num2, 0, 1);
@@ -164,7 +174,7 @@ public class SpawnerFloor : Spawner
 				}
 				num4 += 0.64f;
 				continue;
-				goto IL_057D;
+				goto IL_05FB;
 			}
 		}
 		this.spawned = true;
@@ -177,84 +187,67 @@ public class SpawnerFloor : Spawner
 		{
 			this.gc.spawnerMain.SpawnHole(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
 		}
-		else if (floorName == "ConveyorBelt")
+		else if (floorName == "Water")
 		{
-			Chunk chunk = base.transform.parent.GetComponent<Chunk>();
-			if (chunk == null)
+			this.gc.spawnerMain.SpawnWater(null, base.transform.position, base.transform.localScale, base.transform.rotation, true);
+		}
+		else if (!(floorName == "Ice"))
+		{
+			if (floorName == "ConveyorBelt")
 			{
-				chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
-			}
-			string text = this.direction;
-			string text2;
-			if (text != null)
-			{
-				if (text == "N")
+				Chunk chunk = base.transform.parent.GetComponent<Chunk>();
+				if (chunk == null)
 				{
-					text2 = "N";
-					goto IL_085A;
+					chunk = base.transform.parent.transform.parent.GetComponent<Chunk>();
 				}
-				if (text == "S")
+				string text = this.direction;
+				string text2;
+				if (text != null)
 				{
-					text2 = "S";
-					goto IL_085A;
-				}
-				if (text == "E")
-				{
-					text2 = "E";
-					goto IL_085A;
-				}
-				if (text == "W")
-				{
-					text2 = "W";
-					goto IL_085A;
-				}
-			}
-			text2 = "S";
-			IL_085A:
-			if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
-			{
-				if (!(text2 == "N"))
-				{
-					if (!(text2 == "S"))
+					if (text == "N")
 					{
-						if (!(text2 == "E"))
-						{
-							if (text2 == "W")
-							{
-								text2 = "E";
-							}
-						}
-						else
-						{
-							text2 = "W";
-						}
+						text2 = "N";
+						goto IL_0936;
 					}
-					else
+					if (text == "S")
 					{
 						text2 = "S";
+						goto IL_0936;
+					}
+					if (text == "E")
+					{
+						text2 = "E";
+						goto IL_0936;
+					}
+					if (text == "W")
+					{
+						text2 = "W";
+						goto IL_0936;
 					}
 				}
-				else
+				text2 = "S";
+				IL_0936:
+				if (chunk.chunkDirX == "Reverse" && !this.skipRotations && text2 != null)
 				{
-					text2 = "N";
-				}
-			}
-			if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
-			{
-				if (!(text2 == "N"))
-				{
-					if (!(text2 == "S"))
+					if (!(text2 == "N"))
 					{
-						if (!(text2 == "E"))
+						if (!(text2 == "S"))
 						{
-							if (text2 == "W")
+							if (!(text2 == "E"))
+							{
+								if (text2 == "W")
+								{
+									text2 = "E";
+								}
+							}
+							else
 							{
 								text2 = "W";
 							}
 						}
 						else
 						{
-							text2 = "E";
+							text2 = "S";
 						}
 					}
 					else
@@ -262,22 +255,22 @@ public class SpawnerFloor : Spawner
 						text2 = "N";
 					}
 				}
-				else
+				if (chunk.chunkDirY == "Reverse" && !this.skipRotations && text2 != null)
 				{
-					text2 = "S";
-				}
-			}
-			if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
-			{
-				if (!(text2 == "N"))
-				{
-					if (!(text2 == "S"))
+					if (!(text2 == "N"))
 					{
-						if (!(text2 == "E"))
+						if (!(text2 == "S"))
 						{
-							if (text2 == "W")
+							if (!(text2 == "E"))
 							{
-								text2 = "S";
+								if (text2 == "W")
+								{
+									text2 = "W";
+								}
+							}
+							else
+							{
+								text2 = "E";
 							}
 						}
 						else
@@ -287,23 +280,47 @@ public class SpawnerFloor : Spawner
 					}
 					else
 					{
-						text2 = "E";
+						text2 = "S";
 					}
 				}
-				else
+				if (chunk.chunkRotate == 1 && !this.skipRotations && text2 != null)
 				{
-					text2 = "W";
+					if (!(text2 == "N"))
+					{
+						if (!(text2 == "S"))
+						{
+							if (!(text2 == "E"))
+							{
+								if (text2 == "W")
+								{
+									text2 = "S";
+								}
+							}
+							else
+							{
+								text2 = "N";
+							}
+						}
+						else
+						{
+							text2 = "E";
+						}
+					}
+					else
+					{
+						text2 = "W";
+					}
 				}
-			}
-			for (int i = 0; i < list.Count; i++)
-			{
-				list[i].direction = text2;
-				if (text2 == "E" || text2 == "W")
+				for (int i = 0; i < list.Count; i++)
 				{
-					list[i].floorMaterialOffset4 = 648;
+					list[i].direction = text2;
+					if (text2 == "E" || text2 == "W")
+					{
+						list[i].floorMaterialOffset4 = 648;
+					}
 				}
+				this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true);
 			}
-			this.gc.spawnerMain.SpawnConveyorBelt(null, base.transform.position, base.transform.localScale, base.transform.rotation, text2, true);
 		}
 		global::UnityEngine.Object.Destroy(base.gameObject);
 	}

@@ -84,7 +84,7 @@ public class Danger : MonoBehaviour
 	{
 		if (myCollider.CompareTag("AgentSprite"))
 		{
-			Agent component = myCollider.transform.parent.GetComponent<Agent>();
+			Agent component = myCollider.transform.parent.transform.parent.GetComponent<Agent>();
 			if (this.gc.multiplayerMode && !this.gc.serverPlayer)
 			{
 				return;
@@ -137,7 +137,7 @@ public class Danger : MonoBehaviour
 	{
 		if (other.CompareTag("AgentSprite"))
 		{
-			Agent component = other.transform.parent.GetComponent<Agent>();
+			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
 			if (component.dangers.Contains(this))
 			{
 				component.dangers.Remove(this);

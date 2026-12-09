@@ -1894,7 +1894,7 @@ public class CharacterSelect : MonoBehaviour
 				this.agent.agentHitboxScript.prevDir = string.Empty;
 				this.gc.mainGUI.curtains.SetActive(true);
 				this.gc.mainGUI.fader.SetActive(true);
-				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut");
+				this.gc.mainGUI.fader.GetComponent<Animator>().Play("FadedOut", -1, 0f);
 				this.gc.loadLevel.SetupMore5();
 			}
 			this.gc.sessionDataBig.mustSelectCharacter = false;

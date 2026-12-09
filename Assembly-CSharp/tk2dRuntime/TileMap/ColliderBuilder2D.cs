@@ -26,7 +26,14 @@ namespace tk2dRuntime.TileMap
 							{
 								if (!chunk.IsEmpty)
 								{
-									ColliderBuilder2D.BuildForChunk(tileMap, chunk, num3, num2);
+									if (tileMap.data.usePolygonColliders)
+									{
+										ColliderBuilder2D.BuildPolygonCollidersForChunk(tileMap, chunk, num3, num2);
+									}
+									else
+									{
+										ColliderBuilder2D.BuildForChunk(tileMap, chunk, num3, num2);
+									}
 									PhysicsMaterial2D physicsMaterial2D = tileMap.data.Layers[i].physicsMaterial2D;
 									foreach (EdgeCollider2D edgeCollider2D in chunk.edgeColliders)
 									{
@@ -40,6 +47,122 @@ namespace tk2dRuntime.TileMap
 						}
 					}
 				}
+			}
+		}
+
+		public static void BuildPolygonCollidersForChunk(tk2dTileMap tileMap, SpriteChunk chunk, int baseX, int baseY)
+		{
+			EdgeCollider2D[] components = chunk.gameObject.GetComponents<EdgeCollider2D>();
+			foreach (EdgeCollider2D edgeCollider2D in components)
+			{
+				tk2dUtil.DestroyImmediate(edgeCollider2D);
+			}
+			chunk.edgeColliders.Clear();
+			PolygonCollider2D[] components2 = chunk.gameObject.GetComponents<PolygonCollider2D>();
+			foreach (PolygonCollider2D polygonCollider2D in components2)
+			{
+				tk2dUtil.DestroyImmediate(polygonCollider2D);
+			}
+			Vector2[] array3 = new Vector2[4];
+			List<List<Vector2>> list = new List<List<Vector2>>();
+			int num = tileMap.SpriteCollectionInst.spriteDefinitions.Length;
+			Vector2 vector = new Vector3(tileMap.data.tileSize.x, tileMap.data.tileSize.y);
+			GameObject[] tilePrefabs = tileMap.data.tilePrefabs;
+			float num2 = 0f;
+			float num3 = 0f;
+			tileMap.data.GetTileOffset(out num2, out num3);
+			List<Vector2> list2 = new List<Vector2>();
+			int[] spriteIds = chunk.spriteIds;
+			for (int k = 0; k < tileMap.partitionSizeY; k++)
+			{
+				float num4 = (float)((baseY + k) & 1) * num2;
+				for (int l = 0; l < tileMap.partitionSizeX; l++)
+				{
+					int num5 = spriteIds[k * tileMap.partitionSizeX + l];
+					int tileFromRawTile = BuilderUtil.GetTileFromRawTile(num5);
+					Vector2 vector2 = new Vector2(vector.x * ((float)l + num4), vector.y * (float)k);
+					if (tileFromRawTile >= 0 && tileFromRawTile < num)
+					{
+						if (!tilePrefabs[tileFromRawTile])
+						{
+							bool flag = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipX);
+							bool flag2 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.FlipY);
+							bool flag3 = BuilderUtil.IsRawTileFlagSet(num5, tk2dTileFlags.Rot90);
+							bool flag4 = false;
+							if (flag)
+							{
+								flag4 = !flag4;
+							}
+							if (flag2)
+							{
+								flag4 = !flag4;
+							}
+							tk2dSpriteDefinition tk2dSpriteDefinition = tileMap.SpriteCollectionInst.spriteDefinitions[tileFromRawTile];
+							if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Box)
+							{
+								Vector3 vector3 = tk2dSpriteDefinition.colliderVertices[0];
+								Vector3 vector4 = tk2dSpriteDefinition.colliderVertices[1];
+								Vector3 vector5 = vector3 - vector4;
+								Vector3 vector6 = vector3 + vector4;
+								array3[0] = new Vector2(vector5.x, vector5.y);
+								array3[1] = new Vector2(vector6.x, vector5.y);
+								array3[2] = new Vector2(vector6.x, vector6.y);
+								array3[3] = new Vector2(vector5.x, vector6.y);
+								List<Vector2> list3 = new List<Vector2>();
+								int num6 = ((!flag4) ? 0 : 3);
+								int num7 = ((!flag4) ? 4 : (-1));
+								int num8 = ((!flag4) ? 1 : (-1));
+								for (int num9 = num6; num9 != num7; num9 += num8)
+								{
+									list3.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, array3[num9], flag, flag2, flag3) + vector2);
+								}
+								list.Add(list3);
+							}
+							else if (tk2dSpriteDefinition.colliderType == tk2dSpriteDefinition.ColliderType.Mesh)
+							{
+								list2.Clear();
+								List<Vector2> list4 = new List<Vector2>();
+								foreach (tk2dCollider2DData tk2dCollider2DData in tk2dSpriteDefinition.polygonCollider2D)
+								{
+									foreach (Vector2 vector7 in tk2dCollider2DData.points)
+									{
+										list2.Add(BuilderUtil.ApplySpriteVertexTileFlags(tileMap, tk2dSpriteDefinition, vector7, flag, flag2, flag3) + vector2);
+									}
+									int num10 = tk2dCollider2DData.points.Length;
+									if (flag4)
+									{
+										for (int num11 = list2.Count - 1; num11 >= 0; num11--)
+										{
+											list4.Add(list2[num11]);
+										}
+									}
+									else
+									{
+										for (int num12 = 0; num12 < num10; num12++)
+										{
+											list4.Add(list2[num12]);
+										}
+									}
+								}
+								list.Add(list4);
+							}
+						}
+					}
+				}
+			}
+			int num13 = 64;
+			int num14 = 0;
+			int num16;
+			for (int num15 = list.Count; num15 > 0; num15 -= num16)
+			{
+				num16 = Mathf.Min(num13, num15);
+				PolygonCollider2D polygonCollider2D3 = chunk.gameObject.AddComponent<PolygonCollider2D>();
+				polygonCollider2D3.pathCount = num16;
+				for (int num17 = 0; num17 < num16; num17++)
+				{
+					polygonCollider2D3.SetPath(num17, list[num14 + num17].ToArray());
+				}
+				num14 += num16;
 			}
 		}
 
@@ -60,13 +183,18 @@ namespace tk2dRuntime.TileMap
 				tk2dUtil.DestroyImmediate(chunk.meshCollider);
 				chunk.meshCollider = null;
 			}
+			PolygonCollider2D[] components = chunk.gameObject.GetComponents<PolygonCollider2D>();
+			foreach (PolygonCollider2D polygonCollider2D in components)
+			{
+				tk2dUtil.DestroyImmediate(polygonCollider2D);
+			}
 			if (list.Count == 0)
 			{
-				for (int i = 0; i < chunk.edgeColliders.Count; i++)
+				for (int j = 0; j < chunk.edgeColliders.Count; j++)
 				{
-					if (chunk.edgeColliders[i] != null)
+					if (chunk.edgeColliders[j] != null)
 					{
-						tk2dUtil.DestroyImmediate(chunk.edgeColliders[i]);
+						tk2dUtil.DestroyImmediate(chunk.edgeColliders[j]);
 					}
 				}
 				chunk.edgeColliders.Clear();
@@ -74,11 +202,11 @@ namespace tk2dRuntime.TileMap
 			else
 			{
 				int count = list.Count;
-				for (int j = count; j < chunk.edgeColliders.Count; j++)
+				for (int k = count; k < chunk.edgeColliders.Count; k++)
 				{
-					if (chunk.edgeColliders[j] != null)
+					if (chunk.edgeColliders[k] != null)
 					{
-						tk2dUtil.DestroyImmediate(chunk.edgeColliders[j]);
+						tk2dUtil.DestroyImmediate(chunk.edgeColliders[k]);
 					}
 				}
 				int num = chunk.edgeColliders.Count - count;
@@ -86,20 +214,20 @@ namespace tk2dRuntime.TileMap
 				{
 					chunk.edgeColliders.RemoveRange(chunk.edgeColliders.Count - num, num);
 				}
-				for (int k = 0; k < chunk.edgeColliders.Count; k++)
+				for (int l = 0; l < chunk.edgeColliders.Count; l++)
 				{
-					if (chunk.edgeColliders[k] == null)
+					if (chunk.edgeColliders[l] == null)
 					{
-						chunk.edgeColliders[k] = tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject);
+						chunk.edgeColliders[l] = tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject);
 					}
 				}
 				while (chunk.edgeColliders.Count < count)
 				{
 					chunk.edgeColliders.Add(tk2dUtil.AddComponent<EdgeCollider2D>(chunk.gameObject));
 				}
-				for (int l = 0; l < count; l++)
+				for (int m = 0; m < count; m++)
 				{
-					chunk.edgeColliders[l].points = list[l];
+					chunk.edgeColliders[m].points = list[m];
 				}
 			}
 		}

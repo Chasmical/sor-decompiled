@@ -56,6 +56,8 @@ public class CharacterSheet : MonoBehaviour, IScrollHandler, IEventSystemHandler
 		this.agent = base.transform.GetComponentInParent<MainGUI>().agent;
 		this.statusEffects = this.agent.GetComponent<StatusEffects>();
 		GameObject gameObject = global::UnityEngine.Object.Instantiate<GameObject>(this.statsScreenGO, base.transform.position, base.transform.rotation);
+		global::UnityEngine.Object.Destroy(gameObject.GetComponent<GraphicRaycaster>());
+		global::UnityEngine.Object.Destroy(gameObject.GetComponent<Canvas>());
 		gameObject.transform.SetParent(base.gameObject.transform);
 		this.statsScreen = gameObject.GetComponent<StatsScreen>();
 		this.statsScreen.agent = this.agent;

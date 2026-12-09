@@ -390,6 +390,13 @@ public class WorldSpaceGUI : MonoBehaviour
 			this.useOn.GetComponent<CanvasGroup>().blocksRaycasts = false;
 			this.objectButtons.GetComponent<CanvasGroup>().blocksRaycasts = false;
 		}
+		if (!this.gc.coopMode && !this.gc.fourPlayerMode && this.agent.controllerType != "Keyboard")
+		{
+			global::UnityEngine.Object.Destroy(this.chest.GetComponent<GraphicRaycaster>());
+			global::UnityEngine.Object.Destroy(this.chest.GetComponent<Canvas>());
+			global::UnityEngine.Object.Destroy(this.npcChest.GetComponent<GraphicRaycaster>());
+			global::UnityEngine.Object.Destroy(this.npcChest.GetComponent<Canvas>());
+		}
 		this.SetStartingInfo();
 	}
 

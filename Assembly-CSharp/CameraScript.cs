@@ -69,6 +69,8 @@ public class CameraScript : MonoBehaviour
 
 	public LightingSystem lightingSystem;
 
+	public AudioListener audioListener;
+
 	public float fastLerpTime;
 
 	public bool justTargetedWithGamepad;
@@ -130,6 +132,7 @@ public class CameraScript : MonoBehaviour
 		this.originalCamera = base.GetComponent<Camera>();
 		this.shakeHelper = this.containerRigidbody.transform.FindChild("ShakeHelper").transform;
 		this.dividerImage = this.gc.mainGUI.transform.FindChild("Divider").GetComponent<Image>();
+		this.audioListener = base.GetComponent<AudioListener>();
 		this.dividerImage.enabled = false;
 		this.targetHome1 = true;
 		this.targetHome2 = true;
@@ -347,6 +350,10 @@ public class CameraScript : MonoBehaviour
 					{
 						flag = false;
 					}
+					if (value == null)
+					{
+						flag = false;
+					}
 					if (flag)
 					{
 						float num2 = Vector2.Distance(myAgent.targetImage.tr.position, value.tr.position);
@@ -434,27 +441,32 @@ public class CameraScript : MonoBehaviour
 					num6 = (myAgent.target.tr.position.y - myAgent.tr.position.y) * 0.66f;
 				}
 				this.targetHelperItemPos = new Vector3(myAgent.target.tr.position.x - num5, myAgent.target.tr.position.y - num6, myAgent.target.tr.position.z);
-				float num7 = myAgent.target.tr.localPosition.x + vector.x / 4.5f;
-				float num8 = myAgent.target.tr.localPosition.y + vector.y / 4.5f;
-				float num9 = 12f;
-				float num10 = 9.5f;
-				if (num7 > myAgent.tr.position.x + num9)
+				float num7 = Time.deltaTime;
+				if (num7 != 0f)
 				{
-					num7 = myAgent.tr.position.x + num9;
+					num7 *= 1f / Time.timeScale;
 				}
-				else if (num7 < myAgent.tr.position.x - num9)
+				float num8 = myAgent.target.tr.localPosition.x + vector.x / 4.5f * num7 * 60f;
+				float num9 = myAgent.target.tr.localPosition.y + vector.y / 4.5f * num7 * 60f;
+				float num10 = 12f;
+				float num11 = 9.5f;
+				if (num8 > myAgent.tr.position.x + num10)
 				{
-					num7 = myAgent.tr.position.x - num9;
+					num8 = myAgent.tr.position.x + num10;
 				}
-				if (num8 > myAgent.tr.position.y + num10)
+				else if (num8 < myAgent.tr.position.x - num10)
 				{
-					num8 = myAgent.tr.position.y + num10;
+					num8 = myAgent.tr.position.x - num10;
 				}
-				else if (num8 < myAgent.tr.position.y - num10)
+				if (num9 > myAgent.tr.position.y + num11)
 				{
-					num8 = myAgent.tr.position.y - num10;
+					num9 = myAgent.tr.position.y + num11;
 				}
-				myAgent.target.tr.position = new Vector3(num7, num8, myAgent.target.tr.position.z);
+				else if (num9 < myAgent.tr.position.y - num11)
+				{
+					num9 = myAgent.tr.position.y - num11;
+				}
+				myAgent.target.tr.position = new Vector3(num8, num9, myAgent.target.tr.position.z);
 				this.justTargetedWithGamepad = true;
 			}
 			if (vector.magnitude >= num3)
@@ -547,18 +559,18 @@ public class CameraScript : MonoBehaviour
 					this.targetHome4 = true;
 				}
 			}
-			float num11 = myAgent.target.tr.position.x;
-			float num12 = myAgent.target.tr.position.y;
+			float num12 = myAgent.target.tr.position.x;
+			float num13 = myAgent.target.tr.position.y;
 			if (myAgent.inventory.equippedWeapon.itemType == "WeaponMelee" && myAgent.mainGUI.invInterface.thrownItem == null && !myAgent.mainGUI.showingTarget)
 			{
-				num11 = (myAgent.target.tr.position.x + myAgent.tr.position.x) / 2f;
-				num12 = (myAgent.target.tr.position.y + myAgent.tr.position.y) / 2f;
+				num12 = (myAgent.target.tr.position.x + myAgent.tr.position.x) / 2f;
+				num13 = (myAgent.target.tr.position.y + myAgent.tr.position.y) / 2f;
 			}
 			if (Time.timeScale > 0f)
 			{
 				if (vector.magnitude > num3 || myAgent.mainGUI.showingTarget || myAgent.mainGUI.invInterface.thrownItem != null)
 				{
-					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num11, num12, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
+					myAgent.targetImage.tr.position = Vector3.Lerp(myAgent.targetImage.transform.position, new Vector3(num12, num13, -8f), 0.35f * Time.deltaTime * 60f * (1f / Time.timeScale));
 				}
 				else
 				{
@@ -739,8 +751,11 @@ public class CameraScript : MonoBehaviour
 				if (!this.gc.multiplayerMode || (!this.gc.mainGUI.openedQuestSheet && !this.gc.menuGUI.onMenu))
 				{
 					this.cameraHelperMovement.SetPositionToObject(this.playerAgent.gameObject);
-					this.cameraHelperMovement.RotateToMouse(this.actualCamera);
-					this.cameraHelperMovement.MoveForwardTransform(Mathf.Clamp(this.cameraHelperMovement.GetDistanceMouse(base.gameObject, this.actualCamera) / 4f, 0f, (float)this.cameraMaxDist));
+					if (this.gc.sessionDataBig.cameraSpeedKeyboard != 0f || this.gc.debugMode)
+					{
+						this.cameraHelperMovement.RotateToMouse(this.actualCamera);
+						this.cameraHelperMovement.MoveForwardTransform(Mathf.Clamp(this.cameraHelperMovement.GetDistanceMouse(base.gameObject, this.actualCamera) / 4f, 0f, (float)this.cameraMaxDist));
+					}
 				}
 				else
 				{
@@ -1255,13 +1270,18 @@ public class CameraScript : MonoBehaviour
 		}
 		if (this.playerAgent.controllerType == "Keyboard" || this.playerAgent.controllerType == string.Empty || this.playerAgent.controllerType == null || !this.followTarget || ((this.gc.coopMode || this.gc.fourPlayerMode) && !this.gc.splitScreen && (!this.gc.coopMode || !(this.gc.ghostPlayer != null)) && (!this.gc.fourPlayerMode || !(this.playerAgent.mainGUI.arcadeGUIScript.CanGiveCamera() == null)) && this.gc.finishedLevelPlayer == null))
 		{
+			float num27 = this.gc.sessionDataBig.cameraSpeedKeyboard;
+			if (num27 == 0f)
+			{
+				num27 = 0.1f;
+			}
 			if (this.fastLerpTime > 0f || this.gc.debugMode)
 			{
 				this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, this.cameraHelper.transform.position, 0.1f * Time.deltaTime * 60f);
 			}
 			else
 			{
-				this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, this.cameraHelper.transform.position, this.gc.sessionDataBig.cameraSpeedKeyboard * Time.deltaTime * 60f);
+				this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, this.cameraHelper.transform.position, num27 * Time.deltaTime * 60f);
 			}
 		}
 		else if (this.fastLerpTime > 0f)
@@ -1274,11 +1294,23 @@ public class CameraScript : MonoBehaviour
 		}
 		else if (this.playerAgent.inventory.equippedWeapon.itemType == "WeaponThrown")
 		{
-			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), num25 * Time.deltaTime * 60f);
+			float num28 = num25;
+			if (num28 == 0f)
+			{
+				num28 = 0.025f;
+			}
+			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(this.targetHelperItemPos.x + this.playerAgent.rb.velocity.x / num26, this.targetHelperItemPos.y + this.playerAgent.rb.velocity.y / num26, this.targetHelperItemPos.z), num28 * Time.deltaTime * 60f);
 		}
 		else
 		{
-			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(this.playerAgent.target.tr.position.x + this.playerAgent.rb.velocity.x / num26, this.playerAgent.target.tr.position.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num25 * Time.deltaTime * 60f);
+			float num29 = num25;
+			Vector3 vector2 = this.playerAgent.target.tr.position;
+			if (num29 == 0f)
+			{
+				num29 = 0.025f;
+				vector2 = this.playerAgent.tr.position;
+			}
+			this.containerRigidbody.transform.position = Vector3.Lerp(this.containerRigidbody.transform.position, new Vector3(vector2.x + this.playerAgent.rb.velocity.x / num26, vector2.y + this.playerAgent.rb.velocity.y / num26, this.playerAgent.target.tr.position.z), num29 * Time.deltaTime * 60f);
 		}
 		if (this.bumping)
 		{

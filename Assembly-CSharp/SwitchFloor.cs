@@ -87,7 +87,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountE++;
 			Vector2 zero = Vector2.zero;
 			zero = new Vector2(this.tr.position.x + (float)this.stepCountE * 0.64f, this.tr.position.y);
-			GameObject gameObject = this.gc.tileInfo.IsOverlapping(zero, "Wall");
+			GameObject gameObject = this.gc.tileInfo.IsOverlappingBlocker(zero);
 			if (gameObject != null)
 			{
 				flag = true;
@@ -99,7 +99,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountW++;
 			Vector2 zero2 = Vector2.zero;
 			zero2 = new Vector2(this.tr.position.x - (float)this.stepCountW * 0.64f, this.tr.position.y);
-			GameObject gameObject2 = this.gc.tileInfo.IsOverlapping(zero2, "Wall");
+			GameObject gameObject2 = this.gc.tileInfo.IsOverlappingBlocker(zero2);
 			if (gameObject2 != null)
 			{
 				flag = true;
@@ -111,7 +111,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountN++;
 			Vector2 zero3 = Vector2.zero;
 			zero3 = new Vector2(this.tr.position.x, this.tr.position.y + (float)this.stepCountN * 0.64f + 0.08f);
-			GameObject gameObject3 = this.gc.tileInfo.IsOverlapping(zero3, "Wall");
+			GameObject gameObject3 = this.gc.tileInfo.IsOverlappingBlocker(zero3);
 			if (gameObject3 != null)
 			{
 				flag = true;
@@ -123,7 +123,7 @@ public class SwitchFloor : ObjectReal
 			this.stepCountS++;
 			Vector2 zero4 = Vector2.zero;
 			zero4 = new Vector2(this.tr.position.x, this.tr.position.y - (float)this.stepCountS * 0.64f);
-			GameObject gameObject4 = this.gc.tileInfo.IsOverlapping(zero4, "Wall");
+			GameObject gameObject4 = this.gc.tileInfo.IsOverlappingBlocker(zero4);
 			if (gameObject4 != null)
 			{
 				flag = true;
@@ -140,7 +140,25 @@ public class SwitchFloor : ObjectReal
 		string text;
 		if (this.gc.levelTheme == 1)
 		{
-			text = this.gc.Choose<string>("Crusher", "SawBlade", new string[0]);
+			if (this.moveNS)
+			{
+				if (this.stepCountN + this.stepCountS <= 4)
+				{
+					text = "Crusher";
+				}
+				else
+				{
+					text = this.gc.Choose<string>("Crusher", "SawBlade", new string[0]);
+				}
+			}
+			else if (this.stepCountE + this.stepCountW <= 4)
+			{
+				text = "Crusher";
+			}
+			else
+			{
+				text = this.gc.Choose<string>("Crusher", "SawBlade", new string[0]);
+			}
 		}
 		else if (this.moveNS)
 		{
@@ -247,7 +265,6 @@ public class SwitchFloor : ObjectReal
 			{
 				component.Networkdirection = myDir;
 			}
-			this.gc.spawnerMain.SetLighting(component);
 			this.myTraps.Add(component);
 			component.NetworktrapSwitch = this.objectNetID;
 			Vector3 vector2 = new Vector3(component.transform.position.x, component.transform.position.y, -2f + component.transform.position.y * 100f / 100000f);

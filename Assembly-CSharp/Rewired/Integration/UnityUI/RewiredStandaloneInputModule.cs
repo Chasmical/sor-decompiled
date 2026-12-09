@@ -13,7 +13,7 @@ namespace Rewired.Integration.UnityUI
 
 		private const string DEFAULT_ACTION_MOVE_VERTICAL = "UIVertical";
 
-		private const string DEFAULT_ACTION_SUBMIT = "UISubmit";
+		private const string DEFAULT_ACTION_SUBMIT = "UISubmouse.it";
 
 		private const string DEFAULT_ACTION_CANCEL = "UICancel";
 
@@ -62,7 +62,7 @@ namespace Rewired.Integration.UnityUI
 
 		[SerializeField]
 		[Tooltip("Name of the action used to submit.")]
-		private string m_SubmitButton = "UISubmit";
+		private string m_SubmitButton = "UISubmouse.it";
 
 		[SerializeField]
 		[Tooltip("Name of the action used to cancel.")]
@@ -319,7 +319,7 @@ namespace Rewired.Integration.UnityUI
 			if (this.isMouseSupported)
 			{
 				this.m_LastMousePosition = this.m_MousePosition;
-				this.m_MousePosition = ReInput.controllers.Mouse.screenPosition;
+				this.m_MousePosition = Input.mousePosition;
 			}
 		}
 
@@ -368,7 +368,7 @@ namespace Rewired.Integration.UnityUI
 			if (this.isMouseSupported)
 			{
 				flag |= (this.m_MousePosition - this.m_LastMousePosition).sqrMagnitude > 0f;
-				flag |= ReInput.controllers.Mouse.GetButtonDown(0);
+				flag |= Input.GetMouseButtonDown(0);
 			}
 			if (this.isTouchSupported)
 			{
@@ -386,9 +386,9 @@ namespace Rewired.Integration.UnityUI
 			base.ActivateModule();
 			if (this.isMouseSupported)
 			{
-				Vector2 screenPosition = ReInput.controllers.Mouse.screenPosition;
-				this.m_MousePosition = screenPosition;
-				this.m_LastMousePosition = screenPosition;
+				Vector2 vector = Input.mousePosition;
+				this.m_MousePosition = vector;
+				this.m_LastMousePosition = vector;
 			}
 			GameObject gameObject = base.eventSystem.currentSelectedGameObject;
 			if (gameObject == null)

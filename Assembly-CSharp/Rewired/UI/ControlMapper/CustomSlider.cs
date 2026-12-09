@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -124,6 +125,7 @@ namespace Rewired.UI.ControlMapper
 			}
 		}
 
+		[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 		private event UnityAction _CancelEvent;
 
 		public event UnityAction CancelEvent

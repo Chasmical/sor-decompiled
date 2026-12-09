@@ -346,7 +346,6 @@ public class Tutorial : MonoBehaviour
 
 	public void LogoFinished()
 	{
-		this.gc.mainGUI.transform.FindChild("AnimatedLogo").GetComponent<Animator>().Stop();
 		this.gc.mainGUI.transform.FindChild("AnimatedLogo").gameObject.SetActive(false);
 		base.StartCoroutine(this.LogoFinished2());
 	}

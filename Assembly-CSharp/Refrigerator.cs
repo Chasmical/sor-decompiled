@@ -253,7 +253,7 @@ public class Refrigerator : ObjectReal
 			{
 				return;
 			}
-			if (!agent.objectAgent && !agent.disappeared)
+			if (!agent.objectAgent && !agent.disappeared && !agent.ghost)
 			{
 				agent.Damage(this);
 				agent.movement.KnockBack(base.gameObject, 200f, this);

@@ -60,7 +60,13 @@ public class Agent : PlayfieldObject
 
 	public GameObject playerIdentifier;
 
+	public Transform playerIdentifierTr;
+
 	public LightSprite rogueLight;
+
+	public Transform agentSpriteContainer;
+
+	public Animator agentSpriteAnimator;
 
 	[SyncVar]
 	public string playerUniqueID;
@@ -105,6 +111,11 @@ public class Agent : PlayfieldObject
 
 	[SyncVar]
 	public bool tripped;
+
+	public bool jumped;
+
+	[SyncVar]
+	public bool underWater;
 
 	[SyncVar]
 	public bool dancing;
@@ -399,6 +410,10 @@ public class Agent : PlayfieldObject
 
 	public bool rogueVisionSeenDead;
 
+	public bool dontStopForDanger;
+
+	public bool onIce;
+
 	public float timeSinceSpawn;
 
 	public int bloodTaken;
@@ -583,6 +598,14 @@ public class Agent : PlayfieldObject
 
 	public Vector3 previousPositionTick;
 
+	public Vector2 jumpDirection;
+
+	public Vector3 jumpEuler;
+
+	public float jumpSpeed;
+
+	public bool justLanded;
+
 	public float previousAngle;
 
 	public float previousPreviousAngle;
@@ -733,6 +756,8 @@ public class Agent : PlayfieldObject
 
 	public CircleCollider2D wallDestroyDetectorCollider;
 
+	public GameObject depthMask;
+
 	private int teleportQuestNum;
 
 	private int teleportFailTries;
@@ -770,6 +795,7 @@ public class Agent : PlayfieldObject
 		this.NetworkknockedOut = false;
 		this.Networksleeping = false;
 		this.Networktripped = false;
+		this.jumped = false;
 		this.slippedOnBananaPeel = false;
 		this.Networkdancing = false;
 		this.Networkarrested = false;
@@ -909,6 +935,7 @@ public class Agent : PlayfieldObject
 		this.hoistingObject = null;
 		this.isHoisting = false;
 		this.rogueVisionSeenDead = false;
+		this.NetworkunderWater = false;
 		this.lastTeleportedLocation = Vector2.zero;
 		this.lastTeleportedQuest = null;
 		this.curTraversable = string.Empty;
@@ -1059,14 +1086,16 @@ public class Agent : PlayfieldObject
 		this.agentInvDatabase = base.GetComponent<InvDatabase>();
 		this.movement = base.GetComponent<Movement>();
 		this.skillPoints = base.GetComponent<SkillPoints>();
-		this.agentHitboxScript = this.tr.GetChild(0).GetComponent<AgentHitbox>();
-		this.agentHitbox = this.tr.GetChild(0).GetComponent<BoxCollider2D>();
+		this.agentHitboxScript = this.tr.GetChild(0).transform.GetChild(0).GetComponent<AgentHitbox>();
+		this.agentHitbox = this.tr.GetChild(0).transform.GetChild(0).GetComponent<BoxCollider2D>();
 		this.dangerDetector = this.tr.FindChild("DangerDetector").GetComponent<CircleCollider2D>();
 		this.wallDestroyDetectorCollider = this.tr.FindChild("WallDestroyDetector").GetComponent<CircleCollider2D>();
 		this.agentCollider = base.GetComponent<CircleCollider2D>();
 		this.wallDestroyDetector = base.GetComponentInChildren<WallDestroyDetector>();
-		this.agentSprite = this.tr.GetChild(0).GetComponent<tk2dSprite>();
+		this.agentSpriteContainer = this.tr.GetChild(0);
+		this.agentSprite = this.tr.GetChild(0).transform.GetChild(0).GetComponent<tk2dSprite>();
 		this.agentSpriteTransform = this.agentSprite.transform;
+		this.agentSpriteAnimator = this.agentSprite.GetComponent<Animator>();
 		this.agentMouseBox = this.tr.GetComponentInChildren<AgentMouseBox>();
 		this.agentHelperTr = this.tr.FindChild("AgentHelper").transform;
 		this.interactionHelper = this.tr.GetChild(1).GetComponent<InteractionHelper>();
@@ -1076,6 +1105,7 @@ public class Agent : PlayfieldObject
 		this.agentInteractions = new AgentInteractions();
 		this.networkVisibility2 = base.GetComponent<NetworkVisibility2>();
 		this.rogueLight = this.agentHitboxScript.transform.FindChild("RogueLight").GetComponent<LightSprite>();
+		this.depthMask = this.tr.GetChild(0).FindChild("DepthMask").gameObject;
 		this.playfieldObjectType = "Agent";
 		this.playfieldObjectAgent = this;
 		this.brain = base.GetComponent<Brain>();
@@ -1234,6 +1264,7 @@ public class Agent : PlayfieldObject
 		this.tr.parent = this.gc.agentsNest.transform;
 		this.description = this.gc.nameDB.GetName(this.agentName, "Description");
 		this.playerIdentifier = this.spr.transform.FindChild("PlayerIdentifier").gameObject;
+		this.playerIdentifierTr = this.playerIdentifier.transform;
 		tk2dSprite component = this.playerIdentifier.GetComponent<tk2dSprite>();
 		if (this.isPlayer > 0)
 		{
@@ -2348,6 +2379,7 @@ public class Agent : PlayfieldObject
 				gameObject.transform.parent = this.tr;
 				this.inhuman = true;
 				this.usesNewHead = true;
+				this.dontStopForDanger = true;
 				if (this.isPlayer == 0)
 				{
 					this.importantToClient = true;
@@ -3010,6 +3042,10 @@ public class Agent : PlayfieldObject
 		{
 			num = 0f;
 		}
+		else if (this.underWater)
+		{
+			num *= 0.6f;
+		}
 		return num;
 	}
 
@@ -3042,6 +3078,7 @@ public class Agent : PlayfieldObject
 			{
 				this.movement.RotateToObject(this.opponent.go);
 				this.playerDir = this.movement.FindAngle8Dir(this.tr.eulerAngles.z);
+				this.agentSpriteContainer.rotation = Quaternion.identity;
 				this.agentSpriteTransform.rotation = Quaternion.identity;
 				this.agentItemColliderTr.rotation = Quaternion.identity;
 				this.agentMouseBox.tr.rotation = Quaternion.identity;
@@ -4225,7 +4262,8 @@ public class Agent : PlayfieldObject
 		this.fakeDead = false;
 		this.teleporting = false;
 		this.Networktripped = false;
-		this.overHole = false;
+		this.jumped = false;
+		this.SetOverHole(false);
 		this.overWall = false;
 		this.NetworkfellInHole = false;
 	}
@@ -4925,6 +4963,21 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public void Jump()
+	{
+		if (this.jumped)
+		{
+			return;
+		}
+		this.objectMult.Jump();
+		this.statusEffects.ExitBox(false);
+		this.movement.StopChargingForward();
+		float num = this.tr.rotation.z - 90f;
+		Vector3 vector = Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up;
+		this.jumped = true;
+		this.agentHitboxScript.ExitWater();
+	}
+
 	public void Suicide()
 	{
 		if (this.gc.multiplayerMode)
@@ -5157,7 +5210,8 @@ public class Agent : PlayfieldObject
 		int num7 = 64;
 		int num8 = 128;
 		int num9 = 256;
-		int num10 = 0;
+		int num10 = 512;
+		int num11 = 0;
 		if (type == string.Empty && (this.curTraversable == string.Empty || this.curTraversable == null))
 		{
 			type = "Normal";
@@ -5172,59 +5226,59 @@ public class Agent : PlayfieldObject
 		case "Normal":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num10 = num | num2 | num3;
+				num11 = num | num2 | num3;
 			}
 			else if (this.employer != null)
 			{
-				num10 = num | num2 | num3 | num9 | num8;
+				num11 = num | num2 | num3 | num9 | num8;
 			}
 			else
 			{
-				num10 = num | num2 | num3 | num9 | num5;
+				num11 = num | num2 | num3 | num9 | num5;
 			}
 			break;
 		case "IgnoreFireSpewer":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num10 = num | num2 | num3 | num9 | num8;
+				num11 = num | num2 | num3 | num9 | num8 | num10;
 			}
 			else
 			{
-				num10 = num | num2 | num3 | num9 | num5 | num8;
+				num11 = num | num2 | num3 | num9 | num5 | num8 | num10;
 			}
 			break;
 		case "AttackFlee":
-			num10 = num | num2 | num3 | num9 | num5 | num7 | num8;
+			num11 = num | num2 | num3 | num9 | num5 | num7 | num8 | num10;
 			break;
 		case "NoLasers":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num10 = num | num2 | num3 | num9 | num4 | num7 | num8;
+				num11 = num | num2 | num3 | num9 | num4 | num7 | num8 | num10;
 			}
 			else
 			{
-				num10 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8;
+				num11 = num | num2 | num3 | num9 | num5 | num6 | num4 | num7 | num8 | num10;
 			}
 			break;
 		case "NoDoors":
-			num10 = num | num2 | num3 | num9 | num5 | num8;
+			num11 = num | num2 | num3 | num9 | num5 | num8 | num10;
 			break;
 		case "TraverseAll":
-			num10 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6;
+			num11 = num | num2 | num3 | num9 | num5 | num4 | num7 | num8 | num6 | num10;
 			break;
 		case "AvoidFireSpewer":
 			if (this.ownerID == 0 && this.employer == null)
 			{
-				num10 = num | num2 | num3 | num9 | num4 | num7;
+				num11 = num | num2 | num3 | num9 | num4 | num7 | num10;
 			}
 			else
 			{
-				num10 = num | num2 | num3 | num9 | num5 | num4 | num7;
+				num11 = num | num2 | num3 | num9 | num5 | num4 | num7 | num10;
 			}
 			break;
 		}
 		TagMask tagMask = new TagMask();
-		tagMask.tagsChange = num10;
+		tagMask.tagsChange = num11;
 		this.pathSeeker.traversableTags = tagMask;
 	}
 
@@ -5233,6 +5287,18 @@ public class Agent : PlayfieldObject
 		if ((this.gc.serverPlayer && (this.localPlayer || this.isPlayer == 0)) || (!this.gc.serverPlayer && this.localPlayer))
 		{
 			this.agentCollider.enabled = true;
+		}
+	}
+
+	public void SetOverHole(bool isOver)
+	{
+		if (isOver)
+		{
+			this.overHole = true;
+		}
+		else
+		{
+			this.overHole = false;
 		}
 	}
 
@@ -5596,19 +5662,160 @@ public class Agent : PlayfieldObject
 	{
 		base.LateUpdate();
 		this.overWall = false;
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		bool flag = true;
+		if (this.gc.multiplayerMode)
+		{
+			if (this.gc.serverPlayer && this.isPlayer != 0 && !this.localPlayer && !this.combat.clientBattle)
+			{
+				flag = false;
+			}
+			if (!this.gc.serverPlayer && !this.localPlayer && !this.combat.clientBattle)
+			{
+				flag = false;
+			}
+		}
+		if (this.dead || (!this.gc.serverPlayer && !this.localPlayer && !this.jumped && !this.combat.clientBattle))
+		{
+			if (tileData.water && !this.underWater)
+			{
+				this.agentHitboxScript.EnterWater();
+				this.SetOverHole(true);
+			}
+			else if (!tileData.water && this.underWater)
+			{
+				this.agentHitboxScript.ExitWater();
+				this.SetOverHole(false);
+			}
+		}
+		else if (flag)
+		{
+			TileData tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.32f, 0f));
+			TileData tileData3 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x - 0.32f, this.tr.position.y, 0f));
+			TileData tileData4 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x + 0.32f, this.tr.position.y, 0f));
+			if (this.underWater && !this.jumped)
+			{
+				tileData2 = this.gc.tileInfo.GetTileData(new Vector3(this.tr.position.x, this.tr.position.y - 0.48f, 0f));
+				if (!tileData2.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+				else if (!tileData.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+				else if (!tileData3.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+				else if (!tileData4.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+			}
+			else if (!this.jumped)
+			{
+				if (tileData2.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y + 0.32f);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+				else if (tileData.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x, this.tr.position.y - 0.32f);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+				else if (tileData3.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x + 0.32f, this.tr.position.y);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+				else if (tileData4.water)
+				{
+					if (this.justLanded)
+					{
+						this.tr.position = new Vector3(this.tr.position.x - 0.32f, this.tr.position.y);
+					}
+					else
+					{
+						this.Jump();
+					}
+				}
+			}
+		}
+		if (tileData.water)
+		{
+			this.SetOverHole(true);
+		}
+		if (tileData.ice && !this.onIce)
+		{
+			this.onIce = true;
+			this.movement.SetPhysics("Ice");
+		}
+		else if (!tileData.ice && this.onIce)
+		{
+			this.onIce = false;
+			this.movement.SetPhysics("Normal");
+		}
+		this.justLanded = false;
 		if ((!this.gc.debugMode || this.isPlayer == 0) && (this.gc.serverPlayer || this.localPlayer) && (!this.gc.serverPlayer || this.isPlayer == 0 || this.localPlayer) && this.brainUpdate.collidersEnabled)
 		{
-			TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
 			if (tileData.wallMaterial != string.Empty && !tileData.destroyedWall)
 			{
 				if (tileData.wallMaterial == "Normal" || tileData.wallMaterial == "Border" || tileData.wallMaterial == "Wood" || tileData.wallMaterial == "Steel")
 				{
-					bool flag = false;
+					bool flag2 = false;
 					if (tileData.posY != 0 && this.gc.tileInfo.tileArray[tileData.posX, tileData.posY - 1].destroyedWindow)
 					{
-						flag = true;
+						flag2 = true;
 					}
-					if (!flag)
+					if (!flag2)
 					{
 						this.overWall = true;
 						if (!this.ghost)
@@ -5634,6 +5841,7 @@ public class Agent : PlayfieldObject
 		this.previousPositionTick = this.tr.position;
 		if (!this.objectAgent)
 		{
+			this.agentSpriteContainer.rotation = Quaternion.identity;
 			this.agentSpriteTransform.rotation = Quaternion.identity;
 			this.agentItemColliderTr.rotation = Quaternion.identity;
 			this.agentMouseBox.tr.rotation = Quaternion.identity;
@@ -5651,7 +5859,7 @@ public class Agent : PlayfieldObject
 					num2 = global::UnityEngine.Random.Range(-0.04f, 0.04f);
 				}
 				Vector3 vector = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), -2f + (this.tr.position.y - 0.08f) * 100f / 100000f);
-				this.agentSpriteTransform.position = vector;
+				this.agentSpriteContainer.position = vector;
 				if (this.agentSpriteTransform.localScale.x > 1f)
 				{
 					this.agentMouseBox.tr.position = new Vector3(this.tr.position.x + num, this.tr.position.y + 0.08f + num2 + (this.agentSpriteTransform.localScale.x / 3f - 0.33333f), this.agentMouseBox.tr.position.z);
@@ -5852,6 +6060,19 @@ public class Agent : PlayfieldObject
 		}
 	}
 
+	public bool NetworkunderWater
+	{
+		get
+		{
+			return this.underWater;
+		}
+		[param: In]
+		set
+		{
+			base.SetSyncVar<bool>(value, ref this.underWater, 2097152U);
+		}
+	}
+
 	public bool Networkdancing
 	{
 		get
@@ -5861,7 +6082,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.dancing, 2097152U);
+			base.SetSyncVar<bool>(value, ref this.dancing, 4194304U);
 		}
 	}
 
@@ -5874,7 +6095,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.arrested, 4194304U);
+			base.SetSyncVar<bool>(value, ref this.arrested, 8388608U);
 		}
 	}
 
@@ -5887,7 +6108,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.fellInHole, 8388608U);
+			base.SetSyncVar<bool>(value, ref this.fellInHole, 16777216U);
 		}
 	}
 
@@ -5900,7 +6121,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.disappeared, 16777216U);
+			base.SetSyncVar<bool>(value, ref this.disappeared, 33554432U);
 		}
 	}
 
@@ -5913,7 +6134,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<byte>(value, ref this.mostRecentGoalByte, 33554432U);
+			base.SetSyncVar<byte>(value, ref this.mostRecentGoalByte, 67108864U);
 		}
 	}
 
@@ -5926,7 +6147,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.playerColor, 67108864U);
+			base.SetSyncVar<int>(value, ref this.playerColor, 134217728U);
 		}
 	}
 
@@ -5939,7 +6160,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<NetworkInstanceId>(value, ref this.assignedObjectRealID, 134217728U);
+			base.SetSyncVar<NetworkInstanceId>(value, ref this.assignedObjectRealID, 268435456U);
 		}
 	}
 
@@ -5952,7 +6173,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<bool>(value, ref this.isOperating, 268435456U);
+			base.SetSyncVar<bool>(value, ref this.isOperating, 536870912U);
 		}
 	}
 
@@ -5965,7 +6186,7 @@ public class Agent : PlayfieldObject
 		[param: In]
 		set
 		{
-			base.SetSyncVar<int>(value, ref this.currentHealth, 536870912U);
+			base.SetSyncVar<int>(value, ref this.currentHealth, 1073741824U);
 		}
 	}
 
@@ -6016,6 +6237,7 @@ public class Agent : PlayfieldObject
 			writer.Write(this.knockedOut);
 			writer.Write(this.sleeping);
 			writer.Write(this.tripped);
+			writer.Write(this.underWater);
 			writer.Write(this.dancing);
 			writer.Write(this.arrested);
 			writer.Write(this.fellInHole);
@@ -6125,7 +6347,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.dancing);
+			writer.Write(this.underWater);
 		}
 		if ((base.syncVarDirtyBits & 4194304U) != 0U)
 		{
@@ -6134,7 +6356,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.arrested);
+			writer.Write(this.dancing);
 		}
 		if ((base.syncVarDirtyBits & 8388608U) != 0U)
 		{
@@ -6143,7 +6365,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.fellInHole);
+			writer.Write(this.arrested);
 		}
 		if ((base.syncVarDirtyBits & 16777216U) != 0U)
 		{
@@ -6152,7 +6374,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.disappeared);
+			writer.Write(this.fellInHole);
 		}
 		if ((base.syncVarDirtyBits & 33554432U) != 0U)
 		{
@@ -6161,7 +6383,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.mostRecentGoalByte);
+			writer.Write(this.disappeared);
 		}
 		if ((base.syncVarDirtyBits & 67108864U) != 0U)
 		{
@@ -6170,7 +6392,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.WritePackedUInt32((uint)this.playerColor);
+			writer.WritePackedUInt32((uint)this.mostRecentGoalByte);
 		}
 		if ((base.syncVarDirtyBits & 134217728U) != 0U)
 		{
@@ -6179,7 +6401,7 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.assignedObjectRealID);
+			writer.WritePackedUInt32((uint)this.playerColor);
 		}
 		if ((base.syncVarDirtyBits & 268435456U) != 0U)
 		{
@@ -6188,9 +6410,18 @@ public class Agent : PlayfieldObject
 				writer.WritePackedUInt32(base.syncVarDirtyBits);
 				flag2 = true;
 			}
-			writer.Write(this.isOperating);
+			writer.Write(this.assignedObjectRealID);
 		}
 		if ((base.syncVarDirtyBits & 536870912U) != 0U)
+		{
+			if (!flag2)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag2 = true;
+			}
+			writer.Write(this.isOperating);
+		}
+		if ((base.syncVarDirtyBits & 1073741824U) != 0U)
 		{
 			if (!flag2)
 			{
@@ -6221,6 +6452,7 @@ public class Agent : PlayfieldObject
 			this.knockedOut = reader.ReadBoolean();
 			this.sleeping = reader.ReadBoolean();
 			this.tripped = reader.ReadBoolean();
+			this.underWater = reader.ReadBoolean();
 			this.dancing = reader.ReadBoolean();
 			this.arrested = reader.ReadBoolean();
 			this.fellInHole = reader.ReadBoolean();
@@ -6275,37 +6507,41 @@ public class Agent : PlayfieldObject
 		}
 		if ((num & 2097152) != 0)
 		{
-			this.dancing = reader.ReadBoolean();
+			this.underWater = reader.ReadBoolean();
 		}
 		if ((num & 4194304) != 0)
 		{
-			this.arrested = reader.ReadBoolean();
+			this.dancing = reader.ReadBoolean();
 		}
 		if ((num & 8388608) != 0)
 		{
-			this.fellInHole = reader.ReadBoolean();
+			this.arrested = reader.ReadBoolean();
 		}
 		if ((num & 16777216) != 0)
 		{
-			this.disappeared = reader.ReadBoolean();
+			this.fellInHole = reader.ReadBoolean();
 		}
 		if ((num & 33554432) != 0)
 		{
-			this.mostRecentGoalByte = (byte)reader.ReadPackedUInt32();
+			this.disappeared = reader.ReadBoolean();
 		}
 		if ((num & 67108864) != 0)
 		{
-			this.playerColor = (int)reader.ReadPackedUInt32();
+			this.mostRecentGoalByte = (byte)reader.ReadPackedUInt32();
 		}
 		if ((num & 134217728) != 0)
 		{
-			this.assignedObjectRealID = reader.ReadNetworkId();
+			this.playerColor = (int)reader.ReadPackedUInt32();
 		}
 		if ((num & 268435456) != 0)
 		{
-			this.isOperating = reader.ReadBoolean();
+			this.assignedObjectRealID = reader.ReadNetworkId();
 		}
 		if ((num & 536870912) != 0)
+		{
+			this.isOperating = reader.ReadBoolean();
+		}
+		if ((num & 1073741824) != 0)
 		{
 			this.currentHealth = (int)reader.ReadPackedUInt32();
 		}

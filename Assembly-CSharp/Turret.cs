@@ -63,6 +63,12 @@ public class Turret : ObjectReal
 	protected override void Start()
 	{
 		base.Start();
+		TileData tileData = this.gc.tileInfo.GetTileData(this.tr.position);
+		if (tileData.dangerousToWalk || tileData.conveyorBelt || tileData.hole)
+		{
+			base.RemoveMe();
+			return;
+		}
 		this.gc.spawnerMain.SpawnDanger(this, "Major", "Normal");
 		base.StartCoroutine(base.SpawnObjectAgentAtStart());
 		this.objectHitbox.offset = new Vector2(0.16f, 0f);

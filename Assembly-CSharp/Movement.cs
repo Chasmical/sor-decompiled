@@ -365,7 +365,7 @@ public class Movement : MonoBehaviour
 					GameObject gameObject = agent.go;
 					if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && this.playfieldObject.playfieldObjectAgent.isPlayer != 0 && !this.playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !this.playfieldObject.playfieldObjectAgent.localPlayer)))
 					{
-						gameObject = gameObject.transform.GetChild(0).gameObject;
+						gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 					}
 					Vector2 vector2 = agent.tr.position - this.tr.position;
 					float num4 = Vector2.Angle(vector2, vector);
@@ -665,6 +665,7 @@ public class Movement : MonoBehaviour
 		Quaternion rotation = this.tr.rotation;
 		this.RotateToObject(otherObject);
 		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
 		this.BouncyPhysics(strength);
@@ -698,6 +699,7 @@ public class Movement : MonoBehaviour
 		Quaternion rotation = this.tr.rotation;
 		this.tr.rotation = Quaternion.Euler(rot.x, rot.y, rot.z - 90f);
 		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
+		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
 		this.BouncyPhysics(strength);
@@ -714,6 +716,7 @@ public class Movement : MonoBehaviour
 		strength = this.FindKnockBackStrength(strength);
 		Movement component = otherObject.GetComponent<Movement>();
 		Vector2 vector = new Vector2(-(component.prevPosition.x - this.tr.position.x) * strength, -(component.prevPosition.y - this.tr.position.y) * strength);
+		this.SetPhysics("Normal");
 		this.rb.AddForce(vector, ForceMode2D.Impulse);
 		this.BouncyPhysics(strength);
 	}
@@ -756,6 +759,19 @@ public class Movement : MonoBehaviour
 			num = this.tr.eulerAngles.z - 90f;
 		}
 		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		if (this.agent != null)
+		{
+			this.SetPhysics("Normal");
+		}
+		else
+		{
+			this.SetPhysics("Normal");
+			if (this.knockBackAfterCoroutine != null)
+			{
+				base.StopCoroutine(this.knockBackAfterCoroutine);
+			}
+			this.knockBackAfterCoroutine = base.StartCoroutine(this.KnockBackAfter(strength));
+		}
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
 		this.BouncyPhysics(strength);
@@ -780,6 +796,7 @@ public class Movement : MonoBehaviour
 		this.tr.rotation = rot;
 		float num = this.tr.eulerAngles.z + specificAngle;
 		Vector2 vector = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
+		this.SetPhysics("Normal");
 		this.rb.AddForce(vector * Mathf.Clamp(strength * 5f * 0.01f, 0f, 15f), ForceMode2D.Impulse);
 		this.tr.rotation = rotation;
 		this.BouncyPhysics(strength);
@@ -818,8 +835,7 @@ public class Movement : MonoBehaviour
 			{
 				this.myCircleCollider.enabled = true;
 			}
-			this.rb.mass = 1.25f;
-			this.rb.drag = 3.75f;
+			this.SetPhysics("Bouncy");
 			if (this.knockBackAfterCoroutine != null)
 			{
 				base.StopCoroutine(this.knockBackAfterCoroutine);
@@ -830,26 +846,89 @@ public class Movement : MonoBehaviour
 
 	private IEnumerator KnockBackAfter(float strength)
 	{
-		yield return new WaitForSeconds(Mathf.Clamp(strength / 300f, 0.2f, 0.5f));
-		this.agent.bouncy = false;
-		this.myCircleCollider.sharedMaterial = this.normalPhysics;
-		this.rb.mass = 0.5f;
-		this.rb.drag = 10f;
-		this.knockBackAfterCoroutine = null;
-		if ((this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0) || (!this.gc.serverPlayer && !this.agent.localPlayer))
+		if (this.playfieldObject.playfieldObjectItem != null)
 		{
-			yield return new WaitForSeconds(0.3f);
-			this.myCircleCollider.enabled = false;
+			yield return null;
+			if (this.playfieldObject.playfieldObjectItem.onIce)
+			{
+				this.SetPhysics("Ice");
+			}
+			else
+			{
+				this.SetPhysics("Normal");
+			}
+			this.knockBackAfterCoroutine = null;
 		}
 		else
 		{
-			this.myCircleCollider.enabled = false;
-			if (!this.agent.disappeared)
+			yield return new WaitForSeconds(Mathf.Clamp(strength / 300f, 0.2f, 0.5f));
+			this.agent.bouncy = false;
+			this.myCircleCollider.sharedMaterial = this.normalPhysics;
+			if (this.agent.onIce)
 			{
-				this.myCircleCollider.enabled = true;
+				this.SetPhysics("Ice");
+			}
+			else
+			{
+				this.SetPhysics("Normal");
+			}
+			this.knockBackAfterCoroutine = null;
+			if ((this.gc.serverPlayer && !this.agent.localPlayer && this.agent.isPlayer != 0) || (!this.gc.serverPlayer && !this.agent.localPlayer))
+			{
+				yield return new WaitForSeconds(0.3f);
+				this.myCircleCollider.enabled = false;
+			}
+			else
+			{
+				this.myCircleCollider.enabled = false;
+				if (!this.agent.disappeared)
+				{
+					this.myCircleCollider.enabled = true;
+				}
 			}
 		}
 		yield break;
+	}
+
+	public void SetPhysics(string physicsType)
+	{
+		if (physicsType != null)
+		{
+			if (!(physicsType == "Normal"))
+			{
+				if (!(physicsType == "Bouncy"))
+				{
+					if (physicsType == "Ice")
+					{
+						if (this.playfieldObject.playfieldObjectAgent != null)
+						{
+							this.rb.mass = 2.5f;
+							this.rb.drag = 0.7f;
+						}
+						else if (this.playfieldObject.playfieldObjectItem != null)
+						{
+							this.rb.mass = 5f;
+							this.rb.drag = 0.35f;
+						}
+					}
+				}
+				else
+				{
+					this.rb.mass = 1.25f;
+					this.rb.drag = 3.75f;
+				}
+			}
+			else if (this.playfieldObject.playfieldObjectAgent != null)
+			{
+				this.rb.mass = 0.5f;
+				this.rb.drag = 10f;
+			}
+			else if (this.playfieldObject.playfieldObjectItem != null)
+			{
+				this.rb.mass = 1f;
+				this.rb.drag = 5f;
+			}
+		}
 	}
 
 	public bool HasLOSPosition(Vector3 otherPos, string LOSType)
@@ -925,7 +1004,7 @@ public class Movement : MonoBehaviour
 		GameObject gameObject = playfieldObject.gameObject;
 		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
 		{
-			gameObject = gameObject.transform.GetChild(0).gameObject;
+			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
 		float num = this.agent.LOSCone;
 		if (LOSType == "360")
@@ -999,7 +1078,7 @@ public class Movement : MonoBehaviour
 		Vector2 vector = otherGameObject.transform.position - this.tr.position;
 		if (this.gc.multiplayerMode && otherGameObject.CompareTag("Agent") && ((this.gc.serverPlayer && this.playfieldObject.playfieldObjectAgent.isPlayer != 0 && !this.playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !this.playfieldObject.playfieldObjectAgent.localPlayer)))
 		{
-			otherGameObject = otherGameObject.transform.GetChild(0).gameObject;
+			otherGameObject = otherGameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
 		float num = Vector2.Angle(vector, this.tr.right);
 		int num2 = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMaskAllObjects);
@@ -1081,7 +1160,7 @@ public class Movement : MonoBehaviour
 		GameObject gameObject = playfieldObject.gameObject;
 		if (this.gc.multiplayerMode && gameObject.CompareTag("Agent") && ((this.gc.serverPlayer && playfieldObject.playfieldObjectAgent.isPlayer != 0 && !playfieldObject.playfieldObjectAgent.localPlayer) || (!this.gc.serverPlayer && !playfieldObject.playfieldObjectAgent.localPlayer)))
 		{
-			gameObject = gameObject.transform.GetChild(0).gameObject;
+			gameObject = gameObject.transform.GetChild(0).transform.GetChild(0).gameObject;
 		}
 		Vector2 vector = playfieldObject.transform.position - this.tr.position;
 		int num = Physics2D.RaycastNonAlloc(this.tr.position, vector.normalized, this.hitsAlloc, this.agent.LOSRange, this.myLayerMask);
@@ -1252,6 +1331,12 @@ public class Movement : MonoBehaviour
 			Vector2 vector2 = (Quaternion.AngleAxis(num, Vector3.forward) * Vector3.up).normalized;
 			this.rb.AddForce(vector2 * 54f);
 		}
+		if (this.agent.jumped)
+		{
+			this.rb.AddForce(this.agent.jumpDirection * this.agent.jumpSpeed);
+			this.agent.tr.eulerAngles = this.agent.jumpEuler;
+			return;
+		}
 		if (this.agent.controllerType != "Keyboard")
 		{
 			if (!this.agent.mainGUI.openedInventory && !this.agent.worldSpaceGUI.openedObjectButtons && !this.agent.worldSpaceGUI.openedUseOn && !this.agent.mainGUI.openedQuestSheet && !this.agent.mainGUI.openedCharacterSheet && !this.agent.mainGUI.openedBigImage && !this.gc.mainGUI.openedCharacterSelect && !this.agent.mainGUI.openedScrollingMenu && !this.agent.mainGUI.openedScrollingMenuPersonal)
@@ -1320,6 +1405,32 @@ public class Movement : MonoBehaviour
 			{
 				this.agent.walking = true;
 			}
+		}
+		if (this.agent.walking && !this.agent.jumped)
+		{
+			this.agent.jumpDirection = vector;
+			if (this.agent.chargingForward)
+			{
+				this.agent.jumpSpeed = 54f;
+			}
+			else if (this.agent.bouncy)
+			{
+				this.agent.jumpSpeed = 0f;
+			}
+			else
+			{
+				bool underWater = this.agent.underWater;
+				if (underWater)
+				{
+					this.agent.NetworkunderWater = false;
+				}
+				this.agent.jumpSpeed = this.agent.GetCurSpeed();
+				if (underWater)
+				{
+					this.agent.NetworkunderWater = true;
+				}
+			}
+			this.agent.jumpEuler = this.agent.tr.eulerAngles;
 		}
 		if (this.agent.confused)
 		{

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnityEngine;
 
 [AddComponentMenu("2D Toolkit/UI/tk2dUIMultiStateToggleButton")]
@@ -12,6 +13,7 @@ public class tk2dUIMultiStateToggleButton : tk2dUIBaseItemControl
 
 	public string SendMessageOnStateToggleMethodName = string.Empty;
 
+	[field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
 	public event Action<tk2dUIMultiStateToggleButton> OnStateToggle;
 
 	public int Index

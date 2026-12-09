@@ -250,21 +250,24 @@ namespace tk2dRuntime.TileMap
 				int num6;
 				GameObject gameObject5;
 				tileMap.GetTilePrefabsListItem(m, out num4, out num5, out num6, out gameObject5);
-				if (!array[m])
+				if (!(gameObject5 == null))
 				{
-					int num7 = ((num4 < 0 || num4 >= tileMap.width || num5 < 0 || num5 >= tileMap.height) ? (-1) : tileMap.GetTile(num4, num5, num6));
-					if (num7 >= 0 && num7 < tilePrefabs.Length && tilePrefabs[num7] != null)
+					if (!array[m])
 					{
-						array[m] = true;
+						int num7 = ((num4 < 0 || num4 >= tileMap.width || num5 < 0 || num5 >= tileMap.height) ? (-1) : tileMap.GetTile(num4, num5, num6));
+						if (num7 >= 0 && num7 < tilePrefabs.Length && tilePrefabs[num7] != null)
+						{
+							array[m] = true;
+						}
 					}
-				}
-				if (array[m])
-				{
-					list.Add(num4);
-					list2.Add(num5);
-					list3.Add(num6);
-					list4.Add(gameObject5);
-					tk2dUtil.SetTransformParent(gameObject5.transform, tileMap.PrefabsRoot.transform);
+					if (array[m])
+					{
+						list.Add(num4);
+						list2.Add(num5);
+						list3.Add(num6);
+						list4.Add(gameObject5);
+						tk2dUtil.SetTransformParent(gameObject5.transform, tileMap.PrefabsRoot.transform);
+					}
 				}
 			}
 			tileMap.SetTilePrefabsList(list, list2, list3, list4);

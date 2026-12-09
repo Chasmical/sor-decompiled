@@ -17,7 +17,7 @@ public class ItemHitbox : MonoBehaviour
 	{
 		if (this.item.CompareTag("Item") && other.CompareTag("AgentSprite") && this.item.rb.velocity.magnitude < 4f)
 		{
-			Agent component = other.transform.parent.GetComponent<Agent>();
+			Agent component = other.transform.parent.transform.parent.GetComponent<Agent>();
 			if (this.item.gc.serverPlayer && component.isPlayer > 0 && !component.localPlayer)
 			{
 				return;
@@ -26,13 +26,10 @@ public class ItemHitbox : MonoBehaviour
 			{
 				return;
 			}
-			if ((!(this.item.owner == component) || this.item.rb.velocity.magnitude <= 1f) && !component.dead && !component.ghost && Vector2.Distance(component.tr.position, base.transform.position) < 0.4f && !this.objectList.Contains(other.gameObject))
+			if ((!(this.item.owner == component) || this.item.rb.velocity.magnitude <= 1f) && !component.dead && !component.ghost && Vector2.Distance(component.tr.position, base.transform.position) < 0.4f && !this.objectList.Contains(other.gameObject) && !component.statusEffects.hasTrait("DontTriggerFloorHazards") && !component.jumped)
 			{
 				this.objectList.Add(other.gameObject);
-				if (!component.statusEffects.hasTrait("DontTriggerFloorHazards"))
-				{
-					this.item.TouchMe(component);
-				}
+				this.item.TouchMe(component);
 			}
 		}
 	}
@@ -158,23 +155,23 @@ public class ItemHitbox : MonoBehaviour
 			global::UnityEngine.Random.Range(0, 5) + 1
 		})));
 		Transform transform = base.transform;
-		if (this.item.gc.tileInfo.IsOverlapping(transform.position, "Hole"))
+		if (this.item.gc.tileInfo.IsOverlapping(transform.position, "Hole") || this.item.gc.tileInfo.IsOverlapping(transform.position, "Water"))
 		{
 			this.DestroyMe();
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Hole"))
+		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x + 0.32f, transform.position.y), "Water"))
 		{
 			this.DestroyMe();
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Hole"))
+		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x - 0.32f, transform.position.y), "Water"))
 		{
 			this.DestroyMe();
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Hole"))
+		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y + 0.32f), "Water"))
 		{
 			this.DestroyMe();
 		}
-		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Hole"))
+		else if (this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Hole") || this.item.gc.tileInfo.IsOverlapping(new Vector2(transform.position.x, transform.position.y - 0.32f), "Water"))
 		{
 			this.DestroyMe();
 		}

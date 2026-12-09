@@ -150,7 +150,7 @@ public class Combat : NetworkBehaviour
 				}
 				this.clientBattle = false;
 				bool flag = false;
-				float num = Vector2.Distance(this.tr.position, this.agent.opponent.tr.position);
+				float num = Vector2.Distance(this.agent.objectSprite.tr.position, this.agent.opponent.objectSprite.tr.position);
 				bool flag2 = this.agent.movement.HasLOSObject360(this.agent.opponent);
 				if (num > this.distOffset * 3f && !this.inMeleeRange)
 				{
@@ -173,11 +173,11 @@ public class Combat : NetworkBehaviour
 						Agent agent2 = this.gc.agentList[i];
 						if (agent2.brain.active && !agent2.dead && agent2 != this.agent && agent2 != this.agent.opponent)
 						{
-							float num3 = Vector2.Distance(agent2.tr.position, this.agent.tr.position);
+							float num3 = Vector2.Distance(agent2.objectSprite.tr.position, this.agent.objectSprite.tr.position);
 							if (num3 < num2 && num3 < 0.96f && this.agent.relationships.GetRel(agent2) != "Hateful")
 							{
 								agent = agent2;
-								num2 = Vector2.Distance(agent2.tr.position, this.agent.tr.position);
+								num2 = Vector2.Distance(agent2.objectSprite.tr.position, this.agent.objectSprite.tr.position);
 							}
 						}
 					}
@@ -269,7 +269,7 @@ public class Combat : NetworkBehaviour
 				this.gc.playerAgent.objectMultPlayfield.CallCmdSetMultPos(this.agent.objectNetID, this.agent.tr.position);
 				this.clientCanSee = this.agent.movement.HasLOSObject360(this.agent.opponent);
 				this.CombatEngage();
-				if (Vector2.Distance(this.agent.tr.position, this.clientLastSawPosition) <= 0.4f && !this.clientCanSee)
+				if (Vector2.Distance(this.agent.objectSprite.tr.position, this.clientLastSawPosition) <= 0.4f && !this.clientCanSee)
 				{
 					this.agent.opponent = null;
 					this.gc.playerAgent.objectMultPlayfield.CallCmdStopCombat(this.agent.objectNetID);
@@ -315,7 +315,7 @@ public class Combat : NetworkBehaviour
 		Agent opponent = this.agent.opponent;
 		Relationship relationship = this.agent.relationships.RelDic[opponent.UID];
 		Relationship relationship2 = opponent.relationships.RelDic[this.agent.UID];
-		float num = Vector2.Distance(this.tr.position, opponent.tr.position);
+		float num = Vector2.Distance(this.agent.objectSprite.tr.position, opponent.objectSprite.tr.position);
 		if (this.gc.serverPlayer && this.agent.objectMultPlayfield.clientHasControl)
 		{
 			this.agent.movement.PathStop();
@@ -362,9 +362,9 @@ public class Combat : NetworkBehaviour
 				for (int i = 0; i < this.gc.objectRealList.Count; i++)
 				{
 					ObjectReal objectReal = this.gc.objectRealList[i];
-					if (objectReal.objectName == "CornerCombatHelper" && (double)Vector2.Distance(objectReal.tr.position, opponent.tr.position) < 1.28)
+					if (objectReal.objectName == "CornerCombatHelper" && (double)Vector2.Distance(objectReal.tr.position, opponent.objectSprite.tr.position) < 1.28)
 					{
-						float num2 = Vector2.Distance(objectReal.tr.position, this.agent.tr.position);
+						float num2 = Vector2.Distance(objectReal.tr.position, this.agent.objectSprite.tr.position);
 						if ((double)num2 < 0.96)
 						{
 							this.agent.pathing = 0;
@@ -508,16 +508,16 @@ public class Combat : NetworkBehaviour
 					Agent agent3 = this.gc.agentList[k];
 					if (agent3.brain.active && !agent3.dead && agent3 != this.agent && agent3 != opponent)
 					{
-						float num6 = Vector2.Distance(agent3.tr.position, this.agent.tr.position);
+						float num6 = Vector2.Distance(agent3.objectSprite.tr.position, this.agent.objectSprite.tr.position);
 						if (num6 < num4 && num6 < 0.96f && this.agent.relationships.GetRel(agent3) != "Hateful")
 						{
 							agent = agent3;
-							num4 = Vector2.Distance(agent3.tr.position, this.agent.tr.position);
+							num4 = Vector2.Distance(agent3.objectSprite.tr.position, this.agent.objectSprite.tr.position);
 						}
 						else if (num6 < num5 && num6 < 2.4f && agent3.mostRecentGoal == "Battle")
 						{
 							agent2 = agent3;
-							num5 = Vector2.Distance(agent3.tr.position, this.agent.tr.position);
+							num5 = Vector2.Distance(agent3.objectSprite.tr.position, this.agent.objectSprite.tr.position);
 						}
 					}
 				}
@@ -921,7 +921,7 @@ public class Combat : NetworkBehaviour
 	{
 		Agent opponent = this.agent.opponent;
 		Relationship relationship = this.agent.relationships.RelDic[opponent.UID];
-		float num = Vector2.Distance(this.tr.position, opponent.tr.position);
+		float num = Vector2.Distance(this.agent.objectSprite.tr.position, opponent.objectSprite.tr.position);
 		this.NetworkcanSee = relationship.HasLOS("360");
 		bool flag = false;
 		this.SetSawProjectileWeapon(opponent, relationship);
@@ -1178,6 +1178,27 @@ public class Combat : NetworkBehaviour
 			else
 			{
 				this.rapidFireTime = 0f;
+			}
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (this.agent.jumped)
+		{
+			this.agent.agentHitboxScript.shadowTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.32f * this.agent.agentSpriteTransform.localScale.x, this.agent.agentHitboxScript.shadowTr.position.z);
+			this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.3f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
+		}
+		else
+		{
+			this.agent.agentHitboxScript.shadowTr.localPosition = new Vector3(0f, -0.32f, 0f);
+			if (this.agent.underWater)
+			{
+				this.agent.playerIdentifierTr.position = new Vector3(this.agent.agentSpriteContainer.position.x, this.agent.agentSpriteContainer.position.y - 0.34f * this.agent.agentSpriteTransform.localScale.x, this.agent.playerIdentifierTr.position.z);
+			}
+			else
+			{
+				this.agent.playerIdentifierTr.localPosition = new Vector3(0f, -0.3f, 0f);
 			}
 		}
 	}
