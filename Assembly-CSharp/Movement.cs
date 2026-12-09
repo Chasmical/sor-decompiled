@@ -65,6 +65,10 @@ public class Movement : MonoBehaviour
 
 	public bool knockBackBumpedRecently;
 
+	private bool continueBumping;
+
+	private Coroutine knockBackBumpWait2Coroutine;
+
 	private Coroutine knockBackAfterCoroutine;
 
 	public float dizzyCountdown;
@@ -761,20 +765,41 @@ public class Movement : MonoBehaviour
 	public void KnockBackBump(PlayfieldObject otherObject, float strength, PlayfieldObject knockerObject)
 	{
 		this.knockBackBumpedRecently = true;
-		base.StartCoroutine(this.KnockBackBumpWait());
 		this.playfieldObject.knockedByObject = knockerObject;
 		strength = this.FindKnockBackStrength(strength);
 		Quaternion rotation = this.tr.rotation;
 		this.RotateToObject(otherObject);
 		Vector2 vector = -(Quaternion.AngleAxis(this.tr.eulerAngles.z, Vector3.forward) * Vector3.right).normalized;
-		this.rb.AddForce(vector * strength * 5f * 0.01f, ForceMode2D.Impulse);
+		Vector2 vector2 = vector * strength * 5f * 0.01f;
 		this.tr.rotation = rotation;
+		base.StartCoroutine(this.KnockBackBumpWait());
+		if (this.knockBackBumpWait2Coroutine != null)
+		{
+			base.StopCoroutine(this.knockBackBumpWait2Coroutine);
+		}
+		this.knockBackBumpWait2Coroutine = base.StartCoroutine(this.KnockBackBumpWait2(vector2));
+		this.continueBumping = false;
+	}
+
+	public void ContinueBumping()
+	{
+		this.continueBumping = true;
 	}
 
 	private IEnumerator KnockBackBumpWait()
 	{
 		yield return new WaitForSeconds(0.2f);
 		this.knockBackBumpedRecently = false;
+		yield break;
+	}
+
+	private IEnumerator KnockBackBumpWait2(Vector2 myForce)
+	{
+		while (this.knockBackBumpedRecently && this.continueBumping)
+		{
+			this.rb.AddForce(myForce, ForceMode2D.Impulse);
+			yield return new WaitForFixedUpdate();
+		}
 		yield break;
 	}
 

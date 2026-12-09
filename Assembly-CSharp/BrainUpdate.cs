@@ -526,7 +526,7 @@ public class BrainUpdate : MonoBehaviour
 					Agent agent3 = this.gc.agentList[num5];
 					if (agent3.brain.active && this.agent.agentID != agent3.agentID && !agent3.dead && !agent3.ghost && this.agent.prisoner == agent3.prisoner)
 					{
-						Relationship relationship = this.agent.relationships.RelDic[agent3.UID];
+						Relationship relationship = this.agent.relationships.RelList2[agent3.agentID];
 						if (relationship.relTypeCode == relStatus.Hostile && Vector2.Distance(agent3.curPosition, this.agent.curPosition) < 3f && this.agent.movement.HasLOSObject360(agent3))
 						{
 							this.agent.statusEffects.BecomeNotHidden();
@@ -1060,16 +1060,6 @@ public class BrainUpdate : MonoBehaviour
 		}
 	}
 
-	public void Testt1(Agent myAgent)
-	{
-		Relationship relationship = this.agent.relationships.RelDic[myAgent.UID];
-	}
-
-	public void Testt2(Agent myAgent)
-	{
-		Relationship relationship = this.agent.relationships.RelList[10];
-	}
-
 	public void GoalArbitrate()
 	{
 		float num = 0f;
@@ -1123,7 +1113,7 @@ public class BrainUpdate : MonoBehaviour
 				Agent agent3 = this.agent.relationships.hateList[i];
 				if (agent3.brain.active && this.agent.agentID != agent3.agentID && !agent3.dead && !agent3.ghost && this.agent.prisoner == agent3.prisoner)
 				{
-					Relationship relationship = this.agent.relationships.RelDic[agent3.UID];
+					Relationship relationship = this.agent.relationships.RelList2[agent3.agentID];
 					if (relationship.relTypeCode == relStatus.Hostile && (relationship.lastSawPosition != Vector3.zero || this.agent.justHitByAgent.agentID == agent3.agentID))
 					{
 						if (!flag)
@@ -2174,7 +2164,7 @@ public class BrainUpdate : MonoBehaviour
 						this.gc.spawnerMain.SpawnStateIndicator(this.agent, "StartBattle");
 					}
 					this.agent.battlingBeforeTrip = false;
-					this.agent.relationships.RelDic[this.tempGoalBattle.battlingAgent.UID].canBeSetBack = false;
+					this.agent.relationships.RelList2[this.tempGoalBattle.battlingAgent.agentID].canBeSetBack = false;
 					if (this.agent.isPlayer == 0 && !this.tempGoalBattle.battlingAgent.objectAgent && (!this.agent.justGotUp || !this.agent.battlingBeforeTrip) && this.agent.SayDialogue("StartBattle") == string.Empty)
 					{
 						this.agent.Say(string.Empty);
@@ -2185,7 +2175,7 @@ public class BrainUpdate : MonoBehaviour
 					}
 					if (this.tempGoalBattle.battlingAgent.isPlayer > 0)
 					{
-						Relationship relationship3 = this.agent.relationships.RelDic[this.tempGoalBattle.battlingAgent.UID];
+						Relationship relationship3 = this.agent.relationships.RelList2[this.tempGoalBattle.battlingAgent.agentID];
 						if (!relationship3.didAnger)
 						{
 							relationship3.didAnger = true;

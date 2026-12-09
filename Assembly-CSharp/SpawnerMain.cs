@@ -1885,6 +1885,16 @@ public class SpawnerMain : MonoBehaviour
 		return this.SpawnDanger(playfieldObject, dangerType, dangerSize, null);
 	}
 
+	private IEnumerator SpawnDangerLate(PlayfieldObject playfieldObject, string dangerType, string dangerSize, Agent dangerTarget)
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.SpawnDanger(playfieldObject, dangerType, dangerSize, dangerTarget);
+		yield break;
+	}
+
 	public Danger SpawnDanger(PlayfieldObject playfieldObject, string dangerType, string dangerSize, Agent dangerTarget)
 	{
 		bool flag = false;

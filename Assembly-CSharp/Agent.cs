@@ -2982,7 +2982,7 @@ public class Agent : PlayfieldObject
 		this.health = this.healthMax;
 		if (this.gc.serverPlayer && this.hasDangerMajorMinor)
 		{
-			this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
+			base.StartCoroutine(this.SpawnDangerMajorMinorLate());
 		}
 		if (this.agentName != "Zombie")
 		{
@@ -3191,6 +3191,16 @@ public class Agent : PlayfieldObject
 		{
 			this.healthBar.UpdateHealthText();
 		}
+	}
+
+	private IEnumerator SpawnDangerMajorMinorLate()
+	{
+		while (!this.gc.loadComplete)
+		{
+			yield return null;
+		}
+		this.gc.spawnerMain.SpawnDanger(this, "MajorMinor", "Huge");
+		yield break;
 	}
 
 	public void AddDesire(string desireName)

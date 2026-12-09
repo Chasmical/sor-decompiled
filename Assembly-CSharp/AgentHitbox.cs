@@ -2621,20 +2621,24 @@ public class AgentHitbox : MonoBehaviour
 
 	private void OnTriggerStay2D(Collider2D other)
 	{
-		if (other.CompareTag("AgentSprite") && this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
+		if (other.CompareTag("AgentSprite"))
 		{
-			Agent agent = other.GetComponent<ObjectSprite>().agent;
-			if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
+			this.agent.movement.ContinueBumping();
+			if (this.agent.isPlayer == 0 && !this.agent.ghost && this.gc.serverPlayer && !this.agent.movement.knockBackBumpedRecently)
 			{
-				if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
+				Agent agent = other.GetComponent<ObjectSprite>().agent;
+				if (agent.isPlayer == 0 && !agent.dead && !this.agent.dead && !agent.objectMultExtra.hidden && !this.agent.objectMultExtra.hidden && !agent.sleeping && !this.agent.sleeping && !agent.hasGettingBitByAgent && !this.agent.hasGettingBitByAgent && !agent.hasGettingArrestedByAgent && !this.agent.hasGettingArrestedByAgent && this.agent.mostRecentGoalCode != goalType.Battle && agent.mostRecentGoalCode != goalType.Battle && this.agent.mostRecentGoalCode != goalType.Flee && agent.mostRecentGoalCode != goalType.Flee && this.agent.mostRecentGoalCode != goalType.FleeDanger && agent.mostRecentGoalCode != goalType.FleeDanger && agent.brain.Goals.Count > 0 && this.agent.brain.Goals.Count > 0 && agent.brain.Goals[0].goalCode != goalType.Guard && this.agent.brain.Goals[0].goalCode != goalType.Guard && agent.brain.Goals[0].goalCode != goalType.Interact && this.agent.brain.Goals[0].goalCode != goalType.Interact)
 				{
-					this.agent.movement.KnockBackBump(agent, 6f, agent);
-					agent.movement.KnockBackBump(this.agent, 10f, this.agent);
-				}
-				else
-				{
-					this.agent.movement.KnockBackBump(agent, 6f, agent);
-					agent.movement.KnockBackBump(this.agent, 6f, this.agent);
+					if (this.agent.justKnocked > 0f || this.agent.blockedByDoor)
+					{
+						this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+						agent.movement.KnockBackBump(this.agent, 10f, this.agent);
+					}
+					else
+					{
+						this.agent.movement.KnockBackBump(agent, 1.5f, agent);
+						agent.movement.KnockBackBump(this.agent, 1.5f, this.agent);
+					}
 				}
 			}
 		}

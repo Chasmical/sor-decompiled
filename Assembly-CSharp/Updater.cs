@@ -111,18 +111,13 @@ public class Updater : MonoBehaviour
 			}
 			if (agent.hasDanger)
 			{
-				if (!agent.dangerWasEnabled)
+				try
 				{
-					if (agent.brain.active)
-					{
-						agent.danger.myCollider.enabled = true;
-						agent.dangerWasEnabled = true;
-					}
+					this.DangerChecks(agent);
 				}
-				else if (agent.dangerWasEnabled && !agent.brain.active)
+				catch
 				{
-					agent.danger.myCollider.enabled = false;
-					agent.dangerWasEnabled = false;
+					Debug.LogError("Problem Checking Danger: " + agent);
 				}
 			}
 			if (this.gc.multiplayerMode)
@@ -130,6 +125,23 @@ public class Updater : MonoBehaviour
 				agent.objectMult.UpdateObjectMult();
 				agent.objectMultPlayfield.UpdateObjectMultPlayfield();
 			}
+		}
+	}
+
+	public void DangerChecks(Agent myAgent)
+	{
+		if (!myAgent.dangerWasEnabled)
+		{
+			if (myAgent.brain.active)
+			{
+				myAgent.danger.myCollider.enabled = true;
+				myAgent.dangerWasEnabled = true;
+			}
+		}
+		else if (myAgent.dangerWasEnabled && !myAgent.brain.active)
+		{
+			myAgent.danger.myCollider.enabled = false;
+			myAgent.dangerWasEnabled = false;
 		}
 	}
 
